@@ -52,12 +52,13 @@ _FILING_STATUS_HEADINGS: dict[str, str] = {
     "single": "Returns of single persons",
 }
 
-#: Offsets of the four quantities this model reads, from a status block's first
+#: Offsets of the five quantities this model reads, from a status block's first
 #: column. Each block is: returns, AGI, itemised (N, amount), standard
 #: (N, amount), taxable income (N, amount), tax after credits (N, amount),
 #: total income tax (N, amount).
 _BLOCK_OFFSET_RETURNS = 0
 _BLOCK_OFFSET_AGI = 1
+_BLOCK_OFFSET_ITEMIZED = 3
 _BLOCK_OFFSET_TAXABLE_INCOME = 7
 _BLOCK_OFFSET_TOTAL_TAX = 11
 
@@ -287,6 +288,14 @@ class IRSSOIData:
         self._read.status_brackets[year] = split
         return {status: list(cells) for status, cells in split.items()}
 
+    def get_itemized_deductions(self, year: int) -> dict[float, float]:
+        """Itemized deductions after every limit, in dollars, by the floor of each class."""
+        return {
+            row["agi_floor"]: 1e3
+            * sum(status["itemized_deductions"] for status in row["by_status"].values())
+            for row in self._read_table_1_2_classes(year)
+        }
+
     def get_filers_by_status_thresholds(
         self,
         year: int,
@@ -434,6 +443,9 @@ class IRSSOIData:
                 by_status[status] = {
                     "num_returns": self._to_float(df.iloc[idx, first_col + _BLOCK_OFFSET_RETURNS]),
                     "total_agi": self._to_float(df.iloc[idx, first_col + _BLOCK_OFFSET_AGI]),
+                    "itemized_deductions": self._to_float(
+                        df.iloc[idx, first_col + _BLOCK_OFFSET_ITEMIZED]
+                    ),
                     "taxable_income": self._to_float(
                         df.iloc[idx, first_col + _BLOCK_OFFSET_TAXABLE_INCOME]
                     ),

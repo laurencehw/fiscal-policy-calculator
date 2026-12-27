@@ -145,16 +145,16 @@ class _Kind:
 
 @lru_cache(maxsize=1)
 def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """``(shares, children, with_benefits, benefits)`` from the Census Bureau's survey.
+    """``(shares, children, with_benefits, benefits)`` from the household file's returns.
 
     ``shares`` and ``children`` have a row for each group of returns and a column for no,
     one, two, and three or more children under 17. ``with_benefits`` is the share of older
     couples and of other older filers that get Social Security, and ``benefits`` the average
     of each third of them.
     """
-    from .data.cps_asec import load_tax_microdata
+    from .microsim.population import load_filed_returns
 
-    families = load_tax_microdata()[0]
+    families = load_filed_returns()
     weight = families["weight"].to_numpy(float)
     income = families["agi"].to_numpy(float)
     count = (families["dependents_under_6"] + families["dependents_6_to_16"]).to_numpy(int)

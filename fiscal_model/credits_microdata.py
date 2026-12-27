@@ -77,15 +77,18 @@ REQUIRED_DEPENDENT_COLUMNS = (
     "dependents_6_to_16",
     "dependents_age_17",
     "dependents_age_18",
-    "dependents_19_to_23_student",
+    "dependents_19_and_over",
 )
 
 #: Incomes that grow with the nominal path.
 INCOME_COLUMNS = (
     "wages",
+    "self_employment",
     "interest_income",
     "dividend_income",
     "capital_gains",
+    "retirement_income",
+    "other_income",
     "investment_income",
     "social_security",
     "unemployment",
@@ -216,9 +219,12 @@ def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
     keep = [
         "weight",
         "married",
+        "head_of_household",
+        "claimed",
         "children",
         "dependent_count",
         "age_head",
+        "age_spouse",
         *REQUIRED_DEPENDENT_COLUMNS,
         *(column for column in INCOME_COLUMNS),
     ]

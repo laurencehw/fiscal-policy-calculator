@@ -230,9 +230,10 @@ def _augment_by_status(
         bracket = brackets[i]
         joint, sep = by_status["joint"][i], by_status["separate"][i]
         hoh, single = by_status["head_of_household"][i], by_status["single"][i]
+        unmarried = (hoh, single, sep)
         cells = (
-            (1, joint.num_returns + sep.num_returns, joint.total_agi + sep.total_agi),
-            (0, hoh.num_returns + single.num_returns, hoh.total_agi + single.total_agi),
+            (1, joint.num_returns, joint.total_agi),
+            (0, sum(c.num_returns for c in unmarried), sum(c.total_agi for c in unmarried)),
         )
         for married, n_returns, total_agi in cells:
             if n_returns <= 0:

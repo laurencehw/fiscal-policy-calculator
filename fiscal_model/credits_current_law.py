@@ -139,14 +139,14 @@ def _income_growth(year: int) -> float:
 
 @cache
 def _families() -> pd.DataFrame:
-    """Every family on the survey file, at the Census Bureau's own weights."""
-    from .data.cps_asec import load_tax_microdata
+    """Every family on the household file, whether or not it files a return."""
+    from .microsim.population import load_default_population
 
-    return credit_columns(load_tax_microdata()[0])
+    return credit_columns(load_default_population())
 
 
 def families_in(year: int) -> pd.DataFrame:
-    """Every family with its income in ``year``, at the Census Bureau's weights."""
+    """Every family with its income in ``year``."""
     growth = _income_growth(year)
     families = _families()
     return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
@@ -170,26 +170,27 @@ def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
 
 
 def calculator_for(year: int) -> MicroTaxCalculator:
-    """The household calculator on ``year``'s brackets and standard deductions.
-
-    The file only separates married filers from the rest. The child credit
-    depends on the tax a family owes, and there the rest are all parents, so
-    they get the head-of-household schedule. The earned income credit is paid
-    whatever tax is owed.
-    """
+    """The household calculator on ``year``'s brackets and standard deductions."""
     from .microsim.engine import MicroTaxCalculator
 
     edition = current_edition()
     calculator = MicroTaxCalculator(year=year)
     brackets = range(1, BRACKET_COUNT + 1)
-    calculator.brackets_mfj = [bracket_floor(edition, i, "joint", year) for i in brackets]
-    calculator.brackets_single = [
-        bracket_floor(edition, i, "head_of_household", year) for i in brackets
-    ]
+    calculator.brackets_single, calculator.brackets_mfj, calculator.brackets_head = (
+        [bracket_floor(edition, i, status, year) for i in brackets]
+        for status in ("single", "joint", "head_of_household")
+    )
     calculator.rates_mfj = [ordinary_rate(edition, i, year) for i in brackets]
     calculator.rates_single = list(calculator.rates_mfj)
-    calculator.std_deduction_married = parameter(edition, "tp_std_deduction_mfj", year)
-    calculator.std_deduction_single = parameter(edition, "tp_std_deduction_hoh", year)
+    for setting, name in (
+        ("std_deduction_single", "tp_std_deduction_single"),
+        ("std_deduction_married", "tp_std_deduction_mfj"),
+        ("std_deduction_head", "tp_std_deduction_hoh"),
+        ("additional_deduction_unmarried", "tp_additional_deduction_single_hoh"),
+        ("additional_deduction_married", "tp_additional_deduction_mfj_mfs"),
+        ("dependent_deduction_floor", "tp_std_deduction_dependent"),
+    ):
+        setattr(calculator, setting, parameter(edition, name, year))
     return calculator
 
 
@@ -214,7 +215,7 @@ def credits_today(
     refund_limit = np.minimum(
         law["actc_max_per_child"] * children,
         law["actc_phasein_rate"]
-        * (before["wages"] - law["actc_earned_threshold"]).clip(lower=0),
+        * (calculator_for(year).earned_income(before) - law["actc_earned_threshold"]).clip(min=0),
     )
     against_tax = np.minimum(credit, tax_owed(before))
     return against_tax + np.minimum(credit - against_tax, refund_limit)

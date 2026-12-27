@@ -10,6 +10,7 @@ from ..credits_core import CTC_CURRENT_LAW, EITC_CURRENT_LAW
 #: carries them (:mod:`fiscal_model.microsim.data_builder`). When it does not
 #: — a small fixture, or a file built before 2026-09 — the engine falls back to
 #: the ``children`` column for both credits, which is the behaviour it had.
+#: ``dependents_19_and_over`` are students to 23 and disabled children of any age.
 _CTC_AGE_BANDS = ("dependents_under_6", "dependents_6_to_16")
 _CTC_AGE_17_BAND = "dependents_age_17"
 _EITC_AGE_BANDS = (
@@ -17,8 +18,13 @@ _EITC_AGE_BANDS = (
     "dependents_6_to_16",
     "dependents_age_17",
     "dependents_age_18",
-    "dependents_19_to_23_student",
+    "dependents_19_and_over",
 )
+
+#: Filing statuses. A frame without a ``head_of_household`` column has only the first two,
+#: and an array that says whether a couple files is already in these codes.
+SINGLE, MARRIED, HEAD_OF_HOUSEHOLD = 0, 1, 2
+
 
 
 class IncomeTaxLimit(NamedTuple):
@@ -108,6 +114,7 @@ class MicroTaxCalculator:
         "ctc_phaseout_start_married",
         "ctc_phaseout_start_low_single",
         "ctc_phaseout_start_low_married",
+        "ctc_phaseout_start_low_head",
         "ctc_fully_refundable",
         "actc_max_per_child",
         "actc_earned_threshold",
@@ -115,6 +122,7 @@ class MicroTaxCalculator:
         "salt_cap",
         "std_deduction_single",
         "std_deduction_married",
+        "std_deduction_head",
         "eitc_max_0_children",
         "eitc_max_1_child",
         "eitc_max_2_children",
@@ -130,6 +138,8 @@ class MicroTaxCalculator:
         "rebate_phaseout_end_single",
         "rebate_phaseout_start_married",
         "rebate_phaseout_end_married",
+        "rebate_phaseout_start_head",
+        "rebate_phaseout_end_head",
         "amt_exemption_single",
         "amt_exemption_married",
         "charitable_value_cap",
@@ -151,16 +161,26 @@ class MicroTaxCalculator:
     def __init__(self, year: int = 2025):
         self.year = year
 
-        # 2025 Tax Brackets (Single and Married Filing Jointly) - inflation-adjusted
+        # 2025 tax brackets (Rev. Proc. 2024-40), the same in CBO's tax parameters. Heads of
+        # household share the single filer's rates.
         self.brackets_single: list[float] = [0, 11925, 48475, 103350, 197300, 250525, 626350]
         self.rates_single =    [0.10, 0.12,  0.22,   0.24,   0.32,   0.35,   0.37]
 
         self.brackets_mfj: list[float] = [0, 23850, 96950, 206700, 394600, 501050, 751600]
         self.rates_mfj =    [0.10, 0.12,  0.22,   0.24,   0.32,   0.35,   0.37]
 
+        self.brackets_head: list[float] = [0, 17000, 64850, 103350, 197300, 250500, 626350]
+
         # Standard Deduction (2025)
         self.std_deduction_single: float = 15000
         self.std_deduction_married: float = 30000
+        self.std_deduction_head: float = 22500
+        # For each filer or spouse of 65 or more. A dependent's own return gets the larger of
+        # a fixed amount and earnings plus a little, up to the usual deduction.
+        self.additional_deduction_unmarried: float = 2000
+        self.additional_deduction_married: float = 1600
+        self.dependent_deduction_floor: float = 1350
+        self.dependent_deduction_above_earnings: float = 450
 
         # CTC Parameters (2025), from CTC_CURRENT_LAW
         self.ctc_amount = CTC_CURRENT_LAW["credit_per_child"]
@@ -182,6 +202,7 @@ class MicroTaxCalculator:
         self.ctc_protected_amount = CTC_CURRENT_LAW["credit_per_child"]
         self.ctc_phaseout_start_low_single = CTC_CURRENT_LAW["phase_out_start_single"]
         self.ctc_phaseout_start_low_married = CTC_CURRENT_LAW["phase_out_start_married"]
+        self.ctc_phaseout_start_low_head = CTC_CURRENT_LAW["phase_out_start_single"]
         # Refundability: under current law the CTC is partially refundable
         # (Additional CTC, capped per child and phased in on earnings). Under the
         # 2021 ARP it was made fully refundable (reform sets ctc_fully_refundable).
@@ -265,6 +286,8 @@ class MicroTaxCalculator:
         self.rebate_phaseout_end_single = 80_000.0
         self.rebate_phaseout_start_married = 150_000.0
         self.rebate_phaseout_end_married = 160_000.0
+        self.rebate_phaseout_start_head = 112_500.0
+        self.rebate_phaseout_end_head = 120_000.0
 
         # Medicare Surtax (NIIT) Parameters (3.8% on investment income)
         self.niit_rate = 0.038
@@ -276,7 +299,55 @@ class MicroTaxCalculator:
         # brackets above, and "stack" on top of ordinary taxable income.
         self.ltcg_thresholds_single = [0, 48350, 533400]   # 0% / 15% / 20%
         self.ltcg_thresholds_married = [0, 96700, 600050]
+        self.ltcg_thresholds_head = [0, 64750, 566700]
         self.ltcg_rates = [0.0, 0.15, 0.20]
+
+    @staticmethod
+    def filing_status(df: pd.DataFrame) -> np.ndarray:
+        """:data:`SINGLE`, :data:`MARRIED` or :data:`HEAD_OF_HOUSEHOLD` for each return."""
+        status = np.where(df['married'].to_numpy() == 1, MARRIED, SINGLE)
+        if 'head_of_household' in df.columns:
+            head = (df['head_of_household'].to_numpy() == 1) & (status == SINGLE)
+            status = np.where(head, HEAD_OF_HOUSEHOLD, status)
+        return status
+
+    def _by_status(self, status: np.ndarray, name: str) -> np.ndarray:
+        """A setting for each return. A head of household without one of their own has the
+        single filer's, as with the minimum tax and the tax on investment income."""
+        single = getattr(self, f'{name}_single')
+        married = getattr(self, f'{name}_married')
+        return np.choose(status, (single, married, getattr(self, f'{name}_head', single)))
+
+    @staticmethod
+    def earned_income(df: pd.DataFrame) -> np.ndarray:
+        """Wages and self-employment, which a loss cannot take below zero."""
+        earned = np.zeros(len(df))
+        for column in ('wages', 'self_employment'):
+            if column in df.columns:
+                earned = earned + df[column].to_numpy(dtype=float)
+        return np.maximum(0.0, earned)
+
+    def standard_deduction(self, df: pd.DataFrame) -> np.ndarray:
+        """Each return's standard deduction, with the additions for age and the smaller one
+        for a dependent where the file has the columns."""
+        status = self.filing_status(df)
+        deduction = self._by_status(status, 'std_deduction').astype(float)
+        if 'claimed' in df.columns:
+            own = np.maximum(
+                self.dependent_deduction_floor,
+                self.earned_income(df) + self.dependent_deduction_above_earnings,
+            )
+            deduction = np.where(df['claimed'] == 1, np.minimum(deduction, own), deduction)
+        if 'age_spouse' in df.columns:
+            older = (df['age_head'].to_numpy() >= 65).astype(int)
+            older = older + (df['age_spouse'].to_numpy() >= 65)
+            each = np.where(
+                status == MARRIED,
+                self.additional_deduction_married,
+                self.additional_deduction_unmarried,
+            )
+            deduction = deduction + older * each
+        return deduction
 
     def calculate(
         self,
@@ -303,9 +374,7 @@ class MicroTaxCalculator:
             active_salt_cap = self.salt_cap
 
         # 1. Determine Standard Deduction
-        df.loc[:, 'std_deduction'] = np.where(df['married'] == 1,
-                                              self.std_deduction_married,
-                                              self.std_deduction_single)
+        df.loc[:, 'std_deduction'] = self.standard_deduction(df)
 
         # 2. Handle Itemized vs Standard Deduction
         # ``itemized_deductions`` is the FULL itemized total (including uncapped
@@ -367,11 +436,10 @@ class MicroTaxCalculator:
         if self.ctc_fully_refundable:
             ctc_refundable = leftover_ctc
         else:
-            wages = df.get('wages', pd.Series(0, index=df.index)).values
             under_6, older = self.ctc_qualifying_children(df)
             actc_cap = self.actc_max_per_child * (under_6 + older)
             earned_based = self.actc_phasein_rate * np.maximum(
-                0, wages - self.actc_earned_threshold
+                0, self.earned_income(df) - self.actc_earned_threshold
             )
             ctc_refundable = np.minimum(leftover_ctc, np.minimum(actc_cap, earned_based))
 
@@ -443,24 +511,42 @@ class MicroTaxCalculator:
             pref = pref + np.maximum(0, df['dividend_income'].values)
         return pref
 
-    def _ordinary_bracket_tax(self, income: np.ndarray, is_married: np.ndarray) -> np.ndarray:
+    def _bracket_floor(self, status: np.ndarray, index: int) -> np.ndarray:
+        """Where the bracket ``index`` starts for each return."""
+        return np.choose(
+            status,
+            (self.brackets_single[index], self.brackets_mfj[index], self.brackets_head[index]),
+        )
+
+    def _gains_floor(self, status: np.ndarray, index: int) -> np.ndarray:
+        """Where the rate ``index`` on gains and dividends starts for each return."""
+        return np.choose(
+            status,
+            (
+                self.ltcg_thresholds_single[index],
+                self.ltcg_thresholds_married[index],
+                self.ltcg_thresholds_head[index],
+            ),
+        )
+
+    def _ordinary_bracket_tax(self, income: np.ndarray, status: np.ndarray) -> np.ndarray:
         """Ordinary progressive tax on an income array."""
+        status = np.asarray(status).astype(int)
         tax = np.zeros(len(income))
-        for i in range(len(self.brackets_single) - 1):
-            lower = np.where(is_married, self.brackets_mfj[i], self.brackets_single[i])
-            upper = np.where(is_married, self.brackets_mfj[i + 1], self.brackets_single[i + 1])
-            tax += np.clip(income - lower, 0, upper - lower) * self.rates_single[i]
-        last_lower = np.where(is_married, self.brackets_mfj[-1], self.brackets_single[-1])
-        tax += np.maximum(0, income - last_lower) * self.rates_single[-1]
+        last = len(self.rates_single) - 1
+        for i, rate in enumerate(self.rates_single):
+            lower = self._bracket_floor(status, i)
+            width = np.inf if i == last else self._bracket_floor(status, i + 1) - lower
+            tax += np.clip(income - lower, 0, width) * rate
         return tax
 
     def _ltcg_tax(
-        self, ordinary_ti: np.ndarray, pref: np.ndarray, is_married: np.ndarray
+        self, ordinary_ti: np.ndarray, pref: np.ndarray, status: np.ndarray
     ) -> np.ndarray:
         """Preferential tax on capital gains/qualified dividends, stacked on top
         of ordinary taxable income (the LTCG bracket depends on total income)."""
-        thr0 = np.where(is_married, self.ltcg_thresholds_married[1], self.ltcg_thresholds_single[1])
-        thr1 = np.where(is_married, self.ltcg_thresholds_married[2], self.ltcg_thresholds_single[2])
+        status = np.asarray(status).astype(int)
+        thr0, thr1 = self._gains_floor(status, 1), self._gains_floor(status, 2)
         top = ordinary_ti + pref
         # Portion of the stacked gains band falling in the 15% and 20% zones
         amt_15 = np.clip(np.minimum(top, thr1) - np.maximum(ordinary_ti, thr0), 0, None)
@@ -476,14 +562,11 @@ class MicroTaxCalculator:
         above ``threshold`` is the part stacked above it. A cut stops at zero:
         gains already taxed at 0% cannot be cut further.
         """
-        is_married = df['married'].values == 1
+        status = self.filing_status(df)
         taxable = np.maximum(0, df['taxable_income'].values)
         pref = np.minimum(self.preferential_income(df), taxable)
         ordinary = taxable - pref
-        floors = [
-            np.where(is_married, self.ltcg_thresholds_married[i], self.ltcg_thresholds_single[i])
-            for i in range(len(self.ltcg_rates))
-        ]
+        floors = [self._gains_floor(status, i) for i in range(len(self.ltcg_rates))]
         extra = np.zeros(len(df))
         for i, rate in enumerate(self.ltcg_rates):
             low = np.maximum(np.maximum(ordinary, floors[i]), threshold)
@@ -494,7 +577,7 @@ class MicroTaxCalculator:
     def _calculate_income_tax_vectorized(self, df: pd.DataFrame) -> np.ndarray:
         """Income tax = ordinary brackets on ordinary income + preferential
         brackets on long-term capital gains and qualified dividends."""
-        is_married = df['married'].values == 1
+        status = self.filing_status(df)
         taxable_income = df['taxable_income'].values
 
         # Capital gains / qualified dividends are part of taxable income (via AGI);
@@ -502,8 +585,8 @@ class MicroTaxCalculator:
         pref = np.minimum(self.preferential_income(df), np.maximum(0, taxable_income))
         ordinary_ti = np.maximum(0, taxable_income - pref)
 
-        return self._ordinary_bracket_tax(ordinary_ti, is_married) + self._ltcg_tax(
-            ordinary_ti, pref, is_married
+        return self._ordinary_bracket_tax(ordinary_ti, status) + self._ltcg_tax(
+            ordinary_ti, pref, status
         )
 
     def _charitable_limit_tax(
@@ -518,11 +601,10 @@ class MicroTaxCalculator:
         """
         taxable = np.maximum(0, df['taxable_income'].values)
         ordinary = taxable - np.minimum(self.preferential_income(df), taxable)
-        married = df['married'].values == 1
+        status = self.filing_status(df)
         rate = np.zeros(len(df))
         for i, bracket_rate in enumerate(self.rates_single):
-            floor = np.where(married, self.brackets_mfj[i], self.brackets_single[i])
-            rate = np.where(ordinary > floor, bracket_rate, rate)
+            rate = np.where(ordinary > self._bracket_floor(status, i), bracket_rate, rate)
         threshold, extra = rate_adder
         rate = rate + np.where(ordinary > threshold, extra, 0.0)
         itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
@@ -533,8 +615,7 @@ class MicroTaxCalculator:
         """What the limit leaves of the income tax at most; no bound above its reach.
 
         Income is AGI plus the Social Security benefits that are not taxed. An unmarried
-        person with a dependent counts as a head of household here, although the file has
-        no such status and their tax today is worked out as a single person's.
+        person with a dependent is a head of household.
         """
         from fiscal_model.tax_exemption import untaxed_benefits
 
@@ -549,15 +630,8 @@ class MicroTaxCalculator:
         most = limit.rate * np.maximum(0.0, income - exemption)
         return np.asarray(np.where(income < limit.reach * exemption, most, np.inf))
 
-    def _ctc_reduction(
-        self,
-        agi: np.ndarray,
-        married: np.ndarray,
-        start_single: float,
-        start_married: float,
-    ) -> np.ndarray:
+    def _ctc_reduction(self, agi: np.ndarray, start: np.ndarray) -> np.ndarray:
         """Statutory $50 per $1,000 (or fraction) of income above a threshold."""
-        start = np.where(married == 1, start_married, start_single)
         excess = np.maximum(0, agi - start)
         return np.ceil(excess / 1000) * self.ctc_phaseout_rate * 1000
 
@@ -573,7 +647,7 @@ class MicroTaxCalculator:
         if self.monthly_child_credit is not None:
             return self.monthly_child_credit.paid_in_the_year(df)
         agi = df['agi'].values
-        married = df['married'].values
+        status = self.filing_status(df)
         under_6, older = self.ctc_qualifying_children(df)
 
         gross = under_6 * self.ctc_amount_under_6 + older * self.ctc_amount
@@ -583,23 +657,11 @@ class MicroTaxCalculator:
 
         bonus_after = np.maximum(
             0,
-            bonus
-            - self._ctc_reduction(
-                agi,
-                married,
-                self.ctc_phaseout_start_low_single,
-                self.ctc_phaseout_start_low_married,
-            ),
+            bonus - self._ctc_reduction(agi, self._by_status(status, 'ctc_phaseout_start_low')),
         )
         protected_after = np.maximum(
             0,
-            protected
-            - self._ctc_reduction(
-                agi,
-                married,
-                self.ctc_phaseout_start_single,
-                self.ctc_phaseout_start_married,
-            ),
+            protected - self._ctc_reduction(agi, self._by_status(status, 'ctc_phaseout_start')),
         )
         return protected_after + bonus_after
 
@@ -616,19 +678,23 @@ class MicroTaxCalculator:
         children = self.eitc_qualifying_children(df)
         agi = df['agi'].values
         married = df['married'].values
-        wages = df.get('wages', pd.Series(0, index=df.index)).values
-        age_head = df.get('age_head', pd.Series(0, index=df.index)).values
+        earned = self.earned_income(df)
 
-        # Only available to workers with earned income
-        has_earned_income = wages > 0
+        # Only available to workers with earned income, and never on the return
+        # of somebody's dependent.
+        has_earned_income = earned > 0
+        if 'claimed' in df.columns:
+            has_earned_income &= df['claimed'].to_numpy() == 0
 
-        # Childless filers face an age test; filers with a qualifying child do
-        # not. ``age_head`` is the only age on the file, so a married couple is
-        # tested on the head — the ARP-style reform this supports moves both
-        # bounds, so the approximation matters only at the boundary years.
-        childless_eligible = (age_head >= self.eitc_childless_min_age) & (
-            age_head < self.eitc_childless_max_age
-        )
+        # Childless filers face an age test, which one spouse of a couple has
+        # to meet. Filers with a qualifying child face none.
+        childless_eligible = np.zeros(len(df), dtype=bool)
+        for column in ('age_head', 'age_spouse'):
+            if column in df.columns:
+                age = df[column].to_numpy()
+                childless_eligible |= (age >= self.eitc_childless_min_age) & (
+                    age < self.eitc_childless_max_age
+                )
 
         phase_in = np.zeros(len(df))
         max_credit = np.zeros(len(df))
@@ -655,7 +721,7 @@ class MicroTaxCalculator:
         phase_out_rate[mask_3plus] = self.eitc_phaseout_rate_3plus_children
 
         # Phase-in credit = min(earned income * phase_in_rate, max_credit)
-        phasein_credit = np.minimum(wages * phase_in, max_credit)
+        phasein_credit = np.minimum(earned * phase_in, max_credit)
 
         # Phase-out start threshold
         phaseout_start = np.where(
@@ -700,26 +766,19 @@ class MicroTaxCalculator:
         payment phased from full to nothing across $75,000-$80,000 (single)
         and $150,000-$160,000 (joint) - a cliff steep enough that a rate
         per $1,000 of the kind the CTC uses misstates it, which is why this
-        is a band rather than a rate. Head-of-household's own
-        $112,500-$120,000 band is not represented: the microdata has no
-        filing status beyond married/not.
+        is a band rather than a rate. A dependent counts on the family's return
+        and gets nothing on their own.
         """
         if not self.rebate_per_person:
             return np.zeros(len(df))
         agi = df['agi'].values
-        married = df['married'].values
-        start = np.where(
-            married == 1,
-            self.rebate_phaseout_start_married,
-            self.rebate_phaseout_start_single,
-        )
-        end = np.where(
-            married == 1,
-            self.rebate_phaseout_end_married,
-            self.rebate_phaseout_end_single,
-        )
+        status = self.filing_status(df)
+        start = self._by_status(status, 'rebate_phaseout_start')
+        end = self._by_status(status, 'rebate_phaseout_end')
         width = np.maximum(end - start, 1.0)
         remaining = np.clip((end - agi) / width, 0.0, 1.0)
+        if 'claimed' in df.columns:
+            remaining = remaining * (df['claimed'].to_numpy() == 0)
         return self.rebate_per_person * self.household_persons(df) * remaining
 
     def _calculate_amt(self, df: pd.DataFrame) -> np.ndarray:
@@ -739,7 +798,7 @@ class MicroTaxCalculator:
         cell-calibrated microdata, zeroing their SALT-cap benefit.
         """
         agi = df['agi'].values.astype(float)
-        married = df['married'].values == 1
+        status = self.filing_status(df)
 
         amti = np.maximum(0.0, agi)
         if 'itemized_after_salt_cap' in df.columns:
@@ -752,10 +811,8 @@ class MicroTaxCalculator:
             allowed = np.maximum(0.0, df['itemized_after_salt_cap'].values - salt)
             amti = np.maximum(0.0, agi - np.where(itemizing, allowed, 0.0))
 
-        exemption = np.where(married, self.amt_exemption_married, self.amt_exemption_single)
-        phaseout_start = np.where(
-            married, self.amt_phaseout_threshold_married, self.amt_phaseout_threshold_single
-        )
+        exemption = self._by_status(status, 'amt_exemption')
+        phaseout_start = self._by_status(status, 'amt_phaseout_threshold')
         exemption = np.maximum(
             0.0, exemption - self.amt_phaseout_rate * np.maximum(0.0, amti - phaseout_start)
         )
@@ -769,7 +826,7 @@ class MicroTaxCalculator:
 
         pref = np.minimum(self.preferential_income(df), base)
         ordinary = base - pref
-        with_pref_rates = flat(ordinary) + self._ltcg_tax(ordinary, pref, married)
+        with_pref_rates = flat(ordinary) + self._ltcg_tax(ordinary, pref, status)
         return np.asarray(np.minimum(flat(base), with_pref_rates))
 
     def _calculate_niit(self, df: pd.DataFrame) -> np.ndarray:
@@ -835,7 +892,8 @@ class MicroTaxCalculator:
                 - 'ctc_protected_amount': per-child amount exempt from the
                   lower phase-out (the ARP's two-tier design)
                 - 'ctc_phaseout_start_single' / '_married': high-tier starts
-                - 'ctc_phaseout_start_low_single' / '_married': low-tier starts
+                - 'ctc_phaseout_start_low_single' / '_married' / '_head': low-tier
+                  starts (a head of household takes the single one if it has none)
                 - 'ctc_fully_refundable': ARP-style full refundability
                 - 'actc_max_per_child' / 'actc_earned_threshold' /
                   'actc_phasein_rate': the partial-refundability schedule
@@ -845,12 +903,12 @@ class MicroTaxCalculator:
                 - 'eitc_childless_min_age' / '_max_age': the age test
                 - 'rebate_per_person': per-person recovery rebate
                 - 'rebate_phaseout_start_single' / '_end_single' and the
-                  married pair: the band the rebate phases out across
+                  married and head pairs: the band the rebate phases out across
                 - 'salt_cap': new SALT cap (None = uncapped; a ``SaltCapYear``
                   for a limit that shrinks with income)
                 - 'ordinary_schedule': a whole ordinary rate schedule,
-                  ``{'single': floors, 'married': floors, 'rates': rates}``
-                - 'std_deductions': the standard deduction, (single, married)
+                  ``{'single': floors, 'married': floors, 'head': floors, 'rates': rates}``
+                - 'std_deductions': the standard deduction, (single, married, head)
                 - 'std_deduction_bonus': additional std deduction
                 - 'new_top_rate': override top marginal rate
                 - 'income_rate_change': rate change above income_rate_change_threshold
@@ -879,6 +937,7 @@ class MicroTaxCalculator:
         original_brackets_single = self.brackets_single.copy()
         original_rates_single = self.rates_single.copy()
         original_brackets_mfj = self.brackets_mfj.copy()
+        original_brackets_head = self.brackets_head.copy()
         original_rates_mfj = self.rates_mfj.copy()
         original_scalars = {
             name: getattr(self, name) for name in self._REFORMABLE_SCALARS
@@ -906,6 +965,7 @@ class MicroTaxCalculator:
                 schedule = reforms['ordinary_schedule']
                 self.brackets_single = list(schedule['single'])
                 self.brackets_mfj = list(schedule['married'])
+                self.brackets_head = list(schedule['head'])
                 self.rates_single = list(schedule['rates'])
                 self.rates_mfj = list(schedule['rates'])
 
@@ -924,12 +984,15 @@ class MicroTaxCalculator:
                 'rebate_phaseout_end_single',
                 'rebate_phaseout_start_married',
                 'rebate_phaseout_end_married',
+                'rebate_phaseout_start_head',
+                'rebate_phaseout_end_head',
                 'ctc_amount_under_6',
                 'ctc_protected_amount',
                 'ctc_phaseout_start_single',
                 'ctc_phaseout_start_married',
                 'ctc_phaseout_start_low_single',
                 'ctc_phaseout_start_low_married',
+                'ctc_phaseout_start_low_head',
                 'actc_max_per_child',
                 'actc_earned_threshold',
                 'actc_phasein_rate',
@@ -938,6 +1001,12 @@ class MicroTaxCalculator:
             ):
                 if key in reforms:
                     setattr(self, key, float(reforms[key]))
+            if 'ctc_phaseout_start_low_head' not in reforms:
+                # Every parent without a spouse is a head of household, so a credit that
+                # names one amount for the unmarried means theirs.
+                self.ctc_phaseout_start_low_head = float(
+                    reforms.get('ctc_phaseout_start_low_single', self.ctc_phaseout_start_low_head)
+                )
 
             if 'ctc_qualifying_age' in reforms:
                 self.ctc_qualifying_age = int(reforms['ctc_qualifying_age'])
@@ -952,11 +1021,16 @@ class MicroTaxCalculator:
 
             # Apply standard deduction bonus
             if 'std_deductions' in reforms:
-                self.std_deduction_single, self.std_deduction_married = reforms['std_deductions']
+                (
+                    self.std_deduction_single,
+                    self.std_deduction_married,
+                    self.std_deduction_head,
+                ) = reforms['std_deductions']
             if 'std_deduction_bonus' in reforms:
                 bonus = reforms['std_deduction_bonus']
                 self.std_deduction_single += bonus
                 self.std_deduction_married += bonus
+                self.std_deduction_head += bonus
 
             # Apply EITC expansion (a multiplier on every child count).
             if 'eitc_expansion' in reforms:
@@ -1063,6 +1137,7 @@ class MicroTaxCalculator:
             self.brackets_single = original_brackets_single
             self.rates_single = original_rates_single
             self.brackets_mfj = original_brackets_mfj
+            self.brackets_head = original_brackets_head
             self.rates_mfj = original_rates_mfj
             for name, value in original_scalars.items():
                 setattr(self, name, value)

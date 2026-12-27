@@ -123,6 +123,7 @@ def expired_rate_schedule() -> dict[str, list[float]]:
     return {
         "single": floors("single"),
         "married": floors("joint"),
+        "head": floors("head_of_household"),
         "rates": [cbo.ordinary_rate(_EXPIRED_RATES_VINTAGE, i, _EXPIRED_RATES_YEAR) for i in indices],
     }
 
@@ -250,9 +251,14 @@ def todays_law_on_file_incomes(year: int) -> dict[str, Any]:
         "ordinary_schedule": {
             "single": floors("single"),
             "married": floors("joint"),
+            "head": floors("head_of_household"),
             "rates": [cbo.ordinary_rate(edition, i, year) for i in indices],
         },
-        "std_deductions": (amount("tp_std_deduction_single"), amount("tp_std_deduction_mfj")),
+        "std_deductions": (
+            amount("tp_std_deduction_single"),
+            amount("tp_std_deduction_mfj"),
+            amount("tp_std_deduction_hoh"),
+        ),
         "ctc_amount": amount("tp_ctc_per_child"),
         "actc_max_per_child": amount("tp_ctc_max_refundable"),
         "actc_earned_threshold": amount("tp_ctc_refund_threshold"),
@@ -334,7 +340,9 @@ def _keep_your_pay_law(year: int) -> MicrosimLaw:
                 **law["ordinary_schedule"],
                 "rates": list(bill.DEDUCTION_AND_RATES.rates or ()),
             },
-            "std_deductions": (float(larger["single"]), float(larger["joint"])),
+            "std_deductions": tuple(
+                float(larger[status]) for status in ("single", "joint", "head_of_household")
+            ),
             "ctc_fully_refundable": True,
             "monthly_child_credit": monthly._replace(**in_file_dollars),
         },
