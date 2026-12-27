@@ -13,6 +13,7 @@ const EXPECTED_MODULE_ORDER = [
   "surtax",
   "corporate",
   "bonus_depreciation",
+  "buyback_tax",
   "foreign_income",
   "estate",
   "payroll",

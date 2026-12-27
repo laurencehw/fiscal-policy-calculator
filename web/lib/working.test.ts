@@ -330,3 +330,18 @@ test("a tariff's response is shown in its two parts, which add up to it", () => 
     assert.match(steps.find((step) => step.id === "static")!.note, /^The duty at the tariff's rates/);
   }
 });
+
+test("the response to a buyback tax is shown in its three parts, which add up to it", () => {
+  const derivation = preset("stock-buyback-tax-4pct")!.derivation!;
+  const behavior = derivation.behavior!;
+  assert.ok(behavior.kind === "buybacks");
+  const parts = behavior.lost_to_fewer_buybacks + behavior.lost_in_other_taxes - behavior.from_dividends;
+  assert.ok(Math.abs(parts - derivation.totals.behavioral_offset) < 0.01);
+
+  const steps = workingSteps(derivation, paramsById);
+  const response = steps.find((step) => step.id === "behavior")!;
+  assert.equal(response.broken_down, true);
+  assert.equal(response.note.match(/ \$[\d,.]+B/g)?.length, 3, response.note);
+  assert.ok(response.parameterIds.includes("buyback_fewer_per_point"));
+  assert.match(steps.find((step) => step.id === "static")!.note, /^CBO projects what today's 1% tax brings in\./);
+});

@@ -45,8 +45,8 @@ from .scenarios import (
 )
 from .specialized import (
     validate_all_amt,
-    validate_all_capital_gains,
     validate_all_buyback_tax,
+    validate_all_capital_gains,
     validate_all_climate,
     validate_all_corporate,
     validate_all_credits,

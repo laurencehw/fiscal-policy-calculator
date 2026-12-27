@@ -431,7 +431,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "finds that today's 1% lowered them by 5% to 10%. I take 7.5% and give each further "
         "point the same effect, so at 4% companies would buy back 21% less than they do now. "
         "That every point works like the first, and that the effect lasts, are assumptions. "
-        "At 5% a point the score would be -$160B, and at 10% a point -$131B.",
+        "At 5% a point the score would be -$160B, and at 10% a point -$130B.",
         "The Joint Committee seems to expect a much stronger reaction, though it does not say "
         "so. Its figure for three more points comes to $7.9B a year. In 2022 it expected the "
         "first point alone to bring $8.6B a year. For my method to give its $79B, companies "

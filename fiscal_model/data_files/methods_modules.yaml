@@ -268,6 +268,55 @@ modules:
       - fiscal_model/data_files/business_investment/investment_by_type.csv
       - fiscal_model/data_files/business_investment/rules_by_type.csv
 
+  - id: buyback_tax
+    title: The tax on stock buybacks
+    summary: >-
+      A company listed on a stock exchange pays a small tax on what it spends to
+      buy back its own shares. CBO projects what the tax brings in, and that tells
+      me how much companies spend. A higher rate applies to the buybacks that are
+      left after companies react to it. The size of that reaction comes from a
+      study of today's tax, and every further point works like the first. Part of
+      the money goes into dividends, which bring more income tax than buybacks do.
+      As CBO and the Joint Committee on Taxation do for every excise tax, I take
+      off what the tax costs in income and payroll taxes.
+    equations:
+      - text: "owed = (new_rate - rate_today) * taxed"
+        where: >-
+          taxed is what companies buy back in the calendar year before, which is
+          CBO's projection of the tax divided by today's rate.
+        source_symbol: taxed_buybacks
+      - text: "left = (1 - fewer_buybacks_per_point) ^ points"
+        where: >-
+          points is the change in the rate in percentage points, and left is the
+          share of those buybacks that companies still make.
+        source_symbol: fewer_buybacks_per_point
+      - text: "revenue = (new_rate * left - rate_today) * taxed * (1 - offset_rate) + tax_gap * added_dividends"
+        where: >-
+          offset_rate is the yearly share that comes off income and payroll taxes,
+          tax_gap is the income tax on a dollar of dividends less that on a dollar
+          of buybacks, and added_dividends are what companies pay on top of today's
+          dividends.
+        source_symbol: offset_rate
+    source_file: fiscal_model/buyback_tax.py
+    parameter_modules: [buyback_tax]
+    validation_classes: []
+    worked_example: stock-buyback-tax-4pct
+    shortcuts:
+      - >-
+        How far companies would cut their buybacks decides most of the score, and
+        published estimates of the same rate are far apart. That every point works
+        like the first, and that the reaction lasts, are my assumptions.
+      - >-
+        I leave out buybacks that companies would move ahead of the start, and
+        count no tax on the money that stays in them.
+      - >-
+        I treat every company as if its tax year were the calendar year, so the
+        first year of a change comes out a little too large.
+    drawn_from:
+      - fiscal_model/buyback_tax.py
+      - fiscal_model/tariff_model.py
+      - fiscal_model/data_files/trade/income_payroll_offset_path.csv
+
   - id: foreign_income
     title: Foreign income of American companies
     summary: >-

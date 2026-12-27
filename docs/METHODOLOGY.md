@@ -525,7 +525,7 @@ contract said nothing about any reform that class could express — and
 `test_no_whole_class_is_exempt_from_the_contract` fails if any class ever has
 all its cases exempted again. At that merge the audit read **14 correct, 1 convention, 1
 zero**, against 13/1/1 at the branch point and 6 correct against 7 defects at
-PR #119's. It now covers 23 cases and reads 15 correct, 1 convention and 7 zero
+PR #119's. It now covers 24 cases and reads 16 correct, 1 convention and 7 zero
 (`python scripts/audit_offset_signs.py`). The seven zeros add no response of their own: money
 for the IRS, the employer health limit, the monthly child credit, the limit on what people
 owe, the SALT cap, the write-off of equipment and the 2017-law extension. A bill that cuts one tax and raises another, such as
@@ -1603,6 +1603,66 @@ every score would close the gap. It would also set an amount to reach a score, s
 Purchases that businesses would move into 2026 to come before the end. State income taxes that
 follow the federal rule. And no "Who pays" table is shown, because no published split was found
 that covers corporations and other businesses together.
+
+### A Higher Tax on Stock Buybacks
+
+Since 2023 a company listed on a stock exchange pays 1% of what it spends on buying back its
+own shares, less the shares that it issues in the same year. `fiscal_model/buyback_tax.py`
+scores another rate ([lane record](../planning/lanes/REVIEW_congress_buyback_tax.md)). Its page
+sets the rate at 4% from January 1, 2027. S. 4796, the Stock Buyback Accountability Act, has the
+same rate from the day it becomes law.
+
+- **What is taxed.** CBO projects what the 1% brings in. Divided by 1%, that is the amount of
+  buybacks that the tax reaches: $876B in 2027 and $1,045B in 2034.
+- **Timing.** A company pays with its return for the first full quarter after its tax year ends
+  ([regulation of July 3, 2024](https://www.govinfo.gov/content/pkg/FR-2024-07-03/html/2024-14426.htm)).
+  So the tax on a calendar year arrives in the next fiscal year. Every company is counted as if
+  its tax year were the calendar year.
+- **Fewer buybacks.** One study with monthly data finds that companies bought back 5% to 10%
+  less once the 1% was in force
+  ([Bargeron and others, 2024](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4981522)). The
+  calculator takes 7.5% for each point, so companies buy back 20.9% less at 4% than at 1%. Two
+  things here are assumptions: that every point works like the first, and that the effect lasts.
+- **More dividends.** Dividends rise by 1.5% for each point, which is the Tax Policy Center's
+  estimate for the 1%
+  ([Matheson and Brosy, 2021](https://www.taxpolicycenter.org/taxvox/1-buyback-tax-could-lead-higher-dividend-payouts)).
+  Companies pay 77 cents of dividends for each dollar of buybacks that the tax reaches, and a
+  dollar of dividends brings 7.2 cents more income tax than a dollar of buybacks
+  ([Brosy and Rosenthal, 2024](https://www.taxpolicycenter.org/sites/default/files/publication/165800/what_is_the_us_tax_advantage_of_stock_buybacks_over_dividends.pdf)).
+  The rest of the money stays in the companies, and no tax on it is counted.
+- **Other taxes.** CBO and the Joint Committee on Taxation count a change in an excise tax after
+  what it takes from income and payroll taxes. The yearly percentages are the ones under the
+  tariff pages, 24.7% in 2028 and 24.1% in 2035. The case for this step is weaker here than for a
+  tax on goods, because companies cannot deduct the tax and pay it out of profits that have been
+  taxed already.
+- **What is left out.** The bill also stops companies from subtracting the shares that they give
+  to top executives and to others who are paid over $1 million a year. No figure for those shares
+  was found. Buybacks that companies would move ahead of the start are left out as well.
+
+**The score.** A rate of 4% raises $144.7B over FY2026–2035. The added three points on the
+buybacks that CBO projects come to $225.0B. Fewer buybacks take off $62.6B, and lower income and
+payroll taxes $39.5B. The tax on added dividends brings $21.7B. The first full year is 2028, with
+$16.5B. A response of 5% a point would give $159.6B and one of 10% a point $130.5B. Without the
+step for other taxes the score would be $184.2B. With economic feedback it raises $163.3B: $25.6B
+less interest on the debt, less $7.0B of revenue from weaker demand.
+
+**The check.** The comparison `jct2024_buyback_tax_4pct` runs the proposal in the President's
+budget for fiscal year 2025, 4% on buybacks after December 31, 2023, over FY2025–2034. The
+calculator gives $170.3B. The Joint Committee had $79B, which the
+[Committee for a Responsible Federal Budget](https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf)
+prints on page 32. No table of the Joint Committee's own was found. So the calculator is 115.6%
+above it. That budget also taxed more of the buybacks of foreign companies, which the calculator
+does not price.
+
+Other published figures for the same proposal and years are $166.0B from the
+[Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025-Table.pdf),
+$129B from [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2024-05-22-president-bidens-fy2025-budget-proposal/)
+and $78.9B from [Tax Foundation](https://taxfoundation.org/research/all/federal/biden-budget-2025-tax-proposals/).
+In January 2025 Penn Wharton had
+[$246.4B](https://budgetmodel.wharton.upenn.edu/estimates/2025-01-13-raise-the-excise-tax-rate-on-stock-repurchases/doc.pdf)
+for FY2026–2035. The size of the response decides most of the difference. For this method to give
+the Joint Committee's figure, companies would have to buy back 54% less at 4% than they do now,
+where the calculator has 20.9%.
 
 ---
 
@@ -3507,17 +3567,18 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**61 policies, mean absolute error 25.4%, median 20.6%; 24 of 61 within 15%, 34 of
-61 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 63 at 37.2%). Two of the 61 rows have a figure no document prints, and the other 59
-read 25.4%. Six rows for proposals before Congress joined that day. The Budget Lab at Yale's
+**62 policies, mean absolute error 26.8%, median 21.7%; 24 of 62 within 15%, 34 of
+62 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 64 at 38.4%). Two of the 62 rows have a figure no document prints, and the other 60
+read 26.9%. Seven rows for proposals before Congress joined that day. The Budget Lab at Yale's
 surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
 Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
 Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
 over the Tax Policy Center's, was the fourth, and the Keep Your Pay Act, 8.9% under Tax
 Foundation's, the fifth. The sixth checks the page on bonus depreciation: the 2025 law's
-write-off of equipment, 34.4% over the Joint Committee's score. The tier read 28.7% over 50
-until the tariffs were
+write-off of equipment, 34.4% over the Joint Committee's score. The seventh is a 4% tax on stock
+buybacks, 115.6% over that committee's figure. It is the largest gap in the tier, and by itself it
+took the average from 25.4% to 26.8%. The tier read 28.7% over 50 until the tariffs were
 scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
@@ -3538,7 +3599,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 74 at 25.2%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 75 at 26.5%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

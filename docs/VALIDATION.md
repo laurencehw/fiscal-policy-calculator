@@ -20,11 +20,11 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 61 | 25.4% | 20.6% | 24 | 34 |
+| Real-policy checks (`reconstruction`) | 62 | 26.8% | 21.7% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 63. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.2% over 74.
-- **Published figures.** 122 of 130 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.4% (59 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.4% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 75.
+- **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.9% (60 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
@@ -769,20 +769,22 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (83) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (84) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
 | `line_item` | 4 | **9** | 19 | 30 | 36 | **68** | The row was found and it says what the target says (within 1.5%). |
-| `line_item_differs` | — | **15** | 13 | 7 | 8 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
+| `line_item_differs` | — | **15** | 13 | 7 | 8 | **9** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-27, when eleven rows arrived, each with a printed figure. Five are on
+The live column is 2026-12-27, when twelve rows arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
 on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
 Working Americans' Tax Cut Act, with Tax Foundation's. Two more are the American Family Act's
 child credit, with the Tax Policy Center's, and the Keep Your Pay Act, with Tax Foundation's. The
-last is the 2025 law's write-off of equipment, with the Joint Committee on Taxation's. The
+last two have figures from the Joint Committee on Taxation: the 2025 law's write-off of equipment,
+and the 4% tax on stock buybacks in the President's 2025 budget. That one is `line_item_differs`,
+because the budget's proposal also taxed more of the buybacks of foreign companies. The
 day before, two rows on drug prices arrived,
 each with a figure that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
 rows on IRS money moved onto figures that documents print, and a third IRS row and the row
@@ -791,7 +793,7 @@ for repealing the SALT cap on today's law arrived with one. The day before that,
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 112 / 9 / 5 / 2 / 0.
+labels read 112 / 10 / 5 / 2 / 0.
 
 The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
 because every row counted unless its figure was the calculator's own. A row now counts only when its
@@ -1701,8 +1703,17 @@ extension adds nothing.
 | 21% to 28%, Treasury's 2021 budget | -$858B | -$955B | 11.4% | Acceptable | Treasury FY2022 Green Book p. 104 |
 | 21% to 15%, 2024 estimates | [+$595B, +$673B] | +$929B | 38.0% | Poor | PWBM Table 1 / Tax Foundation Table 2 (via CRFB) |
 | **The 2025 law's write-off of equipment** | **+$363B** | **+$487B** | **34.4%** | **Poor** | JCT, JCX-35-25, FY2025-2034 |
+| **4% tax on stock buybacks, 2025 budget** | **-$79B** | **-$170B** | **115.6%** | **Poor** | JCT, printed by CRFB (October 2024), p. 32, FY2025-2034, `line_item_differs` (**scope**) |
 
-**The last row checks the page on an end to 100% bonus depreciation**, for which no published
+**The last row checks the page on a 4% tax on stock buybacks**
+([`planning/lanes/REVIEW_congress_buyback_tax.md`](../planning/lanes/REVIEW_congress_buyback_tax.md)),
+and its gap is the largest of all the comparisons that count. It runs the proposal in the
+President's budget for fiscal year 2025, on that budget's years. Other published figures for it are
+$166B from the Treasury, $129B from Penn Wharton and $79B from Tax Foundation. How far companies
+would cut their buybacks decides most of the difference: the calculator has 21%, and it would take
+54% to give the Joint Committee's figure.
+
+**The row above it checks the page on an end to 100% bonus depreciation**, for which no published
 score was found ([`planning/lanes/REVIEW_congress_bonus_depreciation.md`](../planning/lanes/REVIEW_congress_bonus_depreciation.md)).
 It runs the page's calculation on the write-off in the 2025 law. The value of a deduction comes
 from the Joint Committee's yearly lists of tax breaks. After the law those rise by more than the
@@ -2226,7 +2237,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 102 of the 106 tested rows are within a factor of two of the published figure |
+| Rough size | High | 102 of the 107 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |
