@@ -133,12 +133,31 @@ DEFAULT_OUT = ROOT / "site_data"
 OWN_LIST_PRICE_SOURCE = "This calculator (no published score)"
 
 
+#: How many digits of a number the export keeps, and the size below which a number is written as
+#: zero. The last few of a float's 17 digits depend on the processor and on how NumPy was built.
+#: Written out in full, they made the nightly job commit up to 26 files in which nothing had changed.
+SIGNIFICANT_DIGITS = 10
+NEAR_ZERO = 1e-9
+
+
+def _settled(value: Any) -> Any:
+    """``value`` with every float in it cut to the digits that every machine agrees on."""
+    if isinstance(value, float):
+        return 0.0 if abs(value) < NEAR_ZERO else float(f"{value:.{SIGNIFICANT_DIGITS}g}")
+    if isinstance(value, dict):
+        return {key: _settled(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_settled(item) for item in value]
+    return value
+
+
 def _write(path: Path, payload: Any, *, compact: bool = False) -> None:
     """Indented JSON, or for large files one top-level entry per line.
 
     The compact layout keeps the file small and still gives git a line per entry,
     so a diff shows which entries changed.
     """
+    payload = _settled(payload)
     path.parent.mkdir(parents=True, exist_ok=True)
     if not compact:
         text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False)

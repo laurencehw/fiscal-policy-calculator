@@ -42,6 +42,23 @@ def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def test_the_export_keeps_the_digits_every_machine_agrees_on():
+    settled = export_static._settled
+    # The same sum on two machines, and a zero that one of them just missed.
+    assert settled({"a": [0.1 + 0.2, -3.1e-18]}) == settled({"a": [0.3, 0.0]})
+    # Ten digits are far more than a page prints, and nothing but a float changes.
+    assert settled(-1542.8371234567891) == -1542.837123
+    assert settled((1.5, 2, True, None, "0.10")) == [1.5, 2, True, None, "0.10"]
+
+
+def test_every_committed_file_went_through_the_rounding():
+    """Except the snapshots, which are never written again."""
+    files = [p for p in (ROOT / "site_data").rglob("*.json") if "snapshots" not in p.parts]
+    assert len(files) > 100
+    loose = [p.name for p in files if export_static._settled(_read(p)) != _read(p)]
+    assert not loose, f"written with every digit; run scripts/export_static.py: {loose[:5]}"
+
+
 def test_every_preset_equals_the_api_in_both_modes(exported: Path, client: TestClient):
     presets = client.get("/presets").json()["presets"]
     index = _read(exported / "presets" / "index.json")["presets"]
@@ -53,13 +70,12 @@ def test_every_preset_equals_the_api_in_both_modes(exported: Path, client: TestC
                 "/score/preset", json={"preset_name": preset["id"], "dynamic": dynamic}
             )
             assert response.status_code == 200, (preset["id"], response.text)
-            assert data[mode] == response.json(), (preset["id"], mode)
+            assert data[mode] == export_static._settled(response.json()), (preset["id"], mode)
 
 
 def test_the_scorecard_and_schema_equal_the_api(exported: Path, client: TestClient):
-    assert _read(exported / "validation" / "scorecard.json") == client.get(
-        "/validation/scorecard"
-    ).json()
+    scorecard = client.get("/validation/scorecard").json()
+    assert _read(exported / "validation" / "scorecard.json") == export_static._settled(scorecard)
     schema = _read(exported / "schema" / "score-result.v1.json")
     assert schema == api_module.ScorePolicyResponse.model_json_schema()
 
@@ -324,7 +340,7 @@ def test_the_social_security_export_is_the_ledger(exported: Path):
     for check in data["checks"]:
         expected = tf.project(check["provision_ids"])
         assert check["depletion_year"] == expected.depletion_year
-        assert check["change_in_actuarial_balance"] == expected.change_in_actuarial_balance
+        assert check["change_in_actuarial_balance"] == pytest.approx(expected.change_in_actuarial_balance)
 
 
 def test_the_views_export_agrees_with_the_scores(exported: Path):

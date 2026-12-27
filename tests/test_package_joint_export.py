@@ -68,8 +68,8 @@ def test_measured_share_is_reproduced_exactly(shipped):
     )
     m = pi.measured_interaction_share(pair["a"], pair["b"])
     assert m is not None
-    # Exact on one machine; the last binary digit differs across Python/numpy builds (3.10 CI).
-    assert pair["share"] == pytest.approx(m.share, rel=1e-12, abs=0)
+    # The export keeps ten digits (``scripts/export_static.py``).
+    assert pair["share"] == pytest.approx(m.share, rel=1e-9, abs=0)
     assert pair["reference"] == m.reference == "top-rate-39-6"
     assert round(m.share * 100, 2) == -16.35
 
