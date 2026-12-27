@@ -110,14 +110,15 @@ export function queryFromView(view: ExploreView): string {
   return qs ? `?${qs}` : "";
 }
 
+/** True when the text holds every word of the query, in any order and in capitals or not. An empty query matches. */
+export function hasEveryWord(text: string, query: string): boolean {
+  const within = text.toLowerCase();
+  return query.toLowerCase().split(/\s+/).every((word) => within.includes(word));
+}
+
 /** Rows whose name or topic contains every word of the query, case-insensitively. */
 export function filterRows(rows: ExploreRow[], query: string): ExploreRow[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return rows;
-  return rows.filter((row) => {
-    const text = `${row.name} ${row.area}`.toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  return rows.filter((row) => hasEveryWord(`${row.name} ${row.area}`, query));
 }
 
 /**

@@ -5,7 +5,7 @@ import { buildCatalog, packageJoint, preset, valuesArchetypes } from "./data";
 import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
 import { estimateIdentity } from "./identity";
 import { packageBrief } from "./packageBrief";
-import { basisName, defaultBasis, estimateNotes, oldConventionDiffers, onPackageBaseline, packageEstimate, parseBasis, type Basis } from "./packageEstimate";
+import { basisName, basisWords, coverageWords, defaultBasis, estimateNotes, oldConventionDiffers, onPackageBaseline, packageEstimate, parseBasis, totalKind, type Basis } from "./packageEstimate";
 import { packageCsv, packageSvg } from "./packageExport";
 
 const rows = buildCatalog();
@@ -33,6 +33,27 @@ function est(ids: string[], basis: Basis | null = null, catalog = rows) {
     snapshot: "test",
   });
 }
+
+test("the words over the total name whose figures it adds up and how many it covers", () => {
+  const mixed = est(["corporate-28pct", "medicare-part-b-premiums"]);
+  assert.equal(`${basisWords(mixed)} · ${coverageWords(mixed)}`, "Calculator · conventional · FY2026-2035 · 1 of 2 scored");
+  const list = est(["corporate-28pct", "medicare-part-b-premiums"], "list");
+  assert.equal(`${basisWords(list)} · ${coverageWords(list)}`, "Published estimates · each for its own years · 2 of 2 priced");
+});
+
+test("a package of archived policies alone adds nothing or has no total, and neither is a figure", () => {
+  const archived = (kind: string | undefined) => rows.find((r) => r.status?.pre_2025_law && r.status.current_law?.kind === kind)!.build_id;
+  assert.equal(totalKind(est(["corporate-28pct"])), "figures");
+  assert.equal(totalKind(est([archived("already_law")])), "nothing");
+  assert.equal(totalKind(est([archived("already_law"), "corporate-28pct"])), "figures");
+  const unscored = rows.filter((r) => est([r.build_id]).coverage.of > 0 && !est([r.build_id]).counted.length);
+  assert.ok(unscored.length > 0);
+  for (const r of unscored) assert.equal(totalKind(est([r.build_id])), "none", r.build_id);
+  // One that is already law and one without a score: $0, and a subtotal.
+  const mixed = est([archived("already_law"), unscored[0].build_id]);
+  assert.equal(totalKind(mixed), "nothing");
+  assert.equal(mixed.subtotal, true);
+});
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 

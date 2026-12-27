@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
+import { FigureBar } from "@/components/FigureBar";
 import { ILLUSTRATIVE_CHIP_NOTE, areaNote, areaTitle } from "@/lib/areas";
 import { MAX_COMPARE, compareHref, toggleId } from "@/lib/compare";
 import {
@@ -35,20 +36,6 @@ const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
   calibrated: `Only rows ${FIGURE_TIERS.fitted.name.toLowerCase()}.`,
   none: "Only those with no published score.",
 };
-
-/** One bar on the shared scale. `to` is the far end of a published range, drawn fainter beyond the near one. */
-function Bar({ value, to, scale, published }: { value: number; to?: number; scale: number; published?: boolean }) {
-  const width = `${Math.max(1, (Math.abs(value) / scale) * 100)}%`;
-  const tone = published ? "published" : value > 0 ? "adds" : "reduces";
-  return (
-    <span className="bartrack" aria-hidden="true">
-      {to === undefined ? null : (
-        <span className={`bar ${tone} beyond`} style={{ width: `${((Math.abs(to) - Math.abs(value)) / scale) * 100}%` }} />
-      )}
-      <span className={`bar ${tone}`} style={{ width }} />
-    </span>
-  );
-}
 
 /** Explore's list: a filter box, a benchmark filter, a sort toggle, and one bar per figure on a shared scale. */
 export function ExploreList({
@@ -161,7 +148,11 @@ export function ExploreList({
           group.area ? (
             <li key={group.area} className="exploresection">
               <h2>{areaTitle(group.area)}</h2>
-              {areaNote(group.area) ? <p className="note">{areaNote(group.area)}</p> : null}
+            </li>
+          ) : null,
+          group.area && areaNote(group.area) ? (
+            <li key={`${group.area} note`} className="explorenote">
+              <p className="note">{areaNote(group.area)}</p>
             </li>
           ) : null,
           ...group.rows.map((row) => (
@@ -204,7 +195,7 @@ export function ExploreList({
                       <span className="sr-only">Calculator: </span>
                       {money(row.conventional)}
                     </span>
-                    <Bar value={row.conventional} scale={scale} />
+                    <FigureBar value={row.conventional} scale={scale} />
                   </>
                 )}
               </span>
@@ -217,7 +208,7 @@ export function ExploreList({
                       <span className="sr-only">Published: </span>
                       {publishedText(row.published, row.publishedRange)}
                     </span>
-                    <Bar value={row.published} to={row.publishedRange?.[1]} scale={scale} published />
+                    <FigureBar value={row.published} to={row.publishedRange?.[1]} scale={scale} published />
                   </>
                 )}
               </span>

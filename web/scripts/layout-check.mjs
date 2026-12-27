@@ -250,7 +250,58 @@ async function checkPage(browser, route, viewport) {
     if (!fold.chart) problems.push("home: no chart above the fold");
     if (!fold.figure) problems.push("home: no scored figure above the fold");
   }
+  // Two bars are compared by eye, so in a list every track is as long as the next one.
+  const tracks = await page.evaluate(() => {
+    const widths = [...document.querySelectorAll("main .bartrack")].map((el) => el.getBoundingClientRect().width).filter((width) => width > 0);
+    return widths.length ? Math.max(...widths) - Math.min(...widths) : 0;
+  });
+  if (tracks > 1) problems.push(`the bars in the list don't share a scale (their tracks differ by ${Math.round(tracks)}px)`);
+  if (route === "/build") {
+    // The list, and the box that searches it, start on the first screen.
+    const first = await page.evaluate(() => {
+      const bottom = Math.min(window.innerHeight, document.querySelector(".builder .summary")?.getBoundingClientRect().top || Infinity);
+      const inside = (edge) => (el) => el.getBoundingClientRect().bottom <= edge;
+      return {
+        search: [...document.querySelectorAll('.exploretools input[type="search"]')].some(inside(bottom)),
+        policies: [...document.querySelectorAll(".buildrow")].filter(inside(window.innerHeight)).length,
+      };
+    });
+    if ((viewport.name === "phone" && !first.search) || (viewport.name === "desktop" && first.policies < 3)) {
+      problems.push(`Build's list starts too low (${first.policies} policies on the first screen)`);
+    }
+    // A search keeps what is ticked, it still looks among the archived policies, which are folded, and a policy
+    // can be taken out from the panel.
+    const search = page.locator('.exploretools input[type="search"]');
+    const takeOut = page.locator(".summarylist .takeout").first();
+    if (await search.isVisible()) {
+      const policies = page.locator(".buildrow");
+      const all = await policies.count();
+      await search.fill("corporate 28%");
+      await policies.locator("input").first().check();
+      const found = await policies.count();
+      await search.fill("pillar two");
+      const archived = await policies.count();
+      await search.fill("");
+      const ticked = await page.locator(".buildrow input:checked").count();
+      if (found < 1 || found >= all || archived !== 1 || ticked !== 1 || (await policies.count()) !== all) {
+        problems.push(`Build's search: ${found} of ${all} policies found, ${archived} archived, ${ticked} ticked after it is cleared`);
+      }
+      const sheet = page.locator(".sheettoggle");
+      if (await sheet.isVisible()) await sheet.click();
+      if (await takeOut.isVisible()) await takeOut.click();
+      if (await page.locator(".buildrow input:checked").count()) problems.push("Build's panel does not take a policy out");
+    } else {
+      problems.push("Build's list has no search box");
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   if (route.startsWith("/build?")) {
+    // The total is on the first screen, whatever stands above the list.
+    const opened = await page.evaluate(() => {
+      const box = document.querySelector(".summarytotal .big")?.getBoundingClientRect();
+      return !!box && box.top >= 0 && box.bottom <= window.innerHeight;
+    });
+    if (!opened) problems.push("package total is not on the first screen");
     const summary = await page.evaluate(() => {
       const block = document.querySelector(".summarytotal");
       // A package whose two totals point opposite ways opens with a warning in the same style,
