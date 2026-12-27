@@ -244,3 +244,36 @@ the cost, the larger amount under 6 is $152.0B, and the month of birth is $79.3B
 less on average, and in 2035 it is 3.5 million (10%) and $812. Half of them have an
 income above $290,000 in 2026. The bill leaves them $2,000 a child, and today's credit
 is $2,200 and rises.
+
+## 11. The outside score, opened after §10 was committed
+
+**The Tax Policy Center: +$1,353.5B over FY2026–2035.** The figure and its ten years
+are in Table 1 of a brief by Margot Crandall-Hollick and Elaine Maag ([Urban Institute,
+December 17, 2026](https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf)),
+from the center's tables T26-0029 and T26-0031. The center first rounded it to $1.4
+trillion [on June 1](https://taxpolicycenter.org/taxvox/american-family-act-would-mark-significant-investment-low-and-moderate-income-families).
+
+| $B | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | Total |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Tax Policy Center | 133.9 | 127.7 | 133.1 | 135.3 | 135.1 | 134.9 | 138.3 | 135.6 | 139.9 | 139.7 | 1,353.5 |
+| Calculator, §10 | 142.4 | 142.0 | 147.8 | 140.9 | 146.7 | 148.3 | 153.9 | 147.4 | 152.7 | 152.8 | 1,474.8 |
+
+The calculator is **9.0% over**. The terms are close: the same bill, the same ten years
+and today's law with its $2,200 credit. The center's model is its version of March 2025,
+so its incomes and prices come from an older projection. The brief does not say what it
+assumes about families who do not claim, or how it raised the $300.
+
+**What explains the gap.** Today's credit does, for the most part. Over the ten years the
+file has $1,260.7B of it and CBO projects $1,345.2B. With CBO's amount the calculator
+would give $1,390.3B, which is 2.7% over. §8 found that shortfall before this score was
+opened. I leave the method as it is, because changing it now would mean changing it after
+seeing the answer.
+
+**The other published numbers in the brief.** In 2026 the center has 75% of tax units with
+children paying less and 11% paying more, by $500 on average. The calculator has 90% and
+7%, and $279. The center counts 51.9 million units with children and the calculator 39.5
+million families with a child under 18, so the center's count includes older dependents.
+
+I looked for other scores of this bill and found none with a ten-year figure. The Budget
+Lab at Yale and the Penn Wharton Budget Model scored S. 4042, which contains the same
+credit, and those pages stay closed until that lane has its own first score.
