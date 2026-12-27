@@ -520,3 +520,54 @@ line for this write-off rises by $292.4 billion over 2026 to 2028. Its revenue e
 provision for the same three years is $187.8 billion. A calculation tied to the lists comes out near
 the lists. The Joint Committee says that the two are not the same measure and does not say why
 they are this far apart here. I can't close that gap from public documents, so the page says it.
+
+## 14. The view with economic feedback (December 27, 2026, before its first run)
+
+Without the write-off a machine costs its buyer more after tax, so businesses keep fewer of them and
+the economy makes less. The site's view with economic feedback has a channel for this
+(`supply_channel.py`), but only for a change in the corporate rate. It treats all capital as one
+stock. Here the change falls on equipment and software, which wear out fast, so the channel gets a
+second stock. With one stock it gives what it gives today, and no other page changes.
+
+**The cost of using property that qualifies.** CBO's model of taxes on capital
+([CapTax](https://github.com/US-CBO/captax)) sets the yearly return a machine has to earn, wear
+included, in proportion to *1 − A*, where *A* is what its deductions save per dollar of price, in
+today's money. This page changes nothing else in that formula. So for each tax life and each group
+of owners:
+
+- *z* is the present value of the ordinary schedule, with the first deduction in the year of
+  purchase. The discount rate is 7.86%: CBO's returns of 8.77% on equity and 6.82% on debt, 27% of
+  it debt, less what the interest saves at 21%. I use the same rate for all owners.
+- The ordinary schedule saves *v₀z*. The write-off adds *q v₁ (1 − z)*, with *q* the claimed share
+  (62%) and *v₀*, *v₁* the two values of a dollar from section 12. So the view uses the same values
+  as the score.
+- Ending it raises the cost by ln[(1 − v₀z) / (1 − v₀z − q v₁(1 − z))]. A write-off of X% in place
+  of 100% scores (100 − X)% of the lost part.
+
+**The capital that is affected.** CBO's table of assets has the 2023 stock at current cost and the
+wear of each type. The share of each class in income is its stock over GDP, times the return the
+channel already uses (α ÷ K/Y − δ, 6.7%) plus its own wear. α, K/Y and δ stay as they are, and all
+other capital is what is left of them.
+
+**How it moves.** Each stock follows the rule that the channel's one stock follows now: in a year
+it closes the part *g + wear* of the distance between itself and output less its own cost. Output
+moves with the two stocks by their income shares. In the long run output changes by
+−(income share) ÷ (1 − α) times the rise in cost, which is the channel's formula.
+
+**What I expect.**
+
+| | Expected |
+|---|---|
+| Rise in the cost of use, corporations and other owners | 1.0% to 1.6%, and 1.3% to 2.2% |
+| Income share of the property that qualifies | 5.5% to 8.5% of GDP |
+| Output in the long run | −0.25% to −0.08%, about −0.15% |
+| Output in 2035 | −0.18% to −0.05% |
+| Revenue lost that way, 2026 to 2035 | $25 billion to $100 billion, about $60 billion |
+
+**What I have seen from outside.** Tax Foundation puts the permanent write-off at 0.6% of output and
+1.0% of the capital stock in the long run (its page on the 2025 law, February 2026). In 2014 the Joint
+Committee put a permanent write-off of 50% at about 0.2% of output over ten years, as quoted by the
+[Committee for a Responsible Federal
+Budget](https://www.crfb.org/blogs/would-bonus-depreciation-grow-economy-and-pay-itself). I expect
+to come out below both. I take the value of a dollar from what the deduction costs the Treasury,
+which is less than the tax rate, and only the claimed part counts. I set nothing to reach them.
