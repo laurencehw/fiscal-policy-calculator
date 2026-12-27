@@ -1,0 +1,125 @@
+# Comparisons on the years of their published figure
+
+Written on December 27, 2026, before any of these runs was made. First item of
+[`planning/ROADMAP.md`](../ROADMAP.md). It starts from the branch of the household file
+([plan](REVIEW_household_file.md)).
+
+## 1. What is wrong today
+
+A comparison sets the calculator's ten-year score beside a published ten-year figure. Most of the 131
+comparisons run on the ten years that their figure covers. Seventeen do not, and
+`tests/test_comparison_years.py` lists them. Incomes and prices grow, so a later decade has larger
+amounts, and a part of each gap is then the years and says nothing about the method. It can make a gap
+look larger or smaller than it is.
+
+**The list is not complete, because eight comparisons do not record the years of their figure.** Two of
+those are withdrawn ones. Three are the tariff on cars, the tariff on steel and the IRS's money, where the
+sources as noted here do not say which ten years they mean. The last three run on other years than their
+figure. They are the comparisons on capital gains that carry a typed-in amount of gains. Two of them, Penn
+Wharton's scores of a 39.6% rate above $1 million, use $100 billion a year for all ten years. The IRS has
+$839.6 billion of gains and dividends above $1 million in 2022 and $670.8 billion in 2023. The third
+repeats an option of CBO's from 2018 that is already an option check on the IRS's own amounts.
+
+**One option check runs on other terms than the two beside it.** CBO's option 13 of December 2022 has
+three alternatives. Two of them run on fiscal years 2023 to 2032 and on CBO's projection of February 2024,
+the oldest one here with incomes by class. The first, one more point on every rate
+(`illustrative_1pp_all`), runs on 2025 to 2034 and on the projection of February 2026.
+
+## 2. The rule
+
+1. A comparison runs on the ten years that its figure covers, and the policy starts in the year that the
+   source says. No year is chosen for the gap that it leaves.
+2. The projection stays the one that each comparison names, with two exceptions that the years force. The
+   first alternative of option 13 takes the projection of the other two. The corporate rate of 28% in
+   Treasury's 2021 book needs receipts from 2022 on, and the projection of February 2024 begins in 2025.
+   It takes CBO's projection of February 2021, the last one before Treasury's book of May 2021.
+3. Every comparison with a published figure records the years of that figure, or says that the source does
+   not print them. A test fails where one does neither, because that is how three stayed out of sight.
+4. The two Penn Wharton comparisons read the IRS's gains and dividends above $1 million, like the option
+   checks on gains. The typed amount goes.
+5. A comparison that repeats another one is withdrawn, with its gap on record. `cbo_2pp_all_brackets` is
+   the same option as the option check `cbo2019_opt2_ltcg_qdiv_2pp`. On the IRS's amounts and on the same
+   years the two would be one calculation counted twice, in two kinds of check. Its gap is below the
+   average of its kind, so the average gets a little worse without it.
+6. Where the years differ in name only, the comparison stays as it is and the test says why. That is two:
+   the repeal of two Social Security rules, where CBO's table begins in 2024 and has nothing in that year
+   (`ssfa_wep_gpo_repeal_outlays`), and the estate tax bill of 2021, where the Joint Committee prints $0.2
+   billion for 2021 (`biden_estate_reform`).
+7. A comparison with a reference figure that no document prints has no years to match. Five are on the
+   list for that reason (`cap_charitable`, `cap_employer_health`, `eliminate_step_up`,
+   `pillar_two_adoption`, `repeal_ptc`), and the test now leaves such figures out.
+8. The carbon tax (`carbon_tax_50`) stays until its own piece of work, which is next on the roadmap,
+   because its amount has to come from emissions first.
+
+The option checks follow the protocol of the earlier ones: the new years are registered in
+`validation/preregistered.py` in one commit and first scored in a later one. The registered rule is
+`FY2022_TARGET_WINDOW_RULE`. No published figure changes.
+
+## 3. What can move, and how far
+
+Billions of dollars over ten years. Plus adds to the deficit. Two results were already printed in the
+repository's own texts before this plan, and they are marked.
+
+| comparison (kind of check) | published | its years | today, on | today's gap | expected | expected gap |
+|---|--:|---|--:|--:|--:|--:|
+| `ctc_extension` (real policy) | +692.8 | FY2025-2034 | +700.6, FY2026-2035 | 1.1% | +626.6 (known) | 9.6% |
+| `extend_tcja_amt` (real policy) | +1,357.1 | FY2025-2034 | +776.2, FY2026-2035 | 42.8% | +669.0 (known) | 50.7% |
+| `eliminate_mortgage` (real policy) | −367.9 | CY2027-2036 | −245.0, CY2026-2035 | 33.4% | −244 to −257 | 30% to 34% |
+| `biden_corporate_28_fy2022` (real policy) | −857.8 | FY2022-2031 | −955.3, FY2025-2034 | 11.4% | −630 to −690 | 19% to 27% |
+| `universal_insulin_cap` (real policy) | +11.4 | FY2022-2031 | +7.0, FY2025-2034 | 39.0% | +5.5 to +7.0 | 38% to 52% |
+| `pwbm_39_with_stepup` (real policy) | +33.0 | FY2022-2031 | +18.7, FY2025-2034 | 43.4% | +60 to +220 | 80% to 570% |
+| `pwbm_39_no_stepup` (real policy) | −113.0 | FY2022-2031 | −28.7, FY2025-2034 | 74.6% | −180 to −280 | 60% to 150% |
+| `cbo_2pp_all_brackets` (real policy) | −70.0 | FY2019-2028 | −81.8, FY2025-2034 | 16.9% | withdrawn | |
+| `fra_2023_discretionary_caps` (option check) | −1,331.8 | FY2024-2033 | −1,169.5, FY2025-2034 | 12.2% | −1,080 to −1,120 | 16% to 19% |
+| `illustrative_1pp_all` (option check) | −1,081.3 | FY2023-2032 | −1,334.7, FY2025-2034 | 23.4% | −925 to −985 | 9% to 15% |
+| `repeal_corporate_amt` (tuned) | +220.0 | FY2022-2031 | +219.5, FY2025-2034 | 0.2% | no change | 0.2% |
+| `biden_ctc_2021` (tuned) | +1,600.0 | FY2022-2031 | +1,600.0, FY2025-2034 | 0.0% | no change | 0.0% |
+
+**Where the ranges come from.** The corporate figure is CBO's receipts of February 2021 for 2022 to 2031,
+$3,490.7 billion, times what a dollar of receipts gives in today's run, within 5%. The budget caps lose the
+outlays of 2034 and gain the smaller ones of 2024. The one-point option is the same option of December
+2024, which gives −$1,054.9 billion on 2025 to 2034, two years earlier. The two Penn Wharton rows come from
+the response at a 43.4% rate and the IRS's amounts, and the first of them is a small difference between
+two large amounts, so its range is wide.
+
+**What I expect the averages to do.**
+
+| kind of check | today | expected |
+|---|--:|--:|
+| Option checks, 45 | 12.5%, 33 within 15%, 39 within 25% | 12.1% to 12.7%, 32 to 34 and 39 |
+| Real-policy checks, 62 now and 61 after | 27.1% | 28% to 38% |
+| Tuned to match, 22 | 8.3% | the same |
+| Spending laws, 3 option checks | 7.4% | 8.7% to 9.7%, under its limit of 10% |
+| Income tax rates, 11 option checks | 14.6% | 13.3% to 13.9% |
+
+So the real-policy checks get worse, and most of that is one comparison. A gap of several hundred percent
+on a figure of $33 billion will be printed as it is. The text beside the average has to say how much of it
+is that one row, because a reader would otherwise take it for a fault everywhere.
+
+**Pages.** No page's score moves, since no page reads the years of its comparison. The pages with one of
+these comparisons as their own show another gap, and the error ranges on the pages about income tax rates
+can change, because they come from the option checks.
+
+**Limits in the checks that run on GitHub.** Two could be reached: the 10% for spending laws, and the 75%
+for amounts left out one at a time, which stands at 28.0% over 19 policies and holds the two Penn Wharton
+rows. If a limit is broken, it stays as it is and the question goes to the owner.
+
+## 4. Sources
+
+- CBO's receipts of February 2021: `US-CBO/eval-projections`, commit
+  `4e60aeb13d48d40519b82a9a5a62b8f2f279c1fb`, `input_data/baselines.csv`, corporate income taxes. By fiscal
+  year from 2022: 252.0, 304.0, 328.4, 355.4, 365.3, 361.0, 368.6, 377.5, 385.5, 393.0.
+- Gains and dividends above $1 million: IRS, Statistics of Income, Table 3.5, already in
+  `data_files/capital_gains/`.
+- Penn Wharton Budget Model, [April 23, 2021](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase),
+  by year. With step-up −15, −7, −3, 0, −2, −2, −2, −1, −1, −1. Without it −4, 7, 11, 14, 13, 13, 14, 14, 15, 16.
+- The first year of the 2022 insulin bill: CBO's table by year (publication 57957).
+
+## 5. Order of the work
+
+1. This plan.
+2. The registration of the two option checks.
+3. The runs, each option check first scored here, and the test that every published figure has its years.
+4. The gap notes, the limitations and every text that names these comparisons or their years.
+5. The outcome in this file, the changelog, and a correction for the figures that were live.
+6. The export, as its own commit.
