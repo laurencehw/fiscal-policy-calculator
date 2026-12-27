@@ -108,3 +108,24 @@ look for the cause in a plan of its own.
   the calculator, and a sentence on what kind of evidence it is.
 * **`docs/VALIDATION.md`** gets the same table and this plan's link.
 * No proposal's score, no comparison, no average and no limit moves.
+
+## 7. The calculator's answers (December 27, 2026, before the report's figures were opened)
+
+`fiscal_model/validation/cross_check.py`, fiscal 2026 to 2035, billions of dollars. Plus adds to the
+deficit.
+
+| # | Option | Before responses | After responses |
+|---|---|--:|--:|
+| 1 | Top rate to 39.6% (read before) | −435.5 | −333.7 |
+| 2 | All ordinary rates down 2 points | +3,010.3 | +2,750.7 |
+| 4 | Top gains rate to 18% | +210.0 | +45.0 |
+| 6 | SALT cap of $10,000 in 2026 to 2029 | −158.6 | −158.6 |
+| 11 | Social Security tax on all earnings | −2,941.8 | −2,023.2 |
+
+* **Option 1** takes the floor of the top bracket from the law, for each filing status and year. The
+  plan of December 22 had 411.3 before the response and 316.6 after it. I could not reproduce that
+  figure. With floors typed in 2023 dollars that rise with incomes, the calculator gives 402.0 and
+  308.7. The option says that the brackets stay as they are, so the law's floors are the right ones.
+* **Option 4** after its response is 21% of what it is before. The first year is a gain to the
+  Treasury of $15.8 billion, because sellers bring sales forward when the rate falls. A gap on so small
+  a net amount can be large in percent and small in dollars.
