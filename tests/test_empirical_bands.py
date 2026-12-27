@@ -585,11 +585,14 @@ def test_the_tested_range_is_read_from_the_rows_not_chosen():
     """Every rate class's range is the set of rate changes on its own records."""
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 
+    def at_the_top(score) -> float:
+        return float(score.rate_change) + sum(step[0] for step in score.further_surtax_steps or ())
+
     for band in tier1_class_bands().values():
         expected = tuple(
             sorted(
                 {
-                    float(KNOWN_SCORES[pid].rate_change)
+                    at_the_top(KNOWN_SCORES[pid])
                     for pid in band.policy_ids
                     if getattr(KNOWN_SCORES[pid], "rate_change", None)
                 }
@@ -597,6 +600,28 @@ def test_the_tested_range_is_read_from_the_rows_not_chosen():
         )
         assert band.tested_rate_changes == expected
     assert tier1_class_bands()["discretionary_spending"].tested_rate_changes == ()
+
+
+def test_a_surtax_with_steps_is_as_large_as_all_of_them_together():
+    """The House's 2021 surcharge adds 8 points at the top. A 5 + 5 point surtax is past that."""
+    from fiscal_model.policies import IncomeSurtaxPolicy, PolicyType, SurtaxStep
+    from fiscal_model.validation.credibility import outside_tested_range_reason
+
+    assert max(tier1_class_bands()["agi_inclusive_surtax"].tested_rate_changes) == pytest.approx(0.08)
+
+    def surtax(second_step: float) -> IncomeSurtaxPolicy:
+        return IncomeSurtaxPolicy(
+            name="Surtax with two steps",
+            description="",
+            policy_type=PolicyType.INCOME_TAX,
+            rate_change=0.05,
+            affected_income_threshold=1_000_000,
+            further_steps=(SurtaxStep(rate_change=second_step, threshold=2_000_000),),
+        )
+
+    assert outside_tested_range_reason(surtax(0.03)) is None
+    reason = outside_tested_range_reason(surtax(0.05))
+    assert "changes of up to 8 points, and this one is 10 points" in reason
 
 
 def test_a_reform_outside_the_tested_range_says_so_on_the_result():
