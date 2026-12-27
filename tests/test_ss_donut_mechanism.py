@@ -186,14 +186,14 @@ def test_the_social_security_page_export_is_byte_identical():
     import json
     from pathlib import Path
 
-    from scripts.export_static import social_security_payload
+    from scripts.export_static import _settled, social_security_payload
 
     committed = json.loads(
         (Path(__file__).resolve().parents[1] / "site_data" / "social-security.json").read_text(
             encoding="utf-8"
         )
     )
-    assert json.loads(json.dumps(social_security_payload(), allow_nan=False)) == committed
+    assert json.loads(json.dumps(_settled(social_security_payload()), allow_nan=False)) == committed
 
 
 # ── Decision 6 caption ───────────────────────────────────────────────────

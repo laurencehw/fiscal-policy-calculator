@@ -1,5 +1,7 @@
 # Budget anatomy: an illustrative baseline layer
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 Status: plan, 2026-12-07. Owner: Laurence. Implementer: Gemini Neon High via agy on DellSam, reviewed by Claude before each PR.
 
 ## Why

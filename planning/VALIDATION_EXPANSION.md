@@ -1,5 +1,7 @@
 # Validation expansion plan — out-of-sample and calibrated accuracy
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 *Drafted 2026-09-01 from a read-only inventory of the validation stack (file:line refs below are as of `main` @ `fc24f91`).*
 
 ## 0. Where we actually stand

@@ -184,7 +184,7 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
     - The badge's own one-line validation note, with the figures
 
     The three tiers are never collapsed into one "validated within X%" claim
-    (CLAUDE.md, "Model maturity"). The lookup shares
+    (CLAUDE.md, "What may be said about accuracy"). The lookup shares
     ``preset_validation._scorecard_index``'s single per-process cache with the
     preset badge, so it adds no second scorecard computation.
     """

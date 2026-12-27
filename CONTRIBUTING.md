@@ -40,13 +40,9 @@ The 3.12 `smoke` job installs from `requirements-lock.txt`, so production-style 
 
 ## High-impact areas
 
-The ranked list is [`planning/ROUTE_TO_9.md`](planning/ROUTE_TO_9.md); [`planning/ROADMAP.md`](planning/ROADMAP.md) says which planning document answers which question. In short:
-
-- **Correctness and security** of the shared scoring core and the API
-- **One authoritative source for current evidence**, so the README, the pages and the API cannot disagree
-- **The shared modelling core** — filing populations, upper incomes, and one tax-unit engine for revenue and distribution
-- **Explicit policy interactions** — ordinary rates, SALT, AMT and credits scored jointly rather than summed
-- **Fresh, locked benchmarks** across policy families, rate cuts and vintages
+[`planning/ROADMAP.md`](planning/ROADMAP.md) is the one list of what comes next, in order, with the
+gaps that are known and smaller. An item that can move a score starts with a plan in
+[`planning/lanes/`](planning/lanes/) that is committed before anything is computed.
 
 ## How to contribute
 

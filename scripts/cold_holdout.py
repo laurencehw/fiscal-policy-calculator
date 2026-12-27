@@ -26,8 +26,8 @@ The headline validation table mixes two epistemically different things:
 
 This script runs the live scorecard and reports the tiers separately, so
 the genuine prediction error is stated plainly (and never goes stale in the
-docs). It is the reproducible source for the "Out-of-sample" table in
-``README.md`` and ``docs/VALIDATION.md``.
+docs). ``scripts/build_current_evidence.py`` takes the figures that the README,
+``CLAUDE.md`` and ``docs/VALIDATION.md`` print from here.
 
 Usage:
     python scripts/cold_holdout.py
@@ -232,7 +232,7 @@ def build_report() -> dict:
         for slug, rows in buckets.items():
             # Aggregated on each row's error **as reported** -- rounded to one
             # decimal, the figure ``entries`` above carries and the figure every
-            # lane doc and CLAUDE.md quotes. Summing the unrounded errors instead
+            # lane doc and the documents quote. Summing the unrounded errors instead
             # would put this block a tenth of a point away from the published
             # record on every class, for no gain in accuracy. Averages of rounded
             # figures can fall on a rounding edge, so they are added with ``fsum``,

@@ -326,7 +326,7 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
 def test_class_error_mass_sums_to_the_tier_mass():
     """Mass is summed on each row's *reported* (one-decimal) error.
 
-    That is the convention every lane doc and CLAUDE.md quotes, and this keeps
+    That is the convention every lane doc and the documents quote, and this keeps
     the block from drifting a tenth of a point away from the published record.
     """
     report = build_report()

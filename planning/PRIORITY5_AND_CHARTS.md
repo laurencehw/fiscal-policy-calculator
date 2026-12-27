@@ -1,5 +1,7 @@
 # Priority 5 and the proposal charts: review of the November feedback, and the plan
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 *Written 2026-11-04 against `main` @ `e03cec5`. This is a sequencing plan under
 [`ROUTE_TO_9.md`](ROUTE_TO_9.md), which stays the active plan. It is addressed to
 whoever implements it (Cursor or Claude). It promises nothing about attainment:

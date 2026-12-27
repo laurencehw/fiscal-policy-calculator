@@ -3,6 +3,16 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — A short instruction file, one roadmap, and accuracy figures that a script writes
+
+No score, comparison or average moves.
+
+- **`CLAUDE.md` is 18 KB, down from 247 KB.** It holds the rules, the commands and a map of the files. The record of finished work that had filled it is kept word for word in [`planning/HISTORY.md`](../planning/HISTORY.md), with the README's sections on model maturity and validation. The README is 49 KB, down from 95 KB.
+- **`scripts/build_current_evidence.py` writes the accuracy figures** into the README, `CLAUDE.md` and the opening of `docs/VALIDATION.md`, and a test compares the three with the report. The opening of the validation document had still said that 110 of 118 comparisons use a published figure. It is 115 of 123.
+- **[`planning/ROADMAP.md`](../planning/ROADMAP.md) is the one list of what comes next.** The twelve older plans say under their titles that they are records.
+- **The export keeps ten digits of a number.** The last digits of a float differ between machines, so the nightly job had been committing up to 26 files in which nothing had changed. No number in the export changes by more than one part in two billion.
+- **The nightly job stops repeating one warning.** A row of the Bill tracker's list can now say on which day somebody checked a CBO document that congress.gov does not link to the bill. H.R. 1968 has one, which was chosen on purpose.
+
 ## 2026-12-27 — The tariff pages start from the tariffs in force, with the method CBO published
 
 Plan and outturn: [`planning/lanes/REVIEW_tariffs_in_force.md`](../planning/lanes/REVIEW_tariffs_in_force.md). Correction `ERR-2026-031`.

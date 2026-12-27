@@ -32,8 +32,8 @@ evidence about a number the user just produced.
 
 **Two half-widths and a measured coverage.** The inner half-width is the class's
 **mean** absolute percent error — the statistic ``HIGH_STAKES_ACCURACY.md`` §2's
-table, ``cold_holdout.py --max-class-mean-error``'s eight ceilings and CLAUDE.md
-all quote, and one that two to eleven rows can support. The outer half-width is the
+table, ``cold_holdout.py --max-class-mean-error``'s eight ceilings and the
+documents all quote, and one that two to eleven rows can support. The outer half-width is the
 class's **worst** row. The share of the class's own rows that falls inside the
 inner band is **computed, not assumed**: it is not ≥ 50% everywhere. The income
 surtaxes cover one row of four and the spending laws one of three, because in both

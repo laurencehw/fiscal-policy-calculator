@@ -1,5 +1,7 @@
 # Launch Readiness Plan — Fiscal Policy Calculator
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 > QA review conducted April 6, 2026 on fiscal-policy-calculator.streamlit.app
 
 ---

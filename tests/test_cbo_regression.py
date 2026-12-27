@@ -7,10 +7,9 @@ environments (avoids dependency on external data files).
 
 These are *calibrated reference policies* (the green-tier core), so the bands
 are tight — roughly ±5% around the known-good fallback-data output — to catch
-silent drift. NOTE: the fallback-data scores differ from the real-data
-calibration figures quoted in CLAUDE.md (e.g. TCJA scores ~$4,060B here vs the
-~$4,580B real-data figure); these tests lock the reproducible offline value, not
-the headline calibration number. Genuinely out-of-sample scenarios keep wider
+silent drift. NOTE: the fallback-data scores can differ from the scores on real
+data that the site shows; these tests lock the reproducible offline value, not
+the published score. Genuinely out-of-sample scenarios keep wider
 bands elsewhere (see test_cold_holdout.py).
 """
 

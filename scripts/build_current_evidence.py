@@ -2,17 +2,22 @@
 """
 Regenerate the one versioned report of current validation evidence.
 
-The About page, the Methodology page, the Ask assistant and the live headline
-sentences in the README, ``CLAUDE.md`` and ``docs/`` all quote the same
-validation figures. They used to type them, and PR #173 showed what that costs:
-the out-of-sample tier moved 18.0% -> 15.2% and three surfaces kept printing
-18.0%. This script writes those figures to
+The About page, the Methodology page, the Ask assistant and the documents all
+quote the same validation figures. They used to type them, and PR #173 showed
+what that costs: the out-of-sample tier moved 18.0% -> 15.2% and three surfaces
+kept printing 18.0%. This script writes those figures to
 ``fiscal_model/data_files/validation/current_evidence.json`` from the same
 computations the validation reports run, the surfaces read the file, and
 ``tests/test_current_evidence.py`` recomputes it and fails if it has drifted.
 
+It also writes the figures into the documents in ``DOCUMENTS``, between two
+comments, so nobody edits them there by hand. The count of published figures
+comes from ``scripts/build_validation_headline.py``: run that one first when
+the list of comparisons has changed.
+
 Run it whenever a change moves a validation tier -- the test says so by name
-when you forget -- and then update the live headline sentences the test lists.
+when you forget -- and then update the sentences in ``docs/`` that the test
+lists.
 
 Usage::
 
@@ -39,6 +44,103 @@ from fiscal_model.validation.current_evidence import (  # noqa: E402
     reset_cache,
     write_payload,
 )
+from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS  # noqa: E402
+
+#: The documents that print the figures, each once, between the two comments below.
+DOCUMENTS = ("README.md", "CLAUDE.md", "docs/VALIDATION.md")
+FIGURES_START = "<!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->"
+FIGURES_END = "<!-- end of the accuracy figures -->"
+
+COUNTS_PATH = PROJECT_ROOT / "fiscal_model/data_files/validation/headline_counts.json"
+
+#: The names in ``docs/STYLE_SHEET.md``, with the name each kind has in the code.
+_KINDS = (
+    ("Option checks", "out_of_sample"),
+    ("Real-policy checks", "reconstruction"),
+    ("Tuned to match", "fitted"),
+)
+
+
+def render_figures(payload: dict[str, Any], counts: dict[str, Any]) -> str:
+    """Today's accuracy figures as Markdown, the same words in every document."""
+    calibrated = payload["calibrated"]
+    blocks = {**calibrated, "out_of_sample": payload["out_of_sample"]}
+    withdrawn = calibrated["reconstruction_retired_held_in_place"]
+    put_back = calibrated["reconstruction_carried_put_back"]
+    published = calibrated["reconstruction_published_targets"]
+    published_tuned = calibrated["fitted_published_targets"]
+    suite = payload["leave_one_out"]
+    gaps = {test["policy_id"]: test["average_gap_pp"] for test in payload["distribution_tests"]}
+    largest: dict[str, float] = {}
+    for row in payload["out_of_sample_rows"]:
+        largest[row["class"]] = max(largest.get(row["class"], 0.0), row["error"])
+
+    lines = [
+        "| Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |",
+        "|---|--:|--:|--:|--:|--:|",
+        *(
+            f"| {name} (`{key}`) | {blocks[key]['n']} | {blocks[key]['mean_abs_error']}% "
+            f"| {blocks[key]['median_abs_error']}% | {blocks[key]['within_15pct']} "
+            f"| {blocks[key]['within_25pct']} |"
+            for name, key in _KINDS
+        ),
+        "",
+        "- **Comparisons that left the real-policy checks.** With the "
+        f"{calibrated['retired_targets']['n']} withdrawn ones put back at the gap they had, the "
+        f"average is {withdrawn['mean_abs_error']}% over {withdrawn['n']}. Another "
+        f"{len(calibrated['no_longer_tested_ids'])} stopped being tests, because their amount "
+        "turned out to be a published one or one set from an existing figure. With those put back "
+        f"instead, it is {put_back['mean_abs_error']}% over {put_back['n']}.",
+        f"- **Published figures.** {counts['published_entries']} of {counts['total_entries']} "
+        "comparisons use a figure that a document prints for the policy. Over those alone, the "
+        f"real-policy checks average {published['mean_abs_error']}% ({published['n']} of them) and "
+        f"the tuned ones {published_tuned['mean_abs_error']}% ({published_tuned['n']}).",
+        "- **One amount left out at a time.** Worked out again without their own figure, "
+        f"{suite['n']} policies come out {suite['mean_abs_error']}% off on average. Only "
+        f"{suite['held_out_n']} of them had a typed-in amount to take away, and those average "
+        f"{suite['held_out_mean_abs_error']}%.",
+        "- **\"Who pays\".** Against four published tables, the average gap is "
+        f"{gaps['jct_2017_rates_2019']} share points for the 2017 law's rates, "
+        f"{gaps['jct_2017_child_credit_2019']} for its child credit, "
+        f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, and "
+        f"{gaps['jct_salt_cap_2019']} for ending the SALT cap.",
+        "",
+        "| Option checks, by kind of policy | Comparisons | Average gap | Largest gap |",
+        "|---|--:|--:|--:|",
+        *(
+            f"| {POLICY_CLASS_WORDS[slug].capitalize()} | {block['n']} "
+            f"| {block['mean_abs_error']}% | {largest[slug]}% |"
+            for slug, block in sorted(
+                payload["out_of_sample_classes"].items(),
+                key=lambda item: (-item[1]["mean_abs_error"], item[0]),
+            )
+        ),
+    ]
+    return "\n".join(lines)
+
+
+def figures_in(relative: str) -> str:
+    """What a document prints between the two comments today."""
+    text = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
+    if text.count(FIGURES_START) != 1 or text.count(FIGURES_END) != 1:
+        raise ValueError(f"{relative} needs the two comments around its accuracy figures, once each")
+    return text.split(FIGURES_START, 1)[1].split(FIGURES_END, 1)[0].strip("\n")
+
+
+def write_figures(payload: dict[str, Any], counts: dict[str, Any]) -> list[str]:
+    """Write the figures into every document and return the ones that changed."""
+    figures = render_figures(payload, counts)
+    changed = []
+    for relative in DOCUMENTS:
+        if figures_in(relative) == figures:
+            continue
+        path = PROJECT_ROOT / relative
+        before, rest = path.read_text(encoding="utf-8").split(FIGURES_START, 1)
+        after = rest.split(FIGURES_END, 1)[1]
+        text = f"{before}{FIGURES_START}\n{figures}\n{FIGURES_END}{after}"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        changed.append(relative)
+    return changed
 
 
 def compute_payload() -> dict[str, Any]:
@@ -71,16 +173,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Exit non-zero if the committed report differs from this tree's "
-        "computation, without writing.",
+        help="Exit non-zero if the committed report, or the figures in a document, "
+        "differ from this tree's computation, without writing.",
     )
     args = parser.parse_args(argv)
 
     payload = compute_payload()
+    counts = json.loads(COUNTS_PATH.read_text(encoding="utf-8"))
     reset_cache()
     committed = load_evidence()
 
     if args.check:
+        figures = render_figures(payload, counts)
+        old = [relative for relative in DOCUMENTS if figures_in(relative) != figures]
+        if old:
+            print("STALE figures in", ", ".join(old))
+            print("  fix: python scripts/build_current_evidence.py")
+            return 1
         if committed == payload:
             oos = payload["out_of_sample"]
             print(
@@ -106,10 +215,12 @@ def main(argv: list[str] | None = None) -> int:
         f"fitted {fitted['n']} @ {fitted['mean_abs_error']}% | "
         f"reconstructions {recon['n']} @ {recon['mean_abs_error']}%"
     )
+    documents = write_figures(payload, counts)
+    print("  figures written into:", ", ".join(documents) or "no document, all are current")
     if changed:
         print(
-            "  Now update the live headline sentences tests/test_current_evidence.py "
-            "pins (README, CLAUDE.md, docs/VALIDATION.md, docs/METHODOLOGY.md)."
+            "  Now update the sentences tests/test_current_evidence.py pins in "
+            "docs/VALIDATION.md and docs/METHODOLOGY.md."
         )
     return 0
 

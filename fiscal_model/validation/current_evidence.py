@@ -12,9 +12,10 @@ So the figures are generated: ``scripts/build_current_evidence.py`` runs the
 same computations the validation reports run — ``cold_holdout.build_report()``,
 the dashboard's calibrated tiers, the leave-one-out suite, the "Who pays" tests
 and the health snapshot — and writes ``data_files/validation/current_evidence.json``. The
-surfaces read that file; ``tests/test_current_evidence.py`` recomputes it and
-fails if it has drifted, and pins the live headline sentences in the README,
-``CLAUDE.md`` and ``docs/`` to it.
+surfaces read that file, and the script writes the figures into the README,
+``CLAUDE.md`` and ``docs/VALIDATION.md``. ``tests/test_current_evidence.py``
+recomputes the report, fails if it has drifted, and pins the live sentences in
+``docs/`` to it.
 
 **How this differs from** ``fiscal_model/ui/validation_headline.py``. That
 artifact holds *counts* only, by rule, so it moves when a benchmark is added or

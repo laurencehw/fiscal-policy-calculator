@@ -1,5 +1,7 @@
 # High-stakes accuracy plan — the numbers people actually quote
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 *Written 2026-09-06 against `main` @ `931037c` (Waves 1–7 complete; PRs #126–#137 merged).*
 *Every figure below is from one of four runs on that commit — `python scripts/cold_holdout.py --json`,
 `python scripts/run_loo.py --donor-matrix`, `python scripts/run_validation_dashboard.py`, and a

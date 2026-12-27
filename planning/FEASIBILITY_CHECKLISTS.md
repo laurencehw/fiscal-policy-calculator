@@ -1,5 +1,7 @@
 # Feasibility Checklists — CPS Microsim and Multi-Model Comparison
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 > Repo-grounded go/no-go gates before committing to the two biggest 9.5+ manuscript workstreams
 
 ---

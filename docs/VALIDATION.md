@@ -2,19 +2,52 @@
 
 > **Fiscal Policy Calculator — Comparison to Official CBO/JCT Estimates**
 >
-> Last Updated: December 26, 2026 (the averages, the provenance counts and the drug-price rows, after `planning/lanes/REVIEW_drug_pages_todays_law.md`)
+> A script writes today's averages into the summary below. The dated paragraphs further down say
+> what was true on their date.
+
 
 ---
 
 ## Executive Summary
 
-The model is benchmarked against **115 published estimates** — from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation and CRFB where no agency scored the policy — plus 8 rows whose comparison figure no document prints for the policy, two of them withdrawn, which are labelled and never counted (`published_entries` vs `total_entries` on the scorecard; 123 total). Crucially, those benchmarks fall into **two epistemically different tiers**, and reporting them together overstates predictive power. Both are reproducible live: `python scripts/cold_holdout.py`. Tier 1 is additionally **pre-registered** (`fiscal_model/validation/preregistered.py`) and **CI-gated**.
+The calculator is compared with published figures from CBO, JCT, the Treasury and the Social Security
+Administration, and from the Tax Policy Center, Penn Wharton, Tax Foundation and the Committee for a
+Responsible Federal Budget where no agency scored the policy. The comparisons come in three kinds
+that answer different questions, so they are never averaged together. This document calls the option
+checks Tier 1 and the other two Tier 2.
+
+<!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
+| Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
+|---|--:|--:|--:|--:|--:|
+| Option checks (`out_of_sample`) | 44 | 11.5% | 9.1% | 33 | 40 |
+| Real-policy checks (`reconstruction`) | 55 | 25.3% | 20.6% | 21 | 31 |
+| Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
+
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.4% over 57. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.2% over 68.
+- **Published figures.** 115 of 123 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.4% (53 of them) and the tuned ones 9.1% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
+- **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
+
+| Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
+|---|--:|--:|--:|
+| Payroll tax changes | 8 | 18.6% | 34.6% |
+| Capital gains changes | 7 | 14.1% | 35.5% |
+| Income tax rate changes | 11 | 12.6% | 38.8% |
+| Corporate rate changes | 4 | 8.7% | 13.4% |
+| Spending laws | 3 | 7.4% | 12.2% |
+| Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
+| Income surtaxes | 4 | 6.5% | 8.5% |
+| Discretionary spending changes | 5 | 4.6% | 10.8% |
+<!-- end of the accuracy figures -->
+
+`python scripts/cold_holdout.py` and `python scripts/run_validation_dashboard.py` print every row. The
+option checks are **pre-registered** (`fiscal_model/validation/preregistered.py`) and **CI-gated**.
 
 ### Tier 1 — Out-of-sample predictions (the genuine test)
 
 Policies scored **bottom-up** — IRS SOI filer counts and incomes via raw rate/threshold auto-population, the modules' own revenue identities, and spending levels stated by the source — with **no fitting to the official target** (and, for capital gains, one frozen elasticity set). This is the only tier that measures predictive accuracy.
 
-> **44 out-of-sample cases, mean abs error 11.5%, 33/44 within 15%, 40/44 within 25%** (median 9.1%; error mass 506.7). Until 2026-12-22 the same 44 rows read 10.5%, 34/44 and 41/44 (median 8.5%, mass 463.1). Nearly all of the step is one row. Treasury's proposal to raise the top rate to 39.6% had read 1.3% off because two errors cancelled: the model undercounted incomes between \$400,000 and \$500,000, and it priced the proposal as a 2.6-point rise in every year although the law Treasury scored it against already returned the rate to 39.6% in 2026. With both fixed the row is **38.8% under** (`planning/lanes/REVIEW_income_class_split.md`). By class the tier now reads payroll 18.6% (n=8), capital gains 14.1% (7), ordinary rate change 12.6% (11), corporate 8.7% (4), enacted-law spending 7.4% (3), tax expenditure 7.1% (2), AGI surtax 6.5% (4) and discretionary spending 4.6% (5). The corporate credit-factor lane took the corporate class 40.3% → **8.7%** (4 of 4 within 15%) with a marginal-credit factor calibrated to Tax Foundation and PWBM, the two rate-only houses no scorecard row targets; the four JCT *Options* rows were held out, so the class is a cross-house transfer test rather than an independent one. Without that factor the pooled figure is 14.4%, 29/44 within 15%, 37/44 within 25%, and `cold_holdout.py` prints both. PR #173 gave the three pre-2024 corporate rows the CBO Outlook receipts path their own edition was priced on (April 2018, September 2020, May 2022) — 99.7% → 53.4%, 93.1% → 21.8%, 49.2% → 41.6%, the 2024 row byte-identical — taking the corporate class 71.6% → 40.3% and the tier 18.0% → 15.2% on the same rows; what remained on all four corporate rows after #173 was one quantity, the module's 80.8% implied marginal base against JCT's 52.6–57.1%. Before #173 the tier read **18.0%, 26/44 within 15%, 35/44 within 25%** (mass 793.8). Lane R3 (PR #169) added 22 rows from CBO's 2018, 2020 and 2022 *Options* volumes, each scored on its own volume's decade, with all 22 prior rows byte-identical — the mean rose because the battery grew, not because any score moved; per class it read (before #173) corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The 22-row reading before R3 was: **mean abs error 11.8%, 17/22 within 15%, 19/22 within 25%** (median 8.9%; error mass 258.9). The tier is **eight policy classes** and must never be quoted as one number. Right after R3 the classes read: corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The pre-R3 class list (corporate 44.5% n=1, AGI 5.2% n=2, ordinary 13.8% n=4) is not current. **Wave F moved one row and one class and nothing else**: PR #165 gave `cbo_opt45_top4_brackets_2pp` CBO's own year-indexed statutory bracket schedule and it went 14.3% → **17.9%**, a regression registered before the file was opened, which is the whole of 11.6% → 11.8% and of 12.9% → 13.8%.
+> Today's averages are in the summary above. Until 2026-12-22 the same 44 rows read 10.5%, 34/44 and 41/44 (median 8.5%, mass 463.1). Nearly all of the step is one row. Treasury's proposal to raise the top rate to 39.6% had read 1.3% off because two errors cancelled: the model undercounted incomes between \$400,000 and \$500,000, and it priced the proposal as a 2.6-point rise in every year although the law Treasury scored it against already returned the rate to 39.6% in 2026. With both fixed the row is **38.8% under** (`planning/lanes/REVIEW_income_class_split.md`). The corporate credit-factor lane took the corporate class 40.3% → **8.7%** (4 of 4 within 15%) with a marginal-credit factor calibrated to Tax Foundation and PWBM, the two rate-only houses no scorecard row targets; the four JCT *Options* rows were held out, so the class is a cross-house transfer test rather than an independent one. Without that factor the pooled figure is 14.4%, 29/44 within 15%, 37/44 within 25%, and `cold_holdout.py` prints both. PR #173 gave the three pre-2024 corporate rows the CBO Outlook receipts path their own edition was priced on (April 2018, September 2020, May 2022) — 99.7% → 53.4%, 93.1% → 21.8%, 49.2% → 41.6%, the 2024 row byte-identical — taking the corporate class 71.6% → 40.3% and the tier 18.0% → 15.2% on the same rows; what remained on all four corporate rows after #173 was one quantity, the module's 80.8% implied marginal base against JCT's 52.6–57.1%. Before #173 the tier read **18.0%, 26/44 within 15%, 35/44 within 25%** (mass 793.8). Lane R3 (PR #169) added 22 rows from CBO's 2018, 2020 and 2022 *Options* volumes, each scored on its own volume's decade, with all 22 prior rows byte-identical — the mean rose because the battery grew, not because any score moved; per class it read (before #173) corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The 22-row reading before R3 was: **mean abs error 11.8%, 17/22 within 15%, 19/22 within 25%** (median 8.9%; error mass 258.9). The tier is **eight policy classes** and must never be quoted as one number. Right after R3 the classes read: corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The pre-R3 class list (corporate 44.5% n=1, AGI 5.2% n=2, ordinary 13.8% n=4) is not current. **Wave F moved one row and one class and nothing else**: PR #165 gave `cbo_opt45_top4_brackets_2pp` CBO's own year-indexed statutory bracket schedule and it went 14.3% → **17.9%**, a regression registered before the file was opened, which is the whole of 11.6% → 11.8% and of 12.9% → 13.8%.
 > **All 44 rows are `line_item`.** The tier's `secondhand` count is **0** and its `model_estimate` count is **0**, which is new in Wave E and still holds after R3.
 > **The battery got smaller before it got better and the two facts are the same fact**: lane R2 withdrew four rows whose targets are in no publication, so 26 → 22 and 13.8% → 11.3% is a *composition* change and not one cent of model improvement. Lane R1 then took the merged tier to **11.6%** by putting the baseline on CBO's own tables — which moved eleven rows in **both** directions. Read the count beside the mean, always, and read the **share** beside the count: within-25 fell **22 → 19** while its share rose **84.6% → 86.4%**, and only one of those two is comparable across a battery that changes size.
 > There is deliberately no single "validated within X%" number: the distribution has a tight core and a long tail, and collapsing it would hide the tail.
@@ -273,16 +306,11 @@ Honest boundary, as with [`holdout.py`](../fiscal_model/validation/holdout.py): 
 
 ### Tier 2 — Calibrated reference models (reconstructions, not confirmations)
 
-The specialized modules score named policies, and their rows are of two kinds. In the left column the calculator's amount is one a document prints for the policy, or one that was typed in or set by hand to reach an existing figure for it. Those rows test nothing, however close they come. In the middle column the score is worked out from tax data and published inputs, so the gap is a test. The right column holds two rows whose target was withdrawn.
+The specialized modules score named policies, and their rows are of two kinds. In the first, the left column, the calculator's amount is one a document prints for the policy, or one that was typed in or set by hand to reach an existing figure for it. Those rows test nothing, however close they come. In the second, the middle column, the score is worked out from tax data and published inputs, so the gap is a test. The right column holds two rows whose target was withdrawn.
 
-| Metric | Calibrated reference (fitted) | Module reconstruction (not fitted) | Retired target (withdrawn) |
-|--------|---:|---:|---:|
-| Benchmarks | **22** | **55** | **2** |
-| Mean absolute error | **8.2%** | **25.3%** | **397.2%** |
-| Median absolute error | 4.6% | 20.6% | 397.2% |
-| Within 15% of official | 19/22 | 21/55 | 0/2 |
-| Within 25% of official | 20/22 | 31/55 | 0/2 |
-| Mean over the rows whose figure a document prints | 9.1% over 18 | 25.4% over 53 | none |
+The averages of the first two are in the summary at the top. The two withdrawn rows sat 397.2% from
+their targets on average on the day they were withdrawn. The dated notes below call the three the
+left, the middle and the right column.
 
 **What moved on 2026-12-27.** The tariff rows, and nothing else
 (`planning/lanes/REVIEW_tariffs_in_force.md`). Every tariff is now scored with the method CBO
@@ -453,7 +481,7 @@ stop being a test. The left column's mean rose from 1.7% to 3.5% because those s
 sit 2% to 22% from JCT's later estimates. The middle column's mean did not change. With
 the seven rows put back at the errors they last had as tests, it read **47 at 34.8%**
 then, so their leaving did not make the tier look better. `run_validation_dashboard.py`
-prints that reading too. With the six of 2026-12-24 put back as well, it is **68 at 25.2%** today.
+prints that reading too, now with the six of 2026-12-24 put back as well.
 
 *Today's law* (`planning/lanes/REVIEW_todays_law.md`). Four household proposals had been
 scored from the law before July 2025. The row for the 2021 estate bill moved from the left
@@ -492,12 +520,10 @@ fall is a change in who is counted too. The two old designs, a $50,000 cap on em
 coverage and gains at death above $1 million, keep their rows in the left column, and no
 page uses them.
 
-**The reconstruction column reads 25.3% only alongside 38.4%, and that is not a
-presentational nicety.** Owner decision ④ withdrew two targets (below); on the
-**57 rows the tier would otherwise hold**, at the errors those two carried on the
-day they were withdrawn, it reads **38.4%, median 22.9%, 21/57 within 15%**. The
-fall of about 13 points is a *composition* move produced by a withdrawal, not an
-improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
+**The middle column's average is only quoted beside the one with the two withdrawn rows put back.**
+Owner decision ④ withdrew two targets (below), and the summary at the top prints the average with
+both rows back at the errors they carried on the day they were withdrawn. The gap between the two
+averages is a *composition* move produced by a withdrawal, not an improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
 print both readings on adjacent lines
 (`uncalibrated_reconstruction_retired_held_in_place`), so quoting the smaller one
 alone requires skipping a line.
@@ -761,8 +787,8 @@ rows arrived with printed figures, six from Tax Foundation and three from CBO. T
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
 labels read 108 / 8 / 5 / 2 / 0.
 
-**115 of 123** targets are published. The count read 112 of 114 until 2026-12-24, because every
-row counted unless its figure was the calculator's own. A row now counts only when its
+The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
+because every row counted unless its figure was the calculator's own. A row now counts only when its
 source record shows a document that prints the figure for the policy
 ([`published_figures.py`](../fiscal_model/validation/published_figures.py)). Eight do not:
 `repeal_ptc`, `cap_charitable`, `pillar_two_adoption`, `repeal_individual_amt`,
@@ -1587,9 +1613,10 @@ model getting worse on purpose: one reform's offset direction was read off its
 source, and the row it moved had been reading well because two errors cancelled. The AMT module is
 unchanged to the decimal through all of it.
 
-**Read the five numbers separately and never collapse them**: Tier 1 out-of-sample (**11.5%** mean / 9.1% median, n=**44** pre-registered; 33/44 within 15%, 40/44 within 25%, and itself eight policy classes running 4.6% to 18.6% — **14.4%**, 29/44 and 37/44 without the corporate credit factor, which is calibrated to Tax Foundation and PWBM — 18.0% and 35/44 before PR #173, on the same rows), the left column of Tier 2 (**8.2%**, n=22, which repeat a published amount or use one set from an existing figure and so test nothing), Tier 2 unfitted reconstructions (**25.3%** mean / 20.6% median, n=55, each worked out from data and published inputs — **and never without the 57 @ 38.4% beside it**, which is the same tier with the two targets owner decision ④ withdrew put back at the error they carried), the **2 retired targets at 397.2%**, and Tier 2 leave-one-out (**28.6%** / 17.1% median, n=19 derivable, 8/19 within 15%, and **51.5%** over the five cases that still have an amount to take away). **Never quote the pre-R3 22 @ 11.8% line as current.** Tier 1's n fell 26 → 22 in Wave E because four targets were found to be in no publication, then grew 22 → 44 in R3; 14.5% → 11.8% was a smaller battery, 11.8% → 18.0% is a larger one. **Three of those four moved in Waves A/B and only the first moved on the model**: PR #145 revised six calibrated targets and left all 81 `model_10yr_billions` byte-identical, so the fitted tier fell 1.73% -> 1.51% because the five rows that left averaged **2.42%**, the reconstruction tier fell 57.88% -> 55.46% because the five arrivals average **36.42%** — and **on a constant population it got worse, 57.88% -> 58.26%**, all 0.38pp of it `trump_china_60`. The single honest number for what the new targets did to the model's measured error is that **0.38pp, against 2.42pp of composition**; and the one reading that is not composition at all is that **the 21 rows the fitted tier held before Wave B, scored on the targets it leaves behind, read 9.82%, 18/21 within 15%**. Leave-one-out is the same mechanism a third time: `--donor-matrix` differs in six lines, every *derived* figure in them is identical, and `Payroll` 3.8% -> **32.3%** and `Expenditures` 37.5% -> **40.6%** are two targets moving underneath unchanged machinery. The last two are the honest statement of how much of the calibrated tier is structure and how much is a stored constant. **Both Tier 2 tiers changed population again in Wave 4, and both means fell while nothing improved, so the constant-population comparisons belong next to them**: the reconstruction tier reads **65.7% / 40.5% over the 26 rows it already held** (against 61.8% / 38.0% before — it got *worse*), and its sectoral subset **88.2% over the 14 it held** (against 81.0%). The leave-one-out suite is the reverse case: it *rose* 28.4% → 29.6% without a single derivation moving. **Wave 5 moved none of these three**: its lanes all worked at the Tier 1 margin, so the fitted 23 stayed at 1.6%, the 31 reconstructions at 56.6% / 29.9% and `run_loo.py --donor-matrix` was byte-identical — 0 of 23 and 0 of 31 scorecard rows changed, a falsification test each lane registered in advance. **PRs #119-#122 moved the two calibrated tiers by composition and the leave-one-out suite not at all**: `--donor-matrix` was still byte-identical, checked independently on all four branches. **Wave 7 broke both of those streaks, in opposite directions and each for a stated reason.** PR #131 moved the reconstruction tier **57.6% → 57.9% on accuracy** — the same 34 rows either side, one of them a registered regression — and PR #128 moved the leave-one-out suite **29.6% → 30.1%**, also registered, on `Expenditures` **35.7% → 37.5%**: giving the expenditure module a per-reform offset direction took `eliminate_mortgage`'s held-out score from −$315.3B (−5.1%) to −$257.9B (+14.0%), because the old −5.1% was two errors cancelling — the held-out annual is JCT's $25.0B against the fitted $26.2B, a static path 4.5% low, and magnifying it by 10% put the score 5.1% high. **No donor-matrix entry moved**, so every per-module figure below except `Expenditures` is the one Wave 4 left. What Wave 5 added to this list was a **gap in the leave-one-out suite itself** — it holds Payroll, Estate, AMT, Credits, Expenditures and CapitalGains and has **no `Corporate` row at all**, so the one module whose base constant was self-documented as calibrated has never been cross-validated. **PR #120's memo answered that, and the answer is `no`, with `loo.py` not the thing stopping it**: the module has one fitted constant and had two benchmarks, one of them its own output, so re-deriving the base from it would reconstruct the constant from itself — the leakage `LEAKAGE_TOLERANCE` exists to catch, and `not cross-validatable` is the honest outcome. **PR #122 shipped the substitute the memo named**: `biden_corporate_28_fy2022`, a second *published* target the module is not fitted to and never will be. The module now has two published benchmarks and one fitted constant, and still nothing cross-validating either — which is a smaller gap, honestly stated, rather than a closed one.
+**Read the kinds separately and never collapse them.** Today's averages are in the summary at the top.
+[`planning/HISTORY.md`](../planning/HISTORY.md#from-docsvalidationmd-reading-the-tiers) keeps the record of how each one moved.
 
-And read all four alongside the provenance split above, because a percentage error is only as meaningful as the target it is measured against: **6 of the 72 calibrated targets still differ from the document they cite**, down from 13, and each of the 6 carries a written reason (four are ranges with the target inside them, and in two the amount agrees while the reform differs). **32 have been corrected** rather than carried — four of them to a *range* rather than a point. None disagrees in sign any more.
+And read them alongside the provenance split above, because a percentage error is only as meaningful as the target it is measured against: **6 of the 72 calibrated targets still differ from the document they cite**, down from 13, and each of the 6 carries a written reason (four are ranges with the target inside them, and in two the amount agrees while the reform differs). **32 have been corrected** rather than carried — four of them to a *range* rather than a point. None disagrees in sign any more.
 
 Nine cases are **not cross-validatable** and carry a reason rather than a manufactured number: `expand_niit` (its score repeats CBO's published estimate), `repeal_corporate_amt` and `eliminate_step_up` (the base constant *is* the published target restated; a leakage guard in `loo.py` catches this mechanically), and `ctc_2021_current_law`, `eitc_childless_2021_indexed`, `amt_repeal_current_law`, `employer_health_limit_median`, `gains_at_death_no_exemption` and `salt_cap_repeal_current_law` (no constant was ever fitted to a target, so there is nothing to hold out, and their scores already report as real-policy checks). `eliminate_estate_tax` was on this list until its target became a published one. *The rest of this paragraph is that history.* `eliminate_salt` was a fifth between Wave 2 and Wave 3 and is derivable again, for the reason above. `eliminate_estate_tax`'s exclusion is now carried on **one** ground rather than two: it used to cite both an unpublished target *and* machinery that "reproduces differences but not revenue levels", and the second is no longer true — L4's model puts 2026 estate revenue at **$47.6B** against CBO's carried ~$50B, where the old machinery implied $195.9B. See [VALIDATION_NOTES.md](VALIDATION_NOTES.md) §6 for the per-module classification and what each error diagnoses.
 
@@ -1601,7 +1628,7 @@ Nine cases are **not cross-validatable** and carry a reason rather than a manufa
 
 These rows are the **uncalibrated** bottom-up Generic scorer (`create_policy_from_score` → IRS SOI auto-pop). They are *not* hand-tuned reconstructions.
 
-> **This table is a historical snapshot and must not be quoted as the live battery.** Four of its nine rows were retired in Wave E for want of a published target (Medicare surcharge, 5pp top rate, 2pp cut, Warren surtax, plus `top_rate_45`); several remaining figures are superseded (1pp-all is −$1,081B not −$960B; Biden $400K is −$246B / 39% not −$252B / 13%). Live Tier 1 is **44 cases @ 11.5% mean / 9.1% median** in the executive summary above. `python scripts/cold_holdout.py` is the source of truth.
+> **This table is a historical snapshot and must not be quoted as the live battery.** Four of its nine rows were retired in Wave E for want of a published target (Medicare surcharge, 5pp top rate, 2pp cut, Warren surtax, plus `top_rate_45`); several remaining figures are superseded (1pp-all is −$1,081B not −$960B; Biden $400K is −$246B / 39% not −$252B / 13%). The live averages are in the summary at the top. `python scripts/cold_holdout.py` is the source of truth.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
