@@ -27,7 +27,7 @@ function Years({ row }: { row: ScorecardEntry }) {
   const years = comparisonYears({ own_row_window: row.budget_window, own_row_scored_window: row.scored_window });
   return (
     <>
-      {row.budget_window ? yearsText(row.budget_window) : "Not stated"}
+      {row.budget_window ? <span className="window">{yearsText(row.budget_window)}</span> : "Not stated"}
       {years.run && !years.same ? <span className="cite">Calculator: {years.run}</span> : null}
     </>
   );

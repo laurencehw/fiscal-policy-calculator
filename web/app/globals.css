@@ -326,6 +326,8 @@ details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label)
 table.sheet.words th, table.sheet.words td { white-space: normal; text-align: left; vertical-align: top; }
 table.sheet.bench td:first-child { white-space: normal; min-width: 24ch; }
 table.sheet.bench .cite { display: block; margin-top: 4px; font-size: 13px; font-family: var(--label); }
+/* Two windows carry a remark ("against an extended-TCJA baseline"). On one line they push the gap off a computer screen. */
+table.sheet.bench .window { display: inline-block; max-width: 24ch; white-space: normal; }
 .stage p { margin: 0; }
 .methodcards { display: grid; gap: 0; border-top: 2px solid var(--ink); min-width: 0; }
 .methodcard { display: grid; gap: 10px; padding: 18px 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; scroll-margin-top: 64px; }
