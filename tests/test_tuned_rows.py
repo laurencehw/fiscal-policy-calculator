@@ -55,6 +55,7 @@ YEARS_AND_EDITION = {
     "edition",
     "first_year_share",
     "ocact_years_early",
+    "salt_incomes",
     "same_fiscal_year_share",
     "start_year",
 }

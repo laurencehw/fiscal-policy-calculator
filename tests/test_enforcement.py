@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from fiscal_model.dynamic_view import build_macro_scenario
+from fiscal_model.edition import LIVE_EDITION
 from fiscal_model.enforcement import (
     BENCHMARK_RETURN,
     CBO_FEB_2024,
@@ -342,6 +343,11 @@ class TestPageTexts:
         "preset_id", ["irs-enforcement-double", "irs-enforcement-high-income"]
     )
     def test_what_the_february_2026_law_would_change(self, preset_id):
+        """The law came a few days after CBO closed its February 2026 projection."""
+        text = " ".join(public_limitations_for(preset_id))
+        if LIVE_EDITION != "cbo_feb_2026":
+            assert "which years lose the money" not in text
+            return
         scores = [
             _lowers_the_deficit_by(PAGES[preset_id](), already_in_law=left)
             for left in _left_after_the_february_2026_law()
@@ -349,7 +355,7 @@ class TestPageTexts:
         assert (
             f"between about ${min(scores):.0f}B and ${max(scores):.0f}B, depending on "
             "which years lose the money"
-        ) in " ".join(public_limitations_for(preset_id))
+        ) in text
 
     def test_the_gaps_against_cbo(self):
         gaps = {case.estimate: gap(case, Reading()) for case in TEST_CASES}

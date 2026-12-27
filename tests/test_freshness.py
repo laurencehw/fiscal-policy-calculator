@@ -51,7 +51,9 @@ def test_cbo_feb_baseline_read_in_august_is_fresh():
 
 def test_cbo_fresh_across_the_old_stale_thresholds():
     for days in (100, 150, 200, 300, 390):
-        report = evaluate_cbo_baseline(FEB_2026, now=FEB_2026 + timedelta(days=days))
+        report = evaluate_cbo_baseline(
+            FEB_2026, now=FEB_2026 + timedelta(days=days), known_releases=(FEB_2026,)
+        )
         assert report.level is FreshnessLevel.FRESH, days
 
 

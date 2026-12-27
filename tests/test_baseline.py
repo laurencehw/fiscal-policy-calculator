@@ -259,6 +259,7 @@ class TestBaselineProjectionMethods:
 class TestCBOBaselineInit:
     """Test CBOBaseline initialization."""
 
+    @pytest.mark.usefixtures("february_2026")
     def test_init_hardcoded_fallback(self):
         """The hardcoded budget levels survive; the GDP anchor is CBO's own.
 
@@ -315,6 +316,7 @@ class TestCBOBaselineInit:
         assert gen.metadata["gdp_source"] == "cbo_published_table"
         assert gen.metadata["requested_real_data"] is False
 
+    @pytest.mark.usefixtures("february_2026")
     def test_real_data_baseline_uses_cached_fred_without_live_api(self, monkeypatch):
         """Cached FRED GDP should be usable even when no live API key is configured."""
         import fiscal_model.data as data_module
@@ -358,6 +360,7 @@ class TestCBOBaselineInit:
         assert gen.metadata["gdp_source"] == "cbo_published_table"
         assert gen.metadata["irs_data_year"] == 2022
 
+    @pytest.mark.usefixtures("february_2026")
     def test_real_data_baseline_uses_bundled_fred_seed(self, monkeypatch):
         """Bundled GDP seed should avoid the IRS-ratio proxy in offline deploys."""
         import fiscal_model.data as data_module

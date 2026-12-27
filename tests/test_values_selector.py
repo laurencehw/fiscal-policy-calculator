@@ -23,6 +23,7 @@ from dataclasses import replace
 
 import pytest
 
+from fiscal_model.composer import composer
 from fiscal_model.composer.archetypes import (
     ARCHETYPES_PATH,
     archetype_ids,
@@ -277,7 +278,10 @@ def test_archetypes_produce_visibly_different_packages(catalog):
         ("millionaire-surtax-5pp", None),
     ],
 )
-def test_the_years_of_an_estimate_are_counted_against_the_packages_years(policy_id, years):
+def test_the_years_of_an_estimate_are_counted_against_the_packages_years(
+    policy_id, years, monkeypatch
+):
+    monkeypatch.setattr(composer, "DEFAULT_SCORER_START_YEAR", 2026)
     assert years_covered(policy_id) == years
 
 
@@ -483,7 +487,8 @@ def test_each_sentence_says_what_the_pick_does_and_why_it_is_there(archetype_id,
                 f"This adds ${pick.score:,.0f}B to the deficit over ten years, "
                 "which the rest of the package has to cover"
             )
-        assert reason.startswith("It was picked because ") and reason.endswith(".")
+        assert reason.startswith(("It was picked because ", "On balance your settings do not"))
+        assert reason.endswith(".")
         assert "—" not in pick.why
 
 

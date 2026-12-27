@@ -22,6 +22,7 @@ import re
 import pytest
 
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
+from fiscal_model.edition import COMPARISON_EDITION, EDITIONS, on_edition
 from fiscal_model.preset_ids import (
     CATALOG_PRESET_IDS,
     label_for_preset_id,
@@ -270,15 +271,21 @@ def test_the_row_behind_a_badge_scores_the_headline():
 
     40 of the 44 agree to 0.0%. The four that do not are declared in
     ``HEADLINE_ROW_DIVERGENCE`` with their cause; an undeclared one fails here.
+    The rows stay on the projection the comparisons were made on, so each preset
+    is built and scored on that one, whichever the site is on.
     """
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
 
+    first_year = EDITIONS[COMPARISON_EDITION].first_year
     undeclared: list[tuple[str, float]] = []
     measured: dict[str, float] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         label = label_for_preset_id(preset_id)
-        policy, use_real_data = _build_preset_policy(label, PRESET_POLICIES[label])
-        result = _scorer_for(policy, use_real_data).score_policy(policy, dynamic=False)
+        with on_edition(COMPARISON_EDITION):
+            policy, use_real_data = _build_preset_policy(
+                label, PRESET_POLICIES[label], start_year=first_year
+            )
+            result = _scorer_for(policy, use_real_data).score_policy(policy, dynamic=False)
         app_total = sum(float(v) for v in result.final_deficit_effect)
         row_total = get_validation_badge(preset_id)["model"]
         gap = abs(app_total - row_total) / abs(row_total) * 100.0 if row_total else 0.0
