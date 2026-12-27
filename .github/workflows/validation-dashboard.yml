@@ -458,10 +458,23 @@ jobs:
       # it would not close this by moving the gate, the rule or the row, and put
       # the choice to the owner instead. agi_inclusive_surtax moved 5.5% -> 6.5%
       # and still passes at 7, tighter than ceil(6.5 x 1.25) = 9.
+      #
+      # RAISED, 7 -> 23, by the owner's decision of 2026-12-27. Lane
+      # REVIEW_congress_surtax gave the gains inside a surtax the response that
+      # the capital gains pages use, and let CBO's thresholds rise with prices
+      # or with the standard deduction, as its options say. Those two faults had
+      # hidden each other on the four older rows: they went 6.5% -> 11.7%. The
+      # fifth row joined in the same lane, registered before it was scored: the
+      # House's 2021 surcharge from $10 million, 44.6% under the Joint Committee
+      # on Taxation's figure (the old method is 68.7% over it).
+      #   agi_inclusive_surtax  ceil(18.2 x 1.25) = 23, raised 7 -> 23.
+      # Not raised further than the rule gives. What is left is mostly the
+      # response of wages at middle incomes. planning/ROADMAP.md takes that up
+      # next, and the limit should come down again with it.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
-            agi_inclusive_surtax=7 ordinary_rate_change=16 \
+            agi_inclusive_surtax=23 ordinary_rate_change=16 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=10 discretionary_spending=6 \
             payroll=24 tax_expenditure=9
