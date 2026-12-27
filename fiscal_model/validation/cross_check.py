@@ -60,6 +60,11 @@ MODELS = {
 BEFORE = "before_response"
 AFTER = "after_response"
 
+#: Table 2 prints option 11 in two parts. This is the payroll tax alone, in revenue over ten
+#: years. The other part is the income tax that each model loses as taxed pay falls.
+SOCIAL_SECURITY_OPTION = 11
+PAYROLL_PART = {TAX_SIMULATOR: 2814.0, TAX_CALCULATOR: 2899.5}
+
 #: 26 U.S.C. 1(j): the last of the seven brackets.
 TOP_BRACKET = 7
 
@@ -275,4 +280,18 @@ def cross_check() -> dict[str, Any]:
             },
             "models_apart_pct": (high / low - 1.0) * 100.0,
         })
-    return {"report": REPORT, "models": MODELS, "options": options}
+    payroll = {**PAYROLL_PART, "calculator": -mine[SOCIAL_SECURITY_OPTION][BEFORE]}
+    totals = {
+        **{model: -theirs[SOCIAL_SECURITY_OPTION, model] for model in MODELS},
+        "calculator": -mine[SOCIAL_SECURITY_OPTION][AFTER],
+    }
+    return {
+        "report": REPORT,
+        "models": MODELS,
+        "options": options,
+        "social_security": {
+            "payroll_tax_billions": payroll,
+            #: The part of that tax which is lost again as taxed pay falls.
+            "lost_pct": {key: (1.0 - totals[key] / payroll[key]) * 100.0 for key in payroll},
+        },
+    }

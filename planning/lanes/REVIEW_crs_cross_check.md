@@ -169,9 +169,10 @@ of December 2024, an option check, where the calculator gives 92.5). Tax-Simulat
 alone is more than twice that. Nothing is changed.
 
 **Social Security.** Before the offset the calculator is 4.5% above the payroll part of Tax-Simulator's
-figure (2,814.0) and 1.5% above that of Tax-Calculator (2,899.5). What sets the totals apart is what
-happens to other taxes. Tax-Simulator takes back 15% of the payroll part, Tax-Calculator 1%, and the
-calculator, following CBO's rule, 31%.
+figure (2,814.0) and 1.5% above that of Tax-Calculator (2,899.5). What sets the totals apart is the loss
+of tax as taxed pay falls. Tax-Simulator loses 15% of the payroll part, Tax-Calculator 1% and the calculator
+31%. Section 5 calls the calculator's share CBO's rule, which is too strong: CBO describes such an offset
+and does not print its size, and the 31% is worked out in `payroll.py` from that description.
 
 **Two things the plan expected.** Tax-Simulator's totals are 1.2%, 1.1% and 5.2% smaller than
 Tax-Calculator's on options 1, 2 and 6, about what a fiscal year does to them. And no gap is above 15%

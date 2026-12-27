@@ -45,6 +45,8 @@ once a night, and written as JSON under ``site_data/``:
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
 - ``validation/cbo2027_blind.json``: the CBO 2027 blind test, read from its
   archived result; never recomputed and never pooled.
+- ``validation/cross_check.json``: the calculator beside two open-source models on
+  options CRS chose. It is no kind of check and enters no average.
 - ``validation/sealed.json``: the sealed battery, scored, never pooled with the
   out-of-sample tier.
 - ``validation/evidence.json``: the generated validation figures the app's About
@@ -525,6 +527,13 @@ def sealed_payload() -> dict[str, Any]:
         row["source_url"] = urls.get(row["case_id"])
         row.setdefault("name", names.get(row["case_id"]))
     return report
+
+
+def cross_check_payload() -> dict[str, Any]:
+    """The calculator beside two open-source models, as the Audit page shows it."""
+    from fiscal_model.validation.cross_check import cross_check
+
+    return cross_check()
 
 
 def cbo2027_blind_payload() -> dict[str, Any]:
@@ -1080,6 +1089,7 @@ def export(
     _write(out / "methods-modules.json", methods_modules_payload(parameters, evidence))
     _write(out / "validation" / "sealed.json", sealed_payload())
     _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
+    _write(out / "validation" / "cross_check.json", cross_check_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
     tracker_index = tracker_payload(today=dt.date.fromisoformat(day))
     _write(out / "tracker" / "index.json", tracker_index)
