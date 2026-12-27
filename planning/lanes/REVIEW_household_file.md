@@ -220,6 +220,9 @@ the law and the budget again. That is how I found the first two points, and both
    on the number of the return, so it is the same in every run. Under the law of 2023, 15.2 million returns
    itemize, and the IRS counts 14.9 million above $15,000. In every class above $50,000 the share is within a
    tenth of the IRS's, which section 6 asks for.
+6. **A typing error in today's earned income credit.** For couples the line where the credit starts to fall was
+   $330 too high in the household calculator: $17,580 and $29,970. The IRS set $17,250 and $29,640 for 2024
+   (Rev. Proc. 2023-34, section 2.06), and CBO's table has the same.
 
 **What I expect of the second run.**
 
