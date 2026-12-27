@@ -1,0 +1,123 @@
+# No income tax on the first $46,000: the Working Americans' Tax Cut Act
+
+**Date:** December 27, 2026. **Branch:** `claude/new-congress-exemption`.
+**Status:** written before any score of the bill was computed or opened.
+
+## 1. What this is for
+
+The second of six pages on proposals that the Congress of January 2027 may debate. S. 4083 was
+introduced on March 12, 2026 by Senator Van Hollen. It ends the income tax for people below a set
+income, lowers it for people somewhat above, and pays for part of that with a surtax on incomes above
+$1 million. The calculator has a method for the surtax (`REVIEW_congress_surtax.md`) and none for the
+tax cut.
+
+At least three organizations have scored the bill. I have not opened their figures. The calculator's
+own answer goes into this file first.
+
+## 2. The bill
+
+Read at [govinfo](https://www.govinfo.gov/content/pkg/BILLS-119s4083is/html/BILLS-119s4083is.htm).
+
+- **The tax cut** (new section 1A of the tax code) is a limit on the income tax before credits. The tax
+  may not exceed 25.5% of income above an exemption. The exemption is $46,000 for a single person,
+  twice that for a couple who file together ($92,000) and 140% of it for a head of household ($64,400).
+  The limit applies below 175% of the exemption: $80,500, $161,000 and $112,700. There today's tax and
+  the limit are about equal, so nobody's tax jumps.
+- **Income** is adjusted gross income plus the part of Social Security benefits that is not taxed today,
+  and income earned abroad.
+- **The surtax** (new section 59B): 5% of income from $1 million to $2 million, 10% from there to
+  $5 million and 12% above that. For couples the lines are half as high again: $1.5 million, $3 million
+  and $7.5 million.
+- **Both start with taxable years after December 31, 2025**, and their amounts rise with the consumer
+  price index (CPI-U) of the year before.
+
+## 3. The method, fixed now
+
+**The returns.** The tax cut depends on each return's income, filing status and deduction. The
+calculator already has that for 2023, from IRS tables, in `salt_itemizers.py`: 15 income classes from
+$15,000 up, four filing statuses, 24 incomes inside each class, and who itemizes. Incomes and returns
+grow with CBO's projection, and today's law comes from CBO's tax parameters. A new module reads the
+same returns. It changes nothing in the SALT pages.
+
+**The limit.** For each return the tax before credits is the smaller of today's and 25.5% of the income
+above the exemption, for incomes below 175% of it. The exemption follows CBO's projection of the CPI-U,
+one year behind, from 2026.
+
+**The child credit.** Most families with children owe less than their credit, so a lower tax gives them
+less than it seems. Below the limit they lose the part of the credit that is not refundable, $500 a
+child in 2026. The model counts returns with one, two and three or more children under 17, by filing
+status and income class, from the Census Bureau's survey (the file the child credit pages use). The
+credit's amounts are CBO's. Earnings are taken to be the family's income.
+
+**Other credits** (child care, education, retirement saving) take the same share of the tax that is left
+as they do today. That share comes from the IRS table for 2023, class by class: the tax after credits
+against the model's tax after the child credit.
+
+**Social Security.** The bill counts benefits that are not taxed. The share of older people in each class
+comes from the extra standard deduction they claim (IRS), their benefits from the same survey, by couples
+and others, and the part that is taxed from the formula in section 86.
+
+**The deduction for people 65 and older** of the 2025 law, $6,000 until 2028, lowers what they owe today,
+so it is taken off for them.
+
+**No response of the tax cut is added.** The limit takes the tax on another dollar to zero below the
+exemption and raises it to 25.5% above. The Joint Committee on Taxation puts the elasticity at these
+incomes between 0 and 0.06 ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
+p. 18). The calculator's pages on ordinary rates use 0.25 for everybody. With that here, the cost would
+be roughly a tenth higher, by hand. The first lane on the roadmap takes up that difference.
+
+**The surtax** uses the method of `REVIEW_congress_surtax.md`, with three steps and thresholds that rise
+with the CPI-U.
+
+**The page's score** is the sum of the two. Tax years are booked in the fiscal year of the same number, as
+on the other pages.
+
+**"Who pays"** takes each family in the household file through today's law and the bill's. The split is
+scaled to the page's score, as elsewhere.
+
+## 4. What I knew when I wrote this
+
+- The bill's text, and that Penn Wharton, the Budget Lab at Yale and Tax Foundation have scored it. No
+  figure of theirs.
+- One check of the returns, made today with the code as it was: their income tax before credits is
+  $2,273 billion in 2023. The IRS table has $2,109 billion after credits, so credits of $164 billion
+  would close the gap.
+- The surtax page of S. 4306: 10 points above $1 million and $2 million, $189 billion of static revenue
+  in 2027, with 64% of ten years' revenue lost to the response.
+
+## 5. Checks before the score
+
+None of these is a score of the bill. Each is written into this file with its result.
+
+1. The tax after credits by filing status in 2023, against the IRS table.
+2. The child credit under today's law in 2026, against the Joint Committee's list of tax expenditures.
+3. The number of returns with income below the exemption and below 175% of it.
+4. The untaxed Social Security benefits in the model, against the total that CBO projects less what is
+   taxed.
+
+## 6. What I expect
+
+By hand from the 2023 returns, before any code of the limit exists. $B over fiscal 2026 to 2035; plus
+adds to the deficit.
+
+| | Expected |
+|---|--:|
+| The tax cut in 2026 | 140 to 195 |
+| The tax cut over ten years | 1,450 to 2,050 |
+| The surtax over ten years | −650 to −1,100 |
+| **The page** | **+500 to +1,300** |
+
+How I got there: today's tax of single people below $46,000 is about $45 billion a year and of couples
+below $92,000 about $50 billion. Above the exemption the cut fades from all of the tax to none, and takes
+another $25 billion each. Heads of household add about $25 billion and separate returns $4 billion. The
+child credit and untaxed benefits take off $20 to $30 billion. The exemption grows with prices and
+incomes faster, so the cost grows by 2% to 3% a year.
+
+No other page and no comparison may move.
+
+## 7. Order of work
+
+1. This plan.
+2. The module and its tests, the checks of section 5, and the first score, written into this file.
+3. The outside scores, opened after that, with what explains the gaps.
+4. The page, its comparison, "Who pays", Build, the texts and the export.
