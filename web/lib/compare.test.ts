@@ -104,7 +104,7 @@ test("the default pair names two presets that exist", () => {
 
 test("Build's package link is offered only when every proposal survives into the package", async () => {
   const { buildPackageHref } = await import("./compareData");
-  assert.equal(buildPackageHref(["top-rate-39-6", "corporate-28pct"]), "/build?policies=top-rate-39-6,corporate-28pct");
+  assert.equal(buildPackageHref(["top-rate-39-6", "corporate-28pct"]), "/build?policies=top-rate-39-6,corporate-28pct&basis=calculator");
   // Two alternatives for the same rate: Build keeps one, so no link.
   assert.equal(buildPackageHref(["corporate-28pct", "corporate-15pct"]), null);
   assert.equal(buildPackageHref(["corporate-28pct"]), null);
