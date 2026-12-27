@@ -159,7 +159,7 @@ figures from memory are both above what I expect here.
 
 ## 8. The first score, written down before any outside estimate was opened
 
-27 December 2026, 16:49 UTC. Billions, fiscal years 2026 to 2035. Minus lowers the deficit.
+27 December 2026, 16:48 UTC. Billions, fiscal years 2026 to 2035. Minus lowers the deficit.
 
 | | Expected | First score |
 |---|--:|--:|
@@ -178,3 +178,62 @@ figures from memory are both above what I expect here.
 By fiscal year, from 2026: 0, −2.2, −16.5, −16.5, −16.9, −17.3, −17.8, −18.4, −19.1, −19.9.
 
 The method stays as section 3 has it, whatever the outside estimates say.
+
+## 9. The outside estimates, opened after the first score was committed (`499e9ce2`)
+
+Billions. All of them raise revenue, so the signs are left out. The last column is the
+calculator with the method of section 3, on the years and with the start of each document.
+
+| Who, and when | Years | Published | The calculator |
+|---|---|--:|--:|
+| Joint Committee, 2024, for the President's 2025 budget | 2025 to 2034 | 79 | 170.3 |
+| [Treasury, March 2024](https://home.treasury.gov/system/files/131/General-Explanations-FY2025-Table.pdf), the same proposal | 2025 to 2034 | 166.0 | 170.3 |
+| [Tax Foundation, 2024](https://taxfoundation.org/research/all/federal/biden-budget-2025-tax-proposals/) | 2025 to 2034 | 78.9 | 170.3 |
+| [Penn Wharton, May 2024](https://budgetmodel.wharton.upenn.edu/p/2024-05-22-president-bidens-fy2025-budget-proposal/) | 2025 to 2034 | 129 | 170.3 |
+| [Penn Wharton, January 2025](https://budgetmodel.wharton.upenn.edu/estimates/2025-01-13-raise-the-excise-tax-rate-on-stock-repurchases/doc.pdf) | 2026 to 2035 | 246.4 | 160.7 to 174.2 |
+
+- **The Joint Committee's figure** is printed second hand. CBO's [analysis of the 2025
+  budget](https://cbo.gov/system/files/2024-10/60438-APB.pdf) (page 5) says that the Joint
+  Committee's estimate was $87 billion below the Administration's, whose table prints $165,966
+  million. [CRFB](https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf)
+  (page 32, note 16) gives it as $79 billion for fiscal years 2025 to 2034. No reason for the
+  difference is given. I could not open a table of the Joint Committee's own.
+- **The budget's proposal** covers buybacks after December 31, 2023, and has a second part: it
+  extends the tax to purchases by a company's foreign subsidiaries. The bill of 2026 does not
+  have that part.
+- **Tax Foundation** writes that its figure leaves out a move from buybacks to dividends.
+- **Penn Wharton's January 2025 figure** does not say when the tax starts. The two numbers in the
+  last column are for a start in January 2026 and in January 2025. Its amounts are close to three
+  times CBO's receipts ($250.5 billion for a start in 2026), which is what this method gives with
+  no response and no offset. An [earlier
+  brief](https://budgetmodel.wharton.upenn.edu/p/2023-03-09-the-excise-tax-on-stock-repurchases/)
+  (March 2023) had $265 billion for 2023 to 2032 and says that the effects of the response are
+  small.
+- **The bill** is S. 4796, introduced on June 16, 2026 ([Congressional
+  Record](https://www.govinfo.gov/content/pkg/CREC-2026-06-16/html/CREC-2026-06-16-pt1-PgS2820.htm)).
+  I found no score of it by the Joint Committee.
+
+**The published figures are a factor of three apart.** Mine lies between them and close to the
+Treasury's. That is no evidence that the method is right. The Treasury does not say what it
+assumed, and the Joint Committee's figure for the same proposal is half of it.
+
+For the calculator's figure in 2025 I need one number that CBO's February 2026 projection does
+not have, the receipts of fiscal year 2025. I take $8.5 billion from CBO's report of July 2026
+(figure 2). If that amount holds the payments for two years, the 170.3 is about 7 too high.
+
+## 10. The target
+
+Section 6 says that the first in the order "that prints a ten-year amount for a rate of 4% by
+itself" is the target, and also that the row says so if the document covers more than the rate.
+Read strictly, the first part passes over the Joint Committee and the Treasury, whose line
+includes the foreign subsidiaries, and lands on Penn Wharton, with the calculator 29 to 35%
+below it. Read with the second part, it is the Joint Committee, and the calculator is 116%
+above it.
+
+**The target is the Joint Committee's $79 billion.** It is the official scorer, it is first in the
+order, and it is the reading that makes the calculator look worse. The row says that the
+proposal has a second part and that the figure is second hand. The page shows all five
+estimates with the calculator's figure on the years of each.
+
+What I expected in section 6, a gap of 10% to 40% with the calculator below, was wrong in size
+and in direction.
