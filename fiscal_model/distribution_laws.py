@@ -259,6 +259,10 @@ def todays_law_on_file_incomes(year: int) -> dict[str, Any]:
             amount("tp_std_deduction_mfj"),
             amount("tp_std_deduction_hoh"),
         ),
+        "additional_deductions": (
+            amount("tp_additional_deduction_single_hoh"),
+            amount("tp_additional_deduction_mfj_mfs"),
+        ),
         "ctc_amount": amount("tp_ctc_per_child"),
         "actc_max_per_child": amount("tp_ctc_max_refundable"),
         "actc_earned_threshold": amount("tp_ctc_refund_threshold"),

@@ -198,6 +198,7 @@ def current_law_eitc_schedule() -> CreditSchedule:
             ],
             "eitc_childless_min_age": 25,
             "eitc_childless_max_age": 65,
+            "eitc_childless_min_age_student": 25,
         }
     )
 
@@ -225,6 +226,8 @@ def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
         "dependent_count",
         "age_head",
         "age_spouse",
+        "student_head",
+        "student_spouse",
         *REQUIRED_DEPENDENT_COLUMNS,
         *(column for column in INCOME_COLUMNS),
     ]
@@ -244,11 +247,9 @@ def _grown_population(factor: float) -> pd.DataFrame:
     pop = _base_population()
     if factor == 1.0:
         return pop
-    grown = pop.copy()
-    for column in INCOME_COLUMNS:
-        if column in grown.columns:
-            grown.loc[:, column] = grown[column] * factor
-    return grown
+    return pop.assign(
+        **{column: pop[column] * factor for column in INCOME_COLUMNS if column in pop.columns}
+    )
 
 
 #: A schedule's parameters in a form a cache can look up.
@@ -313,6 +314,9 @@ def window_average_change(
     exactly as the statute has it. ``baseline_for_year`` supplies the
     counterfactual in force that year, which is how the 2025 sunset enters.
     """
+    from .credits_current_law import income_growth
+
+    since_the_survey = income_growth(start_year)
     annuals = []
     for offset in range(years):
         factor = (1.0 + growth) ** offset
@@ -327,7 +331,7 @@ def window_average_change(
             weighted_liability_change(
                 baseline_for_year(law_year).grown(factor),
                 reform.grown(factor),
-                growth_factor=factor,
+                growth_factor=since_the_survey * factor,
                 year=start_year,
             )
         )

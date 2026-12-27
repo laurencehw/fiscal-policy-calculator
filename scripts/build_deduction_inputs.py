@@ -5,9 +5,9 @@ Build the two derived inputs of the temporary-deduction module.
 Lane BL1 (``planning/lanes/BL1_deduction_extension_scores.md``). Writes, under
 ``fiscal_model/data_files/deductions/``:
 
-* ``marginal_values.csv``: income tax saved per dollar of deduction, by
-  deduction and claimant income band, from the repository's own CPS
-  microsimulation, with the SOI share of returns that have taxable income.
+* ``marginal_values.csv``: income tax saved per dollar of deduction among returns
+  that owe tax, and their share, by deduction and claimant income band. Both come
+  from the returns filed in the household file.
 * ``population_65_plus.csv``: CBO's projected civilian population aged 65 and
   over, summed from ``US-CBO/cbo-data`` (public domain), pinned by commit and
   verified by SHA-256 of the served bytes.
@@ -50,34 +50,17 @@ BANDS: tuple[tuple[str, float, float], ...] = (
 )
 
 
-def soi_share_with_taxable_income() -> dict[str, float]:
-    """Share of positive-AGI returns with taxable income (SOI Table 1.2, 2023)."""
-    path = PROJECT_ROOT / "fiscal_model/data_files/irs_soi/table_1_2_2023.csv"
-    with path.open(encoding="utf-8") as fh:
-        rows = list(csv.reader(fh))
-    first = next(i for i, r in enumerate(rows) if r and r[0].startswith("All returns, total"))
-    returns: dict[str, float] = defaultdict(float)
-    taxable: dict[str, float] = defaultdict(float)
-    # Row first+1 is "no adjusted gross income"; the 18 dollar classes follow.
-    for row in rows[first + 2 : first + 20]:
-        floor = float(row[0].split()[0].replace("$", "").replace(",", ""))
-        band = next(name for name, lo, hi in BANDS if lo <= floor < hi)
-        returns[band] += float(row[1].replace(",", ""))
-        taxable[band] += float(row[7].replace(",", ""))
-    return {name: taxable[name] / returns[name] for name, _, _ in BANDS}
-
-
-def microsim_marginal_values() -> dict[tuple[str, str], float]:
-    """Tax saved per deducted dollar, among units with positive taxable income."""
+def tax_values() -> dict[tuple[str, str], tuple[float, float]]:
+    """Tax saved per deducted dollar among returns that owe tax, and their share."""
     from fiscal_model.microsim.engine import MicroTaxCalculator
-    from fiscal_model.microsim.population import load_default_population
+    from fiscal_model.microsim.population import load_filed_returns
     from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
     from fiscal_model.temporary_deductions import load_claims
 
-    population = impute_salt_and_itemized(load_default_population())
+    population = impute_salt_and_itemized(load_filed_returns())
     calc = MicroTaxCalculator(LAW_YEAR)
     base = calc.calculate(population)
-    married = population["married"].to_numpy() == 1
+    status = calc.filing_status(population)
     agi = population["agi"].to_numpy()
     weight = population["weight"].to_numpy()
     taxable = base["taxable_income"].to_numpy()
@@ -86,40 +69,43 @@ def microsim_marginal_values() -> dict[tuple[str, str], float]:
     def tax(taxable_income: np.ndarray) -> np.ndarray:
         pref = np.minimum(preferential, taxable_income)
         ordinary = np.maximum(0.0, taxable_income - pref)
-        return calc._ordinary_bracket_tax(ordinary, married) + calc._ltcg_tax(
-            ordinary, pref, married
+        return calc._ordinary_bracket_tax(ordinary, status) + calc._ltcg_tax(
+            ordinary, pref, status
         )
 
     before = tax(np.maximum(0.0, taxable))
     earners = population["wages"].to_numpy() > 0
-    seniors = population["age_head"].to_numpy() >= SENIOR_AGE
-    out: dict[tuple[str, str], float] = {}
+    seniors = population[["age_head", "age_spouse"]].max(axis=1).to_numpy() >= SENIOR_AGE
+    out: dict[tuple[str, str], tuple[float, float]] = {}
     for key, claims in load_claims().items():
         deduction = claims.average_deduction_dollars
         saved = (before - tax(np.maximum(0.0, taxable - deduction))) / deduction
         eligible = seniors if key == "senior" else earners
         for name, lo, hi in BANDS:
-            mask = eligible & (taxable > 0) & (agi > lo) & (agi <= hi)
-            out[(key, name)] = float(np.average(saved[mask], weights=weight[mask]))
+            band = eligible & (agi > lo) & (agi <= hi)
+            owes = band & (taxable > 0)
+            out[(key, name)] = (
+                float(np.average(saved[owes], weights=weight[owes])),
+                float(weight[owes].sum() / weight[band].sum()),
+            )
     return out
 
 
 def write_marginal_values() -> None:
-    shares = soi_share_with_taxable_income()
-    values = microsim_marginal_values()
     path = OUT_DIR / "marginal_values.csv"
     with path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "# Income tax saved per dollar of deduction, 2025 law. Written by\n"
             "# scripts/build_deduction_inputs.py; do not edit by hand.\n"
-            "# microsim_value: calibrated CPS population, units with taxable income\n"
-            "# (wage earners; head aged 65+ for the senior deduction).\n"
-            "# share_with_taxable_income: IRS SOI Table 1.2, tax year 2023.\n"
+            "# From the returns filed in the household file: those with wages, and for the senior\n"
+            "# deduction those with a filer or spouse of 65 or older.\n"
+            "# microsim_value: among returns with taxable income.\n"
+            "# share_with_taxable_income: how many of the band's returns those are.\n"
         )
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(["deduction", "band", "microsim_value", "share_with_taxable_income"])
-        for (key, band), value in values.items():
-            writer.writerow([key, band, f"{value:.4f}", f"{shares[band]:.4f}"])
+        for (key, band), (value, share) in tax_values().items():
+            writer.writerow([key, band, f"{value:.4f}", f"{share:.4f}"])
     print(f"wrote {path.relative_to(PROJECT_ROOT)}")
 
 

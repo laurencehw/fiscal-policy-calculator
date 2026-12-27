@@ -21,6 +21,7 @@ from fiscal_model.credits import (
 )
 from fiscal_model.distribution_engine import tax_changes_by_record
 from fiscal_model.edition import COMPARISON_EDITION, on_edition
+from fiscal_model.microsim.population import without_dependents
 from fiscal_model.published_distributions import change_by_count_from_top
 from fiscal_model.tax_expenditures import SaltCapBaseline, create_repeal_salt_cap
 from fiscal_model.tcja import create_tcja_extension
@@ -66,7 +67,10 @@ def shares_by_count(
     takes that many tax units from the top of the file, the next group the units
     below them, and the lowest group whoever is left.
     """
-    runs = [tax_changes_by_record(create()) for create in BENCHMARK_POLICIES[benchmark.policy_id]]
+    runs = [
+        without_dependents(tax_changes_by_record(create()))
+        for create in BENCHMARK_POLICIES[benchmark.policy_id]
+    ]
     ranked = runs[0].assign(tax_change=sum(run["tax_change"] for run in runs))
     ranked = ranked.sort_values("agi", ascending=False, kind="stable")
     split = change_by_count_from_top(

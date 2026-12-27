@@ -123,6 +123,8 @@ class MicroTaxCalculator:
         "std_deduction_single",
         "std_deduction_married",
         "std_deduction_head",
+        "additional_deduction_unmarried",
+        "additional_deduction_married",
         "eitc_max_0_children",
         "eitc_max_1_child",
         "eitc_max_2_children",
@@ -133,6 +135,7 @@ class MicroTaxCalculator:
         "eitc_phaseout_start_married_0_children",
         "eitc_childless_min_age",
         "eitc_childless_max_age",
+        "eitc_childless_min_age_student",
         "rebate_per_person",
         "rebate_phaseout_start_single",
         "rebate_phaseout_end_single",
@@ -274,6 +277,7 @@ class MicroTaxCalculator:
         # to 19 (24 for students); a reform expresses that by moving these.
         self.eitc_childless_min_age = 25
         self.eitc_childless_max_age = 65
+        self.eitc_childless_min_age_student = 25
 
         # Per-person recovery rebate (IRC sec. 6428B, the ARP's third payment).
         # Zero under current law; a reform sets the amount and the band. It is
@@ -689,12 +693,17 @@ class MicroTaxCalculator:
         # Childless filers face an age test, which one spouse of a couple has
         # to meet. Filers with a qualifying child face none.
         childless_eligible = np.zeros(len(df), dtype=bool)
-        for column in ('age_head', 'age_spouse'):
-            if column in df.columns:
-                age = df[column].to_numpy()
-                childless_eligible |= (age >= self.eitc_childless_min_age) & (
-                    age < self.eitc_childless_max_age
-                )
+        for who in ('head', 'spouse'):
+            if f'age_{who}' in df.columns:
+                age = df[f'age_{who}'].to_numpy()
+                from_age: np.ndarray | float = self.eitc_childless_min_age
+                if f'student_{who}' in df.columns:
+                    from_age = np.where(
+                        df[f'student_{who}'].to_numpy() == 1,
+                        self.eitc_childless_min_age_student,
+                        self.eitc_childless_min_age,
+                    )
+                childless_eligible |= (age >= from_age) & (age < self.eitc_childless_max_age)
 
         phase_in = np.zeros(len(df))
         max_credit = np.zeros(len(df))
@@ -901,6 +910,7 @@ class MicroTaxCalculator:
                 - 'eitc_childless_phasein_rate' / '_phaseout_rate'
                 - 'eitc_childless_phaseout_start_single' / '_married'
                 - 'eitc_childless_min_age' / '_max_age': the age test
+                - 'eitc_childless_min_age_student': the same for full-time students
                 - 'rebate_per_person': per-person recovery rebate
                 - 'rebate_phaseout_start_single' / '_end_single' and the
                   married and head pairs: the band the rebate phases out across
@@ -909,6 +919,8 @@ class MicroTaxCalculator:
                 - 'ordinary_schedule': a whole ordinary rate schedule,
                   ``{'single': floors, 'married': floors, 'head': floors, 'rates': rates}``
                 - 'std_deductions': the standard deduction, (single, married, head)
+                - 'additional_deductions': more for each filer of 65 or older, (unmarried,
+                  married)
                 - 'std_deduction_bonus': additional std deduction
                 - 'new_top_rate': override top marginal rate
                 - 'income_rate_change': rate change above income_rate_change_threshold
@@ -998,6 +1010,7 @@ class MicroTaxCalculator:
                 'actc_phasein_rate',
                 'eitc_childless_min_age',
                 'eitc_childless_max_age',
+                'eitc_childless_min_age_student',
             ):
                 if key in reforms:
                     setattr(self, key, float(reforms[key]))
@@ -1026,6 +1039,11 @@ class MicroTaxCalculator:
                     self.std_deduction_married,
                     self.std_deduction_head,
                 ) = reforms['std_deductions']
+            if 'additional_deductions' in reforms:
+                (
+                    self.additional_deduction_unmarried,
+                    self.additional_deduction_married,
+                ) = reforms['additional_deductions']
             if 'std_deduction_bonus' in reforms:
                 bonus = reforms['std_deduction_bonus']
                 self.std_deduction_single += bonus

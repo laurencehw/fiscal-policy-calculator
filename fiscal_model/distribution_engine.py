@@ -39,6 +39,7 @@ from .distribution_laws import (
     policy_to_microsim_law,
     scored_by_family,
 )
+from .microsim.population import without_dependents
 from .policies import Policy
 from .published_distributions import PublishedSplit, published_split_for
 
@@ -414,6 +415,7 @@ class DistributionalEngine:
 
         if unit == HOUSEHOLD:
             return self._analyze_households(policy, merged, group_type, year)
+        merged = without_dependents(merged)
 
         thresholds = (
             equal_count_thresholds_from_microdata(merged, group_type)

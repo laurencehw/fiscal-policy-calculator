@@ -540,7 +540,9 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     },
     "biden_eitc_childless": {
         "description": "Biden childless EITC expansion",
+        # The budget's credit starts with tax year 2024, and its table with fiscal year 2025.
         "policy_factory": create_biden_eitc_childless,
+        "window_start": 2025,
         # Wave 4 target revision (biden_eitc_childless.v2). Treasury FY2025
         # Green Book, "Restore and make permanent the American Rescue Plan
         # expansion of the earned income tax credit for workers without

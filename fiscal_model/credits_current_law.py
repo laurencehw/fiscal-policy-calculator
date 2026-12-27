@@ -108,6 +108,7 @@ def _childless_credit_today(year: int) -> Settings:
         # The head of the family is at least 25 and under 65.
         "eitc_childless_min_age": 25,
         "eitc_childless_max_age": 65,
+        "eitc_childless_min_age_student": 25,
     }
 
 
@@ -125,7 +126,7 @@ def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
     return today, _at_least(policy.child_credit_parameters(), today)
 
 
-def _income_growth(year: int) -> float:
+def income_growth(year: int) -> float:
     """CBO's wages per return in ``year`` over the survey year's."""
     edition = current_edition()
     wages = cbo_income_detail.series(edition, "rev_iit_wages")
@@ -140,14 +141,14 @@ def _income_growth(year: int) -> float:
 @cache
 def _families() -> pd.DataFrame:
     """Every family on the household file, whether or not it files a return."""
-    from .microsim.population import load_default_population
+    from .microsim.population import load_default_population, without_dependents
 
-    return credit_columns(load_default_population())
+    return credit_columns(without_dependents(load_default_population()))
 
 
 def families_in(year: int) -> pd.DataFrame:
     """Every family with its income in ``year``."""
-    growth = _income_growth(year)
+    growth = income_growth(year)
     families = _families()
     return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
 

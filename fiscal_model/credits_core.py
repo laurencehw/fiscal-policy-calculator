@@ -103,13 +103,17 @@ CTC_CURRENT_LAW = {
 }
 
 
+#: The credit of 2021 for workers without children starts at this age for a student who carries
+#: at least half of a full course (P.L. 117-2, sec. 9621(a)). For everybody else it was 19.
+STUDENTS_QUALIFY_FROM = 24
+
 EITC_CURRENT_LAW = {
     0: {
         "phase_in_rate": 0.0765,
         "max_credit": 632.0,
         "phase_in_end": 8260.0,
         "phase_out_start_single": 10330.0,
-        "phase_out_start_married": 17580.0,
+        "phase_out_start_married": 17250.0,
         "phase_out_rate": 0.0765,
         "income_limit_single": 18591.0,
         "income_limit_married": 25511.0,
@@ -119,7 +123,7 @@ EITC_CURRENT_LAW = {
         "max_credit": 4213.0,
         "phase_in_end": 12390.0,
         "phase_out_start_single": 22720.0,
-        "phase_out_start_married": 29970.0,
+        "phase_out_start_married": 29640.0,
         "phase_out_rate": 0.1598,
         "income_limit_single": 49084.0,
         "income_limit_married": 56004.0,
@@ -129,7 +133,7 @@ EITC_CURRENT_LAW = {
         "max_credit": 6960.0,
         "phase_in_end": 17400.0,
         "phase_out_start_single": 22720.0,
-        "phase_out_start_married": 29970.0,
+        "phase_out_start_married": 29640.0,
         "phase_out_rate": 0.2106,
         "income_limit_single": 55768.0,
         "income_limit_married": 62688.0,
@@ -139,7 +143,7 @@ EITC_CURRENT_LAW = {
         "max_credit": 7830.0,
         "phase_in_end": 17400.0,
         "phase_out_start_single": 22720.0,
-        "phase_out_start_married": 29970.0,
+        "phase_out_start_married": 29640.0,
         "phase_out_rate": 0.2106,
         "income_limit_single": 59899.0,
         "income_limit_married": 66819.0,
@@ -386,6 +390,9 @@ class TaxCreditPolicy(TaxPolicy):
         if self.include_childless_adults:
             params["eitc_childless_min_age"] = self.childless_min_age
             params["eitc_childless_max_age"] = self.childless_max_age
+            params["eitc_childless_min_age_student"] = max(
+                self.childless_min_age, STUDENTS_QUALIFY_FROM
+            )
         else:
             params["eitc_childless_min_age"] = 25
             params["eitc_childless_max_age"] = 65

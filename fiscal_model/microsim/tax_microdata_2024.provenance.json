@@ -38,6 +38,8 @@
     "claimed",
     "age_head",
     "age_spouse",
+    "student_head",
+    "student_spouse",
     "state_fips",
     "agi"
   ],

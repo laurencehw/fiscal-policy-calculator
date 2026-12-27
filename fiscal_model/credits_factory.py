@@ -308,40 +308,31 @@ def create_restore_2021_childless_credit(
 
 
 def create_biden_eitc_childless() -> TaxCreditPolicy:
-    """Create Biden proposal to expand EITC for childless workers.
+    """The credit for workers without children in the President's budget for 2025.
 
-    Makes the ARP's childless expansion permanent: roughly triple the maximum
-    credit, raise the phase-in and phase-out rates to 15.3%, and — the half
-    the description always claimed and the code never expressed — drop the
-    minimum age from 25 to 19 and remove the 65 ceiling
-    (ARPA sec. 9621, amending IRC sec. 32(c)(1)(A)(ii)). ``include_childless_adults``
-    is the field that says so.
-
-    Worked out worker by worker on the CPS file, against the 2024 credit.
+    It is the 2021 credit from tax year 2024 on, with its amounts raised for prices since 2021.
+    Penn Wharton's review of the budget prints them for 2024: at most $1,749, reached at $11,430 of
+    earnings and falling from $13,510 of income. A couple's line is $6,920 higher, as in today's
+    credit (https://budgetmodel.wharton.upenn.edu/issues/2024/5/22/president-bidens-fy2025-budget-proposal).
     """
     return TaxCreditPolicy(
         name="Biden EITC Childless Expansion",
-        description="Triple max credit to ~$1,500, expand age range 19-65+",
+        description="Up to $1,749 in 2024 for workers without children, from age 19",
         policy_type=PolicyType.TAX_CREDIT,
         credit_type=CreditType.EARNED_INCOME_CREDIT,
+        mode=CREDIT_MODE_CURRENT_LAW,
         is_refundable=True,
-        max_credit_per_unit=1500.0,
-        credit_change_per_unit=900.0,
-        units_affected_millions=15.0,
+        include_childless_adults=True,
+        amounts_stated_for=2024,
+        max_credit_per_unit=1_749.0,
         has_phase_in=True,
         phase_in_rate=0.153,
-        phase_in_threshold=0.0,
-        phase_in_end=9820.0,
-        has_phase_out=True,
-        phase_out_threshold_single=11610.0,
-        phase_out_threshold_married=17550.0,
+        phase_in_end=11_430.0,
         phase_out_rate=0.153,
-        include_childless_adults=True,
-        childless_min_age=19,
-        childless_max_age=200,
-        participation_rate=0.75,
-        labor_supply_elasticity=0.30,
-        mode=CREDIT_MODE_DERIVED,
-        start_year=2025,
+        phase_out_threshold_single=13_510.0,
+        phase_out_threshold_married=20_430.0,
+        taxable_income_elasticity=0.0,
+        labor_supply_elasticity=0.0,
+        start_year=2024,
         duration_years=10,
     )

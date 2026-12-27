@@ -15,6 +15,8 @@ before that line on the tax form, about 1% of income, are left out.
 A dependent with income of their own has a row too. There ``claimed`` is 1, ``member_count`` is
 0 because the person already counts on the family's return, and the standard deduction is
 smaller. ``head_of_household`` marks an unmarried filer with a dependent, as in CBO's programs.
+``student_head`` and ``student_spouse`` mark those who were enrolled full time at a school or
+college in the month of the survey.
 
 Dependents
 ----------
@@ -140,6 +142,9 @@ AGE_BANDS: dict[str, tuple[int, int]] = {
     "dependents_19_and_over": (19, 200),
 }
 
+#: The survey's code for people enrolled full time (``A_FTPT``).
+_FULL_TIME = 1
+
 OUTPUT_COLUMNS = [
     "id",
     "household_id",
@@ -158,6 +163,8 @@ OUTPUT_COLUMNS = [
     "claimed",
     "age_head",
     "age_spouse",
+    "student_head",
+    "student_spouse",
     "state_fips",
     "agi",
 ]
@@ -200,8 +207,9 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
     for band, (first, after) in AGE_BANDS.items():
         inside = child & (people["a_age"] >= first) & (people["a_age"] < after)
         counts[band] = inside.groupby(by_unit).sum()
-    spouse_age = people["a_age"].where(people["status"] == tax_units.SPOUSE, 0)
-    counts["age_spouse"] = spouse_age.groupby(by_unit).max()
+    spouse = people["status"] == tax_units.SPOUSE
+    counts["age_spouse"] = people["a_age"].where(spouse, 0).groupby(by_unit).max()
+    counts["student_spouse"] = (spouse & (people["a_ftpt"] == _FULL_TIME)).groupby(by_unit).max()
     family = _reported(people[filer], unit).join(pd.DataFrame(counts))
     family["claimed"] = 0
     family["head_of_household"] = (
@@ -215,7 +223,7 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
 
     returns = pd.concat([family, own]).fillna(0).sort_index().reset_index()
     first_filer = people.set_index(["h_seq", "p_seq"])[
-        ["a_age", "marsupwt", "hsup_wgt", "h_numper", "gestfips"]
+        ["a_age", "a_ftpt", "marsupwt", "hsup_wgt", "h_numper", "gestfips"]
     ]
     returns = returns.join(first_filer, on=unit)
     returns = returns.assign(
@@ -226,6 +234,7 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
         weight=returns["marsupwt"] / 100.0,
         children=returns["dependents_under_6"] + returns["dependents_6_to_16"],
         age_head=returns["a_age"],
+        student_head=returns["a_ftpt"] == _FULL_TIME,
         state_fips=returns["gestfips"],
     )[OUTPUT_COLUMNS]
     whole = [column for column in OUTPUT_COLUMNS if "weight" not in column]

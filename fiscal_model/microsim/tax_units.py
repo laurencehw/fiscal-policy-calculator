@@ -70,7 +70,7 @@ _PERSON_COLUMNS = (
     "pen_sc1", "pen_sc2", "sur_val1", "sur_val2", "sur_sc1", "sur_sc2", "dis_val1", "dis_val2",
     "dis_sc1", "dis_sc2", "dsab_val", "ss_val", "ssi_val", "vet_val", "vet_typ1", "uc_val",
     "cap_val", "prnlfsch", "pyrsn", "rsnnotw", "resnss1", "resnss2", "resnssi1", "resnssi2",
-    "pedisdrs", "pedisear", "pediseye", "pedisout", "pedisphy", "pedisrem",
+    "pedisdrs", "pedisear", "pediseye", "pedisout", "pedisphy", "pedisrem", "a_ftpt",
 )
 _FAMILY_COLUMNS = ("fh_seq", "ffpos", "ftype", "fheadidx")
 

@@ -105,9 +105,19 @@ def load_filed_returns(path: str | Path | None = None) -> pd.DataFrame:
     return filed.assign(weight=filed["filing_weight"])
 
 
+def without_dependents(returns: pd.DataFrame) -> pd.DataFrame:
+    """``returns`` without the ones that dependents file for themselves.
+
+    A dependent is on the family's return already, so a table of families leaves these out, as
+    the Tax Policy Center's and the Joint Committee's tables do.
+    """
+    return returns[returns["claimed"] == 0] if "claimed" in returns.columns else returns
+
+
 __all__ = [
     "DEFAULT_CALIBRATION_YEAR",
     "load_default_population",
     "load_filed_returns",
     "match_to_returns",
+    "without_dependents",
 ]
