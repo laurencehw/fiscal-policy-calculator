@@ -94,7 +94,7 @@ def test_no_badge_without_an_official_score():
     )
 
 
-def test_the_two_sets_are_the_same_48_presets():
+def test_the_two_sets_are_the_same_53_presets():
     """Pinned as a count as well as a set, so a preset added without either half
     is a failure rather than a silent shrink on both sides.
 
@@ -108,10 +108,12 @@ def test_the_two_sets_are_the_same_48_presets():
     the catalog to 53 with a preset that has no published score. Lane BL1
     added the four temporary deductions, each with a CBO figure and a row.
     Lane BL2 added four Social Security options, two with a CBO figure and a row.
+    Lane REVIEW-tariffs-in-force added five tariff pages, each with a published
+    figure and a row: 48 of 61 became 53 of 66.
     """
-    assert len(_presets_with_an_official_score()) == 48
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 48
-    assert len(_catalog_ids()) == 61
+    assert len(_presets_with_an_official_score()) == 53
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 53
+    assert len(_catalog_ids()) == 66
 
 
 def test_every_badge_names_its_tier():
@@ -125,7 +127,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """11 fitted / 36 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """11 fitted / 41 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -177,12 +179,15 @@ def test_the_tier_composition_is_what_the_lane_registered():
     existing figure: the premium-credit extension, the $50 carbon tax, the
     clean-energy repeal, the charitable limit and the international package.
     6 / 41 became 11 / 36.
+
+    Lane REVIEW-tariffs-in-force added five pages on today's tariffs, each compared
+    with an estimate it was not set to: 11 / 36 became 11 / 41.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 11, "reconstruction": 36, "out_of_sample": 1}
+    assert counts == {"fitted": 11, "reconstruction": 41, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -269,7 +274,7 @@ def test_the_row_behind_a_badge_scores_the_headline():
     """A badge asserts something about the figure the app prints, so the row
     behind it has to score the object the preset builds.
 
-    40 of the 44 agree to 0.0%. The four that do not are declared in
+    The ones more than ``HEADLINE_ROW_TOLERANCE_PCT`` apart are declared in
     ``HEADLINE_ROW_DIVERGENCE`` with their cause; an undeclared one fails here.
     The rows stay on the projection the comparisons were made on, so each preset
     is built and scored on that one, whichever the site is on.

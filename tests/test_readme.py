@@ -33,6 +33,7 @@ CATALOG_SCORES = {
     "Payroll / SS": ["niit-expand"],
     "Tax Expenditures": ["cap-employer-health-exclusion", "step-up-basis-eliminate"],
     "IRS Enforcement": ["irs-enforcement-high-income"],
+    "Trade / Tariffs": ["tariffs-end-added-since-2025"],
 }
 
 #: "+$3.9T" and "-$1,029B". A size such as "$1M" has no sign and is not a score.

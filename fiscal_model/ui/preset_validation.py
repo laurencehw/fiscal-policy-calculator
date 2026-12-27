@@ -271,6 +271,38 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "January 2028, as in the Senate's 2026 bill, and the row's in January 2023, as "
         "in the bill CBO scored. See planning/lanes/REVIEW_drug_pages_todays_law.md.",
     ),
+    "tariffs-end-60-economies": (
+        "runner_shape",
+        "app +638.0 vs row +623.7 (2.3%), measured 2026-12-27: the page ends these "
+        "tariffs in January 2026, like every page, and counts the fiscal years "
+        "FY2026-2035. The row counts calendar years, as Tax Foundation's 2026 table "
+        "does, from the day in July 2026 when the tariffs began. See "
+        "planning/lanes/REVIEW_tariffs_in_force.md.",
+    ),
+    "tariffs-end-metals": (
+        "runner_shape",
+        "app +506.0 vs row +520.5 (2.8%), measured 2026-12-27: the row counts ten full "
+        "calendar years, 2026-2035. The page's FY2026-2035 ends three months earlier "
+        "and has nine months of its first year.",
+    ),
+    "tariffs-end-vehicles": (
+        "runner_shape",
+        "app +340.3 vs row +350.0 (2.8%), measured 2026-12-27: the same difference in "
+        "years as tariffs-end-metals.",
+    ),
+    "tariff-all-imports-2pt": (
+        "runner_shape",
+        "app -444.1 vs row -457.1 (2.9%), measured 2026-12-27: the page starts the "
+        "tariff in January 2026 and scores FY2026-2035. The row starts it in January "
+        "2027 and scores FY2027-2036, as CBO's Option 63 does, so its imports are a "
+        "year larger.",
+    ),
+    "tariff-reciprocal": (
+        "runner_shape",
+        "app -2,388.9 vs row -2,309.5 (3.4%), measured 2026-12-27: FY2026-2035 for the "
+        "page and FY2025-2034 for the row, the years of the published estimates. "
+        "Imports grow from one to the other.",
+    ),
     "top-rate-39-6": (
         "baseline",
         "app -418.1 vs row -150.6: the preset scores 2.6 points above $400,000 "

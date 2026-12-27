@@ -1766,6 +1766,7 @@ _TARIFF_LIST_MARCH_2025_URL = "https://www.wita.org/?p=52233"
 def _tariff_row(
     factory: Callable[[], TariffPolicy],
     *,
+    first_year: int = 2025,
     from_real_start: bool = False,
     calendar_years: bool = True,
 ) -> Callable[[], TariffPolicy]:
@@ -1777,6 +1778,7 @@ def _tariff_row(
 
     def build() -> TariffPolicy:
         policy = factory()
+        policy.start_year = first_year
         policy.change = replace(policy.change, from_real_start=from_real_start)
         policy.calendar_years = calendar_years
         return policy
@@ -1785,7 +1787,7 @@ def _tariff_row(
 
 
 def _in_force(factory: Callable[[], TariffPolicy]) -> Callable[[], TariffPolicy]:
-    return _tariff_row(factory, from_real_start=True)
+    return _tariff_row(factory, first_year=2026, from_real_start=True)
 
 
 _IN_FORCE_NOTES = (
@@ -1866,7 +1868,9 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
     "tariff_all_imports_2_points": {
         "description": "Raise tariffs on all imports by 2 points",
         "preset": "\U0001f3ed Raise Tariffs on All Imports by 2 Points (-$471B)",
-        "policy_factory": _tariff_row(create_all_imports_2_points, calendar_years=False),
+        "policy_factory": _tariff_row(
+            create_all_imports_2_points, first_year=2027, calendar_years=False
+        ),
         "window_first_year": 2027,
         "official_source": "CBO, Options for Reducing the Deficit: 2027 to 2036, Option 63",
         "benchmark_date": "2026-12",
@@ -1902,7 +1906,9 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
     "trump_china_60": {
         "description": "60% tariff on China",
         "preset": "\U0001f3ed Trump 60% China Tariff (-$650B)",
-        "policy_factory": _tariff_row(create_trump_china_60, calendar_years=False),
+        "policy_factory": _tariff_row(
+            create_trump_china_60, first_year=2026, calendar_years=False
+        ),
         "window_first_year": 2026,
         "official_source": "Committee for a Responsible Federal Budget",
         "benchmark_date": "2024",
