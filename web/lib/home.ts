@@ -83,8 +83,8 @@ export function figureGuideParagraphs(): string[] {
   const m = manifest();
   return [
     m.sign_convention,
-    `The baseline is CBO's ${m.baseline_vintages.join(" and ")} vintage, and the window is ${m.budget_windows.join(", ")}.`,
-    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are option checks: standard published options I never tuned the model to. A row I tuned to match, when I show one, says so.",
+    `The baseline is CBO's ${m.baseline_vintages.join(" and ")} projection, and the budget window is ${m.budget_windows.join(", ")}.`,
+    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score of the same policy. I do not retune the calculator to make the two match, so a gap tells us something about the model. The three lines are option checks, which are standard published options that I never tuned the model to. A row I tuned to match, when I show one, says so.",
   ];
 }
 
