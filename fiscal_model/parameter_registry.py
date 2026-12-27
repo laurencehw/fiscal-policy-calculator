@@ -280,8 +280,9 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         provenance="literature",
         source="Saez, Slemrod and Giertz (2012)",
         notes=(
-            "Default elasticity on individual income tax rate changes; "
-            "api.py passes the same default for generic presets and custom requests."
+            "For people whose income reaches the top bracket, when an individual income tax "
+            "rate changes. api.py passes the same default for generic presets and custom "
+            "requests."
         ),
         source_file="fiscal_model/policies_core.py",
         source_symbol="TaxPolicy.taxable_income_elasticity",

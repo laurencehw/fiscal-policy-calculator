@@ -47,6 +47,28 @@ entries:
       - web/lib/houses.ts
       - web/lib/quoting.ts
 
+  - id: fiscal-year
+    term: Fiscal year and tax year
+    group: Budget scoring
+    short_def: >-
+      The government's fiscal year runs from October to September and has the
+      number of the year it ends in. People owe income tax for a calendar year,
+      which is called the tax year.
+    plain_explanation: >-
+      A tax year's money arrives in two fiscal years, because part of it is
+      settled or refunded in the spring after the year. The calculator works out
+      tax years first and then counts the money in the fiscal years it arrives
+      in.
+    parameter_ids:
+      - arrival_rates
+      - arrival_gains
+    related:
+      - /methods
+      - /parameters
+    drawn_from:
+      - fiscal_model/receipts_timing.py
+      - fiscal_model/data_files/methods_modules.yaml
+
   - id: static-estimate
     term: Static estimate
     group: Budget scoring
@@ -207,12 +229,14 @@ entries:
       How strongly reported taxable income responds to a change in the marginal
       individual income tax rate.
     plain_explanation: >-
-      Here the behavioral offset on an income tax rate change equals the
-      elasticity times a bracket weight built from the old marginal rate and the
-      IRS income tail above the threshold, following Saez, Slemrod and Giertz.
-      Other income tax changes use a flat weight.
+      Here people whose income reaches the top bracket respond with one
+      elasticity and everybody else with a much smaller one. What the response
+      takes back is that elasticity times a weight built from the old marginal
+      rate and the IRS income above the threshold, following Saez, Slemrod and
+      Giertz. Other income tax changes use a flat weight.
     parameter_ids:
       - eti
+      - eti_below_top
       - eti_weight
       - eti_weight_other
     related:
@@ -232,6 +256,8 @@ entries:
     plain_explanation: >-
       The calculator separates a larger first-year retiming response from a
       smaller lasting response, both evaluated at the published reference rate.
+      Sales that people make early to beat a higher rate are taxed in the year
+      before it starts.
     parameter_ids:
       - cg_elasticity_persistent
       - cg_elasticity_transitory

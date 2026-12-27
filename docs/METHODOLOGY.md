@@ -54,7 +54,7 @@ The Fiscal Policy Calculator uses a **three-stage approach** consistent with Con
 ```
 
 `w` says how much of the elasticity a rate change picks up. For a change in income
-tax rates it runs from about 0.35 to 1.0 and is worked out from the statutory
+tax rates it runs from about 0.17 to 1.0 and is worked out from the statutory
 schedule and IRS data. Other kinds of policy have response rules of their own (see
 [Behavioral Response](#behavioral-response)).
 
@@ -3360,7 +3360,7 @@ year_effect = spending × multiplier × (decay_rate ** years_since_start)
 2. **How people respond.** The best long-run estimates of the elasticity of taxable income
    run from about 0.12 to 0.40
    ([Saez, Slemrod and Giertz 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)).
-   The calculator uses 0.25.
+   The calculator uses 0.25 for people in the top tax bracket and 0.03 for everybody else.
 3. **The economy.** Models disagree widely about how far a tax or spending change moves
    output (see [Spending Multipliers](#spending-multipliers)).
 4. **The data.** IRS statistics come out about two years late. The newest here are for tax
@@ -3406,7 +3406,8 @@ cumulative chart and lists it in the CSV download, and `POST /score/tariff` retu
 | Feature | CBO | This Model |
 |---------|-----|------------|
 | Conventional ten-year estimates | ✅ | ✅ |
-| How taxable income responds to tax rates | ✅ | ✅ An elasticity of 0.25, weighted by bracket |
+| How taxable income responds to tax rates | ✅ | ✅ An elasticity of 0.25 in the top bracket and 0.03 below it |
+| Money counted in the fiscal year it arrives in | ✅ | ✅ With one share for each kind of tax ([sources](#when-the-money-arrives)) |
 | Dynamic estimates | ✅ For some major bills, with its own models ([CBO 2026](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf)) | ✅ On request, with fixed multipliers set to resemble FRB/US (`FRBUSAdapterLite`) |
 | GDP and employment effects | ✅ | ✅ |
 | Revenue feedback | ✅ | ✅ |
@@ -3488,7 +3489,10 @@ Lab's Tax-Simulator and a second open-source model on five options.
 3. **Ten states only**, with simplified state rules and no local income taxes.
 4. **Dynamic estimates use fixed multipliers** and not a structural model of the economy. They
    have not been checked against a published dynamic estimate.
-5. **The newest IRS totals are for tax year 2023.**
+5. **The alternative minimum tax** is worked out for groups of returns, which gives too little of it.
+6. **How much of a tax year arrives in the same fiscal year** is one share for each kind of tax. It is
+   the same in every year, except in the first year of a change to the minimum tax.
+7. **The newest IRS totals are for tax year 2023.**
 
 ---
 
@@ -4113,9 +4117,11 @@ parameter with its source, from `fiscal_model/parameter_registry.py`. These are 
 
 | Parameter | Default | Source |
 |-----------|---------|--------|
-| Elasticity of taxable income | 0.25, weighted by bracket (see [Behavioral Response](#behavioral-response)) | Saez, Slemrod and Giertz (2012) |
+| Elasticity of taxable income, top bracket | 0.25, weighted by income (see [Behavioral Response](#behavioral-response)) | Saez, Slemrod and Giertz (2012) |
+| Elasticity of taxable income, everybody else | 0.03, weighted by income | Joint Committee on Taxation, JCX-2-17, part IV |
 | Capital gains elasticity, lasting | 0.72 at a 22% tax rate | Dowd, McClelland and Muthitacharoen (2015) |
 | Capital gains elasticity, first year only | 1.20 at a 22% tax rate, on top of the lasting one | Dowd, McClelland and Muthitacharoen (2015) |
+| Share of a tax year that arrives in its own fiscal year | 70% for rates, 45% for gains (see [When the Money Arrives](#when-the-money-arrives)) | Joint Committee on Taxation, JCX-67-17; CBO, letter of February 23, 2006 |
 | Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021, Table 4 |
 
 ### Dynamic Scoring Parameters (FRBUSAdapterLite)

@@ -18,7 +18,7 @@ export type TailorInput = {
   /** Years the change lasts, 1 to 10. */
   duration: number;
   dynamic: boolean;
-  /** Elasticity of taxable income (individual income tax only); defaults to 0.25. */
+  /** Elasticity of taxable income for people in the top bracket (individual income tax only); defaults to 0.25. */
   eti?: number;
   /**
    * Capital gains only: the persistent elasticity of realizations to the tax rate;
