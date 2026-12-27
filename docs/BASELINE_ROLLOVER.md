@@ -36,6 +36,8 @@ day, and update one only from its own new edition.
 |---|---|---|
 | Health insurance subsidies (the ACA credits) | `data_files/ptc/`, `ptc.PTC_BASELINE_VINTAGE` | CBO and JCT's own tables, published apart from the projection |
 | The cost of tax breaks (employer health coverage, foreign income) | `data_files/tax_expenditures/`, `data_files/international/` | JCT's list, each December |
+| What faster deductions for equipment save | `JCT_LISTS` in `bonus_depreciation.py`, each with its own projection | JCT's list, each December |
+| What businesses buy, by type of asset | `data_files/business_investment/`, by `scripts/build_business_investment.py` | CBO's investment model on GitHub, once a year. A projection that has no newer purchases grows from the last year on file |
 | CBO's budget options | `spending_options.py`, `data_files/validation/cbo_options_2027/`, the two lists in `assistant/benchmarks.py` | Every second December |
 | Wages by size, for the Social Security cap | `data_files/payroll/ssa_net_compensation.csv` | The Social Security Administration, each autumn |
 | All wages, for a payroll tax change typed into Ask | `data_files/payroll/covered_earnings_base.csv` | CBO's path of February 2024. Its February 2026 path is 0.4% higher over 2026–2034 |

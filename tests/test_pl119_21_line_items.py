@@ -132,14 +132,14 @@ def test_entries_declare_line_item_provenance():
         assert result.model_parameters["provenance"] == LINE_ITEM
 
 
-def test_only_the_amt_and_salt_rows_are_still_tests():
-    """Six rows repeat published amounts and two are priced by a module.
+def test_only_the_rows_a_module_prices_are_still_tests():
+    """Six rows repeat published amounts and three are priced by a module.
 
     Neither group is fitted to a JCT row. A carried row still counts with the
     tuned ones, because agreeing with a figure you copied proves nothing.
     """
     results = {r.policy_id: r for r in validate_all_pl119_21(verbose=False)}
-    tested = {"pl119_21_amt_exemption", "pl119_21_salt_cap_40k"}
+    tested = {"pl119_21_amt_exemption", "pl119_21_salt_cap_40k", "pl119_21_full_expensing"}
     carried = {
         policy_id
         for policy_id, result in results.items()
@@ -166,7 +166,7 @@ def test_entries_are_scored_over_jcts_own_window():
     scorer at 2026 would silently trade JCT's zero-effect 2025 column for a
     tenth year of effect in 2035 and inflate every row in the block.
 
-    The SALT cap is the one provision here that applies from tax year 2025.
+    The SALT cap and the write-off of equipment apply from tax year 2025.
     """
     from fiscal_model.validation.specialized_pl119_21 import (
         _POLICY_EFFECTIVE_YEAR,
@@ -175,7 +175,7 @@ def test_entries_are_scored_over_jcts_own_window():
 
     assert _SCORER_START_YEAR == 2025
     assert _POLICY_EFFECTIVE_YEAR == 2026
-    first_years = {"pl119_21_salt_cap_40k": 2025}
+    first_years = {"pl119_21_salt_cap_40k": 2025, "pl119_21_full_expensing": 2025}
     for result in validate_all_pl119_21(verbose=False):
         assert result.model_parameters["scoring_window"] == "FY2025-2034"
         assert result.model_parameters["policy_effective_year"] == first_years.get(

@@ -132,6 +132,7 @@ def test_the_irs_budget_covers_the_live_ten_years():
 NAMES_AN_EDITION = {
     "fiscal_model/edition.py": "the switch",
     "fiscal_model/baseline.py": "the typed list, and figures from before CBO's tables were on file",
+    "fiscal_model/bonus_depreciation.py": "the projection that each of the Joint Committee's lists is built on",
     "fiscal_model/corporate.py": "the document each edition's receipts come from",
     "fiscal_model/ptc.py": "CBO and JCT publish the table of health subsidies on its own schedule",
     "fiscal_model/validation/blind_cbo2027.py": "a finished test keeps its edition",

@@ -41,6 +41,7 @@ EXPECTED_PRESET_IDS = (
     "tcja-rates-only",
     "corporate-28pct",
     "corporate-15pct",
+    "bonus-depreciation-repeal",
     "ctc-expansion-2021",
     "american-family-act-child-credit",
     "ctc-extension",
@@ -147,6 +148,7 @@ EXPECTED_PRESET_IDS = (
 EXPECTED_NOT_MODELED = {
     "amt-extend-tcja-relief",       # engine silent on individual AMT
     "amt-repeal-individual",        # ditto
+    "bonus-depreciation-repeal",    # no table covers corporations and other businesses together
     "drug-negotiation-expand",      # outlay-side: no household tax base
     "insulin-cap-universal",
     "drug-reference-pricing",
@@ -161,7 +163,7 @@ class TestPresetIds:
             label for label in PRESET_POLICIES if label not in pid.PRESET_ID_BY_LABEL
         ]
         assert not missing, f"Presets without a stable id: {missing}"
-        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 72
+        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 73
 
     def test_no_id_is_registered_for_a_missing_preset(self) -> None:
         orphans = [
@@ -382,7 +384,7 @@ class TestValuesTags:
             f"Untagged catalog policies: {missing}. "
             "Run: python scripts/derive_policy_tags.py"
         )
-        assert len(pid.CATALOG_PRESET_IDS) == 71
+        assert len(pid.CATALOG_PRESET_IDS) == 72
 
     def test_custom_policy_is_not_in_the_catalog(self) -> None:
         assert pid.CUSTOM_POLICY_ID not in pid.CATALOG_PRESET_IDS
@@ -512,7 +514,7 @@ class TestScorablePolicyMap:
             label for label in PRESET_POLICIES if label != pid.CUSTOM_POLICY_LABEL
         }
         assert set(mapped) == expected
-        assert len(mapped) == 71
+        assert len(mapped) == 72
 
     def test_each_preset_lands_in_exactly_one_category(self) -> None:
         known = {category for _, category in PRESET_CATEGORY_BY_FLAG}
@@ -615,3 +617,20 @@ class TestDisplayName:
         for item in response.presets:
             assert item.display_name == pid.display_name(item.name)
             assert item.display_name != ""
+
+
+def test_every_page_covers_the_same_ten_years():
+    """A page is scored from the year its policy opens, so one that opens later moves the ten years.
+
+    A change that begins later keeps that year in a field of its own.
+    """
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.preset_handler import create_policy_from_preset
+
+    opens = {
+        label: policy.start_year
+        for label, preset in PRESET_POLICIES.items()
+        if (policy := create_policy_from_preset(preset)) is not None
+    }
+    assert len(opens) > 50
+    assert not {label: year for label, year in opens.items() if year != APP_DEFAULT_START_YEAR}

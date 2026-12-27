@@ -11,7 +11,8 @@
 # deliberately NOT read here - mixing the two would make a ratio between two
 # years mean something different at each end.
 #
-# Units: nominal_gdp, real_gdp and wages_and_salaries in BILLIONS of dollars.
+# Units: nominal_gdp, real_gdp, wages_and_salaries and business_investment in
+# BILLIONS of dollars.
 # real_gdp_growth, inflation, unemployment, interest_rate_10yr and
 # labor_force_participation are FRACTIONS (CBO prints them as percentages;
 # this file divides by 100 so the values drop straight into
@@ -131,6 +132,20 @@ cbo_feb_2024,2031,wages_and_salaries,16294.1,wages_and_salaries
 cbo_feb_2024,2032,wages_and_salaries,16926.0,wages_and_salaries
 cbo_feb_2024,2033,wages_and_salaries,17566.2,wages_and_salaries
 cbo_feb_2024,2034,wages_and_salaries,18217.2,wages_and_salaries
+cbo_feb_2024,2021,business_investment,3019.5,nonres_fixed_invest
+cbo_feb_2024,2022,business_investment,3340.5,nonres_fixed_invest
+cbo_feb_2024,2023,business_investment,3653.9,nonres_fixed_invest
+cbo_feb_2024,2024,business_investment,3798.4,nonres_fixed_invest
+cbo_feb_2024,2025,business_investment,3930.1,nonres_fixed_invest
+cbo_feb_2024,2026,business_investment,4085.3,nonres_fixed_invest
+cbo_feb_2024,2027,business_investment,4260.4,nonres_fixed_invest
+cbo_feb_2024,2028,business_investment,4435.9,nonres_fixed_invest
+cbo_feb_2024,2029,business_investment,4593.2,nonres_fixed_invest
+cbo_feb_2024,2030,business_investment,4754.9,nonres_fixed_invest
+cbo_feb_2024,2031,business_investment,4932.1,nonres_fixed_invest
+cbo_feb_2024,2032,business_investment,5117.7,nonres_fixed_invest
+cbo_feb_2024,2033,business_investment,5305.3,nonres_fixed_invest
+cbo_feb_2024,2034,business_investment,5493.9,nonres_fixed_invest
 cbo_jan_2025,2022,nominal_gdp,25517.6,gdp
 cbo_jan_2025,2023,nominal_gdp,27330.1,gdp
 cbo_jan_2025,2024,nominal_gdp,28823.0,gdp
@@ -243,6 +258,20 @@ cbo_jan_2025,2032,wages_and_salaries,17122.6,wages_and_salaries
 cbo_jan_2025,2033,wages_and_salaries,17774.4,wages_and_salaries
 cbo_jan_2025,2034,wages_and_salaries,18450.6,wages_and_salaries
 cbo_jan_2025,2035,wages_and_salaries,19151.3,wages_and_salaries
+cbo_jan_2025,2022,business_investment,3372.5,nonres_fixed_invest
+cbo_jan_2025,2023,business_investment,3767.2,nonres_fixed_invest
+cbo_jan_2025,2024,business_investment,3990.4,nonres_fixed_invest
+cbo_jan_2025,2025,business_investment,4162.0,nonres_fixed_invest
+cbo_jan_2025,2026,business_investment,4309.6,nonres_fixed_invest
+cbo_jan_2025,2027,business_investment,4474.2,nonres_fixed_invest
+cbo_jan_2025,2028,business_investment,4639.1,nonres_fixed_invest
+cbo_jan_2025,2029,business_investment,4792.3,nonres_fixed_invest
+cbo_jan_2025,2030,business_investment,4950.1,nonres_fixed_invest
+cbo_jan_2025,2031,business_investment,5128.6,nonres_fixed_invest
+cbo_jan_2025,2032,business_investment,5334.1,nonres_fixed_invest
+cbo_jan_2025,2033,business_investment,5547.1,nonres_fixed_invest
+cbo_jan_2025,2034,business_investment,5761.0,nonres_fixed_invest
+cbo_jan_2025,2035,business_investment,5977.4,nonres_fixed_invest
 cbo_feb_2026,2023,nominal_gdp,27398.0,gdp
 cbo_feb_2026,2024,nominal_gdp,28947.9,gdp
 cbo_feb_2026,2025,nominal_gdp,30330.3,gdp
@@ -355,3 +384,17 @@ cbo_feb_2026,2033,wages_and_salaries,17621.9,wages_and_salaries
 cbo_feb_2026,2034,wages_and_salaries,18273.8,wages_and_salaries
 cbo_feb_2026,2035,wages_and_salaries,18948.2,wages_and_salaries
 cbo_feb_2026,2036,wages_and_salaries,19649.6,wages_and_salaries
+cbo_feb_2026,2023,business_investment,3779.9,nonres_fixed_invest
+cbo_feb_2026,2024,business_investment,3996.7,nonres_fixed_invest
+cbo_feb_2026,2025,business_investment,4165.4,nonres_fixed_invest
+cbo_feb_2026,2026,business_investment,4414.9,nonres_fixed_invest
+cbo_feb_2026,2027,business_investment,4649.3,nonres_fixed_invest
+cbo_feb_2026,2028,business_investment,4850.5,nonres_fixed_invest
+cbo_feb_2026,2029,business_investment,5017.1,nonres_fixed_invest
+cbo_feb_2026,2030,business_investment,5173.4,nonres_fixed_invest
+cbo_feb_2026,2031,business_investment,5353.9,nonres_fixed_invest
+cbo_feb_2026,2032,business_investment,5560.1,nonres_fixed_invest
+cbo_feb_2026,2033,business_investment,5782.0,nonres_fixed_invest
+cbo_feb_2026,2034,business_investment,6005.8,nonres_fixed_invest
+cbo_feb_2026,2035,business_investment,6240.2,nonres_fixed_invest
+cbo_feb_2026,2036,business_investment,6488.9,nonres_fixed_invest

@@ -94,6 +94,36 @@ def test_the_module_types_no_level_and_reads_no_target():
     assert floats <= {0.0, 1.0, 100.0}, floats
 
 
+def test_one_stock_of_all_capital_gives_the_corporate_path_back(baseline):
+    """The channel with stocks of their own is the same channel (the plan on bonus depreciation, section 14)."""
+    policy = _corp(0.07)
+    alpha, wear, stock = supply_channel._capital_calibration()
+    vintage = supply_channel._vintage(baseline)
+    rises = []
+    for year in (int(year) for year in baseline.years):
+        rate = supply_channel._emtrs(vintage, year)[0]
+        share = supply_channel.c_corp_capital_share(vintage, year)
+        rises.append(share * supply_channel.required_return() / (alpha / stock) * rate * 0.07 / 0.21 / (1 - rate))
+    gdp = np.asarray(baseline.real_gdp, dtype=float)
+    growth = float(np.mean(gdp[1:] / gdp[:-1] - 1))
+    everything = supply_channel.OwnCapital(stock, wear, np.array(rises))
+    path = supply_channel.own_stock_path([everything], growth)
+    assert path == pytest.approx(supply_channel.corporate_supply_path(policy, baseline), abs=1e-12)
+    assert supply_channel.supply_path(policy, baseline) == pytest.approx(path, abs=1e-12)
+
+
+def test_only_policies_that_change_the_cost_of_capital_get_a_path(baseline):
+    from fiscal_model.bonus_depreciation import BonusDepreciationPolicy
+    from fiscal_model.policies import PolicyType, TaxPolicy
+
+    wages = TaxPolicy(name="t", description="t", policy_type=PolicyType.INCOME_TAX, rate_change=0.02)
+    assert supply_channel.supply_path(wages, baseline) is None
+    writeoff = BonusDepreciationPolicy(name="b", description="b", start_year=2027)
+    path = supply_channel.supply_path(writeoff, baseline)
+    assert path is not None and path[0] == 0
+    assert np.all(np.diff(path) < 0)
+
+
 def test_only_a_corporate_rate_change_gets_a_supply_path(baseline):
     from fiscal_model.policies import PolicyType, TaxPolicy
 
@@ -186,8 +216,9 @@ def test_the_caption_computes_the_old_feedback_from_the_run():
     policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=FIRST_YEAR)
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     _, macro = run_dynamic_view(policy, result)
-    caption = supply_channel.supply_feedback_caption(macro)
+    caption = supply_channel.supply_feedback_caption(macro, policy)
     assert caption is not None
+    assert "corporate statutory rate changes" in caption
     # Supply part as this lane pre-registered it, then the demand part and the
     # total with the borrowing term corrected (-75.1 and -237.2 before; -86.6
     # and -248.8 on CBO's February 2024 receipts).
@@ -200,4 +231,4 @@ def test_no_caption_without_a_supply_channel():
     from fiscal_model.models.macro_adapter import FRBUSAdapterLite, MacroScenario
 
     plain = MacroScenario(name="p", description="p", receipts_change=np.full(10, 100.0))
-    assert supply_channel.supply_feedback_caption(FRBUSAdapterLite().run(plain)) is None
+    assert supply_channel.supply_feedback_caption(FRBUSAdapterLite().run(plain), policy=None) is None

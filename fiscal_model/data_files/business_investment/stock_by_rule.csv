@@ -1,0 +1,14 @@
+# Stock of the property that qualifies for the write-off today, billions of dollars, at the end of 2023.
+# At current cost, from CBO's CapTax model (Bureau of Economic Analysis). Without what section 179 covers.
+# life and declining_balance as in rules_by_type.csv. _wear: the share of the stock that wears out in a year.
+# Made by scripts/build_business_investment.py.
+life,declining_balance,corporations,corporations_wear,others,others_wear
+3,1,765.278,0.514992,55.0526,0.49782
+3,2,80.6648,0.103586,13.0814,0.102737
+5,2,2852.4,0.16812,889.137,0.159605
+7,2,3007.06,0.0821426,349.466,0.102727
+10,1,475.893,0.142529,29.6198,0.12504
+10,2,211.49,0.0872784,27.0922,0.0678316
+15,1.5,1004.76,0.0381256,107.161,0.0392135
+20,1.5,812.333,0.0361654,463.609,0.0247677
+25,1,65.2247,0.0414213,19.0343,0.0241573

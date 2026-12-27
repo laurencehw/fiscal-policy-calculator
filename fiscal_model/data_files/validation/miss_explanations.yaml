@@ -84,6 +84,9 @@
 # 2026-12-27: the note on tf3_opt1_top_rate_35 named only the years, while the Audit page
 # says that the tax base makes most of the gap. It names both now. The words the owner
 # approved on 2026-12-07 are kept in a comment under the row.
+# 2026-12-27, lane REVIEW-congress-bonus-depreciation: the 2025 law's write-off of
+# equipment joins the comparisons with a gap above 15 percent, so
+# pl119_21_full_expensing arrives as a draft.
 
 schema_version: 1
 entries:
@@ -692,6 +695,18 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  pl119_21_full_expensing:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the write-off is $187.8 billion. I found no document that says why."
         share_note: null
         drawn_from:
           - known_limitations
