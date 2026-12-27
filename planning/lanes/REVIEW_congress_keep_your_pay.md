@@ -195,3 +195,47 @@ the one below it. Families with less income than the returns cover get nothing f
 
 The table shows 2026 and adds up to the page's score in that year, the response to the higher rates
 included.
+
+## 11. The outside scores (December 27, 2026)
+
+I opened them after committing the first run and the table by family. The method and its numbers do not
+change.
+
+| $ billions, 2026–2035 | Calculator | Tax Foundation | Penn Wharton | Budget Lab |
+|---|--:|--:|--:|--:|
+| Standard deduction | +5,707.9 | +5,875.4 | +5,105.4 | |
+| Child credit | +1,381.9 | +1,795.4 | +1,261.6 | |
+| Workers without children | +86.6 | +111.9 | +63.8 | |
+| Higher rates | −1,058.2 | −1,070.2 | −1,445.8 | |
+| **The whole bill** | **+6,118.3** | **+6,712.5** | **+4,985.0** | **about +5,400** |
+
+- [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/),
+  March 16, 2026, conventional. With its effects on the economy the bill costs $6,913.8 billion.
+- [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/),
+  March 11, 2026, conventional, fiscal years, with every year printed.
+- [The Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act),
+  March 12, 2026, corrected on March 17. The text gives the total only. The table with the parts is a
+  picture that I could not read.
+
+**The comparison** is Tax Foundation's conventional figure, by the rule of section 3. Its page says that
+Senator Booker "will be introducing" the bill, and the bill had been introduced six days before. It prices
+the bill's own amounts, and leaves out two taxes on companies that were announced with the bill and are not
+in its text. The calculator is **8.9% under** it, 22.7% over Penn Wharton and about 13% over the Budget Lab.
+
+**What the gap to Penn Wharton is made of.** Two things cover nearly all of it.
+
+- *The year in which the money arrives.* Penn Wharton books $70.9 billion of the tax cuts in fiscal 2026
+  and $578.6 billion in 2027, because most of a year's refund and credits arrive the spring after. Its ten
+  years hold about nine years of the tax cuts, and the calculator's hold ten. On Penn Wharton's timing the
+  calculator's three tax cuts would come to $6,461 billion, 0.5% over its $6,430.8 billion. The timing is
+  the first item on the roadmap.
+- *The response to the higher rates.* Before any response the calculator has $1,397.3 billion, 3.4% under
+  Penn Wharton's $1,445.8 billion. Penn Wharton's page names no response.
+
+**The gap to Tax Foundation** is mostly the child credit, where Tax Foundation is 30% over the calculator
+and 42% over Penn Wharton. I found no reason for that on its page. The deduction is 2.9% under Tax
+Foundation's and the higher rates are 1.1% under.
+
+**The order of the parts.** Penn Wharton prices the deduction first and the child credit after it. The
+calculator ends today's child credit first. In Penn Wharton's order the calculator's deduction would be
+$5,613.9 billion and its child credit $1,475.9 billion. The total is the same.
