@@ -18,6 +18,7 @@ from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
 from fiscal_model.policies import CapitalGainsPolicy, IncomeSurtaxPolicy, SurtaxStep
 from fiscal_model.scoring_engine import income_base_ratio, income_per_return_ratio
 from fiscal_model.surtax import (
+    _classes_by_status,
     as_floors,
     lost_per_dollar,
     people_above,
@@ -182,6 +183,24 @@ def test_a_cut_recovers_some_of_its_cost():
     result = _score(_surtax(-0.02))
     assert all(static < 0 for static in result.static_revenue_effect)
     assert all(offset < 0 for offset in result.behavioral_offset)
+
+
+@pytest.mark.parametrize("year", IRSSOIData().get_data_years_available())
+def test_every_year_of_irs_data_can_be_scored(year):
+    """The older app lets a reader pick the year. The IRS table by filing status, which
+    says who is above a threshold, is in the repository for the newest one only."""
+    result = _score(_surtax(rate=0.05, data_year=year))
+    kept = -result.final_deficit_effect.sum() / result.static_revenue_effect.sum()
+    # Gains were a larger part of these incomes in some years than in others.
+    assert 0.3 < kept < 0.6
+
+    soi = IRSSOIData()
+    split = _classes_by_status(soi, year)
+    for index, pooled in enumerate(soi.get_bracket_distribution(year)):
+        cells = [split[status][index] for status in FILING_STATUSES]
+        assert sum(cell.total_agi for cell in cells) == pytest.approx(pooled.total_agi)
+        assert sum(cell.num_returns for cell in cells) == pytest.approx(pooled.num_returns)
+        assert all(cell.year == year for cell in cells)
 
 
 def test_a_change_to_ordinary_rates_is_untouched():

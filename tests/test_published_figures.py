@@ -107,6 +107,7 @@ ORGANIZATIONS = {
     "Tax Policy Center": r"\bTPC\b|Tax Policy Center",
     "Penn Wharton": r"\bPWBM\b|Penn Wharton",
     "CRFB": r"\bCRFB\b|Committee for a Responsible Federal Budget",
+    "Budget Lab": r"Budget Lab at Yale|Yale Budget Lab",
 }
 
 

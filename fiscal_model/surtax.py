@@ -29,7 +29,7 @@ the first run: ``planning/lanes/REVIEW_congress_surtax.md`` sections 3 and 9.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
@@ -37,6 +37,7 @@ from fiscal_model.data.capital_gains import CapitalGainsBaseline, GainsBracket
 from fiscal_model.policies_core import CapitalGainsPolicy, IncomeSurtaxPolicy, PolicyType
 
 if TYPE_CHECKING:
+    from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
     from fiscal_model.policies_core import TaxPolicy
 
 #: Per-status thresholds in the dollars of the IRS tables' year, sorted so that they
@@ -141,6 +142,39 @@ def _gains_by_income_class(
     return tuple(zip(by_rate, long_term, strict=True))
 
 
+def _classes_by_status(soi: IRSSOIData, year: int) -> dict[str, list[TaxBracketData]]:
+    """The income classes of ``year``, divided between couples and other filers.
+
+    The repository holds the IRS table by filing status for some years only. For any
+    other year the newest one says how each class divides, and that year's own table
+    says how many returns and how much income the class has.
+    """
+    years = soi.get_filing_status_years_available()
+    if year in years:
+        return soi.get_bracket_distribution_by_status(year)
+    newest = max(years)
+    own = soi.get_bracket_distribution(year)
+    known = soi.get_bracket_distribution(newest)
+
+    def scaled(amount: float, now: float, then: float) -> float:
+        return amount * now / then if then else 0.0
+
+    return {
+        status: [
+            replace(
+                cell,
+                year=year,
+                num_returns=scaled(cell.num_returns, now.num_returns, then.num_returns),
+                total_agi=scaled(cell.total_agi, now.total_agi, then.total_agi),
+                taxable_income=scaled(cell.taxable_income, now.taxable_income, then.taxable_income),
+                total_tax=scaled(cell.total_tax, now.total_tax, then.total_tax),
+            )
+            for cell, now, then in zip(cells, own, known, strict=True)
+        ]
+        for status, cells in soi.get_bracket_distribution_by_status(newest).items()
+    }
+
+
 @lru_cache(maxsize=512)
 def people_above(floors: Floors, income_measure: str, year: int) -> PeopleAbove:
     """The people above the thresholds, from the IRS tables for ``year``."""
@@ -148,7 +182,7 @@ def people_above(floors: Floors, income_measure: str, year: int) -> PeopleAbove:
     from fiscal_model.data.irs_soi import FILING_STATUSES, INCOME_MEASURE_AGI, IRSSOIData
 
     soi = IRSSOIData()
-    split = soi.get_bracket_distribution_by_status(year)
+    split = _classes_by_status(soi, year)
     threshold = dict(floors)
     cells = split[FILING_STATUSES[0]]
     classes = tuple(
