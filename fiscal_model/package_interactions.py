@@ -124,6 +124,8 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     # Corporate
     "corporate-28pct": frozenset({"corporate"}),
     "corporate-15pct": frozenset({"corporate"}),
+    # Companies buy shares back out of what is left after the corporate income tax.
+    "stock-buyback-tax-4pct": frozenset({"corporate"}),
     # Credits
     "ctc-expansion-2021": frozenset({REFUNDABLE_CREDIT}),
     "american-family-act-child-credit": frozenset({REFUNDABLE_CREDIT}),

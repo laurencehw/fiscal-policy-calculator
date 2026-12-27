@@ -102,6 +102,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "working-americans-tax-cut": "tf2026_income_tax_limit",
     "working-americans-surtax": "tf2026_agi_surtax_5_10_12",
     "keep-your-pay-act": "tf2026_keep_your_pay_act",
+    "stock-buyback-tax-4pct": "jct2024_buyback_tax_4pct",
     "drug-negotiation-expand": "expand_drug_negotiation",
     "insulin-cap-universal": "insulin_private_2022",
     "drug-reference-pricing": "international_reference_pricing",
@@ -211,6 +212,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "bill, which starts in 2027 and fixes its thresholds in dollars. The row "
         "runs the design the Budget Lab priced, which starts in 2026 with "
         "thresholds that rise with prices.",
+    ),
+    "stock-buyback-tax-4pct": (
+        "runner_shape",
+        "app 144.7 vs row 170.3 (15.1%), measured 2026-12-27: the app scores the "
+        "bill from January 2027, so the tax first arrives in fiscal year 2028. The "
+        "row runs the 2025 budget's proposal over FY2025-2034, which starts in 2024.",
     ),
     "ss-chained-cpi-cola": (
         "runner_shape",

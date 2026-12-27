@@ -80,6 +80,9 @@ DESIGN_DIFFERS = {
     # The Budget Lab's surtax starts in 2026 and its thresholds rise with prices.
     # The bill starts in 2027 and keeps them where they are.
     "millionaires-surtax-act": {"first_tax_year", "threshold_indexation"},
+    # The Joint Committee scored the 2025 budget, whose higher rate starts in 2024.
+    # The bill would start it in 2027.
+    "stock-buyback-tax-4pct": {"first_year"},
 }
 
 

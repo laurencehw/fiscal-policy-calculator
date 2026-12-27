@@ -14,6 +14,7 @@ from ..amt import (
     create_repeal_corporate_amt,
     create_repeal_individual_amt,
 )
+from ..buyback_tax import create_buyback_tax_of_the_2025_budget
 from ..climate import (
     create_carbon_tax_50,
     create_repeal_ev_credits,
@@ -2331,6 +2332,40 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
     },
 }
 
+#: A higher rate for the tax on stock buybacks, as the President's 2025 budget had it.
+BUYBACK_TAX_VALIDATION_SCENARIOS_COMPARE = {
+    "jct2024_buyback_tax_4pct": {
+        "description": "Tax on stock buybacks from 1% to 4%, in the 2025 budget",
+        "preset": "4% Tax on Stock Buybacks",
+        "policy_factory": create_buyback_tax_of_the_2025_budget,
+        "window_first_year": 2025,
+        "official_source": "Joint Committee on Taxation",
+        "benchmark_date": "2024-10",
+        "benchmark_url": (
+            "https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_"
+            "The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "4% on buybacks after December 31, 2023, as the President's budget for fiscal "
+            "year 2025 proposed. S. 4796, the bill behind the page, has the same rate and "
+            "would start in 2027."
+        ),
+        "limitations": [
+            "The Joint Committee's figure for three more points of tax comes to $7.9B a year. "
+            "In 2022 it expected the first point alone to bring $8.6B a year over 2025-2031 "
+            "(JCX-18-22). So it seems to expect companies to buy back far less at a rate of 4%, "
+            "or to start from fewer buybacks than in 2022. It does not say which.",
+            "The calculator lets companies buy back 21% less. For it to give $79B they would "
+            "have to buy back 54% less.",
+            "Other estimates of the same proposal over the same years are far apart: Treasury "
+            "has $166.0B, Penn Wharton Budget Model $129B and Tax Foundation $78.9B, which "
+            "leaves out a move from buybacks to dividends.",
+            "The figure is second hand. The Committee for a Responsible Federal Budget prints "
+            "it, and CBO says that it was $87B below the Treasury's.",
+        ],
+    },
+}
 
 ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
     "ira_enforcement": {

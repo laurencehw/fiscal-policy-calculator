@@ -31,6 +31,7 @@ from fiscal_model import (
 from fiscal_model.amt import AMT_MODE_CURRENT_LAW
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.bonus_depreciation import create_end_of_full_write_off
+from fiscal_model.buyback_tax import create_buyback_tax_of_4_percent
 from fiscal_model.climate import (
     create_carbon_tax_25,
     create_carbon_tax_50,
@@ -159,6 +160,9 @@ def _dispatch_preset(preset_data: dict) -> Any | None:
         return _create_corporate_policy(preset_data)
     elif preset_data.get("is_bonus_depreciation", False):
         return create_end_of_full_write_off()
+
+    elif preset_data.get("is_buyback_tax", False):
+        return create_buyback_tax_of_4_percent()
 
     elif preset_data.get("is_credit", False):
         return _create_credit_policy(preset_data)

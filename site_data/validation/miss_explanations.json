@@ -768,6 +768,22 @@
         "data"
       ]
     },
+    "pl119_21_full_expensing": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-27",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the write-off is $187.8 billion. I found no document that says why.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "pwbm_39_no_stepup": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -986,6 +1002,22 @@
           "gap_kind": "economics",
           "summary": "The two count about the same imports, $320 billion in 2026. Once buyers respond, Tax Foundation has $459 billion of duties left over ten years and this calculator $688 billion. Tax Foundation's buyers import much less at a rate of 50 percent, and it takes off 10 percent for goods that avoid the tariff.",
           "share_note": "Those two explain about four fifths of the gap. The rest is what comes off for lost income and payroll taxes and for how tariffs act on each other: 32 percent there and 24 percent here."
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
+    "tf2026_agi_surtax_5_10_12": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-27",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,487 billion, close to Tax Foundation's figure.",
+          "share_note": "This accounts for nearly all of the gap."
         }
       ],
       "gap_kinds": [

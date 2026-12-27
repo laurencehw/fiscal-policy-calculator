@@ -80,13 +80,17 @@
 # yale2025_agi_surtax_10pp. The owner approved the three that day by merging pull
 # request 434, whose text quoted them.
 # 2026-12-27, lane REVIEW-congress-exemption: the surtax of S. 4083 joins the comparisons
-# with a gap above 15 percent, so tf2026_agi_surtax_5_10_12 arrives as a draft.
+# with a gap above 15 percent, so tf2026_agi_surtax_5_10_12 arrived as a draft. The owner
+# approved it that day by merging pull request 440, whose text quoted it.
 # 2026-12-27: the note on tf3_opt1_top_rate_35 named only the years, while the Audit page
 # says that the tax base makes most of the gap. It names both now. The words the owner
 # approved on 2026-12-07 are kept in a comment under the row.
 # 2026-12-27, lane REVIEW-congress-bonus-depreciation: the 2025 law's write-off of
 # equipment joins the comparisons with a gap above 15 percent, so
-# pl119_21_full_expensing arrives as a draft.
+# pl119_21_full_expensing arrived as a draft. The owner approved it that day by merging
+# pull request 448, whose text quoted it.
+# 2026-12-27, lane REVIEW-congress-buyback-tax: the tax on stock buybacks joins the
+# comparisons with a gap above 15 percent, so jct2024_buyback_tax_4pct arrives as a draft.
 
 schema_version: 1
 entries:
@@ -607,6 +611,18 @@ entries:
           - known_limitations
           - scope_differs
 
+  jct2024_buyback_tax_4pct:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "In 2022 the Joint Committee expected the first point of tax to bring $8.6B a year. It has $7.9B a year for three more, so it seems to expect a much stronger reaction, or fewer buybacks to begin with. It does not say which. This calculator lets companies buy back 21% less, and would need 54% to reach that figure."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   keep_car_loan_deduction:
     tier: reconstruction
     status: approved
@@ -701,8 +717,8 @@ entries:
 
   pl119_21_full_expensing:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: base_definition_gap
@@ -893,8 +909,8 @@ entries:
           - source_note
   tf2026_agi_surtax_5_10_12:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response

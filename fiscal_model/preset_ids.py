@@ -56,6 +56,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏢 Raise the Corporate Rate to 28% (-$1.41T)": "corporate-28pct",
     "🏢 Cut the Corporate Rate to 15% ($1.10T)": "corporate-15pct",
     "End 100% Bonus Depreciation": "bonus-depreciation-repeal",
+    "4% Tax on Stock Buybacks": "stock-buyback-tax-4pct",
     # Credits
     "👶 Restore the 2021 Child Tax Credit ($553B)": "ctc-expansion-2021",
     "American Family Act (Monthly Child Credit)": "american-family-act-child-credit",

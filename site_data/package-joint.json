@@ -198,6 +198,9 @@
       "capital_gains",
       "estate"
     ],
+    "stock-buyback-tax-4pct": [
+      "corporate"
+    ],
     "tariff-all-imports-2pt": [
       "tariff"
     ],

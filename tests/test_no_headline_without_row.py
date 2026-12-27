@@ -117,11 +117,12 @@ def test_the_two_sets_are_the_same_58_presets():
     Center's figure and a row: 57 of 70. Lane REVIEW-congress-keep-your-pay added the
     Keep Your Pay Act, with Tax Foundation's figure and a row: 58 of 71. Lane
     REVIEW-congress-bonus-depreciation added a page without a published score, whose
-    method is checked on the 2025 law: 58 of 72.
+    method is checked on the 2025 law: 58 of 72. Lane REVIEW-congress-buyback-tax added
+    the 4% tax on stock buybacks, with the Joint Committee's figure and a row: 59 of 73.
     """
-    assert len(_presets_with_an_official_score()) == 58
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 58
-    assert len(_catalog_ids()) == 72
+    assert len(_presets_with_an_official_score()) == 59
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 59
+    assert len(_catalog_ids()) == 73
 
 
 def test_every_badge_names_its_tier():
@@ -192,13 +193,14 @@ def test_the_tier_composition_is_what_the_lane_registered():
     with an estimate it was not set to: 11 / 36 became 11 / 41. Lane
     REVIEW-congress-surtax added one more: 11 / 42. Lane REVIEW-congress-exemption
     added two: 11 / 44. Lane REVIEW-congress-child-credit added one: 11 / 45, and
-    lane REVIEW-congress-keep-your-pay one more: 11 / 46.
+    lane REVIEW-congress-keep-your-pay one more: 11 / 46. Lane REVIEW-congress-buyback-tax
+    added the tax on stock buybacks: 11 / 47.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 11, "reconstruction": 46, "out_of_sample": 1}
+    assert counts == {"fitted": 11, "reconstruction": 47, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
