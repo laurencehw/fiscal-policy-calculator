@@ -2,7 +2,7 @@
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatMacroIdentity, formatSignedTerm, macroSteps } from "@/lib/arithmetic";
-import { AXIS_TEXT, verticalAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, LAST_YEAR, verticalAxis } from "@/lib/chartaxis";
 import { money, signed } from "@/lib/format";
 import type { Derivation, Economic } from "@/lib/types";
 
@@ -37,7 +37,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
       </div>
       <div className="plot" role="img" aria-label={`GDP level, percent difference from baseline, ${econ.years[0]} to ${econ.years[econ.years.length - 1]}`}>
         <ResponsiveContainer width="100%" height={220}>
-          <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+          <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: LAST_YEAR, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
             <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
             <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={56} {...verticalAxis(rows.map((r) => r.gdp))} />

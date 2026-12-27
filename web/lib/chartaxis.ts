@@ -3,6 +3,9 @@
 /** The text on a chart's axes: the site's label font, at one size on every chart. */
 export const AXIS_TEXT = { fill: "var(--muted)", fontSize: 13, fontFamily: "var(--label)" };
 
+/** The room to the right of a line that ends in a labeled year. Half of that label stands beyond the last point. */
+export const LAST_YEAR = 18;
+
 /**
  * How the names under a chart's bars are set. They stay level while each fits in the space of its own bar, on more
  * than one line if the name has spaces. Where a word is too wide for that, on a phone or with many groups, all of
