@@ -101,6 +101,16 @@ CBO_SCORE_MAP = {
         ),
     },
     # Tax Credits
+    "American Family Act (Monthly Child Credit)": {
+        "official_score": 1353.5,
+        "source": "Tax Policy Center",
+        "source_date": "2026-12",
+        "source_url": (
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-"
+            "Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+        ),
+        "notes": "The credits of the American Family Act, H.R. 2763, fiscal years 2026-2035",
+    },
     "👶 Restore the 2021 Child Tax Credit ($553B)": {
         # Lane REVIEW-todays-law (2026-12-23). The list price was \\$1.6T, a
         # 2021 figure (CBO publication 57673, \\$1,597B) measured on the law in
@@ -1040,6 +1050,27 @@ PRESET_POLICIES = {
         "is_corporate": False,
         "is_credit": True,
         "credit_type": "biden_ctc_2021",
+    },
+    # H.R. 2763 and S. 1393 of the 119th Congress, read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119hr2763ih/html/BILLS-119hr2763ih.htm
+    # The amounts for 2026 follow from its rule for prices and CBO's CPI-U.
+    "American Family Act (Monthly Child Credit)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "A child credit paid every month in place of today's child tax credit. The bill "
+            "sets \\$300 a month for each child aged 6 to 17, \\$360 for a child under 6 and "
+            "\\$2,400 for the month of birth, and raises them with prices. In 2026 that makes "
+            "\\$310, \\$372 and \\$2,480. All of it would be paid out, whatever the parents "
+            "earn. It would shrink to \\$2,000 a year for each child for couples with incomes "
+            "above \\$170,000 and single parents above \\$127,500, and then to nothing for "
+            "incomes above \\$400,000 and \\$300,000. Today's credit is \\$2,200 a child in "
+            "2026, and families that owe little tax get only part of it."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_credit": True,
+        "credit_type": "american_family_act",
     },
     "👶 CTC Extension": {
         "rate_change": 0.0,

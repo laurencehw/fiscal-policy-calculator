@@ -70,7 +70,7 @@ def test_a_bill_that_is_not_law_comes_with_its_congress():
             if re.search(r"\b(H\.R\.|S\.) \d+", sentence) and " would " in sentence:
                 assert re.search(r"of the \d+th Congress \(\d{4}–\d{4}\)", sentence), name
                 named += 1
-    assert named == 13
+    assert named == 12
 
 
 def test_a_design_made_for_the_calculator_says_so():
@@ -154,7 +154,8 @@ def test_the_proposals_moved_onto_todays_law_say_so():
         assert "P.L. 119-21" in status.note and "measured against that" in status.note, name
         # The $3.5M exemption is in no Treasury budget, although its note said so.
         assert "Green Book" not in status.note, name
-        assert status.as_of == TODAYS_LAW_STATUS_AS_OF > STATUS_AS_OF, name
+        # The child credit's note was written again when the bill it names got a page.
+        assert status.as_of >= TODAYS_LAW_STATUS_AS_OF > STATUS_AS_OF, name
 
 
 def test_unknown_preset_returns_none():

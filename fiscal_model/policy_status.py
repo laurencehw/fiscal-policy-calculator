@@ -320,9 +320,17 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "The July 2025 law (P.L. 119-21) raised today's credit to "
         "\\$2,200 a child, made it permanent and indexed it to prices, and the score "
         f"is measured against that. The closest bill {_THE_119TH}, the American Family "
-        "Act (H.R. 2763), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
-        "for an older one, rising with prices.",
-        as_of=TODAYS_LAW_STATUS_AS_OF,
+        "Act (H.R. 2763), has a page of its own. It would pay more: \\$4,320 for a child "
+        "under 6 and \\$3,600 for an older one, rising with prices.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "American Family Act (Monthly Child Credit)": PolicyStatus(
+        "proposed",
+        f"A bill {_THE_119TH}, H.R. 2763 and S. 1393. Representative Rosa DeLauro and Senator "
+        "Michael Bennet introduced it on April 9, 2025. It was sent to the tax committees and "
+        "has had no vote. It would end today's child credit, which the July 2025 law (P.L. "
+        "119-21) raised to \\$2,200 a child, and the score is measured against that.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
     ),
     "💼 Expand the Childless EITC ($143B)": PolicyStatus(
         "proposed",

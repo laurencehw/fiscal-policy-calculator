@@ -2,6 +2,30 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-034",
+      "date_logged": "2026-12-27",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/ask"
+      ],
+      "affected_presets": [
+        "ctc-expansion-2021"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on bringing back the 2021 child credit counted 69.0 million children under 18 in every year from 2026 to 2035. That is the number in the Census Bureau's survey of March 2024, and the page did not say that it stayed the same. CBO expects 71.5 million in 2026 and 65.7 million in 2035. The page now follows CBO's population projection for children under 6, aged 6 to 16 and aged 17. The ten-year cost goes from +$700.4B to +$705.0B: more in the first years (2026 from $83.1B to $86.9B) and less in the last ones (2035 from $58.4B to $56.6B). The comparison with Tax Foundation's $553.2B goes from 5.0% over to 4.2% over.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_congress_child_credit.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_congress_child_credit.md",
+        "quote": "The number of children never changes."
+      }
+    },
+    {
       "id": "ERR-2026-033",
       "date_logged": "2026-12-27",
       "severity": "substantive",

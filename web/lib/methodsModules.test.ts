@@ -16,6 +16,7 @@ const EXPECTED_MODULE_ORDER = [
   "estate",
   "payroll",
   "credits",
+  "monthly_child_credit",
   "salt_deduction",
   "tax_limit",
   "tariffs",

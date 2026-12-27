@@ -395,6 +395,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
 
   // Refundable child and earned income credits
   "ctc-expansion-2021": "several", // splits between individual income tax receipts and refundable income security outlays
+  "american-family-act-child-credit": "several", // splits between individual income tax receipts and refundable income security outlays
   "ctc-extension": "several", // splits between individual income tax receipts and refundable income security outlays
   "eitc-childless-expansion": "several", // splits between individual income tax receipts and refundable income security outlays
 

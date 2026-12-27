@@ -94,7 +94,7 @@ def test_no_badge_without_an_official_score():
     )
 
 
-def test_the_two_sets_are_the_same_56_presets():
+def test_the_two_sets_are_the_same_57_presets():
     """Pinned as a count as well as a set, so a preset added without either half
     is a failure rather than a silent shrink on both sides.
 
@@ -112,11 +112,13 @@ def test_the_two_sets_are_the_same_56_presets():
     figure and a row: 48 of 61 became 53 of 66. Lane REVIEW-congress-surtax added
     the Millionaires Surtax Act, with the Budget Lab's figure and a row: 54 of 67.
     Lane REVIEW-congress-exemption added the two parts of the Working Americans' Tax
-    Cut Act, each with Tax Foundation's figure and a row: 56 of 69.
+    Cut Act, each with Tax Foundation's figure and a row: 56 of 69. Lane
+    REVIEW-congress-child-credit added the American Family Act, with the Tax Policy
+    Center's figure and a row: 57 of 70.
     """
-    assert len(_presets_with_an_official_score()) == 56
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 56
-    assert len(_catalog_ids()) == 69
+    assert len(_presets_with_an_official_score()) == 57
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 57
+    assert len(_catalog_ids()) == 70
 
 
 def test_every_badge_names_its_tier():
@@ -186,13 +188,13 @@ def test_the_tier_composition_is_what_the_lane_registered():
     Lane REVIEW-tariffs-in-force added five pages on today's tariffs, each compared
     with an estimate it was not set to: 11 / 36 became 11 / 41. Lane
     REVIEW-congress-surtax added one more: 11 / 42. Lane REVIEW-congress-exemption
-    added two: 11 / 44.
+    added two: 11 / 44. Lane REVIEW-congress-child-credit added one: 11 / 45.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 11, "reconstruction": 44, "out_of_sample": 1}
+    assert counts == {"fitted": 11, "reconstruction": 45, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

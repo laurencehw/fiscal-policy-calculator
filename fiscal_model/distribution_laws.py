@@ -144,9 +144,7 @@ def scored_by_family(policy: Any) -> bool:
 
 def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
     if scored_by_family(policy):
-        from .credits_current_law import schedules as schedules_in
-
-        today, proposal = schedules_in(policy, year)
+        today, proposal = policy.laws_in(year)
         if "ctc_amount" in today:
             credit = f"child credit, which is ${today['ctc_amount']:,.0f} a child"
         else:

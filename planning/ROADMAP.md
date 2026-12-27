@@ -13,9 +13,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 **In hand: pages on proposals the new Congress may debate**, one pull request each. The Millionaires
 Surtax Act is the first ([plan](lanes/REVIEW_congress_surtax.md)), and the Working Americans' Tax Cut
 Act the second, with no income tax on the first $46,000 and a surtax to pay for it
-([plan](lanes/REVIEW_congress_exemption.md)). The others are the Keep Your Pay Act (S. 4042, a larger
-standard deduction, child credit and EITC), the American Family Act's child credit, an end to permanent
-bonus depreciation, and a higher tax on stock buybacks. The calculator's own answer is written down
+([plan](lanes/REVIEW_congress_exemption.md)). The third is the American Family Act's monthly child credit
+([plan](lanes/REVIEW_congress_child_credit.md)). The others are the Keep Your Pay Act (S. 4042, a larger
+standard deduction, that child credit and a wider EITC), an end to permanent bonus depreciation, and a
+higher tax on stock buybacks. The calculator's own answer is written down
 before anybody else's is opened.
 
 1. **When income-tax money arrives, and how much ordinary earners respond.** Two faults, in one plan,
@@ -29,7 +30,11 @@ before anybody else's is opened.
    are for 2023. Families that file no return, people who earn more than the Social Security cap and
    business income are thin or missing. With these repaired, the parts of the 2017 law could be priced
    from households, and the four "Who pays" checks run again. CBO publishes its own tax-filing units
-   (`US-CBO/CPS-tax-filing-units` on GitHub), which may help.
+   (`US-CBO/CPS-tax-filing-units` on GitHub), which may help. The file also has too little of today's
+   child credit below $50,000 of income and too much above $100,000, which is most of the gap on the
+   American Family Act's page ([plan](lanes/REVIEW_congress_child_credit.md), section 8). The Working
+   Americans' Tax Cut Act keeps the survey's number of children per return in every year. With CBO's
+   falling number its cost would be about 1% lower.
 3. **Comparisons on the years of their published figure.** Seventeen still run on other years
    (`tests/test_comparison_years.py`). Two of them, on capital gains, also use a typed-in $100 billion
    of gains a year.

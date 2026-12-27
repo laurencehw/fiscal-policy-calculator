@@ -1,10 +1,10 @@
 {
-  "total_entries": 127,
+  "total_entries": 128,
   "within_5pct": 35,
-  "within_10pct": 55,
-  "within_15pct": 73,
-  "within_20pct": 81,
-  "direction_match": 127,
+  "within_10pct": 56,
+  "within_15pct": 74,
+  "within_20pct": 82,
+  "direction_match": 128,
   "poor": 46,
   "by_tier": {
     "out_of_sample": {
@@ -20,10 +20,10 @@
       "within_15pct": 19
     },
     "reconstruction": {
-      "n": 58,
-      "mean_abs_percent_difference": 25.7804061,
-      "median_abs_percent_difference": 21.74969916,
-      "within_15pct": 22
+      "n": 59,
+      "mean_abs_percent_difference": 25.48217048,
+      "median_abs_percent_difference": 20.55309958,
+      "within_15pct": 23
     },
     "retired": {
       "n": 2,
@@ -32,7 +32,7 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 82,
+  "calibrated_entries": 83,
   "generic_entries": 45,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
@@ -40,28 +40,28 @@
     "Excellent": 35,
     "Poor": 46,
     "Acceptable": 26,
-    "Good": 20
+    "Good": 21
   },
   "provenance_breakdown": {
-    "line_item": 111,
+    "line_item": 112,
     "line_item_differs": 9,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 67,
+    "line_item": 68,
     "line_item_differs": 8,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 74,
+  "calibrated_published_entries": 75,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 119,
+  "published_entries": 120,
   "unpublished_entries": 8,
   "model_estimate_entries": 2,
-  "transcribed_entries": 77,
+  "transcribed_entries": 78,
   "line_item_differs_entries": 9,
   "revised_target_entries": 32,
   "retired_target_entries": 2,
@@ -84,13 +84,13 @@
       }
     },
     "Credits": {
-      "n": 5,
-      "mean_abs_percent_difference": 6.336744823,
-      "within_15pct": 4,
+      "n": 6,
+      "mean_abs_percent_difference": 6.644704707,
+      "within_15pct": 5,
       "ratings": {
         "Excellent": 3,
         "Acceptable": 1,
-        "Good": 1
+        "Good": 2
       }
     },
     "Estate": {
@@ -769,16 +769,16 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
-      "model_10yr_billions": 580.8342637,
-      "difference_billions": 27.63426371,
-      "percent_difference": 4.995347742,
-      "abs_percent_difference": 4.995347742,
+      "model_10yr_billions": 576.5381714,
+      "difference_billions": 23.33817145,
+      "percent_difference": 4.218758396,
+      "abs_percent_difference": 4.218758396,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The survey file counts only wages as earnings. Adding back the self-employment, farm, rental and pension income it leaves out lowers this row to $524.8B, 5.1% under the estimate.",
+        "The survey file counts only wages as earnings. Adding back the self-employment, farm, rental and pension income it leaves out lowered this row by 9.6% when it was tried in December 2026.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-        "Four smaller options in the same table agree less well: $276.5B against $205.5B for paying today's credit in full to every family, $9.1B against $14.8B for paying it from the first dollar of earnings, $7.5B against $22.7B for removing the limit on the refundable part, and $18.2B against $42.7B for the last two together."
+        "Four smaller options in the same table agree less well: $271.2B against $205.5B for paying today's credit in full to every family, $8.9B against $14.8B for paying it from the first dollar of earnings, $7.4B against $22.7B for removing the limit on the refundable part, and $17.9B against $42.7B for the last two together."
       ],
       "notes": "$3,000 a child and $3,600 under six, paid in full and not indexed, against today's credit, which is $2,300 in 2027 and rises with prices. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "FY2027-2036",
@@ -849,6 +849,52 @@
       "sourcing_note": "Read 2026-12-23. The table prints revenue, so -$143.2B there is +$143.2B here. By year, 2027-2036: 13.2, 13.6, 13.9, 14.2, 14.3, 14.6, 14.6, 14.8, 14.9, 15.1. The credit starts on 1 January 2027 and is measured on the law since P.L. 119-21. Table 4 has the amounts for 2027: at most $1,883, reached at $12,310 of earnings, falling from $14,560 of income ($22,020 for a couple), at 15.3 percent both ways. The page does not state the ages or say whether 2027-2036 are fiscal or calendar years.",
       "scope_differs": "",
       "budget_window": "2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Credits",
+      "policy_id": "tpc2026_american_family_act",
+      "policy_name": "Monthly child credit of the American Family Act, H.R. 2763",
+      "official_10yr_billions": 1353.5,
+      "official_source": "Tax Policy Center (17 December 2026), Table 1",
+      "benchmark_kind": "Published external estimate",
+      "benchmark_date": "2026-12",
+      "benchmark_url": "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf",
+      "model_10yr_billions": 1474.7884,
+      "difference_billions": 121.2884002,
+      "percent_difference": 8.961093477,
+      "abs_percent_difference": 8.961093477,
+      "rating": "Good",
+      "direction_match": true,
+      "known_limitations": [
+        "The survey file has $1,260.6B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,390.2B, 2.7% over the estimate.",
+        "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
+        "The center used its model of March 2025, so its incomes and prices come from an older projection. The brief does not say how it raises the $300 with prices."
+      ],
+      "notes": "$300 a month for a child aged 6 to 17, a fifth more under 6 and eight times as much for the month of birth, raised with prices and paid in full, in place of today's credit. Worked out family by family and year by year; nothing fitted.",
+      "scored_window": "FY2026-2035",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 1, from the Tax Policy Center's tables T26-0029 and T26-0031 — American Family Act, impact on revenue, fiscal years 2026-2035 (Table 1)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-27. The table prints revenue, so -$1,353.5B there is +$1,353.5B here. By year: 133.9, 127.7, 133.1, 135.3, 135.1, 134.9, 138.3, 135.6, 139.9 and 139.7. The bill is taken as in force since January 2025, so every fiscal year holds a full year of the credit, and it is compared with today's law and its $2,200 credit. The model is the center's version of March 2025.",
+      "scope_differs": "",
+      "budget_window": "2026-2035",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"

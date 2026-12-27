@@ -6,6 +6,9 @@
     "aca-ptc-repeal": [
       "health_credit"
     ],
+    "american-family-act-child-credit": [
+      "refundable_credit"
+    ],
     "amt-extend-tcja-relief": [
       "amt_exemption"
     ],
@@ -286,6 +289,30 @@
     "top-rate-39-6"
   ],
   "pairs": [
+    {
+      "a": "american-family-act-child-credit",
+      "b": "eitc-childless-expansion",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "american-family-act-child-credit",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "american-family-act-child-credit",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
     {
       "a": "car-loan-interest-deduction-permanent",
       "b": "millionaires-surtax-act",
