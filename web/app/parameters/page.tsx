@@ -37,9 +37,8 @@ export default function ParametersPage() {
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>The numbers the calculator runs on</h1>
         <p className="sentence">
-          Every elasticity, multiplier and share below is exported from the code that scores a policy, with the source
-          I take it from. Where I calibrate a number to published models or have no single source for a choice, I say
-          so.
+          Every elasticity, multiplier and share below comes straight from the code that scores a policy, with the source
+          I take it from. Where I set a number from published models, or have no single source for a choice, I say so.
         </p>
       </header>
 
@@ -92,7 +91,7 @@ export default function ParametersPage() {
       <p className="note">
         Machine-readable JSON: <a href={`${API_BASE}/parameters`}>{API_BASE}/parameters</a>. See{" "}
         <Link href="/methods">Methods</Link> for how these enter a score and <Link href="/audit">Audit</Link> for how
-        far the scores sit from published estimates.
+        far the scores are from published estimates.
       </p>
     </>
   );

@@ -10,6 +10,7 @@ import {
   ABOUT_WHAT_IT_IS_NOT,
   TEXTBOOK_URL,
 } from "@/lib/about";
+import { uncapitalized } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { PEER_SCORERS, SCORERS_INTRO, scorersVerifiedOn } from "@/lib/scorers";
 import { longDate } from "@/lib/share";
@@ -53,7 +54,7 @@ export default function About() {
       <section className="reading" aria-labelledby="who">
         <h2 id="who">Who built it</h2>
         <p>
-          <a href={AUTHOR_URL}>Laurence Wilse-Samson</a>, {ABOUT_AUTHOR_BIO}
+          I am <a href={AUTHOR_URL}>Laurence Wilse-Samson</a>, {ABOUT_AUTHOR_BIO}
         </p>
       </section>
 
@@ -62,9 +63,9 @@ export default function About() {
         <p>{ABOUT_WEIGHT_INTRO}</p>
         <p>
           <Link href="/methods">Methods</Link> explains how scoring works. The{" "}
-          <Link href="/audit">benchmark audit</Link> gives the figures for each group and kind of policy, the caveats on each, and
-          every benchmark. If you are reporting on a figure, <Link href="/for/journalists">For journalists</Link> covers
-          what to check before quoting it.
+          <Link href="/audit">benchmark audit</Link> gives the figures for each group and kind of policy, with their
+          caveats, and lists every comparison. If you are reporting on a figure,{" "}
+          <Link href="/for/journalists">For journalists</Link> covers what to check before quoting it.
         </p>
       </section>
 
@@ -82,7 +83,7 @@ export default function About() {
               <dd>
                 <p>{scorer.role}</p>
                 <p>{scorer.relation}</p>
-                <p>{scorer.goThere}</p>
+                <p>Go there {uncapitalized(scorer.goThere)}</p>
               </dd>
             </div>
           ))}
@@ -96,8 +97,9 @@ export default function About() {
       <section className="reading" aria-labelledby="corrections">
         <h2 id="corrections">Corrections, license and contact</h2>
         <p>
-          I never rewrite frozen snapshots. I log verified bugs, transcription errors and wrong caveats on the
-          permanent <Link href="/changes#corrections">corrections and errata record</Link>.
+          I log every verified bug, copying error and wrong caveat in a permanent{" "}
+          <Link href="/changes#corrections">list of corrections</Link>, and I never rewrite a{" "}
+          <Link href="/data">snapshot</Link> of past figures.
         </p>
         <p>
           {ABOUT_LICENSE} Please cite as <em>{ABOUT_CITATION_TITLE}</em> {siteUrl()}

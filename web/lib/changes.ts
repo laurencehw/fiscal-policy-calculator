@@ -95,12 +95,12 @@ export function changeSentence(item: ChangeItem): string {
     const dynamicMoved =
       item.old_dynamic !== undefined && item.new_dynamic !== undefined && !same(item.old_dynamic, item.new_dynamic);
     if (same(item.old, item.new) && dynamicMoved) {
-      return `The conventional ten-year score did not move (${figure(item.new)}); with macroeconomic feedback, it moved from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}.`;
+      return `The conventional ten-year score did not move (${figure(item.new)}); with economic feedback, it moved from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}.`;
     }
     const conv = `The conventional ten-year score moved from ${figure(item.old)} to ${figure(item.new)}`;
     const dyn =
       item.old_dynamic !== undefined && item.new_dynamic !== undefined && item.old_dynamic !== item.new_dynamic
-        ? `; with macroeconomic feedback, from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}`
+        ? `; with economic feedback, from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}`
         : "";
     return `${conv}${dyn}.`;
   }
@@ -262,7 +262,7 @@ const DRUG_PRICE_REASONS: Record<string, string> = {
   "drug-negotiation-expand":
     "The old figure repeated one amount every year and gave the added drugs the first round's saving. The score now starts in 2029 and uses what Medicare's second and third rounds saved",
   "drug-reference-pricing":
-    "Two changes the same day, shown here as one: the score no longer counts savings that Medicare's negotiated prices already bring in, and with macroeconomic feedback less government borrowing now makes the loss of output smaller",
+    "Two changes the same day, shown here as one: the score no longer counts savings that Medicare's negotiated prices already bring in, and with economic feedback less government borrowing now makes the loss of output smaller",
   "drug-reform-comprehensive":
     "The old figure counted Medicare's insulin cap and a 10% discount from drug makers, which are both law already. The score is now for wider negotiation and an insulin cap for private insurance",
 };

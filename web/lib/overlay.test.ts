@@ -231,7 +231,7 @@ test("multi-preset Sankey overlay sums hand-made inputs, stacks same-node bands,
   assert.match(pair.message, /Together, these 2 proposals lower borrowing by \$80\.0B in FY2026\./);
   assert.equal(
     pair.packageNote,
-    "Sum of 2 standalone conventional scores. The sum does not adjust for interactions between the policies.",
+    "This is the sum of 2 conventional scores, each worked out on its own. It does not adjust for how the policies interact.",
   );
 
   // Two presets targeting the same node (rev_individual_income) stack as separate bands
@@ -416,7 +416,7 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
   const multiStep = wfBothPct.steps.find((s) => s.id === "proposal");
   assert.ok(multiStep);
   assert.equal(multiStep.label, packageProposalStepLabel(2));
-  assert.match(waterfallAriaLabel(wfBothPct), /Sum of 2 standalone conventional scores/);
+  assert.match(waterfallAriaLabel(wfBothPct), /Sum of 2 conventional scores \(without interactions or the change in interest costs\)/);
   assert.doesNotMatch(wfBothPct.overlay.message, /[\u2013\u2014]/);
   assert.doesNotMatch(wfBothDollars.overlay.message, /[\u2013\u2014]/);
 });

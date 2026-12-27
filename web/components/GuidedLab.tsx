@@ -43,7 +43,7 @@ function saveProgress(key: string, progress: LabProgress) {
   }
 }
 
-const DYNAMIC_CAVEAT = `The dynamic score adds demand-side economic feedback and debt service to the conventional score, with a capital-stock supply channel for ${SUPPLY_SIDE_FOR}, and is not checked against published dynamic estimates.`;
+const DYNAMIC_CAVEAT = `The dynamic score adds economic feedback from demand, and debt service, to the conventional score. It has a supply side for ${SUPPLY_SIDE_FOR}, and it is not checked against published dynamic estimates.`;
 
 export function GuidedLab({
   presets,
@@ -144,7 +144,7 @@ export function GuidedLab({
         </div>
         <p className="note">
           <b>{active.name}.</b> {active.summary ? `${active.summary} ` : ""}
-          <Link href={active.explorePath}>Open full proposal page</Link>
+          <Link href={active.explorePath}>Open the proposal page</Link>
         </p>
       </div>
 
@@ -194,20 +194,20 @@ export function GuidedLab({
         {active.firstYear ? (
           <>
             <p>
-              A score starts with the static revenue change holding behavior fixed, then subtracts the behavioral
-              offset as taxpayers respond. In revenue terms, positive is more revenue; in deficit terms, negative
-              reduces the deficit and positive adds to it.
+              A score starts with the static revenue change, which holds behavior fixed, and then counts how taxpayers
+              respond. In this step, positive figures mean more revenue. In the ten-year figure, which measures the
+              deficit, positive figures add to the deficit and negative ones reduce it.
             </p>
             <div className="cycle two">
               <div className="stage">
                 <span className="q">First-year static revenue (FY{active.firstYear.year})</span>
                 <span className="v">{money(active.firstYear.staticRevenue)}</span>
-                <span className="q">before behavior, revenue terms</span>
+                <span className="q">change in revenue before any response</span>
               </div>
               <div className="stage">
-                <span className="q">First-year behavioral offset (FY{active.firstYear.year})</span>
+                <span className="q">First-year behavioral response (FY{active.firstYear.year})</span>
                 <span className="v">{money(-active.firstYear.behavioralOffset)}</span>
-                <span className="q">offset to static revenue</span>
+                <span className="q">change in revenue as taxpayers respond</span>
               </div>
             </div>
             <form
@@ -225,7 +225,7 @@ export function GuidedLab({
               }}
             >
               <label className="field">
-                <span>Behavioral offset as a share of static revenue (percent)</span>
+                <span>Size of the response, as a share of static revenue (percent)</span>
                 <input
                   type="number"
                   step="any"
@@ -245,7 +245,7 @@ export function GuidedLab({
                     className="quiet"
                     onClick={() => patch({ step2Revealed: true })}
                   >
-                    Reveal ten-year figure
+                    Show the ten-year figure
                   </button>
                 ) : null}
               </div>
@@ -254,8 +254,8 @@ export function GuidedLab({
               {offsetError ? <p className="note warn">{offsetError}</p> : null}
               {offsetCheck ? (
                 <p className={offsetCheck.withinTolerance ? "check" : "check no"}>
-                  {offsetCheck.withinTolerance ? "Within tolerance." : "Outside tolerance."} The first-year behavioral
-                  offset is {pct(offsetCheck.expectedPct)} of static revenue (you entered {pct(offsetCheck.answerPct)}).
+                  {offsetCheck.withinTolerance ? "That is close enough." : "That is not close enough."} The first-year
+                  response is {pct(offsetCheck.expectedPct)} of static revenue (you entered {pct(offsetCheck.answerPct)}).
                 </p>
               ) : null}
             </div>
@@ -321,7 +321,7 @@ export function GuidedLab({
             {active.ownRowErrorLine ? <span className="q">{active.ownRowErrorLine}</span> : null}
             {active.benchHref ? (
               <span className="stagelinks">
-                <Link href={active.benchHref}>Benchmark row on Audit</Link>
+                <Link href={active.benchHref}>Its row on Audit</Link>
               </span>
             ) : null}
           </div>
@@ -379,7 +379,7 @@ export function GuidedLab({
                 <span className="v">{money(active.dynamic.conventional)}</span>
               </div>
               <div className="stage">
-                <span className="q">Revenue feedback, deficit</span>
+                <span className="q">Revenue feedback (effect on the deficit)</span>
                 <span className="v">{money(active.dynamic.revenueFeedbackDeficit)}</span>
               </div>
               <div className="stage">
@@ -395,7 +395,7 @@ export function GuidedLab({
             <p className="note">{DYNAMIC_CAVEAT}</p>
           </>
         ) : (
-          <p className="note">The macroeconomic model did not run for this policy.</p>
+          <p className="note">There is no dynamic score for this policy.</p>
         )}
 
         <div className="tailorform">
@@ -414,8 +414,8 @@ export function GuidedLab({
       <section className="chart labstep noprint" aria-labelledby="lab-step-5">
         <h2 id="lab-step-5">5. Write and quote</h2>
         <p>
-          Start from the quote sentence below, add your takeaway, and check it against the guardrails before copying or
-          printing.
+          Start from the sentence below and add your takeaway. Before you copy or print it, check it against the list of
+          what not to say.
         </p>
         <div className="cite">
           <span className="tag">To quote this figure</span>
@@ -474,7 +474,7 @@ export function GuidedLab({
           {active.firstYear ? (
             <p>
               First-year static revenue (FY{active.firstYear.year}): {money(active.firstYear.staticRevenue)} ·
-              Behavioral offset: {money(-active.firstYear.behavioralOffset)} · Model offset share:{" "}
+              Behavioral response: {money(-active.firstYear.behavioralOffset)} · Its size as a share of static revenue:{" "}
               {pct(active.firstYear.offsetSharePct)}
               {progress.offsetInput.trim() ? ` · Your answer: ${progress.offsetInput.trim()}%` : ""} · Ten-year
               conventional: {money(active.tenYearConventional)} ({direction(active.tenYearConventional)})
@@ -493,9 +493,9 @@ export function GuidedLab({
             {active.published
               ? `Published score: ${money(active.published.figure)}, ${active.published.source}${active.published.window ? `, ${yearsText(active.published.window)}` : ""}`
               : active.noPublishedNote}{" "}
-            · Kind of check: {tier.badge} · Close match is a test? Your answer:{" "}
-            {progress.isTestAnswer === "yes" ? "Yes" : progress.isTestAnswer === "no" ? "No" : "Not answered"} · Key:{" "}
-            {testAnswer.label}
+            · Kind of check: {tier.badge} · Is a close match a test? Your answer:{" "}
+            {progress.isTestAnswer === "yes" ? "Yes" : progress.isTestAnswer === "no" ? "No" : "Not answered"} · Correct
+            answer: {testAnswer.label}
           </p>
         </div>
 

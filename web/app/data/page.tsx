@@ -17,18 +17,18 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   {
     path: "/presets",
     returns:
-      "Every Explore preset with its ten-year conventional and dynamic figures and, where there is one, the published score it is checked against.",
+      "Every proposal on Explore, with its ten-year conventional and dynamic figures and, where there is one, the published score it is checked against.",
   },
   {
     path: "/presets/{id}",
     returns:
-      "One preset in full: the static and behavioral components, year-by-year paths, published score, law status and error range (error_band).",
+      "One proposal in full: the static and behavioral components, year-by-year paths, published score, law status and error range (error_band).",
   },
   { path: "/build", returns: "Build's list prices." },
-  { path: "/validation", returns: "The averages on the Audit page for each group of checks, the blind tests (sealed) included, and by kind of policy." },
+  { path: "/validation", returns: "The averages on the Audit page, for each group of checks (the blind tests, named sealed, included) and each kind of policy." },
   { path: "/validation/rows", returns: "Every comparison with its group (tier), plus the blind tests (sealed_rows)." },
   { path: "/parameters", returns: "The elasticities, multipliers, shares and rates the calculator runs on." },
-  { path: "/errata", returns: "Permanent record of verified corrections and errata, newest first." },
+  { path: "/errata", returns: "The permanent record of corrections, newest first." },
   { path: "/snapshots", returns: "Every frozen snapshot, oldest first, with its sha256." },
   { path: "/snapshots/{ref}", returns: "One snapshot in full. ref is a snapshot id, a scores date, or latest." },
 ];
@@ -45,7 +45,7 @@ function SnapshotTable({ entries, caption }: { entries: SnapshotIndexEntry[]; ca
           <tr>
             <th scope="col">Scores date</th>
             <th scope="col">Snapshot</th>
-            <th scope="col">Presets</th>
+            <th scope="col">Proposals</th>
             <th scope="col">Commit</th>
             <th scope="col">sha256</th>
           </tr>
@@ -57,7 +57,7 @@ function SnapshotTable({ entries, caption }: { entries: SnapshotIndexEntry[]; ca
               <td data-label="Snapshot">
                 <a href={`${API_BASE}/snapshots/${entry.id}`}>{entry.id}</a>
               </td>
-              <td data-label="Presets">{entry.presets}</td>
+              <td data-label="Proposals">{entry.presets}</td>
               <td data-label="Commit">
                 {entry.source_commit ? (
                   <a href={`${REPO_URL}/commit/${entry.source_commit}`}>
@@ -98,18 +98,18 @@ export default function DataPage() {
       <section className="reading" aria-labelledby="snapshots-head">
         <h2 id="snapshots-head">Frozen snapshots</h2>
         <p>
-          I re-run every preset each night. The export writes a new snapshot whenever anything it tracks changes. That
-          includes a scored figure, a year-by-year path, the published score a preset is checked against, an error
-          range, Build&apos;s list prices or a validation average. I never rewrite a snapshot. Each one records the sha256
-          of the one before it, and each new one names the code commit that produced it. Anyone can later check a
-          number you quote from it.
+          The calculator scores every proposal again each night (the API calls them presets). The export writes a new
+          snapshot whenever anything it tracks has changed, such as a scored figure, a year-by-year path, the published
+          score a proposal is checked against, an error range, one of Build&apos;s list prices or an average on the
+          Audit page. I never rewrite a snapshot. Each one records the sha256 of the one before it, and each new one
+          names the code commit that produced it, so anyone can later check a number that you quote from it.
         </p>
         <p>
           A snapshot is named by its scores date and a fingerprint of its content, for example <code>{example}</code>.
-          Every share link and citation on the site carries that scores date in its <code>v=</code> value, so you can
-          match any link to its snapshot. When the snapshot content changed more than once in a day, the date alone
-          gives the last snapshot of that day. The snapshots before 19 November 2026 were rebuilt from the exports in
-          the repository&apos;s history, and each names the commit it came from.
+          Every share link and citation on the site carries that date in its <code>v=</code> value, so you can match any
+          link to its snapshot. If a day has more than one snapshot, the date alone gives the last of them. The
+          snapshots before 19 November 2026 were rebuilt from the exports in the repository&apos;s history, and each
+          names the commit it came from.
         </p>
         {rows.length ? (
           <>
@@ -124,15 +124,22 @@ export default function DataPage() {
         ) : (
           <p className="note">No snapshot has been exported yet.</p>
         )}
+        <p>
+          The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields. It
+          compares numbers at six significant figures, so floating-point noise does not write a new file, but a
+          $0.1 billion move in any figure does. Snapshots written before 7 December 2026 used a narrower fingerprint,
+          which covered only the ten-year figures, Build&apos;s list prices and the baseline vintage. Their other fields
+          were recorded as they stood when that fingerprint was first exported.
+        </p>
       </section>
 
       <section className="reading" aria-labelledby="api-head">
         <h2 id="api-head">The JSON API</h2>
         <p>
-          The API is read-only and needs no key. It serves only the snapshots, so the current figures are the newest
-          snapshot. Every response opens with the snapshot id, the scores date, the sign convention and
-          a link back to this page. Figures are billions of nominal dollars over the budget window, and a positive figure
-          adds to the deficit. <code>display_name</code> is the clean label, and <code>name</code> is kept for
+          The API is read-only and needs no key. It serves only the snapshots, so the current figures are those in the
+          newest one. Every response opens with the snapshot id, the scores date, the sign convention and a link back
+          to this page. Figures are billions of nominal dollars over ten years, and a positive figure adds to the
+          deficit. Use <code>display_name</code> for a proposal&apos;s name. The older <code>name</code> is kept for
           compatibility and will be removed in a later API version.
         </p>
         <div className="tablewrap">
@@ -182,7 +189,7 @@ one <- fromJSON("${api}/presets/top-rate-45")$preset
 years <- one$conventional$year_by_year`}</code>
         </pre>
         <p>
-          The scoring engine behind <Link href="/tailor">Tailor</Link> is not part of this API. It computes new policies
+          The scoring engine behind <Link href="/tailor">Tailor</Link> is not part of this API. It scores new policies
           on request, so its answers are not frozen. To score your own policy reproducibly, run the Python model from the{" "}
           <a href={REPO_URL}>repository</a> at the commit you cite.
         </p>
@@ -191,31 +198,53 @@ years <- one$conventional$year_by_year`}</code>
       <section className="reading" aria-labelledby="read-head">
         <h2 id="read-head">Reading the figures</h2>
         <p>
-          A snapshot carries the same caveats as the pages. Report each group of checks separately. The files keep
-          older names for them: <code>out_of_sample</code> is the option checks, <code>reconstruction</code> the
-          real-policy checks, <code>fitted</code> the scores tuned to match and <code>sealed</code> the blind tests. I
-          registered the option checks before scoring them, though I later studied their misses to fix the model. I
-          never used the blind tests to fix it. I set the tuned scores from existing figures, so how close they come is
-          not a test. Since 25 December 2026 that group holds every row whose amount was ever set that way, also where
-          the figure has since been replaced, and the field <code>fitted_held_in_place</code> is gone.{" "}
-          <Link href="/audit">Audit</Link> explains each group. Snapshots written from December 2026 also
-          carry the blind tests and every comparison with its group. Presets scored against law from before July
-          2025 say so in their <code>law_status</code> field. Since December 2026 a field named{" "}
-          <code>scored_against</code> gives what a score starts from when that is something else again: the tariffs
-          in place in 2024 for the five archived tariff presets, and the law before the 2022 act for the IRS funding
-          preset. Since 27 December 2026 <code>starts_from</code> names the tariffs in force that the five newer
-          tariff presets start from, because CBO&apos;s baseline still counts older ones. Where a preset&apos;s{" "}
-          <code>is_published_score</code> is false, no published score of that exact policy is on file. Since 24
-          December 2026 some of those records also say why, and name the closest published figures. Build&apos;s list
-          prices are standalone scores that the site adds up, the calculator&apos;s own where no published one is on
-          file. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
+          A snapshot carries the same caveats as the pages, so please report each group of checks separately.{" "}
+          <Link href="/audit">Audit</Link> explains the groups. The files keep older names for them:
         </p>
+        <ul>
+          <li>
+            <code>out_of_sample</code> is the option checks. I registered them before scoring them, though I later
+            studied their misses to fix the model.
+          </li>
+          <li>
+            <code>reconstruction</code> is the real-policy checks.
+          </li>
+          <li>
+            <code>fitted</code> is the scores tuned to match. I set them from existing figures, so how close they come
+            is not a test. Since 25 December 2026 this group holds every row whose amount was ever set that way, also
+            where the figure has since been replaced, and the field <code>fitted_held_in_place</code> is gone.
+          </li>
+          <li>
+            <code>sealed</code> is the blind tests, which I never used to fix the model. Snapshots written from December
+            2026 carry them, and every comparison with its group.
+          </li>
+        </ul>
         <p>
-          The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields.
-          Numbers are compared at six significant figures, so floating-point noise does not write a new file, but a
-          $0.1 billion move in any figure does. Snapshots written before 7 December 2026 used a narrower fingerprint
-          covering only the ten-year figures, Build&apos;s list prices and the baseline vintage. Their other fields
-          were recorded as they stood when that fingerprint was first exported.
+          Four fields say what a proposal&apos;s score starts from, and whether a published score of the same policy is on
+          file:
+        </p>
+        <ul>
+          <li>
+            <code>law_status</code> says so when a proposal is scored against law from before July 2025.
+          </li>
+          <li>
+            <code>scored_against</code>, added in December 2026, gives what a score starts from when that is something
+            else again. It is the tariffs in place in 2024 for the five archived tariff proposals, and the law before the
+            2022 Inflation Reduction Act for the IRS funding proposal.
+          </li>
+          <li>
+            <code>starts_from</code>, added on 27 December 2026, names the tariffs in force that the five newer tariff
+            proposals start from, because CBO&apos;s baseline still counts older ones.
+          </li>
+          <li>
+            <code>is_published_score</code> is false where no published score of that exact policy is on file. Since 24
+            December 2026 some of those records also say why, and name the closest published figures.
+          </li>
+        </ul>
+        <p>
+          Build&apos;s list prices are scores of single policies that the site adds up, and they are the
+          calculator&apos;s own where no published one is on file. Build&apos;s calculator total, shown beside that sum,
+          is built from the proposals&apos; own figures.
         </p>
       </section>
 

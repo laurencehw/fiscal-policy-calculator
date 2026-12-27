@@ -73,7 +73,7 @@ export function Benchmarks({
             <tr>
               <th scope="col">Policy</th>
               <th scope="col" className="wide">
-                Window
+                Years
               </th>
               <th scope="col">{comparisonHeading(tier, rows)}</th>
               <th scope="col">Calculator</th>

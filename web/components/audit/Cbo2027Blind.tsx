@@ -49,8 +49,8 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <p>
         I locked the rules for this test before CBO published <em>Options for Reducing the Deficit: 2027 to 2036</em>,
         entered every row the calculator could express before scoring any of them, and froze the result on{" "}
-        {longDate(blind.scored_on)}. The figures below are that frozen result. Later changes to the calculator do not
-        alter them.
+        {longDate(blind.scored_on)}. The figures below are that frozen result, and later changes to the calculator do
+        not alter them.
       </p>
       <div className="tablescroll">
         <table className="sheet bench named">
@@ -180,11 +180,11 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
 
       <h3 id="cbo-2027-log">Log since the test</h3>
       <p>
-        Nothing here changes the frozen result: {blind.repeat_designs.mean_abs_error.toFixed(1)}% as entered stays the
-        headline for the {blind.repeat_designs.scored} repeat designs, with{" "}
-        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting the entry beside it; the{" "}
-        {blind.rows.length} rows include one new design. A row stops counting as blind on the day its gap is studied for a
-        fix, even when no code changes. Its reading stays published above.
+        Nothing here changes the frozen result. For the {blind.repeat_designs.scored} repeat designs, the headline stays{" "}
+        {blind.repeat_designs.mean_abs_error.toFixed(1)}% as entered, with{" "}
+        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting the entry beside it. The{" "}
+        {blind.rows.length} rows include one new design. A row stops counting as blind on the day I study its gap for a
+        fix, even when no code changes, and its reading stays published above.
       </p>
       <h4>Studied, and so no longer blind ({log.studied.reduce((n, g) => n + g.labels.length, 0)} rows)</h4>
       <ul>
@@ -207,7 +207,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <ul>
         {log.open.map((q) => (
           <li key={q.question}>
-            {q.question} <span className="note">Waits on: {q.waitsOn}</span>
+            {q.question} <span className="note">Waiting for: {q.waitsOn}</span>
           </li>
         ))}
       </ul>

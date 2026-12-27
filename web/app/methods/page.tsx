@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "Methods",
-  description: "How the calculator scores a policy, the parameters it uses, and how far its numbers sit from published scores.",
+  description: "How the calculator scores a policy, the parameters it uses, and how close its scores come to published ones.",
   path: "/methods",
 });
 
@@ -31,13 +31,19 @@ function pct(share: number | null): string {
   return share === null ? "a share" : `${Math.round(share * 100)}%`;
 }
 
-/** A preset's conventional and dynamic ten-year figures and the revenue lost to feedback. */
-function feedbackOf(id: string): { conventional: number; dynamic: number; feedback: number } | null {
+/** A preset's conventional and dynamic ten-year figures, the revenue lost to feedback and the interest saved on debt. */
+function feedbackOf(id: string): { conventional: number; dynamic: number; feedback: number; interest: number } | null {
   const file = preset(id);
   const dyn = file?.dynamic.dynamic_adjusted_impact;
   const fb = file?.dynamic.revenue_feedback;
-  if (!file || dyn === null || dyn === undefined || fb === null || fb === undefined) return null;
-  return { conventional: file.conventional.ten_year_deficit_impact, dynamic: dyn, feedback: Math.abs(fb) };
+  const interest = file?.dynamic.debt_service;
+  if (!file || typeof dyn !== "number" || typeof fb !== "number" || typeof interest !== "number") return null;
+  return {
+    conventional: file.conventional.ten_year_deficit_impact,
+    dynamic: dyn,
+    feedback: Math.abs(fb),
+    interest: Math.abs(interest),
+  };
 }
 
 const METHODS_PARAMETER_ORDER = [
@@ -91,9 +97,8 @@ export default function Methods() {
           each step, the parameters behind it, and how close the scores come to published estimates.
         </p>
         <p className="note">
-          See <Link href="/about#other-scorers">About</Link> for how this calculator relates to CBO, JCT and other
-          scorers. For plain definitions of the scoring terms used here, see the{" "}
-          <Link href="/glossary">glossary</Link>.
+          <Link href="/about#other-scorers">About</Link> says how this calculator relates to CBO, JCT and other scorers,
+          and the <Link href="/glossary">glossary</Link> defines the scoring terms used here.
         </p>
       </header>
 
@@ -103,50 +108,55 @@ export default function Methods() {
           <div className="stage">
             <span className="q">1. Static</span>
             <p>
-              The first step is the direct change in revenue, holding behavior fixed. For a rate change, this is the
-              rate change times the income above the threshold times the number of filers it reaches. Only income above
-              the threshold counts. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it
-              rise with incomes, so the change reaches about the same share of people every year.
+              The first step is the direct change in revenue, with behavior held fixed. For a rate change, it is the
+              change in the rate times the number of filers it reaches times the average income each has above the
+              threshold. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it rise with
+              incomes, so the change reaches about the same share of people every year.
             </p>
           </div>
           <div className="stage">
             <span className="q">2. Behavior</span>
             <p>
-              People respond to a tax change by earning, reporting or timing income differently. For an income tax rate
-              change, the offset equals the elasticity of taxable income (0.25) times a weight that depends on where
-              the change bites. That weight is the old marginal rate over one minus that rate, times how thick the
-              income tail is above the threshold (the Pareto parameter, read from IRS data). That is equation 3 of
-              Saez, Slemrod and Giertz (2012). The offset is therefore larger for a change at the top, where rates are
-              high and incomes are spread out, and smaller for one across all brackets. On{" "}
-              <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link>, it takes back {pct(topOffset)} of the static
-              gain. On the <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>, it
-              takes back {pct(cutOffset)} of the static loss. It shrinks a rise and a cut alike. Other income tax
-              changes use half the elasticity, and the capital gains, corporate, trade and other modules each carry
-              their own response.
+              People respond to a tax change by earning, reporting or timing income differently. For a change in an
+              income tax rate, this response takes back a share of the static amount, whether the rate rises or falls.
+              The share is the elasticity of taxable income (0.25) times a weight. The weight is the old marginal rate
+              over one minus that rate, times how thick the income tail is above the threshold (the Pareto parameter,
+              read from IRS data). This is equation 3 of Saez, Slemrod and Giertz (2012).
+            </p>
+            <p>
+              The response is therefore larger for a change at the top, where rates are high and incomes are spread out,
+              and smaller for one across all brackets. It takes back {pct(topOffset)} of the static gain on{" "}
+              <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link> and {pct(cutOffset)} of the static loss on the{" "}
+              <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>. Other income tax
+              changes use half the elasticity, and the capital gains, corporate, trade and other modules each have their
+              own response.
             </p>
           </div>
           <div className="stage">
             <span className="q">3. Economy (optional)</span>
             <p>
-              The &ldquo;with economic feedback&rdquo; view runs the change through multipliers calibrated to the
-              Federal Reserve&apos;s FRB/US model. It then books the revenue from higher or lower output and nets out
-              the interest on the extra or saved debt. For most policies, it models only a short-run demand effect.
-              Added borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The size of
-              that effect is my assumption.
+              The view &ldquo;with economic feedback&rdquo; runs the change through multipliers calibrated to the
+              Federal Reserve&apos;s FRB/US model. It then counts the revenue from higher or lower output and the
+              interest on the extra or saved debt. For most policies, it models only a short-run demand effect. Added
+              borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The size of that effect
+              is my assumption.
             </p>
             <p>
               A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, measured
-              with CBO&apos;s effective marginal tax rates on corporate investment. Capital and output then adjust
-              toward a lower level at the Solow rate.
-              {corp ? (
-                <>
-                  {" "}The 28% corporate rate therefore raises less once the economy responds. Its score moves from{" "}
-                  {money(corp.conventional)} conventional to {money(corp.dynamic)} with feedback, after{" "}
-                  {money(corp.feedback).replace("+", "")} of revenue lost to lower output. Tax Foundation finds the
-                  same sign, losing about 29% of its conventional score to feedback against{" "}
-                  {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
-                </>
-              ) : null}{" "}
+              with CBO&apos;s effective marginal tax rates on corporate investment. Capital and output then move toward
+              a lower level at the speed of convergence in the Solow growth model.
+            </p>
+            {corp ? (
+              <p>
+                The 28% corporate rate therefore raises less once the economy responds. Lower output costs{" "}
+                {money(corp.feedback).replace("+", "")} of revenue and a smaller debt saves{" "}
+                {money(corp.interest).replace("+", "")} of interest, so its score moves from {money(corp.conventional)}{" "}
+                conventional to {money(corp.dynamic)} with feedback. Tax Foundation finds the
+                same sign, losing about 29% of its conventional score to feedback against{" "}
+                {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
+              </p>
+            ) : null}
+            <p>
               Penn Wharton finds the opposite. In its model, the extra revenue pays down debt, which draws private
               capital back in and raises output. I don&apos;t model what lower debt does to private capital, so here
               less borrowing only makes the loss of output a little smaller. There is no labor-supply channel for any
@@ -190,8 +200,8 @@ export default function Methods() {
       <section>
         <h2>How close are the numbers?</h2>
         <p>
-          I check the model in separate groups. Each answers a different question, so I never pool them into a single
-          accuracy figure.
+          I compare the model with published scores in separate groups. Each group answers a different question, so I
+          never pool them into a single accuracy figure.
         </p>
         <div className="tablescroll">
           <table className="sheet">
@@ -216,10 +226,10 @@ export default function Methods() {
           </table>
         </div>
         <p>
-          Read each group with its caveats. I set the rows tuned to match from existing figures, so they are not a
-          test. I studied misses in the option checks to fix the model, so they are a practice set rather than
-          a blind test. <Link href="/audit">The full audit</Link> says what each group does and does not show, and
-          lists every comparison.
+          I set the rows tuned to match from existing figures, so they are not a test. I studied misses in the option
+          checks to fix the model, so they are a practice set rather than a blind test.{" "}
+          <Link href="/audit">The full audit</Link> says what each group does and does not show, and lists every
+          comparison.
         </p>
       </section>
 
@@ -227,8 +237,8 @@ export default function Methods() {
         <section id="who-pays-checks">
           <h2>How close are the who-pays tables?</h2>
           <p>
-            I compare my split of a tax change by income with {splits.length} published tables. Each row runs the two
-            laws that the published table compares through my household file. A gap is in points of the whole change,
+            I compare my split of a tax change by income with {splits.length} published tables. For each row I run the
+            two laws that the published table compares through my household file. A gap is in points of the whole change,
             and a minus sign means that my split gives the group too little of it.
           </p>
           <div className="tablescroll">
@@ -320,8 +330,8 @@ export default function Methods() {
           <li>
             <b>Not checked against published dynamic scores:</b> the view with economic feedback. It is a short-run
             demand calculation with interest costs, plus the capital-stock channel for {SUPPLY_SIDE_FOR}. For
-            the 28% corporate rate, its in-window feedback is close to Tax Foundation&apos;s. That is one comparison,
-            not a benchmark.
+            the 28% corporate rate, its feedback within the ten years is close to Tax Foundation&apos;s, but that is a
+            single comparison and not a benchmark.
           </li>
           <li>
             <b>Specialized, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the

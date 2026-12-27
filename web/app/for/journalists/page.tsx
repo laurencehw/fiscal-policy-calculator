@@ -39,15 +39,16 @@ export default function ForJournalistsPage() {
         <div className="checkstep">
           <h3>1. Law and baseline</h3>
           <p>
-            Current proposals score over {windowText} on the {currentBaseline}. Some proposals sit in an archived group. {ARCHIVED_NOTE}
+            Current proposals are scored over {windowText} on the {currentBaseline}. The rest are in an archived group.{" "}
+            {ARCHIVED_NOTE}
           </p>
         </div>
 
         <div className="checkstep">
           <h3>2. The badge</h3>
           <p>
-            Each scored figure carries a badge showing how I checked it. I never average the groups together; see the{" "}
-            <Link href="/audit">benchmark audit</Link>.
+            Each scored figure carries a badge that says how I checked it. The{" "}
+            <Link href="/audit">benchmark audit</Link> reports each group on its own and never averages them together.
           </p>
           <div className="tablewrap">
             <table className="sheet words">
@@ -76,9 +77,9 @@ export default function ForJournalistsPage() {
         <div className="checkstep">
           <h3>3. Conventional versus dynamic</h3>
           <p>
-            The headline figure is the conventional ten-year estimate: static revenue plus behavior, leaving out
-            effects on the size of the economy. The optional view with economic feedback adds short-run demand effects,
-            interest costs, and a capital-stock channel for {SUPPLY_SIDE_FOR}; it is not checked against published
+            The headline figure is the conventional ten-year estimate, which counts how people respond to a change but
+            leaves out effects on the size of the economy. The optional view with economic feedback adds short-run demand
+            effects, interest costs and, for {SUPPLY_SIDE_FOR}, a supply side. It is not checked against published
             dynamic scores (see <Link href="/methods">Methods</Link>).
           </p>
         </div>
@@ -87,9 +88,9 @@ export default function ForJournalistsPage() {
           <h3>4. Published estimates</h3>
           <p>
             A proposal page shows the published score I compare it with, the years it covers and a link to the
-            document, or says that I found none. Where I have collected several published figures, a strip on the page
+            document, or says that I found none. Where I have collected several published figures, a chart on the page
             shows each of them. Nothing is rescaled, averaged or ranked.{" "}
-            <Link href="/estimates">Published estimates</Link> puts the strips in one list.
+            <Link href="/estimates">Published estimates</Link> lists them all in one place.
           </p>
         </div>
       </section>
@@ -98,8 +99,8 @@ export default function ForJournalistsPage() {
         <section className="reading" aria-labelledby="how-to-quote">
           <h2 id="how-to-quote">How to quote it</h2>
           <p>
-            Each proposal page ends with a copyable sentence, a list of what not to say, and a dated link. Examples
-            from today&apos;s figures:
+            Each proposal page has a sentence to copy, a list of what not to say and a dated link. These are examples
+            from today&apos;s figures.
           </p>
           <div className="quoteexamples">
             {examples.map((example) => (
@@ -152,7 +153,7 @@ export default function ForJournalistsPage() {
       <section className="reading" aria-labelledby="contact">
         <h2 id="contact">Contact</h2>
         <p>
-          Questions about a figure: use the <Link href="/contact">contact page</Link>.
+          If you have a question about a figure, please <Link href="/contact">write to me</Link>.
         </p>
       </section>
     </>

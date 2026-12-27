@@ -263,7 +263,7 @@ test("a dated holder split puts both columns on one date with a nonmarketable ca
     model.summarySentences[0],
     "On September 30, 2026, the Federal Reserve held 14.1% of debt held by the public and foreign investors held 28.5%.",
   );
-  assert.match(model.introSentences[1], /^Both columns show September 30, 2026/);
+  assert.match(model.introSentences[1], /^Both bars show September 30, 2026/);
   assert.match(model.holderDefinitionNote ?? "", /\(TIC\) estimates for the end of September 2026/);
   assert.match(model.holderDefinitionNote ?? "", /For 2025 Q4 and 2026 Q1, TIC's quarter-end totals are within \$2\.6B/);
   assert.match(model.sourceNote, /FRED series TREAST, September 30, 2026/);

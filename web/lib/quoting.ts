@@ -100,7 +100,7 @@ export function quoteGuide(args: {
     donts.push(`Do not quote this as the cost of enacting the proposal today. It is measured against ${measured}.`);
   }
   if (args.published !== null && windowsDiffer(args.published, windowText)) {
-    donts.push("Do not quote the gap between the two figures without saying they cover different ten-year windows.");
+    donts.push("Do not quote the gap between the two figures without saying that they cover different years.");
   }
   if (args.published?.range) {
     donts.push("Do not quote one end of the published range on its own. Its source gives no single figure.");
