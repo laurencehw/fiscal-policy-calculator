@@ -187,3 +187,48 @@ had put too much tax on people below the exemption.
   of household, the tax cut costs $0.7 billion a year less.
 - **Older people on a joint return:** with 1.5 or 2.0 of them in place of 1.7, nothing moves by more than
   $0.1 billion a year.
+
+## 10. December 27, 2026: the outside scores, opened after the first score was committed
+
+$B over fiscal 2026 to 2035; plus adds to the deficit. All four take the bill as introduced, from 2026.
+
+| | Tax cut | Surtax | The bill |
+|---|--:|--:|--:|
+| **The calculator** (section 9) | 1,505.7 | −771.1 | +734.6 |
+| [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/), March 16, 2026, conventional | 1,563.0 | −1,476.7 | +86.4 |
+| [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/p/2026-03-16-working-americans-tax-cut-act-revenue-and-distributional-effects/), March 16, 2026 | 1,366.5 | −1,630.4 | −263.9 |
+| [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-van-hollens-working-americans-tax-cut-act), March 12, 2026 | about 1,600 | about the same | about 0 |
+
+ITEP has a page on the bill as well and gives no ten-year amount for it.
+
+**The tax cut agrees.** It is 3.7% below Tax Foundation's figure, about 6% below the Budget Lab's and
+10.2% above Penn Wharton's. By year, Penn Wharton has 124.5 in 2027 and 167.6 in 2035, and the calculator
+130.0 and 171.4. Penn Wharton books only 12.8 in fiscal 2026, because most of a tax year's money arrives
+later. Without that first year the two totals are 1,381.7 and 1,353.7.
+
+**The surtax does not.** It raises about half of what each of the three says, for the reason the page on
+S. 4306 gives: how strongly people respond. With the response that the Budget Lab publishes
+([`kg/62.R`](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)) and none of
+other income, the calculator's surtax would raise $1,486.7 billion, 0.7% above Tax Foundation's figure.
+So the incomes it falls on are about right. Without a response of other income alone it would raise
+$1,234.0 billion.
+
+Penn Wharton does not raise the surtax's thresholds with prices, and the bill does. The other two do.
+
+## 11. December 27, 2026: two pages in place of one
+
+Decided after the figures of section 10 were opened. No amount changes.
+
+The bill's total is a small difference between two large amounts, and it has the opposite sign in two of
+the scores. A page on the whole bill would set +734.6 beside +86.4. As a percentage that is 750%, which
+says nothing about the tax cut, where the calculator is close, and hides that all of the gap is the
+surtax. The comparisons of this repository are percentages, and one such row would add 13 points to the
+average of the real-policy checks.
+
+So each part gets its own page, its own comparison with the Tax Foundation's figure for it, and its own
+error. Tax Foundation is the one of the three that prints both parts over these ten years and raises the
+thresholds as the bill does. Each page says that the bill has another part and what the two come to
+together, in the calculator's figures and in the published ones, and links to Build with both chosen.
+Nobody is under $80,500 and above $1 million, so the two amounts add up.
+
+What that does to the averages, with both rows in: they join at 3.7% and 47.8%.
