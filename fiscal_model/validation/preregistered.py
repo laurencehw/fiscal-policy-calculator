@@ -272,14 +272,14 @@ SURCHARGE_2021_FIRST_SCORED_COMMIT = "1f8e8c09512d29ed45dda7a3e3e0af3d9e9946cc"
 #: ``illustrative_1pp_all.v3``). The two-commit protocol of the window rows
 #: above, and the same kind of change: the years move and the published target
 #: does not. Both rows are added here and first scored in
-#: :data:`OWN_YEARS_FIRST_SCORED_COMMIT`, a *later* commit. Zeros mean "not
-#: stamped yet". ``planning/lanes/REVIEW_comparison_years.md``.
-OWN_YEARS_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+#: :data:`OWN_YEARS_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_comparison_years.md``.
+OWN_YEARS_ENTERED_COMMIT = "a66ec4fd05fab1e4eb99820fd1eeefffe229aafc"
 OWN_YEARS_ENTERED_DATE = "2026-12-27"
 
 #: Commit in which those two rows were first scored on their own years (the
 #: commit that writes ``scoring_window_first_year`` onto their records).
-OWN_YEARS_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+OWN_YEARS_FIRST_SCORED_COMMIT = "c1b9e33fce4d6ec1432e8667c0b6265cc13977d8"
 
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
