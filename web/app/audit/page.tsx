@@ -4,6 +4,7 @@ import { CiteBlock } from "@/components/CiteBlock";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { Cbo2027Card, Cbo2027Section } from "@/components/audit/Cbo2027Blind";
+import { CrossCheckSection } from "@/components/audit/CrossCheck";
 import { SealedChecks } from "@/components/audit/SealedChecks";
 import {
   benchSources,
@@ -33,6 +34,7 @@ import {
 import { figureGuideParagraphs, homeRowLine, workedRows } from "@/lib/home";
 import {
   cbo2027Blind,
+  crossCheck,
   evidence,
   manifest,
   missExplanations,
@@ -65,6 +67,7 @@ export default function AuditPage() {
   const ev = evidence();
   const sealed = sealedBattery();
   const cbo2027 = cbo2027Blind();
+  const twoModels = crossCheck();
   const entries = scorecardEntries();
   const misses = missExplanations();
   const m = manifest();
@@ -424,6 +427,12 @@ export default function AuditPage() {
       {cbo2027 ? (
         <section aria-labelledby="cbo-2027">
           <Cbo2027Section blind={cbo2027} />
+        </section>
+      ) : null}
+
+      {twoModels ? (
+        <section aria-labelledby="two-models">
+          <CrossCheckSection data={twoModels} rows={entries} />
         </section>
       ) : null}
 
