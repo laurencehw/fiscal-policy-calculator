@@ -48,14 +48,23 @@ def test_the_next_edition_is_a_year_later():
     assert rehearsal.next_key("cbo_feb_2026") == "cbo_feb_2027"
 
 
-def test_a_series_moves_on_by_a_year():
-    series = rehearsal.made_up_series({2026: 100.0, 2027: 110.0}, 1.0, first_year=2026)
-    assert series == {2027: 110.0, 2028: pytest.approx(121.0)}
+def test_a_rate_moves_on_by_a_year():
+    series = rehearsal.made_up_series({2026: 4.1, 2027: 4.4}, 1.0, first_year=2026)
+    assert series == {2027: 4.4, 2028: 4.4}
 
 
-def test_a_jump_in_the_last_year_is_not_repeated():
-    series = rehearsal.made_up_series({2026: 10.0, 2027: 40.0}, 1.0, first_year=2026)
-    assert series[2028] == 40.0
+def test_the_parts_of_a_total_still_add_up():
+    one, other, total = (
+        rehearsal.made_up_series(points, 1.03, first_year=2026)
+        for points in (
+            {2026: 10.0, 2027: 40.0, 2028: 42.0},
+            {2026: 5.0, 2027: 6.0, 2028: 3.0},
+            {2026: 15.0, 2027: 46.0, 2028: 45.0},
+        )
+    )
+    assert sorted(total) == [2027, 2028, 2029]
+    assert all(one[year] + other[year] == pytest.approx(total[year]) for year in total)
+    assert total[2027] > 46.0
 
 
 def test_the_made_up_tables(copy):
@@ -136,6 +145,13 @@ def test_a_comparison_row_that_moves_is_an_error(tmp_path):
     assert rehearsal.main(["--compare", str(before), str(after)]) == 1
 
 
-def test_failures_are_counted_by_file():
-    output = "FAILED tests/test_a.py::test_x[1] - no\nFAILED tests/test_a.py::test_y\nERROR tests/test_b.py\n"
-    assert rehearsal.failures_by_file(output) == {"tests/test_a.py": 2, "tests/test_b.py": 1}
+def test_failures_are_counted_by_test():
+    output = (
+        "FAILED tests/test_a.py::TestOne::test_x[1 - 2] - no\n"
+        "FAILED tests/test_a.py::TestOne::test_x[3] - no\n"
+        "ERROR tests/test_b.py\n"
+    )
+    assert rehearsal.failed_tests(output) == {
+        "tests/test_a.py::TestOne::test_x": 2,
+        "tests/test_b.py": 1,
+    }

@@ -13,13 +13,14 @@ to CBO's tables, a year later than the live one, switches the site to it
 - which proposals move, and which keep their score;
 - whether a comparison with a published estimate moves, which none should;
 - which exported texts still name the old edition or its ten years;
-- with ``--tests``, which tests fail, by file.
+- with ``--tests``, which tests fail.
 
 The made-up edition is the live one with the first year dropped and one added at
 the end. Dollar amounts and counts are 3% higher and pull further away by half a
-point a year, tax thresholds are 1% higher, and rates and shares stay. The
-figures mean nothing. They only have to differ, so that whatever follows the
-switch moves.
+point a year, tax thresholds are 1% higher, and rates and shares stay. Every
+amount grows by the same 4% in the added year, so CBO's parts still add up to its
+totals. The figures mean nothing. They only have to differ, so that whatever
+follows the switch moves.
 
 On the day itself, compare two real exports:
 
@@ -106,16 +107,15 @@ def _write(path: Path, comments: str, header: list[str], rows: list[list[str]]) 
 def made_up_series(
     points: dict[int, float], grow: float, *, first_year: int
 ) -> dict[int, float]:
-    """One series a year on: the first year dropped, one added, and all of it higher."""
-    years = sorted(points)
-    kept = {year: points[year] for year in years[1:]}
-    last = points[years[-1]]
-    before = points[years[-2]] if len(years) > 1 else last
-    # The added year grows as the last one did, unless that was a jump.
-    growth = last / before if before and 0.7 < last / before < 1.3 else 1.0
-    kept[years[-1] + 1] = last * growth
+    """One series a year on: the first year dropped, one added, and all of it higher.
+
+    With ``grow`` at 1.0, for a rate, the last figure is repeated and nothing else changes.
+    """
+    *years, last = sorted(points)
+    kept = {year: points[year] for year in [*years[1:], last]}
     if grow == 1.0:
-        return kept
+        return {**kept, last + 1: points[last]}
+    kept[last + 1] = points[last] * 1.04
     return {year: value * grow * 1.005 ** (year - first_year) for year, value in kept.items()}
 
 
@@ -344,9 +344,9 @@ def _run(command: Sequence[str], cwd: Path, *, check: bool = True) -> str:
     return done.stdout
 
 
-def failures_by_file(output: str) -> Counter[str]:
-    """Failed tests in pytest's short summary, counted by file."""
-    return Counter(re.findall(r"^(?:FAILED|ERROR) ([^:\s]+)", output, flags=re.M))
+def failed_tests(output: str) -> Counter[str]:
+    """Tests in pytest's list of failures, with the number of cases that failed."""
+    return Counter(re.findall(r"^(?:FAILED|ERROR) ([^:\s]+(?:::\w+)*)", output, flags=re.M))
 
 
 def rehearse(*, tests: bool, keep: Path | None = None) -> int:
@@ -372,9 +372,9 @@ def rehearse(*, tests: bool, keep: Path | None = None) -> int:
             if tests:
                 pytest = [sys.executable, "-m", "pytest", "tests", "-q", "-n", "4"]
                 output = _run([*pytest, "-p", "no:cacheprovider"], copy, check=False)
-                failed = failures_by_file(output)
+                failed = failed_tests(output)
                 print(f"\n{sum(failed.values())} tests fail:")
-                for name, count in failed.most_common():
+                for name, count in sorted(failed.items()):
                     print(f"  {count:4} {name}")
                 print(output.strip().splitlines()[-1])
             return 1 if report.rows_moved else 0
