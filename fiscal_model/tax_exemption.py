@@ -16,11 +16,15 @@ How it works
    part of it as a refund, so a lower tax takes the other part away. How many children
    returns have comes from the Census Bureau's survey, by filing status and income class.
 4. Other credits take the same share of the tax that is left as they do today. The share
-   is what brings the model's tax of 2023 to the IRS table's tax after credits.
+   is what brings the model's tax of 2023 to the IRS table's tax after credits. A part of
+   them, such as the earned income credit, is paid out when the tax falls. The IRS says how
+   large that part is in each income class.
 5. The limit counts Social Security benefits that are not taxed. The extra standard
    deduction in the IRS table says which returns belong to older people, and the survey
    says what their benefits are. The number of returns with benefits is scaled so that
    the taxed part comes to CBO's projection of it.
+6. Today's tax has the deductions of the 2025 law beside the standard one, for older people,
+   tips, overtime, car loans and gifts (:mod:`fiscal_model.additional_deductions`).
 
 No response is added. The Joint Committee on Taxation puts the elasticity of taxable
 income at these incomes between 0 and 0.06 (JCX-2-17, p. 18).
@@ -29,8 +33,6 @@ Limits
 ------
 * Returns with less than $15,000 of income in 2023 are left out. They owe almost nothing.
 * Earnings are taken to be a family's whole income, for the refund of the child credit.
-* The deductions for tips, overtime and car loans, which end after 2028, are left out, so
-  today's tax is a little too high until then.
 * How many older people a joint return has, 1.7, is an assumption.
 
 ``planning/lanes/REVIEW_congress_exemption.md`` has the checks.
@@ -45,6 +47,14 @@ from itertools import pairwise
 
 import numpy as np
 
+from .additional_deductions import (
+    GIFTS_COST,
+    GIFTS_FROM,
+    gifts_without_itemizing,
+    pay_and_car_deductions,
+    refundable_share_by_class,
+    senior_deduction,
+)
 from .cbo_income_detail import series
 from .cbo_tax_parameters import CPI_U, parameter, price_factor
 from .credits_core import CTC_CURRENT_LAW
@@ -73,12 +83,6 @@ _SINGLE = STATUSES.index("single")
 
 #: Older people on a joint return that has at least one. An assumption.
 OLDER_PER_COUPLE = 1.7
-#: 26 U.S.C. 151(d)(5)(C): the deduction for each person of 65 and over, and the income
-#: above which it shrinks, by couples and others. It ends after 2028.
-SENIOR_DEDUCTION = 6_000.0
-SENIOR_DEDUCTION_YEARS = range(2025, 2029)
-SENIOR_PHASEOUT_RATE = 0.06
-SENIOR_PHASEOUT_START = (150_000.0, 75_000.0)
 #: 26 U.S.C. 86(c): where benefits start to be taxed, by couples and others. Fixed in dollars.
 BENEFIT_LINES = ((32_000.0, 44_000.0), (25_000.0, 34_000.0))
 
@@ -288,14 +292,6 @@ def untaxed_benefits(
     return np.asarray(benefits - taxed(high))
 
 
-def _senior_deduction(year: int, income: np.ndarray, people: np.ndarray, joint: np.ndarray):
-    if year not in SENIOR_DEDUCTION_YEARS:
-        return 0.0
-    start = np.where(joint, *SENIOR_PHASEOUT_START)
-    reduced = SENIOR_DEDUCTION - SENIOR_PHASEOUT_RATE * np.maximum(income - _by_group(start), 0.0)
-    return _by_group(people) * np.maximum(reduced, 0.0)
-
-
 @dataclass(frozen=True)
 class _ChildCredit:
     """Today's child credit in one year."""
@@ -327,7 +323,9 @@ class _ChildCredit:
         return used, np.minimum(refund, earned)
 
 
-def _run(year: int, limit: TaxLimit | None, others_share: np.ndarray) -> TaxCutYear:
+def _run(
+    year: int, limit: TaxLimit | None, others_share: np.ndarray, gifts_share: float
+) -> TaxCutYear:
     """Today's tax and the limited one for every return of ``year``."""
     edition = current_edition()
     income_growth, return_growth = growth_since_2023(edition, year)
@@ -345,6 +343,11 @@ def _run(year: int, limit: TaxLimit | None, others_share: np.ndarray) -> TaxCutY
     )
     family_shares, children, _, _ = _survey()
     keep = 1.0 - _by_group(others_share)
+    # What refundable credits no longer take off the tax is paid out.
+    freed = np.minimum(keep + _by_group(np.array(refundable_share_by_class())), 1.0)
+    older_share, _, _ = _older(who)
+    on_pay_and_cars = pay_and_car_deductions(year, who, older_share)
+    gifts = gifts_without_itemizing(year, income, joint, gifts_share)
     exemption = _by_group(limit.exemptions(year)[who.status]) if limit else np.zeros_like(start)
 
     cost = winners = below = within = credits = refunds = benefits_untaxed = 0.0
@@ -356,7 +359,9 @@ def _run(year: int, limit: TaxLimit | None, others_share: np.ndarray) -> TaxCutY
         laid_out = who_itemizes(
             law, these, income, salt_cap_schedule(year), return_growth=return_growth
         )
-        senior = _senior_deduction(year, income, kind.older_people, joint)
+        beside = senior_deduction(year, income, kind.older_people, joint)
+        if not kind.older_people.any():
+            beside = beside + on_pay_and_cars
         untaxed = np.zeros_like(income)
         for group in np.flatnonzero(kind.benefits):
             untaxed[group] = untaxed_benefits(
@@ -364,14 +369,14 @@ def _run(year: int, limit: TaxLimit | None, others_share: np.ndarray) -> TaxCutY
             )
         counted = income + untaxed
         first = laid_out.take_standard
-        for low, high, points in (
-            (np.zeros_like(first), first, 1),
-            (first, np.ones_like(first), 8),
+        for low, high, points, deducted in (
+            (np.zeros_like(first), first, 1, beside + gifts),
+            (first, np.ones_like(first), 8, beside),
         ):
             others, group_returns = other_deductions(these, laid_out, low, high, points)
             group_returns = group_returns * _by_group(kind.share)
             tax, _ = income_tax(
-                law, these, income, taxes=laid_out.allowed, others=others, below_the_line=senior
+                law, these, income, taxes=laid_out.allowed, others=others, below_the_line=deducted
             )
             limited = tax
             if limit is not None:
@@ -390,7 +395,8 @@ def _run(year: int, limit: TaxLimit | None, others_share: np.ndarray) -> TaxCutY
                 used, refund = credit.split(tax, income, number, start)
                 used_limited, refund_limited = credit.split(limited, income, number, start)
                 owed = (tax - used) * keep
-                gain = owed - refund - ((limited - used_limited) * keep - refund_limited)
+                less = (tax - used) - (limited - used_limited)
+                gain = less * freed - refund + refund_limited
                 cost += float((returns * gain).sum())
                 winners += float((returns * (gain > 1.0)).sum())
                 credits += float((returns * (used + refund)).sum())
@@ -418,7 +424,7 @@ def _others_share(edition: str) -> tuple[float, ...]:
     credits, for the same filing status and income class.
     """
     who = returns_of_2023()
-    model = _run(FIT_YEAR, None, np.zeros(len(who.status))).tax_after_credits
+    model = _run(FIT_YEAR, None, np.zeros(len(who.status)), 0.0).tax_after_credits
     table = IRSSOIData().get_bracket_distribution_by_status(FIT_YEAR)
     shares = []
     for group, floor in enumerate(class_floors()):
@@ -429,9 +435,29 @@ def _others_share(edition: str) -> tuple[float, ...]:
     return tuple(shares)
 
 
+@lru_cache(maxsize=8)
+def _gifts_share(edition: str) -> float:
+    """The share of income in gifts at which their deduction costs what JCT expects."""
+    others = np.array(_others_share(edition))
+
+    def collected(share: float) -> float:
+        run = _run(GIFTS_FROM, None, others, share)
+        return (sum(run.tax_after_credits) - run.child_credit_refunds) * 1e9
+
+    without = collected(0.0)
+    low, high = 0.0, 0.05
+    for _ in range(12):
+        share = (low + high) / 2.0
+        if without - collected(share) < GIFTS_COST:
+            low = share
+        else:
+            high = share
+    return (low + high) / 2.0
+
+
 @lru_cache(maxsize=256)
 def _tax_cut(year: int, limit: TaxLimit, edition: str) -> TaxCutYear:
-    return _run(year, limit, np.array(_others_share(edition)))
+    return _run(year, limit, np.array(_others_share(edition)), _gifts_share(edition))
 
 
 def tax_cut(year: int, limit: TaxLimit) -> TaxCutYear:

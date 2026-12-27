@@ -77,6 +77,8 @@
 # a surtax now. cbo_opt46_agi_surtax_2pp_100k passes 15 percent for the first time, and
 # two new rows arrive as drafts with it, jct2021_bbba_high_income_surcharge and
 # yale2025_agi_surtax_10pp.
+# 2026-12-27, lane REVIEW-congress-exemption: the surtax of S. 4083 joins the comparisons
+# with a gap above 15 percent, so tf2026_agi_surtax_5_10_12 arrives as a draft.
 
 schema_version: 1
 entries:
@@ -869,6 +871,18 @@ entries:
         drawn_from:
           - known_limitations
           - source_note
+  tf2026_agi_surtax_5_10_12:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,487 billion, close to Tax Foundation's figure."
+        share_note: "This accounts for nearly all of the gap."
+        drawn_from:
+          - known_limitations
+
   tf3_opt1_top_rate_35:
     tier: sealed
     status: approved

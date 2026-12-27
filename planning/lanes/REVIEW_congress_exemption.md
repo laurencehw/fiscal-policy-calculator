@@ -280,3 +280,26 @@ things make today's tax, or what becomes of it, wrong in the model:
 $15 billion a year less from the second, until 2028; $4 billion to $7 billion a year less from the third.
 Over ten years the tax cut falls from $1,505.7 billion to between $1,415 billion and $1,475 billion. The
 gap to Tax Foundation's $1,563.0 billion grows from 3.7% to between 6% and 9%. The surtax does not move.
+
+## 13. December 27, 2026: the two checks of section 12
+
+Read from the code before the new score. $B by tax year.
+
+| | 2026 | 2027 | 2028 | 2029 | 2030 | 2035 |
+|---|--:|--:|--:|--:|--:|--:|
+| Tax before credits, the first model | 2,794.1 | 2,904.0 | 2,987.7 | 3,126.7 | 3,292.5 | 4,038.6 |
+| Tax before credits, with section 12 | 2,762.1 | 2,870.0 | 2,952.0 | 3,117.6 | 3,280.5 | 4,024.4 |
+| CBO's projection | 2,754.2 | 2,870.3 | 2,955.7 | 3,140.6 | 3,298.8 | 4,034.0 |
+| Difference | 0.3% | 0.0% | −0.1% | −0.7% | −0.6% | −0.2% |
+
+Nothing sets the model to CBO's total, so this is a check of today's tax. It was 1.4%, 1.2% and 1.1% too
+high while the temporary deductions were missing.
+
+- **Tips, overtime and car loans** lower the tax of 2026 by $22.0 billion, where the pages on keeping them
+  say $17.9 billion. Those pages count that a quarter of the returns below $100,000 have no taxable income.
+  Here such returns are mostly below $15,000 and left out, and a spread by income gives more of a band's
+  deductions to the people at its upper end, who pay higher rates. I keep the method as planned.
+- **Gifts** of 0.44% of income bring that deduction to JCT's $7.8 billion in 2026. It then grows to
+  $13.7 billion in 2035, and JCT has $10.1 billion in fiscal 2034. The model's extra is among people who
+  stop itemizing in 2030, when the cap on the state and local tax deduction falls back. They are above the
+  reach of the limit.

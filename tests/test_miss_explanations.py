@@ -94,6 +94,7 @@ STILL_DRAFT: frozenset[str] = frozenset(
         "reciprocal_tariffs",
         "steel_tariff_25",
         "tariffs_metals_in_force",
+        "tf2026_agi_surtax_5_10_12",
         "yale2025_agi_surtax_10pp",
     }
 )
