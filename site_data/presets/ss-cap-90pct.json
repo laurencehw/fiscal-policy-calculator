@@ -132,6 +132,7 @@
       "own_row_model_billions": -804.1346618927342,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2024",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
@@ -283,6 +284,7 @@
       "own_row_model_billions": -804.1346618927342,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2024",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",

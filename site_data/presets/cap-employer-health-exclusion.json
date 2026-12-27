@@ -132,6 +132,7 @@
       "own_row_model_billions": -655.9930568005308,
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The score counts health insurance premiums. CBO also counts what goes into health savings and flexible spending accounts, which makes its figure larger.",
@@ -284,6 +285,7 @@
       "own_row_model_billions": -655.9930568005308,
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The score counts health insurance premiums. CBO also counts what goes into health savings and flexible spending accounts, which makes its figure larger.",

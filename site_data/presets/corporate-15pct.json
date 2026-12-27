@@ -132,6 +132,7 @@
       "own_row_model_billions": 932.3955488819748,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.",
@@ -171,7 +172,7 @@
         "year": 2026,
         "revenue_effect": -64.50567785568711,
         "behavioral_offset": -7.7406813426824534,
-        "dynamic_feedback": 11.73066326369024,
+        "dynamic_feedback": 11.730663263690241,
         "final_effect": 56.76499651300466,
         "debt_service": 2.2705998605201865,
         "dynamic_effect": 47.30493310983461
@@ -189,10 +190,10 @@
         "year": 2028,
         "revenue_effect": -91.38247145720379,
         "behavioral_offset": -10.965896574864455,
-        "dynamic_feedback": 18.494544675380826,
+        "dynamic_feedback": 18.49454467538083,
         "final_effect": 80.41657488233933,
         "debt_service": 8.600831137005159,
-        "dynamic_effect": 70.52286134396367
+        "dynamic_effect": 70.52286134396365
       },
       {
         "year": 2029,
@@ -283,6 +284,7 @@
       "own_row_model_billions": 932.3955488819748,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.",
@@ -312,7 +314,7 @@
         "behavioral_offset": -7.7406813426824534,
         "outlays": null,
         "conventional_deficit": 56.76499651300466,
-        "revenue_feedback": 11.73066326369024,
+        "revenue_feedback": 11.730663263690241,
         "debt_service": 2.2705998605201865,
         "dynamic_deficit": 47.30493310983461
       },
@@ -332,9 +334,9 @@
         "behavioral_offset": -10.965896574864455,
         "outlays": null,
         "conventional_deficit": 80.41657488233933,
-        "revenue_feedback": 18.494544675380826,
+        "revenue_feedback": 18.49454467538083,
         "debt_service": 8.600831137005159,
-        "dynamic_deficit": 70.52286134396367
+        "dynamic_deficit": 70.52286134396365
       },
       {
         "year": 2029,
@@ -412,7 +414,7 @@
       "behavioral_offset": -119.23406038818193,
       "outlays": null,
       "conventional_deficit": 874.3831095133341,
-      "revenue_feedback": 205.69507348731736,
+      "revenue_feedback": 205.6950734873174,
       "debt_service": 178.4520901750398,
       "dynamic_deficit": 847.1401262010565
     },

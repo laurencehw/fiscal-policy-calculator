@@ -132,6 +132,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
@@ -233,7 +234,7 @@
         "year": 2033,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 1.1759165295152572,
+        "dynamic_feedback": 1.1759165295152574,
         "final_effect": 40.0,
         "debt_service": 12.8,
         "dynamic_effect": 51.62408347048475
@@ -242,7 +243,7 @@
         "year": 2034,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.7806529244020529,
+        "dynamic_feedback": 0.780652924402053,
         "final_effect": 40.0,
         "debt_service": 14.4,
         "dynamic_effect": 53.61934707559794
@@ -251,7 +252,7 @@
         "year": 2035,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.5144389346839342,
+        "dynamic_feedback": 0.5144389346839343,
         "final_effect": 40.0,
         "debt_service": 16.0,
         "dynamic_effect": 55.48556106531606
@@ -282,6 +283,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
@@ -380,7 +382,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 40.0,
-        "revenue_feedback": 1.1759165295152572,
+        "revenue_feedback": 1.1759165295152574,
         "debt_service": 12.8,
         "dynamic_deficit": 51.62408347048475
       },
@@ -390,7 +392,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 40.0,
-        "revenue_feedback": 0.7806529244020529,
+        "revenue_feedback": 0.780652924402053,
         "debt_service": 14.4,
         "dynamic_deficit": 53.61934707559794
       },
@@ -400,7 +402,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 40.0,
-        "revenue_feedback": 0.5144389346839342,
+        "revenue_feedback": 0.5144389346839343,
         "debt_service": 16.0,
         "dynamic_deficit": 55.48556106531606
       }

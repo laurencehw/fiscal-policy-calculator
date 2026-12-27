@@ -132,6 +132,7 @@
       "own_row_model_billions": -298.6800174527764,
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation (JCT) says today's deduction costs each year, and takes off the extra foreign tax that companies could then credit. JCT's own estimate of this proposal, which CBO published, is about 1.4 times the cost of the deduction. CBO's page does not say why.",
@@ -283,6 +284,7 @@
       "own_row_model_billions": -298.6800174527764,
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation (JCT) says today's deduction costs each year, and takes off the extra foreign tax that companies could then credit. JCT's own estimate of this proposal, which CBO published, is about 1.4 times the cost of the deduction. CBO's page does not say why.",

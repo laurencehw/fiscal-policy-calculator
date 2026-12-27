@@ -132,6 +132,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "None of the calculator's four drug-price scores is set to match a published one. I found a published score only for the insulin cap, for a similar bill in 2022, and the calculator gives about a fifth of it. Read these figures as sketches.",
@@ -303,6 +304,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "None of the calculator's four drug-price scores is set to match a published one. I found a published score only for the insulin cap, for a similar bill in 2022, and the calculator gives about a fifth of it. Read these figures as sketches.",

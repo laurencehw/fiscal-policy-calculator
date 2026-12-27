@@ -132,6 +132,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
@@ -288,6 +289,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",

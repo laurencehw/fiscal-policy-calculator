@@ -132,6 +132,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
@@ -216,7 +217,7 @@
         "year": 2031,
         "revenue_effect": -171.13443000510273,
         "behavioral_offset": -28.667370329488705,
-        "dynamic_feedback": 7.865874123070528,
+        "dynamic_feedback": 7.865874123070526,
         "final_effect": 142.46705967561402,
         "debt_service": 30.94864240941074,
         "dynamic_effect": 165.54982796195424
@@ -283,6 +284,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
@@ -362,7 +364,7 @@
         "behavioral_offset": -28.667370329488705,
         "outlays": null,
         "conventional_deficit": 142.46705967561402,
-        "revenue_feedback": 7.865874123070528,
+        "revenue_feedback": 7.865874123070526,
         "debt_service": 30.94864240941074,
         "dynamic_deficit": 165.54982796195424
       },
@@ -412,7 +414,7 @@
       "behavioral_offset": -282.0362561968121,
       "outlays": null,
       "conventional_deficit": 1401.624065286027,
-      "revenue_feedback": 109.974335641257,
+      "revenue_feedback": 109.97433564125699,
       "debt_service": 289.93005480651783,
       "dynamic_deficit": 1581.5797844512879
     },

@@ -132,6 +132,7 @@
       "own_row_model_billions": 1278.6801764232528,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published estimates of this cap are far apart, and the calculator is above them. Tax Foundation put the cost of ending today's cap at $916B over 2027 to 2036. For those years the calculator gives $1,279B, and I found no explanation for most of the difference.",
@@ -285,6 +286,7 @@
       "own_row_model_billions": 1278.6801764232528,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published estimates of this cap are far apart, and the calculator is above them. Tax Foundation put the cost of ending today's cap at $916B over 2027 to 2036. For those years the calculator gives $1,279B, and I found no explanation for most of the difference.",

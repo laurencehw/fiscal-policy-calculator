@@ -132,6 +132,7 @@
       "own_row_model_billions": 146.84529380756453,
       "own_row_window": "2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, on 2023 incomes grown with CBO's projection of wages. The survey file has wages but no self-employment income, so it misses some people who would gain and overstates the credit for others.",
@@ -162,7 +163,7 @@
     "behavioral_offset": 0.0,
     "final_static_effect": -145.92953641250452,
     "gdp_effect": 0.1924960241753199,
-    "employment_effect": 12.319745547220474,
+    "employment_effect": 12.319745547220473,
     "revenue_feedback": 13.474721692272393,
     "debt_service": 31.797839602930644,
     "dynamic_adjusted_impact": 164.25265432316277,
@@ -181,10 +182,10 @@
         "year": 2027,
         "revenue_effect": -14.2592406386507,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 2.8094280284258164,
+        "dynamic_feedback": 2.809428028425816,
         "final_effect": 14.2592406386507,
         "debt_service": 1.132736969201925,
-        "dynamic_effect": 12.582549579426809
+        "dynamic_effect": 12.58254957942681
       },
       {
         "year": 2028,
@@ -199,7 +200,7 @@
         "year": 2029,
         "revenue_effect": -14.505981724758442,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 1.871017109092973,
+        "dynamic_feedback": 1.8710171090929733,
         "final_effect": 14.505981724758442,
         "debt_service": 2.2895358750078247,
         "dynamic_effect": 14.924500490673294
@@ -284,6 +285,7 @@
       "own_row_model_billions": 146.84529380756453,
       "own_row_window": "2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, on 2023 incomes grown with CBO's projection of wages. The survey file has wages but no self-employment income, so it misses some people who would gain and overstates the credit for others.",
@@ -324,9 +326,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 14.2592406386507,
-        "revenue_feedback": 2.8094280284258164,
+        "revenue_feedback": 2.809428028425816,
         "debt_service": 1.132736969201925,
-        "dynamic_deficit": 12.582549579426809
+        "dynamic_deficit": 12.58254957942681
       },
       {
         "year": 2028,
@@ -344,7 +346,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 14.505981724758442,
-        "revenue_feedback": 1.871017109092973,
+        "revenue_feedback": 1.8710171090929733,
         "debt_service": 2.2895358750078247,
         "dynamic_deficit": 14.924500490673294
       },

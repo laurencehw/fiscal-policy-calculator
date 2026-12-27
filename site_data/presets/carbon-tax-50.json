@@ -132,6 +132,7 @@
       "own_row_model_billions": -1714.7797054459088,
       "own_row_window": "2020-2029",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How far the tax cuts emissions is one rough assumption, set so that a $50 tax raises about $1.7 trillion over ten years.",
@@ -283,6 +284,7 @@
       "own_row_model_billions": -1714.7797054459088,
       "own_row_window": "2020-2029",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How far the tax cuts emissions is one rough assumption, set so that a $50 tax raises about $1.7 trillion over ten years.",

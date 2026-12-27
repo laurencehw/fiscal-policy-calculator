@@ -132,6 +132,7 @@
       "own_row_model_billions": 3416.0,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "This proposal belongs to the law before July 2025. Measured from today's law, which CBO's February 2026 baseline already counts, its effect is zero.",
@@ -161,7 +162,7 @@
     "behavioral_offset": 0.0,
     "final_static_effect": -3893.398503900419,
     "gdp_effect": 3.2721337243382664,
-    "employment_effect": 209.41655835764905,
+    "employment_effect": 209.4165583576491,
     "revenue_feedback": 229.04936070367867,
     "debt_service": 777.0159401560168,
     "dynamic_adjusted_impact": 4441.365083352757,
@@ -189,7 +190,7 @@
         "year": 2028,
         "revenue_effect": -372.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 47.51799769335937,
+        "dynamic_feedback": 47.517997693359376,
         "final_effect": 372.0,
         "debt_service": 36.2,
         "dynamic_effect": 360.68200230664064
@@ -216,7 +217,7 @@
         "year": 2031,
         "revenue_effect": -408.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 17.178424179828852,
+        "dynamic_feedback": 17.178424179828856,
         "final_effect": 408.0,
         "debt_service": 83.56,
         "dynamic_effect": 474.3815758201711
@@ -283,6 +284,7 @@
       "own_row_model_billions": 3416.0,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "This proposal belongs to the law before July 2025. Measured from today's law, which CBO's February 2026 baseline already counts, its effect is zero.",
@@ -332,7 +334,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 372.0,
-        "revenue_feedback": 47.51799769335937,
+        "revenue_feedback": 47.517997693359376,
         "debt_service": 36.2,
         "dynamic_deficit": 360.68200230664064
       },
@@ -362,7 +364,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 408.0,
-        "revenue_feedback": 17.178424179828852,
+        "revenue_feedback": 17.178424179828856,
         "debt_service": 83.56,
         "dynamic_deficit": 474.3815758201711
       },
@@ -412,7 +414,7 @@
       "behavioral_offset": 0.0,
       "outlays": null,
       "conventional_deficit": 3893.398503900419,
-      "revenue_feedback": 229.04936070367864,
+      "revenue_feedback": 229.04936070367867,
       "debt_service": 777.0159401560168,
       "dynamic_deficit": 4441.365083352757
     },

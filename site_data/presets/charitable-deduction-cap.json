@@ -132,6 +132,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each put a 28% limit on every itemized deduction below this page's figure for charitable gifts alone.",
@@ -298,6 +299,7 @@
       "own_row_model_billions": null,
       "own_row_window": null,
       "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each put a 28% limit on every itemized deduction below this page's figure for charitable gifts alone.",

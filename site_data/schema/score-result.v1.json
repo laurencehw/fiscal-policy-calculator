@@ -266,6 +266,18 @@
           "default": null,
           "title": "Own Row Scored Window"
         },
+        "own_row_scored_baseline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Own Row Scored Baseline"
+        },
         "holdout_status": {
           "title": "Holdout Status",
           "type": "string"
