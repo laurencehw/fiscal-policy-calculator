@@ -12,15 +12,17 @@ only if the calculator could express it on the day the plan was written, with no
 and no typed-in amount for the effect. The others are listed with the reason.
 
 The calculator gives a figure before and after its responses, and the report says which
-responses each model has. ``Option.faces`` says which figure stands beside which model, and
-the plan fixed that before the report's figures were opened.
+responses each model has. ``Option.faces`` says which figure stands beside which model. The
+plan fixed that, and recorded the calculator's answers, before the report's table was opened.
 """
 
 from __future__ import annotations
 
+import csv
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -28,13 +30,32 @@ import numpy as np
 from ..edition import COMPARISON_EDITION, on_edition
 from ..policies_core import CapitalGainsPolicy, Policy, PolicyType, TaxPolicy
 
-REPORT_URL = "https://www.everycrsreport.com/reports/R49052.html"
-REPORT_DATE = "2026-07-30"
+REPORT = {
+    "number": "R49052",
+    "title": "A Comparison of Two Open-Source Tax Microsimulation Models",
+    "publisher": "Congressional Research Service",
+    "date": "2026-07-30",
+    "url": "https://www.everycrsreport.com/reports/R49052.html",
+}
+#: Table 2 of the report, transcribed.
+FIGURES_CSV = Path(__file__).resolve().parents[1] / "data_files" / "validation" / "crs_r49052.csv"
 
 FIRST_YEAR = 2026
 
 TAX_SIMULATOR = "tax_simulator"
 TAX_CALCULATOR = "tax_calculator"
+MODELS = {
+    TAX_SIMULATOR: {
+        "name": "Tax-Simulator",
+        "owner": "Yale Budget Lab",
+        "years": "fiscal years 2026 to 2035",
+    },
+    TAX_CALCULATOR: {
+        "name": "Tax-Calculator",
+        "owner": "Policy Simulation Library",
+        "years": "calendar years 2026 to 2035",
+    },
+}
 
 BEFORE = "before_response"
 AFTER = "after_response"
@@ -212,17 +233,46 @@ def calculator_figures() -> dict[int, dict[str, float]]:
     return figures
 
 
-def cross_check() -> list[dict[str, Any]]:
-    """The eleven options, with the calculator's figures where it has them."""
-    figures = calculator_figures()
-    return [
-        {
+@lru_cache(maxsize=1)
+def model_figures() -> dict[tuple[int, str], float]:
+    """Ten-year change in the deficit, by option and model. The report prints revenue."""
+    with FIGURES_CSV.open(encoding="utf-8", newline="") as handle:
+        rows = csv.DictReader(line for line in handle if not line.startswith("#"))
+        return {(int(row["option"]), row["model"]): -float(row["total"]) for row in rows}
+
+
+def cross_check() -> dict[str, Any]:
+    """The report's eleven options, with the calculator's figures where it has them.
+
+    ``gap_pct`` is the calculator's figure over the model's, less one, for the figure that
+    faces that model. ``models_apart_pct`` is the larger of the two models over the smaller,
+    less one.
+    """
+    mine = calculator_figures()
+    theirs = model_figures()
+    options = []
+    for option in OPTIONS:
+        figures = {model: theirs[option.number, model] for model in MODELS}
+        low, high = sorted(abs(value) for value in figures.values())
+        calculator = mine.get(option.number)
+        options.append({
             "number": option.number,
             "label": option.label,
             "read_before": option.read_before,
             "left_out": option.left_out,
-            "calculator": figures.get(option.number),
-            "faces": option.faces or None,
-        }
-        for option in OPTIONS
-    ]
+            "calculator": calculator,
+            "models": {
+                model: {
+                    "ten_year_billions": value,
+                    "faces": option.faces.get(model),
+                    "gap_pct": (
+                        (calculator[option.faces[model]] / value - 1.0) * 100.0
+                        if calculator
+                        else None
+                    ),
+                }
+                for model, value in figures.items()
+            },
+            "models_apart_pct": (high / low - 1.0) * 100.0,
+        })
+    return {"report": REPORT, "models": MODELS, "options": options}

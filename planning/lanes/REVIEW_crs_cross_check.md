@@ -129,3 +129,53 @@ deficit.
 * **Option 4** after its response is 21% of what it is before. The first year is a gain to the
   Treasury of $15.8 billion, because sellers bring sales forward when the rate falls. A gap on so small
   a net amount can be large in percent and small in dollars.
+
+## 8. The report's figures and the outcome (December 27, 2026)
+
+Table 2 of the report was opened after section 7 was committed and pushed. Its rows are in
+`fiscal_model/data_files/validation/crs_r49052.csv`, and every row adds up to its printed total. Billions of
+dollars, 2026 to 2035, plus adds to the deficit. "Expected" is the range from section 5.
+
+| # | Option | Model | The model | The calculator | Gap | Expected | |
+|---|---|---|--:|--:|--:|---|---|
+| 1 | Top rate to 39.6% (read before) | Tax-Simulator | −459.4 | −435.5 before | −5.2% | | |
+| | | Tax-Calculator | −465.0 | −435.5 before | −6.3% | | |
+| 2 | All ordinary rates down 2 points | Tax-Simulator | +2,893.7 | +3,010.3 before | +4.0% | −8% to +15% | inside |
+| | | Tax-Calculator | +2,926.7 | +3,010.3 before | +2.9% | −10% to +12% | inside |
+| 4 | Top gains rate to 18% | Tax-Simulator | +220.2 | +45.0 after | −79.6% | −55% to −15% | **missed** |
+| | | Tax-Calculator | +122.3 | +210.0 before | +71.7% | −20% to +20% | **missed** |
+| 6 | SALT cap of $10,000 in 2026 to 2029 | Tax-Simulator | −155.4 | −158.6 | +2.0% | −20% to +40% | inside |
+| | | Tax-Calculator | −163.9 | −158.6 | −3.2% | −20% to +40% | inside |
+| 11 | Social Security tax on all earnings | Tax-Simulator | −2,402.4 | −2,023.2 after | −15.8% | −35% to −5% | inside |
+| | | Tax-Calculator | −2,862.0 | −2,941.8 before | +2.8% | −20% to +12% | inside |
+
+**Six of the eight new gaps are inside the range written down for them. Both misses are on the gains
+option.** On three of the five options the calculator is within 7% of both models.
+
+**The score a page would show**, after the calculator's responses, is further from both models on
+option 1 (27.4% and 28.2% smaller) and close on option 2 (4.9% and 6.0% smaller). On option 11 it is
+15.8% and 29.3% smaller. The report names no response to an ordinary rate in either model.
+
+**The gains option.** The two models are 80% apart from each other, further than on any other option the
+calculator can score. The report puts that down mainly to the gains data, which both models bring forward
+from 2015, and says that giving the two models the same response would widen the difference. The calculator
+starts from the IRS's 2023 table by tax rate. Before its response it gives 210.0, between the two.
+After it, 45.0 is left, because the response takes back 79% of the cost. Tax-Simulator's 220.2 is already
+net of a response, so that it lies close to the calculator's 210.0 is no agreement.
+
+Which of them is right cannot be read from this report. One published figure bears on it: JCT's estimate
+of a 2-point *rise* on *every* gains rate is 103.3 over 2025 to 2034, after its response (CBO's Option 47
+of December 2024, an option check, where the calculator gives 92.5). Tax-Simulator's figure for the top rate
+alone is more than twice that. Nothing is changed.
+
+**Social Security.** Before the offset the calculator is 4.5% above the payroll part of Tax-Simulator's
+figure (2,814.0) and 1.5% above that of Tax-Calculator (2,899.5). What sets the totals apart is what
+happens to other taxes. Tax-Simulator takes back 15% of the payroll part, Tax-Calculator 1%, and the
+calculator, following CBO's rule, 31%.
+
+**Two things the plan expected.** Tax-Simulator's totals are 1.2%, 1.1% and 5.2% smaller than
+Tax-Calculator's on options 1, 2 and 6, about what a fiscal year does to them. And no gap is above 15%
+against both models on an option where the two agree within 5%, so there is no case for a search of its own.
+
+**What did not change.** No score, comparison, average or limit moves. The report is no source for any
+input, and `tests/test_cross_check.py` fails if a comparison takes a figure from it.
