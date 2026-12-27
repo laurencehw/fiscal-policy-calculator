@@ -76,10 +76,6 @@ SOURCES = {
         "inputs/hts_lists/aug_1_recip_updated.csv",
         "c2765197f28d884fca37f44ca3d9ab4030e8909ecb52f772c579e6fb74297919",
     ),
-    "returned_goods": (
-        "inputs/hts_lists/reimports_and_mil.csv",
-        "9d809af69e6b3112d45f2efedabf2396960e2f525f0f4b9d0111703d0cf05a66",
-    ),
     **{
         name: (f"inputs/hts_lists/{file}.csv", digest)
         for name, file, digest in (
@@ -256,7 +252,7 @@ def imports_by_seller(cache: Path) -> pd.DataFrame:
             )
         )
     rows = pd.concat(parts, ignore_index=True)
-    returned = set(table("returned_goods", cache).I_COMMODITY)
+    returned = tables.codes("returned_goods", cache)
     rows = rows[~rows.code.isin(returned) & (rows.imports > 0)].reset_index(drop=True)
     rows["old"] = np.where(rows.dutiable > 0, rows.duties / rows.dutiable.where(rows.dutiable > 0, 1), 0)
     return rows
@@ -278,7 +274,7 @@ def rates_of_november_2025(rows: pd.DataFrame, cache: Path) -> np.ndarray:
     listed = {
         name: on_list(code, name, cache)
         for name in SOURCES
-        if name not in ("settings", "result", "agreement", "offset", "country_rates", "returned_goods")
+        if name not in ("settings", "result", "agreement", "offset", "country_rates")
     }
 
     def sold_by(*codes: str) -> np.ndarray:

@@ -52,6 +52,11 @@ SOURCES = {
         "inputs/base_imports/all_countries_2024_CY_2025-11-12.csv",
         "6c436eed45188a94df0eef39d81d0648ee0e5c42600de6299d182ffd6c58cd74",
     ),
+    "returned_goods": (
+        CBO,
+        "inputs/hts_lists/reimports_and_mil.csv",
+        "9d809af69e6b3112d45f2efedabf2396960e2f525f0f4b9d0111703d0cf05a66",
+    ),
     "crosswalk": (
         CBO,
         "inputs/commodity_crosswalks/commodity_crosswalk_Jan_2023_with_cmac.csv",
@@ -257,9 +262,14 @@ def by_longest_prefix(goods: pd.Series, rules: dict[str, object]) -> pd.Series:
 
 
 def imports_of_2024(cache: Path) -> pd.DataFrame:
-    """Imports for consumption and calculated duties of 2024, by ten-digit code and country."""
+    """Imports for consumption and calculated duties of 2024, by ten-digit code and country.
+
+    CBO leaves out American goods that come back and military goods, $109B in 2024. They
+    pay no added tariff.
+    """
     data = table("imports", cache)
     data = data[data.CTY_CODE.str.fullmatch(r"[1-9]\d{3}")]
+    data = data[~data.I_COMMODITY.isin(codes("returned_goods", cache))]
     out = pd.DataFrame(
         {
             "hts10": data.I_COMMODITY.str.zfill(10),
@@ -574,6 +584,7 @@ def build(cache: Path) -> dict[str, str]:
         "tariff_imports_2024.csv": header(
             "United States imports for consumption and the duties on them, 2024, $ thousands.",
             "imports",
+            "returned_goods",
             exempt[1],
             *months,
         )
@@ -583,6 +594,7 @@ def build(cache: Path) -> dict[str, str]:
         "# country_exempt  share outside the July 2026 tariffs for this country alone\n"
         "#\n"
         f"# A seller below ${SMALLEST_ROW:,} of a good is folded into the good's other sellers.\n"
+        "# American goods that come back and military goods are left out ($109B), as CBO does.\n"
         + as_csv(rows),
         "tariff_countries.csv": header(
             "The sellers in tariff_imports_2024.csv, by Census Bureau code.", "imports", "settings"

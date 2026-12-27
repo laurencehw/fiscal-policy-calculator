@@ -11,7 +11,6 @@
 country,name,european_union,july_2026
 1010,Greenland,0,
 1220,Canada,0,10
-1610,St Pierre and Miquelon,0,
 2010,Mexico,0,10
 2050,Guatemala,0,10
 2080,Belize,0,
@@ -156,12 +155,10 @@ country,name,european_union,july_2026
 5830,Taiwan,0,10 in all
 5880,Japan,0,12.5 in all
 6021,Australia,0,12.5
-6022,Norfolk Island,0,
 6023,Cocos (Keeling) Islands,0,
 6024,Christmas Island,0,
 6040,Papua New Guinea,0,
 6141,New Zealand,0,12.5
-6142,Cook Islands,0,
 6143,Tokelau,0,
 6144,Niue,0,
 6150,Samoa,0,

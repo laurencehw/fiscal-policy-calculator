@@ -50,8 +50,12 @@ def test_the_tables_name_the_same_goods_and_sellers(goods, imports, sellers):
 
 
 def test_folding_small_sellers_keeps_the_totals(imports):
-    """The Census Bureau's 2024 totals are $3,251.2B of imports and $76.2B of duties."""
-    assert imports.imports.sum() / 1e6 == pytest.approx(3251.2, abs=0.1)
+    """The Census Bureau's 2024 totals are $3,251.2B of imports and $76.2B of duties.
+
+    $108.9B of the imports are returned American goods and military goods, left out as in
+    CBO's model.
+    """
+    assert imports.imports.sum() / 1e6 == pytest.approx(3251.2 - 108.9, abs=0.1)
     assert imports.duties.sum() / 1e6 == pytest.approx(76.2, abs=0.1)
 
 

@@ -1,5 +1,6 @@
 source,url,sha256,read
 imports,https://raw.githubusercontent.com/US-CBO/conventional-tariff-analysis-model/59ea68fd6a6f006ca240bc45100b634b3787c2a2/inputs/base_imports/all_countries_2024_CY_2025-11-12.csv,6c436eed45188a94df0eef39d81d0648ee0e5c42600de6299d182ffd6c58cd74,2026-12-27
+returned_goods,https://raw.githubusercontent.com/US-CBO/conventional-tariff-analysis-model/59ea68fd6a6f006ca240bc45100b634b3787c2a2/inputs/hts_lists/reimports_and_mil.csv,9d809af69e6b3112d45f2efedabf2396960e2f525f0f4b9d0111703d0cf05a66,2026-12-27
 crosswalk,https://raw.githubusercontent.com/US-CBO/conventional-tariff-analysis-model/59ea68fd6a6f006ca240bc45100b634b3787c2a2/inputs/commodity_crosswalks/commodity_crosswalk_Jan_2023_with_cmac.csv,6636ba9a6c4ef9df2ce08d11f0fc75aadd7e9f683f4a4d2d39a81d530b8ebf8b,2026-12-27
 elasticities,https://raw.githubusercontent.com/US-CBO/conventional-tariff-analysis-model/59ea68fd6a6f006ca240bc45100b634b3787c2a2/inputs/elasticities/centered5_f2f_constructed_elas.csv,b6cebfb932626093a2163ee99bdda064e48530a2c09c6e09427ffd76b645aac7,2026-12-27
 response_path,https://raw.githubusercontent.com/US-CBO/conventional-tariff-analysis-model/59ea68fd6a6f006ca240bc45100b634b3787c2a2/inputs/elasticities/boehm_elasticities.csv,ece624bcc1cf928eb81867e26253f70bf800bf5c854d1e934afaacc73abc49bc,2026-12-27

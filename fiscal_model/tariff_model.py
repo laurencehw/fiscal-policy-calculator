@@ -5,7 +5,8 @@ A tariff raises the price of a good from one country. Buyers then buy it from an
 country, buy something else, or buy less from abroad. The Congressional Budget Office
 published the model it uses for this
 (https://github.com/US-CBO/conventional-tariff-analysis-model). This module applies the
-same formulas, written again from CBO's code, to about 11,400 goods and 224 countries.
+same formulas, written again from CBO's code, to about 11,300 goods and 221 countries.
+American goods that come back and military goods are left out, as in CBO's model.
 
 How it works
 ------------

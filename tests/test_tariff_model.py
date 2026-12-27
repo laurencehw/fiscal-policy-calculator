@@ -139,12 +139,13 @@ def test_the_offset_is_the_joint_committees_path():
 
 
 def test_the_flows_are_all_of_2024s_imports(flows):
-    assert flows.imports.sum() == pytest.approx(3251.2, abs=0.1)
+    """All but returned American goods and military goods, which CBO leaves out."""
+    assert flows.imports.sum() == pytest.approx(3142.3, abs=0.1)
     assert (flows.imports * flows.old).sum() == pytest.approx(76.2, abs=0.1)
     assert (flows.imports > 0).all()
     partners = set(flows.sellers.name.to_numpy()[flows.seller[flows.agreement]])
     assert partners == {"Canada", "Mexico"}
-    for country, share in (("Canada", 0.812), ("Mexico", 0.864)):
+    for country, share in (("Canada", 0.846), ("Mexico", 0.879)):
         here = flows.from_sellers(country)
         under = flows.imports[here & flows.agreement].sum() / flows.imports[here].sum()
         assert under == pytest.approx(share, abs=0.002)
