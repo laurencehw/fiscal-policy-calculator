@@ -194,9 +194,9 @@ def preferential_income_share(
     if total_marginal_income_billions <= 0 or threshold < 0:
         return 0.0
     try:
-        from fiscal_model.data.capital_gains import CapitalGainsBaseline
+        from fiscal_model.data.capital_gains import shipped_gains
 
-        cg = CapitalGainsBaseline()
+        cg = shipped_gains()
         base = cg.get_baseline_above_threshold_with_rate_method(
             year=year or 2023,
             threshold=max(threshold, 1.0),
@@ -1662,9 +1662,9 @@ class CapitalGainsPolicy(TaxPolicy):
 
     def _baseline_source(self):
         if self._baseline_cache is None:
-            from fiscal_model.data import CapitalGainsBaseline
+            from fiscal_model.data.capital_gains import shipped_gains
 
-            self._baseline_cache = CapitalGainsBaseline()
+            self._baseline_cache = shipped_gains()
         return self._baseline_cache
 
     def _threshold_statutory_rate(self) -> float:

@@ -3,6 +3,17 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The tables that come with the calculator are read once
+
+Every score made its own loader of the IRS tables, and every loader read them again.
+
+- **A faster start.** Working out all comparisons in a new process takes 12 seconds on my machine,
+  where it took 31. The older app does that before it shows its first proposal, and on a busy
+  machine its browser check went past its limit of 25 seconds.
+- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`), and the
+  tariff model remembers which goods each tariff covers.
+- **No number moved.** All fields of the 125 comparisons are the same to the last digit.
+
 ## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_surtax.md`](../planning/lanes/REVIEW_congress_surtax.md). Correction `ERR-2026-033`. The first of six pages on proposals the new Congress may debate.
