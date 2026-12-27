@@ -54,7 +54,7 @@ export default function OutOfSampleScatter({ ev, names }: { ev: Evidence; names:
         <text x={right} y={FRAME.height - 8} textAnchor="end">
           Size of the published score, ten years
         </text>
-        <text x={0} y={16}>
+        <text x={0} y={18}>
           Size of the calculator&apos;s score, ten years
         </text>
         <g className="marks">

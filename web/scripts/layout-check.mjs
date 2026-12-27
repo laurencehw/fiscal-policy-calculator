@@ -165,6 +165,24 @@ async function checkPage(browser, route, viewport) {
     return [...found].slice(0, 3).map(([words, size]) => `"${words}" at ${size}px`);
   });
   if (tiny.length) problems.push(`words in a chart too small to read: ${tiny.join(", ")}`);
+  // A drawing cuts off what stands outside it. Budget's debt chart lost the years under a proposal drawn on it.
+  const cut = await page.evaluate(() => {
+    const found = new Set();
+    for (const svg of document.querySelectorAll("main svg")) {
+      if (getComputedStyle(svg).overflow === "visible") continue;
+      const edge = svg.getBoundingClientRect();
+      for (const text of svg.querySelectorAll("text")) {
+        const words = (text.textContent || "").trim();
+        const box = text.getBoundingClientRect();
+        if (!words || box.width === 0) continue;
+        const inside =
+          box.left >= edge.left - 0.5 && box.right <= edge.right + 0.5 && box.top >= edge.top - 1 && box.bottom <= edge.bottom + 1;
+        if (!inside) found.add(`"${words.slice(0, 24)}"`);
+      }
+    }
+    return [...found].slice(0, 3);
+  });
+  if (cut.length) problems.push(`a chart's edge cuts off ${cut.join(", ")}`);
   if (route.startsWith("/budget")) {
     // Each part is drawn twice, for a wide and for a narrow screen, and one of the two always shows.
     const undrawn = await page.evaluate(() =>
