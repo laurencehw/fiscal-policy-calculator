@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from functools import cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -19,7 +20,7 @@ import api
 from fiscal_model import FiscalPolicyScorer, surtax, tax_exemption
 from fiscal_model import cbo_tax_parameters as cbo
 from fiscal_model.app_data import CBO_SCORE_MAP
-from fiscal_model.cbo_income_detail import income_per_return_growth
+from fiscal_model.cbo_income_detail import income_per_return_growth, series
 from fiscal_model.distribution_laws import first_year_in_force, todays_law_on_file_incomes
 from fiscal_model.microsim.engine import IncomeTaxLimit, MicroTaxCalculator
 from fiscal_model.package_interactions import KIND_NO_OVERLAP, pair_kind
@@ -63,6 +64,11 @@ def _ten_years(preset_id: str) -> float:
 
 def _text(preset_id: str) -> str:
     return " ".join(PUBLIC_LIMITATIONS[preset_id])
+
+
+def _methods_document() -> str:
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    return " ".join(path.read_text(encoding="utf-8").replace("**", "").split())
 
 
 # ---------------------------------------------------------------------------
@@ -166,6 +172,35 @@ def test_what_the_page_says_about_children(monkeypatch):
         cached.cache_clear()
     less = tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT).cost - with_more
     assert f"cost about ${less:.1f}B a year less" in _text(TAX_CUT)
+    assert f"the limit costs ${less:.1f}B a year less" in _methods_document()
+
+
+def test_the_methods_document_gives_todays_figures():
+    """The section on the limit in docs/METHODOLOGY.md."""
+    said = _methods_document()
+    cut, surtax_ = _ten_years(TAX_CUT), -_ten_years(SURTAX)
+    assert f"The limit costs ${cut:,.1f}B over FY2026–2035" in said
+    assert f"The bill's surtax raises ${surtax_:,.1f}B here" in said
+    assert f"the whole bill adds ${cut - surtax_:,.1f}B to the deficit by these scores" in said
+
+    first = tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT)
+    assert f"it lowers the tax of {first.winners:.1f} million returns" in said
+    assert (
+        f"The child credit of 2026 comes to ${first.child_credit:.1f}B, "
+        f"of which ${first.child_credit_refunds:.1f}B is paid as a refund"
+    ) in said
+
+    cbo_tax = series("cbo_feb_2026", "rev_iit_tax_before_credits")
+    furthest = max(
+        abs(sum(tax_exemption.tax_cut(year, WORKING_AMERICANS_LIMIT).tax_before_credits)
+            / cbo_tax[year] - 1)
+        for year in range(2026, 2036)
+    )
+    assert f"comes within {furthest:.1%} of CBO's projection in every year" in said
+
+    published = CBO_SCORE_MAP[LABEL_BY_PRESET_ID[TAX_CUT]]["official_score"]
+    assert f"[${published:,.1f}B](https://taxfoundation.org/" in said
+    assert f"from 3.7% under it to {1 - cut / published:.1%}" in said
 
 
 def test_what_the_surtax_raises_with_the_budget_labs_response(monkeypatch):

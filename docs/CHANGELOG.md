@@ -3,6 +3,21 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The Working Americans' Tax Cut Act, one page for each half
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/lanes/REVIEW_congress_exemption.md). The second of six pages on proposals the new Congress may debate. No older score moves.
+
+- **The bill** (S. 4083 and H.R. 7937) takes the income tax off the first $46,000 of income, or $92,000 for a couple who file together, and helps people up to 1.75 times that amount. A surtax pays for it: 5% of income above $1 million, 10% above $2 million and 12% above $5 million, with higher lines for couples.
+- **The tax cut** costs $1,469.6B over FY2026–2035. In 2026 it lowers the tax of 66.8 million returns. That is 6.0% under Tax Foundation's $1,563.0B and 7.5% over Penn Wharton's $1,366.5B.
+- **The surtax** raises $771.1B. Tax Foundation has $1,476.7B and Penn Wharton $1,630.4B. The gap is the response of gains and dividends, as on the page of the Millionaires Surtax Act. With the response in the Budget Lab at Yale's public code, and none of other income, the calculator gives $1,487B.
+- **Why two pages.** The bill as a whole is the small difference between two large amounts: +$698.5B by these scores, +$86.4B by Tax Foundation's and −$263.9B by Penn Wharton's. One gap for the whole would hide that the calculator is close on one half and far off on the other. Each page gives the total and links to Build with both halves chosen.
+- **Two scores of the tax cut.** The first, $1,505.7B, was committed before anybody else's was opened. Writing up the method showed that it left out three parts of today's law: credits that are paid out when no tax is left, the deductions for tips, overtime and car loans, and the one for gifts of people who do not itemize. The correction was planned in writing before it was made. It takes the score further from Tax Foundation's, from 3.7% under it to 6.0%, and the page uses it.
+- **The method** is in the new `fiscal_model/tax_exemption.py`, on the returns that price the SALT cap. `fiscal_model/additional_deductions.py` gives each return the deductions that the 2025 law put beside the standard one. Today's tax before credits comes within 0.7% of CBO's projection in every year.
+- **"Who pays"** has both halves, from the household file. For the limit, all of today's law is moved to the incomes of the file, because it matters how close a family is to each amount.
+- **The averages.** The real-policy checks go from 25.7% over 56 to 25.8% over 58. No option check moves.
+- **Build** adds the two halves up, because nobody is in reach of both. It says that it has no joint estimate for the limit together with another cut in the income tax.
+- **Methods.** The Methods page has a section on limits on what people owe.
+
 ## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_surtax.md`](../planning/lanes/REVIEW_congress_surtax.md). Correction `ERR-2026-033`. The first of six pages on proposals the new Congress may debate.

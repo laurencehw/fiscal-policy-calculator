@@ -17,6 +17,7 @@ const EXPECTED_MODULE_ORDER = [
   "payroll",
   "credits",
   "salt_deduction",
+  "tax_limit",
   "tariffs",
   "health",
   "employer_health",
