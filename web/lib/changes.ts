@@ -317,7 +317,7 @@ for (const id of [
 for (const id of ["medicare-surcharge-2pp", "millionaire-surtax-5pp", "ultra-millionaire-surtax-3pp"]) {
   CHANGE_REASONS[`2026-12-27:${id}`] = {
     text: "The old figure let capital gains respond to a surtax as weakly as wages do. They now respond as on the pages about capital gains, because the surtax raises the tax on a sale",
-    href: `${REPO}/433`,
+    href: `${REPO}/434`,
   };
 }
 
