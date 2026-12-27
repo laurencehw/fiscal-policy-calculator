@@ -460,7 +460,7 @@ function PackageExports({
   }
 
   return (
-    <section className="packageexports" id="exports" aria-labeledby="exports-head">
+    <section className="packageexports" id="exports" aria-labelledby="exports-head">
       <h2 id="exports-head">Take the package with you</h2>
       <p className="note">
         The CSV, the picture, the link and the citation all carry the total this page leads with ({basisName(estimate).charAt(0).toLowerCase() + basisName(estimate).slice(1)}),

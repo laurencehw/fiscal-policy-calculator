@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { NAV_GROUPS, NAV_ITEMS } from "@/lib/nav";
+import { NAV_GROUPS } from "@/lib/nav";
 import { NavLink } from "./NavLink";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -13,11 +13,9 @@ export function MobileMenu() {
   useEffect(() => {
     if (ref.current) ref.current.open = false;
   }, [pathname]);
-  const current = NAV_ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   return (
     <details className="mobilemenu" ref={ref}>
       <summary>
-        <span className="current">{current?.label ?? "Sections"}</span>
         <span className="menulabel">Menu</span>
       </summary>
       <div className="menugroups">
