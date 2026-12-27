@@ -64,7 +64,8 @@
 # Three approved notes came out because their gaps closed (repeal_salt_cap,
 # eliminate_salt and pl119_21_salt_cap_40k, all under 7 percent) and the reason they
 # gave no longer describes the calculator. salt_cap_repeal_current_law passes 15
-# percent for the first time and arrives as a draft.
+# percent for the first time and arrived as a draft. The owner approved it that day
+# by merging pull request 421, whose text quoted it.
 
 schema_version: 1
 entries:
@@ -741,8 +742,8 @@ entries:
 
   salt_cap_repeal_current_law:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-26"
     needs: null
     causes:
       - code: interaction_omitted

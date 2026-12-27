@@ -61,7 +61,8 @@ test("the CSV has a row per year and sums to the headline", () => {
 
 test("each amount on the tracker is one bill's, links to CBO, and adds up", () => {
   const index = trackerIndex();
-  assert.equal(index.bills, manifest().tracker_bills);
+  assert.equal(index.listed, manifest().tracker_bills);
+  assert.equal(index.last_read, manifest().tracker_last_update);
   assert.equal(index.rows.length, index.listed);
   assert.equal(new Set(index.rows.map((row) => row.id)).size, index.listed);
   let previous = Infinity;

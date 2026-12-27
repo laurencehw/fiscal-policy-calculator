@@ -2,14 +2,13 @@
 # Commit the nightly bill-tracker artifacts and push them to main even if
 # main moved while this job was generating them.
 #
-# Conflict strategy: do not merge. bills.db is a binary SQLite file and
-# site_data/ is generated output; a textual rebase can corrupt the database
-# or mix two exports. Snapshot this run's artifacts, reset to the latest
-# origin/main, restore the snapshot, and commit. This run's generated files
-# always win over concurrent edits to those paths, except that research
-# snapshots (site_data/snapshots/, append-only) already on the branch are
-# kept. A rejected push is retried a few times with backoff; if it still
-# fails the job fails loudly (never force-pushes).
+# Conflict strategy: do not merge. bill_status.json and site_data/ are
+# generated output, and a textual rebase can mix two exports. Snapshot this
+# run's artifacts, reset to the latest origin/main, restore the snapshot, and
+# commit. This run's generated files always win over concurrent edits to those
+# paths, except that research snapshots (site_data/snapshots/, append-only)
+# already on the branch are kept. A rejected push is retried a few times with
+# backoff; if it still fails the job fails loudly (never force-pushes).
 set -euo pipefail
 
 REMOTE="${NIGHTLY_REMOTE:-origin}"
@@ -22,7 +21,7 @@ if [[ -n "${NIGHTLY_PATHS:-}" ]]; then
   # shellcheck disable=SC2206
   PATHS=(${NIGHTLY_PATHS})
 else
-  PATHS=(fiscal_model/data_files/bills.db site_data)
+  PATHS=(bill_tracker/bill_status.json site_data)
 fi
 
 git config user.name "github-actions[bot]"
@@ -104,5 +103,5 @@ for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
   SLEEP_SECONDS=$((SLEEP_SECONDS * 2))
 done
 
-echo "::error::Failed to push nightly bill tracker update after ${MAX_ATTEMPTS} attempts. Generated bills.db and site_data were not force-pushed."
+echo "::error::Failed to push nightly bill tracker update after ${MAX_ATTEMPTS} attempts. Generated bill_status.json and site_data were not force-pushed."
 exit 1

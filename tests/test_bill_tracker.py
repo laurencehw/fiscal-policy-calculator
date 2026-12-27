@@ -2,7 +2,7 @@
 Tests for the Bill Tracker (Feature 4).
 
 Coverage:
-- BillIngestor: metadata parsing, bill_id construction, status normalization
+- the Congress's name in a bill's address (the nightly reading: tests/test_bill_status_file.py)
 - ProvisionMapper: LLM mock extraction, JSON parsing, regex validation, overrides
 - BillDatabase: CRUD operations, upsert semantics, pipeline state
 - FreshnessStatus: all freshness tiers, enacted status
@@ -15,30 +15,13 @@ import json
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 # ------------------------------------------------------------------
 # Fixtures
 # ------------------------------------------------------------------
-
-@pytest.fixture
-def sample_bill_raw():
-    """Raw dict from congress.gov API."""
-    return {
-        "type": "hr",
-        "number": "1234",
-        "title": "Tax Relief for American Families Act",
-        "sponsors": [
-            {"firstName": "Jason", "lastName": "Smith", "party": "R", "state": "MO"}
-        ],
-        "introducedDate": "2025-01-15",
-        "latestAction": {"text": "Referred to Committee on Ways and Means", "actionDate": "2025-01-16"},
-        "originChamber": "House",
-        "policyArea": {"name": "Taxation"},
-    }
-
 
 @pytest.fixture
 def sample_bill_metadata():
@@ -69,109 +52,10 @@ def tmp_db(tmp_path):
 
 
 # ==================================================================
-# BillIngestor tests
+# The Congress's name in a bill's address
 # ==================================================================
 
-class TestBillIngestor:
-    def test_bill_id_format(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(sample_bill_raw, congress=119)
-        assert meta is not None
-        assert meta.bill_id == "hr-1234-119"
-
-    def test_sponsor_formatting(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(sample_bill_raw, congress=119)
-        assert meta is not None
-        assert "Smith" in meta.sponsor
-        assert "(R-MO)" in meta.sponsor
-
-    def test_chamber_normalization(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(sample_bill_raw, congress=119)
-        assert meta.chamber == "house"
-
-    def test_senate_bill(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        raw = {**sample_bill_raw, "type": "s", "originChamber": "Senate"}
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(raw, congress=119)
-        assert meta.bill_id == "s-1234-119"
-        assert meta.chamber == "senate"
-
-    def test_status_committee(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(sample_bill_raw, congress=119)
-        assert meta.status == "committee"
-
-    def test_status_enacted(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        raw = {**sample_bill_raw}
-        raw["latestAction"] = {"text": "Signed by President", "actionDate": "2025-06-01"}
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(raw, congress=119)
-        assert meta.status == "enacted"
-
-    def test_status_passed_house(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        raw = {**sample_bill_raw}
-        raw["latestAction"] = {"text": "Passed House by voice vote", "actionDate": "2025-03-01"}
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(raw, congress=119)
-        assert meta.status == "passed_house"
-
-    def test_status_introduced(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        raw = {**sample_bill_raw}
-        raw["latestAction"] = {"text": "Introduced in House", "actionDate": "2025-01-15"}
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(raw, congress=119)
-        assert meta.status == "introduced"
-
-    def test_crs_subjects_parsed(self, sample_bill_raw):
-        from bill_tracker.ingestor import BillIngestor
-        ingestor = BillIngestor(api_key="test")
-        meta = ingestor._parse_bill_metadata(sample_bill_raw, congress=119)
-        assert "Taxation" in meta.crs_subjects
-
-    def test_fetch_recent_bills_mocked(self):
-        """Test fetch_recent_bills with mocked HTTP response."""
-        from bill_tracker.ingestor import BillIngestor
-
-        mock_response = {
-            "bills": [
-                {
-                    "type": "hr",
-                    "number": "100",
-                    "title": "Test Tax Bill",
-                    "sponsors": [{"firstName": "Jane", "lastName": "Doe", "party": "D", "state": "CA"}],
-                    "introducedDate": "2025-02-01",
-                    "latestAction": {"text": "Referred to Committee", "actionDate": "2025-02-02"},
-                    "originChamber": "House",
-                    "policyArea": {"name": "Taxation"},
-                }
-            ]
-        }
-
-        ingestor = BillIngestor(api_key="test")
-        with patch.object(ingestor, "_get", return_value=mock_response):
-            bills = ingestor.fetch_recent_bills(congress=119, limit=10)
-
-        assert len(bills) == 1
-        assert bills[0].bill_id == "hr-100-119"
-
-    def test_graceful_api_failure(self):
-        """Returns empty list on API failure."""
-        from bill_tracker.ingestor import BillIngestor
-        ingestor = BillIngestor(api_key="bad_key")
-        with patch.object(ingestor, "_get", return_value=None):
-            bills = ingestor.fetch_recent_bills()
-        assert bills == []
-
+class TestOrdinal:
     def test_ordinal_helper(self):
         from bill_tracker.ingestor import _ordinal
         assert _ordinal(119) == "119th"

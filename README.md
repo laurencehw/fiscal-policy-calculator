@@ -131,7 +131,7 @@ This project is a **validated scoring core with experimental interfaces around i
 |------|----------------|-------------|
 | **🟢 Core — validated** | Revenue scoring (static + behavioral), distributional analysis (return-level CPS microsim, or a published table where one fits the proposal), dynamic scoring (calibrated to FRB/US, and not checked against any published dynamic score) | Benchmarked against published scores from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation, CRFB, Penn Wharton and RAND where no agency scored the policy. **Honest accuracy is published, not just the flattering cases:** fitted calibrated reference models use a published amount, or one that was set from an existing figure for the policy, so how close they come is not a test (**8.2% over 22 benchmarks**; **9.1% over the 18** whose figure a document prints) and the calculated "Who pays" split sits 0.9 to 6.9 share points from four published tables, worst for the SALT cap, while **50 *unfitted* module reconstructions miss by 28.7% mean** (**28.9% over the 48** whose figure a document prints) — **a figure that must never be quoted on its own line**, because two targets were *withdrawn* in Wave D and the same tier with them held in place at the error they carried on the day they were withdrawn is **42.8% over 52**, printed on the line beneath for exactly that reason; genuine *out-of-sample* predictions across **44** pre-registered cases run **11.5% mean error, 9.1% median, 33/44 within 15%, 40/44 within 25%** (`python scripts/cold_holdout.py`), and that tier is itself **eight policy classes running 4.6% to 18.6%**, each gated separately in CI. It read 10.5%, 34/44 and 41/44 until 2026-12-22, when incomes above \$400K were counted correctly and Treasury's 39.6% proposal was priced on the law Treasury used; that one row went from 1% to 39% off, because two errors had been cancelling (`planning/lanes/REVIEW_income_class_split.md`). The tier read 18.0% and 35/44 until PR #173 priced three corporate rows on the CBO Outlook their own *Options* editions name — the same 44 rows, so that step is a vintage correction and not a new battery. **Never quote the pre-R3 22 @ 11.8% line as current** — lane R3 added 22 rows from CBO's 2018/2020/2022 *Options* volumes; the mean rose because the yardstick grew, not because any prior score moved. The battery had earlier shrunk from 26 rows to 22 in Wave E because four targets turned out to be in no publication; a smaller battery is a weaker test, and a larger one is a harder test. |
 | **🟡 Specialized — calibrated, narrower** | The 14 policy-area modules (TCJA, corporate, international, estate, payroll, AMT, PTC, tax expenditures, enforcement, pharma, trade/tariff, climate), state-level modeling (top-10 states), OLG generational model | Most modules work a score out from tax data and published inputs. A few repeat a published score or use an amount that was set from one, and the proposal's page says so. Trustworthy as transparent reconstructions and for directional comparison; not independent confirmation. The state model leaves out local taxes and state credits. The OLG model gives the direction of an effect and a rough size: its starting point meets its target for the capital stock, and [METHODOLOGY](docs/METHODOLOGY.md#overlapping-generations-model) shows how far the results move with each assumption. |
-| **🔵 Exploratory — interfaces & pipelines** | Ask assistant, Bill Tracker, Classroom Mode, multi-model pilot platform, admin dashboard, share links | Reading, teaching, and data-plumbing layers *over* the model — useful and guard-railed (e.g. the assistant is citation-disciplined and cost-capped), but **not themselves validated estimates**. The bill tracker's LLM provision extraction in particular is demo-grade. |
+| **🔵 Exploratory — interfaces & pipelines** | Ask assistant, Bill Tracker, Classroom Mode, multi-model pilot platform, admin dashboard, share links | Reading, teaching, and data-plumbing layers *over* the model — useful and guard-railed (e.g. the assistant is citation-disciplined and cost-capped), but **not themselves validated estimates**. The language-model prototype in `bill_tracker/` is demo-grade, and nothing runs it. |
 
 The dividing line is deliberate: investment goes into the green core's correctness and honest validation first; the blue tier exists to make the core usable and explorable, and is held to a UX/safety bar rather than an accuracy bar.
 
@@ -388,7 +388,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `constants.py` | Shared constants, each marked as published or as the module's own |
 | `parameter_registry.py` | The parameters on the website's Parameters page, each with its source or marked as an assumption |
 | `classroom/` | Assignment engine, feedback, PDF export |
-| `bill_tracker/` | the checked list of CBO estimates, congress.gov pipeline, LLM extraction, SQLite |
+| `bill_tracker/` | The checked list of CBO estimates and each listed bill's record on congress.gov, plus the older app's bill database and its language-model prototype |
 | `assistant/` | Ask assistant — system prompt, tool schemas, BM25 search over the sections of `assistant/knowledge/*.md` and the site's exported proposals, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
 
 ### Data sources
@@ -399,7 +399,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 - **JCT and Treasury** — Estimates of what tax breaks cost, where a proposal starts from one
 - **FRED** — Holders of the federal debt for the site's Budget page, and look-ups by the Ask assistant (St. Louis Fed). No score uses it: GDP comes from CBO's tables
 - **CBO Baseline** — 10-year revenue, spending, and deficit projections, **transcribed from CBO's own tables** in the [`US-CBO/cbo-data`](https://github.com/US-CBO/cbo-data) repository, pinned by commit and verified by SHA-256 per file. The default February 2026 vintage is [publication 61882](https://www.cbo.gov/publication/61882), *The Budget and Economic Outlook: 2026 to 2036*, through CBO's 51118 data release; it reproduces that report's own headlines (FY2026 -\$1,852.7B, FY2027-2036 -\$24,406.0B, FY2036 -\$3,115.4B). The app quotes **-\$23,143.3B** because it sums the same table over its own **FY2026-2035** window — CBO's headline ten-year window is FY2027-2036, so the two are different decades of one table rather than a disagreement. `VINTAGE_SOURCING` grades every vintage **per line**: February 2024's economic path is transcribed but CBO publishes no `ten_year_budget` file for that edition, so its budget levels remain a reconstruction and **its debt/GDP ratio is a mixture that should not be quoted**.
-- **congress.gov API** — Active bill text and status (Bill Tracker)
+- **congress.gov API** — The last step of each bill on the Bill tracker's list, read every night
 - **Anthropic Claude API** — Powers the Ask assistant (Sonnet 4.6 for answers, Haiku for follow-up suggestions). Optional — the rest of the app works without it.
 
 ---
@@ -516,7 +516,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 | Social Security wage statistics | 2025 | Once a year |
 | CBO Baseline | February 2026 (publication 61882, transcribed from `US-CBO/cbo-data`) | When CBO publishes a new projection ([steps](docs/BASELINE_ROLLOVER.md)) |
 | FRED macro data | Live / cached / bundled seed | Daily when API key is set; bundled seed covers offline smoke/readiness paths and warns after 120 days |
-| congress.gov bills | Live | Every night (`.github/workflows/update-bills.yml`) |
+| congress.gov, for the bills on the tracker's list | The last night it answered; an older reading carries its date | Every night (`.github/workflows/update-bills.yml`) |
 
 ### Manuscript readiness
 
@@ -634,7 +634,7 @@ fiscal-policy-calculator/
 │   ├── validation/           # CBO score comparison framework
 │   └── constants.py          # Shared constants
 ├── classroom/                # Assignment engine, feedback, PDF export
-├── bill_tracker/             # congress.gov pipeline, LLM extraction
+├── bill_tracker/             # CBO's estimates of listed bills and where each bill stands
 ├── notebooks/                # A worked example of the library
 ├── scripts/                  # Data transcription, validation reports, the nightly export
 ├── tests/                    # Automated test suite

@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 # Queue a manual dispatch behind the scheduled run (and vice versa) instead of
-# letting two jobs generate bills.db and race on the same push. Do not cancel
-# an in-flight run: it has already spent congress.gov quota.
+# letting two jobs write the same files and race on the same push. Do not cancel
+# an in-flight run: it may be about to push.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
@@ -42,17 +42,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run bill tracker update
+      # A night without congress.gov must not stop the export: the page keeps the
+      # last readings and prints their dates. The job's last step fails it once a
+      # listed bill has gone three days unread.
+      - name: Read the listed bills on congress.gov
+        id: readings
+        continue-on-error: true
         env:
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
-        run: python scripts/update_bills.py --verbose --skip-scoring
+        run: python scripts/update_bills.py
 
       - name: Refresh the static export the new site reads
         env:
           ANTHROPIC_API_KEY: ""
         run: python scripts/export_static.py
 
-      - name: Commit updated bills.db and site_data if changed
+      - name: Commit the readings and site_data if changed
         env:
           NIGHTLY_ARTIFACT_DIR: ${{ runner.temp }}/nightly-data
         run: bash .github/scripts/commit-and-push-nightly-data.sh
@@ -64,3 +69,9 @@ jobs:
           name: nightly-bill-tracker-${{ github.run_id }}
           path: ${{ runner.temp }}/nightly-data
           if-no-files-found: ignore
+
+      - name: Fail if a listed bill has gone unread
+        if: steps.readings.outcome == 'failure'
+        run: |
+          echo "::error::The Bill tracker has a bill without a recent reading. See the step 'Read the listed bills on congress.gov'."
+          exit 1

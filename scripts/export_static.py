@@ -51,8 +51,8 @@ once a night, and written as JSON under ``site_data/``:
   benchmark misses (``fiscal_model.validation.miss_explanations.approved_explanations``).
 - ``tracker/index.json``: the bills whose CBO cost estimate has been read in
   CBO's own document (``bill_tracker/cbo_estimates_read.csv``), each with the
-  estimate and the bill's last step on congress.gov, plus a count of the bills
-  the nightly job follows.
+  estimate, where the bill stands on congress.gov and the day that was read
+  (``bill_tracker/bill_status.json``, which the nightly job writes).
 - ``values.json``: Build's five starting philosophies and the package the
   deterministic composer picks for each, with the "why" line for every pick.
   ``off_limits`` lists what the position rules out, and ``off_the_table`` names
@@ -85,10 +85,10 @@ once a night, and written as JSON under ``site_data/``:
 
 The script calls the API's own endpoint functions, so an exported preset is the
 API's answer by construction; ``tests/test_export_static.py`` checks it anyway.
-The output carries no timestamps, so a night with no model change writes
-identical files and the nightly job has nothing to commit. The one date in it,
-``manifest.json``'s ``scores_date``, is the day the snapshot content last
-changed: it moves when anything a snapshot holds changes (a figure, a
+The output carries no timestamps, so exporting twice on one day writes identical
+files. The dates in it are the days the tracker's bills were last read, which the
+nightly job moves, and ``manifest.json``'s ``scores_date``, the day the snapshot
+content last changed: it moves when anything a snapshot holds changes (a figure, a
 year-by-year path, a published comparison score, an error band, a list price or
 a validation tier), and share links carry it as ``v=`` so a page can say when
 the numbers behind an old link were recomputed.
@@ -115,6 +115,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from bill_tracker.cbo_list import CboEstimate
+    from bill_tracker.status_file import BillRecord
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -124,7 +125,6 @@ if str(ROOT) not in sys.path:
 #: removed or changes meaning; adding a field does not, and neither do the other files.
 SCHEMA_VERSION = 1
 DEFAULT_OUT = ROOT / "site_data"
-BILLS_DB = ROOT / "fiscal_model" / "data_files" / "bills.db"
 
 #: What a Build row prints as its source when no document scores the policy and
 #: the list price is the calculator's own figure.
@@ -570,55 +570,44 @@ def miss_explanations_payload() -> dict[str, Any]:
 
 
 def tracker_payload(
-    db_path: Path = BILLS_DB, estimates: dict[str, CboEstimate] | None = None
+    estimates: dict[str, CboEstimate] | None = None,
+    records: dict[str, BillRecord] | None = None,
+    today: dt.date | None = None,
 ) -> dict[str, Any]:
-    """The Bill tracker: the checked CBO estimates, each beside its bill's last step."""
-    import sqlite3
-
+    """The Bill tracker: the checked CBO estimates, each beside where its bill stands today."""
     from bill_tracker.cbo_list import load_estimates
-    from bill_tracker.ingestor import bill_status, congress_gov_url
+    from bill_tracker.ingestor import congress_gov_url
+    from bill_tracker.status_file import congress_ends, load_records, newer_estimate, standing
 
     if estimates is None:
         estimates = load_estimates()
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    try:
-        state = conn.execute(
-            "SELECT value FROM pipeline_state WHERE key = 'last_update'"
-        ).fetchone()
-        followed = conn.execute("SELECT COUNT(*) FROM bills").fetchone()[0]
-        bills = {
-            row["bill_id"]: row
-            for row in conn.execute(
-                "SELECT bill_id, congress, bill_type, number, latest_action, latest_action_date "
-                f"FROM bills WHERE bill_id IN ({', '.join('?' * len(estimates))})",
-                list(estimates),
-            )
-        }
-    finally:
-        conn.close()
-    missing = sorted(set(estimates) - set(bills))
-    if missing:
-        raise ValueError(f"listed bills that the bill database does not hold: {', '.join(missing)}")
+    if records is None:
+        records = load_records()
+    if today is None:
+        today = dt.datetime.now(dt.timezone.utc).date()
 
     rows = []
     for bill_id, estimate in sorted(
         estimates.items(), key=lambda item: (-abs(item[1].deficit_millions), item[0])
     ):
-        bill = bills[bill_id]
-        action = bill["latest_action"] or ""
-        law = re.search(r"Became (?:Public|Private) Law No: (\d+-\d+)", action)
+        bill_type, number, congress = bill_id.split("-")
+        # A bill added to the list since the last nightly run has no reading yet.
+        record = records.get(bill_id)
+        status, reached = standing(bill_id, record, today) if record else (None, None)
+        newer = newer_estimate(estimate, record) if record else None
         rows.append(
             {
                 "id": bill_id,
-                "type": bill["bill_type"],
-                "number": bill["number"],
+                "type": bill_type,
+                "number": number,
                 "name": estimate.name,
-                "status": bill_status(action, bill["bill_type"]),
-                "law": law.group(1) if law else None,
-                "latest_action": action,
-                "latest_action_date": (bill["latest_action_date"] or "")[:10] or None,
-                "url": congress_gov_url(bill["congress"], bill["bill_type"], bill["number"]),
+                "status": status,
+                "reached": reached,
+                "law": record.law if record else None,
+                "latest_action": record.latest_action if record else None,
+                "latest_action_date": record.latest_action_date.isoformat() if record else None,
+                "read_on": record.read_on.isoformat() if record else None,
+                "url": congress_gov_url(int(congress), bill_type, number),
                 "estimate": {
                     "published": estimate.published.isoformat(),
                     "version": estimate.version,
@@ -632,14 +621,26 @@ def tracker_payload(
                     "document_url": estimate.document_url,
                     "read_on": estimate.read_on.isoformat(),
                 },
+                "newer_estimate": (
+                    {"published": newer.published.isoformat(), "url": newer.url} if newer else None
+                ),
                 "note": estimate.note or None,
                 "note_url": estimate.note_url or None,
             }
         )
+    congresses = sorted({int(bill_id.split("-")[2]) for bill_id in estimates})
+    readings = [records[bill_id].read_on for bill_id in estimates if bill_id in records]
     return {
-        "last_update": state["value"] if state else None,
-        "bills": followed,
         "listed": len(rows),
+        "last_read": max(readings).isoformat() if readings else None,
+        "congresses": [
+            {
+                "number": congress,
+                "ends": congress_ends(congress).isoformat(),
+                "over": today > congress_ends(congress),
+            }
+            for congress in congresses
+        ],
         "sign_convention": "Millions of dollars over the years shown; a positive number raises the deficit.",
         "rows": rows,
     }
@@ -783,7 +784,7 @@ def source_commit() -> tuple[str | None, bool]:
     """The commit checked out when the export ran, and whether tracked code was edited.
 
     ``source_tree_dirty`` is true when tracked files outside ``site_data/`` and
-    ``fiscal_model/data_files/bills.db`` (the two paths the nightly job rewrites)
+    ``bill_tracker/bill_status.json`` (the two paths the nightly job rewrites)
     have uncommitted edits on top of the checked-out commit.
     """
     env_sha = os.environ.get("GITHUB_SHA", "").strip()
@@ -799,7 +800,7 @@ def source_commit() -> tuple[str | None, bool]:
         "--",
         ".",
         ":(exclude)site_data",
-        ":(exclude)fiscal_model/data_files/bills.db",
+        ":(exclude)bill_tracker/bill_status.json",
     )
     dirty = bool(status and status.strip())
     return sha, dirty
@@ -1051,7 +1052,7 @@ def export(
     _write(out / "validation" / "sealed.json", sealed_payload())
     _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
-    tracker_index = tracker_payload()
+    tracker_index = tracker_payload(today=dt.date.fromisoformat(day))
     _write(out / "tracker" / "index.json", tracker_index)
     values = values_payload()
     _write(out / "values.json", values)
@@ -1084,8 +1085,8 @@ def export(
         "presets": index["count"],
         "build_catalog_rows": len(catalog),
         "scorecard_entries": scorecard["total_entries"],
-        "tracker_bills": tracker_index["bills"],
-        "tracker_last_update": tracker_index["last_update"],
+        "tracker_bills": tracker_index["listed"],
+        "tracker_last_update": tracker_index["last_read"],
         "values_archetypes": len(values["archetypes"]),
         "social_security_options": len(social_security["provisions"]),
         "states": len(states["states"]),

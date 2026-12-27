@@ -7,7 +7,6 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from bill_tracker.ingestor import looks_fiscal
 from bill_tracker.plausibility import (
     MAX_LLM_TEN_YEAR_BILLIONS,
     provision_problems,
@@ -176,13 +175,6 @@ def test_auto_scorer_withholds_a_cap_reading_whose_total_looks_ordinary():
     assert -MAX_LLM_TEN_YEAR_BILLIONS < score.ten_year_cost_billions < -100.0
     assert score.confidence == "low"
     assert "taxable maximum" in score.notes
-
-
-def test_looks_fiscal_gates_the_extractor():
-    assert looks_fiscal("Increases the income tax rate on wages above $400,000.")
-    assert not looks_fiscal("Designates the facility of the Postal Service at 12 Main Street as the Jane Doe Post Office.")
-    assert not looks_fiscal(None)
-    assert not looks_fiscal("Imposes a tax on widgets.", ["Commemorations"])
 
 
 def test_export_withholds_the_clergy_act_tonight():

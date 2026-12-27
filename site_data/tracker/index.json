@@ -1,7 +1,13 @@
 {
-  "last_update": "2026-12-26T06:03:28Z",
-  "bills": 13172,
-  "listed": 19,
+  "listed": 21,
+  "last_read": "2026-12-25",
+  "congresses": [
+    {
+      "number": 119,
+      "ends": "2027-01-03",
+      "over": false
+    }
+  ],
   "sign_convention": "Millions of dollars over the years shown; a positive number raises the deficit.",
   "rows": [
     {
@@ -10,9 +16,11 @@
       "number": "1",
       "name": "2025 reconciliation act",
       "status": "enacted",
+      "reached": null,
       "law": "119-21",
       "latest_action": "Became Public Law No: 119-21.",
       "latest_action_date": "2025-07-04",
+      "read_on": "2026-11-10",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/1",
       "estimate": {
         "published": "2025-07-21",
@@ -27,6 +35,36 @@
         "document_url": "https://www.cbo.gov/system/files/2025-07/61570-pl119-21-2025Recon-CLB.xlsx",
         "read_on": "2026-11-23"
       },
+      "newer_estimate": null,
+      "note": null,
+      "note_url": null
+    },
+    {
+      "id": "s-3385-119",
+      "type": "s",
+      "number": "3385",
+      "name": "Lower Health Care Costs Act",
+      "status": null,
+      "reached": null,
+      "law": null,
+      "latest_action": null,
+      "latest_action_date": null,
+      "read_on": null,
+      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3385",
+      "estimate": {
+        "published": "2025-12-10",
+        "version": "As introduced in the Senate on December 8, 2025",
+        "first_year": 2026,
+        "last_year": 2035,
+        "direct_spending_millions": 64767.0,
+        "revenues_millions": -18131.0,
+        "deficit_millions": 82898.0,
+        "later_appropriations_millions": null,
+        "url": "https://www.cbo.gov/publication/61938",
+        "document_url": "https://www.cbo.gov/system/files/2025-12/s3385.pdf",
+        "read_on": "2026-12-26"
+      },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -36,9 +74,11 @@
       "number": "1834",
       "name": "Bill to extend the enhanced premium tax credits through 2028",
       "status": "passed_house",
+      "reached": null,
       "law": null,
       "latest_action": "Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 319.",
       "latest_action_date": "2026-02-10",
+      "read_on": "2026-07-12",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/1834",
       "estimate": {
         "published": "2026-01-08",
@@ -53,6 +93,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-01/hr1834.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -62,9 +103,11 @@
       "number": "2",
       "name": "Secure America Act",
       "status": "enacted",
+      "reached": null,
       "law": "119-98",
       "latest_action": "Became Public Law No: 119-98.",
       "latest_action_date": "2026-06-10",
+      "read_on": "2026-10-09",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/2",
       "estimate": {
         "published": "2026-06-10",
@@ -79,6 +122,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-06/s2-as-cleared.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -88,9 +132,11 @@
       "number": "1968",
       "name": "Full-Year Continuing Appropriations and Extensions Act, 2025",
       "status": "enacted",
+      "reached": null,
       "law": "119-4",
       "latest_action": "Became Public Law No: 119-4.",
       "latest_action_date": "2025-03-15",
+      "read_on": "2026-08-04",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/1968",
       "estimate": {
         "published": "2026-03-19",
@@ -105,6 +151,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-03/62203-mandatory-spending-revenues.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -114,9 +161,11 @@
       "number": "2102",
       "name": "Major Richard Star Act",
       "status": "passed_house",
+      "reached": null,
       "law": null,
       "latest_action": "Received in the Senate and Read twice and referred to the Committee on Armed Services.",
       "latest_action_date": "2026-11-12",
+      "read_on": "2026-11-18",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/2102",
       "estimate": {
         "published": "2026-10-27",
@@ -131,6 +180,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-10/hr2102_as_amended_by_hres1247.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": "Congress passed this change as part of H.R. 9237, a package of veterans' bills, on December 16, 2026.",
       "note_url": "https://www.naco.org/news/congress-passes-major-richard-star-take-care-americas-veterans-act"
     },
@@ -140,9 +190,11 @@
       "number": "25",
       "name": "Repeal of the IRS rule on reporting by digital asset brokers",
       "status": "enacted",
+      "reached": null,
       "law": "119-5",
       "latest_action": "Became Public Law No: 119-5.",
       "latest_action_date": "2025-04-10",
+      "read_on": "2026-12-21",
       "url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/25",
       "estimate": {
         "published": "2025-03-07",
@@ -157,6 +209,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-03/hjres25.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -166,9 +219,11 @@
       "number": "2528",
       "name": "Association Health Plans Act",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Placed on the Union Calendar, Calendar No. 357.",
       "latest_action_date": "2025-12-15",
+      "read_on": "2026-12-25",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/2528",
       "estimate": {
         "published": "2026-05-28",
@@ -183,6 +238,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-05/hr2528.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -192,9 +248,11 @@
       "number": "8883",
       "name": "Protecting Seniors and Stopping Fraudsters Act",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Ordered to be Reported in the Nature of a Substitute by the Yeas and Nays: 27 - 16.",
       "latest_action_date": "2026-05-21",
+      "read_on": "2026-12-15",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/8883",
       "estimate": {
         "published": "2026-12-14",
@@ -209,6 +267,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-12/hr8883.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -218,9 +277,11 @@
       "number": "564",
       "name": "Zuni Indian Tribe Water Rights Settlement Act of 2025",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 429.",
       "latest_action_date": "2026-06-04",
+      "read_on": "2026-06-19",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/564",
       "estimate": {
         "published": "2026-04-01",
@@ -235,6 +296,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-04/s564.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -244,9 +306,11 @@
       "number": "5343",
       "name": "Ensuring Patient Access to Critical Breakthrough Products Act",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Ordered to be Reported in the Nature of a Substitute (Amended) by the Yeas and Nays: 37 - 3.",
       "latest_action_date": "2025-09-17",
+      "read_on": "2026-12-02",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/5343",
       "estimate": {
         "published": "2025-11-19",
@@ -261,6 +325,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-11/hr5343.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -270,9 +335,11 @@
       "number": "1582",
       "name": "GENIUS Act",
       "status": "enacted",
+      "reached": null,
       "law": "119-27",
       "latest_action": "Became Public Law No: 119-27.",
       "latest_action_date": "2025-07-18",
+      "read_on": "2026-07-30",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1582",
       "estimate": {
         "published": "2025-07-11",
@@ -287,6 +354,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-07/s1582.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -296,9 +364,11 @@
       "number": "5346",
       "name": "Fair and Accountable IRS Reviews Act",
       "status": "passed_house",
+      "reached": null,
       "law": null,
       "latest_action": "Received in the Senate and Read twice and referred to the Committee on Finance.",
       "latest_action_date": "2025-12-02",
+      "read_on": "2026-12-25",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/5346",
       "estimate": {
         "published": "2025-11-19",
@@ -313,6 +383,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-11/hr5346.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -322,9 +393,11 @@
       "number": "1533",
       "name": "Permanent use of contract physicians for veterans' disability examinations",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Committee on Veterans' Affairs. Ordered to be reported with an amendment in the nature of a substitute favorably.",
       "latest_action_date": "2025-07-30",
+      "read_on": "2026-10-30",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1533",
       "estimate": {
         "published": "2025-10-07",
@@ -339,6 +412,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-10/s1533.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": "The June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one.",
       "note_url": "https://www.veterans.senate.gov/services/files/A22903FD-E9CC-4FAA-9F60-BFE4EAAF8DC4"
     },
@@ -348,9 +422,11 @@
       "number": "2701",
       "name": "Fallen Servicemembers Religious Heritage Restoration Act",
       "status": "passed_house",
+      "reached": null,
       "law": null,
       "latest_action": "Read twice. Placed on Senate Legislative Calendar under General Orders. Calendar No. 292.",
       "latest_action_date": "2025-12-09",
+      "read_on": "2026-07-09",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/2701",
       "estimate": {
         "published": "2025-08-08",
@@ -365,6 +441,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-08/hr2701.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": "The June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one.",
       "note_url": "https://www.veterans.senate.gov/services/files/A22903FD-E9CC-4FAA-9F60-BFE4EAAF8DC4"
     },
@@ -374,9 +451,11 @@
       "number": "1657",
       "name": "Review Every Veteran's Claim Act of 2025",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Committee on Veterans' Affairs. Ordered to be reported without amendment favorably.",
       "latest_action_date": "2026-03-18",
+      "read_on": "2026-07-09",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1657",
       "estimate": {
         "published": "2026-03-27",
@@ -391,6 +470,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-03/s1657.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": "The June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one.",
       "note_url": "https://www.veterans.senate.gov/services/files/A22903FD-E9CC-4FAA-9F60-BFE4EAAF8DC4"
     },
@@ -400,9 +480,11 @@
       "number": "3119",
       "name": "Fisher House Availability Act of 2025",
       "status": "reported",
+      "reached": null,
       "law": null,
       "latest_action": "Committee on Veterans' Affairs. Ordered to be reported without amendment favorably.",
       "latest_action_date": "2026-03-18",
+      "read_on": "2026-06-03",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3119",
       "estimate": {
         "published": "2026-03-30",
@@ -417,8 +499,38 @@
         "document_url": "https://www.cbo.gov/system/files/2026-03/s3119.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": "The June 2026 text of H.R. 9237, the package of veterans' bills that Congress passed on December 16, 2026, included a version of this one.",
       "note_url": "https://www.veterans.senate.gov/services/files/A22903FD-E9CC-4FAA-9F60-BFE4EAAF8DC4"
+    },
+    {
+      "id": "hr-11321-119",
+      "type": "hr",
+      "number": "11321",
+      "name": "Health Care Extenders and Improvement Act",
+      "status": null,
+      "reached": null,
+      "law": null,
+      "latest_action": null,
+      "latest_action_date": null,
+      "read_on": null,
+      "url": "https://www.congress.gov/bill/119th-congress/house-bill/11321",
+      "estimate": {
+        "published": "2026-12-15",
+        "version": "As passed by the House of Representatives on December 14, 2026",
+        "first_year": 2027,
+        "last_year": 2036,
+        "direct_spending_millions": 155.0,
+        "revenues_millions": 155.0,
+        "deficit_millions": 0.0,
+        "later_appropriations_millions": null,
+        "url": "https://www.cbo.gov/system/files/2026-12/Health_Care_Extenders_and_Improvement_Act.pdf",
+        "document_url": "https://www.cbo.gov/system/files/2026-12/Health_Care_Extenders_and_Improvement_Act.pdf",
+        "read_on": "2026-12-26"
+      },
+      "newer_estimate": null,
+      "note": null,
+      "note_url": null
     },
     {
       "id": "hr-3633-119",
@@ -426,9 +538,11 @@
       "number": "3633",
       "name": "Digital Asset Market Clarity Act",
       "status": "passed_house",
+      "reached": null,
       "law": null,
       "latest_action": "Motion by Senator Tillis to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 234) entered in Senate.",
       "latest_action_date": "2026-09-15",
+      "read_on": "2026-09-18",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/3633",
       "estimate": {
         "published": "2025-07-10",
@@ -443,6 +557,7 @@
         "document_url": "https://www.cbo.gov/system/files/2025-07/hr3633.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -452,9 +567,11 @@
       "number": "6644",
       "name": "21st Century ROAD to Housing Act",
       "status": "enacted",
+      "reached": null,
       "law": "119-101",
       "latest_action": "Became Public Law No: 119-101.",
       "latest_action_date": "2026-07-11",
+      "read_on": "2026-12-20",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/6644",
       "estimate": {
         "published": "2026-07-14",
@@ -469,6 +586,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-07/hr6644.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": null,
       "note_url": null
     },
@@ -478,9 +596,11 @@
       "number": "7567",
       "name": "Farm, Food, and National Security Act of 2026",
       "status": "passed_house",
+      "reached": null,
       "law": null,
       "latest_action": "Received in the Senate.",
       "latest_action_date": "2026-05-19",
+      "read_on": "2026-12-25",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/7567",
       "estimate": {
         "published": "2026-04-24",
@@ -495,6 +615,7 @@
         "document_url": "https://www.cbo.gov/system/files/2026-04/hr7567-FB.pdf",
         "read_on": "2026-12-26"
       },
+      "newer_estimate": null,
       "note": "The final farm bill is H.R. 11270, which became law on December 23, 2026. I found no CBO estimate of it.",
       "note_url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/"
     }

@@ -261,7 +261,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "page does not say why.",
         "The calculator treats American companies as one, so one company's unused "
         "foreign tax credits can cover another's tax. Working the tax out for "
-        "each country separately, as the Biden budgets and the bill in Congress "
+        "each country separately, as the Biden budgets and a 2025 bill (H.R. 995) "
         "would, raises about $422 billion over the same ten years.",
         "It assumes that companies do not move profits in response, because "
         "profits reported at home would then pay about the same tax. It also "

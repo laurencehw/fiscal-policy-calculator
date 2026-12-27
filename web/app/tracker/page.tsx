@@ -3,6 +3,8 @@ import Link from "next/link";
 import { TrackerList } from "@/components/TrackerLists";
 import { trackerIndex } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
+import { longDate } from "@/lib/share";
+import { congressEnd, congressNames } from "@/lib/tracker";
 
 export const metadata: Metadata = pageMeta({
   title: "Bill tracker",
@@ -11,26 +13,26 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function Tracker() {
-  const { rows } = trackerIndex();
+  const { rows, congresses, last_read: lastRead } = trackerIndex();
   return (
     <>
       <header>
         <span className="eyebrow">Bill tracker</span>
         <h1>What CBO says bills would do to the deficit</h1>
         <p className="sentence">
-          These are {rows.length} cost estimates by the Congressional Budget Office (CBO) for bills of the 119th
-          Congress, largest first. I read each amount in CBO&apos;s own document. A positive figure adds to the deficit
-          and a negative one reduces it. The list is not complete, and{" "}
+          These are {rows.length} cost estimates by the Congressional Budget Office (CBO) for bills of the{" "}
+          {congressNames(congresses)}, largest first. I read each amount in CBO&apos;s own document. A positive figure
+          adds to the deficit and a negative one reduces it. The list is not complete, and{" "}
           <a href="https://www.cbo.gov/cost-estimates">CBO&apos;s own list</a> has the rest.
         </p>
         <p className="note">
-          Until December 26, 2026, this page credited CBO with amounts for 147 bills, and most of them belonged to
+          Until 26 December 2026, this page credited CBO with amounts for 147 bills, and most of them belonged to
           other bills. Please don&apos;t use a figure you copied from it before then.{" "}
           <Link href="/changes#corrections">What was wrong</Link>
         </p>
       </header>
 
-      <TrackerList rows={rows} />
+      <TrackerList rows={rows} lastRead={lastRead} />
 
       <section>
         <h2>How to read the list</h2>
@@ -45,10 +47,14 @@ export default function Tracker() {
           beside the effect.
         </p>
         <p>
-          The status is a bill&apos;s last step in my copy of congress.gov&apos;s records, and the copy can miss one. A
-          bill&apos;s number links to the current record. What a bill would do can also pass inside another bill, and a
-          note says so where I know of it. The 119th Congress ends on January 3, 2027, and a bill that has not passed
-          both chambers by then lapses.
+          The status is a bill&apos;s last step in its record on congress.gov, which this site reads every night.
+          {lastRead ? ` The last reading was on ${longDate(lastRead)}, and a row with an older one gives its date.` : ""}{" "}
+          A bill&apos;s number links to the record itself. What a bill would do can also pass inside another bill, and a
+          note says so where I know of it.
+        </p>
+        <p>
+          A bill lapses when its Congress ends, unless it is law by then or both chambers have passed it and the
+          President still signs it. A lapsed bill has to be introduced again. {congresses.map(congressEnd).join(" ")}
         </p>
         <p>
           I do not publish automated readings of the bills CBO has not scored, because a bill summary rarely holds the

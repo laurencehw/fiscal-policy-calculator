@@ -170,7 +170,7 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "The 2022 law gave the IRS $79.4 billion. Four later laws took back "
         "$53.5 billion, including $41.8 billion meant for enforcement. On March "
         "31, 2026, the IRS had $85 million of enforcement money left to spend. "
-        "A bill in the Senate would give the IRS $83.7 billion again, and "
+        "A 2026 Senate bill would give the IRS $83.7 billion again, and "
         "Restore IRS Funding scores it.",
         TIGTA_2026,
         TIGTA_2026_URL,
