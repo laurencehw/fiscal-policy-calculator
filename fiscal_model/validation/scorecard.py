@@ -4,8 +4,8 @@ Consolidated revenue-level validation scorecard.
 Aggregates every category of validation runner (specialized TCJA, corporate,
 credits, estate, payroll, AMT, PTC, capital gains, tax expenditures, the five
 sectoral modules, plus the generic fallback) into one scorecard with summary
-statistics. Powers the ``/validation/scorecard`` API endpoint and the
-Streamlit Validation tab.
+statistics. Powers the ``/validation/scorecard`` API endpoint, whose exported
+answer the website's Audit page and the Streamlit Validation tab show.
 
 Each entry also carries a ``provenance`` label (:mod:`.provenance`) recording
 what kind of source the *target* came from — a table row, a rounded summary,
@@ -18,8 +18,9 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from functools import cache, lru_cache
+from typing import Any
 
 from ..edition import edition_label
 from .benchmark_sources import BenchmarkSource, source_for
@@ -663,6 +664,16 @@ def _summarize(rows: Mapping[str, Sequence[ScorecardEntry]]) -> ScorecardSummary
         retired_target_entries=sum(1 for e in entries if e.target_retired),
         entries=entries,
     )
+
+
+def scorecard_from_rows(rows: Iterable[Mapping[str, Any]]) -> ScorecardSummary:
+    """The scorecard of rows that were written out, as in ``site_data/validation/scorecard.json``."""
+    names = [field.name for field in fields(ScorecardEntry)]
+    by_category: dict[str, list[ScorecardEntry]] = {}
+    for row in rows:
+        entry = ScorecardEntry(**{name: row[name] for name in names})
+        by_category.setdefault(entry.category, []).append(entry)
+    return _summarize(by_category)
 
 
 def scorecard_to_dict(summary: ScorecardSummary) -> dict:
