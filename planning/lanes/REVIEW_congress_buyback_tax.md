@@ -237,3 +237,49 @@ estimates with the calculator's figure on the years of each.
 
 What I expected in section 6, a gap of 10% to 40% with the calculator below, was wrong in size
 and in direction.
+
+## 11. Outcome (December 27, 2026)
+
+The page `stock-buyback-tax-4pct`, its comparison `jct2024_buyback_tax_4pct`, the section in the methods
+document and the one on the Methods page are built. The score is the first one, −$144.7 billion over
+FY2026–2035, and −$163.3 billion with economic feedback. The method of section 3 did not change after
+the outside estimates were opened.
+
+**Against what was expected.** The page's own figures are all inside the ranges of section 5 or within
+a billion dollars of the amounts by hand. The comparison is not. I had expected the calculator to come
+out 10% to 40% below the published figure, and it is 115.6% above it. Apart from the withdrawn ones, no
+comparison has a larger gap.
+
+**What section 10 promised and the page does not have.** The page was to show all five estimates with
+the calculator's figure on the years of each. It names all five in its limits, with the calculator's
+$170 billion on the terms of the four for the 2025 budget. A table of outside estimates comes from the
+repository's one ledger, where a new figure stays off the site until the owner has checked it. The
+five are in it and wait for that.
+
+**Two slips above.** Section 9 says that the budget's second part extends the tax to purchases by a
+company's foreign subsidiaries. The Treasury's text is about foreign companies: when a foreign
+subsidiary of their American business buys their shares, that would be taxed as well. And section 8 has
+130.5 for a response of 10% a point. The amount is 130.49, so the page says $130 billion. Its first draft
+had $131 billion, and the new test of the page's figures found it.
+
+**What the published figures imply.** In August 2022 the Joint Committee expected the 1% tax to bring
+$8.6 billion a year over fiscal 2025 to 2031
+([JCX-18-22](https://www.sikich.com/wp-content/uploads/2022/08/Inflation-Reduction-Act-Reformulated-Build-Back-Better-JCT-Summary-of-Estimated-Revenue-Impact-of-Bill.pdf)).
+Its figure for three more points is $7.9 billion a year. With this method that takes 54% fewer buybacks
+at 4% than at 1%, where the calculator has 21%. Penn Wharton's $129 billion takes 36% fewer, and the
+Treasury's $166 billion 22%. Fewer buybacks to begin with would do the same. None of the documents
+says what it assumes, so the page and the draft note say that and no more.
+
+**The averages.** The one row takes the real-policy checks from 25.4% over 61 to 26.8% over 62. Its note
+on the gap is a draft until the owner merges the pull request that quotes it. No score of another page
+moved.
+
+**Left for later.**
+
+- What companies do now that the tax has been in force for four years. The study is from 2024, and the
+  receipts for that year were below what the Joint Committee had expected.
+- Whether CBO's $8.5 billion for fiscal 2025 holds one year of payments or two. If it holds two, the
+  calculator's figure in the comparison is about 7 too high.
+- The shares given to top executives and highly paid employees, for which I found no figure.
+- Who pays. It needs a published split by income.
+- If the Joint Committee scores S. 4796, that score belongs on this page.
