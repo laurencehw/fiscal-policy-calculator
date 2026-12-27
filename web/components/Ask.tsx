@@ -4,12 +4,12 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { QUESTION_MAX, finalAnswer, parseAnswer, readFrames, trimHistory, unescapeDollars, type Inline, type Turn } from "@/lib/ask";
 
 const STARTERS = [
-  "What does CBO project for the 10-year deficit, and what's driving it?",
-  "How does the TCJA full extension affect each income decile?",
-  "Compare PWBM and CBO on a corporate-rate increase.",
+  "What deficit does CBO project over ten years, and what is driving it?",
+  "How does extending the 2017 tax law in full affect each income group?",
+  "Compare Penn Wharton and CBO on a corporate rate increase.",
   "Explain dynamic scoring as this calculator applies it.",
-  "When is the Social Security trust fund projected to be depleted?",
-  "Score a 25% corporate rate and tell me what it costs.",
+  "When is the Social Security trust fund projected to run out?",
+  "Score a 25% corporate tax rate. How much would it raise?",
 ];
 
 type Status = { status: "idle" } | { status: "asking" } | { status: "error"; message: string };

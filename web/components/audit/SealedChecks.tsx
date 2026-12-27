@@ -19,11 +19,12 @@ export function SealedChecks({
     <>
       <h2 id="sealed">{FIGURE_TIERS.sealed.name}, including a tax cut</h2>
       <p>
-        I studied the option checks above while fixing the model, so they are a practice set, not a blind test.
-        None of them is a tax cut. On {longDate(s.lock_date)} I locked a second, smaller set of published scores that
-        the model had never been run against. I entered them before scoring and never used them to fix the model. Any
-        row I use for a fix leaves the set. They are Tax Foundation&apos;s <em>Options 3.0</em> rate options, scored on
-        fiscal 2027-2036 against Tax Foundation&apos;s calendar 2027-2036. I never pool them with the rows above.
+        I studied the option checks above while fixing the model, so they are a practice set and not a blind test, and
+        none of them is a tax cut. On {longDate(s.lock_date)} I therefore locked a second, smaller set of published
+        scores that the model had never been run against. They are rate options from Tax Foundation&apos;s{" "}
+        <em>Options 3.0</em>, which I score on fiscal 2027-2036 against its calendar 2027-2036. I entered them before
+        scoring and never use them to fix the model, and a row that I do use for a fix leaves the set. I never average
+        them with the rows above.
         {s.mean_abs_error !== null ? ` The average gap over the ${s.scored} rows is ${s.mean_abs_error}%.` : ""}
       </p>
       <div className="tablescroll">
@@ -64,23 +65,23 @@ export function SealedChecks({
         </table>
       </div>
       <p>
-        These rows show two lessons. I have not fixed either one, because I never use a blind test to fix the model.
+        These rows teach two lessons. I have not acted on either one, because I never use a blind test to fix the model.
       </p>
       <ul>
         <li>
           <b>The top-rate cut is understated by more than half.</b> Even with no behavioral response, the
-          calculator&apos;s base of ordinary income above the top bracket yields a little over half what Tax Foundation
-          finds for each point of rate. The gap comes from the base, not the behavioral offset. Tax Foundation&apos;s
-          microsimulation folds the 37% bracket into the 35% bracket and captures interactions with the pass-through
-          deduction and the AMT that this calculator omits. The rise to 50% on the same bracket lands within 7%.
-          Read the calculator&apos;s rate cuts with more caution than its rate rises.
+          calculator&apos;s base of ordinary income above the top bracket yields a little over half of what Tax
+          Foundation finds for each point of rate, so the gap comes from the base and not from the behavioral response.
+          Tax Foundation&apos;s microsimulation folds the 37% bracket into the 35% bracket and captures interactions with
+          the pass-through deduction and the AMT, which this calculator leaves out. The rise to 50% on the same bracket
+          lands within 7%. Read the calculator&apos;s rate cuts with more caution than its rate rises.
         </li>
         <li>
-          <b>A large capital gains rise is close to zero here.</b> The calculator uses Dowd, McClelland and
-          Muthitacharoen&apos;s realization elasticity of 0.72, which puts the revenue-maximizing combined rate near
-          31%. Taking the top rate from 23.8% to 33.8% therefore raises almost nothing once people defer sales. Tax
-          Foundation, closer to Agersnap and Zidar&apos;s lower estimates, finds {money(-362.5)}. That is a
-          disagreement about one parameter in the literature, not a coding error. On{" "}
+          <b>A large rise in the capital gains rate brings in close to nothing here.</b> The calculator uses Dowd,
+          McClelland and Muthitacharoen&apos;s realization elasticity of 0.72, which puts the revenue-maximizing combined
+          rate near 31%. Taking the top rate from 23.8% to 33.8% therefore raises almost nothing once people defer sales.
+          Tax Foundation, closer to Agersnap and Zidar&apos;s lower estimates, finds {money(-362.5)}. The gap comes from a
+          parameter that the literature disagrees about and not from a coding error. On{" "}
           <Link href="/tailor?type=capital_gains&rate=10&who=top500k&cge=0.3&run=1">Tailor</Link> you can choose the
           elasticity yourself and see how far the answer moves.
         </li>
@@ -88,14 +89,14 @@ export function SealedChecks({
       {battery.retired.length ? (
         <p className="note">
           {battery.retired.length === 1 ? "One row has" : `${battery.retired.length} rows have`} left the set because
-          I used {battery.retired.length === 1 ? "it" : "them"} in a later fix:{" "}
+          I used {battery.retired.length === 1 ? "it" : "them"} in a later fix. {battery.retired.length === 1 ? "It is" : "They are"}{" "}
           {battery.retired
             .map(
               (r) =>
                 `${r.name.replace(/^Tax Foundation /, "")} (published ${money(r.published_10yr_billions)}${r.model_10yr_billions !== undefined ? `, calculator ${money(r.model_10yr_billions)}` : ""})`,
             )
             .join("; ")}
-          . {battery.retired.length === 1 ? "Its result is" : "Their results are"} still shown for the record.
+          , shown here for the record.
         </p>
       ) : null}
     </>

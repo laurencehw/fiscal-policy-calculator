@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "What changed",
-  description: "Scores that moved in the last thirty days of nightly exports, and every correction to the site.",
+  description: "Every correction to the site, and the scores that moved in the last thirty days.",
   path: "/changes",
 });
 
@@ -31,26 +31,27 @@ export default function ChangesPage() {
     <div className="work">
       <header>
         <span className="eyebrow">What changed</span>
-        <h1>Scores and data that moved</h1>
+        <h1>Corrections, and scores that moved</h1>
         <p className="sentence">
-          Each night I score every proposal again. This page lists what moved in the last{" "}
-          {CHANGES_DAYS} days, newest first. It includes any proposal whose score (conventional or with macroeconomic
-          feedback) moved by more than {threshold}, any bill added to the Bill tracker, and any new baseline.
+          The calculator scores every proposal again each night. This page lists every correction to the site, and
+          then what moved in the last {CHANGES_DAYS} days, newest first: any proposal whose score (conventional or with
+          economic feedback) moved by more than {threshold}, any bill added to the Bill tracker, and any new baseline.
         </p>
         <p className="note">
-          A score change means the calculator&apos;s own figure moved. A data refresh means a new baseline, or a bill
-          added to the tracker.
+          &ldquo;{CATEGORY_LABEL.score}&rdquo; means that the calculator&apos;s own figure moved.{" "}
+          &ldquo;{CATEGORY_LABEL.data}&rdquo; means a new baseline, or a bill added to the tracker.
           {scoresDate ? ` The scores were last recomputed on ${longDate(scoresDate)}.` : ""}
         </p>
       </header>
 
       <section id="corrections" className="changes" aria-labelledby="corrections-head">
-        <h2 id="corrections-head">Corrections and errata</h2>
+        <h2 id="corrections-head">Corrections</h2>
         <p className="note">
-          I do not rewrite a frozen snapshot. When I find a bug in the model, a transcription error in a published
-          score, or a wrong caveat on a page, I fix it in a new commit. The export writes a new snapshot, and I log the
-          error here with the snapshots before and after where recorded. Routine baseline and parameter updates appear
-          in the 30-day list below. Mistakes stay on this record.
+          When I find a bug in the model, a published score that I copied wrongly, or a wrong caveat on a page, I fix it
+          and log it here, and it stays on this record. I never rewrite a{" "}
+          <Link href="/data">snapshot</Link>, which is a dated copy of the site&apos;s figures. The fix goes into a new
+          one, and the entry names the snapshots before and after it where they were recorded. Routine updates to the
+          baseline and to parameters appear in the 30-day list below.
         </p>
         {corrections.length ? (
           <ul className="marked changelist">

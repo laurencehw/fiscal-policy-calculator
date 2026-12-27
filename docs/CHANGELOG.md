@@ -109,6 +109,15 @@ Plan and outcome: [`planning/lanes/REVIEW_crs_cross_check.md`](../planning/lanes
 - **What came out.** Before responses, the calculator is within 7% of both models on the 39.6% top rate, on 2 points off every ordinary rate and on a $10,000 SALT cap. Without the Social Security cap it is 2.8% above Tax-Calculator before the offset and 15.8% below Tax-Simulator after it.
 - **Both misses are on a lower capital gains rate**, where the two models are 80% apart from each other. The calculator's response takes back 79% of the cost, which leaves $45.0B against Tax-Simulator's $220.2B. Six of the eight new gaps are inside the ranges written down before.
 
+## 2026-12-27 — Shorter, clearer and more consistent wording on the site
+
+No score, comparison or average moves, and no caveat is lost. The work is in five pull requests: #431, #433, #436, #437 and the one with this entry.
+
+- **One name for one thing.** On a proposal's page the money that comes back through the economy had four names. It is now "revenue feedback", and the view that counts it is "with economic feedback". An entry on Explore is a "proposal", where some pages said "preset", and scores cover "years", where many sentences said "window". The list is in [`STYLE_SHEET.md`](STYLE_SHEET.md).
+- **Less repetition.** Audit gave the real-policy averages twice, Build said three times which total leads, and the "How to read this page" boxes on three model pages repeated the introduction above them. Those boxes now explain the figures.
+- **Sentences that were wrong.** Tailor said its capital gains elasticity measures the timing of sales, and it sets the lasting response. Methods gave the revenue lost in its example of the 28% corporate rate without the interest saved, so the figures did not add up. Audit said that blind tests are never averaged, below a card with their average. Several notes said "left" and "right", which is wrong on a phone.
+- **What did not change.** The notes on gaps, the glossary, the parameters and the names of the proposals come from the exported data and read as before.
+
 ## 2026-12-27 — A short instruction file, one roadmap, and accuracy figures that a script writes
 
 No score, comparison or average moves.

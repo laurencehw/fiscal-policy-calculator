@@ -65,7 +65,7 @@ test("blind-test labels drop the publisher prefix and read percent as %", () => 
   assert.equal(blindTestLabel("Plain name"), "Plain name");
 });
 
-test("the tuned line and history name the stress test without technical words", () => {
+test("the tuned line names the stress test, and neither it nor the history uses technical words", () => {
   const ev = evidence();
   const line = tunedLine(ev);
   assert.match(line, /is not a test/);
@@ -106,7 +106,7 @@ test("gap kinds are counted by row, never by cause code, with withdrawn targets 
   assert.deepEqual(counts, { explained: 4, calculator_limit: 1, scoring_rules: 2, economics: 1, data: 1, mixed: 1, withdrawn: 1 });
   assert.equal(
     gapKindSentence(counts),
-    "Across the 4 explained misses, 1 involve a calculator limit, 2 a difference in scoring rules, 1 a disputed economic response and 1 different data (1 involve more than one).",
+    "Of the 4 gaps with a note, 1 involve a calculator limit, 2 a difference in scoring rules, 1 a disputed economic response and 1 different data (1 involve more than one).",
   );
   assert.equal(gapKindSentence(gapKindCounts(null)), "");
 });

@@ -15,9 +15,25 @@ Rules for reader-facing copy on the site and in exported strings.
 - Do not use em-dashes. Use commas, parentheses, colons, or a second sentence instead.
 - Do not use marketing words, hype, or unsupported accuracy claims (no "confidence interval", "p-value", "CBO-verified", "official accuracy", or "certified").
 
+## Words
+
+One name for one thing, on every page.
+
+- **Proposal**: an entry on Explore. "Preset" is the word in the code and the API.
+- **Years**: what a score covers, as in "published for FY2025-2034". Not "window".
+- **With economic feedback**: the view that counts what a policy does to the size of the economy. **Revenue feedback** is the tax that this adds or takes away. Say beside either that the calculator has a supply side for corporate rates only.
+- **Behavioral response**: what people and firms change when a tax changes. Not "offset".
+- **Gap**: the distance between a figure here and a published one. An "error" is a mistake on the site.
+- **Tuned**: a number set from an existing figure for the policy. Not "fitted" or "calibrated".
+- **Research groups**: the organizations outside government that publish scores. Not "think tanks".
+- **Snapshot**: a dated copy of the site's figures.
+- "My assumption" marks a number that has no source, and "I found no score of this" says that a search came up empty.
+- Say "first" and "second" or "above" and "below" on a page, because columns that stand side by side on a computer are stacked on a phone.
+- A "How to read this page" box explains the figures in up to three bullets. It does not repeat the introduction.
+
 ## Signs and units
 
-- Report fiscal totals in signed billions of nominal dollars (or trillions where abbreviated) using the deficit convention: positive adds to the deficit, negative reduces the deficit.
+- Report fiscal totals in signed billions of nominal dollars (or trillions where abbreviated) using the deficit convention: positive adds to the deficit, negative reduces the deficit. A page says it as "Positive figures add to the deficit, and negative ones reduce it."
 - State the sign in plain words alongside headline figures: "adds to the deficit" or "reduces the deficit" (or "leaves the deficit unchanged").
 - Where a table mixes revenue and deficit columns, mark the sign convention directly in grouped column headers.
 - Write percentage points as "pp" (for example, rate changes and unemployment changes).

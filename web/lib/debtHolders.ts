@@ -32,7 +32,7 @@ export const OTHER_HOLDERS_RESIDUAL_LABEL =
   "Other holders (public debt less the Federal Reserve and foreign holdings)";
 
 export const RESIDUAL_METHOD_NOTE =
-  "Column 1 defines other holders as the residual of debt held by the public minus Federal Reserve and foreign holdings, because the separate private-investor series comes from a different compilation and does not sum to debt held by the public.";
+  "Other holders are what is left of the debt held by the public after the Federal Reserve's and foreign holdings. I don't use the separate series on private investors, because it is compiled differently and does not add up to the debt held by the public.";
 
 const MONTH_NAMES = [
   "January",
@@ -416,10 +416,10 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
   const billsShareOfMarketable = (mkt.bills / mktDenom) * 100;
 
   const introSentences: [string, string] = [
-    "Federal debt is a stock measured on a single date, split first between intragovernmental holdings (mostly trust fund balances) and debt held by the public.",
+    "Federal debt is what the government owes on a given date. Part of it is owed to the government's own accounts, mostly trust funds (intragovernmental holdings), and the public holds the rest.",
     sameDate && nonmarketable
-      ? `Both columns show ${maturityDateLabel} on one dollar scale. The left column splits gross debt by who holds it; the right column splits the same ${formatDebtStockDollars(tot.held_by_public)} of debt held by the public by type of security, marketable plus nonmarketable.`
-      : `These two columns use one dollar scale so their heights compare directly, though they come from different sources and dates: quarterly holder series at the end of ${holders.quarter} on the left, and Treasury's monthly marketable debt report on ${maturityDateLabel} on the right.`,
+      ? `Both bars show ${maturityDateLabel} on one dollar scale. The first splits the gross debt by who holds it, and the second splits the ${formatDebtStockDollars(tot.held_by_public)} held by the public by type of security.`
+      : `The two bars use one dollar scale, so their lengths can be compared, but they come from different sources and dates. The first uses quarterly series for the end of ${holders.quarter}, and the second uses Treasury's monthly report on marketable debt for ${maturityDateLabel}.`,
   ];
 
   const holderDatePhrase = onDate ? `On ${holdersDateLabel}` : `At the end of ${holders.quarter}`;
@@ -429,8 +429,8 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
   ];
 
   const mspdContextNote = nonmarketable
-    ? `Column 2 splits debt held by the public on ${maturityDateLabel} into marketable securities (${formatDebtStockDollars(mkt.total)}, by type) and nonmarketable securities such as savings bonds (${formatDebtStockDollars(nonmarketable.value)}); together they are the ${formatDebtStockDollars(tot.held_by_public)} held by the public in Treasury's Monthly Statement of the Public Debt, which put total public debt outstanding at ${formatDebtStockDollars(tot.total)} (${formatDebtStockDollars(tot.intragovernmental)} intragovernmental).`
-    : `Column 2 covers marketable Treasury securities held by the public; on ${maturityDateLabel}, total public debt outstanding in Treasury's Monthly Statement of the Public Debt was ${formatDebtStockDollars(tot.total)} (${formatDebtStockDollars(tot.held_by_public)} held by the public, including nonmarketable securities, and ${formatDebtStockDollars(tot.intragovernmental)} intragovernmental).`;
+    ? `Treasury's Monthly Statement of the Public Debt puts total public debt outstanding at ${formatDebtStockDollars(tot.total)} on ${maturityDateLabel}, of which ${formatDebtStockDollars(tot.intragovernmental)} is intragovernmental. The ${formatDebtStockDollars(tot.held_by_public)} held by the public is made up of ${formatDebtStockDollars(mkt.total)} of marketable securities, which the second bar shows by type, and ${formatDebtStockDollars(nonmarketable.value)} of nonmarketable securities such as savings bonds.`
+    : `The second bar covers only marketable Treasury securities held by the public. Treasury's Monthly Statement of the Public Debt puts total public debt outstanding at ${formatDebtStockDollars(tot.total)} on ${maturityDateLabel}, of which ${formatDebtStockDollars(tot.held_by_public)} is held by the public, including nonmarketable securities, and ${formatDebtStockDollars(tot.intragovernmental)} is intragovernmental.`;
 
   let holderDefinitionNote: string | null = null;
   if (onDate) {
@@ -440,7 +440,7 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
       checks.length > 1
         ? `${checks.slice(0, -1).map((c) => c.quarter).join(", ")} and ${checks[checks.length - 1].quarter}`
         : checks[0]?.quarter ?? "";
-    holderDefinitionNote = `Column 1 is dated ${holdersDateLabel}. Gross, public and intragovernmental debt come from Treasury's Monthly Statement of the Public Debt. The Federal Reserve figure is the face value of Treasury securities it held outright that Wednesday (weekly H.4.1 release, FRED series TREAST). Foreign holdings are Treasury International Capital (TIC) estimates for the end of ${formatIsoDate(onDate.record_date).replace(/ \d+,/, "")}, covering marketable and nonmarketable securities and compiled mainly from U.S. custodians, so they may not attribute holdings to their actual owners. For ${quarterList}, TIC's quarter-end totals are within ${formatDebtStockDollars(Math.round(maxGap * 10) / 10, { trillions: false })} of FRED's quarterly foreign series (FDHBFIN). The quarterly table under Show the numbers uses FRED's quarterly series, whose Federal Reserve figure is compiled differently and runs higher than the H.4.1 face value, so its rows are not directly comparable with column 1.`;
+    holderDefinitionNote = `In the first bar, the gross, public and intragovernmental debt come from Treasury's Monthly Statement of the Public Debt. The Federal Reserve figure is the face value of the Treasury securities it held outright that Wednesday (weekly H.4.1 release, FRED series TREAST). Foreign holdings are Treasury International Capital (TIC) estimates for the end of ${formatIsoDate(onDate.record_date).replace(/ \d+,/, "")}. They cover marketable and nonmarketable securities and come mainly from U.S. custodians, so they may not name the actual owners. For ${quarterList}, TIC's quarter-end totals are within ${formatDebtStockDollars(Math.round(maxGap * 10) / 10, { trillions: false })} of FRED's quarterly foreign series (FDHBFIN). The quarterly table under Show the numbers uses FRED's quarterly series. Its Federal Reserve figure is compiled differently and runs higher than the H.4.1 face value, so its rows cannot be compared directly with the first bar.`;
   }
 
   const treasuryDateClause =
@@ -461,9 +461,9 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
 
   const col1DateText = onDate ? `on ${holdersDateLabel}` : `at the end of ${holders.quarter}`;
   const col2Text = nonmarketable
-    ? `Right column, debt held by the public by type of security on ${maturityDateLabel}: ${formatDebtStockDollars(col2Total)} total, of which marketable securities ${formatDebtStockDollars(mkt.total)} at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)} (${mktDetails}) and nonmarketable securities ${nonmarketable.formatted}.`
-    : `Right column, marketable debt held by the public by security type on ${maturityDateLabel}: ${formatDebtStockDollars(mkt.total)} total at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)}, consisting of ${mktDetails}.`;
-  const ariaLabel = `Two grounded stock columns on one dollar scale. Left column, gross federal debt by holder ${col1DateText}: ${formatDebtStockDollars(col1.gross)} total, consisting of ${formatDebtStockDollars(col1.intragovernmental)} intragovernmental and ${formatDebtStockDollars(col1.held_by_public)} held by the public (Federal Reserve ${formatDebtStockDollars(col1.federal_reserve)}, foreign and international ${formatDebtStockDollars(col1.foreign)}, and ${OTHER_HOLDERS_RESIDUAL_LABEL.toLowerCase()} ${formatDebtStockDollars(col1.other_domestic_residual)}). ${col2Text}`;
+    ? `Second bar, debt held by the public by type of security on ${maturityDateLabel}: ${formatDebtStockDollars(col2Total)} total, of which marketable securities ${formatDebtStockDollars(mkt.total)} at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)} (${mktDetails}) and nonmarketable securities ${nonmarketable.formatted}.`
+    : `Second bar, marketable debt held by the public by security type on ${maturityDateLabel}: ${formatDebtStockDollars(mkt.total)} total at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)}, consisting of ${mktDetails}.`;
+  const ariaLabel = `Two bars on one dollar scale. First bar, gross federal debt by holder ${col1DateText}: ${formatDebtStockDollars(col1.gross)} total, consisting of ${formatDebtStockDollars(col1.intragovernmental)} intragovernmental and ${formatDebtStockDollars(col1.held_by_public)} held by the public (Federal Reserve ${formatDebtStockDollars(col1.federal_reserve)}, foreign and international ${formatDebtStockDollars(col1.foreign)}, and ${OTHER_HOLDERS_RESIDUAL_LABEL.replace(/^Other/, "other")} ${formatDebtStockDollars(col1.other_domestic_residual)}). ${col2Text}`;
 
   return {
     sameDate,

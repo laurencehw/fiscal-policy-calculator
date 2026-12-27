@@ -78,8 +78,8 @@ test("Budget names the measured SALT overlap its standalone paths leave out", ()
   const tenYear = Object.fromEntries(ids.map((id) => [id, preset(id)!.conventional.ten_year_deficit_impact]));
   const names = Object.fromEntries(ids.map((id) => [id, id]));
   const note = budgetOverlapNote(ids, pairs, tenYear, names, money);
-  assert.match(note, /measures a \+\$68\.3B ten-year overlap/);
-  assert.match(note, /combined conventional effect is \+\$825\.7B, not \+\$757\.3B/);
+  assert.match(note, /because of a \+\$68\.3B overlap between /);
+  assert.match(note, /come to \+\$825\.7B over ten years, not \+\$757\.3B/);
   assert.match(note, /not spread across the years/);
   // Build's calculator total agrees with the figure Budget names.
   assert.ok(Math.abs(est(ids).value - 825.7) < 0.06, String(est(ids).value));

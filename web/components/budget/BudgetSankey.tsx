@@ -531,7 +531,7 @@ export function BudgetSankey({
 
   const centerTitle = `Federal budget, FY${model.year}`;
   const centerFlowTag = isActualBasis
-    ? `Per year, FY${model.year} · ${model.basisLabel ?? "Treasury MTS actual"}`
+    ? `Per year, FY${model.year} · ${model.basisLabel ?? "Actual, from Treasury"}`
     : model.projected
       ? `Per year, FY${model.year} · CBO projection`
       : `Per year, FY${model.year}`;
