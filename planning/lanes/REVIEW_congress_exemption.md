@@ -232,3 +232,51 @@ together, in the calculator's figures and in the published ones, and links to Bu
 Nobody is under $80,500 and above $1 million, so the two amounts add up.
 
 What that does to the averages, with both rows in: they join at 3.7% and 47.8%.
+
+## 12. December 27, 2026: three parts of today's law that the first score leaves out
+
+Found while writing the description of the method for the site, after the outside scores of section 10
+were opened. So the run that follows is not blind, and section 9 keeps the first score. Written before
+any of the code below exists.
+
+**What is wrong.** A limit on the tax costs the difference between today's tax and the limited one. Three
+things make today's tax, or what becomes of it, wrong in the model:
+
+1. **Credits that are paid out.** The model lets every credit other than the child credit take the same
+   share of a smaller tax. That is right for a credit that can only lower a tax. The earned income credit
+   and part of the education credit are paid out when no tax is left, so a smaller tax makes the payment
+   larger. The first score is too low by that.
+2. **Tips, overtime and car loans.** The 2025 law lets people deduct them until 2028, and the model does
+   not. The first score is too high in 2026, 2027 and 2028. The page would have said "a little", and it is
+   not little.
+3. **Gifts of people who do not itemize.** From 2026 they may deduct up to $1,000, or $2,000 for a couple.
+   The first score is too high by that as well, in every year.
+
+**The method.**
+
+1. IRS Table 3.3 for 2023, which the repository has, gives for each income class how much of the
+   refundable credits was used against the income tax: $4.7 billion in all, $3.2 billion of it below
+   $100,000. Without the child credit's part, and over the tax that is left after the child credit, that
+   is a share for each class. The cost of a smaller tax is no longer lowered by this share. The table has
+   no filing statuses, so a class has one share, and it stays as in 2023.
+2. Treasury's counts of what people claimed for 2025, in three income bands, are in the repository for the
+   pages on keeping these deductions, with their growth. Within a band the deductions are spread over the
+   returns without an older person in proportion to income, and come off today's taxable income.
+3. The Joint Committee on Taxation expects this deduction to cost $7.791 billion in fiscal 2027
+   ([JCX-35-25](https://americansfortaxfairness.org/wp-content/uploads/x-35-25.pdf), read in a copy), which
+   is mostly the tax of 2026. The model gives everybody who takes the standard deduction gifts of the same
+   share of income, up to the $1,000 or $2,000, and the share is set so that the deduction costs that much
+   in 2026. This is an estimate of a part of today's law, not of the bill. The other new rule on gifts, a
+   floor for people who itemize, stays out: few of them are below the limit's upper end.
+
+**Two checks before the new score.**
+
+- By how much the first two of the 2025 law's deductions and the third lower today's tax in 2026. By the
+  marginal rates of the pages on them it is $17.9 billion.
+- Today's tax before credits against CBO's projection. The model had $2,794 billion in 2026 and CBO has
+  $2,754 billion. From 2029, when the temporary deductions end, the two differed by less than 0.5%.
+
+**What I expect.** $2 billion to $4 billion a year more from the first correction; $11 billion to
+$15 billion a year less from the second, until 2028; $4 billion to $7 billion a year less from the third.
+Over ten years the tax cut falls from $1,505.7 billion to between $1,415 billion and $1,475 billion. The
+gap to Tax Foundation's $1,563.0 billion grows from 3.7% to between 6% and 9%. The surtax does not move.
