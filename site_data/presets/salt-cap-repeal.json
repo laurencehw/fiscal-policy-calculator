@@ -5,10 +5,10 @@
     "policy_description": "End the cap on the state and local tax deduction. Today's law sets it at \\$40,400 for 2026, with less for incomes above \\$505,000, raises it 1% a year through 2029 and returns it to \\$10,000 in 2030. The score is measured against that law. Published estimate: costs \\$916B over 2027-2036 (Tax Foundation, July 2026).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 1175.440825,
-    "static_revenue_effect": -1175.440825,
+    "ten_year_deficit_impact": 1109.496661,
+    "static_revenue_effect": -1109.496661,
     "behavioral_offset": 0.0,
-    "final_static_effect": -1175.440825,
+    "final_static_effect": -1109.496661,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -18,91 +18,91 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -70.38724903,
+        "revenue_effect": -42.23234942,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 70.38724903,
+        "final_effect": 42.23234942,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2027,
-        "revenue_effect": -74.14526513,
+        "revenue_effect": -72.64205869,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 74.14526513,
+        "final_effect": 72.64205869,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2028,
-        "revenue_effect": -76.97539788,
+        "revenue_effect": -75.84334478,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 76.97539788,
+        "final_effect": 75.84334478,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2029,
-        "revenue_effect": -81.1711571,
+        "revenue_effect": -79.49285341,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 81.1711571,
+        "final_effect": 79.49285341,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2030,
-        "revenue_effect": -128.4563247,
+        "revenue_effect": -109.5422576,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 128.4563247,
+        "final_effect": 109.5422576,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2031,
-        "revenue_effect": -133.9295892,
+        "revenue_effect": -131.7402834,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 133.9295892,
+        "final_effect": 131.7402834,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2032,
-        "revenue_effect": -140.8978065,
+        "revenue_effect": -138.1105195,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 140.8978065,
+        "final_effect": 138.1105195,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2033,
-        "revenue_effect": -148.3710939,
+        "revenue_effect": -145.3817789,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 148.3710939,
+        "final_effect": 145.3817789,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2034,
-        "revenue_effect": -156.2465314,
+        "revenue_effect": -153.0963564,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 156.2465314,
+        "final_effect": 153.0963564,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2035,
-        "revenue_effect": -164.8604099,
+        "revenue_effect": -161.4148585,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 164.8604099,
+        "final_effect": 161.4148585,
         "debt_service": null,
         "dynamic_effect": null
       }
@@ -131,16 +131,16 @@
       "own_row_caption": "Unfitted reconstruction, 39.5% from $916B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 1278.680176,
       "own_row_window": "CY2027-2036",
-      "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_window": "CY2027-2036",
       "own_row_scored_baseline": "February 2026",
       "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published estimates of this cap are far apart, and the calculator is above them. Tax Foundation put the cost of ending today's cap at $916B over 2027 to 2036. For those years the calculator gives $1,279B, and I found no explanation for most of the difference.",
-        "On two close relatives of this proposal the calculator is near a published figure. For what today's cap raises over fiscal 2025 to 2034, compared with letting the cap expire, it gives $957B and the Joint Committee on Taxation $946B, though Tax Foundation has $817B. For ending a $10,000 cap that would otherwise be permanent, it gives $1,207B and Penn Wharton $1,169B.",
+        "On two close relatives of this proposal the calculator is near a published figure. For what today's cap raises over fiscal 2025 to 2034, compared with letting the cap expire, it gives $895B and the Joint Committee on Taxation $946B, though Tax Foundation has $817B. For ending a $10,000 cap that would otherwise be permanent, it gives $1,148B and Penn Wharton $1,169B.",
         "After 2029, when the cap falls back to $10,000, the calculator has far fewer people itemizing than CBO expects: 14.8 million in 2030 against 22.6 million. Its cost of today's deduction for fiscal 2031 to 2035 is $114B, and the Treasury has $123B. If other deductions rose as CBO expects, this score would be about 4% larger.",
         "States might raise taxes once people can deduct more of them, and that would make the cost larger. CBO describes this response but gives no size for it, so the score counts none.",
-        "Two simplifications make the score too large. The calculator counts a whole year's change in the fiscal year of the same number, and CBO counts about half of it a year later. That makes this total about 8% larger than on CBO's timing. Two rules on gifts to charity in the July 2025 law are also left out. With them the score would be 1% to 6% lower."
+        "Two rules on gifts to charity in the July 2025 law are left out. With them the score would be 1% to 6% lower."
       ],
       "caption": "No error range: the 2 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -160,106 +160,106 @@
     "policy_description": "End the cap on the state and local tax deduction. Today's law sets it at \\$40,400 for 2026, with less for incomes above \\$505,000, raises it 1% a year through 2029 and returns it to \\$10,000 in 2030. The score is measured against that law. Published estimate: costs \\$916B over 2027-2036 (Tax Foundation, July 2026).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 1175.440825,
-    "static_revenue_effect": -1175.440825,
+    "ten_year_deficit_impact": 1109.496661,
+    "static_revenue_effect": -1109.496661,
     "behavioral_offset": 0.0,
-    "final_static_effect": -1175.440825,
-    "gdp_effect": 1.073677375,
-    "employment_effect": 68.71535203,
-    "revenue_feedback": 75.15741628,
-    "debt_service": 219.2650013,
-    "dynamic_adjusted_impact": 1319.54841,
+    "final_static_effect": -1109.496661,
+    "gdp_effect": 0.9186862415,
+    "employment_effect": 58.79591946,
+    "revenue_feedback": 64.30803691,
+    "debt_service": 200.4579481,
+    "dynamic_adjusted_impact": 1245.646572,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -70.38724903,
+        "revenue_effect": -42.23234942,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 12.1877165,
-        "final_effect": 70.38724903,
-        "debt_service": 2.815489961,
-        "dynamic_effect": 61.01502249
+        "dynamic_feedback": 7.343842401,
+        "final_effect": 42.23234942,
+        "debt_service": 1.689293977,
+        "dynamic_effect": 36.577801
       },
       {
         "year": 2027,
-        "revenue_effect": -74.14526513,
+        "revenue_effect": -72.64205869,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 14.12590173,
-        "final_effect": 74.14526513,
-        "debt_service": 5.781300566,
-        "dynamic_effect": 65.80066396
+        "dynamic_feedback": 11.66151685,
+        "final_effect": 72.64205869,
+        "debt_service": 4.594976324,
+        "dynamic_effect": 65.57551817
       },
       {
         "year": 2028,
-        "revenue_effect": -76.97539788,
+        "revenue_effect": -75.84334478,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 12.30736884,
-        "final_effect": 76.97539788,
-        "debt_service": 8.860316482,
-        "dynamic_effect": 73.52834552
+        "dynamic_feedback": 11.06642525,
+        "final_effect": 75.84334478,
+        "debt_service": 7.628710115,
+        "dynamic_effect": 72.40562965
       },
       {
         "year": 2029,
-        "revenue_effect": -81.1711571,
+        "revenue_effect": -79.49285341,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 9.648200355,
-        "final_effect": 81.1711571,
-        "debt_service": 12.10716277,
-        "dynamic_effect": 83.63011951
+        "dynamic_feedback": 8.994190545,
+        "final_effect": 79.49285341,
+        "debt_service": 10.80842425,
+        "dynamic_effect": 81.30708712
       },
       {
         "year": 2030,
-        "revenue_effect": -128.4563247,
+        "revenue_effect": -109.5422576,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 8.36184439,
-        "final_effect": 128.4563247,
-        "debt_service": 17.24541575,
-        "dynamic_effect": 137.339896
+        "dynamic_feedback": 7.536600443,
+        "final_effect": 109.5422576,
+        "debt_service": 15.19011456,
+        "dynamic_effect": 117.1957718
       },
       {
         "year": 2031,
-        "revenue_effect": -133.9295892,
+        "revenue_effect": -131.7402834,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 6.477796146,
-        "final_effect": 133.9295892,
-        "debt_service": 22.60259932,
-        "dynamic_effect": 150.0543924
+        "dynamic_feedback": 6.06686459,
+        "final_effect": 131.7402834,
+        "debt_service": 20.45972589,
+        "dynamic_effect": 146.1331447
       },
       {
         "year": 2032,
-        "revenue_effect": -140.8978065,
+        "revenue_effect": -138.1105195,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 4.747692776,
-        "final_effect": 140.8978065,
-        "debt_service": 28.23851158,
-        "dynamic_effect": 164.3886253
+        "dynamic_feedback": 4.536441404,
+        "final_effect": 138.1105195,
+        "debt_service": 25.98414667,
+        "dynamic_effect": 159.5582248
       },
       {
         "year": 2033,
-        "revenue_effect": -148.3710939,
+        "revenue_effect": -145.3817789,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 3.366632165,
-        "final_effect": 148.3710939,
-        "debt_service": 34.17335534,
-        "dynamic_effect": 179.1778171
+        "dynamic_feedback": 3.256569309,
+        "final_effect": 145.3817789,
+        "debt_service": 31.79941783,
+        "dynamic_effect": 173.9246275
       },
       {
         "year": 2034,
-        "revenue_effect": -156.2465314,
+        "revenue_effect": -153.0963564,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 2.33631476,
-        "final_effect": 156.2465314,
-        "debt_service": 40.42321659,
-        "dynamic_effect": 194.3334333
+        "dynamic_feedback": 2.278484475,
+        "final_effect": 153.0963564,
+        "debt_service": 37.92327209,
+        "dynamic_effect": 188.7411441
       },
       {
         "year": 2035,
-        "revenue_effect": -164.8604099,
+        "revenue_effect": -161.4148585,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 1.597948607,
-        "final_effect": 164.8604099,
-        "debt_service": 47.01763299,
-        "dynamic_effect": 210.2800943
+        "dynamic_feedback": 1.567101643,
+        "final_effect": 161.4148585,
+        "debt_service": 44.37986643,
+        "dynamic_effect": 204.2276233
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -286,16 +286,16 @@
       "own_row_caption": "Unfitted reconstruction, 39.5% from $916B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 1278.680176,
       "own_row_window": "CY2027-2036",
-      "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_window": "CY2027-2036",
       "own_row_scored_baseline": "February 2026",
       "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published estimates of this cap are far apart, and the calculator is above them. Tax Foundation put the cost of ending today's cap at $916B over 2027 to 2036. For those years the calculator gives $1,279B, and I found no explanation for most of the difference.",
-        "On two close relatives of this proposal the calculator is near a published figure. For what today's cap raises over fiscal 2025 to 2034, compared with letting the cap expire, it gives $957B and the Joint Committee on Taxation $946B, though Tax Foundation has $817B. For ending a $10,000 cap that would otherwise be permanent, it gives $1,207B and Penn Wharton $1,169B.",
+        "On two close relatives of this proposal the calculator is near a published figure. For what today's cap raises over fiscal 2025 to 2034, compared with letting the cap expire, it gives $895B and the Joint Committee on Taxation $946B, though Tax Foundation has $817B. For ending a $10,000 cap that would otherwise be permanent, it gives $1,148B and Penn Wharton $1,169B.",
         "After 2029, when the cap falls back to $10,000, the calculator has far fewer people itemizing than CBO expects: 14.8 million in 2030 against 22.6 million. Its cost of today's deduction for fiscal 2031 to 2035 is $114B, and the Treasury has $123B. If other deductions rose as CBO expects, this score would be about 4% larger.",
         "States might raise taxes once people can deduct more of them, and that would make the cost larger. CBO describes this response but gives no size for it, so the score counts none.",
-        "Two simplifications make the score too large. The calculator counts a whole year's change in the fiscal year of the same number, and CBO counts about half of it a year later. That makes this total about 8% larger than on CBO's timing. Two rules on gifts to charity in the July 2025 law are also left out. With them the score would be 1% to 6% lower."
+        "Two rules on gifts to charity in the July 2025 law are left out. With them the score would be 1% to 6% lower."
       ],
       "caption": "No error range: the 2 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -316,120 +316,126 @@
     "years": [
       {
         "year": 2026,
-        "static_revenue": -70.38724903,
+        "static_revenue": -42.23234942,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 70.38724903,
-        "revenue_feedback": 12.1877165,
-        "debt_service": 2.815489961,
-        "dynamic_deficit": 61.01502249
+        "conventional_deficit": 42.23234942,
+        "revenue_feedback": 7.343842401,
+        "debt_service": 1.689293977,
+        "dynamic_deficit": 36.577801
       },
       {
         "year": 2027,
-        "static_revenue": -74.14526513,
+        "static_revenue": -72.64205869,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 74.14526513,
-        "revenue_feedback": 14.12590173,
-        "debt_service": 5.781300566,
-        "dynamic_deficit": 65.80066396
+        "conventional_deficit": 72.64205869,
+        "revenue_feedback": 11.66151685,
+        "debt_service": 4.594976324,
+        "dynamic_deficit": 65.57551817
       },
       {
         "year": 2028,
-        "static_revenue": -76.97539788,
+        "static_revenue": -75.84334478,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 76.97539788,
-        "revenue_feedback": 12.30736884,
-        "debt_service": 8.860316482,
-        "dynamic_deficit": 73.52834552
+        "conventional_deficit": 75.84334478,
+        "revenue_feedback": 11.06642525,
+        "debt_service": 7.628710115,
+        "dynamic_deficit": 72.40562965
       },
       {
         "year": 2029,
-        "static_revenue": -81.1711571,
+        "static_revenue": -79.49285341,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 81.1711571,
-        "revenue_feedback": 9.648200355,
-        "debt_service": 12.10716277,
-        "dynamic_deficit": 83.63011951
+        "conventional_deficit": 79.49285341,
+        "revenue_feedback": 8.994190545,
+        "debt_service": 10.80842425,
+        "dynamic_deficit": 81.30708712
       },
       {
         "year": 2030,
-        "static_revenue": -128.4563247,
+        "static_revenue": -109.5422576,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 128.4563247,
-        "revenue_feedback": 8.36184439,
-        "debt_service": 17.24541575,
-        "dynamic_deficit": 137.339896
+        "conventional_deficit": 109.5422576,
+        "revenue_feedback": 7.536600443,
+        "debt_service": 15.19011456,
+        "dynamic_deficit": 117.1957718
       },
       {
         "year": 2031,
-        "static_revenue": -133.9295892,
+        "static_revenue": -131.7402834,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 133.9295892,
-        "revenue_feedback": 6.477796146,
-        "debt_service": 22.60259932,
-        "dynamic_deficit": 150.0543924
+        "conventional_deficit": 131.7402834,
+        "revenue_feedback": 6.06686459,
+        "debt_service": 20.45972589,
+        "dynamic_deficit": 146.1331447
       },
       {
         "year": 2032,
-        "static_revenue": -140.8978065,
+        "static_revenue": -138.1105195,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 140.8978065,
-        "revenue_feedback": 4.747692776,
-        "debt_service": 28.23851158,
-        "dynamic_deficit": 164.3886253
+        "conventional_deficit": 138.1105195,
+        "revenue_feedback": 4.536441404,
+        "debt_service": 25.98414667,
+        "dynamic_deficit": 159.5582248
       },
       {
         "year": 2033,
-        "static_revenue": -148.3710939,
+        "static_revenue": -145.3817789,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 148.3710939,
-        "revenue_feedback": 3.366632165,
-        "debt_service": 34.17335534,
-        "dynamic_deficit": 179.1778171
+        "conventional_deficit": 145.3817789,
+        "revenue_feedback": 3.256569309,
+        "debt_service": 31.79941783,
+        "dynamic_deficit": 173.9246275
       },
       {
         "year": 2034,
-        "static_revenue": -156.2465314,
+        "static_revenue": -153.0963564,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 156.2465314,
-        "revenue_feedback": 2.33631476,
-        "debt_service": 40.42321659,
-        "dynamic_deficit": 194.3334333
+        "conventional_deficit": 153.0963564,
+        "revenue_feedback": 2.278484475,
+        "debt_service": 37.92327209,
+        "dynamic_deficit": 188.7411441
       },
       {
         "year": 2035,
-        "static_revenue": -164.8604099,
+        "static_revenue": -161.4148585,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 164.8604099,
-        "revenue_feedback": 1.597948607,
-        "debt_service": 47.01763299,
-        "dynamic_deficit": 210.2800943
+        "conventional_deficit": 161.4148585,
+        "revenue_feedback": 1.567101643,
+        "debt_service": 44.37986643,
+        "dynamic_deficit": 204.2276233
       }
     ],
     "totals": {
-      "static_revenue": -1175.440825,
+      "static_revenue": -1109.496661,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": 1175.440825,
-      "revenue_feedback": 75.15741628,
-      "debt_service": 219.2650013,
-      "dynamic_deficit": 1319.54841
+      "conventional_deficit": 1109.496661,
+      "revenue_feedback": 64.30803691,
+      "debt_service": 200.4579481,
+      "dynamic_deficit": 1245.646572
     },
     "checks": {
       "conventional_identity": true,
       "dynamic_identity": true
     },
+    "tax_years": {
+      "total": -1175.440825,
+      "minimum_tax": 0.0,
+      "after_window": -65.94416395
+    },
     "behavior": null,
     "parameters": [
+      "arrival_itemized",
       "tax_multiplier_y1",
       "multiplier_decay",
       "demand_retention",

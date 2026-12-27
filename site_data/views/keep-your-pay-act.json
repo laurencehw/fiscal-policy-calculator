@@ -14,6 +14,7 @@
         "unit": "family",
         "year": 2026,
         "year_basis": "first_year",
+        "tax_year": true,
         "income_year": 2026,
         "scaled_to_score": true,
         "own_total_billions": null,
@@ -95,6 +96,7 @@
         "unit": "family",
         "year": 2026,
         "year_basis": "first_year",
+        "tax_year": true,
         "income_year": 2026,
         "scaled_to_score": true,
         "own_total_billions": null,
@@ -253,11 +255,11 @@
   "economic": {
     "available": true,
     "model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "conventional_billions": 6118.348956,
-    "revenue_feedback_billions": 360.0995194,
-    "debt_service_billions": 1274.766811,
-    "dynamic_total_billions": 7033.016247,
-    "gdp_percent_years": 5.144278849,
+    "conventional_billions": 5869.470631,
+    "revenue_feedback_billions": 330.7999295,
+    "debt_service_billions": 1200.21503,
+    "dynamic_total_billions": 6738.885731,
+    "gdp_percent_years": 4.725713279,
     "years": [
       2026,
       2027,
@@ -271,94 +273,94 @@
       2035
     ],
     "gdp_level_pct": [
-      1.191429626,
-      1.258011893,
-      0.9944255259,
-      0.6934790824,
-      0.4523020044,
-      0.2742284998,
-      0.1548372024,
-      0.07975015156,
-      0.03527564091,
-      0.01053922304
+      0.9209547515,
+      1.142224851,
+      0.9484327715,
+      0.6796334733,
+      0.4509989642,
+      0.2795399756,
+      0.1617645965,
+      0.08637135727,
+      0.04084136555,
+      0.01495117241
     ],
     "employment_millions": [
-      0.7625149607,
-      0.8051276113,
-      0.6364323366,
-      0.4438266128,
-      0.2894732828,
-      0.1755062399,
-      0.09909580951,
-      0.051040097,
-      0.02257641019,
-      0.006745102744
+      0.589411041,
+      0.7310239049,
+      0.6069969737,
+      0.4349654229,
+      0.2886393371,
+      0.1789055844,
+      0.1035293418,
+      0.05527766865,
+      0.02613847395,
+      0.00956875034
     ],
     "unemployment_rate_ppts": [
-      -0.595714813,
-      -0.6290059463,
-      -0.497212763,
-      -0.3467395412,
-      -0.2261510022,
-      -0.1371142499,
-      -0.07741860118,
-      -0.03987507578,
-      -0.01763782046,
-      -0.005269611519
+      -0.4604773758,
+      -0.5711124257,
+      -0.4742163857,
+      -0.3398167367,
+      -0.2254994821,
+      -0.1397699878,
+      -0.08088229825,
+      -0.04318567863,
+      -0.02042068277,
+      -0.007475586203
     ],
     "long_rate_ppts": [
-      0.05535040377,
-      0.1122485087,
-      0.1710811961,
-      0.2318237385,
-      0.2979721518,
-      0.3659212611,
-      0.4359790319,
-      0.5078392131,
-      0.5808010635,
-      0.6555373881
+      0.04193097917,
+      0.09773218265,
+      0.155209954,
+      0.2146510988,
+      0.2783457507,
+      0.3449978526,
+      0.4135238157,
+      0.4840003978,
+      0.5555978018,
+      0.6288718533
     ],
     "revenue_feedback_by_year": [
-      83.40007383,
-      88.06083248,
-      69.60978681,
-      48.54353577,
-      31.66114031,
-      19.19599499,
-      10.83860417,
-      5.582510609,
-      2.469294864,
-      0.7377456126
+      64.46683261,
+      79.9557396,
+      66.390294,
+      47.57434313,
+      31.5699275,
+      19.56779829,
+      11.32352176,
+      6.045995009,
+      2.858895588,
+      1.046582068
     ],
     "debt_service_by_year": [
-      20.66415074,
-      41.90610992,
-      63.87031319,
-      86.54752906,
-      111.2429367,
-      136.6106041,
-      162.7655053,
-      189.5933062,
-      216.8323971,
-      244.7339582
+      15.65423222,
+      36.48668152,
+      57.94504949,
+      80.13641021,
+      103.9157469,
+      128.7991983,
+      154.3822245,
+      180.6934818,
+      207.4231793,
+      234.7788252
     ]
   },
   "models": {
     "results": [
       {
         "model": "CBO-Style",
-        "ten_year_billions": 6118.348956,
+        "ten_year_billions": 5869.470631,
         "annual_billions": [
-          516.6037685,
-          531.0489794,
-          549.1050819,
-          566.9303967,
-          617.3851907,
-          634.1916864,
-          653.8725279,
-          670.6950243,
-          680.9772707,
-          697.5390293
+          391.3558056,
+          520.8112325,
+          536.4591991,
+          554.784018,
+          594.4834177,
+          622.0862847,
+          639.5756558,
+          657.7814326,
+          668.2424375,
+          683.8911475
         ],
         "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
@@ -396,7 +398,7 @@
     "rows": [
       {
         "name": "Larger standard deduction",
-        "ten_year": 5707.939144,
+        "ten_year": 5505.867004,
         "published": [
           5875.4,
           5105.4
@@ -404,7 +406,7 @@
       },
       {
         "name": "Monthly child credit",
-        "ten_year": 1381.917655,
+        "ten_year": 1382.144096,
         "published": [
           1795.4,
           1261.6
@@ -412,7 +414,7 @@
       },
       {
         "name": "Credit for workers without children",
-        "ten_year": 86.63771948,
+        "ten_year": 78.59747712,
         "published": [
           111.9,
           63.8
@@ -420,7 +422,7 @@
       },
       {
         "name": "Higher top rates",
-        "ten_year": -1058.145563,
+        "ten_year": -1097.137946,
         "published": [
           -1070.2,
           -1445.8
@@ -441,6 +443,6 @@
         "url": "https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/"
       }
     ],
-    "note": "The split depends on the order. I end today's child credit first and work out the larger deduction after it. Penn Wharton does it the other way around. In its order $94B of my deduction would move to the child credit, and the total would be the same."
+    "note": "The split depends on the order. I end today's child credit first and work out the larger deduction after it. Penn Wharton does it the other way around. In its order $94B of my deduction would move to the child credit, and the total would be the same. My figures and Penn Wharton's count money in the fiscal year it arrives in. Tax Foundation counts calendar years, so all of the last year's tax is in its figures."
   }
 }

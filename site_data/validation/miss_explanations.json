@@ -143,21 +143,29 @@
       "approved_at": "2026-12-22",
       "causes": [
         {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "In FY2027-2034 I have $96.1B where Treasury has $139.3B. The alternative minimum tax takes back $32.9B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.",
+          "share_note": null
+        },
+        {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $50.2B in those two years.",
+          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $51.5B in those two years.",
           "share_note": null
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "In FY2027-2034 I raise $137.1B before any taxpayer response, close to Treasury's $139.3B, and $100.4B after it. The gap in those years is the size of the response I take off.",
+          "summary": "People's response to the higher rates takes another $6.1B off in those years. Treasury does not print its own.",
           "share_note": null
         }
       ],
       "gap_kinds": [
+        "calculator_limit",
         "scoring_rules",
         "economics"
       ]
@@ -242,22 +250,6 @@
         "data"
       ]
     },
-    "cbo2021_opt1_all_rates_1pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "data"
-      ]
-    },
     "cbo2021_opt1_top4_brackets_1pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-22",
@@ -288,22 +280,6 @@
       ],
       "gap_kinds": [
         "data"
-      ]
-    },
-    "cbo_opt46_agi_surtax_2pp_100k": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-27",
-      "causes": [
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more than CBO's figure leaves room for. In 2034 it would collect $160.2 billion if nobody changed anything. It takes off $24.0 billion because people sell less and $32.1 billion because other income falls. CBO's figure for that year is $133.9 billion.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "economics"
       ]
     },
     "cbo_opt51_gains_at_death": {
@@ -360,22 +336,6 @@
       ],
       "gap_kinds": [
         "calculator_limit"
-      ]
-    },
-    "ctc_extension": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-25",
-      "causes": [
-        {
-          "code": "window_shift",
-          "label": "Different budget window",
-          "gap_kind": "scoring_rules",
-          "summary": "This row counts ten full years, FY2026-2035, at one average of $80.0B. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second.",
-          "share_note": "The published figure's other eight years average $81.8B, so the two are close on what a full year costs."
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules"
       ]
     },
     "double_enforcement": {
@@ -625,14 +585,14 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "Most of the gap is the response, which takes 76 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.",
+          "summary": "Most of the gap is the response, which takes 73 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "The published figure counts the tax on gains that people would have sold in 2021, before the surcharge began. The calculator leaves those sales out of 2022 and does not count the tax paid on them a year early.",
+          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.7B more and $1.2B less.",
           "share_note": null
         },
         {
@@ -645,6 +605,22 @@
       ],
       "gap_kinds": [
         "scoring_rules",
+        "economics"
+      ]
+    },
+    "jct2024_buyback_tax_4pct": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-27",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "In 2022 the Joint Committee expected the first point of tax to bring $8.6B a year. It has $7.9B a year for three more, so it seems to expect a much stronger reaction, or fewer buybacks to begin with. It does not say which. This calculator lets companies buy back 21% less, and would need 54% to reach that figure.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
         "economics"
       ]
     },
@@ -905,7 +881,7 @@
           "label": "Interaction left out",
           "gap_kind": "calculator_limit",
           "summary": "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower.",
-          "share_note": "That is a small part of the gap, and I found no reason for the rest. The calculator is within 4% of two other published estimates of this cap."
+          "share_note": "That is a small part of the gap, and I found no reason for the rest. The calculator is within 6% of two other published estimates of this cap."
         }
       ],
       "gap_kinds": [
@@ -1034,18 +1010,10 @@
           "gap_kind": "calculator_limit",
           "summary": "Most of the gap is the tax base. Even with no change in behavior, the calculator finds a little over half as much revenue in each point of the top rate as Tax Foundation does.",
           "share_note": null
-        },
-        {
-          "code": "window_shift",
-          "label": "Different budget window",
-          "gap_kind": "scoring_rules",
-          "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
-          "share_note": null
         }
       ],
       "gap_kinds": [
-        "calculator_limit",
-        "scoring_rules"
+        "calculator_limit"
       ]
     },
     "tf3_opt4_top_rate_50": {
@@ -1053,15 +1021,15 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_shift",
-          "label": "Different budget window",
-          "gap_kind": "scoring_rules",
-          "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The gap is small. Tax Foundation measures the response against federal and state tax rates together, which takes more off a rise. This calculator uses the federal rate alone.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "economics"
       ]
     },
     "tf3_opt8_cg_top_rate_30": {
@@ -1076,16 +1044,16 @@
           "share_note": null
         },
         {
-          "code": "window_shift",
-          "label": "Different budget window",
-          "gap_kind": "scoring_rules",
-          "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in almost nothing. With the same elasticity at every rate it would bring in $236.5B.",
           "share_note": null
         }
       ],
       "gap_kinds": [
         "calculator_limit",
-        "scoring_rules"
+        "economics"
       ]
     },
     "trump_corporate_15": {
@@ -1136,7 +1104,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,450 billion.",
+          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,404 billion.",
           "share_note": "This accounts for nearly all of the gap."
         }
       ],

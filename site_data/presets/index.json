@@ -682,7 +682,7 @@
       "id": "step-up-basis-eliminate",
       "name": "📋 Tax Gains at Death (-$758B)",
       "display_name": "Tax Gains at Death",
-      "description": "Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in 2026. With an exemption of \\$1 million a person, the calculator's figure would be about \\$133B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47).",
+      "description": "Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in 2026. With an exemption of \\$1 million a person, the calculator's figure would be about \\$114B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47).",
       "cbo_score": -757.5,
       "cbo_published": true,
       "cbo_range": null,
