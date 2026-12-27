@@ -210,21 +210,27 @@ def url_of(key: str) -> str:
     return f"https://raw.githubusercontent.com/{repository}/{COMMITS[repository]}/{path}"
 
 
-def read_source(key: str, cache: Path) -> bytes:
-    """One pinned file, from the cache folder or the network, checked against its digest."""
-    repository, path, pinned = SOURCES[key]
-    copy = cache / ("cbo" if repository == CBO else "yale") / Path(path).name
+def read_pinned(source: tuple[str, str, str], folder: Path) -> bytes:
+    """One pinned file, from ``folder`` or the network, checked against its digest."""
+    repository, path, pinned = source
+    copy = folder / Path(path).name
     if copy.exists():
         raw = copy.read_bytes()
     else:
-        with urllib.request.urlopen(url_of(key), timeout=300) as response:
+        url = f"https://raw.githubusercontent.com/{repository}/{COMMITS[repository]}/{path}"
+        with urllib.request.urlopen(url, timeout=300) as response:
             raw = response.read()
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_bytes(raw)
     digest = hashlib.sha256(raw).hexdigest()
     if digest != pinned:
-        raise SystemExit(f"{key}: pinned SHA-256 {pinned}, read {digest} from {copy}")
+        raise SystemExit(f"{path}: pinned SHA-256 {pinned}, read {digest} from {copy}")
     return raw
+
+
+def read_source(key: str, cache: Path) -> bytes:
+    source = SOURCES[key]
+    return read_pinned(source, cache / ("cbo" if source[0] == CBO else "yale"))
 
 
 def table(key: str, cache: Path, **options) -> pd.DataFrame:
@@ -503,6 +509,8 @@ def build(cache: Path) -> dict[str, str]:
 
     rows["imports"] = (rows.imports / 1e3).round().astype(int)
     rows["duties"] = (rows.duties / 1e3).round().astype(int)
+    rows = rows[rows.imports > 0].copy()
+    goods = goods[goods.good.isin(rows.good)].copy()
     for column in ("agreement", "country_exempt"):
         rows[column] = rows[column].round(3).map(lambda value: f"{value:g}" if value else "")
     for column in ("july_exempt", "brazil_exempt"):
