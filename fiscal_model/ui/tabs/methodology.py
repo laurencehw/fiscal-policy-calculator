@@ -162,7 +162,7 @@ def render_methodology_tab(st_module: Any) -> None:
         f"({_SITE}/methods) of the new site has the details for each kind of proposal."
     )
 
-    # ── Live validation scorecard (formerly a top-level tab) ──────────────
+    # ── Validation scorecard (formerly a top-level tab) ───────────────────
     with st_module.expander("✅ Validation scorecard", expanded=False):
         from fiscal_model.ui.tabs.validation_scorecard import (
             render_validation_scorecard_tab,
