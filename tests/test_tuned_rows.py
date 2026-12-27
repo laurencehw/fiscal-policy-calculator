@@ -19,6 +19,7 @@ import pytest
 
 import api
 from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.tariff_model import TariffChange
 from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
 from fiscal_model.validation import cached_default_scorecard, scenarios
 
@@ -51,6 +52,7 @@ REPEATS_PUBLISHED_AMOUNTS = {"expand_niit"}
 #: What may differ between a page's policy and its row's without a word: the ten
 #: years that are scored and the edition of CBO's projections behind them.
 YEARS_AND_EDITION = {
+    "calendar_years",
     "cap_schedule_vintage",
     "edition",
     "first_year_share",
@@ -107,6 +109,14 @@ def test_the_report_groups_the_rows_as_they_are_declared():
         assert entry.calibrated_to_target is scenario.get("calibrated_to_target", True), row_id
 
 
+def _stated(policy, name):
+    value = getattr(policy, name)
+    if isinstance(value, TariffChange):
+        # A row counts 2026 from the day each tariff began, as its published score does.
+        return dataclasses.replace(value, from_real_start=False)
+    return value
+
+
 @pytest.mark.parametrize(
     "preset_id",
     sorted(p for p, row_id in PRESET_ID_TO_SCORECARD_ID.items() if row_id in ROWS),
@@ -119,6 +129,6 @@ def test_the_check_beside_a_page_scores_the_pages_proposal(preset_id):
         field.name
         for field in dataclasses.fields(page)
         if field.name not in {"name", "description"} | YEARS_AND_EDITION
-        and getattr(page, field.name) != getattr(row, field.name)
+        and _stated(page, field.name) != _stated(row, field.name)
     }
     assert differs == DESIGN_DIFFERS.get(preset_id, set())

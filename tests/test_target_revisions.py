@@ -244,7 +244,7 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # Wave 3
     "pillar_two_adoption": (-80.0, None),
     # Wave 4 -- the twelve targets the provenance lane moved
-    "auto_tariff_25": (-100.0, -386.2),
+    "auto_tariff_25": (-386.2, -404.7),
     "biden_eitc_childless": (178.0, 162.6),
     "biden_full_international": (-700.0, -632.2),
     "biden_gilti_reform": (-280.0, -373.9),
@@ -296,7 +296,7 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
 #: official figure and so has to move with it. ``eliminate_salt`` is a
 #: score-only entry: it has an official score and a Build id but no preset row.
 _REVISED_LABELS: dict[str, str] = {
-    "auto_tariff_25": "\U0001f3ed 25% Auto Tariff (-$386B)",
+    "auto_tariff_25": "\U0001f3ed 25% Auto Tariff (-$405B)",
     "biden_full_international": "\U0001f30d Biden International Package (-$632B)",
     "eliminate_salt": "\U0001f4cb Eliminate SALT Deduction (-$207B)",
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
@@ -418,6 +418,7 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
 
 #: Policies revised more than once: (policy, revision ids oldest first).
 SECOND_REVISIONS = {
+    "auto_tariff_25": ("auto_tariff_25.v1", "auto_tariff_25.v2", "auto_tariff_25.v3"),
     "extend_enhanced_ptc": (
         "extend_enhanced_ptc.v1",
         "extend_enhanced_ptc.v2",
@@ -448,14 +449,14 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     # Plus one row per *second* revision of a policy already in the ledger, which
     # adds a live row without adding a policy, and one per row that replaced
     # nothing.
-    assert len(SECOND_REVISIONS) == 2
+    assert len(SECOND_REVISIONS) == 3
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER)
         + len(RETIRED_POLICY_IDS)
         + len(SECOND_REVISIONS)
         + len(FIRST_ROWS)
-        == 69
+        == 70
     )
     for policy_id in FIRST_ROWS:
         assert live_target_for(policy_id).is_range, policy_id
@@ -590,6 +591,7 @@ def test_the_app_labels_carry_the_revised_figures():
         "\U0001f48a Universal Insulin Cap (-$15B)",
         "\U0001f48a Universal Insulin Cap ($11B)",
         "\U0001f3ed 25% Auto Tariff (-$100B)",
+        "\U0001f3ed 25% Auto Tariff (-$386B)",
         "\U0001f4bc EITC Childless Expansion (CBO: $178B)",
         "\U0001f30d Biden International Package (-$700B)",
         "\U0001f30d Biden GILTI Reform (-$280B)",

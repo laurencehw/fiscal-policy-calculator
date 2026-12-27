@@ -238,7 +238,7 @@ IRS_FUNDING_FIRST_SCORED_COMMIT = "e66c94ae7a73afa0ca09f3917ef2e58aa1e16420"
 #: ``planning/lanes/REVIEW_tariffs_in_force.md`` §4 and §5. The two-commit split
 #: applies: the ledger row lands here and a later commit writes the figure into
 #: ``scenarios.py`` and ``CBO_SCORE_MAP`` and scores the row.
-TARIFFS_IN_FORCE_ENTERED_COMMIT = "pending (stamped in a following commit)"
+TARIFFS_IN_FORCE_ENTERED_COMMIT = "d59932e8c68d1f3e0373c7b80dc3aa4d854e8e55"
 TARIFFS_IN_FORCE_ENTERED_DATE = "2026-12-27"
 
 #: Commit in which the row was first actually scored.
@@ -1681,7 +1681,7 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         source_url=_TF_TRACKER_MARCH_2025_URL,
         source_date="2025-03",
         source_table="List of 10-year conventional and dynamic revenue effects",
-        source_row="25% tariff on motor vehicles and parts",
+        source_row="Motor Vehicle and Parts Tariffs",
         source_page="web page; the list has no number",
         window="ten years; the list does not say which",
         entered_commit=TARIFFS_IN_FORCE_ENTERED_COMMIT,
@@ -1698,7 +1698,8 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
         note=(
             "The figure comes from the same copy as the metals one: $404.7B "
-            "conventional and $349.8B dynamic. YALE'S ESTIMATE IS MUCH HIGHER: "
+            "conventional and $349.8B dynamic. The list is from 3 March 2025, three "
+            "weeks before the order set the details. YALE'S ESTIMATE IS MUCH HIGHER: "
             "the Budget Lab put the announced tariff at $600-650B over "
             "2026-2035 on 28 March 2025. No constant was set from either."
         ),

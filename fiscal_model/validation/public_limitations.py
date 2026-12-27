@@ -146,19 +146,39 @@ _SURTAX_ON_AGI = (
     "The model applies the surtax to adjusted gross income above the "
     "threshold, using IRS Statistics of Income classes. " + _SURTAX_THRESHOLD
 )
+_TARIFF_RESPONSE = (
+    "Buyers respond as in the tariff model CBO publishes. They switch to other "
+    "countries, buy something else or import less, and the response takes ten "
+    "years to build up in full. Published models differ most on this step."
+)
 _TARIFF_CONVENTIONAL = (
-    "The figure is a conventional score, measured against the tariffs in place "
-    "in 2024. It starts from 2024's imports in every year, so growth in imports "
-    "is left out. It nets out tariff avoidance and the fall in income and "
-    "payroll taxes that a tariff causes. It leaves out the effect on GDP, which "
-    "the scenario with economic feedback shows. It also leaves out foreign "
-    "retaliation."
+    "The estimate counts the fall in income and payroll taxes that a tariff "
+    "causes. It leaves out retaliation by other countries. It also leaves out the "
+    "effect on GDP, which the scenario with economic feedback shows."
 )
-_TARIFF_VOLUME = (
-    "How far imports fall as the tariff rises rests on one set of elasticities, "
-    "and goods rerouted through third countries pay no US duty in the model. "
-    "That volume response is the least certain link in the chain."
+_TARIFF_FULL_YEARS = (
+    "Like the site's other pages, this one starts in January 2026. It counts each "
+    "tariff for the whole of that year, although some began later in it."
 )
+_TARIFF_FROM_2024 = (
+    "The change is measured from the tariffs in place in 2024, before the "
+    "increases of 2025 and 2026."
+)
+
+
+def _july_2026_tariffs_stay_off(billions: str) -> str:
+    """What the page assumes about the tariffs of July 2026, and the other reading."""
+    return (
+        "The tariffs of July 2026 leave out goods that already pay this one. I "
+        "assume they would still leave them out once it ended."
+        + _on(
+            "cbo_feb_2026",
+            f" If they reached those goods, the ten-year cost would be ${billions} "
+            "billion.",
+        )
+    )
+
+
 _PAYROLL_BASE = (
     "Covered earnings come from Social Security Administration wage tables by "
     "earnings band, not from worker-level earnings records."
@@ -758,52 +778,91 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "vehicle credits, and the fall in EV purchases once the credit ends.",
     ),
     # --- Trade ----------------------------------------------------------------
-    "tariff-universal-10pct": (
+    "tariffs-end-added-since-2025": (
+        "The tariffs on patented drugs, some chips, polysilicon, drones and quartz "
+        "are left out, because I found no public list of their goods good enough to "
+        "price. So is the end of the exemption for small parcels.",
+        _TARIFF_RESPONSE,
+        "Published totals are far apart. Tax Foundation's is $1.4 trillion for 2026 "
+        "to 2035, and the Yale Budget Lab's is about $1.9 trillion over ten years.",
+        _TARIFF_FULL_YEARS,
         _TARIFF_CONVENTIONAL,
-        "The calculator leaves out everything imported from Canada and Mexico, "
-        "28% of 2024 goods imports. Tax Foundation's figure taxes those goods "
-        "too, which explains about two thirds of the gap. Its import base also "
-        "grows every year, while this calculator holds imports at their 2024 "
-        "level.",
-        _TARIFF_VOLUME,
+    ),
+    "tariffs-end-60-economies": (
+        "The tariffs began on 24 July 2026, and the page counts them for all of "
+        "2026. They took the place of tariffs of about the same size that ended the "
+        "same day.",
+        _TARIFF_RESPONSE,
+        "How much of the trade with Canada and Mexico enters free of duty under "
+        "their agreement with the United States is taken from March to August 2026.",
+        _TARIFF_CONVENTIONAL,
+    ),
+    "tariffs-end-metals": (
+        "More than a quarter of these imports pay 50%, and they owe nearly half of "
+        "the duty. At a rate that high the estimate depends heavily on how far "
+        "imports fall, and Tax Foundation has them falling further.",
+        _TARIFF_RESPONSE,
+        _july_2026_tariffs_stay_off("378"),
+        "The goods and rates are those of June 2026, with the higher rates already "
+        "set for two groups of goods from January 2028.",
+        _TARIFF_CONVENTIONAL,
+    ),
+    "tariffs-end-vehicles": (
+        "Cars from Canada and Mexico pay only on the part that was not made in the "
+        "United States. I use CBO's averages: half of a Canadian car's value and 35% "
+        "of a Mexican one's was made here.",
+        _TARIFF_RESPONSE,
+        _july_2026_tariffs_stay_off("198"),
+        _TARIFF_CONVENTIONAL,
+    ),
+    "tariff-all-imports-2pt": (
+        "The two points come on top of the tariffs of 27 December 2026 and also "
+        "reach goods that enter free of duty today.",
+        "The method is the one CBO publishes, so agreement with CBO's own estimate "
+        "shows that I apply it the way CBO does. It does not show that the method is "
+        "right.",
+        _TARIFF_RESPONSE,
+        _TARIFF_CONVENTIONAL,
+    ),
+    "tariff-universal-10pct": (
+        _TARIFF_FROM_2024,
+        _TARIFF_RESPONSE,
+        _TARIFF_CONVENTIONAL,
     ),
     "tariff-china-60pct": (
+        _TARIFF_FROM_2024,
+        "A 60% tariff is far above the rates behind the estimates of how buyers "
+        "respond. The model has imports from China falling by 35% in the first year "
+        "and by 70% after ten.",
+        _TARIFF_RESPONSE,
         _TARIFF_CONVENTIONAL,
-        "A 60% tariff is far outside the tariff changes the elasticities were "
-        "estimated on; the model has imports from China falling to about a "
-        "third of their 2024 level.",
-        _TARIFF_VOLUME,
     ),
     "tariff-reciprocal": (
+        _TARIFF_FROM_2024,
+        "Published estimates of the same rates run from $1.4 trillion to $1.8 "
+        "trillion, and mine is above all of them. The rates average 27 points, and "
+        "the models differ most on how buyers respond to tariffs that large.",
+        _TARIFF_RESPONSE,
         _TARIFF_CONVENTIONAL,
-        "Partner rates follow Executive Order 14257's own formula on 2024 Census "
-        "trade data. I checked sixteen of them against the order's published "
-        "rates, and each comes within 0.8 points.",
-        "Published estimates of the same schedule run from $1.4 trillion to "
-        "$1.8 trillion; the figure carried as the benchmark is Tax Foundation's, "
-        "inside that range.",
     ),
     "tariff-auto-25pct": (
+        _TARIFF_FROM_2024,
+        "Two published scores of the announced tariff are far apart. Tax "
+        "Foundation's is $404.7 billion, and the Yale Budget Lab's is $600 to $650 "
+        "billion over 2026 to 2035. A small gap to one of them says little.",
+        _TARIFF_RESPONSE,
         _TARIFF_CONVENTIONAL,
-        "The two published scores are far apart. Yale Budget Lab puts the tariff "
-        "as announced at $600 to $650 billion over 2026 to 2035. Tax Foundation's "
-        "$386.2 billion reflects later trade deals and includes heavy trucks and "
-        "buses. Read the gap against that spread.",
     ),
     "tariff-steel-aluminum-25pct": (
+        _TARIFF_FROM_2024,
+        "The goods are the ones on CBO's list for March 2025, $98 billion of 2024 "
+        "imports. Tax Foundation counted $97 billion.",
+        "Tax Foundation's $123.9 billion comes from a copy of a page that has since "
+        "been rewritten, and it may be a misprint. It does not fit the pattern of "
+        "the other tariffs in the same list, where about $143 billion would. The "
+        "list does not say which ten years it covers.",
+        _TARIFF_RESPONSE,
         _TARIFF_CONVENTIONAL,
-        "The import base is CBO's own list of the steel and aluminum articles the "
-        "proclamations cover, with the metal in products made from them. It comes "
-        "to $219B a year and includes products added in August 2025. Tax "
-        "Foundation's estimate of March 2025 counts about $97B, which is the main "
-        "reason this score is higher.",
-        "The steel and aluminum articles already paid about 4.6% in duty in "
-        "2024, and the metal in products made from them about 3.9%, because of "
-        "country exemptions and quotas. The score raises both to 25%.",
-        "Tax Foundation's $123.9B comes from a copy of a page that has since been "
-        "rewritten, and it may be a misprint. It does not fit the pattern of the "
-        "other five tariffs in the same list, where about $143B would. The list "
-        "does not say which ten years it covers.",
     ),
 }
 

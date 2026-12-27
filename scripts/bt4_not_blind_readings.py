@@ -4,8 +4,9 @@ Neither figure is blind: both published numbers were read before these rows
 existed. Neither row is in the blind battery or in any tier.
 
 * Option 63, two points on all imported goods, through the generic tariff
-  shape added in this lane (the shape reproduces the existing tariff runner to
-  the cent on identical inputs; ``tests/test_bt4_tariff_shape.py``).
+  shape added in this lane. Since 27 December 2026 the scorecard has the same
+  comparison as a row (``tariff_all_imports_2_points``), and both give the same
+  score (``tests/test_bt4_tariff_shape.py``).
 * Alternative 48.2, a 2% payroll tax on all compensation, as arithmetic on the
   scored 48.1 row: each year's result is scaled by the ratio of a wider base to
   covered earnings, where the addition is CBO's own February 2026 projection of
@@ -69,7 +70,6 @@ def tariff_reading() -> dict[str, object]:
     years = [int(y) for y in result.years]
     return {
         "row": score.policy_id,
-        "import_base_billions": float(score.tariff_import_base_billions or 0.0),
         "model_by_year": [-float(v) for v in result.final_deficit_effect],
         "model_10yr_billions": model,
         "published_10yr_billions": published,
@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"tariff": t, "compensation": c}, indent=2))
         return 0
     print("NOT BLIND. Both published figures were read before these rows existed.\n")
-    print(f"Option 63, +2 points on all imported goods (base ${t['import_base_billions']:,.1f}B a year, flat)")
+    print("Option 63, +2 points on all imported goods, on top of the tariffs in force")
     print("  by year: " + " ".join(f"{v:.1f}" for v in t["model_by_year"]))
     print(f"  calculator {t['model_10yr_billions']:,.1f}  published {t['published_10yr_billions']:,.1f}  ({t['gap_percent']:+.1f}%)")
     lo, hi = t["cbo_nipa_imports_goods_and_services_first_last"]

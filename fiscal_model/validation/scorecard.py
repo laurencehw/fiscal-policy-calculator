@@ -320,7 +320,10 @@ class ScorecardEntry:
             known_limitations=list(r.known_limitations),
             notes=r.notes or "",
             scored_window=(
-                f"FY{r.scored_years[0]}-{r.scored_years[1]}" if r.scored_years else None
+                f"{'CY' if r.scored_calendar_years else 'FY'}"
+                f"{r.scored_years[0]}-{r.scored_years[1]}"
+                if r.scored_years
+                else None
             ),
             scored_baseline=edition_label(r.scored_edition) if r.scored_edition else None,
             provenance=provenance,

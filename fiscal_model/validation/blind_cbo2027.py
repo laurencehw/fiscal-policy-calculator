@@ -471,14 +471,11 @@ def load_archive() -> dict:
 def _option_63_tariff() -> CBOScore:
     """Option 63 as a tariff shape: two points on every imported good.
 
-    The base is the module's own figure for all goods imports
-    (``TRADE_BASELINE["total_imports_billions"]``, Census 2024) with no
-    carve-out, because CBO's text covers all imported goods including those
-    that are duty-free. It is flat across the window; CBO's baseline is its
-    February 2026 projection adjusted for tariff policy through July 31, 2026.
+    CBO's text covers goods that are free of duty too. Its baseline is its February
+    2026 projection adjusted for tariff policy through July 31, 2026. Since 27
+    December 2026 the scorecard has this comparison as a row of its own
+    (``tariff_all_imports_2_points``), and the two give the same score.
     """
-    from ..trade import TRADE_BASELINE
-
     return _case(
         "cbo2027_opt63_tariff_2pp_all_goods",
         option=63, alternative="1", page_id=63010,
@@ -487,8 +484,6 @@ def _option_63_tariff() -> CBOScore:
                     "imported goods from all countries",
         ten_year_cost=-470.7, source=ScoreSource.CBO, policy_type="tariff",
         tariff_rate_change=0.02,
-        tariff_import_base_billions=float(TRADE_BASELINE["total_imports_billions"]),
-        tariff_retaliation_export_base_billions=float(TRADE_BASELINE["total_exports_billions"]),
         notes="-$470.7B over FY2027-2036, CBO; the figure includes the income "
               "and payroll tax offset and the change in customs user fees "
               "(receipts +$471.1B). Effective January 2027. Read before it was "
