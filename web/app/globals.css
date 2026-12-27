@@ -73,6 +73,7 @@ a.stage:hover .v { color: var(--accent); }
 section.chart { border-top: 1px solid var(--ink); padding: 14px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; scroll-margin-top: 16px; }
 tr[id^="bench-"] { scroll-margin-top: 16px; }
 .head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.head > .tag:nth-child(2):not(:last-child) { margin-right: auto; }
 .tag { font-family: var(--label); font-size: 15px; letter-spacing: 0.06em; font-variant-caps: all-small-caps; color: var(--muted); }
 .estimatetag { display: block; max-width: 100%; line-height: 1.35; }
 .estimatetag.short { display: inline; font-size: 14px; white-space: nowrap; }
@@ -94,8 +95,9 @@ section.chart:has(.plot[data-direct]) .legend { display: none; }
 .plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .shield { position: absolute; inset: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.foot { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--label); font-size: 12px; color: var(--muted); }
-.foot button { font: inherit; font-family: var(--label); font-size: 12px; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--label); font-size: 15px; }
+.foot button, div.cite .citeactions > button { font: inherit; font-family: var(--label); font-size: 15px; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+:is(.foot, div.cite .citeactions) > button:hover { text-decoration-color: var(--accent); }
 .foot .nextrelease { flex-basis: 100%; }
 .check { color: var(--good); }
 .check.no { color: var(--warn); }
@@ -211,14 +213,13 @@ table.sheet caption:not(.sr-only) { caption-side: top; text-align: left; font-fa
 .twotables > :only-child { max-width: 640px; }
 .twotables table.sheet td:first-child, table.sheet.named td:first-child, table.sheet:has(.sankey-table-section) td:first-child { white-space: normal; }
 table.sheet tfoot td { font-weight: 600; }
-table.sheet th.grouphead { font-variant-caps: normal; letter-spacing: 0; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+table.sheet th.grouphead { text-align: left; font-variant-caps: normal; letter-spacing: 0; font-size: 14px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 table.sheet .groupstart { border-left: 2px solid var(--rule); padding-left: 14px; }
 table.sheet :is(th, td):has(+ .groupstart) { padding-right: 14px; }
 .cite { display: grid; gap: 4px; margin: 0; max-width: 70ch; color: var(--muted); font-size: 15px; }
 div.cite { justify-items: start; }
 .cite .citetext, .cite .quotetext { margin: 0; overflow-wrap: anywhere; }
 div.cite .citeactions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
-div.cite .citeactions > button { font-family: var(--label); font-size: 12px; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
 .cite .quotetag { margin-top: 10px; }
 .cite .quotedonts { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; overflow-wrap: anywhere; }
 .stalelink { border-left: 3px solid var(--warn); padding-left: 10px; color: var(--ink); }
@@ -261,6 +262,9 @@ pre.codeblock code { font-size: 13px; white-space: pre; }
 .reading ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .checked { border-left: 2px solid var(--rule); padding-left: 12px; display: grid; gap: 6px; max-width: 70ch; }
 .checked p { margin: 0; }
+.checked.sectioned { border-left: 0; padding-left: 0; margin: 20px 0 8px; }
+.checked.sectioned h2 + .estimatetag { margin-top: 2px; }
+.checked.sectioned :is(p ~ p, .closest) { max-width: 70ch; font-size: 16px; color: var(--muted); }
 .closest { display: grid; gap: 4px; }
 .closest ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .workinglist { margin: 0; padding-left: 1.4em; display: grid; gap: 14px; max-width: 70ch; min-width: 0; }
@@ -806,13 +810,24 @@ details.missnote > summary:hover { color: var(--ink); }
 .stagedyn .q { font-size: 13px; line-height: 1.35; }
 .stagedyn .dynv { font-family: var(--data); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .stagedyn .estimatetag { font-size: 13px; }
-.params { font-size: 17px; font-weight: 500; max-width: 60ch; margin: 2px 0 6px; }
-.dynline { display: grid; gap: 3px; margin: 8px 0 0; min-width: 0; }
-.dynline .q { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.params { font-size: 17px; line-height: 1.5; max-width: 62ch; margin: 2px 0 6px; text-wrap: pretty; }
+.params b { font-weight: 600; }
+.stage .figurewarning { color: var(--warn); font-size: 15px; }
+.headline ~ .actions { margin-top: 8px; }
+@media (max-width: 720px) { .takeaway { font-size: 18px; line-height: 1.5; } .lawstatus { font-size: 15px; line-height: 1.5; } }
+/* The law note stands beside the opening on a wide screen, and the figures move up by its height. */
+@media (min-width: 1100px) {
+  .work > header:has(> .lawstatus) { grid-template-columns: minmax(0, 700px) minmax(0, 1fr); column-gap: 48px; }
+  .work > header:has(> .lawstatus) > * { grid-column: 1; }
+  .work > header > .takeaway { grid-row: 4; align-self: start; }
+  .work > header > .lawstatus { grid-column: 2; grid-row: 3 / span 2; align-self: start; margin-top: 2px; }
+}
+.scorecontext { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 16px 0 24px; min-width: 0; }
+.dynline { display: grid; gap: 3px; min-width: 0; }
+.dynline .q { font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
 .dynline .dynv { font-family: var(--data); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .dynline .estimatetag { font-size: 13px; }
-.scoremath { margin: 12px 0 0; }
-.scoremath > summary { cursor: pointer; font-weight: 600; }
+.scoremath > summary { margin-top: 0; font-size: 15px; }
 .scoremath table { width: 100%; }
 .scoremath td.num { font-family: var(--data); font-variant-numeric: tabular-nums lining-nums; text-align: right; white-space: nowrap; }
 .scoremath tr.mathtotal th, .scoremath tr.mathtotal td { font-weight: 600; border-top: 1px solid var(--rule); }
@@ -821,7 +836,18 @@ details.missnote > summary:hover { color: var(--ink); }
 .jumpnav { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 8px 0; margin-top: 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); font-family: var(--label); font-size: 14px; position: sticky; top: 0; z-index: 4; }
 .jumpnav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 .jumpnav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.work:has(.jumpnav) :is(section[id], .cite[id]) { scroll-margin-top: 72px; }
+.work:has(.jumpnav) :is(section, .cite, .checknotes, .scoremath, .foot)[id] { scroll-margin-top: 72px; }
+/* A long page's links to its own sections: the one being read is marked. */
+.sectionnav { padding-block: 0; }
+.sectionnav a { padding-block: 9px; }
+.sectionnav a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+/* Where they would wrap, one line that slides sideways, so it can stay in view without covering the page. */
+@media (max-width: 1099px) {
+  .sectionnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  .sectionnav a { flex: none; }
+  .sectionnav a:last-child { margin-right: 40px; }
+}
 .work .cite[id] { margin-top: 24px; }
 details.modelsdetail { min-width: 0; }
 details.modelsdetail > summary { margin-top: 0; font-size: 15px; }
@@ -839,6 +865,8 @@ table.sheet.words th.num { text-align: right; white-space: nowrap; }
   .headline .stage.pre2025 { padding-left: 12px !important; }
   .jumpnav { position: static; gap: 0 18px; padding: 4px 0; }
   .jumpnav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .jumpnav.sectionnav { position: sticky; padding: 0; }
+  .sectionnav a { padding-block: 0; }
   .stagelinks { gap: 0 18px; }
   .stagelinks a { display: inline-flex; align-items: center; min-height: 44px; }
 }
@@ -848,7 +876,7 @@ table.sheet.words th.num { text-align: right; white-space: nowrap; }
 .estrow { display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; min-width: 0; }
 .estname { font-family: var(--label); font-size: 14px; line-height: 1.35; color: var(--ink); min-width: 0; overflow-wrap: break-word; }
 .estcalc .estname { font-weight: 600; }
-.esttier { font-weight: 400; font-size: 12px; margin-left: 4px; }
+.esttier { font-weight: 400; font-size: 14px; margin-left: 4px; }
 .esttrack { position: relative; height: 22px; min-width: 0; }
 .esttrack::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
 .estzero { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--grid); transform: translateX(-50%); }
@@ -1285,26 +1313,35 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 @media (max-width: 640px) { .gapkinds div { grid-template-columns: minmax(0, 1fr); } }
 
 /* Why the estimates differ (review task 04): page figure, matched run, published figure. */
-.whydiffer { margin: 24px 0; }
-.whytable { width: 100%; border-collapse: collapse; font-size: 15px; }
-.whytable th, .whytable td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); }
-.whytable thead th { font-family: var(--label); font-size: 14px; font-weight: normal; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); }
+.whydiffer { margin: 20px 0 8px; }
+.whydiffer h2 { margin-bottom: 6px; }
+.whytable { width: 100%; border-collapse: collapse; font-size: 16px; margin-top: 12px; }
+.whytable th, .whytable td { text-align: left; vertical-align: top; padding: 10px 24px 10px 0; border-bottom: 1px solid var(--rule); }
+.whytable :is(th, td):last-child { padding-right: 0; }
+.whytable thead th { font-family: var(--label); font-size: 14px; font-weight: normal; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); white-space: nowrap; padding-block: 4px; }
 .whytable tbody th { font-weight: normal; }
-.whytable tbody th small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 2px; }
-.whytable td.fig { font-family: var(--data); white-space: nowrap; }
+.whytable tbody th small { display: block; max-width: 75ch; color: var(--muted); font-size: 15px; line-height: 1.45; margin-top: 2px; }
+.whytable thead th:is(:nth-child(2), :nth-child(3)), .whytable td.fig { text-align: right; }
+.whytable td.fig { font-family: var(--data); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.sourcetags { display: flex; flex-wrap: wrap; gap: 6px; }
 .sourcetag { display: inline-block; font-family: var(--label); font-size: 14px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; padding: 0 6px 1px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
 .sourcetag[data-source="values"] { border-color: var(--accent); color: var(--accent); }
 .sourcetag[data-source="modeling"] { border-color: var(--warn); color: var(--warn); }
 .sourcetag[data-source="data"] { border-color: var(--good); color: var(--good); }
-.sourcekey { display: grid; gap: 6px; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.sourcekey { display: grid; gap: 4px; margin: 12px 0 0; max-width: 75ch; font-size: 15px; line-height: 1.45; color: var(--muted); }
 .sourcekey dt { display: inline; font-weight: 600; color: var(--ink); }
 .sourcekey dt::after { content: ": "; }
 .sourcekey dd { display: inline; margin: 0; }
-@media (max-width: 640px) {
+/* What the check says besides its gap, under the table. */
+.checknotes { display: grid; gap: 6px; margin-top: 14px; max-width: 75ch; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.checknotes p { margin: 0; }
+@media (max-width: 900px) {
   .whytable thead { display: none; }
-  .whytable tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .whytable tr { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .whytable th, .whytable td { border: 0; padding: 0; }
   .whytable tbody th { grid-column: 1 / -1; }
+  .whytable td:last-child { grid-column: 1 / -1; }
+  .whytable td[data-label]::before { content: attr(data-label) " "; font-size: 14px; color: var(--muted); }
 }
 
 /* Build: a package as cited beside the latest figures (review task 07). */
@@ -1349,6 +1386,7 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 
 /* How to read this page bar and inline glossary term decoder (unit E11). */
 .howtoread { max-width: 70ch; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6px 0; min-width: 0; }
+.howtoread:has(+ :is(.headline, .currentlawanswer)) { border-bottom: 0; }
 .main > .howtoread { margin-top: -24px; }
 .howtoread > summary { margin-top: 0; font-size: 14px; }
 .howtoread > summary:hover, .howtoread[open] > summary { color: var(--ink); }
