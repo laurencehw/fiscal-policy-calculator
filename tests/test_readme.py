@@ -27,7 +27,11 @@ README = (ROOT / "README.md").read_text(encoding="utf-8").replace(r"\$", "$")
 #: The scores in the catalog table, in the order the README prints them.
 CATALOG_SCORES = {
     "TCJA / Individual": ["tcja-full-extension"],
-    "Income Tax": ["millionaires-surtax-act"],
+    "Income Tax": [
+        "millionaires-surtax-act",
+        "working-americans-tax-cut",
+        "working-americans-surtax",
+    ],
     "Corporate": ["corporate-28pct", "corporate-15pct"],
     "International Tax": ["gilti-reform"],
     "Tax Credits": ["ctc-expansion-2021", "eitc-childless-expansion"],

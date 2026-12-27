@@ -34,7 +34,12 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from fiscal_model.data.capital_gains import CapitalGainsBaseline, GainsBracket
-from fiscal_model.policies_core import CapitalGainsPolicy, IncomeSurtaxPolicy, PolicyType
+from fiscal_model.policies_core import (
+    CapitalGainsPolicy,
+    IncomeSurtaxPolicy,
+    PolicyType,
+    SurtaxStep,
+)
 
 if TYPE_CHECKING:
     from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
@@ -371,3 +376,29 @@ def create_budget_lab_agi_surtax() -> IncomeSurtaxPolicy:
     policy.first_tax_year = None
     policy.threshold_indexation = "prices"
     return policy
+
+
+def create_working_americans_surtax() -> IncomeSurtaxPolicy:
+    """The surtax of the Working Americans' Tax Cut Act: S. 4083 and H.R. 7937.
+
+    5% of adjusted gross income above $1 million, 10% above $2 million and 12% above
+    $5 million, for tax years after 2025. The amounts are half as high again on a joint
+    return and rise with the CPI-U. Left out, as for the Millionaires Surtax Act:
+    estates and trusts, and the deduction for investment interest. The bill's tax cut
+    is :func:`fiscal_model.tax_exemption.create_working_americans_tax_cut`.
+    """
+    return IncomeSurtaxPolicy(
+        name="Working Americans' Tax Cut Act: the surtax",
+        description="5% to 12% on adjusted gross income above $1 million, $1.5 million on a joint return",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.05,
+        affected_income_threshold=1_000_000.0,
+        threshold_by_filing_status={"joint": 1_500_000.0},
+        further_steps=(
+            SurtaxStep(0.05, 2_000_000.0, {"joint": 3_000_000.0}),
+            SurtaxStep(0.02, 5_000_000.0, {"joint": 7_500_000.0}),
+        ),
+        threshold_indexation="cpi_u",
+        income_measure="agi",
+        start_year=2026,
+    )

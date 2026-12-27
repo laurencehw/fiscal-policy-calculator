@@ -77,6 +77,7 @@ from fiscal_model.policies_core import (
 )
 from fiscal_model.ptc import PremiumTaxCreditPolicy, PTCScenario
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.tax_exemption import create_working_americans_tax_cut
 from fiscal_model.tax_expenditures_core import (
     TaxExpenditurePolicy,
     TaxExpenditureType,
@@ -394,6 +395,13 @@ def build_cases() -> list[Case]:
             create_employer_health_limit,
             None,
             note="returns 0.0: total pay is held fixed; a limit can only raise revenue",
+        ),
+        Case(
+            "IncomeTaxLimitPolicy",
+            "tax_exemption.py",
+            create_working_americans_tax_cut,
+            None,
+            note="returns 0.0: no response is added; a limit can only lower revenue",
         ),
         Case(
             "PayrollTaxPolicy",

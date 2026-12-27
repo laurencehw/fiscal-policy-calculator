@@ -429,6 +429,9 @@ def test_no_other_row_left_the_fitted_tier():
 
     Lane REVIEW-tariffs-in-force added five on today's tariffs, and lane
     REVIEW-congress-surtax one, `yale2025_agi_surtax_10pp`. Counts 22/58.
+
+    Lane REVIEW-congress-exemption added the two parts of S. 4083,
+    `tf2026_income_tax_limit` and `tf2026_agi_surtax_5_10_12`. Counts 22/60.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -453,7 +456,7 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55
     # and added one, lane REVIEW-drug-pages added two, and lane
     # REVIEW-tariffs-in-force added five and lane REVIEW-congress-surtax one.
-    assert len(reconstructions) == 58, len(reconstructions)
+    assert len(reconstructions) == 60, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved two more that are back among the fitted
     # rows: ``tcja_rates_only`` repeats its published figure, and

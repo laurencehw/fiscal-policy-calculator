@@ -50,6 +50,7 @@ from .cbo_tax_parameters import CPI_U, parameter, price_factor
 from .credits_core import CTC_CURRENT_LAW
 from .data.irs_soi import IRSSOIData
 from .edition import current_edition
+from .policies_core import PolicyType, TaxPolicy
 from .salt_itemizers import (
     FIT_YEAR,
     STATUSES,
@@ -260,21 +261,31 @@ def _kinds(who: Returns, year: int) -> Iterator[_Kind]:
         yield _Kind(younger_receiving * third, if_younger, zero, amount)
 
 
-def untaxed_benefits(income: np.ndarray, benefits: float, *, couple: bool) -> np.ndarray:
+def untaxed_benefits(
+    income: np.ndarray, benefits: float | np.ndarray, *, couple: bool | np.ndarray
+) -> np.ndarray:
     """Social Security benefits left out of an adjusted gross income of ``income``.
 
     26 U.S.C. 86 taxes up to 85% of the benefits, by the other income plus half of the
-    benefits. The income given here already holds the taxed part, so the formula is
-    tabulated over the other income and read backwards.
+    benefits. The income given here already holds the taxed part, so the other income is
+    found by halving the interval it can be in.
     """
-    if benefits <= 0.0:
-        return np.zeros_like(income)
-    base, higher = BENEFIT_LINES[0 if couple else 1]
-    other = np.linspace(0.0, higher + 3.0 * benefits, 2_001)
-    combined = other + benefits / 2.0
-    at_half = np.minimum(np.clip(combined - base, 0.0, higher - base), benefits) / 2.0
-    taxed = np.minimum(at_half + 0.85 * np.maximum(combined - higher, 0.0), 0.85 * benefits)
-    return np.asarray(np.interp(income, other + taxed, benefits - taxed))
+    income = np.asarray(income, dtype=float)
+    base = np.where(couple, BENEFIT_LINES[0][0], BENEFIT_LINES[1][0])
+    higher = np.where(couple, BENEFIT_LINES[0][1], BENEFIT_LINES[1][1])
+
+    def taxed(other: np.ndarray) -> np.ndarray:
+        combined = other + benefits / 2.0
+        at_half = np.minimum(np.clip(combined - base, 0.0, higher - base), benefits) / 2.0
+        above = 0.85 * np.maximum(combined - higher, 0.0)
+        return np.asarray(np.minimum(at_half + above, 0.85 * benefits))
+
+    low, high = income - 0.85 * benefits, income + 0.0
+    for _ in range(40):
+        middle = (low + high) / 2.0
+        too_high = middle + taxed(middle) > income
+        low, high = np.where(too_high, low, middle), np.where(too_high, middle, high)
+    return np.asarray(benefits - taxed(high))
 
 
 def _senior_deduction(year: int, income: np.ndarray, people: np.ndarray, joint: np.ndarray):
@@ -437,3 +448,49 @@ WORKING_AMERICANS_LIMIT = TaxLimit(
     reach=1.75,
     amounts_for=2026,
 )
+
+
+@dataclass
+class IncomeTaxLimitPolicy(TaxPolicy):
+    """A limit on the income tax before credits, worked out for each year."""
+
+    policy_type: PolicyType = PolicyType.INCOME_TAX
+    limit: TaxLimit = WORKING_AMERICANS_LIMIT
+    #: No response is added, for the reason given at the top of this module.
+    taxable_income_elasticity: float = 0.0
+
+    def scores_by_year(self) -> bool:
+        return True
+
+    def estimate_static_revenue_effect(
+        self,
+        baseline_revenue: float,
+        use_real_data: bool = True,
+    ) -> float:
+        """The first year. The engine asks for each year separately."""
+        return -tax_cut(self.start_year, self.limit).cost
+
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        return -tax_cut(self.start_year if year is None else year, self.limit).cost
+
+    def estimate_behavioral_offset(self, static_effect: float) -> float:
+        return 0.0
+
+
+def create_working_americans_tax_cut() -> IncomeTaxLimitPolicy:
+    """The tax cut of the Working Americans' Tax Cut Act, without its surtax.
+
+    The surtax is :func:`fiscal_model.surtax.create_working_americans_surtax`.
+    """
+    return IncomeTaxLimitPolicy(
+        name="Working Americans' Tax Cut Act: the tax cut",
+        description="No income tax up to $46,000 for one person, and a limit on it up to $80,500",
+        start_year=2026,
+    )

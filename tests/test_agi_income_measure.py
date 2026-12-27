@@ -367,8 +367,8 @@ def test_every_catalog_entry_declares_a_measure_this_model_knows():
         assert measure in INCOME_MEASURES, name
 
 
-def test_two_presets_declare_an_agi_column():
-    """The bill says AGI in as many words, and so did the source of the 3-point surtax."""
+def test_three_presets_declare_an_agi_column():
+    """The two bills say AGI in as many words, and so did the source of the 3-point surtax."""
     from fiscal_model.app_data import PRESET_POLICIES
 
     declaring = {
@@ -379,6 +379,7 @@ def test_two_presets_declare_an_agi_column():
     assert declaring == {
         "3-Point Surtax on Income Above $2M",
         "Millionaires Surtax Act (10 Points)",
+        "Working Americans' Tax Cut Act (Surtax Only)",
     }
 
     # And the two other AGI-inclusive presets are deliberately not among them.

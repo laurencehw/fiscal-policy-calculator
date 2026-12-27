@@ -196,6 +196,7 @@ NO_TIER1_CLASS: dict[str, str] = {
     "EstateTaxPolicy": "none of the option checks is on the estate tax",
     "ForeignIncomePolicy": "none of the option checks is on the tax on foreign income",
     "IRSEnforcementPolicy": "none of the option checks is on money for the IRS",
+    "IncomeTaxLimitPolicy": "none of the option checks is on a limit on the income tax",
     "InternationalTaxPolicy": "none of the option checks is on the tax on foreign income",
     "PremiumTaxCreditPolicy": "none of the option checks is on the ACA premium credits",
     "TCJAExtensionPolicy": (

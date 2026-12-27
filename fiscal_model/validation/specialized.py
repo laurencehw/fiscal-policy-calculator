@@ -47,6 +47,7 @@ from .specialized_sectoral import (
     validate_all_pharma,
     validate_all_social_security,
     validate_all_surtaxes,
+    validate_all_tax_limits,
     validate_all_trade,
     validate_sectoral_policy,
 )
@@ -69,6 +70,7 @@ __all__ = [
     "validate_all_ptc",
     "validate_all_social_security",
     "validate_all_surtaxes",
+    "validate_all_tax_limits",
     "validate_all_tcja",
     "validate_all_trade",
     "validate_amt_policy",
