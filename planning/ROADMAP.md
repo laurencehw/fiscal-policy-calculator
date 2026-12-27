@@ -14,10 +14,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 Surtax Act is the first ([plan](lanes/REVIEW_congress_surtax.md)), and the Working Americans' Tax Cut
 Act the second, with no income tax on the first $46,000 and a surtax to pay for it
 ([plan](lanes/REVIEW_congress_exemption.md)). The third is the American Family Act's monthly child credit
-([plan](lanes/REVIEW_congress_child_credit.md)). The others are the Keep Your Pay Act (S. 4042, a larger
-standard deduction, that child credit and a wider EITC), an end to permanent bonus depreciation, and a
-higher tax on stock buybacks. The calculator's own answer is written down
-before anybody else's is opened.
+([plan](lanes/REVIEW_congress_child_credit.md)), and the fourth the Keep Your Pay Act, with a larger
+standard deduction, that child credit, a wider EITC and higher top rates
+([plan](lanes/REVIEW_congress_keep_your_pay.md)). The others are an end to permanent bonus depreciation
+and a higher tax on stock buybacks. The calculator's own answer is written down before anybody else's is
+opened.
 
 1. **When income-tax money arrives, and how much ordinary earners respond.** Two faults, in one plan,
    because each hides the other. A score counts a whole tax year in the fiscal year of the same number.
@@ -25,7 +26,9 @@ before anybody else's is opened.
    to 10% larger where it was measured ([SALT](lanes/REVIEW_salt_method.md)). And the response of wages
    takes 8.6% off a one-point rise in every rate, where the Joint Committee's own example of 2015
    implies 1% to 3%. Section 11 of the [surtax plan](lanes/REVIEW_congress_surtax.md) has the documents
-   for both. A score that the calculator is compared with cannot be the source of either.
+   for both. A score that the calculator is compared with cannot be the source of either. Timing is also
+   most of the distance to Penn Wharton on the Keep Your Pay Act
+   ([plan](lanes/REVIEW_congress_keep_your_pay.md), section 11).
 2. **The household file.** It has 77.7 million itemizers where CBO counts 15.3 million, and its incomes
    are for 2023. Families that file no return, people who earn more than the Social Security cap and
    business income are thin or missing. With these repaired, the parts of the 2017 law could be priced

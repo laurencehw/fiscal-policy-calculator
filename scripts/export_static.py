@@ -380,6 +380,7 @@ def preset_views_payload(
     from fiscal_model.models.comparison import build_default_comparison_models
     from fiscal_model.preset_ids import resolve_preset
     from fiscal_model.result_views import (
+        bill_parts_view,
         distribution_view,
         economic_view,
         models_view,
@@ -403,8 +404,11 @@ def preset_views_payload(
         "economic": economic_view(policy, result),
         "models": models_view(policy, cache[use_real_data]),
     }
-    tariffs = tariff_view(policy, result)
-    return views if tariffs is None else {**views, "tariffs": tariffs}
+    extra = {
+        "tariffs": tariff_view(policy, result),
+        "parts": bill_parts_view(preset_id, policy, result),
+    }
+    return {**views, **{name: view for name, view in extra.items() if view is not None}}
 
 
 def law_status_payload(label: str) -> dict[str, Any] | None:

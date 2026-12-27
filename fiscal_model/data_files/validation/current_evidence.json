@@ -32,32 +32,32 @@
       "tcja_rates_only"
     ],
     "reconstruction": {
-      "mean_abs_error": 25.5,
-      "median_abs_error": 20.6,
-      "n": 59,
-      "within_15pct": 23,
-      "within_25pct": 33
+      "mean_abs_error": 25.2,
+      "median_abs_error": 20.3,
+      "n": 60,
+      "within_15pct": 24,
+      "within_25pct": 34
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 25.3,
-      "median_abs_error": 21.7,
-      "n": 72,
-      "within_15pct": 29,
-      "within_25pct": 40
+      "mean_abs_error": 25.1,
+      "median_abs_error": 20.6,
+      "n": 73,
+      "within_15pct": 30,
+      "within_25pct": 41
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 25.6,
-      "median_abs_error": 20.1,
-      "n": 57,
-      "within_15pct": 23,
-      "within_25pct": 31
+      "mean_abs_error": 25.3,
+      "median_abs_error": 18.6,
+      "n": 58,
+      "within_15pct": 24,
+      "within_25pct": 32
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 37.7,
-      "median_abs_error": 22.9,
-      "n": 61,
-      "within_15pct": 23,
-      "within_25pct": 33
+      "mean_abs_error": 37.2,
+      "median_abs_error": 21.7,
+      "n": 62,
+      "within_15pct": 24,
+      "within_25pct": 34
     },
     "retired_targets": {
       "n": 2,
@@ -1003,14 +1003,14 @@
             "worst_policy_id": "pwbm_39_no_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 29.2,
-            "designs": 25,
+            "design_weighted_mean_abs_error": 28.5,
+            "designs": 26,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 29.2,
-            "median_abs_error": 28.4,
-            "n": 25,
-            "within_15pct": 10,
+            "mean_abs_error": 28.5,
+            "median_abs_error": 22.0,
+            "n": 26,
+            "within_15pct": 11,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
           }
@@ -1041,14 +1041,14 @@
             "worst_policy_id": "amt_repeal_current_law"
           },
           {
-            "design_weighted_mean_abs_error": 24.0,
-            "designs": 17,
+            "design_weighted_mean_abs_error": 23.1,
+            "designs": 18,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 24.0,
-            "median_abs_error": 17.1,
-            "n": 17,
-            "within_15pct": 7,
+            "mean_abs_error": 23.1,
+            "median_abs_error": 16.4,
+            "n": 18,
+            "within_15pct": 8,
             "worst_abs_error": 54.0,
             "worst_policy_id": "reciprocal_tariffs"
           }
@@ -1091,14 +1091,14 @@
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 24.7,
-            "designs": 29,
+            "design_weighted_mean_abs_error": 24.1,
+            "designs": 30,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 24.7,
-            "median_abs_error": 15.6,
-            "n": 29,
-            "within_15pct": 13,
+            "mean_abs_error": 24.1,
+            "median_abs_error": 15.5,
+            "n": 30,
+            "within_15pct": 14,
             "worst_abs_error": 76.5,
             "worst_policy_id": "pwbm_39_no_stepup"
           },
@@ -1115,7 +1115,7 @@
             "worst_policy_id": "repeal_ptc"
           }
         ],
-        "n": 59,
+        "n": 60,
         "n_unsigned": 0
       }
     }

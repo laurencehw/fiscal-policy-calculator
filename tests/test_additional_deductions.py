@@ -40,7 +40,7 @@ def test_a_person_of_65_deducts_six_thousand_until_the_income_line():
 @pytest.mark.parametrize("year", [2025, 2028])
 def test_what_people_deduct_for_pay_and_cars_is_treasurys_count(year):
     who = returns_of_2023()
-    older, _, _ = tax_exemption._older(who)
+    older, _, _ = tax_exemption.older_returns(who)
     _, return_growth = growth_since_2023(current_edition(), year)
     returns = who.count * return_growth / who.income.shape[1] * (1.0 - older[:, None, None, None])
     deducted = float((returns * pay_and_car_deductions(year, who, older)).sum())
@@ -58,7 +58,7 @@ def test_what_people_deduct_for_pay_and_cars_is_treasurys_count(year):
 
 def test_pay_and_car_deductions_end_after_2028_and_at_the_top():
     who = returns_of_2023()
-    older, _, _ = tax_exemption._older(who)
+    older, _, _ = tax_exemption.older_returns(who)
     assert pay_and_car_deductions(2029, who, older) == 0.0
     deducted = np.asarray(pay_and_car_deductions(2026, who, older))
     assert deducted[who.income[:, :, 0, 0] > 550_000].max() == 0.0
@@ -75,13 +75,13 @@ def test_gifts_stop_at_the_laws_limits():
 
 def test_the_deduction_for_gifts_costs_what_jct_expects():
     edition = current_edition()
-    others = np.array(tax_exemption._others_share(edition))
+    others = np.array(tax_exemption.share_of_other_credits(edition))
 
     def collected(share: float) -> float:
         run = tax_exemption._run(2026, None, others, share)
         return sum(run.tax_after_credits) - run.child_credit_refunds
 
-    cost = collected(0.0) - collected(tax_exemption._gifts_share(edition))
+    cost = collected(0.0) - collected(tax_exemption.share_given_to_charity(edition))
     assert cost == pytest.approx(GIFTS_COST / 1e9, rel=0.01)
 
 
@@ -98,7 +98,7 @@ def test_the_refundable_credits_are_the_irs_tables():
 def test_a_smaller_tax_pays_those_credits_out(monkeypatch):
     """Without them in the calculation, a limit would seem to cost less."""
     limit = tax_exemption.WORKING_AMERICANS_LIMIT
-    others = np.array(tax_exemption._others_share(current_edition()))
+    others = np.array(tax_exemption.share_of_other_credits(current_edition()))
     with_them = tax_exemption._run(2026, limit, others, 0.0).cost
     zeros = tuple(0.0 for _ in class_floors())
     monkeypatch.setattr(tax_exemption, "refundable_share_by_class", lambda: zeros)

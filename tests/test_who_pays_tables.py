@@ -18,7 +18,6 @@ import pandas as pd
 import pytest
 
 import api
-from fiscal_model.credits_current_law import changes_by_family
 from fiscal_model.distribution import DistributionalEngine, IncomeGroup, IncomeGroupType
 from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
 from fiscal_model.distribution_laws import (
@@ -65,6 +64,7 @@ SCORED_FAMILY_PAGES = {
     ),
     "ctc-expansion-2021": ([0.229, 0.189, 0.210, 0.220, 0.153], "$2,200 a child in 2026"),
     "eitc-childless-expansion": ([0.0, 0.845, 0.155, 0.0, 0.0], "at most $664 in 2026"),
+    "keep-your-pay-act": ([0.050, 0.060, 0.164, 0.374, 0.351], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -196,7 +196,7 @@ class TestSiteTables:
         # The lowest tenth would hold only families with no income, and more of
         # those than a tenth. The page shows fifths and income ranges.
         assert set(view["groupings"]) == {"quintile", "jct_dollar"}
-        families = changes_by_family(policy, 2026)
+        families = policy.changes_by_family(2026)
         for table in view["groupings"].values():
             assert (table["engine"], table["unit"]) == ("score", "family")
             assert table["year"] == table["income_year"] == 2026
@@ -563,6 +563,13 @@ class TestScaling:
         assert table["scaled_to_score"] is True
         assert table["total_tax_change_billions"] == pytest.approx(score.billions)
         assert table["own_total_billions"] == pytest.approx(4.0)
+
+    def test_a_table_that_adds_up_keeps_its_dollars_whichever_way_its_groups_go(self):
+        score = score_year(_page("top-rate-39-6")[1]).billions
+        table = self._view(-0.5 * score, 1.5 * score)
+        assert table["scaled_to_score"] is True
+        assert table["total_tax_change_billions"] == pytest.approx(score)
+        assert [g["share_of_total"] for g in table["groups"]] == pytest.approx([-0.5, 1.5])
 
     @pytest.mark.parametrize(
         "changes", [(-1.0, 5.0), (-1.0, -3.0)], ids=["some gain", "wrong direction"]

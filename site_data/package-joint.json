@@ -96,6 +96,15 @@
     "irs-enforcement-ira": [
       "enforcement"
     ],
+    "keep-your-pay-act": [
+      "amt_exemption",
+      "ordinary_rate",
+      "pl119_21_deductions",
+      "refundable_credit",
+      "salt_itemization",
+      "std_deduction",
+      "tax_limit"
+    ],
     "medicaid-matching-floor": [
       "medicaid"
     ],

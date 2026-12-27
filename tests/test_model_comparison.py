@@ -424,6 +424,10 @@ def test_a_credit_page_says_that_the_headline_uses_another_copy_of_the_survey():
 
     for preset_id in ("eitc-childless-expansion", "ctc-expansion-2021"):
         assert "The headline uses the survey before that adjustment" in notes(preset_id)
+    bill = notes("keep-your-pay-act")
+    assert "The headline uses that survey only for the two credits" in bill
+    # Only the "Who pays" table is scaled to tax returns. This model is not.
+    assert "scale" not in bill
     # The older child-credit page is scored on the adjusted survey, as the pilot is.
     assert "before that adjustment" not in notes("ctc-extension")
     assert "adjusted to match the IRS's counts of returns and income for 2023" in notes(

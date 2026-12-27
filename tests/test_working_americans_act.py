@@ -159,11 +159,11 @@ def test_what_the_pages_say_about_single_years():
 
 def test_what_the_page_says_about_children(monkeypatch):
     """With half as many children again in families with one parent, the cut costs less."""
-    shares, children, with_benefits, benefits = tax_exemption._survey()
+    shares, children, with_benefits, benefits = tax_exemption.survey_families()
     more = children.copy()
     more[tax_exemption.returns_of_2023().status == tax_exemption._HEAD] *= 1.5
-    monkeypatch.setattr(tax_exemption, "_survey", lambda: (shares, more, with_benefits, benefits))
-    caches = (tax_exemption._tax_cut, tax_exemption._others_share)
+    monkeypatch.setattr(tax_exemption, "survey_families", lambda: (shares, more, with_benefits, benefits))
+    caches = (tax_exemption._tax_cut, tax_exemption.share_of_other_credits)
     for cached in caches:
         cached.cache_clear()
     with_more = tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT).cost
@@ -173,6 +173,22 @@ def test_what_the_page_says_about_children(monkeypatch):
     less = tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT).cost - with_more
     assert f"cost about ${less:.1f}B a year less" in _text(TAX_CUT)
     assert f"the limit costs ${less:.1f}B a year less" in _methods_document()
+
+
+def test_what_the_page_says_about_lost_credits(monkeypatch):
+    """No other credit is lost when all of it is paid out."""
+    edition = "cbo_feb_2026"
+    score = _ten_years(TAX_CUT)
+    keeps_all = tuple(min(share, 1.0) for share in tax_exemption.share_of_other_credits(edition))
+    monkeypatch.setattr(tax_exemption, "refundable_share_by_class", lambda: keeps_all)
+    # Past the cache, so that no other test sees these results.
+    cost = sum(
+        tax_exemption._tax_cut.__wrapped__(year, WORKING_AMERICANS_LIMIT, edition).cost
+        for year in range(2026, 2036)
+    )
+    more = 100 * (cost / score - 1)
+    assert f"the tax cut would cost {more:.1f}% more" in _text(TAX_CUT)
+    assert f"the limit in the section above {more:.1f}% more" in _methods_document()
 
 
 def test_the_methods_document_gives_todays_figures():

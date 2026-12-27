@@ -81,6 +81,7 @@ EXPECTED_PRESET_IDS = (
     "millionaires-surtax-act",
     "working-americans-tax-cut",
     "working-americans-surtax",
+    "keep-your-pay-act",
     "top-rate-45",
     "medicare-surcharge-2pp",
     "gilti-reform",
@@ -160,7 +161,7 @@ class TestPresetIds:
             label for label in PRESET_POLICIES if label not in pid.PRESET_ID_BY_LABEL
         ]
         assert not missing, f"Presets without a stable id: {missing}"
-        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 71
+        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 72
 
     def test_no_id_is_registered_for_a_missing_preset(self) -> None:
         orphans = [
@@ -381,7 +382,7 @@ class TestValuesTags:
             f"Untagged catalog policies: {missing}. "
             "Run: python scripts/derive_policy_tags.py"
         )
-        assert len(pid.CATALOG_PRESET_IDS) == 70
+        assert len(pid.CATALOG_PRESET_IDS) == 71
 
     def test_custom_policy_is_not_in_the_catalog(self) -> None:
         assert pid.CUSTOM_POLICY_ID not in pid.CATALOG_PRESET_IDS
@@ -439,6 +440,7 @@ class TestValuesTags:
             "american-family-act-child-credit",
             "ctc-expansion-2021",
             "eitc-childless-expansion",
+            "keep-your-pay-act",
         }
         assert measured_by("published") == {
             "tcja-full-extension",
@@ -510,7 +512,7 @@ class TestScorablePolicyMap:
             label for label in PRESET_POLICIES if label != pid.CUSTOM_POLICY_LABEL
         }
         assert set(mapped) == expected
-        assert len(mapped) == 70
+        assert len(mapped) == 71
 
     def test_each_preset_lands_in_exactly_one_category(self) -> None:
         known = {category for _, category in PRESET_CATEGORY_BY_FLAG}

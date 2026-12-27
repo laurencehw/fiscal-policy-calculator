@@ -486,6 +486,14 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         f"Section 3 of a bill {_THE_119TH}, S. 4083 and H.R. 7937. {_WORKING_AMERICANS_BILL}",
         as_of=NEW_CONGRESS_STATUS_AS_OF,
     ),
+    "Keep Your Pay Act ($75,000 Standard Deduction)": PolicyStatus(
+        "proposed",
+        f"A bill {_THE_119TH}, S. 4042. Senator Cory Booker introduced it on March 10, "
+        "2026. It was sent to the Senate Finance Committee and has had no vote. When "
+        "announcing it the senator also spoke of higher taxes on companies. They are not in "
+        "the bill, and the score leaves them out.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
     # ── Social Security solvency options ─────────────────────────────────
     "💰 SS Cap to 90% (CBO: -$728B)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),
     "💰 SS Donut Hole $250K (-$1.43T)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),

@@ -194,6 +194,7 @@ PRESET_CATEGORY_BY_FLAG: tuple[tuple[str, str], ...] = (
     ("is_trade", "Trade / Tariffs"),
     ("is_climate", "Climate / Energy"),
     ("is_income_tax_limit", "Income Tax"),
+    ("is_keep_your_pay", "Income Tax"),
 )
 
 #: Presets with no module flag are plain rate-and-threshold income-tax

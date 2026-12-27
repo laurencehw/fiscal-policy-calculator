@@ -55,6 +55,7 @@ from fiscal_model.international import (
     create_biden_full_international,
     create_pillar_two_adoption,
 )
+from fiscal_model.keep_your_pay import create_keep_your_pay_act
 from fiscal_model.monthly_child_credit import create_american_family_act_credit
 from fiscal_model.pharma import (
     create_comprehensive_pharma_reform,
@@ -150,6 +151,8 @@ def _dispatch_preset(preset_data: dict) -> Any | None:
         return _create_income_surtax(preset_data)
     elif preset_data.get("is_income_tax_limit", False):
         return create_working_americans_tax_cut()
+    elif preset_data.get("is_keep_your_pay", False):
+        return create_keep_your_pay_act()
 
     elif preset_data.get("is_corporate", False):
         return _create_corporate_policy(preset_data)

@@ -94,7 +94,7 @@ def test_no_badge_without_an_official_score():
     )
 
 
-def test_the_two_sets_are_the_same_57_presets():
+def test_the_two_sets_are_the_same_58_presets():
     """Pinned as a count as well as a set, so a preset added without either half
     is a failure rather than a silent shrink on both sides.
 
@@ -114,11 +114,12 @@ def test_the_two_sets_are_the_same_57_presets():
     Lane REVIEW-congress-exemption added the two parts of the Working Americans' Tax
     Cut Act, each with Tax Foundation's figure and a row: 56 of 69. Lane
     REVIEW-congress-child-credit added the American Family Act, with the Tax Policy
-    Center's figure and a row: 57 of 70.
+    Center's figure and a row: 57 of 70. Lane REVIEW-congress-keep-your-pay added the
+    Keep Your Pay Act, with Tax Foundation's figure and a row: 58 of 71.
     """
-    assert len(_presets_with_an_official_score()) == 57
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 57
-    assert len(_catalog_ids()) == 70
+    assert len(_presets_with_an_official_score()) == 58
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 58
+    assert len(_catalog_ids()) == 71
 
 
 def test_every_badge_names_its_tier():
@@ -188,13 +189,14 @@ def test_the_tier_composition_is_what_the_lane_registered():
     Lane REVIEW-tariffs-in-force added five pages on today's tariffs, each compared
     with an estimate it was not set to: 11 / 36 became 11 / 41. Lane
     REVIEW-congress-surtax added one more: 11 / 42. Lane REVIEW-congress-exemption
-    added two: 11 / 44. Lane REVIEW-congress-child-credit added one: 11 / 45.
+    added two: 11 / 44. Lane REVIEW-congress-child-credit added one: 11 / 45, and
+    lane REVIEW-congress-keep-your-pay one more: 11 / 46.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 11, "reconstruction": 45, "out_of_sample": 1}
+    assert counts == {"fitted": 11, "reconstruction": 46, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

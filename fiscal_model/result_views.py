@@ -233,6 +233,49 @@ def tariff_view(policy: Any, result: Any) -> dict[str, Any] | None:
     }
 
 
+#: What a page calls the parts of a bill that it scores whole.
+BILL_PART_NAMES = {
+    "standard_deduction": "Larger standard deduction",
+    "child_credit": "Monthly child credit",
+    "childless_credit": "Credit for workers without children",
+    "higher_rates": "Higher top rates",
+}
+
+
+def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] | None:
+    """A bill's score by part, beside the organizations that print theirs, or None.
+
+    The parts add up to the ten-year score, and so do the published ones to their totals.
+    Only a bill that has several parts and one page has them.
+    """
+    from fiscal_model.validation.bill_parts import published_parts
+
+    if not hasattr(policy, "parts_over"):
+        return None
+    ours = policy.parts_over(int(year) for year in result.years)
+    documents = published_parts(preset_id)
+    return {
+        "rows": [
+            {
+                "name": BILL_PART_NAMES[part],
+                "ten_year": amount,
+                "published": [document.billions[part] for document in documents],
+            }
+            for part, amount in ours.items()
+        ],
+        "sources": [
+            {
+                "name": document.source,
+                "date": document.published,
+                "years": f"{document.first_year}-{document.last_year}",
+                "url": document.url,
+            }
+            for document in documents
+        ],
+        "note": policy.parts_note,
+    }
+
+
 def economic_view(policy: Any, result: Any) -> dict[str, Any]:
     """The macro paths behind the dynamic score (FRB/US-Lite, the app's default).
 

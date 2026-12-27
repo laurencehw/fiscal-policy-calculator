@@ -35,6 +35,7 @@ MODULE_ORDER: tuple[str, ...] = (
     "monthly_child_credit",
     "salt_deduction",
     "tax_limit",
+    "standard_deduction",
     "tariffs",
     "health",
     "employer_health",

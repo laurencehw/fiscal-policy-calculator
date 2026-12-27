@@ -525,9 +525,11 @@ contract said nothing about any reform that class could express — and
 `test_no_whole_class_is_exempt_from_the_contract` fails if any class ever has
 all its cases exempted again. At that merge the audit read **14 correct, 1 convention, 1
 zero**, against 13/1/1 at the branch point and 6 correct against 7 defects at
-PR #119's. It now covers 18 cases and reads 14 correct, 1 convention and 3 zero
-(`python scripts/audit_offset_signs.py`). The three zeros are money for the IRS, the
-employer health limit and the 2017-law extension, which add no response of their own.
+PR #119's. It now covers 22 cases and reads 15 correct, 1 convention and 6 zero
+(`python scripts/audit_offset_signs.py`). The six zeros add no response of their own: money
+for the IRS, the employer health limit, the monthly child credit, the limit on what people
+owe, the SALT cap and the 2017-law extension. A bill that cuts one tax and raises another, such as
+the Keep Your Pay Act, is judged by the part that people respond to.
 
 **The magnitudes were unsourced on all five entries when this was written, and
 Wave D's PR #157 sourced two of them.** The paragraph is corrected here rather
@@ -796,6 +798,69 @@ by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
 nothing. Income earned abroad that is not taxed, which the bill counts. And the timing of
 payments, as for surtaxes. A family's whole income stands in for its earnings in the refund
 of the child credit.
+
+### A Larger Standard Deduction
+
+The Keep Your Pay Act (S. 4042) would raise the standard deduction to $37,500 for one person,
+$56,250 for a head of household and $75,000 for a couple. In 2026 it is $16,100, $24,150 and
+$32,200. The bill also has the monthly child credit of the
+[American Family Act](#the-american-family-acts-monthly-credit-against-todays), a larger
+earned income credit for workers without children, and rates of 41% and 43% in place of 35%
+and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
+`fiscal_model/standard_deduction.py` prices the deduction and the rates
+([lane record](../planning/lanes/REVIEW_congress_keep_your_pay.md)).
+
+- **The returns** and today's tax are those of the section above, with the same deductions
+  beside the standard one. Each group of returns takes the standard deduction or itemizes,
+  whichever leaves the lower tax, under today's law and under the bill. Of the returns with
+  at least $15,000 of income in 2023, 24.1 million itemize in 2026 under today's law and 4.4
+  million under the bill.
+- **The alternative minimum tax** allows no standard deduction, so it takes part of a larger
+  one back from the people who owe it.
+- **The order.** Today's child credit ends first. The deduction is priced on the tax before
+  that credit, and the higher rates on the income that is left after the deduction. Penn
+  Wharton starts with the deduction. In its order $94.0B moves from the deduction to the child
+  credit, and the total stays the same.
+- **Other credits** take the same share of the tax that is left as they do today, and part of
+  them is paid out, as in the section above. If nobody lost any of them, the deduction would
+  cost 3.9% more, and the limit in the section above 11.6% more.
+- **The two credits** are worked out for each family in the Census Bureau's survey, like
+  [the credit of 2021](#the-2021-credit-for-workers-without-children-against-todays). The
+  monthly child credit has the bill's later base years, so $300 is the amount for 2026. A
+  worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in 2026
+  against $664 today, from age 19 and with no upper age limit.
+- **The response.** People respond to the higher rates as on the pages about tax rates, which
+  takes back 24.3% of what they raise. No response to the larger deduction is added. The Joint
+  Committee puts the elasticity of taxable income at the incomes it reaches between 0 and 0.06.
+
+**Checks.** Today's tax before credits is between 0.8% under and 0.2% over CBO's projection
+in every year. The same code gives $1,153.7B for the larger deduction in the 2025 law, over tax
+years 2025 to 2034, where the Joint Committee has $1,424.7B
+([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). That is 19.0% under, and the plan
+had allowed 15%. Two things explain it. The committee's amounts fit an order in which the
+relief from the alternative minimum tax comes before the deduction, which would give
+$1,327.0B. And if nobody lost any other credit, the result would be $1,434.0B.
+
+**The score.** The bill costs $6,118.3B over FY2026–2035: $5,707.9B for the deduction, $1,381.9B
+for the child credit and $86.6B for workers without children, less $1,058.1B from the higher
+rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
+about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
+$4,985.0B. The calculator's score was written down before any of the three was opened, and it
+has not changed since. It is 8.9% under Tax Foundation's, mostly because of the child credit,
+where Tax Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 2.9%
+under Tax Foundation's and the higher rates 1.1% under. Most of the distance to Penn Wharton is
+timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
+timing the calculator's three tax cuts come to $6,461.1B, and Penn Wharton has $6,430.8B.
+
+**The table of who pays** adds up the survey's families, before people respond. The survey does
+not say who itemizes and has too little income at the top. So what the deduction gives and the
+rates take is scaled to the amount from the returns, in each of the 15 income classes.
+
+**What is left out.** Returns with less than $15,000 of income in 2023, and estates and trusts,
+which also pay the two highest rates. The bill's payments to Puerto Rico and the other
+territories, and its choice of an earlier year's income for the two credits. And the timing of
+payments, as for surtaxes.
 
 ### Step-Up Basis at Death
 
@@ -3330,6 +3395,7 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
 | **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
 | **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,118B** | **8.9%** | reconstruction, tax returns and families |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
 | **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
@@ -3372,14 +3438,15 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**59 policies, mean absolute error 25.5%, median 20.6%; 23 of 59 within 15%, 33 of
-59 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 61 at 37.7%). Two of the 59 rows have a figure no document prints, and the other 57
-read 25.6%. Four rows on bills before Congress joined that day. The Budget Lab at Yale's
+**60 policies, mean absolute error 25.2%, median 20.3%; 24 of 60 within 15%, 34 of
+60 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 62 at 37.2%). Two of the 60 rows have a figure no document prints, and the other 58
+read 25.3%. Five rows on bills before Congress joined that day. The Budget Lab at Yale's
 surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
 Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
 Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
-over the Tax Policy Center's, was the fourth. It read 28.7% over 50 until the tariffs were
+over the Tax Policy Center's, was the fourth, and the Keep Your Pay Act, 8.9% under Tax
+Foundation's, the fifth. The tier read 28.7% over 50 until the tariffs were
 scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
@@ -3400,7 +3467,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 72 at 25.3%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 73 at 25.1%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

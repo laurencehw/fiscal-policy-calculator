@@ -378,6 +378,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "millionaires-surtax-act": "rev_individual_income",
   "working-americans-tax-cut": "rev_individual_income",
   "working-americans-surtax": "rev_individual_income",
+  "keep-your-pay-act": "several", // spans individual income revenue and refundable credits
   "top-rate-45": "rev_individual_income",
   "salt-cap-repeal": "rev_individual_income",
   "salt-cap-40k-permanent": "rev_individual_income",

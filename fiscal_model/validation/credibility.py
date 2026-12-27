@@ -719,6 +719,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "IRSEnforcementPolicy": "Enforcement",
     "IncomeSurtaxPolicy": "Surtaxes",
     "IncomeTaxLimitPolicy": "Tax Limits",
+    "KeepYourPayPolicy": "Standard Deduction",
     "CorporateTaxPolicy": "Corporate",
     "TCJAExtensionPolicy": "TCJA",
     "TaxCreditPolicy": "Credits",

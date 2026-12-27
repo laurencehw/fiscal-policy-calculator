@@ -47,6 +47,7 @@ FAMILY_BY_CLASS = {
     "IncomeSurtaxPolicy": "income_tax",
     "IncomeTaxLimitPolicy": "income_tax",
     "InternationalTaxPolicy": "international",
+    "KeepYourPayPolicy": "income_tax",
     "PayrollTaxPolicy": "payroll",
     "PremiumTaxCreditPolicy": "ptc",
     "SocialSecurityBenefitPolicy": "transfer",

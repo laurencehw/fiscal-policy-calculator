@@ -20,11 +20,11 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 59 | 25.5% | 20.6% | 23 | 33 |
+| Real-policy checks (`reconstruction`) | 60 | 25.2% | 20.3% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.7% over 61. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.3% over 72.
-- **Published figures.** 120 of 128 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.6% (57 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 62. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.1% over 73.
+- **Published figures.** 121 of 129 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.3% (58 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
@@ -777,11 +777,12 @@ Phase E's first pass labelled every calibrated target by *inspecting the record*
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-27, when nine rows arrived, each with a printed figure. Five are on
+The live column is 2026-12-27, when ten rows arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
 on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
-Working Americans' Tax Cut Act, with Tax Foundation's. The last is the American Family Act's child
-credit, with the Tax Policy Center's. The day before, two rows on drug prices arrived,
+Working Americans' Tax Cut Act, with Tax Foundation's. The last two are the American Family Act's
+child credit, with the Tax Policy Center's, and the Keep Your Pay Act, with Tax Foundation's. The
+day before, two rows on drug prices arrived,
 each with a figure that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
 rows on IRS money moved onto figures that documents print, and a third IRS row and the row
 for repealing the SALT cap on today's law arrived with one. The day before that, the
@@ -1790,6 +1791,7 @@ publish it, and the manifest is append-only.
 |--------|----------------|-------------|-------|--------|--------|
 | **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed. 5.0% until 2026-12-27, with the survey's number of children in every year |
 | **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | **Good** | Tax Policy Center, December 2026, FY2026–2035. The survey has too little of today's credit, which the bill replaces |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,118B** | **8.9%** | **Good** | Tax Foundation, March 2026, 2026–2035. Most of the gap is the child credit, where Tax Foundation is 30% over the calculator and 42% over Penn Wharton |
 | 2021 child credit, on 2021 law | $1,600B | $1,600B | 0.0% | Excellent | CBO and JCT, 2021 (tuned to this figure; no page uses it) |
 | 2017 child credit, extended | $693B | $800B | 15.4% | Acceptable | Tax Policy Center, May 2025, FY2025–2034 (worked out family by family since 2026-12-24, on FY2026–2035) |
 | **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | **Excellent** | Tax Foundation, December 2026, 2027–2036 |
@@ -2213,7 +2215,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 100 of the 104 tested rows are within a factor of two of the published figure |
+| Rough size | High | 101 of the 105 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

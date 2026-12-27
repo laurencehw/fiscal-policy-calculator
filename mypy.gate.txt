@@ -44,3 +44,6 @@ fiscal_model/additional_deductions.py
 fiscal_model/cbo_population.py
 fiscal_model/credits_current_law.py
 fiscal_model/monthly_child_credit.py
+fiscal_model/standard_deduction.py
+fiscal_model/keep_your_pay.py
+fiscal_model/validation/bill_parts.py

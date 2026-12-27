@@ -19,6 +19,7 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { TariffSplit } from "@/components/TariffSplit";
+import { BillParts } from "@/components/BillParts";
 import { Working } from "@/components/Working";
 import {
   checkStage,
@@ -135,6 +136,7 @@ export async function PresetBody({ id }: { id: string }) {
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
     countries: Boolean(v?.tariffs),
+    parts: Boolean(v?.parts),
     working: Boolean(file.derivation),
     otherEstimates: showEstimates,
     views: Boolean(v),
@@ -335,6 +337,7 @@ export async function PresetBody({ id }: { id: string }) {
       </section>
 
       {v?.tariffs ? <TariffSplit split={v.tariffs} id="by-country" /> : null}
+      {v?.parts ? <BillParts parts={v.parts} id="parts" /> : null}
 
       <Working derivation={file.derivation} parameters={allParameters} />
 

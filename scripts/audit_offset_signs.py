@@ -45,7 +45,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -69,6 +69,7 @@ from fiscal_model.international import (
     InternationalReformType,
     InternationalTaxPolicy,
 )
+from fiscal_model.keep_your_pay import create_keep_your_pay_act, parts_in
 from fiscal_model.monthly_child_credit import create_american_family_act_credit
 from fiscal_model.payroll import PayrollTaxPolicy
 from fiscal_model.policies_core import (
@@ -119,6 +120,18 @@ class Case:
     #: Probe B's window totals, for a class that does not read
     #: ``static_effect`` at all and so has no function-level sign rule.
     classify_from: str = "function"
+    #: For a bill with several parts: what the part that people respond to does by itself
+    #: to the deficit over these years, before the response. The response has to shrink
+    #: that part, whichever way the whole bill goes.
+    responding_part: Callable[[Iterable[int]], float] | None = None
+
+
+def window_effects(case: Case, result: Any) -> tuple[float, float]:
+    """The effect on the deficit over the window before and after people respond."""
+    if case.responding_part is None:
+        return float(np.sum(result.static_deficit_effect)), float(np.sum(result.final_deficit_effect))
+    static = case.responding_part(int(year) for year in result.years)
+    return static, static + float(np.sum(result.behavioral_offset))
 
 
 def _static(policy: Any, **kwargs: Any) -> float:
@@ -412,6 +425,15 @@ def build_cases() -> list[Case]:
             note="returns 0.0: no response is added; a limit can only lower revenue",
         ),
         Case(
+            "KeepYourPayPolicy",
+            "keep_your_pay.py",
+            create_keep_your_pay_act,
+            None,
+            note="only the higher rates have a response, and it lowers what they raise",
+            classify_from="score",
+            responding_part=lambda years: sum(parts_in(year).rates for year in years),
+        ),
+        Case(
             "PayrollTaxPolicy",
             "payroll.py",
             lambda: PayrollTaxPolicy(
@@ -527,8 +549,7 @@ def probe(case: Case, scorer: FiscalPolicyScorer) -> dict[str, Any]:
         policy = builder()
         static_annual = _static(policy, **case.static_kwargs)
         result = scorer.score_policy(policy, dynamic=False, include_uncertainty=False)
-        static_window = float(np.sum(result.static_deficit_effect))
-        final_window = float(np.sum(result.final_deficit_effect))
+        static_window, final_window = window_effects(case, result)
         behavioural_window = float(np.sum(result.behavioral_offset))
         row[side] = {
             "static_annual_billions": static_annual,

@@ -68,6 +68,7 @@ from .salt_itemizers import (
     RestOfLaw,
     Returns,
     YearLaw,
+    by_group,
     class_floors,
     growth_since_2023,
     income_tax,
@@ -141,12 +142,8 @@ class _Kind:
     benefits: np.ndarray
 
 
-def _by_group(values: np.ndarray) -> np.ndarray:
-    return values[:, None, None, None]
-
-
 @lru_cache(maxsize=1)
-def _survey() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """``(shares, children, with_benefits, benefits)`` from the Census Bureau's survey.
 
     ``shares`` and ``children`` have a row for each group of returns and a column for no,
@@ -201,7 +198,7 @@ def _survey() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     return shares, children, with_benefits, benefits
 
 
-def _older(who: Returns) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def older_returns(who: Returns) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """``(share, extra standard deduction, people)`` of the returns of older people.
 
     The IRS table gives the extra deduction of the average return in a class. Heads of
@@ -230,8 +227,8 @@ def _returns_with_benefits(year: int, edition: str) -> tuple[float, ...]:
     """
     who = returns_of_2023()
     joint = who.status == _JOINT
-    older, _, _ = _older(who)
-    _, _, with_benefits, benefits = _survey()
+    older, _, _ = older_returns(who)
+    _, _, with_benefits, benefits = survey_families()
     row = np.where(joint, 0, 1)
     share = older * with_benefits[row]
     income_growth, return_growth = growth_since_2023(edition, year)
@@ -252,7 +249,7 @@ def _returns_with_benefits(year: int, edition: str) -> tuple[float, ...]:
 def _kinds(who: Returns, year: int) -> Iterator[_Kind]:
     """Returns by age and by what their Social Security benefits are."""
     joint, single = who.status == _JOINT, who.status == _SINGLE
-    older, if_older, people = _older(who)
+    older, if_older, people = older_returns(who)
     zero = np.zeros(len(who.status))
     # The other two filing statuses keep the average extra deduction.
     if_younger = np.where(joint | single, 0.0, who.age_amount[:, 0, 0, 0])
@@ -262,7 +259,7 @@ def _kinds(who: Returns, year: int) -> Iterator[_Kind]:
 
     yield _Kind(1.0 - older - younger_receiving, if_younger, zero, zero)
     yield _Kind(older - older_receiving, if_older, people, zero)
-    _, _, _, benefits = _survey()
+    _, _, _, benefits = survey_families()
     for amount in benefits[np.where(joint, 0, 1)].T:
         third = 1.0 / benefits.shape[1]
         yield _Kind(older_receiving * third, if_older, people, amount)
@@ -297,7 +294,7 @@ def untaxed_benefits(
 
 
 @dataclass(frozen=True)
-class _ChildCredit:
+class ChildCredit:
     """Today's child credit in one year."""
 
     amount: float
@@ -306,7 +303,7 @@ class _ChildCredit:
     rate: float
 
     @classmethod
-    def of(cls, year: int) -> _ChildCredit:
+    def of(cls, year: int) -> ChildCredit:
         edition = current_edition()
         return cls(
             amount=parameter(edition, "tp_ctc_per_child", year),
@@ -350,13 +347,13 @@ def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
     joint = who.status == _JOINT
     law: YearLaw = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
     income = who.income * income_growth
-    older_share, _, _ = _older(who)
+    older_share, _, _ = older_returns(who)
     on_pay_and_cars = pay_and_car_deductions(year, who, older_share)
     out = []
     for kind in _kinds(who, year):
         if not kind.share.any():
             continue
-        these = replace(who, age_amount=_by_group(kind.age_amount))
+        these = replace(who, age_amount=by_group(kind.age_amount))
         laid_out = who_itemizes(
             law, these, income, salt_cap_schedule(year), return_growth=return_growth
         )
@@ -368,51 +365,57 @@ def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
         if len(some):
             untaxed[some] = untaxed_benefits(
                 income[some],
-                _by_group(kind.benefits[some]) * income_growth,
-                couple=_by_group(joint[some]),
+                by_group(kind.benefits[some]) * income_growth,
+                couple=by_group(joint[some]),
             )
         first = laid_out.take_standard
         parts = []
         for low, high, points in ((np.zeros_like(first), first, 1), (first, np.ones_like(first), 8)):
             others, group_returns = other_deductions(these, laid_out, low, high, points)
-            parts.append((others, group_returns * _by_group(kind.share)))
+            parts.append((others, group_returns * by_group(kind.share)))
         out.append(_Prepared(these, laid_out.allowed, np.asarray(beside), untaxed, *parts))
     return tuple(out)
 
 
 def _run(
-    year: int, limit: TaxLimit | None, others_share: np.ndarray, gifts_share: float
+    year: int,
+    limit: TaxLimit | None,
+    others_share: np.ndarray,
+    gifts_share: float,
+    *,
+    itemizers: bool = True,
 ) -> TaxCutYear:
-    """Today's tax and the limited one for every return of ``year``."""
+    """Today's tax and the limited one for every return of ``year``.
+
+    ``itemizers`` can leave out the returns that itemize, which are most of the work.
+    """
     edition = current_edition()
     income_growth, _ = growth_since_2023(edition, year)
     who = returns_of_2023()
     joint = who.status == _JOINT
     law: YearLaw = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
     income = who.income * income_growth
-    credit = _ChildCredit.of(year)
-    start = _by_group(
+    credit = ChildCredit.of(year)
+    start = by_group(
         np.where(
             joint,
             CTC_CURRENT_LAW["phase_out_start_married"],
             CTC_CURRENT_LAW["phase_out_start_single"],
         )
     )
-    family_shares, children, _, _ = _survey()
-    keep = 1.0 - _by_group(others_share)
+    family_shares, children, _, _ = survey_families()
+    keep = 1.0 - by_group(others_share)
     # What refundable credits no longer take off the tax is paid out.
-    freed = np.minimum(keep + _by_group(np.array(refundable_share_by_class())), 1.0)
+    freed = np.minimum(keep + by_group(np.array(refundable_share_by_class())), 1.0)
     gifts = gifts_without_itemizing(year, income, joint, gifts_share)
-    exemption = _by_group(limit.exemptions(year)[who.status]) if limit else np.zeros_like(start)
+    exemption = by_group(limit.exemptions(year)[who.status]) if limit else np.zeros_like(start)
 
     cost = winners = below = within = credits = refunds = benefits_untaxed = 0.0
     before, after = np.zeros(len(who.status)), np.zeros(len(who.status))
     for kind in _prepared(year, edition):
         counted = income + kind.benefits
-        for (others, group_returns), deducted in (
-            (kind.standard, kind.beside + gifts),
-            (kind.itemized, kind.beside),
-        ):
+        halves = [(kind.standard, kind.beside + gifts), (kind.itemized, kind.beside)]
+        for (others, group_returns), deducted in halves[: 2 if itemizers else 1]:
             tax, _ = income_tax(
                 law, kind.these, income, taxes=kind.taxes, others=others, below_the_line=deducted
             )
@@ -428,8 +431,8 @@ def _run(
             for column in range(family_shares.shape[1]):
                 if not family_shares[:, column].any():
                     continue
-                number = _by_group(children[:, column])
-                returns = group_returns * _by_group(family_shares[:, column])
+                number = by_group(children[:, column])
+                returns = group_returns * by_group(family_shares[:, column])
                 used, refund = credit.split(tax, income, number, start)
                 used_limited, refund_limited = credit.split(limited, income, number, start)
                 owed = (tax - used) * keep
@@ -455,7 +458,7 @@ def _run(
 
 
 @lru_cache(maxsize=4)
-def _others_share(edition: str) -> tuple[float, ...]:
+def share_of_other_credits(edition: str) -> tuple[float, ...]:
     """What other credits take of the tax left after the child credit, by group of returns.
 
     The model's tax of 2023 after the child credit is set beside the IRS table's tax after
@@ -474,12 +477,13 @@ def _others_share(edition: str) -> tuple[float, ...]:
 
 
 @lru_cache(maxsize=8)
-def _gifts_share(edition: str) -> float:
+def share_given_to_charity(edition: str) -> float:
     """The share of income in gifts at which their deduction costs what JCT expects."""
-    others = np.array(_others_share(edition))
+    others = np.array(share_of_other_credits(edition))
 
+    # Who itemizes deducts gifts there, so those returns are the same with any share.
     def collected(share: float) -> float:
-        run = _run(GIFTS_FROM, None, others, share)
+        run = _run(GIFTS_FROM, None, others, share, itemizers=False)
         return (sum(run.tax_after_credits) - run.child_credit_refunds) * 1e9
 
     without = collected(0.0)
@@ -495,7 +499,7 @@ def _gifts_share(edition: str) -> float:
 
 @lru_cache(maxsize=256)
 def _tax_cut(year: int, limit: TaxLimit, edition: str) -> TaxCutYear:
-    return _run(year, limit, np.array(_others_share(edition)), _gifts_share(edition))
+    return _run(year, limit, np.array(share_of_other_credits(edition)), share_given_to_charity(edition))
 
 
 def tax_cut(year: int, limit: TaxLimit) -> TaxCutYear:

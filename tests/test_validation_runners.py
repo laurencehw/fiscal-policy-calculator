@@ -101,6 +101,7 @@ def test_runners_cover_the_expected_families():
         "Social Security",
         "Surtaxes",
         "Tax Limits",
+        "Standard Deduction",
     }
 
 
