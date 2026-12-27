@@ -258,3 +258,65 @@ The new page by year, fiscal 2027 to 2035: −3.8, −80.6, −83.9, −87.2, �
 It taxes $2,062.0 billion before any response. Gains and dividends lose $885.0 billion and other income
 $427.2 billion. The first year is close to zero because of the sales missing after they were brought
 forward into 2026. The tax paid on those sales in 2026 would add about $50 billion and is not counted.
+
+## 11. What others say, opened after section 10
+
+Opened on December 27, 2026, after the scores of section 10 were committed (`1f8e8c09`).
+
+- **The Budget Lab at Yale**, May 5, 2025: 10 points on AGI above $1 million, or $2 million on a joint
+  return, from 2026, with thresholds that rise with prices. It raises "$1.5 trillion over the next ten
+  years" ([page](https://budgetlab.yale.edu/research/budgetary-and-distributional-analysis-progressive-agi-surtax),
+  [analysis](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf)).
+  The sponsors of S. 4306 quote it
+  ([April 15, 2026](https://www.vanhollen.senate.gov/news/press-releases/van-hollen-beyer-renew-push-for-millionaires-surtax-to-invest-in-working-families)).
+- **The Tax Policy Center**, October 2019: about $635 billion over ten years for the bill of that year,
+  with the same rate and thresholds
+  ([sponsors, November 7, 2019](https://www.vanhollen.senate.gov/news/press-releases/van-hollen-beyer-introduce-new-millionaires-surtax-to-invest-in-working-families)).
+  It is on the incomes of the time, so it is not a figure to compare with.
+- I found no estimate by the Joint Committee on Taxation or CBO.
+
+**The Budget Lab's figure is twice the calculator's.** Its design is not quite the bill's: it starts a year
+earlier and its thresholds move. On that design the calculator says −$781.6 billion, 48% under. I then
+looked for the reason, with the calculator's tax base and the Budget Lab's published assumptions:
+
+| Ten years, 2026 to 2035, $B | Tax before any response | Lost on gains | Lost on other income | Score |
+|---|--:|--:|--:|--:|
+| The calculator | 2,141.1 | 922.0 | 437.6 | −781.6 |
+| No response of other income | 2,141.1 | 922.0 | 0 | −1,219.1 |
+| And the Budget Lab's response of gains | 2,141.1 | 613 to 720 | 0 | −1,422 to −1,528 |
+
+The Budget Lab uses a total elasticity of −0.62 for gains
+([page](https://budgetlab.yale.edu/research/behavioral-responses-capital-gains-realizations)). It does not
+say which formula it puts that in, so the last line is a range over three common ones. Its published
+modules let no business or other income respond to the marginal rate
+([modules, April 2024](https://budgetlab.yale.edu/sites/default/files/2024-04/behavior_modules.knit_.pdf)),
+and the analysis of the surtax names only gains. **So the two agree on who is taxed and on how much. The gap
+is the response.**
+
+Nothing is changed for this. The response of gains is the one of the capital gains pages, from the
+Treasury study they cite, and the Joint Committee's own is close to it. The response of other income is
+the one of every page that changes a rate. The page says all of this in a sentence, and the Budget Lab's
+figure goes in as a comparison of the real-policy kind, on its own design: 48% apart. The average of that
+kind goes from 25.3% over 55 to 25.7% over 56.
+
+**What this points to: the response of other income.** Looking for what the Joint Committee assumes, I
+found three documents that belong in the next plan, not in this one:
+
+- Its description of its individual tax model works through an example, 1 point on every ordinary rate:
+  $58.1 billion for tax year 2015 before any response, and $689.3 billion over 2015 to 2024 in the final
+  estimate, which has a response in it ([JCX-75-15, pages 41 and
+  42](https://jct.gov/getattachment/0308b4da-ff48-4e9e-92f6-3592eb6a45ac/x-75-15-4776.pdf)). The page that
+  gives the response is past the part of the document I could read. CBO prints the same estimate by year:
+  39, 59, 62, 65, 68, 72, 75, 79, 83, 87 ([2014 option](https://www.cbo.gov/budget-options/2014/49572)).
+  Worked back from the path of those years, tax year 2015 comes to about $57 billion, so the response takes
+  1% to 3%. **The calculator takes 8.6% for the same change.**
+- Its study of the elasticity of taxable income says that conventional estimates hold labor supply fixed
+  (page 20), finds 0.00 to 0.06 where the 15% bracket ended (page 18), and calls zero wrong for high incomes
+  (page 21). It does not say which number the staff uses
+  ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf)).
+- A 2026 paper by three of its economists puts the response of ordinary income in the top bracket at 0.38
+  to 0.68 in their model, which lets people work less
+  ([Moore, Pecoraro and Splinter](https://www.law.nyu.edu/sites/default/files/2026-09/Are-Laffer-Curves-Flat.pdf), table 3).
+
+So 0.25 looks too strong for most people and not for the top. That is a lane of its own, because it moves
+every page that changes a rate.
