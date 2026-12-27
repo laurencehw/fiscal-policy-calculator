@@ -1054,8 +1054,8 @@ Rough times on a machine with four cores, December 2026:
 | Operation | Time | Notes |
 |-----------|------|-------|
 | One score | about 0.2 seconds | The dynamic view adds almost nothing |
-| First request after the engine has been idle | 6 to 9 seconds | The data files are loaded once |
-| All comparisons with published figures | 6 to 25 seconds | The longer time is for a fresh process |
+| First request after the engine has been idle | about 3 seconds | The data files are loaded, and the comparisons that belong to the answer are worked out, once |
+| All comparisons with published figures | 10 to 25 seconds | In a fresh process. An answer asks only for the categories it shows (`rows_in` in `validation/scorecard.py`) |
 
 ### Future Optimization
 

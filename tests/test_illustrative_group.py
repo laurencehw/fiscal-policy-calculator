@@ -317,8 +317,8 @@ def test_the_row_note_names_the_tier_and_touches_no_scorecard():
     assert "unfitted reconstruction" in note.lower()
     assert "not a validated score" in note.lower()
     assert "illustrative" in illustrative_note(NO_ROW_ID).lower()
-    # nothing was computed: the lru_cache is still empty
-    assert preset_validation._scorecard_index.cache_info().currsize == 0
+    # nothing was computed: the cache is still empty
+    assert preset_validation._scorecard_row.cache_info().currsize == 0
 
 
 def test_each_demoted_preset_says_illustrative_in_its_own_description():

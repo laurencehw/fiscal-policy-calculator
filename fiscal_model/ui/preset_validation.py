@@ -23,17 +23,17 @@ score and are rewritten whenever a target moves (``target_revisions.py`` has
 moved sixteen), so a label-keyed map loses entries silently on a rename; ids are
 frozen because they ship in share links (``fiscal_model/preset_ids.py``).
 
-Cost: one ``lru_cache``'d scorecard materialisation per process, shared with the
-API endpoint and the Validation tab. Nothing here adds a second one — see
-``planning/memos/COLD_START.md`` and MODELING_IMPROVEMENT §6.2 item 39, where
-``get_validation_badge`` → ``_scorecard_index`` is the ~6.5 s term on a scored
-route.
+Cost: the preset's own category of comparisons, worked out once per process and
+shared with the API endpoint
+(``validation/scorecard.rows_in``). Most categories take a few hundredths of a
+second and a few take several seconds, so a badge never waits for a category that
+is not its own.
 """
 
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache
 
 from fiscal_model.preset_ids import (
     CATALOG_PRESET_IDS,
@@ -513,54 +513,49 @@ BADGE_SCORECARD_ID_BY_LABEL: dict[str, str] = _label_view(None)
 PRESET_TO_SCORECARD_ID: dict[str, str] = _label_view(LEGACY_CALIBRATED_PRESET_IDS)
 
 
-@lru_cache(maxsize=1)
-def _scorecard_index() -> dict[str, dict]:
-    """Materialize the live scorecard once per process and key by policy_id.
+@cache
+def _scorecard_row(policy_id: str) -> dict | None:
+    """The figures of one comparison, or ``None`` if the scorecard has no such row.
 
-    Backed by ``cached_default_scorecard`` so the API endpoint, the
-    Validation tab, the per-preset accuracy badge, and the confidence-
-    band helper all share a single computation per process — repeat
-    Streamlit reruns or API hits never trigger a re-validation.
+    The rows come from the scorecard's own cache, so the API endpoint and the
+    badge never work out the same category twice, and repeat Streamlit reruns
+    or API hits never trigger a re-validation.
     """
-    from fiscal_model.validation import cached_default_scorecard
     from fiscal_model.validation.benchmark_sources import source_for
+    from fiscal_model.validation.scorecard import row_for
 
-    def publisher(policy_id: str) -> str:
-        record = source_for(policy_id)
-        return record.publisher if record is not None else ""
-
-    summary = cached_default_scorecard()
+    row = row_for(policy_id)
+    if row is None:
+        return None
+    record = source_for(policy_id)
     return {
-        e.policy_id: {
-            "rating": e.rating,
-            "abs_pct": e.abs_percent_difference,
-            "signed_pct": e.percent_difference,
-            "policy_name": e.policy_name,
-            "official": e.official_10yr_billions,
-            "model": e.model_10yr_billions,
-            "scored_window": e.scored_window,
-            "scored_baseline": e.scored_baseline,
-            "source": e.official_source,
-            "publisher": publisher(e.policy_id),
-            "url": e.benchmark_url,
-            "category": e.category,
-            "provenance": e.provenance,
-            "target_is_published": e.target_is_published,
-            "calibrated_to_target": e.calibrated_to_target,
-            "declared_calibrated_to_target": e.declared_calibrated_to_target,
-            "carried_from_published": e.carried_from_published,
-            "range_low": e.published_range_low_billions,
-            "range_high": e.published_range_high_billions,
-            "within_range": e.within_published_range,
-            "range_distance": e.distance_to_published_range_billions,
-        }
-        for e in summary.entries
+        "rating": row.rating,
+        "abs_pct": row.abs_percent_difference,
+        "signed_pct": row.percent_difference,
+        "policy_name": row.policy_name,
+        "official": row.official_10yr_billions,
+        "model": row.model_10yr_billions,
+        "scored_window": row.scored_window,
+        "scored_baseline": row.scored_baseline,
+        "source": row.official_source,
+        "publisher": record.publisher if record is not None else "",
+        "url": row.benchmark_url,
+        "category": row.category,
+        "provenance": row.provenance,
+        "target_is_published": row.target_is_published,
+        "calibrated_to_target": row.calibrated_to_target,
+        "declared_calibrated_to_target": row.declared_calibrated_to_target,
+        "carried_from_published": row.carried_from_published,
+        "range_low": row.published_range_low_billions,
+        "range_high": row.published_range_high_billions,
+        "within_range": row.within_published_range,
+        "range_distance": row.distance_to_published_range_billions,
     }
 
 
 def reset_scorecard_cache() -> None:
-    """Clear the memoized scorecard. Mainly for tests."""
-    cache_clear = getattr(_scorecard_index, "cache_clear", None)
+    """Clear the memoized rows. Mainly for tests."""
+    cache_clear = getattr(_scorecard_row, "cache_clear", None)
     if cache_clear is not None:
         cache_clear()
 
@@ -701,10 +696,9 @@ def get_validation_badge(preset_name: str) -> dict | None:
     if score_id is None:
         return None
     try:
-        index = _scorecard_index()
+        entry = _scorecard_row(score_id)
     except Exception:
         return None
-    entry = index.get(score_id)
     if entry is None:
         return None
     tier = tier_for_entry(entry)
@@ -731,14 +725,12 @@ def get_validation_badge(preset_name: str) -> dict | None:
 # ---------------------------------------------------------------------------
 # The illustrative caption (H12)
 # ---------------------------------------------------------------------------
-#: Figure-free line for a demoted preset, for a surface that must not pay for a
-#: scorecard materialisation to render one row.
+#: Figure-free line for a demoted preset, for a surface that must not work out a
+#: comparison to render one row.
 #:
-#: Measured on 2026-09-11: the first ``get_validation_badge`` call in a process
-#: costs **6.187 s** (``_scorecard_index`` runs every specialized validator over
-#: all 81 rows), and Build's checklist does not materialise the scorecard today.
-#: Printing a live figure on every illustrative checkbox would therefore have
-#: put ~6.2 s on Build's first paint — the same defect ``planning/memos/
+#: Build's checklist lists proposals from most categories of comparisons, and some
+#: categories take several seconds. A live figure on every illustrative checkbox
+#: would put that time on Build's first paint, the same defect ``planning/memos/
 #: COLD_START.md`` found in the page footer and PR #135 removed. So Build names
 #: the tier and says where the figure is; Explore, which already calls
 #: ``get_validation_badge`` for its badge caption, prints the figure itself.
@@ -751,11 +743,11 @@ ILLUSTRATIVE_ROW_NOTE_NO_FIGURE = (
 def illustrative_note(preset: str) -> str:
     """One line for a demoted preset, naming the tier its row sits in.
 
-    Deliberately **figure-free**, and it never materialises the scorecard —
+    Deliberately **figure-free**, and it never works out a comparison —
     including the "has this preset a row at all" test, which asks
     :data:`PRESET_ID_TO_SCORECARD_ID` rather than calling
     :func:`get_validation_badge`. See
-    :data:`ILLUSTRATIVE_ROW_NOTE_NO_FIGURE` for the measurement behind that.
+    :data:`ILLUSTRATIVE_ROW_NOTE_NO_FIGURE` for the reason.
 
     A preset with no scorecard row of any tier gets a line saying so, because a
     silent absence reads like agreement. That is the branch Explore takes: it
