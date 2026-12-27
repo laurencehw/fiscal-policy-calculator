@@ -14,13 +14,17 @@ import {
 } from "@/lib/waterfall";
 
 const SVG_W = 1160;
-const SVG_H = 446;
 const PLOT_LEFT = 76;
 const PLOT_RIGHT = 1136;
 const PLOT_W = PLOT_RIGHT - PLOT_LEFT;
 const PLOT_TOP = 56;
 const PLOT_BOTTOM = 336;
 const PLOT_H = PLOT_BOTTOM - PLOT_TOP;
+/** The first line of a column's name, the step from one line to the next, and the gap before its years. */
+const LABEL_TOP = PLOT_BOTTOM + 20;
+const LABEL_LINE = 15;
+const PERIOD_GAP = 3;
+const SPACE_BELOW = 23;
 
 const MOBILE_W = 360;
 const MOBILE_PAD_X = 6;
@@ -212,6 +216,9 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
     model,
     axis.max,
   );
+  // The column a proposal adds has a longer name than the others, and the drawing grows with it.
+  const labelLines = Math.max(...preEndBars.map((bar) => bar.step.desktopLabelLines.length));
+  const svgH = LABEL_TOP + labelLines * LABEL_LINE + PERIOD_GAP + SPACE_BELOW;
   const { xOf, rows: mobileRows, axisY: mobileAxisY, totalHeight: mobileH } = placeMobileRows(
     model,
     axis.max,
@@ -233,7 +240,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
       <div className="waterfall-desktop">
         <svg
           className="waterfall-svg"
-          viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+          viewBox={`0 0 ${SVG_W} ${svgH}`}
           role="img"
           aria-label={ariaLabel}
         >
@@ -324,8 +331,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
           {preEndBars.map((bar) => {
             const { step } = bar;
             const valueText = formatWaterfallValue(step.delta, model.unit, step.kind);
-            const labelBaseY = PLOT_BOTTOM + 20;
-            const periodY = labelBaseY + step.desktopLabelLines.length * 15 + 3;
+            const periodY = LABEL_TOP + step.desktopLabelLines.length * LABEL_LINE + PERIOD_GAP;
 
             return (
               <g key={step.id}>
@@ -350,7 +356,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                   <text
                     key={`${step.id}-lbl-${lineIndex}`}
                     x={bar.cx}
-                    y={labelBaseY + lineIndex * 15}
+                    y={LABEL_TOP + lineIndex * LABEL_LINE}
                     textAnchor="middle"
                     className={
                       step.isOverlay && lineIndex > 0

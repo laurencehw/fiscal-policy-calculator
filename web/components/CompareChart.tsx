@@ -1,20 +1,16 @@
 // One small multiple on the Compare page: the annual conventional deficit
-// effect, drawn as plain SVG on the server so it shows with JavaScript off.
-// Every multiple on the page gets the same `lo`/`hi`, so equal heights are
-// equal dollars.
+// effect, drawn on the server so it shows with JavaScript off. The bars stretch
+// with the card and the text keeps its size, because every position is a share
+// of the plot. Every multiple on the page gets the same `lo`/`hi`, so equal
+// heights are equal dollars.
 import type { CompareYear } from "@/lib/compare";
 import { money } from "@/lib/format";
-
-const W = 320;
-const H = 168;
-const LEFT = 52;
-const RIGHT = 6;
-const TOP = 8;
-const BOTTOM = 22;
 
 function tickText(v: number): string {
   return `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US")}B`;
 }
+
+const percent = (share: number) => `${(share * 100).toFixed(2)}%`;
 
 export function CompareChart({
   years,
@@ -29,51 +25,45 @@ export function CompareChart({
   ticks: number[];
   label: string;
 }) {
-  const plotW = W - LEFT - RIGHT;
-  const plotH = H - TOP - BOTTOM;
   const span = hi - lo || 1;
-  const y = (v: number) => TOP + ((hi - v) / span) * plotH;
-  const slot = plotW / Math.max(1, years.length);
-  const barW = Math.min(22, slot * 0.72);
+  /** How far down the plot a value sits, as a share of its height. */
+  const down = (v: number) => (hi - v) / span;
+  const slot = 1 / Math.max(1, years.length);
+  const labels = ticks.map(tickText);
   const first = years[0]?.year;
   const last = years[years.length - 1]?.year;
   return (
-    <svg className="smallmultiple" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      {ticks.map((t) => (
-        <g key={t}>
-          <line x1={LEFT} x2={W - RIGHT} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--ink)" : "var(--grid)"} />
-          <text x={LEFT - 6} y={y(t)} dy="0.35em" textAnchor="end" className="axislabel">
-            {tickText(t)}
-          </text>
-        </g>
-      ))}
-      {years.map((row, i) => {
-        const x = LEFT + i * slot + (slot - barW) / 2;
-        const top = Math.min(y(row.value), y(0));
-        const height = Math.abs(y(row.value) - y(0));
-        return (
+    <div className="smallmultiple" role="img" aria-label={label}>
+      <div className="axis" style={{ width: `${Math.max(...labels.map((text) => text.length))}ch` }}>
+        {ticks.map((t, i) => (
+          <span key={t} style={{ top: percent(down(t)) }}>
+            {labels[i]}
+          </span>
+        ))}
+      </div>
+      <svg>
+        {ticks.map((t) => (
+          <line key={t} x1="0" x2="100%" y1={percent(down(t))} y2={percent(down(t))} stroke={t === 0 ? "var(--ink)" : "var(--grid)"} />
+        ))}
+        {years.map((row, i) => (
           <rect
             key={row.year}
-            x={x}
-            y={top}
-            width={barW}
-            height={Math.max(height, 0.5)}
+            x={percent((i + 0.14) * slot)}
+            y={percent(down(Math.max(row.value, 0)))}
+            width={percent(0.72 * slot)}
+            height={percent(Math.max(Math.abs(row.value) / span, 0.004))}
             fill={row.value > 0 ? "var(--adds)" : "var(--reduces)"}
           >
             <title>{`FY${row.year}: ${money(row.value)}`}</title>
           </rect>
-        );
-      })}
+        ))}
+      </svg>
       {first !== undefined ? (
-        <text x={LEFT} y={H - 6} className="axislabel">
-          FY{first}
-        </text>
+        <p className="years">
+          <span>FY{first}</span>
+          {last !== first ? <span>FY{last}</span> : null}
+        </p>
       ) : null}
-      {last !== undefined && last !== first ? (
-        <text x={W - RIGHT} y={H - 6} textAnchor="end" className="axislabel">
-          FY{last}
-        </text>
-      ) : null}
-    </svg>
+    </div>
   );
 }

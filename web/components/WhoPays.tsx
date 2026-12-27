@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { zeroAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, nameAxis, zeroAxis } from "@/lib/chartaxis";
 import { dollars, money, pct } from "@/lib/format";
 import type { Distribution, DistSource } from "@/lib/types";
 import { countsShown, methodText, noTableReason, readingText, shareOrNone, totalCaption, unitWords } from "@/lib/whoPays";
@@ -35,6 +35,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
   // A published table comes only in the groups its source prints.
   const offered = GROUPINGS.filter(([k]) => dist.groupings[k]);
   const [chosen, setChosen] = useState<(typeof GROUPINGS)[number][0]>("quintile");
+  const [chartWidth, setChartWidth] = useState<number | null>(null);
   const key = dist.groupings[chosen] ? chosen : offered[0]?.[0];
   const g = key && dist.groupings[key];
   if (!dist.available || !g) {
@@ -52,7 +53,9 @@ export function WhoPays({ dist }: { dist: Distribution }) {
   // A source may leave these out for every group. Never show a column of blanks.
   const incomeShare = g.groups.some((r) => r.pct_of_income !== null);
   const taxRates = g.groups.some((r) => r.baseline_etr !== null && r.new_etr !== null);
-  const dense = rows.length > 5;
+  // What one group's bar and name have of the chart, without its axis and margins.
+  const barSpace = chartWidth === null ? 90 : (chartWidth - 80) / rows.length;
+  const names = nameAxis(rows.map((r) => r.name), barSpace);
   return (
     <>
       {offered.length > 1 ? (
@@ -85,21 +88,22 @@ export function WhoPays({ dist }: { dist: Distribution }) {
       </div>
       <p className="note incidencecap">{totalCaption(g)}</p>
       <div className="plot" role="img" aria-label={`Average tax change per ${one} by income group, FY${g.year}`}>
-        <ResponsiveContainer width="100%" height={dense ? 275 : 240}>
-          <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: dense ? 24 : 0, left: 8 }}>
+        <ResponsiveContainer width="100%" height={210 + names.height} onResize={(width) => setChartWidth(width)}>
+          <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
             <XAxis
               dataKey="name"
-              tick={{ fill: "var(--muted)", fontSize: dense ? 10 : 11 }}
+              // A width sets a name on two lines where it has a space. The style is what the library measures it with.
+              tick={{ ...AXIS_TEXT, width: names.turned ? undefined : barSpace, style: { fontFamily: AXIS_TEXT.fontFamily, fontSize: "13px" } }}
               tickLine={false}
               axisLine={{ stroke: "var(--rule)" }}
               interval={0}
-              angle={dense ? -35 : 0}
-              textAnchor={dense ? "end" : "middle"}
-              height={dense ? 64 : 30}
+              angle={names.turned ? -45 : 0}
+              textAnchor={names.turned ? "end" : "middle"}
+              height={names.height}
             />
             <YAxis
-              tick={{ fill: "var(--muted)", fontSize: 12 }}
+              tick={AXIS_TEXT}
               tickLine={false}
               axisLine={false}
               width={64}

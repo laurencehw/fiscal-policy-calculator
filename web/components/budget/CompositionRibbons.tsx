@@ -241,7 +241,7 @@ function RibbonPanelDesktop<TId extends RibbonBandId>({
       {xTicks.map((yr) => {
         const x = xOf(yr);
         const anchor = yr === firstYear ? "start" : yr === lastYear ? "end" : "middle";
-        const text = yr === firstYear || yr === lastYear ? `FY${yr}` : String(yr);
+        const text = yr === firstYear ? `FY${yr}` : String(yr);
         return (
           <g key={`d-xtick-${panel.id}-${yr}`}>
             <line x1={x} y1={D_BOTTOM} x2={x} y2={D_BOTTOM + 4} stroke="var(--ink)" strokeWidth="1" />
@@ -398,7 +398,7 @@ function RibbonPanelMobile<TId extends RibbonBandId>({
         {xTicks.map((yr) => {
           const x = xOf(yr);
           const anchor = yr === firstYear ? "start" : yr === lastYear ? "end" : "middle";
-          const text = yr === firstYear || yr === lastYear ? `FY${yr}` : String(yr);
+          const text = yr === firstYear ? `FY${yr}` : String(yr);
           return (
             <g key={`m-xtick-${panel.id}-${yr}`}>
               <line x1={x} y1={M_BOTTOM} x2={x} y2={M_BOTTOM + 3} stroke="var(--ink)" strokeWidth="1" />

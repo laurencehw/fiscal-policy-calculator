@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AXIS_TEXT } from "@/lib/chartaxis";
 import { money, pct } from "@/lib/format";
 import type { StatesData } from "@/lib/types";
 
@@ -23,8 +24,8 @@ export function StateExplorer({ data }: { data: StatesData }) {
       <section className="chart">
         <div className="head">
           <h2>{s.name}</h2>
-          <label className="tag">
-            State{" "}
+          <label className="statepick">
+            State
             <select value={code} onChange={(e) => setCode(e.target.value)}>
               {data.states.map((x) => (
                 <option key={x.code} value={x.code}>
@@ -50,8 +51,8 @@ export function StateExplorer({ data }: { data: StatesData }) {
         </div>
         <h3>Effective tax rate by income</h3>
         <div className="legend">
-          {SERIES.map(([, label, color]) => (
-            <span key={label} style={{ ["--c" as string]: color }}>
+          {SERIES.map(([key, label, color]) => (
+            <span key={label} className={key === "combined_rate" ? "dashed" : undefined} style={{ ["--c" as string]: color }}>
               {label}
             </span>
           ))}
@@ -60,8 +61,8 @@ export function StateExplorer({ data }: { data: StatesData }) {
           <ResponsiveContainer width="100%" height={260}>
             <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
               <CartesianGrid stroke="var(--grid)" vertical={false} />
-              <XAxis dataKey="agi" scale="log" domain={["dataMin", "dataMax"]} type="number" tickFormatter={incomeTick} tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} />
-              <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
+              <XAxis dataKey="agi" scale="log" domain={["dataMin", "dataMax"]} type="number" tickFormatter={incomeTick} tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} />
+              <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
               <Tooltip
                 content={({ active, payload }) =>
                   active && payload?.length ? (

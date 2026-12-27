@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { UnitSwitch } from "@/components/UnitSwitch";
 import { axisMoney, deficitPaths, pathGap, sum, trillions, type BaselineYear, type Effect } from "@/lib/baseline";
-import { verticalAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, LAST_YEAR, verticalAxis } from "@/lib/chartaxis";
 import { money } from "@/lib/format";
 
 type Point = { year: number; law: number; plan: number };
@@ -18,11 +19,11 @@ function Chart({ rows, dollars, label }: { rows: Point[]; dollars: boolean; labe
   return (
     <div className="plot" role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height={240}>
-        <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 4 }}>
+        <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: LAST_YEAR, bottom: 0, left: 4 }}>
           <CartesianGrid stroke="var(--grid)" vertical={false} />
-          <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
+          <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
           <YAxis
-            tick={{ fill: "var(--muted)", fontSize: 12 }}
+            tick={AXIS_TEXT}
             tickLine={false}
             axisLine={false}
             width={52}
@@ -80,14 +81,7 @@ export function BaselineChart({
     <section className="chart" id={id}>
       <div className="head">
         <h2>On the baseline</h2>
-        <div className="seg" role="group" aria-label="Units">
-          <button type="button" aria-pressed={!share} onClick={() => setShare(false)}>
-            Dollars
-          </button>
-          <button type="button" aria-pressed={share} onClick={() => setShare(true)}>
-            Percent of GDP
-          </button>
-        </div>
+        <UnitSwitch share={share} onChange={setShare} />
       </div>
       <p className="units">
         Conventional, without economic feedback. Under current law, deficits add up to {trillions(baselineTotal)} over

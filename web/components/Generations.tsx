@@ -2,7 +2,7 @@
 // The overlapping-generations explorer: two long-run levers, run on the engine.
 import { useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { verticalAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, verticalAxis } from "@/lib/chartaxis";
 import { signed } from "@/lib/format";
 import { OLG_SLIDERS, againstTheEconomy, olgFromQuery, olgToQuery, payrollFromQuery, wageTax, type OlgKey } from "@/lib/olg";
 import type { OlgResult } from "@/lib/types";
@@ -180,9 +180,9 @@ function Result({ r }: { r: OlgResult }) {
           <ResponsiveContainer width="100%" height={240}>
             <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
               <CartesianGrid stroke="var(--grid)" vertical={false} />
-              <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={24} />
+              <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={24} />
               <YAxis
-                tick={{ fill: "var(--muted)", fontSize: 12 }}
+                tick={AXIS_TEXT}
                 tickLine={false}
                 axisLine={false}
                 width={56}
@@ -261,8 +261,8 @@ function Welfare({ rows, start, why }: { rows: { born: number; pct: number }[]; 
         <ResponsiveContainer width="100%" height={220}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
-            <XAxis dataKey="born" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={24} />
-            <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={56} {...verticalAxis(rows.map((r) => r.pct))} />
+            <XAxis dataKey="born" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={24} />
+            <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={56} {...verticalAxis(rows.map((r) => r.pct))} />
             <ReferenceLine y={0} stroke="var(--ink)" />
             <ReferenceLine x={start - 21} stroke="var(--muted)" strokeDasharray="3 3" />
             <Tooltip
@@ -341,9 +341,9 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
         <ResponsiveContainer width="100%" height={220}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
-            <XAxis dataKey="age" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={16} />
+            <XAxis dataKey="age" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={16} />
             <YAxis
-              tick={{ fill: "var(--muted)", fontSize: 12 }}
+              tick={AXIS_TEXT}
               tickLine={false}
               axisLine={false}
               width={56}

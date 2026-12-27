@@ -53,8 +53,17 @@ function checkedAs(identity: EstimateIdentity): string {
 /**
  * Cards side by side. `buildHref`, when given, opens the same proposals as one
  * package in Build, so the standalone-figures caveat under the cards has a next step.
+ * `removable` is false on the home page, whose pair is chosen, so a card there can't be taken away.
  */
-export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; buildHref?: string | null }) {
+export function Compare({
+  cards,
+  buildHref = null,
+  removable = true,
+}: {
+  cards: CompareCard[];
+  buildHref?: string | null;
+  removable?: boolean;
+}) {
   const items = cards.map((card) => card.item);
   const ids = items.map((item) => item.id);
   const axis = sharedAxis(items);
@@ -122,9 +131,9 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
               ) : null}
             </dl>
             <p className="foot">
-              <Link href={`/explore/${item.id}#who-pays`}>Who pays</Link> ·{" "}
-              <Link href={`/explore/${item.id}#economy`}>Dynamic estimate</Link> ·{" "}
-              <a href={compareHref(toggleId(ids, item.id))}>Remove from comparison</a>
+              <Link href={`/explore/${item.id}#who-pays`}>Who pays</Link>
+              <Link href={`/explore/${item.id}#economy`}>Dynamic estimate</Link>
+              {removable ? <a href={compareHref(toggleId(ids, item.id))}>Remove from comparison</a> : null}
             </p>
           </section>
         ))}
