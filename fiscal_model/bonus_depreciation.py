@@ -33,13 +33,20 @@ change, the share that belongs to companies in a loss, counts only as such losse
 later years.
 
 Three quarters of a tax year's change arrive in the fiscal year with the same number, as for the
-corporate rate. The plan and its checks are in
+corporate rate.
+
+What it does to the economy
+---------------------------
+Without the write-off a machine costs its buyer more after tax. The view with economic feedback
+takes that rise in cost from the same two values and the stock of property that qualifies
+(:func:`rise_in_cost`), and ``supply_channel.py`` turns it into output. The plan and its checks are in
 ``planning/lanes/REVIEW_congress_bonus_depreciation.md``.
 """
 
 from __future__ import annotations
 
 import csv
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from functools import cache
@@ -52,6 +59,7 @@ from .cbo_baseline_data import economic_tables, series
 from .corporate import ESTIMATED_PAYMENT_SAME_FY_SHARE
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
+from .supply_channel import OwnCapital
 
 DATA_DIR = Path(__file__).resolve().parent / "data_files" / "business_investment"
 
@@ -394,6 +402,51 @@ def revenue(new_shares: dict[int, float], fiscal_year: int, edition: str | None 
 
 
 # ---------------------------------------------------------------------------
+# What it does to the cost of capital
+# ---------------------------------------------------------------------------
+
+#: What money costs a business, for the present value of its deductions: CBO's return on equity, on
+#: debt after the interest is deducted, and the share of debt (CapTax, environment_parameters.csv).
+DISCOUNT_RATE = (1 - 0.2697) * 0.0877 + 0.2697 * 0.0682 * (1 - 0.21)
+
+
+def present_value(life: float, declining_balance: float) -> float:
+    """A dollar's ordinary deductions in the money of the year of purchase."""
+    schedule = macrs(life, declining_balance)
+    return float(np.sum(schedule / (1 + DISCOUNT_RATE) ** np.arange(len(schedule))))
+
+
+def rise_in_cost(owner: str, life: float, declining_balance: float, lost: float) -> float:
+    """Change in the logarithm of the yearly cost of property when ``lost`` of its write-off ends.
+
+    The return that property has to earn before tax, wear included, is proportional to one minus
+    what its deductions save per dollar of price (CBO's CapTax).
+    """
+    ordinary, at_once = tax_saved(owner)
+    later = present_value(life, declining_balance)
+    saved = ordinary * later
+    return float(np.log((1 - saved - (1 - lost) * CLAIMED_SHARE * at_once * (1 - later)) / (1 - saved - CLAIMED_SHARE * at_once * (1 - later))))
+
+
+def stock_by_rule(owner: str) -> list[tuple[float, float, float, float]]:
+    """Tax life, schedule, stock over the GDP of 2023, and wear of the property that qualifies.
+
+    CBO's division between owners is moved by the same factor as the purchases are.
+    """
+    gdp = economic_tables()[current_edition()]["nominal_gdp"]
+    gdp_2023 = 0.75 * gdp[2023] + 0.25 * gdp[2024]  # the calendar year, from fiscal years
+    odds, out = odds_of_other_owners(), []
+    for row in _rows("stock_by_rule.csv"):
+        part = {name: float(row[name]) for name in OWNERS}
+        both = sum(part.values())
+        worn = sum(part[name] * float(row[f"{name}_wear"]) for name in OWNERS)
+        others = both * odds * part[OTHERS] / (odds * part[OTHERS] + part[CORPORATIONS])
+        owned = others if owner == OTHERS else both - others
+        out.append((float(row["life"]), float(row["declining_balance"]), owned / gdp_2023, worn / both))
+    return out
+
+
+# ---------------------------------------------------------------------------
 # The policy
 # ---------------------------------------------------------------------------
 
@@ -435,6 +488,19 @@ class BonusDepreciationPolicy(TaxPolicy):
         if year is None:
             return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
         return self.fiscal_year_effect(int(year))
+
+    def share_in(self, year: int) -> float:
+        """The share written off for purchases of ``year``."""
+        return next((self.shares_from[start] for start in sorted(self.shares_from, reverse=True) if start <= year), 1.0)
+
+    def capital_it_changes(self, years: Sequence[int]) -> list[OwnCapital]:
+        """The property that qualifies, for the view with economic feedback."""
+        lost = [1.0 - self.share_in(year) for year in years]
+        return [
+            OwnCapital(stock, wear, np.array([rise_in_cost(owner, life, balance, part) for part in lost]))
+            for owner in OWNERS
+            for life, balance, stock, wear in stock_by_rule(owner)
+        ]
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         """None. Total investment stays as CBO projects it, which is the Joint Committee's rule."""

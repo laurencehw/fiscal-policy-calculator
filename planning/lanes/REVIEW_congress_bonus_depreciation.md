@@ -571,3 +571,27 @@ Committee put a permanent write-off of 50% at about 0.2% of output over ten year
 Budget](https://www.crfb.org/blogs/would-bonus-depreciation-grow-economy-and-pay-itself). I expect
 to come out below both. I take the value of a dollar from what the deduction costs the Treasury,
 which is less than the tax rate, and only the claimed part counts. I set nothing to reach them.
+
+## 15. The first run of the economic view (December 27, 2026)
+
+| | First run | Expected in section 14 |
+|---|--:|---|
+| Rise in the cost of use, corporations | 1.75% | 1.0% to 1.6% |
+| The same, other owners | 2.54% | 1.3% to 2.2% |
+| Income share of the property that qualifies | 8.1% of GDP | 5.5% to 8.5% |
+| Output in the long run | −0.26% | −0.25% to −0.08% |
+| Output in 2035 | −0.13% | −0.18% to −0.05% |
+| Revenue lost that way, 2026 to 2035 | $79.4 billion | $25 billion to $100 billion |
+
+**Two misses, and the long run is just outside.** I had worked my range out in my head from
+property with a tax life of five years, where the cost rises by 1.3% for corporations. About a
+sixth of the income comes from property with a life of ten years or more. Its deductions are spread
+so thin that the cost rises by 2.4% to 5.4%. The formula and the inputs are those of section 14, and I
+change nothing.
+
+With economic feedback the page reads −541.9 beside −538.4 without. Three things nearly cancel:
+less borrowing saves $137.2 billion of interest, weaker demand costs $54.4 billion of revenue, and
+the smaller stock of equipment costs $79.4 billion more. Without the new channel the page would
+have read −621.3 and said nothing about investment, which is what the write-off is for.
+
+The channel with one stock gives the corporate pages' path to the last digit.

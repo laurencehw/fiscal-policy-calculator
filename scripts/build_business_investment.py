@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-Build the two tables behind the scores of bonus depreciation.
+Build the three tables behind the scores of bonus depreciation.
 
 ``fiscal_model/bonus_depreciation.py`` follows every year's purchases of equipment, software and
 other business property through the tax rules. It needs to know what businesses bought, by type of
-asset, and which rules apply to each type. Two public repositories of the Congressional Budget
-Office have both (public domain):
+asset, and which rules apply to each type. The view with economic feedback also needs the stock
+that businesses own. Two public repositories of the Congressional Budget Office have all of it
+(public domain):
 
 * its business investment model (``US-CBO/business-investment-model``): the Bureau of Economic
   Analysis's investment by type of asset, through the third quarter of 2025;
 * its model of taxes on capital income, CapTax (``US-CBO/captax``): the stock of 85 types of asset
   in 95 industries, who owns it, how fast it wears out, and its tax life under the 2025 law.
 
-This script reads both at a pinned commit, checks every file against its SHA-256 and writes two
+This script reads both at a pinned commit, checks every file against its SHA-256 and writes three
 tables to ``fiscal_model/data_files/business_investment/``, with a list of the files. It runs none
 of their code. One thing is not in CBO's files: the longer lives of the alternative depreciation
 system. They are typed in below from the IRS's classes of business property, by the same classes
@@ -458,6 +459,8 @@ def cells(folder: Path) -> pd.DataFrame:
                         "code": code,
                         "asset": asset,
                         "industry": detailed,
+                        "stock": stock,
+                        "wear": tables["wear"].at[detailed, asset],
                         # What is bought in a year to replace what wears out.
                         "weight": stock * tables["wear"].at[detailed, asset],
                         "corporations": tables["corporations"].at[owner, asset],
@@ -504,6 +507,22 @@ def rules(folder: Path) -> pd.DataFrame:
     return out.sort_values(["code", "life", "alternative_life"], key=lambda s: s.map(order) if s.name == "code" else s)
 
 
+def stocks(folder: Path) -> pd.DataFrame:
+    """What businesses own of the property that qualifies today, by tax life, schedule and owner."""
+    data = cells(folder)
+    data = data[~data.asset.isin(OWN_RULES)].copy()
+    data = data[data.apply(writeoff, axis=1).isin(("always", "since_2017"))]
+    columns = []
+    for owner in ("corporations", "others"):
+        data[owner] = data.stock * data[owner] * (1 - data[f"{owner}_179"]) / 1000
+        data[f"{owner}_wear"] = data[owner] * data.wear
+        columns += [owner, f"{owner}_wear"]
+    out = data.groupby(["life", "declining_balance"], as_index=False)[columns].sum()
+    for owner in ("corporations", "others"):
+        out[f"{owner}_wear"] /= out[owner]
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Writing
 # ---------------------------------------------------------------------------
@@ -533,6 +552,12 @@ def build(folder: Path) -> dict[str, str]:
         "What is missing from 1 belongs to nonprofits, or never qualified and is not in the calculation.",
     ) + shares.to_csv(index=False, float_format="%.6g", lineterminator="\n")
 
+    owned = header(
+        "Stock of the property that qualifies for the write-off today, billions of dollars, at the end of 2023.",
+        "At current cost, from CBO's CapTax model (Bureau of Economic Analysis). Without what section 179 covers.",
+        "life and declining_balance as in rules_by_type.csv. _wear: the share of the stock that wears out in a year.",
+    ) + stocks(folder).to_csv(index=False, float_format="%.6g", lineterminator="\n")
+
     listed = pd.DataFrame(
         [(key, url_of(key), digest, READ_ON) for key, (_repo, _path, digest) in SOURCES.items()],
         columns=["file", "url", "sha256", "read_on"],
@@ -540,6 +565,7 @@ def build(folder: Path) -> dict[str, str]:
     return {
         "investment_by_type.csv": purchases,
         "rules_by_type.csv": by_rule,
+        "stock_by_rule.csv": owned,
         "sources.csv": listed.to_csv(index=False, lineterminator="\n"),
     }
 
