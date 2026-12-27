@@ -318,3 +318,46 @@ this lane takes CBO's whole method, so the build script will leave these codes o
 It is a correction of coverage, taken from CBO's own list. I expect it to lower the scores of "all
 imports" by about 3%, which takes the best row (2 points on all imports) from just over to about 2%
 under its published figure, and to leave the metals and car rows where they are.
+
+**The second run**, with those codes left out. These are the scores that ship ($B, tariff revenue):
+
+| page or row | expected | first run | second run | published | gap |
+|---|--:|--:|--:|--:|--:|
+| page: end all added tariffs | 1,350 to 1,800 | 1,548.7 | 1,542.8 | | |
+| page: end the July 2026 tariffs | 540 to 740 | 640.9 | 638.0 | | |
+| page: end the metals tariffs | 390 to 560 | 505.8 | 506.0 | | |
+| page: end the car, truck and parts tariffs | 330 to 480 | 340.3 | 340.3 | | |
+| page: 2 points on all imports | 385 to 520 | 463.2 | 444.1 | | |
+| row: all tariffs in force | 1,350 to 1,850 | 1,556.2 | 1,550.5 | 1,426.1 | 8.7% over |
+| row: July 2026 tariffs | 520 to 720 | 626.6 | 623.7 | 571.6 | 9.1% over |
+| row: metals | 400 to 560 | 520.3 | 520.5 | 311.0 | 67.4% over |
+| row: cars, trucks and parts | 340 to 490 | 350.0 | 350.0 | 362.0 | 3.3% under |
+| row: 2 points on all imports | 400 to 540 | 476.9 | 457.1 | 470.7 | 2.9% under |
+| older: 10% on all imports | 2,250 to 2,750 | 2,463.5 | 2,376.6 | 2,171.1 | 9.5% over |
+| older: 60% on China | 200 to 480 | 685.4 | **677.0** | 650 | 4.1% over |
+| older: April 2025 tariffs by country | 1,450 to 2,150 | 2,405.5 | **2,309.5** | 1,400 to 1,800 | 54.0% over 1,500 |
+| older: cars 25% as announced | 380 to 580 | 413.0 | 413.0 | 404.7 | 2.0% over |
+| older: metals 25% as announced | 100 to 180 | 144.7 | 144.7 | 123.9 | 16.8% over |
+
+The scores of "all imports" fell by about 4%, as expected, and the other rows hardly moved. Thirteen
+of the fifteen are inside the range written down before. The two that are not stay as misses, and nothing
+was changed because of them.
+
+**The literal reading.** If the July 2026 tariffs reached the goods that a page frees from a Section 232
+tariff, ending the metals tariffs would cost $377.7B instead of $506.0B, and ending the car, truck and
+parts tariffs $197.7B instead of $340.3B. Both pages say so.
+
+**Two bills for the status lines.** S. 5390, the
+[End Trump's Tariff Tax Act](https://www.democrats.senate.gov/imo/media/doc/end_trumps_tariff_tax_act.pdf)
+(14 September 2026), would end the July 2026 tariffs and the ones on Canada, and pay back what they
+collected. H.R. 1903, the
+[Congressional Trade Authority Act](https://www.congress.gov/119/bills/hr1903/BILLS-119hr1903ih.htm)
+(6 March 2025), would end every Section 232 tariff of the nine years before it that Congress does not
+approve. So the July 2026 page is a proposal, with the difference stated, and the pages on metals and
+cars are designs made for the calculator that name the bill closest to them.
+
+**A correction to sections 1 and 3.** Point 5 of section 1 says that a tariff's whole price effect
+counts as money for the Treasury in the economic view, and section 3 that the view now gets the net
+receipts. The view the site shows always got them. What goes is the tariff module's own estimate of the
+revenue a smaller economy loses, which no page read, and a branch in a library function that no page
+calls.

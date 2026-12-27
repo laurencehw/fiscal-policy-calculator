@@ -41,6 +41,8 @@ day, and update one only from its own new edition.
 | All wages, for a payroll tax change typed into Ask | `data_files/payroll/covered_earnings_base.csv` | CBO's path of February 2024. Its February 2026 path is 0.4% higher over 2026–2034 |
 | Federal debt at the start | `initial_debt_gdp` in `models/olg/parameters.py` | With the projection, by hand: run the calibration again and reread `/generations` |
 | The budget page | `scripts/build_budget_anatomy.py` | With the projection, through its own pinned files |
+| Imports, their growth and the size of buyers' response | `scripts/build_tariff_tables.py`, from a pinned commit | CBO's tariff model on GitHub. Imports grow as CBO projected in January 2025 |
+| The tariffs in force | `data_files/trade/tariffs_in_force.csv` | By hand, from each proclamation. A change moves the five live tariff pages |
 
 Three constants are typed to an old edition on purpose: `CALIBRATION_RECEIPTS_VINTAGE`
 (the corporate factor was set on it), `CAP_INDEXATION_VINTAGE` (one comparison uses it)
@@ -129,6 +131,8 @@ assumes. Read these against it, and change the date beside each one checked:
 - the summary of current law in `fiscal_model/current_law_view.py`;
 - the note on tariffs in `web/lib/lawStatus.ts`, which prints on the February 2026
   projection only;
+- the tariffs in force in `tariffs_in_force.csv`, and the sentences on the five live
+  tariff pages that say what the February 2026 projection still counts;
 - the part on tariffs in `docs/METHODOLOGY.md` and in Ask's
   `tariff_scoring_methodology.md`.
 

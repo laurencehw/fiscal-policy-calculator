@@ -5,9 +5,13 @@ The method underneath has tests of its own in ``test_tariff_model.py``.
 
 from __future__ import annotations
 
+import re
+from dataclasses import replace
+from pathlib import Path
+
 import pytest
 
-from fiscal_model import trade
+from fiscal_model import tariff_model, trade
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.policies import PolicyType
@@ -159,3 +163,68 @@ def test_the_page_for_ending_them_all_ends_every_tariff_the_table_holds():
     }
     # Wood, Brazil and Canada have no page of their own.
     assert set(TARIFFS) - single == {"wood", "brazil", "canada"}
+
+
+@pytest.fixture(scope="module")
+def methodology():
+    """The tariff section of METHODOLOGY.md on one line."""
+    text = (Path(__file__).parents[1] / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    section = text.split("\n## Tariff and Trade Policy\n")[1].split("\n## ")[0]
+    return " ".join(section.split())
+
+
+def test_the_methodology_lists_the_ten_scores(methodology):
+    number = r"(-?[\d,]+\.\d)"
+    rows = re.findall(
+        rf"\| `([\w-]+)`(?: \(archived\))? \| {number} \| {number} \| {number} \| {number} \|",
+        methodology,
+    )
+    assert [row[0] for row in rows] == list(PAGES)
+    for preset_id, *printed in rows:
+        found = _from_2026(PAGES[preset_id]).trade_summary()
+        keys = ("duties_owed", "lost_to_response", "lost_in_other_taxes", "net_revenue")
+        for figure, key in zip(printed, keys, strict=True):
+            assert float(figure.replace(",", "")) == pytest.approx(found[key], abs=0.051), (
+                preset_id,
+                key,
+            )
+
+
+def test_the_methodology_describes_the_method_as_it_runs(methodology):
+    flows = tariff_model.load_flows()
+    duties = float((flows.imports * flows.old).sum())
+    imports = float(flows.imports.sum())
+    assert (
+        f"duties were ${duties:.1f}B on ${imports:,.1f}B of imports, or {duties / imports:.1%}"
+    ) in methodology
+    assert f"{len(flows.goods):,} goods, {len(flows.sellers)} countries" in methodology
+    low, high = flows.elasticity.min(), flows.elasticity.max()
+    assert (
+        f"{low:.2f} to {high:.2f} over {len(flows.elasticity)} industries; "
+        f"{tariff_model.mean_elasticity():.2f} on average"
+    ) in methodology
+    started, new = tariff_model.response_size(2026), tariff_model.response_size(2026, 2026)
+    assert (
+        f"{started:.2f} in 2026 and 1 from 2034 for the tariffs in force; {new:.2f} in its first year"
+    ) in methodology
+    first, last = (100 * tariff_model.offset_rate(year) for year in (2026, 2035))
+    assert f"{first:.1f}% in 2026, {last:.1f}% in 2035" in methodology
+    assert f"{100 * SAME_FISCAL_YEAR:.2f}% of its own calendar year" in methodology
+    assert f"{100 * tariff_model.ABSORBED_ABROAD:.0f}% | CBO's tariff model |" in methodology
+    a_month = tariff_model.duties_collected(2026) / 12
+    assert f"customs duties at ${a_month:.1f}B a month in 2026" in methodology
+    assert f"{100 * trade.CONSUMER_SHARE:.0f}% of the duties owed" in methodology
+    assert f"{100 * trade.RETALIATION:.0f}% as large" in methodology
+
+
+def test_the_methodology_gives_the_cost_on_the_other_reading(methodology):
+    """The July 2026 tariffs would then reach the goods a page frees from its own."""
+    costs = []
+    for preset_id in ("tariffs-end-metals", "tariffs-end-vehicles"):
+        policy = _from_2026(PAGES[preset_id])
+        costs.append(-policy.trade_summary()["net_revenue"])
+        policy.change = replace(policy.change, july_2026_follows=True)
+        costs.append(-policy.trade_summary()["net_revenue"])
+    metals, metals_other, cars, cars_other = costs
+    assert f"would cost ${metals_other:.1f}B instead of ${metals:.1f}B" in methodology
+    assert f"tariffs ${cars_other:.1f}B instead of ${cars:.1f}B" in methodology

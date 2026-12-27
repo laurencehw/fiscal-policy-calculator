@@ -3,6 +3,23 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The tariff pages start from the tariffs in force, with the method CBO published
+
+Plan and outturn: [`planning/lanes/REVIEW_tariffs_in_force.md`](../planning/lanes/REVIEW_tariffs_in_force.md). Correction `ERR-2026-031`.
+
+- **What was wrong.** No page said what today's tariffs raise. Two of the five tariff pages priced campaign proposals, one a set of tariffs the Supreme Court struck down, and two the first announcement of tariffs that agreements and later proclamations have changed. All five used one response for every good and country, on imports that stayed at their 2024 level.
+- **The method** is the one CBO published for its own conventional tariff estimates, rewritten in `fiscal_model/tariff_model.py`. It works over 11,289 kinds of goods and 221 countries. Buyers switch between countries, between goods and to American goods, a little at first and fully by the tenth year. Imports grow as CBO projected in January 2025, and part of each tariff is lost in income and payroll taxes, by the Joint Committee's share for that year.
+- **Two checks came before any page.** With the tariffs CBO scored in November 2025, the method returns CBO's revenue exactly, $2,380.6B over FY2026–2035. At today's rates it puts customs duties at $24.5B a month in 2026, against the $25.6B the Treasury collected in November.
+- **Five new proposals start from the tariffs in force on December 27, 2026.** Over FY2026–2035, ending every tariff added since January 2025 costs $1,542.8B. Ending only the July 2026 tariffs on 60 economies costs $638.0B, only the metals tariffs $506.0B, and only the ones on cars, trucks and parts $340.3B. CBO's option of two more points on all imports raises $444.1B.
+- **The five older proposals are archived** and scored the same way: the 10% tariff on all imports −$1,381.0B → −$2,382.0B, 60% on China −$333.8B → −$677.0B, the April 2025 tariffs by country −$1,655.3B → −$2,388.9B, 25% on cars and parts −$576.6B → −$416.9B, 25% on steel and aluminum −$214.9B → −$145.4B.
+- **Ten comparisons with published estimates**, each on its document's years. Seven are within 15%. Ending the metals tariffs is 67.4% over Tax Foundation, mostly because buyers switch back further in CBO's method. The April 2025 tariffs went from 10.3% to 54.0% over. Thirteen of the fifteen results were inside the range written down before the first run, and the two that were not (China and the April 2025 tariffs) stay as they came out.
+- **The car comparison has a new figure**, Tax Foundation's −$404.7B for the tariff as announced. The −$386.2B it had is for the tariff of 2026, after the agreements.
+- **The average gap of the real-policy checks** goes from 28.7% over 50 to 25.3% over 55. On the same 50 rows it is 26.0%. The count of comparisons with a published figure goes from 110 of 118 to 115 of 123. The option checks do not move.
+- **Left out, and named on the pages:** the tariffs on patented drugs, certain chips, polysilicon, drones and quartz, for which I found no public list of goods good enough to price, and the end of the duty-free rule for small parcels.
+- **An assumption to know about.** The July 2026 tariffs skip goods that pay a metals or vehicle tariff. The pages assume they would still skip them once that tariff ends. If they did not, ending the metals tariffs would cost $377.7B and ending the vehicle tariffs $197.7B.
+- **API.** `POST /score/tariff` scores a tariff on top of the ones in force. `target_country` now limits it to one country (it had been accepted and ignored), a name the tables lack is refused, and `import_base_billions` may be left out.
+- **Data.** The tables in `data_files/trade/tariff_*.csv` are built by `scripts/build_tariff_tables.py` from pinned commits of CBO's tariff model and the Yale Budget Lab's tariff tracker. `tariffs_in_force.csv` lists the tariffs added since January 2025, each with its source.
+
 ## 2026-12-27 — One switch says which CBO projection the site runs on
 
 Plan and outturn: [`planning/lanes/REVIEW_new_cbo_edition.md`](../planning/lanes/REVIEW_new_cbo_edition.md). No score, comparison, average or amount moves.
