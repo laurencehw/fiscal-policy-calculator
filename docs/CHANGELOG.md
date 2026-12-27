@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — One switch says which CBO projection the site runs on
+
+Plan and outturn: [`planning/lanes/REVIEW_new_cbo_edition.md`](../planning/lanes/REVIEW_new_cbo_edition.md). No score, comparison, average or amount moves.
+
+- **Why now.** CBO plans to publish its projections for 2027 to 2037 [early in 2027](https://www.cbo.gov/publication/62934). On that day every live page has to change its tables, the name of the projection and its ten years together. Thirteen files named the projection. Missing one mixes two projections without an error, which is what the corporate pages did until December 23 (`ERR-2026-015`).
+- **The switch** is `LIVE_EDITION` in the new `fiscal_model/edition.py`. Every module that reads one of CBO's tables asks it, and so do the first year of the pages and the sentences that name the projection.
+- **Comparisons with published estimates stay where they are.** In a first trial 17 of the 118 moved along with the pages. A comparison now runs on the February 2026 projection, or on an older one that it names, and records which. Four live pages name the older projection their comparison ran on.
+- **Remembered answers belong to a projection.** The premium figures behind the employer health limit, and the scorers that Compare and Build keep for reuse, were stored without saying which projection they came from. With one projection in use nothing went wrong.
+- **A rehearsal:** `python scripts/rehearse_new_edition.py` makes up a projection for a year later, switches a copy of the repository to it and prints what moves. 51 of the 61 proposals do and no comparison does.
+- **Tests that hold a figure worked out on February 2026 name that projection**, so they go on passing. What fails after a switch is the list of texts and figures to bring up to date.
+- **The steps for the day** are rewritten and a sixth as long: [`BASELINE_ROLLOVER.md`](BASELINE_ROLLOVER.md).
+- **API and site data:** `scored_baseline` on every scorecard entry, and `own_row_scored_baseline` in a proposal's check, name the projection the comparison ran on.
+
 ## 2026-12-26 — The tracker's nightly job reads the listed bills, and a bill lapses with its Congress
 
 Plan and outturn: [`planning/lanes/REVIEW_bill_tracker_nightly.md`](../planning/lanes/REVIEW_bill_tracker_nightly.md). No score, comparison, average or amount moves.

@@ -1,265 +1,168 @@
-# Baseline rollover
+# When CBO publishes a new projection
 
-## What a rollover is
+CBO publishes a new ten-year projection about once a year. The site, the API, Ask and
+the older app read theirs through one switch, `LIVE_EDITION` in
+[`fiscal_model/edition.py`](../fiscal_model/edition.py). This page says what follows
+that switch, what doesn't, and what to do on the day. The plan behind it is
+[`planning/lanes/REVIEW_new_cbo_edition.md`](../planning/lanes/REVIEW_new_cbo_edition.md).
 
-A baseline rollover moves the calculator from one Congressional Budget Office (CBO) Budget and Economic Outlook vintage to the next, and usually shifts the ten-year budget window forward with it. Today the app and website serve one active baseline, so switching the default moves preset scores, custom scores, charts, and baseline deficit paths onto the new vintage and window. Figures a reader has already cited, frozen classroom assignment links, old immutable snapshots, and historical benchmark rows scored on earlier windows must not silently move or rewrite their past answers.
+## What moves
 
-## Where the baseline lives today
+**The pages move.** Every score on a proposal page, and in Tailor, Compare, Build, Ask
+and the API, starts from the new tables and covers the new ten years. The labels move
+too, because pages and docstrings ask `edition_label()` for the name.
 
-Every row below records what depends on the CBO baseline today, where it lives in the repository, whether it is keyed by vintage today, and what changes at a rollover. A table read from a single file with no vintage in its path or columns is marked `no`.
+**The comparisons with published estimates stay.** They run on `COMPARISON_EDITION`, or
+on an older projection that a row names itself. A new projection says nothing about how
+close the calculator came to an estimate made on an older one. Each row records the
+projection it ran on (`scored_baseline`), and a proposal page says so when that is not
+the page's own. A row moves to a newer projection only when its estimate was made on
+that one.
 
-| What | File and symbol | Keyed by vintage today? | What changes at rollover |
-|---|---|---|---|
-| Vintage enum and default | `fiscal_model/baseline.py` (`BaselineVintage` L21-25, `CBOBaseline.__init__` L647-663 with the default at L660-661, `CBOBaseline.baseline_vintage_date` L690-697, `VINTAGE_SOURCE_DOCUMENT` L291-304) | yes (enum members `cbo_feb_2024`, `cbo_jan_2025`, `cbo_feb_2026`) | Add new enum member, human label, citation string, and switch the default in `CBOBaseline.__init__`. |
-| Hand-entered assumptions and fallback levels | `fiscal_model/baseline.py` (`_ASSUMPTION_FIRST_YEAR` L335-339, `_HAND_ENTERED_ASSUMPTIONS` L341-345, `vintage_assumptions` L348-380, `EconomicAssumptions` L389-419, `CBOBaseline._use_hardcoded_fallback` L887-936, `VINTAGE_SOURCING` L211-213) | partly (maps keyed by enum, while `EconomicAssumptions` defaults and `_use_hardcoded_fallback` `else` branch hard-code February 2026) | Add new vintage to `_ASSUMPTION_FIRST_YEAR` and `_HAND_ENTERED_ASSUMPTIONS` (or `vintage_assumptions` raises `ValueError` at L370-371), and update fallback defaults. `VINTAGE_SOURCING` updates automatically from `cbo_baseline_data`. |
-| Budget and economic baseline tables and provenance | `fiscal_model/cbo_baseline_data.py` (`BUDGET_PATH`, `ECONOMIC_PATH`, `PROVENANCE_PATH`, L34-37), `fiscal_model/data_files/cbo_baseline/` (`cbo_budget_baseline.csv`, `cbo_economic_baseline.csv`, `PROVENANCE.csv`, `sources/`), `scripts/fetch_cbo_baseline.py` (`REPOS`, `VINTAGES`, `DIGESTS`, L115-199) | yes (`vintage` column in both CSVs and `PROVENANCE.csv`) | Pin new commit and SHA-256 digests in `scripts/fetch_cbo_baseline.py`, add new vintage to `VINTAGES`, run fetcher with `--save-sources`, and review `cross_check_bfm` (L643). |
-| Statutory tax parameters and provenance | `fiscal_model/cbo_tax_parameters.py` (`PARAMETERS_PATH`, `PROVENANCE_PATH` L37-39, `DEFAULT_BASELINE_VINTAGE` L66), `fiscal_model/data_files/cbo_tax_parameters/` (`cbo_tax_parameters.csv`, `PROVENANCE.csv`), `scripts/fetch_cbo_tax_parameters.py` (`REPO_COMMIT`, `VINTAGES`, `DIGESTS`, `PERMANENT_RATES`, L93-168) | partly (`vintage` column in CSV, while `DEFAULT_BASELINE_VINTAGE` is a separate hard-coded string and `behavioral_weight._schedule_vintage` at `fiscal_model/behavioral_weight.py:41-49` picks the first vintage containing `soi_year` instead of the scored baseline) | Pin new source commit and digest in `scripts/fetch_cbo_tax_parameters.py`, add vintage to `VINTAGES` and `PERMANENT_RATES` if applicable, regenerate CSV and `PROVENANCE.csv`, and update `DEFAULT_BASELINE_VINTAGE`. Callers in `policies_core.py` (L370, L798), `payroll.py` (L368-390, L512), and `supply_channel.py` (L65-74) read the keyed table. |
-| Income detail tables and provenance | `fiscal_model/cbo_income_detail.py` (`DETAIL_PATH`, `PROVENANCE_PATH`, L28-30), `fiscal_model/data_files/cbo_income_detail/` (`cbo_income_detail.csv`, `PROVENANCE.csv`, `sources/`), `scripts/fetch_cbo_income_detail.py` (`REPO_COMMIT`, `VINTAGES`, `DIGESTS`, L78-120), callers `BaselineProjection.income_base_index` (`baseline.py:583-616`) and `cbo_income_ratio` and `income_base_ratio` (`scoring_engine.py:60-111`) | yes (`vintage` column in CSV and `PROVENANCE.csv`) | Pin new commit and SHA-256 digest in `scripts/fetch_cbo_income_detail.py`, add vintage to `VINTAGES`, and run `python scripts/fetch_cbo_income_detail.py` to append rows and write `sources/`. |
-| Corporate base levels in baseline module | `fiscal_model/baseline.py` (`_VINTAGE_CORPORATE_BASE_LEVELS` L231-242, `CORPORATE_RECEIPTS_SOURCING` L275-288, `CBOBaseline._load_from_data_sources` L831, `CBOBaseline._apply_published_budget` L1039) | yes (dict keyed by `BaselineVintage`) | Add new vintage entry to `_VINTAGE_CORPORATE_BASE_LEVELS` (L831 indexes it directly and raises `KeyError` without one). For transcribed vintages, `_apply_published_budget` replaces corporate receipts from the budget CSV. |
-| Corporate receipts path in corporate module | `fiscal_model/corporate.py` (`CORPORATE_RECEIPTS_VINTAGE`, `REVENUE_TABLE_VINTAGES`, `CALIBRATION_RECEIPTS_VINTAGE`, `CORPORATE_RECEIPTS_BLOCK_SOURCING`, `CORPORATE_RECEIPTS_BLOCK_DOCUMENT`), `fiscal_model/data_files/cbo_revenue_detail/` for February 2026, and `fiscal_model/data_files/corporate/cbo_corporate_receipts.csv` for the four older editions | yes. `CORPORATE_RECEIPTS_VINTAGE` is `DEFAULT_BASELINE_VINTAGE`, so it moves with the default | Add the new edition to `REVENUE_TABLE_VINTAGES` and to the two dictionaries, or `projected_statutory_base` refuses it. Leave `CALIBRATION_RECEIPTS_VINTAGE` on `cbo_feb_2024`, because the two estimates behind the credit factor were made against that edition. `corporate-28pct`, `corporate-15pct` and every corporate rate change in Tailor, Ask and the bill tracker move. Rows and records that name an older edition do not. |
-| Budget window | `fiscal_model/baseline.py` (`APP_DEFAULT_START_YEAR` L46, `CBOBaseline.__init__` L647, `BaselineProjection.start_year` L428), `fiscal_model/scoring_engine.py` (`FiscalPolicyScorer.__init__` L122), `fiscal_model/policies_core.py` (`Policy.start_year` L233), `fiscal_model/validation/core.py` (`DEFAULT_VALIDATION_START_YEAR` L198) | no (single integer constants, not keyed by vintage) | Update `APP_DEFAULT_START_YEAR` (currently `2026`) and `CBOBaseline.__init__` `start_year` (`2026`) if the app window rolls forward. Keep library and validation defaults at `2025` unless a pre-registered lane changes validation windows. |
-| Receipts by source, read by the estate, foreign-income and corporate proposals | `fiscal_model/cbo_revenue_detail.py`, `fiscal_model/data_files/cbo_revenue_detail/` (`cbo_revenue_detail.csv`, `PROVENANCE.csv`, `sources/`), `scripts/fetch_cbo_revenue_detail.py`. Two callers name an edition: `fiscal_model/estate_receipts.py` (`receipts_vintages`, `_PRICE_VINTAGE`, `COUNTS_YEAR`) and `fiscal_model/foreign_income.py` (`RECEIPTS_VINTAGE`). The corporate module has its own row above. | yes (`vintage` column) | Pin the new edition and point both callers at it. The scores of `estate-exemption-3-5m`, `estate-repeal`, `gilti-reform` and `fdii-repeal` move with it. |
-| AMT repeal on today's law | `fiscal_model/amt.py` (`AMT_PROJECTION_VINTAGE`) reads the projected AMT from CBO's income table (`fiscal_model/data_files/cbo_income_detail/`) | no (one constant names the edition) | Change `AMT_PROJECTION_VINTAGE` once the new income table is in. `amt-repeal-individual` moves with it. |
-| Cost of today's two deductions for foreign income | `fiscal_model/data_files/international/foreign_income_deduction_costs.csv`, read by `fiscal_model/foreign_income.py` | no (JCT's December 2026 figures, on CBO's February 2026 baseline) | Replace the `jct` rows when JCT's next tax expenditure report is out. The last two came out in December. `gilti-reform` and `fdii-repeal` move with them. |
-| Child credit and the credit for workers without children, on today's law | `fiscal_model/credits_current_law.py` (`VINTAGE`) reads CBO's tax parameters, wage growth and chained CPI | no (one constant names the edition) | Change `VINTAGE` once the new tax-parameter and income tables are in. `ctc-expansion-2021`, `eitc-childless-expansion` and their "Who pays" tables move with it. The 2027 amounts in `credits_factory.create_restore_2021_childless_credit` are Tax Foundation's and stay. |
-| Limit on the employer health exclusion | `fiscal_model/employer_health_limit.py` (`PRICE_VINTAGE`, `MEDIAN_PREMIUM`, `P75_PREMIUM`, `PREMIUM_GROWTH`), `fiscal_model/data_files/tax_expenditures/employer_health_exclusion_cost.csv` | no (JCT's December 2026 cost, CBO's July 2026 premium growth and CBO's December 2026 limits, all on the February 2026 baseline) | Change `PRICE_VINTAGE` once the new tax parameters are in. Replace the `income_tax` rows when JCT's next tax expenditure report is out, and the `income_and_payroll_tax` rows when CBO updates its health insurance tables. `cap-employer-health-exclusion` moves with each of them. |
-| Investment tax on active owners' profits | `fiscal_model/data_files/payroll/cbo_62259_option56.csv`, read by `fiscal_model/payroll.py` (`niit_on_active_owners`) | no (CBO's December 2026 path for FY2027–2036, measured against the February 2026 baseline) | Unchanged until CBO or JCT publishes a new path. The page repeats this one, so it does not move with the baseline. If the window rolls to FY2027–2036, the total becomes the printed $342.2B. |
-| What the IRS will spend, read by the three pages on IRS money | `fiscal_model/enforcement.py` (`OUTLAY_FILES`, `CBO_FEB_2026` and the default `edition` of `IRSEnforcementPolicy`), `fiscal_model/data_files/irs_funding/irs_outlays_feb_2026.csv`, `scripts/fetch_irs_outlays.py` | yes (one file for each edition, named in `OUTLAY_FILES`) | Pin the new edition's spending file, write it with `scripts/fetch_irs_outlays.py`, and point the default `edition` at it. `irs-enforcement-double`, `irs-enforcement-high-income` and `irs-enforcement-ira` move with it. The module refuses a year after the projection ends, which is 2036 today. Read the three pages' limits again: they say that the $11.7B Congress took back on February 3, 2026 is not in the projection. The February 2024 file stays, because the comparison rows use it. |
-| Law status assumed by baseline | `fiscal_model/policy_status.py` (`STATUS_AS_OF`, `TODAYS_LAW_STATUS_AS_OF`, `IRS_FUNDING_STATUS_AS_OF`, `COMPLETE_LIST_STATUS_AS_OF`, `PolicyStatus.pre_2025_law`, `POLICY_STATUS_MAP`), `fiscal_model/current_law_view.py` (`CURRENT_LAW_VIEW` L80-137) | no (single static map assuming post-P.L. 119-21 law) | Review every preset if new law entered the baseline. Update `STATUS_AS_OF`, `POLICY_STATUS_MAP`, and `CURRENT_LAW_VIEW` (including the hard-coded `"February 2026"` string at `current_law_view.py:121`). |
-| Tariffs assumed by baseline | `fiscal_model/policy_status.py` (`TARIFF_STATUS_AS_OF`, `TARIFF_LEVEL_SCORED_AGAINST`, `PolicyStatus.scored_against`, and the five tariff notes), `web/lib/lawStatus.ts` (`baselineTariffNote`, `baselineGapNote`), `fiscal_model/assistant/knowledge/tariff_scoring_methodology.md`, the tariff section of `docs/METHODOLOGY.md` | Partly. `baselineTariffNote` prints on `/methods` and `/budget` only while the baseline is "February 2026" and disappears on any other vintage | Read which tariffs the new baseline assumes and as of what date. Rewrite `baselineTariffNote` for the new vintage if the assumption is out of date again. Update the customs figures ("about $400 billion a year") in Ask's note and in the methodology document from the new `site_data/budget-anatomy.json`, recheck the court and Section 232, 301 and 122 status, and move `TARIFF_STATUS_AS_OF`. The five tariff scores themselves stay changes from 2024's tariffs until a lane rebases them. |
-| PTC baseline, enrollment, and channels | `fiscal_model/ptc.py` (`PTC_BASELINE_PATH` L191-196, `PTC_BASELINE_VINTAGE` L202, `PTC_BASELINE_VINTAGE_LABELS` L205-208, `PTC_CHANNELS_PATH` L297-302, `PTC_ENROLLMENT_PATH` L307-312) | partly (`cbo_premium_tax_credit_baseline.csv` and `cbo_marketplace_enrollment.csv` have a `vintage` column, `cbo_ptc_offsetting_channels.csv` has no vintage column) | If a new edition of the PTC baseline and enrollment tables is added on the release date, append rows for the new vintage, add a label to `PTC_BASELINE_VINTAGE_LABELS`, and update `PTC_BASELINE_VINTAGE`. Moving it changes PTC scores and requires a pre-registered lane. |
-| Payroll covered-earnings base | `fiscal_model/payroll.py` (`COVERED_EARNINGS_DATA_FILE` L188-193), `fiscal_model/data_files/payroll/covered_earnings_base.csv` | no (single CSV with no vintage column, pinned in header to CBO February 2024 wages) | Unchanged unless a pre-registered lane adds vintage keying or updates the wage path. On 2026-12-23 CBO's February 2026 wages were within 0.2% of this path in every year. |
-| Tax expenditure cap indexation | `fiscal_model/tax_expenditure_distributions.py` (`BASELINE_ASSUMPTION_FIRST_YEAR` L104, `CAP_INDEXATION_VINTAGE` L115, `STATUTORY_MFJ_BRACKETS_2025` L87-95) | partly (`CAP_INDEXATION_VINTAGE` names a vintage, currently `BaselineVintage.CBO_FEB_2024`, and statutory brackets are a single constant) | Unchanged unless a pre-registered lane moves cap indexation onto the new baseline. |
-| OLG initial debt-to-GDP | `fiscal_model/models/olg/parameters.py` (`OLGParameters.initial_debt_gdp` L125-127, `0.990`, comment cites CBO February 2026) | no (single dataclass float default) | If the model rolls with the baseline, update `initial_debt_gdp` and its comment to the new baseline's debt at the end of its last actual fiscal year, set `beta` again with `calibrate_beta`, and read the texts on `/generations`. `tests/test_olg.py` then names every figure in METHODOLOGY's section that no longer fits. |
-| Freshness calendar and health check | `fiscal_model/data/freshness.py` (`CBO_VINTAGE_PUBLICATION_DATES` L83-87, `_UNBUNDLED_CBO_RELEASES` L93), `fiscal_model/health.py` (`check_health` L127, baseline block L148-166) | yes (`CBO_VINTAGE_PUBLICATION_DATES` keyed by vintage key string) | Add the release date to `_UNBUNDLED_CBO_RELEASES` if ingestion waits after publication. At rollover, add the new vintage key and the release date to `CBO_VINTAGE_PUBLICATION_DATES` and remove it from `_UNBUNDLED_CBO_RELEASES`. |
-| Published scores beside a change that a reader describes to Ask | `fiscal_model/assistant/benchmarks.py` (`_CBO_OPTIONS`, `_CORPORATE_RATES`), tested in `tests/test_capability_gate.py` | no (two lists of ids for scores published in 2026) | Unchanged by a new baseline alone. Replace the ids when CBO publishes a new *Options* volume or Tax Foundation scores the corporate rate again, because only scores on today's law belong there. |
-| Generated validation evidence report | `fiscal_model/validation/current_evidence.py` (`EVIDENCE_PATH` L41-46, `_VINTAGE_FIELDS` L88-96), `fiscal_model/data_files/validation/current_evidence.json` (L40-42), `scripts/build_current_evidence.py` | no (one committed JSON for the live deployment, populated from `check_health()`) | Regenerate with `python scripts/build_current_evidence.py`. Updates `data_vintages.cbo_baseline_vintage`, `cbo_baseline_vintage_key`, and any moved validation tier stats. |
-| Exported baseline JSON for web | `scripts/export_static.py` (`baseline_payload` L171-205), `site_data/baseline.json`, `web/lib/baseline.ts` (`BaselineFile` L12-17) | no (single exported file, and `baseline_payload` hard-codes `"cbo_feb_2026"`, `range(2026, 2036)`, `"February 2026"`, and `"FY2026-2035"` at L178-203) | Update the hard-coded vintage key, year range, `vintage_label`, and `window` in `scripts/export_static.py:baseline_payload` (or wire them to `CBOBaseline` and `APP_DEFAULT_START_YEAR`), then re-run `scripts/export_static.py`. |
-| Exported manifest and changes feed | `scripts/export_static.py` (`export` L845-846 and L883-931, `changes_between` L712-766, `scores_date` L642-650), `site_data/manifest.json`, `site_data/changes.json`, `web/lib/changes.ts` (`CHANGE_REASONS` L129-176) | no (single manifest for current export, populated dynamically from scored presets) | Re-run `scripts/export_static.py`. `manifest.json` updates `baseline_vintages`, `budget_windows`, `scores_fingerprint`, and `scores_date`. `changes.json` appends a `kind: "baseline"` data item and moved `kind: "preset"` items. Add a reason per moved preset in `web/lib/changes.ts:CHANGE_REASONS`. |
-| Frozen link token and refusal (Python) | `fiscal_model/ui/share_links.py` (`baseline_vintage_token` L206-224), `fiscal_model/ui/frozen_links.py` (`frozen_refusal` L192-236, `frozen_build_refusal`, `_vintage_name` L290-300), `components/results.py` (`resolve_baseline_vintage` L235-248), `fiscal_model/ui/tabs/results_summary.py` (`DEFAULT_BASELINE_VINTAGE` L88) | no (compares URL token against the single live deployment vintage) | Live token updates automatically from `get_health_snapshot()`. Update fallback `DEFAULT_BASELINE_VINTAGE` in `results_summary.py:88`. Old frozen links carrying `baseline=february2026` or `baseline=feb2026` are refused on mismatch. |
-| Frozen link token and refusal (web) | `web/lib/frozen.ts` (`vintageToken` L7-11, `frozenFrom`, `frozenQuery`, `frozenRefusal` L22-31), `web/components/Tailor.tsx` (L119-123, L502-538) | no (compares URL token against `result.baseline_vintage` returned by `/api/score`) | Updates automatically when the API returns the new vintage. Old frozen Tailor links are refused on mismatch with a message naming both vintages. |
-| Immutable snapshots | `scripts/site_snapshots.py` (`SNAPSHOT_SCHEMA` L52, `snapshot_content` L247-292, `snapshot_payload`, `write_snapshot` L431-456, `verify`), `site_data/snapshots/<scores_date>-<fingerprint>.json` | yes (each snapshot file stores `baseline_vintages`, `budget_windows`, per-preset `baseline_vintage` and `budget_window`, and `validation.data_vintages`) | Never edit old snapshot files. `scripts/export_static.py` appends a new snapshot chained to the previous `id` and `sha256`. |
+**Finished tests stay.** The blind tests, the sealed checks, the changelog, the errata
+and the snapshots describe what was done on the day they were made.
 
-## What is pinned to the old baseline and stays there
+**Old assignment links stop scoring.** A frozen link that names the old projection is
+refused with a message, on the site and in the older app. That is on purpose: an answer
+on the new projection would not be the one the class was given. A link that carries a
+snapshot (`?v=`) goes on showing the figures it was made on, beside the new ones.
 
-These artifacts and rows represent past runs, locked assignments, or published estimates anchored to an earlier window or baseline. They do not roll forward with the site's default baseline. Where something does not record or display its baseline, the row says so.
+## Inputs with a schedule of their own
 
-| Pinned artifact | Where it records the baseline or window | Visible to a reader on the page? | Behavior at rollover |
-|---|---|---|---|
-| Immutable site snapshots (`site_data/snapshots/*.json`) | `scripts/site_snapshots.py` writes top-level `baseline_vintages` and `budget_windows` (L282-283), per-preset `conventional.baseline_vintage` and `budget_window` (L158-159), and `validation.data_vintages` (L260). | Partly. The JSON API (`/api/v1/snapshots/{ref}`) serves those fields, but the snapshots table on `/data` (`web/app/data/page.tsx:71-101`) shows only `Scores date`, `Snapshot`, `Presets`, `Commit`, and `sha256`, with no baseline or window column. | Old snapshots remain untouched and hash-chained (`scripts/site_snapshots.py:440-445` raises `SnapshotConflict` on overwrite). A new snapshot is appended for the new baseline. |
-| Ordinary share links with `v=` (`web/lib/share.ts`) | `v=<scores_date>-<fingerprint>` (`web/lib/share.ts:18-23`) links to the snapshot id on `/data`. It does not carry a baseline name in the query string itself. | Yes, indirectly. `web/components/StaleLink.tsx:7-19` compares `v=` to the live manifest and shows a stale-link notice linking to `/changes`. | Old share links open the new figures under the stale-link banner. The reader can fetch the cited figures from the snapshot matching `v=`. |
-| Frozen assignment links on Streamlit (`fiscal_model/ui/frozen_links.py`) | Query parameter `baseline=<token>` built by `fiscal_model/ui/share_links.py:baseline_vintage_token` (L206-224). | Yes. `frozen_links.py:frozen_refusal` (L192-236) and `frozen_build_refusal` refuse to score on mismatch and display an error naming both the assignment's baseline and the deployment's baseline. | Old frozen links stop scoring after rollover and print the refusal notice. |
-| Frozen assignment links on web (`web/lib/frozen.ts`) | Query parameter `baseline=<token>` built by `web/lib/frozen.ts:frozenQuery` (L34-39) and checked by `frozenRefusal` (L22-31) in `web/components/Tailor.tsx:119-123`. | Yes on `/tailor` (`Tailor.tsx:119-123` shows the refusal message and renders no score). On `/build`, `web/components/PackageBuilder.tsx` does not import `web/lib/frozen.ts`, so frozen Build links are not checked or locked on the Next.js site. | Old frozen Tailor links are refused with an error naming both vintages. |
-| Pre-registered (Tier 1) rows pinned to a vintage and window (`fiscal_model/validation/cbo_scores.py`) | `CBOScore.scoring_vintage` (L141), `scoring_window_first_year` (L152), `corporate_receipts_vintage` (L172), `budget_window`, and `baseline_year`. The 2018, 2020, 2022, and 2024 CBO Options rows set `scoring_vintage="cbo_feb_2024"` and their own window (`cbo_scores.py`, 37 rows between L1178 and L2261). | Partly. `web/components/audit/Benchmarks.tsx:41` prints `budget_window` (attached by `api.py:_benchmark_window`, L1391-1402), but `ScorecardEntry` (`fiscal_model/validation/scorecard.py:104-195`) has no `scoring_vintage` field. The `/audit` header (`web/app/audit/page.tsx:58`) prints only the site's current `manifest.baseline_vintages`, not each row's pinned vintage. | Pinned Tier 1 rows stay on their declared `scoring_vintage` and `scoring_window_first_year`. Six runnable Tier 1 rows omit `scoring_vintage` (`biden_capital_gains_39` L475, `treasury_capgains_39_plus_stepup_elim` L576, `illustrative_1pp_all` L617, `ssfa_wep_gpo_repeal_outlays` L2367, `fra_2023_discretionary_caps` L2394, `iija_2021_discretionary` L2424) and inherit the live default baseline (`_resolve_vintage`, `fiscal_model/validation/core.py:1411`), so they move at rollover unless pinned in a pre-registered lane. (`biden_high_income_tax` was the seventh until 2026-12-22, when `.v3` pinned it to `cbo_feb_2024`.) |
-| P.L. 119-21 specialized validation rows (`fiscal_model/validation/specialized_pl119_21.py`) | Hard-pins `PL119_21_VINTAGE = BaselineVintage.CBO_JAN_2025` (L78) and `_SCORER_START_YEAR = 2025` (L84). | Partly. `/audit` shows `budget_window` (`Benchmarks.tsx:41`), not `PL119_21_VINTAGE`. | Stays on `CBO_JAN_2025` and FY2025-2034 across a rollover. |
-| Other Tier 2 specialized validation rows (`fiscal_model/validation/specialized_*.py`) | Each runner sets `start_year` (`2025`, `2026`, or `policy.start_year`) in `specialized_tcja.py:44`, `specialized_business.py:48,168`, `specialized_household.py:28,161,265`, `specialized_benefits.py:48,153`, `specialized_capital_gains.py:48`, and `specialized_sectoral.py:85,138`. None passes `vintage=` to `FiscalPolicyScorer` (only `ss_donut_250k` in `scenarios.py:575` pins `cap_schedule_vintage="cbo_feb_2024"`). | Partly. `/audit` shows `budget_window` where recorded, not `scoring_vintage`. | Any specialized runner whose policy reads `baseline` or default `cbo_tax_parameters` inherits the new default vintage at rollover. |
-| Sealed check rows (`fiscal_model/validation/sealed.py`) | Pins `SEALED_VINTAGE = "cbo_feb_2026"` (L60) and `TF_OPTIONS_3_WINDOW_FIRST_YEAR = 2027` (L65) on all four `SEALED_CASES`, with `budget_window="CY2027-2036"`. | Partly. `web/components/audit/SealedChecks.tsx:15-16,36` prints `CY2027-2036` and fiscal `2027-2036`, but `scripts/sealed_battery.py:38-48` and `scripts/site_snapshots.py:193-205` (`SEALED_ROW_KEYS`) drop `scoring_vintage`, so the reader cannot see `cbo_feb_2026` on `/audit`. | Stays on `cbo_feb_2026` and FY2027-2036 across a rollover. |
-| Published estimates with their own windows (`benchmark_sources.py`, `app_data.py`, `credibility.py`) | `BenchmarkSource.window` (`fiscal_model/validation/benchmark_sources.py:132`) feeds `OwnRow.window` and `ResultCredibility.own_row_window` (`fiscal_model/validation/credibility.py:716,790`). `BenchmarkSource` has no baseline-vintage field. | Partly. Explore (`web/app/explore/[id]/page.tsx:94-95,138`) and Build (`web/components/PackageBuilder.tsx:454-462`) show the published score's `window` via `estimateIdentity` in `web/lib/identity.ts`, which sets `baseline: ""` for `kind === "published"`, so the published estimate's baseline vintage is not shown. | Published estimates keep their original numbers and windows. If the site's window moves, Build suppresses percentage gaps where windows differ (`PackageBuilder.tsx:438-440`). |
-| Pre-2025-law archived presets (`policy_status.py`, `current_law_view.py`) | `PolicyStatus.pre_2025_law=True` (`fiscal_model/policy_status.py`) and `CURRENT_LAW_VIEW` (`fiscal_model/current_law_view.py:80-137`). | Yes. `web/lib/lawStatus.ts` (`baselineEyebrow`) and `web/lib/identity.ts` (`onItsBaseline`) replace the current baseline label with `"scored against pre-2025 law"`, and with the tariffs in place in 2024 for the five tariff presets. | Stays archived under pre-2025 law. Re-check the `CURRENT_LAW_VIEW` entry at `current_law_view.py:121`, which names `"February 2026"` verbatim. |
-| Classroom exercises (`classroom/assignments/*.yaml`) | The YAML schema (`classroom/engine.py:209-266`, `AssignmentLoader._parse`) and web export (`classroom/web.py`) have no baseline or vintage field. Only `laffer_curve.yaml` (L73, L88, L124, L224, L255) and `trade_tariff.yaml` (L76) name `"February 2026"` in prose. | No, except where prose in `laffer_curve.yaml` and `trade_tariff.yaml` states it. `web/components/Classroom.tsx` prints no baseline vintage on the assignment page or the printable submission (L300-353). | `RelativeValidator` (`classroom/engine.py:496-590`) checks student answers live against `APP_DEFAULT_START_YEAR` and the live baseline, so live grading moves while hard-coded worked numbers in YAML prompts, hints, and `range_check` bounds stay on the old baseline until edited by hand. |
+These come from other documents, so the switch leaves them alone. Look at each on the
+day, and update one only from its own new edition.
 
-## Hard-coded mentions
+| Input | Where | Where a newer one comes from |
+|---|---|---|
+| Health insurance subsidies (the ACA credits) | `data_files/ptc/`, `ptc.PTC_BASELINE_VINTAGE` | CBO and JCT's own tables, published apart from the projection |
+| The cost of tax breaks (employer health coverage, foreign income) | `data_files/tax_expenditures/`, `data_files/international/` | JCT's list, each December |
+| CBO's budget options | `spending_options.py`, `data_files/validation/cbo_options_2027/`, the two lists in `assistant/benchmarks.py` | Every second December |
+| Wages by size, for the Social Security cap | `data_files/payroll/ssa_net_compensation.csv` | The Social Security Administration, each autumn |
+| All wages, for a payroll tax change typed into Ask | `data_files/payroll/covered_earnings_base.csv` | CBO's path of February 2024. Its February 2026 path is 0.4% higher over 2026–2034 |
+| Federal debt at the start | `initial_debt_gdp` in `models/olg/parameters.py` | With the projection, by hand: run the calibration again and reread `/generations` |
+| The budget page | `scripts/build_budget_anatomy.py` | With the projection, through its own pinned files |
 
-The tables below list the literal mentions of the baseline and its window that a rollover has to decide about. They are not every mention. On 2026-12-07 (commit `eb1e586`) this search matched 174 files:
+Three constants are typed to an old edition on purpose: `CALIBRATION_RECEIPTS_VINTAGE`
+(the corporate factor was set on it), `CAP_INDEXATION_VINTAGE` (one comparison uses it)
+and `_EXPIRED_RATES_VINTAGE` (the last edition that shows the rates as expiring).
 
-```
-grep -rIl -i -E "february 2026|feb 2026|feb2026|february2026|cbo_feb_2026|FY2026-2035|FY2026-FY2035" \
-  --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=test_output --exclude-dir=.git \
-  --exclude-dir=snapshots --exclude-dir=presets --exclude-dir=views .
+## Before the day
+
+```bash
+python scripts/rehearse_new_edition.py            # about a minute
+python scripts/rehearse_new_edition.py --tests    # and the test suite, about four
 ```
 
-Of those, 40 are planning notes, 38 are Python tests and 13 are web tests. Most of the rest that are not listed below are published-estimate records and comments that describe a past figure and stay as they are. `docs/METHODOLOGY.md` and a few other files write the window with an en dash, so search for that spelling too. Run the search again at rollover and account for anything new.
+The rehearsal copies the last commit, adds a made-up projection a year later than the
+live one, switches the copy to it and exports the site's data. It prints which
+proposals move, whether a comparison moves (none should), which texts still name the old
+projection, and which tests fail. On 27 December 2026, 51 of the 61 proposals moved, no
+comparison did, and 45 tests failed. Two of those compare the made-up tables with the
+files they claim to come from. The other 43 name the texts and figures to bring up to date
+(step 8). Run it again in the weeks before CBO publishes, and after any change to how a
+module reads CBO's tables.
 
-### Engine and scripts
+A test that holds a figure worked out on one projection has to name that projection:
+use the `february_2026` fixture in `tests/conftest.py`, or `on_edition()`.
+`tests/test_cbo_edition.py` fails when a module names the live edition instead of asking
+for it, and when a cached answer doesn't say which edition it belongs to.
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `fiscal_model/baseline.py` | L25, L46, L241, L302, L338, L344, L389-419, L647, L661, L695, L910-935 | `CBO_FEB_2026 = "cbo_feb_2026"`, `APP_DEFAULT_START_YEAR = 2026`, `"February 2026"`, `start_year = 2026`, Feb 2026 fallback assumptions and base levels | Keep `CBO_FEB_2026` entries for the historical vintage. Add new vintage entries and switch defaults (`APP_DEFAULT_START_YEAR`, `CBOBaseline.__init__`, `EconomicAssumptions`, `_use_hardcoded_fallback`). |
-| `fiscal_model/cbo_tax_parameters.py` | L66 | `DEFAULT_BASELINE_VINTAGE = "cbo_feb_2026"` | Update to the new vintage key when switching default. |
-| `fiscal_model/ptc.py` | L202, L207 | `PTC_BASELINE_VINTAGE = "cbo_feb_2026"`, `"February 2026"` | Keep the February 2026 label. Update `PTC_BASELINE_VINTAGE` only if new PTC baseline data is added in a pre-registered lane. |
-| `fiscal_model/current_law_view.py` | L121 | `"This model, on CBO's February 2026 baseline"` | Update to the new baseline label (or derive dynamically). |
-| `fiscal_model/models/olg/parameters.py` | L86-88, L112-115, L125-126 | Comments that set `wage_growth`, `capital_tax_rate` and `initial_debt_gdp` beside CBO's February 2026 figures | Update if `initial_debt_gdp` is updated to the new baseline. |
-| `fiscal_model/data/freshness.py` | L86 | `"cbo_feb_2026"` in `CBO_VINTAGE_PUBLICATION_DATES` | Keep the old entry. Add the new vintage key and the release date. |
-| `fiscal_model/app_data.py` | L944, L953, L1222 | `"FY2026-2035"` (published score descriptions), `"CBO's February 2026 baseline projects 13.4 million..."` (L953) | Keep L944 and L1222 because they cite published estimates. Update L953 if `PTC_BASELINE_VINTAGE` moves. |
-| `fiscal_model/validation/sealed.py` | L60 | `SEALED_VINTAGE = "cbo_feb_2026"` | Keep pinned. Sealed rows must not move. |
-| `fiscal_model/validation/public_limitations.py` | L83-85, L121-123 | `"FY2026-2035"`, `"CBO's February 2026 baseline"` in `top-rate-39-6` and `tcja-full-extension` | Update to the new window and baseline label. |
-| `fiscal_model/validation/cbo_scores.py` | L1007, L1023-1025, L1046, L1065, L1083, L1105, L1131 | `"2026-2035"`, `"CBO Feb 2026 baseline"` in notes and `budget_window` of historical 2025/2026 records | Keep as historical record of published estimates. |
-| `fiscal_model/data_files/validation/current_evidence.json` | L40-41 | `"cbo_baseline_vintage": "February 2026"`, `"cbo_baseline_vintage_key": "cbo_feb_2026"` | Regenerate via `python scripts/build_current_evidence.py`. |
-| `scripts/fetch_cbo_baseline.py` | L155-172, L194-198, L643 | `"cbo_feb_2026"` in `VINTAGES`, `DIGESTS`, and `cross_check_bfm` (L643) | Keep existing entries. Add new vintage entry and review L643. |
-| `scripts/fetch_cbo_tax_parameters.py` | L129-138, L156, L168 | `"cbo_feb_2026"` in `VINTAGES`, `DIGESTS`, `PERMANENT_RATES` | Keep existing entries. Add new vintage entry. |
-| `scripts/fetch_cbo_income_detail.py` | L102-109, L119 | `"cbo_feb_2026"` in `VINTAGES`, `DIGESTS` | Keep existing entries. Add new vintage entry. |
-| `fiscal_model/assistant/knowledge_search.py` | L262 | Fallback window `"FY2026-2035"` when a preset carries none | Update the fallback to the new window. |
-| `scripts/ordinary_base_decomposition.py` | L116 | Fallback vintage key `"cbo_feb_2026"` | Update the fallback, or pass the vintage. |
-| `scripts/export_static.py` | L178, L191, L202, L203 | `vintage = "cbo_feb_2026"`, `range(2026, 2036)`, `"February 2026"`, `"FY2026-2035"` in `baseline_payload` | Update to new vintage and window (or read from `CBOBaseline` and `APP_DEFAULT_START_YEAR`). |
-| `site_data/baseline.json` | L2-4, L7-65 | `"cbo_feb_2026"`, `"February 2026"`, `"FY2026-2035"`, years `2026` to `2035` | Regenerate via `python scripts/export_static.py`. |
-| `site_data/manifest.json` | L3-4 | `"February 2026"`, `"FY2026-2035"` | Regenerate via `python scripts/export_static.py`. |
+## On the day
 
-### Streamlit UI
+**1. If the tables have to wait,** add CBO's publication date to
+`_UNBUNDLED_CBO_RELEASES` in `fiscal_model/data/freshness.py`. The data status then says
+that a newer projection exists, and `python scripts/check_readiness.py --strict` stops
+passing until the switch. The tables come from
+[CBO's data repository](https://github.com/US-CBO/cbo-data). CBO may publish the report
+before the files are there. Its website has the same tables as spreadsheets, but it
+refuses scripts, so somebody has to download them in a browser.
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `fiscal_model/ui/tabs/results_summary.py` | L88, L97 | `DEFAULT_BASELINE_VINTAGE = "CBO Feb 2026"`, docstring `"FY2026-FY2035"` | Update `DEFAULT_BASELINE_VINTAGE` to the new vintage fallback. |
-| `fiscal_model/ui/tabs/methodology.py` | L206, L242 | `"CBO Budget and Economic Outlook, Feb 2026"`, `"CBO Feb 2026 baseline"` | Update to the new vintage (or read from `current_evidence.data_vintages()`). |
-| `components/results.py` | L104, L236 | Docstrings `"FY2026-FY2035"`, `"CBO Feb 2026"` | Comment only. Runtime code reads `get_health_snapshot()`. |
-| `components/chrome.py` | L11 | Docstring `"CBO Feb 2026"` | Comment only. Runtime pill reads `get_health_snapshot()`. |
-| `fiscal_model/ui/share_links.py` | L206-224 | Docstring example `"CBO Feb 2026"` to `"feb2026"` | Comment only. Runtime function slugifies live vintage. |
-| `fiscal_model/ui/controller_utils.py` | L204 | `"CBO Feb 2026 economic assumptions"` in displayed text | Update to the new vintage (or read the live vintage). |
-| `fiscal_model/ui/tabs_controller.py` | L502 | `"CBO Feb 2026"` in the data caption | Update to the new vintage (or read the live vintage). |
-| `fiscal_model/ui/preset_validation.py` | L178, L197 | `"FY2026-2035"` in an explanation of a window difference | Re-read the explanation against the new window and update it. |
-| `app_pages/build.py` | L25 | Docstring example `baseline=february2026` | Comment only. |
+**2. Note the last snapshot on the old projection.** Run
+`python scripts/site_snapshots.py --verify` and write the last id into the plan, so that
+older citations have an end point. [`DATA_RELEASES.md`](DATA_RELEASES.md) has the steps
+for a release with a DOI, if one is wanted.
 
-### Web
+**3. Write the plan before looking at a new score.** One file in `planning/lanes/`,
+committed first: what CBO changed and why, which proposals should move, in which
+direction and by about how much. No comparison should move, and no limit in
+`.github/workflows/validation-dashboard.yml` should change.
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `web/app/methods/page.tsx` | L132 | `"0.244 in 2025 falling to 0.241 in 2035"` (tariff offset path) | Keep unless the tariff model path is updated. Baseline vintage on L180 is read dynamically from `evidence.json`. |
-| `web/components/PackageBuilder.tsx` | L44 | Comment `"FY2026-2035"` | Comment only. Runtime reads `manifest().budget_windows[0]`. |
-| `web/lib/identity.ts` | `baselinePhrase` | Comment example `"February 2026"` to `"CBO Feb 2026 baseline"` | Logic is dynamic for any `"<Month> <Year>"` string. No code change needed. |
+**4. Copy the tables.** Each script reads CBO's files at a pinned commit and checks their
+SHA-256. Set the commit and the digests, add the edition to the script's `VINTAGES`, and
+run it. The last one names its one file, and the table it writes, at the top.
 
-### Classroom
+| Script | Tables | Check |
+|---|---|---|
+| `fetch_cbo_baseline.py --save-sources` | budget and economy | `--offline-check` |
+| `fetch_cbo_tax_parameters.py` | brackets, credits and other tax rules | `--check` |
+| `fetch_cbo_income_detail.py` | incomes and taxes by calendar year | `--offline-check` |
+| `fetch_cbo_revenue_detail.py` | receipts by source | `--offline-check` |
+| `fetch_irs_outlays.py` | the IRS's budget by account | `--check` |
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `classroom/assignments/laffer_curve.yaml` | L73, L88, L124, L224, L255 | `"February 2026 baseline"` plus worked scores (`-$272.3B`, `-$136.2B`, `-$178.0B`, `-$890.2B`, `tau = 0.367`, `a = 2.386`) | Recompute worked figures on the new baseline and update the prose label and numbers. |
-| `classroom/assignments/trade_tariff.yaml` | L76 | `"The CBO February 2026 baseline incorporates enacted tariffs at ~$270B/year."` | Update to the new baseline's tariff note and figure. |
-| `classroom/assignments/tcja_analysis.yaml` | L37 | `"over 10 years (2026-2035)"` (describing CBO's pre-2025 TCJA extension estimate) | Review whether to keep as a historical pre-2025-law exercise and label it explicitly, or refresh worked hints. |
-| `classroom/assignments/olg_generational.yaml` | L38, L140 | `"2035"` (Social Security trust fund depletion year, not budget window) | Keep unless the depletion year in `fiscal_model/social_security/` changes. |
-| `classroom/assignments/` (`deficit_financing.yaml`, `distributional_incidence.yaml`, `progressive_vs_flat.yaml`, `values_to_budget.yaml`) | `deficit_financing.yaml` L108, L158-163, L229, L246, `distributional_incidence.yaml` L93-94, `progressive_vs_flat.yaml` L88, `values_to_budget.yaml` L116-121 | No literal vintage string, but quote baseline macro levels (`$30T GDP`, `$36T debt`, `$1.8T deficit`, `$11.7T` deficit gap) and model scores (`-$1.3T`) | Re-check against the new baseline and `site_data/values.json` (`gap_billions`), and update `hints` and `range_check` bounds if they drift. |
+Compare the ten-year deficit with the one CBO prints before going on. In 2026 CBO posted
+a corrected report about six weeks after the first one, so look again later.
 
-### Assistant knowledge
+**5. Switch.** Add the edition to `EDITIONS` in `fiscal_model/edition.py` with its
+date, its first year and its citation. Change `LIVE_EDITION`. Add the member to
+`BaselineVintage` in `fiscal_model/baseline.py`. Take the date out of
+`_UNBUNDLED_CBO_RELEASES`.
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `fiscal_model/assistant/knowledge/cbo_baseline_2026.md` | whole file | `"CBO February 2026"`, `"cbo_feb_2026"`, FY2026-2035 deficits, debt, revenues, outlays, interest and growth | Replace or supersede with a new snapshot for the new baseline, and update `year:` and `source:` frontmatter. `tests/test_knowledge_figures.py` compares its headline figures with the live baseline and fails when they differ. |
-| `fiscal_model/assistant/tools.py` | L189 | Tool schema docstring example `'cbo_feb_2026'` | Update example string if desired. Runtime tool reads live baseline. |
+**6. Check the law.** CBO's report says which laws and which tariffs its projection
+assumes. Read these against it, and change the date beside each one checked:
 
-### Docs
+- the status of each proposal in `fiscal_model/policy_status.py`;
+- the summary of current law in `fiscal_model/current_law_view.py`;
+- the note on tariffs in `web/lib/lawStatus.ts`, which prints on the February 2026
+  projection only;
+- the part on tariffs in `docs/METHODOLOGY.md` and in Ask's
+  `tariff_scoring_methodology.md`.
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `docs/METHODOLOGY.md` | L57, L83, L92, L103-111, L115 | `"FY2026-FY2035"`, `"February 2026"`, `"$23,143.30B"` | Update live baseline table and Overview (L57, L88-111) to the new default vintage and window. |
-| `docs/VALIDATION.md` | L34, L36, L38 | Historical Lane R1 narrative mentioning `"February 2026"` and `"FY2026-2035"` | Keep dated historical notes. Update live headline sentences pinned by `tests/test_current_evidence.py` if any tier moves. |
-| `docs/CHANGELOG.md` | L24 | Historical entry for 2026-09-29 mentioning `"February 2026"` | Keep historical entries untouched. Prepend a new rollover entry. |
-| `README.md` | L82, L100 | Frozen link examples carrying `baseline=february2026` | Update example URLs to the new baseline token, and update live tier headlines if `tests/test_current_evidence.py` flags them. |
-| `CLAUDE.md` | L15, L53-56 | Live validation tier numbers and CI gate commands (pinned by `tests/test_current_evidence.py`) | Update live tier table and gate commands if any tier moves. |
+**7. Export and compare.**
 
-### Tests
+```bash
+python scripts/build_current_evidence.py
+python scripts/export_static.py
+python scripts/site_snapshots.py --verify
+python scripts/rehearse_new_edition.py --compare OLD/site_data site_data
+```
 
-| File | Lines | Literal text | Rollover action |
-|---|---|---|---|
-| `tests/test_cbo_baseline_transcription.py` | L5, L32-35, L65-73, L99, L159, L164 | `BaselineVintage.CBO_FEB_2026`, `CBO_FEB_2026_TEN_YEAR_DEFICIT`, `start_year=2026` | Keep existing February 2026 assertions as regression tests. Add matching assertions for the new vintage. |
-| `tests/test_baseline_vintage.py` | L5, L127, L144-164 | `BaselineVintage.CBO_FEB_2026` | Keep existing assertions. Add assertions for the new vintage. |
-| `tests/test_export_static.py` | L322 | Default helper argument `vintages=("February 2026",)` | Test fixture only. Keep or update if needed. |
-| `tests/test_frozen_links.py` | L64-68 | Comment `"february2026"`. Runtime reads `baseline_vintage_token()` dynamically | No change required unless token format changes. |
-| `web/lib/frozen.test.ts` | L6-7, L11-15, L21-23 | `"February 2026"`, `"CBO Feb 2026"`, `"feb2026"`, `"february2026"` | Pure unit tests of the codec. Keep as unit fixtures. |
-| `web/lib/changes.test.ts` | L19 | Fixture `"February 2026"` | Keep fixture. Note L48-55 tests live `site_data/changes.json` against `CHANGE_REASONS` and fails until new moved presets have reasons. |
-| `web/lib/identity.test.ts` | L17, L24, L41, L49, L98, L111, L114 | Asserts `"FY2026-2035"` and `"CBO Feb 2026 baseline"` against live `site_data/presets/*.json` | Update assertions at L17, L24, and L98 when `site_data/presets/` moves to the new window and baseline. |
+`OLD` is a copy of the site's data from before the switch. Read every proposal that
+moved against the plan. One that moved in a direction the plan did not expect is a
+question to answer before going on.
 
-## The rollover checklist
+**8. Bring the labels and texts up to date.** Run the test suite. What fails now is text
+and typed figures that quote the old projection:
 
-Follow these steps in order. Any step that moves a preset score, a benchmark gap, or an error band requires a pre-registered lane in `planning/lanes/` before code or data defaults change.
+- the worked answers in `classroom/assignments/`, 17 of the 43;
+- Ask's notes in `fiscal_model/assistant/knowledge/`, above all `cbo_baseline_2026.md`,
+  which needs a successor;
+- sentences on the pages that quote a score made here, in `public_limitations.py` and
+  `closest_published.py` (`fiscal_model/validation/`);
+- the tables and examples in README, `docs/METHODOLOGY.md` and `docs/ARCHITECTURE.md`,
+  and the example links with `baseline=february2026`;
+- how far apart two income thresholds may be before Ask stops calling them alike
+  (`SAME_LEVEL_FACTOR` in `assistant/benchmarks.py`);
+- the ten-year total that `tests/test_baseline_export.py` types from CBO's table;
+- the who-pays labels behind Build's starting packages, if
+  `tests/test_policy_tags_current.py` fails: run `python scripts/derive_policy_tags.py`.
+  Read the five packages beside their cards either way, because the scores choose them too.
 
-1. **Record the release as unbundled if ingestion waits.**
-   - Files: `fiscal_model/data/freshness.py` (`_UNBUNDLED_CBO_RELEASES`, L93).
-   - Action: Append the release date to `_UNBUNDLED_CBO_RELEASES` so `fiscal_model/health.py` flags the current baseline as stale until the rollover lands.
-   - Done when: the baseline reads as superseded. `evaluate_cbo_baseline` in `fiscal_model/data/freshness.py` returns `STALE` once a later release date is on the calendar, and `check_health()` then marks the baseline component `degraded`. Expect `python scripts/check_readiness.py --strict` to stop passing until step 6 clears the entry.
+Then read the list of texts that the comparison in step 7 printed. Some of them name the
+old projection because they are about it, such as the notes on the Supreme Court's ruling
+of February 2026. The Changes page writes its own reason beside each score that moved
+with the projection.
 
-2. **Verify and record the final snapshot on the old baseline before switching.**
-   - Files: `site_data/manifest.json`, `site_data/snapshots/`.
-   - Action: Run `python scripts/site_snapshots.py --verify` and record the current head snapshot id (`<scores_date>-<scores_fingerprint>` from `site_data/manifest.json`) so old-baseline citations have a recorded final anchor. If cutting an archival GitHub release and Zenodo DOI for the old baseline, run the Data release workflow described in `docs/DATA_RELEASES.md` (L21-27).
-   - Done when: `python scripts/site_snapshots.py --verify` exits 0 and `pytest tests/test_site_snapshots.py -q` passes.
+**9. Finish as with any change that moves scores:** the checks in
+[`CLAUDE.md`](../CLAUDE.md), an entry in [`CHANGELOG.md`](CHANGELOG.md) with the last old
+snapshot and the first new one, and the outturn in the plan. Then look at the site on the
+new export at phone width too, because the first and last year change in every chart.
 
-3. **Pre-register a rollover lane before moving any score, benchmark, or band.**
-   - Files: new file in `planning/lanes/` (follow the pattern in `planning/lanes/R1_baseline_transcription.md`, `planning/lanes/FIX_baseline_corporate_path.md`, and `planning/lanes/BET1_law_baseline_switch.md`).
-   - Action: Write the lane document before editing defaults or scoring code. List every preset whose conventional or dynamic figure will move, every validation row whose benchmark gap will move (including the six Tier 1 rows in `cbo_scores.py` with `scoring_vintage=None` and any Tier 2 specialized rows inheriting the default baseline), every class band that will shift, whether any validation rows will be pinned to an earlier vintage instead of moving, and the falsification conditions.
-   - Done when: The lane file is committed in `planning/lanes/` before any default-switching commit.
+## What this can't do
 
-4. **Transcribe the new CBO tables with provenance.**
-   - Files: `scripts/fetch_cbo_baseline.py`, `scripts/fetch_cbo_tax_parameters.py`, `scripts/fetch_cbo_income_detail.py`, `fiscal_model/data_files/cbo_baseline/` (`cbo_budget_baseline.csv`, `cbo_economic_baseline.csv`, `PROVENANCE.csv`, `sources/`), `fiscal_model/data_files/cbo_tax_parameters/` (`cbo_tax_parameters.csv`, `PROVENANCE.csv`), `fiscal_model/data_files/cbo_income_detail/` (`cbo_income_detail.csv`, `PROVENANCE.csv`, `sources/`). If included in the lane, also `fiscal_model/data_files/corporate/cbo_corporate_receipts.csv` and `fiscal_model/data_files/ptc/` (`cbo_premium_tax_credit_baseline.csv`, `cbo_marketplace_enrollment.csv`).
-   - Action: Pin the upstream commit SHA and per-file SHA-256 digests in each fetch script. Run `python scripts/fetch_cbo_baseline.py --save-sources`, `python scripts/fetch_cbo_tax_parameters.py`, and `python scripts/fetch_cbo_income_detail.py` (which writes `sources/` automatically at L304-307). Confirm each `PROVENANCE.csv` records the new vintage row.
-   - Done when: `python scripts/fetch_cbo_baseline.py --offline-check`, `python scripts/fetch_cbo_tax_parameters.py --check`, and `python scripts/fetch_cbo_income_detail.py --offline-check` all exit 0.
-
-5. **Add the new vintage alongside existing vintages without switching defaults yet.**
-   - Files: `fiscal_model/baseline.py` (`BaselineVintage`, `VINTAGE_SOURCE_DOCUMENT`, `_ASSUMPTION_FIRST_YEAR`, `_HAND_ENTERED_ASSUMPTIONS`, `_VINTAGE_CORPORATE_BASE_LEVELS`, `CBOBaseline.baseline_vintage_date`), `fiscal_model/data/freshness.py` (`CBO_VINTAGE_PUBLICATION_DATES`), `tests/test_cbo_baseline_transcription.py`, `tests/test_baseline_vintage.py`.
-   - Action: Register the new enum member, citation, fallback assumption array, corporate base level, label, and the release date in `CBO_VINTAGE_PUBLICATION_DATES`. Add tests confirming the new vintage reproduces CBO's published ten-year deficit and year-by-year lines.
-   - Done when: `pytest tests/test_cbo_baseline_transcription.py tests/test_baseline_vintage.py -q` passes with all prior vintage tests still green.
-
-6. **Decide and switch the default vintage, budget window, and law-status assumptions.**
-   - Files: `fiscal_model/baseline.py` (`APP_DEFAULT_START_YEAR`, `CBOBaseline.__init__`, `EconomicAssumptions`, `_use_hardcoded_fallback`), `fiscal_model/cbo_tax_parameters.py` (`DEFAULT_BASELINE_VINTAGE`), `scripts/export_static.py` (`baseline_payload`, L171-205), `fiscal_model/data/freshness.py` (clear `_UNBUNDLED_CBO_RELEASES`). Conditionally, as specified in the lane: `fiscal_model/corporate.py` (`CORPORATE_RECEIPTS_VINTAGE`), `fiscal_model/ptc.py` (`PTC_BASELINE_VINTAGE`, `PTC_BASELINE_VINTAGE_LABELS`), `fiscal_model/models/olg/parameters.py` (`initial_debt_gdp`), `fiscal_model/policy_status.py`, `fiscal_model/current_law_view.py`, and `fiscal_model/validation/cbo_scores.py` (if pinning rows that currently leave `scoring_vintage=None`).
-   - Action: Flip the default vintage and, if the ten-year window rolls forward, bump `APP_DEFAULT_START_YEAR` and `CBOBaseline.__init__` `start_year` (leaving `BaselineProjection.start_year`, `FiscalPolicyScorer.__init__`, `Policy.start_year`, and `DEFAULT_VALIDATION_START_YEAR` at `2025` unless the lane states otherwise). Update `baseline_payload` in `scripts/export_static.py` so `site_data/baseline.json` matches the new vintage and window.
-   - Done when: `pytest tests/test_baseline.py tests/test_baseline_vintage.py tests/test_cbo_baseline_transcription.py -q` passes.
-
-7. **Re-score, regenerate validation evidence, and check all accuracy gates.**
-   - Files: `fiscal_model/data_files/validation/current_evidence.json`, and if gates re-derive per `.github/workflows/validation-dashboard.yml`: `.github/workflows/validation-dashboard.yml`, `CLAUDE.md`, `README.md`, `docs/VALIDATION.md`, `docs/METHODOLOGY.md`.
-   - Action: Run `python scripts/build_current_evidence.py`, `python scripts/run_validation_dashboard.py`, `python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 40`, the per-class `python scripts/cold_holdout.py --max-class-mean-error ...` gate from `.github/workflows/validation-dashboard.yml`, `python scripts/run_loo.py --donor-matrix --max-mean-error 75`, and `python scripts/sealed_battery.py`. Compare every moved figure against the pre-registered lane. If any tier headline moved, update the pinned sentences in `README.md`, `CLAUDE.md`, `docs/VALIDATION.md`, and `docs/METHODOLOGY.md`.
-   - Done when: `python scripts/build_current_evidence.py --check` exits 0 and `pytest tests/test_current_evidence.py tests/test_ci_workflow.py -q` passes.
-
-8. **Export static site data and verify the new snapshot.**
-   - Files: `site_data/` (`baseline.json`, `manifest.json`, `changes.json`, `presets/`, `views/`, `validation/`, `build-catalog.json`, `values.json`, `classroom/`, and a new file in `site_data/snapshots/`).
-   - Action: Run `python scripts/export_static.py`. Confirm `site_data/manifest.json` lists the new `baseline_vintages` and `budget_windows`, that a new snapshot file was appended to `site_data/snapshots/` pointing to the old final snapshot's `id` and `sha256`, and that no old snapshot file changed.
-   - Done when: `python scripts/site_snapshots.py --verify` exits 0 and `pytest tests/test_export_static.py tests/test_site_snapshots.py -q` passes.
-
-9. **Update frozen link handling and verify what an old frozen link shows.**
-   - Files: `fiscal_model/ui/tabs/results_summary.py` (`DEFAULT_BASELINE_VINTAGE`, L88), `fiscal_model/ui/frozen_links.py` (`_vintage_name`, L290-300 if new month format needs parsing), `README.md` (L82, L100 example URLs).
-   - Action: Update the fallback vintage string in `results_summary.py`. Verify that an old frozen link carrying `baseline=february2026` (or `baseline=feb2026`) is refused rather than rescored. On Streamlit (`fiscal_model/ui/frozen_links.py:192-236`), the page scores nothing and shows an error naming both the old baseline the link requires and the new baseline the deployment serves. On web `/tailor` (`web/lib/frozen.ts:22-31`, `web/components/Tailor.tsx:119-123`), the page displays the refusal message naming both vintages and hides the score.
-   - Done when: `pytest tests/test_frozen_links.py -q` passes and `npm test` in `web/` passes `web/lib/frozen.test.ts`.
-
-10. **Update classroom exercises that quote baseline or model numbers.**
-    - Files: `classroom/assignments/laffer_curve.yaml`, `classroom/assignments/trade_tariff.yaml`, `classroom/assignments/tcja_analysis.yaml`, `classroom/assignments/deficit_financing.yaml`, `classroom/assignments/distributional_incidence.yaml`, `classroom/assignments/progressive_vs_flat.yaml`, `classroom/assignments/values_to_budget.yaml`, plus regenerated `site_data/classroom/*.json`.
-    - Action: Recompute worked model numbers and baseline figures (including the deficit target gap in `values_to_budget.yaml` and the worked ETI figures in `laffer_curve.yaml`), update the baseline label in prompts and hints, and re-run `python scripts/export_static.py` so `site_data/classroom/` reflects the edits.
-    - Done when: `pytest tests/test_export_static.py -k classroom -q` passes.
-
-11. **Update hard-coded mentions across code, assistant knowledge, docs, and tests.**
-    - Files: `fiscal_model/current_law_view.py` (L121), `fiscal_model/validation/public_limitations.py` (L83-85, L121-123), `fiscal_model/app_data.py` (L953 if PTC moved), `fiscal_model/ui/tabs/methodology.py` (L206, L242), `fiscal_model/assistant/knowledge/cbo_baseline_2026.md` (replace or add new baseline snapshot), `docs/METHODOLOGY.md`, `web/lib/identity.test.ts` (L17, L24, L98), plus any additional non-historical hits found by the repo-wide grep in "To check by hand".
-    - Action: Update every live reference to the new vintage and window while leaving dated historical records untouched.
-    - Done when: `pytest tests/test_public_limitations.py tests/test_current_evidence.py -q` passes and `npm test` in `web/` passes `web/lib/identity.test.ts` and `web/lib/data.test.ts`.
-
-12. **Check the site's "What changed" page (`/changes`) and record move reasons.**
-    - Files: `site_data/changes.json`, `web/lib/changes.ts` (`CHANGE_REASONS`, L129-176), `web/app/changes/page.tsx`.
-    - Action: Inspect `site_data/changes.json` to confirm the `category: "data", kind: "baseline"` entry lists the old and new vintages and that every preset whose score moved past `CHANGE_THRESHOLD` (`0.005`) appears under `kind: "preset"`. Add a reason keyed by `<date>:<preset_id>` to `CHANGE_REASONS` in `web/lib/changes.ts` for every moved preset, since `web/lib/changes.test.ts` (L48-55) fails if any recent preset move lacks a reason.
-    - Done when: `npm test`, `npm run typecheck`, and `npm run build` in `web/` all succeed.
-
-13. **Update `docs/CHANGELOG.md` and `docs/DATA_RELEASES.md`, then run the full test and CI gates.**
-    - Files: `docs/CHANGELOG.md`, `docs/DATA_RELEASES.md` (if release process or DOI notes change).
-    - Action: Prepend a dated rollover entry to `docs/CHANGELOG.md` recording the final old-baseline snapshot id, the first new-baseline snapshot id, the pre-registered lane path, and every tier or preset move. If cutting a new Zenodo-archived release on the new baseline, follow `docs/DATA_RELEASES.md` (L21-38).
-    - Done when all of the following pass:
-      - `ANTHROPIC_API_KEY= python -m pytest tests/ -q`
-      - `python scripts/check_readiness.py --strict`
-      - `ruff check fiscal_model/ tests/ app.py api.py app_pages/ components/ classroom_app.py --output-format=github`
-      - `mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')`
-      - `pytest tests/test_app_entrypoints.py tests/test_ui_controller_smoke.py -q`
-      - In `web/`: `npm test`, `npm run typecheck`, and `npm run build`.
-
-## Gaps
-
-Each line names one place that is not keyed by vintage today (blocking side-by-side multi-baseline serving) or one pinned item that fails to record or display its baseline.
-
-- `fiscal_model/baseline.py` (`APP_DEFAULT_START_YEAR`, L46) and `fiscal_model/scoring_engine.py` (`FiscalPolicyScorer.__init__`, L122): the budget window is a single constant rather than a property keyed by `BaselineVintage`, so two baselines with different ten-year windows cannot be served side by side without passing `start_year` everywhere.
-- `fiscal_model/cbo_tax_parameters.py` (`DEFAULT_BASELINE_VINTAGE`, L66): repeats the default vintage as a separate string literal instead of reading one shared default, so it can drift from `CBOBaseline`.
-- `fiscal_model/behavioral_weight.py` (`_schedule_vintage`, L41-49): picks the first tax-parameter vintage containing `soi_year` rather than accepting the scored baseline vintage, so two baselines cannot use different bracket schedules for the same SOI year.
-- `fiscal_model/payroll.py` (`COVERED_EARNINGS_DATA_FILE`, L188-193) and `fiscal_model/data_files/payroll/covered_earnings_base.csv`: store a single wage path from CBO February 2024 with no `vintage` column.
-- `fiscal_model/ptc.py` (`PTC_CHANNELS_PATH` L297-302, `PTC_BASELINE_VINTAGE` L202): the offsetting channels CSV has no `vintage` column, and the module default is a separate hard-coded string decoupled from `CBOBaseline`.
-- `fiscal_model/tax_expenditure_distributions.py` (`CAP_INDEXATION_VINTAGE` L115, `STATUTORY_MFJ_BRACKETS_2025` L87-95): hard-codes `BaselineVintage.CBO_FEB_2024` and a single year's statutory brackets instead of keying by active baseline.
-- `fiscal_model/models/olg/parameters.py` (`OLGParameters.initial_debt_gdp`, L125-127): hard-codes one float (`0.990`) rather than reading the active baseline's initial debt-to-GDP ratio.
-- `fiscal_model/policy_status.py` (`POLICY_STATUS_MAP`) and `fiscal_model/current_law_view.py` (`CURRENT_LAW_VIEW`, L80-137): assume one current-law regime (post-P.L. 119-21) with no vintage key, so an older baseline cannot display its own law status.
-- `scripts/export_static.py` (`baseline_payload`, L171-205): hard-codes `"cbo_feb_2026"`, `range(2026, 2036)`, `"February 2026"`, and `"FY2026-2035"` instead of reading the active `CBOBaseline` and `APP_DEFAULT_START_YEAR`, and exports only one `site_data/baseline.json`.
-- `fiscal_model/ui/frozen_links.py` (`frozen_refusal`, L192-236) and `web/lib/frozen.ts` (`frozenRefusal`, L22-31): both assume one deployment baseline and refuse older links instead of routing a link to a selectable vintage.
-- `web/components/PackageBuilder.tsx`: does not import `web/lib/frozen.ts`, so frozen Build assignment links (`?frozen=1&baseline=...`) are not checked or locked on the Next.js site even though `fiscal_model/ui/frozen_links.py` supports them on Streamlit.
-- `web/app/data/page.tsx` (L71-101): the Frozen snapshots table omits `baseline_vintages` and `budget_windows`, so a reader cannot tell from the table alone which baseline a past snapshot used without opening its JSON.
-- `fiscal_model/validation/scorecard.py` (`ScorecardEntry`, L104-195) and `web/components/audit/Benchmarks.tsx` (L18-50): neither records nor displays `scoring_vintage` per benchmark row, while `web/app/audit/page.tsx` (L58) prints one deployment baseline for the whole page.
-- `fiscal_model/validation/cbo_scores.py` (L475, L576, L617, L2367, L2394, L2424) and `fiscal_model/validation/specialized_*.py` (all runners except `specialized_pl119_21.py`): leave `scoring_vintage` unset and inherit `CBOBaseline`'s default vintage, so pinned historical benchmarks can silently drift at rollover.
-- `scripts/sealed_battery.py` (L38-48), `scripts/site_snapshots.py` (`SEALED_ROW_KEYS`, L193-205), and `web/components/audit/SealedChecks.tsx`: omit `scoring_vintage` from `site_data/validation/sealed.json`, snapshots, and the `/audit` table even though `fiscal_model/validation/sealed.py` (L60) pins `SEALED_VINTAGE = "cbo_feb_2026"`.
-- `fiscal_model/validation/benchmark_sources.py` (`BenchmarkSource`, L123-139) and `web/lib/identity.ts` (`estimateIdentity`): published estimates record and display their `window`, but have no baseline-vintage field and render `baseline: ""`.
-- `classroom/engine.py` (`AssignmentLoader._parse`, L209-266), `classroom/web.py`, and `web/components/Classroom.tsx` (L300-353): classroom assignments have no baseline-vintage field in YAML or JSON and print no baseline on the page or submission sheet, even when prompts and hints quote worked baseline figures.
-- `fiscal_model/assistant/knowledge/`: `tests/test_knowledge_figures.py` compares the figures that come from this calculator or its baseline with the live ones, in the notes on the baseline, the debt, the long-term outlook, the 2017 law, foreign income, capital gains, tax expenditures, Social Security, multipliers, clean energy and tariffs, and in the definitions. Figures from outside documents have no such test, so the notes that quote CBO's older projections have to be read again.
-
-## To check by hand
-
-These were not settled when this document was written. Check each before starting a rollover:
-
-- **Other assistant notes (`fiscal_model/assistant/knowledge/`).** `cbo_long_term_outlook.md`, `common_confusion_faq.md`, `debt_sustainability.md`, `key_definitions.md`, `medicare_medicaid_drivers.md` and `tariff_scoring_methodology.md` quote CBO's February 2026 projections, each with a link. Search the folder for "February 2026" and rewrite those lines from the new report. The folder's `README.md` has the rules.
-- **Specialized policy modules not read in full.** Check `fiscal_model/tcja.py`, `fiscal_model/credits.py`, `fiscal_model/estate.py`, `fiscal_model/amt.py`, `fiscal_model/tax_expenditures.py`, `fiscal_model/trade.py`, `fiscal_model/international.py`, `fiscal_model/enforcement.py`, `fiscal_model/pharma.py`, `fiscal_model/climate.py`, `fiscal_model/spending_options.py`, `fiscal_model/social_security/`, and `fiscal_model/models/state/` to confirm whether any hard-codes a start year (`2026`), a baseline GDP or deficit path, or a vintage key.
-- **Composer and Build target gap (`fiscal_model/composer/` and `fiscal_model/ui/tabs/deficit_target.py`).** Check how `gap_billions` in `site_data/values.json` and Build's target strip compute the baseline deficit-to-GDP gap, and confirm they read `CBOBaseline(start_year=APP_DEFAULT_START_YEAR)` dynamically rather than a hard-coded figure.
-- **Streamlit page modules (`app_pages/`) and remaining web pages (`web/app/`, `web/components/`).** `app_pages/*.py` and some Next.js routes have not been read in full (`/compare`, `/social-security`, `/states`, `/generations`, `/tracker`, `/ask`, `/contact`, `/privacy`, `web/components/HomeView.tsx`, `web/components/SiteChrome.tsx`). The search above finds no literal vintage or window string in them, but figures quoted in page copy would not match it.
-- **Remaining validation and data files (`fiscal_model/data_files/validation/` and `fiscal_model/validation/`).** Check `fiscal_model/validation/cbo_distributions.py`, `holdout.py`, `loo.py`, and `preregistered.py` (past L200) for any hard-coded baseline year or vintage assumption.
-- **Tests not read (`tests/`).** Check all remaining files in `tests/` for hard-coded `"February 2026"`, `"cbo_feb_2026"`, `"FY2026-2035"`, or `2026` start-year assertions that fail when the default rolls over.
+- It can't serve two projections side by side. The switch is one value for the whole
+  site.
+- A frozen Build link is not locked on the website (`web/components/PackageBuilder.tsx`
+  doesn't use `web/lib/frozen.ts`). The older app locks it.
+- The table of snapshots on `/data` doesn't show which projection each one used. The
+  snapshot's own file does.
+- A classroom exercise has no field for the projection its worked answers use.
