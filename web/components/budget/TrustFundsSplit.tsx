@@ -388,10 +388,9 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
 
       {/* Compact table of the five named trust funds */}
       <div className="trust-funds-tableblock">
-        <p className="scrollhint">Swipe horizontally to see all columns.</p>
         <div className="tablewrap">
           <table className="sheet trust-funds-table">
-            <caption className="trust-table-caption">
+            <caption>
               Major trust funds, FY{model.year} ($ billions; flows are per year, balances are stocks at the end of FY
               {model.year})
             </caption>
@@ -477,7 +476,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
                 <td className="budget-comp-na">Not applicable</td>
               </tr>
               <tr className="sankey-table-total">
-                <th scope="row" className="budget-comp-rowhead">
+                <th scope="row">
                   Net budget receipts and outlays (unified)
                 </th>
                 <td>{formatBudgetDollars(model.unified.receipts)}</td>

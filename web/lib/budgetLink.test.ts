@@ -43,7 +43,7 @@ test("buildPackageBudgetLink builds /budget?preset=a,b for eligible policies and
   assert.equal(mixOne.leftOutCount, 1);
   assert.equal(
     mixOne.note,
-    "1 selected policy has only a published list price (no calculator year-by-year path), so it is left out of the budget overlay.",
+    "The calculator does not score 1 of these policies year by year, so the budget page leaves it out.",
   );
 
   // Mix with 2 list-price-only policies
@@ -55,14 +55,14 @@ test("buildPackageBudgetLink builds /budget?preset=a,b for eligible policies and
   assert.equal(mixTwo.leftOutCount, 2);
   assert.equal(
     mixTwo.note,
-    "2 selected policies have only a published list price (no calculator year-by-year path), so they are left out of the budget overlay.",
+    "The calculator does not score 2 of these policies year by year, so the budget page leaves them out.",
   );
 
   // All selected policies are list-price-only
   const onlyOneListPrice = buildPackageBudgetLink(["defense-budget-cut"], eligible);
   assert.equal(onlyOneListPrice.href, "/budget");
   assert.equal(onlyOneListPrice.leftOutCount, 1);
-  assert.match(onlyOneListPrice.note ?? "", /opens without an overlay/);
+  assert.match(onlyOneListPrice.note ?? "", /opens without it/);
 
   const onlyTwoListPrice = buildPackageBudgetLink(
     ["defense-budget-cut", "medicare-part-b-premiums"],
@@ -70,7 +70,7 @@ test("buildPackageBudgetLink builds /budget?preset=a,b for eligible policies and
   );
   assert.equal(onlyTwoListPrice.href, "/budget");
   assert.equal(onlyTwoListPrice.leftOutCount, 2);
-  assert.match(onlyTwoListPrice.note ?? "", /^All 2 selected policies/);
+  assert.match(onlyTwoListPrice.note ?? "", /any of these 2 policies .* opens without them/);
 
   // No em-dash or en-dash in any note
   for (const res of [mixOne, mixTwo, onlyOneListPrice, onlyTwoListPrice]) {
@@ -88,7 +88,7 @@ test("buildPackageBudgetLink enforces the preset cap and reports overflow cleanl
     capped.href,
     `/budget?preset=${manyEligible.slice(0, MAX_BUDGET_PRESETS).join(",")}`,
   );
-  assert.match(capped.note ?? "", /up to 12 policies/);
+  assert.match(capped.note ?? "", /at most 12 policies/);
   assert.doesNotMatch(capped.note ?? "", /[\u2013\u2014]/);
 
   // Both list-price-only and capped policies
@@ -96,8 +96,8 @@ test("buildPackageBudgetLink enforces the preset cap and reports overflow cleanl
   assert.equal(both.includedIds.length, MAX_BUDGET_PRESETS);
   assert.equal(both.leftOutCount, 1);
   assert.equal(both.cappedCount, 2);
-  assert.match(both.note ?? "", /1 selected policy/);
-  assert.match(both.note ?? "", /2 more exceed/);
+  assert.match(both.note ?? "", /does not score 1 of these policies/);
+  assert.match(both.note ?? "", /at most 12 at a time, so it leaves out that one and 2 more/);
   assert.doesNotMatch(both.note ?? "", /[\u2013\u2014]/);
 });
 

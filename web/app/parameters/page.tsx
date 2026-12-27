@@ -49,7 +49,7 @@ export default function ParametersPage() {
           <section key={mod.id} id={`module-${mod.id}`}>
             <h2>{mod.title}</h2>
             <div className="tablescroll">
-              <table className="sheet words">
+              <table className="sheet words stack paramtable">
                 <thead>
                   <tr>
                     <th scope="col">Parameter</th>
@@ -62,9 +62,9 @@ export default function ParametersPage() {
                   {rows.map((row) => (
                     <tr key={row.id} id={row.id}>
                       <td>{row.name}</td>
-                      <td>{row.display}</td>
-                      <td>{KIND_LABELS[row.provenance]}</td>
-                      <td>
+                      <td data-label="Value">{row.display}</td>
+                      <td data-label="Kind">{KIND_LABELS[row.provenance]}</td>
+                      <td data-label="Source">
                         {row.source ? (
                           <>
                             {row.source}

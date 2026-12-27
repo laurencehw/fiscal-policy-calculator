@@ -3,18 +3,6 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
-## 2026-12-27 — The tables that come with the calculator are read once
-
-Every score made its own loader of the IRS tables, and every loader read them again.
-
-- **Half the time.** Working out all comparisons in a new process takes 19 seconds on my machine,
-  where it took 42. The older app does that before it shows its first proposal, and on a busy
-  machine its browser check went past its limit of 25 seconds.
-- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`). The
-  tariff model remembers which goods each tariff covers. The tax cut of S. 4083 lays out a year's
-  returns once.
-- **No number moved.** All fields of the 127 comparisons are the same to the last digit.
-
 ## 2026-12-27 — The Working Americans' Tax Cut Act, one page for each half
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/lanes/REVIEW_congress_exemption.md). The second of six pages on proposals the new Congress may debate. No older score moves.
@@ -29,6 +17,18 @@ Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/la
 - **The averages.** The real-policy checks go from 25.7% over 56 to 25.8% over 58. No option check moves.
 - **Build** adds the two halves up, because nobody is in reach of both. It says that it has no joint estimate for the limit together with another cut in the income tax. No starting package picks either half.
 - **Methods.** The Methods page has a section on limits on what people owe.
+- **The time it takes.** The tax cut lays out each year's returns once. Working out all 127 comparisons in a new process takes 19 seconds on my machine, where it took 42 before that and before the change below.
+
+## 2026-12-27 — The tables that come with the calculator are read once
+
+Every score made its own loader of the IRS tables, and every loader read them again.
+
+- **A faster start.** Working out all comparisons in a new process takes 12 seconds on my machine,
+  where it took 31. The older app does that before it shows its first proposal, and on a busy
+  machine its browser check went past its limit of 25 seconds.
+- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`), and the
+  tariff model remembers which goods each tariff covers.
+- **No number moved.** All fields of the 125 comparisons are the same to the last digit.
 
 ## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
 

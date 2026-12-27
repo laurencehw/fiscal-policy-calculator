@@ -55,17 +55,17 @@ export function buildPackageBudgetLink(
   if (includedIds.length === 0 && leftOutCount > 0) {
     note =
       leftOutCount === 1
-        ? "This selected policy has only a published list price (no calculator year-by-year path), so the budget page opens without an overlay."
-        : `All ${leftOutCount} selected policies have only a published list price (no calculator year-by-year path), so the budget page opens without an overlay.`;
+        ? "The calculator does not score this policy year by year, so the budget page opens without it."
+        : `The calculator does not score any of these ${leftOutCount} policies year by year, so the budget page opens without them.`;
   } else if (leftOutCount > 0 && cappedCount > 0) {
-    note = `${leftOutCount} selected ${leftOutCount === 1 ? "policy has" : "policies have"} only a published list price (no calculator year-by-year path), and ${cappedCount} more ${cappedCount === 1 ? "exceeds" : "exceed"} the ${cap}-policy overlay limit, so they are left out.`;
+    note = `The calculator does not score ${leftOutCount} of these policies year by year, and the budget page draws at most ${cap} at a time, so it leaves out ${leftOutCount === 1 ? "that one" : "those"} and ${cappedCount} more.`;
   } else if (leftOutCount > 0) {
     note =
       leftOutCount === 1
-        ? "1 selected policy has only a published list price (no calculator year-by-year path), so it is left out of the budget overlay."
-        : `${leftOutCount} selected policies have only a published list price (no calculator year-by-year path), so they are left out of the budget overlay.`;
+        ? "The calculator does not score 1 of these policies year by year, so the budget page leaves it out."
+        : `The calculator does not score ${leftOutCount} of these policies year by year, so the budget page leaves them out.`;
   } else if (cappedCount > 0) {
-    note = `The budget overlay shows up to ${cap} policies at a time, so ${cappedCount} more ${cappedCount === 1 ? "is" : "are"} left out.`;
+    note = `The budget page draws at most ${cap} policies at a time, so it leaves out ${cappedCount} of these.`;
   }
 
   return {

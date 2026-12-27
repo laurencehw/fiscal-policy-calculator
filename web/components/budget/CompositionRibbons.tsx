@@ -453,7 +453,7 @@ function PanelTable<TId extends RibbonBandId>({
   return (
     <div className="tablewrap">
       <table className="sheet">
-        <caption className="ribbons-table-caption">{caption}</caption>
+        <caption>{caption}</caption>
         <thead>
           <tr>
             <th scope="col">Year</th>
@@ -578,7 +578,6 @@ export function CompositionRibbons({ model }: { model: CompositionRibbonsModel }
       <details className="numbers">
         <summary>Show the numbers</summary>
         <div className="ribbons-tables">
-          <p className="scrollhint">Swipe horizontally to see all columns.</p>
           <PanelTable
             panel={model.revenues}
             caption={`Federal revenues by source, FY${model.firstYear}-FY${model.lastYear} (${tableUnitLabel}, per year)`}
