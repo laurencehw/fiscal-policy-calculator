@@ -426,14 +426,16 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Published estimates of a 4% rate are far apart. For fiscal 2025 to 2034, with a start "
         "in January 2024, the Joint Committee on Taxation and Tax Foundation have $79B, Penn "
         "Wharton has $129B and the Treasury $166B. My method gives $170B on those terms. For "
-        "2026 to 2035 Penn Wharton has $246B.",
-        "How far companies would cut their buybacks decides most of the difference. One study "
-        "finds that today's 1% lowered them by 5% to 10%. I take 7.5% and give each further "
-        "point the same effect, so at 4% companies would buy back 21% less than they do now. "
-        "That every point works like the first, and that the effect lasts, are assumptions. "
-        "At 5% a point the score would be -$160B, and at 10% a point -$130B.",
-        "The Joint Committee seems to expect a much stronger reaction, though it does not say "
-        "so. Its figure for three more points comes to $7.9B a year. In 2022 it expected the "
+        "2026 to 2035 Penn Wharton has $246B. The Joint Committee's figure is quoted in a paper "
+        "by the Committee for a Responsible Federal Budget, which the link to the source opens. "
+        "I found no table by the Joint Committee itself.",
+        "None of these documents says how far companies would cut their buybacks, which can move "
+        "the score a lot. One study finds that today's 1% lowered them by 5% to 10%. I take 7.5% "
+        "and give each further point the same effect, so at 4% companies would buy back 21% less "
+        "than they do now. That every point works like the first, and that the effect lasts, are "
+        "assumptions. At 5% a point the score would be -$160B, and at 10% a point -$130B.",
+        "The Joint Committee seems to expect a much stronger reaction, or fewer buybacks to begin "
+        "with. Its figure for three more points comes to $7.9B a year. In 2022 it expected the "
         "first point alone to bring $8.6B a year. For my method to give its $79B, companies "
         "would have to buy back 54% less.",
         "I take about a quarter off, as CBO and the Joint Committee do for every excise tax, "

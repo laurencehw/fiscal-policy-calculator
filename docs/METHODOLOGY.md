@@ -1660,9 +1660,11 @@ $129B from [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2024-05-22-pre
 and $78.9B from [Tax Foundation](https://taxfoundation.org/research/all/federal/biden-budget-2025-tax-proposals/).
 In January 2025 Penn Wharton had
 [$246.4B](https://budgetmodel.wharton.upenn.edu/estimates/2025-01-13-raise-the-excise-tax-rate-on-stock-repurchases/doc.pdf)
-for FY2026–2035. The size of the response decides most of the difference. For this method to give
-the Joint Committee's figure, companies would have to buy back 54% less at 4% than they do now,
-where the calculator has 20.9%.
+for FY2026–2035. That is close to three times CBO's receipts, which is what this method gives with
+no response and no step for other taxes. None of these documents says how far companies would cut
+their buybacks. For this method to give the Joint Committee's figure, they would have to buy back
+54% less at 4% than they do now, where the calculator has 20.9%. The other way to such a figure is
+fewer buybacks to begin with.
 
 ---
 

@@ -616,7 +616,7 @@ entries:
     needs: null
     causes:
       - code: behavioral_response
-        summary: "In 2022 the Joint Committee expected the first 1% to bring $8.6B a year. It has $7.9B a year for three more points, so it seems to expect companies to buy back far less. It does not say so. This calculator lets them buy back 21% less, and would need 54% to reach that figure."
+        summary: "In 2022 the Joint Committee expected the first point of tax to bring $8.6B a year. It has $7.9B a year for three more, so it seems to expect a much stronger reaction, or fewer buybacks to begin with. It does not say which. This calculator lets companies buy back 21% less, and would need 54% to reach that figure."
         share_note: null
         drawn_from:
           - known_limitations

@@ -1709,9 +1709,9 @@ extension adds nothing.
 ([`planning/lanes/REVIEW_congress_buyback_tax.md`](../planning/lanes/REVIEW_congress_buyback_tax.md)),
 and its gap is the largest of all the comparisons that count. It runs the proposal in the
 President's budget for fiscal year 2025, on that budget's years. Other published figures for it are
-$166B from the Treasury, $129B from Penn Wharton and $79B from Tax Foundation. How far companies
-would cut their buybacks decides most of the difference: the calculator has 21%, and it would take
-54% to give the Joint Committee's figure.
+$166B from the Treasury, $129B from Penn Wharton and $79B from Tax Foundation. None of them says
+how far companies would cut their buybacks. The calculator has 21%, and it would take 54% to give
+the Joint Committee's figure.
 
 **The row above it checks the page on an end to 100% bonus depreciation**, for which no published
 score was found ([`planning/lanes/REVIEW_congress_bonus_depreciation.md`](../planning/lanes/REVIEW_congress_bonus_depreciation.md)).

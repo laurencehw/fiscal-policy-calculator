@@ -303,9 +303,9 @@ modules:
     worked_example: stock-buyback-tax-4pct
     shortcuts:
       - >-
-        How far companies would cut their buybacks decides most of the score, and
-        published estimates of the same rate are far apart. That every point works
-        like the first, and that the reaction lasts, are my assumptions.
+        Published estimates of the same rate are far apart, and none of them says how
+        far companies would cut their buybacks. That every point works like the
+        first, and that the reaction lasts, are my assumptions.
       - >-
         I leave out buybacks that companies would move ahead of the start, and
         count no tax on the money that stays in them.
