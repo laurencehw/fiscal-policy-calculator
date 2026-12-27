@@ -871,9 +871,10 @@ modules:
       decays fiscal impulses over time, lets added borrowing lower output and
       less borrowing raise it, applies an annual monetary offset, books revenue
       feedback on the resulting output change, and adds interest cost on
-      cumulative debt. For corporate statutory rate changes only, a capital-stock
-      supply channel adjusts potential output toward a new Solow steady state
-      using CBO's effective marginal tax rates.
+      cumulative debt. For the corporate rate and the write-off of equipment only,
+      a capital-stock supply channel moves potential output toward a new Solow
+      steady state. For the corporate rate it uses CBO's effective marginal tax
+      rates.
     equations:
       - text: "fiscal_impulse = outlays_change * spending_multiplier + receipts_change * tax_multiplier"
         where: >-
@@ -913,8 +914,8 @@ modules:
     shortcuts:
       - >-
         The dynamic view is not checked against published dynamic benchmarks and
-        models only short-run demand feedback for every policy except corporate
-        statutory rate changes.
+        models only short-run demand feedback for every policy except a change in
+        the corporate rate or in the write-off of equipment.
       - >-
         There is no labor-supply channel for any policy, and no channel from
         lower federal debt to higher private capital investment.

@@ -317,15 +317,16 @@ def render_dynamic_scoring_tab(
             "⚠️ Mostly demand-side: GDP effects come from temporary "
             "fiscal-impulse multipliers that fade as the Fed responds and "
             "output returns to potential. The one supply-side channel is the "
-            "corporate capital stock, for a corporate statutory rate change "
-            "only; there is no labor-supply channel and none for any other "
-            "tax, which is where CBO's dynamic analyses locate most long-run "
+            "stock of capital, for a change in the corporate rate or in the "
+            "write-off of equipment only; there is no labor-supply channel and "
+            "none for any other tax, which is where CBO's dynamic analyses "
+            "locate most long-run "
             "effects of permanent tax changes — treat the dynamic score as "
             "illustrative, not a CBO-comparable dynamic estimate."
         )
         from fiscal_model.supply_channel import supply_feedback_caption
 
-        supply_caption = supply_feedback_caption(macro_result)
+        supply_caption = supply_feedback_caption(macro_result, policy)
         if supply_caption:
             st_module.caption(f"ℹ️ {supply_caption}".replace("$", "\\$"))
 

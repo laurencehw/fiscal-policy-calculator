@@ -368,15 +368,10 @@ def _parameters_for_policy(
                     "revenue_per_dollar_output",
                 ]
             )
+            if supply_channel.has_channel(policy):
+                ids.extend(["capital_share", "corp_depreciation", "corp_capital_output_ratio"])
             if supply_channel.applies_to(policy):
-                ids.extend(
-                    [
-                        "capital_share",
-                        "corp_depreciation",
-                        "corp_capital_output_ratio",
-                        "c_corp_capital_share",
-                    ]
-                )
+                ids.append("c_corp_capital_share")
     except Exception:
         pass
 

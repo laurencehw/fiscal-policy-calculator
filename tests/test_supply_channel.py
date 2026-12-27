@@ -216,8 +216,9 @@ def test_the_caption_computes_the_old_feedback_from_the_run():
     policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=FIRST_YEAR)
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     _, macro = run_dynamic_view(policy, result)
-    caption = supply_channel.supply_feedback_caption(macro)
+    caption = supply_channel.supply_feedback_caption(macro, policy)
     assert caption is not None
+    assert "corporate statutory rate changes" in caption
     # Supply part as this lane pre-registered it, then the demand part and the
     # total with the borrowing term corrected (-75.1 and -237.2 before; -86.6
     # and -248.8 on CBO's February 2024 receipts).
@@ -230,4 +231,4 @@ def test_no_caption_without_a_supply_channel():
     from fiscal_model.models.macro_adapter import FRBUSAdapterLite, MacroScenario
 
     plain = MacroScenario(name="p", description="p", receipts_change=np.full(10, 100.0))
-    assert supply_channel.supply_feedback_caption(FRBUSAdapterLite().run(plain)) is None
+    assert supply_channel.supply_feedback_caption(FRBUSAdapterLite().run(plain), policy=None) is None

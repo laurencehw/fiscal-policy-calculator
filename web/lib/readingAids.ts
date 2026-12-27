@@ -1,4 +1,5 @@
 // Pure reading-aid definitions and helpers (no React, no fs, so node:test can import directly).
+import { SUPPLY_SIDE_FOR } from "./identity";
 import { FIGURE_TIERS, RETIRED_TIER, isFigureTierKey, type FigureTierKey } from "./tiers";
 import type { GlossaryFile } from "./types";
 
@@ -68,7 +69,7 @@ export const READING_AIDS: ReadingAidsMap = {
         { term: "conventional-score", text: "conventional score" },
         "; the optional ",
         { term: "dynamic-score", text: "dynamic score" },
-        " below adds demand feedback and debt service, with a supply side for corporate rates only.",
+        ` below adds demand feedback and debt service, with a supply side for ${SUPPLY_SIDE_FOR}.`,
       ],
       [
         "The badge says how I checked this figure: ",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ABOUT_WHAT_IT_IS_NOT } from "../../../lib/about";
 import { manifest } from "../../../lib/data";
-import { baselinePhrase } from "../../../lib/identity";
+import { baselinePhrase, SUPPLY_SIDE_FOR } from "../../../lib/identity";
 import { journalistExamples, journalistTierRows, journalistWhereLinks } from "../../../lib/journalists";
 import { ARCHIVED_NOTE, listChipText } from "../../../lib/lawStatus";
 import { pageMeta } from "../../../lib/meta";
@@ -78,7 +78,7 @@ export default function ForJournalistsPage() {
           <p>
             The headline figure is the conventional ten-year estimate: static revenue plus behavior, leaving out
             effects on the size of the economy. The optional view with economic feedback adds short-run demand effects,
-            interest costs, and a capital-stock channel for corporate rates only; it is not checked against published
+            interest costs, and a capital-stock channel for {SUPPLY_SIDE_FOR}; it is not checked against published
             dynamic scores (see <Link href="/methods">Methods</Link>).
           </p>
         </div>

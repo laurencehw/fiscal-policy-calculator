@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useFlash } from "@/components/ChartActions";
 import { yearsText } from "@/lib/comparisonYears";
 import { direction, money, pct } from "@/lib/format";
+import { SUPPLY_SIDE_FOR } from "@/lib/identity";
 import {
   checkOffsetShare,
   defaultQuoteDraft,
@@ -42,8 +43,7 @@ function saveProgress(key: string, progress: LabProgress) {
   }
 }
 
-const DYNAMIC_CAVEAT =
-  "The dynamic score adds demand-side economic feedback and debt service to the conventional score, with a capital-stock supply channel for corporate rate changes only, and is not checked against published dynamic estimates.";
+const DYNAMIC_CAVEAT = `The dynamic score adds demand-side economic feedback and debt service to the conventional score, with a capital-stock supply channel for ${SUPPLY_SIDE_FOR}, and is not checked against published dynamic estimates.`;
 
 export function GuidedLab({
   presets,

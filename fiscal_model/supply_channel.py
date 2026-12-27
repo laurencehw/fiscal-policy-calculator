@@ -145,6 +145,11 @@ def applies_to(policy: Any) -> bool:
     return isinstance(policy, CorporateTaxPolicy) and float(policy.rate_change or 0.0) != 0.0
 
 
+def has_channel(policy: Any) -> bool:
+    """Whether the policy changes the cost of capital in a way the module prices."""
+    return applies_to(policy) or hasattr(policy, "capital_it_changes")
+
+
 def corporate_supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
     """Output change as a fraction of GDP, by year of ``baseline``.
 
@@ -226,7 +231,7 @@ def supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
     return own_stock_path(policy.capital_it_changes([int(year) for year in baseline.years]), growth)
 
 
-def supply_feedback_caption(macro_result: Any) -> str | None:
+def supply_feedback_caption(macro_result: Any, policy: Any) -> str | None:
     """Decision 6 caption for a dynamic view that carries the supply channel.
 
     The feedback without the channel is computed from the same run (total minus
@@ -241,10 +246,20 @@ def supply_feedback_caption(macro_result: Any) -> str | None:
     total = float(np.sum(macro_result.revenue_feedback_billions))
     supply_total = float(np.sum(supply))
     demand_only = total - supply_total
+    if applies_to(policy):
+        channel = (
+            "Changed 2026-11-25: the dynamic view now includes a supply-side channel "
+            "for corporate statutory rate changes, the change in the C-corporation "
+            "capital stock, built from CBO's own effective marginal tax rates."
+        )
+    else:
+        channel = (
+            "This dynamic view includes a supply-side channel: the change in the stock "
+            "of property that qualifies for the write-off, because deducting it later "
+            "or sooner changes what it costs to use."
+        )
     return (
-        "Changed 2026-11-25: the dynamic view now includes a supply-side channel "
-        "for corporate statutory rate changes, the change in the C-corporation "
-        "capital stock, built from CBO's own effective marginal tax rates. It "
+        f"{channel} It "
         f"adds {format_money(supply_total, decimals=1, thousands=False)} of revenue "
         "feedback; on demand alone the feedback would be "
         f"{format_money(demand_only, decimals=1, thousands=False)}, against "

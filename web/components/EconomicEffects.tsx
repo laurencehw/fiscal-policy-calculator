@@ -84,7 +84,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
         </table>
       </div>
       <p className="note">
-        {econ.model}. Demand effects fade over five to seven years as monetary policy responds. Added borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The one supply-side channel is the corporate capital stock, for a corporate statutory rate change only. The
+        {econ.model}. Demand effects fade over five to seven years as monetary policy responds. Added borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The one supply-side channel is the stock of capital, for a change in the corporate rate or in the write-off of equipment only. The
         dynamic score is the conventional score, plus the deficit effects of the GDP change and of interest on the debt:{" "}
         {money(econ.conventional_billions)} {formatSignedTerm(-econ.revenue_feedback_billions)}{" "}
         {formatSignedTerm(econ.debt_service_billions)} = {money(econ.dynamic_total_billions)}.
@@ -101,9 +101,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
               Debt service adds interest on the cumulative deficit change from higher borrowing, or subtracts interest
               saved from lower borrowing.
             </p>
-            {steps.hasCorporateSupplyChannel ? (
-              <p className="note">A corporate rate change also moves the capital stock.</p>
-            ) : null}
+            {steps.capitalNote ? <p className="note">{steps.capitalNote}</p> : null}
             <div className="tablescroll">
               <table className="sheet">
                 <thead>

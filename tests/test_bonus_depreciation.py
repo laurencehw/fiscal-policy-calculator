@@ -13,7 +13,8 @@ import numpy as np
 import pytest
 
 from fiscal_model import bonus_depreciation as bonus
-from fiscal_model.bonus_depreciation import CORPORATIONS, OTHERS, OWNERS, BonusDepreciationPolicy
+from fiscal_model import supply_channel
+from fiscal_model.bonus_depreciation import CORPORATIONS, OWNERS, BonusDepreciationPolicy
 from fiscal_model.dynamic_view import run_dynamic_view
 from fiscal_model.edition import on_edition
 from fiscal_model.scoring import FiscalPolicyScorer
@@ -82,7 +83,9 @@ def test_the_tables_hold_shares_of_types_that_are_bought():
         for rule, by_type in bonus._shares(owner).items():
             # Water utilities write their mains off over 25 years (section 168(e)(5)).
             assert rule.life in {3, 5, 7, 10, 15, 20, 25}, rule
-            assert rule.alternative_life >= rule.life, rule
+            # Only the special tools of glass makers have the shorter life under the alternative
+            # system: 2.5 years beside 3 (class 32.11 of Revenue Procedure 87-56).
+            assert rule.alternative_life >= rule.life or (rule.life, rule.alternative_life) == (3, 2.5), rule
             assert rule.bonus in {"always", "until_2017", "since_2017"}
             for code, share in by_type.items():
                 assert share >= 0
@@ -200,7 +203,7 @@ def scored():
 
 
 def test_the_scorer_returns_the_years_of_the_calculation(scored):
-    _policy_, result = scored
+    _, result = scored
     assert -result.final_deficit_effect == pytest.approx(BY_YEAR, abs=0.05)
     assert np.allclose(result.behavioral_offset, 0)
 
@@ -241,6 +244,18 @@ def test_the_economic_view_gives_the_answer_of_its_first_run(scored):
     assert view.feedback == pytest.approx(-133.8, abs=0.1)
     assert view.debt_service == pytest.approx(-137.2, abs=0.1)
     assert view.dynamic_total == pytest.approx(-541.9, abs=0.1)
+
+
+def test_no_text_calls_the_write_off_a_corporate_rate(scored):
+    """The older app's caption and the site's list of inputs were written for the rate alone."""
+    policy, result = scored
+    macro = next(part for part in run_dynamic_view(policy, result) if not hasattr(part, "debt_service"))
+    caption = supply_channel.supply_feedback_caption(macro, policy)
+    assert caption is not None
+    assert "property that qualifies for the write-off" in caption
+    assert "corporat" not in caption
+    assert supply_channel.has_channel(policy)
+    assert not supply_channel.applies_to(policy)
 
 
 # --- where the inputs come from ---------------------------------------------

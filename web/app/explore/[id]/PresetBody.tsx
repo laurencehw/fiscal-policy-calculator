@@ -33,7 +33,7 @@ import {
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
-import { estimateIdentity, identityLine, onItsBaseline } from "@/lib/identity";
+import { estimateIdentity, identityLine, onItsBaseline, SUPPLY_SIDE_FOR } from "@/lib/identity";
 import { baselineEyebrow, baselineGapNote, baselineName, scoredAgainst } from "@/lib/lawStatus";
 import { LawStatusNote } from "@/components/LawStatus";
 import { CurrentLawAnswer } from "@/components/CurrentLawAnswer";
@@ -256,7 +256,7 @@ export async function PresetBody({ id }: { id: string }) {
 
       <div className="dynline">
         <span className="q">
-          Optional scenario, with demand feedback and debt service (supply side for corporate rates only):{" "}
+          Optional scenario, with demand feedback and debt service (supply side for {SUPPLY_SIDE_FOR}):{" "}
           <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
           {dynNote ? ` · ${dynNote}` : ""}
         </span>

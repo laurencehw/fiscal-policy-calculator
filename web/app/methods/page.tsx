@@ -6,6 +6,7 @@ import { ModuleReference } from "@/components/ModuleReference";
 import { gapPct, tierCards } from "@/lib/audit";
 import { evidence, manifest, methodsModules, parameters, preset, sealedBattery } from "@/lib/data";
 import { money } from "@/lib/format";
+import { SUPPLY_SIDE_FOR } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -316,7 +317,7 @@ export default function Methods() {
           </li>
           <li>
             <b>Not checked against published dynamic scores:</b> the view with economic feedback. It is a short-run
-            demand calculation with interest costs, plus the capital-stock channel for corporate rate changes only. For
+            demand calculation with interest costs, plus the capital-stock channel for {SUPPLY_SIDE_FOR}. For
             the 28% corporate rate, its in-window feedback is close to Tax Foundation&apos;s. That is one comparison,
             not a benchmark.
           </li>
