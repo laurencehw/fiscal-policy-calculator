@@ -155,18 +155,18 @@ def families_in(year: int) -> pd.DataFrame:
 def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
     """``families`` reweighted so that each age band has as many children as CBO expects.
 
-    A family's weight is multiplied by one plus a number for each of its children.
-    There are three such numbers, one for each band, and three totals to meet, so
-    they follow from the totals. Families without children keep their weight.
+    There is one number for each band. A family's weight is multiplied by their average
+    over its children, so the size of the family makes no difference. Three totals to
+    meet settle the three numbers. Families without children keep their weight.
     """
     projected = cbo_population.children(year)
     wanted = np.array([projected.under_6, projected.age_6_to_16, projected.age_17], dtype=float)
     children = families[CHILD_BANDS].to_numpy(dtype=float)
     weight = families["weight"].to_numpy(dtype=float)
-    per_child = np.linalg.solve(
-        (children * weight[:, None]).T @ children, wanted - weight @ children
-    )
-    return families.assign(weight=weight * (1.0 + children @ per_child))
+    in_family = children.sum(axis=1)
+    share = children / np.maximum(in_family, 1.0)[:, None]
+    by_band = np.linalg.solve((children * weight[:, None]).T @ share, wanted)
+    return families.assign(weight=np.where(in_family > 0, weight * (share @ by_band), weight))
 
 
 def calculator_for(year: int) -> MicroTaxCalculator:

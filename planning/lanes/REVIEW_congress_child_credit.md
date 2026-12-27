@@ -220,3 +220,27 @@ multiplied by the same number as a family with one.
 
 **What I expect.** Both pages and the comparison move by less than 1%. Today's credit
 moves by less than half a point against CBO's. Nothing else in the method changes.
+
+## 10. The second score, which the page uses
+
+Still with no outside score of the bill opened.
+
+| | First run | Second run |
+|---|--:|--:|
+| New page, FY2026–2035 | +1,474.8 | **+1,474.8** |
+| By year | 142.7 … 152.5 | 142.4, 142.0, 147.8, 140.9, 146.7, 148.3, 153.9, 147.4, 152.7, 152.8 |
+| `ctc-expansion-2021`, FY2026–2035 | +705.2 | +705.0 |
+| Its comparison, 2027–2036 | +576.3 | +576.5, 4.2% over 553.2 |
+| Today's credit against CBO, 2026 and 2034 | −4.7%, −7.7% | −4.6%, −7.7% |
+
+The weights in 2035 now run from 0.90 to 1.06 of the survey's, where they ran from
+0.65 to 1.17. The scores hardly notice.
+
+**What the score is made of.** Over the ten years the bill pays $2,704.6B in monthly
+credits and ends about $1,230B of today's. Raising the $300 with prices is $566.1B of
+the cost, the larger amount under 6 is $152.0B, and the month of birth is $79.3B.
+
+**Who gets less.** In 2026, 2.9 million families with children (7% of them) get $279
+less on average, and in 2035 it is 3.5 million (10%) and $812. Half of them have an
+income above $290,000 in 2026. The bill leaves them $2,000 a child, and today's credit
+is $2,200 and rises.
