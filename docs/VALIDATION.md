@@ -2217,6 +2217,45 @@ runs on the projection CBO used for it and comes much closer.
 How CBO, JCT, the Tax Policy Center, Penn Wharton and the Yale Budget Lab do each step, with a
 source for each statement, is in [METHODOLOGY.md](METHODOLOGY.md#comparison-to-official-methods).
 
+### Beside two open-source models
+
+In July 2026 the Congressional Research Service ran eleven options through two open-source tax models
+and set their answers side by side
+([R49052](https://www.everycrsreport.com/reports/R49052.html), Table 2). Tax-Simulator belongs to the
+Yale Budget Lab and Tax-Calculator to the Policy Simulation Library. The calculator can express five of
+the eleven. How it would score them, which of its figures faces which model, a range for every gap and
+its own answers were committed before the report's results were opened, except for the 39.6% top rate,
+whose results had been read earlier
+([plan and outcome](../planning/lanes/REVIEW_crs_cross_check.md)).
+
+This is a comparison between models. Neither gives an official score, so these rows are not one of the
+three kinds of check, they enter no average and no limit, and nothing in the calculator is set from
+them.
+
+The table is in billions of dollars over 2026 to 2035, and plus adds to the deficit. A gap is the
+calculator's figure over the model's, less one. It takes the figure before responses, except where
+Tax-Simulator has a response of its own: more sales of assets when their tax falls, and lower wages when
+employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calculator calendar years.
+
+<!-- two other models: written by scripts/build_current_evidence.py, not by hand -->
+| Option | Tax-Simulator | Tax-Calculator | Calculator before responses | Calculator after | Gap to Tax-Simulator | Gap to Tax-Calculator | The two models apart |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| Raise the top rate from 37% to 39.6% | -459.4 | -465.0 | -435.5 | -333.7 | -5.2% (before) | -6.3% (before) | 1.2% |
+| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,926.7 | +3,010.3 | +2,750.7 | +4.0% (before) | +2.9% (before) | 1.1% |
+| Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +122.3 | +210.0 | +45.0 | -79.6% (after) | +71.7% (before) | 80.0% |
+| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -163.9 | -158.6 | -158.6 | +2.0% (before) | -3.2% (before) | 5.5% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,862.0 | -2,941.8 | -2,023.2 | -15.8% (after) | +2.8% (before) | 19.1% |
+
+Not scored:
+
+- **Tax long-term gains and qualified dividends as ordinary income.** The calculator changes a gains rate by the same number of points in every bracket it reaches, and here the number differs by bracket.
+- **Raise the deduction for business income (section 199A) from 20% to 25%.** The calculator has only CBO's amount for the deduction as it is.
+- **Double the SALT cap for married couples and keep the cap of 2029.** The calculator's cap is one amount for single filers and couples.
+- **Raise the income thresholds of the net investment income tax.** The calculator does not count that tax's base by threshold.
+- **Extend the net investment income tax to active business income.** The calculator repeats CBO's published amount, so a comparison would test CBO.
+- **Make the child and dependent care credit refundable.** The calculator does not model this credit.
+<!-- end of the two other models -->
+
 ---
 
 ## CBO Methodology Reference

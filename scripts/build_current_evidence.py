@@ -13,7 +13,9 @@ computations the validation reports run, the surfaces read the file, and
 It also writes the figures into the documents in ``DOCUMENTS``, between two
 comments, so nobody edits them there by hand. The count of published figures
 comes from ``scripts/build_validation_headline.py``: run that one first when
-the list of comparisons has changed.
+the list of comparisons has changed. ``docs/VALIDATION.md`` has a second table
+written the same way, the calculator beside two open-source models
+(``fiscal_model/validation/cross_check.py``). It enters no average.
 
 Run it whenever a change moves a validation tier -- the test says so by name
 when you forget -- and then update the sentences in ``docs/`` that the test
@@ -50,6 +52,10 @@ from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS  # noqa: E
 DOCUMENTS = ("README.md", "CLAUDE.md", "docs/VALIDATION.md")
 FIGURES_START = "<!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->"
 FIGURES_END = "<!-- end of the accuracy figures -->"
+
+CROSS_CHECK_DOCUMENT = "docs/VALIDATION.md"
+CROSS_CHECK_START = "<!-- two other models: written by scripts/build_current_evidence.py, not by hand -->"
+CROSS_CHECK_END = "<!-- end of the two other models -->"
 
 COUNTS_PATH = PROJECT_ROOT / "fiscal_model/data_files/validation/headline_counts.json"
 
@@ -119,27 +125,88 @@ def render_figures(payload: dict[str, Any], counts: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def figures_in(relative: str) -> str:
-    """What a document prints between the two comments today."""
+def render_cross_check(data: dict[str, Any]) -> str:
+    """The calculator beside the two models CRS ran, and the options it leaves out."""
+    from fiscal_model.validation.cross_check import AFTER, BEFORE
+
+    models = data["models"]
+    names = [model["name"] for model in models.values()]
+    scored = [option for option in data["options"] if option["calculator"]]
+    words = {BEFORE: "before", AFTER: "after"}
+
+    def cells(option: dict[str, Any]) -> list[str]:
+        facing = [option["models"][key] for key in models]
+        return [
+            option["label"],
+            *(f"{model['ten_year_billions']:+,.1f}" for model in facing),
+            *(f"{option['calculator'][figure]:+,.1f}" for figure in (BEFORE, AFTER)),
+            *(f"{model['gap_pct']:+.1f}% ({words[model['faces']]})" for model in facing),
+            f"{option['models_apart_pct']:.1f}%",
+        ]
+
+    lines = [
+        f"| Option | {' | '.join(names)} | Calculator before responses | Calculator after "
+        f"| {' | '.join(f'Gap to {name}' for name in names)} | The two models apart |",
+        "|---|" + "--:|" * 7,
+        *(f"| {' | '.join(cells(option))} |" for option in scored),
+        "",
+        "Not scored:",
+        "",
+        *(
+            f"- **{option['label']}.** {option['left_out']}"
+            for option in data["options"]
+            if option["left_out"]
+        ),
+    ]
+    return "\n".join(lines)
+
+
+def _between(relative: str, start: str, end: str) -> str:
+    """What a document prints between two comments today."""
     text = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
-    if text.count(FIGURES_START) != 1 or text.count(FIGURES_END) != 1:
-        raise ValueError(f"{relative} needs the two comments around its accuracy figures, once each")
-    return text.split(FIGURES_START, 1)[1].split(FIGURES_END, 1)[0].strip("\n")
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise ValueError(f"{relative} needs these two comments, once each: {start} {end}")
+    return text.split(start, 1)[1].split(end, 1)[0].strip("\n")
+
+
+def figures_in(relative: str) -> str:
+    """The accuracy figures that a document prints today."""
+    return _between(relative, FIGURES_START, FIGURES_END)
+
+
+def cross_check_in_document() -> str:
+    """The table of the two other models as the document prints it today."""
+    return _between(CROSS_CHECK_DOCUMENT, CROSS_CHECK_START, CROSS_CHECK_END)
+
+
+def blocks(payload: dict[str, Any], counts: dict[str, Any]) -> list[tuple[str, str, str, str]]:
+    """Everything this script writes into a document: which one, its two comments, the text."""
+    from fiscal_model.validation.cross_check import cross_check
+
+    figures = render_figures(payload, counts)
+    return [
+        *((relative, FIGURES_START, FIGURES_END, figures) for relative in DOCUMENTS),
+        (
+            CROSS_CHECK_DOCUMENT,
+            CROSS_CHECK_START,
+            CROSS_CHECK_END,
+            render_cross_check(cross_check()),
+        ),
+    ]
 
 
 def write_figures(payload: dict[str, Any], counts: dict[str, Any]) -> list[str]:
-    """Write the figures into every document and return the ones that changed."""
-    figures = render_figures(payload, counts)
+    """Write the blocks into their documents and return the documents that changed."""
     changed = []
-    for relative in DOCUMENTS:
-        if figures_in(relative) == figures:
+    for relative, start, end, block in blocks(payload, counts):
+        if _between(relative, start, end) == block:
             continue
         path = PROJECT_ROOT / relative
-        before, rest = path.read_text(encoding="utf-8").split(FIGURES_START, 1)
-        after = rest.split(FIGURES_END, 1)[1]
-        text = f"{before}{FIGURES_START}\n{figures}\n{FIGURES_END}{after}"
-        path.write_text(text, encoding="utf-8", newline="\n")
-        changed.append(relative)
+        before, rest = path.read_text(encoding="utf-8").split(start, 1)
+        after = rest.split(end, 1)[1]
+        path.write_text(f"{before}{start}\n{block}\n{end}{after}", encoding="utf-8", newline="\n")
+        if relative not in changed:
+            changed.append(relative)
     return changed
 
 
@@ -184,10 +251,13 @@ def main(argv: list[str] | None = None) -> int:
     committed = load_evidence()
 
     if args.check:
-        figures = render_figures(payload, counts)
-        old = [relative for relative in DOCUMENTS if figures_in(relative) != figures]
+        old = {
+            relative
+            for relative, start, end, block in blocks(payload, counts)
+            if _between(relative, start, end) != block
+        }
         if old:
-            print("STALE figures in", ", ".join(old))
+            print("STALE figures in", ", ".join(sorted(old)))
             print("  fix: python scripts/build_current_evidence.py")
             return 1
         if committed == payload:

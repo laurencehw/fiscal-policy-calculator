@@ -3,6 +3,15 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The calculator beside two open-source tax models
+
+Plan and outcome: [`planning/lanes/REVIEW_crs_cross_check.md`](../planning/lanes/REVIEW_crs_cross_check.md). No score, comparison, average or limit moves.
+
+- **What it is.** The Congressional Research Service ran eleven options through the Yale Budget Lab's Tax-Simulator and the Policy Simulation Library's Tax-Calculator ([R49052](https://www.everycrsreport.com/reports/R49052.html), July 2026). The Audit page and `docs/VALIDATION.md` now set the calculator beside both on the five it can express, and say why it leaves out the other six. It is a comparison between models. It is no kind of check, enters no average, and no input is set from it.
+- **How it was done.** The method, a range for every gap and the calculator's own answers were committed before the report's table was opened. The results for the 39.6% top rate had been read earlier, and the page says so.
+- **What came out.** Before responses, the calculator is within 7% of both models on the 39.6% top rate, on 2 points off every ordinary rate and on a $10,000 SALT cap. Without the Social Security cap it is 2.8% above Tax-Calculator before the offset and 15.8% below Tax-Simulator after it.
+- **Both misses are on a lower capital gains rate**, where the two models are 80% apart from each other. The calculator's response takes back 79% of the cost, which leaves $45.0B against Tax-Simulator's $220.2B. Six of the eight new gaps are inside the ranges written down before.
+
 ## 2026-12-27 — A short instruction file, one roadmap, and accuracy figures that a script writes
 
 No score, comparison or average moves.

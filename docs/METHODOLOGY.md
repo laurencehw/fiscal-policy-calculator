@@ -2991,6 +2991,9 @@ points. Six of the seven were not what they cited, so those figures are withdraw
 | International tax (Pillar Two) | ✅ ([Yale 2025](https://budgetlab.yale.edu/research/international-tax-age-pillar-2)) | ✅ |
 | Public methodology | ✅ | ✅ |
 
+[VALIDATION.md](VALIDATION.md#beside-two-open-source-models) sets the calculator beside the Budget
+Lab's Tax-Simulator and a second open-source model on five options.
+
 ### Known Limitations
 
 1. **Most income tax scores start from IRS totals** by income class and filing status, and not
