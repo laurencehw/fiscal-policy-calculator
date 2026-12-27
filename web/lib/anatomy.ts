@@ -1666,7 +1666,7 @@ export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): strin
     : `borrowing of ${formatBudgetValue(model.deficit, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`;
 
   if (model.basis === "actual") {
-    const label = model.basisLabel ?? "Treasury MTS actual";
+    const label = model.basisLabel ?? "Actual, from Treasury";
     return `Federal budget flows for FY${model.year}, ${label}. Total net outlays of ${totalText}, with ${revText} in revenue and ${balanceText}.`;
   }
 

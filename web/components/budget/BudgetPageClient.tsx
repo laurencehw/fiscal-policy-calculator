@@ -583,7 +583,7 @@ export function BudgetPageClient({
         {activeBasis === "actual" && activeActual ? (
           <div className="budget-notes">
             <p className="note">
-              Shares are percentages of net outlays. The Monthly Treasury Statement reports outlays after subtracting
+              Shares are percentages of net outlays. The Monthly Treasury Statement (MTS) reports outlays after subtracting
               offsetting receipts, so this view shows no such receipts and does not group outlays into mandatory and
               discretionary.
             </p>

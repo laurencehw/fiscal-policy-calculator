@@ -267,7 +267,7 @@ function buildSummarySentences(
         );
       } else {
         sentences.push(
-          `The largest plain sum among these functions is ${largest.name} at ${formatTaxExpBarDollars(largest.te_sum)}, which has no matching outlay function in Treasury MTS Table 9.`,
+          `The largest plain sum among these functions is ${largest.name} at ${formatTaxExpBarDollars(largest.te_sum)}, which has no matching function in Treasury's table of outlays.`,
         );
       }
     }
@@ -359,7 +359,7 @@ export function buildTaxExpendituresModel(
         : NO_MATCHING_OUTLAY_LABEL.toLowerCase();
     return `${fn.name}: ${outlayPart}, ${fn.teSumFormatted} plain sum of tax expenditure estimates`;
   });
-  const ariaLabel = `Paired horizontal bars comparing FY${data.outlays_source.year} direct outlays (Treasury MTS actuals, per year) and FY${data.source.year} income tax expenditure estimates (Treasury plain sum of provisions, per year) across ${functions.length} budget functions on one dollar scale. ${fnDescriptions.join(". ")}.`;
+  const ariaLabel = `Paired horizontal bars comparing FY${data.outlays_source.year} direct outlays (Treasury actuals, per year) and FY${data.source.year} income tax expenditure estimates (Treasury plain sum of provisions, per year) across ${functions.length} budget functions on one dollar scale. ${fnDescriptions.join(". ")}.`;
 
   return {
     year: data.source.year,

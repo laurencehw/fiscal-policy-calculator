@@ -291,10 +291,10 @@ export function buildTrustFundsSplitModel(opts: {
 
   const heading = `Trust funds and federal funds, FY${yearRecord.year}`;
   const headingBadge = isProjectedBaselineYear
-    ? "Actual, Treasury MTS"
+    ? "Actual, from Treasury"
     : `Per year, FY${yearRecord.year}`;
   const flowTag = isProjectedBaselineYear
-    ? `Per year, FY${yearRecord.year}, Actual, Treasury MTS`
+    ? `Per year, FY${yearRecord.year}, actual, from Treasury`
     : `Per year, FY${yearRecord.year}`;
 
   const fedRcpt = formatBudgetDollars(federal.receipts, { trillions: true });
@@ -305,7 +305,7 @@ export function buildTrustFundsSplitModel(opts: {
   const uniRcpt = formatBudgetDollars(yearRecord.unified.receipts, { trillions: true });
   const uniOut = formatBudgetDollars(yearRecord.unified.outlays, { trillions: true });
 
-  const ariaLabel = `Trust funds and federal funds for FY${yearRecord.year} (Actual, Treasury MTS). Federal funds had ${fedRcpt} in receipts and ${fedOut} in outlays (${federal.balanceLabel.toLowerCase()}). Trust funds had ${trustRcpt} in receipts and ${trustOut} in outlays (${trust.balanceLabel.toLowerCase()}), with ${interfundText} in interfund transactions. Unified totals were ${uniRcpt} in receipts and ${uniOut} in outlays, making ${unifiedClause(unifiedSurplus)}.`;
+  const ariaLabel = `Trust funds and federal funds for FY${yearRecord.year} (actual, from Treasury). Federal funds had ${fedRcpt} in receipts and ${fedOut} in outlays (${federal.balanceLabel.toLowerCase()}). Trust funds had ${trustRcpt} in receipts and ${trustOut} in outlays (${trust.balanceLabel.toLowerCase()}), with ${interfundText} in interfund transactions. Unified totals were ${uniRcpt} in receipts and ${uniOut} in outlays, making ${unifiedClause(unifiedSurplus)}.`;
 
   return {
     year: yearRecord.year,
