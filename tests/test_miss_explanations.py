@@ -87,14 +87,12 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset(
-    {"reciprocal_tariffs", "steel_tariff_25", "tariffs_metals_in_force"}
-)
+STILL_DRAFT: frozenset[str] = frozenset()
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The other sixteen were
-#: quoted in pull requests 402, 404, 405, 406, 407, 410, 412, 413, 418 and 421, and
+#: landed (planning/lanes/REVIEW_income_class_split.md). The other eighteen were
+#: quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421 and 426, and
 #: the owner's merge approved them. ``extend_tcja_amt`` had other words, approved on
 #: 2026-12-07, until the row began to be worked out instead of typed in.
 APPROVED_LATER = {
@@ -120,7 +118,10 @@ APPROVED_LATER = {
     "insulin_private_2022": "2026-12-26",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
+    "reciprocal_tariffs": "2026-12-27",
     "salt_cap_repeal_current_law": "2026-12-26",
+    "steel_tariff_25": "2026-12-27",
+    "tariffs_metals_in_force": "2026-12-27",
 }
 
 
