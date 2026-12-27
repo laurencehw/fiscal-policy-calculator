@@ -28,6 +28,8 @@ than the rate times today's gains.
   Muthitacharoen, 2015). A rate 10 points higher then cuts the gains people
   take by about 28% in the long run. Past a rate of about 31%, a further
   increase would lose money.
+- Sales that people make early to beat a higher rate are counted in the year
+  before it starts, at the rate of that year.
 
 ## Gains held until death
 

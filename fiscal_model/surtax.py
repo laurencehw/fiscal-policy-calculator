@@ -388,8 +388,9 @@ def create_millionaires_surtax_act() -> IncomeSurtaxPolicy:
     10% of modified adjusted gross income above $1 million, or $2 million on a joint
     return, for tax years after 2026. The bill has no inflation adjustment, so the two
     amounts stay as they are. ``planning/lanes/REVIEW_congress_surtax.md`` says what is
-    left out: estates and trusts, the deduction for investment interest, and the tax
-    on sales brought forward into 2026.
+    left out: estates and trusts, and the deduction for investment interest. The tax on
+    sales that people make in 2026 to avoid it is in the score
+    (``planning/lanes/REVIEW_income_tax_timing.md``, section 7).
     """
     return IncomeSurtaxPolicy(
         name="Millionaires Surtax Act",

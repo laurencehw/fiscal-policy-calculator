@@ -2,6 +2,52 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-035",
+      "date_logged": "2026-12-27",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/tailor",
+        "/classroom",
+        "/audit",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "american-family-act-child-credit",
+        "amt-extend-tcja-relief",
+        "amt-repeal-individual",
+        "charitable-deduction-cap",
+        "ctc-expansion-2021",
+        "ctc-extension",
+        "eitc-childless-expansion",
+        "keep-your-pay-act",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "step-up-basis-eliminate",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Scores of the individual income tax had three faults. They counted a whole year's tax in the fiscal year of the same number, although part of it arrives in the next one, from a quarter for a monthly credit to all of it for gains taxed at death. So the ten years held money that comes after them. They let everybody respond to a change of rates as strongly as people in the top tax bracket, and the Joint Committee on Taxation measured a response close to zero at ordinary incomes. And a change of rates left out the alternative minimum tax, which takes back part of a cut. Fixing these showed a fourth fault: the tax on gains that people sell early to beat a higher rate was counted nowhere. 21 pages move. The largest change is the five-point cut of every rate, from +$6,876.7B to +$5,992.5B over FY2026-2035, because the alternative minimum tax takes back about $1.0 trillion of it. The two-point cut above $50,000 goes from +$1,401.6B to +$1,491.3B, the 39.6% top rate from -$418.1B to -$432.8B, repeal of the SALT cap from +$1,175.4B to +$1,109.5B, taxing gains at death from -$368.0B to -$320.1B, and the Keep Your Pay Act from +$6,118.3B to +$5,869.5B. 39 comparisons with published figures moved too. 19 came closer to their figure, 18 moved away, and two stayed where they were.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_income_tax_timing.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_income_tax_timing.md",
+        "quote": "A score counts a whole tax year in the fiscal year of the same number."
+      }
+    },
+    {
       "id": "ERR-2026-034",
       "date_logged": "2026-12-27",
       "severity": "substantive",

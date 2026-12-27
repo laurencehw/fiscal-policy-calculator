@@ -97,10 +97,10 @@
 # approved notes came out because their gaps fell below 15 percent
 # (cbo2021_opt1_all_rates_1pp, cbo_opt46_agi_surtax_2pp_100k and ctc_extension). Three rows
 # pass 15 percent for the first time and arrive as drafts (cap_charitable,
-# cbo2021_opt1_top2_brackets_1pp and cbo_2pp_all_brackets). Three approved notes had figures
+# cbo2021_opt1_top2_brackets_1pp and cbo_2pp_all_brackets). Four approved notes had figures
 # or reasons that no longer held and are corrected in place, with the old words kept in a
-# comment (biden_high_income_tax, jct2021_bbba_high_income_surcharge and
-# yale2025_agi_surtax_10pp).
+# comment (biden_high_income_tax, jct2021_bbba_high_income_surcharge,
+# salt_cap_repeal_current_law and yale2025_agi_surtax_10pp).
 
 schema_version: 1
 entries:
@@ -642,7 +642,6 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-27"
-    approved_at: null
     needs: null
     causes:
       - code: behavioral_response
@@ -852,11 +851,13 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-26"
+    # Approved on 2026-12-26 with "within 4% of two other published estimates". One of the
+    # two gaps went from 1.2 to 5.4 percent with the lane named in the header.
     needs: null
     causes:
       - code: interaction_omitted
         summary: "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower."
-        share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 4% of two other published estimates of this cap."
+        share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 6% of two other published estimates of this cap."
         drawn_from:
           - known_limitations
 

@@ -22,9 +22,9 @@ export function SealedChecks({
         I studied the option checks above while fixing the model, so they are a practice set and not a blind test, and
         none of them is a tax cut. On {longDate(s.lock_date)} I therefore locked a second, smaller set of published
         scores that the model had never been run against. They are rate options from Tax Foundation&apos;s{" "}
-        <em>Options 3.0</em>, which I score on fiscal 2027-2036 against its calendar 2027-2036. I entered them before
-        scoring and never use them to fix the model, and a row that I do use for a fix leaves the set. I never average
-        them with the rows above.
+        <em>Options 3.0</em>, which counts calendar years 2027 to 2036. I count the tax years of the same numbers. I
+        entered them before scoring and never use them to fix the model, and a row that I do use for a fix leaves the
+        set. I never average them with the rows above.
         {s.mean_abs_error !== null ? ` The average gap over the ${s.scored} rows is ${s.mean_abs_error}%.` : ""}
       </p>
       <div className="tablescroll">

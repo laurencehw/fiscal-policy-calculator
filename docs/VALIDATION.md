@@ -645,7 +645,7 @@ can now show, rather than argue, is the wrong kind of quantity**: the same
 mechanism on the June 2024 vintage and window with no offset returns $1,143.0B
 against the $1,142B PR #122 traced to publication 51298 — 0.09%.
 
-The 8.2% on the left is **not a measure of accuracy**. Those rows repeat a published amount, or use one set from an existing figure, so they give auditable, source-linked reconstructions of official scores and are **not** evidence the model would have predicted them cold. Where the figure has since been replaced, the gap is the distance between two outside figures. (Earlier revisions of this file quoted 4.4%, then 2.7% over 34, then 2.8% over 33, then 2.2% over 30, and 4.1% over 16 before 2026-12-24; the live figures come from `python scripts/cold_holdout.py`, which is the only place they should be read from.)
+The average on the left is **not a measure of accuracy**. Those rows repeat a published amount, or use one set from an existing figure, so they give auditable, source-linked reconstructions of official scores and are **not** evidence the model would have predicted them cold. Where the figure has since been replaced, the gap is the distance between two outside figures. (Earlier revisions of this file quoted 4.4%, then 2.7% over 34, then 2.8% over 33, then 2.2% over 30, and 4.1% over 16 before 2026-12-24; the live figures come from `python scripts/cold_holdout.py`, which is the only place they should be read from.)
 
 **By September 2026 the left-hand column had lost thirteen rows. This is the record of
 where they went.** Three of them left in Wave 2: `fiscal_model/validation/scenarios.py`'s per-case
@@ -1518,10 +1518,10 @@ The 8.3% above is a bookkeeping number, because every row in it repeats a publis
 |---|---|---|---|---|
 | **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **12.8%** | 90% maximum −10.5%; $250K donut −17.1%; eliminate the maximum −10.9% |
 | **Estate** | structural | 3 | **14.4%** | extend the 2017 exemption +19.2%; the 2021 bill +22.9%; repeal −1.1%. The last two start from CBO's receipts and nothing is held out |
-| **AMT** | structural | 2 | **73.9%** | extend TCJA relief -37.0%; repeal individual AMT +110.9% |
-| **Credits** | structural (CPS ASEC per-unit) | 3 | **11.4%** | Biden CTC 2021 −10.0%; CTC extension +15.4% (+33.3% against the old $600B); childless EITC +8.7% |
-| **Expenditures** | bottom-up | 5 | **32.2%** | mortgage +33.4%; SALT-cap repeal +3.3%; SALT elimination −6.8%; charitable cap +24.2%; employer-health cap +93.2% |
-| **Capital gains** | structural (frozen elasticities) | 3 | **39.6%** | CBO +2pp −14.0%; PWBM with step-up −28.4%; PWBM no step-up +76.5% |
+| **AMT** | structural | 2 | **67.2%** | extend TCJA relief −42.8%; repeal individual AMT +91.5% |
+| **Credits** | structural (CPS ASEC per-unit) | 3 | **8.4%** | Biden CTC 2021 −14.7%; CTC extension +9.3%; childless EITC −1.1% |
+| **Expenditures** | bottom-up | 5 | **31.3%** | mortgage +33.4%; SALT-cap repeal −1.8%; SALT elimination −1.3%; charitable cap +26.9%; employer-health cap +93.2% |
+| **Capital gains** | structural (frozen elasticities) | 3 | **45.0%** | CBO +2pp −16.9%; PWBM with step-up −43.4%; PWBM no step-up +74.6% |
 
 | Aggregate — derivable cases only | Value |
 |---|---|
@@ -1533,7 +1533,7 @@ The 8.3% above is a bookkeeping number, because every row in it repeats a publis
 | Mean over the five cases that still have an amount to take away | **49.1%** |
 | CI ceiling (`--max-loo-mean-error`) | 75% |
 
-*Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. The dated paragraphs below describe earlier states of the suite.*
+*Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. On 2026-12-27 the money of an income tax change began to count in the fiscal year it arrives in, which moved 11 cases and took the suite to 28.0%. The 2021 child credit, held out, is now worked out the same way, and went from 10.0% to 14.7% under. The dated paragraphs below describe earlier states of the suite.*
 
 **Wave 4 moved this suite 28.4% → 29.6% and every bit of the move is a *target*
 movement, not a derivation one.** `run_loo.py --donor-matrix` differs from

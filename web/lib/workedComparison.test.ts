@@ -81,11 +81,11 @@ test("the SALT worked comparison uses the proposal page's own figures", () => {
   assert.equal(w.published, c.credibility!.own_row_official_billions);
   assert.equal(w.matched, c.credibility!.own_row_model_billions);
   assert.equal(d.steps.length, 3);
-  // The reviewed figures: +$1,175.4B on the page, +$1,278.7B on Tax Foundation's years, +$916.3B Tax Foundation.
-  assert.equal(Math.round(w.pageValue * 10) / 10, 1175.4);
+  // The reviewed figures: +$1,109.5B on the page, +$1,278.7B on Tax Foundation's years, +$916.3B Tax Foundation.
+  assert.equal(Math.round(w.pageValue * 10) / 10, 1109.5);
   assert.equal(Math.round(w.matched! * 10) / 10, 1278.7);
   assert.equal(w.published, 916.3);
-  assert.equal(w.visiblePct!.toFixed(1), "28.3");
+  assert.equal(w.visiblePct!.toFixed(1), "21.1");
   assert.equal(w.matchedPct!.toFixed(1), "39.5");
 });
 
@@ -95,8 +95,8 @@ test("the prediction's answer is the step that moves the most dollars, and the r
   const noted = Boolean(missExplanations()?.rows[WORKED["salt-cap-repeal"].row]);
   assert.deepEqual(w.answer, noted ? ["modeling"] : ["modeling", "data"]);
   assert.ok(Math.abs(w.answerDollars) > Math.abs(w.gapDollars) / 2);
-  assert.match(w.question, /^The calculator puts Repeal SALT Cap at \+\$1,175\.4B/);
-  assert.match(w.question, /Tax Foundation puts it at \+\$916\.3B, 28\.3% apart/);
+  assert.match(w.question, /^The calculator puts Repeal SALT Cap at \+\$1,109\.5B/);
+  assert.match(w.question, /Tax Foundation puts it at \+\$916\.3B, 21\.1% apart/);
   assert.match(w.question, /or more than one of them\?$/);
   assert.ok(
     w.reveal.startsWith(
@@ -153,7 +153,7 @@ test("a check on the page's own terms goes straight to what is left", () => {
 test("what the worked SALT page says about its gap stands on the proposal page too", () => {
   const limits = preset("salt-cap-repeal")!.conventional.credibility!.limitations!.join(" ");
   const { remainder, forClass, forClassSource } = WORKED["salt-cap-repeal"];
-  for (const phrase of ["far apart", "$946B", "$817B", "$957B"]) {
+  for (const phrase of ["far apart", "$946B", "$817B", "$895B"]) {
     assert.ok(remainder.includes(phrase) && limits.includes(phrase), phrase);
   }
   assert.match(limits, /I found no explanation for most of the difference/);
@@ -171,7 +171,7 @@ test("the reporter export carries every figure, the steps, the text to quote and
     { date: "2026-12-07", ref: "2026-12-07-bc62d88445e8", value: 740.3 },
   ];
   const text = workedExport(w, d, { link: "https://x.test/explore/salt-cap-repeal/worked", snapshot: "2026-12-12-c788c515eace", history, site: "https://x.test", presetId: "salt-cap-repeal" });
-  for (const piece of ["+$740.3B", "+$1,175.4B", "+$1,278.7B", "28.3%", "39.5%", "- Calculator on Tax Foundation's terms (calendar 2027-2036): +$1,278.7B", `- ${pub.source}, calendar 2027-2036: +$916.3B`, w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
+  for (const piece of ["+$740.3B", "+$1,109.5B", "+$1,278.7B", "21.1%", "39.5%", "- Calculator on Tax Foundation's terms (calendar 2027-2036): +$1,278.7B", `- ${pub.source}, calendar 2027-2036: +$916.3B`, w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
     assert.ok(text.includes(piece), piece);
   }
 });

@@ -59,9 +59,9 @@ LOCK_DATE = "2026-11-26"
 #: which is the baseline Tax Foundation's *Options 3.0* priced against.
 SEALED_VINTAGE = "cbo_feb_2026"
 
-#: Tax Foundation's *Options 3.0* window is calendar 2027-2036. The generic path
-#: is scored on the fiscal years 2027-2036, which is the nearest window it can
-#: run; the one-quarter offset is stated, not adjusted.
+#: Tax Foundation's *Options 3.0* window is calendar 2027-2036, and the model counts
+#: whole tax years for a record whose window starts with ``CY``. Until 2026-12-27 it
+#: counted whole tax years for every record, so these rows had them too.
 TF_OPTIONS_3_WINDOW_FIRST_YEAR = 2027
 
 #: Top ordinary bracket in 2027 under the February 2026 statutory schedule
@@ -146,8 +146,8 @@ def _tf_row(
         # Switched on in dfc2b9b, the commit after 68a6bfb, which entered the rows.
         scoring_enabled=True,
         limitations=(
-            "Tax Foundation's window is calendar 2027-2036; the model scores "
-            "fiscal 2027-2036.",
+            "Tax Foundation counts calendar years 2027 to 2036, and the model "
+            "counts the tax years of the same numbers.",
             "Tax Foundation's figure is a primary deficit change: it excludes "
             "interest, as the model's conventional score does.",
             *limitations,

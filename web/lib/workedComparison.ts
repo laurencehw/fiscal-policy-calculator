@@ -28,7 +28,7 @@ export const WORKED: Record<string, WorkedSpec> = {
     row: "salt_cap_repeal_current_law",
     subject: "repealing the cap on the state and local tax (SALT) deduction",
     remainder:
-      "Most of that difference is unexplained. The published estimates of this cap are far apart: for what it raises over 2025 to 2034, compared with letting it expire, the Joint Committee on Taxation has $946B, Tax Foundation $817B and the calculator $957B.",
+      "Most of that difference is unexplained. The published estimates of this cap are far apart: for what it raises over 2025 to 2034, compared with letting it expire, the Joint Committee on Taxation has $946B, Tax Foundation $817B and the calculator $895B.",
     forClass:
       "A second question to discuss: in 2024 Penn Wharton put the cost of this same repeal at $1,169B and at $197B. Why are the two so far apart? The first starts from a $10,000 cap made permanent and the second from a cap that expires after 2025, so almost all of the difference is the starting law.",
     forClassSource: {

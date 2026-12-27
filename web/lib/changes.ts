@@ -319,6 +319,45 @@ CHANGE_REASONS["2026-12-27:ctc-expansion-2021"] = {
   href: `${REPO}/442`,
 };
 
+const ARRIVES = "The old figure counted a whole year's tax in the fiscal year of the same number. Part of it is settled when people file in the spring after, so part of the last year now falls outside the ten years";
+const EARLY_SALES =
+  "The score now counts the tax on gains that people sell early, before the surtax starts, and it counts each year's tax in the fiscal years it arrives in. People below the top tax bracket also respond less than the old figure had it";
+// These three pages, and the one on the 2021 child credit, had moved once already on the same day.
+const GAINS_AND_EARLY_SALES =
+  "The old figure let capital gains respond to a surtax as weakly as wages do. They now respond as on the pages about capital gains, because the surtax raises the tax on a sale. The score also counts the tax on gains that people sell early to avoid it, and counts each year's tax in the fiscal years it arrives in";
+const TIMING_REASONS: Record<string, string> = {
+  "american-family-act-child-credit": ARRIVES,
+  "amt-extend-tcja-relief": ARRIVES,
+  "amt-repeal-individual": ARRIVES,
+  "charitable-deduction-cap": ARRIVES,
+  "ctc-extension": ARRIVES,
+  "eitc-childless-expansion": ARRIVES,
+  "salt-cap-40k-permanent": ARRIVES,
+  "salt-cap-repeal": ARRIVES,
+  "top-rate-45": ARRIVES,
+  "working-americans-tax-cut": ARRIVES,
+  "ctc-expansion-2021":
+    "The page now counts as many children in each year as CBO projects, and it counts the money in the fiscal years it arrives in, so part of the last year falls outside the ten years",
+  "step-up-basis-eliminate":
+    "The tax on gains at death is paid with the return that is due the next April. The old figure counted it in the year of the death, so all of the last year's tax now falls outside the ten years",
+  "millionaires-surtax-act": EARLY_SALES,
+  "working-americans-surtax": EARLY_SALES,
+  "medicare-surcharge-2pp": GAINS_AND_EARLY_SALES,
+  "millionaire-surtax-5pp": GAINS_AND_EARLY_SALES,
+  "ultra-millionaire-surtax-3pp": GAINS_AND_EARLY_SALES,
+  "top-rate-39-6":
+    "The old figure let everybody respond to a rate change as strongly as people in the top tax bracket. The others respond much less, so the higher rate raises more. The score also counts each year's tax in the fiscal years it arrives in",
+  "middle-class-rate-cut-2pp":
+    "The old figure let everybody respond to a rate change as strongly as people in the top tax bracket. The others respond much less, so the cut costs more. The score also counts each year's tax in the fiscal years it arrives in, and leaves out what the alternative minimum tax takes back",
+  "across-the-board-rate-cut-5pp":
+    "A cut this large leaves many more people on the alternative minimum tax, which takes back about $1.0 trillion of it. The old figure left that out. The score also counts each year's tax in the fiscal years it arrives in, and people below the top tax bracket respond less",
+  "keep-your-pay-act":
+    "The score now counts each year's tax in the fiscal years it arrives in, so part of the last year falls outside the ten years. The bill's higher rates also raise more, because people below the top tax bracket respond less than the old figure had it",
+};
+for (const [id, text] of Object.entries(TIMING_REASONS)) {
+  CHANGE_REASONS[`2026-12-27:${id}`] = { text, href: `${REPO}/4XX` };
+}
+
 /**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.

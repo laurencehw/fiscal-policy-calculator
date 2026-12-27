@@ -1432,8 +1432,11 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # Appendix A report p. 27) implies on the module's own SOI charitable
         # distribution. The 12.5 stayed, so the row moved 0.3% -> 12.5%.
         #
-        # ``tests/test_loo.py`` undoes the response -- -174.9 x 1.40 / 1.220780
-        # = -200.6 -- and requires that within 1% of the target.
+        # Since 2026-12-27 the money of the last tax year that arrives after the
+        # window is out of the score, which takes it from -174.9 to -168.8.
+        # ``tests/test_loo.py`` undoes both, the timing and the response --
+        # -174.9 x 1.40 / 1.220780 = -200.6 -- and requires that within 1% of
+        # the target.
         "calibrated_to_target": True,
         "notes": "Pease-style limitation",
         "limitations": [

@@ -35,7 +35,7 @@ Give the tasks in this order, one at a time, without help. Start a stopwatch whe
 
 A **correct first reading** (task 1) meets all four of these:
 
-- the figure is +$1,175.4B on the pinned snapshot, or whatever that snapshot's figure is;
+- the figure is +$1,109.5B on the pinned snapshot, or whatever that snapshot's figure is;
 - the direction is right ("adds to the deficit" or "costs", never "saves");
 - the producer is the calculator (not Tax Foundation, CBO or JCT);
 - the years are FY2026-2035, or "ten years" together with the current-law baseline.

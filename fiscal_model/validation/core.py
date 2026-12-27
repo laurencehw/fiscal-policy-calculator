@@ -899,9 +899,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     "jct2021_bbba_high_income_surcharge": [
         "The published figure includes estates and trusts, which pay from $200,000 "
         "and $500,000. The model has only people.",
-        "The Joint Committee's first two years, $40.0B more and $18.7B less, show "
-        "gains that people sell in 2021, before the surcharge begins. The model has "
-        "such sales too, and far fewer of them: $8.7B more and $1.2B less.",
+        "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
+        "$18.7B less in 2023, show gains that people sell in 2021, before the "
+        "surcharge begins. The model has such sales too, and far fewer of them: "
+        "$8.7B more and $1.2B less.",
         "The rest is mostly the response, which takes 73% of the amount in the "
         "model. The Joint Committee does not print its own.",
     ],
@@ -1886,6 +1887,9 @@ def validate_policy(
     policy = create_policy_from_score(score)
     if policy is None:
         return None
+    if (score.budget_window or "").startswith("CY"):
+        # The document counts whole tax years (fiscal_model.receipts_timing).
+        policy.calendar_years = True
 
     if scorer is None:
         scorer = build_scorer_for_vintage(
