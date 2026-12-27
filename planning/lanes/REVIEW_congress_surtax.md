@@ -214,3 +214,47 @@ about $80 billion more off the ten-year amount. The ranges of section 7 stay as 
 - A cut works the same way with the opposite sign.
 - The first year of the surtax is the year in which people bring sales forward, as on the capital gains
   pages. If a tax phases in, the response phases in with it.
+
+## 10. First scores, December 27, 2026
+
+One run on the method of sections 3 and 9. $B over the ten years of each published figure or page; minus
+reduces the deficit. No outside score of S. 4306 has been opened.
+
+| Page or comparison | Published | Before | Now | Expected | Gap before | Gap now |
+|---|--:|--:|--:|--:|--:|--:|
+| `millionaire-surtax-5pp` | | −820.4 | −394.1 | −340 to −500 | | |
+| `ultra-millionaire-surtax-3pp` | | −435.8 | −231.3 | −200 to −310 | | |
+| `medicare-surcharge-2pp` | | −505.6 | −323.4 | −250 to −370 | | |
+| `millionaires-surtax-act`, new | | | −749.7 | −700 to −1,100 | | |
+| CBO 2024, 1 point above $20,000 and $40,000 | −1,440.1 | −1,338.9 | −1,281.3 | −1,230 to −1,420 | 7.0% | 11.0% |
+| CBO 2024, 2 points above $100,000 and $200,000 | −1,051.0 | −961.4 | −839.0 | −800 to −1,020 | 8.5% | 20.2% |
+| CBO 2022, 1 point above the standard deduction | −1,329.1 | −1,362.4 | −1,303.7 | −1,230 to −1,420 | 2.5% | 1.9% |
+| CBO 2022, 2 points above the fourth bracket | −773.8 | −835.3 | −669.7 | −620 to −850 | 7.9% | 13.5% |
+| Joint Committee 2021, two steps from $10 million | −227.8 | (−384.2) | −126.2 | −60 to −200 | 68.7% | 44.6% |
+| CBO 2026, 2 points above $20,000 and $40,000 | −3,157.7 | −3,066.9 | −3,027.4 | −2,750 to −3,150 | 2.9% | 4.1% |
+| CBO 2026, 2 points above $100,000 and $200,000 | −1,191.2 | −1,101.0 | −1,085.7 | −900 to −1,200 | 7.6% | 8.9% |
+| CBO 2026, 2 points above $300,000 and $600,000 | −455.4 | −505.6 | −434.3 | −340 to −500 | 11.0% | 4.6% |
+
+Every result is inside the range written down before. The 2021 surcharge had no score before this lane.
+The figure in brackets is what the older code gives for it, step by step.
+
+- **The option checks of this kind get worse**: 11.7% on the four rows of before, against 6.5%, and 18.2%
+  with the 2021 surcharge. The limit is 7%, so the owner has to decide about it. On the older code the
+  five rows would average 18.9%.
+- **Where the thresholds of the pages are, it gets better.** At $10 million the gap falls from 69% over to
+  45% under, and at $300,000 and $600,000 from 11.0% over to 4.6% under.
+- **Every row is now under its published figure.** The two faults had hidden something else: the
+  response of wages at middle incomes. In CBO's option of 2 points above $100,000 and $200,000, the last
+  year, 2034, raises $133.9 billion. The calculator taxes $160.2 billion in that year before any response,
+  takes off $24.0 billion for gains and $32.1 billion for other income, and is left with $104.1 billion.
+  The response of wages is the one of every ordinary-rate page. It is not changed here, and it goes to
+  the roadmap as a lane of its own.
+- **What the 2021 gap is made of.** Two things in the published figure are missing here: estates and
+  trusts from $200,000, and the tax on sales brought forward into 2021. The published first two years add
+  up to $21 billion, and the calculator's to about zero. The rest is the response, which takes 76% of the
+  calculator's amount. The Joint Committee does not print its own.
+
+The new page by year, fiscal 2027 to 2035: −3.8, −80.6, −83.9, −87.2, −90.3, −94.3, −98.5, −103.1, −107.9.
+It taxes $2,062.0 billion before any response. Gains and dividends lose $885.0 billion and other income
+$427.2 billion. The first year is close to zero because of the sales missing after they were brought
+forward into 2026. The tax paid on those sales in 2026 would add about $50 billion and is not counted.

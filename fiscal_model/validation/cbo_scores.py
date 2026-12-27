@@ -261,11 +261,13 @@ class CBOScore:
     # Income tax: how the thresholds of a surtax move after its first year, in the
     # source's own words. ``"fixed"`` is an amount that stays the same in dollars,
     # ``"prices"`` one that rises with the chained consumer price index, and
-    # ``"statutory_sum"`` the standard deduction plus the personal exemptions plus
-    # the floor of ``statutory_bracket_index``, year by year. The words themselves,
-    # or what stands in for them, go in ``surtax_threshold_source``.
+    # ``"statutory_sum"`` the standard deduction plus the personal exemptions, plus
+    # the floor of ``surtax_threshold_bracket`` where the source names a bracket,
+    # year by year. The words themselves, or what stands in for them, go in
+    # ``surtax_threshold_source``.
     # ``planning/lanes/REVIEW_congress_surtax.md`` section 3, rule 6.
     surtax_threshold_rule: Literal["fixed", "prices", "statutory_sum"] | None = None
+    surtax_threshold_bracket: int = 1
     surtax_threshold_source: str | None = None
     # Income tax: the rate the source sets, as a fraction, where it sets a
     # LEVEL ("increase the top marginal tax rate to 39.6 percent") rather than
@@ -1181,6 +1183,11 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # FILING_STATUS_THRESHOLD_RULE.
         income_threshold=20_000.0,
         income_threshold_by_filing_status={"joint": 40_000.0},
+        surtax_threshold_rule="prices",
+        surtax_threshold_source=(
+            "CBO's page for the option (https://www.cbo.gov/budget-options/60938) "
+            "adjusts the thresholds for inflation after 2025"
+        ),
         policy_type="income_tax",
         baseline_year=2024,
         budget_window="FY2025-2034",
@@ -1207,6 +1214,11 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # (report p. 56), read under the same rule as alternative 1.
         income_threshold=100_000.0,
         income_threshold_by_filing_status={"joint": 200_000.0},
+        surtax_threshold_rule="prices",
+        surtax_threshold_source=(
+            "CBO's page for the option (https://www.cbo.gov/budget-options/60938) "
+            "adjusts the thresholds for inflation after 2025"
+        ),
         policy_type="income_tax",
         baseline_year=2024,
         budget_window="FY2025-2034",
@@ -1951,14 +1963,19 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # deduction and personal exemption for CY2023, the option's own first
         # calendar year, on the vintage this row is scored on. The personal
         # exemption is $0 in CY2023 (suspended by the 2017 act), so the sum is
-        # the standard deduction. Held fixed across the window, exactly as CBO's
-        # own fixed dollar amounts are in Option 46 - a stated limitation, not a
-        # choice of boundary.
+        # the standard deduction. The run reads the sum again in every year of
+        # the window, so the exemption that returns in 2026 on that projection
+        # counts. Until December 2026 the amounts of 2023 rose with incomes.
         income_threshold=13_850.0,
         income_threshold_by_filing_status={
             "joint": 27_700.0,
             "head_of_household": 20_800.0,
         },
+        surtax_threshold_rule="statutory_sum",
+        surtax_threshold_source=(
+            "'AGI above the standard deduction and exemption' (report p. 72): two "
+            "amounts that the law sets for each year"
+        ),
         policy_type="income_tax",
         baseline_year=2022,
         budget_window="FY2023-2032",
@@ -1995,6 +2012,13 @@ KNOWN_SCORES: dict[str, CBOScore] = {
             "joint": 218_450.0,
             "head_of_household": 116_150.0,
         },
+        surtax_threshold_rule="statutory_sum",
+        surtax_threshold_bracket=4,
+        surtax_threshold_source=(
+            "'the sum of the standard deduction, exemptions, and the threshold of "
+            "the fourth ordinary income tax bracket' (report p. 72): three amounts "
+            "that the law sets for each year"
+        ),
         policy_type="income_tax",
         baseline_year=2022,
         budget_window="FY2023-2032",
@@ -2040,12 +2064,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         agi_base_source_sentence=(
             "The surcharge is on modified adjusted gross income, which is "
             "adjusted gross income less the deduction for investment interest"
-        ),
-        runnable=False,
-        not_runnable_reason=(
-            "Registered before the calculator can price a surtax with steps. It "
-            "is first scored in the next commit of the same lane "
-            "(planning/lanes/REVIEW_congress_surtax.md)."
         ),
         notes="JCT, JCX-46-21 (November 19, 2021), Subtitle H, Part 2, item 3: "
               "$227,771 million over FY2022-2031, for section 138206 of H.R. "

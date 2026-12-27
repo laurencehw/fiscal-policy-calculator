@@ -110,6 +110,26 @@ def income_base_ratio(
     return nominal_gdp_ratio(baseline, from_year, to_year)
 
 
+def income_per_return_ratio(
+    baseline: Any, from_year: int, to_year: int, income_measure: str | None = None
+) -> float:
+    """Growth of income per return: the base's growth without the growth in returns.
+
+    A threshold in dollars is compared with what one return reports. The number of
+    returns grows too, and that part of the base's growth moves nobody across it.
+    A baseline without CBO's count of returns gives the growth of the base.
+    """
+    total = income_base_ratio(baseline, from_year, to_year, income_measure)
+    index = getattr(baseline, "income_base_index", None)
+    if index is None:
+        return total
+    before = index(int(from_year), "rev_iit_returns_total")
+    after = index(int(to_year), "rev_iit_returns_total")
+    if before <= 0 or after <= 0:
+        return total
+    return float(total * before / after)
+
+
 class FiscalPolicyScorer:
     """
     Main scoring engine for fiscal policy analysis.
@@ -531,6 +551,14 @@ class FiscalPolicyScorer:
         ``g · Σ max(0, y − T/g)``, and dropping the ``/g`` compares a 2031
         boundary to a 2023 income.
 
+        The growth in that is of two kinds, more returns and more income on each,
+        and only the second moves a return across a threshold. A surtax is
+        deflated by income per return (:func:`income_per_return_ratio`). A
+        statutory bracket of an ordinary rate still takes the whole ratio, which
+        puts its floor too low by the growth in returns: 9% between 2023 and
+        2035. That correction moves other pages and belongs to a lane of its own
+        (``planning/ROADMAP.md``).
+
         Returns ``1.0`` - no deflation - for every policy whose threshold is not
         re-indexed, which is every policy by default, and for a baseline
         carrying no GDP path at all. Resolved **before** the first SOI read
@@ -541,9 +569,10 @@ class FiscalPolicyScorer:
         soi_year = policy.resolve_soi_base_tax_year()
         if soi_year is None:
             return 1.0
-        return self._nominal_income_ratio(
-            int(soi_year), year, getattr(policy, "income_measure", None)
-        )
+        measure = getattr(policy, "income_measure", None)
+        if policy.is_surtax():
+            return income_per_return_ratio(self.baseline, int(soi_year), year, measure)
+        return self._nominal_income_ratio(int(soi_year), year, measure)
 
     def _score_growth_tax_policy_year(
         self,

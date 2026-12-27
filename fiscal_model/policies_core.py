@@ -7,9 +7,12 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
+
+if TYPE_CHECKING:
+    from .surtax import SurtaxResponse
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +69,7 @@ INCOME_MEASURES: tuple[str, ...] = (INCOME_MEASURE_TAXABLE_INCOME, INCOME_MEASUR
 DEFAULT_INCOME_MEASURE = INCOME_MEASURE_TAXABLE_INCOME
 
 #: What happens to :attr:`TaxPolicy.affected_income_threshold` across the ten
-#: years being scored. Three answers, and writing them down is most of the
+#: years being scored. Four answers, and writing them down is most of the
 #: value, because **the default was an unnamed assumption nobody could read off
 #: the code**.
 #:
@@ -81,7 +84,13 @@ DEFAULT_INCOME_MEASURE = INCOME_MEASURE_TAXABLE_INCOME
 #:     The threshold is a boundary the **law** sets, read per year and per
 #:     filing status from CBO's own published schedule
 #:     (:mod:`fiscal_model.cbo_tax_parameters`). Requires
-#:     :attr:`TaxPolicy.threshold_bracket_index`.
+#:     :attr:`TaxPolicy.threshold_bracket_index`. For a surtax on AGI the floor
+#:     is the bracket plus the standard deduction and the personal exemptions,
+#:     which is how CBO states two of its options.
+#: ``"prices"``
+#:     The amount is the source's own in the policy's first year, and rises with
+#:     CBO's projection of the chained consumer price index after it. CBO's
+#:     surtax options say this in as many words.
 #: ``"nominal"``
 #:     The amount is fixed in the dollars of each year being scored - the
 #:     literal reading of a typed figure, and the closed form of the
@@ -93,10 +102,12 @@ DEFAULT_INCOME_MEASURE = INCOME_MEASURE_TAXABLE_INCOME
 #: See ``planning/lanes/R4_parameter_schedule.md`` section 1.5.
 THRESHOLD_INDEXATION_INCOME = "income"
 THRESHOLD_INDEXATION_STATUTORY = "statutory"
+THRESHOLD_INDEXATION_PRICES = "prices"
 THRESHOLD_INDEXATION_NOMINAL = "nominal"
 THRESHOLD_INDEXATIONS: tuple[str, ...] = (
     THRESHOLD_INDEXATION_INCOME,
     THRESHOLD_INDEXATION_STATUTORY,
+    THRESHOLD_INDEXATION_PRICES,
     THRESHOLD_INDEXATION_NOMINAL,
 )
 DEFAULT_THRESHOLD_INDEXATION = THRESHOLD_INDEXATION_INCOME
@@ -655,11 +666,14 @@ class TaxPolicy(Policy):
 
         if use_real_data and self._should_use_irs_data():
             try:
-                return self._estimate_from_irs_data(
+                annual = self._estimate_from_irs_data(
                     baseline_revenue,
                     scored_year=scored_year,
                     threshold_deflator=threshold_deflator,
                 )
+                if self.is_surtax():
+                    self._remember_surtax_year(scored_year, threshold_deflator, annual)
+                return annual
             except Exception as exc:
                 logger.warning(f"Could not use IRS data for auto-population: {exc}")
                 logger.warning("Falling back to manual parameters or heuristics")
@@ -808,9 +822,12 @@ class TaxPolicy(Policy):
 
         In the dollars of ``year`` itself, before any deflation onto the SOI
         base year. ``"statutory"`` reads CBO's published schedule at this
-        policy's own :attr:`threshold_bracket_index`; ``"nominal"`` returns the
-        policy's own amounts, which by definition do not move; ``"income"``
-        never reaches here, because its threshold is not a per-year quantity.
+        policy's own :attr:`threshold_bracket_index`, and adds the standard
+        deduction and the personal exemptions for a surtax on AGI;
+        ``"prices"`` lets the policy's own amounts rise with CBO's chained CPI
+        after its first year; ``"nominal"`` returns them as they are;
+        ``"income"`` never reaches here, because its threshold is not a
+        per-year quantity.
 
         A year outside the edition's published range is **clamped to the
         nearest published year and logged**, rather than extrapolated: a
@@ -820,8 +837,8 @@ class TaxPolicy(Policy):
         their windows open in 2019 and the edition they read starts in 2021.
         """
         resolved = self.resolved_filing_status_thresholds()
-        if self.threshold_indexation == THRESHOLD_INDEXATION_NOMINAL:
-            return resolved
+        if self.threshold_indexation != THRESHOLD_INDEXATION_STATUTORY:
+            return self._amounts_in_year(resolved, year)
 
         if self.threshold_bracket_index is None:
             # ``__post_init__`` makes this unreachable - "statutory" without an
@@ -834,6 +851,22 @@ class TaxPolicy(Policy):
                 f"policy {self.name!r} has none"
             )
 
+        from fiscal_model import cbo_tax_parameters
+
+        vintage, read_year = self._schedule_year(year)
+        floors = cbo_tax_parameters.bracket_floors_by_status(
+            vintage, int(self.threshold_bracket_index), read_year
+        )
+        if self.income_measure != INCOME_MEASURE_AGI:
+            return floors
+        # A bracket is a boundary on taxable income. On AGI it lies higher by
+        # what every return may subtract, and CBO's two options of this kind
+        # name exactly these parts.
+        allowances = cbo_tax_parameters.standard_allowances_by_status(vintage, read_year)
+        return {status: floor + allowances[status] for status, floor in floors.items()}
+
+    def _schedule_year(self, year: int) -> tuple[str, int]:
+        """The CBO edition whose tax parameters are read, and the year read in it."""
         from fiscal_model import cbo_tax_parameters
         from fiscal_model.edition import current_edition
 
@@ -849,9 +882,18 @@ class TaxPolicy(Policy):
                 "Tax-parameter schedule for %s covers CY%d-CY%d; CY%d clamped to CY%d",
                 vintage, published[0], published[-1], int(year), read_year,
             )
-        return cbo_tax_parameters.bracket_floors_by_status(
-            vintage, int(self.threshold_bracket_index), read_year
-        )
+        return vintage, read_year
+
+    def _amounts_in_year(self, amounts: dict[str, float], year: int) -> dict[str, float]:
+        """Dollar thresholds as they stand in ``year``: fixed, or raised with prices."""
+        if self.threshold_indexation != THRESHOLD_INDEXATION_PRICES:
+            return amounts
+        from fiscal_model import cbo_tax_parameters
+
+        vintage, read_year = self._schedule_year(year)
+        _, first_year = self._schedule_year(self.start_year)
+        factor = cbo_tax_parameters.price_factor(vintage, first_year, max(read_year, first_year))
+        return {status: amount * factor for status, amount in amounts.items()}
 
     def _deflated_thresholds(
         self, year: int | None, threshold_deflator: float
@@ -865,6 +907,65 @@ class TaxPolicy(Policy):
             threshold_deflator = 1.0
         nominal = self.statutory_thresholds_for_year(int(year))
         return {status: value / threshold_deflator for status, value in nominal.items()}
+
+    def is_surtax(self) -> bool:
+        """Whether this is a rate change on all income above a threshold.
+
+        Gains and dividends are then part of what it taxes, and they respond in
+        their own way (:mod:`fiscal_model.surtax`). A change to ordinary rates
+        does not reach them. Subclasses that price their own response are not
+        asked.
+        """
+        return (
+            type(self) in (TaxPolicy, IncomeSurtaxPolicy)
+            and self.policy_type == PolicyType.INCOME_TAX
+            and not self.ordinary_income_base
+            and self.rate_change != 0
+        )
+
+    def _surtax_steps(
+        self, scored_year: int | None, threshold_deflator: float
+    ) -> list[tuple[dict[str, float], float]]:
+        """The thresholds of one scored year in the SOI year's dollars, and what each adds."""
+        floors = self._deflated_thresholds(scored_year, threshold_deflator)
+        return [(floors or self.resolved_filing_status_thresholds(), self.rate_change)]
+
+    def _remember_surtax_year(
+        self, scored_year: int | None, threshold_deflator: float, annual: float
+    ) -> None:
+        """Keep the thresholds behind one year's amount, which its response needs.
+
+        A threshold that rises with incomes gives every year the same answer, so
+        it is kept once. Not a dataclass field: these are results of a run.
+        """
+        key = scored_year if self.reindexes_threshold() else None
+        self.__dict__.setdefault("_surtax_years", {})[key] = (
+            self._surtax_steps(scored_year, threshold_deflator),
+            float(annual),
+        )
+
+    def surtax_response(self, static_effect: float, year: int) -> "SurtaxResponse | None":
+        """What one scored year loses, on gains and on other income, or ``None``.
+
+        ``None`` for a policy that is not a surtax, and for one whose base did
+        not come from the IRS tables, which say who has the gains.
+        """
+        if not self.is_surtax() or self._soi_base_tax_year is None:
+            return None
+        remembered = self.__dict__.get("_surtax_years", {})
+        kept = remembered.get(int(year) if self.reindexes_threshold() else None)
+        if kept is None:
+            return None
+        from fiscal_model.surtax import as_floors, response_in_year
+
+        steps, annual = kept
+        return response_in_year(
+            self,
+            steps=[(as_floors(floors), rate) for floors, rate in steps],
+            growth=static_effect / annual if annual else 0.0,
+            soi_year=int(self._soi_base_tax_year),
+            year=int(year),
+        )
 
     def _estimate_from_irs_data(
         self,
@@ -1172,7 +1273,7 @@ class TaxPolicy(Policy):
         from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
 
         if (
-            type(self) is not TaxPolicy
+            type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
             or self.policy_type != PolicyType.INCOME_TAX
             or not self.rate_change
         ):
@@ -1194,9 +1295,13 @@ class TaxPolicy(Policy):
     def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
         """The behavioral offset in ``year``.
 
-        One share answers every year unless a policy says otherwise, as tariffs do:
-        buyers take years to change suppliers.
+        One share answers every year unless a policy says otherwise. Tariffs do,
+        because buyers take years to change suppliers, and so does a surtax,
+        because sales are brought forward into the year before it.
         """
+        response = self.surtax_response(static_effect, year)
+        if response is not None:
+            return response.total
         return self.estimate_behavioral_offset(static_effect)
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
@@ -1253,6 +1358,89 @@ class TaxPolicy(Policy):
             )
 
         return warnings
+
+
+@dataclass(frozen=True)
+class SurtaxStep:
+    """One further step of a surtax: the points it adds above a higher threshold."""
+
+    rate_change: float
+    threshold: float
+    threshold_by_filing_status: Mapping[str, float] | None = None
+
+    def thresholds(self) -> dict[str, float]:
+        """The four per-status thresholds; a status not named takes ``threshold``."""
+        from fiscal_model.data.irs_soi import FILING_STATUSES
+
+        named = self.threshold_by_filing_status or {}
+        return {status: float(named.get(status, self.threshold)) for status in FILING_STATUSES}
+
+
+@dataclass
+class IncomeSurtaxPolicy(TaxPolicy):
+    """A surtax with more than one step.
+
+    ``rate_change`` and the thresholds of :class:`TaxPolicy` are the first step. The
+    points of each further step come on top of the steps below it, as in the House's
+    2021 surcharge: 5% above $10 million and 3% more above $25 million.
+    """
+
+    further_steps: tuple[SurtaxStep, ...] = ()
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.ordinary_income_base:
+            raise ValueError("a surtax with steps falls on all income: ordinary_income_base must be off")
+        if self.threshold_indexation == THRESHOLD_INDEXATION_STATUTORY:
+            raise ValueError("a surtax with steps states its thresholds in dollars, not as a bracket")
+        below = self.resolved_filing_status_thresholds()
+        for step in self.further_steps:
+            above = step.thresholds()
+            if any(above[status] <= below[status] for status in above):
+                raise ValueError("each step of a surtax needs a higher threshold than the one before")
+            below = above
+
+    def _surtax_steps(
+        self, scored_year: int | None, threshold_deflator: float
+    ) -> list[tuple[dict[str, float], float]]:
+        steps = super()._surtax_steps(scored_year, threshold_deflator)
+        for step in self.further_steps:
+            floors = step.thresholds()
+            if self.reindexes_threshold() and scored_year is not None:
+                deflator = threshold_deflator if threshold_deflator > 0 else 1.0
+                floors = {
+                    status: amount / deflator
+                    for status, amount in self._amounts_in_year(floors, scored_year).items()
+                }
+            steps.append((floors, step.rate_change))
+        return steps
+
+    def _estimate_from_irs_data(
+        self,
+        baseline_revenue: float,
+        *,
+        scored_year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        annual = super()._estimate_from_irs_data(
+            baseline_revenue, scored_year=scored_year, threshold_deflator=threshold_deflator
+        )
+        from fiscal_model.data import IRSSOIData
+
+        irs_data = IRSSOIData()
+        for floors, rate in self._surtax_steps(scored_year, threshold_deflator)[1:]:
+            above = irs_data.get_filers_by_status_thresholds(
+                year=int(self._soi_base_tax_year or 0),
+                thresholds=floors,
+                income_measure=self.income_measure,
+            )
+            annual += rate * above["marginal_income_dollars"] / 1e9
+        # Where the first year's answer serves the later ones, it has every step.
+        if self._split_annual_revenue_billions is not None:
+            self._split_annual_revenue_billions = annual
+        if self._agi_annual_revenue_billions is not None:
+            self._agi_annual_revenue_billions = annual
+        return annual
 
 
 @dataclass

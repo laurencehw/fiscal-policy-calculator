@@ -6,6 +6,7 @@ helpers used across the specialized policy validators.
 """
 
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -16,12 +17,16 @@ from ..policies import (
     DEFAULT_THRESHOLD_INDEXATION,
     INCOME_MEASURE_AGI,
     INCOME_MEASURE_TAXABLE_INCOME,
+    THRESHOLD_INDEXATION_NOMINAL,
+    THRESHOLD_INDEXATION_PRICES,
     THRESHOLD_INDEXATION_STATUTORY,
     CapitalGainsPolicy,
+    IncomeSurtaxPolicy,
     Policy,
     PolicyPackage,
     PolicyType,
     SpendingPolicy,
+    SurtaxStep,
     TaxPolicy,
 )
 from ..scoring import FiscalPolicyScorer, ScoringResult
@@ -190,6 +195,39 @@ _AGI_BASE_POLICY_IDS: dict[str, str] = {
         "applies to AGI, which contains the preferential LTCG/QDIV portion"
     ),
 }
+
+
+#: How the thresholds of a surtax move after its first year. The rule was fixed
+#: before any row was scored with it (``planning/lanes/REVIEW_congress_surtax.md``
+#: section 3, rule 6). Until then every one of these rows let its thresholds rise
+#: with incomes, which is faster than prices and is not what any source says.
+SURTAX_THRESHOLD_RULE = (
+    "A surtax's thresholds move the way its own source says: fixed in dollars, "
+    "rising with the chained consumer price index after the policy's first year, "
+    "or the sum of the standard deduction, the personal exemptions and a "
+    "statutory bracket in each year. The index and the amounts are CBO's, on the "
+    "projection the row is scored on. A row whose source says nothing keeps the "
+    "dollar amounts fixed, and says so."
+)
+
+#: The record's word for that rule, and the indexation of
+#: :class:`~fiscal_model.policies_core.TaxPolicy` that carries it out.
+SURTAX_THRESHOLD_INDEXATIONS: dict[str, str] = {
+    "fixed": THRESHOLD_INDEXATION_NOMINAL,
+    "prices": THRESHOLD_INDEXATION_PRICES,
+    "statutory_sum": THRESHOLD_INDEXATION_STATUTORY,
+}
+
+
+def _surtax_class_and_steps(score: CBOScore) -> tuple[type[TaxPolicy], dict[str, Any]]:
+    """The class that prices a rate change, with the further steps of a surtax."""
+    if not score.further_surtax_steps:
+        return TaxPolicy, {}
+    steps = tuple(
+        SurtaxStep(rate_change=points, threshold=threshold, threshold_by_filing_status=by_status)
+        for points, threshold, by_status in score.further_surtax_steps
+    )
+    return IncomeSurtaxPolicy, {"further_steps": steps}
 
 
 def agi_base_source_sentence(score: CBOScore) -> str | None:
@@ -1494,7 +1532,19 @@ def create_policy_from_score(
         # threshold it is written with, which is today's behaviour to the cent.
         # See :data:`STATUTORY_BRACKET_SCHEDULE_RULE`.
         statutory_bracket = score.statutory_bracket_index
-        return TaxPolicy(
+        threshold_indexation = (
+            THRESHOLD_INDEXATION_STATUTORY
+            if statutory_bracket is not None
+            else DEFAULT_THRESHOLD_INDEXATION
+        )
+        # A surtax's threshold follows its own source's words, once the row is
+        # priced on all income. :data:`SURTAX_THRESHOLD_RULE`.
+        if score.surtax_threshold_rule is not None and not ordinary_income_base:
+            threshold_indexation = SURTAX_THRESHOLD_INDEXATIONS[score.surtax_threshold_rule]
+            if score.surtax_threshold_rule == "statutory_sum":
+                statutory_bracket = score.surtax_threshold_bracket
+        policy_class, steps = _surtax_class_and_steps(score)
+        return policy_class(
             name=f"Validation: {score.name}",
             description=score.description,
             policy_type=PolicyType.INCOME_TAX,
@@ -1511,11 +1561,7 @@ def create_policy_from_score(
                 if score.income_threshold_by_filing_status
                 else None
             ),
-            threshold_indexation=(
-                THRESHOLD_INDEXATION_STATUTORY
-                if statutory_bracket is not None
-                else DEFAULT_THRESHOLD_INDEXATION
-            ),
+            threshold_indexation=threshold_indexation,
             threshold_bracket_index=statutory_bracket,
             # The vintage the run is scored on, so the law read is the law of
             # that baseline. ``None`` where the record names none, which takes
@@ -1526,6 +1572,7 @@ def create_policy_from_score(
             duration_years=10,
             ordinary_income_base=ordinary_income_base,
             income_measure=income_measure,
+            **steps,
         )
 
     if shape == "capital_gains":
