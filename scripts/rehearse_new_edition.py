@@ -235,6 +235,23 @@ def _texts(node: Any, path: str = "") -> Iterator[tuple[str, str]]:
         yield path, node
 
 
+def exported_texts(site_data: Path) -> Iterator[tuple[str, str]]:
+    """Every text in the site's data with the place it stands in.
+
+    Records of the past and the comparisons are left out, because they keep the
+    edition they were made on. A place that every proposal has is given once, as
+    ``presets/*.json``.
+    """
+    for path in sorted(site_data.rglob("*.json")):
+        name = path.relative_to(site_data).as_posix()
+        if _KEEPS_OLD_NAMES.match(name):
+            continue
+        name = re.sub(r"^(presets|preset_views)/(?!index).*", r"\1/*.json", name)
+        for where, text in _texts(_json(path)):
+            if ".own_row_" not in where:
+                yield f"{name} {where}", text
+
+
 def _old_names(before: Path) -> re.Pattern[str]:
     """The live edition's name and its ten years, in the forms the texts use."""
     manifest = _json(before / "manifest.json")
@@ -275,17 +292,11 @@ def compare(before: Path, after: Path) -> Report:
             report.rows_moved[policy_id] = pair
 
     names = _old_names(before)
-    for path in sorted(after.rglob("*.json")):
-        name = path.relative_to(after).as_posix()
-        if _KEEPS_OLD_NAMES.match(name):
-            continue
-        # One line for a text that many proposals share.
-        shown = re.sub(r"^(presets|preset_views)/(?!index).*", r"\1/*.json", name)
-        for where, text in _texts(_json(path)):
-            if ".own_row_" not in where and names.search(text):
-                places = report.old_names.setdefault(text, [])
-                if f"{shown} {where}" not in places:
-                    places.append(f"{shown} {where}")
+    for place, text in exported_texts(after):
+        if names.search(text):
+            places = report.old_names.setdefault(text, [])
+            if place not in places:
+                places.append(place)
     return report
 
 
