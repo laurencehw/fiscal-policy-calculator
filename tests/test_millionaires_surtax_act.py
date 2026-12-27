@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from functools import cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,7 @@ import pytest
 import api
 from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy, surtax
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
+from fiscal_model.baseline import BaselineVintage
 from fiscal_model.cbo_income_detail import income_per_return_growth, series
 from fiscal_model.distribution_laws import first_year_in_force
 from fiscal_model.microsim.engine import MicroTaxCalculator
@@ -25,6 +27,12 @@ from fiscal_model.preset_handler import create_policy_from_preset, scored_on_cbo
 from fiscal_model.preset_ids import LABEL_BY_PRESET_ID
 from fiscal_model.surtax import create_budget_lab_agi_surtax, create_millionaires_surtax_act
 from fiscal_model.validation import cached_default_scorecard
+from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+from fiscal_model.validation.core import (
+    build_scorer_for_vintage,
+    create_policy_from_score,
+    score_built_policy,
+)
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import SURTAX_VALIDATION_SCENARIOS_COMPARE
 
@@ -164,6 +172,37 @@ def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
     assert "$1.45 trillion" in said
     row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
     assert any("-$1,450B" in text for text in row["limitations"])
+
+
+def test_the_methods_document_gives_todays_figures():
+    """The section on surtaxes in docs/METHODOLOGY.md, and the rule on fixed thresholds."""
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    text = " ".join(path.read_text(encoding="utf-8").replace("**", "").split())
+    act, result = _scored(create_millionaires_surtax_act)
+    taxed = [float(amount) for amount in result.static_revenue_effect]
+    lost = [
+        act.surtax_response(amount, int(year))
+        for year, amount in zip(result.years, taxed, strict=True)
+        if amount
+    ]
+    gains, other = sum(part.gains for part in lost), sum(part.other_income for part in lost)
+    assert f"this part takes ${gains:,.1f}B of the ${sum(taxed):,.1f}B that the tax would" in text
+    assert f"It takes another ${other:,.1f}B:" in text
+
+    in_file = 1_000_000 / income_per_return_growth("cbo_feb_2026", 2023, 2027)
+    assert f"is about ${round(in_file, -3):,.0f} in the household file's 2023 incomes" in text
+
+
+def test_most_of_what_the_2021_surcharge_would_raise_is_lost_to_responses():
+    record = KNOWN_SCORES["jct2021_bbba_high_income_surcharge"]
+    run = score_built_policy(
+        build_scorer_for_vintage(BaselineVintage(record.scoring_vintage), start_year=2022),
+        create_policy_from_score(record),
+    )
+    share = float(run.behavioral_offset.sum() / run.static_revenue_effect.sum())
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    text = " ".join(path.read_text(encoding="utf-8").split())
+    assert f"where the two responses take {share:.0%} of what the calculator says" in text
 
 
 # ---------------------------------------------------------------------------

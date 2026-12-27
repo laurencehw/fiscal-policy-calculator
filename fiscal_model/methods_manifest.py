@@ -26,6 +26,7 @@ DEFAULT_METHODS_MODULES_PATH = (
 MODULE_ORDER: tuple[str, ...] = (
     "individual_income",
     "capital_gains",
+    "surtax",
     "corporate",
     "foreign_income",
     "estate",

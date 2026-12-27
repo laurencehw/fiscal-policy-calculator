@@ -359,3 +359,24 @@ pull request. Section 11 stays as it was.
    Budget Lab's response give the Budget Lab's total.
 4. **The study behind the response of gains is not Treasury's.** It is an article by Dowd, McClelland and
    Muthitacharoen in the National Tax Journal (2015). Treasury uses an elasticity of the same size.
+
+## 13. The page, its comparison and Build
+
+Built on December 27, 2026, on the method of sections 3 and 9. No score of section 10 changed.
+
+- **The page** is `millionaires-surtax-act`. It gives −$749.7 billion over fiscal 2026 to 2035, the tax
+  before any response, and what gains and other income each lose. With economic feedback it is −$846.4
+  billion. It names what it leaves out: estates and trusts, the deduction for investment interest, the tax
+  on sales brought forward into 2026, and the part of a year's tax that arrives in the next fiscal year.
+- **No error range.** The five option checks on surtaxes test changes of up to 5 points, and this one is 10.
+- **"Who pays"** is for 2027, the first year of the tax. The thresholds are divided by the growth of
+  income per return, to about $816,000 and $1,632,000 in the household file's incomes of 2023. About 0.3% of
+  returns pay, all of them in the top fifth.
+- **The comparison** `yale2025_agi_surtax_10pp` runs the Budget Lab's own design and is a real-policy
+  check, 47.9% under. The page itself is 50.0% under the same figure, and it gives both gaps.
+- **Build** takes the page at its published $1.5 trillion, as it does every page that has a published
+  figure. Three starting packages pick it and grow by $1,254 billion, $620 billion and $1,351 billion. The
+  39.6% top rate leaves two of them, because it overlaps with the surtax. Whoever builds a package sees
+  the calculator's own total beside the published one.
+- **The three pages made for the calculator** keep the rule for a typed amount: 2023 dollars that rise
+  with incomes.

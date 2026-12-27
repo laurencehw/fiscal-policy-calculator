@@ -170,6 +170,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 **Taxes on people**
 - An income class is split by people and by dollars above a threshold (`data/class_density.py`). A
   typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_class_split.md`).
+- A surtax on all income is priced in `surtax.py`. Gains inside it respond as on the capital gains
+  pages, other income as on the rate pages, and its threshold moves the way its own source says
+  (`REVIEW_congress_surtax.md`).
 - A behavioral response has the sign of the change it shrinks. The exceptions are the ones a source
   describes (`SWEEP_offset_sign.md`, `tests/test_offset_sign_contract.py`).
 - Household credits, the estate tax and the AMT are scored against today's law. Refundable credits
@@ -248,7 +251,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
 | CBO's projection | `edition.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
-| Income taxes | `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
+| Income taxes | `surtax.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |

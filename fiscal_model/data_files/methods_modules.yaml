@@ -6,9 +6,9 @@ modules:
       I score an individual income tax rate change in two conventional steps from
       IRS Statistics of Income data: the static change on income above the
       threshold, then a behavioral offset using the elasticity of taxable income.
-      For ordinary-bracket rate changes I exclude preferentially taxed long-term
-      capital gains from the base, while AGI-stated surtaxes keep total income
-      above the floor. The behavioral weight uses equation three of Saez, Slemrod
+      Long-term capital gains and qualified dividends stay out of the base,
+      because they have tax rates of their own. A surtax on all income has its own
+      section below. The behavioral weight uses equation three of Saez, Slemrod
       and Giertz for rate changes and falls back to a flat half-weight on other
       income tax changes.
     equations:
@@ -33,7 +33,6 @@ modules:
       - individual_income
     validation_classes:
       - ordinary_rate_change
-      - agi_inclusive_surtax
     worked_example: top-rate-39-6
     shortcuts:
       - >-
@@ -112,6 +111,54 @@ modules:
         stock ratio degrade to unity rather than failing.
     drawn_from:
       - fiscal_model/policies_core.py
+
+  - id: surtax
+    title: Surtaxes on all income
+    summary: >-
+      A surtax falls on wages, business income, gains and dividends alike, so I
+      start from all the income above the threshold and split the response in two.
+      Gains and dividends respond as they do to a change in the capital gains
+      rates, because the surtax raises the tax on a sale. Other income responds
+      with the elasticity of taxable income, and each dollar that is no longer
+      reported loses today's rate plus the surtax. Where a surtax has several
+      steps, people above the highest one respond to the whole added rate.
+    equations:
+      - text: "lost_per_dollar = (tau + s) * (1 - ((1 - tau - s) / (1 - tau)) ^ elasticity)"
+        where: >-
+          tau is the marginal rate that the people above the threshold pay on
+          other income today, s is the surtax, and elasticity is the elasticity of
+          taxable income. The result is the tax lost on each dollar of income that
+          is not a gain or a dividend.
+        source_symbol: lost_per_dollar
+      - text: "R1 = R0 * exp(-b * s), b = elasticity / reference_rate"
+        where: >-
+          R0 and R1 are the gains and dividends of the people above the threshold
+          before and after the surtax, s is the surtax, and b is the coefficient
+          of the capital gains section, with the same higher value in the first
+          year.
+        source_symbol: _GainsUnderSurtax
+    source_file: fiscal_model/surtax.py
+    parameter_modules: []
+    validation_classes:
+      - agi_inclusive_surtax
+    worked_example: millionaires-surtax-act
+    shortcuts:
+      - >-
+        Most surtaxes also reach estates and trusts. I count the returns of people
+        only.
+      - >-
+        Some people sell early to beat a surtax. I count the sales that are missing
+        in its first year, and I leave out the tax paid on them the year before.
+      - >-
+        The IRS tables on gains do not separate couples from single people, so I
+        share each income class's gains among them by their income.
+      - >-
+        A bill's own threshold stays fixed or rises with prices, whichever the bill
+        says. The thresholds of the surtaxes made for this calculator rise with
+        incomes.
+    drawn_from:
+      - fiscal_model/surtax.py
+      - planning/lanes/REVIEW_congress_surtax.md
 
   - id: corporate
     title: Corporate income tax

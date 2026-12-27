@@ -10,6 +10,7 @@ const WEB_DIR = fileURLToPath(new URL("..", import.meta.url));
 const EXPECTED_MODULE_ORDER = [
   "individual_income",
   "capital_gains",
+  "surtax",
   "corporate",
   "foreign_income",
   "estate",
