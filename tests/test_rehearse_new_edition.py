@@ -138,6 +138,29 @@ def test_the_comparison_of_two_exports(tmp_path, capsys):
     assert "1 of 2 proposals move" in capsys.readouterr().out
 
 
+def test_a_lone_year_of_the_old_ten_is_listed_with_its_sentence(tmp_path, capsys):
+    """A page that says "from 2026" is out of date once its ten years start in 2027."""
+    text = (
+        "Ends the tax from 2026. P.L. 119-21 kept it in 2026, for good. In February 2026 a "
+        "bill passed. The published estimate covers FY2026-2035. By 2035 it is gone. "
+        "It grew after 2031."
+    )
+    before = _site_data(tmp_path / "before", year=2026, score=10.0, row=7.0)
+    after = _site_data(tmp_path / "after", year=2027, score=10.0, row=7.0)
+    preset = after / "presets" / "one.json"
+    content = json.loads(preset.read_text(encoding="utf-8"))
+    content["conventional"]["policy_description"] = text
+    preset.write_text(json.dumps(content), encoding="utf-8")
+
+    assert rehearsal.compare(before, after).lone_years == [
+        "Ends the tax from 2026.",
+        "P.L. 119-21 kept it in 2026, for good.",
+        "By 2035 it is gone.",
+    ]
+    assert rehearsal.main(["--compare", str(before), str(after)]) == 0
+    assert "3 sentences on the proposals' pages" in capsys.readouterr().out
+
+
 def test_a_comparison_row_that_moves_is_an_error(tmp_path):
     before = _site_data(tmp_path / "before", year=2026, score=10.0, row=7.0)
     after = _site_data(tmp_path / "after", year=2027, score=10.0, row=7.5)

@@ -78,6 +78,16 @@ _KEEPS_OLD_NAMES = re.compile(
     r"^(snapshots/|errata\.json|changes\.json|estimates\.json|ranges\.json|validation/)"
 )
 
+#: Where a proposal's page speaks for itself, so a lone year may be one of the site's ten.
+_OWN_WORDS = re.compile(r"(policy_description|limitations\[\]|status\.note|current_law\.reason)$")
+
+#: Ranges and dates. Their years belong to a law or to a published figure.
+_RANGE_OR_DATE = re.compile(
+    r"(?:FY)?\d{4}\s?(?:-|–|to|through)\s?(?:FY)?\d{4}"
+    r"|(?:January|February|March|April|May|June|July|August|September|October|November"
+    r"|December)(?: \d{1,2},)? \d{4}"
+)
+
 
 def next_key(key: str) -> str:
     """``"cbo_feb_2026"`` to ``"cbo_feb_2027"``."""
@@ -218,6 +228,8 @@ class Report:
     rows_moved: dict[str, tuple[float | None, float | None]] = field(default_factory=dict)
     #: A text that names the old edition or its years, to the places it stands in.
     old_names: dict[str, list[str]] = field(default_factory=dict)
+    #: A page's own sentence that gives only the first or the last of the old ten years.
+    lone_years: list[str] = field(default_factory=list)
 
 
 def _json(path: Path) -> Any:
@@ -265,6 +277,17 @@ def _old_names(before: Path) -> re.Pattern[str]:
     return re.compile("|".join(sorted(names)))
 
 
+def _sentences_with(years: set[str], text: str) -> list[str]:
+    """Sentences of ``text`` that give one of ``years`` outside a range or a date."""
+    # Not after "P.L.", "S." or "H.R.", which open the number of a law or a bill.
+    sentences = re.split(r"(?<=[.!?])(?<![LSR]\.)\s+", " ".join(text.split()))
+    return [
+        sentence
+        for sentence in sentences
+        if years & set(re.findall(r"\d{4}", _RANGE_OR_DATE.sub("", sentence)))
+    ]
+
+
 def compare(before: Path, after: Path) -> Report:
     """What moved, and what still names the old edition, between two exports."""
     report = Report()
@@ -292,11 +315,20 @@ def compare(before: Path, after: Path) -> Report:
             report.rows_moved[policy_id] = pair
 
     names = _old_names(before)
+    ends = {
+        year
+        for window in _json(before / "manifest.json")["budget_windows"]
+        for year in re.findall(r"\d{4}", window)
+    }
+    lone: dict[str, None] = {}
     for place, text in exported_texts(after):
         if names.search(text):
             places = report.old_names.setdefault(text, [])
             if place not in places:
                 places.append(place)
+        if _OWN_WORDS.search(place):
+            lone.update(dict.fromkeys(_sentences_with(ends, text)))
+    report.lone_years = list(lone)
     return report
 
 
@@ -328,6 +360,13 @@ def print_report(report: Report, before: Path) -> None:
         print(f"  {place}")
         for text in texts:
             print(f"    - {_around(' '.join(text.split()), names)}")
+
+    print(
+        f"\n{len(report.lone_years)} sentences on the proposals' pages give only the first or "
+        "the last of the old ten years. Most are about a law or a published figure:"
+    )
+    for sentence in report.lone_years:
+        print(f"    - {sentence}")
 
 
 # -- the run ------------------------------------------------------------------
