@@ -163,3 +163,78 @@ these points of section 3.
   all families, because a credit that is paid out in full also reaches people who file nothing today.
 - **What this does to section 5.** The ranges there came from the survey's own weights. I leave them as they
   are and report the misses.
+
+## 8. After the first run (December 27, 2026)
+
+I scored the pages and the comparisons once on the new file, with today's deductions still on it. Ten years,
+billions of dollars.
+
+| page | pull request 452 | expected | first run |
+|---|--:|--:|--:|
+| `american-family-act-child-credit` | +1,472.5 | +1,380 to +1,460 | +1,467.6 |
+| `ctc-expansion-2021` | +675.1 | +600 to +665 | +649.6 |
+| `eitc-childless-expansion` | +132.5 | +132 to +152 | +155.4 |
+| `keep-your-pay-act` | +5,869.5 | +5,750 to +5,900 | +5,854.0 |
+| `working-americans-tax-cut` | +1,418.3 | +1,390 to +1,445 | +1,409.8 |
+| `ctc-extension` (archived) | +757.2 | not named | +673.5 |
+
+| comparison | published | gap in 452 | expected | first run |
+|---|--:|--:|--:|--:|
+| `tpc2026_american_family_act` | 1,353.5 | 9.0% over | 2% to 8% over | 8.6% over |
+| `ctc_2021_current_law` | 553.2 | 4.2% over | 8% under to 3% over | 1.1% under |
+| `eitc_childless_2021_indexed` | 143.2 | 2.5% over | 2% to 18% over | 20.3% over |
+| `tf2026_keep_your_pay_act` | 6,712.5 | 10.0% under | 9% to 12% under | 10.3% under |
+| `tf2026_income_tax_limit` | 1,563.0 | 6.0% under | 4% to 8% under | 6.5% under |
+| `biden_eitc_childless` | 162.6 | 1.1% under | none given | 27.5% under |
+| `ctc_extension` | 692.8 | 9.3% over | none given | 2.8% under |
+
+The four "Who pays" checks came out at 0.95, 1.49, 2.70 and 6.75 share points. All are in their ranges.
+
+**Two mistakes in section 5.** It says that no other page reads the file. `ctc-extension` does. So do the four
+pages on the temporary deductions (`tips-`, `overtime-`, `senior-` and
+`car-loan-interest-deduction-permanent`): `scripts/build_deduction_inputs.py` works out on the file what a
+deducted dollar saves.
+
+**What I change before the second run.** The misses on the credit for workers without children made me read
+the law and the budget again. That is how I found the first two points, and both would be wrong with any score.
+
+1. **Students.** The 2021 credit starts at 24 for a student, and so do the page and the Keep Your Pay Act. The
+   old file did not say who studies, and the page named that as a limit. The survey does ask. A person of 19 to
+   23 who is enrolled full time does not qualify. The law's line is half of a full course, and the survey only
+   says full or part time, so part-time students still count.
+2. **The amounts in `biden_eitc_childless`.** The row sets the credit of 2021 in dollars of 2021 ($1,500 at
+   most, falling from $11,610) beside today's credit in dollars of 2024. The budget for 2025 raises the amounts
+   for prices. [Penn Wharton's review](https://budgetmodel.wharton.upenn.edu/issues/2024/5/22/president-bidens-fy2025-budget-proposal)
+   prints them for 2024: at most $1,749, reached at $11,430 of earnings, falling from $13,510 of income. A
+   couple's line is $6,920 higher, as in today's credit. The Treasury document is too long for the tool that
+   can open it here, so I rely on that review. The row also moves to the method of the page, which has CBO's
+   incomes and prices for each year. It starts with tax year 2024, as the budget does. Its target stays.
+3. **The year of the incomes in the older method.** `credits_microdata.py`, behind `ctc-extension` and its row,
+   gives families in 2025 their incomes of 2023. It starts from CBO's wages per return for 2025 instead.
+4. **"Who pays" tables leave out a dependent's own return**, as the tables of the Tax Policy Center and the
+   Joint Committee do. A table of whole households keeps that income.
+5. **Deductions (step 7).** They fit into this pull request. Each return above $15,000 draws its state and local
+   taxes and its other deductions, as shares of income, from the distributions fitted for its income class and
+   status. How far the taxes of its state are from the nation's, in the IRS's table by state for 2022, accounts
+   for part of the spread in taxes. The draw is the rest. A dependent's own return gets none. The draw depends
+   on the number of the return, so it is the same in every run. Under the law of 2023, 15.2 million returns
+   itemize, and the IRS counts 14.9 million above $15,000. In every class above $50,000 the share is within a
+   tenth of the IRS's, which section 6 asks for.
+
+**What I expect of the second run.**
+
+| page or comparison | expected |
+|---|--:|
+| `eitc-childless-expansion` | +138 to +151 |
+| `keep-your-pay-act` | +5,840 to +5,854 |
+| `ctc-extension` | +670 to +710 |
+| `tips-`, `overtime-` and `car-loan-interest-deduction-permanent` | 8% less to 5% more than now |
+| `senior-deduction-permanent` | 5% less to 20% more than now |
+| `eitc_childless_2021_indexed` | 6% to 17% over |
+| `biden_eitc_childless` | 12% under to 3% over |
+| `ctc_extension` | 3% under to 3% over |
+| the rows of the four temporary deductions | they move with their pages |
+
+The other pages and rows of the first run stay where they are. Of the "Who pays" checks, the SALT cap should
+come to 1 to 6 share points, and the other three stay within half a point of the first run. The overlaps in
+Build that involve the SALT cap or gifts can move by half, because five times fewer returns itemize.
