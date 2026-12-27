@@ -282,9 +282,7 @@ class DistributionalEngine:
         There are no results for equal groups whose first cut is zero. More
         families have no income than that group can hold.
         """
-        from .credits_current_law import changes_by_family
-
-        families = changes_by_family(policy, year)
+        families = policy.changes_by_family(year)
         thresholds = (
             equal_count_thresholds_from_microdata(families, group_type)
             if equal_count and group_type in EQUAL_COUNT_GROUPS

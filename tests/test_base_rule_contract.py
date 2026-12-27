@@ -336,6 +336,7 @@ SURTAX_PRESETS = (
     "Millionaires Surtax Act (10 Points)",
     "High-Earner Medicare Surcharge 2pp",
     "Progressive Millionaire Tax",
+    "Working Americans' Tax Cut Act (Surtax Only)",
 )
 
 

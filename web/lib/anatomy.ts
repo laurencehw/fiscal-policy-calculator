@@ -376,6 +376,9 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "across-the-board-rate-cut-5pp": "rev_individual_income",
   "ultra-millionaire-surtax-3pp": "rev_individual_income",
   "millionaires-surtax-act": "rev_individual_income",
+  "working-americans-tax-cut": "rev_individual_income",
+  "working-americans-surtax": "rev_individual_income",
+  "keep-your-pay-act": "several", // spans individual income revenue and refundable credits
   "top-rate-45": "rev_individual_income",
   "salt-cap-repeal": "rev_individual_income",
   "salt-cap-40k-permanent": "rev_individual_income",
@@ -393,6 +396,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
 
   // Refundable child and earned income credits
   "ctc-expansion-2021": "several", // splits between individual income tax receipts and refundable income security outlays
+  "american-family-act-child-credit": "several", // splits between individual income tax receipts and refundable income security outlays
   "ctc-extension": "several", // splits between individual income tax receipts and refundable income security outlays
   "eitc-childless-expansion": "several", // splits between individual income tax receipts and refundable income security outlays
 

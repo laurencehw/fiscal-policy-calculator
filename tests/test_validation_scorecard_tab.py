@@ -7,10 +7,11 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from fiscal_model.ui.tabs.validation_scorecard import (
+    _comparisons,
     _entry_to_row,
     render_validation_scorecard_tab,
 )
-from fiscal_model.validation.scorecard import ScorecardEntry
+from fiscal_model.validation.scorecard import ScorecardEntry, cached_default_scorecard
 
 
 def _make_entry(**overrides) -> ScorecardEntry:
@@ -49,11 +50,10 @@ def test_entry_to_row_rates_poor_red():
     assert row["Δ%"] == "-50.0%"
 
 
-def test_render_validation_scorecard_tab_runs_without_streamlit():
-    """The renderer must work against a fully-mocked Streamlit module so it
-    can be imported and exercised in CI without a Streamlit runtime."""
+def _rendered() -> MagicMock:
+    """A mocked Streamlit module after the tab has been drawn on it."""
     st_mock = MagicMock()
-    st_mock.columns.return_value = [MagicMock() for _ in range(4)]
+    st_mock.columns.return_value = [st_mock.column for _ in range(4)]
     st_mock.radio.return_value = "By |Δ%| (worst first)"
     # Streamlit context managers: __enter__ takes no args (the protocol
     # passes no arguments since the descriptor is bound). Use MagicMocks
@@ -63,6 +63,13 @@ def test_render_validation_scorecard_tab_runs_without_streamlit():
     expander_mock.__exit__ = MagicMock(return_value=None)
 
     render_validation_scorecard_tab(st_mock)
+    return st_mock
+
+
+def test_render_validation_scorecard_tab_runs_without_streamlit():
+    """The renderer must work against a fully-mocked Streamlit module so it
+    can be imported and exercised in CI without a Streamlit runtime."""
+    st_mock = _rendered()
 
     # Header + summary metrics + at least one section header should render.
     assert st_mock.header.called
@@ -78,10 +85,32 @@ def test_render_validation_scorecard_tab_handles_compute_failure(monkeypatch):
     def _boom(*_a, **_kw):
         raise RuntimeError("boom")
 
+    monkeypatch.setattr(module, "_EXPORTED_ROWS", module._EXPORTED_ROWS / "nowhere")
     monkeypatch.setattr(module, "cached_default_scorecard", _boom)
     st_mock = MagicMock()
     render_validation_scorecard_tab(st_mock)
     assert st_mock.error.called
+
+
+def test_the_tab_shows_the_exported_rows_and_works_none_out(monkeypatch):
+    """The Methodology page would wait for every comparison if the tab worked them out."""
+    from fiscal_model.ui.tabs import validation_scorecard as module
+
+    def _no(*_a, **_kw):
+        raise AssertionError("the tab worked the comparisons out")
+
+    monkeypatch.setattr(module, "cached_default_scorecard", _no)
+    assert not _rendered().error.called
+
+
+def test_the_exported_rows_are_the_ones_the_code_works_out():
+    def _shown(entry: ScorecardEntry) -> dict:
+        # The export rounds, so a gap of nothing can lose its sign.
+        return {column: text for column, text in _entry_to_row(entry).items() if column != "Δ%"}
+
+    exported = _comparisons().entries
+    worked_out = cached_default_scorecard().entries
+    assert [_shown(e) for e in exported] == [_shown(e) for e in worked_out]
 
 
 def test_unsourced_entries_get_their_own_table():
