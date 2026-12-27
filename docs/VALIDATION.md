@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-The model is benchmarked against **110 published estimates** — from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation and CRFB where no agency scored the policy — plus 8 rows whose comparison figure no document prints for the policy, two of them withdrawn, which are labelled and never counted (`published_entries` vs `total_entries` on the scorecard; 118 total). Crucially, those benchmarks fall into **two epistemically different tiers**, and reporting them together overstates predictive power. Both are reproducible live: `python scripts/cold_holdout.py`. Tier 1 is additionally **pre-registered** (`fiscal_model/validation/preregistered.py`) and **CI-gated**.
+The model is benchmarked against **115 published estimates** — from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation and CRFB where no agency scored the policy — plus 8 rows whose comparison figure no document prints for the policy, two of them withdrawn, which are labelled and never counted (`published_entries` vs `total_entries` on the scorecard; 123 total). Crucially, those benchmarks fall into **two epistemically different tiers**, and reporting them together overstates predictive power. Both are reproducible live: `python scripts/cold_holdout.py`. Tier 1 is additionally **pre-registered** (`fiscal_model/validation/preregistered.py`) and **CI-gated**.
 
 ### Tier 1 — Out-of-sample predictions (the genuine test)
 
