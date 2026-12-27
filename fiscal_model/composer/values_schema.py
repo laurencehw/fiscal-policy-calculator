@@ -142,7 +142,8 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
         label="Tax rates on earnings and profits",
         rules_out="higher tax rates on earnings and profits",
         # Every option that raises a rate on wages or profits, or applies one to
-        # wages or profits it did not reach. The tags cannot separate those from
+        # wages or profits it did not reach. The tax on stock buybacks counts, because
+        # companies buy back shares out of profits. The tags cannot separate these from
         # options that limit a deduction, so they are named.
         ids=frozenset(
             {
@@ -163,6 +164,7 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
                 "corporate-28pct",
                 "gilti-reform",
                 "fdii-repeal",
+                "stock-buyback-tax-4pct",
             }
         ),
     ),
