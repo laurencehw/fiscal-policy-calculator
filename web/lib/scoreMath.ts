@@ -103,3 +103,36 @@ export function parametersLine(description: string): string {
   const text = description.trim();
   return text.slice(0, sentenceEnds(text)[0]);
 }
+
+export type DescriptionParts = {
+  /** The first sentence: what the policy does. */
+  params: string;
+  /** How it is designed, what today's law says, and what to know about the figure. */
+  design: string;
+  /** "Illustrative: read it as a sketch...", where the calculator's figure is not one to quote. */
+  warning: string;
+  /** The sentence that gives the published estimate, with whatever is said about it afterwards. */
+  published: string;
+};
+
+/**
+ * A preset description cut at its sentences, so that a page can put each part
+ * where it belongs: the design in the opening, a warning beside the figure, and
+ * the published estimate with the check. No word is added or left out.
+ */
+export function descriptionParts(description: string): DescriptionParts {
+  const text = description.trim();
+  const params = parametersLine(text);
+  const design: string[] = [];
+  const published: string[] = [];
+  let warning = "";
+  let from = params.length;
+  for (const end of sentenceEnds(text).slice(1)) {
+    const sentence = text.slice(from, end).trim();
+    from = end;
+    if (published.length || /^Published (conventional )?estimates?\b/.test(sentence)) published.push(sentence);
+    else if (/^Illustrative: read\b/.test(sentence)) warning = sentence;
+    else design.push(sentence);
+  }
+  return { params, design: design.join(" "), warning, published: published.join(" ") };
+}

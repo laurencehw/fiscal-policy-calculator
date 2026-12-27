@@ -17,6 +17,7 @@ const MODULES: { id: ParameterModule; title: string }[] = [
   { id: "receipts_timing", title: "When income-tax money arrives" },
   { id: "capital_gains", title: "Capital gains" },
   { id: "corporate", title: "Corporate tax" },
+  { id: "buyback_tax", title: "Tax on stock buybacks" },
   { id: "tariffs", title: "Tariffs" },
   { id: "demand_feedback", title: "Demand-side feedback" },
   { id: "supply_feedback", title: "Supply-side feedback" },

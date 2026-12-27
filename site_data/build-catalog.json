@@ -198,6 +198,37 @@
     }
   },
   {
+    "build_id": "stock-buyback-tax-4pct",
+    "label": "4% Tax on Stock Buybacks",
+    "score": -79.0,
+    "area": "Corporate",
+    "source": "Joint Committee on Taxation",
+    "source_date": "2024-10",
+    "source_url": "https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "not_modeled",
+      "govt_size": "grow",
+      "base": "corporate",
+      "generational": "mixed"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), S. 4796, the Stock Buyback Accountability Act. Senator Chuck Schumer introduced it on June 16, 2026. It was sent to the Senate Finance Committee and has had no vote. President Biden's budget for fiscal year 2025 proposed the same rate.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
     "build_id": "american-family-act-child-credit",
     "label": "American Family Act (Monthly Child Credit)",
     "score": 1353.5,

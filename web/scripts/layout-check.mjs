@@ -64,9 +64,9 @@ const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
 ];
 
-// Pages with columns set in pixels, at two widths in between. Explore's list was
-// wider than a laptop window for a day while both widths above were clean.
-const COLUMN_PAGES = ["/explore", "/build", "/audit", "/compare?ids=corporate-28pct,corporate-15pct"];
+// Pages with columns set in pixels, or with drawings that change with the screen, at two widths in between.
+// Explore's list was wider than a laptop window for a day while both widths above were clean.
+const COLUMN_PAGES = ["/explore", "/build", "/audit", "/compare?ids=corporate-28pct,corporate-15pct", "/budget"];
 const BETWEEN = [
   { name: "laptop", width: 1100, height: 800 },
   { name: "tablet", width: 768, height: 1024 },
@@ -154,6 +154,45 @@ async function checkPage(browser, route, viewport) {
   // A chart drawn by a library must not be a keyboard stop of its own: its wrapper carries the label.
   const chartStops = await page.evaluate(() => document.querySelectorAll('main .plot svg[tabindex="0"]').length);
   if (chartStops) problems.push(`${chartStops} charts are keyboard stops with nothing to say`);
+  // A drawing shrinks with its place, and its words with it. On a tablet, Budget's were 7 pixels tall.
+  const tiny = await page.evaluate(() => {
+    const found = new Map();
+    for (const text of document.querySelectorAll("main svg text")) {
+      if (text.getBoundingClientRect().width === 0) continue;
+      const matrix = text.getScreenCTM();
+      const size = parseFloat(getComputedStyle(text).fontSize) * Math.hypot(matrix.a, matrix.b);
+      if (size < 11) found.set((text.textContent || "").trim().slice(0, 24), size.toFixed(1));
+    }
+    return [...found].slice(0, 3).map(([words, size]) => `"${words}" at ${size}px`);
+  });
+  if (tiny.length) problems.push(`words in a chart too small to read: ${tiny.join(", ")}`);
+  // A drawing cuts off what stands outside it. Budget's debt chart lost the years under a proposal drawn on it.
+  const cut = await page.evaluate(() => {
+    const found = new Set();
+    for (const svg of document.querySelectorAll("main svg")) {
+      if (getComputedStyle(svg).overflow === "visible") continue;
+      const edge = svg.getBoundingClientRect();
+      for (const text of svg.querySelectorAll("text")) {
+        const words = (text.textContent || "").trim();
+        const box = text.getBoundingClientRect();
+        if (!words || box.width === 0) continue;
+        const inside =
+          box.left >= edge.left - 0.5 && box.right <= edge.right + 0.5 && box.top >= edge.top - 1 && box.bottom <= edge.bottom + 1;
+        if (!inside) found.add(`"${words.slice(0, 24)}"`);
+      }
+    }
+    return [...found].slice(0, 3);
+  });
+  if (cut.length) problems.push(`a chart's edge cuts off ${cut.join(", ")}`);
+  if (route.startsWith("/budget")) {
+    // Each part is drawn twice, for a wide and for a narrow screen, and one of the two always shows.
+    const undrawn = await page.evaluate(() =>
+      ["sankey", "debt", "holders", "over-time"].filter(
+        (id) => ![...document.querySelectorAll(`#${id} svg`)].some((svg) => svg.getBoundingClientRect().width > 200),
+      ),
+    );
+    if (undrawn.length) problems.push(`Budget shows no drawing under: ${undrawn.join(", ")}`);
+  }
   if (route === "/explore") {
     const headings = await page.evaluate(() => document.querySelectorAll(".explorelist .exploresection h2").length);
     if (headings === 0) problems.push("Explore's category rows are not headings");
@@ -271,6 +310,26 @@ async function checkPage(browser, route, viewport) {
     });
     if (!above) problems.push("headline figure is below the fold");
   }
+  if (route === "/explore/corporate-28pct") {
+    // What a reader can do with the figure is on the first screen of a computer, and the links to the sections stay
+    // in view: one lands with its heading just under them and is marked as the one being read.
+    const place = await page.evaluate(async () => {
+      const buttons = document.querySelector("nav.actions")?.getBoundingClientRect().bottom ?? Infinity;
+      const link = document.querySelector('.sectionnav a[href="#year-by-year"]');
+      link?.click();
+      await new Promise((r) => setTimeout(r, 300));
+      const row = document.querySelector(".sectionnav")?.getBoundingClientRect();
+      const heading = document.querySelector("#year-by-year h2")?.getBoundingClientRect();
+      const landed = !!row && !!heading && row.top >= 0 && heading.top >= row.bottom && heading.top < row.bottom + 120;
+      const marked = link?.getAttribute("aria-current") === "location";
+      history.replaceState(null, "", location.pathname);
+      window.scrollTo(0, 0);
+      return { buttons, landed, marked };
+    });
+    if (viewport.name === "desktop" && place.buttons > viewport.height) problems.push("the buttons under the figure are below the fold");
+    if (!place.landed) problems.push("a section link does not land with the section's heading under the links");
+    if (!place.marked) problems.push("the section being read is not marked");
+  }
   if (viewport.name === "desktop" && route === "/explore") {
     const visible = await page.evaluate(() =>
       [...document.querySelectorAll(".explorelist a")].filter((el) => {
@@ -281,7 +340,7 @@ async function checkPage(browser, route, viewport) {
     if (visible < 12) problems.push(`only ${visible} proposals visible on first load`);
   }
   const wideProse = await page.evaluate(() => {
-    const nodes = [...document.querySelectorAll(".work .sentence, .work .lede, .work .note, .work header p, .work .checked p")];
+    const nodes = [...document.querySelectorAll(".work .sentence, .work .lede, .work .note, .work header p, .work .checked p, .work .checknotes p, .whytable small")];
     const over = [];
     for (const el of nodes) {
       const probe = document.createElement("span");

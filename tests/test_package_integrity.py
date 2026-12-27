@@ -161,6 +161,7 @@ def test_preset_factory_covers_flagged_presets():
         "is_income_tax_limit",
         "is_keep_your_pay",
         "is_bonus_depreciation",
+        "is_buyback_tax",
     ]
 
     for name, preset in PRESET_POLICIES.items():

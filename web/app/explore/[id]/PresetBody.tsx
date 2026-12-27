@@ -17,7 +17,8 @@ import { buildPriceNote } from "@/lib/explore";
 import { otherPart } from "@/lib/billParts";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
-import { Checked, YearTable } from "@/components/ScoreParts";
+import { CheckNotes, Checked, YearTable } from "@/components/ScoreParts";
+import { SectionNav } from "@/components/SectionNav";
 import { TariffSplit } from "@/components/TariffSplit";
 import { BillParts } from "@/components/BillParts";
 import { Working } from "@/components/Working";
@@ -47,7 +48,7 @@ import { READING_AIDS } from "@/lib/readingAids";
 import { siteUrl } from "@/lib/site";
 import { takeaway } from "@/lib/takeaway";
 import { quietYears, SAME_EVERY_YEAR_NOTE, sameEveryYear } from "@/lib/yearPath";
-import { parametersLine, scoreMathRows } from "@/lib/scoreMath";
+import { descriptionParts, scoreMathRows } from "@/lib/scoreMath";
 
 export async function PresetBody({ id }: { id: string }) {
   const file = preset(id);
@@ -90,8 +91,7 @@ export async function PresetBody({ id }: { id: string }) {
   );
   const description = plainDescription(c.policy_description);
   // Lead with what the policy does; the sponsor stays in the title as context (review task 05).
-  const params = parametersLine(description);
-  const descriptionRest = description.slice(params.length).trim();
+  const about = descriptionParts(description);
   const math = scoreMathRows(file.derivation);
   const opener = takeaway({
     c,
@@ -135,6 +135,7 @@ export async function PresetBody({ id }: { id: string }) {
   const other = otherPart(id, buildCatalog(), (part) => preset(part)?.conventional.ten_year_deficit_impact ?? null);
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
+    check: why ? "differ" : c.credibility ? "checked" : null,
     countries: Boolean(v?.tariffs),
     parts: Boolean(v?.parts),
     working: Boolean(file.derivation),
@@ -152,7 +153,9 @@ export async function PresetBody({ id }: { id: string }) {
       <header>
         <span className="eyebrow">{baselineEyebrow(c.budget_window, c.baseline_vintage, status)}</span>
         <h1>{name}</h1>
-        <p className="params">{params}</p>
+        <p className="params">
+          <b>{about.params}</b> {about.design}
+        </p>
         <p className="takeaway">{opener}</p>
         {status ? <LawStatusNote status={status} /> : null}
         <StaleLink scoresDate={scoresDate} />
@@ -173,6 +176,7 @@ export async function PresetBody({ id }: { id: string }) {
             {direction(headline)}
             {gdpShare === null ? "" : `, ${gdpShareLine(gdpShare, c.budget_window)}`}
           </span>
+          {about.warning ? <span className="q figurewarning">{about.warning}</span> : null}
         </div>
         <div className="stage">
           <span className="q">{pubStage.kind === "published" ? pubStage.heading : "Published score"}</span>
@@ -211,7 +215,7 @@ export async function PresetBody({ id }: { id: string }) {
               </span>
               {chkStage.line ? <span className="q">{chkStage.line}</span> : null}
               <span className="stagelinks">
-                <a href="#checked">The check in full</a>
+                <a href={why ? "#why-differ" : "#checked"}>The check in full</a>
                 {chkStage.benchHref ? <Link href={chkStage.benchHref}>Its row on Audit</Link> : null}
               </span>
             </>
@@ -219,55 +223,6 @@ export async function PresetBody({ id }: { id: string }) {
             <span className="q">{chkStage.line}</span>
           )}
         </div>
-      </div>
-
-      {why && pubScore ? <WhyDiffer d={why} producer={pubScore.source} /> : null}
-      {why && workedHref(id) ? (
-        <p className="note workedlink">
-          <Link href={workedHref(id)!}>Work through this comparison step by step</Link>, with a prediction to make
-          first, text to quote and a brief for reporters.
-        </p>
-      ) : null}
-
-      {math.length ? (
-        <details className="scoremath" id="math">
-          <summary>Show the math</summary>
-          <p className="note">
-            Ten-year totals, {c.budget_window}. Every row uses deficit signs: negative reduces the deficit, positive adds to it.
-          </p>
-          <table className="sheet words">
-            <tbody>
-              {math.map((row) => (
-                <tr key={row.label} className={row.kind === "total" ? "mathtotal" : undefined}>
-                  <th scope="row">{row.label}</th>
-                  <td className="num">{money(row.value)}</td>
-                  <td>{row.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="note">
-            <a href="#working">The working</a>, further down, traces each step to its parameters.
-          </p>
-        </details>
-      ) : null}
-
-      <ScaleCheck
-        tenYearBillions={headline}
-        reference={scaleCheckRef}
-        target={scaleTarget}
-        quiet={quietYears(c.year_by_year)}
-        presetId={id}
-        showLink={false}
-      />
-
-      <div className="dynline">
-        <span className="q">
-          Optional scenario, with economic feedback and debt service:{" "}
-          <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
-          {dynNote ? ` · ${dynNote}` : ""}
-        </span>
-        <EstimateTag identity={dynamicIdentity} />
       </div>
 
       <nav className="actions" aria-label="Proposal">
@@ -278,13 +233,11 @@ export async function PresetBody({ id }: { id: string }) {
         <a href="#exports">Share</a>
         <a href="#cite">Cite</a>
       </nav>
-      {packageNote ? <p className="note">{packageNote}</p> : null}
       {buildRow ? null : (
         <p className="note">
           This proposal is not in Build&apos;s list, so it cannot be added to a package there.
         </p>
       )}
-      {descriptionRest ? <p className="sentence">{descriptionRest}</p> : null}
       {other ? (
         <p className="sentence">
           The {other.name} has <Link href={other.href}>a page of its own</Link>. {other.total}{" "}
@@ -292,23 +245,79 @@ export async function PresetBody({ id }: { id: string }) {
         </p>
       ) : null}
 
-      <Checked
-        id="checked"
-        cred={c.credibility}
-        point={headline}
-        window={c.budget_window}
-        measured={measured}
-        baseline={c.baseline_vintage}
-        published={published}
-      />
+      <SectionNav links={jumps} />
 
-      <nav aria-label="On this page" className="jumpnav">
-        {jumps.map((link) => (
-          <a key={link.href} href={link.href}>
-            {link.label}
-          </a>
-        ))}
-      </nav>
+      {why && pubScore ? (
+        <WhyDiffer d={why} producer={pubScore.source}>
+          {c.credibility ? (
+            <CheckNotes id="checked" cred={c.credibility} published={about.published} build={packageNote} />
+          ) : null}
+        </WhyDiffer>
+      ) : (
+        <>
+          <Checked
+            id="checked"
+            heading="The check"
+            cred={c.credibility}
+            point={headline}
+            window={c.budget_window}
+            measured={measured}
+            baseline={c.baseline_vintage}
+            published={published}
+            estimate={about.published}
+          />
+          {packageNote ? <p className="note">{packageNote}</p> : null}
+        </>
+      )}
+      {why && workedHref(id) ? (
+        <p className="note workedlink">
+          <Link href={workedHref(id)!}>Work through this comparison step by step</Link>, with a prediction to make
+          first, text to quote and a brief for reporters.
+        </p>
+      ) : null}
+
+      <div className="scorecontext">
+        <ScaleCheck
+          tenYearBillions={headline}
+          reference={scaleCheckRef}
+          target={scaleTarget}
+          quiet={quietYears(c.year_by_year)}
+          presetId={id}
+          showLink={false}
+        />
+
+        <div className="dynline">
+          <span className="q">
+            Optional scenario, with economic feedback and debt service:{" "}
+            <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
+            {dynNote ? ` · ${dynNote}` : ""}
+          </span>
+          <EstimateTag identity={dynamicIdentity} />
+        </div>
+
+        {math.length ? (
+          <details className="scoremath" id="math">
+            <summary>Show the math</summary>
+            <p className="note">
+              Ten-year totals, {c.budget_window}. Every row uses deficit signs: negative reduces the deficit, positive adds to it.
+            </p>
+            <table className="sheet words">
+              <tbody>
+                {math.map((row) => (
+                  <tr key={row.label} className={row.kind === "total" ? "mathtotal" : undefined}>
+                    <th scope="row">{row.label}</th>
+                    <td className="num">{money(row.value)}</td>
+                    <td>{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="note">
+              <a href="#working">The working</a>, further down, traces each step to its parameters.
+            </p>
+          </details>
+        ) : null}
+      </div>
 
       <section className="chart" id="year-by-year">
         <div className="head">

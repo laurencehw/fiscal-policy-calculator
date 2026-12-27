@@ -94,6 +94,7 @@ GENERATIONAL_BY_MODULE: dict[str, str] = {
     "corporate": "mixed",      # capital stock -> future wages
     "international": "mixed",
     "bonus_depreciation": "mixed",
+    "buyback_tax": "mixed",
     "climate": "future",
     "trade": "current",
     "enforcement": "current",
@@ -113,6 +114,7 @@ def _module_of(preset: dict[str, Any]) -> str:
         "tcja",
         "corporate",
         "bonus_depreciation",
+        "buyback_tax",
         "international",
         "credit",
         "estate",
@@ -133,7 +135,7 @@ def _module_of(preset: dict[str, Any]) -> str:
 def derive_base(preset: dict[str, Any]) -> str:
     """Which tax/spending base the policy moves."""
     module = _module_of(preset)
-    if module in {"corporate", "international", "bonus_depreciation"}:
+    if module in {"corporate", "international", "bonus_depreciation", "buyback_tax"}:
         return "corporate"
     if module == "amt":
         return "corporate" if preset.get("amt_type") == "repeal_corporate" else "individual"

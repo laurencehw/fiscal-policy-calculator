@@ -2,10 +2,23 @@
 // task 04): the page's figure, the calculator on the published estimate's
 // terms, and the published figure, with each step's change and where it comes
 // from (modeling, values and judgment, or data).
+import type { ReactNode } from "react";
 import { money } from "@/lib/format";
 import { SOURCES, changeText, disagreementLead, type Disagreement } from "@/lib/disagreement";
 
-export function WhyDiffer({ id, d, producer }: { id?: string; d: Disagreement; producer: string }) {
+export function WhyDiffer({
+  id,
+  d,
+  producer,
+  children,
+}: {
+  id?: string;
+  d: Disagreement;
+  producer: string;
+  /** What else the page says about the check, under the table. */
+  children?: ReactNode;
+}) {
+  const used = new Set(d.steps.flatMap((s) => s.sources));
   return (
     <section className="whydiffer" id={id ?? "why-differ"} aria-labelledby="why-differ-head">
       <h2 id="why-differ-head">Why the estimates differ</h2>
@@ -27,26 +40,31 @@ export function WhyDiffer({ id, d, producer }: { id?: string; d: Disagreement; p
                 <small>{s.why}</small>
               </th>
               <td className={`fig ${s.value > 0 ? "adds" : s.value < 0 ? "reduces" : ""}`}>{money(s.value)}</td>
-              <td className="fig">{changeText(s)}</td>
+              <td className="fig" data-label={s.change === null ? undefined : "Change"}>
+                {changeText(s)}
+              </td>
               <td>
-                {s.sources.map((x) => (
-                  <span key={x} className="sourcetag" data-source={x}>
-                    {SOURCES[x].label}
-                  </span>
-                ))}
+                <span className="sourcetags">
+                  {s.sources.map((x) => (
+                    <span key={x} className="sourcetag" data-source={x}>
+                      {SOURCES[x].label}
+                    </span>
+                  ))}
+                </span>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       <dl className="sourcekey">
-        {(Object.keys(SOURCES) as (keyof typeof SOURCES)[]).map((k) => (
+        {(Object.keys(SOURCES) as (keyof typeof SOURCES)[]).filter((k) => used.has(k)).map((k) => (
           <div key={k}>
             <dt>{SOURCES[k].label}</dt>
             <dd>{SOURCES[k].definition}</dd>
           </div>
         ))}
       </dl>
+      {children}
     </section>
   );
 }

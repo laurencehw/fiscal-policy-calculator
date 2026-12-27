@@ -67,6 +67,7 @@ PENDING_PRESET_FILES = {
     "ss-cap-90pct",
     "ss-cap-eliminate",
     "step-up-basis-eliminate",
+    "stock-buyback-tax-4pct",
     "tariff-steel-aluminum-25pct",
     "tcja-extension-no-salt-cap",
 }
@@ -208,6 +209,7 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         "ss-cap-90pct": "ss_cap_90_pct",
         "ss-cap-eliminate": "ss_eliminate_cap",
         "step-up-basis-eliminate": "gains_at_death_no_exemption",
+        "stock-buyback-tax-4pct": "jct2024_buyback_tax_4pct",
         "tariff-steel-aluminum-25pct": "steel_tariff_25",
         "tcja-extension-no-salt-cap": "tcja_no_salt_cap",
         "tcja-full-extension": "tcja_full_extension",

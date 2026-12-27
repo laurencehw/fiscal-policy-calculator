@@ -126,6 +126,7 @@ def _outlays_by_year(policy: Any, rows: list[Any]) -> dict[int, float]:
 def _module_for_policy(policy: Any) -> str:
     """Map a policy object to its parameter-registry module id, or ``'other'``."""
     try:
+        from fiscal_model.buyback_tax import BuybackTaxPolicy
         from fiscal_model.corporate import CorporateTaxPolicy
         from fiscal_model.policies_core import (
             CapitalGainsPolicy,
@@ -141,6 +142,8 @@ def _module_for_policy(policy: Any) -> str:
             return "corporate"
         if isinstance(policy, TariffPolicy):
             return "tariffs"
+        if isinstance(policy, BuybackTaxPolicy):
+            return "buyback_tax"
         if (
             type(policy) in (TaxPolicy, IncomeSurtaxPolicy)
             and getattr(policy, "policy_type", None) == PolicyType.INCOME_TAX
@@ -163,6 +166,23 @@ def _tariff_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any]
         "kind": "tariff",
         "lost_to_response": switching,
         "lost_in_other_taxes": other_taxes,
+    }
+
+
+def _buyback_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The offset of a buyback tax in its three parts, when they add up to the exported one."""
+    parts = [policy.in_year(row["year"]) for row in years]
+    fewer = sum(part.lost_to_fewer_buybacks for part in parts)
+    other_taxes = sum(part.lost_in_other_taxes for part in parts)
+    dividends = sum(part.from_dividends for part in parts)
+    offset = sum(row["behavioral_offset"] for row in years)
+    if abs(fewer + other_taxes - dividends - offset) > IDENTITY_TOLERANCE:
+        return None
+    return {
+        "kind": "buybacks",
+        "lost_to_fewer_buybacks": fewer,
+        "lost_in_other_taxes": other_taxes,
+        "from_dividends": dividends,
     }
 
 
@@ -236,14 +256,17 @@ def _behavior_block(
     """The behavioral offset taken apart, when the parts reproduce the exported one.
 
     For a change in ordinary rates that is the elasticity and its weight, for a surtax
-    what gains and other income each lose, and for a tariff the two things that shrink
-    what it brings in. Any other policy has none.
+    what gains and other income each lose, and for a tariff or a tax on buybacks the things
+    that change what it brings in. Any other policy has none.
     """
     if not years:
         return None
     try:
-        if _module_for_policy(policy) == "tariffs":
+        module = _module_for_policy(policy)
+        if module == "tariffs":
             return _tariff_behavior(policy, years)
+        if module == "buyback_tax":
+            return _buyback_behavior(policy, years)
 
         from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
         from fiscal_model.policies_core import PolicyType, TaxPolicy
@@ -417,6 +440,15 @@ def _parameters_for_policy(
                 if not in_force:
                     ids.append("tariff_response_first_year")
                 ids.extend(["tariff_offset_2025", "tariff_offset_2035"])
+        elif module == "buyback_tax":
+            ids.extend(
+                [
+                    "buyback_fewer_per_point",
+                    "buyback_more_dividends_per_point",
+                    "buyback_dividends_per_dollar",
+                    "buyback_dividend_tax_gap",
+                ]
+            )
     except Exception:
         ids = []
 

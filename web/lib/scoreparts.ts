@@ -430,6 +430,7 @@ export type JumpLink = { label: string; href: string };
 
 /** In-page links for a preset page, omitting sections not rendered on that preset. */
 export function jumpLinks({
+  check = null,
   countries = false,
   parts = false,
   working,
@@ -437,6 +438,8 @@ export function jumpLinks({
   views,
   limitations,
 }: {
+  /** Which of the two sections on the published estimate the page has. */
+  check?: "differ" | "checked" | null;
   countries?: boolean;
   parts?: boolean;
   working: boolean;
@@ -444,7 +447,10 @@ export function jumpLinks({
   views: boolean;
   limitations: boolean;
 }): JumpLink[] {
-  const links: JumpLink[] = [{ label: "Year by year", href: "#year-by-year" }];
+  const links: JumpLink[] = [];
+  if (check === "differ") links.push({ label: "Why they differ", href: "#why-differ" });
+  if (check === "checked") links.push({ label: "The check", href: "#checked" });
+  links.push({ label: "Year by year", href: "#year-by-year" });
   if (countries) links.push({ label: "By country", href: "#by-country" });
   if (parts) links.push({ label: "Part by part", href: "#parts" });
   if (working) links.push({ label: "Working", href: "#working" });

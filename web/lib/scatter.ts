@@ -7,7 +7,8 @@ import type { OutOfSampleRow } from "./types";
 
 export type ScatterFrame = { width: number; height: number; left: number; right: number; top: number; bottom: number };
 
-export const FRAME: ScatterFrame = { width: 560, height: 440, left: 64, right: 16, top: 12, bottom: 44 };
+/** The margins hold the words at the size they need on a phone, where the whole drawing shrinks to 350 pixels. */
+export const FRAME: ScatterFrame = { width: 560, height: 460, left: 67, right: 23, top: 36, bottom: 57 };
 
 /** Tax classes are circles in the six series colours; the two spending classes are squares. */
 export const CLASS_STYLE: Record<string, { color: string; shape: "circle" | "square"; hollow?: boolean }> = {

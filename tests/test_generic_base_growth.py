@@ -20,6 +20,7 @@ from fiscal_model.baseline import (
     CBOBaseline,
 )
 from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.receipts_timing import RATES
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.formatting import format_money
 

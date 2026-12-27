@@ -723,6 +723,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "KeepYourPayPolicy": "Standard Deduction",
     "CorporateTaxPolicy": "Corporate",
     "BonusDepreciationPolicy": "Depreciation",
+    "BuybackTaxPolicy": "Stock Buybacks",
     "TCJAExtensionPolicy": "TCJA",
     "TaxCreditPolicy": "Credits",
     "MonthlyChildCreditPolicy": "Credits",

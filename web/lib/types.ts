@@ -85,7 +85,13 @@ export type ScoreResult = {
   error_message: string | null;
 };
 
-export type DerivationModule = "individual_income" | "capital_gains" | "corporate" | "tariffs" | "other";
+export type DerivationModule =
+  | "individual_income"
+  | "capital_gains"
+  | "corporate"
+  | "buyback_tax"
+  | "tariffs"
+  | "other";
 
 export type DerivationTotals = {
   static_revenue: number;
@@ -113,7 +119,14 @@ export type DerivationBehavior =
   /** The two parts of a tariff's behavioral offset. They add up to it, with its sign. */
   | { kind: "tariff"; lost_to_response: number; lost_in_other_taxes: number }
   /** The same for a surtax: what capital gains and what other income each lose. */
-  | { kind: "surtax"; lost_on_gains: number; lost_on_other_income: number };
+  | { kind: "surtax"; lost_on_gains: number; lost_on_other_income: number }
+  /** A tax on stock buybacks: two parts take something off, and the third gives some back. */
+  | {
+      kind: "buybacks";
+      lost_to_fewer_buybacks: number;
+      lost_in_other_taxes: number;
+      from_dividends: number;
+    };
 
 /** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
 export type Derivation = {
@@ -726,6 +739,7 @@ export type ParameterModule =
   | "receipts_timing"
   | "capital_gains"
   | "corporate"
+  | "buyback_tax"
   | "tariffs"
   | "demand_feedback"
   | "supply_feedback";

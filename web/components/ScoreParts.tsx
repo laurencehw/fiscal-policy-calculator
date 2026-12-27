@@ -16,6 +16,46 @@ import {
 } from "@/lib/scoreparts";
 import type { Credibility, ScoreResult } from "@/lib/types";
 
+/**
+ * What a check says besides its gap: the published estimate in its own words, whether the calculator was tuned
+ * to it, the nearest figures where the policy has no score of its own, and the error range or why there is none.
+ */
+export function CheckNotes({
+  cred,
+  published = "",
+  build = "",
+  id,
+}: {
+  cred: Credibility;
+  published?: string;
+  /** Which of the two figures Build's sum of list prices uses, where they differ. */
+  build?: string;
+  id?: string;
+}) {
+  const lead = [published, checkedExtraNote(cred)].filter(Boolean).join(" ");
+  return (
+    <div className="checknotes" id={id}>
+      {lead ? <p>{lead}</p> : null}
+      <CheckRange cred={cred} />
+      {build ? <p>{build}</p> : null}
+    </div>
+  );
+}
+
+function CheckRange({ cred }: { cred: Credibility }) {
+  const band = bandLine(cred);
+  if (band?.kind === "range") return <p>{band.text}</p>;
+  if (band?.kind === "withheld") {
+    return (
+      <p>
+        {band.text} <Link href={band.href}>{band.linkText}</Link>.
+      </p>
+    );
+  }
+  // Either sentence above already says what the caption would.
+  return cred.caption ? <p>{cred.caption}</p> : null;
+}
+
 export function Checked({
   cred,
   point,
@@ -23,6 +63,8 @@ export function Checked({
   measured,
   baseline,
   published,
+  estimate = "",
+  heading,
   id,
 }: {
   cred: Credibility | null;
@@ -33,15 +75,18 @@ export function Checked({
   /** The CBO projection the score is made on, "February 2026". */
   baseline?: string | null;
   published?: EstimateIdentity | null;
+  /** The proposal's own sentence on its published estimate, where the page has one. */
+  estimate?: string;
+  /** Set where the check is a section of its page. Without it, it is a box beside a result. */
+  heading?: string;
   id?: string;
 }) {
   if (!cred) return null;
   const extra = checkedExtraNote(cred);
-  const band = bandLine(cred);
   const closest = closestFigures(cred);
   return (
-    <section className="checked" id={id} aria-label="Checked against">
-      <span className="tag">Checked against</span>
+    <section className={heading ? "checked sectioned" : "checked"} id={id} aria-label={heading ?? "Checked against"}>
+      {heading ? <h2>{heading}</h2> : <span className="tag">Checked against</span>}
       {published ? <EstimateTag identity={published} /> : null}
       <p>
         {checkedSentence(cred, point, window, measured, baseline)}
@@ -59,14 +104,8 @@ export function Checked({
           </ul>
         </div>
       ) : null}
-      {band?.kind === "range" ? <p>{band.text}</p> : null}
-      {band?.kind === "withheld" ? (
-        <p>
-          {band.text} <Link href={band.href}>{band.linkText}</Link>.
-        </p>
-      ) : null}
-      {/* Either sentence above already says what the caption would. */}
-      {band === null && cred.caption ? <p>{cred.caption}</p> : null}
+      {estimate ? <p>{estimate}</p> : null}
+      <CheckRange cred={cred} />
     </section>
   );
 }
@@ -113,7 +152,7 @@ function YearRowsGrid({ rows }: { rows: YearRow[] }) {
             <th scope="col">Fiscal year</th>
             {single ? null : (
               <>
-                <th scope="col">Revenue, static</th>
+                <th scope="col">Static</th>
                 <th scope="col">Behavioral response</th>
               </>
             )}
@@ -123,11 +162,11 @@ function YearRowsGrid({ rows }: { rows: YearRow[] }) {
               </th>
             ) : null}
             <th scope="col" className={single || spending ? undefined : "groupstart"}>
-              Deficit, conventional
+              Conventional
             </th>
-            <th scope="col">Revenue feedback, deficit</th>
+            <th scope="col">Revenue feedback</th>
             <th scope="col">Debt service</th>
-            <th scope="col">Deficit, dynamic</th>
+            <th scope="col">Dynamic</th>
           </tr>
         </thead>
         <tbody>

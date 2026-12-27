@@ -1,4 +1,24 @@
-// Vertical axes that reach zero, with labels that print each tick exactly.
+// Vertical axes that reach zero, with labels that print each tick exactly, and the look of every axis's text.
+
+/** The text on a chart's axes: the site's label font, at one size on every chart. */
+export const AXIS_TEXT = { fill: "var(--muted)", fontSize: 13, fontFamily: "var(--label)" };
+
+/** The room to the right of a line that ends in a labeled year. Half of that label stands beyond the last point. */
+export const LAST_YEAR = 18;
+
+/**
+ * How the names under a chart's bars are set. They stay level while each fits in the space of its own bar, on more
+ * than one line if the name has spaces. Where a word is too wide for that, on a phone or with many groups, all of
+ * them are turned, and the axis is as tall as the longest needs.
+ */
+export function nameAxis(names: string[], barSpace: number): { turned: boolean; height: number } {
+  const wide = 7.4; // the average width of a character of AXIS_TEXT, in pixels
+  const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length)) * wide;
+  if (longest(names.flatMap((name) => name.split(" "))) + 6 <= barSpace) {
+    return { turned: false, height: names.some((name) => name.length * wide + 6 > barSpace) ? 40 : 26 };
+  }
+  return { turned: true, height: Math.ceil(longest(names) * Math.SQRT1_2) + 16 };
+}
 
 /** Round tick marks for an axis that runs from zero (or below it) to the data's far end. */
 export function zeroAxis(values: number[], target = 4): { ticks: number[] } {

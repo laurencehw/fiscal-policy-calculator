@@ -147,6 +147,7 @@ fiscal_model/
 ├── standard_deduction.py  # A larger standard deduction and other rates, on the same returns
 ├── keep_your_pay.py      # The Keep Your Pay Act, which adds up four parts
 ├── bonus_depreciation.py  # The write-off of new equipment, from what businesses buy
+├── buyback_tax.py         # The tax on stock buybacks, from CBO's projection of its receipts
 ├── credits_current_law.py  # Credits for families against today's, family by family
 ├── monthly_child_credit.py  # A child credit paid by the month, in place of today's
 ├── cbo_population.py     # CBO's number of children by age and year

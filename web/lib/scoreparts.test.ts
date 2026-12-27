@@ -431,14 +431,25 @@ test("jumpLinks lists rendered sections in reading order and omits absent ones",
       { label: "Cite", href: "#cite" },
     ],
   );
+  // The published estimate comes first: why the two differ where that is worked out, and otherwise the check.
+  const first = (check: "differ" | "checked" | null) =>
+    jumpLinks({ check, working: true, otherEstimates: false, views: true, limitations: true })[0];
+  assert.deepEqual(first("differ"), { label: "Why they differ", href: "#why-differ" });
+  assert.deepEqual(first("checked"), { label: "The check", href: "#checked" });
+  assert.deepEqual(first(null), { label: "Year by year", href: "#year-by-year" });
 });
 
 test("preset page renders sections in reading order", () => {
   const pagePath = path.join(fileURLToPath(new URL("..", import.meta.url)), "app", "explore", "[id]", "PresetBody.tsx");
   const source = readFileSync(pagePath, "utf8");
+  // The figures, what to do with them and the links to the sections come before any of the sections.
   const markers = [
+    'className="headline three"',
+    'className="actions"',
+    "<SectionNav",
+    "<WhyDiffer",
     "<Checked",
-    'className="jumpnav"',
+    "<ScaleCheck",
     "Year by year",
     "<Working",
     "<HouseStrip",

@@ -102,6 +102,7 @@ def test_runners_cover_the_expected_families():
         "Surtaxes",
         "Tax Limits",
         "Standard Deduction",
+        "Stock Buybacks",
     }
 
 
@@ -767,7 +768,11 @@ def test_confirmed_line_items_agree_with_their_source(scorecard):
 
 #: Rows that have had the printed figure as their target since they were added, although
 #: the document covers something else too. No older figure was moved for them.
-ADDED_ON_THE_PRINTED_FIGURE = {"tariffs_in_force", "jct2021_bbba_high_income_surcharge"}
+ADDED_ON_THE_PRINTED_FIGURE = {
+    "jct2021_bbba_high_income_surcharge",
+    "jct2024_buyback_tax_4pct",
+    "tariffs_in_force",
+}
 
 
 def test_target_values_were_not_moved_to_match_a_transcription(scorecard):

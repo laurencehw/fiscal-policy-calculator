@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { UnitSwitch } from "@/components/UnitSwitch";
 import {
   closedYearProjectionNote,
   presetPickerGroups,
@@ -331,22 +332,10 @@ export function BudgetPageClient({
               {headingSuffix}
             </span>
           </div>
-          <div className="seg" role="group" aria-label="Units">
-            <button
-              type="button"
-              aria-pressed={sankeyUnit === "pct_gdp"}
-              onClick={() => selectUnit("pct_gdp", "sankey", sankeyUnit)}
-            >
-              Percent of GDP
-            </button>
-            <button
-              type="button"
-              aria-pressed={sankeyUnit === "dollars"}
-              onClick={() => selectUnit("dollars", "sankey", sankeyUnit)}
-            >
-              Dollars
-            </button>
-          </div>
+          <UnitSwitch
+            share={sankeyUnit === "pct_gdp"}
+            onChange={(share) => selectUnit(share ? "pct_gdp" : "dollars", "sankey", sankeyUnit)}
+          />
         </div>
 
         <div className="budget-controls">
@@ -358,7 +347,8 @@ export function BudgetPageClient({
               disabled={activeYear <= data.first_year}
               aria-label="Previous fiscal year"
             >
-              Previous
+              <span className="word">Previous</span>
+              <span className="arrow">&larr;</span>
             </button>
             <div className="budget-sliderwrap">
               <label htmlFor="budget-year-slider" className="sr-only">
@@ -373,9 +363,13 @@ export function BudgetPageClient({
                 value={activeYear}
                 onChange={(event) => selectYear(Number(event.target.value))}
               />
-              <div className="budget-ticks" aria-hidden="true">
+              <div
+                className="budget-ticks"
+                style={{ ["--start" as string]: (data.first_projected_year - data.first_year) / (data.last_year - data.first_year) }}
+                aria-hidden="true"
+              >
                 <span>FY{data.first_year}</span>
-                <span>FY{data.first_projected_year} projection starts</span>
+                <span className="projstart">FY{data.first_projected_year} projection starts</span>
                 <span>FY{data.last_year}</span>
               </div>
             </div>
@@ -386,7 +380,8 @@ export function BudgetPageClient({
               disabled={activeYear >= data.last_year}
               aria-label="Next fiscal year"
             >
-              Next
+              <span className="word">Next</span>
+              <span className="arrow">&rarr;</span>
             </button>
           </div>
           {activeActual || data.trust_funds ? (
@@ -623,22 +618,11 @@ export function BudgetPageClient({
             <h2 id="budget-waterfall-heading">Ten years of debt</h2>
             <span className="budget-status projected">CBO projection</span>
           </div>
-          <div className="seg" role="group" aria-label="Debt waterfall units">
-            <button
-              type="button"
-              aria-pressed={waterfallUnit === "pct_gdp"}
-              onClick={() => selectUnit("pct_gdp", "debt", waterfallUnit)}
-            >
-              Percent of GDP
-            </button>
-            <button
-              type="button"
-              aria-pressed={waterfallUnit === "dollars"}
-              onClick={() => selectUnit("dollars", "debt", waterfallUnit)}
-            >
-              Dollars
-            </button>
-          </div>
+          <UnitSwitch
+            label="Debt waterfall units"
+            share={waterfallUnit === "pct_gdp"}
+            onChange={(share) => selectUnit(share ? "pct_gdp" : "dollars", "debt", waterfallUnit)}
+          />
         </div>
 
         <p className="sentence">
@@ -713,22 +697,11 @@ export function BudgetPageClient({
             <h2 id="budget-ribbons-heading">The budget over time</h2>
             <span className="budget-status">Per year</span>
           </div>
-          <div className="seg" role="group" aria-label="Budget over time units">
-            <button
-              type="button"
-              aria-pressed={ribbonsUnit === "pct_gdp"}
-              onClick={() => selectUnit("pct_gdp", "over-time", ribbonsUnit)}
-            >
-              Percent of GDP
-            </button>
-            <button
-              type="button"
-              aria-pressed={ribbonsUnit === "dollars"}
-              onClick={() => selectUnit("dollars", "over-time", ribbonsUnit)}
-            >
-              Dollars
-            </button>
-          </div>
+          <UnitSwitch
+            label="Budget over time units"
+            share={ribbonsUnit === "pct_gdp"}
+            onChange={(share) => selectUnit(share ? "pct_gdp" : "dollars", "over-time", ribbonsUnit)}
+          />
         </div>
 
         <p className="sentence">

@@ -48,6 +48,15 @@ overrides:
       part of this change falls on owners of other businesses. No published
       table that splits the two together by income was found.
 
+  # The owners of listed companies pay this tax. Part of the corporate income tax
+  # falls on wages, so the corporate family does not cover it.
+  stock-buyback-tax-4pct:
+    progressivity: not_modeled
+    note: >-
+      The corporate family is the split of the corporate income tax, part of
+      which falls on wages. This tax falls on shareholders. No published table
+      that splits it by income was found.
+
   # Drug pricing mostly raises money by cutting outlays, so there is no
   # household tax base to distribute. progressivity.py flags the family
   # `outlay_side` with is_household_tax=False for exactly this reason. The

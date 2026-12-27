@@ -24,6 +24,7 @@ MODULE_ORDER: tuple[str, ...] = (
     "receipts_timing",
     "capital_gains",
     "corporate",
+    "buyback_tax",
     "tariffs",
     "demand_feedback",
     "supply_feedback",
@@ -139,6 +140,15 @@ def _read_corp_same_fy_share() -> float:
     return float(corporate.ESTIMATED_PAYMENT_SAME_FY_SHARE)
 
 
+def _read_buyback_constant(name: str) -> Callable[[], float]:
+    def read() -> float:
+        from fiscal_model import buyback_tax
+
+        return float(getattr(buyback_tax, name))
+
+    return read
+
+
 def _read_tariff_constant(name: str) -> Callable[[], float]:
     def read() -> float:
         from fiscal_model import tariff_model
@@ -250,6 +260,10 @@ def _fmt_crowding_out(value: float | None) -> str:
 
 def _fmt_cents_per_dollar(value: float | None) -> str:
     return f"{round(_require_number(value) * 100)} cents per dollar"
+
+
+def _fmt_tenths_of_a_cent(value: float | None) -> str:
+    return f"{100 * _require_number(value):.1f} cents per dollar"
 
 
 def _fmt_corporate_base(value: float | None) -> str:
@@ -590,6 +604,72 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         in_methods_table=False,
         reader=_read_corp_same_fy_share,
         formatter=_fmt_pct(0),
+    ),
+    # The tax on stock buybacks
+    ParameterSpec(
+        id="buyback_fewer_per_point",
+        name="Fall in buybacks for each point of tax",
+        module="buyback_tax",
+        unit="rate",
+        provenance="literature",
+        source="Bargeron, Bonaime, Guo, Moore, Obernberger & Zhou (2024), SSRN 4981522",
+        notes=(
+            "The study finds 5% to 10% fewer buybacks after the first point of tax. This is the "
+            "middle. Giving every further point the same effect is an assumption."
+        ),
+        source_file="fiscal_model/buyback_tax.py",
+        source_symbol="FEWER_BUYBACKS_PER_POINT",
+        in_methods_table=False,
+        reader=_read_buyback_constant("FEWER_BUYBACKS_PER_POINT"),
+        formatter=_fmt_pct(1),
+    ),
+    ParameterSpec(
+        id="buyback_more_dividends_per_point",
+        name="Rise in dividends for each point of tax",
+        module="buyback_tax",
+        unit="rate",
+        provenance="literature",
+        source="Tax Policy Center, Matheson & Brosy (December 2021)",
+        notes="Their estimate for the first point, given to every further point.",
+        source_file="fiscal_model/buyback_tax.py",
+        source_symbol="MORE_DIVIDENDS_PER_POINT",
+        in_methods_table=False,
+        reader=_read_buyback_constant("MORE_DIVIDENDS_PER_POINT"),
+        formatter=_fmt_pct(1),
+    ),
+    ParameterSpec(
+        id="buyback_dividends_per_dollar",
+        name="Dividends for each dollar of taxed buybacks",
+        module="buyback_tax",
+        unit="ratio",
+        provenance="literature",
+        source="S&P Dow Jones Indices, release of December 18, 2025",
+        notes=(
+            "The S&P 500 companies over the twelve months to September 2025. Their tax came to "
+            "0.40% of operating earnings, which gives the buybacks that the 1% was paid on."
+        ),
+        source_file="fiscal_model/buyback_tax.py",
+        source_symbol="DIVIDENDS_PER_TAXED_DOLLAR",
+        in_methods_table=False,
+        reader=_read_buyback_constant("DIVIDENDS_PER_TAXED_DOLLAR"),
+        formatter=_fmt_fixed(2),
+    ),
+    ParameterSpec(
+        id="buyback_dividend_tax_gap",
+        name="Income tax on dividends, above that on buybacks",
+        module="buyback_tax",
+        unit="rate",
+        provenance="literature",
+        source="Tax Policy Center, Brosy & Rosenthal (March 2024), table 3",
+        notes=(
+            "Averaged over everyone who holds U.S. stock. Foreign holders and accounts that pay "
+            "no tax own most of it."
+        ),
+        source_file="fiscal_model/buyback_tax.py",
+        source_symbol="TAX_GAP_PER_DOLLAR",
+        in_methods_table=False,
+        reader=_read_buyback_constant("TAX_GAP_PER_DOLLAR"),
+        formatter=_fmt_tenths_of_a_cent,
     ),
     # Tariffs
     ParameterSpec(

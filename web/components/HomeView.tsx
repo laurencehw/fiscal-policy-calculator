@@ -59,7 +59,7 @@ export function HomeView({ pair }: { pair: [string, string] }) {
           </div>
           <HomeSwap first={pair[0]} second={pair[1]} options={swapOptions} />
         </div>
-        <Compare cards={compareCards(pair)} buildHref={buildPackageHref(pair)} />
+        <Compare cards={compareCards(pair)} buildHref={buildPackageHref(pair)} removable={false} />
         <p className="trust">
           {trust.text} <Link href="/audit">See every check</Link> ·{" "}
           <Link href="/data">Frozen data and API</Link>
