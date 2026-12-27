@@ -1,4 +1,8 @@
-"""The corporate capital channel in the dynamic view.
+"""The capital channel in the dynamic view.
+
+Two kinds of policy have it: a change in the corporate rate, which falls on all capital of
+corporations, and a change in how fast equipment is deducted, which falls on the property that
+qualifies (:func:`own_stock_path`, at the end).
 
 Lane SUPPLY (``planning/lanes/SUPPLY_corporate_capital_channel.md``). For a
 ``CorporateTaxPolicy`` with a statutory rate change, the change in output that
@@ -26,12 +30,18 @@ Then ``dln c = (rho / c) x dEMTR / (1 - EMTR_c)``, the long-run output effect is
 Solow rate ``lambda = (1 - alpha)(g + delta)``.
 
 Nothing here reads a scorecard target.
+
+Bonus depreciation (``planning/lanes/REVIEW_congress_bonus_depreciation.md``, section 14) changes
+the cost of some capital only. Its policy says how much of that capital there is, how fast it wears
+out and how much dearer it gets (:class:`OwnCapital`), and the capital follows the same rule as a
+stock of its own. With all capital in that one stock the two calculations are the same.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import lru_cache
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -42,6 +52,17 @@ _EMTR_VARIABLES = (
     "tp_emtr_capital_housing",
     "tp_emtr_capital_overall",
 )
+
+
+class OwnCapital(NamedTuple):
+    """A part of the capital stock whose cost a policy changes and the rest's it does not."""
+
+    #: The stock as a share of GDP.
+    stock: float
+    #: The share that wears out in a year.
+    wear: float
+    #: Change in the logarithm of the yearly cost of using it, for each year of the window.
+    cost: np.ndarray
 
 
 def _capital_calibration() -> tuple[float, float, float]:
@@ -124,6 +145,11 @@ def applies_to(policy: Any) -> bool:
     return isinstance(policy, CorporateTaxPolicy) and float(policy.rate_change or 0.0) != 0.0
 
 
+def has_channel(policy: Any) -> bool:
+    """Whether the policy changes the cost of capital in a way the module prices."""
+    return applies_to(policy) or hasattr(policy, "capital_it_changes")
+
+
 def corporate_supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
     """Output change as a fraction of GDP, by year of ``baseline``.
 
@@ -165,7 +191,47 @@ def corporate_supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
     return path
 
 
-def supply_feedback_caption(macro_result: Any) -> str | None:
+def required_return() -> float:
+    """What capital has to earn in a year before tax and after wear, ``alpha / (K/Y) - delta``."""
+    alpha, delta, ky = _capital_calibration()
+    return alpha / ky - delta
+
+
+def own_stock_path(capital: Sequence[OwnCapital], growth: float) -> np.ndarray:
+    """Output change as a fraction of GDP when a policy changes the cost of ``capital`` alone.
+
+    In a year each stock closes ``growth + wear`` of the distance between itself and output less the
+    change in its own cost. All other capital, what the calibration leaves after ``capital``, only
+    follows output.
+    """
+    alpha, delta, ky = _capital_calibration()
+    income = np.array([part.stock * (required_return() + part.wear) for part in capital])
+    own = np.zeros(len(capital))
+    other_stock = ky - sum(part.stock for part in capital)
+    other_income = alpha - float(income.sum())
+    other_wear = (delta * ky - sum(part.stock * part.wear for part in capital)) / other_stock if other_stock > 0 else 0.0
+    other = output = 0.0
+    path = np.zeros(len(capital[0].cost))
+    for t in range(len(path)):
+        own = own + np.array([(growth + part.wear) * (output - part.cost[t] - k) for part, k in zip(capital, own, strict=True)])
+        other += (growth + other_wear) * (output - other)
+        output = float(income @ own) + other_income * other
+        path[t] = output
+    return path
+
+
+def supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
+    """Output change as a fraction of GDP, by year of ``baseline``, or ``None`` without a channel."""
+    if applies_to(policy):
+        return corporate_supply_path(policy, baseline)
+    if not hasattr(policy, "capital_it_changes"):
+        return None
+    real_gdp = np.asarray(baseline.real_gdp, dtype=float)
+    growth = float(np.mean(real_gdp[1:] / real_gdp[:-1] - 1.0))
+    return own_stock_path(policy.capital_it_changes([int(year) for year in baseline.years]), growth)
+
+
+def supply_feedback_caption(macro_result: Any, policy: Any) -> str | None:
     """Decision 6 caption for a dynamic view that carries the supply channel.
 
     The feedback without the channel is computed from the same run (total minus
@@ -180,10 +246,20 @@ def supply_feedback_caption(macro_result: Any) -> str | None:
     total = float(np.sum(macro_result.revenue_feedback_billions))
     supply_total = float(np.sum(supply))
     demand_only = total - supply_total
+    if applies_to(policy):
+        channel = (
+            "Changed 2026-11-25: the dynamic view now includes a supply-side channel "
+            "for corporate statutory rate changes, the change in the C-corporation "
+            "capital stock, built from CBO's own effective marginal tax rates."
+        )
+    else:
+        channel = (
+            "This dynamic view includes a supply-side channel: the change in the stock "
+            "of property that qualifies for the write-off, because deducting it later "
+            "or sooner changes what it costs to use."
+        )
     return (
-        "Changed 2026-11-25: the dynamic view now includes a supply-side channel "
-        "for corporate statutory rate changes, the change in the C-corporation "
-        "capital stock, built from CBO's own effective marginal tax rates. It "
+        f"{channel} It "
         f"adds {format_money(supply_total, decimals=1, thousands=False)} of revenue "
         "feedback; on demand alone the feedback would be "
         f"{format_money(demand_only, decimals=1, thousands=False)}, against "

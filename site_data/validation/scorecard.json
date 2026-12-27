@@ -1,11 +1,11 @@
 {
-  "total_entries": 129,
+  "total_entries": 130,
   "within_5pct": 35,
   "within_10pct": 57,
   "within_15pct": 75,
   "within_20pct": 83,
-  "direction_match": 129,
-  "poor": 46,
+  "direction_match": 130,
+  "poor": 47,
   "by_tier": {
     "out_of_sample": {
       "n": 45,
@@ -20,9 +20,9 @@
       "within_15pct": 19
     },
     "reconstruction": {
-      "n": 60,
-      "mean_abs_percent_difference": 25.20499117,
-      "median_abs_percent_difference": 20.33769695,
+      "n": 61,
+      "mean_abs_percent_difference": 25.35538964,
+      "median_abs_percent_difference": 20.55309958,
       "within_15pct": 24
     },
     "retired": {
@@ -32,36 +32,36 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 84,
+  "calibrated_entries": 85,
   "generic_entries": 45,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 35,
-    "Poor": 46,
+    "Poor": 47,
     "Acceptable": 26,
     "Good": 22
   },
   "provenance_breakdown": {
-    "line_item": 113,
+    "line_item": 114,
     "line_item_differs": 9,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 69,
+    "line_item": 70,
     "line_item_differs": 8,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 76,
+  "calibrated_published_entries": 77,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 121,
+  "published_entries": 122,
   "unpublished_entries": 8,
   "model_estimate_entries": 2,
-  "transcribed_entries": 79,
+  "transcribed_entries": 80,
   "line_item_differs_entries": 9,
   "revised_target_entries": 32,
   "retired_target_entries": 2,
@@ -238,14 +238,14 @@
       }
     },
     "PL119_21": {
-      "n": 8,
-      "mean_abs_percent_difference": 13.6173621,
+      "n": 9,
+      "mean_abs_percent_difference": 15.92424383,
       "within_15pct": 6,
       "ratings": {
         "Excellent": 2,
         "Acceptable": 2,
         "Good": 2,
-        "Poor": 2
+        "Poor": 3
       }
     },
     "Generic": {
@@ -4103,6 +4103,51 @@
       "holdout_status": "calibration_reference"
     },
     {
+      "category": "PL119_21",
+      "policy_id": "pl119_21_full_expensing",
+      "policy_name": "P.L. 119-21: Full expensing for certain business property",
+      "official_10yr_billions": 362.65,
+      "official_source": "Joint Committee on Taxation",
+      "benchmark_kind": "Sourced line item (JCX-35-25)",
+      "benchmark_date": "2025-07",
+      "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
+      "model_10yr_billions": 487.3265232,
+      "difference_billions": 124.6765232,
+      "percent_difference": 34.37929772,
+      "abs_percent_difference": 34.37929772,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "What a dollar of deductions saves in tax comes from JCT's lists of tax expenditures. Between the list of December 2024 and that of December 2025, on the old law and on the new one, the line for this write-off rises by $292.4 billion over 2026 to 2028. JCT's estimate of the provision for those three years is $187.8 billion. A calculation tied to the lists comes out near the lists. JCT says that the two are different measures, and no document was found that explains a difference of this size.",
+        "Total investment stays as CBO projects it, which is JCT's rule for its estimates too."
+      ],
+      "notes": "The whole price written off at once for property acquired after January 19, 2025, against the 2017 law's schedule of 40% in 2025, 20% in 2026 and none after that.",
+      "scored_window": "FY2025-2034",
+      "scored_baseline": "January 2025",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Estimated revenue effects table (the document's single table), Ch.3: Establishing Certainty and Competitiveness for American Job Creators — Full expensing for certain business property (item A.1) (PDF p. 2)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "JCT prints -362,650M of revenue over FY2025-2034, which is $+362.650B of deficit effect in this repository's sign convention. The whole price written off at once for property acquired after January 19, 2025, against the 2017 law's schedule of 40% in 2025, 20% in 2026 and none after that. JCT's letter to Senator Warren of October 28, 2025 prints it as $362.7 billion in its table 13. In January 2025 the Budget Lab at Yale put a permanent full write-off from 2025 at $456 billion over the same years (publication 337, table 1, option 3). Scored by ``bonus_depreciation.create_enacted_full_write_off``.",
+      "scope_differs": "",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
       "category": "Generic",
       "policy_id": "biden_high_income_tax",
       "policy_name": "Treasury: Top Rate to 39.6% (on 2024 Law)",
@@ -6803,6 +6848,24 @@
         "abs_percent_difference": 48.9995652,
         "known_limitations": [
           "The calculator measures this change alone, starting from the Tax Policy Center's projection of the AMT if the whole 2017 law had ended. JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "pl119_21_full_expensing",
+      "category": "PL119_21",
+      "rating": "Poor",
+      "message": "pl119_21_full_expensing has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 34.37929772,
+        "known_limitations": [
+          "What a dollar of deductions saves in tax comes from JCT's lists of tax expenditures. Between the list of December 2024 and that of December 2025, on the old law and on the new one, the line for this write-off rises by $292.4 billion over 2026 to 2028. JCT's estimate of the provision for those three years is $187.8 billion. A calculation tied to the lists comes out near the lists. JCT says that the two are different measures, and no document was found that explains a difference of this size.",
+          "Total investment stays as CBO projects it, which is JCT's rule for its estimates too."
         ],
         "holdout_status": "calibration_reference"
       }

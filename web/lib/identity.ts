@@ -69,9 +69,12 @@ const MONTHS: Record<string, string> = {
   december: "Dec",
 };
 
+/** The policies whose view with economic feedback has a supply side (`fiscal_model/supply_channel.py`). */
+export const SUPPLY_SIDE_FOR = "corporate rates and equipment write-offs only";
+
 const KIND_WORD: Record<IdentityKind, string> = {
   model: "conventional",
-  "model-dynamic": "with demand-side feedback, supply side for corporate rates only",
+  "model-dynamic": `with demand-side feedback, supply side for ${SUPPLY_SIDE_FOR}`,
   published: "published",
   unpublished: "unpublished estimate",
   "package-sum": "added up without interactions",
@@ -242,7 +245,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       tier: "none",
       tierLabel: "not benchmarked",
       limitation:
-        "Includes demand-side feedback and interest on the debt, plus a capital-stock supply channel for corporate statutory rate changes only. Other taxes have no supply-side channel, so for capital and individual taxes this figure can move in the opposite direction from CBO and JCT dynamic estimates. This figure is not checked against a published dynamic estimate.",
+        "Includes demand-side feedback and interest on the debt, plus a capital-stock supply channel for the corporate rate and the write-off of equipment only. Other taxes have no supply-side channel, so for capital and individual taxes this figure can move in the opposite direction from CBO and JCT dynamic estimates. This figure is not checked against a published dynamic estimate.",
     };
   }
   return {

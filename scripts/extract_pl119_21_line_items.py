@@ -366,8 +366,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         mapping_status=MAPPED,
         module_path="fiscal_model.tax_expenditures.create_enacted_salt_cap()",
         note="$40,000 in 2025, rising 1 percent a year, with a phase-down above "
-             "$500,000 of income, and $10,000 from 2030. Priced as enacted by the "
-             "tax-expenditure module, against no cap at all.",
+             "$500,000 of income, and $10,000 from 2030. Priced against the law "
+             "before it: a $10,000 cap in 2025 and none after.",
     ),
     LineItem(
         provision_id="pl119_21_chapter_1_total",
@@ -449,9 +449,11 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         effective="paa 1/19/25",
         pdf_page=2,
         revenue_effect_2025_34_millions=-362_650,
-        mapping_status=OUT_OF_SCOPE,
-        note="Cost recovery. CorporateTaxPolicy models a statutory rate and a "
-             "handful of international levers; it has no depreciation schedule.",
+        mapping_status=MAPPED,
+        module_path="fiscal_model.bonus_depreciation.create_enacted_full_write_off()",
+        note="The whole price written off at once for property acquired after January 19, "
+             "2025, against the 2017 law's schedule of 40% in 2025, 20% in 2026 and none "
+             "after that.",
     ),
     LineItem(
         provision_id="pl119_21_rd_expensing",
