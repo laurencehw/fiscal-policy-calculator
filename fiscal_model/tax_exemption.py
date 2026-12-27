@@ -26,8 +26,8 @@ How it works
 6. Today's tax has the deductions of the 2025 law beside the standard one, for older people,
    tips, overtime, car loans and gifts (:mod:`fiscal_model.additional_deductions`).
 
-No response is added. The Joint Committee on Taxation puts the elasticity of taxable
-income at these incomes between 0 and 0.06 (JCX-2-17, p. 18).
+No response is added. The Joint Committee on Taxation measured an elasticity of taxable
+income of 0.00 to 0.06 where the old 15 percent bracket ended (JCX-2-17, part IV).
 
 Limits
 ------

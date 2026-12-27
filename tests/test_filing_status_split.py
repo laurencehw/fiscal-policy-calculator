@@ -271,7 +271,8 @@ def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
     """
     policy = _policy(threshold_by_filing_status={"joint": 206_700})
     result = scorer.score_policy(policy, dynamic=False)
-    annual = np.asarray(result.final_deficit_effect, dtype=float)
+    # By tax year: a fiscal year also holds part of the tax year before.
+    annual = result.tax_years.response - result.tax_years.static
     assert annual[0] != 0.0
 
     # Each year's own factor is the scorer's base-growth ratio (CBO's own
@@ -284,7 +285,9 @@ def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
             for year in result.years
         ]
     )
-    unprojected = annual / factors
+    # And what the minimum tax leaves of each year's change.
+    left = np.array([scorer.share_after_amt(policy, int(year)) for year in result.years])
+    unprojected = annual / factors / left
     assert unprojected.max() == pytest.approx(unprojected.min(), abs=1e-9)
 
 

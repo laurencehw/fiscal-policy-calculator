@@ -299,23 +299,24 @@ test("every parameter in the registry is filed under a step, so a new one cannot
   }
 });
 
-test("a surtax's response is shown in its two parts, which add up to it", () => {
+test("a surtax's response is shown in its three parts, which add up to it", () => {
   for (const id of ["millionaires-surtax-act", "millionaire-surtax-5pp", "medicare-surcharge-2pp"]) {
     const derivation = preset(id)!.derivation!;
     const behavior = derivation.behavior!;
     assert.ok(behavior.kind === "surtax", id);
-    const parts = behavior.lost_on_gains + behavior.lost_on_other_income;
+    const parts = behavior.lost_on_gains + behavior.lost_on_other_income - behavior.from_early_sales;
     assert.ok(Math.abs(parts - derivation.totals.behavioral_offset) < 0.01, id);
 
     const response = workingSteps(derivation, paramsById).find((step) => step.id === "behavior")!;
     assert.equal(response.broken_down, true);
     assert.match(response.note, /^People sell less when a sale is taxed more, which loses \$/);
-    assert.equal(response.note.match(/ \$[\d,.]+B/g)?.length, 2, response.note);
+    assert.match(response.note, /Some sell in the year before the surtax starts/);
+    assert.equal(response.note.match(/ \$[\d,.]+B/g)?.length, 3, response.note);
     assert.ok(response.parameterIds.includes("eti") && response.parameterIds.includes("cg_elasticity_persistent"));
   }
 });
 
-test("a cut in a surtax brings money back in both parts", () => {
+test("a cut in a surtax brings money back on gains and on other income, and people wait for it", () => {
   const derivation = preset("millionaire-surtax-5pp")!.derivation!;
   const behavior = derivation.behavior!;
   assert.ok(behavior.kind === "surtax");
@@ -330,10 +331,12 @@ test("a cut in a surtax brings money back in both parts", () => {
       kind: "surtax",
       lost_on_gains: -behavior.lost_on_gains,
       lost_on_other_income: -behavior.lost_on_other_income,
+      from_early_sales: -behavior.from_early_sales,
     },
   };
   const note = workingSteps(cut, paramsById).find((step) => step.id === "behavior")!.note;
   assert.match(note, /^People sell more when a sale is taxed less, which brings back \$[\d,.]+B\. /);
+  assert.match(note, /Some wait for the lower rate, and the tax they don't pay in the year before costs \$[\d,.]+B\.$/);
   assert.doesNotMatch(note, /[-+]\$/);
 });
 

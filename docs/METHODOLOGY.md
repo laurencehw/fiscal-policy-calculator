@@ -683,10 +683,17 @@ only where the base's tax year is known: a caller who supplies
 `baseline_realizations_billions` supplies an aggregate whose vintage this class
 has no field for, so that base is used exactly as given.
 
-**What the rate channel does not do.** There is no receipts lag — the enactment
-year is scored at full strength against a fiscal year scorekeepers book at a
-fraction of one, which is most of what is left on `cbo_opt47_ltcg_qdiv_2pp`. And
-5.80% is a net-worth CAGR carried forward, not a realizations projection: CBO's
+**Sales made a year early.** Before a higher rate people sell sooner, and the
+first-year part of the response takes those sales out of the year the change starts.
+They are made in the year before and pay today's rate there. With a lower rate people
+wait, and the year before loses that tax. It is worked out from the same elasticities
+as the first-year part, and it arrives like any other tax on gains, 45% in its own
+fiscal year and 55% in the next
+([lane record](../planning/lanes/REVIEW_income_tax_timing.md), section 7). For a change
+that starts in January of the first scored year, only the 55% falls in the ten years.
+
+**What the rate channel does not do.** 5.80% is a net-worth CAGR carried forward,
+not a realizations projection: CBO's
 own baseline returns realizations toward a historical share of GDP, and tax year
 2023 is a trough ($1,283.6B in 2022, $943.4B in 2023, $1,368.1B in 2024). The
 level anchor is probably low and the growth possibly high, in opposite
@@ -706,10 +713,11 @@ of ordinary income
   are shared by the AGI of each status in it. All the gains of the people above the
   threshold count, because each of their sales is taxed at the higher rate. On the
   Millionaires Surtax Act this part takes $885.0B of the $2,062.0B that the tax would
-  raise before anybody responds.
-- **Other income** responds with the elasticity of 0.25, and each dollar that is no longer
-  reported loses today's rate `τ` plus the surtax `s`. For a small change this is the
-  formula of [ETI](#elasticity-of-taxable-income-eti). It takes another $427.2B:
+  raise on the incomes of 2027 to 2035 before anybody responds.
+- **Other income** responds with the elasticity of 0.25 where people are in the top bracket
+  for ordinary income, and of 0.03 below it. Each dollar that is no longer reported loses
+  today's rate `τ` plus the surtax `s`. For a small change this is the formula of
+  [ETI](#elasticity-of-taxable-income-eti). It takes another $427.2B:
 
 ```
 lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0.25)
@@ -718,23 +726,26 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
 - **Steps.** Where a surtax has several thresholds, people above the highest one respond to
   the whole added rate, and not to each step by itself.
 - **The first year.** `first_tax_year` is the first year of the tax where that comes after
-  the first year of the ten that are scored. Sales that people bring forward to beat the tax
-  are then missing in its first year.
+  the first year of the ten that are scored. Sales that people make early to beat the tax
+  are missing in that year and pay today's rate in the year before. On the Millionaires
+  Surtax Act, which starts in 2027, that brings $52.6B at today's rates in fiscal 2026 and
+  2027.
+- **When the money arrives.** The tax on gains and on other income arrives
+  [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
+  outside the ten years.
 
-**How far from the published figures.** All five option checks on surtaxes come out under
-their figure, by 1.9% to 44.6% and by 18.2% on average. The largest gap is the surcharge the
-House passed in 2021, of 5% above $10 million and 8% above $25 million, where the two
-responses take 76% of what the calculator says the tax would raise before them. The Joint
-Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion for a
-surtax of 10 points above $1 million, and the calculator has $781.6B for the same design.
-With the response of gains in the Budget Lab's
+**How far from the published figures.** The five option checks on surtaxes are 11.6% off on
+average. One is 1.9% over its figure, and the other four are under theirs, by 0.6% to 40.9%.
+The largest gap is the surcharge the House passed in 2021, of 5% above $10 million and 8%
+above $25 million, where the two responses take 73% of what the calculator says the tax would
+raise before them. The Joint Committee does not print its own response. The Budget Lab at Yale
+has $1.5 trillion for a surtax of 10 points above $1 million, and the calculator has $788.3B
+for the same design. With the response of gains in the Budget Lab's
 [public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)
-in place of its own, and none of other income, the calculator gives $1,450B.
+in place of its own, and none of other income, the calculator gives $1,404B.
 
 **What is left out.** Estates and trusts, which these surtaxes also reach. The deduction for
-interest on money borrowed to invest. The tax on sales brought forward, which would be paid
-in the year before the surtax starts. And the timing of payments: a whole year's tax is
-counted in the fiscal year of the same number.
+interest on money borrowed to invest.
 
 ### A Limit on the Tax People Owe
 
@@ -767,10 +778,10 @@ the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
 - **Other credits** take the same share of the tax that is left as they do today. A part of
   them is paid out when the tax falls. The IRS's Table 3.3 gives that part for each income
   class.
-- **No response is added.** The Joint Committee puts the elasticity of taxable income at
-  these incomes between 0 and 0.06
+- **No response is added.** The Joint Committee measured an elasticity of taxable income of
+  0.00 to 0.06 where the old 15% bracket ended
   ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
-  p. 18).
+  part IV).
 
 **Checks.** Today's tax before credits comes within 0.7% of CBO's projection in every year.
 The child credit of 2026 comes to $123.0B, of which $24.5B is paid as a refund. The Joint
@@ -779,8 +790,9 @@ Committee has $127.6B and $46.6B for fiscal 2026
 The survey counts too few children in families with one parent and a low income. With half as
 many children again on those returns, the limit costs $0.8B a year less.
 
-**The score.** The limit costs $1,469.6B over FY2026–2035. In 2026 it lowers the tax of 66.8
-million returns. Tax Foundation has
+**The score.** The limit costs $1,418.3B over FY2026–2035. In 2026 it lowers the tax of 66.8
+million returns. Over calendar years 2026 to 2035 it costs $1,469.6B, and that is the figure
+to set beside Tax Foundation's, which has whole calendar years. Tax Foundation has
 [$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
 and Penn Wharton
 [$1,366.5B](https://budgetmodel.wharton.upenn.edu/p/2026-03-16-working-americans-tax-cut-act-revenue-and-distributional-effects/).
@@ -789,15 +801,14 @@ credits that are paid out and four of the five deductions. The correction was pl
 writing before it was made, and it takes the score further from Tax Foundation's, from 3.7%
 under it to 6.0%.
 
-**The bill's surtax** raises $771.1B here, $1,476.7B by Tax Foundation's estimate and
+**The bill's surtax** raises $781.3B here, $1,476.7B by Tax Foundation's estimate and
 $1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
-the section above. So the whole bill adds $698.5B to the deficit by these scores and $86.4B
+the section above. So the whole bill adds $637.0B to the deficit by these scores and $86.4B
 by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
 
 **What is left out.** Returns with less than $15,000 of income in 2023, which owe almost
-nothing. Income earned abroad that is not taxed, which the bill counts. And the timing of
-payments, as for surtaxes. A family's whole income stands in for its earnings in the refund
-of the child credit.
+nothing. Income earned abroad that is not taxed, which the bill counts. A family's whole
+income stands in for its earnings in the refund of the child credit.
 
 ### A Larger Standard Deduction
 
@@ -830,8 +841,11 @@ and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
   worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in 2026
   against $664 today, from age 19 and with no upper age limit.
 - **The response.** People respond to the higher rates as on the pages about tax rates, which
-  takes back 24.3% of what they raise. No response to the larger deduction is added. The Joint
-  Committee puts the elasticity of taxable income at the incomes it reaches between 0 and 0.06.
+  takes back 18.5% of what they raise. No response to the larger deduction is added. The Joint
+  Committee measured an elasticity of taxable income of 0.00 to 0.06 at incomes it reaches.
+- **When the money arrives.** Of a year's deduction 70% counts in the same fiscal year, of the
+  monthly child credit nine months, and of the credit for workers without children a tenth
+  ([shares](#when-the-money-arrives)).
 
 **Checks.** Today's tax before credits is between 0.8% under and 0.2% over CBO's projection
 in every year. The same code gives $1,153.7B for the larger deduction in the 2025 law, over tax
@@ -841,16 +855,20 @@ had allowed 15%. Two things explain it. The committee's amounts fit an order in 
 relief from the alternative minimum tax comes before the deduction, which would give
 $1,327.0B. And if nobody lost any other credit, the result would be $1,434.0B.
 
-**The score.** The bill costs $6,118.3B over FY2026–2035: $5,707.9B for the deduction, $1,381.9B
-for the child credit and $86.6B for workers without children, less $1,058.1B from the higher
+**The score.** The bill costs $5,869.5B over FY2026–2035: $5,505.9B for the deduction, $1,382.1B
+for the child credit and $78.6B for workers without children, less $1,097.1B from the higher
 rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
 has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
 about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
-$4,985.0B. The calculator's score was written down before any of the three was opened, and it
-has not changed since. It is 8.9% under Tax Foundation's, mostly because of the child credit,
-where Tax Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 2.9%
-under Tax Foundation's and the higher rates 1.1% under. Most of the distance to Penn Wharton is
-timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
+$4,985.0B. The calculator's first score, $6,118.3B, was written down before any of the three was
+opened. It moved with the change in [when the money arrives](#when-the-money-arrives) and in how
+much people below the top bracket respond.
+
+Tax Foundation's estimate has whole calendar years. Over calendar years 2026 to 2035 it costs
+$6,038.1B here. That is 10.0% under Tax Foundation's, mostly because of the child credit, where Tax
+Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 2.9% under Tax
+Foundation's, and the higher rates raise 6.4% more. More than half of the distance to Penn Wharton
+is timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
 timing the calculator's three tax cuts come to $6,461.1B, and Penn Wharton has $6,430.8B.
 
 **The table of who pays** adds up the survey's families, before people respond. The survey does
@@ -859,8 +877,7 @@ rates take is scaled to the amount from the returns, in each of the 15 income cl
 
 **What is left out.** Returns with less than $15,000 of income in 2023, and estates and trusts,
 which also pay the two highest rates. The bill's payments to Puerto Rico and the other
-territories, and its choice of an earlier year's income for the two credits. And the timing of
-payments, as for surtaxes.
+territories, and its choice of an earlier year's income for the two credits.
 
 ### Step-Up Basis at Death
 

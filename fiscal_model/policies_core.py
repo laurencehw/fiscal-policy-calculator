@@ -985,6 +985,17 @@ class TaxPolicy(Policy):
             TimedPart(RATES, static - on_gains, surtax.other_income),
         )
 
+    def tax_on_early_sales(self, static_effect: float, use_real_data: bool = True) -> float:
+        """The tax on gains that people sell in the year before the change. $ billions.
+
+        ``static_effect`` is the one of the change's first year. Only a surtax has such
+        sales here, on the gains inside it. A change in the rates on gains has its own
+        answer (:meth:`CapitalGainsPolicy.tax_on_early_sales`), and any other change none.
+        """
+        _ = use_real_data
+        surtax = self.surtax_response(static_effect, self.first_taxed_year())
+        return 0.0 if surtax is None else surtax.tax_on_early_sales
+
     def _surtax_steps(
         self, scored_year: int | None, threshold_deflator: float
     ) -> list[tuple[dict[str, float], float]]:
@@ -1569,7 +1580,9 @@ class CapitalGainsPolicy(TaxPolicy):
     The transitory elasticity is a *retiming* response, so it applies in the
     enactment year only, and only to the share of the base that has a timing
     margin: realized long-term gains, not qualified dividends or capital gain
-    distributions, which a taxpayer cannot choose when to receive.
+    distributions, which a taxpayer cannot choose when to receive. The sales that
+    leave the first year are made in the year before, and pay the old rate there
+    (:meth:`tax_on_early_sales`).
 
     **The base is a dated flow and is projected across the window.**  SOI
     reports realizations for a tax year; a ten-year score prices ten later
@@ -2083,6 +2096,25 @@ class CapitalGainsPolicy(TaxPolicy):
             delta_static += (tau1 - tau0) * r0
             delta_total += tau1 * r1 - tau0 * r0
         return (delta_static - delta_total) * max(0.0, float(phase))
+
+    def tax_on_early_sales(self, static_effect: float = 0.0, use_real_data: bool = True) -> float:
+        """The tax on sales that people move to the year before the change, at today's rates.
+
+        The transitory part of the response moves sales between the two years around the
+        start. Before a higher rate people sell a year early, and before a lower one they
+        wait. :meth:`estimate_behavioral_offset` counts the first year without the sales that
+        moved, or with them. This is their tax in the year before: positive before a higher
+        rate and negative before a lower one.
+        """
+        _ = static_effect
+        moved = sum(
+            bracket.effective_rate
+            * bracket.realizations_billions
+            * (self._realizations_ratio(bracket, 1) - self._realizations_ratio(bracket, 0))
+            for bracket in self.get_brackets(use_real_data=use_real_data)
+        )
+        growth = self.realizations_projection_factor(int(self.start_year))
+        return moved * growth * self.get_phase_in_factor(int(self.start_year))
 
     def death_response_coefficient(self) -> float:
         """``b`` for the response of gains at death to a change in their rate.

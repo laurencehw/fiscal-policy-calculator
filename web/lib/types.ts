@@ -118,8 +118,13 @@ export type DerivationBehavior =
     }
   /** The two parts of a tariff's behavioral offset. They add up to it, with its sign. */
   | { kind: "tariff"; lost_to_response: number; lost_in_other_taxes: number }
-  /** The same for a surtax: what capital gains and what other income each lose. */
-  | { kind: "surtax"; lost_on_gains: number; lost_on_other_income: number }
+  /** A surtax: gains and other income each lose something, and sales in the year before give some back. */
+  | {
+      kind: "surtax";
+      lost_on_gains: number;
+      lost_on_other_income: number;
+      from_early_sales: number;
+    }
   /** A tax on stock buybacks: two parts take something off, and the third gives some back. */
   | {
       kind: "buybacks";

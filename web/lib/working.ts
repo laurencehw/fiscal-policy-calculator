@@ -75,13 +75,19 @@ function tariffBehaviorNote(ends: boolean, switching: number, otherTaxes: number
   return `${lead} Buyers who switch away from the taxed goods account for ${unsignedMoney(switching)} of the difference, and lower income and payroll taxes for ${unsignedMoney(otherTaxes)}.`;
 }
 
-/** What capital gains and what other income each lose to a surtax, in dollars. */
-function surtaxBehaviorNote(cuts: boolean, onGains: number, onOtherIncome: number): string {
+/** What gains and other income each lose to a surtax, and what sales in the year before give back. */
+function surtaxBehaviorNote(
+  cuts: boolean,
+  onGains: number,
+  onOtherIncome: number,
+  earlySales: number,
+): string {
   const gains = unsignedMoney(onGains);
   const other = unsignedMoney(onOtherIncome);
+  const early = unsignedMoney(earlySales);
   return cuts
-    ? `People sell more when a sale is taxed less, which brings back ${gains}. They also report more of other income, which brings back ${other}.`
-    : `People sell less when a sale is taxed more, which loses ${gains}. They also report less of other income, which loses ${other}.`;
+    ? `People sell more when a sale is taxed less, which brings back ${gains}. They also report more of other income, which brings back ${other}. Some wait for the lower rate, and the tax they don't pay in the year before costs ${early}.`
+    : `People sell less when a sale is taxed more, which loses ${gains}. They also report less of other income, which loses ${other}. Some sell in the year before the surtax starts, and the tax they pay then brings ${early} back.`;
 }
 
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
@@ -162,7 +168,12 @@ function partsNote({ behavior, totals }: Derivation): string | null {
     );
   }
   if (behavior?.kind === "surtax") {
-    return surtaxBehaviorNote(cuts, behavior.lost_on_gains, behavior.lost_on_other_income);
+    return surtaxBehaviorNote(
+      cuts,
+      behavior.lost_on_gains,
+      behavior.lost_on_other_income,
+      behavior.from_early_sales,
+    );
   }
   return null;
 }

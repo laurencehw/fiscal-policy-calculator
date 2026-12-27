@@ -1039,7 +1039,8 @@ def surtax_caption(policy: Any, result: Any) -> str:
     before = float(np.sum(result.static_revenue_effect))
     if before == 0.0 or result.tax_years is None:
         return ""
-    gains = abs(float(result.tax_years.fiscal_years(is_on_gains)[1].sum()))
+    early = result.tax_years.tax_on_early_sales()
+    gains = abs(float(result.tax_years.fiscal_years(is_on_gains)[1].sum()) + early)
     other = abs(float(result.tax_years.fiscal_years(lambda part: not is_on_gains(part))[1].sum()))
     verb = "raises" if before > 0 else "costs"
     couples = (policy.threshold_by_filing_status or {}).get("joint")
@@ -1050,7 +1051,8 @@ def surtax_caption(policy: Any, result: Any) -> str:
         f"realized capital gains and qualified dividends included. Before anyone "
         f"responds it {verb} {format_money(abs(before), escape=True)}. Gains and "
         f"dividends take {format_money(gains, escape=True)} off that, because people "
-        f"sell less when a sale is taxed more, as on the capital gains presets. Other "
+        f"sell less when a sale is taxed more, as on the capital gains presets. Sales that "
+        f"move to the year before the start give {format_money(abs(early), escape=True)} back. Other "
         f"income takes {format_money(other, escape=True)} off, with an elasticity of "
         f"taxable income of {policy.taxable_income_elasticity:.2f} for people in the top "
         f"bracket and {BELOW_THE_TOP:.0%} of it for everybody else."

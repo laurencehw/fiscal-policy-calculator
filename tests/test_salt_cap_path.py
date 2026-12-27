@@ -213,13 +213,13 @@ def test_the_app_default_is_current_law():
 
 
 def _by_year(policy) -> dict[int, float]:
-    """The change in the deficit the engine books in each year."""
+    """The change in the deficit of each tax year, before its money is put in fiscal years."""
     scorer = FiscalPolicyScorer(start_year=2026, use_real_data=False)
     result = scorer.score_policy(policy, dynamic=False)
     assert not any(result.behavioral_offset)
     return {
-        int(year): float(effect)
-        for year, effect in zip(result.years, result.final_deficit_effect, strict=True)
+        int(year): -float(owed)
+        for year, owed in zip(result.years, result.tax_years.static, strict=True)
     }
 
 
@@ -235,7 +235,7 @@ def _by_year(policy) -> dict[int, float]:
         (create_enacted_salt_cap, SaltCapBaseline.LAPSED_CAP, SaltCapBaseline.CURRENT_LAW),
     ],
 )
-def test_each_year_books_its_own_two_costs(factory, before, after):
+def test_each_year_has_its_own_two_costs(factory, before, after):
     """No year is another year grown at a rate, and nothing is added for a response."""
     for year, effect in _by_year(factory()).items():
         old = deduction_in(year, salt_cap_in_year(before, year)).cost
@@ -273,6 +273,19 @@ def test_the_cost_of_ending_the_cap_jumps_when_the_raised_cap_ends():
     assert all(1.03 < rate < 1.07 for rate in growth.values()), growth
 
 
+def test_the_money_of_a_tax_year_arrives_in_two_fiscal_years():
+    """60% in its own fiscal year, as the Joint Committee had it for the 2017 law's changes
+    to itemized deductions, and the rest in the next."""
+    result = FiscalPolicyScorer(start_year=2026, use_real_data=False).score_policy(
+        create_repeal_salt_cap(), dynamic=False
+    )
+    owed = -result.tax_years.static
+    assert result.final_deficit_effect[0] == pytest.approx(0.6 * owed[0])
+    assert list(result.final_deficit_effect[1:]) == pytest.approx(
+        list(0.6 * owed[1:] + 0.4 * owed[:-1])
+    )
+
+
 def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
     """JCX-35-25 line 20 raises $946B over 2025 to 2034, a year before the site's window.
 
@@ -289,7 +302,7 @@ def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
     assert int(scored.years[0]) == 2025
     assert scored.final_deficit_effect[0] > 0.0
     assert all(effect < 0.0 for effect in scored.final_deficit_effect[1:])
-    assert scored.total_10_year_cost == pytest.approx(-957.3, abs=0.1)
+    assert scored.total_10_year_cost == pytest.approx(-895.2, abs=0.1)
 
 
 #: Published yearly amounts, 2025 to 2034, in billions of dollars. Penn Wharton,
@@ -320,29 +333,31 @@ def _beside_published(policy_id: str) -> tuple[list[float], tuple[float, ...], s
 def test_penn_whartons_row_quotes_its_first_year_and_the_nine_after():
     ours, theirs, text = _beside_published("repeal_salt_cap")
     assert f"Penn Wharton has ${theirs[0]}B and the calculator ${ours[0]:.0f}B" in text
-    assert "within 2% of each other in every year" in text
-    assert max(abs(a / b - 1) for a, b in zip(ours[1:], theirs[1:], strict=True)) < 0.02
+    assert "the calculator is 2% to 4% under Penn Wharton in every year" in text
+    under = [1 - a / b for a, b in zip(ours[1:], theirs[1:], strict=True)]
+    assert (round(min(under), 2), round(max(under), 2)) == (0.02, 0.04)
 
 
 def test_cbos_row_quotes_its_first_two_years_and_the_eight_after():
     ours, theirs, text = _beside_published("eliminate_salt")
     assert f"CBO has ${-sum(theirs[:2]):.0f}B and the calculator ${-sum(ours[:2]):.0f}B" in text
-    assert f"total is {sum(ours[2:]) / sum(theirs[2:]) - 1:.0%} above CBO's" in text
+    assert "From 2027 on the two totals are within 1% of each other" in text
+    assert abs(sum(ours[2:]) / sum(theirs[2:]) - 1) < 0.01
 
 
 def test_the_joint_committees_row_quotes_2025_and_the_eight_years_from_2027():
     ours, theirs, text = _beside_published("pl119_21_salt_cap_40k")
-    assert f"in fiscal 2025, ${ours[0]:.1f}B" in text
+    assert f"${ours[0]:.1f}B of that loss in fiscal 2025" in text
     assert f"has ${theirs[0]:.1f}B in 2025" in text
-    assert "totals are within 1% of each other" in text
-    assert abs(sum(ours[2:]) / sum(theirs[2:]) - 1) < 0.01
+    under = 1 - sum(ours[2:]) / sum(theirs[2:])
+    assert f"calculator's total is {under:.0%} under the Joint Committee's" in text
 
 
 def test_todays_row_quotes_how_close_the_other_two_are():
     rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
     text = " ".join(rows["salt_cap_repeal_current_law"].known_limitations)
-    assert "within 4% of two other published estimates" in text
+    assert "within 6% of two other published estimates" in text
     for policy_id in ("pl119_21_salt_cap_40k", "repeal_salt_cap"):
-        assert abs(rows[policy_id].percent_difference) < 4.0
+        assert abs(rows[policy_id].percent_difference) < 6.0
     # Tax Foundation, 'One Big Beautiful Bill Act Tax Policies' (September 2025), Table 1.
     assert f"{1 - 816.5 / 946.209:.0%} below the Joint Committee's" in text

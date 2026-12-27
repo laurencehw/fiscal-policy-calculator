@@ -2191,8 +2191,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "By year, FY2022-2031, in millions: 40,035, -18,667, 22,215, 23,436, "
             "24,332, 24,223, 25,465, 27,540, 28,779, 30,413. The first two years are "
-            "sales brought forward into 2021, before the tax would have started, which "
-            "the calculator does not count."
+            "sales brought forward into 2021, before the tax would have started. The "
+            "calculator has them too, but far fewer."
         ),
     ),
     # ------------------------------------------------------------------

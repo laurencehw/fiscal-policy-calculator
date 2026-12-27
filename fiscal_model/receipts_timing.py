@@ -154,6 +154,29 @@ def into_fiscal_years(
     return fiscal[0, :-1], fiscal[1, :-1]
 
 
+class EarlySales(NamedTuple):
+    """Sales that people make in the year before the tax on gains changes, instead of the year after.
+
+    Before a higher rate they sell early, and the first-year part of the response of gains
+    takes those sales out of the first year. Here is the tax on them, at the old rate and in
+    the year before. Before a lower rate they wait, and that year loses the tax.
+    """
+
+    #: The scored year in which the change starts, counted from 0. It can be the first one, and
+    #: then the sales are made before the window.
+    start: int
+    #: What the year before gains, $ billions. Negative before a lower rate.
+    tax: float
+
+    def by_fiscal_year(self, years: int) -> np.ndarray:
+        """What it adds to the receipts of each scored fiscal year."""
+        money = np.zeros(years)
+        if self.start > 0:
+            money[self.start - 1] = GAINS.share * self.tax
+        money[self.start] = (1.0 - GAINS.share) * self.tax
+        return money
+
+
 class TaxYears(NamedTuple):
     """A score by tax year, before its money is counted in the fiscal years it arrives in."""
 
@@ -164,13 +187,28 @@ class TaxYears(NamedTuple):
     parts: list[tuple[TimedPart, ...]]
     #: The change was law in the year before the window too.
     in_force_before: bool
+    #: The tax on sales made a year early, which is in none of the parts.
+    early_sales: EarlySales | None = None
 
     def fiscal_years(
         self, wanted: Callable[[TimedPart], bool] = lambda part: True
     ) -> tuple[np.ndarray, np.ndarray]:
-        """``(static effect, response)`` by fiscal year, of the ``wanted`` parts."""
+        """``(static effect, response)`` by fiscal year, of the ``wanted`` parts.
+
+        The tax on early sales is part of the response on gains, and makes it smaller.
+        """
         kept = [[part for part in of_year if wanted(part)] for of_year in self.parts]
-        return into_fiscal_years(kept, in_force_before=self.in_force_before)
+        static, response = into_fiscal_years(kept, in_force_before=self.in_force_before)
+        early = self.early_sales
+        if early is not None and wanted(TimedPart(GAINS, 0.0, -early.tax)):
+            response = response - early.by_fiscal_year(len(response))
+        return static, response
+
+    def tax_on_early_sales(self) -> float:
+        """The tax on early sales that arrives in the scored fiscal years. $ billions."""
+        if self.early_sales is None:
+            return 0.0
+        return float(self.early_sales.by_fiscal_year(len(self.parts)).sum())
 
     def scaled(self, factors: np.ndarray) -> TaxYears:
         """The same change with every tax year multiplied by its own factor."""
@@ -181,8 +219,14 @@ class TaxYears(NamedTuple):
             )
             for of_year, factor in zip(self.parts, factors, strict=True)
         ]
+        early = self.early_sales
+        if early is not None:
+            early = early._replace(tax=early.tax * float(factors[early.start]))
         return self._replace(
-            static=self.static * factors, response=self.response * factors, parts=parts
+            static=self.static * factors,
+            response=self.response * factors,
+            parts=parts,
+            early_sales=early,
         )
 
 
@@ -206,6 +250,7 @@ __all__ = [
     "RATES",
     "REFUNDED_CREDIT",
     "Arrival",
+    "EarlySales",
     "TaxYears",
     "TimedPart",
     "into_fiscal_years",

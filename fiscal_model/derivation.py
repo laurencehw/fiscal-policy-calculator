@@ -237,15 +237,25 @@ def _tax_year_steps(run: _Run | None, years: list[dict[str, Any]]) -> dict[str, 
 
 
 def _surtax_behavior(run: _Run | None, years: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """A surtax's offset on gains and on other income, when they add up to the exported one."""
+    """The three parts of a surtax's offset, when they add up to the exported one.
+
+    Gains and other income each lose something, and the tax on gains that people sell in
+    the year before the surtax gives some of it back.
+    """
     if run is None or not any(run.tax_years.parts):
         return None
     _, gains = run.tax_years.fiscal_years(timing.is_on_gains)
     _, both = run.tax_years.fiscal_years()
     lost, on_gains = float(both.sum()), float(gains.sum())
+    early = run.tax_years.tax_on_early_sales()
     if abs(lost - sum(row["behavioral_offset"] for row in years)) > IDENTITY_TOLERANCE:
         return None
-    return {"kind": "surtax", "lost_on_gains": on_gains, "lost_on_other_income": lost - on_gains}
+    return {
+        "kind": "surtax",
+        "lost_on_gains": on_gains + early,
+        "lost_on_other_income": lost - on_gains,
+        "from_early_sales": early,
+    }
 
 
 def _behavior_block(

@@ -1379,10 +1379,10 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             SALT_METHOD_NOTE,
-            "Penn Wharton counts about half of a year's change in the next "
-            "fiscal year, and the calculator counts all of it at once. For 2025 "
-            "Penn Wharton has $49B and the calculator $98B. From 2026 on the two "
-            "are within 2% of each other in every year.",
+            "For 2025 Penn Wharton has $49B and the calculator $59B, because Penn "
+            "Wharton counts about half of a year's change in the next fiscal year "
+            "and the calculator 40%. From 2026 on the calculator is 2% to 4% under "
+            "Penn Wharton in every year.",
             "Both figures end a $10,000 cap that would otherwise be permanent. "
             "P.L. 119-21 has since set the cap at $40,000 for 2025, rising 1% a "
             "year through 2029, and at $10,000 from 2030. Ending that cap is the "
@@ -1412,10 +1412,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "2029 and $10,000 from 2030, so neither figure prices the change on "
             "today's law.",
             SALT_METHOD_NOTE,
-            "CBO counts part of each year's change in the next fiscal year, and "
-            "the calculator counts all of it at once. For 2025 and 2026 together "
-            "CBO has $98B and the calculator $180B. From 2027 on the calculator's "
-            "total is 2% above CBO's.",
+            "For 2025 and 2026 together CBO has $98B and the calculator $115B. "
+            "From 2027 on the two totals are within 1% of each other.",
             "Under that older law the calculator's alternative minimum tax is a "
             "fifth to two fifths below the published amounts, which makes the "
             "deduction look worth more than it was. Deductions for work expenses, "
@@ -1512,14 +1510,15 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "How much gain there is to tax is uncertain. For fiscal 2026 the "
             "Joint Committee on Taxation puts the income tax lost on gains at "
             "death at $77.6B and Treasury puts it at $40.3B. The calculator has "
-            "$38.4B. The Joint Committee estimated CBO's option.",
+            "$38.4B for deaths in 2026. The Joint Committee estimated CBO's option.",
             "People would sell more during their lives if waiting until death no "
             "longer avoided the tax. The calculator adds nothing for that.",
             "The calculator leaves out what goes to a spouse or a charity, and "
             "most gains on homes and personal belongings. CBO's page mentions no "
             "exemption.",
             "The calculator scored the same option in the blind test of 11 "
-            "December 2026, at the same -$391.6B, so this row is a repeat.",
+            "December 2026, at -$391.6B, so this row is a repeat. It is lower now "
+            "because the tax on a death arrives in the next fiscal year.",
         ],
     },
     # Lane REVIEW-older-figures: the comparison for the SALT page, whose score is
@@ -1548,7 +1547,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "who itemize may deduct only gifts above 0.5% of income, and other "
             "people may deduct up to $1,000, or $2,000 for a couple. With both, "
             "the calculator's cost would be 1% to 6% lower.",
-            "The calculator is within 4% of two other published estimates of "
+            "The calculator is within 6% of two other published estimates of "
             "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
             "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
             "and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row "
@@ -2270,7 +2269,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "respond as on its pages about capital gains, and other income as on every page "
             "that changes a rate. The Budget Lab names a weaker response of gains and none "
             "of other income. With the response from its public code in place of the "
-            "calculator's, the score is -$1,450B.",
+            "calculator's, the score is -$1,404B.",
             "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
             "not say what the tax would raise before anybody responds.",
         ],
@@ -2320,9 +2319,9 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
             "of household, for incomes up to 175% of those amounts, from 2026."
         ),
         "limitations": [
-            "Penn Wharton Budget Model has $1,366.5B for the same years. It books only "
-            "$12.8B in fiscal 2026, because most of a tax year's money arrives later, and "
-            "the calculator books a whole year. The Budget Lab at Yale has about $1.6T.",
+            "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
+            "to 2035, where the calculator's page has $1,418.3B. The Budget Lab at Yale "
+            "has about $1.6T.",
         ],
     },
 }

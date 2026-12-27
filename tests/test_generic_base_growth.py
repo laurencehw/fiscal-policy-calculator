@@ -162,9 +162,12 @@ def test_each_year_carries_its_own_factor_off_the_scored_baseline():
             for year in result.years
         ]
     )
+    # What the minimum tax leaves of each year's change. Under the law of this edition it
+    # takes back more from 2026 on.
+    left = np.array([scorer.share_after_amt(policy, int(year)) for year in result.years])
     # Dividing each tax year's factor back out leaves ten identical annuals - the
     # flat path the lane replaced, reconstructed from the run itself.
-    unprojected = (result.tax_years.response - result.tax_years.static) / factors
+    unprojected = (result.tax_years.response - result.tax_years.static) / factors / left
     assert unprojected == pytest.approx(np.full(len(unprojected), unprojected[0]))
 
 

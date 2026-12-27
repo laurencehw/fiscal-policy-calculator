@@ -251,13 +251,16 @@ def test_a_higher_threshold_never_raises_more_after_the_response(irs):
 
 
 @pytest.fixture(scope="module")
-def sweep() -> dict[int, tuple[float, float]]:
+def sweep() -> dict[int, tuple[float, float, float]]:
     with on_edition("cbo_feb_2026"):
         return _sweep()
 
 
-def _sweep() -> dict[int, tuple[float, float]]:
-    """``{threshold: (static, net)}`` in $B for 2.6 points, FY2026 to 2035."""
+def _sweep() -> dict[int, tuple[float, float, float]]:
+    """``{threshold: (static by tax year, static, net)}`` in $B for 2.6 points.
+
+    The first is for tax years 2026 to 2035, the others for fiscal years 2026 to 2035.
+    """
     logging.disable(logging.WARNING)
     try:
         scorer = FiscalPolicyScorer(start_year=2026)
@@ -275,6 +278,7 @@ def _sweep() -> dict[int, tuple[float, float]]:
             )
             result = scorer.score_policy(policy, dynamic=False)
             out[threshold] = (
+                float(np.sum(result.tax_years.static)),
                 float(np.sum(result.static_revenue_effect)),
                 -float(result.total_10_year_cost),
             )
@@ -284,24 +288,26 @@ def _sweep() -> dict[int, tuple[float, float]]:
 
 
 def test_the_engine_itself_falls_as_the_threshold_rises(sweep):
-    static = [sweep[key][0] for key in sorted(sweep)]
-    net = [sweep[key][1] for key in sorted(sweep)]
+    static = [sweep[key][1] for key in sorted(sweep)]
+    net = [sweep[key][2] for key in sorted(sweep)]
     assert static == sorted(static, reverse=True)
     assert net == sorted(net, reverse=True)
 
 
 def test_the_sweep_lands_on_the_registered_figures(sweep):
-    """Section 5.2 of the lane document, written before the code."""
+    """The amounts by tax year are those of section 5.2 of the lane document, written
+    before its code. The other two came with ``REVIEW_income_tax_timing.md``: what
+    arrives in the ten fiscal years, before and after the response."""
     registered = {
-        250: (769.2, 583.1),
-        300: (671.3, 508.2),
-        350: (601.8, 455.8),
-        400: (550.4, 418.1),
-        450: (511.3, 389.6),
-        500: (480.8, 367.3),
-        700: (377.0, 289.8),
-        900: (320.5, 247.7),
-        1000: (301.6, 233.4),
+        250: (769.2, 741.8, 631.7),
+        300: (671.3, 647.4, 542.5),
+        350: (601.8, 580.4, 479.3),
+        400: (550.4, 530.8, 432.8),
+        450: (511.3, 493.1, 397.6),
+        500: (480.8, 463.7, 369.2),
+        700: (377.0, 363.6, 279.5),
+        900: (320.5, 309.1, 239.1),
+        1000: (301.6, 290.9, 225.1),
     }
     for threshold, expected in registered.items():
         assert sweep[threshold] == pytest.approx(expected, abs=0.1), threshold
@@ -309,6 +315,6 @@ def test_the_sweep_lands_on_the_registered_figures(sweep):
 
 def test_thresholds_on_a_class_boundary_did_not_move(sweep):
     """$500,000 and $1 million are class boundaries, so there was nothing to
-    divide and the published figures for them stand."""
-    assert sweep[500] == pytest.approx((480.8, 367.3), abs=0.05)
-    assert sweep[1000] == pytest.approx((301.6, 233.4), abs=0.05)
+    divide and the amounts by tax year published for them stand."""
+    assert sweep[500][0] == pytest.approx(480.8, abs=0.05)
+    assert sweep[1000][0] == pytest.approx(301.6, abs=0.05)

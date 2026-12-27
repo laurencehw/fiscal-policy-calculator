@@ -186,9 +186,9 @@ _LIMITATIONS: dict[str, list[str]] = {
         "tax returns by income class and filing status, on the law's other changes. It adds "
         "no response by people or states, because CBO describes one and gives no size for it.",
         "In 2025 the law lowered taxes, because a $10,000 cap was still in force before it. "
-        "The calculator counts that whole loss in fiscal 2025, $34.8B. The Joint Committee "
-        "has $5.1B in 2025 and most of the rest a year later. From 2027 to 2034 the two "
-        "totals are within 1% of each other.",
+        "The calculator counts $20.9B of that loss in fiscal 2025. The Joint Committee "
+        "has $5.1B in 2025 and most of the rest a year later. From 2027 to 2034 the "
+        "calculator's total is 3% under the Joint Committee's.",
     ],
     "pl119_21_full_expensing": [
         "What a dollar of deductions saves in tax comes from JCT's lists of tax expenditures. "

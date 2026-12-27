@@ -232,7 +232,8 @@ def test_a_partial_extension_switches_whole_published_rows():
 #: without the SALT cap ``planning/lanes/REVIEW_older_figures.md`` section 3.4. The
 #: SALT cap's row has the first score in ``planning/lanes/REVIEW_salt_method.md``, and
 #: the write-off's the one in ``planning/lanes/REVIEW_congress_bonus_depreciation.md``
-#: section 12.
+#: section 12. The AMT's and the SALT cap's money has counted when it arrives since
+#: ``planning/lanes/REVIEW_income_tax_timing.md``. It was 695.0 and -957.3 by tax year.
 PREDICTED_ROWS = {
     "tcja_full_extension": (3416.0, 3423.0, False),
     "tcja_no_salt_cap": (5119.3, 5100.0, False),
@@ -243,8 +244,8 @@ PREDICTED_ROWS = {
     "pl119_21_child_tax_credit": (733.8, 816.8, False),
     "pl119_21_qbi_199a": (682.9, 736.5, False),
     "pl119_21_estate_gift_exemption": (165.0, 211.7, False),
-    "pl119_21_amt_exemption": (695.0, 1362.8, True),
-    "pl119_21_salt_cap_40k": (-957.3, -946.2, True),
+    "pl119_21_amt_exemption": (626.4, 1362.8, True),
+    "pl119_21_salt_cap_40k": (-895.2, -946.2, True),
     "pl119_21_full_expensing": (487.3, 362.65, True),
 }
 
@@ -297,8 +298,9 @@ def test_every_row_that_stopped_being_a_test_keeps_its_last_gap_on_record(rows: 
     )
     for policy_id, gap in ERROR_WHEN_LAST_TESTED.items():
         assert gap > 0 and rows[policy_id].calibrated_to_target, policy_id
-    # Their amounts did not move with the grouping, so neither did their gaps.
-    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS:
+    # Their amounts did not move with the grouping, so neither did their gaps. The cap on
+    # deductions for gifts has moved since, when its money began to count as it arrives.
+    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS - {"cap_charitable"}:
         assert rows[policy_id].abs_percent_difference == pytest.approx(
             ERROR_WHEN_LAST_TESTED[policy_id], abs=0.001
         ), policy_id

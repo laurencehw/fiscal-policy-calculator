@@ -24,15 +24,15 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$750B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.47T and a surtax of -\$771B), the Keep Your Pay Act (+\$6.12T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.87T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
-| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$705B), 2021 credit for workers without children (+\$146B) | 4 |
+| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$675B), 2021 credit for workers without children (+\$132B) | 4 |
 | Estate Tax | TCJA extension, \$3.5M exemption and 45% rate, full repeal | 3 |
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
 | ACA / Healthcare | Extend enhanced PTCs, repeal all PTCs | 2 |
-| Tax Expenditures | SALT cap, employer health limit (-\$525B), gains taxed at death (-\$368B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 9 |
+| Tax Expenditures | SALT cap, employer health limit (-\$525B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 9 |
 | IRS Enforcement | \$5B a year more for audits (-\$85B after its cost), the 2022 law's IRS money (archived) | 2 |
 | Trade / Tariffs | End the tariffs added since January 2025 (+\$1.54T), only the July 2026 ones on 60 economies, only those on metals or on cars, two more points on all imports; five older tariffs (archived) | 10 |
 | Climate / Energy | IRA clean-energy credit repeal, carbon tax (\$25 and \$50/ton), EV credit repeal, IRA credit extension | 5 |
@@ -401,8 +401,8 @@ How people respond is the least certain part of a score. Each row changes one as
 
 | Assumption | Proposal | Weaker response | Used | Stronger response |
 |---|---|---:|---:|---:|
-| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$487B | -\$418B | -\$339B |
-| Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$171B | -\$98B | -\$7B |
+| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$484B | -\$433B | -\$374B |
+| Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$166B | -\$101B | -\$20B |
 | Profit shifting: 0.4, 0.8, 1.2 | Corporate rate raised to 28% | -\$1,029B | -\$900B | -\$770B |
 
 The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The other two ranges are illustrations. [Tailor](https://fiscal.lwilsesamson.com/tailor) lets you change the first two for a proposal of your own. `tests/test_readme.py` recomputes the table.

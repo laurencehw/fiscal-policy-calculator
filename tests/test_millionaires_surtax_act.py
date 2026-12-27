@@ -25,6 +25,7 @@ from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.policies import IncomeSurtaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset, scored_on_cbo_projection
 from fiscal_model.preset_ids import LABEL_BY_PRESET_ID
+from fiscal_model.receipts_timing import GAINS, is_on_gains
 from fiscal_model.surtax import create_budget_lab_agi_surtax, create_millionaires_surtax_act
 from fiscal_model.validation import cached_default_scorecard
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
@@ -75,13 +76,17 @@ def test_the_terms_are_the_bills():
 
 
 def test_nothing_is_taxed_before_the_first_year():
+    """Only the tax on gains that people sell early arrives before 2027, at today's rates."""
     act, result = _scored(create_millionaires_surtax_act)
     assert act.first_taxed_year() == 2027
     assert not act.is_active(2026)
     assert act.is_active(2027)
     assert result.years[0] == 2026
     assert result.static_revenue_effect[0] == 0
-    assert result.behavioral_offset[0] == 0
+    assert result.tax_years.response[0] == 0
+    early = result.tax_years.early_sales
+    assert result.behavioral_offset[0] == pytest.approx(-GAINS.share * early.tax)
+    assert early.tax > 0
     assert result.static_revenue_effect[1] > 0
 
 
@@ -90,7 +95,7 @@ def test_the_first_year_of_the_tax_is_the_first_year_of_the_response():
     act, result = _scored(create_millionaires_surtax_act)
     lost = [
         act.surtax_response(float(amount), int(year)).gains / amount
-        for year, amount in zip(result.years, result.static_revenue_effect, strict=True)
+        for year, amount in zip(result.years, result.tax_years.static, strict=True)
         if amount
     ]
     assert lost[0] > 1.2 * lost[1]
@@ -127,8 +132,11 @@ def test_a_page_with_its_own_amounts_is_not():
 
 
 def test_the_score_of_the_page_and_of_the_comparison():
-    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-749.7, abs=0.05)
-    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-781.6, abs=0.05)
+    """Section 9 of ``planning/lanes/REVIEW_congress_surtax.md`` had -749.7 and -781.6. The
+    money has counted when it arrives since ``REVIEW_income_tax_timing.md``, with the tax on
+    gains that people sell a year early."""
+    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-779.0, abs=0.05)
+    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-788.3, abs=0.05)
 
 
 def test_the_comparison_runs_the_budget_labs_own_design():
@@ -147,7 +155,7 @@ def test_the_comparison_runs_the_budget_labs_own_design():
 
 
 def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
-    """With the Budget Lab's response in place of its own, the calculator gives $1.45 trillion.
+    """With the Budget Lab's response in place of its own, the calculator gives $1.40 trillion.
 
     The analysis names an elasticity of 0.62 for capital gains and none for other income.
     The Budget Lab's public code has a module for it, ``src/behavior/kg/62.R`` in its
@@ -161,17 +169,15 @@ def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
 
     monkeypatch.setattr(surtax._GainsUnderSurtax, "_realizations_ratio", kept)
     monkeypatch.setattr(surtax._GainsUnderSurtax, "stock_ratio", lambda self, *_, **__: 1.0)
-    policy, result = _scored.__wrapped__(create_budget_lab_agi_surtax)
-    raised = sum(
-        float(amount) - policy.surtax_response(float(amount), int(year)).gains
-        for year, amount in zip(result.years, result.static_revenue_effect, strict=True)
-    )
-    assert raised == pytest.approx(1_450, abs=0.5)
+    _, result = _scored.__wrapped__(create_budget_lab_agi_surtax)
+    _, lost_on_gains = result.tax_years.fiscal_years(is_on_gains)
+    raised = float(result.static_revenue_effect.sum() - lost_on_gains.sum())
+    assert raised == pytest.approx(1_404, abs=0.5)
 
     said = next(text for text in PUBLIC_LIMITATIONS[PRESET_ID] if "Budget Lab" in text)
-    assert "$1.45 trillion" in said
+    assert "$1.40 trillion" in said
     row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
-    assert any("-$1,450B" in text for text in row["limitations"])
+    assert any("-$1,404B" in text for text in row["limitations"])
 
 
 def test_the_methods_document_gives_todays_figures():
@@ -179,7 +185,7 @@ def test_the_methods_document_gives_todays_figures():
     path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
     text = " ".join(path.read_text(encoding="utf-8").replace("**", "").split())
     act, result = _scored(create_millionaires_surtax_act)
-    taxed = [float(amount) for amount in result.static_revenue_effect]
+    taxed = [float(amount) for amount in result.tax_years.static]
     lost = [
         act.surtax_response(amount, int(year))
         for year, amount in zip(result.years, taxed, strict=True)
@@ -188,6 +194,10 @@ def test_the_methods_document_gives_todays_figures():
     gains, other = sum(part.gains for part in lost), sum(part.other_income for part in lost)
     assert f"this part takes ${gains:,.1f}B of the ${sum(taxed):,.1f}B that the tax would" in text
     assert f"It takes another ${other:,.1f}B:" in text
+    early = result.tax_years.early_sales.tax
+    assert f"brings ${early:.1f}B at today's rates in fiscal 2026 and 2027" in text
+    of_the_same_design = -_ten_years(_scored(create_budget_lab_agi_surtax)[1])
+    assert f"the calculator has ${of_the_same_design:,.1f}B for the same design" in text
 
     in_file = 1_000_000 / income_per_return_growth("cbo_feb_2026", 2023, 2027)
     assert f"is about ${round(in_file, -3):,.0f} in the household file's 2023 incomes" in text
@@ -200,6 +210,7 @@ def test_most_of_what_the_2021_surcharge_would_raise_is_lost_to_responses():
         create_policy_from_score(record),
     )
     share = float(run.behavioral_offset.sum() / run.static_revenue_effect.sum())
+    assert share > 0.5
     path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
     text = " ".join(path.read_text(encoding="utf-8").split())
     assert f"where the two responses take {share:.0%} of what the calculator says" in text

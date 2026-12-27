@@ -16,7 +16,8 @@ from fiscal_model import cbo_tax_parameters as schedule
 from fiscal_model.baseline import BaselineVintage
 from fiscal_model.data.irs_soi import FILING_STATUSES
 from fiscal_model.policies import PolicyPackage, PolicyType, TaxPolicy
-from fiscal_model.scoring_engine import income_base_ratio
+from fiscal_model.receipts_timing import RATES
+from fiscal_model.scoring_engine import FiscalPolicyScorer, income_base_ratio
 from fiscal_model.validation.cbo_scores import (
     KNOWN_SCORES,
     CBOScore,
@@ -200,16 +201,22 @@ def test_the_whole_base_can_be_asked_for(scorer):
     )
 
 
-def test_another_tax_year_carries_its_own_growth(scorer):
-    """A leg read from the year before must price that year's base, not this one's."""
-    lagged = build_rate_level_package(
-        _record(), first_fiscal_year=2025, tax_years_for=lambda fy: ((fy - 1, 1.0),)
+def test_the_money_of_a_tax_year_arrives_in_two_fiscal_years(scorer):
+    """The changes last a year each, and the engine spreads each like any rate change."""
+
+    def by_year(*, whole_years: bool) -> np.ndarray:
+        package = build_rate_level_package(_record(), first_fiscal_year=2025)
+        for change in package.policies:
+            change.calendar_years = whole_years  # type: ignore[attr-defined]
+        return score_built_policy(scorer, package).final_deficit_effect
+
+    tax_years, fiscal_years = by_year(whole_years=True), by_year(whole_years=False)
+    assert np.allclose(fiscal_years[0], RATES.share * tax_years[0], rtol=1e-9)
+    assert np.allclose(
+        fiscal_years[1:],
+        RATES.share * tax_years[1:] + (1 - RATES.share) * tax_years[:-1],
+        rtol=1e-9,
     )
-    same = build_rate_level_package(_record(), first_fiscal_year=2025)
-    by_year = score_built_policy(scorer, same).final_deficit_effect
-    lagged_by_year = score_built_policy(scorer, lagged).final_deficit_effect
-    # Tax years 2025-2033 appear in both, one fiscal year apart.
-    assert np.allclose(lagged_by_year[1:], by_year[:-1], rtol=1e-9)
 
 
 def test_what_drove_the_score_is_reported():
@@ -264,32 +271,41 @@ def test_the_treasury_row_states_what_the_green_book_states():
     }
 
 
-def test_the_treasury_rows_first_run(scorer):
-    """What the rule returned the first time it was run, on 22 December 2026.
+def test_the_treasury_rows_score(scorer):
+    """What the rule returns on the law of early 2024.
 
-    $150.6B against a registered band of $150B to $225B and Treasury's $245.9B
-    (planning/lanes/REVIEW_income_class_split.md section 4). The pin is not a
-    claim that the figure is right. It makes a change to the base, the response
-    or the law show up here.
+    The first run, on 22 December 2026, gave $150.6B against a registered band of
+    $150B to $225B and Treasury's $245.9B (planning/lanes/REVIEW_income_class_split.md
+    section 4). It is $147.6B since the money counts when it arrives, the minimum tax
+    takes its part back and people below the top bracket respond less
+    (planning/lanes/REVIEW_income_tax_timing.md). The pin is not a claim that the
+    figure is right. It makes a change to the base, the response or the law show up
+    here.
     """
     result = score_built_policy(
         scorer, create_policy_from_score(KNOWN_SCORES["biden_high_income_tax"])
     )
-    assert result.total_10_year_cost == pytest.approx(-150.55, abs=0.05)
-    assert result.static_revenue_effect.sum() == pytest.approx(203.85, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-147.61, abs=0.05)
+    assert result.static_revenue_effect.sum() == pytest.approx(162.61, abs=0.05)
 
 
-def test_the_treasury_row_has_treasurys_profile():
-    """The revenue drops when the 2017 law ends, and then matches Treasury's
-    path before the response, year by year.
+def test_the_treasury_row_has_treasurys_profile(monkeypatch):
+    """The revenue drops when the 2017 law ends, and from then on it matches
+    Treasury's path year by year, before the response and before the minimum tax.
 
     Treasury's figures were read after the first run and set nothing. A shape
     that adds 2.6 points in all ten years cannot pass this: it never drops.
+    Treasury's proposal does not say what the minimum tax takes back, and the
+    calculator takes off about a quarter for it.
     """
     from scripts.treasury_top_rate_row import TREASURY_BY_YEAR, row_as_scored
 
     assert sum(TREASURY_BY_YEAR.values()) == 245_924
-    static = {y["fiscal_year"]: y["static"] for y in row_as_scored()["years"]}
-    assert static[2026] < 0.35 * static[2025]
+    after = {y["fiscal_year"]: y["static"] for y in row_as_scored()["years"]}
+    monkeypatch.setattr(FiscalPolicyScorer, "share_after_amt", lambda self, policy, year: 1.0)
+    before = {y["fiscal_year"]: y["static"] for y in row_as_scored()["years"]}
+    for static in (before, after):
+        assert static[2027] < 0.4 * static[2025]
     for year in range(2027, 2035):
-        assert static[year] == pytest.approx(TREASURY_BY_YEAR[year] / 1000.0, rel=0.05)
+        assert before[year] == pytest.approx(TREASURY_BY_YEAR[year] / 1000.0, rel=0.06)
+        assert after[year] / before[year] == pytest.approx(0.76, abs=0.03)

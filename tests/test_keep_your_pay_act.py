@@ -115,18 +115,32 @@ def test_the_description_gives_the_amounts_of_the_bill_and_of_todays_law():
 # ------------------------------------------------------------ the score and its parts
 
 
+def _over_tax_years(part: str) -> float:
+    """Ten whole tax years, 2026 to 2035, whenever their money arrives."""
+    return sum(getattr(parts_in(year), part) for year in YEARS)
+
+
+def _whole_bill_over_tax_years() -> float:
+    return sum(_over_tax_years(part) for part in (*TAX_CUTS, "rates", "response"))
+
+
 def test_the_page_scores_what_the_plan_says(result):
+    """The three tax cuts by tax year are those of the bill's own plan. What arrives in the
+    ten fiscal years, and a weaker response to the 41% rate, came with
+    ``planning/lanes/REVIEW_income_tax_timing.md``."""
     policy = create_policy_from_preset(PRESET_POLICIES[LABEL])
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
-    assert result.total_10_year_cost == pytest.approx(6_118.3, abs=0.1)
+    by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
+    assert sorted(by_tax_year) == pytest.approx([86.6, 1_381.9, 5_707.9], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_869.5, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_707.9,
-            "child_credit": 1_381.9,
-            "childless_credit": 86.6,
-            "higher_rates": -1_058.1,
+            "standard_deduction": 5_505.9,
+            "child_credit": 1_382.1,
+            "childless_credit": 78.6,
+            "higher_rates": -1_097.1,
         },
         abs=0.1,
     )
@@ -135,30 +149,33 @@ def test_the_page_scores_what_the_plan_says(result):
 
 def test_only_the_higher_rates_have_a_response(result):
     """People respond to them as on the pages about rates, and to the tax cuts not at all."""
-    rates = -sum(parts_in(year).rates for year in YEARS)
-    lost = float(np.sum(result.behavioral_offset))
     share = higher_rates_page().estimate_behavioral_offset(1.0)
-    assert lost == pytest.approx(share * rates)
-    assert 0.2 < share < 0.3
+    assert 0.15 < share < 0.25
+    assert _over_tax_years("response") == pytest.approx(-share * _over_tax_years("rates"))
+    assert float(result.tax_years.response.sum()) == pytest.approx(_over_tax_years("response"))
+    lost = float(np.sum(result.behavioral_offset))
     static = float(np.sum(result.static_deficit_effect))
     assert static + lost == pytest.approx(result.total_10_year_cost)
 
 
-def test_the_comparison_runs_the_page(result):
+def test_the_comparison_runs_the_page():
+    """On calendar years, because Tax Foundation's estimate has them."""
     summary = cached_default_scorecard()
     entry = next(row for row in summary.entries if row.policy_id == ROW_ID)
-    assert entry.model_10yr_billions == pytest.approx(result.total_10_year_cost)
+    assert entry.scored_window == "CY2026-2035"
+    assert entry.model_10yr_billions == pytest.approx(_whole_bill_over_tax_years())
     assert entry.official_10yr_billions == 6712.5
-    assert entry.percent_difference == pytest.approx(-8.9, abs=0.1)
+    assert entry.percent_difference == pytest.approx(-10.0, abs=0.1)
     assert tier_of(entry) == "reconstruction"
 
 
 def test_the_families_add_up_to_the_score_before_people_respond(result):
     families = create_keep_your_pay_act().changes_by_family(2026)
     total = float((families["tax_change"] * families["weight"]).sum()) / 1e9
-    assert total == pytest.approx(-result.static_deficit_effect[0])
+    first = result.tax_years
+    assert total == pytest.approx(first.static[0])
     lost = parts_in(2026).response
-    assert result.final_deficit_effect[0] == pytest.approx(lost - total)
+    assert first.response[0] - first.static[0] == pytest.approx(lost - total)
 
 
 # ------------------------------------------------------------ the parts beside the published ones
@@ -267,6 +284,8 @@ def test_the_methods_document_gives_todays_figures():
     ) in said
     today, bill = standard_deduction.priced(2026, DEDUCTION_AND_RATES).itemizers[:2]
     assert f"{today:.1f} million itemize in 2026 under today's law and {bill:.1f} million" in said
+    whole_years = _whole_bill_over_tax_years()
+    assert f"Over calendar years 2026 to 2035 it costs ${whole_years:,.1f}B" in said
     first = parts_in(2026)
     assert f"takes back {-100 * first.response / first.rates:.1f}% of what they raise" in said
     moved = sum(_on_penn_whartons_timing(part) for part in TAX_CUTS)
@@ -275,25 +294,32 @@ def test_the_methods_document_gives_todays_figures():
     foundation, wharton = published_parts(PRESET_ID)
     credit = foundation.billions["child_credit"]
     assert (
-        f"It is {100 * (1 - score / foundation.total):.1f}% under Tax Foundation's, mostly because "
-        f"of the child credit, where Tax Foundation is {100 * (credit / over['child_credit'] - 1):.0f}% "
+        f"That is {100 * (1 - whole_years / foundation.total):.1f}% under Tax Foundation's, mostly "
+        "because of the child credit, where Tax Foundation is "
+        f"{100 * (credit / _over_tax_years('child_credit') - 1):.0f}% "
         f"over the calculator and {100 * (credit / wharton.billions['child_credit'] - 1):.0f}% over "
         "Penn Wharton."
     ) in said
-    deduction, rates = (
-        100 * (1 - over[part] / foundation.billions[part])
-        for part in ("standard_deduction", "higher_rates")
+    deduction = 100 * (
+        1 - _over_tax_years("standard_deduction") / foundation.billions["standard_deduction"]
     )
+    net_rates = _over_tax_years("rates") + _over_tax_years("response")
+    rates = 100 * (net_rates / foundation.billions["higher_rates"] - 1)
     assert (
-        f"The deduction is {deduction:.1f}% under Tax Foundation's and the higher rates "
-        f"{rates:.1f}% under."
+        f"The deduction is {deduction:.1f}% under Tax Foundation's, and the higher rates raise "
+        f"{rates:.1f}% more."
     ) in said
 
 
+def _three_tax_cuts(*years: int) -> float:
+    """What the three tax cuts cost in fiscal ``years``, all of them from the first on."""
+    over = create_keep_your_pay_act().parts_over(years)
+    return sum(over[part] for part in TAX_CUTS)
+
+
 def test_what_the_page_says_about_timing(text):
-    first, second = (
-        sum(getattr(parts_in(year), part) for part in TAX_CUTS) for year in (2026, 2027)
-    )
+    first = _three_tax_cuts(2026)
+    second = _three_tax_cuts(2026, 2027) - first
     assert f"${first:.0f}B and ${second:.0f}B" in text
     theirs = [sum(years) for years in zip(*PENN_WHARTON_FIRST_YEARS.values(), strict=True)]
     assert f"${theirs[0]:.0f}B in fiscal 2026 and ${theirs[1]:.0f}B in 2027" in text
@@ -311,8 +337,8 @@ def test_what_the_page_says_about_timing(text):
     assert sum(mine[part] for part in TAX_CUTS) - moved > distance / 2
 
 
-def test_what_the_page_says_about_the_response(text):
-    lost = sum(parts_in(year).response for year in YEARS)
+def test_what_the_page_says_about_the_response(text, result):
+    lost = float(np.sum(result.behavioral_offset))
     assert f"takes ${lost:.0f}B off what the rates would raise" in text
 
 

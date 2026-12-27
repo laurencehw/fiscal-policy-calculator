@@ -130,7 +130,7 @@ def test_a_fitted_badge_says_calibrated_rather_than_excellent():
     [
         ("aca-ptc-extend-enhanced", "4.5%"),
         ("carbon-tax-50", "8.6%"),
-        ("charitable-deduction-cap", "12.5%"),
+        ("charitable-deduction-cap", "15.6%"),
         ("international-package", "44.1%"),
     ],
 )

@@ -98,6 +98,9 @@ class SurtaxResponse:
 
     other_income: float
     gains: float
+    #: In the first year only: the tax, at today's rates, on sales that people move to the
+    #: year before. It is money of that year, so ``total`` leaves it out.
+    tax_on_early_sales: float = 0.0
 
     @property
     def total(self) -> float:
@@ -305,11 +308,16 @@ def _bands(
 def share_from_gains(
     steps: Sequence[tuple[Floors, float]], income_measure: str, year: int
 ) -> float:
-    """Gains and dividends as a share of all the income of the people above the threshold."""
-    people = people_above(steps[0][0], income_measure, year)
-    if people.income <= 0.0:
-        return 0.0
-    return min(1.0, people.total_gains / people.income)
+    """Gains and dividends as a share of what a surtax raises before anyone responds.
+
+    With several steps, each one's gains and income count with the points it adds.
+    """
+    on_gains = on_income = 0.0
+    for floors, rate in steps:
+        people = people_above(floors, income_measure, year)
+        on_gains += rate * people.total_gains
+        on_income += rate * people.income
+    return min(1.0, on_gains / on_income) if on_income else 0.0
 
 
 def response_in_year(
@@ -351,7 +359,7 @@ def response_in_year(
             if amount > 0.0
         )
 
-    lost_on_gains = 0.0
+    lost_on_gains = early = 0.0
     if brackets:
         gains = _GainsUnderSurtax(
             name=f"{policy.name}: gains",
@@ -362,12 +370,16 @@ def response_in_year(
             data_year=soi_year,
         )
         gains._bracket_cache = brackets
+        since_start = int(year) - int(policy.first_taxed_year())
+        phase = policy.get_phase_in_factor(year)
         lost_on_gains = gains.estimate_behavioral_offset(
-            0.0,
-            years_since_start=int(year) - int(policy.first_taxed_year()),
-            phase=policy.get_phase_in_factor(year),
+            0.0, years_since_start=since_start, phase=phase
         )
-    return SurtaxResponse(other_income=other_income * growth, gains=lost_on_gains)
+        if since_start == 0:
+            early = gains.tax_on_early_sales() * phase
+    return SurtaxResponse(
+        other_income=other_income * growth, gains=lost_on_gains, tax_on_early_sales=early
+    )
 
 
 def create_millionaires_surtax_act() -> IncomeSurtaxPolicy:

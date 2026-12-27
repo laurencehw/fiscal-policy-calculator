@@ -413,15 +413,18 @@ def test_a_tariffs_response_comes_in_two_parts_that_add_up(preset_id):
 
 
 @pytest.mark.parametrize("preset_id", ["millionaires-surtax-act", "millionaire-surtax-5pp"])
-def test_a_surtaxs_response_comes_in_two_parts_that_add_up(preset_id):
+def test_a_surtaxs_response_comes_in_three_parts_that_add_up(preset_id):
     payload = _payload_for(preset_id)
     behavior = payload["behavior"]
     assert behavior["kind"] == "surtax"
     offset = payload["totals"]["behavioral_offset"]
-    parts = behavior["lost_on_gains"], behavior["lost_on_other_income"]
-    assert sum(parts) == pytest.approx(offset, abs=0.005)
-    # Both parts take something off what the surtax would bring in.
-    assert all(0 < part < payload["totals"]["static_revenue"] for part in parts)
+    lost = behavior["lost_on_gains"], behavior["lost_on_other_income"]
+    early = behavior["from_early_sales"]
+    assert sum(lost) - early == pytest.approx(offset, abs=0.005)
+    # Two parts take something off what the surtax would bring in, and sales in the year
+    # before it starts give back less than the gains lose.
+    assert all(0 < part < payload["totals"]["static_revenue"] for part in lost)
+    assert 0 < early < behavior["lost_on_gains"]
     assert {"eti", "cg_elasticity_persistent", "cg_reference_rate"} <= set(payload["parameters"])
 
 

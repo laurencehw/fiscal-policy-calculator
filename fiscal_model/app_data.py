@@ -1370,7 +1370,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            f"Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in {live_first_year()}. With an exemption of \\$1 million a person, the calculator's figure would be about \\$133B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47)."
+            f"Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in {live_first_year()}. With an exemption of \\$1 million a person, the calculator's figure would be about \\$114B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47)."
         ),
         "is_tcja": False,
         "is_corporate": False,

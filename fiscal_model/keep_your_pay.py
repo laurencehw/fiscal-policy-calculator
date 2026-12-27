@@ -11,8 +11,8 @@ The bill has four parts that raise or cost money, and each has a method of its o
   (:mod:`fiscal_model.credits_current_law`).
 
 People respond to the higher rates as on the pages about tax rates. No response to the
-larger deduction is added. The Joint Committee on Taxation puts the elasticity of taxable
-income at the incomes it reaches between 0 and 0.06 (JCX-2-17, p. 18).
+larger deduction is added. The Joint Committee on Taxation measured an elasticity of taxable
+income of 0.00 to 0.06 where the old 15 percent bracket ended (JCX-2-17, part IV).
 
 Three smaller parts are left out: the payments to Puerto Rico and the other possessions for
 their own credits, the choice of an earlier year's income for the credits, and the higher

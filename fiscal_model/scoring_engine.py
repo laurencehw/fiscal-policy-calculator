@@ -36,7 +36,7 @@ from .policies import (
     TransferPolicy,
 )
 from .ptc import PremiumTaxCreditPolicy
-from .receipts_timing import TaxYears, TimedPart
+from .receipts_timing import EarlySales, TaxYears, TimedPart
 from .scoring_result import ScoringResult
 from .tax_expenditures import TaxExpenditurePolicy
 
@@ -412,8 +412,13 @@ class FiscalPolicyScorer:
             if of_year is None:
                 return None
             parts.append(of_year)
-        before = policy.is_active(int(self.baseline.years[0]) - 1)
-        return TaxYears(static, response, parts, in_force_before=before)
+        first = int(self.baseline.years[0])
+        start = int(policy.first_taxed_year()) - first
+        early = None
+        if 0 <= start < len(parts):
+            tax = policy.tax_on_early_sales(float(static[start]), self.use_real_data)
+            early = EarlySales(start, tax) if tax else None
+        return TaxYears(static, response, parts, policy.is_active(first - 1), early)
 
     def _score_tax_policy(self, policy: TaxPolicy) -> tuple[np.ndarray, np.ndarray]:
         """Static revenue effect and behavioral offset as the policy's own method has them.

@@ -20,6 +20,7 @@ Rules for an entry, checked by ``tests/test_public_limitations.py``:
 
 from __future__ import annotations
 
+from fiscal_model.behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
 from fiscal_model.edition import (
     COMPARISON_EDITION,
     LIVE_EDITION,
@@ -96,11 +97,28 @@ def _negotiated_drugs() -> tuple[int, int]:
     )
 
 
+#: The elasticities in words, as ``fiscal_model.behavioral_weight`` has them.
+_RESPONSE_OF_OTHER_INCOME = (
+    f"with an elasticity of {TOP_BRACKET_ELASTICITY:.2f} for people in the top tax bracket "
+    f"and {OTHER_ELASTICITY:.2f} for everybody else"
+)
 _ETI = (
-    "People's response to the rate change is a single elasticity of taxable "
-    "income (0.25), weighted by how far up the income distribution the change "
-    "reaches. The model leaves out income shifting between individual and "
-    "corporate taxes, as well as responses that take several years to appear."
+    f"The income people report responds to the rate {_RESPONSE_OF_OTHER_INCOME}. The Joint "
+    "Committee on Taxation measured a response that small at ordinary incomes. The score "
+    "leaves out income that moves between the individual and the corporate tax, and "
+    "responses that take several years to appear."
+)
+#: The two pages that cut ordinary rates for everybody they reach. The billions are held by
+#: ``tests/test_receipts_timing.py``.
+_MINIMUM_TAX = (
+    "The alternative minimum tax takes back part of this cut, because more people owe it "
+    "when their regular tax falls. Over the ten years that comes to ${billions}B. I work it "
+    "out from IRS tables of returns by income, which show almost nobody who owes the tax "
+    "today. CBO expects it from about 0.6 million people, so the true amount could be larger."
+)
+_CREDITS_AND_A_LOWER_TAX = (
+    "Some credits only lower the income tax, so a family can lose part of them when its tax "
+    "falls. The score leaves that out, which makes the cost too high."
 )
 _THRESHOLD = (
     "The model sets thresholds on taxable income and applies them to IRS "
@@ -149,25 +167,22 @@ _SURTAX_ON_AGI = (
 _SURTAX_RESPONSE = (
     "Capital gains and dividends above the threshold respond as on the pages about "
     "capital gains, because the surtax raises the tax on a sale. Other income responds "
-    "with one elasticity (0.25), weighted by how far up the income distribution the "
-    "surtax reaches. The model leaves out income that moves from the individual tax to "
-    "the corporate one."
+    f"{_RESPONSE_OF_OTHER_INCOME}. Some people sell in the year before the surtax starts "
+    "and pay today's rates. The part of that tax that arrives inside the ten years is in "
+    "the score. The model leaves out income that moves from the individual tax to the "
+    "corporate one."
 )
 #: The two parts of S. 4083 are two pages, so each says what the bill comes to with both.
 #: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
 #: to its scores.
 _WORKING_AMERICANS_TOTAL = (
-    "By my scores the two parts together add about $700B to the deficit over ten years, "
+    "By my scores the two parts together add about $640B to the deficit over ten years, "
     "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
     "$264B, and the Budget Lab at Yale has it paying for itself."
 )
 _WORKING_AMERICANS_START = (
     "The bill starts in January 2026, and so does the score. A new version in the next "
     "Congress would start later."
-)
-_TAX_YEAR_AS_FISCAL_YEAR = (
-    "The score counts a whole year's tax in the fiscal year of the same number, "
-    "although part of the money arrives in the next one."
 )
 _TARIFF_RESPONSE = (
     "Buyers respond as in the tariff model CBO publishes. They switch to other "
@@ -236,12 +251,6 @@ _SALT_RESPONSE = (
     "make the cost larger. CBO describes this response but gives no size for it, so "
     "the score counts none."
 )
-_SALT_TIMING = (
-    "Two simplifications make the score too large. The calculator counts a whole "
-    "year's change in the fiscal year of the same number, and CBO counts about half "
-    "of it a year later. That makes this total about {larger}% larger than on CBO's "
-    "timing."
-)
 _CORPORATE = (
     "The score starts from the corporate taxes CBO projected in "
     f"{edition_label(LIVE_EDITION)}. "
@@ -280,9 +289,17 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "do. The one tax cut among the blind tests on the Audit page is a cut in "
         "the top rate to 35%, and there the calculator gives 58% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
+        _MINIMUM_TAX.format(billions="1,037"),
+        _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),
-    "middle-class-rate-cut-2pp": (_NO_ROW, _THRESHOLD, _ETI),
+    "middle-class-rate-cut-2pp": (
+        _NO_ROW,
+        _THRESHOLD,
+        _MINIMUM_TAX.format(billions="26"),
+        _CREDITS_AND_A_LOWER_TAX,
+        _ETI,
+    ),
     "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _SURTAX_RESPONSE),
     "ultra-millionaire-surtax-3pp": (
         _NO_ROW,
@@ -296,13 +313,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "and thresholds that starts in 2026 and raises its thresholds with prices. It lets "
         "capital gains respond less than I do, and it names no response of other income. "
         "With the response from its public code in place of mine, the calculator gives "
-        "$1.45 trillion.",
+        "$1.40 trillion.",
         _SURTAX_RESPONSE,
-        "People can sell in 2026, before the tax starts. The score counts the sales that "
-        "are then missing in 2027, and leaves out the tax on the ones made a year early.",
+        "People can sell in 2026, before the tax starts. By my score that brings $53B of tax "
+        "at today's rates in fiscal 2026 and 2027, and those sales are then missing in 2027.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",
-        _TAX_YEAR_AS_FISCAL_YEAR,
     ),
     "working-americans-tax-cut": (
         "This is one part of the bill. The other is a surtax on incomes above $1 million, "
@@ -320,20 +336,22 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Credits such as those for education and child care are worth nothing to a family that "
         "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
         "them, the tax cut would cost 11.6% more.",
-        "The score counts a whole year's tax cut in the fiscal year of the same number, "
-        "although most of the money moves later. Penn Wharton has $13B in fiscal 2026 and "
-        "$125B in 2027, where I have $114B and $119B.",
+        "I count 70% of a year's tax cut in the same fiscal year, as the Joint Committee did "
+        "for the 2017 law's lower rates, because people would have less tax taken out of "
+        "their pay. Penn Wharton counts more of it in the year after. It has $13B in fiscal "
+        "2026 and $125B in 2027, where I have $79B and $117B.",
         _WORKING_AMERICANS_START,
     ),
     "keep-your-pay-act": (
         "The Budget Lab at Yale has a cost of about $5.4 trillion and Penn Wharton one of "
         "$5.0 trillion, both below mine.",
-        "Most of the distance to Penn Wharton is timing. A family gets most of a year's tax cut "
-        "in the spring after, and Penn Wharton counts it then: $71B in fiscal 2026 and $579B in "
-        "2027 for the three tax cuts. I count each year's tax cut in the fiscal year of the same "
-        "number, $605B and $623B. On its timing my three tax cuts would come to $6.46 trillion "
-        "over the ten years. Penn Wharton has $6.43 trillion.",
-        "People respond to the higher rates as on the pages about tax rates, which takes $339B "
+        "More than half of the distance to Penn Wharton is timing. It counts nearly all of a "
+        "year's tax cut in the year after, when families file: $71B in fiscal 2026 and $579B in "
+        "2027 for the three tax cuts. I count 70% of the larger deduction in the same fiscal "
+        "year, because people would have less tax taken out of their pay, and nine months of "
+        "the monthly credit. That makes $458B and $618B. On Penn Wharton's timing my three tax "
+        "cuts would come to $6.46 trillion over the ten years. Penn Wharton has $6.43 trillion.",
+        "People respond to the higher rates as on the pages about tax rates, which takes $250B "
         "off what the rates would raise. Penn Wharton names no response and has more. I count no "
         "response to the larger deduction. The Joint Committee on Taxation puts it close to zero "
         "at the incomes it reaches.",
@@ -357,12 +375,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as "
         "much for the surtax. Nearly all of the gap is how strongly people respond. With "
         "the response from the Budget Lab's public code in place of mine, the calculator "
-        "gives $1.49 trillion.",
+        "gives $1.44 trillion.",
         _SURTAX_RESPONSE,
-        "By my score the surtax raises almost nothing in 2026, because many people would "
-        "put off selling. In 2027 it raises $79B.",
+        "By my score the surtax raises $53B in fiscal 2026 and only $37B in 2027, because many "
+        "people would sell before its first year and not in it. In 2028 it raises $80B.",
         "The bill also taxes estates and trusts, which the score leaves out.",
-        _TAX_YEAR_AS_FISCAL_YEAR,
         _WORKING_AMERICANS_START,
     ),
     "medicare-surcharge-2pp": (
@@ -525,7 +542,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- AMT ---------------------------------------------------------------
     "amt-extend-tcja-relief": (
-        "The calculator comes out more than a third below the published score. "
+        "The calculator comes out more than 40% below the published score. "
         "CBO counted the relief as part of extending the whole 2017 law, and that "
         "law's lower regular rates push more people into the AMT, so the relief is "
         "worth more there than on its own.",
@@ -533,7 +550,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "of how many people would have paid the AMT, and how much, once the relief "
         "ended.",
         "CBO's figure covers FY2025-2034, and the relief costs next to nothing in "
-        "the first of those years. Over them the calculator would give $742B.",
+        "the first of those years. Over them the calculator would give $669B.",
     ),
     "amt-repeal-individual": (
         "The cost is what CBO projects the AMT will collect in each year. Tax "
@@ -640,11 +657,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "weighted to match IRS counts of 2023 tax returns. The survey file has "
         "wages but no self-employment income, so it gets some families' credits "
         "wrong.",
-        "The page shows the average of the ten years in every year, and the "
-        "calculator assumes that nobody works more or less because of the credit.",
+        "The page gives every tax year the average of the ten, and the calculator assumes "
+        "that nobody works more or less because of the credit.",
         "The Tax Policy Center's figure covers FY2025-2034, and the extension "
         "costs nothing in the first of those years. Over them this calculator "
-        "would give $720B, 4% more than the published $692.8B.",
+        "would give $677B, 2% less than the published $692.8B.",
     ),
     "eitc-childless-expansion": (
         "I work the credit out for each family in the Census Bureau's survey, on "
@@ -710,11 +727,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "die and the share of that wealth held as unrealized gains. It leaves out "
         "what goes to a spouse or a charity, and most gains on homes and personal "
         "belongings.",
-        "CBO's figure, which the Joint Committee on Taxation estimated, is almost "
+        "CBO's figure, which the Joint Committee on Taxation estimated, is more than "
         "twice the calculator's on the same years. The main reason is how much "
         "gain there is to tax. For fiscal 2026 the Joint Committee puts the "
         "income tax lost on gains at death at $77.6 billion and the Treasury puts "
-        "it at $40.3 billion. The calculator has $38.4 billion.",
+        "it at $40.3 billion. The calculator has $38.4 billion for deaths in 2026.",
         "People would sell more during their lives if waiting until death no "
         "longer avoided the tax. The calculator leaves that extra revenue out.",
     ),
@@ -726,25 +743,25 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "explanation for most of the difference.",
         "On two close relatives of this proposal the calculator is near a published "
         "figure. For what today's cap raises over fiscal 2025 to 2034, compared with "
-        "letting the cap expire, it gives $957B and the Joint Committee on Taxation "
+        "letting the cap expire, it gives $895B and the Joint Committee on Taxation "
         "$946B, though Tax Foundation has $817B. For ending a $10,000 cap that would "
-        "otherwise be permanent, it gives $1,207B and Penn Wharton $1,169B.",
+        "otherwise be permanent, it gives $1,148B and Penn Wharton $1,169B.",
         _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
         "would be about 4% larger.",
         _SALT_RESPONSE,
-        _SALT_TIMING.format(larger=8) + " Two rules on gifts to charity in the July "
-        "2025 law are also left out. With them the score would be 1% to 6% lower.",
+        "Two rules on gifts to charity in the July 2025 law are left out. With them the "
+        "score would be 1% to 6% lower.",
     ),
     "salt-cap-40k-permanent": (
         _NO_ROW,
         "The same method can be checked on what today's cap raises over fiscal 2025 "
-        "to 2034, compared with letting the cap expire. It gives $957B, the Joint "
+        "to 2034, compared with letting the cap expire. It gives $895B, the Joint "
         "Committee on Taxation $946B and Tax Foundation $817B.",
         _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
         "would be about 13% larger.",
         _SALT_RESPONSE,
-        _SALT_TIMING.format(larger=10) + " Two rules on gifts to charity in the July "
-        "2025 law are also left out. With them the score would be 6% to 14% lower.",
+        "Two rules on gifts to charity in the July 2025 law are left out. With them the "
+        "score would be 6% to 14% lower.",
     ),
     "cap-employer-health-exclusion": (
         "The score counts health insurance premiums. CBO also counts what goes "
@@ -761,8 +778,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The yearly amount was set to match a $200B reference figure that I could "
         "not trace to any document, so this score is not built up from tax "
         "returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) "
-        "and CBO ($171.5B over FY2017-2026) each put a 28% limit on every itemized "
-        "deduction below this page's figure for charitable gifts alone.",
+        "and CBO ($171.5B over FY2017-2026) each have about as much for a 28% limit on "
+        "every itemized deduction as this page has for charitable gifts alone.",
         "Giving responds to the cap through one price elasticity (0.5, from "
         "CRS).",
     ),

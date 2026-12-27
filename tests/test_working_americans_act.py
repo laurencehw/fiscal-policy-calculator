@@ -26,6 +26,7 @@ from fiscal_model.microsim.engine import IncomeTaxLimit, MicroTaxCalculator
 from fiscal_model.package_interactions import KIND_NO_OVERLAP, pair_kind
 from fiscal_model.policies import IncomeSurtaxPolicy
 from fiscal_model.preset_ids import LABEL_BY_PRESET_ID
+from fiscal_model.receipts_timing import is_on_gains
 from fiscal_model.surtax import create_working_americans_surtax
 from fiscal_model.tax_exemption import (
     WORKING_AMERICANS_LIMIT,
@@ -119,20 +120,31 @@ def test_the_page_scores_its_own_part(preset_id, kind):
     assert policy == FACTORIES[preset_id]()
 
 
+def _over_tax_years(preset_id: str) -> float:
+    """Ten whole tax years, 2026 to 2035, whenever their money arrives."""
+    tax_years = _scored(preset_id)[1].tax_years
+    return float((tax_years.response - tax_years.static).sum())
+
+
 def test_the_scores_are_those_of_the_plan():
-    """Section 14 of the plan for the tax cut, and section 9 for the surtax."""
-    assert _ten_years(TAX_CUT) == pytest.approx(1_469.6, abs=0.05)
-    assert _ten_years(SURTAX) == pytest.approx(-771.1, abs=0.05)
+    """Over tax years: section 14 of the plan for the tax cut, and section 9 for the surtax.
+    Over fiscal years: ``planning/lanes/REVIEW_income_tax_timing.md``."""
+    assert _over_tax_years(TAX_CUT) == pytest.approx(1_469.6, abs=0.05)
+    assert _over_tax_years(SURTAX) == pytest.approx(-771.1, abs=0.05)
+    assert _ten_years(TAX_CUT) == pytest.approx(1_418.3, abs=0.05)
+    assert _ten_years(SURTAX) == pytest.approx(-781.3, abs=0.05)
 
 
 @pytest.mark.parametrize("preset_id", [TAX_CUT, SURTAX])
 def test_the_comparison_runs_the_page(preset_id):
+    """On calendar years, because Tax Foundation's estimate has them."""
     row = next(
         entry
         for entry in cached_default_scorecard().entries
         if entry.policy_id == ROWS[preset_id]
     )
-    assert row.model_10yr_billions == pytest.approx(_ten_years(preset_id), abs=0.05)
+    assert row.scored_window == "CY2026-2035"
+    assert row.model_10yr_billions == pytest.approx(_over_tax_years(preset_id), abs=0.05)
     assert row.official_10yr_billions == CBO_SCORE_MAP[LABEL_BY_PRESET_ID[preset_id]]["official_score"]
     assert not row.calibrated_to_target
 
@@ -141,20 +153,21 @@ def test_what_the_two_parts_come_to_together():
     """Both pages give the bill's total, which no single page can show."""
     mine = _ten_years(TAX_CUT) + _ten_years(SURTAX)
     published = sum(CBO_SCORE_MAP[LABEL_BY_PRESET_ID[i]]["official_score"] for i in (TAX_CUT, SURTAX))
-    assert round(mine, -1) == 700
+    assert round(mine, -1) == 640
     for preset_id in (TAX_CUT, SURTAX):
         said = _text(preset_id)
         assert "This is one part of the bill." in said
-        assert "add about $700B to the deficit" in said
+        assert "add about $640B to the deficit" in said
         assert f"Tax Foundation has ${published:.0f}B" in said
 
 
 def test_what_the_pages_say_about_single_years():
     cut, surtax_ = _by_year(TAX_CUT), _by_year(SURTAX)
     assert f"I have ${cut[2026]:.0f}B and ${cut[2027]:.0f}B" in _text(TAX_CUT)
-    assert -1.0 < surtax_[2026] < 0.0
-    assert "raises almost nothing in 2026" in _text(SURTAX)
-    assert f"In 2027 it raises ${-surtax_[2027]:.0f}B" in _text(SURTAX)
+    assert (
+        f"raises ${-surtax_[2026]:.0f}B in fiscal 2026 and only ${-surtax_[2027]:.0f}B in 2027"
+    ) in _text(SURTAX)
+    assert f"In 2028 it raises ${-surtax_[2028]:.0f}B" in _text(SURTAX)
 
 
 def test_what_the_page_says_about_children(monkeypatch):
@@ -178,7 +191,7 @@ def test_what_the_page_says_about_children(monkeypatch):
 def test_what_the_page_says_about_lost_credits(monkeypatch):
     """No other credit is lost when all of it is paid out."""
     edition = "cbo_feb_2026"
-    score = _ten_years(TAX_CUT)
+    score = _over_tax_years(TAX_CUT)
     keeps_all = tuple(min(share, 1.0) for share in tax_exemption.share_of_other_credits(edition))
     monkeypatch.setattr(tax_exemption, "refundable_share_by_class", lambda: keeps_all)
     # Past the cache, so that no other test sees these results.
@@ -195,7 +208,9 @@ def test_the_methods_document_gives_todays_figures():
     """The section on the limit in docs/METHODOLOGY.md."""
     said = _methods_document()
     cut, surtax_ = _ten_years(TAX_CUT), -_ten_years(SURTAX)
+    whole_years = _over_tax_years(TAX_CUT)
     assert f"The limit costs ${cut:,.1f}B over FY2026–2035" in said
+    assert f"Over calendar years 2026 to 2035 it costs ${whole_years:,.1f}B" in said
     assert f"The bill's surtax raises ${surtax_:,.1f}B here" in said
     assert f"the whole bill adds ${cut - surtax_:,.1f}B to the deficit by these scores" in said
 
@@ -216,7 +231,7 @@ def test_the_methods_document_gives_todays_figures():
 
     published = CBO_SCORE_MAP[LABEL_BY_PRESET_ID[TAX_CUT]]["official_score"]
     assert f"[${published:,.1f}B](https://taxfoundation.org/" in said
-    assert f"from 3.7% under it to {1 - cut / published:.1%}" in said
+    assert f"from 3.7% under it to {1 - whole_years / published:.1%}" in said
 
 
 def test_what_the_surtax_raises_with_the_budget_labs_response(monkeypatch):
@@ -232,11 +247,9 @@ def test_what_the_surtax_raises_with_the_budget_labs_response(monkeypatch):
 
     monkeypatch.setattr(surtax._GainsUnderSurtax, "_realizations_ratio", kept)
     monkeypatch.setattr(surtax._GainsUnderSurtax, "stock_ratio", lambda self, *_, **__: 1.0)
-    policy, result = _scored.__wrapped__(SURTAX)
-    raised = sum(
-        float(amount) - policy.surtax_response(float(amount), int(year)).gains
-        for year, amount in zip(result.years, result.static_revenue_effect, strict=True)
-    )
+    _, result = _scored.__wrapped__(SURTAX)
+    _, lost_on_gains = result.tax_years.fiscal_years(is_on_gains)
+    raised = float(result.static_revenue_effect.sum() - lost_on_gains.sum())
     assert f"gives ${raised / 1_000:.2f} trillion" in _text(SURTAX)
 
 
