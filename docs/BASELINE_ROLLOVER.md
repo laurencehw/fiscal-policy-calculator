@@ -42,6 +42,7 @@ day, and update one only from its own new edition.
 | Federal debt at the start | `initial_debt_gdp` in `models/olg/parameters.py` | With the projection, by hand: run the calibration again and reread `/generations` |
 | The budget page | `scripts/build_budget_anatomy.py` | With the projection, through its own pinned files |
 | Imports, their growth and the size of buyers' response | `scripts/build_tariff_tables.py`, from a pinned commit | CBO's tariff model on GitHub. Imports grow as CBO projected in January 2025 |
+| The number of children, for the child credits | `scripts/fetch_cbo_population.py`, from a pinned commit | CBO's population projection, each January |
 | The tariffs in force | `data_files/trade/tariffs_in_force.csv` | By hand, from each proclamation. A change moves the five live tariff pages |
 
 Three constants are typed to an old edition on purpose: `CALIBRATION_RECEIPTS_VINTAGE`

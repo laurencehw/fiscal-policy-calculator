@@ -28,6 +28,7 @@ export const PAGES = [
   "/explore/corporate-28pct",
   FROZEN_PRESET_ROUTE,
   "/explore/corporate-15pct",
+  "/explore/keep-your-pay-act",
   "/explore/salt-cap-repeal/worked",
   "/compare",
   "/compare?ids=corporate-28pct,corporate-15pct",

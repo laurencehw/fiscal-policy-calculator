@@ -13,6 +13,7 @@ A proposal scored family by family needs none of that. Its table is the score.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -55,9 +56,9 @@ SALT_COUNT_NOTE = (
 SCORED_FAMILIES_NOTE = (
     "The families come from the Census Bureau's survey of 2023 incomes, which I raise to {year} "
     "with the Congressional Budget Office's wage forecast. They include people who do not file a "
-    "tax return today, because those people can claim this credit too. About 34 million of the "
-    "families have no income that counts for tax, many of them living on Social Security, and "
-    "they fill most of the lowest fifth. The survey file has no income from self-employment, "
+    "tax return today, because a credit that is paid out can reach them too. About 34 million of "
+    "the families have no income that counts for tax, many of them living on Social Security, "
+    "and they fill most of the lowest fifth. The survey file has no income from self-employment, "
     "farming, rent or pensions, so some families look poorer than they are."
 )
 
@@ -116,13 +117,15 @@ def table_scale(
     ``table_year`` is the year of the returns and incomes in ``analysis``.
 
     ``None`` when one factor cannot do it: the method and the score disagree on
-    the direction, or some groups gain while others lose.
+    the direction, or some groups gain while others lose. A table that adds up to
+    the score already keeps its dollars, whichever way its groups go.
     """
     own = analysis.total_tax_change
     if target is None or own * target.billions <= 0:
         return None
     opposite = sum(r.tax_change_total for r in analysis.results if r.tax_change_total * own < 0)
-    if abs(opposite) > _OPPOSITE_WAYS_SHARE * abs(own):
+    adds_up = math.isclose(own, target.billions, rel_tol=1e-6)
+    if not adds_up and abs(opposite) > _OPPOSITE_WAYS_SHARE * abs(own):
         return None
 
     def growth(series: str) -> float:
@@ -232,9 +235,12 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
         year = analysis.year if analysis.engine == "score" else first_year_in_force(policy)
         law = policy_to_microsim_law(policy, year)
         if law is not None:
-            notes.append(law.note)
             if analysis.engine == "score":
-                notes.append(SCORED_FAMILIES_NOTE.format(year=year))
+                # A bill whose families are not all counted on the survey says how they were made.
+                own = getattr(policy, "families_note", "").format(year=year)
+                notes += [own or law.note, SCORED_FAMILIES_NOTE.format(year=year)]
+            else:
+                notes.append(law.note)
             if _changes_salt(law):
                 notes += [SALT_TEST_NOTE, SALT_COUNT_NOTE]
     else:

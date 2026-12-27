@@ -431,6 +431,7 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
 export function jumpLinks({
   check = null,
   countries = false,
+  parts = false,
   working,
   otherEstimates,
   views,
@@ -439,6 +440,7 @@ export function jumpLinks({
   /** Which of the two sections on the published estimate the page has. */
   check?: "differ" | "checked" | null;
   countries?: boolean;
+  parts?: boolean;
   working: boolean;
   otherEstimates: boolean;
   views: boolean;
@@ -449,6 +451,7 @@ export function jumpLinks({
   if (check === "checked") links.push({ label: "The check", href: "#checked" });
   links.push({ label: "Year by year", href: "#year-by-year" });
   if (countries) links.push({ label: "By country", href: "#by-country" });
+  if (parts) links.push({ label: "Part by part", href: "#parts" });
   if (working) links.push({ label: "Working", href: "#working" });
   if (otherEstimates) links.push({ label: "Other estimates", href: "#other-estimates" });
   links.push({ label: "Baseline", href: "#baseline" });
