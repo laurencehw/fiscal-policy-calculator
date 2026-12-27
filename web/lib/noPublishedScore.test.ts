@@ -41,6 +41,24 @@ test("a page whose figure nobody published says why and links the closest publis
   }
 });
 
+test("so does a page that was never compared with anything, when a search found no score of it", () => {
+  const cred = preset("bonus-depreciation-repeal")!.conventional.credibility!;
+  const info = presets().find((p) => p.id === "bonus-depreciation-repeal")!;
+  assert.equal(info.cbo_score, null);
+  assert.deepEqual(publishedStage(info, cred, "FY2026-2035"), {
+    kind: "none",
+    line: "I found no published score of ending the write-off.",
+  });
+  assert.equal(
+    checkedSentence(cred, -538.4, "FY2026-2035"),
+    "I found no published score of ending the write-off, so this page shows no gap.",
+  );
+  assert.deepEqual(closestFigures(cred).map((f) => f.source), [
+    "Joint Committee on Taxation, July 2025",
+    "Budget Lab at Yale, January 2025",
+  ]);
+});
+
 test("a page with a published score has no such reason", () => {
   for (const info of presets()) {
     if (!info.cbo_published) continue;

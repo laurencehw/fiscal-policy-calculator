@@ -348,6 +348,9 @@ in millions, not taxable profits. Running it needs a `conda` environment (Python
 real obstacle against this machine's Python 3.14; the *inputs and outputs*, however, are plain CSV
 and need nothing.
 
+*Correction, December 27, 2026: the weights are net stocks of capital at current cost, in millions
+of dollars, as CapTax's own documentation says. They are not investment flows.*
+
 ---
 
 ### 2.4 `budgetary-feedback-model` (BFM)

@@ -427,9 +427,9 @@ class FRBUSAdapterLite(MacroModelAdapter):
         demand_pct = gdp_change / self.baseline_gdp * 100
 
         # Supply side: the capital-stock channel, where the scenario carries
-        # one (lane SUPPLY; corporate rate changes only). It persists rather
-        # than fading with the monetary offset, because it moves potential
-        # output, not the output gap.
+        # one (``supply_channel.py``: the corporate rate and the write-off of
+        # equipment). It persists rather than fading with the monetary offset,
+        # because it moves potential output, not the output gap.
         supply_dollars = np.zeros(n_years)
         supply_pct = np.zeros(n_years)
         if scenario.supply_gdp_fraction is not None and scenario.baseline_nominal_gdp is not None:

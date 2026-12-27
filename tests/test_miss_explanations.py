@@ -89,6 +89,7 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: approves it.
 STILL_DRAFT: frozenset[str] = frozenset(
     {
+        "pl119_21_full_expensing",
         "tf2026_agi_surtax_5_10_12",
     }
 )

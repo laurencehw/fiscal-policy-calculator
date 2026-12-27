@@ -403,6 +403,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   // Corporate and international
   "corporate-28pct": "rev_corporate_income",
   "corporate-15pct": "rev_corporate_income",
+  "bonus-depreciation-repeal": "several", // corporations pay a little over half of it, and the owners of other businesses the rest
   "amt-repeal-corporate": "rev_corporate_income",
   "gilti-reform": "rev_corporate_income",
   "fdii-repeal": "rev_corporate_income",

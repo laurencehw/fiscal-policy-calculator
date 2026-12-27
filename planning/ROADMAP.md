@@ -16,9 +16,9 @@ Act the second, with no income tax on the first $46,000 and a surtax to pay for 
 ([plan](lanes/REVIEW_congress_exemption.md)). The third is the American Family Act's monthly child credit
 ([plan](lanes/REVIEW_congress_child_credit.md)), and the fourth the Keep Your Pay Act, with a larger
 standard deduction, that child credit, a wider EITC and higher top rates
-([plan](lanes/REVIEW_congress_keep_your_pay.md)). The others are an end to permanent bonus depreciation
-and a higher tax on stock buybacks. The calculator's own answer is written down before anybody else's is
-opened.
+([plan](lanes/REVIEW_congress_keep_your_pay.md)). The fifth is an end to permanent bonus depreciation
+([plan](lanes/REVIEW_congress_bonus_depreciation.md)). A higher tax on stock buybacks is left. The
+calculator's own answer is written down before anybody else's is opened.
 
 1. **When income-tax money arrives, and how much ordinary earners respond.** Two faults, in one plan,
    because each hides the other. A score counts a whole tax year in the fiscal year of the same number.

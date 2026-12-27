@@ -39,6 +39,15 @@ overrides:
       Same as amt-extend-tcja-relief: the engine is silent on individual AMT
       and no incidence family covers it.
 
+  # Corporations buy most equipment, and other businesses buy the rest. Their
+  # owners pay on their own returns, which the corporate family does not cover.
+  bonus-depreciation-repeal:
+    progressivity: not_modeled
+    note: >-
+      The corporate family is the split of the corporate income tax alone, and
+      part of this change falls on owners of other businesses. No published
+      table that splits the two together by income was found.
+
   # Drug pricing mostly raises money by cutting outlays, so there is no
   # household tax base to distribute. progressivity.py flags the family
   # `outlay_side` with is_household_tax=False for exactly this reason. The
