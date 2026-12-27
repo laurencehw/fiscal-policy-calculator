@@ -53,7 +53,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
         not alter them.
       </p>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench named">
           <caption>The 14 repeat designs, as entered and after correcting the income column</caption>
           <thead>
             <tr>
@@ -91,7 +91,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
 
       <h3 id="cbo-2027-surtaxes">The three surtaxes, both readings</h3>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench stack">
           <thead>
             <tr>
               <th scope="col">Threshold (single / joint)</th>
@@ -106,11 +106,11 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
             {surtaxes.map(({ row, threshold }) => (
               <tr key={row.case_id}>
                 <th scope="row">{threshold}</th>
-                <td>{money(row.published_10yr_billions)}</td>
-                <td>{money(row.model_10yr_billions)}</td>
-                <td>{gapPhrase(row.percent_difference)}</td>
-                <td>{money(row.corrected_model_10yr_billions as number)}</td>
-                <td>{gapPhrase(row.corrected_percent_difference as number)}</td>
+                <td data-label="Published">{money(row.published_10yr_billions)}</td>
+                <td data-label="As entered">{money(row.model_10yr_billions)}</td>
+                <td data-label="Gap">{gapPhrase(row.percent_difference)}</td>
+                <td data-label="Corrected">{money(row.corrected_model_10yr_billions as number)}</td>
+                <td data-label="Gap">{gapPhrase(row.corrected_percent_difference as number)}</td>
               </tr>
             ))}
           </tbody>
@@ -120,11 +120,13 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
 
       <h3 id="cbo-2027-rows">All {blind.rows.length} rows</h3>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench named">
           <thead>
             <tr>
               <th scope="col">Option</th>
-              <th scope="col">Kind</th>
+              <th scope="col" className="wide">
+                Kind
+              </th>
               <th scope="col">Published</th>
               <th scope="col">Calculator, as entered</th>
               <th scope="col">Gap</th>
@@ -140,7 +142,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
                     <span>{r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, fiscal 2027-2036</span>
                   </span>
                 </td>
-                <td>{r.group === "new" ? "New design" : "Repeat design"}</td>
+                <td className="wide">{r.group === "new" ? "New design" : "Repeat design"}</td>
                 <td>{money(r.published_10yr_billions)}</td>
                 <td>{money(r.model_10yr_billions)}</td>
                 <td>{gapPhrase(r.percent_difference)}</td>

@@ -168,7 +168,7 @@ export default function Methods() {
       <section>
         <h2>Key parameters</h2>
         <div className="tablescroll">
-          <table className="sheet words">
+          <table className="sheet words stack">
             <thead>
               <tr>
                 <th scope="col">Parameter</th>
@@ -182,8 +182,8 @@ export default function Methods() {
                   <td>
                     <Link href={`/parameters#${entry.id}`}>{entry.name}</Link>
                   </td>
-                  <td>{entry.display}</td>
-                  <td>{entry.source || entry.notes}</td>
+                  <td data-label="Value">{entry.display}</td>
+                  <td data-label="Source">{entry.source || entry.notes}</td>
                 </tr>
               ))}
             </tbody>
@@ -241,11 +241,13 @@ export default function Methods() {
             and a minus sign means that my split gives the group too little of it.
           </p>
           <div className="tablescroll">
-            <table className="sheet words">
+            <table className="sheet words named">
               <thead>
                 <tr>
                   <th scope="col">Tax change</th>
-                  <th scope="col">Published by</th>
+                  <th scope="col" className="wide">
+                    Published by
+                  </th>
                   <th scope="col">Average gap</th>
                   <th scope="col">Largest gap</th>
                   <th scope="col">In which group</th>
@@ -255,7 +257,7 @@ export default function Methods() {
                 {splits.map((test) => (
                   <tr key={test.policy_id}>
                     <td>{test.policy_name}</td>
-                    <td>
+                    <td className="wide">
                       <a href={test.source_url}>{test.source}</a>
                     </td>
                     <td>{test.average_gap_pp.toFixed(1)}</td>

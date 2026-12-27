@@ -743,10 +743,9 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
         <summary>Show the numbers</summary>
         <div className="debt-holders-tables">
           <div className="debt-holders-tableblock">
-            <p className="scrollhint">Swipe horizontally to see all columns.</p>
             <div className="tablewrap">
-              <table className="sheet debt-holders-table">
-                <caption className="debt-holders-table-caption">
+              <table className="sheet debt-holders-table named">
+                <caption>
                   Gross federal debt by holder ({model.holdersColumn.dateLabel}, stock, $ billions)
                 </caption>
                 <thead>
@@ -767,7 +766,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                     </tr>
                   ))}
                   <tr className="sankey-table-total">
-                    <th scope="row" className="budget-comp-rowhead">
+                    <th scope="row">
                       Debt held by the public
                     </th>
                     <td>
@@ -789,7 +788,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                     <td>{pct(model.holdersColumn.intragovernmentalShareOfGross, 1)}</td>
                   </tr>
                   <tr className="sankey-table-total">
-                    <th scope="row" className="budget-comp-rowhead">
+                    <th scope="row">
                       Gross federal debt
                     </th>
                     <td>
@@ -804,10 +803,9 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
           </div>
 
           <div className="debt-holders-tableblock">
-            <p className="scrollhint">Swipe horizontally to see all columns.</p>
             <div className="tablewrap">
-              <table className="sheet debt-holders-table">
-                <caption className="debt-holders-table-caption">
+              <table className="sheet debt-holders-table named">
+                <caption>
                   {nonmkt ? "Debt held by the public by type" : "Marketable debt held by the public"} and average interest rates (
                   {model.maturityColumn.dateLabel}, stock)
                 </caption>
@@ -829,7 +827,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                     </tr>
                   ))}
                   <tr className="sankey-table-total">
-                    <th scope="row" className="budget-comp-rowhead">
+                    <th scope="row">
                       Total marketable debt held by the public
                     </th>
                     <td>
@@ -850,7 +848,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                   ) : null}
                   {nonmkt ? (
                     <tr className="sankey-table-total">
-                      <th scope="row" className="budget-comp-rowhead">
+                      <th scope="row">
                         Debt held by the public
                       </th>
                       <td>
@@ -886,10 +884,9 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
 
           {model.history.length > 1 ? (
             <div className="debt-holders-tableblock">
-              <p className="scrollhint">Swipe horizontally to see all quarterly columns.</p>
               <div className="tablewrap">
                 <table className="sheet">
-                  <caption className="debt-holders-table-caption">
+                  <caption>
                     Quarterly debt holders, {firstHistoryQuarter} to {lastHistoryQuarter}{" "}
                     (end-of-quarter stocks from FRED's quarterly series, $ billions)
                   </caption>
