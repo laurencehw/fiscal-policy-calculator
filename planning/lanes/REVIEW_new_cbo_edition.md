@@ -127,3 +127,68 @@ A separate pull request with its own plan, written before the new scores are
 looked at: CBO's new tables, the changed line, the new export, the sentences the
 tests name, and what changed for each proposal and why. The rollover document
 will be rewritten around the switch.
+
+## 7. Outturn
+
+*Written 2026-12-27, in this lane's last commit.*
+
+### 7.1 The checks of section 5
+
+| Check | Result |
+|---|---|
+| Every number in `site_data` | The same for the 61 proposals, in both views, and for the 118 comparisons. The only new content is the projection each comparison ran on |
+| The three accuracy reports | The same as on `main`, byte for byte |
+| The rehearsal on the finished code | 51 of 61 proposals move, and none of the 118 comparisons does. In the first trial (section 2) 17 did |
+| The test suite, the type check, the site's tests | 7,179 and 600 tests pass, 6 are skipped, and the type check is clean |
+| The site built on both exports | Both build. 82 page views of today's site, phone width included, have no layout fault. The pages of the other one were read against it (7.3) |
+
+### 7.2 What was built
+
+The design is the one in section 3. `fiscal_model/edition.py` holds the editions, the
+live one and the one comparisons run on. Each comparison records its projection
+(`scored_baseline`), and a page names it when it is not the page's own. Four live pages do
+so today: the 39.6% top rate, the two Social Security caps that stop short of ending it,
+and the $3.5 million estate exemption. The steps for the day are rewritten in
+[`BASELINE_ROLLOVER.md`](../../docs/BASELINE_ROLLOVER.md), and the rehearsal in them was run
+as written.
+
+One promise is met in another way. Section 3 said that a test would list the sentences
+that state a fact about one projection. The test
+`test_no_page_names_a_projection_the_site_has_left` only fails when there are any. The
+rehearsal, and the comparison of two exports on the day, print the list.
+
+### 7.3 What the plan did not foresee
+
+- **Two more remembered answers.** The plan named two functions whose stored answers did
+  not say which projection they belong to. There were four. The other two are the premium
+  figures behind the employer health limit, and the scorers that Compare and Build keep,
+  which were filed by first year alone. A test now looks for any other.
+- **Typed years.** Reading the site built on the made-up projection turned up twelve
+  sentences, on eleven proposals' pages, that would have been wrong on the day: "This page
+  starts the tax in 2026", "one year later than this page", "For 2035, the year after their
+  figures end". The rehearsal had not named them, because it looked for the projection's
+  name and for the whole ten years. They now read the year from the edition in use, and the
+  rehearsal lists every sentence on a proposal's page that gives only the first or the last
+  of the old ten years. 25 such sentences are left, about laws and published figures.
+- **Which tests still fail.** 174 did in the first trial (section 2). Those that hold a
+  method to a figure worked out on the February 2026 projection now name it, and 45 are left.
+  Two of those compare the made-up tables with CBO's files, and the other 43 are the list of
+  texts and figures to bring up to date. 33 of the website's 600 tests fail on that copy too:
+  32 for the same reason, and one because the budget page's own file still has the old years.
+- **A line that CBO renames.** CBO's tables lost ten lines between January 2025 and February
+  2026, and none of them is read by a score on the newer edition. The script that copies the
+  budget table only prints a note about a line it can't find, and `CBOBaseline` counts an
+  absent line as zero. With the Medicaid line renamed, the baseline had no Medicaid, "other
+  mandatory" was $8.1 trillion larger, and the total still matched CBO's. A test now
+  compares each table with the edition before, line by line.
+
+### 7.4 Found and left as it is
+
+- A payroll tax change typed into Ask runs on the wages CBO projected in February 2024.
+  Its February 2026 path is 0.4% higher over 2026–2034. No proposal's page uses it. It is
+  in the list of inputs with a schedule of their own.
+- If the budget page's own file is updated later than the switch, its first year comes
+  before every proposal's. The page then says which years a proposal's score covers, so
+  nothing on it is wrong, but it shows no effect for that year.
+- The rehearsal can't show a change in the layout of CBO's own files, because it makes its
+  tables from the ones on file.
