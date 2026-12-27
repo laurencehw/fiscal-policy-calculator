@@ -40,6 +40,7 @@ from functools import lru_cache
 from itertools import pairwise
 
 import numpy as np
+import pandas as pd
 
 from .additional_deductions import (
     gifts_without_itemizing,
@@ -55,6 +56,7 @@ from .salt_itemizers import (
     RestOfLaw,
     YearLaw,
     by_group,
+    class_floors,
     growth_since_2023,
     income_tax,
     law_in,
@@ -295,10 +297,65 @@ def priced(year: int, reform: DeductionAndRates) -> DeductionYear:
     return _priced(int(year), reform, current_edition())
 
 
+def _on_the_standard_deduction(
+    law: YearLaw, status: np.ndarray, income: np.ndarray
+) -> np.ndarray:
+    """The tax on wages alone, for people who do not itemize and owe no AMT."""
+    taxable = np.maximum(income - law.standard_deduction[status], 0.0)
+    above = np.maximum(taxable - law.brackets[:, status], 0.0)
+    return np.asarray(np.diff(law.rates, prepend=0.0) @ above)
+
+
+def over_families(year: int, reform: DeductionAndRates, families: pd.DataFrame) -> pd.DataFrame:
+    """What the deduction gives and the rates take from each family of the Census file, in dollars.
+
+    Each family's tax is worked out on its income and the standard deduction. Within every
+    income class of the returns, the two amounts are then scaled to what the returns have
+    there. The file says nothing about itemizing and has too little income at the top. A class
+    without families on the file goes to the one below it.
+    """
+    edition = current_edition()
+    result = priced(year, reform)
+    today = law_in(year, edition, RestOfLaw.TODAY)
+    larger = replace(today, standard_deduction=reform.deductions(year, edition))
+    higher = replace(larger, rates=reform.rates or today.rates)
+    status = np.where(
+        families["married"].to_numpy(float) > 0,
+        STATUSES.index("joint"),
+        np.where(
+            families["dependent_count"].to_numpy(float) > 0,
+            STATUSES.index("head_of_household"),
+            STATUSES.index("single"),
+        ),
+    )
+    income, weight = (families[column].to_numpy(float) for column in ("agi", "weight"))
+    owed = [_on_the_standard_deduction(law, status, income) for law in (today, larger, higher)]
+
+    floors = np.array(class_floors())
+    lines = np.unique(floors)
+    income_growth, _ = growth_since_2023(edition, year)
+    place = np.searchsorted(lines * income_growth, income, side="right") - 1
+    amounts = {}
+    for name, own, by_returns in (
+        ("deduction", owed[0] - owed[1], result.cost_by_group),
+        ("rates", owed[2] - owed[1], result.raised_by_group),
+    ):
+        wanted = np.array([np.array(by_returns)[floors == line].sum() for line in lines]) * 1e9
+        on_file = np.bincount(place[place >= 0], (own * weight)[place >= 0], len(lines))
+        factor, left_over = np.zeros(len(lines)), 0.0
+        for number in reversed(range(len(lines))):
+            left_over += wanted[number]
+            if on_file[number] > 0.0:
+                factor[number], left_over = left_over / on_file[number], 0.0
+        amounts[name] = own * np.where(place >= 0, factor[place], 0.0)
+    return pd.DataFrame(amounts, index=families.index)
+
+
 __all__ = [
     "DeductionAndRates",
     "DeductionYear",
     "RestOfTheReturn",
     "compare_laws",
+    "over_families",
     "priced",
 ]

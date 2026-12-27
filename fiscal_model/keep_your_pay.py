@@ -26,14 +26,21 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import cache
 
+import pandas as pd
+
 from .cbo_tax_parameters import bracket_floor, parameter
 from .credits_core import CREDIT_MODE_CURRENT_LAW, CreditType, TaxCreditPolicy
-from .credits_current_law import annual_effect
+from .credits_current_law import (
+    annual_effect,
+    changes_by_family,
+    families_in,
+    with_projected_children,
+)
 from .edition import current_edition
 from .monthly_child_credit import AMERICAN_FAMILY_ACT, MonthlyChildCreditPolicy
 from .policies_core import THRESHOLD_INDEXATION_STATUTORY, PolicyType, TaxPolicy
 from .salt_itemizers import FIT_YEAR, STATUSES
-from .standard_deduction import DeductionAndRates, priced
+from .standard_deduction import DeductionAndRates, over_families, priced
 
 #: Sections 101 and 102, and the rates of 26 U.S.C. 1(j) that they leave alone.
 DEDUCTION_AND_RATES = DeductionAndRates(
@@ -151,6 +158,19 @@ def parts_in(year: int) -> Parts:
     )
 
 
+@cache
+def _changes(year: int, edition: str) -> pd.DataFrame:
+    """``edition`` is the one in use, so that the cache keeps editions apart."""
+    families = with_projected_children(families_in(year), year)
+    returns = over_families(year, DEDUCTION_AND_RATES, families)
+    credit = CHILD_CREDIT.changes_by_family(year)["tax_change"]
+    childless = changes_by_family(childless_credit(), year)["tax_change"]
+    after_response = returns["rates"] * (1.0 - _response_share(edition))
+    return families[["agi", "weight"]].assign(
+        tax_change=credit + childless - returns["deduction"] + after_response
+    )
+
+
 @dataclass
 class KeepYourPayPolicy(TaxPolicy):
     """The whole bill, worked out for each year."""
@@ -178,6 +198,10 @@ class KeepYourPayPolicy(TaxPolicy):
     ) -> float:
         parts = parts_in(self.start_year if year is None else year)
         return parts.response - parts.total
+
+    def changes_by_family(self, year: int) -> pd.DataFrame:
+        """Each family's income, weight and change in tax. They add up to the year's score."""
+        return _changes(year, current_edition())
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         return self.estimate_behavioral_offset_for_year(static_effect, self.start_year)
