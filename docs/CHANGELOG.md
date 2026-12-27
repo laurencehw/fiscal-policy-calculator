@@ -3,15 +3,6 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
-## 2026-12-27 — The engine works out only the comparisons an answer shows
-
-An answer from the scoring engine says how far the option checks of the same kind were off, and it carries the policy's own comparison where there is one. For those two the engine worked out all 125 comparisons.
-
-- **What it cost.** The live engine starts a fresh process after every quiet spell, and the first visitor to score a change in Tailor waited for every comparison. On a machine with four cores that answer took 12.5 seconds, and each new proposal with a long calculation added to it.
-- **What changed.** `rows_in` in `fiscal_model/validation/scorecard.py` works out one category of comparisons and keeps it. An answer asks for the option checks and for the policy's own category. The older app's Validation tab, the API's scorecard and the checks on GitHub still ask for all of them.
-- **What it saves.** The same first answer now takes 1.2 seconds, and the older app opens its first scored page in 3.6 seconds instead of 17.6. A proposal that joins the comparisons no longer slows down the answers about other policies.
-- **No number moved.** All 4,625 fields of the 125 comparisons are the same to the last digit, and so is the export.
-
 ## 2026-12-27 — The tables that come with the calculator are read once
 
 Every score made its own loader of the IRS tables, and every loader read them again.
@@ -22,6 +13,15 @@ Every score made its own loader of the IRS tables, and every loader read them ag
 - **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`), and the
   tariff model remembers which goods each tariff covers.
 - **No number moved.** All fields of the 125 comparisons are the same to the last digit.
+
+## 2026-12-27 — The engine works out only the comparisons an answer shows
+
+An answer from the scoring engine says how far the option checks of the same kind were off, and it carries the policy's own comparison where there is one. For those two the engine worked out all 125 comparisons.
+
+- **What it cost.** The live engine starts a fresh process after every quiet spell, and the first visitor to score a change in Tailor waited for every comparison. On a machine with four cores that answer took 12.5 seconds, and each new proposal with a long calculation added to it.
+- **What changed.** `rows_in` in `fiscal_model/validation/scorecard.py` works out one category of comparisons and keeps it. An answer asks for the option checks and for the policy's own category. The older app's Validation tab, the API's scorecard and the checks on GitHub still ask for all of them.
+- **What it saves.** The same first answer now takes 1.2 seconds, and the older app opens its first scored page in 3.6 seconds instead of 17.6. A proposal that joins the comparisons no longer slows down the answers about other policies.
+- **No number moved.** All 4,625 fields of the 125 comparisons are the same to the last digit, and so is the export.
 
 ## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
 
