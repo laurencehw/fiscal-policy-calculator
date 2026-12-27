@@ -996,7 +996,8 @@ export type CrossCheckOption = {
   read_before: boolean;
   /** Why the calculator can't score it, or null when it does. */
   left_out: string | null;
-  calculator: { before_response: number; after_response: number } | null;
+  /** The calculator's figures on each model's own years. */
+  calculator: Record<CrossCheckModel, { before_response: number; after_response: number }> | null;
   models: Record<
     CrossCheckModel,
     {

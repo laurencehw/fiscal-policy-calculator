@@ -515,15 +515,15 @@ def test_methodologys_notes_under_the_option_checks_average_match_the_report(rep
 
     worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:5]
     assert [row["policy_id"] for row in worst] == [
+        "cbo_opt51_gains_at_death",
         "jct2021_bbba_high_income_surcharge",
         "biden_high_income_tax",
-        "cbo_opt51_gains_at_death",
         "cbo2021_opt15_hi_payroll_2pp",
         "cbo2021_opt15_hi_payroll_1pp",
     ]
     assert (
-        "The largest gaps are the House's 2021 surcharge above $10 million ({}%), Treasury's 39.6% "
-        "top rate ({}%), CBO's option to tax gains at death ({}%) and CBO's 2020 options for a higher "
+        "The largest gaps are CBO's option to tax gains at death ({}%), the House's 2021 surcharge "
+        "above $10 million ({}%), Treasury's 39.6% top rate ({}%) and CBO's 2020 options for a higher "
         "Medicare payroll tax ({}% and {}%)."
     ).format(*(row["error"] for row in worst)) in text
 

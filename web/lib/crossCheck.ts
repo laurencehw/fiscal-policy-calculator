@@ -30,21 +30,14 @@ export function optionsLeftOut(data: CrossCheck): { label: string; why: string }
   return data.options.flatMap((o) => (o.left_out ? [{ label: o.label, why: o.left_out }] : []));
 }
 
-/** "5.2% smaller": the calculator's figure against a model's. It says so when that is the one after responses. */
-export function gapNote(option: ScoredOption, model: CrossCheckModel): string {
+/** "mine -$419.4B, 8.7% smaller": the calculator's figure on a model's years, and how it differs. */
+export function ownFigure(option: ScoredOption, model: CrossCheckModel): string {
   const { gap_pct: gap, faces } = option.models[model];
-  if (gap === null) return "";
+  if (gap === null || faces === null) return "";
   const size = Math.abs(gap).toFixed(1);
   const side = size === "0.0" ? "the same" : `${size}% ${gap < 0 ? "smaller" : "larger"}`;
-  return faces === "after_response" ? `${side}, after` : side;
-}
-
-/** The calculator's own cell: one figure when it has no response to the option. */
-export function calculatorFigures(option: ScoredOption): string[] {
-  const { before_response: before, after_response: after } = option.calculator;
-  return money(before) === money(after)
-    ? [money(before), "no response"]
-    : [`${money(before)} before`, `${money(after)} after`];
+  const after = faces === "after_response" ? " after responses" : "";
+  return `mine ${money(option.calculator[model][faces])}${after}, ${side}`;
 }
 
 /** On how many options the calculator is close to both models. */
@@ -61,13 +54,13 @@ export function closeSentence(data: CrossCheck): string {
 export function gainsNotes(data: CrossCheck, rows: ScorecardEntry[]): string[] {
   const option = scoredOptions(data).find((o) => o.number === GAINS_OPTION);
   if (!option) return [];
-  const { before_response: before, after_response: after } = option.calculator;
+  const { before_response: before, after_response: after } = option.calculator.tax_calculator;
   const theirs = MODELS.map((m) => option.models[m].ten_year_billions);
   const between = before > Math.min(...theirs) && before < Math.max(...theirs);
   const cbo = rows.find((r) => r.policy_id === "cbo_opt47_ltcg_qdiv_2pp");
   return [
     `On the lower capital gains rate the two models are ${Math.round(option.models_apart_pct)}% apart from each other. The report's likely explanation is the age of their data on gains, which each has to bring up to date.`,
-    `There the calculator gives ${money(before)} before its response${between ? ", between the two" : ""}. The response then takes back ${Math.round((1 - after / before) * 100)}% of the cost, because people sell more when the rate falls.${
+    `There, on ${data.models.tax_calculator.years}, the calculator gives ${money(before)} before its response${between ? ", between the two" : ""}. The response then takes back ${Math.round((1 - after / before) * 100)}% of the cost, because people sell more when the rate falls.${
       cbo
         ? ` With that response the calculator is ${cbo.abs_percent_difference.toFixed(1)}% from CBO's figure for raising every gains rate by 2 points, one of the option checks above.`
         : ""

@@ -3376,8 +3376,8 @@ No fitting to the official target — the genuine test of predictive accuracy.
 Every case is pre-registered in `fiscal_model/validation/preregistered.py`, in a
 commit that lands *before* the commit that first scores it.
 
-**45 pre-registered cases, mean absolute error 12.7% (median 10.5%); 32 of 45
-within 15%, 40 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
+**45 pre-registered cases, mean absolute error 12.5% (median 10.0%); 33 of 45
+within 15%, 39 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
 option checks. They are 38 options from four of CBO's *Options for Reducing the Deficit*
 volumes (2018, 2020, 2022 and 2024), three Treasury proposals, a surcharge that the House
 passed in 2021 and parts of three enacted laws.
@@ -3390,22 +3390,22 @@ every gap of 15% or more. [VALIDATION.md](VALIDATION.md) has the full record.
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Spending laws | 3 | 7.4% | 12.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Income tax rate changes | 11 | 12.6% | 38.8% |
-| Capital gains changes | 7 | 14.1% | 35.5% |
-| Income surtaxes | 5 | 18.2% | 44.6% |
+| Income surtaxes | 5 | 11.6% | 40.9% |
+| Capital gains changes | 7 | 14.1% | 43.9% |
+| Income tax rate changes | 11 | 14.6% | 40.0% |
 | Payroll tax changes | 8 | 18.6% | 34.6% |
 
 What to know before quoting the average:
 
 - **The 45 cases are 23 different designs**, because CBO prices the same option again in later
-  volumes. Averaged by design the error is 13.3%. The four corporate cases are one reform, a
+  volumes. Averaged by design the error is 13.1%. The four corporate cases are one reform, a
   one-point rise, from four volumes.
 - **None of the 45 is a tax cut.**
 - **The corporate cases use a factor set from Tax Foundation's and Penn Wharton's estimates**
-  ([Corporate Tax](#corporate-tax)). Without it the average is 15.5%, with 28 of 45 within 15%
-  and 37 of 45 within 25%.
-- **The largest gaps** are the House's 2021 surcharge above $10 million (44.6%), Treasury's 39.6%
-  top rate (38.8%), CBO's option to tax gains at death (35.5%) and CBO's 2020 options for a higher
+  ([Corporate Tax](#corporate-tax)). Without it the average is 15.3%, with 29 of 45 within 15%
+  and 36 of 45 within 25%.
+- **The largest gaps** are CBO's option to tax gains at death (43.9%), the House's 2021 surcharge
+  above $10 million (40.9%), Treasury's 39.6% top rate (40.0%) and CBO's 2020 options for a higher
   Medicare payroll tax (34.6% and 33.7%).
 - **The base follows the source's own words.** Changes to ordinary brackets are scored on
   ordinary taxable income, without long-term gains and dividends. Surtaxes are scored on the
@@ -3462,6 +3462,7 @@ Two cases went through it.
 | Nov 26 | A capital gains rate change reaches only the brackets it names (#292) | 44 | 10.5% |
 | Dec 22 | People and income above a threshold are counted separately, and Treasury's 39.6% top rate is scored on the law Treasury used (#397) | 44 | 11.5% |
 | Dec 27 | Gains inside a surtax respond as on the capital gains pages, a surtax's threshold follows its source, and the House's 2021 surcharge joins (#434) | 45 | 12.7% |
+| Dec 27 | Income-tax money counts in the fiscal year it arrives in, most people respond less to a rate change, the minimum tax takes its part back, and sales made a year early are taxed (#4XX) | 45 | 12.5% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the step to 44 raised the average because the new cases were harder. Several steps
@@ -3472,7 +3473,7 @@ made single cases worse. [VALIDATION.md](VALIDATION.md) tells each step in full,
 Rows whose amount is one a document prints for the policy, or one that was typed in or set
 by hand to reach an existing figure for it. Useful as auditable, source-linked
 reconstructions of official scores, *not* as independent confirmation. **22 fitted
-benchmarks, mean absolute error 8.2%, 19 of 22 within 15%** (2026-12-24). Four of the 22 are
+benchmarks, mean absolute error 8.3%, 18 of 22 within 15%** (2026-12-27). Four of the 22 are
 compared with a figure no document prints, and the other 18 read 9.1%.
 
 - **Ten carry published amounts.** Nine are for the 2017 tax law: the full extension, the
@@ -3543,7 +3544,7 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
 | **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
 | **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
-| **The Keep Your Pay Act** | **$6,713B** | **$6,118B** | **8.9%** | reconstruction, tax returns and families |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,038B** | **10.0%** | reconstruction, tax returns and families |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
 | **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
@@ -3551,15 +3552,15 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **SS Cap to 90%** | **−$728B** | **−$804B** | **10.5%** | reconstruction (SSA wage distribution since 2026-12-23; was −$800B, 0.0%) |
 | **Repeal Corporate AMT** | **$220B** | **$220B** | **0.0%** | calibrated |
 | **Limit the employer health exclusion** | **−$826B** | **−$656B** | **20.6%** | reconstruction from JCT's cost of the exclusion |
-| **Tax gains at death, no exemption** | **−$758B** | **−$392B** | **48.3%** | reconstruction from the wealth of people who die |
+| **Tax gains at death, no exemption** | **−$758B** | **−$341B** | **55.0%** | reconstruction from the wealth of people who die |
 | **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | reconstruction, family by family |
 | **Investment tax on active owners' profits** | **−$342B** | **−$342B** | **0.0%** | carries CBO's yearly estimate |
 | **Carbon tax, $50 a ton** | **−$1,877B** | **−$1,715B** | **8.6%** | calibrated: one factor was set by hand to reach an older −$1,700B |
 | Cap employer health at $50,000 | −$450B | −$450B | 0.1% | calibrated (no page uses it) |
 | **Repeal the SALT cap, on today's law** | **$916B** | **$1,279B** | **39.5%** | reconstruction from who would itemize |
-| Repeal the SALT cap, on a permanent $10,000 cap | $1,169B | $1,207B | 3.3% | reconstruction from who would itemize (was $806B, 31.0%, on 2023's itemizers) |
-| 2017 child credit, extended | $693B | $800B | 15.4% | reconstruction, family by family (was $600B on a typed-in amount) |
-| Extend the 2017 law's AMT relief | $1,357B | $855B | 37.0% | reconstruction (was $451B, 66.8%, on a typed-in amount) |
+| Repeal the SALT cap, on a permanent $10,000 cap | $1,169B | $1,148B | 1.8% | reconstruction from who would itemize (was $806B, 31.0%, on 2023's itemizers) |
+| 2017 child credit, extended | $693B | $757B | 9.3% | reconstruction, family by family (was $600B on a typed-in amount) |
+| Extend the 2017 law's AMT relief | $1,357B | $776B | 42.8% | reconstruction (was $451B, 66.8%, on a typed-in amount) |
 | Eliminate mortgage deduction | −$368B | −$245B | 33.4% | reconstruction (was −$257B, 30.2%, on a typed-in amount) |
 | 2017 law, extended without the SALT cap | $5,100B | $5,119B | 0.4% | carries published amounts (was $6,495B against $5,700B) |
 | 2017 law, tax rates only | $2,159B | $2,155B | 0.2% | carries published amounts (was $3,115B, 44.3%, in Tier 2b) |
@@ -3570,7 +3571,7 @@ mean only by virtue of the bug. Composition, not accuracy.
 tariff rows left in Wave 3 when L8 replaced their fitted coverage constants with
 Census measurements, and report in Tier 2b at **42.0%** and 44.3%; the two PWBM
 capital-gains scenarios left in Wave 2 with the constants fitted to them and now
-report in Tier 2b at −28.4% and +76.5%; Biden GILTI reform, FDII repeal and IRA
+report in Tier 2b at −43.4% and +74.6%; Biden GILTI reform, FDII repeal and IRA
 drug negotiation left earlier, in the Phase E provenance pass, and report in
 Tier 2b at **38.4%**, **29.9%** and **93.3%**; and **five more left in Wave 4**
 (`biden_eitc_childless` 9.5%, `eliminate_salt` 22.3%, `extend_enhanced_ptc`
@@ -3586,10 +3587,21 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**62 policies, mean absolute error 26.8%, median 21.7%; 24 of 62 within 15%, 34 of
+**62 policies, mean absolute error 27.1%, median 21.7%; 24 of 62 within 15%, 34 of
 62 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 64 at 38.4%). Two of the 62 rows have a figure no document prints, and the other 60
-read 26.9%. Seven rows for proposals before Congress joined that day. The Budget Lab at Yale's
+carried, 64 at 38.7%). Two of the 62 rows have a figure no document prints, and the other 60
+read 27.2%.
+
+The average was 26.8% until income-tax money counted in the fiscal year it arrives in
+([When the Money Arrives](#when-the-money-arrives)). Fourteen rows moved. Three came closer by
+more than five points: the childless EITC (8.7% to 1.1%), the 2017 child credit (15.4% to 9.3%)
+and the end of the SALT deduction (6.8% to 1.3%). Four moved away by about as much or more: Penn
+Wharton's capital gains rate with today's step-up (28.4% to 43.4%), the tax on gains at death with
+no exemption (48.3% to 55.0%) and the two rows on the 2017 law's AMT relief (37.0% to 42.8% and
+49.0% to 54.0%).
+
+Seven rows for proposals before Congress had joined earlier that day, with the gaps they had then.
+The Budget Lab at Yale's
 surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
 Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
 Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
@@ -3618,7 +3630,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 75 at 26.5%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 75 at 26.7%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -3716,7 +3728,7 @@ populations and must never be read as one number:
 - **One revised-target row**, `extend_tcja_amt`, at **66.8%**. Its target moved
   from $450B to CRS R48286's published $1,357.1B and the AMT constant — still
   fitted to the superseded figure — was deliberately not retuned, so it reports
-  here rather than in Tier 2a. The module's *derived* path scores $855.3B,
+  here rather than in Tier 2a. The module's *derived* path scored $855.3B,
   **−37.0%** against the same row.
 - **Five Wave 4 provenance arrivals** at **9.4% mean** — `repeal_salt_cap`
   1.2%, `ira_enforcement` 4.7%, `extend_enhanced_ptc` 9.3%,
@@ -3743,12 +3755,12 @@ the three corporate/PTC arrivals was either, and every row carries a
 ### Tier 2c — Calibrated modules, held out (leave-one-out)
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
-method to rebuild the score. **19 derivable cases, mean absolute error 28.6%, median 17.1%,
-8 of 19 within 15%** (2026-12-26), plus **9 cases declared not cross-validatable**. In three
-of the nine the score restates a published figure. In the other six nothing was ever fitted,
-so there is nothing to hold out. All nine are reported and never folded into the aggregate.
+method to rebuild the score. **19 derivable cases, mean absolute error 27.8%, median 17.1%,
+8 of 19 within 15%** (2026-12-27), plus **10 cases declared not cross-validatable**. In three
+of the ten the score restates a published figure. In the other seven nothing was ever fitted,
+so there is nothing to hold out. All ten are reported and never folded into the aggregate.
 
-**Only five of the 19 still have an amount to take away**, and they average **51.5%**: the
+**Only five of the 19 still have an amount to take away**, and they average **48.2%**: the
 2017 estate exemption, repeal of the individual AMT, the 2021 child credit on 2021 law, the
 $50,000 employer-health cap and the 28% charitable limit. The other 14 are worked out the
 same way in Tier 2b, so their errors here repeat the ones there.
@@ -3757,14 +3769,16 @@ same way in Tier 2b, so their errors here repeat the ones there.
 |---|---|--:|--:|--:|
 | Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
 | Estate | structural | 3 | 0 | 14.4% |
-| Credits | structural (CPS ASEC per-unit) | 3 | 2 | 11.4% |
-| Expenditures | bottom-up | 5 | 4 | 32.2% |
-| CapitalGains | structural | 3 | 0 | 39.6% |
-| AMT | structural | 2 | 2 | 73.9% |
+| Credits | structural (CPS ASEC per-unit) | 3 | 3 | 6.8% |
+| Expenditures | bottom-up | 5 | 4 | 31.3% |
+| CapitalGains | structural | 3 | 0 | 45.0% |
+| AMT | structural | 2 | 2 | 67.2% |
 
-Credits read 17.3% until 2026-12-24, when the child credit extension's target moved.
+Credits read 17.3% until 2026-12-24, when the child credit extension's target moved, and 11.4%
+until 2026-12-27. That day income-tax money began to count in the fiscal year it arrives in, and
+the capital gains and AMT averages moved for the same reason (39.6% and 73.9% before).
 
-Compare against the 8.2% in Tier 2a: that number measures bookkeeping, this one
+Compare against the 8.3% in Tier 2a: that number measures bookkeeping, this one
 measures whether the machinery predicts.
 
 **Wave 7 moved this suite 29.6% → 30.1%, and it is the first move here that is a

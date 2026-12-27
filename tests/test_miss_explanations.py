@@ -89,16 +89,19 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: approves it.
 STILL_DRAFT: frozenset[str] = frozenset(
     {
-        "jct2024_buyback_tax_4pct",
+        "cap_charitable",
+        "cbo2021_opt1_top2_brackets_1pp",
+        "cbo_2pp_all_brackets",
     }
 )
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The other
-#: twenty-three were quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418,
-#: 421, 426, 434, 440 and 448, and the owner's merge approved them. ``extend_tcja_amt`` had other words, approved on
-#: 2026-12-07, until the row began to be worked out instead of typed in.
+#: twenty-two were quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418,
+#: 421, 426, 434, 440, 448 and 450, and the owner's merge approved them.
+#: ``extend_tcja_amt`` had other words, approved on 2026-12-07, until the row began to be
+#: worked out instead of typed in.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -108,12 +111,10 @@ APPROVED_LATER = {
     "ss_cover_state_local": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
     "cbo2021_opt1_top4_brackets_1pp": "2026-12-22",
-    "cbo_opt46_agi_surtax_2pp_100k": "2026-12-27",
     "amt_repeal_current_law": "2026-12-23",
     "biden_estate_reform": "2026-12-23",
     "corporate_15_current_law": "2026-12-23",
     "corporate_28_current_law": "2026-12-23",
-    "ctc_extension": "2026-12-25",
     "double_enforcement": "2026-12-24",
     "employer_health_limit_median": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
@@ -122,6 +123,7 @@ APPROVED_LATER = {
     "gains_at_death_no_exemption": "2026-12-23",
     "insulin_private_2022": "2026-12-26",
     "jct2021_bbba_high_income_surcharge": "2026-12-27",
+    "jct2024_buyback_tax_4pct": "2026-12-27",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "pl119_21_full_expensing": "2026-12-27",

@@ -19,21 +19,21 @@ checks Tier 1 and the other two Tier 2.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 62 | 26.8% | 21.7% | 24 | 34 |
-| Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
+| Option checks (`out_of_sample`) | 45 | 12.5% | 10.0% | 33 | 39 |
+| Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
+| Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.4% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 75.
-- **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 26.9% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
+- **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 27.8% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.2%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Payroll tax changes | 8 | 18.6% | 34.6% |
-| Income surtaxes | 5 | 18.2% | 44.6% |
-| Capital gains changes | 7 | 14.1% | 35.5% |
-| Income tax rate changes | 11 | 12.6% | 38.8% |
+| Income tax rate changes | 11 | 14.6% | 40.0% |
+| Capital gains changes | 7 | 14.1% | 43.9% |
+| Income surtaxes | 5 | 11.6% | 40.9% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Spending laws | 3 | 7.4% | 12.2% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
@@ -1463,7 +1463,7 @@ edition's budget lines are still reconstructed.
 
 ### Tier 2 (leave-one-out) — the same modules, held out
 
-The 8.2% above is a bookkeeping number, because every row in it repeats a published amount or uses one set from an existing figure. Leave-one-out asks the question that number cannot: *with a row's typed-in amount taken away, can the module's own method rebuild the score?* Only **five** of the 19 cases still have an amount to take away: the 2017 estate exemption, repeal of the individual AMT, the 2021 child credit, the $50,000 employer-health cap and the 28% charitable limit. They average **51.5%**. The other 14 are worked out the same way on the scorecard, so their errors here repeat the ones in the middle column. Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
+The 8.3% above is a bookkeeping number, because every row in it repeats a published amount or uses one set from an existing figure. Leave-one-out asks the question that number cannot: *with a row's typed-in amount taken away, can the module's own method rebuild the score?* Only **five** of the 19 cases still have an amount to take away: the 2017 estate exemption, repeal of the individual AMT, the 2021 child credit, the $50,000 employer-health cap and the 28% charitable limit. They average **51.5%**. The other 14 are worked out the same way on the scorecard, so their errors here repeat the ones in the middle column. Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
 
 | Module | Kind | n derivable | Mean abs error | Cases (LOO error) |
 |---|---|---|---|---|
@@ -1478,10 +1478,10 @@ The 8.2% above is a bookkeeping number, because every row in it repeats a publis
 |---|---|
 | Cases in aggregate | 19 |
 | Not cross-validatable | 10 (reported alongside, never folded in) |
-| Mean absolute error | **28.6%** |
+| Mean absolute error | **27.8%** |
 | Median absolute error | 17.1% |
 | Within 15% of official | 8/19 (42%) |
-| Mean over the five cases that still have an amount to take away | **51.5%** |
+| Mean over the five cases that still have an amount to take away | **48.2%** |
 | CI ceiling (`--max-loo-mean-error`) | 75% |
 
 *Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. The dated paragraphs below describe earlier states of the suite.*
@@ -2270,13 +2270,13 @@ Tax-Simulator has a response of its own: more sales of assets when their tax fal
 employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calculator calendar years.
 
 <!-- two other models: written by scripts/build_current_evidence.py, not by hand -->
-| Option | Tax-Simulator | Tax-Calculator | Calculator before responses | Calculator after | Gap to Tax-Simulator | Gap to Tax-Calculator | The two models apart |
+| Option | Tax-Simulator, fiscal years 2026 to 2035 | Calculator, same years | Gap | Tax-Calculator, calendar years 2026 to 2035 | Calculator, same years | Gap | The two models apart |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| Raise the top rate from 37% to 39.6% | -459.4 | -465.0 | -435.5 | -333.7 | -5.2% (before) | -6.3% (before) | 1.2% |
-| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,926.7 | +3,010.3 | +2,750.7 | +4.0% (before) | +2.9% (before) | 1.1% |
-| Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +122.3 | +210.0 | +45.0 | -79.6% (after) | +71.7% (before) | 80.0% |
-| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -163.9 | -158.6 | -158.6 | +2.0% (before) | -3.2% (before) | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,862.0 | -2,941.8 | -2,023.2 | -15.8% (after) | +2.8% (before) | 19.1% |
+| Raise the top rate from 37% to 39.6% | -459.4 | -419.4 (before) | -8.7% | -465.0 | -435.5 (before) | -6.3% | 1.2% |
+| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,853.0 (before) | -1.4% | +2,926.7 | +2,958.5 (before) | +1.1% | 1.1% |
+| Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +51.9 (after) | -76.4% | +122.3 | +210.0 (before) | +71.7% | 80.0% |
+| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -158.6 (before) | +2.0% | -163.9 | -158.6 (before) | -3.2% | 5.5% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,023.2 (after) | -15.8% | -2,862.0 | -2,941.8 (before) | +2.8% | 19.1% |
 
 Not scored:
 

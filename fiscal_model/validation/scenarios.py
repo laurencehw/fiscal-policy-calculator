@@ -140,18 +140,15 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "step_up_at_death": True,
         "eliminate_step_up": False,
         "notes": (
-            "2018 baseline. Scored on the one frozen semi-log realizations "
-            "response; the elasticity implied by JCT's own path at a 2pp change "
-            "is larger than the frozen persistent value, so this row is "
-            "expected to over-predict."
+            "CBO's option of December 2018, which is also the option check "
+            "`cbo2019_opt2_ltcg_qdiv_2pp`. The response is the one used for every "
+            "row on gains."
         ),
         "limitations": [
-            "The realization elasticity JCT's own path implies at a 2pp change "
-            "is roughly twice the frozen persistent value (Dowd, McClelland & "
-            "Muthitacharoen 2015), and owner Decision 3 forbids reaching for a "
-            "larger one.",
-            "The scenario supplies a 2018 aggregate base at one blended rate, so "
-            "it bypasses the SOI bracket detail the uncalibrated path uses.",
+            "The row takes one typed-in amount of gains, $955B a year, taxed at one "
+            "rate of 15%. On the IRS's gains by tax rate the calculator gives $67.8B "
+            "for the same option, 3% under CBO's figure (row "
+            "`cbo2019_opt2_ltcg_qdiv_2pp`).",
         ],
     },
     "pwbm_39_with_stepup": {
@@ -1443,7 +1440,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "by hand so that, with the 40% response the calculator used then, "
             "the score landed on $200B. The response is now 22%, from the "
             "Congressional Research Service's review of studies of giving "
-            "(R40518), and that change is what opened the gap.",
+            "(R40518), and 40% of each year's tax arrives in the next fiscal year. "
+            "Those two changes opened the gap.",
             "The -$200B target is itself `secondhand` and sits in "
             "EXAMINED_NOT_REVISED: the 28% limitation it points at is a real "
             "Green Book proposal with a real score, but that proposal limits "
