@@ -20,11 +20,11 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 58 | 25.8% | 21.7% | 22 | 32 |
+| Real-policy checks (`reconstruction`) | 59 | 25.5% | 20.6% | 23 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.2% over 60. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.6% over 71.
-- **Published figures.** 119 of 127 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.9% (56 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.7% over 61. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.3% over 72.
+- **Published figures.** 120 of 128 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.6% (57 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
@@ -488,7 +488,7 @@ prints that reading too, now with the six of 2026-12-24 put back as well.
 scored from the law before July 2025. The row for the 2021 estate bill moved from the left
 column to the middle one: its 0.0% was the target written into the module, and worked out
 from CBO's receipts, on the law and years JCT scored, it reads 22.9% under. Two rows are
-new, both on today's law: the 2021 child credit, 5.0% over Tax Foundation, and an AMT
+new, both on today's law: the 2021 child credit, 5.0% over Tax Foundation (4.2% since 2026-12-27), and an AMT
 repeal, 72.5% under it. That took the left column from 19 at 3.5% to 18 at 3.7% and the
 middle one from 40 at 35.7% to 43 at 35.3%.
 
@@ -777,10 +777,11 @@ Phase E's first pass labelled every calibrated target by *inspecting the record*
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-27, when eight rows arrived, each with a printed figure. Five are on
+The live column is 2026-12-27, when nine rows arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
-on a surtax above $1 million, with the Budget Lab at Yale's. The last two are the parts of the
-Working Americans' Tax Cut Act, with Tax Foundation's. The day before, two rows on drug prices arrived,
+on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
+Working Americans' Tax Cut Act, with Tax Foundation's. The last is the American Family Act's child
+credit, with the Tax Policy Center's. The day before, two rows on drug prices arrived,
 each with a figure that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
 rows on IRS money moved onto figures that documents print, and a third IRS row and the row
 for repealing the SALT cap on today's law arrived with one. The day before that, the
@@ -1787,7 +1788,8 @@ publish it, and the manifest is append-only.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed |
+| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed. 5.0% until 2026-12-27, with the survey's number of children in every year |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | **Good** | Tax Policy Center, December 2026, FY2026–2035. The survey has too little of today's credit, which the bill replaces |
 | 2021 child credit, on 2021 law | $1,600B | $1,600B | 0.0% | Excellent | CBO and JCT, 2021 (tuned to this figure; no page uses it) |
 | 2017 child credit, extended | $693B | $800B | 15.4% | Acceptable | Tax Policy Center, May 2025, FY2025–2034 (worked out family by family since 2026-12-24, on FY2026–2035) |
 | **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | **Excellent** | Tax Foundation, December 2026, 2027–2036 |
@@ -2105,7 +2107,7 @@ because of how they were made. The 2017-law extension (0.2%), repeal of the corp
 | JCT | Revenue estimates, the yearly cost of tax breaks, three of the four "Who pays" tables | [jct.gov/publications](https://www.jct.gov/publications/) |
 | Treasury | The President's budget proposals | [treasury.gov](https://home.treasury.gov/) |
 | Tax Foundation | Corporate rates, tariffs, deductions, credits and the carbon tax | [taxfoundation.org](https://taxfoundation.org/) |
-| Tax Policy Center | The 2017 child credit, counts of taxable estates, one "Who pays" table | [taxpolicycenter.org](https://www.taxpolicycenter.org/) |
+| Tax Policy Center | The 2017 child credit, the American Family Act's child credit, counts of taxable estates, one "Who pays" table | [taxpolicycenter.org](https://www.taxpolicycenter.org/) |
 | Penn Wharton Budget Model | Capital gains, the SALT cap, corporate rates | [budgetmodel.wharton.upenn.edu](https://budgetmodel.wharton.upenn.edu/) |
 | Committee for a Responsible Federal Budget | The 2017 law without its SALT cap, tariffs, money for the IRS | [crfb.org](https://www.crfb.org/) |
 | Social Security actuaries | Taxable payroll and four Social Security designs | [ssa.gov/oact/tr](https://www.ssa.gov/oact/tr/) |

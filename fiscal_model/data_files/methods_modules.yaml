@@ -407,8 +407,10 @@ modules:
     worked_example: ctc-expansion-2021
     shortcuts:
       - >-
-        Both restored credits count families at the Census Bureau's own weights.
-        The copy of the survey adjusted to IRS totals, which the who-pays tables
+        Both restored credits start from the Census Bureau's own weights. For the
+        child credit I then change the weights of families with children, so that
+        each age group has as many children as CBO projects for the year. The
+        copy of the survey adjusted to IRS totals, which the who-pays tables
         for rate changes and the SALT cap use, has too few of the families that
         file no return. The archived extension of the older child credit still
         uses that copy.
@@ -424,6 +426,61 @@ modules:
       - fiscal_model/credits_current_law.py
       - fiscal_model/credits_microdata.py
       - web/app/methods/page.tsx
+
+  - id: monthly_child_credit
+    title: A child credit paid every month
+    summary: >-
+      The American Family Act would end today's child credit and pay a larger one
+      every month, in full, whatever the parents earn. I work out both credits
+      for each family in the Census CPS household survey and in every year. The
+      cost is the difference. Families whose credit has shrunk with their income
+      can get less than today, because the bill does not let them keep the old
+      one.
+    equations:
+      - text: "credit = max(0, allowance - min(rate * (income - first), allowance - kept * children) - rate * (income - second))"
+        where: >-
+          Everything is for one month. allowance adds up the amounts for the
+          children, with more for a child under six and for the month of birth.
+          rate is a twelfth of the yearly phase-out rate. The credit starts to
+          shrink at first and shrinks again at second, and neither step counts
+          income below its line. The first one stops when kept is left for each
+          child, or when income reaches second.
+        source_symbol: paid_in_the_year
+      - text: "amount(year) = amount + step * round(amount * price_rise / step)"
+        where: >-
+          price_rise is how far CBO's index of consumer prices has gone up since
+          the bill's base year, and step is the rounding in the bill. The line
+          first moves by the same rule. second and kept never move.
+        source_symbol: _raised
+      - text: "cost(year) = sum(weight * (new_credits - todays_credits))"
+        where: >-
+          weight is how many families a survey family stands for, once each age
+          group has as many children as CBO projects for the year. Both sides
+          include the smaller credit for other dependents, which the bill keeps.
+        source_symbol: with_projected_children
+    source_file: fiscal_model/monthly_child_credit.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: american-family-act-child-credit
+    shortcuts:
+      - >-
+        The survey has too little of today's credit, above all for families with
+        low incomes, so replacing it looks more expensive than it is.
+      - >-
+        Everyone who qualifies is assumed to claim the credit, and nobody works
+        more or less because of it.
+      - >-
+        The survey does not cover Puerto Rico and does not say who has a Social
+        Security number. The bill would pay families there, and families without
+        that number, and I leave them out.
+      - >-
+        A family could use its income from one of the two years before. I use the
+        income of the year itself.
+    drawn_from:
+      - fiscal_model/monthly_child_credit.py
+      - fiscal_model/credits_current_law.py
+      - fiscal_model/cbo_population.py
+      - fiscal_model/microsim/engine.py
 
   - id: salt_deduction
     title: State and local tax (SALT) deduction

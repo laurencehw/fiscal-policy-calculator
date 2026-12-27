@@ -321,6 +321,11 @@ for (const id of ["medicare-surcharge-2pp", "millionaire-surtax-5pp", "ultra-mil
   };
 }
 
+CHANGE_REASONS["2026-12-27:ctc-expansion-2021"] = {
+  text: "The page now counts as many children in each year as CBO projects. The old figure kept the number in a survey of March 2024 for all ten years",
+  href: `${REPO}/431`,
+};
+
 /**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.

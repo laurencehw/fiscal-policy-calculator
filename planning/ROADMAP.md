@@ -13,9 +13,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 **In hand: pages on proposals the new Congress may debate**, one pull request each. The Millionaires
 Surtax Act is the first ([plan](lanes/REVIEW_congress_surtax.md)), and the Working Americans' Tax Cut
 Act the second, with no income tax on the first $46,000 and a surtax to pay for it
-([plan](lanes/REVIEW_congress_exemption.md)). The others are the Keep Your Pay Act (S. 4042, a larger
-standard deduction, child credit and EITC), the American Family Act's child credit, an end to permanent
-bonus depreciation, and a higher tax on stock buybacks. The calculator's own answer is written down
+([plan](lanes/REVIEW_congress_exemption.md)). The third is the American Family Act's monthly child credit
+([plan](lanes/REVIEW_congress_child_credit.md)). The others are the Keep Your Pay Act (S. 4042, a larger
+standard deduction, that child credit and a wider EITC), an end to permanent bonus depreciation, and a
+higher tax on stock buybacks. The calculator's own answer is written down
 before anybody else's is opened.
 
 1. **When income-tax money arrives, and how much ordinary earners respond.** Two faults, in one plan,

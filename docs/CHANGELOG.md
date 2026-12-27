@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The American Family Act's monthly child credit, and CBO's number of children
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_child_credit.md`](../planning/lanes/REVIEW_congress_child_credit.md). Correction `ERR-2026-034`. The third of six pages on proposals the new Congress may debate.
+
+- **The bill** (H.R. 2763 and S. 1393) ends today's child credit and pays one every month: $300 for a child aged 6 to 17, $360 under 6 and $2,400 for the month of birth, rising with prices. All of it is paid out, whatever the parents earn. It shrinks to $2,000 a year for each child at higher incomes and then to nothing.
+- **The page** has a cost of $1,474.8B over FY2026–2035. The Tax Policy Center has $1,353.5B, so the calculator is 9.0% over. Most of the gap is the credit that the bill replaces: the survey has $1,260.6B of it over the ten years, and CBO projects $1,345.2B. With CBO's amount the calculator would be 2.7% over. The center's figure was opened after the calculator's answer was committed, and the method was not changed afterwards.
+- **What was wrong on the older page.** The page on the 2021 child credit counted the 69.0 million children of the survey in every year. CBO expects 71.5 million in 2026 and 65.7 million in 2035. Both pages now follow CBO's population projection, in the new `fiscal_model/cbo_population.py`. The 2021 credit goes from +$700.4B to +$705.0B, with more in the first years and less in the last ones, and its comparison with Tax Foundation from 5.0% over to 4.2%.
+- **Who gets less.** The bill does not let families keep today's credit where it is larger. About 2.9 million families would get less in 2026, by $279 on average, most of them with incomes between $200,000 and $500,000. The page says so.
+- **"Who pays"** comes from the same families. Its fifths differ from the center's, and the page explains why: the center counts more kinds of income, allows for the size of the family and puts equal numbers of people in each fifth.
+- **The averages.** The real-policy checks go from 25.8% over 58 to 25.5% over 59. No option check moves.
+- **Build** treats the act and the 2021 credit as two versions of one proposal, so a package can hold only one. No starting package changes.
+- **Methods.** The Methods page has a section on a child credit paid every month.
+
 ## 2026-12-27 — The Working Americans' Tax Cut Act, one page for each half
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/lanes/REVIEW_congress_exemption.md). The second of six pages on proposals the new Congress may debate. No older score moves.

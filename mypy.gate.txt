@@ -41,3 +41,6 @@ fiscal_model/tariff_model.py
 fiscal_model/surtax.py
 fiscal_model/tax_exemption.py
 fiscal_model/additional_deductions.py
+fiscal_model/cbo_population.py
+fiscal_model/credits_current_law.py
+fiscal_model/monthly_child_credit.py

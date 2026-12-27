@@ -1774,12 +1774,26 @@ The 2021 law raised the credit to \$3,000 a child, \$3,600 under six, for one ye
 
 - **Today's credit** comes from CBO's February 2026 tax parameters: \$2,200 a child in 2026 rising to \$2,700 in 2035, the refundable part, the 15% phase-in above \$2,500, and phase-outs from \$200,000 for a single parent and \$400,000 for a couple.
 - **The 2021 credit** is fully refundable and covers 17-year-olds, and the extra amount phases out from \$112,500 for a single parent and \$150,000 for a couple. Its amounts are not indexed, as in the 2021 law. Where today's credit is larger, the family keeps today's.
-- **The families** are those in the Census Bureau's survey (CPS ASEC 2024) at its own weights, with incomes grown by CBO's wages per return. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
+- **The families** are those in the Census Bureau's survey (CPS ASEC 2024), with incomes grown by CBO's wages per return. Their weights are the survey's own, adjusted for families with children so that each age band (under 6, 6 to 16, and 17) has as many children as CBO projects for the year. CBO expects 71.5 million children under 18 in 2026 and 65.7 million in 2035. Until December 27, 2026 the page kept the survey's 69.0 million in every year. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
 - **Left out**: any change in work, families who do not claim, and self-employment, farm, rental and pension income, which the file lacks. Adding that income back would lower the score by about 8%.
 
-It scores **+\$700.4B** over FY2026–2035, falling from \$83.1B in 2026 to \$58.4B in 2035, because today's credit rises with prices and the 2021 amounts do not. Without 17-year-olds it comes to \$580.8B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **5.0% over**.
+It scores **+\$705.0B** over FY2026–2035, falling from \$86.9B in 2026 to \$56.6B in 2035, because today's credit rises with prices and the 2021 amounts do not, and because the number of children falls. Without 17-year-olds it comes to \$576.5B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **4.2% over**.
 
 An older row, `biden_ctc_2021`, still repeats the \$1,600B estimate from 2021, when the credit was due to fall to \$1,000. No page uses it.
+
+### The American Family Act's monthly credit, against today's
+
+H.R. 2763 and S. 1393 of the 119th Congress would end today's child credit and pay one every month. `fiscal_model/monthly_child_credit.py` holds the terms of the [bill](https://www.govinfo.gov/content/pkg/BILLS-119hr2763ih/html/BILLS-119hr2763ih.htm), and the household calculator (`microsim/engine.py`) works out what each family gets.
+
+- **The amount.** \$300 a month for a child aged 6 to 17, a fifth more for a child under 6, and eight times as much for the month of birth. The \$300 is set for 2025 and rises with the CPI-U, with the increase rounded to \$10. CBO's prices make it \$310 in 2026 and \$380 in 2035. All of it is paid out, whatever the parents earn.
+- **Two steps down.** Above \$170,000 for a couple and \$127,500 for a single parent in 2026, a month's credit falls by a twelfth of 5% of the income above the line, until \$166.67 a child is left. Above \$400,000 and \$300,000 it falls at the same rate to nothing. The first pair of lines rises with prices. The second pair and the \$166.67 do not.
+- **What it replaces.** Today's child credit ends. The \$500 for every other dependent stays, and 17-year-olds move from that one to the new credit. Nobody keeps today's amount where it is larger, so about 2.9 million families would get less in 2026, by \$279 on average.
+- **The families** are the ones that price the 2021 credit, with CBO's number of children. The share of the children under 6 who are born in the year is CBO's too.
+- **Left out**: any change in work, families who do not claim, families in Puerto Rico (who would qualify), children and parents without a Social Security number (who would too), and the rule that lets a family use its income of one of the two years before.
+
+It scores **+\$1,474.8B** over FY2026–2035. The [Tax Policy Center](https://www.urban.org/research/publication/making-life-more-affordable) has \$1,353.5B, so the calculator reads **9.0% over**. Most of the gap is today's credit, which the new one replaces. The survey has \$1,260.6B of it over the ten years and CBO projects \$1,345.2B. With CBO's amount the score would be \$1,390.2B, 2.7% over. That shortfall was measured before the center's figure was opened, and the method was not changed afterwards. It comes from the incomes in the survey: families with low incomes have too little of today's credit there, and families above \$100,000 too much.
+
+The table of who pays ranks families by adjusted gross income and gives the top fifth 22% of the money. The center ranks people by a wider measure of income that allows for the size of the family, and gives the top fifth 1%. The same families, ranked by income with Social Security over the square root of the family's size and with equal numbers of people in each fifth, give 32%, 23%, 20%, 20% and 4% from the lowest fifth to the highest, beside the center's 33%, 27%, 22%, 16% and 1%.
 
 ### The 2021 credit for workers without children, against today's
 
@@ -3314,7 +3328,8 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Corporate rate to 28%, on today's law** | **−$1,410B** | **−$959B** | **32.0%** | reconstruction from CBO's receipts |
 | **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
-| **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | reconstruction, family by family |
+| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
 | **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
@@ -3357,13 +3372,14 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**58 policies, mean absolute error 25.8%, median 21.7%; 22 of 58 within 15%, 32 of
-58 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 60 at 38.2%). Two of the 58 rows have a figure no document prints, and the other 56
-read 25.9%. Three rows on bills before Congress joined that day. The Budget Lab at Yale's
+**59 policies, mean absolute error 25.5%, median 20.6%; 23 of 59 within 15%, 33 of
+59 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 61 at 37.7%). Two of the 59 rows have a figure no document prints, and the other 57
+read 25.6%. Four rows on bills before Congress joined that day. The Budget Lab at Yale's
 surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
 Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
-Foundation's figure, and its surtax, 47.8% under. It read 28.7% over 50 until the tariffs were
+Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
+over the Tax Policy Center's, was the fourth. It read 28.7% over 50 until the tariffs were
 scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had

@@ -152,15 +152,15 @@ class MicroTaxCalculator:
         self.year = year
 
         # 2025 Tax Brackets (Single and Married Filing Jointly) - inflation-adjusted
-        self.brackets_single = [0, 11925, 48475, 103350, 197300, 250525, 626350]
+        self.brackets_single: list[float] = [0, 11925, 48475, 103350, 197300, 250525, 626350]
         self.rates_single =    [0.10, 0.12,  0.22,   0.24,   0.32,   0.35,   0.37]
 
-        self.brackets_mfj = [0, 23850, 96950, 206700, 394600, 501050, 751600]
+        self.brackets_mfj: list[float] = [0, 23850, 96950, 206700, 394600, 501050, 751600]
         self.rates_mfj =    [0.10, 0.12,  0.22,   0.24,   0.32,   0.35,   0.37]
 
         # Standard Deduction (2025)
-        self.std_deduction_single = 15000
-        self.std_deduction_married = 30000
+        self.std_deduction_single: float = 15000
+        self.std_deduction_married: float = 30000
 
         # CTC Parameters (2025), from CTC_CURRENT_LAW
         self.ctc_amount = CTC_CURRENT_LAW["credit_per_child"]
