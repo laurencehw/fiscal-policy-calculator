@@ -156,3 +156,25 @@ figures from memory are both above what I expect here.
 3. Open the outside estimates and set each beside the calculator's figure.
 4. The page, the comparison, the texts, the documents and the tests.
 5. The export and the outcome.
+
+## 8. The first score, written down before any outside estimate was opened
+
+27 December 2026, 16:49 UTC. Billions, fiscal years 2026 to 2035. Minus lowers the deficit.
+
+| | Expected | First score |
+|---|--:|--:|
+| **The page: 4% from January 1, 2027** | −165 to −125 | **−144.7** |
+| Three times CBO's receipts, before anything is taken off | −225 | −225.0 |
+| Fewer buybacks | | +62.6 |
+| Lower income and payroll taxes | | +39.5 |
+| Income tax on added dividends | | −21.7 |
+| Fiscal year 2027 | under −3 | −2.2 |
+| With a response of 5% for each point | about −160 | −159.6 |
+| With a response of 10% for each point | about −130 | −130.5 |
+| With no response | about −170 | −170.3 |
+| Without the offset | about −185 | −184.2 |
+| Without either | | −225.0 |
+
+By fiscal year, from 2026: 0, −2.2, −16.5, −16.5, −16.9, −17.3, −17.8, −18.4, −19.1, −19.9.
+
+The method stays as section 3 has it, whatever the outside estimates say.
