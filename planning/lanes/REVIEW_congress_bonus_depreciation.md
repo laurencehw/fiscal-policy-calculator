@@ -281,3 +281,10 @@ the site runs on.
 **Years.** The Bureau's amounts are for calendar years, which I take as tax years. After
 2025 a year grows as fast as CBO's figure for the fiscal year of the same number. The
 calculation starts with what was bought in 1990. What is left of older property is small.
+
+**What JCT counts as equipment** (added the same day, still before any score). Its list has
+one line for rental housing, one for other buildings and one for equipment. I take the last
+one as everything that isn't a building. That adds the regulated utilities' power stations,
+lines and gas mains, which section 4 had left out, to the comparison with the alternative
+system. If JCT means less by the word, the tax on a dollar of deductions comes out too low
+here, and so does the page. I will report the page's figure without them as well.
