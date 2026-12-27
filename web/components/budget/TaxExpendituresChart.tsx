@@ -132,7 +132,7 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
             <div className="te-series-strip">
               <span className="te-series-item">
                 <span className="te-swatch te-swatch-outlays" aria-hidden="true" />
-                <span>Direct outlays (FY{model.outlaysYear} actual, Treasury MTS)</span>
+                <span>Direct outlays (FY{model.outlaysYear} actual, from Treasury)</span>
               </span>
               <span className="te-series-item">
                 <span className="te-swatch te-swatch-te" aria-hidden="true" />
@@ -265,7 +265,7 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
           </div>
         </div>
 
-        <aside className="te-caveat" aria-label="Tax expenditure accounting caveat">
+        <aside className="te-caveat" aria-label="How to read these totals">
           <h3 className="te-caveat-head">How to read these totals</h3>
           <p className="note">{model.caveat}</p>
         </aside>
@@ -319,7 +319,7 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
                     ))}
                     <tr className="sankey-table-total">
                       <th scope="row" colSpan={fn.hasGroups ? 3 : 2}>
-                        Plain sum of {fn.provisionCount} provisions (not additive)
+                        Plain sum of {fn.provisionCount} provisions, which interact
                       </th>
                       <td>{formatTaxExpProvisionDollars(fn.teSum)}</td>
                     </tr>
@@ -327,7 +327,7 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
                 </table>
               </div>
               <p className="note">
-                Direct outlays (FY{model.outlaysYear} actual, Treasury MTS Table 9):{" "}
+                Direct outlays (FY{model.outlaysYear} actual, Monthly Treasury Statement, Table 9):{" "}
                 {fn.outlays !== null
                   ? `${formatTaxExpBarDollars(fn.outlays, { trillions: false })}.${fn.outlaysNote ? ` ${fn.outlaysNote}` : ""}`
                   : (fn.outlaysNote ?? `${NO_MATCHING_OUTLAY_LABEL}.`)}

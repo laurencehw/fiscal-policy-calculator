@@ -160,8 +160,10 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
           </div>
           <p className="cyclenote">
             {selected.length
-              ? `Sum of ${selected.length} separately scored OCACT ${selected.length === 1 ? "option" : "options"}, without interactions.`
-              : "Current law. Pick options on the left to build a plan."}
+              ? selected.length === 1
+                ? "One option, on OCACT's estimate."
+                : `The sum of ${selected.length} options that OCACT scored one at a time, without interactions.`
+              : "This is current law. Pick options to build a plan."}
           </p>
 
           <section className="chart">
@@ -246,10 +248,10 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
               <summary>Show the ledger math for one year</summary>
               <div className="arithmeticbody">
                 <p className="note">
-                  Year-end reserves equal starting reserves carried forward by the ratio of year-end interest factors,
-                  plus the year&apos;s cash balance (income rate minus cost rate times taxable payroll) carried from
-                  mid-year to year end. Each year-end factor is the geometric mean of neighboring mid-year interest
-                  factors, and the funds run out in the first year reserves end negative.
+                  Reserves at the end of a year are the starting reserves, carried forward by the ratio of year-end
+                  interest factors, plus the year&apos;s cash balance (the income rate less the cost rate, times taxable
+                  payroll), carried from mid-year to year end. Each year-end factor is the geometric mean of the
+                  neighboring mid-year factors. The funds run out in the first year that ends with negative reserves.
                 </p>
                 <p className="readout">
                   {"R(t) = R(t-1) * (E(t) / E(t-1)) + (income(t) - cost(t)) * P(t) * (E(t) / F(t)), with E(t) = sqrt(F(t) * F(t+1))"}
@@ -257,7 +259,7 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                 <p className="note">
                   {plan.depletionYear !== null
                     ? `Depletion year, ${step.year}:`
-                    : `Last projected year, ${step.year} (plan stays solvent through the window):`}
+                    : `Last projected year, ${step.year} (the plan stays solvent until then):`}
                 </p>
                 <div className="tablescroll">
                   <table className="sheet words">
@@ -316,7 +318,7 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                 <p className="readout">{formatLedgerEquation(step)}</p>
                 {selected.length ? (
                   <>
-                    <p className="note">Selected OCACT provisions (added without interactions):</p>
+                    <p className="note">The options you picked, added up without interactions:</p>
                     <ul className="marked">
                       {selected.map((id) => {
                         const p = byId.get(id);
@@ -331,7 +333,7 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                     </ul>
                   </>
                 ) : (
-                  <p className="note">Current law: no reform options selected.</p>
+                  <p className="note">No options are picked, so this is current law.</p>
                 )}
               </div>
             </details>

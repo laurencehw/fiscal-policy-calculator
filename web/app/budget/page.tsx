@@ -7,7 +7,7 @@ import { CompositionRibbons } from "@/components/budget/CompositionRibbons";
 import { DebtHolders } from "@/components/budget/DebtHolders";
 import { DebtWaterfall } from "@/components/budget/DebtWaterfall";
 import { TaxExpendituresChart } from "@/components/budget/TaxExpendituresChart";
-import { buildYearSankey, type PresetOverlayInput } from "@/lib/anatomy";
+import { buildYearSankey, projectionBasisLabel, type PresetOverlayInput } from "@/lib/anatomy";
 import { buildDebtHoldersModel } from "@/lib/debtHolders";
 import { buildCompositionRibbons } from "@/lib/ribbons";
 import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
@@ -19,7 +19,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "Budget anatomy",
-  description: "One fiscal year of federal revenues, offsetting receipts, borrowing, and outlays from CBO data.",
+  description: "Where federal money comes from and where it goes in one fiscal year, how ten years add to the debt, and who holds it. From CBO and Treasury data.",
   path: "/budget",
 });
 
@@ -67,7 +67,7 @@ export default function BudgetPage() {
     };
   }
 
-  // Measured interactions between presets (Build's overlap), so Budget can say what its standalone sum leaves out.
+  // Measured interactions between presets (Build's overlap), so Budget can say what its plain sum leaves out.
   const pairOverlaps: BudgetPairOverlap[] = packageJoint()
     .pairs.filter((p) => p.kind === "interacting" && p.share !== null && p.reference)
     .map((p) => ({ a: p.a, b: p.b, reference: p.reference as string, share: p.share as number }));
@@ -91,13 +91,14 @@ export default function BudgetPage() {
         <span className="eyebrow">Explore</span>
         <h1>Budget anatomy</h1>
         <p className="sentence">
-          Every proposal on this site is a ten-year change, so this chart shows one fiscal year of federal money in
-          and money out in full. In any year, tax revenues plus offsetting receipts plus borrowing equal gross federal
-          outlays, or when revenues exceed spending, the surplus pays down debt.
+          The scores on this site are changes over ten years. This page shows the budget that they change, starting
+          with the money that comes in and goes out in one fiscal year. Revenue, offsetting receipts and borrowing
+          together equal gross outlays. When revenue exceeds spending, the surplus pays down debt.
         </p>
         <p className="note">
-          Actuals run from FY{data.first_year} through FY{data.first_projected_year - 1}, and projected years from FY
-          {data.first_projected_year} through FY{data.last_year} follow the {data.source.vintage_label} baseline.
+          Figures for FY{data.first_year} to FY{data.first_projected_year - 1} are actual. Those for FY
+          {data.first_projected_year} to FY{data.last_year} are CBO&apos;s{" "}
+          {projectionBasisLabel(data.source.vintage_label)}.
         </p>
         <p className="note">
           <BaselineTariffNote vintage={data.source.vintage_label} />
@@ -136,7 +137,7 @@ export default function BudgetPage() {
                 <div className="head">
                   <div className="budget-title">
                     <h2 id="budget-holders-heading">Who holds the debt</h2>
-                    <span className="budget-status">Dated stocks</span>
+                    <span className="budget-status">Amounts outstanding</span>
                   </div>
                 </div>
                 <DebtHolders model={defaultDebtHolders} />

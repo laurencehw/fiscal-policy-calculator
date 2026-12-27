@@ -19,17 +19,17 @@ export default function StatesPage() {
         <span className="eyebrow">Ten largest states · {data.year} law</span>
         <h1>Federal and state taxes together</h1>
         <p className="sentence">
-          Check how much income tax a household pays to Washington and to its state at each income level. The page also
-          shows what lifting the cap on the state and local tax deduction would do in each state.
+          See how much income tax a household pays to Washington and to its state at each level of income, and what
+          lifting the cap on the state and local tax (SALT) deduction would do in each state.
         </p>
       </header>
       <HowToRead bullets={READING_AIDS.states({ stateCount: data.states.length })} />
       <StateExplorer data={data} />
       <p className="note">
-        These figures are approximations built from state tax parameters (Tax Foundation, 2025) and Census ACS 2023 incomes. I do
-        not model local income, property or sales taxes in the income-tax curves. The SALT figures use each state&apos;s own IRS
-        distribution of state and local tax deductions (Statistics of Income, tax year 2022), by income class, at tax-year-2022
-        amounts.
+        These figures are approximations, built from state tax parameters (Tax Foundation, 2025) and Census ACS 2023 incomes.
+        The income-tax curves leave out local income, property and sales taxes. The SALT figures use the state and local tax
+        deductions that each state&apos;s filers claimed, by income class (IRS Statistics of Income, tax year 2022), at
+        tax-year-2022 amounts.
       </p>
     </>
   );

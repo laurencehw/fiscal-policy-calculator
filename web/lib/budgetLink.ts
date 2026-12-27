@@ -108,8 +108,8 @@ export function budgetOverlapNote(
   const overlap = found.reduce((s, x) => s + x.billions, 0);
   const which = found.map((x) => `${names[x.a] ?? x.a} and ${names[x.b] ?? x.b}`).join("; ");
   return (
-    `These paths are added as standalone scores. Scored together, the calculator measures a ${fmt(overlap)} ten-year overlap ` +
-    `between ${which}, so the combined conventional effect is ${fmt(standalone + overlap)}, not ${fmt(standalone)}. ` +
-    "The overlap is measured for the decade as a whole, so it is not spread across the years shown here."
+    `This chart adds up conventional scores that were each worked out alone. Scored together, these proposals come to ` +
+    `${fmt(standalone + overlap)} over ten years, not ${fmt(standalone)}, because of a ${fmt(overlap)} overlap between ${which}. ` +
+    "I measure an overlap only for the ten years as a whole, so it is not spread across the years shown here."
   );
 }
