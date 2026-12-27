@@ -3598,7 +3598,7 @@ Two cases went through it.
 | Nov 26 | A capital gains rate change reaches only the brackets it names (#292) | 44 | 10.5% |
 | Dec 22 | People and income above a threshold are counted separately, and Treasury's 39.6% top rate is scored on the law Treasury used (#397) | 44 | 11.5% |
 | Dec 27 | Gains inside a surtax respond as on the capital gains pages, a surtax's threshold follows its source, and the House's 2021 surcharge joins (#434) | 45 | 12.7% |
-| Dec 27 | Income-tax money counts in the fiscal year it arrives in, most people respond less to a rate change, the minimum tax takes its part back, and sales made a year early are taxed (#4XX) | 45 | 12.5% |
+| Dec 27 | Income-tax money counts in the fiscal year it arrives in, most people respond less to a rate change, the minimum tax takes its part back, and sales made a year early are taxed (#452) | 45 | 12.5% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the step to 44 raised the average because the new cases were harder. Several steps

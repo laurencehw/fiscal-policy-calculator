@@ -355,7 +355,7 @@ const TIMING_REASONS: Record<string, string> = {
     "The score now counts each year's tax in the fiscal years it arrives in, so part of the last year falls outside the ten years. The bill's higher rates also raise more, because people below the top tax bracket respond less than the old figure had it",
 };
 for (const [id, text] of Object.entries(TIMING_REASONS)) {
-  CHANGE_REASONS[`2026-12-27:${id}`] = { text, href: `${REPO}/4XX` };
+  CHANGE_REASONS[`2026-12-27:${id}`] = { text, href: `${REPO}/452` };
 }
 
 /**
