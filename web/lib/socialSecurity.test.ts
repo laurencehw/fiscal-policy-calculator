@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { socialSecurity } from "./data";
-import { orderIds, packageSolvency, project, selectOption, solvencySlice } from "./socialSecurity";
+import { orderIds, packageSolvency, project, runsOut, selectOption, shareAlone, signed, solvencySlice, yearsLater } from "./socialSecurity";
 
 const data = socialSecurity();
 
@@ -64,4 +64,30 @@ test("Build's trust fund line names each option it leaves out, and no other", ()
 test("every policy the trust fund line reads maps to an option in the menu", () => {
   const ids = new Set(data.provisions.map((p) => p.provision_id));
   for (const provision of Object.values(data.build_provisions)) assert.ok(ids.has(provision), provision);
+});
+
+test("the share beside each option is the share that a plan of that option alone closes", () => {
+  for (const p of data.provisions) {
+    const printed = shareAlone(data, p);
+    const share = project(data, [p.provision_id]).shareClosed * 100;
+    if (printed.endsWith("<1%")) assert.ok(share !== 0 && Math.abs(share) < 0.75, `${p.provision_id}: ${printed} against ${share}`);
+    // OCACT prints its change in the balance to two places, so the two may round apart by a point.
+    else assert.ok(Math.abs(Number(printed.replace("\u2212", "-").replace("%", "")) - share) <= 1, `${p.provision_id}: ${printed} against ${share}`);
+  }
+  const printed = (id: string) => shareAlone(data, data.provisions.find((p) => p.provision_id === id)!);
+  assert.equal(printed("A2"), "24%");
+  assert.equal(printed("A6"), "\u22127%");
+  assert.equal(printed("H5"), "<1%", "a small effect is not printed as none");
+});
+
+test("figures on the page carry their sign, and a year is one year", () => {
+  assert.equal(signed(1.06), "+1.06");
+  assert.equal(signed(-4.42), "\u22124.42");
+  assert.equal(signed(-0.001), "0.00", "no sign on a zero");
+  assert.equal(yearsLater(1), "+1 yr");
+  assert.equal(yearsLater(41), "+41 yrs");
+  assert.equal(yearsLater(-2), "\u22122 yrs");
+  assert.equal(yearsLater(0), "no change");
+  assert.equal(runsOut(data, 2034), "2034");
+  assert.equal(runsOut(data, null), `Not by ${data.last_year}`);
 });

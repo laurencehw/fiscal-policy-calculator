@@ -6,6 +6,7 @@ import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { ResultSections } from "@/components/ResultSections";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { YearChart } from "@/components/YearChart";
+import { bringIntoView } from "@/lib/bringIntoView";
 import { capitalized, direction, money } from "@/lib/format";
 import { estimateIdentity, type EstimateIdentity } from "@/lib/identity";
 import { matchingPreset } from "@/lib/adjust";
@@ -101,17 +102,14 @@ export function Tailor({
   const started = useRef(false);
   // Only the latest run may write results; an older answer arriving late is dropped.
   const latest = useRef(0);
-  // After a press of Score it, bring the result into view if it landed below the fold (phones).
+  // After a press of Score it, bring the result into view if it landed off the screen (phones).
   const scrollToResult = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (state.status !== "done" || !scrollToResult.current) return;
     scrollToResult.current = false;
-    const box = resultRef.current;
-    if (box && box.getBoundingClientRect().top > window.innerHeight * 0.6) {
-      box.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    bringIntoView(resultRef.current);
   }, [state]);
 
   async function score(next: TailorInput, lock: Frozen = frozen, teaching = instructor) {
@@ -425,15 +423,17 @@ export function Tailor({
               <b>{describe(input)}</b>, which has not been scored. The share link still points to the last run.
             </p>
             {input.rate !== 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  scrollToResult.current = true;
-                  void score(input);
-                }}
-              >
-                Score {describe(input)}
-              </button>
+              <div className="buttons">
+                <button
+                  type="button"
+                  onClick={() => {
+                    scrollToResult.current = true;
+                    void score(input);
+                  }}
+                >
+                  Score {describe(input)}
+                </button>
+              </div>
             ) : null}
           </div>
         ) : null}
