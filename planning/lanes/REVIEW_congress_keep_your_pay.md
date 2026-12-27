@@ -239,3 +239,12 @@ Foundation's and the higher rates are 1.1% under.
 **The order of the parts.** Penn Wharton prices the deduction first and the child credit after it. The
 calculator ends today's child credit first. In Penn Wharton's order the calculator's deduction would be
 $5,613.9 billion and its child credit $1,475.9 billion. The total is the same.
+
+## 12. "Who pays": before people respond (December 27, 2026)
+
+Found while putting the bill on its page. Section 10 says that the table includes the response to the
+higher rates. Every other table on the site shows what people would pay before they respond, and the page
+says so under it. A table with the response in it was also scaled by one factor to the amount before the
+response, which made every family's gain 5% too small. So the families' changes leave the response out, and
+the table adds up to the amount before it: a tax cut of $488.4 billion in 2026, where the score has
+$516.6 billion. No score changes.
