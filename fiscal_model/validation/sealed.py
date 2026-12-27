@@ -193,6 +193,12 @@ SEALED_CASES: tuple[SealedCase, ...] = (
         income_threshold=TOP_BRACKET_SINGLE_2027,
         income_threshold_by_filing_status=_TOP_RATE_THRESHOLDS,
         statutory_bracket_index=TOP_BRACKET_INDEX,
+        limitations=(
+            "Tax Foundation measures the response of people in the top bracket "
+            "against federal and state tax rates together, which takes more off a "
+            "rise. The model uses the federal rate alone "
+            "(taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf).",
+        ),
     ),
     _tf_row(
         case_id="tf3_opt7_cg_top_rate_15",
@@ -220,7 +226,13 @@ SEALED_CASES: tuple[SealedCase, ...] = (
         policy_type="capital_gains_tax",
         rate_change=0.10,
         income_threshold=CG_TOP_THRESHOLD_JOINT_2026,
-        limitations=(_CG_LIMITATION,),
+        limitations=(
+            _CG_LIMITATION,
+            "In the model the elasticity of realizations grows with the rate. With "
+            "the same elasticity at every rate it would give -$236.5B. Tax "
+            "Foundation's description of its model has a lasting elasticity of 0.79, "
+            "close to the model's 0.72, and does not say whether it grows.",
+        ),
     ),
 )
 

@@ -453,7 +453,11 @@ surtaxes went down from 23% to 15%, by the rule in the workflow. The others stay
 - **One amount left out at a time.** The held-out child credit of 2021 is now timed like its row. Its gap
   went from 10.0% to 14.7%.
 - **The blind tests.** Tax Foundation's options are for calendar years, so they count whole tax years, like
-  its other figures. They read what they read before.
+  its other figures. They read what they read before. The page gave two wrong reasons for their gaps, and I
+  found them while I read it again: a difference in years, and a lower elasticity of capital gains at Tax
+  Foundation. Its [description of its model](https://taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf)
+  has 0.79, a little above the calculator's 0.72. Both are corrected (ERR-2026-036), and nothing in the
+  model changed.
 - **The cross-check** with two open-source tax models now runs the calculator on each model's own years.
   One counts fiscal years and the other calendar years.
 - **Notes on gaps.** Three went out because their gap is now under 15%, four were corrected, and three new

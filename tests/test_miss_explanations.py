@@ -724,5 +724,6 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # Five on 2026-12-24, when the note on extending the 2017 law's AMT relief was
     # rewritten, and six again when the one on extending the 2017 child credit was
     # approved the next day. Five on 2026-12-27, when the note on the 60% China tariff
-    # came out, and four later that day, when the one on the 2017 child credit did.
-    assert codes.count("window_shift") == 4
+    # came out, and one later that day, when the one on the 2017 child credit did and the
+    # three on the blind tests lost a difference in years that is not there.
+    assert codes.count("window_shift") == 1

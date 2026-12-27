@@ -280,16 +280,12 @@ test("copy guard: audit sources hardcode no data percentages and no site page us
   const auditFiles = [auditPage, ...walkTsx(auditComponentsDir)];
 
   const FIXED_THRESHOLDS = new Set(["15%", "25%"]);
-  // Prose about fixed sealed rows moved unchanged from /methods (brackets, statutory rates and the Option 4 lesson).
-  const SEALED_PROSE_EXCEPTIONS = new Set(["37%", "35%", "50%", "7%", "31%", "23.8%", "33.8%"]);
 
   for (const file of auditFiles) {
     const code = stripComments(fs.readFileSync(file, "utf8"));
     const matches = code.match(/\b\d+(\.\d+)?%/g) ?? [];
-    const isSealed = path.basename(file) === "SealedChecks.tsx";
     for (const pct of matches) {
-      const ok = FIXED_THRESHOLDS.has(pct) || (isSealed && SEALED_PROSE_EXCEPTIONS.has(pct));
-      assert.ok(ok, `${path.relative(webDir, file)} contains literal percentage ${pct}`);
+      assert.ok(FIXED_THRESHOLDS.has(pct), `${path.relative(webDir, file)} contains literal percentage ${pct}`);
     }
   }
 

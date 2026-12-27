@@ -18,6 +18,7 @@ Plan and outcome: [`planning/lanes/REVIEW_income_tax_timing.md`](../planning/lan
 - **One amount left out at a time.** The average goes from 28.6% to 28.0%. The held-out child credit of 2021 is now timed like its row, which took that one from 10.0% to 14.7%.
 - **On the pages.** Methods has a new section on when the money arrives, the Glossary has an entry on fiscal years and tax years, and "Show the working" names the money that comes after the ten years, what the minimum tax takes back, and the early sales. The "Who pays" tables count a whole tax year.
 - **Notes on gaps.** Three went out because their gap is now under 15%. Four were corrected, and three new ones wait for the owner.
+- **The blind tests' reasons.** Accuracy said that Tax Foundation uses a lower elasticity for capital gains than the calculator, which its own description of its model contradicts (ERR-2026-036). It also named a difference in years that is not there. Both are corrected, in the text and in the three notes.
 - **Slower.** The first answer to a change of rates in Tailor takes about a second longer, because the checks behind its error range work out the minimum tax too.
 
 ## 2026-12-27 — A pass over the site's design, on a computer and on a phone

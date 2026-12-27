@@ -100,7 +100,9 @@
 # cbo2021_opt1_top2_brackets_1pp and cbo_2pp_all_brackets). Four approved notes had figures
 # or reasons that no longer held and are corrected in place, with the old words kept in a
 # comment (biden_high_income_tax, jct2021_bbba_high_income_surcharge,
-# salt_cap_repeal_current_law and yale2025_agi_surtax_10pp).
+# salt_cap_repeal_current_law and yale2025_agi_surtax_10pp). So are the three on the blind
+# tests, which gave a difference in years that is not there (tf3_opt1_top_rate_35,
+# tf3_opt4_top_rate_50 and tf3_opt8_cg_top_rate_30).
 
 schema_version: 1
 entries:
@@ -954,15 +956,12 @@ entries:
     approved_at: "2026-12-07"
     # Approved on 2026-12-07 with the second cause alone. The open note then said that the
     # record gave no reason for the rest of the gap. The Audit page gives it: the base.
+    # Until 2026-12-27 a cause said "Tax Foundation scores this option over calendar years
+    # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
     needs: null
     causes:
       - code: base_definition_gap
         summary: "Most of the gap is the tax base. Even with no change in behavior, the calculator finds a little over half as much revenue in each point of the top rate as Tax Foundation does."
-        share_note: null
-        drawn_from:
-          - sealed_limitations
-      - code: window_shift
-        summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
         share_note: null
         drawn_from:
           - sealed_limitations
@@ -972,10 +971,12 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Sealed row with a small gap; confirm whether to keep the calendar versus fiscal 2027-2036 window offset.
+    # Until 2026-12-27 the only cause said "Tax Foundation scores this option over calendar years
+    # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
     needs: null
     causes:
-      - code: window_shift
-        summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
+      - code: behavioral_response
+        summary: "The gap is small. Tax Foundation measures the response against federal and state tax rates together, which takes more off a rise. This calculator uses the federal rate alone."
         share_note: null
         drawn_from:
           - sealed_limitations
@@ -985,15 +986,18 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: The sealed record notes only the SOI-grid threshold approximation and the calendar versus fiscal window offset and does not explain how much of the gap they account for.
+    # Until 2026-12-27 a cause said "Tax Foundation scores this option over calendar years
+    # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
+    # The first cause below is new that day. Accuracy gave a wrong reason for this gap (ERR-2026-036).
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "This calculator reads its capital gains threshold on an SOI income grid rather than on taxable income, so the 20 percent bracket's $613,700 joint threshold for 2026 only approximates where the top rate starts."
+      - code: behavioral_response
+        summary: "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in almost nothing. With the same elasticity at every rate it would bring in $236.5B."
         share_note: null
         drawn_from:
           - sealed_limitations
-      - code: window_shift
-        summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
+      - code: base_definition_gap
+        summary: "This calculator reads its capital gains threshold on an SOI income grid rather than on taxable income, so the 20 percent bracket's $613,700 joint threshold for 2026 only approximates where the top rate starts."
         share_note: null
         drawn_from:
           - sealed_limitations

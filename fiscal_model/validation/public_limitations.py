@@ -315,8 +315,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "With the response from its public code in place of mine, the calculator gives "
         "$1.40 trillion.",
         _SURTAX_RESPONSE,
-        "People can sell in 2026, before the tax starts. By my score that brings $53B of tax "
-        "at today's rates in fiscal 2026 and 2027, and those sales are then missing in 2027.",
+        "For this bill the sales that people make early, in 2026, bring $53B of tax in fiscal "
+        "2026 and 2027. The same sales are then missing in 2027.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",
     ),
@@ -731,7 +731,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "twice the calculator's on the same years. The main reason is how much "
         "gain there is to tax. For fiscal 2026 the Joint Committee puts the "
         "income tax lost on gains at death at $77.6 billion and the Treasury puts "
-        "it at $40.3 billion. The calculator has $38.4 billion for deaths in 2026.",
+        "it at $40.3 billion. The calculator has $38.4 billion for deaths in 2026, "
+        "before it leaves anything out.",
         "People would sell more during their lives if waiting until death no "
         "longer avoided the tax. The calculator leaves that extra revenue out.",
     ),

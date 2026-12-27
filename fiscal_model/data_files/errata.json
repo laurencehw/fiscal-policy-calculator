@@ -2,6 +2,24 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-036",
+      "date_logged": "2026-12-27",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/audit"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Accuracy page gave a wrong reason for the gap between the calculator and Tax Foundation on a 30% top rate on capital gains, a blind test with -$24.8B here and -$362.5B there. It said that Tax Foundation is closer to the lower estimates of Agersnap and Zidar. Tax Foundation's description of its model, dated July 2026, has a lasting elasticity of 0.79, a little above the calculator's 0.72. The page now says that the size of the elasticity is not the reason, and that the calculator's grows with the rate. With the same elasticity at every rate the calculator would give -$236.5B. The notes on the three blind tests also named a difference between calendar and fiscal years, although both estimates count the same years. No score moves.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_income_tax_timing.md",
+      "support": {
+        "path": "planning/memos/SEALED_BATTERY_DIAGNOSTICS.md",
+        "quote": "model uses a lower long-run realization elasticity around `-0.5` to `-0.6`"
+      }
+    },
+    {
       "id": "ERR-2026-035",
       "date_logged": "2026-12-27",
       "severity": "substantive",

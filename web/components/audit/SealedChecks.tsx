@@ -3,6 +3,7 @@ import { dollarGapText, missFor } from "@/lib/audit";
 import { yearsText } from "@/lib/comparisonYears";
 import { money } from "@/lib/format";
 import { longDate } from "@/lib/share";
+import { TAX_FOUNDATION_METHODS, cutLesson, gainsLesson } from "@/lib/sealedLessons";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import type { MissExplanations, SealedBattery } from "@/lib/types";
 import { MissDisclosure } from "./MissDisclosure";
@@ -15,6 +16,8 @@ export function SealedChecks({
   misses?: MissExplanations | null;
 }) {
   const s = battery.summary;
+  const cut = cutLesson(battery);
+  const gains = gainsLesson(battery);
   return (
     <>
       <h2 id="sealed">{FIGURE_TIERS.sealed.name}, including a tax cut</h2>
@@ -64,28 +67,25 @@ export function SealedChecks({
           </tbody>
         </table>
       </div>
-      <p>
-        These rows teach two lessons. I have not acted on either one, because I never use a blind test to fix the model.
-      </p>
-      <ul>
-        <li>
-          <b>The top-rate cut is understated by more than half.</b> Even with no behavioral response, the
-          calculator&apos;s base of ordinary income above the top bracket yields a little over half of what Tax
-          Foundation finds for each point of rate, so the gap comes from the base and not from the behavioral response.
-          Tax Foundation&apos;s microsimulation folds the 37% bracket into the 35% bracket and captures interactions with
-          the pass-through deduction and the AMT, which this calculator leaves out. The rise to 50% on the same bracket
-          lands within 7%. Read the calculator&apos;s rate cuts with more caution than its rate rises.
-        </li>
-        <li>
-          <b>A large rise in the capital gains rate brings in close to nothing here.</b> The calculator uses Dowd,
-          McClelland and Muthitacharoen&apos;s realization elasticity of 0.72, which puts the revenue-maximizing combined
-          rate near 31%. Taking the top rate from 23.8% to 33.8% therefore raises almost nothing once people defer sales.
-          Tax Foundation, closer to Agersnap and Zidar&apos;s lower estimates, finds {money(-362.5)}. The gap comes from a
-          parameter that the literature disagrees about and not from a coding error. On{" "}
-          <Link href="/tailor?type=capital_gains&rate=10&who=top500k&cge=0.3&run=1">Tailor</Link> you can choose the
-          elasticity yourself and see how far the answer moves.
-        </li>
-      </ul>
+      {cut && gains ? (
+        <>
+          <p>
+            These rows teach two lessons. I have not acted on either one, because I never use a blind test to fix the
+            model.
+          </p>
+          <ul>
+            <li>
+              <b>{cut.title}</b> {cut.text}
+            </li>
+            <li>
+              <b>{gains.title}</b> {gains.text} Tax Foundation&apos;s elasticity is in its{" "}
+              <a href={TAX_FOUNDATION_METHODS}>description of the model</a>. On{" "}
+              <Link href="/tailor?type=capital_gains&rate=10&who=top500k&cge=0.3&run=1">Tailor</Link> you can choose the
+              elasticity yourself and see how far the answer moves.
+            </li>
+          </ul>
+        </>
+      ) : null}
       {battery.retired.length ? (
         <p className="note">
           {battery.retired.length === 1 ? "One row has" : `${battery.retired.length} rows have`} left the set because
