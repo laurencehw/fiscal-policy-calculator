@@ -185,3 +185,38 @@ line by. It is 4.7% under in 2026, 6.1% under in 2030 and 7.7% under in 2034.
 Part of the shortfall was known. The file lacks self-employment, farm, rental and
 pension income, so some families look too poor for the full credit. That makes today's
 credit too small and the page's cost too large.
+
+**Where the check misses.** The IRS publishes the credit by income for 2023
+([Table 3.3](https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-returns-complete-report-publication-1304),
+in the repository). Beside it, the file on 2023's law with CBO's children:
+
+| Income | IRS, $B | The file, $B |
+|---|--:|--:|
+| under $25,000 | 13.6 | 5.1 |
+| $25,000 to $50,000 | 27.7 | 21.7 |
+| $50,000 to $100,000 | 33.1 | 33.2 |
+| $100,000 to $200,000 | 30.6 | 36.3 |
+| $200,000 and over | 13.9 | 17.3 |
+| All | 118.9 | 113.4 |
+
+The file has too little credit at the bottom and too much above $100,000. For the new
+page the two pull in opposite directions. Today's credit is too small in all, which
+makes the cost too large. Too many children are in families whose monthly credit is
+phased out, which makes it too small. Moving the file to the IRS's incomes is the
+household-file lane in `planning/ROADMAP.md`, and I do not start it here.
+
+## 9. One change before the second run
+
+**The weights depend on family size.** The formula in §3 adds a number to the weight
+for every child. A family with one child aged 6 to 16 is multiplied by 0.95 in 2035 and
+a family with three by 0.86, and one with six by 0.71. CBO projects children by age and
+says nothing about family size, so nothing supports that. I saw it when I printed the
+range of the weights beside the first score.
+
+**In its place.** The weight of a family with children is multiplied by the average,
+over its children, of three numbers, one for each age band. The three are solved so
+that the totals are CBO's, as before. A family with three children aged 6 to 16 is then
+multiplied by the same number as a family with one.
+
+**What I expect.** Both pages and the comparison move by less than 1%. Today's credit
+moves by less than half a point against CBO's. Nothing else in the method changes.
