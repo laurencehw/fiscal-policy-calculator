@@ -75,6 +75,11 @@ a.stage:hover .v { color: var(--accent); }
 .stage .pending { font-family: var(--data); font-size: 12px; color: var(--muted); }
 .cyclenote { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
 @media (max-width: 720px) { .cycle, .cycle.four, .cycle.three { grid-template-columns: 1fr; } .stage { border-right: 0; border-bottom: 1px solid var(--rule); padding-left: 0 !important; } }
+/* Short figures stand two to a line on a phone, which keeps the chart under them in reach. */
+@media (max-width: 720px) {
+  .cycle:not(.two, .statefigs) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .cycle:not(.two, .statefigs) > .stage:nth-child(odd):last-child { grid-column: 1 / -1; }
+}
 
 .charts { display: grid; gap: 28px; }
 .family { display: grid; gap: 16px; padding-left: 16px; border-left: 2px solid var(--ink); }
@@ -85,6 +90,7 @@ tr[id^="bench-"] { scroll-margin-top: 16px; }
 .head > .tag:nth-child(2):not(:last-child) { margin-right: auto; }
 .tag { font-family: var(--label); font-size: 15px; letter-spacing: 0.06em; font-variant-caps: all-small-caps; color: var(--muted); }
 .estimatetag { display: block; max-width: 100%; line-height: 1.35; }
+.yearspan { white-space: nowrap; }
 .estimatetag.short { display: inline; font-size: 14px; white-space: nowrap; }
 .tierbadge { display: inline-block; font-family: var(--label); font-size: 14px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; line-height: 1.25; padding: 0 6px 1px; border: 1px solid var(--rule); color: var(--muted); text-decoration: none; white-space: nowrap; vertical-align: baseline; }
 a.tierbadge:hover { border-color: var(--accent); color: var(--ink); }
@@ -234,10 +240,12 @@ main textarea { height: auto; padding-block: 8px; }
    choice that is switched on. */
 :where(.homehero) a.button, :where(.tailorform, .buttons) button { display: inline-flex; align-items: center; justify-self: start; box-sizing: border-box; min-height: 40px; padding: 4px 18px;
   font-family: var(--label); font-size: 16px; font-weight: 600; line-height: 1.25; color: var(--paper); background: var(--accent); border: 1px solid var(--accent); border-radius: 2px; text-decoration: none; cursor: pointer; }
-.homehero a.button:hover, :is(.tailorform, .buttons) button:not(.quiet):hover:enabled { filter: brightness(1.1); }
+.homehero a.button:hover, :is(.tailorform, .buttons) button:not(.quiet, :disabled, [aria-disabled="true"]):hover { filter: brightness(1.1); }
 :is(.tailorform, .buttons) button.quiet { font-weight: 400; color: var(--ink); background: none; border-color: var(--field); }
-:is(.tailorform, .buttons) button.quiet:hover:enabled { border-color: var(--ink); }
-:is(.tailorform, .buttons) button:disabled { color: var(--muted); background: var(--grid); border-color: var(--rule); cursor: default; }
+:is(.tailorform, .buttons) button.quiet:not(:disabled, [aria-disabled="true"]):hover { border-color: var(--ink); }
+/* A button that greys out after its own press carries aria-disabled and ignores the next one. Switched off, it would
+   drop the keyboard's place. */
+:is(.tailorform, .buttons) button:is(:disabled, [aria-disabled="true"]) { color: var(--muted); background: var(--grid); border-color: var(--rule); cursor: default; }
 .footlinks { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
 .tip { background: var(--surface); border: 1px solid var(--rule); padding: 8px 10px; font-family: var(--label); font-size: 12px; color: var(--ink); }
@@ -309,6 +317,8 @@ table.sheet.moves .why td { white-space: normal; text-align: left; padding-botto
   table.sheet.moves tbody { padding-block: 4px 2px; }
   table.sheet.moves tbody tr { border-bottom: 0; padding-block: 5px; }
   table.sheet.moves tbody tr > td { padding: 0; }
+  /* With wide text spacing, four figures are too long for one line. The last one then goes under the others. */
+  .tablescroll > table.sheet.named.moves tbody tr > td:not(:first-child) { min-width: min-content; }
 }
 .marked { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 70ch; color: var(--muted); font-size: 15px; }
 code { font-family: var(--code); font-size: 0.85em; }
@@ -427,10 +437,17 @@ details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary::before { conten
 .tailorresult { display: grid; gap: 20px; min-width: 0; }
 .tailorresult > * { min-width: 0; }
 .tailorresult > h2 { margin: 0; }
+/* With the page's 8px between blocks, the 40px that stand before every other section of a result. */
+.tailorviews { margin-top: 32px; }
 
 /* Methods: a table of words, and benchmark rows whose names wrap. */
 table.sheet.words th, table.sheet.words td { white-space: normal; text-align: left; vertical-align: top; }
 @media (min-width: 721px) { table.sheet.words:not(.esttable) tr > :first-child { min-width: 22ch; } }
+/* Words run up to the end of their column, so the next one starts further off than a column of figures does. */
+@media (min-width: 900px) {
+  :is(table.words, table.bills) :is(th, td):not(:first-child) { padding-left: 24px; }
+  table.bills td:nth-child(2) { min-width: 22ch; }
+}
 table.sheet.bench td:first-child { white-space: normal; min-width: 24ch; }
 table.sheet:is(.bench, .slices) .cite { display: block; margin-top: 4px; font-size: 13px; font-family: var(--label); }
 /* Two windows carry a remark ("against an extended-TCJA baseline"). On one line they push the gap off a computer screen. */
@@ -628,7 +645,8 @@ table.syllabustable td:nth-child(3) { min-width: 18ch; }
 .starters { display: grid; gap: 8px; }
 .starters ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .starters .card { width: 100%; height: 100%; font-size: 14px; line-height: 1.35; }
-.conversation:focus { outline: none; }
+/* These take the keyboard's place when the button in them goes away. They are not controls, so they show no outline. */
+:is(.conversation, .comparebar, .comparesearch .note, .ssmenu, .tailorout):focus { outline: none; }
 .conversation .asked { scroll-margin-top: 16px; }
 .answer :is(th, td) + :is(th, td) { padding-left: 16px; }
 .conversation { display: grid; gap: 20px; min-width: 0; }
@@ -758,7 +776,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .tailorstale { display: grid; gap: 10px; border-left: 3px solid var(--warn); padding-left: 14px; }
 .tailorstale p { margin: 0; }
 .tailorstale:not(:last-child) { margin-bottom: 24px; }
-.runnote:not(:empty) { margin-bottom: 20px; }
+.runnote:has(> :not(.sr-only)) { margin-bottom: 20px; }
 .runnote > * { margin: 0; }
 .tailorempty { border: 1px dashed var(--rule); padding: 28px 20px; min-height: 140px; display: grid; align-content: center; color: var(--muted); }
 .tailorempty p { margin: 0; max-width: 36rem; }
@@ -902,6 +920,8 @@ details.numbers table { margin-top: 8px; }
     display: inline-flex;
     align-items: center;
   }
+  /* A button inside a sentence keeps its height for the finger without pushing the lines apart. */
+  main p button.linkish { margin-block: -13px; }
   /* A summary stays a block: as a flex row its words and the span beside them split into two columns. */
   main summary, main .rubric > summary { padding-block: 10px; }
   main label:has(> input[type="radio"]) { min-height: 44px; display: flex; align-items: center; }
@@ -955,11 +975,10 @@ details.whytip[open] > p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; co
 .audiencecard { display: grid; gap: 6px; align-content: start; padding: 14px 0 16px; border-bottom: 1px solid var(--rule); min-width: 0; }
 .audiencecard b { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; color: var(--ink); }
 .audiencecard p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
-.audiencelinks { display: grid; gap: 4px; justify-items: start; margin-top: 4px; }
-.audiencelinks a { font-family: var(--label); font-size: 14px; line-height: 1.35; color: var(--accent); text-decoration-color: var(--rule); text-underline-offset: 3px; max-width: 100%; }
+.audiencelinks { display: grid; justify-items: start; margin-top: 4px; }
+.audiencelinks a { padding-block: 3px; font-family: var(--label); font-size: 14px; line-height: 1.35; color: var(--accent); text-decoration-color: var(--rule); text-underline-offset: 3px; max-width: 100%; }
 .audiencelinks a:hover { text-decoration-color: var(--accent); color: var(--ink); }
 @media (max-width: 720px) {
-  .audiencelinks { gap: 0; }
   .audiencelinks a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 }
 @media (max-width: 640px) {
@@ -1043,6 +1062,12 @@ p.missbody { margin-bottom: 0; }
 /* A long page's links to its own sections: the one being read is marked, and a link stops short of the row that
    stays at the top. */
 .main:has(.sectionnav) [id] { scroll-margin-top: 72px; }
+/* The Tab key does too. A link, a field or a button that it reaches is never behind something that stays on the
+   screen: that row, the headings of Explore's and Build's lists, the top of Build's panel, or the panel itself. */
+.main:has(.sectionnav) :is(a, button, input, select, summary):not(.sectionnav *) { scroll-margin-top: 72px; }
+.explorelist :is(a, input) { scroll-margin-block: 76px 72px; }
+.summary :is(a, button, summary):not(.summaryhead *) { scroll-margin-top: 92px; }
+@media (max-width: 860px) { :is(.values, .buildlistwrap) :is(a, button, input) { scroll-margin-block: 76px 46vh; } }
 .sectionnav { padding-block: 0; }
 .sectionnav a { padding-block: 9px; }
 .sectionnav :is([aria-current], .within) { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
@@ -1161,6 +1186,7 @@ section.estproposal[hidden] { display: none; }
   :is(.tablewrap, .tablescroll):has(> :is(table.named, table.stack)) { overflow: visible; background: none; }
   table.named, table.named :is(caption:not(.sr-only), thead, tbody) { display: block; }
   table.named thead { position: sticky; top: 0; z-index: 2; background: var(--paper); }
+  table.named :is(a, button, summary) { scroll-margin-top: 48px; }
   table.named tr { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   table.named thead tr { align-items: flex-end; padding: 6px 0; }
   :is(.tablewrap, .tablescroll) > table.sheet.named tr > * { flex: 1 1 0; min-width: 0; max-width: none; border: 0; padding: 0; text-align: left; white-space: normal; }
@@ -1174,6 +1200,7 @@ section.estproposal[hidden] { display: none; }
   table.named tbody tr > :not(:first-child, .wide) { margin-top: 6px; }
 }
 @media (max-width: 360px) { table.sheet.named { font-size: 13px; } table.named tr { gap: 0 6px; } }
+@media (max-width: 340px) { table.sheet.moves { font-size: 12px; } table.moves tr { gap: 0 4px; } }
 /* A "stack" table holds words. It turns into a list: the first cell heads each entry, and every cell after it
    carries its own label. */
 @media (max-width: 720px) {
@@ -1201,9 +1228,9 @@ section.estproposal[hidden] { display: none; }
 .budget-controls { display: grid; gap: 8px; min-width: 0; }
 .budget-yearnav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; min-width: 0; }
 .budget-step { font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--field); color: var(--ink); padding: 7px 12px; cursor: pointer; white-space: nowrap; }
-.budget-step:hover:not(:disabled) { border-color: var(--ink); }
+.budget-step:hover:not([aria-disabled="true"]) { border-color: var(--ink); }
 .budget-step .arrow { display: none; }
-.budget-step:disabled { opacity: 0.45; cursor: default; }
+.budget-step[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 .budget-sliderwrap { display: grid; gap: 4px; min-width: 0; }
 .budget-sliderwrap input[type="range"] { width: 100%; margin-inline: 0; cursor: pointer; }
 .budget-ticks { position: relative; display: flex; justify-content: space-between; gap: 8px; font-family: var(--label); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1599,7 +1626,7 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .worked .workedreveal > * + * { margin-top: 12px; }
 .worked .workedreveal > h3 { margin-top: 26px; }
 .workedreveal[open] { border-left: 3px solid var(--accent); padding-left: 12px; }
-.worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
+.worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; overflow-wrap: anywhere; }
 
 /* For journalists (/for/journalists) and CiteBlock link. */
 .cite .quotemore { margin: 6px 0 0; font-family: var(--label); font-size: 13px; }
@@ -1650,3 +1677,12 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .labstep .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
 section.chart.labprint { display: none; }
 @media print { section.chart.labprint { display: grid; } }
+/* High contrast mode ("forced colors") takes every background and shadow away, so what only those showed is shown
+   another way: a choice that is switched on takes the system's highlight, and bars, marks and color keys keep the
+   colors of the charts they belong to. */
+@media (forced-colors: active) {
+  :is(.seg, .tailorform .chips) button[aria-pressed="true"], .estchips a[aria-current="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .card.on { outline: 3px solid Highlight; }
+  .sectionnav :is([aria-current], .within) { text-decoration: underline; text-underline-offset: 4px; }
+  .bartrack, .summarybar, .scale-check-bar, .esttrack, .te-track, .trust-mobile-track, [class*="swatch"], .legend span::before { forced-color-adjust: none; }
+}

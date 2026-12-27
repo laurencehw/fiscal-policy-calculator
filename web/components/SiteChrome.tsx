@@ -7,6 +7,7 @@ import { NavLink } from "./NavLink";
 import { NavMenu } from "./NavMenu";
 import { OpenTarget } from "./OpenTarget";
 import { PolicyStrip } from "./PolicyStrip";
+import { SlidingTables } from "./SlidingTables";
 import { ThemeToggle } from "./ThemeToggle";
 
 const [EXPLORE, TOOLS, MODELS, CLASSROOM, AUDIT_DATA] = NAV_GROUPS;
@@ -49,6 +50,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <OpenTarget />
+      <SlidingTables />
       <footer className="noprint">
         <p>
           Budget figures are ten-year estimates from the calculator&apos;s Python engine, computed nightly, unless a

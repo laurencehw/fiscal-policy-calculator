@@ -85,7 +85,11 @@ export function Ask() {
     } catch (e) {
       if (controller.signal.aborted) {
         if (answer.trim()) setTurns((cur) => [...cur, { role: "assistant", content: `${answer}\n\n> Stopped before the answer finished.` }]);
-        else setTurns((cur) => cur.slice(0, -1));
+        else {
+          // Nothing was answered yet, so the question goes back into its box, unless another one is being typed there.
+          setTurns((cur) => cur.slice(0, -1));
+          setQuestion((cur) => cur || q);
+        }
         setPending("");
         setStatus({ status: "idle" });
         return;
@@ -108,6 +112,11 @@ export function Ask() {
   }, []);
 
   const asking = status.status === "asking";
+
+  /** Some buttons go away once they are pressed. The keyboard's place then moves to the conversation. */
+  function keepPlace() {
+    conversation.current?.focus({ preventScroll: true });
+  }
 
   // The question goes above the box it was typed in, so an example chosen lower down would leave it off the screen.
   useEffect(() => {
@@ -173,20 +182,28 @@ export function Ask() {
           ) : null}
         </label>
         <div className="buttons">
+          {/* Stop has a place of its own. In the place of Ask, a second press of Enter would stop the answer. */}
+          <button type="submit" aria-disabled={asking || !question.trim() || undefined}>
+            Ask
+          </button>
           {asking ? (
-            <button type="button" className="quiet" onClick={() => abort.current?.abort()}>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                keepPlace();
+                abort.current?.abort();
+              }}
+            >
               Stop
             </button>
-          ) : (
-            <button type="submit" disabled={!question.trim()}>
-              Ask
-            </button>
-          )}
+          ) : null}
           {turns.length && !asking ? (
             <button
               type="button"
               className="quiet"
               onClick={() => {
+                keepPlace();
                 setTurns([]);
                 setStatus({ status: "idle" });
               }}
@@ -209,8 +226,7 @@ export function Ask() {
                   type="button"
                   className="card"
                   onClick={() => {
-                    // The examples go away once one is asked, so the keyboard moves to the conversation.
-                    conversation.current?.focus({ preventScroll: true });
+                    keepPlace();
                     void ask(s);
                   }}
                 >

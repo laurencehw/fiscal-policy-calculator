@@ -2,8 +2,10 @@
 // the shared axis, then the difference line or the sentence saying why there is
 // none. Server-rendered from site_data; only the picker needs JavaScript.
 import Link from "next/link";
+import { ChangeLink } from "@/components/ChangeLink";
 import { CompareChart } from "@/components/CompareChart";
 import { EstimateTag } from "@/components/EstimateTag";
+import { KeepYears } from "@/components/KeepYears";
 import { ILLUSTRATIVE_CHIP_NOTE } from "@/lib/areas";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
 import { gdpShareLine } from "@/lib/baseline";
@@ -90,7 +92,7 @@ export function Compare({
               <EstimateTag identity={calculator} />
               <span className="q">
                 {capitalized(direction(item.tenYear))}
-                {gdpShare === null || gdpShare === undefined ? "" : `, ${gdpShareLine(gdpShare, item.window)}`}
+                {gdpShare === null || gdpShare === undefined ? "" : <KeepYears text={`, ${gdpShareLine(gdpShare, item.window)}`} />}
               </span>
             </div>
             <CompareChart
@@ -133,7 +135,7 @@ export function Compare({
             <p className="foot">
               <Link href={`/explore/${item.id}#who-pays`}>Who pays</Link>
               <Link href={`/explore/${item.id}#economy`}>Dynamic estimate</Link>
-              {removable ? <a href={compareHref(toggleId(ids, item.id))}>Remove from comparison</a> : null}
+              {removable ? <ChangeLink href={compareHref(toggleId(ids, item.id))}>Remove from comparison</ChangeLink> : null}
             </p>
           </section>
         ))}

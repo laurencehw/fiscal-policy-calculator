@@ -80,6 +80,53 @@ const ENGINE_PATH = /\/api\//;
 // Where the first page of a run has its header, for each screen. Every other page has it in the same place.
 const frames = new Map();
 
+// What the Tab key does on a page with every fold open. A box that slides sideways has to be one of its stops, with a
+// name, or the figures at its far side are out of reach. And no stop, on the way down or back up, may sit behind a
+// part that stays on the screen: on a phone's width, 51 of Build's once sat behind the panel at the bottom.
+async function checkKeyboard(page) {
+  await page.waitForTimeout(200);
+  return page.evaluate(() => {
+    const found = [];
+    for (const box of document.querySelectorAll("main :is(.tablewrap, .tablescroll, pre)")) {
+      if (box.scrollWidth <= box.clientWidth + 1 || getComputedStyle(box).overflowX === "visible") continue;
+      if (box.tabIndex === 0 && box.getAttribute("role") && box.getAttribute("aria-label")) continue;
+      found.push(`the Tab key does not reach a box that slides: "${box.textContent.trim().slice(0, 40)}"`);
+    }
+
+    const stops = [...document.querySelectorAll("main :is(a[href], button, input, select, textarea, summary, [tabindex='0'])")].filter(
+      (el) => !el.disabled && el.checkVisibility(),
+    );
+    // The first line of a link that wraps. A tick box can be drawn by its label, so its own box is a pixel wide.
+    const boxOf = (el) => {
+      const own = el.getClientRects()[0];
+      return own?.width > 2 && own.height > 2 ? own : (el.closest("label") ?? el).getBoundingClientRect();
+    };
+    const nameOf = (el) =>
+      (el.getAttribute("aria-label") || el.textContent || el.closest("label")?.textContent || el.tagName).trim().slice(0, 40);
+    const behind = (el) => {
+      const box = boxOf(el);
+      const [left, right] = [Math.max(box.left, 0), Math.min(box.right, window.innerWidth)];
+      const [top, bottom] = [Math.max(box.top, 0), Math.min(box.bottom, window.innerHeight)];
+      if (left >= right || top >= bottom) return true;
+      return [0.1, 0.5, 0.9].every((down) => {
+        const at = document.elementFromPoint((left + right) / 2, top + (bottom - top) * down);
+        return !at || !(el.contains(at) || at.contains(el) || el.closest("label")?.contains(at));
+      });
+    };
+    for (const way of ["down", "up"]) {
+      const list = way === "down" ? stops : [...stops].reverse();
+      document.activeElement?.blur();
+      window.scrollTo(0, way === "down" ? 0 : document.documentElement.scrollHeight);
+      const hidden = list.filter((el) => {
+        el.focus();
+        return document.activeElement === el && behind(el);
+      });
+      if (hidden.length) found.push(`on the way ${way}, the Tab key stops at ${hidden.length} things that cannot be seen, such as "${nameOf(hidden[0])}"`);
+    }
+    return found.slice(0, 6);
+  });
+}
+
 async function checkPage(browser, route, viewport) {
   const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
   const errors = [];
@@ -208,7 +255,9 @@ async function checkPage(browser, route, viewport) {
       return !!link && link.top >= 0 && link.bottom <= window.innerHeight;
     });
     if (!linked) problems.push("ticking a proposal does not show the link to Compare on the same screen");
-    await box.uncheck();
+    // "Clear" goes away with the ticks. The keyboard's place stays at the list instead of the top of the page.
+    await page.locator(".comparepick button").press("Enter");
+    if (await page.evaluate(() => document.activeElement === document.body)) problems.push('"Clear" drops the keyboard\'s place');
     await page.evaluate(() => window.scrollTo(0, 0));
     // A name, its law-status chip and its current-law line stay inside the name cell,
     // never drawn over the figure columns (the phone bug of 19 Nov 2026).
@@ -239,6 +288,9 @@ async function checkPage(browser, route, viewport) {
     if (viewport.name === "desktop" && columns !== cards.length) problems.push("compare multiples are not side by side");
     const diff = await page.evaluate(() => document.querySelector("#difference")?.textContent ?? "");
     if (!diff) problems.push("compare page has no difference line or reason");
+    // Two comparisons open in two tabs can be told apart.
+    const tab = await page.title();
+    if (tab.split(";").length !== expected) problems.push(`the page's title does not name its proposals: "${tab}"`);
   }
   if (viewport.name === "desktop" && (route === "/" || route.startsWith("/?"))) {
     const fold = await page.evaluate(() => {
@@ -366,6 +418,19 @@ async function checkPage(browser, route, viewport) {
     // The box is what a reader comes for. The examples used to fill the screen above it.
     const box = await page.evaluate(() => document.querySelector("main textarea")?.getBoundingClientRect().bottom ?? Infinity);
     if (box > viewport.height) problems.push("the question box is below the first screen");
+    // Enter pressed twice still asks. The second press used to land on Stop and lose the question. No answer comes here.
+    await page.route("**/api/ask", () => {});
+    await page.locator("main textarea").fill("What is the deficit this year?");
+    const ask = page.locator('.askform button[type="submit"]');
+    await ask.press("Enter");
+    await page.waitForTimeout(150);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(150);
+    if ((await page.locator(".conversation .asked").count()) !== 1) problems.push("a second press of Enter stops the question");
+    // Stopped before it is answered, the question goes back into its box.
+    await page.getByRole("button", { name: "Stop" }).click({ timeout: 2000 }).catch(() => problems.push("a question cannot be stopped"));
+    if (!(await page.locator("main textarea").inputValue())) problems.push("a stopped question is lost");
+    await page.evaluate(() => window.scrollTo(0, 0));
   }
   if (route === "/social-security") {
     // A tick shows what it did: the figures are on the same screen as the option, on a phone too.
@@ -504,6 +569,7 @@ async function checkPage(browser, route, viewport) {
     return found.slice(0, 4);
   }, viewport.width >= 1100);
   problems.push(...opened);
+  problems.push(...(await checkKeyboard(page)));
   // A proposal's link to its row on Audit shows the row, though the list that holds it is folded away there.
   if (route === "/explore/corporate-28pct") {
     await page.locator('main a[href^="/audit#bench-"]').first().click();

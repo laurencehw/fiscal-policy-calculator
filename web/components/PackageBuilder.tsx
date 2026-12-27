@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PackageSummary } from "@/components/PackageSummary";
 import { EstimateTag } from "@/components/EstimateTag";
 import { FigureBar } from "@/components/FigureBar";
+import { KeepYears } from "@/components/KeepYears";
 import { areaNote, areaTitle } from "@/lib/areas";
 import { cleanLabel, money, shortLabel } from "@/lib/format";
 import { ARCHIVED_AREA, chipWorthy, isArchived } from "@/lib/lawStatus";
@@ -591,7 +592,7 @@ function PolicyRow({
             <>
               {r.source_url && score === null ? <a href={r.source_url}>{r.source}</a> : r.source}
               {r.source_date ? `, ${monthYear(r.source_date)}` : ""}
-              {publishedYearsNote(r.source, tags?.listed)}
+              <KeepYears text={publishedYearsNote(r.source, tags?.listed)} />
               {r.cbo_range ? `, the smaller end of a range, ${publishedText(r.score, r.cbo_range)}` : ""}
             </>
           )}

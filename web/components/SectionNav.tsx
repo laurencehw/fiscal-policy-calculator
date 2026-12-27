@@ -5,6 +5,12 @@
 import { useEffect, useRef, useState } from "react";
 import { currentSection, parentSection, type JumpLink } from "@/lib/sectionNav";
 
+/** Slide the row, or the list, until the link stands in the middle of it. */
+function center(nav: HTMLElement, link: HTMLElement) {
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
+  if (nav.scrollHeight > nav.clientHeight) nav.scrollTo({ top: link.offsetTop - (nav.clientHeight - link.offsetHeight) / 2 });
+}
+
 /** Whether the links are set as the list beside the text, which covers nothing, and not as the row. */
 function isList(nav: HTMLElement): boolean {
   return getComputedStyle(nav).flexDirection === "column";
@@ -41,14 +47,13 @@ export function SectionNav({ links, side = false }: { links: readonly JumpLink[]
     };
   }, [links]);
 
-  // Keep the marked link in view, along the row or down the list.
+  // Keep the marked link in view, along the row or down the list. Above the first section, go back to the start.
   useEffect(() => {
     const nav = ref.current;
     const marks = nav?.querySelectorAll<HTMLElement>("[aria-current], .within");
     const link = [...(marks ?? [])].findLast((mark) => mark.offsetParent !== null);
-    if (!nav || !link) return;
-    if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
-    if (nav.scrollHeight > nav.clientHeight) nav.scrollTo({ top: link.offsetTop - (nav.clientHeight - link.offsetHeight) / 2 });
+    if (nav && link) center(nav, link);
+    else nav?.scrollTo({ left: 0, top: 0 });
   }, [current]);
 
   const nav = (
@@ -64,6 +69,7 @@ export function SectionNav({ links, side = false }: { links: readonly JumpLink[]
           href={link.href}
           className={link.sub ? "sub" : index === parent ? "within" : undefined}
           aria-current={index === current ? "location" : undefined}
+          onFocus={(event) => ref.current && center(ref.current, event.currentTarget)}
         >
           {link.label}
         </a>

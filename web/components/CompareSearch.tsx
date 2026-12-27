@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChangeLink, takeChange } from "@/components/ChangeLink";
 import { areaTitle } from "@/lib/areas";
 import { MAX_COMPARE, compareHref, toggleId } from "@/lib/compare";
 
@@ -10,6 +10,12 @@ export type CompareOption = { id: string; name: string; area: string };
 /** The picker: type part of a name, follow a link to add it. Each link is the new URL. */
 export function CompareSearch({ options, ids }: { options: CompareOption[]; ids: string[] }) {
   const [query, setQuery] = useState("");
+  const count = useRef<HTMLParagraphElement>(null);
+  // The link that was pressed is gone from the new page. The line that counts the proposals takes the keyboard's
+  // place, next to the search box.
+  useEffect(() => {
+    if (takeChange()) count.current?.focus({ preventScroll: true });
+  }, [ids]);
   const full = ids.length >= MAX_COMPARE;
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = words.length
@@ -30,7 +36,7 @@ export function CompareSearch({ options, ids }: { options: CompareOption[]; ids:
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      <p className="note" aria-live="polite">
+      <p className="note" aria-live="polite" ref={count} tabIndex={-1}>
         {full
           ? `Comparing ${MAX_COMPARE}, the most this page shows.`
           : words.length && matches.length === 0
@@ -41,9 +47,9 @@ export function CompareSearch({ options, ids }: { options: CompareOption[]; ids:
         <ul className="matches">
           {matches.map((option) => (
             <li key={option.id}>
-              <Link href={compareHref(toggleId(ids, option.id))} onClick={() => setQuery("")}>
+              <ChangeLink href={compareHref(toggleId(ids, option.id))} onPress={() => setQuery("")}>
                 Add {option.name}
-              </Link>
+              </ChangeLink>
               <span className="tag">{areaTitle(option.area)}</span>
             </li>
           ))}
