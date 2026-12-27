@@ -307,12 +307,12 @@ def _on_the_standard_deduction(
 
 
 def over_families(year: int, reform: DeductionAndRates, families: pd.DataFrame) -> pd.DataFrame:
-    """What the deduction gives and the rates take from each family of the Census file, in dollars.
+    """What the deduction gives and the rates take from each family of the household file, in dollars.
 
     Each family's tax is worked out on its income and the standard deduction. Within every
     income class of the returns, the two amounts are then scaled to what the returns have
-    there. The file says nothing about itemizing and has too little income at the top. A class
-    without families on the file goes to the one below it.
+    there, because the survey says nothing about itemizing. A class without families on the file
+    goes to the one below it.
     """
     edition = current_edition()
     result = priced(year, reform)

@@ -47,8 +47,8 @@ class TestReadings:
     @pytest.mark.parametrize(
         ("policy_id", "average", "largest", "group", "in_another_group", "rating"),
         [
-            ("jct_salt_cap_2019", 3.59, -10.9, "$1,000,000 and over", 12.6, "good"),
-            ("jct_2017_rates_2019", 0.25, 0.8, "$75,000 to $100,000", 1.4, "excellent"),
+            ("jct_salt_cap_2019", 3.64, -11.1, "$1,000,000 and over", 12.7, "good"),
+            ("jct_2017_rates_2019", 0.24, 0.8, "$75,000 to $100,000", 1.3, "excellent"),
             ("jct_2017_child_credit_2019", 1.52, 6.5, "$100,000 to $200,000", 8.4, "excellent"),
             ("tpc_rescue_plan_2021", 2.78, 5.7, "Lowest fifth", 7.0, "good"),
         ],
@@ -67,7 +67,7 @@ class TestReadings:
         """The largest miss of the four, and the one the site states in words."""
         highest = comparisons["jct_salt_cap_2019"].per_group[-1]
         assert highest.published_share == pytest.approx(0.522, abs=5e-4)
-        assert highest.model_share == pytest.approx(0.413, abs=5e-4)
+        assert highest.model_share == pytest.approx(0.411, abs=5e-4)
 
     def test_the_salt_pages_quote_this_test_as_it_stands(self, comparisons):
         groups = comparisons["jct_salt_cap_2019"].per_group[:-2]

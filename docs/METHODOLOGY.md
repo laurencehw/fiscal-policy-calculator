@@ -941,9 +941,9 @@ Foundation's, and the higher rates raise 6.4% more. More than half of the distan
 is timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
 timing the calculator's three tax cuts come to $6,429.3B, and Penn Wharton has $6,430.8B.
 
-**The table of who pays** adds up the survey's families, before people respond. The survey does
-not say who itemizes and has too little income at the top. So what the deduction gives and the
-rates take is scaled to the amount from the returns, in each of the 15 income classes.
+**The table of who pays** adds up the families of the [household file](#the-household-file), before
+people respond. The survey does not say who itemizes, so what the deduction gives and the rates
+take is scaled to the amount from the returns, in each of the 15 income classes.
 
 **What is left out.** Returns with less than $15,000 of income in 2023, and estates and trusts,
 which also pay the two highest rates. The bill's payments to Puerto Rico and the other

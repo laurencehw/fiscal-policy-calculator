@@ -750,21 +750,24 @@ class ModelComparison:
 
 `scripts/fetch_cps_asec.py` downloads the Census Bureau's survey and checks its SHA-256, and
 `python -m fiscal_model.microsim.data_builder` turns it into tax units
-(`fiscal_model/microsim/tax_microdata_2024.csv`). From there:
+(`fiscal_model/microsim/tax_microdata_2024.csv`). `tax_units.py` beside it holds CBO's published
+rules for who files with whom. From there:
 
-1. `load_tax_microdata()` in `fiscal_model/data/cps_asec.py` loads the file as built. It has 191.1
-   million tax units, more than the number that file a return.
+1. `load_tax_microdata()` in `fiscal_model/data/cps_asec.py` loads the file as built. It has every
+   return that the people in the survey could file, 184.6 million with those of dependents.
 2. `load_default_population()` in `fiscal_model/microsim/population.py` adds the top of the income
-   distribution, which a survey misses, and adjusts the weights until returns and income match the
-   IRS totals for 2023 by income class and filing status.
-3. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
+   distribution, which a survey misses, and adjusts the weights of the returns that are filed until
+   they match the IRS's returns and income for 2023 by income class and filing status. Families that
+   file nothing keep their place. `load_filed_returns()` leaves them out, for a comparison with IRS
+   tables.
+3. `impute_salt_and_itemized()` in `fiscal_model/microsim/salt_imputation.py` draws state and local
+   taxes and other deductions, which the survey does not ask about.
+4. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
    laws. The difference is the change that a table shows.
 
-The pages on the 2021 child credit, on the American Family Act's monthly credit and on the credit
-for childless workers use the file from step 1, and so do the two credits in the Keep Your Pay Act,
-because a refundable credit also reaches families that file no return. For the child credits, the
-weights of families with children are then set so that each age band has as many children as CBO
-projects for the year.
+The scores of household credits use the families from step 2, because a refundable credit also
+reaches those that file no return. For a child credit, the weights of families with children are
+then set so that each age band has as many children as CBO projects for the year.
 
 ---
 

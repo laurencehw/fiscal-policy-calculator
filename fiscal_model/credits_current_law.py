@@ -16,13 +16,13 @@ parameters, so they rise with prices.
   and $800 in 2035. A proposal's amounts rise with prices too, from the year the
   policy states them for.
 
-**Who is counted.** Families in the Census Bureau's survey (CPS ASEC 2024) at the
-Census Bureau's weights, with their 2023 incomes grown by CBO's wages per return.
-The rest of the site uses a copy of this file adjusted to IRS totals. That copy
-has lost most of the families who file no return, and a refundable credit reaches
-them. Published estimates put 28% of children in families that earn too little
-for the full credit. This file has 27% to 28% and the adjusted copy 17%
-(``planning/lanes/REVIEW_todays_law.md`` §2.1).
+**Who is counted.** Every family of the household file behind the "Who pays" tables,
+with its 2023 income grown by CBO's wages per return. The file sorts the people of the
+Census Bureau's survey (CPS ASEC 2024) into returns by CBO's published rules and weights
+the returns that are filed to the IRS's totals. Families that file no return stay in,
+because a refundable credit reaches them. Published estimates put 28% of children in
+families that earn too little for the full credit. This file has 28% too, and its filed
+returns alone have 22.5% (``planning/lanes/REVIEW_household_file.md``).
 
 **How many children.** For a child credit, families with children are reweighted so
 that the children under 6, from 6 to 16 and aged 17 are as many as CBO projects for
@@ -30,10 +30,10 @@ the year. CBO expects 8% fewer children in 2035 than in 2026
 (``planning/lanes/REVIEW_congress_child_credit.md``).
 
 **What is left out.** Nobody works more or less because of the credit, and
-everyone who qualifies claims it. The file has no self-employment, farm, rental
-or pension income, so some working families look poorer than they are, and people
-who only work for themselves get no earned income credit. The file does not say
-who is a student, so students who live on their own count as workers.
+everyone who qualifies claims it. The survey reports a third of the business income
+and three fifths of the pension income that CBO counts, so some families look poorer
+than they are. Full-time students under 24 get no credit for workers without children.
+Half-time students, whom the 2021 law also left out, are counted as workers.
 """
 
 from __future__ import annotations

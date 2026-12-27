@@ -10,34 +10,30 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The household file.** It has 77.7 million itemizers where CBO counts 15.3 million, and its incomes
-   are for 2023. Families that file no return, people who earn more than the Social Security cap and
-   business income are thin or missing. With these repaired, the parts of the 2017 law could be priced
-   from households, and the four "Who pays" checks run again. CBO publishes its own tax-filing units
-   (`US-CBO/CPS-tax-filing-units` on GitHub), which may help. The file also has too little of today's
-   child credit below $50,000 of income and too much above $100,000, which is most of the gap on the
-   American Family Act's page ([plan](lanes/REVIEW_congress_child_credit.md), section 8). The Working
-   Americans' Tax Cut Act keeps the survey's number of children per return in every year. With CBO's
-   falling number its cost would be about 1% lower.
-2. **Comparisons on the years of their published figure.** Seventeen still run on other years
+1. **Comparisons on the years of their published figure.** Seventeen still run on other years
    (`tests/test_comparison_years.py`). Two of them, on capital gains, also use a typed-in $100 billion
    of gains a year.
-3. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
+2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source.
-4. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
+3. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
    taken from taxable income. That is worth 3% to 5% of a score up to $1 million, and 15% at $5
    million. A statutory bracket is also divided by the growth of the country's income where the growth
    of income per return is what counts, which puts it 9% too low by 2035. Surtaxes have that right. A
    base built from CBO's own income by bracket is in the code and switched off
    ([plan](lanes/BT5_bracket_income_base.md)).
-5. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
+4. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
    33 cents of private investment is a start
    ([CBO, 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9).
-6. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
+5. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
    `policy_to_scenario`, which books a spending change as receipts. No page uses them.
+6. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
+   them. The household file could price them now that it has the right returns, itemizers and income in
+   each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
+   pensions and 34% of the business income that CBO counts, with wages in their place, and the
+   household calculator has no deduction for business income.
 7. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
@@ -92,6 +88,12 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   Service gives as the Treasury's. It gives 0.68 for the Joint Committee. The owner froze the choice in
   September 2026.
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
+- **Children in the Working Americans' Tax Cut Act.** Its page keeps the survey's number of children per
+  return in every year. With CBO's falling number the cost would be about 1% lower.
+- **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
+  returns, above all at very high incomes. The household file stops there, and those pages do not yet.
+- **The American Family Act's page.** It is 8.6% over the Tax Policy Center, and too little of today's
+  credit in the file no longer explains that ([plan](lanes/REVIEW_household_file.md)).
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

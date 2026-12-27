@@ -35,11 +35,11 @@ separates a \\$1.6T score for a permanent ARP child credit from the roughly
 What it does not do
 -------------------
 No labour-supply response, and no take-up *level*: only the change a reform
-itself buys (``take_up_rate_change``). The CPS file records who could claim a
-credit, not who does, so a full-take-up computation overstates; but the file's
-own coverage runs the other way — 119% of SOI returns against 81% of SOI AGI,
-and no self-employment earnings at all, which the EITC counts. Both errors are
-stated rather than netted against each other.
+itself buys (``take_up_rate_change``). The household file records who could claim
+a credit and not who does, so counting everybody who qualifies overstates. The
+file's own coverage runs the other way: for 2023 it has 3% less child credit and
+18% less earned income credit than the IRS paid. Both errors are stated rather
+than netted against each other.
 
 Income growth over the scoring window is applied as a uniform nominal factor on
 the CPS incomes, with the statutory parameters held at their nominal levels —
@@ -209,7 +209,7 @@ def no_rebate_schedule() -> CreditSchedule:
 
 
 def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """The columns a credit computation reads, from either copy of the survey file."""
+    """The columns of the household file that a credit computation reads."""
     from .data.cps_asec import DEPENDENT_COLUMNS
 
     if not all(column in df.columns for column in DEPENDENT_COLUMNS):

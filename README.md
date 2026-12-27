@@ -416,18 +416,18 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 ### When NOT to use this model
 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
-- **Precise distributional analysis** — The default is a return-level CPS microsimulation whose top tail is synthetic: SOI-cell records drawn to match IRS SOI 2023 returns and AGI by class and filing status, which fixes coverage but not individual-level representation at the very top, and a policy with no microsim mapping falls back to IRS bracket aggregates with no household layer
+- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1.5 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
 - **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
 - **Complex dynamic effects** — Reduced-form FRB/US multipliers, not structural general equilibrium
 
 ### Known limitations
 
-1. **CPS-based microsim, with known top-income undercount** — Distributional analysis now defaults to a return-level CPS ASEC microsimulation (ordinary/preferential rates, real SALT modeling, refundable credits). CPS ASEC undercounts top incomes and capital gains, so since R6c the default population replaces the CPS top tail with SOI-cell records and rakes every weight to IRS SOI 2023 cells by AGI class and filing status. Against SOI 2023 it carries **100% of returns but 101% of AGI** (the extra point is the \$0-\$15K class, whose SOI target nets out negative AGI), where the raw CPS file carries 119% and 81%, 37% of the \$1M-\$10M class's AGI and none above \$10M (`python scripts/run_validation_dashboard.py --calibrate-cells` prints both). The synthetic top records carry SOI-aggregate income composition, so the very top of the distribution is still approximate; SALT and other itemized deductions are imputed from IRS SOI Table 2.1's ratios by AGI class, scaled by state, rather than reported
+1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's returns and income for 2023 in every class, for each filing status, and families that file nothing stay in. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Reduced-form dynamic scoring** — Multipliers calibrated to FRB/US. The dynamic view has not been checked against any published dynamic score
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.9 to 6.9 share points. The SALT cap is the weak one: the household file has far too many itemizers. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
+6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
 
 ### Data freshness
 
@@ -596,7 +596,7 @@ Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup ins
 
 The weakest parts of the calculator are where help would matter most:
 
-- **The household file** — it has about five times as many itemizers as CBO counts, and it leaves out business, rental and pension income
+- **The household file** — it has about 60% of the pension income and a third of the business income that CBO counts, and makes up for both with wages
 - **The state and local tax deduction** — on today's law, ending the cap comes out about 40% above Tax Foundation's estimate, and most of that gap is unexplained
 - **Tariffs** — the ones on patented drugs and certain chips have no public list of goods to price, and no tariff has a "Who pays" table
 - **Published figures for tax cuts** — none of the option checks is a tax cut

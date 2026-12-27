@@ -182,11 +182,13 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   the response is checked on the part that responds (`REVIEW_congress_keep_your_pay.md`).
 - A behavioral response has the sign of the change it shrinks. The exceptions are the ones a source
   describes (`SWEEP_offset_sign.md`, `tests/test_offset_sign_contract.py`).
-- Household credits, the estate tax and the AMT are scored against today's law. Refundable credits
-  read the raw CPS file, because the matched copy has lost most families that file no return. A child
-  credit counts as many children as CBO projects for the year (`REVIEW_congress_child_credit.md`).
-  What CBO projects a tax to collect is an input. A copied score of the same policy is not
+- Household credits, the estate tax and the AMT are scored against today's law. A child credit
+  counts as many children as CBO projects for the year (`REVIEW_congress_child_credit.md`). What CBO
+  projects a tax to collect is an input. A copied score of the same policy is not
   (`REVIEW_todays_law.md`).
+- The household file has every family, and refundable credits and "Who pays" need the ones that file
+  nothing (`load_default_population`). A comparison with IRS tables needs the filed returns alone
+  (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
 - The 2017 law's parts carry CBO's and CRS's amounts, so its rows are not tests
   (`REVIEW_tcja_extension_scope.md`).
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
