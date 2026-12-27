@@ -39,7 +39,7 @@ ruff check bill_tracker fiscal_model/ tests/ scripts/ app.py api.py app_pages/ c
 mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 
 # The website, from web/. `npm run layout` needs the built site running (npm start) and opens every
-# page at phone and computer width.
+# kind of page at phone and computer width.
 npm ci && npm test && npm run typecheck && npm run build
 
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
@@ -220,9 +220,11 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - It leads with the calculator's own figure and declines what no module can price. The scores beside
   it come from the short lists in `assistant/benchmarks.py`, all on today's law, and never from
   `KNOWN_SCORES`.
-- The daily cost cap is checked before every request, a turn makes at most four rounds of tool
-  calls, and a citation without a source is taken out. The settings are environment variables
-  (`assistant/rate_limit.py`). The rules for a note are in `assistant/knowledge/README.md`.
+- The daily and monthly cost caps are checked before every request, a turn makes at most four
+  rounds of tool calls, and a citation without a source is taken out. On Vercel, Ask refuses every
+  paid call unless the shared store is set (`assistant/shared_ledger.py`). The settings are
+  environment variables (`assistant/rate_limit.py`). The rules for a note are in
+  `assistant/knowledge/README.md`.
 
 **Traps**
 - `.gitignore` has a bare `data/` that matches at any depth. A new file in `fiscal_model/data/`
