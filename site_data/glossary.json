@@ -99,7 +99,7 @@
       "term": "Dynamic score",
       "group": "Budget scoring",
       "short_def": "The conventional score plus the deficit effects of changes in output and interest on the debt.",
-      "plain_explanation": "Here this view models short-run demand feedback and debt service, plus a capital-stock supply channel for corporate statutory rate changes only. It has no labor-supply channel and is not checked against published dynamic scores.",
+      "plain_explanation": "Here this view models short-run demand feedback and debt service, plus a capital-stock supply channel for the corporate rate and the write-off of equipment only. It has no labor-supply channel and is not checked against published dynamic scores.",
       "parameter_ids": [],
       "related": [
         "/methods",
@@ -351,8 +351,8 @@
       "id": "capital-stock-channel",
       "term": "Capital stock channel",
       "group": "Macro feedback",
-      "short_def": "The supply-side path by which a corporate statutory rate change alters the user cost of capital, the capital stock and output.",
-      "plain_explanation": "Here this channel runs for corporate statutory rate changes only, using CBO's effective marginal tax rates on corporate investment, BEA capital ratios and depreciation, and the BLS capital share. There is no labor-supply channel.",
+      "short_def": "The supply-side path by which a change in business taxes alters the user cost of capital, the capital stock and output.",
+      "plain_explanation": "Here this channel runs for two kinds of change only. The corporate rate moves all capital of corporations, by CBO's effective marginal tax rates. The write-off of equipment moves the equipment. Both use BEA capital ratios and depreciation, and the BLS capital share. There is no labor-supply channel.",
       "parameter_ids": [
         "capital_share",
         "corp_depreciation",

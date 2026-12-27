@@ -75,9 +75,8 @@ _STOPWORDS = frozenset(
 )
 
 
-#: The presets that change the corporate statutory rate, the only change
-#: ``fiscal_model.supply_channel`` prices.
-_CORPORATE_RATE_PRESETS = frozenset(EXCLUSIVE_GROUPS["corporate-rate"])
+#: The proposals whose view with economic feedback has a supply side (``supply_channel.py``).
+_WITH_A_SUPPLY_SIDE = frozenset({*EXCLUSIVE_GROUPS["corporate-rate"], "bonus-depreciation-repeal"})
 
 #: Bound on a preset summary returned to the assistant; every one fits today.
 _PRESET_EXCERPT_CHARS = 2_400
@@ -299,8 +298,7 @@ def _preset_json_to_doc(
     ]
     if isinstance(dyn_10yr, (int, float)):
         dyn_model = str(dyn.get("dynamic_model") or "FRB/US-Lite")
-        # A corporate rate change is the one policy with a supply-side channel.
-        supply = "" if preset_id in _CORPORATE_RATE_PRESETS else ", no supply-side channel"
+        supply = "" if preset_id in _WITH_A_SUPPLY_SIDE else ", no supply-side channel"
         lines.append(
             f"Dynamic score with demand feedback and debt service ({dyn_model}{supply}): "
             f"{_format_signed_billions(dyn_10yr)}."

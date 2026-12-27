@@ -1049,6 +1049,21 @@ PRESET_POLICIES = {
         "is_corporate": True,
         "corporate_type": "trump_15",
     },
+    "End 100% Bonus Depreciation": {
+        "is_bonus_depreciation": True,
+        "description": (
+            "Businesses could no longer deduct the full price of new equipment and software in "
+            "the year they buy it. A business would deduct the price of new equipment over the "
+            "years that the tax law sets: three for software, five for a computer or a truck and "
+            "seven for office furniture. The full deduction in the first year is called bonus "
+            "depreciation, and the July 2025 law made it permanent. It would end for what is put "
+            "into use after December 31, 2026. What a business already uses would keep it. Most of "
+            "the money comes in the first years, because the deductions only move to later ones. "
+            "The separate write-offs for small businesses, research and new factories would stay."
+        ),
+        "is_tcja": False,
+        "ui_category": "Corporate",
+    },
     "👶 Restore the 2021 Child Tax Credit ($553B)": {
         "rate_change": 0.0,
         "threshold": 0,

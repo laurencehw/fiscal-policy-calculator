@@ -304,9 +304,9 @@ def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dic
             "Quote it as a labeled dynamic view beside the "
             "conventional figure, never as the headline. Demand-side GDP "
             "effects fade as the Fed responds. The one supply-side channel is "
-            "the corporate capital stock, for a corporate statutory rate change "
-            "only (built from CBO's effective marginal tax rates); every other "
-            "policy is demand-side only."
+            "the stock of capital, for a change in the corporate rate (built "
+            "from CBO's effective marginal tax rates) or in the write-off of "
+            "equipment; every other policy is demand-side only."
         ),
     }
 

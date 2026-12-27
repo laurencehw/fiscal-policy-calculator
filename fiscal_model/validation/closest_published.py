@@ -1,9 +1,10 @@
 """What the site says where a row has no published score: why, and the closest figures.
 
 One entry for every comparison row whose figure no document prints
-(:mod:`.published_figures`). The policy's page prints these sentences and links where
-other pages print a published score. Each amount is also in the row's source record
-(:mod:`.benchmark_sources`), and ``tests/test_closest_published.py`` checks that.
+(:mod:`.published_figures`), and one for a page that has no row and was searched for. The
+policy's page prints these sentences and links where other pages print a published score.
+Each amount is also in a row's source record (:mod:`.benchmark_sources`), and
+``tests/test_closest_published.py`` checks that.
 
 A reason says what a search did not find. It never says that nobody has scored the
 policy, because no search can show that.
@@ -205,9 +206,53 @@ _ENTRIES: dict[str, NoPublishedScore] = {
 }
 
 
+#: Pages without a comparison row, by preset id. The closest figures are for a policy that has
+#: one, and ``_ROW_WITH_THE_AMOUNTS`` names it.
+_PAGES: dict[str, NoPublishedScore] = {
+    "bonus-depreciation-repeal": NoPublishedScore(
+        reason="I found no published score of ending the write-off.",
+        closest=(
+            ClosestFigure(
+                source="Joint Committee on Taxation, July 2025",
+                url="https://www.jct.gov/publications/2025/jcx-35-25/",
+                text=(
+                    "The 2025 law made the full write-off permanent for property bought after "
+                    "January 19, 2025, at a cost of $362.7B over FY2025-2034."
+                ),
+            ),
+            ClosestFigure(
+                source="Budget Lab at Yale, January 2025",
+                url=(
+                    "https://budgetlab.yale.edu/sites/default/files/page_to_pdf/337/"
+                    "publication_337.pdf"
+                ),
+                text=(
+                    "Before the law passed, the Budget Lab put a permanent full write-off from "
+                    "2025 at $456B over FY2025-2034."
+                ),
+            ),
+        ),
+    ),
+}
+
+_ROW_WITH_THE_AMOUNTS: dict[str, str] = {
+    "bonus-depreciation-repeal": "pl119_21_full_expensing",
+}
+
+
 def no_published_score_for(row_id: str) -> NoPublishedScore | None:
     """Why the row has no published score, or ``None`` when its figure is published."""
     return _ENTRIES.get(row_id)
 
 
-__all__ = ["ClosestFigure", "NoPublishedScore", "no_published_score_for"]
+def no_published_score_for_page(preset_id: str) -> NoPublishedScore | None:
+    """What a search for a score of this page found, when the page has no comparison row."""
+    return _PAGES.get(preset_id)
+
+
+__all__ = [
+    "ClosestFigure",
+    "NoPublishedScore",
+    "no_published_score_for",
+    "no_published_score_for_page",
+]

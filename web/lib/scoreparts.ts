@@ -308,8 +308,8 @@ export function publishedStage(
       windowLine,
     };
   }
+  const reason = noScoreReason(cred);
   if (info && typeof info.cbo_score === "number" && !info.cbo_published) {
-    const reason = noScoreReason(cred);
     return {
       kind: "unpublished",
       line: reason ? `${reason}.` : "None. The comparison figure on file is not a published estimate.",
@@ -317,7 +317,7 @@ export function publishedStage(
   }
   return {
     kind: "none",
-    line: "None for this exact policy.",
+    line: reason ? `${reason}.` : "None for this exact policy.",
   };
 }
 

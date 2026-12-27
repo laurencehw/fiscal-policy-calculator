@@ -118,11 +118,11 @@ These are today's figures. A script writes them here, in the README and in `docs
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 60 | 25.2% | 20.3% | 24 | 34 |
+| Real-policy checks (`reconstruction`) | 61 | 25.4% | 20.6% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 62. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.1% over 73.
-- **Published figures.** 121 of 129 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.3% (58 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 63. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.2% over 74.
+- **Published figures.** 122 of 130 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.4% (59 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
@@ -198,6 +198,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - `data_files/trade/tariffs_in_force.csv` is kept by hand, with a source for every line. A tariff
   that ends or changes moves five live pages and their comparisons, so it gets its own pull request.
   One without a public list of goods is left out, and the page names it (`REVIEW_tariffs_in_force.md`).
+- A deduction for equipment is worth what the Joint Committee's lists of tax breaks say. The result
+  for the 2025 law is a third above that committee's score, and no factor closes the gap
+  (`REVIEW_congress_bonus_depreciation.md`).
 - What is already law is not a saving. This is how the drug pages went wrong
   (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
@@ -263,7 +266,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | CBO's projection | `edition.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
 | Income taxes | `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
-| Companies and trade | `corporate.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
+| Companies and trade | `corporate.py`, `bonus_depreciation.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/`, `data/cps_asec.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
