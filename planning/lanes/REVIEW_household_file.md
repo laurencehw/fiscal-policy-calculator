@@ -129,3 +129,37 @@ credits of 2021 among them), and the runs with one amount left out, can move too
   in today's file.
 - Under the law of 2023, the share of returns that itemize differs by more than a tenth from the IRS's in any
   class above $50,000.
+
+## 7. Details settled before the first score (December 27, 2026)
+
+The file and the matching are written. No proposal has been scored on them yet. Building them settled
+these points of section 3.
+
+- **Who files (step 4) and the match (step 5).** By the rule, 150.1 million returns are filed, and the
+  IRS counts 160.6 million. The missing ones are below $25,000. In such a class the same part of the other
+  units with income files too, until the class has the IRS's count or all of them file. Only then are weights
+  raised. What the match leaves of a unit's survey weight stays as people who file nothing, unless the law
+  asks for their return. So each row has two weights: one for the returns that are filed and one for all such
+  families.
+- **Returns without income.** The IRS has 2.2 million, with losses of $144 billion. The survey has 51
+  families with a loss. They are left out, so the matched file has 158.4 million filed returns.
+- **Married people who file separately** (4.1 million) are matched as single filers. They have a single
+  filer's brackets and deduction. Until now they counted as couples.
+- **The standard deduction** in the household calculator gets the additions for people of 65 or more, and the
+  smaller one for a dependent's own return. Both are law and matter now that pensions are in the file.
+- **Which file the credit pages read (step 6).** Today's credits of 2023, in billions of dollars:
+
+| income | IRS, child credit | today's file | new, as surveyed | new, matched | IRS, EITC | today's file | new, as surveyed | new, matched |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| under $10,000 | 1.1 | 0.3 | 0.4 | 0.4 | 4.6 | 5.3 | 2.7 | 3.0 |
+| $10,000 to $25,000 | 12.5 | 4.5 | 4.8 | 7.8 | 35.4 | 19.2 | 15.9 | 24.8 |
+| $25,000 to $50,000 | 27.7 | 20.6 | 21.4 | 25.5 | 25.4 | 21.9 | 22.9 | 25.4 |
+| $50,000 to $100,000 | 33.1 | 31.3 | 35.2 | 33.8 | 0.9 | 1.5 | 1.7 | 1.3 |
+| $100,000 to $200,000 | 30.6 | 34.3 | 37.7 | 33.9 | 0.0 | 0.0 | 0.0 | 0.0 |
+| $200,000 and more | 13.9 | 16.4 | 16.8 | 13.9 | 0.0 | 0.0 | 0.0 | 0.0 |
+| all | 119.0 | 107.5 | 116.2 | 115.5 | 66.3 | 48.0 | 43.1 | 54.5 |
+
+  The matched file is nearer in nearly every class, so the credit pages move to it. They read the weight of
+  all families, because a credit that is paid out in full also reaches people who file nothing today.
+- **What this does to section 5.** The ranges there came from the survey's own weights. I leave them as they
+  are and report the misses.
