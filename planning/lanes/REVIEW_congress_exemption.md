@@ -121,3 +121,41 @@ No other page and no comparison may move.
 2. The module and its tests, the checks of section 5, and the first score, written into this file.
 3. The outside scores, opened after that, with what explains the gaps.
 4. The page, its comparison, "Who pays", Build, the texts and the export.
+
+## 8. December 27, 2026: the four checks, and one change of method
+
+Written before any cost of the bill was computed.
+
+**1. The income tax of 2023, in billions of dollars.** What is left between the second and the third
+column is what the model gives to other credits, class by class.
+
+| Filing status | Before credits | After the child credit | IRS table, after all credits |
+|---|--:|--:|--:|
+| Couples who file together | 1,542 | 1,476 | 1,470 |
+| Married, filing separately | 64 | 64 | 58 |
+| Heads of household | 113 | 91 | 86 |
+| Single | 554 | 554 | 533 |
+
+**2. The child credit in 2026** is $123.2 billion in the model. The Joint Committee's list has
+$127.6 billion ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), Table 3), with the $500
+credit for other dependents, which the model leaves out. The part paid as a refund is only $23.3 billion
+in the model and $46.6 billion on the list (fiscal 2026, Table 1). The model has no return below
+$15,000, and the survey gives low-income heads of household too few children: 0.7 a return from $15,000
+to $30,000. Those families owe little or no income tax, so the bill changes little for them. After the
+first score I will put half as many children again on the returns of heads of household and write down by
+how much the cost moves.
+
+**3. Returns in 2026:** 49.5 million of 137.9 million have income below the exemption, and 93.4 million
+are below 175% of it.
+
+**4. Social Security was too low, so the method changes.** The model gave benefits to people of 65 and
+older only. Their taxed benefits came to $485 billion in 2026, and CBO projects $713 billion. People who
+retire at 62 or are disabled have benefits as well. From now on the number of returns with benefits is
+scaled, year by year, so that the taxed part comes to CBO's projection. Older people come first, and where
+a class needs more returns than it has older people, the rest are younger. The projection is an input
+here, like the growth of incomes. Benefits that are not taxed go from $232 billion to $341 billion in
+2026. That makes the tax cut smaller, because the bill counts them as income.
+
+These $341 billion are not all of the untaxed benefits. CBO projects $1,666 billion of benefits in fiscal
+2026, so about $950 billion are not taxed. Most of that goes to people with less than $15,000 of other
+income, who are not in the model and owe no income tax.
