@@ -626,14 +626,19 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # Same reform and same words as cbo_opt45_all_rates_1pp in a different
         # Options volume - "Raise all tax rates on ordinary income by 1
         # percentage point" - so the boundary is bracket 1's $0 floor, and this
-        # row is the schedule path's second byte-identity check. It names no
-        # scoring_vintage, so it reads the schedule of the vintage it is scored
-        # on, which is the module default; bracket 1 is $0 on all three.
+        # row is the schedule path's second byte-identity check; bracket 1 is
+        # $0 on every projection.
         statutory_bracket_index=1,
         policy_type="income_tax",
         first_year_cost=-72.4,
         baseline_year=2022,
         budget_window="FY2023-2032",
+        # The terms of the other two alternatives of the same option 13, below.
+        # Until December 2026 this one ran on 2025-2034 and on the projection
+        # of February 2026. illustrative_1pp_all.v3 in preregistered.py.
+        effective_start_year=2023,
+        scoring_window_first_year=2023,
+        scoring_vintage="cbo_feb_2024",
         notes=(
             "CBO, Options for Reducing the Deficit: 2023 to 2032, Volume I: "
             "Larger Reductions (December 2022, publication 58164), Option 13 - "
@@ -2271,6 +2276,10 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         baseline_year=2023,
         budget_window="FY2024-2033",
         effective_start_year=2024,
+        # CBO's own ten years. Until December 2026 the run opened in 2025,
+        # which left out the outlays of 2024 and counted those of 2034.
+        # fra_2023_discretionary_caps.v2 in preregistered.py.
+        scoring_window_first_year=2024,
         annual_amount_billions=-112.3,
         annual_growth_rate=0.02,
         spending_category="nondefense",
