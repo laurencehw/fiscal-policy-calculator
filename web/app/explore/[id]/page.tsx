@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { preset, presets, views } from "@/lib/data";
-import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
+import { presetDisplayName, shortLabel } from "@/lib/format";
 import { againstPhrase, currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
-import { takeaway } from "@/lib/takeaway";
+import { effectLine, searchDescription, takeaway } from "@/lib/takeaway";
 import { PresetBody } from "./PresetBody";
 
 export const dynamicParams = false;
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const meta = pageMeta({
     title: name,
-    description: `${money(c.ten_year_deficit_impact)} over ${c.budget_window}${against}: ${direction(c.ten_year_deficit_impact)}. ${plainDescription(c.policy_description)}`.slice(0, 199),
+    description: searchDescription(effectLine(c.ten_year_deficit_impact, c.budget_window, against), c.policy_description),
     path: `/explore/${id}`,
   });
   // The share card's text is the page's own opening sentence, so a link preview
@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     status: info?.status,
     currentLaw: lawNow,
     isPublished: info?.cbo_published !== false,
+    source: info?.cbo_source,
   });
   // This page's own card (./opengraph-image.tsx). Named here because a page's
   // explicit images would otherwise replace the file-based one.

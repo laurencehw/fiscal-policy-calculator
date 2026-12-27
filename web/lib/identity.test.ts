@@ -224,7 +224,7 @@ test("an out-of-sample row renders as an Option check even when site_data still 
   assert.equal(badge.label, "Option check");
   assert.equal(badge.href, "/audit#bench-biden_high_income_tax");
   assert.match(badge.title, /not tuned to match/);
-  assert.match(badge.title, /studied to improve the model/);
+  assert.match(badge.title, /studied the misses on option checks to improve the model/);
 });
 
 test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card, and distinguishes class-band vs unbenchmarked", () => {

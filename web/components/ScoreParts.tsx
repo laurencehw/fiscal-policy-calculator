@@ -116,7 +116,7 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
             <th scope="col" className={single || spending ? undefined : "groupstart"}>
               Deficit, conventional
             </th>
-            <th scope="col">Macro feedback, deficit</th>
+            <th scope="col">Revenue feedback, deficit</th>
             <th scope="col">Debt service</th>
             <th scope="col">Deficit, dynamic</th>
           </tr>
@@ -143,8 +143,8 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
       <p className="note">
         {single
           ? "The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns."
-          : `The conventional deficit equals minus the two revenue columns${spending ? ", plus spending" : ""}.`}{" "}
-        The dynamic deficit adds macro feedback and debt service.
+          : `The conventional deficit is minus the sum of the two revenue columns${spending ? ", plus spending" : ""}.`}{" "}
+        The dynamic deficit adds revenue feedback and debt service.
       </p>
     </div>
   );

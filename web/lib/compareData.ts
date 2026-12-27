@@ -56,14 +56,16 @@ export function compareCards(ids: string[]): CompareCard[] {
 /**
  * Build's address for the same proposals as one package, or null when any of
  * them has no Build row (Build lists published list prices, so a proposal
- * with none cannot be added there).
+ * with none cannot be added there). It names the calculator's total, the one the
+ * Compare page has just shown; without a basis, Build would read it as a link from
+ * before December 2026 and say so.
  */
 export function buildPackageHref(ids: readonly string[]): string | null {
   if (ids.length < 2) return null;
   // Build keeps one of two alternatives (say, corporate 28% and 15%), so the
   // link is offered only when every proposal survives into the package.
   const chosen = fromQuery(buildCatalog(), ids.join(","));
-  return ids.every((id) => chosen.includes(id)) ? `/build?policies=${ids.join(",")}` : null;
+  return ids.every((id) => chosen.includes(id)) ? `/build?policies=${ids.join(",")}&basis=calculator` : null;
 }
 
 /**
@@ -107,7 +109,7 @@ function checkSentence(cred: Credibility, cardWindow: string, cardBaseline: stri
     : `${cred.own_row_abs_pct_error.toFixed(1)}% from it`;
   const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${off}.${scope ? ` ${scope}` : ""}`;
   if (cardTerms) return `In its check, run on CBO's ${older} projection, ${found}`;
-  if (years.same) return `On the published figure's own ${scope ? "years" : "terms"} (${window})${projection} ${found}`;
+  if (years.same) return `On the published figure's own ${scope ? "years" : "terms"} (${window})${projection}, ${found}`;
   if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}${projection}, ${found}`;
-  return `In its check ${found}`;
+  return `In its check, ${found}`;
 }
