@@ -84,13 +84,13 @@ export const TIER_NAME: Record<Tier, string> = LEDGER_TIER_NAMES;
 
 export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
-    "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. The four corporate rows are an exception. Their credit factor is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
+    "I work each row out from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No number is tuned to these targets, and I registered each row before it was first scored. The four corporate rows are an exception, because their credit factor is tuned to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
     "I set the calculator's number from an existing figure for the policy, so the gap here says nothing about accuracy. For some rows I chose an amount in the module to reach that figure. Some of those figures have since been replaced by better ones, so a row can show a wide gap. For rows on extending the 2017 tax law I add up published amounts for each part, nearly all of them from CBO and JCT, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year.",
   reconstruction:
-    "No constant is fitted to the figures these rows are compared with, so a miss here tells us something about the model.",
+    "No number is tuned to the figures these rows are compared with, so a miss here tells us something about the model.",
   retired:
-    "On closer reading, the target turned out not to be a published score of this policy. I keep the row on the record, with the error it carried when I withdrew it.",
+    "On closer reading, the target turned out not to be a published score of this policy. I keep the row on the record, with the gap it had when I withdrew it.",
 };
 
 export type TierCardId = "sealed" | "out-of-sample" | "reconstruction" | "fitted" | "leave-one-out";
@@ -138,7 +138,7 @@ export function putBackNote(ev: Evidence): string[] {
   const back = ev.calibrated.reconstruction_carried_put_back;
   if (!left.length || !back) return [];
   return [
-    `${left.length} rows are no longer tests, because the calculator now adds up published amounts for them or because I had set their amount from an existing figure for the policy. With them put back at the gaps they last had: ${gapPct(back.mean_abs_error)} over ${back.n}.`,
+    `${left.length} rows are no longer tests, because the calculator now adds up published amounts for them or because I had set their amount from an existing figure for the policy. With them put back at the gaps they last had, the average is ${gapPct(back.mean_abs_error)} over ${back.n}.`,
   ];
 }
 
@@ -189,8 +189,8 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
       within_15pct: null,
       within_25pct: null,
       reading:
-        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never used to fix the model, and never averaged with the other groups. ` +
-        `They are few (${s.scored} scored of ${s.entered} entered, including ${s.tax_cuts_entered} ${cutWord}), and any row read for a fix leaves the set.`,
+        `I locked these published scores on ${longDate(s.lock_date)}, before I ran the model against them. I never use them to fix the model and never average them with the other groups. ` +
+        `They are few (${s.scored} scored of ${s.entered} entered, including ${s.tax_cuts_entered} ${cutWord}), and any row I do use for a fix leaves the set.`,
       notes: [],
       lock_date: s.lock_date,
       entered: s.entered,
@@ -206,7 +206,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     const factor = oos.corporate_credit_factor !== undefined ? ` (${oos.corporate_credit_factor.toFixed(3)})` : "";
     const within25 = wf.within_25pct !== undefined ? ` (${wf.within_25pct} of ${wf.n} within 25%)` : "";
     oosNotes.push(
-      `The corporate rows are not fully independent: their credit factor${factor} is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this group averages ${gapPct(wf.mean_abs_error)}${within25}.`,
+      `The corporate rows are not fully independent, because their credit factor${factor} is tuned to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this group averages ${gapPct(wf.mean_abs_error)}${within25}.`,
     );
   }
   if (oos.distinct_designs !== undefined) {
@@ -215,12 +215,12 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
         (oos.by_design.within_25pct !== undefined ? ` (${oos.by_design.within_25pct} of ${oos.by_design.n} within 25%).` : ".")
       : "";
     oosNotes.push(
-      `${oos.n} rows cover ${oos.distinct_designs} distinct reforms across editions and rate steps; rows of one design are not independent tests.${byDesign}`,
+      `The ${oos.n} rows cover ${oos.distinct_designs} distinct reforms, because some were priced in several editions or at several rates. Rows of the same reform are not independent tests.${byDesign}`,
     );
   }
   if (oos.tax_cuts === 0) {
     oosNotes.push(
-      "None of these rows is a tax cut: CBO's Options volumes list deficit-reducing policies, so every tax row raises revenue.",
+      "None of these rows is a tax cut. CBO's Options volumes list policies that reduce the deficit, so every tax row raises revenue.",
     );
   }
   cards.push({
@@ -232,7 +232,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: oos.within_15pct,
     within_25pct: oos.within_25pct ?? null,
     reading:
-      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. Later, I studied where these rows missed to fix the model. That makes this group closer to a practice set than to a blind test.",
+      "I work each row out from data, with no number tuned to its target, and I registered it before it was first scored. I later studied where these rows missed to fix the model, which makes this group closer to a practice set than to a blind test.",
     notes: oosNotes,
     ...(oos.distinct_designs !== undefined ? { distinct_designs: oos.distinct_designs } : {}),
     ...(oos.by_design !== undefined ? { by_design_mean_abs_error: oos.by_design.mean_abs_error } : {}),
@@ -260,10 +260,10 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: rec.within_15pct,
     within_25pct: rec.within_25pct ?? null,
     reading:
-      "Compared with figures that no constant is fitted to, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.",
+      "No number is tuned to the figures these rows are compared with, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.",
     notes: [
       ...(recPublished ? [recPublished] : []),
-      `With the ${retired.n} withdrawn ${retired.n === 1 ? "target" : "targets"} held in place at the error carried when withdrawn: ${gapPct(recHeld.mean_abs_error)} over ${recHeld.n}.`,
+      `With the ${retired.n} withdrawn ${retired.n === 1 ? "target put back at the gap it" : "targets put back at the gaps they"} had when I withdrew ${retired.n === 1 ? "it" : "them"}, the average is ${gapPct(recHeld.mean_abs_error)} over ${recHeld.n}.`,
       ...putBackNote(ev),
     ],
     held_in_place_n: recHeld.n,
@@ -296,7 +296,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: loo.within_15pct,
     within_25pct: loo.within_25pct ?? null,
     reading:
-      "Takes a tuned amount away and lets the module work it out from shared base data, using none of the targets. It shows how much of a tuned row's closeness comes from the tuning.",
+      "This test takes a tuned amount away and lets the module work it out from shared base data, without using any of the targets. It shows how much of a tuned row's closeness comes from the tuning.",
     notes: stressTestNotes(loo),
     not_cross_validatable: loo.not_cross_validatable,
     ...(loo.held_out_n !== undefined ? { held_out_n: loo.held_out_n } : {}),
