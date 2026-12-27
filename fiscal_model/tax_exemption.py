@@ -378,9 +378,17 @@ def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
 
 
 def _run(
-    year: int, limit: TaxLimit | None, others_share: np.ndarray, gifts_share: float
+    year: int,
+    limit: TaxLimit | None,
+    others_share: np.ndarray,
+    gifts_share: float,
+    *,
+    itemizers: bool = True,
 ) -> TaxCutYear:
-    """Today's tax and the limited one for every return of ``year``."""
+    """Today's tax and the limited one for every return of ``year``.
+
+    ``itemizers`` can leave out the returns that itemize, which are most of the work.
+    """
     edition = current_edition()
     income_growth, _ = growth_since_2023(edition, year)
     who = returns_of_2023()
@@ -406,10 +414,8 @@ def _run(
     before, after = np.zeros(len(who.status)), np.zeros(len(who.status))
     for kind in _prepared(year, edition):
         counted = income + kind.benefits
-        for (others, group_returns), deducted in (
-            (kind.standard, kind.beside + gifts),
-            (kind.itemized, kind.beside),
-        ):
+        halves = [(kind.standard, kind.beside + gifts), (kind.itemized, kind.beside)]
+        for (others, group_returns), deducted in halves[: 2 if itemizers else 1]:
             tax, _ = income_tax(
                 law, kind.these, income, taxes=kind.taxes, others=others, below_the_line=deducted
             )
@@ -475,8 +481,9 @@ def share_given_to_charity(edition: str) -> float:
     """The share of income in gifts at which their deduction costs what JCT expects."""
     others = np.array(share_of_other_credits(edition))
 
+    # Who itemizes deducts gifts there, so those returns are the same with any share.
     def collected(share: float) -> float:
-        run = _run(GIFTS_FROM, None, others, share)
+        run = _run(GIFTS_FROM, None, others, share, itemizers=False)
         return (sum(run.tax_after_credits) - run.child_credit_refunds) * 1e9
 
     without = collected(0.0)
