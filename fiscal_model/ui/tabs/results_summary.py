@@ -604,93 +604,22 @@ def spend_out_caption(policy: Any, result: Any) -> str:
 
 
 def tariff_net_caption(policy: Any, result: Any) -> str:
-    """One line saying that a tariff headline is net, and of what.
-
-    A tariff's gross customs duty is not its budget effect: CBO, JCT and
-    Treasury all score an indirect tax net of an income-and-payroll offset of
-    about 25%, because duty paid is income not paid to labour and capital. The
-    module used to show the gross figure, so the headline moved by roughly
-    40-50% when the offset and the retaliation channel were wired in. That is a
-    user-visible change in the number, and it ships with its explanation rather
-    than in silence.
-
-    Lane H8 then moved the headline again, and in the other direction: a
-    conventional revenue estimate does not net foreign retaliation — Tax
-    Foundation prints it in a third column beside its conventional and dynamic
-    ones — so retaliation came out of the score and the two dynamic channels
-    are named here instead. That is a second user-visible change in the number
-    and it ships with its explanation too (Decision 6).
-
-    Lane R8 moved it a third time, on two counts, and both are named below when
-    they apply. The offset stopped being the round 25% the convention is
-    usually *quoted* at and became JCT's own published year path, 0.244 to
-    0.241, worth about +0.8% on every tariff. And the two Section 232 presets
-    stopped taking their base from whole HS chapters and started taking it from
-    CBO's own HS-10 article lists, which roughly doubled the steel base and
-    nearly tripled the auto one — much the larger of the two changes, so the
-    sentence says which base a user is now looking at.
-
-    Computed from the scored result, so it cannot drift from the figure above
-    it. Returns ``""`` for anything that is not a tariff.
-    """
+    """How a tariff's score comes about, or ``""`` for any other policy."""
     if not isinstance(policy, TariffPolicy):
         return ""
-    gross = float(np.sum(result.static_revenue_effect))
-    if gross == 0.0:
+    totals = policy.trade_summary(int(year) for year in result.years)
+    owed, response, taxes, net = (
+        format_money(abs(totals[part]), signed=False, escape=True)
+        for part in ("duties_owed", "lost_to_response", "lost_in_other_taxes", "net_revenue")
+    )
+    if not totals["duties_owed"]:
         return ""
-    net = gross - float(np.sum(result.behavioral_offset))
-    # The policy's own window, not a module constant: the offset is a year path
-    # now, so two policies opening in different years net down by different
-    # amounts and the caption has to say the one that was used.
-    offset_pct = policy.income_payroll_offset_rate()
-    years = max(1, len(result.static_revenue_effect))
-    gdp_loss = policy.estimate_gdp_feedback_revenue_loss(years)
-    retaliation = (
-        float(policy.estimate_retaliation_revenue_loss()) * years
-        if policy.include_retaliation
-        else 0.0
-    )
-    dynamic = net - gdp_loss - retaliation
-    # The headline above is the conventional score in every mode, so the
-    # conventional figure here is the headline on a dynamic run too. (A clause
-    # used to say the headline applied dynamic feedback on such a run, which
-    # stopped being true when Phase 4 fixed the headline to the conventional
-    # score.) The tail says plainly that these two channels are the tariff
-    # module's own rather than the feedback in the app's dynamic view.
-    conventional_label = "conventional receipts"
-    tail = (
-        f" A dynamic estimate would take it further: \\${gdp_loss:,.1f}B of "
-        f"receipts lost as output falls"
-        + (
-            f" and \\${retaliation:,.1f}B lost to retaliation, "
-            f"leaving \\${dynamic:,.1f}B"
-            if retaliation
-            else f", leaving \\${dynamic:,.1f}B"
-        )
-        + ". Published estimators report those as separate columns and so "
-        "does this app - these are the tariff module's own channels, and "
-        "neither is the feedback in the app's dynamic view."
-    )
-    # Section 232 bases are measured at the article level since lane R8, and
-    # for the two presets that use them the base moved far more than the offset
-    # did, so the base is what a user needs told.
-    section232 = ""
-    if getattr(policy, "target_sector", None) in ("steel", "autos"):
-        section232 = (
-            " The base is the Section 232 article list itself - CBO's own "
-            f"HS-10 annex, \\${policy.import_base_billions:,.0f}B of imports - "
-            "rather than the whole HS chapter it used to stand in for."
-        )
+    raises = "The tariffs that end would raise" if policy.ends else "The tariff raises"
     return (
-        f"Net of offsets: \\${gross:,.1f}B of gross customs duty becomes "
-        f"\\${net:,.1f}B of {conventional_label} - a {net / gross:.2f} "
-        f"net/gross ratio - after duty avoidance and the {offset_pct:.1%} "
-        f"income-and-payroll offset CBO, JCT and Treasury apply to any "
-        f"indirect tax, which is JCT's own published year path rather than "
-        f"the round 25% the convention is usually quoted at. Import demand "
-        f"responds to the whole tariff (near-complete border pass-through)."
-        + section232
-        + tail
+        f"{raises} {net}: {owed} in duties if imports stayed the same, less {response} because "
+        f"fewer of those goods arrive, less {taxes} in income and payroll taxes, which fall "
+        "because duties come out of profits and pay. The score leaves out tariffs that other "
+        "countries impose in return and the effect on the size of the economy."
     )
 
 

@@ -234,6 +234,16 @@ IRS_FUNDING_ENTERED_DATE = "2026-12-24"
 #: Commit in which the three rows were first actually scored.
 IRS_FUNDING_FIRST_SCORED_COMMIT = "e66c94ae7a73afa0ca09f3917ef2e58aa1e16420"
 
+#: Commit that entered the car tariff's third figure — lane
+#: ``planning/lanes/REVIEW_tariffs_in_force.md`` §4 and §5. The two-commit split
+#: applies: the ledger row lands here and a later commit writes the figure into
+#: ``scenarios.py`` and ``CBO_SCORE_MAP`` and scores the row.
+TARIFFS_IN_FORCE_ENTERED_COMMIT = "d59932e8c68d1f3e0373c7b80dc3aa4d854e8e55"
+TARIFFS_IN_FORCE_ENTERED_DATE = "2026-12-27"
+
+#: Commit in which the row was first actually scored.
+TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT = "7b9e7f373bacbcd6f3f7fd129b608ac8f1dc5d7c"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -1636,6 +1646,7 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         entered_commit=WAVE4_PROVENANCE_ENTERED_COMMIT,
         entered_date=WAVE4_PROVENANCE_ENTERED_DATE,
         first_scoring_run_commit=WAVE4_PROVENANCE_FIRST_SCORED_COMMIT,
+        superseded_by="auto_tariff_25.v3",
         reason=(
             "The only ten-year conventional estimate printed as a table row "
             "for the design this preset describes -- '25% tariff on imported "
@@ -1659,6 +1670,38 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "`trade.py` models -- they model US-content exceptions instead. "
             "The source is a living tracker, so the revision it was read at "
             "is part of the citation."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="auto_tariff_25.v3",
+        policy_id="auto_tariff_25",
+        official_10yr_billions=-404.7,
+        source_name="Tax Foundation",
+        source_document=_TF_TRACKER_MARCH_2025,
+        source_url=_TF_TRACKER_MARCH_2025_URL,
+        source_date="2025-03",
+        source_table="List of 10-year conventional and dynamic revenue effects",
+        source_row="Motor Vehicle and Parts Tariffs",
+        source_page="web page; the list has no number",
+        window="ten years; the list does not say which",
+        entered_commit=TARIFFS_IN_FORCE_ENTERED_COMMIT,
+        entered_date=TARIFFS_IN_FORCE_ENTERED_DATE,
+        first_scoring_run_commit=TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT,
+        reason=(
+            "The row scores the tariff as it was announced: 25% for every "
+            "country, with no agreements. The figure it had, $386.2B, is Tax "
+            "Foundation's estimate of August 2026 for the tariff as it stood "
+            "then, with the lower rates for Europe, Japan, South Korea and the "
+            "United Kingdom, and with heavy trucks and buses. The tariffs in "
+            "force now have a row of their own (`tariffs_vehicles_in_force`), "
+            "so this one takes the estimate of the design it scores."
+        ),
+        note=(
+            "The figure comes from the same copy as the metals one: $404.7B "
+            "conventional and $349.8B dynamic. The list is from 3 March 2025, three "
+            "weeks before the order set the details. YALE'S ESTIMATE IS MUCH HIGHER: "
+            "the Budget Lab put the announced tariff at $600-650B over "
+            "2026-2035 on 28 March 2025. No constant was set from either."
         ),
     ),
     CalibratedTarget(

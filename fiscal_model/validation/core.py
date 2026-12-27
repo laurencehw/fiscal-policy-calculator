@@ -1123,6 +1123,9 @@ class ValidationResult:
     #: (``benchmark_sources.BenchmarkSource.window``), and the two do not always
     #: match, so a page can say so only if the run records its years.
     scored_years: tuple[int, int] | None = None
+    #: Whether those are calendar years, as in a few comparisons with a document
+    #: that counts them.
+    scored_calendar_years: bool = False
     #: Key of the CBO projection that run starts from (:func:`run_edition`).
     scored_edition: str | None = None
 
@@ -1304,6 +1307,8 @@ def build_validation_result(
         benchmark_url=benchmark_url,
         known_limitations=merged_limitations,
         scored_years=None if run is None else run_years(run),
+        scored_calendar_years=run is not None
+        and bool(getattr(run.policy, "calendar_years", False)),
         scored_edition=None if run is None else run_edition(run),
     )
 
@@ -1584,22 +1589,17 @@ def create_policy_from_score(
         )
 
     if shape == "tariff":
-        from ..trade import TariffPolicy
+        from ..trade import create_tariff_on_imports
 
-        # The module's own defaults for every behavioural parameter, exactly as
-        # the app's factories leave them, so this path and the tariff runner
-        # agree to the cent on identical inputs (lane BT4, first test).
-        return TariffPolicy(
+        # The same change on the same years as the page's own comparison gives the
+        # same score (lane BT4, first test).
+        policy = create_tariff_on_imports(
+            float(score.tariff_rate_change or 0.0),
             name=f"Validation: {score.name}",
             description=score.description,
-            tariff_rate_change=float(score.tariff_rate_change or 0.0),
-            import_base_billions=float(score.tariff_import_base_billions or 0.0),
-            retaliation_export_base_billions=float(
-                score.tariff_retaliation_export_base_billions or 0.0
-            ),
-            start_year=start_year,
-            duration_years=10,
         )
+        policy.start_year = start_year
+        return policy
 
     if shape == "tax_expenditure":
         from ..tax_expenditures_core import (

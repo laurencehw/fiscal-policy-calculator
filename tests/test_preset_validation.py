@@ -87,7 +87,7 @@ def test_the_legacy_map_keeps_the_members_the_old_package_code_reads():
     # with them. The legacy map is untouched at 24, which is the invariant this
     # test is really guarding: the id map may shrink or grow, the membership
     # read as "calibrated" may not drift with it.
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 48
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 53
     assert LEGACY_CALIBRATED_PRESET_IDS <= set(PRESET_ID_TO_SCORECARD_ID)
 
 
@@ -255,21 +255,19 @@ def test_no_benchmark_sits_a_sub_ten_billion_distance_outside_its_range():
     assert small == {}, small
 
 
-def test_the_reciprocal_tariff_is_inside_its_published_range():
-    """It was $3.2B outside until lane H8, and the move is worth pinning.
+def test_the_april_2025_tariffs_are_outside_their_published_range():
+    """Where a range is published, the badge gives the distance to it.
 
-    The row's *point* error against Tax Foundation's $1.5T anchor got worse —
-    6.9% → 9.5% — while its containment got better, because a flat 20pp on
-    half of goods imports was replaced by EO 14257's own partner-specific
-    schedule. Both readings are correct, and the badge must show the
-    containment one rather than the percentage.
+    Three houses scored these tariffs at $1.4T to $1.8T. The method of December 2026 gives
+    $2.3T. The one before it was inside the range, with a base and a response of its own
+    for each tariff.
     """
     badge = get_validation_badge("tariff-reciprocal")
     assert badge is not None
-    assert badge["within_range"] is True
-    assert badge["rating_label"] == "Within published range"
+    assert badge["within_range"] is False
+    assert badge["rating_label"] == "Poor"
     assert "Published range -$1.40T to -$1.80T" in badge["caption"], badge["caption"]
-    assert "is inside it" in badge["caption"], badge["caption"]
+    assert "is outside it by $510B" in badge["caption"], badge["caption"]
 
 
 def test_a_caption_names_the_organization_and_nothing_else():

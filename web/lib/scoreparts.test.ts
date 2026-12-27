@@ -253,6 +253,17 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
     benchHref: "/audit#bench-biden_corporate_28",
   });
 
+  // The same years, but the published figure is for a slightly different policy: no claim about terms.
+  const apart = checkStage({
+    own_row_tier: "reconstruction",
+    own_row_abs_pct_error: 8.72,
+    own_row_policy_id: "tariffs_in_force",
+    own_row_window: "FY2026-2035",
+    own_row_scored_window: "FY2026-2035",
+    own_row_scope_differs: "The published total also counts the tariffs on drugs.",
+  } as Credibility);
+  assert.equal(apart.line, "8.7% from the published score. The two do not cover exactly the same policy.");
+
   const calibrated = checkStage({
     own_row_tier: "fitted",
     own_row_abs_pct_error: 0.4,
@@ -382,6 +393,14 @@ test("jumpLinks lists rendered sections in reading order and omits absent ones",
       { label: "Other models", href: "#models" },
       { label: "Limitations", href: "#limitations" },
       { label: "Cite", href: "#cite" },
+    ],
+  );
+  assert.deepEqual(
+    jumpLinks({ countries: true, working: true, otherEstimates: false, views: false, limitations: false }).slice(0, 3),
+    [
+      { label: "Year by year", href: "#year-by-year" },
+      { label: "By country", href: "#by-country" },
+      { label: "Working", href: "#working" },
     ],
   );
   assert.deepEqual(

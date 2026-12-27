@@ -338,7 +338,6 @@ def test_the_generic_branch_is_exact_not_isinstance():
         name="probe",
         description="probe",
         policy_type=PolicyType.EXCISE_TAX,
-        tariff_rate_change=0.10,
     )
     assert isinstance(tariff, TaxPolicy)
     assert classify_policy_object(tariff) is None

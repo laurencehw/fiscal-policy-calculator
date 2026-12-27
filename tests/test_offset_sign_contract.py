@@ -448,8 +448,9 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two, lane
     # REVIEW-typed-in-pages four, lane REVIEW-source-labels one and lane
     # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55
-    # and added one, and lane REVIEW-drug-pages added two.
-    assert len(reconstructions) == 52, len(reconstructions)
+    # and added one, lane REVIEW-drug-pages added two, and lane
+    # REVIEW-tariffs-in-force added five.
+    assert len(reconstructions) == 57, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved two more that are back among the fitted
     # rows: ``tcja_rates_only`` repeats its published figure, and

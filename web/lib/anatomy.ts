@@ -2,7 +2,7 @@
 // Components render what this module computes; no numbers are typed in copy.
 
 import { listOf, money, pct } from "./format";
-import { resolveCurrentLaw } from "./lawStatus";
+import { alreadyPhrase, resolveCurrentLaw } from "./lawStatus";
 import {
   ownRowEvidenceSentence,
   resolveOwnRowTier,
@@ -434,6 +434,11 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "drug-reform-comprehensive": "several", // Medicare outlays from the negotiation, and the tax lost to the insulin cap
 
   // Tariffs
+  "tariffs-end-added-since-2025": "rev_customs",
+  "tariffs-end-60-economies": "rev_customs",
+  "tariffs-end-metals": "rev_customs",
+  "tariffs-end-vehicles": "rev_customs",
+  "tariff-all-imports-2pt": "rev_customs",
   "tariff-universal-10pct": "rev_customs",
   "tariff-china-60pct": "rev_customs",
   "tariff-auto-25pct": "rev_customs",
@@ -1676,7 +1681,7 @@ export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): strin
  * the Sankey or the debt waterfall: already-law presets add $0 and are left out with
  * a sentence, a same-question preset is swapped for its current-law twin, and one
  * with no current-law answer is left out as unscored. A tariff is drawn, with a
- * sentence saying that the baseline's customs duties already count part of it.
+ * sentence naming the tariffs its score starts from.
  */
 export function currentLawOverlays(
   ids: readonly string[],
@@ -1687,14 +1692,14 @@ export function currentLawOverlays(
     (id) => overlays[id]?.status,
   );
   const name = (id: string) => overlays[id]?.name ?? id;
-  const tariffs = law.ids.filter((id) => overlays[id]?.status?.scored_against);
+  const tariffs = law.ids.filter((id) => overlays[id]?.status?.starts_from);
   const notes = [
-    ...law.zero.map((z) => `${name(z.id)} is already law under P.L. 119-21, so it changes nothing against the current-law baseline and is not drawn.`),
+    ...law.zero.map((z) => `${name(z.id)} is ${alreadyPhrase(overlays[z.id]?.status)}, so it changes nothing against the current-law baseline and is not drawn.`),
     ...law.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so ${name(m.to)} is drawn once in its place.`),
     ...law.unscored.map((u) => `${name(u.id)} has no current-law score, so it is not drawn and the overlay covers the rest.`),
     ...(tariffs.length
       ? [
-          `The ${tariffs.length === 1 ? "score" : "scores"} for ${listOf(tariffs.map(name))} ${tariffs.length === 1 ? "is a change" : "are changes"} from ${overlays[tariffs[0]]?.status?.scored_against}. The baseline's customs duties already count the tariffs in place in November 2025, so the drawing counts some of that revenue twice.`,
+          `The ${tariffs.length === 1 ? "score" : "scores"} for ${listOf(tariffs.map(name))} ${tariffs.length === 1 ? "starts" : "start"} from ${overlays[tariffs[0]]?.status?.starts_from}.`,
         ]
       : []),
   ];

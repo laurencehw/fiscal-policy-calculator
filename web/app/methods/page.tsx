@@ -280,7 +280,8 @@ export default function Methods() {
             <b>CBO baseline, {v.cbo_baseline_vintage}.</b> Ten-year revenue, spending, deficits and the economic path,
             read from CBO&apos;s own published tables (<a href="https://github.com/US-CBO/cbo-data">US-CBO/cbo-data</a>).
             Scores are changes against this current-law baseline, with two exceptions. I score the archived proposals
-            against pre-2025 law, and the five tariffs against the tariffs in place in 2024.
+            against pre-2025 law, or against the tariffs of 2024 where they are tariffs. The other tariff proposals
+            start from the tariffs in force in December 2026.
             <br />
             <BaselineTariffNote vintage={v.cbo_baseline_vintage} />
           </li>

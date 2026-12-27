@@ -934,27 +934,25 @@ def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
             assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
             smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
             assert (gap.group(2) == "under") is smaller
-    assert len(checked) == 7, checked
+    assert len(checked) == 8, checked
 
 
 def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
     text = _plain("docs/VALIDATION.md")
-    inside = re.search(
-        r"`pillar_two_adoption` reports ([\d.]+)% and `reciprocal_tariffs` ([\d.]+)%, "
-        r"and both sit inside their bounds",
-        text,
-    )
-    outside = re.search(
-        r"`trump_corporate_15` sits \$([\d.]+)B outside its bounds and reports ([\d.]+)%", text
-    )
-    assert inside and outside
-    for policy_id, gap in zip(("pillar_two_adoption", "reciprocal_tariffs"), inside.groups(), strict=True):
-        assert scorecard_rows[policy_id]["within_published_range"] is True
-        assert float(gap) == pytest.approx(scorecard_rows[policy_id]["abs_percent_difference"], abs=0.051)
-    corporate = scorecard_rows["trump_corporate_15"]
-    assert [float(value) for value in outside.groups()] == pytest.approx(
-        [corporate["distance_to_published_range_billions"], corporate["abs_percent_difference"]], abs=0.051
-    )
+    inside = re.search(r"`pillar_two_adoption` reports ([\d.]+)% and sits inside its bounds", text)
+    assert inside
+    pillar_two = scorecard_rows["pillar_two_adoption"]
+    assert pillar_two["within_published_range"] is True
+    assert float(inside.group(1)) == pytest.approx(pillar_two["abs_percent_difference"], abs=0.051)
+    for policy_id in ("trump_corporate_15", "reciprocal_tariffs"):
+        outside = re.search(
+            rf"`{policy_id}` sits \$([\d.]+)B outside its bounds and reports ([\d.]+)%", text
+        )
+        assert outside, policy_id
+        row = scorecard_rows[policy_id]
+        assert [float(value) for value in outside.groups()] == pytest.approx(
+            [row["distance_to_published_range_billions"], row["abs_percent_difference"]], abs=0.051
+        ), policy_id
 
 
 def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:

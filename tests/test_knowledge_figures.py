@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 
 import fiscal_model
-from fiscal_model import trade
+from fiscal_model import tariff_model, trade
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.assistant.knowledge_search import note_files
 from fiscal_model.assistant.sources import allowlisted_domain
@@ -402,25 +402,41 @@ def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
 
 
 def test_the_tariff_notes_describe_the_scores(scorer: FiscalPolicyScorer):
-    note = _note("tariff_scoring_methodology.md")
+    note, yale = _note("tariff_scoring_methodology.md"), _note("yale_budget_lab_tariffs.md")
+    ended = _live_score("tariffs-end-added-since-2025", scorer) / 1000
+    for text, pattern in (
+        (note, r"ending them all would lose \$([\d.]+) trillion"),
+        (yale, r"added since January 2025, which loses \$([\d.]+) trillion"),
+    ):
+        assert _figures(text, pattern) == (pytest.approx(ended, abs=0.005),)
+    (duties,) = _figures(note, r"duties on imports came to about \$(\d+) billion")
+    flows = tariff_model.load_flows()
+    assert duties == pytest.approx(float((flows.imports * flows.old).sum()), abs=0.5)
+
     policy = trade.create_trump_universal_10()
     policy.start_year = APP_DEFAULT_START_YEAR
-    kept, avoided = _figures(
-        note, r"about (\d+)% of the duty collected on the imports that still arrive, after (\d+)% avoidance"
+    found = policy.trade_summary()
+    said = _figures(
+        note,
+        r"A 10% tariff on all imports would bring in \$([\d.]+) trillion .*? takes off "
+        r"\$([\d.]+) trillion .*? and \$([\d.]+) trillion .*? which leaves \$([\d.]+) trillion",
     )
-    avoidance = trade.TRADE_BASELINE["tariff_avoidance_rate"]
-    assert avoided == pytest.approx(100 * avoidance)
-    assert kept == pytest.approx(
-        100 * (1 - avoidance) * (1 - policy.income_payroll_offset_rate()), abs=0.5
+    for figure, key in zip(
+        said,
+        ("duties_owed", "lost_to_response", "lost_in_other_taxes", "net_revenue"),
+        strict=True,
+    ):
+        assert figure == pytest.approx(found[key] / 1000, abs=0.05), key
+
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    gaps = _figures(
+        note, r"comes out about (\d+)% above Tax Foundation's .*? tariffs about (\d+)% above it"
     )
-    (left_out,) = _figures(note, r"leaves out Canada and Mexico, (\d+)% of 2024 goods imports")
-    assert left_out == pytest.approx(
-        100 * (1 - trade.TRADE_BASELINE["universal_coverage_rate"]), abs=0.5
-    )
-    (passed_on,) = _figures(
-        _note("yale_budget_lab_tariffs.md"), r"assume that (\d+)% of a tariff reaches consumer prices"
-    )
-    assert passed_on == pytest.approx(100 * trade.TRADE_BASELINE["consumer_pass_through_rate"])
+    for gap, row in zip(gaps, ("tariffs_in_force", "tariffs_metals_in_force"), strict=True):
+        assert gap == pytest.approx(rows[row].percent_difference, abs=0.5), row
+
+    (passed_on,) = _figures(yale, r"assume that (\d+)% of the duties reaches consumer prices")
+    assert passed_on == pytest.approx(100 * trade.CONSUMER_SHARE)
 
 
 def test_the_medicare_note_describes_the_drug_pages():

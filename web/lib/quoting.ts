@@ -2,6 +2,7 @@
 // and a short list of guardrails built solely from the proposal's own fields.
 import { capitalized, money, possessive, spokenSource } from "./format";
 import { PRE_2025_BASELINE } from "./identity";
+import { againstTariffs } from "./lawStatus";
 import { publishedText, type PublishedRange } from "./publishedRange";
 import { normalizeWindow } from "./scoreparts";
 import type { FigureTierKey } from "./tiers";
@@ -91,12 +92,10 @@ export function quoteGuide(args: {
       "Do not cite how close the two figures are as a test of the calculator. I set its number from an existing figure for the policy.",
     );
   }
-  if (args.pre2025Law) {
-    donts.push(
-      `Do not quote this as the cost of enacting the proposal today. It is measured against ${measured}.`,
-    );
-  } else if (measured) {
+  if (againstTariffs({ scored_against: args.scoredAgainst })) {
     donts.push(`Do not quote this as new revenue on top of today's tariffs. It is measured against ${measured}.`);
+  } else if (measured) {
+    donts.push(`Do not quote this as the cost of enacting the proposal today. It is measured against ${measured}.`);
   }
   if (
     args.published !== null &&

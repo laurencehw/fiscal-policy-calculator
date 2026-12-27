@@ -1,5 +1,5 @@
 // Explore's list as plain data, so the page can filter and sort it in the browser.
-import { comparisonYears, sameYears, yearsSentence } from "./comparisonYears";
+import { comparisonYears, sameYears, scopeSentence, yearsSentence } from "./comparisonYears";
 import { possessive, spokenSource } from "./format";
 import { publishedText, type PublishedRange } from "./publishedRange";
 import type { Credibility, LawStatus } from "./types";
@@ -35,22 +35,18 @@ export type GapWords = { label: "gap" | "on matched terms" | "in its check"; tit
  */
 export function gapWords(cred: Credibility, figure: number | null, window: string): GapWords {
   const years = comparisonYears(cred);
+  const scope = scopeSentence(cred);
   if (years.same && !sameYears(years.published, window)) {
-    return {
-      label: "on matched terms",
-      title: "Measured with the calculator run on the published estimate's own years and baseline, not between the two figures on this row.",
-    };
+    const run = "Measured with the calculator run on the published estimate's own years and baseline, not between the two figures on this row.";
+    return scope ? { label: "in its check", title: `${run} ${scope}` } : { label: "on matched terms", title: run };
   }
   const published = cred.own_row_official_billions;
   const shown = figure === null || !published ? null : (Math.abs(figure - published) / Math.abs(published)) * 100;
   const otherRun = shown !== null && Math.abs(shown - (cred.own_row_abs_pct_error ?? shown)) > 0.5;
-  if (!otherRun) return { label: "gap", title: yearsSentence(years) || null };
-  return {
-    label: "in its check",
-    title: ["Measured with the calculator run on the published estimate's terms, not between the two figures on this row.", yearsSentence(years)]
-      .filter(Boolean)
-      .join(" "),
-  };
+  const apart = [scope, yearsSentence(years)].filter(Boolean);
+  if (!otherRun) return { label: "gap", title: apart.join(" ") || null };
+  const run = scope ? "in the calculator's run for the check" : "with the calculator run on the published estimate's terms";
+  return { label: "in its check", title: [`Measured ${run}, not between the two figures on this row.`, ...apart].join(" ") };
 }
 
 export type ExploreSort = "topic" | "size" | "gap";

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preset, presets, views } from "./data";
-import { currentLawFigure } from "./lawStatus";
+import { againstTariffs, currentLawFigure } from "./lawStatus";
 import { checkClause, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
 import { scoreMathRows, parametersLine } from "./scoreMath";
@@ -146,7 +146,10 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
     const today = info.status?.pre_2025_law ? info.status.current_law : null;
     if (today?.kind === "not_computed" && today.already_ended_billions === null) {
-      assert.match(text, /^The calculator does not score this against today's law\. The figures below measure it against /, info.id);
+      assert.match(text, /^The calculator does not score this against today's (law|tariffs)\. The figures below measure it against /, info.id);
+      assert.equal(text.includes("today's tariffs"), againstTariffs(info.status), info.id);
+    } else if (today && againstTariffs(info.status)) {
+      assert.match(text, /^This is already in force, so against today's baseline it changes nothing\./, info.id);
     } else if (today) {
       assert.match(text, /P\.L\. 119-21/, info.id);
     }
@@ -187,6 +190,25 @@ test("a check on the page's years but not the published ones says so", () => {
   assert.equal(
     checkClause(cred(row), true, page),
     "In its check the calculator is about 1% from the published +$1,169.0B; the figure below, on FY2026-2035, is 37% from it.",
+  );
+});
+
+test("a published figure for a slightly different policy is not on the same terms, and the clause says so", () => {
+  const row = {
+    own_row_tier: "reconstruction" as const,
+    own_row_official_billions: 7.3,
+    own_row_abs_pct_error: 80.1,
+    own_row_window: "FY2023-2032",
+    own_row_scope_differs: "The bill did more than cap prices.",
+  };
+  const page = { point: 1.2, window: "FY2026-2035" };
+  assert.equal(
+    checkClause(cred({ ...row, own_row_scored_window: "FY2023-2032" }), true, page),
+    "Run for the published estimate's years (FY2023-2032), the calculator is about 80% from its +$7.3B; the figure below, on FY2026-2035, is 84% from it. The two do not cover exactly the same policy.",
+  );
+  assert.equal(
+    checkClause(cred({ ...row, own_row_scored_window: "FY2026-2035" }), true, { point: 2.5, window: "FY2026-2035" }),
+    "Run for FY2026-2035 rather than the published estimate's FY2023-2032, the calculator is about 80% from its +$7.3B; the figure below, on this page's own terms, is 66% from it. The two do not cover exactly the same policy.",
   );
 });
 

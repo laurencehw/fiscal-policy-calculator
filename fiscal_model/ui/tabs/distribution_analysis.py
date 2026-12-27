@@ -16,6 +16,7 @@ from fiscal_model.distribution_reporting import (
 )
 from fiscal_model.distribution_table import table_notes
 from fiscal_model.published_distributions import whole_tax_break_for
+from fiscal_model.trade import CONSUMER_SHARE, RETALIATION
 from fiscal_model.ui.a11y import ChartDescription, render_accessible_chart
 from fiscal_model.ui.charts import apply_base_layout
 from fiscal_model.ui.formatting import format_dollars, format_money
@@ -472,34 +473,31 @@ def _render_tariff_consumer_impact(st_module: Any, policy: Any) -> None:
         unsafe_allow_html=True,
     )
 
-    # Get tariff metrics
-    consumer_cost = policy.estimate_consumer_cost()
-    household_impact = policy.get_household_impact()
-    retaliation_cost = policy.estimate_retaliation_cost()
-    pass_through_rate = policy.pass_through_rate
+    totals = policy.trade_summary()
+    years = policy.duration_years
 
-    # Display three metric columns
     col1, col2, col3 = st_module.columns(3)
     with col1:
         st_module.metric(
-            "Annual Consumer Cost",
-            f"${consumer_cost:.1f}B",
-            help="Total annual cost to consumers from higher import prices",
+            "Consumer costs a year",
+            format_money(totals["consumer_cost"] / years),
+            help="Change in what consumers pay, from higher import prices",
         )
     with col2:
         st_module.metric(
-            "Cost per Household",
-            f"${household_impact:,.0f}/year",
-            help="Average annual tariff cost per U.S. household",
+            "Per household a year",
+            format_money(totals["household_cost"], decimals=0, unit=""),
+            help="The same change, divided by the number of U.S. households",
         )
     with col3:
         st_module.metric(
-            "Annual Export Loss (Retaliation)",
-            f"${retaliation_cost:.1f}B",
-            help="Estimated export losses from trading partner retaliation",
+            "Exports lost to retaliation a year",
+            format_money(totals["retaliation_cost"] / years),
+            help="Exports lost if trading partners answer with tariffs of their own",
         )
 
     st_module.caption(
-        f"The cost assumes that {pass_through_rate * 100:.0f}% of a tariff reaches consumer prices. "
-        "That share is this app's own assumption, and the score does not depend on it."
+        f"The cost assumes that {CONSUMER_SHARE:.0%} of the duties reaches consumer prices, and "
+        f"the exports that partners answer with tariffs {RETALIATION:.0%} as large. Both shares "
+        "are this app's own assumptions, and the score does not depend on them."
     )

@@ -133,6 +133,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator does not work this score out. It puts a tenth of CBO's $167B in every year, so its match with CBO's figure is not a test.",
@@ -284,6 +285,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator does not work this score out. It puts a tenth of CBO's $167B in every year, so its match with CBO's figure is not a test.",

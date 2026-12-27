@@ -1,0 +1,75 @@
+# The tariffs in force on 27 December 2026 that were added since January 2025, with the steps already set.
+#
+# Written by hand from the sources below, read on 26 and 27 December 2026. Rates are in percent. A later
+# row replaces an earlier one for the same goods, seller and day.
+#
+# tariff     the group a page or a comparison scores
+# goods      a value of section_232 in tariff_goods.csv, with "copper" after it for that metal alone, or
+#              july_2026         goods outside Section 232, less the exemptions from the July 2026 tariffs
+#              brazil            goods outside Section 232, less the exemptions from the tariff on Brazil
+#              canada            goods on Canada's lists outside Section 232
+#              canada_with_232   goods on Canada's lists that also pay a Section 232 tariff
+# countries  "all", "European Union", names in tariff_countries.csv, or a group in its july_2026 column
+# scope      "agreement" for goods that enter under the agreement with Canada and Mexico
+# rule       add: on top of what the good paid in 2024
+#            fill: up to this total with the regular duty
+# from       the first day of a step that is set for later
+# since      the first day of the tariff
+#
+# Sources
+#   CRS          Congressional Research Service, R49481, 8 October 2026
+#                https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html
+#   metals 2026  Proclamation of June 2026 on aluminum, steel and copper
+#                https://www.whitehouse.gov/presidential-actions/2026/06/further-adjusting-the-tariff-regimes-for-imports-of-aluminum-steel-and-copper-into-the-united-states/
+#   wood 2027    Proclamation 11000 of 31 December 2025
+#                https://www.govinfo.gov/content/pkg/DCPD-202501232/html/DCPD-202501232.htm
+#   USTR         Notice of July 2026, 91 FR 47318, as summarized by EY
+#                https://taxnews.ey.com/news/2026-1607-ustr-finalizes-section-301-forced-labor-tariffs-on-60-economies-additional-tariffs-of-10-percent-or-125-percent-take-effect-24-july-2026
+#   CBO          Settings of CBO's tariff model: the share of a car or truck that is made in the United States,
+#                and 5 points for the rebate on parts
+#                https://github.com/US-CBO/conventional-tariff-analysis-model/blob/59ea68fd6a6f006ca240bc45100b634b3787c2a2/config/default.yaml
+tariff,goods,countries,scope,rule,rate,from,since,source,note
+cars,cars,all,,add,25,,2025-04-03,CRS,Cars and light trucks
+cars,cars,European Union;Japan;South Korea,,fill,15,,2025-04-03,CRS,15% in all
+cars,cars,United Kingdom,,fill,10,,2025-04-03,CRS,10% in all
+cars,cars,Canada,agreement,add,12.5,,2025-04-03,CRS; CBO,25% on the half of the value that is not made in the United States
+cars,cars,Mexico,agreement,add,16.25,,2025-04-03,CRS; CBO,25% on the 65% of the value that is not made in the United States
+parts,car_parts,all,,add,20,,2025-05-03,CRS; CBO,25% less a rebate of 5 points
+parts,car_parts,European Union;Japan;South Korea,,fill,10,,2025-05-03,CRS; CBO,15% in all less the rebate
+parts,car_parts,United Kingdom,,fill,5,,2025-05-03,CRS; CBO,10% in all less the rebate
+parts,car_parts,Canada;Mexico,agreement,add,0,,2025-05-03,CRS,Not covered
+parts,truck_parts,all,,add,20,,2025-11-01,CRS; CBO,25% less a rebate of 5 points
+parts,truck_parts,Canada;Mexico,agreement,add,0,,2025-11-01,CRS,Not covered
+trucks,trucks,all,,add,25,,2025-11-01,CRS,Medium and heavy trucks
+trucks,trucks,Canada;Mexico,agreement,add,12.5,,2025-11-01,CRS; CBO,25% on the half of the value that is not made in the United States
+trucks,buses,all,,add,10,,2025-11-01,CRS,Buses
+wood,lumber,all,,add,10,,2025-10-14,CRS,Softwood lumber and timber
+wood,furniture,all,,add,25,,2025-10-14,CRS,Upholstered wooden furniture
+wood,cabinets,all,,add,25,,2025-10-14,CRS,Kitchen cabinets and vanities
+wood,furniture,all,,add,30,2027-01-01,2025-10-14,wood 2027,The step first set for January 2026
+wood,cabinets,all,,add,50,2027-01-01,2025-10-14,wood 2027,The step first set for January 2026
+wood,furniture,European Union;Japan;South Korea,,fill,15,,2025-10-14,CRS,15% in all
+wood,cabinets,European Union;Japan;South Korea,,fill,15,,2025-10-14,CRS,15% in all
+wood,furniture,United Kingdom,,add,10,,2025-10-14,CRS,
+wood,cabinets,United Kingdom,,add,10,,2025-10-14,CRS,
+metals,metals_core,all,,add,50,,2025-03-12,metals 2026,Steel aluminum and copper goods in Annex I-A
+metals,metals_core,United Kingdom,,add,25,,2025-03-12,metals 2026,
+metals,metals_core copper,United Kingdom,,add,50,,2025-08-01,metals 2026,The lower rate is for steel and aluminum alone
+metals,metals_made,all,,add,25,,2025-03-12,metals 2026,Goods made of the metals in Annex I-B
+metals,metals_made,United Kingdom,,add,15,,2025-03-12,metals 2026,
+metals,metals_machinery,all,,add,25,,2025-03-12,metals 2026,Machinery in Annex I-C
+metals,metals_machinery,European Union;Japan;South Korea;United Kingdom;Switzerland;Liechtenstein;Taiwan;Argentina;Ecuador;El Salvador;Guatemala,,fill,15,,2025-03-12,metals 2026,15% in all
+metals,metals_machinery,Canada;Mexico,agreement,fill,15,,2025-03-12,metals 2026,15% in all
+metals,metals_further,all,,fill,15,,2025-03-12,metals 2026,Goods in Annex III: 15% in all
+metals,metals_machinery,all,,add,25,2028-01-01,2025-03-12,metals 2026,The lower rates end with 2027
+metals,metals_further,all,,add,25,2028-01-01,2025-03-12,metals 2026,The lower rates end with 2027
+metals,metals_machinery,United Kingdom,,add,15,2028-01-01,2025-03-12,metals 2026,
+metals,metals_further,United Kingdom,,add,15,2028-01-01,2025-03-12,metals 2026,
+july_2026,july_2026,10,,add,10,,2026-07-24,USTR,17 economies
+july_2026,july_2026,10 in all,,fill,10,,2026-07-24,USTR,The European Union and Taiwan
+july_2026,july_2026,12.5 in all,,fill,12.5,,2026-07-24,USTR,Japan South Korea and Switzerland
+july_2026,july_2026,12.5,,add,12.5,,2026-07-24,USTR,38 economies
+july_2026,july_2026,Canada;Mexico,agreement,add,0,,2026-07-24,USTR,Not covered
+brazil,brazil,Brazil,,add,25,,2026-07-22,CRS,On top of the July 2026 tariff
+canada,canada,Canada,,add,50,,2026-08-22,CRS,Section 338: listed alcohol dairy and other goods whatever the agreement says
+canada,canada_with_232,Canada,,add,50,,2026-09-15,CRS,Two of the three lists since 15 September 2026

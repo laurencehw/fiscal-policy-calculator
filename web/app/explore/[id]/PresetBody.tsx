@@ -17,6 +17,7 @@ import { buildPriceNote } from "@/lib/explore";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
+import { TariffSplit } from "@/components/TariffSplit";
 import { Working } from "@/components/Working";
 import {
   checkStage,
@@ -31,7 +32,7 @@ import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
 import { estimateIdentity, identityLine, onItsBaseline } from "@/lib/identity";
-import { baselineEyebrow, baselineGapNote, scoredAgainst } from "@/lib/lawStatus";
+import { baselineEyebrow, baselineGapNote, baselineName, scoredAgainst } from "@/lib/lawStatus";
 import { LawStatusNote } from "@/components/LawStatus";
 import { CurrentLawAnswer } from "@/components/CurrentLawAnswer";
 import { currentLawFigure } from "@/lib/lawStatus";
@@ -114,7 +115,7 @@ export async function PresetBody({ id }: { id: string }) {
       ? explainDisagreement({
           pageValue: headline,
           pageWindow: c.budget_window,
-          pageBaseline: measured ? modelIdentity.baseline : `CBO ${c.baseline_vintage} baseline`,
+          pageBaseline: measured ? modelIdentity.baseline : baselineName(c.baseline_vintage, status),
           scoredAgainst: measured,
           pageProjection: c.baseline_vintage,
           cred: c.credibility,
@@ -124,6 +125,7 @@ export async function PresetBody({ id }: { id: string }) {
       : null;
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
+    countries: Boolean(v?.tariffs),
     working: Boolean(file.derivation),
     otherEstimates: showEstimates,
     views: Boolean(v),
@@ -317,6 +319,8 @@ export async function PresetBody({ id }: { id: string }) {
         </p>
       </section>
 
+      {v?.tariffs ? <TariffSplit split={v.tariffs} id="by-country" /> : null}
+
       <Working derivation={file.derivation} parameters={allParameters} />
 
       {showEstimates && estimates ? (
@@ -336,7 +340,7 @@ export async function PresetBody({ id }: { id: string }) {
         years={baseline().years}
         effects={c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }))}
         headline={headline}
-        note={baselineGapNote(status)}
+        note={baselineGapNote(status, c.baseline_vintage)}
       />
 
       {v ? (

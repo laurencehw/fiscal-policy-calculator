@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comparisonYears, otherProjection, publishedWindow, sameYears, termsOfRun, yearsSentence, yearsText } from "./comparisonYears";
+import {
+  comparisonYears,
+  otherProjection,
+  publishedWindow,
+  sameYears,
+  scopeDiffers,
+  scopeSentence,
+  termsOfRun,
+  yearsSentence,
+  yearsText,
+} from "./comparisonYears";
 import { preset, presets, scorecardEntries } from "./data";
 import { explainDisagreement, disagreementLead } from "./disagreement";
 import { gapWords } from "./explore";
@@ -85,8 +95,80 @@ test("no proposal page claims the published figure's own years unless the check 
   assert.ok(!apart.includes("corporate-28pct") && !apart.includes("salt-cap-repeal"));
 });
 
+test("a published figure for a slightly different policy is named only where the record says so", () => {
+  assert.equal(scopeSentence({ own_row_scope_differs: " The bill did more than cap prices. " }), "The two do not cover exactly the same policy.");
+  assert.equal(scopeDiffers({ own_row_scope_differs: " The bill did more than cap prices. " }), "The bill did more than cap prices.");
+  // Exports before 27 December 2026 do not carry the field.
+  for (const cred of [null, undefined, {}, { own_row_scope_differs: null }, { own_row_scope_differs: " " }]) assert.equal(scopeSentence(cred), "");
+});
+
+test("a page whose published figure covers another policy says so and never calls the two a match", () => {
+  const found: string[] = [];
+  for (const info of presets()) {
+    const c = preset(info.id)!.conventional;
+    const cred = c.credibility;
+    const pub = publishedScore(info, cred);
+    if (!cred || !pub || !scopeDiffers(cred)) continue;
+    found.push(info.id);
+    const point = c.ten_year_deficit_impact;
+    const gap = gapWords(cred, point, c.budget_window);
+    const beside = {
+      line: ownRowErrorLine(cred) ?? "",
+      takeaway: checkClause(cred, true, { point, window: c.budget_window, baseline: c.baseline_vintage }),
+      box: checkedSentence(cred, point, c.budget_window, null, c.baseline_vintage),
+      list: gap.title ?? "",
+    };
+    for (const [where, text] of Object.entries(beside)) assert.ok(text.includes(scopeSentence(cred)), `${info.id}, ${where}: ${text}`);
+    const d = explainDisagreement({
+      pageValue: point,
+      pageWindow: c.budget_window,
+      pageBaseline: `CBO ${c.baseline_vintage} baseline`,
+      cred,
+      producer: pub.source,
+      miss: null,
+    });
+    assert.ok(d, info.id);
+    assert.equal(d.kind, "Related estimate");
+    const last = d.steps[d.steps.length - 1];
+    assert.ok(last.why.includes(scopeDiffers(cred)), info.id);
+    assert.ok(last.sources.includes("values"), info.id);
+    const said = [...Object.values(beside), gap.label, disagreementLead(d, pub.source), last.why].join("\n");
+    assert.doesNotMatch(said, /own terms|matched terms|same question|question matches|estimate's terms/i, info.id);
+  }
+  assert.deepEqual(found.sort(), ["estate-exemption-3-5m", "insulin-cap-universal", "tariffs-end-added-since-2025"]);
+});
+
+test("the Audit table and the pages have the same record of a difference in policy", () => {
+  const rows = new Map(scorecardEntries().map((row) => [row.policy_id, row.scope_differs ?? ""]));
+  assert.deepEqual(
+    [...rows].filter(([, scope]) => scope).map(([id]) => id).sort(),
+    ["biden_corporate_28", "biden_estate_reform", "insulin_private_2022", "tariffs_in_force"],
+  );
+  for (const info of presets()) {
+    const cred = preset(info.id)!.conventional.credibility;
+    if (cred?.own_row_policy_id) assert.equal(scopeDiffers(cred), rows.get(cred.own_row_policy_id), info.id);
+  }
+});
+
 test("every benchmark row records the calculator's years", () => {
-  for (const row of scorecardEntries()) assert.match(row.scored_window ?? "", /^FY\d{4}-\d{4}$/, row.policy_id);
+  // The tariff method works by calendar year, and seven of its ten checks count them as their documents do.
+  const calendar = (row: { scored_window?: string | null }) => /^CY\d{4}-\d{4}$/.test(row.scored_window ?? "");
+  assert.deepEqual(
+    scorecardEntries().filter(calendar).map((row) => row.policy_id).sort(),
+    [
+      "auto_tariff_25",
+      "steel_tariff_25",
+      "tariffs_60_economies_in_force",
+      "tariffs_in_force",
+      "tariffs_metals_in_force",
+      "tariffs_vehicles_in_force",
+      "trump_universal_10",
+    ],
+  );
+  for (const row of scorecardEntries()) {
+    if (!calendar(row)) assert.match(row.scored_window ?? "", /^FY\d{4}-\d{4}$/, row.policy_id);
+  }
+  assert.equal(comparisonYears({ own_row_scored_window: "CY2026-2035" }).run, "calendar 2026-2035");
 });
 
 /** The same policy over the same ten years, on this page's projection and on the older one its check keeps. */

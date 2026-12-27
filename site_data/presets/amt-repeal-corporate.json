@@ -133,6 +133,7 @@
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.",

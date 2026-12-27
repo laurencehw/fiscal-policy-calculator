@@ -133,6 +133,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Most of this score is the tax on foreign subsidiaries' profits, and its settings were chosen so that this part came to about $280B, a rounded figure from before I had the Treasury's own table, which has $374B. So this page is not a test of the calculator.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Most of this score is the tax on foreign subsidiaries' profits, and its settings were chosen so that this part came to about $280B, a rounded figure from before I had the Treasury's own table, which has $374B. So this page is not a test of the calculator.",

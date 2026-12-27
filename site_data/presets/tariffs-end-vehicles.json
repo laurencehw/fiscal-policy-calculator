@@ -1,0 +1,450 @@
+{
+  "id": "tariffs-end-vehicles",
+  "conventional": {
+    "policy_name": "🏭 End the Car, Truck and Parts Tariffs ($362B)",
+    "policy_description": "Ends the 2025 tariffs on cars, trucks, buses and parts (Section 232), which reach about \\$408B of 2024 imports. The rate is 25%, with 15% in all for the European Union, Japan and South Korea, 10% in all for cars and car parts from the United Kingdom, and 10% for buses. Cars that qualify under the trade agreement with Canada and Mexico pay on their non-U.S. content, and parts that qualify do not pay. Published estimate: they raise about \\$362B over 2026-2035, conventional (Tax Foundation, November 2026).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 340.2793253845473,
+    "static_revenue_effect": -726.3803114297774,
+    "behavioral_offset": -386.10098604523,
+    "final_static_effect": -340.2793253845473,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -45.229296111082284,
+        "behavioral_offset": -19.209704142712496,
+        "dynamic_feedback": 0.0,
+        "final_effect": 26.019591968369788,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -66.26850992067199,
+        "behavioral_offset": -28.904047210808262,
+        "dynamic_feedback": 0.0,
+        "final_effect": 37.36446270986373,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -68.47825795267076,
+        "behavioral_offset": -30.921829856384548,
+        "dynamic_feedback": 0.0,
+        "final_effect": 37.55642809628621,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -70.41768923529284,
+        "behavioral_offset": -33.52452397564973,
+        "dynamic_feedback": 0.0,
+        "final_effect": 36.89316525964311,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -72.54792332856172,
+        "behavioral_offset": -36.197936037001156,
+        "dynamic_feedback": 0.0,
+        "final_effect": 36.349987291560566,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -75.12741268650065,
+        "behavioral_offset": -39.6959607139123,
+        "dynamic_feedback": 0.0,
+        "final_effect": 35.43145197258835,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -77.88391032317632,
+        "behavioral_offset": -44.414660642343556,
+        "dynamic_feedback": 0.0,
+        "final_effect": 33.46924968083277,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -80.67542514640874,
+        "behavioral_offset": -48.24763117177733,
+        "dynamic_feedback": 0.0,
+        "final_effect": 32.42779397463141,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -83.4820972014,
+        "behavioral_offset": -51.43615008323954,
+        "dynamic_feedback": 0.0,
+        "final_effect": 32.045947118160456,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -86.26978952401205,
+        "behavioral_offset": -53.548542211401156,
+        "dynamic_feedback": 0.0,
+        "final_effect": 32.7212473126109,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Trade",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a tariff",
+      "own_row_policy_id": "tariffs_vehicles_in_force",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 3.306398029257958,
+      "own_row_official_billions": 362.0,
+      "own_row_caption": "Unfitted reconstruction, 3.3% from $362B (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": 350.0308391340862,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "CY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "calibration_reference_only",
+      "limitations": [
+        "Cars from Canada and Mexico pay only on the part that was not made in the United States. I use CBO's averages: half of a Canadian car's value and 35% of a Mexican one's was made here.",
+        "Buyers respond as in the tariff model CBO publishes. They switch to other countries, buy something else or import less, and the response takes ten years to build up in full. Published models differ most on this step.",
+        "The tariffs of July 2026 leave out goods that already pay this one. I assume they would still leave them out once it ended. If they reached those goods, the ten-year cost would be $198 billion.",
+        "The estimate counts the fall in income and payroll taxes that a tariff causes. It leaves out retaliation by other countries. It also leaves out the effect on GDP, which the scenario with economic feedback shows."
+      ],
+      "caption": "No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "🏭 End the Car, Truck and Parts Tariffs ($362B)",
+    "policy_description": "Ends the 2025 tariffs on cars, trucks, buses and parts (Section 232), which reach about \\$408B of 2024 imports. The rate is 25%, with 15% in all for the European Union, Japan and South Korea, 10% in all for cars and car parts from the United Kingdom, and 10% for buses. Cars that qualify under the trade agreement with Canada and Mexico pay on their non-U.S. content, and parts that qualify do not pay. Published estimate: they raise about \\$362B over 2026-2035, conventional (Tax Foundation, November 2026).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 340.2793253845473,
+    "static_revenue_effect": -726.3803114297774,
+    "behavioral_offset": -386.10098604523,
+    "final_static_effect": -340.2793253845473,
+    "gdp_effect": 0.4376800148466455,
+    "employment_effect": 28.01152095018531,
+    "revenue_feedback": 30.63760103926518,
+    "debt_service": 75.136414858749,
+    "dynamic_adjusted_impact": 384.7781392040311,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -45.229296111082284,
+        "behavioral_offset": -19.209704142712496,
+        "dynamic_feedback": 4.53565684135195,
+        "final_effect": 26.019591968369788,
+        "debt_service": 1.0407836787347915,
+        "dynamic_effect": 22.524718805752627
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -66.26850992067199,
+        "behavioral_offset": -28.904047210808262,
+        "dynamic_feedback": 6.40848980925837,
+        "final_effect": 37.36446270986373,
+        "debt_service": 2.5353621871293406,
+        "dynamic_effect": 33.4913350877347
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -68.47825795267076,
+        "behavioral_offset": -30.921829856384548,
+        "dynamic_feedback": 5.841154362953798,
+        "final_effect": 37.55642809628621,
+        "debt_service": 4.037619310980789,
+        "dynamic_effect": 35.752893044313204
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -70.41768923529284,
+        "behavioral_offset": -33.52452397564973,
+        "dynamic_feedback": 4.567966459120367,
+        "final_effect": 36.89316525964311,
+        "debt_service": 5.513345921366513,
+        "dynamic_effect": 37.83854472188926
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -72.54792332856172,
+        "behavioral_offset": -36.197936037001156,
+        "dynamic_feedback": 3.32033930275308,
+        "final_effect": 36.349987291560566,
+        "debt_service": 6.967345413028936,
+        "dynamic_effect": 39.99699340183642
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -75.12741268650065,
+        "behavioral_offset": -39.6959607139123,
+        "dynamic_feedback": 2.306649758309857,
+        "final_effect": 35.43145197258835,
+        "debt_service": 8.38460349193247,
+        "dynamic_effect": 41.509405706210956
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -77.88391032317632,
+        "behavioral_offset": -44.414660642343556,
+        "dynamic_feedback": 1.5442935848475225,
+        "final_effect": 33.46924968083277,
+        "debt_service": 9.723373479165781,
+        "dynamic_effect": 41.648329575151024
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -80.67542514640874,
+        "behavioral_offset": -48.24763117177733,
+        "dynamic_feedback": 1.015740447120761,
+        "final_effect": 32.42779397463141,
+        "debt_service": 11.020485238151037,
+        "dynamic_effect": 42.43253876566169
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -83.4820972014,
+        "behavioral_offset": -51.43615008323954,
+        "dynamic_feedback": 0.6631439533551637,
+        "final_effect": 32.045947118160456,
+        "debt_service": 12.302323122877455,
+        "dynamic_effect": 43.68512628768275
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -86.26978952401205,
+        "behavioral_offset": -53.548542211401156,
+        "dynamic_feedback": 0.43416652019431123,
+        "final_effect": 32.7212473126109,
+        "debt_service": 13.611173015381892,
+        "dynamic_effect": 45.89825380779848
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Trade",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a tariff",
+      "own_row_policy_id": "tariffs_vehicles_in_force",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 3.306398029257958,
+      "own_row_official_billions": 362.0,
+      "own_row_caption": "Unfitted reconstruction, 3.3% from $362B (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": 350.0308391340862,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "CY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "calibration_reference_only",
+      "limitations": [
+        "Cars from Canada and Mexico pay only on the part that was not made in the United States. I use CBO's averages: half of a Canadian car's value and 35% of a Mexican one's was made here.",
+        "Buyers respond as in the tariff model CBO publishes. They switch to other countries, buy something else or import less, and the response takes ten years to build up in full. Published models differ most on this step.",
+        "The tariffs of July 2026 leave out goods that already pay this one. I assume they would still leave them out once it ended. If they reached those goods, the ten-year cost would be $198 billion.",
+        "The estimate counts the fall in income and payroll taxes that a tariff causes. It leaves out retaliation by other countries. It also leaves out the effect on GDP, which the scenario with economic feedback shows."
+      ],
+      "caption": "No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "tariffs",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -45.229296111082284,
+        "behavioral_offset": -19.209704142712496,
+        "outlays": null,
+        "conventional_deficit": 26.019591968369788,
+        "revenue_feedback": 4.53565684135195,
+        "debt_service": 1.0407836787347915,
+        "dynamic_deficit": 22.524718805752627
+      },
+      {
+        "year": 2027,
+        "static_revenue": -66.26850992067199,
+        "behavioral_offset": -28.904047210808262,
+        "outlays": null,
+        "conventional_deficit": 37.36446270986373,
+        "revenue_feedback": 6.40848980925837,
+        "debt_service": 2.5353621871293406,
+        "dynamic_deficit": 33.4913350877347
+      },
+      {
+        "year": 2028,
+        "static_revenue": -68.47825795267076,
+        "behavioral_offset": -30.921829856384548,
+        "outlays": null,
+        "conventional_deficit": 37.55642809628621,
+        "revenue_feedback": 5.841154362953798,
+        "debt_service": 4.037619310980789,
+        "dynamic_deficit": 35.752893044313204
+      },
+      {
+        "year": 2029,
+        "static_revenue": -70.41768923529284,
+        "behavioral_offset": -33.52452397564973,
+        "outlays": null,
+        "conventional_deficit": 36.89316525964311,
+        "revenue_feedback": 4.567966459120367,
+        "debt_service": 5.513345921366513,
+        "dynamic_deficit": 37.83854472188926
+      },
+      {
+        "year": 2030,
+        "static_revenue": -72.54792332856172,
+        "behavioral_offset": -36.197936037001156,
+        "outlays": null,
+        "conventional_deficit": 36.349987291560566,
+        "revenue_feedback": 3.32033930275308,
+        "debt_service": 6.967345413028936,
+        "dynamic_deficit": 39.99699340183642
+      },
+      {
+        "year": 2031,
+        "static_revenue": -75.12741268650065,
+        "behavioral_offset": -39.6959607139123,
+        "outlays": null,
+        "conventional_deficit": 35.43145197258835,
+        "revenue_feedback": 2.306649758309857,
+        "debt_service": 8.38460349193247,
+        "dynamic_deficit": 41.509405706210956
+      },
+      {
+        "year": 2032,
+        "static_revenue": -77.88391032317632,
+        "behavioral_offset": -44.414660642343556,
+        "outlays": null,
+        "conventional_deficit": 33.46924968083277,
+        "revenue_feedback": 1.5442935848475225,
+        "debt_service": 9.723373479165781,
+        "dynamic_deficit": 41.648329575151024
+      },
+      {
+        "year": 2033,
+        "static_revenue": -80.67542514640874,
+        "behavioral_offset": -48.24763117177733,
+        "outlays": null,
+        "conventional_deficit": 32.42779397463141,
+        "revenue_feedback": 1.015740447120761,
+        "debt_service": 11.020485238151037,
+        "dynamic_deficit": 42.43253876566169
+      },
+      {
+        "year": 2034,
+        "static_revenue": -83.4820972014,
+        "behavioral_offset": -51.43615008323954,
+        "outlays": null,
+        "conventional_deficit": 32.045947118160456,
+        "revenue_feedback": 0.6631439533551637,
+        "debt_service": 12.302323122877455,
+        "dynamic_deficit": 43.68512628768275
+      },
+      {
+        "year": 2035,
+        "static_revenue": -86.26978952401205,
+        "behavioral_offset": -53.548542211401156,
+        "outlays": null,
+        "conventional_deficit": 32.7212473126109,
+        "revenue_feedback": 0.43416652019431123,
+        "debt_service": 13.611173015381892,
+        "dynamic_deficit": 45.89825380779848
+      }
+    ],
+    "totals": {
+      "static_revenue": -726.3803114297774,
+      "behavioral_offset": -386.10098604523006,
+      "outlays": null,
+      "conventional_deficit": 340.2793253845473,
+      "revenue_feedback": 30.63760103926518,
+      "debt_service": 75.136414858749,
+      "dynamic_deficit": 384.7781392040311
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "tariff",
+      "lost_to_response": -276.2049479611908,
+      "lost_in_other_taxes": -109.89603808403926
+    },
+    "parameters": [
+      "tariff_same_fiscal_year",
+      "tariff_absorbed_abroad",
+      "tariff_elasticity_between_countries",
+      "tariff_between_goods",
+      "tariff_between_imports_and_home",
+      "tariff_response_2026",
+      "tariff_offset_2025",
+      "tariff_offset_2035",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

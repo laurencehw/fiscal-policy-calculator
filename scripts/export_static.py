@@ -28,7 +28,9 @@ once a night, and written as JSON under ``site_data/``:
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
   the site's own current-law baseline. ``scored_against`` names what a tariff
   score is a change from (the tariffs in place in 2024), and the older law the
-  IRS funding score starts from; it is null elsewhere.
+  IRS funding score starts from; it is null elsewhere. ``starts_from`` names the
+  tariffs in force that a live tariff score starts from, which are not the ones the
+  CBO baseline counts; it is null elsewhere too.
 - ``presets/<id>.json``: one preset,
   ``{"id": …, "conventional": …, "dynamic": …, "derivation": …}``, where
   ``conventional`` and ``dynamic`` are the API's ``/score/preset`` answers for
@@ -356,7 +358,12 @@ def preset_views_payload(
     import api
     from fiscal_model.models.comparison import build_default_comparison_models
     from fiscal_model.preset_ids import resolve_preset
-    from fiscal_model.result_views import distribution_view, economic_view, models_view
+    from fiscal_model.result_views import (
+        distribution_view,
+        economic_view,
+        models_view,
+        tariff_view,
+    )
 
     if policy is None or use_real_data is None:
         label = resolve_preset(preset_id) or preset_id
@@ -369,12 +376,14 @@ def preset_views_payload(
     cache = comparison_models if comparison_models is not None else {}
     if use_real_data not in cache:
         cache[use_real_data] = build_default_comparison_models(api.FiscalPolicyScorer, use_real_data=use_real_data)
-    return {
+    views = {
         "id": preset_id,
         "distribution": distribution_view(policy, result),
         "economic": economic_view(policy, result),
         "models": models_view(policy, cache[use_real_data]),
     }
+    tariffs = tariff_view(policy, result)
+    return views if tariffs is None else {**views, "tariffs": tariffs}
 
 
 def law_status_payload(label: str) -> dict[str, Any] | None:
@@ -392,6 +401,7 @@ def law_status_payload(label: str) -> dict[str, Any] | None:
         "note": status.note.replace("\\$", "$"),
         "pre_2025_law": status.pre_2025_law,
         "scored_against": status.scored_against or None,
+        "starts_from": status.starts_from or None,
         "as_of": status.as_of or STATUS_AS_OF,
         "current_law": None if answer is None else answer.to_export(),
     }

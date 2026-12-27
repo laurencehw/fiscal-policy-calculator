@@ -31,6 +31,7 @@
       "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "already_law",
@@ -76,6 +77,7 @@
       "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that. The law kept a cap on the deduction for state and local taxes (SALT), which this version lets lapse.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "same_as",
@@ -116,6 +118,7 @@
       "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "already_law",
@@ -156,6 +159,7 @@
       "note": "Proposed in President Biden's budgets, most recently the one for fiscal 2025. The July 2025 law (P.L. 119-21) left the rate at 21%, and the score is measured against that.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -188,6 +192,7 @@
       "note": "In September 2024, Donald Trump proposed a 15% rate for companies that make their products in the United States. This score gives it to every company. The July 2025 law (P.L. 119-21) left the rate at 21%, and the score is measured against that.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -220,6 +225,7 @@
       "note": "The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the American Family Act (H.R. 2763), would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -252,6 +258,7 @@
       "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "already_law",
@@ -290,6 +297,7 @@
       "note": "The American Rescue Plan Act expanded the credit this way for 2021 only. The score is measured against today's credit. A bill of the 119th Congress (2025–2026), the Tax Cut for Workers Act (S. 1372 and H.R. 2764), would bring back the 2021 dollar amounts without the price increases since then.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -322,6 +330,7 @@
       "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "already_law",
@@ -362,6 +371,7 @@
       "note": "The July 2025 law (P.L. 119-21) went the other way: the exemption is $15M a person in 2026 and rises with prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), S. 4196, has the same exemption and rate, a $1M gift-tax exemption, and would start with deaths and gifts after 2026.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -394,6 +404,7 @@
       "note": "The July 2025 law (P.L. 119-21) kept the estate tax and raised its exemption to $15M a person from 2026, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the Death Tax Repeal Act (H.R. 1301), would end the estate tax but keep a gift tax with a top rate of 35%.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -426,6 +437,7 @@
       "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -458,6 +470,7 @@
       "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -490,6 +503,7 @@
       "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -522,6 +536,7 @@
       "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -552,6 +567,7 @@
       "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -582,6 +598,7 @@
       "note": "President Biden's budget for fiscal 2025 proposed a similar change for people with income above $400,000, and the House passed one in November 2021 as part of the Build Back Better bill (H.R. 5376).",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -614,6 +631,7 @@
       "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "already_law",
@@ -654,6 +672,7 @@
       "note": "The July 2025 law (P.L. 119-21) kept this tax and made its higher exemptions permanent, so few people pay it. The score is measured against that law.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -684,6 +703,7 @@
       "note": "A bill of the 119th Congress (2025–2026), the Book Minimum Tax Repeal Act (S. 796), would end this tax, which the Inflation Reduction Act of 2022 created.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -716,6 +736,7 @@
       "note": "The enhanced credits of the 2021 and 2022 laws ended after 2025. In January 2026 the House passed a bill to bring them back for three years (H.R. 1834), which has not become law. This page scores bringing them back for good, from 2026.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -748,6 +769,7 @@
       "note": "In July 2017 the Senate voted down, 45 to 55, a delayed repeal of the Affordable Care Act, the law that created these credits.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -778,6 +800,7 @@
       "note": "CBO analyzes this limit in its December 2026 volume of options for reducing the deficit. The Affordable Care Act included a 40% tax on high-cost employer plans, which Congress repealed in December 2019 before it took effect.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -832,6 +855,7 @@
       "note": "The July 2025 law (P.L. 119-21) raised the cap to $40,000 for 2025, with 1% more each year through 2029, and returns it to $10,000 in 2030. The score ends the cap against that law.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -886,6 +910,7 @@
       "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. A bill of the 119th Congress (2025–2026), the TIP Improvement Act (H.R. 7577), would remove the end date and double the limit for couples.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -916,6 +941,7 @@
       "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. CBO estimated the cost of that in August 2025.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -946,6 +972,7 @@
       "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. A bill of the 119th Congress (2025–2026), the Permanent Tax Relief for Seniors Act (H.R. 7550), would do that.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -976,6 +1003,7 @@
       "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. CBO estimated the cost of that in August 2025.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -1006,6 +1034,7 @@
       "note": "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score does not count that.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -1036,6 +1065,7 @@
       "note": "President Biden's budget for fiscal 2025 proposed taxing gains at death with an exemption of $5 million a person. This score has no exemption, as in CBO's option of December 2026.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -1068,6 +1098,7 @@
       "note": "Proposed in President Biden's budget for fiscal 2025. The July 2025 law (P.L. 119-21) made the 37% top rate permanent instead, and the score is measured against that.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-25",
       "current_law": null
     }
@@ -1100,6 +1131,7 @@
       "note": "The July 2025 law (P.L. 119-21) set this deduction at 40% from 2026, where the earlier law would have cut it from 50% to 37.5%, and raised the share of foreign tax that can be credited from 80% to 90%. The score is measured against that. The closest bill of the 119th Congress (2025–2026), the No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409), would also end the deduction and credit all foreign tax, but it works out the tax country by country.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -1132,6 +1164,7 @@
       "note": "The July 2025 law (P.L. 119-21) set this deduction at 33.34% from 2026, where the earlier law would have cut it to 21.875%, and the score is measured against that. A bill of the 119th Congress (2025–2026), the No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409), would end it.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -1162,6 +1195,7 @@
       "note": "The score is measured against the law before July 2025, and the published estimates beside it are from June 2023. Since then the July 2025 law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": {
         "kind": "not_computed",
@@ -1203,6 +1237,7 @@
       "note": "Proposed in President Biden's budget for fiscal 2025. The July 2025 law (P.L. 119-21) has since changed the two deductions the package starts from, and the score is measured against the rules before it.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": {
         "kind": "not_computed",
@@ -1243,6 +1278,7 @@
       "note": "Enacted in the Inflation Reduction Act of August 2022, and later laws took most of the money back. This score starts from the law before that act, so it is not new revenue on top of today's law.",
       "pre_2025_law": true,
       "scored_against": "the law before the 2022 Inflation Reduction Act",
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": {
         "kind": "not_computed",
@@ -1286,6 +1322,7 @@
       "note": "A bill of the 119th Congress (2025–2026), the Stop CHEATERS Act (S. 4298 and H.R. 9736), would give the IRS these amounts, starting a year earlier.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-24",
       "current_law": null
     }
@@ -1318,6 +1355,7 @@
       "note": "The SMART Prices Act (S. 1836), introduced in May 2025, has Medicare negotiate 50 drugs a year from 2028 and shortens the wait for newer drugs to three years. This page starts with the prices for 2029, because those for 2028 are already set, and it drops the wait altogether.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-26",
       "current_law": null
     }
@@ -1348,6 +1386,7 @@
       "note": "The INSULIN Act of 2026 (S. 4189) has a cap like this one, at $35 a month or a quarter of the price after rebates, whichever is lower. The Senate health committee approved it in July 2026, and the health package Congress passed that December left it out. Medicare's own cap took effect in January 2023, under the Inflation Reduction Act of 2022.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-26",
       "current_law": null
     }
@@ -1380,7 +1419,167 @@
       "note": "No limit like this is law. From January 2027 Medicare's GLOBE model ties rebates on some drugs given in doctors' offices to prices abroad, for about a quarter of the people in traditional Medicare. H.R. 3, which passed the House in December 2019, set the same 120% limit for selected drugs only.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-26",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "tariffs-end-added-since-2025",
+    "label": "🏭 End the Tariffs Added Since January 2025 ($1.43T)",
+    "score": 1426.1,
+    "area": "Trade / tariffs",
+    "source": "Tax Foundation (tariff tracker)",
+    "source_date": "2026-11",
+    "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+    "exclusive_groups": [],
+    "subsumes": [
+      "tariffs-end-60-economies",
+      "tariffs-end-metals",
+      "tariffs-end-vehicles"
+    ],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "consumption",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "hypothetical",
+      "label": "Hypothetical",
+      "note": "This design was made for the calculator. The tariffs were in force on December 27, 2026, and the score counts the increases already set for January 2027 and January 2028. They rest on Sections 232, 301 and 338 of three trade laws. The Supreme Court's ruling of February 2026 was about the emergency-powers law, so it did not touch them.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": "the tariffs in force in December 2026",
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "tariffs-end-60-economies",
+    "label": "🏭 End the July 2026 Tariffs on 60 Economies ($572B)",
+    "score": 571.6,
+    "area": "Trade / tariffs",
+    "source": "Tax Foundation (tariff tracker)",
+    "source_date": "2026-11",
+    "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "consumption",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), the End Trump's Tariff Tax Act (S. 5390), would end these tariffs and the ones on Canada, and pay back what they collected. This score leaves out Canada and the repayment. The tariffs have been in force since July 24, 2026, under Section 301. They began the day a 10% tariff on most imports under Section 122 expired. That one had replaced the emergency tariffs of 2025, which the Supreme Court struck down in February 2026.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": "the tariffs in force in December 2026",
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "tariffs-end-metals",
+    "label": "🏭 End the Metals Tariffs Added Since 2025 ($311B)",
+    "score": 311.0,
+    "area": "Trade / tariffs",
+    "source": "Tax Foundation (tariff tracker)",
+    "source_date": "2026-11",
+    "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "consumption",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "hypothetical",
+      "label": "Hypothetical",
+      "note": "This design was made for the calculator. The closest bill of the 119th Congress (2025–2026), the Congressional Trade Authority Act (H.R. 1903), would end every Section 232 tariff of the nine years before it that Congress does not approve, the ones on metals from 2018 included. The tariffs that this page ends began on March 12, 2025. Most rates went to 50% in June 2025, and the list of goods was rewritten on April 6 and June 8, 2026. Two groups of goods go up to 25% at the end of 2027, which the score counts.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": "the tariffs in force in December 2026",
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "tariffs-end-vehicles",
+    "label": "🏭 End the Car, Truck and Parts Tariffs ($362B)",
+    "score": 362.0,
+    "area": "Trade / tariffs",
+    "source": "Tax Foundation (tariff tracker)",
+    "source_date": "2026-11",
+    "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "consumption",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "hypothetical",
+      "label": "Hypothetical",
+      "note": "This design was made for the calculator. The closest bill of the 119th Congress (2025–2026), the Congressional Trade Authority Act (H.R. 1903), would end every Section 232 tariff of the nine years before it that Congress does not approve, the ones on metals and wood included. The tariffs that this page ends have been in force on cars since April 3, 2025, on car parts since May 3, 2025, and on heavy trucks, buses and their parts since November 1, 2025.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": "the tariffs in force in December 2026",
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "tariff-all-imports-2pt",
+    "label": "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)",
+    "score": -470.7,
+    "area": "Trade / tariffs",
+    "source": "CBO (Options 2027 to 2036, Option 63)",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/63010",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "regressive",
+      "govt_size": "grow",
+      "base": "consumption",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "CBO analyzes this increase in its December 2026 volume of options for reducing the deficit. The score adds it to the tariffs in force.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": "the tariffs in force in December 2026",
+      "as_of": "2026-12-27",
       "current_law": null
     }
   },
@@ -1410,10 +1609,19 @@
       "status": "partially",
       "label": "Partly overtaken since proposed",
       "note": "No 10% tariff on all imports is in force. The 2025 tariffs that rested on emergency powers, which included one, were struck down by the Supreme Court on February 20, 2026, and the 10% tariff under Section 122 that replaced them expired on July 24, 2026. Since then, tariffs of 10% or 12.5% under Section 301 have applied to goods from 60 economies, with exemptions. This score adds 10 points to the tariffs in place in 2024, so it is not revenue on top of today's tariffs.",
-      "pre_2025_law": false,
+      "pre_2025_law": true,
       "scored_against": "the tariffs in place in 2024",
-      "as_of": "2026-12-23",
-      "current_law": null
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": {
+        "kind": "not_computed",
+        "billions": null,
+        "same_as": null,
+        "already_ended_billions": null,
+        "reason": "Tariffs of 10% to 12.5% on 60 economies and higher ones on metals and vehicles are already in force, and buyers have begun to change where they buy. Ten more points on top of them would raise less than this score. Raise Tariffs on All Imports by 2 Points scores a smaller increase on top of today's tariffs.",
+        "source": "CRS R49481 (8 October 2026)",
+        "url": "https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
+      }
     }
   },
   {
@@ -1439,21 +1647,30 @@
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
-      "note": "No 60% tariff on all Chinese goods is in force. The 2025 tariffs on China that rested on emergency powers were struck down by the Supreme Court on February 20, 2026. Chinese goods still pay the Section 301 tariffs first imposed in 2018 (7.5% or 25% on broad groups of goods) and, since July 24, 2026, another 12.5%, with exemptions. This score raises the rate to 60% from the 10.9% average duty collected in 2024, so part of it overlaps with the tariffs in force now.",
-      "pre_2025_law": false,
+      "note": "No 60% tariff on all Chinese goods is in force. The 2025 tariffs on China that rested on emergency powers were struck down by the Supreme Court on February 20, 2026. Chinese goods still pay the Section 301 tariffs first imposed in 2018 (7.5% or 25% on broad groups of goods) and, since July 24, 2026, another 12.5%, with exemptions. This score raises the rate to 60% from the 11% average duty collected in 2024, so part of it overlaps with the tariffs in force now.",
+      "pre_2025_law": true,
       "scored_against": "the tariffs in place in 2024",
-      "as_of": "2026-12-23",
-      "current_law": null
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": {
+        "kind": "not_computed",
+        "billions": null,
+        "same_as": null,
+        "already_ended_billions": null,
+        "reason": "Chinese goods have paid another 12.5% on most products since July 2026, and metals, cars and parts pay more. The calculator has not scored what going to 60% would add to that.",
+        "source": "CRS R49481 (8 October 2026)",
+        "url": "https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
+      }
     }
   },
   {
     "build_id": "tariff-auto-25pct",
-    "label": "🏭 25% Auto Tariff (-$386B)",
-    "score": -386.2,
+    "label": "🏭 25% Auto Tariff (-$405B)",
+    "score": -404.7,
     "area": "Trade / tariffs",
-    "source": "Tax Foundation (tariff tracker)",
-    "source_date": "2026-08",
-    "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+    "source": "Tax Foundation",
+    "source_date": "2025-03",
+    "source_url": "https://www.wita.org/?p=52233",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1470,10 +1687,19 @@
       "status": "in_effect",
       "label": "A version is already in effect",
       "note": "A 25% tariff on imported cars and light trucks has applied since April 3, 2025, and on parts since May 3, 2025, with lower rates for the United Kingdom, the European Union, Japan and South Korea. It rests on Section 232, so the Supreme Court's February 2026 ruling did not touch it. This score applies the full 25% to every country, measured against the tariffs in place in 2024, so much of this revenue is already being collected and is already in CBO's February 2026 baseline.",
-      "pre_2025_law": false,
+      "pre_2025_law": true,
       "scored_against": "the tariffs in place in 2024",
-      "as_of": "2026-12-23",
-      "current_law": null
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": {
+        "kind": "not_computed",
+        "billions": null,
+        "same_as": null,
+        "already_ended_billions": null,
+        "reason": "A 25% tariff on cars and parts has been in force since April and May 2025, with lower rates for the European Union, Japan, South Korea and the United Kingdom. The calculator has not scored what taking those lower rates away would add. End the Car, Truck and Parts Tariffs scores what is in force.",
+        "source": "CRS R49481 (8 October 2026)",
+        "url": "https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
+      }
     }
   },
   {
@@ -1499,11 +1725,20 @@
     "status": {
       "status": "in_effect",
       "label": "A version is already in effect",
-      "note": "A 25% rate with no country exemptions applied to steel and aluminum from March 12, 2025, and most products went to 50% in June 2025. The schedule in effect since June 8, 2026 charges 50% on the main steel and aluminum articles and 25% or less on many products made from them. These tariffs rest on Section 232, so the Supreme Court's February 2026 ruling did not touch them. This score measures the first step, to 25% from the average duty of about 4% collected in 2024, so this revenue is already being collected.",
-      "pre_2025_law": false,
+      "note": "A 25% rate with no country exemptions applied to steel and aluminum from March 12, 2025, and most products went to 50% in June 2025. The schedule in effect since June 8, 2026 charges 50% on the main steel and aluminum articles and 25% or less on many products made from them. These tariffs rest on Section 232, so the Supreme Court's February 2026 ruling did not touch them. This score measures the first step, to 25% from what the same goods paid in 2024, so this revenue is already being collected.",
+      "pre_2025_law": true,
       "scored_against": "the tariffs in place in 2024",
-      "as_of": "2026-12-23",
-      "current_law": null
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": {
+        "kind": "already_law",
+        "billions": 0.0,
+        "same_as": null,
+        "already_ended_billions": null,
+        "reason": "The tariffs on steel and aluminum went to 25% in March 2025, and the main metals now pay 50%. End the Metals Tariffs Added Since 2025 scores what is in force.",
+        "source": "CRS R49481 (8 October 2026)",
+        "url": "https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
+      }
     }
   },
   {
@@ -1532,10 +1767,19 @@
       "status": "struck_down",
       "label": "Struck down by the Supreme Court",
       "note": "A changed version of the April 2025 schedule was in force until February 20, 2026, when the Supreme Court ruled that the emergency-powers law behind it does not authorize tariffs. Collection stopped on February 24, 2026, and CBO expects most of the money to go back to importers. This score shows what the April 2025 schedule would raise if it applied for all ten years, measured against the tariffs in place in 2024.",
-      "pre_2025_law": false,
+      "pre_2025_law": true,
       "scored_against": "the tariffs in place in 2024",
-      "as_of": "2026-12-23",
-      "current_law": null
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": {
+        "kind": "not_computed",
+        "billions": null,
+        "same_as": null,
+        "already_ended_billions": null,
+        "reason": "The Supreme Court struck these tariffs down in February 2026. The tariffs on 60 economies that began in July 2026 now reach many of the same goods, and End the July 2026 Tariffs on 60 Economies scores them. The calculator has not scored what the April 2025 rates would add to today's.",
+        "source": "CRS R49481 (8 October 2026)",
+        "url": "https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
+      }
     }
   },
   {
@@ -1568,6 +1812,7 @@
       "note": "The July 2025 law (P.L. 119-21) ended or cut back most of the clean-energy credits in the Inflation Reduction Act of 2022. This score is a full repeal, measured against the law before July 2025.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "not_computed",
@@ -1608,6 +1853,7 @@
       "note": "A design that Tax Foundation analyzed in November 2019.",
       "pre_2025_law": false,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-12-23",
       "current_law": null
     }
@@ -1638,6 +1884,7 @@
       "note": "The July 2025 law (P.L. 119-21) ended the credits for new and commercial clean vehicles acquired after September 30, 2025. The figure in this proposal's name is what the Joint Committee on Taxation estimated for that (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
       "pre_2025_law": true,
       "scored_against": null,
+      "starts_from": null,
       "as_of": "2026-11-17",
       "current_law": {
         "kind": "already_law",

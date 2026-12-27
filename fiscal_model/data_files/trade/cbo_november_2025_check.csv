@@ -1,0 +1,85 @@
+# The tariffs in force on 15 November 2025: CBO's result and this site's method on CBO's
+# inputs, $ billions by fiscal year, after the offset in income and payroll taxes.
+# CBO: US-CBO/conventional-tariff-analysis-model at 59ea68fd6a6f006ca240bc45100b634b3787c2a2, outputs/replication/fy_revenue_summary.csv.
+# Written by scripts/check_tariff_method.py. Don't edit by hand.
+seller,year,cbo,this_method
+Non-USMCA Canada,2026,6.812,6.812
+Non-USMCA Canada,2027,6.734,6.734
+Non-USMCA Canada,2028,6.715,6.715
+Non-USMCA Canada,2029,6.515,6.515
+Non-USMCA Canada,2030,6.356,6.356
+Non-USMCA Canada,2031,6.059,6.059
+Non-USMCA Canada,2032,5.543,5.543
+Non-USMCA Canada,2033,5.273,5.273
+Non-USMCA Canada,2034,5.109,5.109
+Non-USMCA Canada,2035,5.199,5.199
+USMCA Canada,2026,11.866,11.866
+USMCA Canada,2027,11.636,11.636
+USMCA Canada,2028,11.489,11.489
+USMCA Canada,2029,11.081,11.081
+USMCA Canada,2030,10.770,10.770
+USMCA Canada,2031,10.275,10.275
+USMCA Canada,2032,9.452,9.452
+USMCA Canada,2033,9.018,9.018
+USMCA Canada,2034,8.752,8.752
+USMCA Canada,2035,8.885,8.885
+Non-USMCA Mexico,2026,11.529,11.529
+Non-USMCA Mexico,2027,11.383,11.383
+Non-USMCA Mexico,2028,11.316,11.316
+Non-USMCA Mexico,2029,11.020,11.020
+Non-USMCA Mexico,2030,10.801,10.801
+Non-USMCA Mexico,2031,10.419,10.419
+Non-USMCA Mexico,2032,9.739,9.739
+Non-USMCA Mexico,2033,9.403,9.403
+Non-USMCA Mexico,2034,9.216,9.216
+Non-USMCA Mexico,2035,9.397,9.397
+USMCA Mexico,2026,16.658,16.658
+USMCA Mexico,2027,16.242,16.242
+USMCA Mexico,2028,15.952,15.952
+USMCA Mexico,2029,15.240,15.240
+USMCA Mexico,2030,14.660,14.660
+USMCA Mexico,2031,13.752,13.752
+USMCA Mexico,2032,12.264,12.264
+USMCA Mexico,2033,11.407,11.407
+USMCA Mexico,2034,10.823,10.823
+USMCA Mexico,2035,10.919,10.919
+Germany,2026,13.052,13.052
+Germany,2027,13.208,13.208
+Germany,2028,13.403,13.403
+Germany,2029,13.434,13.434
+Germany,2030,13.513,13.513
+Germany,2031,13.495,13.495
+Germany,2032,13.271,13.271
+Germany,2033,13.283,13.283
+Germany,2034,13.395,13.395
+Germany,2035,13.791,13.791
+China,2026,58.120,58.120
+China,2027,56.912,56.912
+China,2028,56.077,56.077
+China,2029,53.871,53.871
+China,2030,52.078,52.078
+China,2031,49.155,49.155
+China,2032,44.168,44.168
+China,2033,41.251,41.251
+China,2034,39.210,39.210
+China,2035,39.553,39.553
+Japan,2026,13.430,13.430
+Japan,2027,13.521,13.521
+Japan,2028,13.653,13.653
+Japan,2029,13.606,13.606
+Japan,2030,13.617,13.617
+Japan,2031,13.517,13.517
+Japan,2032,13.184,13.184
+Japan,2033,13.116,13.116
+Japan,2034,13.162,13.162
+Japan,2035,13.520,13.520
+Rest of World:,2026,129.604,129.604
+Rest of World:,2027,128.798,128.798
+Rest of World:,2028,128.683,128.683
+Rest of World:,2029,126.400,126.400
+Rest of World:,2030,124.929,124.929
+Rest of World:,2031,121.885,121.885
+Rest of World:,2032,115.893,115.893
+Rest of World:,2033,113.287,113.287
+Rest of World:,2034,112.142,112.142
+Rest of World:,2035,114.710,114.710

@@ -10,7 +10,7 @@
 // Different economics, Different data) are kept as the finer label. Baseline
 // law (a choice of question) and baseline vintage (data) are separate codes
 // since 12 Dec 2026, at the owner's request.
-import { comparisonYears, otherProjection, termsOfRun, yearsSentence, type ComparisonYears } from "./comparisonYears";
+import { comparisonYears, otherProjection, scopeDiffers, termsOfRun, yearsSentence, type ComparisonYears } from "./comparisonYears";
 import { capitalized, money, possessive, spokenSource } from "./format";
 import type { Credibility, MissExplanationRow } from "./types";
 
@@ -92,7 +92,8 @@ const SAME_FIGURE_PCT = 0.1;
  * published figure (what is left, sorted by the approved causes, or by default
  * modeling and data together when the gap is too small to have an approved note).
  * Where the check ran on other years than the published figure covers, the steps
- * say so, and what is left includes a judgment about years as well.
+ * say so, and what is left includes a judgment about years as well. Where the
+ * published figure is for a slightly different policy, the last step says how.
  * Null when there is no published row or no matched run to compare, and when the
  * source prints a range, since no steps can lead to a figure it does not give.
  */
@@ -149,30 +150,36 @@ export function explainDisagreement(args: {
   const order: Source[] = ["modeling", "values", "data"];
   // With no approved note the residual is how each model is built and what it reads.
   const found = new Set<Source>(causes.length ? causes.map((c) => CAUSE_SOURCE[c.code]) : ["modeling", "data"]);
-  // Which years to compare is a choice, so years that still differ belong under values.
-  if (years.same === false) found.add("values");
+  // An approved note on the difference in policy says it in its own words; without one the record's do.
+  const noted = causes.some((c) => c.code === "scope_mismatch");
+  const scope = noted ? "" : scopeDiffers(cred);
+  // Which years to compare, and which policy, is a choice, so either difference belongs under values.
+  if (years.same === false || scope) found.add("values");
   const residualSources = order.filter((x) => found.has(x));
   const matchedPct = pctApart(matched, published);
+  const small = `${years.same === false ? "the different years, " : ""}how each model is built and the data each reads.`;
   const unexplained =
     matchedPct !== null && matchedPct <= NOTE_THRESHOLD_PCT
-      ? `Gaps this small have no separate note; they come from ${years.same === false ? "the different years, " : ""}how each model is built and the data each reads.`
+      ? scope
+        ? `Apart from that, the gap comes from ${small}`
+        : `Gaps this small have no separate note; they come from ${small}`
       : "No approved note explains this gap yet; the benchmark row lists the known limits.";
-  const left = `${years.same ? "What is left once the question matches" : "What is left"}: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}.`;
+  const matches = years.same && !scope;
+  const left = `${matches ? "What is left once the question matches" : "What is left"}: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}.`;
   // Name the two sets of years once: the row above or an approved note may already have done it.
   const told =
     steps.length > 1 ||
     causes.some((c) => c.code === "window_shift" || [years.published, years.run].every((w) => c.summary.includes(w)));
   const apart = told ? "" : yearsSentence(years);
-  const why = (causes.length ? [...causes.map((c) => c.summary), apart] : [left, apart, unexplained]).filter(Boolean).join(" ");
+  const why = (causes.length ? [...causes.map((c) => c.summary), scope, apart] : [left, scope, apart, unexplained]).filter(Boolean).join(" ");
   steps.push({ label: `Published: ${args.producer}`, value: published, change: residual, sources: residualSources, why });
-  const scope = causes.some((c) => c.code === "scope_mismatch");
   return {
     steps,
     matchedPct,
     years,
     projection,
     visiblePct: pctApart(args.pageValue, published),
-    kind: scope ? "Related estimate" : "Comparison",
+    kind: noted || scope ? "Related estimate" : "Comparison",
   };
 }
 

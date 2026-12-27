@@ -944,13 +944,19 @@ class OwnRow:
     #: The CBO projection ``model_billions`` starts from, such as
     #: ``"February 2026"``. The page's own figure can be on a newer one.
     scored_baseline: str | None = None
+    #: How the policy behind the published figure differs from the one scored,
+    #: as the source record words it; ``None`` where it records no difference.
+    #: A surface that says the check ran on the published terms reads it first.
+    scope_differs: str | None = None
     #: Both ends of the published figure, smaller effect first, where its source
     #: prints a range and no single one. ``official_billions`` is then one end.
     range_billions: tuple[float, float] | None = None
 
 
-def _published_terms(policy_id: str) -> tuple[str | None, tuple[float, float] | None]:
-    """The window and the range of the published figure a row is scored against.
+def _published_terms(
+    policy_id: str,
+) -> tuple[str | None, tuple[float, float] | None, str | None]:
+    """The published figure's window, its range, and how its policy differs.
 
     Each is ``None`` where the source record does not give one.
     """
@@ -959,10 +965,14 @@ def _published_terms(policy_id: str) -> tuple[str | None, tuple[float, float] | 
 
         source = source_for(policy_id)
     except Exception:  # pragma: no cover — defensive
-        return None, None
+        return None, None, None
     if source is None:
-        return None, None
-    return (source.window or "").strip() or None, source.published_range
+        return None, None, None
+    return (
+        (source.window or "").strip() or None,
+        source.published_range,
+        source.scope_differs.strip() or None,
+    )
 
 
 def own_row_for(policy_name: str | None) -> OwnRow | None:
@@ -990,7 +1000,7 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         if caption.startswith("Out-of-sample prediction"):
             caption = "Pre-registered prediction" + caption[len("Out-of-sample prediction"):]
     policy_id = str(badge.get("policy_id", ""))
-    window, range_billions = _published_terms(policy_id)
+    window, range_billions, scope_differs = _published_terms(policy_id)
     return OwnRow(
         policy_id=policy_id,
         tier=tier,
@@ -1002,6 +1012,7 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         window=window,
         scored_window=badge.get("scored_window"),
         scored_baseline=badge.get("scored_baseline"),
+        scope_differs=scope_differs,
         range_billions=range_billions,
     )
 
@@ -1056,6 +1067,9 @@ class ResultCredibility:
     #: The CBO projection ``own_row_model_billions`` starts from, such as
     #: ``"February 2026"``.
     own_row_scored_baseline: str | None
+    #: How the policy behind ``own_row_official_billions`` differs from the one
+    #: scored, in the source record's words; ``None`` where it records none.
+    own_row_scope_differs: str | None
     holdout_status: str
     limitations: list[str]
     caption: str
@@ -1176,6 +1190,7 @@ def get_credibility_for_result(
         own_row_window=None if own is None else own.window,
         own_row_scored_window=None if own is None else own.scored_window,
         own_row_scored_baseline=None if own is None else own.scored_baseline,
+        own_row_scope_differs=None if own is None else own.scope_differs,
         holdout_status=_category_holdout_status(category),
         limitations=limitations,
         caption=format_band_caption(

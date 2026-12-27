@@ -264,28 +264,33 @@ entries:
       - fiscal_model/parameter_registry.py
 
   - id: tariff-behavioral-response
-    term: Tariff import and offset response
+    term: Response to a tariff
     group: Tax behavior
     short_def: >-
-      How higher customs duties pass through into border prices, shrink import
-      demand, lose duty to avoidance, and trigger JCT's income and payroll tax
-      offset.
+      How buyers respond to a tariff, by turning to other countries, other
+      goods or American goods, and how much it costs in income and payroll
+      taxes.
     plain_explanation: >-
-      The tariff module applies border pass-through, an import-demand price
-      elasticity, a flat avoidance share that no published source sets, and JCT's published offset path
-      averaged over the budget window.
+      Every tariff is scored with the method the Congressional Budget Office
+      published. The response is small in the first year and complete by the
+      tenth, and the loss in other taxes follows the Joint Committee on
+      Taxation's path.
     parameter_ids:
-      - tariff_border_pass_through
-      - tariff_import_elasticity
+      - tariff_absorbed_abroad
+      - tariff_elasticity_between_countries
+      - tariff_between_goods
+      - tariff_between_imports_and_home
+      - tariff_response_2026
+      - tariff_response_first_year
       - tariff_offset_2025
       - tariff_offset_2035
-      - tariff_avoidance_rate
     related:
       - /parameters
       - /methods
       - /explore
     drawn_from:
       - fiscal_model/parameter_registry.py
+      - fiscal_model/tariff_model.py
 
   - id: fiscal-multiplier
     term: Fiscal multiplier

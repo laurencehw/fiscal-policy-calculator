@@ -66,6 +66,13 @@
 # gave no longer describes the calculator. salt_cap_repeal_current_law passes 15
 # percent for the first time and arrived as a draft. The owner approved it that day
 # by merging pull request 421, whose text quoted it.
+# 2026-12-27, lane REVIEW-tariffs-in-force: every tariff is scored with CBO's
+# published method now. Three approved notes came out because their gaps closed
+# (auto_tariff_25, trump_china_60 and trump_universal_10, all under 10 percent) and
+# the reasons they gave no longer describe the calculator. steel_tariff_25 is a draft
+# again for the same reason: both estimates count about the same imports now. Two
+# more arrive as drafts, reciprocal_tariffs, which passes 15 percent for the first
+# time, and the new row tariffs_metals_in_force.
 
 schema_version: 1
 entries:
@@ -81,23 +88,6 @@ entries:
         drawn_from:
           - known_limitations
           - notes
-
-  auto_tariff_25:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm whether trade-deal carve-outs and bundled heavy trucks and buses are the sole cause to show, or whether to note the 2026-2035 window separately.
-    # Approved on 2026-12-07 and corrected on 2026-12-26: "The Budget Lab at Yale scores the tariff as announced at $600-650 billion over 2026-35, before trade-deal carve-outs, 1.7 times Tax Foundation's figure."
-    # $600-650 billion is 1.55 to 1.68 times $386.2 billion, so the note now gives both figures and no multiple.
-    needs: null
-    causes:
-      - code: scope_mismatch
-        summary: "Tax Foundation's published row reflects trade-deal carve-outs and bundles heavy trucks and buses at 10 percent with passenger vehicles and parts, while I score a flat 25 percent rate on CBO's Section 232 vehicle and parts lists net of the US content of USMCA-qualifying vehicles."
-        share_note: "The Budget Lab at Yale scores the tariff as announced, before trade-deal carve-outs, at $600-650 billion over 2026-35. Tax Foundation's figure is $386.2 billion."
-        drawn_from:
-          - known_limitations
-          - notes
-          - source_note
 
   biden_capital_gains_39:
     tier: out_of_sample
@@ -700,6 +690,19 @@ entries:
         drawn_from:
           - known_limitations
 
+  reciprocal_tariffs:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "The announced rates average 27 points on half of all imports, and models differ most on how buyers respond to tariffs that large. This calculator uses CBO's response, which differs by industry and takes ten years to build up. The three published estimates each use their own."
+        share_note: "The three published estimates run from $1.4 trillion to $1.8 trillion, and this one is above them all. The figure in this comparison is Tax Foundation's, $1.5 trillion."
+        drawn_from:
+          - known_limitations
+          - source_note
+          - target_note
   repeal_ev_credits:
     tier: reconstruction
     status: approved
@@ -802,19 +805,31 @@ entries:
 
   steel_tariff_25:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-24"
+    status: draft
+    approved_at: null
     # Approved on 2026-12-07 and replaced on 2026-12-24: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced..."
+    # Approved on 2026-12-24 and replaced on 2026-12-27: "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025, before the Commerce Department added 407 product categories in August."
     needs: null
     causes:
-      - code: scope_mismatch
-        summary: "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025, before the Commerce Department added 407 product categories in August."
+      - code: behavioral_response
+        summary: "The two estimates count about the same imports: $98 billion here, from CBO's list for March 2025, and $97 billion at Tax Foundation. They use different responses by buyers. This calculator's comes from CBO, differs by industry and takes ten years to build up."
         share_note: "Tax Foundation's figure comes from a copy of a page that has since been rewritten, and it may be a misprint. About $143B instead of $123.9B would fit the rest of its list."
         drawn_from:
           - known_limitations
           - source_note
           - target_note
-
+  tariffs_metals_in_force:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "The two count about the same imports, $320 billion in 2026. Once buyers respond, Tax Foundation has $459 billion of duties left over ten years and this calculator $688 billion. Tax Foundation's buyers import much less at a rate of 50 percent, and it takes off 10 percent for goods that avoid the tariff."
+        share_note: "Those two explain about four fifths of the gap. The rest is what comes off for lost income and payroll taxes and for how tariffs act on each other: 32 percent there and 24 percent here."
+        drawn_from:
+          - known_limitations
+          - source_note
   tf3_opt1_top_rate_35:
     tier: sealed
     status: approved
@@ -859,27 +874,6 @@ entries:
         drawn_from:
           - sealed_limitations
 
-  trump_china_60:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm which ten-year window this row is scored on before approving the window cause.
-    needs: null
-    causes:
-      - code: behavioral_response
-        summary: "A 49 percentage point tariff increase sits past the 30 percentage point threshold where this calculator doubles its trade elasticity, cutting imports to 32 percent of base, and diverted goods pay no US duty here while CRFB averages scenarios with and without diversion."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - source_note
-          - target_note
-      - code: window_shift
-        summary: "CRFB's published score covers the FY 2026-2035 budget window, while this row is scored on FY 2025-2034."
-        share_note: "CRFB notes that savings would likely be 15 percent less over the FY 2025-2034 budget window."
-        drawn_from:
-          - source_note
-          - target_note
-
   trump_corporate_15:
     tier: reconstruction
     status: approved
@@ -897,22 +891,6 @@ entries:
         share_note: "A point comes to $133.7 billion and $156.1 billion in the two estimates of a rise, and to $112.2 billion and $99.2 billion in the two estimates of this cut."
         drawn_from:
           - known_limitations
-
-  trump_universal_10:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's notes say the USMCA carve-out is roughly two-fifths of the gap and also note a slightly lower conventional net-to-gross ratio (0.7125 versus 0.738); confirm what else to list.
-    # Approved on 2026-12-07 and corrected on 2026-12-23: "...while this calculator exempts USMCA-qualifying Canadian and Mexican goods (28.03 percent of 2024 goods imports)" and "The USMCA carve-out accounts for roughly two-fifths of the gap."
-    # The calculator leaves out all Canadian and Mexican goods, whether or not they qualify. Putting them back at its own method moves the score from -$1,380.4 billion to -$1,918.1 billion, 68 percent of the way to the published -$2,171.1 billion.
-    needs: null
-    causes:
-      - code: scope_mismatch
-        summary: "Tax Foundation applies the 10 percent tariff to all $3,353.7 billion of goods imports with no carve-out, while this calculator leaves out everything from Canada and Mexico (28.03 percent of 2024 goods imports)."
-        share_note: "Adding Canada and Mexico back, at this calculator's own method, would close about two thirds of the gap."
-        drawn_from:
-          - known_limitations
-          - notes
 
   universal_insulin_cap:
     tier: reconstruction

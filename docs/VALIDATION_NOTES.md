@@ -1396,6 +1396,8 @@ also covers inversions and related reforms.
 
 ### 7.2 Trade / tariffs (5 cases, mean 31.6%, 0 fitted) — gross → net in Wave 3 (L8), re-targeted in Wave 4 (PR #107)
 
+> **Superseded on 2026-12-27; kept as the record.** Every tariff is now scored with the method CBO published, for each kind of good and each country ([`REVIEW_tariffs_in_force.md`](../planning/lanes/REVIEW_tariffs_in_force.md)). The family has ten cases with a mean of 17.8%, and the car target moved to -$404.7B. The live table is in [VALIDATION.md](VALIDATION.md).
+
 | Case | Official (live) | Phase E | **Live model** | Err vs Phase E target → live |
 |---|---:|---:|---:|---:|
 | Universal 10% tariff | **-$2,171.1B** *(was -$2,000B)* | -$2,021.6B *(fitted)* | **-$1,258.5B** | 1.1% → **42.0%** |

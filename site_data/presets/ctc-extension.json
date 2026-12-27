@@ -133,6 +133,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, weighted to match IRS counts of 2023 tax returns. The survey file has wages but no self-employment income, so it gets some families' credits wrong.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, weighted to match IRS counts of 2023 tax returns. The survey file has wages but no self-employment income, so it gets some families' credits wrong.",

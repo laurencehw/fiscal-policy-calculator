@@ -79,7 +79,8 @@ from fiscal_model.preset_ids import (
 )
 from fiscal_model.readiness import build_readiness_report
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.trade import TariffPolicy
+from fiscal_model.tariff_model import load_flows
+from fiscal_model.trade import create_tariff_on_imports
 
 logger = logging.getLogger(__name__)
 
@@ -484,6 +485,9 @@ class ResultCredibilityModel(BaseModel):
     #: The CBO projection ``own_row_model_billions`` starts from, such as
     #: "February 2026". This response's own is ``baseline_vintage``.
     own_row_scored_baseline: str | None = None
+    #: How the policy behind the published figure differs from the one scored,
+    #: null where the two are the same policy.
+    own_row_scope_differs: str | None = None
     holdout_status: str
     limitations: list[str] = Field(default_factory=list)
     caption: str
@@ -584,16 +588,17 @@ class PresetsResponse(BaseModel):
     count: int
 
 
-#: Total US goods imports are ~$3.2T; a base ten times that is a typo, and an
+#: US goods imports were $3.1T in 2024; a base ten times that is a typo, and an
 #: unbounded one scored as an overflow (``1e308``) rather than a client error.
 _MAX_IMPORT_BASE_BILLIONS = 20_000.0
 
 #: What ``/score/tariff``'s headline is, and which request flags do not move it.
 TARIFF_HEADLINE_BASIS = "conventional"
 TARIFF_HEADLINE_NOTE = (
-    "ten_year_deficit_impact is the conventional net customs score: gross duty "
-    "less the import-demand response, avoidance and the income-and-payroll "
-    "offset. include_consumer_cost and include_retaliation only decide whether "
+    "ten_year_deficit_impact is the conventional score of a tariff that comes on "
+    "top of the ones in force: the duty owed, less what is lost because fewer of "
+    "those goods arrive, less the income and payroll taxes lost. "
+    "include_consumer_cost and include_retaliation only decide whether "
     "those columns are reported in trade_summary; neither moves the headline "
     "or uncertainty_range, because retaliation and consumer cost are not part "
     "of a conventional estimate."
@@ -607,16 +612,21 @@ class ScoreTariffRequest(BaseModel):
         "Custom Tariff", max_length=_MAX_NAME_LENGTH, description="Tariff name"
     )
     tariff_rate: float = Field(
-        ..., ge=0, le=1.0, allow_inf_nan=False, description="Tariff rate (0-1)"
+        ...,
+        ge=0,
+        le=1.0,
+        allow_inf_nan=False,
+        description="Tariff added on top of the ones in force (0-1)",
     )
-    import_base_billions: float = Field(
-        3200.0,
+    import_base_billions: float | None = Field(
+        None,
         gt=0,
         allow_inf_nan=False,
         le=_MAX_IMPORT_BASE_BILLIONS,
         description=(
-            "Import base the tariff applies to (billions of dollars a year). "
-            "Total US goods imports are about $3,200B; values above "
+            "Imports the tariff applies to, in billions of 2024 dollars a year, if it "
+            "leaves some goods out. They are taken to be like all goods from "
+            "target_country. Left out, the tariff is on every good. Values above "
             f"${_MAX_IMPORT_BASE_BILLIONS:,.0f}B are rejected."
         ),
     )
@@ -624,10 +634,8 @@ class ScoreTariffRequest(BaseModel):
         None,
         max_length=_MAX_NAME_LENGTH,
         description=(
-            "Not supported: the scorer prices the import base you supply and "
-            "has no per-country data behind this field. Send the country's "
-            "import base as import_base_billions. A non-null value is "
-            "rejected with 422 rather than accepted and ignored."
+            "Country the tariff applies to, by the Census Bureau's name for it (China, "
+            "South Korea, European Union). Left out, the tariff is on every country."
         ),
     )
     include_consumer_cost: bool = Field(
@@ -647,11 +655,10 @@ class ScoreTariffRequest(BaseModel):
 
     @field_validator("target_country")
     @classmethod
-    def _target_country_unsupported(cls, value: str | None) -> str | None:
-        if value is not None:
+    def _known_country(cls, value: str | None) -> str | None:
+        if value is not None and value not in {*load_flows().sellers.name, "European Union"}:
             raise ValueError(
-                "target_country is not supported: it was accepted and unused. "
-                "Send the target country's import base as import_base_billions."
+                f"no country called {value!r}: use the Census Bureau's name, such as China"
             )
         return value
 
@@ -659,7 +666,8 @@ class ScoreTariffRequest(BaseModel):
 class TradeSummary(BaseModel):
     """Trade policy impacts."""
 
-    gross_revenue: float  # Billions
+    #: Duties owed before imports respond, billions.
+    gross_revenue: float
     consumer_cost: float  # Billions
     retaliation_cost: float  # Billions
     net_deficit_impact: float  # Billions
@@ -860,6 +868,9 @@ class ScorecardEntryModel(BaseModel):
     official_10yr_billions_line_item: float | None = None
     # One line on what the transcription established, or what was searched.
     sourcing_note: str = ""
+    # How the policy behind the published figure differs from the one scored.
+    # Empty when the two cover the same policy.
+    scope_differs: str = ""
     # The budget window the published figure covers, where a record states one.
     budget_window: str | None = None
     # True when somebody opened the primary document and read the row, as
@@ -1857,47 +1868,28 @@ def score_tariff(
     _api_key_label: str = Depends(require_api_key),
 ):
     """
-    Score a tariff policy with consumer impact.
+    Score a tariff that comes on top of the ones in force.
 
-    Estimates revenue, consumer costs, and retaliation effects of tariffs.
+    The rate can apply to all goods or to a given amount of imports, from every
+    country or from one. Consumer cost and retaliation are reported beside the score.
     """
     try:
-        policy = TariffPolicy(
-            name=request.name,
-            description=f"{request.tariff_rate:.0%} tariff policy",
-            tariff_rate_change=request.tariff_rate,
-            target_country=request.target_country,
+        policy = create_tariff_on_imports(
+            request.tariff_rate,
+            country=request.target_country or "all",
             import_base_billions=request.import_base_billions,
-            include_consumer_cost=request.include_consumer_cost,
-            include_retaliation=request.include_retaliation,
+            name=request.name,
         )
-        scorer = FiscalPolicyScorer(
-            start_year=max(
-                int(getattr(policy, "start_year", APP_DEFAULT_START_YEAR)),
-                APP_DEFAULT_START_YEAR,
-            ),
-            use_real_data=False,
-        )
+        policy.start_year = APP_DEFAULT_START_YEAR
+        scorer = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False)
         result = scorer.score_policy(policy, dynamic=False)
-        annual_summary = policy.get_trade_summary()
-        duration_years = getattr(policy, "duration_years", 10)
-        gross_revenue = annual_summary["tariff_revenue"] * duration_years
-        consumer_cost = (
-            annual_summary["consumer_cost"] * duration_years
-            if request.include_consumer_cost
-            else 0.0
-        )
-        retaliation_cost = (
-            annual_summary["retaliation_cost"] * duration_years
-            if request.include_retaliation
-            else 0.0
-        )
+        totals = policy.trade_summary()
         net_impact = float(np.sum(result.final_deficit_effect))
 
         trade_summary = TradeSummary(
-            gross_revenue=gross_revenue,
-            consumer_cost=consumer_cost,
-            retaliation_cost=retaliation_cost,
+            gross_revenue=totals["duties_owed"],
+            consumer_cost=totals["consumer_cost"] if request.include_consumer_cost else 0.0,
+            retaliation_cost=totals["retaliation_cost"] if request.include_retaliation else 0.0,
             net_deficit_impact=net_impact,
         )
 

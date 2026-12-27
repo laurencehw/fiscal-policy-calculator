@@ -182,6 +182,9 @@
       "capital_gains",
       "estate"
     ],
+    "tariff-all-imports-2pt": [
+      "tariff"
+    ],
     "tariff-auto-25pct": [
       "tariff"
     ],
@@ -195,6 +198,18 @@
       "tariff"
     ],
     "tariff-universal-10pct": [
+      "tariff"
+    ],
+    "tariffs-end-60-economies": [
+      "tariff"
+    ],
+    "tariffs-end-added-since-2025": [
+      "tariff"
+    ],
+    "tariffs-end-metals": [
+      "tariff"
+    ],
+    "tariffs-end-vehicles": [
       "tariff"
     ],
     "tcja-extension-no-salt-cap": [

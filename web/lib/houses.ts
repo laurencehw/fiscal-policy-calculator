@@ -2,6 +2,7 @@
 // (site_data/estimates.json). Nothing here rescales or converts a published figure.
 import { yearsText } from "./comparisonYears";
 import { money, possessive, spokenSource } from "./format";
+import { againstTariffs, startsFrom } from "./lawStatus";
 import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
 import type { DivergenceReasonCode, LawStatus, PublishedEstimate } from "./types";
@@ -72,12 +73,13 @@ export type StripRow = {
 
 /**
  * Law baseline the calculator uses for a preset, from its curated legal status. Null
- * for a tariff, whose score is a change from 2024's tariffs, so the July 2025 tax law
+ * for a tariff, whose score is a change from other tariffs, so the July 2025 tax law
  * is not what sets it apart from a published estimate.
  */
 export function calculatorLawVintage(
-  status: Pick<LawStatus, "pre_2025_law" | "scored_against"> | null | undefined,
+  status: Pick<LawStatus, "pre_2025_law" | "scored_against" | "starts_from"> | null | undefined,
 ): CalculatorLawVintage | null {
+  if (againstTariffs(status) || startsFrom(status)) return null;
   if (status?.pre_2025_law) return "pre_pl119_21";
   return status?.scored_against ? null : "current_law_pl119_21";
 }

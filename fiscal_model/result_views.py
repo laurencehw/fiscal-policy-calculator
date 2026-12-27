@@ -198,6 +198,41 @@ def distribution_view(
     return view
 
 
+#: How many countries the tariff view names before it adds up the rest.
+NAMED_COUNTRIES = 10
+
+
+def tariff_view(policy: Any, result: Any) -> dict[str, Any] | None:
+    """A tariff score split by tariff and by the country the goods come from, or None.
+
+    Each list adds up to the ten-year score, with its sign. ``by_tariff`` is empty when
+    the proposal is one tariff. The European Union counts as one seller. An archived
+    tariff, which is measured from 2024's tariffs, has no split.
+    """
+    from fiscal_model.tariff_model import TARIFF_NAMES, breakdown, load_flows
+    from fiscal_model.trade import TariffPolicy
+
+    if not isinstance(policy, TariffPolicy) or not (policy.ends or policy.change.on_top):
+        return None
+    split = breakdown(policy.change, int(result.years[0]), int(result.years[-1]))
+    sign = 1.0 if policy.ends else -1.0
+    sellers = load_flows().sellers
+    union = set(sellers.name[sellers.european_union.eq("1")])
+    countries = {name: net for name, net in split.by_seller.items() if name not in union}
+    countries["European Union"] = sum(split.by_seller[name] for name in union)
+    ranked = sorted(countries.items(), key=lambda item: -abs(item[1]))
+    named, rest = ranked[:NAMED_COUNTRIES], ranked[NAMED_COUNTRIES:]
+    tariffs = [(TARIFF_NAMES[key], net) for key, net in split.by_tariff.items()]
+
+    def rows(amounts: list[tuple[str, float]]) -> list[dict[str, Any]]:
+        return [{"name": name, "ten_year": sign * net} for name, net in amounts]
+
+    return {
+        "by_tariff": rows(sorted(tariffs, key=lambda item: -abs(item[1]))) if len(tariffs) > 1 else [],
+        "by_country": rows([*named, ("All other countries", sum(net for _, net in rest))]),
+    }
+
+
 def economic_view(policy: Any, result: Any) -> dict[str, Any]:
     """The macro paths behind the dynamic score (FRB/US-Lite, the app's default).
 

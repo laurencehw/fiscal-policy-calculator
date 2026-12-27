@@ -63,7 +63,12 @@ from fiscal_model.pharma import (
 )
 from fiscal_model.policies import create_gains_at_death_tax
 from fiscal_model.trade import (
+    create_all_imports_2_points,
     create_auto_tariff_25,
+    create_end_july_2026_tariffs,
+    create_end_metals_tariffs,
+    create_end_tariffs_since_2025,
+    create_end_vehicle_tariffs,
     create_reciprocal_tariffs,
     create_steel_tariff_25,
     create_trump_china_60,
@@ -348,22 +353,26 @@ def _create_pharma_policy(preset_data: dict):
         return create_expand_drug_negotiation()
 
 
+_TARIFF_DESIGNS = {
+    "end_since_2025": create_end_tariffs_since_2025,
+    "end_july_2026": create_end_july_2026_tariffs,
+    "end_metals": create_end_metals_tariffs,
+    "end_vehicles": create_end_vehicle_tariffs,
+    "all_imports_2_points": create_all_imports_2_points,
+    "universal_10": create_trump_universal_10,
+    "china_60": create_trump_china_60,
+    "auto_25": create_auto_tariff_25,
+    "steel_25": create_steel_tariff_25,
+    "reciprocal": create_reciprocal_tariffs,
+}
+
+
 def _create_trade_policy(preset_data: dict):
     """Create trade/tariff policy based on type."""
     trade_type = preset_data.get("trade_type", "universal_10")
-
-    if trade_type == "universal_10":
-        return create_trump_universal_10()
-    elif trade_type == "china_60":
-        return create_trump_china_60()
-    elif trade_type == "auto_25":
-        return create_auto_tariff_25()
-    elif trade_type == "steel_25":
-        return create_steel_tariff_25()
-    elif trade_type == "reciprocal":
-        return create_reciprocal_tariffs()
-    else:
+    if trade_type not in _TARIFF_DESIGNS:
         raise ValueError(f"Unknown trade_type: {trade_type}")
+    return _TARIFF_DESIGNS[trade_type]()
 
 
 def _create_climate_policy(preset_data: dict):

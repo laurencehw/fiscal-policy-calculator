@@ -1057,12 +1057,11 @@ def starting_package_eligible(option: Any) -> bool:
     A starting package adds list prices, so a document has to print each one for
     the policy. Left out: illustrative rows, figures no document on file prints
     (:func:`~fiscal_model.validation.published_figures.figure_is_published`),
-    proposals overtaken by the 2025 law (``PolicyStatus.pre_2025_law``), the
-    tariffs, whose scores are changes from 2024's tariffs while the baseline
-    already counts the ones imposed since (``PolicyStatus.scored_against``),
-    provisions already enacted, which are in the baseline, and estimates that
-    cover fewer than ``MIN_YEARS_COVERED`` of the package's ten years. They stay
-    on the checklist.
+    proposals overtaken by the 2025 law or by later tariffs
+    (``PolicyStatus.pre_2025_law``), changes from something other than the
+    baseline (``PolicyStatus.scored_against``), provisions already enacted, which
+    are in the baseline, and estimates that cover fewer than ``MIN_YEARS_COVERED``
+    of the package's ten years. They stay on the checklist.
 
     Two that pass were scored on an older law, because I know of no newer score:
     the 39.6% top rate (Treasury, 2024) and the $3.5 million estate exemption

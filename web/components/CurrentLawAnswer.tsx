@@ -1,5 +1,5 @@
 import { money } from "@/lib/format";
-import { scoredAgainst } from "@/lib/lawStatus";
+import { againstTariffs, scoredAgainst } from "@/lib/lawStatus";
 import type { LawStatus } from "@/lib/types";
 
 /**
@@ -22,18 +22,21 @@ export function CurrentLawAnswer({
   const value =
     answer.kind === "already_law" ? "$0" : figure === null ? "Not scored" : money(figure);
   const tone = figure === null || figure === 0 ? "" : figure > 0 ? "adds" : "reduces";
+  const tariff = againstTariffs(status);
   return (
     <section className="currentlawanswer" aria-label="On current law">
       <div className="stage">
-        <span className="q">Against current law (CBO {vintage} baseline, which includes P.L. 119-21)</span>
+        <span className="q">
+          {tariff ? "Against the tariffs in force" : `Against current law (CBO ${vintage} baseline, which includes P.L. 119-21)`}
+        </span>
         <span className={`v ${tone}`}>{value}</span>
         <span className="q">
           {answer.kind === "already_law"
-            ? "Already law, so nothing to add"
+            ? `Already ${tariff ? "in force" : "law"}, so nothing to add`
             : answer.kind === "same_as"
               ? `The same question as ${sameAsName ?? "another proposal"}`
               : answer.already_ended_billions === null
-                ? "The calculator does not score this against today's law"
+                ? `The calculator does not score this against today's ${tariff ? "tariffs" : "law"}`
                 : "Part of this is already law; the rest is not scored"}
         </span>
       </div>

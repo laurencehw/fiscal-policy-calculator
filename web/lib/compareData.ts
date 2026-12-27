@@ -1,7 +1,7 @@
 // Server-only: the Compare cards for a list of ids, read from the nightly export.
 // The Compare page and the home page's live compare both build from this.
 import type { CompareCard } from "@/components/Compare";
-import { comparisonYears, otherProjection, publishedWindow, sameYears } from "./comparisonYears";
+import { comparisonYears, otherProjection, publishedWindow, sameYears, scopeSentence } from "./comparisonYears";
 import { baseline, buildCatalog, isIllustrative, missExplanations, preset, presets } from "./data";
 import { benchHref } from "./tiers";
 import { gapKindsLabel } from "./auditPlain";
@@ -92,21 +92,22 @@ export function cardGap(
   };
 }
 
-/** What the check behind a card found, or "" when it covers the card's own years on the card's own terms. */
+/** What the check behind a card found, or "" when it covers the card's own policy and years on the card's own terms. */
 function checkSentence(cred: Credibility, cardWindow: string, cardBaseline: string | null): string {
   if (cred.own_row_model_billions == null || cred.own_row_abs_pct_error == null) return "";
   const window = publishedWindow(cred);
   const years = comparisonYears(cred);
   const cardTerms = window === years.published && [years.published, years.run].every((w) => w === "" || sameYears(w, cardWindow));
   const older = otherProjection(cred, cardBaseline);
-  if (cardTerms && !older) return "";
+  const scope = scopeSentence(cred);
+  if (cardTerms && !older) return scope;
   const projection = older ? ` and CBO's ${older} projection` : "";
   const off = cred.own_row_range_billions
     ? rangePlace(cred.own_row_model_billions, cred.own_row_range_billions)
     : `${cred.own_row_abs_pct_error.toFixed(1)}% from it`;
-  const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${off}.`;
+  const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${off}.${scope ? ` ${scope}` : ""}`;
   if (cardTerms) return `In its check, run on CBO's ${older} projection, ${found}`;
-  if (years.same) return `On the published figure's own terms (${window})${projection} ${found}`;
+  if (years.same) return `On the published figure's own ${scope ? "years" : "terms"} (${window})${projection} ${found}`;
   if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}${projection}, ${found}`;
   return `In its check ${found}`;
 }

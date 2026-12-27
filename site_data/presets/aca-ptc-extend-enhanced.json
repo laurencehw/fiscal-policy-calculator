@@ -133,6 +133,7 @@
       "own_row_window": "FY2026-2035",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The yearly cost was set so that the ten years come to about $350B, the figure CBO and the Joint Committee on Taxation published in September 2025. A close match with it is therefore not a test.",
@@ -284,6 +285,7 @@
       "own_row_window": "FY2026-2035",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The yearly cost was set so that the ten years come to about $350B, the figure CBO and the Joint Committee on Taxation published in September 2025. A close match with it is therefore not a test.",

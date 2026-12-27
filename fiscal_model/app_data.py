@@ -689,6 +689,43 @@ CBO_SCORE_MAP = {
         "notes": "Cap Medicare drug prices at 120% of international average",
     },
     # Trade / Tariffs
+    "🏭 End the Tariffs Added Since January 2025 ($1.43T)": {
+        # Table of 23 November 2026, conventional, calendar 2026-2035. It is what the
+        # tariffs raise, so ending them has the opposite sign.
+        "official_score": 1426.1,
+        "source": "Tax Foundation (tariff tracker)",
+        "source_date": "2026-11",
+        "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+        "notes": "Tariffs added since January 2025. The published total also counts the ones on drugs, drones, polysilicon and quartz",
+    },
+    "🏭 End the July 2026 Tariffs on 60 Economies ($572B)": {
+        "official_score": 571.6,
+        "source": "Tax Foundation (tariff tracker)",
+        "source_date": "2026-11",
+        "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+        "notes": "Tariffs of 10% to 12.5% over forced labor (Section 301)",
+    },
+    "🏭 End the Metals Tariffs Added Since 2025 ($311B)": {
+        "official_score": 311.0,
+        "source": "Tax Foundation (tariff tracker)",
+        "source_date": "2026-11",
+        "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+        "notes": "Tariffs on steel, aluminum and copper added since January 2025",
+    },
+    "🏭 End the Car, Truck and Parts Tariffs ($362B)": {
+        "official_score": 362.0,
+        "source": "Tax Foundation (tariff tracker)",
+        "source_date": "2026-11",
+        "source_url": "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+        "notes": "Tariffs on cars, trucks, buses and parts (Section 232)",
+    },
+    "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)": {
+        "official_score": -470.7,
+        "source": "CBO (Options 2027 to 2036, Option 63)",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/63010",
+        "notes": "2 more percentage points on every import, FY2027-2036",
+    },
     "🏭 Trump Universal 10% Tariff (-$2.17T)": {
         # Wave 4 target revision (trump_universal_10.v2): Tax Foundation Fiscal
         # Fact 861, Table 3, "10 Percent Universal Tariff", \\$2,171.1B
@@ -699,10 +736,7 @@ CBO_SCORE_MAP = {
         "source": "Tax Foundation (FF861)",
         "source_date": "2025-04",
         "source_url": "https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf",
-        "notes": (
-            "10% tariff on goods imports except those from Canada and Mexico "
-            "(72% of 2024 goods imports). The published figure leaves no country out."
-        ),
+        "notes": "10% tariff on every imported good, from every country",
     },
     "🏭 Trump 60% China Tariff (-$650B)": {
         # H9 target revision (trump_china_60.v2). The credited publisher
@@ -719,23 +753,19 @@ CBO_SCORE_MAP = {
         "source_date": "2024-12",
         "source_url": "https://www.crfb.org/blogs/options-raise-tariff-revenue",
         "notes": (
-            "60% tariff on Chinese imports. CRFB notes savings would run "
+            "Tariffs on Chinese goods raised to 60% in all. CRFB notes savings would run "
             "about 15% lower on an FY2025-2034 window."
         ),
     },
-    "🏭 25% Auto Tariff (-$386B)": {
-        # Wave 4 target revision (auto_tariff_25.v2): Tax Foundation tariff
-        # tracker, Table 5, "Section 232 Autos, Heavy Trucks, Buses, and
-        # Parts", \\$386.2B conventional over 2026-2035. The superseded
-        # -\\$100B was a White House claim stated *per year* — CRFB, its
-        # stated source, itemises no auto tariff anywhere.
-        "official_score": -386.2,
-        "source": "Tax Foundation (tariff tracker)",
-        "source_date": "2026-08",
-        "source_url": (
-            "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/"
-        ),
-        "notes": "25% tariff on imported cars, light trucks and parts",
+    "🏭 25% Auto Tariff (-$405B)": {
+        # auto_tariff_25.v3: the March 2025 estimate of a 25% tariff on motor vehicles
+        # and parts. The figure before it was for the tariff with its later agreements,
+        # which now has a page of its own. The link is to the same copy as the metals one.
+        "official_score": -404.7,
+        "source": "Tax Foundation",
+        "source_date": "2025-03",
+        "source_url": "https://www.wita.org/?p=52233",
+        "notes": "25% tariff on cars, light trucks and parts from every country, as announced",
     },
     "🏭 25% Steel/Aluminum Tariff": {
         # Lane REVIEW-source-labels target revision (steel_tariff_25.v2). The
@@ -747,7 +777,7 @@ CBO_SCORE_MAP = {
         "source": "Tax Foundation",
         "source_date": "2025-03",
         "source_url": "https://www.wita.org/?p=52233",
-        "notes": "25% tariff on steel, aluminum and the metal content of products made from them",
+        "notes": "25% tariff on steel, aluminum and goods made of them, as it began in March 2025",
     },
     "🏭 Reciprocal Tariffs (-$1.5T)": {
         # Wave 4 target revision (reciprocal_tariffs.v2) — superseded by a
@@ -1533,15 +1563,91 @@ PRESET_POLICIES = {
         "headline_surface": HEADLINE_SURFACE_ILLUSTRATIVE,
     },
     # Trade / Tariff Presets
+    "🏭 End the Tariffs Added Since January 2025 ($1.43T)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Ends the tariffs added since January 2025 and goes back to the rates of "
+            "2024. They fall on cars, trucks and parts, wood and furniture, steel, "
+            "aluminum and copper, goods from 60 economies, and some goods from Brazil and "
+            "Canada: about \\$1,713B of 2024 imports, with 14.7 points added on average. "
+            "The tariffs on patented drugs, certain chips, polysilicon, drones and quartz "
+            "are left out, and so is the end of the duty-free rule for small parcels. "
+            "Published estimate: today's tariffs raise about \\$1.43T over 2026-2035, "
+            "conventional, counting those on drugs, polysilicon, drones and quartz (Tax "
+            "Foundation, November 2026)."
+        ),
+        "is_tcja": False,
+        "is_trade": True,
+        "trade_type": "end_since_2025",
+    },
+    "🏭 End the July 2026 Tariffs on 60 Economies ($572B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Ends the tariffs of 10% to 12.5% that began on July 24, 2026 on goods from "
+            "60 economies, over their rules on goods made with forced labor (Section "
+            "301). They reach about \\$970B of 2024 imports. Goods that pay a "
+            "national-security tariff (Section 232), goods that enter under the trade "
+            "agreement with Canada and Mexico, and a long list of other goods are exempt. "
+            "Published estimate: they raise about \\$572B over 2026-2035, conventional "
+            "(Tax Foundation, November 2026)."
+        ),
+        "is_tcja": False,
+        "is_trade": True,
+        "trade_type": "end_july_2026",
+    },
+    "🏭 End the Metals Tariffs Added Since 2025 ($311B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Takes the tariffs on steel, aluminum, copper and goods made of them back to "
+            "what they were in 2024. Today the main metals pay 50%, most goods made of "
+            "them 25%, and some machinery and other goods 15%, on about \\$299B of 2024 "
+            "imports. The 2018 tariffs on steel (25%) and aluminum (10%) stay, with their "
+            "exemptions. Published estimate: today's metals tariffs raise about \\$311B "
+            "over 2026-2035, conventional (Tax Foundation, November 2026)."
+        ),
+        "is_tcja": False,
+        "is_trade": True,
+        "trade_type": "end_metals",
+    },
+    "🏭 End the Car, Truck and Parts Tariffs ($362B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Ends the 2025 tariffs on cars, trucks, buses and parts (Section 232), which "
+            "reach about \\$408B of 2024 imports. The rate is 25%, with 15% in all for "
+            "the European Union, Japan and South Korea, 10% in all for cars and car parts "
+            "from the United Kingdom, and 10% for buses. Cars that qualify under the "
+            "trade agreement with Canada and Mexico pay on their non-U.S. content, and "
+            "parts that qualify do not pay. Published estimate: they raise about \\$362B "
+            "over 2026-2035, conventional (Tax Foundation, November 2026)."
+        ),
+        "is_tcja": False,
+        "is_trade": True,
+        "trade_type": "end_vehicles",
+    },
+    "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Adds 2 percentage points to the tariff on every imported good from every "
+            "country, on top of the tariffs in force. This is Option 63 in CBO's December "
+            "2026 volume of options. Published estimate: raises about \\$471B over "
+            "FY2027-2036, conventional (CBO)."
+        ),
+        "is_tcja": False,
+        "is_trade": True,
+        "trade_type": "all_imports_2_points",
+    },
     "🏭 Trump Universal 10% Tariff (-$2.17T)": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A tariff of 10 percentage points on top of 2024 rates, on all goods "
-            "imports except those from Canada and Mexico, about \\$2,349B of the "
-            "\\$3,264B imported in 2024. Published estimate: raises about "
-            "\\$2.17T over ten years, conventional (Tax Foundation, FF861), with no "
-            "country left out."
+            "A tariff of 10 percentage points on every imported good from every country, "
+            "on top of 2024's rates. Published estimate: raises about \\$2.17T over "
+            "2025-2034, conventional (Tax Foundation, April 2025)."
         ),
         "is_tcja": False,
         "is_trade": True,
@@ -1551,25 +1657,25 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A 60% tariff on all goods from China, up from the 10.9% average duty "
-            "collected in 2024, on about \\$440B of imports. CRFB's *Options "
-            "to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, "
-            "and notes savings would run about 15% lower on FY2025-2034."
+            "Raises the tariff on every good from China to 60% in all, up from the 11% "
+            "average duty collected in 2024, on about \\$425B of imports. CRFB's *Options "
+            "to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes "
+            "savings would run about 15% lower on FY2025-2034."
         ),
         "is_tcja": False,
         "is_trade": True,
         "trade_type": "china_60",
     },
-    "🏭 25% Auto Tariff (-$386B)": {
+    "🏭 25% Auto Tariff (-$405B)": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A 25% tariff on imported cars, light trucks and parts, about "
-            "\\$555B of 2024 imports after leaving out the U.S. content of "
-            "vehicles made in Canada and Mexico. Published estimate: raises "
-            "about \\$386B over ten years, conventional (Tax Foundation tariff "
-            "tracker), for the tariffs as they stand after trade deals, with "
-            "heavy trucks and buses included."
+            "A 25% tariff on cars, light trucks and parts as announced in March 2025, "
+            "before the agreements that lowered it for some countries. Cars that qualify "
+            "under the trade agreement with Canada and Mexico pay on their non-U.S. "
+            "content, and parts that qualify do not pay. Published estimates: about "
+            "\\$405B over ten years, conventional (Tax Foundation, March 2025), and "
+            "\\$600-650B over 2026-2035 (Yale Budget Lab, March 2025)."
         ),
         "is_tcja": False,
         "is_trade": True,
@@ -1579,11 +1685,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A 25% tariff on steel, aluminum and the metal content of products "
-            "made from them, about \\$219B of 2024 imports, up from an average "
-            "duty of about 4%. Published estimate: raises about \\$124B over ten "
-            "years, conventional (Tax Foundation, March 2025), counting about "
-            "\\$97B of imports."
+            "A 25% tariff on steel, aluminum and goods made of them, as it began in March "
+            "2025, on about \\$98B of 2024 imports. It ended the exemptions that had "
+            "grown up since the tariffs of 2018 and raised the aluminum rate from 10%. "
+            "Published estimate: raises about \\$124B over ten years, conventional (Tax "
+            "Foundation, March 2025)."
         ),
         "is_tcja": False,
         "is_trade": True,
@@ -1593,14 +1699,13 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "The country-by-country tariffs announced on April 2, 2025: 10% or "
-            "more on goods from about 230 trading partners, an average of 28% on "
-            "the \\$1,679B of 2024 imports covered. Each country's rate is half "
-            "of the U.S. trade deficit in goods with it, as a share of U.S. goods "
-            "imports from it, with a 10% floor. Canada, Mexico and the goods "
-            "listed in the order's Annex II are left out. Published conventional "
-            "estimates of the announced schedule span \\$1.4-1.8T; the published "
-            "figure shown is Tax Foundation's \\$1.5T."
+            "The country-by-country tariffs announced on April 2, 2025: 10% on most "
+            "trading partners and up to 50% on the others, by the size of the U.S. trade "
+            "deficit with each as a share of imports from it. They average 27% on about "
+            "\\$1,573B of 2024 imports. Canada, Mexico and the goods listed in the "
+            "order's Annex II are left out. Published conventional estimates of the "
+            "announced schedule span \\$1.4-1.8T; the published figure shown is Tax "
+            "Foundation's \\$1.5T."
         ),
         "is_tcja": False,
         "is_trade": True,

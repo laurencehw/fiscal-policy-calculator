@@ -1,7 +1,8 @@
 """``POST /score/tariff`` — bounds, the sanity check, honest flags, error codes.
 
 Reproduced before the fix: ``import_base_billions=1e12`` scored without a
-bounds check; ``target_country`` was accepted and ignored;
+bounds check; ``target_country`` was accepted and ignored (it has worked since
+27 December 2026, when the module began to hold imports by country);
 ``include_retaliation`` / ``include_consumer_cost`` changed only the echoed
 summary while the response implied otherwise; and every failure, including
 a model bug, came back as a 400.
@@ -16,6 +17,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api as api_module
+from fiscal_model.tariff_model import load_flows
+from fiscal_model.trade import create_all_imports_2_points
+
+_ALL_IMPORTS = float(load_flows().imports.sum())
 
 
 def _client() -> TestClient:
@@ -31,15 +36,38 @@ def test_import_base_is_bounded():
         response = _post(import_base_billions=value)
         assert response.status_code == 422, value
     assert _post(import_base_billions=20_000).status_code == 200
-    assert _post().status_code == 200  # the 3,200 default
+    assert _post().status_code == 200  # every import, by default
 
 
-def test_target_country_is_rejected_not_silently_ignored():
-    for value in ("CN", "china", ""):
+def test_the_country_moves_the_score_and_an_unknown_one_is_rejected():
+    everyone = _post().json()["ten_year_deficit_impact"]
+    assert _post(target_country=None).json()["ten_year_deficit_impact"] == everyone
+    china = _post(target_country="China").json()["ten_year_deficit_impact"]
+    assert everyone < china < 0
+    for value in ("Atlantis", "china", ""):
         response = _post(target_country=value)
         assert response.status_code == 422, value
-        assert "target_country" in response.text
-    assert _post(target_country=None).status_code == 200
+        assert "no country called" in response.text
+
+
+def test_a_base_narrows_the_tariff_in_proportion():
+    whole = _post().json()
+    half = _post(import_base_billions=_ALL_IMPORTS / 2).json()
+    assert half["ten_year_deficit_impact"] == pytest.approx(
+        whole["ten_year_deficit_impact"] / 2
+    )
+    assert half["trade_summary"]["gross_revenue"] == pytest.approx(
+        whole["trade_summary"]["gross_revenue"] / 2
+    )
+
+
+def test_two_points_on_every_import_is_the_page_for_it():
+    page = create_all_imports_2_points()
+    page.start_year = 2026
+    score = _post(tariff_rate=0.02)
+    assert score.json()["ten_year_deficit_impact"] == pytest.approx(
+        -page.trade_summary()["net_revenue"]
+    )
 
 
 def test_the_flags_do_not_move_the_headline_and_the_response_says_so():

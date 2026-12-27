@@ -1,8 +1,8 @@
 // What a proposal's share card shows (site review quick win 8): the figure the
 // page leads with, what it measures, and the published score beside it. Kept
 // out of the image route so the choices can be tested.
-import { direction, money, organization, presetDisplayName } from "./format";
-import { scoredAgainst } from "./lawStatus";
+import { capitalized, direction, money, organization, presetDisplayName } from "./format";
+import { againstTariffs, alreadyPhrase, scoredAgainst } from "./lawStatus";
 import { publishedHeading, publishedText } from "./publishedRange";
 import type { LawStatus, PresetInfo, ScoreResult } from "./types";
 
@@ -40,13 +40,14 @@ export function ogCard(
   const answer = status?.pre_2025_law ? status.current_law : null;
   if (answer && (answer.kind === "already_law" || currentLaw !== null)) {
     const value = answer.kind === "already_law" ? 0 : (currentLaw as number);
+    const tariff = againstTariffs(status);
     return {
       name,
       figure: answer.kind === "already_law" ? "$0" : money(value),
       tone: tone(value),
-      measures: `Ten-year deficit effect against current law, CBO ${c.baseline_vintage} baseline`,
-      meaning: answer.kind === "already_law" ? "Already law under P.L. 119-21" : direction(value),
-      aside: `Against pre-2025 law: ${money(headline)}`,
+      measures: `Ten-year deficit effect against ${tariff ? "the tariffs in force" : `current law, CBO ${c.baseline_vintage} baseline`}`,
+      meaning: answer.kind === "already_law" ? capitalized(alreadyPhrase(status)) : direction(value),
+      aside: `Against ${scoredAgainst(status)}: ${money(headline)}`,
       bars: answer.kind === "already_law" ? [] : currentLawBars,
     };
   }

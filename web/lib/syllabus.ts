@@ -75,8 +75,8 @@ export const SYLLABUS_MAP: SyllabusTopic[] = [
     id: "trade",
     topic: "Trade and tariffs",
     assignments: ["trade_tariff"],
-    pages: ["/explore"],
-    presets: [],
+    pages: ["/parameters"],
+    presets: ["tariffs-end-added-since-2025", "tariff-all-imports-2pt"],
   },
   {
     id: "reform",

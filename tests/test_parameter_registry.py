@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from fiscal_model import behavioral_weight, constants, corporate, trade
+from fiscal_model import behavioral_weight, constants, corporate, tariff_model
 from fiscal_model.models.macro_adapter_frbus import FRBUSAdapterLite
 from fiscal_model.models.olg import calibration
 from fiscal_model.models.olg.parameters import OLGParameters
@@ -99,6 +99,20 @@ def test_registry_schema_fields_and_provenance_rules():
             assert entry["source"] == "", entry["id"]
 
 
+def test_the_notes_say_when_the_response_to_a_tariff_is_complete():
+    notes = {row["id"]: row["notes"] for row in registry_payload()["parameters"]}
+    in_force = [tariff_model.response_size(year) for year in range(2026, 2037)]
+    assert in_force == sorted(in_force)
+    assert in_force[2034 - 2026] == pytest.approx(1)
+    assert in_force[2033 - 2026] < 0.99
+    assert "complete in 2034" in notes["tariff_response_2026"]
+    new = [tariff_model.response_size(year, 2026) for year in range(2026, 2037)]
+    assert new == sorted(new)
+    assert new[9] == pytest.approx(1)
+    assert new[8] < 0.99
+    assert "complete in the tenth" in notes["tariff_response_first_year"]
+
+
 def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
     frbus_params = inspect.signature(FRBUSAdapterLite.__init__).parameters
     expected = {
@@ -111,16 +125,15 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
         "corporate_credit_factor": float(corporate.marginal_credit_factor()),
         "corp_profit_shifting_semi_elasticity": float(corporate.PROFIT_SHIFTING_SEMI_ELASTICITY),
         "corp_estimated_payment_same_fy": float(corporate.ESTIMATED_PAYMENT_SAME_FY_SHARE),
-        "tariff_offset_2025": float(trade.income_payroll_offset_rate(2025)),
-        "tariff_offset_2035": float(trade.income_payroll_offset_rate(2035)),
-        "tariff_border_pass_through": _field_default(
-            trade.TariffPolicy, "border_pass_through_rate"
-        ),
-        "tariff_import_elasticity": _field_default(trade.TariffPolicy, "import_elasticity"),
-        "tariff_high_rate_multiplier": float(
-            trade.TRADE_BASELINE["high_tariff_elasticity_multiplier"]
-        ),
-        "tariff_avoidance_rate": float(trade.TRADE_BASELINE["tariff_avoidance_rate"]),
+        "tariff_same_fiscal_year": tariff_model.SAME_FISCAL_YEAR,
+        "tariff_absorbed_abroad": tariff_model.ABSORBED_ABROAD,
+        "tariff_elasticity_between_countries": tariff_model.mean_elasticity(),
+        "tariff_between_goods": tariff_model.BETWEEN_GOODS,
+        "tariff_between_imports_and_home": tariff_model.BETWEEN_IMPORTS_AND_HOME,
+        "tariff_response_2026": tariff_model.response_size(2026),
+        "tariff_response_first_year": tariff_model.response_size(2026, 2026),
+        "tariff_offset_2025": tariff_model.offset_rate(2025),
+        "tariff_offset_2035": tariff_model.offset_rate(2035),
         "spending_multiplier_y1": float(frbus_params["spending_multiplier"].default),
         "multiplier_decay": float(frbus_params["multiplier_decay"].default),
         "tax_multiplier_y1": float(frbus_params["tax_multiplier"].default),

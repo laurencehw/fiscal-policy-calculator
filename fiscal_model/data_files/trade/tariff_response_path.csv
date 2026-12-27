@@ -1,0 +1,23 @@
+# How the response to a tariff builds up, by calendar year from the one it begins in.
+#
+# Written by scripts/build_tariff_tables.py, read 2026-12-27, from:
+#   US-CBO/conventional-tariff-analysis-model @ 59ea68fd
+#     inputs/elasticities/boehm_elasticities.csv
+#
+# from_june     for a tariff that begins in June, CBO's path for the tariffs of 2025
+# from_january  for a tariff that begins in January
+#
+# Elasticities of trade after Boehm, Levchenko and Pandalai-Nayar. Only the size of a year
+# beside the last one is used; the level comes from tariff_elasticities.csv.
+year,from_june,from_january
+1,0.551667,0.76
+2,0.812500,0.85
+3,0.896667,0.93
+4,0.982500,1.02
+5,1.148333,1.24
+6,1.275000,1.30
+7,1.475000,1.60
+8,1.775000,1.90
+9,1.917500,1.93
+10,2.040833,2.12
+11,2.040833,2.12

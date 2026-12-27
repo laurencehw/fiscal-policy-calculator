@@ -39,6 +39,8 @@ export type Credibility = {
   own_row_scored_window?: string | null;
   /** The CBO projection the check's run starts from, "February 2026"; absent in older exports. */
   own_row_scored_baseline?: string | null;
+  /** How the policy behind the published figure differs from this one, in the record's own words; null where they are the same policy, absent in exports before 27 Dec 2026. */
+  own_row_scope_differs?: string | null;
   /** Why no published score checks this policy, in one sentence. Null where one does; absent in exports before 24 Dec 2026. */
   no_score_reason?: string | null;
   /** The nearest published figures for a policy with no score of its own. None of them scores this policy. */
@@ -99,14 +101,17 @@ export type DerivationYear = DerivationTotals & {
   year: number;
 };
 
-export type DerivationBehavior = {
-  kind: "eti_rate_change";
-  elasticity: number;
-  elasticity_param: string;
-  weight: number;
-  weight_param: string | null;
-  share: number;
-};
+export type DerivationBehavior =
+  | {
+      kind: "eti_rate_change";
+      elasticity: number;
+      elasticity_param: string;
+      weight: number;
+      weight_param: string | null;
+      share: number;
+    }
+  /** The two parts of a tariff's behavioral offset. They add up to it, with its sign. */
+  | { kind: "tariff"; lost_to_response: number; lost_in_other_taxes: number };
 
 /** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
 export type Derivation = {
@@ -133,10 +138,16 @@ export type LawStatus = {
   pre_2025_law: boolean;
   /**
    * What the score is a change from, when the status names it: "the tariffs in place in
-   * 2024" for a tariff, since the CBO baseline already counts the tariffs imposed later,
-   * and the law before the 2022 act for the IRS funding. Null on every other score.
+   * 2024" for an archived tariff, since the CBO baseline already counts the tariffs imposed
+   * later, and the law before the 2022 act for the IRS funding. Null on every other score.
    */
   scored_against?: string | null;
+  /**
+   * What today's law is for this score where the CBO baseline still counts something older:
+   * "the tariffs in force in December 2026". The score is on current law, so it counts in a
+   * package like any other. Null on every page but the live tariffs, and before 27 Dec 2026.
+   */
+  starts_from?: string | null;
   as_of: string;
   /** For a pre-2025-law score: what the preset scores on the current-law baseline (fiscal_model/current_law_view.py). */
   current_law?: CurrentLaw | null;
@@ -443,6 +454,8 @@ export type ScorecardEntry = {
   scored_baseline?: string | null;
   /** What the record says about the published figure and the terms it was scored on. */
   notes?: string | null;
+  /** How the policy behind the published figure differs from the one scored, or ""; absent in exports before 27 Dec 2026. */
+  scope_differs?: string;
 };
 
 /** site_data/validation/sealed.json: the sealed battery, never pooled with the 44 rows. */
@@ -592,7 +605,13 @@ export type ModelsView = {
 
 export type Views = { distribution: Distribution; economic: Economic; models: ModelsView };
 
-export type ResultViews = Views & { id: string };
+/** One tariff's or one country's part of a tariff score, with the score's own sign. */
+export type TariffPart = { name: string; ten_year: number };
+
+/** A live tariff score split two ways. `by_tariff` is empty when the proposal is one tariff. */
+export type TariffSplit = { by_tariff: TariffPart[]; by_country: TariffPart[] };
+
+export type ResultViews = Views & { id: string; tariffs?: TariffSplit };
 
 /** site_data/states.json: the ten modelled states. */
 export type StateProfile = {

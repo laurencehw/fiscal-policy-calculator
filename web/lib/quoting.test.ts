@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { manifest, preset, presets } from "./data";
 import { presetDisplayName, shortLabel } from "./format";
 import { estimateIdentity, onItsBaseline, PRE_2025_BASELINE } from "./identity";
+import { againstTariffs } from "./lawStatus";
 import { quoteGuide } from "./quoting";
 import { checkStage, publishedScore } from "./scoreparts";
 import { citation, versionRef } from "./share";
@@ -232,8 +233,9 @@ test("every exported preset produces a well-formed quoting guide", () => {
       pre2025Count += 1;
       const law = status.scored_against || "the tax law in force before July 2025";
       assert.ok(guide.sentence.startsWith(`Measured against ${law}, `), `${info.id}: sentence missing its law`);
+      const misuse = againstTariffs(status) ? "new revenue on top of today's tariffs" : "enacting the proposal today";
       assert.ok(
-        guide.donts.some((item) => item.includes("enacting the proposal today") && item.includes(law)),
+        guide.donts.some((item) => item.includes(misuse) && item.includes(law)),
         `${info.id}: donts missing its law`,
       );
     }

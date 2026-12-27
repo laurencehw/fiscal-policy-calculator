@@ -59,7 +59,7 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 
 ### Key Principles
 
-1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five tariff proposals are a change from the tariffs of 2024, and the archived proposals start from the law they were written against
+1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five older tariff proposals, which are archived, are a change from the tariffs of 2024, and the other archived proposals start from the law they were written against
 2. **10-Year Budget Window**: the app scores **FY2026–FY2035**, the first ten years of the CBO February 2026 baseline — `fiscal_model.baseline.APP_DEFAULT_START_YEAR`, which every app surface and the public API route through. Which projection that is, and so which ten years, is one setting in `fiscal_model/edition.py` ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). The **validation suite keeps its own window**, `DEFAULT_VALIDATION_START_YEAR = 2025`, because most published estimates it is compared with cover FY2025–FY2034, JCT's window for the P.L. 119-21 line items among them (see [VALIDATION.md](VALIDATION.md), “Scoring window”). A row whose document covers other years should be run on those years, and most are. Twenty-one still are not, so every row records the ten years it was run on (`ScorecardEntry.scored_window`) and the projection it started from (`scored_baseline`), and the pages name both where they differ. A row keeps its projection when CBO publishes a new one. The library defaults (`FiscalPolicyScorer`, `Policy.start_year`) stay at 2025 for the same reason. Inputs are **tax-year** (calendar-year) SOI aggregates; outputs are fiscal-year totals, and the model carries the former into the latter without a calendar-to-fiscal conversion
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional macroeconomic feedback via FRB/US-calibrated adapter
@@ -2088,120 +2088,135 @@ JCT's own provision rows those parts missed by 36% on average
 
 ## Tariff and Trade Policy
 
-The `TariffPolicy` module (`fiscal_model/trade.py`) models revenue from new tariffs, consumer price effects, trade retaliation, and import volume responses.
+A `TariffPolicy` (`fiscal_model/trade.py`) says which tariffs a proposal adds or ends.
+`fiscal_model/tariff_model.py` prices them good by good and country by country, with the
+method the Congressional Budget Office published for its own conventional tariff
+estimates
+([conventional-tariff-analysis-model](https://github.com/US-CBO/conventional-tariff-analysis-model),
+commit `59ea68fd`). The formulas were rewritten from CBO's code, which was not run.
+Plan and results: [`REVIEW_tariffs_in_force.md`](../planning/lanes/REVIEW_tariffs_in_force.md).
 
-### What the five tariff scores are measured against
+### What a tariff score starts from
 
-Every tariff preset is a change from the duties collected in **2024** ($76.6B,
-2.36% of goods imports). The rest of the site measures from CBO's February 2026
-baseline, which already counts the tariffs in place in November 2025: customs
-duties of $418B in FY2026 and about $404B a year over FY2026-2035. A tariff score
-is therefore not new revenue on top of today's tariffs, and adding one to that
-baseline counts some revenue twice. `fiscal_model/policy_status.py` carries the
-phrase in `scored_against`, and the pages print it in place of the baseline's name.
-Build's starting packages leave the tariffs out for the same reason. They also leave
-out a list price that no document gives for the policy, and one whose published
-estimate covers fewer than five of the package's ten years.
+**Five live proposals start from the tariffs in force on December 27, 2026.** Four end
+some or all of the tariffs added since January 2025, and one adds two points on all
+imports. **Five archived ones start from the tariffs of 2024**, when duties were $76.2B on
+$3,142.3B of imports, or 2.4%.
 
-On February 20, 2026 the Supreme Court struck down the tariffs that rested on
-emergency powers. The reciprocal schedule was one of them. The Section 232
-tariffs on autos, steel and aluminum were not touched. CBO's August 2026 update
-(publication 62704) puts deficits $0.9 trillion larger over FY2027-2036 than the
-February baseline because of the ruling and what replaced the lost tariffs.
+The rest of the site measures from CBO's February 2026 baseline, which counts the
+tariffs in place in November 2025: customs duties of $418B in FY2026 and about $404B a
+year over FY2026-2035. On February 20, 2026 the Supreme Court struck down the ones that
+rested on emergency powers, the reciprocal tariffs among them. CBO's August 2026 update
+([publication 62704](https://www.cbo.gov/publication/62704)) puts deficits $0.9 trillion
+larger over FY2027-2036 because of the ruling and what replaced those tariffs. So:
 
-### Revenue Model — net, not gross (Wave 3, lane L8)
+- a live score is a change from today's law, which already collects less than the
+  baseline counts;
+- an archived score is not new revenue on top of today's tariffs, and adding it to the
+  baseline would count some revenue twice. `fiscal_model/policy_status.py` carries the
+  phrase in `scored_against`, and the pages print it in place of the baseline's name.
 
-**The headline a tariff produces is net of the offsets CBO, JCT and Treasury
-apply to any indirect tax.** Until Wave 3 the module returned gross customs duty
-with a flat 5% avoidance haircut and stopped, which is not a budget effect. The
-scored chain is now (lane H8 took foreign retaliation out of it, see "The three
-columns a tariff has" below):
+`fiscal_model/data_files/trade/tariffs_in_force.csv` lists every rate with its countries,
+its dates and its source: Section 232 on cars, trucks, parts, metals, lumber, furniture and
+cabinets; Section 301 on 60 economies and on Brazil; Section 338 on Canada. **Left out:**
+the tariffs on patented drugs, certain chips, polysilicon, drones and quartz, and the end of
+the exemption for small parcels, because no public list of the goods was good enough to
+price.
 
-```
-Δτ      = stated rate − duty already collected on the base
-p       = border_pass_through × Δτ                       (pass-through frozen at 1.00)
-V       = 1 + ε·p                                        for p ≤ 0.30
-        = 1 + ε(0.30) + (p − 0.30)·ε·2                   above it, floored at 0.20
-gross   = Import_Base × V × Δτ/(1 + Δτ)                  tax-inclusive rate
-avoid   = avoidance_rate × gross
-offset  = income_payroll_offset_rate × (gross − avoid)
-net     = gross − avoid − offset
-```
+### The method
 
-One value per mechanism, cited, applied to every tariff policy; nothing is keyed
-to a benchmark id.
+For each good and country, with 2024 imports `b`, the duty paid in 2024 `old` (a share of the
+import value) and the added rate `a`:
 
-| Parameter | Value | Source |
-|---|---:|---|
-| Border pass-through to duty-inclusive import prices | **1.00** | Amiti, Redding & Weinstein (2019); Fajgelbaum, Goldberg, Kennedy & Khandelwal (2020) — the duty-inclusive US import price rose one-for-one and foreign export prices did not fall |
-| Import-demand elasticity | **−0.997** | Ghodsi, Grübler & Stehrer (2016), the binding US weighted average adopted by Tax Foundation FF861 p. 4; USITC pub. 5405 finds ≈−1 in year one |
-| High-rate elasticity multiplier above 30pp | **2.0** | Boehm, Levchenko & Pandalai-Nayar (2023): −0.76 in year 1 converging to −1.75/−2.25 within 7-10 years |
-| Duty avoidance / evasion | **0.05** | Module default; FF861 uses 8% noncompliance, so this is the conservative end |
-| **Income-and-payroll offset** | **JCT's published year path, 0.244 (2025) → 0.241 (2035); window mean 0.2442 on the validation window and 0.2439 on the app's** | **CBO's own tariff model** (`US-CBO/conventional-tariff-analysis-model` @ `59ea68fd`, `inputs/offset/2025OffsetPostHR1.csv`), which ships JCT's percentages and applies them multiplicatively once per year at `code/model/add_offset.py:18`. It replaced a round **0.25** cited only secondhand. *(As cited before PR #164:)* The longstanding CBO/JCT/OTA convention: duty paid is income not paid to labor and capital, so the income and payroll bases shrink. FF861 p. 4 nn. 3 and 11 cite JCT **JCX-59-11** and **JCX-9-24**; Tax Foundation's own calculator gives 26.2% over this window, and the round 25% is used rather than 26.2% precisely because 26.2% is an output fitted to one of the benchmarks |
-| Retaliation intensity | **0.30** | Module default |
-| Federal receipts per dollar of lost export income | **0.25** | `constants.MARGINAL_REVENUE_RATE`, the app's own convention |
+1. **Price.** `p = (1 + old + 0.95 × a) / (1 + old)`. Foreign sellers absorb 5% of an added
+   duty.
+2. **Between countries.** Buyers of a good move toward the countries whose price rose
+   least, with the elasticity σ of the good's industry.
+3. **Between goods.** The same step between the goods of one industry, with σ/1.5.
+4. **Between imports and American goods.** An industry's imports fall as they get dearer,
+   with σ/2.
+5. **The response builds up.** σ is multiplied by a path that starts at about a third and
+   reaches one after ten years.
+6. **Growth.** Without the change, imports grow as CBO projected in January 2025, before the
+   new tariffs, for six kinds of goods.
+7. **Duty.** `a × (imports left)`, less `old × (imports lost)`: the older duty is no longer paid
+   on goods that no longer come.
+8. **Other taxes.** The Joint Committee's yearly share for lower income and payroll taxes comes
+   off.
+9. **Fiscal years.** A fiscal year is 70.24% of its own calendar year and 29.76% of the one
+   before.
 
-*(Before PR #164:)* `jct.gov` and `cbo.gov` both return HTTP 403 to this
-environment, so the offset convention was cited **secondhand** through Tax
-Foundation FF861 — already this repository's transcribed benchmark source for the
-universal-tariff row — which states the convention and names both JCT documents
-for it. **Since PR #164 the primary is in hand**: CBO publishes JCT's own
-percentages inside its conventional tariff-analysis model, so the parameter is a
-published *path* rather than a round number. FF861's own **26.2%** was recorded as
-an `external_check` and deliberately **not** adopted, because it is Tax
-Foundation's model output for this window and adopting it would move a parameter
-toward a benchmark; JCT's path is neither.
+| Input | Value | Source |
+|---|---|---|
+| Imports and duties by good and country | 2024; 11,289 goods, 221 countries | CBO's tariff model (Census data), without returned American goods and military goods, as CBO has it |
+| Duty absorbed abroad | 5% | CBO's tariff model |
+| Elasticity between countries, by industry | 1.74 to 13.32 over 108 industries; 5.36 on average | CBO's tariff model |
+| Between goods; between imports and American goods | σ/1.5; σ/2 | CBO's tariff model |
+| Size of the response | 0.40 in 2026 and 1 from 2034 for the tariffs in force; 0.36 in its first year and 1 in its tenth for a new tariff | CBO's tariff model, after [Boehm, Levchenko and Pandalai-Nayar (2023)](https://www.aeaweb.org/articles?id=10.1257/aer.20210225) |
+| Income-and-payroll offset | 24.7% in 2026, 24.1% in 2035 | Joint Committee on Taxation, published in CBO's tariff model |
+| Lists of goods and exemptions | through December 7, 2026 | the Yale Budget Lab's [tariff-rate-tracker](https://github.com/Budget-Lab-Yale/tariff-rate-tracker), commit `77c52c33` |
 
-**Why a year path can be read exactly through a year-blind call.**
-The scoring engine calls `estimate_behavioral_offset(revenue[idx])` with no
-year, and `TariffPolicy` is in no growth handler and has no `soi_base_tax_year`,
-so **the tariff gross is flat across the window** — and for a flat gross the
-window mean is not an approximation but an identity,
-`Σ_t g·(1−o_t) = n·g·(1−ō)`. The module therefore carries the whole path and reads
-the mean over its own `[start_year, start_year + duration_years)`. A test asserts
-the identity rather than the docstring claiming it. It would become an
-approximation for a **phased** tariff, which is a carry-over rather than a
-silence, as is CBO's own calendar-to-fiscal conversion
-(`FY_y = CY_{y−1}·0.2976 + CY_y·0.7024`), which this module has no concept of.
+`scripts/build_tariff_tables.py` builds the tables from the two repositories at those commits,
+with a SHA-256 for every file. No input is set to reach a published score.
 
-**Sign convention.** `estimate_behavioral_offset` carries the static effect's
-sign, per this document's own rule for a behavioral offset. It used to return an
-unsigned positive number, which the scorer added to `−static_revenue`: right for
-a tariff increase and exactly wrong for a tariff **cut**, where a 5pp cut on a
-$1,000B base scored $711B of deficit against a gross revenue loss of $553B. The
-same cut now scores $394B — eroded, as it should be.
+**What CBO's code does not settle for today's tariffs**, and what this method does:
 
-### The retaliation export base
+- Today's metals tariffs took the place of the 2018 ones, so only what was added counts.
+- The July 2026 tariffs replaced tariffs of about the same size, so buyers' response to them
+  runs from 2025. A new tariff starts its path in the January it begins.
+- What enters free under the agreement with Canada and Mexico is what importers claimed in
+  March to August 2026. Cars from the two countries pay on the part not made in the United
+  States, 50% and 65% of their value.
+- For codes exempt only as aircraft parts or as drugs, 90% and 50% of the imports are taken to
+  qualify. Yale's tracker assumes the same shares.
+- The July 2026 tariffs leave out goods that pay a Section 232 tariff. They are assumed to stay
+  off those goods once that tariff ends. If they did not, ending the metals tariffs would cost
+  $377.7B instead of $506.0B, and ending the car, truck and parts tariffs $197.7B instead of
+  $340.3B.
 
-`estimate_retaliation_cost` used to multiply `retaliation_rate × rate ×
-$2,100B` — *total* US exports — for every policy, which implied retaliation
-losses larger than the whole tariff base for a $50B steel tariff. `TariffPolicy`
-now carries `retaliation_export_base_billions`: US goods exports **to the
-targeted country** where the policy names one, and total goods exports scaled by
-the affected import share otherwise.
+### The ten scores and what they are made of
 
-### Non-Linear Import Response
+Fiscal years 2026 to 2035, $ billions of tariff revenue. "Owed" is the duty on the imports there
+would be if nobody changed what they buy.
 
-Above a 30% tariff rate, substitution accelerates (elasticity doubles). A floor
-ensures imports never fall below 20% of baseline. Note that with the elasticity
-roughly doubled the `min_volume_factor = 0.20` floor now binds above about 55pp
-where it previously bound only above 95pp; it is an unsourced constant doing more
-work than it used to.
+| Proposal | Owed | Lost as buyers switch | Lost in other taxes | Net |
+|---|--:|--:|--:|--:|
+| `tariffs-end-added-since-2025` | -3,166.0 | -1,125.0 | -498.1 | -1,542.8 |
+| `tariffs-end-60-economies` | -1,074.2 | -230.4 | -205.9 | -638.0 |
+| `tariffs-end-metals` | -1,155.5 | -486.1 | -163.4 | -506.0 |
+| `tariffs-end-vehicles` | -726.4 | -276.2 | -109.9 | -340.3 |
+| `tariff-all-imports-2pt` | 674.6 | 87.2 | 143.3 | 444.1 |
+| `tariff-universal-10pct` (archived) | 3,773.7 | 623.3 | 768.4 | 2,382.0 |
+| `tariff-china-60pct` (archived) | 2,489.7 | 1,593.5 | 219.2 | 677.0 |
+| `tariff-auto-25pct` (archived) | 1,037.1 | 485.4 | 134.8 | 416.9 |
+| `tariff-steel-aluminum-25pct` (archived) | 278.5 | 86.2 | 47.0 | 145.4 |
+| `tariff-reciprocal` (archived) | 5,187.4 | 2,026.9 | 771.6 | 2,388.9 |
 
-### Consumer Price Pass-Through (display, not score)
+The headline is this net, the **conventional** score. The view with economic feedback adds the
+effect of the net receipts on demand and the interest on the debt, as for every other tax.
+**No score includes retaliation by other countries.**
 
-How much of a tariff reaches store prices is a different question from the border
-pass-through above, and no score depends on it. The household cost that the API and the
-older app show uses 60%:
+### Checks
 
-```
-Household_Cost = Tariff_Rate × Import_Base × pass_through_rate / us_households
-```
+- With CBO's inputs for November 2025 the method gives CBO's own revenue back in every year,
+  $2,380.6B in all (`scripts/check_tariff_method.py`). That shows the formulas are CBO's. It says
+  nothing about whether they are right.
+- At today's rates it puts customs duties at $24.5B a month in 2026. The Treasury collected $25.6B
+  in November.
+- Ten scores are set beside a published one, on that document's years ([`VALIDATION.md`](VALIDATION.md)).
+  Most come out above it. Tax Foundation loses more of the imports early. It also takes 29% off
+  its duties, for other taxes and for how tariffs act on each other, where the Joint Committee's
+  share for other taxes is 24%. For the metals tariffs, where rates are highest, that leaves this
+  method 67% above it. Its total for all the tariffs counts some that this method leaves out. On
+  the ones both count, the gap would be about 19%, where the totals are 8.7% apart.
 
-The result is one average per household. It is not split by income.
+### What households pay (shown, not scored)
 
-The 60% is this calculator's own assumption. The paper once cited for it gives no such
-share: Cavallo, Gopinath, Neiman and Tang (2021) find that ten points of tariff raised
+The API, the classroom exercise and the older app show an average cost per household: 60% of the
+duties owed, divided by 130 million households. It is not split by income.
+
+The 60% is this calculator's own assumption (`trade.CONSUMER_SHARE`). The paper once cited for it
+gives no such share: Cavallo, Gopinath, Neiman and Tang (2021) find that ten points of tariff raised
 prices at two large retailers by about 0.4% within a year
 ([working paper](https://www.nber.org/papers/w26396.pdf), Table 4). A later paper puts the
 share for the 2025 tariffs at 20% after about six months ([Cavallo, Llamas and Vazquez
@@ -2210,105 +2225,13 @@ more. In its [February 2026 Outlook](https://www.cbo.gov/publication/62105) (Box
 p. 30), importers pass on 70% of the rise in import prices in the near term, and consumer
 prices rise by 95% of the tariffs' cost once domestic competitors raise theirs too.
 
-### Country-Specific Modeling
+The cost of retaliation beside it is another assumption: other countries answer with tariffs on
+American exports that are 30% as large (`trade.RETALIATION`).
 
-Every level below is a **2024 Census measurement**
-(`fiscal_model/data_files/trade/tariff_scoring_inputs.csv`, USA Trade Online /
-Census API, retrieved 2026-09-02): general imports at customs value
-(`GEN_VAL_YR`), effective duty rates as calculated duty over imports for
-consumption (`CAL_DUT_YR / CON_VAL_YR`, which includes the Section 232 and 301
-duties actually collected), exports as `ALL_VAL_YR`.
+### What is left open
 
-| Quantity | Value | Constant it replaced |
-|---|---:|---|
-| US goods imports, 2024 | **$3,263.9B** | 3,200.0 |
-| US goods exports, 2024 | **$2,063.0B** | 2,100.0 |
-| Average duty collected, all imports | **2.36%** | 0.03 |
-| Imports from China | **$440.3B** | 430.0 |
-| Duty collected on China imports | **10.93%** | 0.20 |
-| US goods exports to China | **$143.3B** | *(new)* |
-| ⇒ universal-tariff coverage, 1 − the Canada and Mexico share | **0.7197** | `universal_coverage_rate` 0.70 (**was fitted**). Leaving the two countries out is this module's choice: CBO (publication 61112) and Tax Foundation (FF861) leave no country out |
-| HS-87 vehicles and parts imports | **$384.9B** | 380.0 |
-| HS-87 imports from Canada + Mexico, share | **48.42%** | `auto_usmca_exempt_share` 0.65 |
-| **Section 232 steel base, primary list, ex auto parts (1,167 HS-10 lines)** | **$96.75B** at 4.64% | *(lane R8)* |
-| **Section 232 steel base, derivative annex, content-weighted `0.75·108.755 + 0.25·164.141`** | **$122.60B** at 3.87% | *(lane R8)* |
-| **⇒ Section 232 steel total** | **$219.35B** | HS-72+76 "floor" $58.9B / +HS-73 "ceiling" $107.6B (**both wrong**) |
-| **Section 232 autos, less the USMCA US-content carve-out** | **$214.28B** at 1.37% | *(lane R8)* |
-| **Section 232 auto parts** | **$340.67B** at 2.18% | *(lane R8)* |
-| **⇒ Section 232 auto total** | **$554.95B** at 1.84% | HS-87 × (1 − 48.42%) = $198.5B |
-| *(superseded)* HS-72 + HS-76 imports | *$58.9B* | 50.0 |
-| *(superseded)* Duty collected on HS-72 + HS-76 | *3.06%* | *(the Section 232 netting)* |
-| *(superseded)* HS-73 derivative articles (lane H8) | *$49.5B* | *(lane H8's declared ceiling)* |
-| *(superseded)* Duty collected on HS-73 | *5.63%* | *(its own rate, not blended)* |
-| — | — | `china_effective_coverage` 0.50 **deleted** |
-| — | — | `reciprocal_coverage_rate` 0.50 **deleted** (lane H8) |
-
-**No constant in `TRADE_BASELINE` is fitted to a benchmark, and since lane H8
-none of them is a shape assumption either.** `china_effective_coverage` was
-replaced by the incremental-rate identity a 60% China tariff actually implies —
-60pp *minus the duty already collected*, applied to the whole base, not 40pp
-applied to half of it — and `create_trump_china_60`'s per-case
-`import_elasticity=-0.7` override was deleted with it. `reciprocal_coverage_rate
-= 0.50` — "a flat 20pp on half of goods imports", which nobody proposed — is now
-a partner-by-partner schedule built from Executive Order 14257's own formula
-(bilateral goods deficit over goods imports from that partner, halved, floored
-at 10%) applied to Census 2024, with the Annex II sectors removed partner by
-partner and the USMCA partners out. It reproduces all sixteen published Annex I
-rates within 0.80pp, and those rates ride in the same CSV marked
-`external_check` where the loader refuses to read them
-(`fiscal_model/data_files/trade/reciprocal_schedule.csv`,
-`scripts/build_reciprocal_schedule.py`).
-
-### The three columns a tariff has
-
-Published tariff estimates print three figures for one policy, and since lane
-H8 so does this module. Tax Foundation FF861 on a 10% universal tariff:
-**$2,171.1B conventional, $1,721.0B dynamic, $1,443.0B dynamic with
-retaliation**.
-
-* **Conventional — the scored number.** Gross customs duty at the tax-inclusive
-  rate after the import-demand response, less duty avoidance and the
-  income-and-payroll offset, and nothing else. That is `0.95 × (1 − 0.2442) =
-  **0.718** of gross` for every tariff in either direction, against the 0.738
-  FF861's own Table 2, Table 3 and p. 4 imply. **Retaliation used to be
-  subtracted here and no longer is**: a conventional estimate does not net
-  foreign retaliation, and every published figure this module is checked
-  against is a conventional one, so netting it made the model a different
-  object from its own benchmark.
-* **GDP feedback — reported, not scored.** The tariff's own price and volume
-  effect, `border_pass_through × Δτ × base × V`, run through
-  `FRBUSAdapterLite`. That impulse is *larger* than the receipts collected —
-  $211.5B/yr against $138.0B/yr for the universal preset — because households
-  pay `Δτ` on every dollar that still arrives while the Treasury collects
-  `Δτ/(1+Δτ)`, and the goods that stop arriving cost surplus and raise no duty.
-  For the universal preset it takes **$178.1B** of revenue over ten years, 12.9% of
-  the conventional score. FF861's own drag is 20.7%.
-  No macro constant lives in `trade.py`; the multiplier, decay, crowding-out and
-  monetary-offset terms are all the adapter's.
-* **Retaliation — reported, not scored.** Unchanged in construction: an
-  export-value loss converted at the app's marginal revenue rate, **$111.4B**
-  over ten years for the 10% universal tariff against FF861's **$278B**. An
-  export-value loss is not an income loss, and the channel carries no multiplier
-  and no supply-chain effect.
-
-`get_trade_summary()` returns all three, and the Decision 6 caption under a
-tariff headline names them.
-
-**A denominator warning.** `net_to_gross_ratio` divides by gross duty *after* the
-import-demand response. Divided by the duty on the imports of 2024, before any
-response, the universal preset reads **0.646 conventional and 0.511 dynamic with
-retaliation**. Published net-to-gross shares use either denominator, so check
-which one before comparing. Until December 2026 Ask's tariff note quoted a
-"40-50% of gross" rule with no source for it; the note now gives CBO's, Tax
-Foundation's and Yale's own figures instead.
-
-**What is left open**: scoring these five proposals against the tariffs in force
-now, which needs its own pre-registered lane; imports, which are held at their
-2024 level in every year where Tax Foundation grows them with CBO's import
-projection; the Annex II exemption list below HS-4; the retaliation channel's
-reduced form; and the dynamic view every surface reports, which reads the change
-in receipts and leaves out the larger price impulse above. (Lane R8 closed the
-Section 232 derivative annex at HS-10 and the steel-content share.)
+A "Who pays" table for tariffs, the tariffs in the list above that could not be priced, and a view
+of the economy in which a tariff changes what the country produces.
 
 ---
 
@@ -3301,11 +3224,14 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**50 policies, mean absolute error 28.7%, median 26.8%; 15 of 50 within 15%, 24 of
-50 within 25%** (2026-12-26; with the two withdrawn targets held in at the error they
-carried, 52 at 42.8%). Two of the 50 rows have a figure no document prints, and the other 48
-read 28.9%. It read 29.9% until the four SALT rows were worked out from who would itemize.
-It had read 48 at 29.4% until earlier that day, when the drug method was compared with two
+**55 policies, mean absolute error 25.3%, median 20.6%; 21 of 55 within 15%, 31 of
+55 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 57 at 38.4%). Two of the 55 rows have a figure no document prints, and the other 53
+read 25.4%. It read 28.7% over 50 until the tariffs were scored with CBO's method. On the same
+50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
+2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
+read 29.9% over 50 until December 26, when the four SALT rows were worked out from who would
+itemize, and 29.4% over 48 until earlier that day, when the drug method was compared with two
 CBO estimates for the first time: 3.7% under for the 2022 law's negotiation program and
 80.1% under for an insulin cap in private insurance. On December 24 it had fallen from 51 at
 33.6%, and three things made most of the difference:
@@ -3321,7 +3247,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 63 at 27.9%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 68 at 25.2%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -3552,10 +3478,10 @@ is one model change and one provenance fix pulling against each other, and Wave
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.2%** | 4.6% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 50 | **28.7%** | 26.8% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 55 | **25.3%** | 20.6% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **28.6%** | 17.1% |
 
-*The table is as of 2026-12-26. The rest of this section describes the tiers as they
+*The table is as of 2026-12-27. The rest of this section describes the tiers as they
 stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
 constant-population readings belong next to them: **Tier 2a is 23 at 7.7%, 21/23
 within 15%** with the sweep's two reclassified rows held in place (28 at 8.0% with

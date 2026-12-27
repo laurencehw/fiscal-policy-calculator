@@ -2,6 +2,66 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-27",
+      "category": "score",
+      "kind": "preset",
+      "id": "tariff-auto-25pct",
+      "title": "🏭 25% Auto Tariff (-$405B)",
+      "old": -576.6,
+      "new": -416.9,
+      "old_dynamic": -650.3,
+      "new_dynamic": -472.7,
+      "href": "/explore/tariff-auto-25pct"
+    },
+    {
+      "date": "2026-12-27",
+      "category": "score",
+      "kind": "preset",
+      "id": "tariff-china-60pct",
+      "title": "🏭 Trump 60% China Tariff (-$650B)",
+      "old": -333.8,
+      "new": -677.0,
+      "old_dynamic": -376.1,
+      "new_dynamic": -772.7,
+      "href": "/explore/tariff-china-60pct"
+    },
+    {
+      "date": "2026-12-27",
+      "category": "score",
+      "kind": "preset",
+      "id": "tariff-reciprocal",
+      "title": "🏭 Reciprocal Tariffs (-$1.5T)",
+      "old": -1655.3,
+      "new": -2388.9,
+      "old_dynamic": -1876.2,
+      "new_dynamic": -2728.4,
+      "href": "/explore/tariff-reciprocal"
+    },
+    {
+      "date": "2026-12-27",
+      "category": "score",
+      "kind": "preset",
+      "id": "tariff-steel-aluminum-25pct",
+      "title": "🏭 25% Steel/Aluminum Tariff",
+      "old": -214.9,
+      "new": -145.4,
+      "old_dynamic": -242.1,
+      "new_dynamic": -164.2,
+      "href": "/explore/tariff-steel-aluminum-25pct"
+    },
+    {
+      "date": "2026-12-27",
+      "category": "score",
+      "kind": "preset",
+      "id": "tariff-universal-10pct",
+      "title": "🏭 Trump Universal 10% Tariff (-$2.17T)",
+      "old": -1381.0,
+      "new": -2382.0,
+      "old_dynamic": -1563.3,
+      "new_dynamic": -2707.8,
+      "href": "/explore/tariff-universal-10pct"
+    },
+    {
       "date": "2026-12-26",
       "category": "data",
       "kind": "cbo_listed",

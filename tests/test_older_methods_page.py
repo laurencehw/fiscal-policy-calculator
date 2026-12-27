@@ -22,7 +22,11 @@ from fiscal_model.models import FRBUSAdapterLite, SimpleMultiplierAdapter
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.tax_expenditures_core import salt_cap_schedule
-from fiscal_model.trade import create_steel_tariff_25, create_trump_universal_10
+from fiscal_model.trade import (
+    CONSUMER_SHARE,
+    create_steel_tariff_25,
+    create_trump_universal_10,
+)
 from fiscal_model.ui.tabs import (
     distribution_analysis,
     dynamic_scoring,
@@ -268,9 +272,11 @@ def test_the_tariff_panel_gives_no_split_it_did_not_compute() -> None:
     for policy in (create_trump_universal_10(), create_steel_tariff_25()):
         page = _Page()
         distribution_analysis._render_tariff_consumer_impact(page, policy)
-        (share,) = _figures(page.text, r"assumes that (\d+)% of a tariff reaches consumer prices")
-        assert share == 100 * policy.pass_through_rate
-        assert "own assumption" in page.text
+        (share,) = _figures(
+            page.text, r"assumes that (\d+)% of the duties reaches consumer prices"
+        )
+        assert share == pytest.approx(100 * CONSUMER_SHARE)
+        assert "this app's own assumptions" in page.text
         assert "Quintile" not in page.text
         texts.append(page.text)
     assert texts[0] != texts[1]

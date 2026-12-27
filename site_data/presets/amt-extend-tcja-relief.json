@@ -133,6 +133,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator comes out more than a third below the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator comes out more than a third below the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",

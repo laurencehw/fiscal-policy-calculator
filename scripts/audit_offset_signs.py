@@ -83,7 +83,7 @@ from fiscal_model.tax_expenditures_core import (
 )
 from fiscal_model.tax_expenditures_factory import create_cap_charitable_deduction
 from fiscal_model.tcja import create_tcja_extension
-from fiscal_model.trade import TariffPolicy
+from fiscal_model.trade import create_all_imports_2_points, create_end_tariffs_since_2025
 
 PROBE = 100.0
 
@@ -489,21 +489,9 @@ def build_cases() -> list[Case]:
         Case(
             "TariffPolicy",
             "trade.py",
-            lambda: TariffPolicy(
-                name="Tariff +10pp",
-                description="synthetic increase",
-                policy_type=PolicyType.EXCISE_TAX,
-                tariff_rate_change=0.10,
-                import_base_billions=1000.0,
-            ),
-            lambda: TariffPolicy(
-                name="Tariff -10pp",
-                description="synthetic cut",
-                policy_type=PolicyType.EXCISE_TAX,
-                tariff_rate_change=-0.10,
-                import_base_billions=1000.0,
-            ),
-            note="signed by Wave 3 L8",
+            create_all_imports_2_points,
+            create_end_tariffs_since_2025,
+            note="the response has the sign of the duties, for a new tariff and an ended one",
         ),
     ]
 

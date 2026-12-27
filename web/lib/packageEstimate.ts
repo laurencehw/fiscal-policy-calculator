@@ -48,10 +48,12 @@ export type PackageEstimate = {
   window: string;
   baseline: string;
   /**
-   * The rows in the calculator's total whose scores are changes from something older
-   * than the CBO baseline (the tariffs), with what that is; null when there are none.
+   * The rows in the calculator's total whose scores start from something other than the
+   * CBO baseline (the tariffs), with what that is; null when there are none. It is
+   * `current` when that is today's law, the tariffs in force, and false in a package
+   * cited before 27 December 2026, whose tariffs were measured against 2024's.
    */
-  scoredAgainst: { phrase: string; labels: string[]; all: boolean } | null;
+  scoredAgainst: { phrase: string; labels: string[]; all: boolean; current: boolean } | null;
   legalStatus: "current law";
   /** The ids as ticked, which the link and citation reopen. */
   selected: string[];
@@ -138,28 +140,33 @@ export function oldConventionDiffers(counted: string[], calculator: Record<strin
   return counted.length > 0 && oldBasis !== basis;
 }
 
-/** The tariffs among the scored rows, and what their scores are changes from (LawStatus.scored_against). */
-function olderStartingPoint(scored: BuildRow[]): PackageEstimate["scoredAgainst"] {
+/** The tariffs among the scored rows, and what their scores start from (LawStatus.starts_from, or scored_against). */
+function tariffStartingPoint(scored: BuildRow[]): PackageEstimate["scoredAgainst"] {
   const older = scored.filter((r) => r.status?.scored_against);
-  if (!older.length) return null;
+  const tariffs = older.length ? older : scored.filter((r) => r.status?.starts_from);
+  if (!tariffs.length) return null;
+  const { scored_against, starts_from } = tariffs[0].status!;
   return {
-    phrase: older[0].status!.scored_against!,
-    labels: older.map((r) => shortLabel(r.label)),
-    all: older.length === scored.length,
+    phrase: (scored_against || starts_from)!,
+    labels: tariffs.map((r) => shortLabel(r.label)),
+    all: tariffs.length === scored.length,
+    current: !scored_against,
   };
 }
 
 /** "CBO February 2026 baseline", with the tariffs' own starting point added or in its place. */
-function calculatorBaseline(baseline: string, older: PackageEstimate["scoredAgainst"]): string {
-  if (!older) return baseline;
-  if (older.all) return older.phrase.replace(/^the /, "");
-  return baseline ? `${baseline} and, for ${listOf(older.labels)}, ${older.phrase}` : "";
+function calculatorBaseline(baseline: string, tariffs: PackageEstimate["scoredAgainst"]): string {
+  if (!tariffs) return baseline;
+  if (tariffs.current) return baseline ? `${baseline}, with ${tariffs.phrase}` : "";
+  if (tariffs.all) return tariffs.phrase.replace(/^the /, "");
+  return baseline ? `${baseline} and, for ${listOf(tariffs.labels)}, ${tariffs.phrase}` : "";
 }
 
 /** The calculator total's tag and citation, naming everything the total is measured against. */
 export function onPackageBaseline(identity: EstimateIdentity, e: Pick<PackageEstimate, "scoredAgainst">): EstimateIdentity {
   const older = e.scoredAgainst;
   if (!older) return identity;
+  if (older.current) return identity.baseline ? { ...identity, baseline: `${identity.baseline}, with ${older.phrase}` } : identity;
   return { ...identity, baseline: older.all || !identity.baseline ? `against ${older.phrase}` : `${identity.baseline}, and ${older.phrase}` };
 }
 
@@ -199,7 +206,7 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
   const calcValue = calc ? calc.value : scoredRows.reduce((s, r) => s + calculator[r.build_id], 0);
   const listValue = list.reduce((s, r) => s + r.score, 0);
   const lawSubtotal = law.unscored.length > 0;
-  const older = olderStartingPoint(scoredRows);
+  const tariffs = tariffStartingPoint(scoredRows);
   const calcWindow = inp.budgetWindow;
   const listWindow = "each source's own window";
 
@@ -261,8 +268,8 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
     unit: "billions of dollars",
     producer: basis === "calculator" ? "This calculator" : listProducer(list),
     window: basis === "calculator" ? calcWindow : listWindow,
-    baseline: basis === "calculator" ? calculatorBaseline(inp.baseline, older) : "each source's own baseline",
-    scoredAgainst: older,
+    baseline: basis === "calculator" ? calculatorBaseline(inp.baseline, tariffs) : "each source's own baseline",
+    scoredAgainst: tariffs,
     legalStatus: "current law",
     selected: inp.selected,
     counted,
@@ -319,8 +326,9 @@ export function basisName(e: Pick<PackageEstimate, "basis" | "producer" | "windo
 export function estimateNotes(e: PackageEstimate): string[] {
   const notes: string[] = [];
   if (e.basis === "calculator") {
+    const joint = e.interactions.length;
     notes.push(
-      `My own conventional scores on one window${e.scoredAgainst ? "" : " and one baseline"}${e.interactions.length ? `, with the measured ${e.interactions.length > 1 ? "overlaps" : "overlap"} applied` : ""}, added as standalone estimates otherwise.`,
+      `My own conventional scores on one window${e.scoredAgainst && !e.scoredAgainst.current ? "" : " and one baseline"}${joint ? `, with the measured ${joint > 1 ? "overlaps" : "overlap"} applied` : ""}, added as standalone estimates${joint ? " otherwise" : ""}.`,
     );
   } else {
     notes.push("Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.");

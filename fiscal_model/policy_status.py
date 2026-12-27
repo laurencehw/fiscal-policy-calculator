@@ -27,13 +27,18 @@ Statuses:
                       or an option that an agency or a think tank analyzed.
                       The note names the closest real proposal when I found one.
 
-The five tariff presets carry one more field, ``scored_against``. The site's
-other scores are changes from CBO's February 2026 baseline. A tariff score is a
-change from the duties collected in 2024, and that baseline already counts
-the tariffs imposed since then, so a tariff score is not new revenue on top of
-today's tariffs. Surfaces print ``scored_against`` in place of the baseline's
-name. The IRS funding preset carries it too, because its score starts from the
+The five archived tariff presets carry one more field, ``scored_against``. The
+site's other scores are changes from CBO's February 2026 baseline. A tariff score
+is a change from the duties collected in 2024 on those five pages, and that
+baseline already counts the tariffs imposed since then, so the score is not new
+revenue on top of today's tariffs. Surfaces print ``scored_against`` in place of the
+baseline's name. The IRS funding preset carries it too, because its score starts from the
 law before the 2022 act that provided the money.
+
+The five live tariff presets start from the tariffs in force, which are not the ones
+that baseline counts. Their field ``starts_from`` names them. Their scores are changes
+from today's law all the same, so surfaces print it beside the baseline's name, and the
+scores count in a package like any other.
 
 What the tariff notes say was read on 23 December 2026 in:
 
@@ -91,6 +96,14 @@ options were read again. What they say was checked in:
 - Treasury on the budget for fiscal 2017 (9 February 2016), and CRS IN12686 on the
   limit on itemized deductions from 2026.
 
+On 27 December 2026 the tariff entries were read again, and five were added for the
+tariffs in force. Checked in: CRS R49481 (8 October 2026) for the legal basis and the
+dates, the proclamation of June 2026 on metals, Proclamation 11000 on furniture and
+cabinets, EY on the Section 301 notice of July 2026, and the texts of S. 5390 (14
+September 2026) and H.R. 1903 (6 March 2025). I found no bill that ends only the
+tariffs of one of these pages. The sources are listed in
+``planning/lanes/REVIEW_tariffs_in_force.md`` section 2.
+
 On 26 December 2026 the four drug-price entries were read again, because their pages
 moved onto today's law. They are worded to stay true after the bills they name lapse.
 Checked in: the texts of S. 1836 and of S. 4189 as reported; AJMC and Medical Daily on
@@ -109,7 +122,7 @@ from fiscal_model.edition import LIVE_EDITION, edition_label, live_first_year
 STATUS_AS_OF = "2026-11-17"
 
 #: When the tariff entries were last checked against the sources above.
-TARIFF_STATUS_AS_OF = "2026-12-23"
+TARIFF_STATUS_AS_OF = "2026-12-27"
 
 #: When the child credit, estate tax, AMT, foreign-income, corporate-rate, IRS
 #: funding, clean-energy extension, childless earned income credit, employer
@@ -127,11 +140,16 @@ COMPLETE_LIST_STATUS_AS_OF = "2026-12-25"
 #: When the four drug-price entries were last checked.
 DRUG_STATUS_AS_OF = "2026-12-26"
 
-#: What the five tariff scores are changes from, as a phrase that completes
-#: "measured against ...".
+#: What the five archived tariff scores are changes from, as a phrase that completes
+#: "measured against ...". The live tariff pages start from the tariffs in force.
 TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
 
-#: The same for the IRS funding score, which the July 2025 law did not change.
+#: What the five live tariff scores start from, as a phrase that completes "with ...".
+#: The month is the one of ``data_files/trade/tariffs_in_force.csv``.
+TARIFFS_IN_FORCE = "the tariffs in force in December 2026"
+
+#: The same as TARIFF_LEVEL_SCORED_AGAINST for the IRS funding score, which the July 2025
+#: law did not change.
 LAW_BEFORE_2022_ACT = "the law before the 2022 Inflation Reduction Act"
 
 _OBBBA_NOTE = (
@@ -167,6 +185,13 @@ _MADE_FOR_THE_CALCULATOR = "This design was made for the calculator."
 #: ends, so the years tell the reader whether it is still alive.
 _THE_119TH = "of the 119th Congress (2025–2026)"
 
+#: The bill closest to the two pages that end tariffs under Section 232.
+_SECTION_232_BILL = (
+    f"{_MADE_FOR_THE_CALCULATOR} The closest bill {_THE_119TH}, the Congressional Trade "
+    "Authority Act (H.R. 1903), would end every Section 232 tariff of the nine years "
+    "before it that Congress does not approve"
+)
+
 
 @dataclass(frozen=True)
 class PolicyStatus:
@@ -182,8 +207,13 @@ class PolicyStatus:
     #: What the score is a change from, when that is not the CBO baseline the
     #: site names: a phrase that completes "measured against ...". Empty for a
     #: score on the site's own baseline. A ``pre_2025_law`` entry fills it only
-    #: when its score starts from a law older than the one before July 2025.
+    #: when its score starts from something other than the law before July 2025:
+    #: an older law, or the tariffs of 2024.
     scored_against: str = ""
+    #: What today's law is for this score, where the CBO baseline the site names
+    #: still counts something older: a phrase that completes "with ...". Only the
+    #: live tariff pages have one.
+    starts_from: str = ""
     #: When this entry was last checked, if later than ``STATUS_AS_OF``.
     as_of: str = ""
 
@@ -213,10 +243,16 @@ class PolicyStatus:
 
 
 def _tariff(status: str, note: str) -> PolicyStatus:
-    """A tariff entry: dated on its own and measured against 2024's tariffs."""
+    """A tariff scored against the tariffs in force, dated on its own."""
+    return PolicyStatus(status, note, starts_from=TARIFFS_IN_FORCE, as_of=TARIFF_STATUS_AS_OF)
+
+
+def _archived_tariff(status: str, note: str) -> PolicyStatus:
+    """A tariff from 2024 or 2025, measured against 2024's tariffs."""
     return PolicyStatus(
         status,
         note,
+        pre_2025_law=True,
         scored_against=TARIFF_LEVEL_SCORED_AGAINST,
         as_of=TARIFF_STATUS_AS_OF,
     )
@@ -427,8 +463,45 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     "💰 Raise the Full Retirement Age to 68": _complete_list(
         "proposed", _SS_ACTUARIES_OPTION_NOTE
     ),
-    # ── Tariffs: changed by executive order and by the Supreme Court ─────
-    "🏭 Trump Universal 10% Tariff (-$2.17T)": _tariff(
+    # ── Tariffs: the ones in force, and one CBO option on top of them ────
+    "🏭 End the Tariffs Added Since January 2025 ($1.43T)": _tariff(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} The tariffs were in force on December 27, 2026, and the score "
+        "counts the increases already set for January 2027 and January 2028. They rest on "
+        "Sections 232, 301 and 338 of three trade laws. The Supreme Court's ruling of "
+        "February 2026 was about the emergency-powers law, so it did not touch them.",
+    ),
+    "🏭 End the July 2026 Tariffs on 60 Economies ($572B)": _tariff(
+        "proposed",
+        f"A bill {_THE_119TH}, the End Trump's Tariff Tax Act (S. 5390), would end these "
+        "tariffs and the ones on Canada, and pay back what they collected. This score leaves "
+        "out Canada and the repayment. The tariffs have been in force since July 24, 2026, "
+        "under Section 301. They began the day a 10% tariff on most imports under Section 122 "
+        "expired. That one had replaced the emergency tariffs of 2025, which the Supreme "
+        "Court struck down in February 2026.",
+    ),
+    "🏭 End the Metals Tariffs Added Since 2025 ($311B)": _tariff(
+        "hypothetical",
+        f"{_SECTION_232_BILL}, the ones on metals from 2018 included. The "
+        "tariffs that this page ends began on March 12, 2025. Most "
+        "rates went to 50% in June 2025, and the list of goods was rewritten on April 6 and "
+        "June 8, 2026. Two groups of goods go up to 25% at the end of 2027, which the "
+        "score counts.",
+    ),
+    "🏭 End the Car, Truck and Parts Tariffs ($362B)": _tariff(
+        "hypothetical",
+        f"{_SECTION_232_BILL}, the ones on metals and wood included. The tariffs that this "
+        "page ends have been in force on cars since April 3, 2025, on car "
+        "parts since May 3, 2025, and on heavy trucks, buses and their parts since November "
+        "1, 2025.",
+    ),
+    "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)": _tariff(
+        "proposed",
+        "CBO analyzes this increase in its December 2026 volume of options for reducing "
+        "the deficit. The score adds it to the tariffs in force.",
+    ),
+    # ── Tariffs of 2024 and 2025: changed by later orders and by the Supreme Court
+    "🏭 Trump Universal 10% Tariff (-$2.17T)": _archived_tariff(
         "partially",
         "No 10% tariff on all imports is in force. The 2025 tariffs that rested "
         "on emergency powers, which included one, were struck down by the "
@@ -438,17 +511,17 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "economies, with exemptions. This score adds 10 points to the tariffs "
         "in place in 2024, so it is not revenue on top of today's tariffs.",
     ),
-    "🏭 Trump 60% China Tariff (-$650B)": _tariff(
+    "🏭 Trump 60% China Tariff (-$650B)": _archived_tariff(
         "partially",
         "No 60% tariff on all Chinese goods is in force. The 2025 tariffs on "
         "China that rested on emergency powers were struck down by the Supreme "
         "Court on February 20, 2026. Chinese goods still pay the Section 301 "
         "tariffs first imposed in 2018 (7.5% or 25% on broad groups of goods) "
         "and, since July 24, 2026, another 12.5%, with exemptions. This score "
-        "raises the rate to 60% from the 10.9% average duty collected in 2024, "
+        "raises the rate to 60% from the 11% average duty collected in 2024, "
         "so part of it overlaps with the tariffs in force now.",
     ),
-    "🏭 Reciprocal Tariffs (-$1.5T)": _tariff(
+    "🏭 Reciprocal Tariffs (-$1.5T)": _archived_tariff(
         "struck_down",
         "A changed version of the April 2025 schedule was in force until "
         "February 20, 2026, when the Supreme Court ruled that the "
@@ -458,7 +531,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "raise if it applied for all ten years, measured against the tariffs in "
         "place in 2024.",
     ),
-    "🏭 25% Auto Tariff (-$386B)": _tariff(
+    "🏭 25% Auto Tariff (-$405B)": _archived_tariff(
         "in_effect",
         "A 25% tariff on imported cars and light trucks has applied since April "
         "3, 2025, and on parts since May 3, 2025, with lower rates for the "
@@ -468,7 +541,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "the tariffs in place in 2024, so much of this revenue is already being "
         f"collected and is already in CBO's {edition_label(LIVE_EDITION)} baseline.",
     ),
-    "🏭 25% Steel/Aluminum Tariff": _tariff(
+    "🏭 25% Steel/Aluminum Tariff": _archived_tariff(
         "in_effect",
         "A 25% rate with no country exemptions applied to steel and aluminum "
         "from March 12, 2025, and most products went to 50% in June 2025. The "
@@ -476,8 +549,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "and aluminum articles and 25% or less on many products made from them. "
         "These tariffs rest on Section 232, so the Supreme Court's February "
         "2026 ruling did not touch them. This score measures the first step, to "
-        "25% from the average duty of about 4% collected in 2024, so this "
-        "revenue is already being collected.",
+        "25% from what the same goods paid in 2024, so this revenue is already "
+        "being collected.",
     ),
     # ── IRA clean-energy credits: curtailed in part by the July 2025 law ─
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": PolicyStatus(
@@ -623,6 +696,7 @@ __all__ = [
     "LAW_BEFORE_2022_ACT",
     "POLICY_STATUS_MAP",
     "STATUS_AS_OF",
+    "TARIFFS_IN_FORCE",
     "TARIFF_LEVEL_SCORED_AGAINST",
     "TARIFF_STATUS_AS_OF",
     "TODAYS_LAW_STATUS_AS_OF",

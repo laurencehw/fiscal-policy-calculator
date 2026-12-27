@@ -298,15 +298,16 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
     the extension. The Social Security options read the actuaries' calendar
     paths, so a later window holds a later stretch of the phase-in. The IRS
     rows read what the agency spends and collects in each year. The drug rows
-    are scored for what they add to negotiated prices in each year. The two
-    foreign-income rows name their own window, FY2027-2036, because they read
+    are scored for what they add to negotiated prices in each year. The tariff
+    rows read each year's imports and how far buyers have switched by then. The
+    two foreign-income rows name their own window, FY2027-2036, because they read
     what the two deductions cost in each year.
     """
     from fiscal_model.scoring import FiscalPolicyScorer
 
     alt = FiscalPolicyScorer(start_year=2026, use_real_data=False)
     for category, results in sectoral_results.items():
-        if category in {"Deductions", "Social Security", "Enforcement", "Pharma"}:
+        if category in {"Deductions", "Social Security", "Enforcement", "Pharma", "Trade"}:
             continue
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:
@@ -761,6 +762,11 @@ def test_confirmed_line_items_agree_with_their_source(scorecard):
         )
 
 
+#: Rows that have had the printed figure as their target since they were added, although
+#: the document covers something else too. No older figure was moved for them.
+ADDED_ON_THE_PRINTED_FIGURE = {"tariffs_in_force"}
+
+
 def test_target_values_were_not_moved_to_match_a_transcription(scorecard):
     """A sourcing pass records disagreements; it does not resolve them by
     editing a calibrated target. Every calibrated target has a module constant
@@ -777,19 +783,23 @@ def test_target_values_were_not_moved_to_match_a_transcription(scorecard):
     scorecard claiming a disagreement it had already resolved.
 
     So a row may carry the printed figure as its target and still read
-    ``line_item_differs`` only when the ledger moved it there and its source
-    names a difference in scope, which moving the figure does not settle."""
+    ``line_item_differs`` only when the ledger moved it there, or it was added
+    with that figure, and its source names a difference in scope, which moving
+    the figure does not settle."""
     for entry in scorecard.entries:
         if entry.official_10yr_billions_line_item is None:
             continue
         if entry.official_10yr_billions != entry.official_10yr_billions_line_item:
             continue
         source = source_for(entry.policy_id)
-        assert entry.target_revision_id, (
-            f"{entry.policy_id}: the target equals the printed figure and no "
-            "ledger row moved it there"
-        )
-        assert entry.superseded_10yr_billions != entry.official_10yr_billions
+        if entry.policy_id in ADDED_ON_THE_PRINTED_FIGURE:
+            assert not entry.target_revision_id
+        else:
+            assert entry.target_revision_id, (
+                f"{entry.policy_id}: the target equals the printed figure and no "
+                "ledger row moved it there"
+            )
+            assert entry.superseded_10yr_billions != entry.official_10yr_billions
         assert not entry.calibrated_to_target
         assert source is not None and source.scope_differs.strip(), (
             f"{entry.policy_id}: the figures agree and no scope difference is "

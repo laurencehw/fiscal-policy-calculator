@@ -60,6 +60,7 @@ export default function BudgetPage() {
             own_row_range_billions: cred.own_row_range_billions,
             own_row_window: cred.own_row_window,
             own_row_scored_window: cred.own_row_scored_window,
+            own_row_scope_differs: cred.own_row_scope_differs,
             evidence_type: cred.evidence_type,
           }
         : null,

@@ -9,10 +9,12 @@ caveats of three *other* presets' targets.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 
 import pytest
 
+from fiscal_model import tariff_model, trade
 from fiscal_model.app_data import PRESET_POLICIES, PRESETS_BY_ID
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.policies import PolicyType, TaxPolicy
@@ -155,6 +157,60 @@ def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence)
     # The Tax Policy Center's figure for the credit, which its sentence names.
     text = sentence.format(total=total, above=100 * (total / 692.8 - 1))
     assert text in " ".join(PUBLIC_LIMITATIONS[preset_id])
+
+
+@pytest.mark.parametrize(
+    ("preset_id", "create"),
+    [
+        ("tariffs-end-metals", trade.create_end_metals_tariffs),
+        ("tariffs-end-vehicles", trade.create_end_vehicle_tariffs),
+    ],
+)
+def test_a_tariff_page_gives_its_cost_on_the_other_reading(preset_id, create):
+    """The July 2026 tariffs would reach the goods that the page frees from its own."""
+    policy = create()
+    policy.start_year = APP_DEFAULT_START_YEAR
+    policy.change = dataclasses.replace(policy.change, july_2026_follows=True)
+    cost = abs(policy.trade_summary()["net_revenue"])
+    sentence = f"the ten-year cost would be ${cost:.0f} billion."
+    assert any(text.endswith(sentence) for text in PUBLIC_LIMITATIONS[preset_id])
+
+
+def test_the_tariff_pages_describe_what_their_method_does():
+    """Each sentence with a figure from the tables of imports, rates and responses."""
+    said = {preset_id: " ".join(texts) for preset_id, texts in PUBLIC_LIMITATIONS.items()}
+    made_here = tariff_model.US_CONTENT_OF_CARS
+    assert made_here["Canada"] == 0.5
+    assert (
+        f"half of a Canadian car's value and {100 * made_here['Mexico']:.0f}% of a Mexican one's"
+    ) in said["tariffs-end-vehicles"]
+
+    flows = tariff_model.load_flows()
+    imports = flows.imports
+    metals = tariff_model._added_rates(trade.create_end_metals_tariffs().change)
+    at_50 = metals > 0.45
+    assert 0.25 < imports[at_50].sum() / imports[metals > 0].sum() < 0.3
+    assert 0.45 < (metals * imports)[at_50].sum() / (metals * imports).sum() < 0.5
+    assert "More than a quarter of these imports pay 50%, and they owe nearly half" in (
+        said["tariffs-end-metals"]
+    )
+
+    announced = tariff_model.imports_reached(trade.create_steel_tariff_25().change)
+    assert f"${announced:.0f} billion of 2024 imports" in said["tariff-steel-aluminum-25pct"]
+
+    april = trade.create_reciprocal_tariffs().change
+    points = 100 * tariff_model.duty_on_2024_imports(april) / tariff_model.imports_reached(april)
+    assert f"The rates average {points:.0f} points" in said["tariff-reciprocal"]
+
+    china = tariff_model._added_rates(trade.create_trump_china_60().change)
+    falls = []
+    for year in (2026, 2035):
+        _, left = tariff_model._duties(china, year, tariff_model.response_size(year, 2026))
+        taxed = flows.imports_in(year) * (china > 0)
+        falls.append(100 * (1 - (left * taxed).sum() / taxed.sum()))
+    assert (
+        f"falling by {falls[0]:.0f}% in the first year and by {falls[1]:.0f}% after ten"
+    ) in said["tariff-china-60pct"]
 
 
 @pytest.mark.parametrize(

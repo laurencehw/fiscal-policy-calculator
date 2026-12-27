@@ -219,6 +219,19 @@ _CBO_OPTIONS_URL = "https://www.cbo.gov/publication/60557"
 _CBO_OPTIONS_DATE = "2024-12"
 _CBO_OPTIONS_WINDOW = "FY2025-2034"
 
+_TARIFF_TRACKER_DOCUMENT = (
+    "Tax Foundation, 'Trump Tariffs: Tracking the Economic Impact of the Trump "
+    "Trade War' (a page that is kept up to date; read at its version of 23 "
+    "November 2026)"
+)
+_TARIFF_TRACKER_URL = (
+    "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/"
+)
+_TARIFF_TRACKER_TABLE = (
+    "Table 5, 'Detailed Tariff Revenue Estimates', column 'Conventional Revenue, "
+    "2026-2035 in Billions'"
+)
+
 _GREEN_BOOK_FY2025 = (
     "U.S. Treasury, General Explanations of the Administration's Fiscal Year "
     "2025 Revenue Proposals (Green Book)"
@@ -1367,6 +1380,133 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     # Trade
     # ------------------------------------------------------------------
     BenchmarkSource(
+        policy_id="tariffs_in_force",
+        provenance=LINE_ITEM_DIFFERS,
+        document=_TARIFF_TRACKER_DOCUMENT,
+        publisher="Tax Foundation",
+        url=_TARIFF_TRACKER_URL,
+        date="2026-11",
+        table=_TARIFF_TRACKER_TABLE,
+        row="Total",
+        page="Table 5 (2026-2035 column)",
+        window="2026-2035",
+        published_10yr_billions=1_426.1,
+        scope_differs=(
+            "The two do not cover the same tariffs. Tax Foundation's total also counts "
+            "the tariffs on drugs, drones, polysilicon and quartz, and the Section 122 "
+            "tariffs that ended in July 2026. In its table of duties, before anything "
+            "comes off for other taxes, they are $173.0B of $2,018.1B. Without them the "
+            "gap would be about 19%."
+        ),
+        note=(
+            "$1,426.1B conventional and $1,043.9B dynamic. The page prints what the "
+            "tariffs raise and the row scores ending them, so the sign is turned. By "
+            "line, the total is $571.6B for the July 2026 tariffs on 60 economies, "
+            "$362.0B for cars, trucks and parts, $311.0B for metals, $124.0B for the "
+            "other Section 232 tariffs and quartz, $20.5B for the Section 122 tariffs, "
+            "$20.8B for the tariffs on some Canadian goods and $16.1B for those on "
+            "Brazil. A second table on the page gives the duties before anything comes "
+            "off for other taxes, $2,018.1B. The calculator leaves out $173.0B of them: "
+            "$103.3B on drugs, $28.9B on aircraft and drones, $12.0B on solar products "
+            "and polysilicon, $0.6B on quartz and $28.2B under Section 122. Taking "
+            "those tariffs out of the net total in proportion leaves about $1,299B. "
+            "The target stays the printed total, because a comparison figure has to be "
+            "one that a document prints. The page does not say whether its ten years "
+            "are calendar years. Its table for 2026 is, and the row counts calendar "
+            "years."
+        ),
+        alternatives=(
+            "Tax Foundation, same row, dynamic: $1,043.9B.",
+            "Yale Budget Lab, 'The State of U.S. Tariffs' (24 July 2026): about $1.9 "
+            "trillion over the next ten years for the tariffs of that day, before their "
+            "effect on GDP.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="tariffs_60_economies_in_force",
+        provenance=LINE_ITEM,
+        document=_TARIFF_TRACKER_DOCUMENT,
+        publisher="Tax Foundation",
+        url=_TARIFF_TRACKER_URL,
+        date="2026-11",
+        table=_TARIFF_TRACKER_TABLE,
+        row="Section 301 Forced Labor",
+        page="Table 5 (2026-2035 column)",
+        window="2026-2035",
+        published_10yr_billions=571.6,
+        note=(
+            "$571.6B conventional and $440.5B dynamic, for the tariffs of 10% to 12.5% "
+            "on 60 economies since 24 July 2026. The row scores ending them, so the "
+            "sign is turned."
+        ),
+        alternatives=("Tax Foundation, same row, dynamic: $440.5B.",),
+    ),
+    BenchmarkSource(
+        policy_id="tariffs_metals_in_force",
+        provenance=LINE_ITEM,
+        document=_TARIFF_TRACKER_DOCUMENT,
+        publisher="Tax Foundation",
+        url=_TARIFF_TRACKER_URL,
+        date="2026-11",
+        table=_TARIFF_TRACKER_TABLE,
+        row="Section 232 Metals",
+        page="Table 5 (2026-2035 column)",
+        window="2026-2035",
+        published_10yr_billions=311.0,
+        note=(
+            "$311.0B conventional and $213.4B dynamic, for steel, aluminum, copper and "
+            "goods made of them, at 50%, 25% and 15%. The row scores ending them, so the "
+            "sign is turned. Table 1 of the same page puts the imports they reach at "
+            "$320B in 2026, before any response. Its table of ten years of duties has "
+            "$459.2B for them, before anything comes off for other taxes."
+        ),
+        alternatives=("Tax Foundation, same row, dynamic: $213.4B.",),
+    ),
+    BenchmarkSource(
+        policy_id="tariffs_vehicles_in_force",
+        provenance=LINE_ITEM,
+        document=_TARIFF_TRACKER_DOCUMENT,
+        publisher="Tax Foundation",
+        url=_TARIFF_TRACKER_URL,
+        date="2026-11",
+        table=_TARIFF_TRACKER_TABLE,
+        row="Section 232 Autos, Trucks, and Buses",
+        page="Table 5 (2026-2035 column)",
+        window="2026-2035",
+        published_10yr_billions=362.0,
+        note=(
+            "$362.0B conventional and $264.4B dynamic, with the lower rates agreed with "
+            "the European Union, Japan, South Korea and the United Kingdom. The row "
+            "scores ending them, so the sign is turned. The same line read $386.2B in "
+            "August 2026."
+        ),
+        alternatives=("Tax Foundation, same row, dynamic: $264.4B.",),
+    ),
+    BenchmarkSource(
+        policy_id="tariff_all_imports_2_points",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 63"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/63010",
+        date="2026-12",
+        table="Option 63 table, change in the deficit, column 2027-2036",
+        row="Increase tariff rates by 2 percentage points on all imported goods",
+        page="option page 63010",
+        window="FY2027-2036",
+        published_10yr_billions=-470.7,
+        note=(
+            "Net of the offset for lower income and payroll taxes, as the row is. CBO "
+            "also counts $0.4B of customs user fees that are no longer collected. It "
+            "starts from the tariffs in place on 31 July 2026. The row starts from "
+            "those of 27 December, which add 50% on some Canadian goods and the "
+            "increases set for furniture. The figure was read before the row was "
+            "written, so this is no blind test."
+        ),
+    ),
+    BenchmarkSource(
         policy_id="trump_universal_10",
         provenance=LINE_ITEM,
         document=(
@@ -1389,12 +1529,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "figure rounded down, not the dynamic one, but the rounding put it "
             "close enough to Tax Foundation's dynamic $1,721B to be misread as "
             "one; the retaliation tier is $1,443B (report p. 8 and p. 1). "
-            "Conventional is the right tier now for a second reason as well: "
             "FF861's conventional column already nets the income-and-payroll "
-            "offset (averaging 26.2%), which is the offset lane L8 built into "
-            "`trade.py`, so the two measure the same object. Lane L8 also "
-            "de-fitted the coverage constant, so nothing in the module is "
-            "fitted to either figure. The record's bare "
+            "offset (averaging 26.2%). `trade.py` nets it too, at JCT's rates of "
+            "about 24%, so the two measure the same thing. Nothing in the module "
+            "is fitted to either figure. The record's bare "
             "budgetlab.yale.edu/research link is dropped: Yale publishes no "
             "standalone 10-year figure for a 10% universal tariff."
         ),
@@ -1465,49 +1603,33 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         policy_id="auto_tariff_25",
         provenance=LINE_ITEM,
         document=(
-            "Tax Foundation, 'Trump Tariffs: Tracking the Economic Impact of "
-            "the Trump Trade War' (a living tracker; read at its 20 August "
-            "2026 revision)"
+            "Erica York, 'Trump Tariffs: Tracking the Economic Impact of the "
+            "Trump Trade War' (3 March 2025), in the copy kept by the "
+            "Washington International Trade Association"
         ),
         publisher="Tax Foundation",
-        url=(
-            "https://taxfoundation.org/research/all/federal/"
-            "trump-tariffs-trade-war/"
-        ),
-        date="2026-08",
-        table="Table 5, 'Detailed Tariff Revenue Estimates'",
-        row=(
-            "Section 232 Autos, Heavy Trucks, Buses, and Parts, conventional "
-            "revenue column"
-        ),
-        page="Table 5 (2026-2035 column)",
-        window="2026-2035",
-        published_10yr_billions=-386.2,
+        url="https://www.wita.org/?p=52233",
+        date="2025-03",
+        table="List of 10-year conventional and dynamic revenue effects",
+        row="Motor Vehicle and Parts Tariffs",
+        page="web page; the list has no number",
+        published_10yr_billions=-404.7,
         note=(
-            "$386.2B conventional ($286.2B dynamic), adopted through the "
-            "ledger in Wave 4 (`auto_tariff_25.v1` -> `.v2`). The superseded "
-            "-$100B was not a scorekeeper estimate at all: CRFB, its stated "
-            "source, itemizes no auto tariff in any of five tariff-revenue "
-            "posts, and the figure traces to a White House claim stated *per "
-            "year* — Peter Navarro, 30 March 2025, 'We're going to raise about "
-            "$100 billion with the auto tariffs alone', inside the '$6 to $7 "
-            "trillion over the 10-year period' that FactCheck.org and the "
-            "Washington Post Fact Checker both ran down as unsupported. So it "
-            "was a short-window figure in a ten-year column, the same failure "
-            "mode as `extend_tcja_amt`. A point rather than a range because "
-            "the second published figure is not a second estimate of the same "
-            "thing: Yale Budget Lab (28 March 2025) scores the tariff *as "
-            "announced* at '$600-650 billion over 2026-35', before the "
-            "trade-deal carve-outs and US-content exceptions the tracker's "
-            "as-in-force row reflects. Design gaps that remain, stated rather "
-            "than adjusted: the row bundles heavy trucks and buses (at 10%, "
-            "not 25%) and parts with passenger vehicles, and neither publisher "
-            "applies the module's 65% USMCA carve-out."
+            "$404.7B conventional and $349.8B dynamic, for the 25% tariff as it was "
+            "announced, three weeks before the order of 26 March 2025 set the "
+            "details. No ``window`` is recorded because the list does not say which "
+            "ten years it covers. Adopted on 27 December 2026 in place of $386.2B "
+            "(``auto_tariff_25.v3``), which is Tax Foundation's estimate for the "
+            "tariff after its agreements with other countries. The tariffs in force "
+            "have a row of their own, ``tariffs_vehicles_in_force``. Yale's estimate "
+            "of the announced tariff is about half as large again, so a small gap to "
+            "this one says little."
         ),
         alternatives=(
             "Yale Budget Lab (28 March 2025), 25% auto tariffs as announced: "
             "$600-650B over 2026-35, conventional.",
-            "Tax Foundation, same tracker row, dynamic: $286.2B.",
+            "Tax Foundation tariff tracker (August 2026), after the agreements: "
+            "$386.2B conventional, 2026-2035.",
         ),
     ),
     BenchmarkSource(
@@ -1595,12 +1717,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "does not close: the published estimates score a 10% floor rising "
             "to 50% by halving each partner's bilateral-deficit-to-imports "
             "ratio, exempting steel, aluminum, autos and parts, copper, "
-            "pharmaceuticals, semiconductors and lumber. Since lane H8 the "
-            "module reconstructs that schedule from the executive order's own "
-            "formula applied to 2024 Census bilateral trade, so the shapes "
-            "now agree and what is left between them is trade diversion and "
-            "the exemption list below HS-4; before H8 it applied a flat ~20pp "
-            "to half of goods imports. Yale's separate "
+            "pharmaceuticals, semiconductors and lumber. The module applies the "
+            "rates printed in the order to the goods it did not exempt, so the "
+            "designs agree. Yale's separate "
             "*illustrative* reciprocal proposal (18 February 2025, '$2.7-3.5 "
             "trillion over 2026-35') is a different policy again — it matches "
             "partners' tariff *and VAT* rates across goods *and services*, "

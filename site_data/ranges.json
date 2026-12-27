@@ -67,7 +67,7 @@
   },
   "tariff-reciprocal": {
     "policy_id": "reciprocal_tariffs",
-    "model_billions": -1655.3396012421058,
+    "model_billions": -2388.905825979341,
     "subject": "Published scores of this reform",
     "window": "",
     "basis": "",
@@ -83,7 +83,7 @@
   },
   "tariff-universal-10pct": {
     "policy_id": "trump_universal_10",
-    "model_billions": -1380.9748052721804,
+    "model_billions": -2382.0286176127297,
     "subject": "Published scores of this reform",
     "window": "",
     "basis": "conventional ten-year scores, as each house printed them",

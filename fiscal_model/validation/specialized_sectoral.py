@@ -25,13 +25,8 @@ to reach a figure for the policy (the IRA-repeal annual, the carbon tax's
 effectiveness factor and the GILTI adjustments), the scenario records
 ``calibrated_to_target=True``, so the row is not read as a test. Each of those
 figures has since been replaced, and the gap is the distance between the old one
-and the new. **The two tariff entries that
-used to carry that flag no longer do**: lane L8 replaced the 70% universal
-coverage rate with a Census-derived figure and deleted the 50% China coverage
-rate outright, so no ``TRADE_BASELINE`` constant is fitted to any target and
-all five trade rows report as unfitted reconstructions. Both moved *away* from
-their targets when the fitted constants went, which is what those constants
-were concealing.
+and the new. No tariff row carries that flag: they all follow the method CBO
+publishes, and nothing in it is set from a published score of a tariff here.
 
 Sign convention: ``CBO_SCORE_MAP`` and ``ScoringResult.total_10_year_cost``
 both use deficit effect — negative reduces the deficit — so targets and model

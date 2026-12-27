@@ -116,9 +116,14 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "💊 International Reference Pricing": "drug-reference-pricing",
     "💊 Drug Negotiation and Insulin Package": "drug-reform-comprehensive",
     # Trade / tariffs
+    "🏭 End the Tariffs Added Since January 2025 ($1.43T)": "tariffs-end-added-since-2025",
+    "🏭 End the July 2026 Tariffs on 60 Economies ($572B)": "tariffs-end-60-economies",
+    "🏭 End the Metals Tariffs Added Since 2025 ($311B)": "tariffs-end-metals",
+    "🏭 End the Car, Truck and Parts Tariffs ($362B)": "tariffs-end-vehicles",
+    "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)": "tariff-all-imports-2pt",
     "🏭 Trump Universal 10% Tariff (-$2.17T)": "tariff-universal-10pct",
     "🏭 Trump 60% China Tariff (-$650B)": "tariff-china-60pct",
-    "🏭 25% Auto Tariff (-$386B)": "tariff-auto-25pct",
+    "🏭 25% Auto Tariff (-$405B)": "tariff-auto-25pct",
     "🏭 25% Steel/Aluminum Tariff": "tariff-steel-aluminum-25pct",
     "🏭 Reciprocal Tariffs (-$1.5T)": "tariff-reciprocal",
     # Climate / energy
@@ -236,6 +241,7 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     "💰 SS Donut Hole $250K (-$2.7T)": "💰 SS Donut Hole $250K (-$1.43T)",
     "🏠 Eliminate Estate Tax ($350B)": "🏠 Eliminate Estate Tax ($407B)",
     "🏭 Trump 60% China Tariff (-$500B)": "🏭 Trump 60% China Tariff (-$650B)",
+    "🏭 25% Auto Tariff (-$386B)": "🏭 25% Auto Tariff (-$405B)",
     "🌱 Repeal IRA Clean Energy Credits ($783B)": (
         "🌱 Repeal IRA Clean Energy Credits (-$851B)"
     ),
@@ -450,6 +456,11 @@ SUBSUMES: dict[str, tuple[str, ...]] = {
     ),
     "drug-reform-comprehensive": ("insulin-cap-universal",),
     "ira-clean-energy-repeal": ("ev-credit-repeal",),
+    "tariffs-end-added-since-2025": (
+        "tariffs-end-60-economies",
+        "tariffs-end-metals",
+        "tariffs-end-vehicles",
+    ),
 }
 
 _GROUPS_BY_MEMBER: dict[str, tuple[str, ...]] = {}

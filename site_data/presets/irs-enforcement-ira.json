@@ -133,6 +133,7 @@
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2022-2031",
       "own_row_scored_baseline": "February 2024",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator follows the method CBO described in February 2024. On the years of CBO's own estimate, FY2022-2031, it has the law bring in $187.1B of extra tax where CBO expected $180.4B.",
@@ -286,6 +287,7 @@
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2022-2031",
       "own_row_scored_baseline": "February 2024",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator follows the method CBO described in February 2024. On the years of CBO's own estimate, FY2022-2031, it has the law bring in $187.1B of extra tax where CBO expected $180.4B.",

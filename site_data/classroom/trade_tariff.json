@@ -59,13 +59,13 @@
         },
         {
           "level": 2,
-          "text": "The model scores a universal 10% tariff at about −$1,350B over 10 years (negative = revenue gain). It is below the arithmetic above because some duty is avoided and the tariff shrinks the income and payroll tax base (the standard offset of about 24% of gross duty). The model measures from the tariffs in place in 2024, which brought in about $77B. CBO's February 2026 baseline already counts about $400B a year, from the tariffs in place in November 2025, so the model's figure is not what a new 10% tariff would add today."
+          "text": "The model scores a universal 10% tariff at about −$2,430B over 10 years (negative = revenue gain). Three things set it apart from the arithmetic above. It puts the tariff on every good, and it lets imports grow, as CBO projected in January 2025. Both raise the score. Then it takes off about 24% of the duties for lower income and payroll taxes. Buyers also have more time to respond: by the tenth year about a fifth of the imports are gone. The model measures from the tariffs in place in 2024, which brought in about $76B. Many tariffs have been added since. On top of the ones in force in December 2026, another 10% would raise about $2,020B."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "Tariff revenue is significant, though import volume reductions and higher consumer prices offset part of it. A universal 10% tariff raises ~$200B/year initially, then erodes as trade patterns shift. Tariffs are also regressive because lower-income households spend a larger share of their income on tradeable goods (food, clothing, electronics)."
+      "insight": "Tariff revenue is significant, though the fall in imports and the loss of income and payroll taxes offset part of it. In the model a universal 10% tariff raises about $235B in its second year and $265B in its tenth. Buyers turn away from the taxed goods more each year, but imports grow faster than that. Tariffs are also regressive because lower-income households spend a larger share of their income on tradeable goods (food, clothing, electronics)."
     },
     {
       "id": "tariff_ug_ex2",
@@ -98,20 +98,20 @@
       "hints": [
         {
           "level": 1,
-          "text": "Average per-household cost = ($900+$1,200+$1,500+$1,700+$2,200)/5 = $1,500. Total = $1,500 × 130M = $195B/year. Compare it with Exercise 1: it is below the $217B of duties in that hand calculation and above the model's lower annual figure. The per-household costs here are rounded illustrations, so the difference is not a measured deadweight loss."
+          "text": "Average per-household cost = ($900+$1,200+$1,500+$1,700+$2,200)/5 = $1,500. Total = $1,500 × 130M = $195B/year. Compare it with Exercise 1: it is below the $217B of duties in that hand calculation, and below the $240B or so that the model raises in an average year. The per-household costs here are rounded illustrations, so the difference says nothing about deadweight loss."
         }
       ],
       "checked": true,
       "check": "range_check",
       "answer_unit": "$B",
-      "insight": "In theory a tariff costs consumers more than it raises in revenue. The difference is deadweight loss from trades that no longer occur because of the price wedge. The rounded household costs in this exercise are too rough to measure that gap: your total falls between the two revenue figures from Exercise 1. The deadweight loss is why trade economists generally oppose tariffs as an inefficient revenue instrument compared with income or consumption taxes."
+      "insight": "In theory a tariff costs consumers more than it raises in revenue. The difference is deadweight loss from trades that no longer occur because of the price wedge. The rounded household costs in this exercise are too rough to measure that gap: your total comes out below both revenue figures from Exercise 1. The deadweight loss is why trade economists generally oppose tariffs as an inefficient revenue instrument compared with income or consumption taxes."
     },
     {
       "id": "tariff_grad_ex1",
       "title": "China Tariffs: Revenue vs. Retaliation",
       "type": "comparison",
       "level": "graduate",
-      "prompt": "In April 2025 the United States raised its tariffs on Chinese goods to 145%, on about $440B of imports a year, and China answered with 125% on US goods. Both sides cut those rates in May 2025, and in February 2026 the Supreme Court struck down the emergency-powers tariffs behind the US rate. This exercise asks what the April 2025 rates would have raised if they had stayed for ten years.\nModel the net fiscal effect:\n\n  (a) US tariff revenue from China goods (at 145%, with substitution)\n  (b) Loss of US export revenue from Chinese retaliation (~$143B/yr exports)\n  (c) Consumer price increases for China-specific goods (electronics, etc.)\n  (d) Net 10-year fiscal position\n\nAt high tariff rates (>30%), substitution accelerates as businesses switch to non-China suppliers. Use the model's high-tariff elasticity multiplier of 2.0.\nEstimate the net 10-year revenue effect of the China tariffs at those rates.\nEnter the net revenue raised over 10 years, in billions of dollars (a positive number).",
+      "prompt": "In April 2025 the United States raised its tariffs on Chinese goods to 145%, on about $440B of imports a year, and China answered with 125% on US goods. Both sides cut those rates in May 2025, and in February 2026 the Supreme Court struck down the emergency-powers tariffs behind the US rate. This exercise asks what the April 2025 rates would have raised if they had stayed for ten years.\nModel the net fiscal effect:\n\n  (a) US tariff revenue from China goods (at 145%, with substitution)\n  (b) Loss of US export revenue from Chinese retaliation (~$143B/yr exports)\n  (c) Consumer price increases for China-specific goods (electronics, etc.)\n  (d) Net 10-year fiscal position\n\nAt high tariff rates (>30%), substitution accelerates as businesses switch to non-China suppliers. For this exercise, double the elasticity of Exercise 1 above 30%.\nEstimate the net 10-year revenue effect of the China tariffs at those rates.\nEnter the net revenue raised over 10 years, in billions of dollars (a positive number).",
       "parameters": [
         {
           "name": "tariff_rate",
@@ -137,7 +137,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "At 145% tariff with 2x elasticity multiplier above 30%: Price increase = 145% × 60% pass-through = 87% consumer price rise. Volume reduction = 2 × 0.50 elasticity × 87% ≈ 87% import reduction. Remaining imports: $440B × 0.13 = $57B. Annual revenue: 145% × $57B ≈ $83B (before subtracting the duty already collected on Chinese goods in 2024). This is much less than a naive rate×base calculation would suggest."
+          "text": "At a 145% tariff, with the elasticity doubled above 30%: Price increase = 145% × 60% pass-through = 87% consumer price rise. Volume reduction = 2 × 0.50 elasticity × 87% ≈ 87% import reduction. Remaining imports: $440B × 0.13 = $57B. Annual revenue: 145% × $57B ≈ $83B (before subtracting the duty already collected on Chinese goods in 2024). This is much less than a naive rate×base calculation would suggest."
         },
         {
           "level": 2,
@@ -154,7 +154,7 @@
       "title": "General Equilibrium and Trade Policy Modeling",
       "type": "open_analysis",
       "level": "advanced",
-      "prompt": "Conduct a research-level analysis of the 2025 tariffs:\n\n  1. Score the main pieces. The calculator has pages for a universal 10% tariff, a 25% auto tariff and a 25% steel and aluminum tariff. It has no page for the 145% rate on China, so make your own estimate and say how you made it. Then say which of these tariffs are still in force: the Supreme Court struck down the ones that rested on emergency powers in February 2026, and the auto and metal tariffs rest on a different law.\n  2. Compare your total with the Yale Budget Lab and Tax Foundation estimates. Check first that the window, the date and the list of tariffs match.\n  3. Analyze the partial vs. general equilibrium distinction:\n     - Partial eq: takes prices/wages as fixed\n     - General eq: allows endogenous exchange rate, wage, and price adjustment\n     In theory a tariff strengthens the dollar. Imports then cost less in dollars, which offsets part of the price increase, and US exports cost more abroad. Estimate that offset, and compare it with what the dollar did in 2018-19 and in 2025.\n  4. Evaluate the 2025 tariffs as a way to raise revenue: revenue per dollar of lost GDP, who pays, and the effect on economic stability.\n  5. Write a 500-word policy brief for a congressional staffer.",
+      "prompt": "Conduct a research-level analysis of the 2025 tariffs:\n\n  1. Score the main pieces. The calculator has archived pages for a universal 10% tariff, a 25% auto tariff and a 25% steel and aluminum tariff, and pages for ending the tariffs in force today. It has no page for the 145% rate on China, so make your own estimate and say how you made it. Then say which of these tariffs are still in force: the Supreme Court struck down the ones that rested on emergency powers in February 2026, and the auto and metal tariffs rest on a different law.\n  2. Compare your total with the Yale Budget Lab and Tax Foundation estimates. Check first that the window, the date and the list of tariffs match.\n  3. Analyze the partial vs. general equilibrium distinction:\n     - Partial eq: takes prices/wages as fixed\n     - General eq: allows endogenous exchange rate, wage, and price adjustment\n     In theory a tariff strengthens the dollar. Imports then cost less in dollars, which offsets part of the price increase, and US exports cost more abroad. Estimate that offset, and compare it with what the dollar did in 2018-19 and in 2025.\n  4. Evaluate the 2025 tariffs as a way to raise revenue: revenue per dollar of lost GDP, who pays, and the effect on economic stability.\n  5. Write a 500-word policy brief for a congressional staffer.",
       "parameters": [
         {
           "name": "tariff_rate",
