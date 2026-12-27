@@ -276,3 +276,45 @@ out-of-sample tier holds no tariff, so it must not move at all.
 
 After the first page score exists, a change to a rule in sections 2 to 5 needs a dated note here
 that says what changed and why, before its code.
+
+## 10. The first scores, and one change made after them (27 December 2026)
+
+**Both checks passed first.** With CBO's inputs for November 2025 the method gives CBO's revenue
+back for every year and every group of countries, $2,380.6B in all, with no gap at the third
+decimal (`scripts/check_tariff_method.py`). At today's rates it puts customs duties at $24.6B a month
+in 2026, inside the expected range and 4% under what the Treasury collected in November.
+
+Then I ran every page and row once, on the rules of sections 2 to 5 ($B, tariff revenue):
+
+| page or row | expected | first run | published | gap |
+|---|--:|--:|--:|--:|
+| page: end all added tariffs | 1,350 to 1,800 | 1,548.7 | | |
+| page: end the July 2026 tariffs | 540 to 740 | 640.9 | | |
+| page: end the metals tariffs | 390 to 560 | 505.8 | | |
+| page: end the car, truck and parts tariffs | 330 to 480 | 340.3 | | |
+| page: 2 points on all imports | 385 to 520 | 463.2 | | |
+| row: all tariffs in force | 1,350 to 1,850 | 1,556.2 | 1,426.1 | 9.1% over |
+| row: July 2026 tariffs | 520 to 720 | 626.6 | 571.6 | 9.6% over |
+| row: metals | 400 to 560 | 520.3 | 311.0 | 67.3% over |
+| row: cars, trucks and parts | 340 to 490 | 350.0 | 362.0 | 3.3% under |
+| row: 2 points on all imports | 400 to 540 | 476.9 | 470.7 | 1.3% over |
+| older: 10% on all imports | 2,250 to 2,750 | 2,463.5 | 2,171.1 | 13.5% over |
+| older: 60% on China | 200 to 480 | **685.4** | 650 | 5.4% over |
+| older: April 2025 tariffs by country | 1,450 to 2,150 | **2,405.5** | 1,400 to 1,800 | 60.4% over 1,500 |
+| older: cars 25% as announced | 380 to 580 | 413.0 | 404.7 | 2.1% over |
+| older: metals 25% as announced | 100 to 180 | 144.7 | 123.9 | 16.8% over |
+
+Two results came out above their range. I had guessed that a very large tariff loses more of its
+imports, and sooner, than CBO's formulas say. The trade with China falls by 35% in the first year
+and by 70% after ten.
+
+**The change.** Looking for a mistake behind those two, I compared the goods in my tables with CBO's
+and found a step I had missed. Before anything else, CBO's code takes 130 codes out of the import
+data: American goods that come back (chapter 98), and military goods. They were $108.9B of 2024's
+$3,251B. They pay no added tariff. My tables kept them, free of the July 2026 tariffs but not of a
+tariff on all imports, of the April 2025 tariffs or of the tariffs on Brazil. Section 3 says that
+this lane takes CBO's whole method, so the build script will leave these codes out too.
+
+It is a correction of coverage, taken from CBO's own list. I expect it to lower the scores of "all
+imports" by about 3%, which takes the best row (2 points on all imports) from just over to about 2%
+under its published figure, and to leave the metals and car rows where they are.
