@@ -140,7 +140,7 @@ The tab promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first rend
 | Variable | Default | Purpose |
 |---|---|---|
 | `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Daily cap on spending across all visitors. Past this, new requests get a friendly "budget exhausted" message until UTC midnight. |
-| `ASSISTANT_MONTHLY_COST_CAP_USD` | `60.00` | Monthly cap (UTC calendar month) on spending across all visitors. |
+| `ASSISTANT_MONTHLY_COST_CAP_USD` | `30.00` | Monthly cap (UTC calendar month) on spending across all visitors. |
 | `ASSISTANT_SESSION_MESSAGE_CAP` | `20` | Per-session turn cap. |
 | `ASSISTANT_SESSION_DAILY_CAP` | `30` | Answers to one session per UTC day. |
 | `ASSISTANT_COOLDOWN_SECONDS` | `3` | Minimum spacing between turns from the same session. |

@@ -137,7 +137,7 @@ def test_a_cap_that_is_not_a_finite_amount_keeps_its_default(monkeypatch, raw):
     monkeypatch.setenv("ASSISTANT_MONTHLY_COST_CAP_USD", raw)
     config = RateLimitConfig.from_env()
     assert config.daily_cost_cap_usd == 5.0
-    assert config.monthly_cost_cap_usd == 60.0
+    assert config.monthly_cost_cap_usd == 30.0
 
 
 def test_caps_read_from_the_environment(monkeypatch):

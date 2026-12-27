@@ -19,7 +19,7 @@ enforcing five limits on every turn:
 
 6. **Monthly spend cap** — total dollar cost across all users this UTC
    calendar month, so a run of full days cannot add up to a large bill.
-   Default: $60.00/month.
+   Default: $30.00/month.
 7. **No unshared ledger on a serverless host** — on Vercel (or another
    serverless host) every instance has its own sqlite file, so without the
    shared store each instance would get its own daily and monthly cap. Ask
@@ -105,7 +105,7 @@ EVENT_ROLE_TRANSLATE = "translate"
 EVENT_ROLE_RESERVATION = "reservation"
 
 _DEFAULT_DAILY_CAP_USD = 5.00
-_DEFAULT_MONTHLY_CAP_USD = 60.00
+_DEFAULT_MONTHLY_CAP_USD = 30.00
 _DEFAULT_SESSION_MESSAGE_CAP = 20
 _DEFAULT_COOLDOWN_SECONDS = 3.0
 _DEFAULT_SESSION_DAILY_CAP = 30
