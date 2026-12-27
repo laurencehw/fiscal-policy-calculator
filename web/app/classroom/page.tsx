@@ -31,27 +31,20 @@ export default function ClassroomPage() {
         <h1>Problem sets that check against the model</h1>
         <p className="sentence">
           Each assignment asks you to estimate something by hand, then checks your answer. Where an answer depends on
-          the model, the site checks it against a fresh run at your settings. That keeps the problem sets current when
-          I update the baseline.
+          the model, the site checks it against a fresh run at your settings, so the problem sets stay current when I
+          update the baseline. Unless its entry says otherwise, an assignment asks about current law.
         </p>
         <p className="note">
           New here? <Link href="/classroom/lab">Try the 15-minute lab</Link>.
         </p>
         <p className="note">
-          Teaching with this? <Link href="/classroom/instructors">See the instructor page</Link>.
+          Teaching with this? <Link href="/classroom/instructors">The instructor page</Link> has rubrics, links for a
+          class and figures for slides.
         </p>
         <p className="note">
           Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand
-          in. For plain definitions of the public-finance terms used in these problem sets, see the{" "}
-          <Link href="/glossary">glossary</Link>.
+          in. The <Link href="/glossary">glossary</Link> defines the public-finance terms used in these problem sets.
         </p>
-        <details className="whytip">
-          <summary>For instructors</summary>
-          <p>
-            The link to an assignment opens at the level in its address, for example <code>?level=graduate</code>. Tailor can
-            also make a frozen link that pins a policy and the baseline for a whole class. Open Tailor with <code>?classroom=1</code>.
-          </p>
-        </details>
       </header>
       <section className="workedcard" aria-labelledby="worked-head">
         <h2 id="worked-head">A worked comparison</h2>
@@ -73,10 +66,11 @@ export default function ClassroomPage() {
                 <small className="classmeta">
                   {row.levels.map((l) => `${LEVEL_LABELS[l]} (${row.exercises[l] ?? 0})`).join(" · ")}
                 </small>
-                <small className="classmeta">
-                  Asked against:{" "}
-                  {tag.archived ? <span className="tierbadge">{tag.label}</span> : tag.label.toLowerCase()}
-                </small>
+                {tag.archived ? (
+                  <small className="classmeta">
+                    Asks about: <span className="tierbadge">{tag.label}</span>
+                  </small>
+                ) : null}
               </span>
               <span className="fig">{row.minutes} min</span>
             </li>

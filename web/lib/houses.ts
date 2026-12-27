@@ -11,7 +11,7 @@ export const REASONS: Record<DivergenceReasonCode, { label: string; definition: 
   window: {
     label: "Budget window",
     definition:
-      "The two scores cover different ten-year windows, so growth in the tax base or a different first year shifts the total.",
+      "The two scores cover different years, so growth in the tax base or a different first year shifts the total.",
   },
   baseline_vintage: {
     label: "Baseline vintage",
@@ -306,7 +306,7 @@ export function basisText(
 export function estimatesSummary(records: readonly Pick<PublishedEstimate, "estimator">[]): string {
   const n = records.length;
   const k = new Set(records.map((rec) => rec.estimator)).size;
-  return `${n} published figure${n === 1 ? "" : "s"} from ${k} organization${k === 1 ? "" : "s"}, shown as published. Nothing is rescaled to this calculator's window.`;
+  return `${n} published figure${n === 1 ? "" : "s"} from ${k} organization${k === 1 ? "" : "s"}, shown as published. Nothing is rescaled to this calculator's years.`;
 }
 
 /**

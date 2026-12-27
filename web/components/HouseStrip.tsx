@@ -115,8 +115,8 @@ export function HouseStrip({
         </div>
       </div>
       <p className="note">
-        Each row comes from that organization&apos;s most recent publication on file, with the window it covers.
-        Negative reduces the deficit; positive adds to it. Earlier editions are in the table.
+        Each row is from that organization&apos;s most recent publication on file, with the years it covers. Positive
+        figures add to the deficit, and negative ones reduce it. Earlier editions are in the table.
       </p>
       {missing ? <p className="note">{missing}</p> : null}
       {estimates.calibration ? <p className="note">{estimates.calibration.note}</p> : null}

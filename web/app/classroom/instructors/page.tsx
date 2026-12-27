@@ -8,7 +8,7 @@ import { latestEntry } from "@/lib/research";
 export const metadata: Metadata = pageMeta({
   title: "For instructors",
   description:
-    "Open rubrics, discussion questions, worked answer notes status, and slide-sized figure downloads for courses using the Fiscal Policy Calculator.",
+    "Rubrics, discussion questions, links for a class, and figures for slides, for courses that use the Fiscal Policy Calculator.",
   path: "/classroom/instructors",
 });
 
@@ -60,8 +60,9 @@ export default function InstructorsPage() {
         </span>
         <h1>For instructors</h1>
         <p className="sentence">
-          This page holds open rubrics and discussion questions, information on worked answer notes, and slide-sized
-          figure downloads. The site does not ask you to create an account, and it saves progress in this browser only.
+          This page has a rubric and discussion questions for each problem set, and says how to make links for a class,
+          request the worked answers and download figures for slides. No one needs an account, and a student&apos;s
+          progress is saved only in the browser they use.
         </p>
       </header>
 
@@ -104,19 +105,31 @@ export default function InstructorsPage() {
         </div>
       </section>
 
-      <section className="reading" aria-labelledby="notes-head">
-        <h2 id="notes-head">Worked answer notes</h2>
-        <p>Worked answer notes are kept out of the public site so students cannot copy them.</p>
+      <section className="reading" aria-labelledby="class-links-head">
+        <h2 id="class-links-head">Links for a class</h2>
         <p>
-          To request them, email <a href="mailto:laurence@lwilsesamson.com">laurence@lwilsesamson.com</a>.
+          The tool at the end of each problem set makes a link that opens it at one level. You can also add the level to
+          its address yourself, for example <code style={{ whiteSpace: "nowrap" }}>?level=graduate</code>.
+        </p>
+        <p>
+          Tailor can make a frozen link, which gives a whole class the same policy and baseline. The control shows when
+          you <Link href="/tailor?classroom=1">open Tailor for a class</Link>.
+        </p>
+      </section>
+
+      <section className="reading" aria-labelledby="notes-head">
+        <h2 id="notes-head">Worked answers</h2>
+        <p>
+          I keep the worked answers off the public site, so that students cannot copy them. To request them, email{" "}
+          <a href="mailto:laurence@lwilsesamson.com">laurence@lwilsesamson.com</a>.
         </p>
       </section>
 
       <section className="reading" aria-labelledby="figures-head">
         <h2 id="figures-head">Figures for slides</h2>
         <p>
-          Chart download controls on proposal pages include a slide-sized PNG option with the chart title, the estimate
-          tag, and the site address.
+          On a proposal page, &ldquo;Slide PNG&rdquo; downloads the chart at the size of a slide, with its title, its
+          estimate tag and the site&apos;s address.
         </p>
         {license ? <p className="note">License: {license}.</p> : null}
       </section>

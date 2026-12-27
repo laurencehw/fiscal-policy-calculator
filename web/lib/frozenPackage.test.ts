@@ -217,7 +217,7 @@ test("a list-price sum is never labeled as one agency's score", () => {
   assert.match(briefSource(options), /published estimates from CBO and JCT, added up by/);
   const text = packageBrief(e, { link: "L", dated: "D" });
   assert.doesNotMatch(text, /CBO (estimates|scores) (that|the package)/);
-  assert.match(text, /each figure on its own source's budget window and baseline/);
+  assert.match(text, /each figure on its own source's years and baseline/);
   assert.match(briefCaveat(e), /does not adjust for interactions/);
   // A replay caveat leads when there is one.
   assert.equal(briefCaveat(e, ["Snapshot note."]), "Snapshot note.");

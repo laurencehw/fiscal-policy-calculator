@@ -456,7 +456,7 @@ export function whoPaysCaveat({ engine, publishedBy }: Pick<LabWhoPays, "engine"
     published: `The split is from ${publishedBy}.`,
   }[engine];
   return (
-    "This share is of one year's tax change, before any change in behavior, not of the ten-year deficit figure. " + split
+    "This is a share of one year's tax change, before any change in behavior, and not of the ten-year deficit figure. " + split
   );
 }
 

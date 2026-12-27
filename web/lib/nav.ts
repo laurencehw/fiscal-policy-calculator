@@ -11,7 +11,7 @@ export const NAV_GROUPS: NavGroup[] = [
     name: "Explore",
     items: [
       { href: "/explore", label: "Explore", blurb: "Every proposal, with its ten-year score beside a published one where it exists." },
-      { href: "/budget", label: "Budget anatomy", blurb: "One fiscal year of federal revenues, borrowing, and outlays from CBO data." },
+      { href: "/budget", label: "Budget anatomy", blurb: "One year of federal revenues, outlays and borrowing, and what drives the debt." },
     ],
   },
   {
@@ -20,7 +20,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/build", label: "Build", blurb: "Put policies together, or start from your values, and see the package total." },
       { href: "/compare", label: "Compare", blurb: "Up to three proposals side by side, year by year on one axis, with their published scores." },
       { href: "/tailor", label: "Tailor", blurb: "Set your own income, capital gains or corporate tax rate change and score it." },
-      { href: "/ask", label: "Ask", blurb: "Ask a budget question; answers use these scores and cite their sources." },
+      { href: "/ask", label: "Ask", blurb: "Ask a budget question. The answer uses these scores and cites its sources." },
     ],
   },
   {
@@ -28,7 +28,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/social-security", label: "Social Security", blurb: "Pick reforms from SSA's actuaries and see how far they go toward 75-year solvency." },
       { href: "/states", label: "States", blurb: "Federal and state income tax together in the ten largest states." },
-      { href: "/generations", label: "Generations", blurb: "Long-run effects of capital taxes and Social Security, and who carries them by age." },
+      { href: "/generations", label: "Generations", blurb: "What capital taxes and Social Security do to the economy in the long run, and to people born in different years." },
       { href: "/tracker", label: "Bill tracker", blurb: "What CBO says bills in Congress would do to the deficit, from its own documents." },
     ],
   },
@@ -36,7 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
     name: "Classroom",
     href: "/classroom",
     items: [
-      { href: "/classroom", label: "Classroom", blurb: "Public finance problem sets checked against the model." },
+      { href: "/classroom", label: "Classroom", blurb: "Public finance problem sets that check your answers against the model." },
     ],
   },
   {
@@ -45,10 +45,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/methods", label: "Methods", blurb: "How a policy is scored and the parameters behind it." },
       { href: "/parameters", label: "Parameters", blurb: "Every elasticity, multiplier and share the calculator runs on, with its source." },
       { href: "/glossary", label: "Glossary", blurb: "Plain definitions of the budget-scoring and public-finance terms used on this site." },
-      { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, group by group, with every comparison listed." },
-      { href: "/estimates", label: "Published estimates", blurb: "What agencies and think tanks published for the same proposals, as published, beside this calculator's own figure." },
+      { href: "/audit", label: "Audit", blurb: "How far the scores are from published ones, group by group, with every comparison listed." },
+      { href: "/estimates", label: "Published estimates", blurb: "What agencies and research groups published for the same proposals, beside this calculator's own figure." },
       { href: "/data", label: "Data and API", blurb: "Frozen snapshots of every scored figure, a read-only JSON API, and how to cite the calculator." },
-      { href: "/changes", label: "What changed", blurb: "Scores that moved recently, bills added to the tracker, and baseline updates from the nightly exports." },
+      { href: "/changes", label: "What changed", blurb: "Every correction to the site, and the scores, bills and baselines that changed in the last thirty days." },
       { href: "/about", label: "About", blurb: "Who made this and how to read its numbers." },
     ],
   },

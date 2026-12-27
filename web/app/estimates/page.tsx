@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMeta({
   title: "Published estimates",
   path: "/estimates",
   description:
-    "What agencies and think tanks published for the same proposals, as published, beside this calculator's own figure.",
+    "What agencies and research groups published for the same proposals, beside this calculator's own figure.",
 });
 
 export default function EstimatesPage() {
@@ -67,14 +67,14 @@ export default function EstimatesPage() {
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>What other organizations scored</h1>
         <p className="sentence">
-          Agencies and think tanks often score the same proposal and land far apart. For {counts.proposals} proposals
-          I have collected several published figures, and this page sets them beside this calculator&apos;s own
+          Agencies and research groups that score the same proposal often end up far apart. For {counts.proposals}{" "}
+          proposals I have collected several published figures, and this page sets them beside this calculator&apos;s own
           estimate. The other proposal pages show the one published score I compare them with, where I found one.
         </p>
         <p className="sentence">
           Every figure is shown as its organization published it, with the years it covers. Nothing is rescaled, and I
-          do not average or rank them, because they cover different years and different law. Negative reduces the
-          deficit and positive adds to it.
+          do not average or rank them, because they cover different years and different law. Positive figures add to the
+          deficit, and negative ones reduce it.
         </p>
         <p className="note">
           {indexCountsSentence(counts)}
