@@ -20,7 +20,16 @@ Rules for an entry, checked by ``tests/test_public_limitations.py``:
 
 from __future__ import annotations
 
-from fiscal_model.edition import LIVE_EDITION, edition_label, live_first_year
+from fiscal_model.edition import (
+    COMPARISON_EDITION,
+    LIVE_EDITION,
+    edition_label,
+    live_first_year,
+)
+from fiscal_model.pharma import (
+    create_expand_drug_negotiation,
+    current_law_negotiated_molecules,
+)
 
 _NUMBER_WORDS = dict(
     enumerate(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], start=1)
@@ -43,6 +52,47 @@ def _fewer_years_than_cbo(opening: str, starts: int, *, of: str) -> tuple[str, .
     return (
         f"{opening}, so this page's ten years, fiscal {first} to {last}, hold "
         f"{_NUMBER_WORDS[ours]} years of {of}. CBO's figure counts {_NUMBER_WORDS[cbos]}.",
+    )
+
+
+def _last_year() -> int:
+    """Last of the ten fiscal years every page covers."""
+    return live_first_year() + 9
+
+
+def _after_2034() -> tuple[str, str]:
+    """This page's years after the last one CBO and JCT published for the 2017 law."""
+    last = _last_year()
+    if last == 2035:
+        return "2035", "the year"
+    return ("2035 and 2036" if last == 2036 else f"2035 to {last}"), "the years"
+
+
+def _tax_foundation_years() -> str:
+    """How the years of Tax Foundation's 2026 estimates compare with this page's."""
+    apart = 2027 - live_first_year()
+    if apart == 0:
+        return "Tax Foundation's estimate covers the same years as this page, 2027 to 2036."
+    years = "one year" if abs(apart) == 1 else f"{_NUMBER_WORDS[abs(apart)]} years"
+    return (
+        f"Tax Foundation's estimate covers 2027 to 2036, {years} "
+        f"{'later' if apart > 0 else 'earlier'} than this page."
+    )
+
+
+def _on_those_years() -> str:
+    """Opens a sentence with the comparison's figure, which stays on its own projection."""
+    if LIVE_EDITION == COMPARISON_EDITION:
+        return "On those years"
+    return f"On those years and CBO's {edition_label(COMPARISON_EDITION)} projection"
+
+
+def _negotiated_drugs() -> tuple[int, int]:
+    """Drugs with a negotiated price in this page's last year: the law's, the expansion's."""
+    expansion = create_expand_drug_negotiation()
+    return (
+        current_law_negotiated_molecules(_last_year()),
+        expansion.negotiated_molecules(_last_year()),
     )
 
 
@@ -124,8 +174,8 @@ _SS_OPTION_BASE = (
 _PUBLISHED_TCJA_AMOUNTS = (
     "The calculator repeats what CBO and the Joint Committee on Taxation "
     "published in May 2024 for each part of the law, so a match with their "
-    "figures is not a test. For 2035, the year after their figures end, it "
-    "keeps the growth rate of 2031 to 2034."
+    f"figures is not a test. For {_after_2034()[0]}, {_after_2034()[1]} after their "
+    "figures end, it keeps the growth rate of 2031 to 2034."
 )
 _CLAIMS = (
     "The base is what filers claimed for 2025, as the Treasury Department "
@@ -223,7 +273,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "tcja-extension-no-salt-cap": (
         _PUBLISHED_TCJA_AMOUNTS,
         "The cost of dropping the SALT cap comes from the Penn Wharton Budget "
-        "Model's 2024 estimates, year by year through 2034. For 2035 it keeps "
+        f"Model's 2024 estimates, year by year through 2034. For {_after_2034()[0]} it keeps "
         "growing at the rate of 2031 to 2034. CBO prints only one net figure for "
         "all the law's changes to itemized deductions.",
     ),
@@ -411,9 +461,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "own are counted, which raises the cost.",
         "The calculator assumes that everyone who qualifies claims the credit, and "
         "that nobody works more or less because of it.",
-        "Tax Foundation's estimate covers 2027 to 2036, one year later than this "
-        "page. On those years the calculator gives $147 billion, about 3% above "
-        "it.",
+        f"{_tax_foundation_years()} {_on_those_years()} the calculator gives $147 "
+        "billion, about 3% above it.",
     ),
     "aca-ptc-extend-enhanced": (
         "The yearly cost was set so that the ten years come to about $350B, the "
@@ -437,8 +486,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "projections and says little about the calculator.",
         "Without a gift tax, people could move investments to relatives who pay "
         "less income tax on them. The calculator leaves that loss out.",
-        "Tax Foundation's estimate covers 2027 to 2036, one year later than this "
-        "page.",
+        _tax_foundation_years(),
     ),
     "estate-extend-tcja": (
         "The calculator does not work this score out. It puts a tenth of CBO's "
@@ -608,8 +656,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Drug pricing -------------------------------------------------------
     "drug-negotiation-expand": (
         _PHARMA,
-        "The calculator measures the expansion against the law's own schedule. By 2035 "
-        "the law reaches about 180 drugs and the expansion 390. The expansion starts "
+        "The calculator measures the expansion against the law's own schedule. By "
+        f"{_last_year()} the law reaches about {_negotiated_drugs()[0]} drugs and the "
+        f"expansion {_negotiated_drugs()[1]}. The expansion starts "
         "with the prices for 2029, because the ones for 2028 are already set. Medicare's "
         "list of drugs for 2029 is due by February 1, 2027, so an expansion passed after "
         "that would start later and save less.",
@@ -618,8 +667,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "together. Medicare negotiates the drugs it spends the most on first, so each "
         "drug added later saves less than the one before.",
         "Spending on each drug is held at its 2023 to 2025 level, which pushes the score "
-        "down. On the curve behind the score, the 390 drugs negotiated by 2035 cost more "
-        "than Medicare spent on all drugs in 2024, so the smallest drugs are priced too "
+        f"down. On the curve behind the score, the {_negotiated_drugs()[1]} drugs "
+        f"negotiated by {_last_year()} cost more than Medicare spent on all drugs in 2024, so the smallest drugs are priced too "
         "high, and that pushes the score up. I found no better published curve.",
         "Generic and biosimilar competitors, which take a drug out of the program, are "
         "not modeled. Neither is the wider exception for rare-disease drugs in the July "
@@ -701,7 +750,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _NO_ROW,
         "The calculator spreads one rough figure, $400 billion, evenly over the "
         "ten years, although an extension past 2032 would cost nothing before "
-        "then and part of its cost would come after 2035.",
+        f"then and part of its cost would come after {_last_year()}.",
     ),
     "ev-credit-repeal": (
         "The model scores this as a $7,500 credit on a vehicle count growing 15% "

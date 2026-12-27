@@ -146,15 +146,17 @@ def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
     assert pharma.current_law_negotiated_molecules(2035) == 180
     assert round(100 * pharma.negotiation_saving_rate(), 1) == 20.6
     text = _limitations("drug-negotiation-expand")
+    expansion = pharma.create_expand_drug_negotiation()
+    last = APP_DEFAULT_START_YEAR + 9
     for figure in (
         "$95B through 2031",
         "close to CBO's $98.5B",
-        "By 2035 the law reaches about 180 drugs and the expansion 390",
+        f"By {last} the law reaches about {pharma.current_law_negotiated_molecules(last)} drugs "
+        f"and the expansion {expansion.negotiated_molecules(last)}",
         "20.6 cents per dollar",
     ):
         assert figure in text
     # The page's design on the years of the FY2024 budget's $160B.
-    expansion = pharma.create_expand_drug_negotiation()
     same_years = -sum(expansion.estimate_cost_effect_for_year(year) for year in range(2024, 2034))
     assert round(same_years) == 46
     assert "$160B over FY2024-2033" in text
@@ -166,11 +168,12 @@ def test_the_negotiation_page_says_where_its_spending_curve_breaks():
     together (https://www.kff.org/medicare/key-facts-about-medicare-drug-price-negotiation/)."""
     policy = pharma.create_expand_drug_negotiation()
     assert policy.first_expanded_year == 2029
-    negotiated = policy._policy_negotiated_molecules(2035, policy.first_expanded_year)
-    assert negotiated == 390
+    assert policy.negotiated_molecules(2035) == 390
+    last = APP_DEFAULT_START_YEAR + 9
+    negotiated = policy.negotiated_molecules(last)
     assert pharma.negotiated_gross_spending(negotiated) > 350
     text = _limitations("drug-negotiation-expand")
-    assert "the 390 drugs negotiated by 2035" in text
+    assert f"the {negotiated} drugs negotiated by {last}" in text
     assert "The expansion starts with the prices for 2029" in text
 
 

@@ -716,15 +716,16 @@ class DrugPricingPolicy(Policy):
         """
         return max(IRA_STEADY_STATE_YEAR, self.start_year + 2)
 
-    def _policy_negotiated_molecules(self, year: int, first_expanded_year: int) -> int:
-        """Cumulative negotiated molecules in ``year`` under the policy."""
+    def negotiated_molecules(self, year: int) -> int:
+        """Cumulative molecules with a negotiated price in ``year`` under the policy."""
         law = current_law_negotiated_molecules(year)
-        if year < first_expanded_year:
+        first = self.first_expanded_year
+        if year < first:
             return law
 
         per_year = self._negotiation_selections_per_year()
-        total = current_law_negotiated_molecules(first_expanded_year - 1)
-        total += per_year * (year - first_expanded_year + 1)
+        total = current_law_negotiated_molecules(first - 1)
+        total += per_year * (year - first + 1)
         return max(law, total)
 
     def _expanded_negotiation_saving(self, year: int) -> float:
@@ -765,7 +766,7 @@ class DrugPricingPolicy(Policy):
             return 0.0
 
         added_gross = negotiated_gross_spending(
-            self._policy_negotiated_molecules(year, self.first_expanded_year)
+            self.negotiated_molecules(year)
         ) - negotiated_gross_spending(current_law_negotiated_molecules(year))
         return added_gross * negotiation_saving_rate() * part_d_federal_share()
 
