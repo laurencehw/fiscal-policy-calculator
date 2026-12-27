@@ -14,7 +14,10 @@ import {
   type PngText,
 } from "./chartpng";
 
-/** Inline the computed stroke and fill of a chart on the page, so the PNG keeps its colours. */
+/**
+ * Inline the computed colors and type of a chart on the page. A picture made from an SVG cannot see the page's
+ * stylesheet, so without this its lines come out black and its labels in the browser's own serif.
+ */
 export function svgMarkup(svg: SVGSVGElement): { markup: string; width: number; height: number } {
   const box = svg.getBoundingClientRect();
   const width = Math.max(1, Math.round(box.width));
@@ -27,6 +30,12 @@ export function svgMarkup(svg: SVGSVGElement): { markup: string; width: number; 
     const element = copied[index] as Element;
     if (style.stroke && style.stroke !== "none") element.setAttribute("stroke", style.stroke);
     if (style.fill && style.fill !== "none") element.setAttribute("fill", style.fill);
+    if (node instanceof SVGTextContentElement) {
+      const type = (element as SVGTextContentElement).style;
+      type.fontFamily = style.fontFamily;
+      type.fontSize = style.fontSize;
+      type.fontWeight = style.fontWeight;
+    }
   });
   if (!clone.getAttribute("viewBox")) {
     clone.setAttribute("viewBox", `0 0 ${width} ${height}`);

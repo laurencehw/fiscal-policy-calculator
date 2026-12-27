@@ -1,7 +1,7 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { zeroAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, zeroAxis } from "@/lib/chartaxis";
 import { money } from "@/lib/format";
 
 type Row = { year: number; value: number };
@@ -14,9 +14,9 @@ export function YearChart({ rows, label, plotId }: { rows: Row[]; label: string;
       <ResponsiveContainer width="100%" height={260}>
         <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} barCategoryGap="24%">
           <CartesianGrid stroke="var(--grid)" vertical={false} />
-          <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
+          <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
           <YAxis
-            tick={{ fill: "var(--muted)", fontSize: 12 }}
+            tick={AXIS_TEXT}
             tickLine={false}
             axisLine={false}
             width={64}

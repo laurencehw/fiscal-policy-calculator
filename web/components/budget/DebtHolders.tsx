@@ -224,7 +224,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
   const publicCenters = relaxCenters(
     publicRectsTopDown.map((r) => ({
       idealY: r.midY,
-      boxHeight: r.seg.desktopLabelLines.length * 14 + 16,
+      boxHeight: r.seg.desktopLabelLines.length * 16 + 16,
     })),
     publicHeaderY + 10,
     PLOT_BOTTOM - 4,
@@ -234,7 +234,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
   const publicLabels: PlacedLabel<DebtHolderSegment>[] = publicRectsTopDown.map((rect, idx) => ({
     ...rect,
     centerY: publicCenters[idx],
-    boxHeight: rect.seg.desktopLabelLines.length * 14 + 16,
+    boxHeight: rect.seg.desktopLabelLines.length * 16 + 16,
   }));
 
   const publicGroupTopY = publicHeaderY - 12;
@@ -444,7 +444,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
             {/* Public holder segments */}
             {publicLabels.map((item) => {
               const topY = item.centerY - item.boxHeight / 2;
-              const valY = topY + item.seg.desktopLabelLines.length * 14 + 12;
+              const valY = topY + item.seg.desktopLabelLines.length * 16 + 12;
               return (
                 <g key={`c1-lbl-${item.seg.id}`}>
                   <line
@@ -459,7 +459,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                     <text
                       key={`c1-line-${item.seg.id}-${lineIdx}`}
                       x={COL1_LABEL_X}
-                      y={topY + 12 + lineIdx * 14}
+                      y={topY + 12 + lineIdx * 16}
                       textAnchor="start"
                       className={lineIdx === 0 ? "debt-holders-segname" : "debt-holders-segsub"}
                     >

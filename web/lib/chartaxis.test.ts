@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { axisMoney } from "@/lib/baseline";
-import { tickDigits, verticalAxis, zeroAxis } from "@/lib/chartaxis";
+import { nameAxis, tickDigits, verticalAxis, zeroAxis } from "@/lib/chartaxis";
 
 test("the year chart's axis always reaches zero, on round steps", () => {
   const { ticks } = zeroAxis([-25.2, -26.3, -35.6]);
@@ -56,5 +56,25 @@ test("both bar charts on a proposal page take their axis from zeroAxis", () => {
     const source = readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), "utf8");
     assert.match(source, /<BarChart/, file);
     assert.match(source, /zeroAxis\(rows\.map\(\(r\) => r\.value\)\)/, file);
+  }
+});
+
+// All 20 names of the tenths of households were turned and set at 10 pixels, on a computer with room to spare.
+test("the names under the bars stay level while they fit, and are turned together when one does not", () => {
+  const fifths = ["Lowest Quintile", "Second Quintile", "Middle Quintile", "Fourth Quintile", "Top Quintile"];
+  assert.deepEqual(nameAxis(fifths, 160), { turned: false, height: 26 }, "one line each on a computer");
+  assert.deepEqual(nameAxis(fifths, 90), { turned: false, height: 40 }, "a name with a space may take two lines");
+  assert.equal(nameAxis(fifths, 58).turned, true, "no word may be wider than the space of its bar");
+  const long = nameAxis(["Under $10K", "$10K-$20K", "$1M and over"], 30);
+  const short = nameAxis(["<$10K", "$10K", ">$1M"], 30);
+  assert.ok(long.turned && short.turned && long.height > short.height, "a turned axis is as tall as its longest name needs");
+});
+
+test("every chart sets its axis text in the same type", () => {
+  for (const file of ["YearChart", "BaselineChart", "EconomicEffects", "Generations", "StateExplorer", "SocialSecurity", "WhoPays"]) {
+    const source = readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), "utf8");
+    const axes = source.match(/<[XY]Axis\b/g)?.length ?? 0;
+    assert.ok(axes >= 2, `${file} draws its axes with recharts`);
+    assert.equal(source.match(/tick=\{(AXIS_TEXT|\{ \.\.\.AXIS_TEXT)/g)?.length, axes, `${file} has an axis with its own type`);
   }
 });

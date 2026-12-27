@@ -3,7 +3,7 @@
 // shortfall closed, the depletion year and the trust fund ratio path. State lives
 // in ?options=, so a plan can be shared.
 import { useEffect, useMemo, useState } from "react";
-import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   formatLedgerEquation,
   formatLevelBillions,
@@ -11,6 +11,7 @@ import {
   formatSignedRate,
   ledgerStep,
 } from "@/lib/arithmetic";
+import { AXIS_TEXT } from "@/lib/chartaxis";
 import { money } from "@/lib/format";
 import { orderIds, project, selectOption, type SSData, type SSProvision } from "@/lib/socialSecurity";
 
@@ -169,12 +170,18 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
               <span className="tag">Trust fund ratio</span>
             </div>
             <p className="units">Reserves at the start of each year as a percent of that year&apos;s cost</p>
+            <div className="legend">
+              <span className={selected.length ? "dashed" : undefined} style={{ ["--c" as string]: "var(--ink)" }}>
+                Current law
+              </span>
+              {selected.length ? <span style={{ ["--c" as string]: "var(--accent)" }}>Your plan</span> : null}
+            </div>
             <div className="plot" role="img" aria-label="Trust fund ratio by year, current law and your plan">
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart accessibilityLayer={false} data={chart} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="var(--grid)" vertical={false} />
-                  <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval={9} />
-                  <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
+                  <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval={9} />
+                  <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
                   <Tooltip
                     content={({ active, payload, label }) =>
                       active && payload?.length ? (
@@ -185,7 +192,6 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                       ) : null
                     }
                   />
-                  <Legend wrapperStyle={{ fontSize: 13, color: "var(--muted)" }} />
                   {baseline.depletionYear ? (
                     <ReferenceLine
                       x={baseline.depletionYear}
@@ -195,8 +201,8 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                         value: `Current law runs out ${baseline.depletionYear}`,
                         position: "insideTopLeft",
                         fill: "var(--warn)",
-                        fontSize: 12,
-                        fontFamily: "var(--data)",
+                        fontSize: AXIS_TEXT.fontSize,
+                        fontFamily: AXIS_TEXT.fontFamily,
                       }}
                     />
                   ) : null}
@@ -205,7 +211,7 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                       x={plan.depletionYear}
                       stroke="var(--accent)"
                       strokeDasharray="2 3"
-                      label={{ value: `Plan runs out ${plan.depletionYear}`, position: "insideTopRight", fill: "var(--accent)", fontSize: 12, fontFamily: "var(--data)" }}
+                      label={{ value: `Plan runs out ${plan.depletionYear}`, position: "insideTopRight", fill: "var(--accent)", fontSize: AXIS_TEXT.fontSize, fontFamily: AXIS_TEXT.fontFamily }}
                     />
                   ) : null}
                   <Line type="monotone" dataKey="law" name="Current law" stroke="var(--ink)" strokeWidth={1.5} strokeDasharray={selected.length ? "4 4" : undefined} dot={false} isAnimationActive={false} />

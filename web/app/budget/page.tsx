@@ -87,7 +87,7 @@ export default function BudgetPage() {
 
   return (
     <div className="work">
-      <header>
+      <header className="budgethead">
         <span className="eyebrow">Explore</span>
         <h1>Budget anatomy</h1>
         <p className="sentence">

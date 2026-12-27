@@ -14,7 +14,7 @@ import {
 } from "@/lib/waterfall";
 
 const SVG_W = 1160;
-const SVG_H = 446;
+const SVG_H = 412;
 const PLOT_LEFT = 76;
 const PLOT_RIGHT = 1136;
 const PLOT_W = PLOT_RIGHT - PLOT_LEFT;

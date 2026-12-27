@@ -31,13 +31,18 @@ export default function OutOfSampleScatter({ ev, names }: { ev: Evidence; names:
         <desc id="oos-scatter-desc">
           {`Both axes show the size of a ten-year score on a log scale. On the diagonal the two scores are equal. ${ev.out_of_sample.within_15pct} of ${rows.length} sit inside the inner band (within 15%) and ${ev.out_of_sample.within_25pct} inside the outer band (within 25%).`}
         </desc>
-        <polygon points={bandPolygon(dom, 0.25)} fill="var(--grid)" opacity={0.6} />
-        <polygon points={bandPolygon(dom, 0.15)} fill="var(--grid)" />
+        <clipPath id="oos-scatter-frame">
+          <rect x={FRAME.left} y={FRAME.top} width={right - FRAME.left} height={bottom - FRAME.top} />
+        </clipPath>
+        <g clipPath="url(#oos-scatter-frame)">
+          <polygon points={bandPolygon(dom, 0.25)} fill="var(--grid)" opacity={0.6} />
+          <polygon points={bandPolygon(dom, 0.15)} fill="var(--grid)" />
+        </g>
         {ticks(dom).map((t) => (
-          <g key={t} fontSize={11} fill="var(--muted)" fontFamily="var(--label)">
+          <g key={t}>
             <line x1={s.x(t)} x2={s.x(t)} y1={FRAME.top} y2={bottom} stroke="var(--rule)" strokeWidth={0.5} />
             <line x1={FRAME.left} x2={right} y1={s.y(t)} y2={s.y(t)} stroke="var(--rule)" strokeWidth={0.5} />
-            <text x={s.x(t)} y={bottom + 16} textAnchor="middle">
+            <text x={s.x(t)} y={bottom + 24} textAnchor="middle">
               {tickLabel(t)}
             </text>
             <text x={FRAME.left - 6} y={s.y(t) + 4} textAnchor="end">
@@ -46,56 +51,45 @@ export default function OutOfSampleScatter({ ev, names }: { ev: Evidence; names:
           </g>
         ))}
         <line x1={s.x(lo)} y1={s.y(lo)} x2={s.x(hi)} y2={s.y(hi)} stroke="var(--muted)" strokeDasharray="4 3" />
-        <text
-          x={(FRAME.left + right) / 2}
-          y={FRAME.height - 6}
-          textAnchor="middle"
-          fontSize={12}
-          fill="var(--muted)"
-          fontFamily="var(--label)"
-        >
+        <text x={right} y={FRAME.height - 8} textAnchor="end">
           Size of the published score, ten years
         </text>
-        <text
-          transform={`translate(12 ${(FRAME.top + bottom) / 2}) rotate(-90)`}
-          textAnchor="middle"
-          fontSize={12}
-          fill="var(--muted)"
-          fontFamily="var(--label)"
-        >
+        <text x={0} y={16}>
           Size of the calculator&apos;s score, ten years
         </text>
-        {pts.map((p) => {
-          const st = CLASS_STYLE[p.class] ?? { color: "var(--muted)", shape: "circle" as const };
-          const tip = `${names[p.policy_id] ?? p.policy_id}: calculator ${money(p.model)}, published ${money(p.published)}, ${gapPct(p.error)} apart`;
-          return st.shape === "square" ? (
-            <rect
-              key={p.policy_id}
-              x={p.cx - 4}
-              y={p.cy - 4}
-              width={8}
-              height={8}
-              fill={st.hollow ? "var(--paper)" : st.color}
-              stroke={st.color}
-              strokeWidth={1.5}
-            >
-              <title>{tip}</title>
-            </rect>
-          ) : (
-            <circle
-              key={p.policy_id}
-              cx={p.cx}
-              cy={p.cy}
-              r={4.5}
-              fill={st.color}
-              fillOpacity={0.85}
-              stroke="var(--paper)"
-              strokeWidth={0.75}
-            >
-              <title>{tip}</title>
-            </circle>
-          );
-        })}
+        <g className="marks">
+          {pts.map((p) => {
+            const st = CLASS_STYLE[p.class] ?? { color: "var(--muted)", shape: "circle" as const };
+            const tip = `${names[p.policy_id] ?? p.policy_id}: calculator ${money(p.model)}, published ${money(p.published)}, ${gapPct(p.error)} apart`;
+            return st.shape === "square" ? (
+              <rect
+                key={p.policy_id}
+                x={p.cx - 4}
+                y={p.cy - 4}
+                width={8}
+                height={8}
+                fill={st.hollow ? "var(--paper)" : st.color}
+                stroke={st.color}
+                strokeWidth={1.5}
+              >
+                <title>{tip}</title>
+              </rect>
+            ) : (
+              <circle
+                key={p.policy_id}
+                cx={p.cx}
+                cy={p.cy}
+                r={4.5}
+                fill={st.color}
+                fillOpacity={0.85}
+                stroke="var(--paper)"
+                strokeWidth={0.75}
+              >
+                <title>{tip}</title>
+              </circle>
+            );
+          })}
+        </g>
       </svg>
       <figcaption>
         <ul className="oosscatter-key">

@@ -63,9 +63,9 @@ const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
 ];
 
-// Pages with columns set in pixels, at two widths in between. Explore's list was
-// wider than a laptop window for a day while both widths above were clean.
-const COLUMN_PAGES = ["/explore", "/build", "/audit", "/compare?ids=corporate-28pct,corporate-15pct"];
+// Pages with columns set in pixels, or with drawings that change with the screen, at two widths in between.
+// Explore's list was wider than a laptop window for a day while both widths above were clean.
+const COLUMN_PAGES = ["/explore", "/build", "/audit", "/compare?ids=corporate-28pct,corporate-15pct", "/budget"];
 const BETWEEN = [
   { name: "laptop", width: 1100, height: 800 },
   { name: "tablet", width: 768, height: 1024 },
@@ -153,6 +153,27 @@ async function checkPage(browser, route, viewport) {
   // A chart drawn by a library must not be a keyboard stop of its own: its wrapper carries the label.
   const chartStops = await page.evaluate(() => document.querySelectorAll('main .plot svg[tabindex="0"]').length);
   if (chartStops) problems.push(`${chartStops} charts are keyboard stops with nothing to say`);
+  // A drawing shrinks with its place, and its words with it. On a tablet, Budget's were 7 pixels tall.
+  const tiny = await page.evaluate(() => {
+    const found = new Map();
+    for (const text of document.querySelectorAll("main svg text")) {
+      if (text.getBoundingClientRect().width === 0) continue;
+      const matrix = text.getScreenCTM();
+      const size = parseFloat(getComputedStyle(text).fontSize) * Math.hypot(matrix.a, matrix.b);
+      if (size < 11) found.set((text.textContent || "").trim().slice(0, 24), size.toFixed(1));
+    }
+    return [...found].slice(0, 3).map(([words, size]) => `"${words}" at ${size}px`);
+  });
+  if (tiny.length) problems.push(`words in a chart too small to read: ${tiny.join(", ")}`);
+  if (route.startsWith("/budget")) {
+    // Each part is drawn twice, for a wide and for a narrow screen, and one of the two always shows.
+    const undrawn = await page.evaluate(() =>
+      ["sankey", "debt", "holders", "over-time"].filter(
+        (id) => ![...document.querySelectorAll(`#${id} svg`)].some((svg) => svg.getBoundingClientRect().width > 200),
+      ),
+    );
+    if (undrawn.length) problems.push(`Budget shows no drawing under: ${undrawn.join(", ")}`);
+  }
   if (route === "/explore") {
     const headings = await page.evaluate(() => document.querySelectorAll(".explorelist .exploresection h2").length);
     if (headings === 0) problems.push("Explore's category rows are not headings");

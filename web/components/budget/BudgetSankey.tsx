@@ -24,7 +24,7 @@ import {
 import { money, pct } from "@/lib/format";
 
 const SVG_W = 1160;
-const SVG_H = 610;
+const SVG_H = 588;
 const PLOT_TOP = 74;
 const PLOT_BOTTOM = 556;
 const PLOT_H = PLOT_BOTTOM - PLOT_TOP;
