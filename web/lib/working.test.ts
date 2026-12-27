@@ -271,3 +271,24 @@ test("every parameter in the registry is filed under a step, so a new one cannot
     assert.ok(stepOfParameter(param.id), `${param.id} is in the registry but under no step in web/lib/working.ts`);
   }
 });
+
+test("a tariff's response is shown in its two parts, which add up to it", () => {
+  for (const [id, lead] of [
+    ["tariffs-end-metals", "These tariffs bring in less than their rates suggest, so ending them costs less too."],
+    ["tariff-all-imports-2pt", "A tariff brings in less than its rate suggests."],
+  ]) {
+    const derivation = preset(id)!.derivation!;
+    const behavior = derivation.behavior!;
+    assert.ok(behavior.kind === "tariff");
+    const parts = behavior.lost_to_response + behavior.lost_in_other_taxes;
+    assert.ok(Math.abs(parts - derivation.totals.behavioral_offset) < 0.01, id);
+
+    const steps = workingSteps(derivation, paramsById);
+    const response = steps.find((step) => step.id === "behavior")!;
+    assert.equal(response.broken_down, true);
+    assert.ok(response.note.startsWith(lead), response.note);
+    // Two amounts without a sign: each one shrinks what the tariff brings in.
+    assert.equal(response.note.match(/ \$[\d,.]+B/g)?.length, 2, response.note);
+    assert.match(steps.find((step) => step.id === "static")!.note, /^The duty at the tariff's rates/);
+  }
+});

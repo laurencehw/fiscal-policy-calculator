@@ -255,3 +255,9 @@ test("when the calculator covers part of a package, the opposite direction is pu
   assert.ok(both.oppositeSign && !both.oppositeByCoverage);
   assert.match(estimateNotes(both).at(-1)!, /The largest difference is/);
 });
+
+test("the note says how the scores are added, and speaks of an exception only when there is one", () => {
+  assert.match(estimateNotes(est(["tariffs-end-metals"]))[0], / one baseline, added as standalone estimates\.$/);
+  const overlapping = estimateNotes(est(["top-rate-39-6", "salt-cap-repeal"]))[0];
+  assert.match(overlapping, /, with the measured overlap applied, added as standalone estimates otherwise\.$/);
+});

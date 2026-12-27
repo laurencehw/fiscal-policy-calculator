@@ -326,8 +326,9 @@ export function basisName(e: Pick<PackageEstimate, "basis" | "producer" | "windo
 export function estimateNotes(e: PackageEstimate): string[] {
   const notes: string[] = [];
   if (e.basis === "calculator") {
+    const joint = e.interactions.length;
     notes.push(
-      `My own conventional scores on one window${e.scoredAgainst && !e.scoredAgainst.current ? "" : " and one baseline"}${e.interactions.length ? `, with the measured ${e.interactions.length > 1 ? "overlaps" : "overlap"} applied` : ""}, added as standalone estimates otherwise.`,
+      `My own conventional scores on one window${e.scoredAgainst && !e.scoredAgainst.current ? "" : " and one baseline"}${joint ? `, with the measured ${joint > 1 ? "overlaps" : "overlap"} applied` : ""}, added as standalone estimates${joint ? " otherwise" : ""}.`,
     );
   } else {
     notes.push("Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.");

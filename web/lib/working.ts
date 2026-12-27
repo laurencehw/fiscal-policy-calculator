@@ -39,6 +39,17 @@ export function workingIntro(steps: readonly WorkingStep[]): string {
 const STATIC_NOTE =
   "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet. Methods covers most kinds of proposal.";
 
+const TARIFF_STATIC_NOTE =
+  "The duty at the tariff's rates if nobody changed what they buy, worked out for each kind of good from each country.";
+
+/** The two things that make a tariff bring in less than its rate, in dollars. */
+function tariffBehaviorNote(ends: boolean, switching: number, otherTaxes: number): string {
+  const lead = ends
+    ? "These tariffs bring in less than their rates suggest, so ending them costs less too."
+    : "A tariff brings in less than its rate suggests.";
+  return `${lead} Buyers who switch away from the taxed goods account for ${unsignedMoney(switching)} of the difference, and lower income and payroll taxes for ${unsignedMoney(otherTaxes)}.`;
+}
+
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
 
 const UNBROKEN_BEHAVIOR_NOTE =
@@ -224,7 +235,7 @@ export function workingSteps(
   steps.push({
     id: "static",
     title: "Static",
-    note: STATIC_NOTE,
+    note: derivation.module === "tariffs" ? TARIFF_STATIC_NOTE : STATIC_NOTE,
     formula: null,
     terms: staticTerms,
     result: totals.static_revenue,
@@ -274,12 +285,15 @@ export function workingSteps(
       broken_down: false,
     });
   } else {
+    const tariff = behavior?.kind === "tariff" ? behavior : null;
     const revResponse = -totals.behavioral_offset;
     const behaviorTerms = [makeTerm("Behavioral response", revResponse, true)];
     steps.push({
       id: "behavior",
       title: "Behavior",
-      note: UNBROKEN_BEHAVIOR_NOTE,
+      note: tariff
+        ? tariffBehaviorNote(totals.static_revenue < 0, tariff.lost_to_response, tariff.lost_in_other_taxes)
+        : UNBROKEN_BEHAVIOR_NOTE,
       formula: null,
       terms: behaviorTerms,
       result: revResponse,
@@ -287,7 +301,7 @@ export function workingSteps(
       equation: formatEquation(behaviorTerms, revResponse, false),
       parameterIds: behaviorIds,
       parameters: resolveParams(behaviorIds, parametersById),
-      broken_down: false,
+      broken_down: tariff !== null,
     });
   }
 

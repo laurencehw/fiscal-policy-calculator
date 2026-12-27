@@ -25,6 +25,7 @@ from fiscal_model.policies_factory import create_gains_at_death_tax
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.trade import (
     create_all_imports_2_points,
+    create_end_metals_tariffs,
     create_end_tariffs_since_2025,
     create_trump_universal_10,
 )
@@ -394,6 +395,30 @@ def test_the_drug_pages_state_tax_and_spending_apart():
     for payload in (insulin, package):
         assert payload["checks"]["conventional_identity"] is True
         assert payload["checks"]["dynamic_identity"] is True
+
+
+@pytest.mark.parametrize("preset_id", ["tariffs-end-metals", "tariff-all-imports-2pt"])
+def test_a_tariffs_response_comes_in_two_parts_that_add_up(preset_id):
+    payload = _payload_for(preset_id)
+    behavior = payload["behavior"]
+    assert behavior["kind"] == "tariff"
+    offset = payload["totals"]["behavioral_offset"]
+    assert behavior["lost_to_response"] + behavior["lost_in_other_taxes"] == pytest.approx(
+        offset, abs=0.005
+    )
+    # Both parts take something off what the tariff brings in.
+    static = payload["totals"]["static_revenue"]
+    assert behavior["lost_to_response"] * static > 0
+    assert behavior["lost_in_other_taxes"] * static > 0
+
+
+def test_a_tariffs_response_that_does_not_add_up_is_left_out():
+    policy = create_end_metals_tariffs()
+    policy.start_year = 2026
+    conv, dyn = _make_pair(
+        [(2026, -100.0, -40.0, 60.0, None, None, None)], include_dynamic=False
+    )
+    assert derivation_payload(policy, conv, dyn)["behavior"] is None
 
 
 def test_real_presets_derivation_identities_behavior_and_registry_ids():

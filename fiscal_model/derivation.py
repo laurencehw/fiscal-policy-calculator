@@ -3,8 +3,9 @@
 Read-only over a policy object and the JSON-ready ``conventional`` and
 ``dynamic`` scoring dicts that ``scripts/export_static.py`` already writes.
 Every figure in the output comes from those exported dicts; nothing is
-recomputed or moved. The one exception is the money an IRS proposal spends,
-which those dicts do not list and which is read from the policy.
+recomputed or moved. Two things those dicts do not list are read from the
+policy: the money an IRS proposal spends, and the two parts of a tariff's
+response.
 """
 
 from __future__ import annotations
@@ -142,14 +143,36 @@ def _module_for_policy(policy: Any) -> str:
     return "other"
 
 
+def _tariff_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """A tariff's offset in its two parts, when they add up to the exported one."""
+    parts = policy.trade_summary(row["year"] for row in years)
+    switching = float(parts["lost_to_response"])
+    other_taxes = float(parts["lost_in_other_taxes"])
+    offset = sum(row["behavioral_offset"] for row in years)
+    if abs(switching + other_taxes - offset) > IDENTITY_TOLERANCE:
+        return None
+    return {
+        "kind": "tariff",
+        "lost_to_response": switching,
+        "lost_in_other_taxes": other_taxes,
+    }
+
+
 def _behavior_block(
     policy: Any,
     years: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
-    """Return the ETI behavioral decomposition when it reproduces every year."""
+    """The behavioral offset taken apart, when the parts reproduce the exported one.
+
+    For an income-tax rate change that is the elasticity and its weight, and for a
+    tariff the two things that shrink what it brings in. Any other policy has none.
+    """
     if not years:
         return None
     try:
+        if _module_for_policy(policy) == "tariffs":
+            return _tariff_behavior(policy, years)
+
         from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
         from fiscal_model.policies_core import PolicyType, TaxPolicy
 

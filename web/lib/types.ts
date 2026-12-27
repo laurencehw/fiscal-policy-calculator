@@ -99,14 +99,17 @@ export type DerivationYear = DerivationTotals & {
   year: number;
 };
 
-export type DerivationBehavior = {
-  kind: "eti_rate_change";
-  elasticity: number;
-  elasticity_param: string;
-  weight: number;
-  weight_param: string | null;
-  share: number;
-};
+export type DerivationBehavior =
+  | {
+      kind: "eti_rate_change";
+      elasticity: number;
+      elasticity_param: string;
+      weight: number;
+      weight_param: string | null;
+      share: number;
+    }
+  /** The two parts of a tariff's behavioral offset. They add up to it, with its sign. */
+  | { kind: "tariff"; lost_to_response: number; lost_in_other_taxes: number };
 
 /** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
 export type Derivation = {
