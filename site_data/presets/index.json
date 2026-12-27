@@ -142,11 +142,32 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the American Family Act (H.R. 2763), would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
+        "note": "The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the American Family Act (H.R. 2763), has a page of its own. It would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
         "pre_2025_law": false,
         "scored_against": null,
         "starts_from": null,
-        "as_of": "2026-12-23",
+        "as_of": "2026-12-27",
+        "current_law": null
+      }
+    },
+    {
+      "id": "american-family-act-child-credit",
+      "name": "American Family Act (Monthly Child Credit)",
+      "display_name": "American Family Act (Monthly Child Credit)",
+      "description": "A child credit paid every month in place of today's child tax credit. The bill sets \\$300 a month for each child aged 6 to 17, \\$360 for a child under 6 and \\$2,400 for the month of birth, and raises them with prices. In 2026 that makes \\$310, \\$372 and \\$2,480. All of it would be paid out, whatever the parents earn. It would shrink to \\$2,000 a year for each child for couples with incomes above \\$170,000 and single parents above \\$127,500, and then to nothing for incomes above \\$400,000 and \\$300,000. Today's credit is \\$2,200 a child in 2026, and families that owe little tax get only part of it.",
+      "cbo_score": 1353.5,
+      "cbo_published": true,
+      "cbo_range": null,
+      "cbo_source": "Tax Policy Center",
+      "cbo_date": "2026-12",
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "A bill of the 119th Congress (2025–2026), H.R. 2763 and S. 1393. Representative Rosa DeLauro and Senator Michael Bennet introduced it on April 9, 2025. It was sent to the tax committees and has had no vote. It would end today's child credit, which the July 2025 law (P.L. 119-21) raised to $2,200 a child, and the score is measured against that.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "starts_from": null,
+        "as_of": "2026-12-27",
         "current_law": null
       }
     },
@@ -1589,5 +1610,5 @@
       }
     }
   ],
-  "count": 69
+  "count": 70
 }

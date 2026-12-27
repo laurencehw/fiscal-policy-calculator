@@ -6,9 +6,9 @@
   "budget_windows": [
     "FY2026-2035"
   ],
-  "presets": 69,
-  "build_catalog_rows": 75,
-  "scorecard_entries": 127,
+  "presets": 70,
+  "build_catalog_rows": 76,
+  "scorecard_entries": 128,
   "tracker_bills": 21,
   "tracker_last_update": "2026-12-27",
   "values_archetypes": 5,
@@ -16,8 +16,8 @@
   "states": 10,
   "classroom_assignments": 8,
   "parameters": 30,
-  "errata": 33,
+  "errata": 34,
   "sign_convention": "Billions of dollars over the budget window; positive increases the deficit, negative reduces it.",
-  "scores_fingerprint": "d6a1ed56b149",
+  "scores_fingerprint": "013662fd5165",
   "scores_date": "2026-12-27"
 }
