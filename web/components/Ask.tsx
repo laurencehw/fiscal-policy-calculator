@@ -1,6 +1,7 @@
 "use client";
 // Ask: a conversation with the citation-grounded assistant, streamed from the engine.
 import { Fragment, useEffect, useRef, useState } from "react";
+import { bringIntoView } from "@/lib/bringIntoView";
 import { QUESTION_MAX, finalAnswer, parseAnswer, readFrames, trimHistory, unescapeDollars, type Inline, type Turn } from "@/lib/ask";
 
 const STARTERS = [
@@ -21,6 +22,7 @@ export function Ask() {
   const [status, setStatus] = useState<Status>({ status: "idle" });
   const abort = useRef<AbortController | null>(null);
   const started = useRef(false);
+  const conversation = useRef<HTMLDivElement>(null);
 
   async function ask(text: string) {
     const q = text.trim();
@@ -83,7 +85,11 @@ export function Ask() {
     } catch (e) {
       if (controller.signal.aborted) {
         if (answer.trim()) setTurns((cur) => [...cur, { role: "assistant", content: `${answer}\n\n> Stopped before the answer finished.` }]);
-        else setTurns((cur) => cur.slice(0, -1));
+        else {
+          // Nothing was answered yet, so the question goes back into its box, unless another one is being typed there.
+          setTurns((cur) => cur.slice(0, -1));
+          setQuestion((cur) => cur || q);
+        }
         setPending("");
         setStatus({ status: "idle" });
         return;
@@ -107,19 +113,21 @@ export function Ask() {
 
   const asking = status.status === "asking";
 
+  /** Some buttons go away once they are pressed. The keyboard's place then moves to the conversation. */
+  function keepPlace() {
+    conversation.current?.focus({ preventScroll: true });
+  }
+
+  // The question goes above the box it was typed in, so an example chosen lower down would leave it off the screen.
+  useEffect(() => {
+    const asked = conversation.current?.querySelectorAll(".asked");
+    if (asking && asked) bringIntoView(asked[asked.length - 1]);
+  }, [asking]);
+
   return (
     <div className="ask">
-      {turns.length === 0 && !asking ? (
-        <div className="starters">
-          {STARTERS.map((s) => (
-            <button key={s} type="button" className="card" onClick={() => void ask(s)}>
-              <span>{s}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="conversation" aria-live="polite">
+      {/* A screen reader waits for the end of an answer: read as it is written, it would come in pieces. */}
+      <div className="conversation" aria-live="polite" aria-busy={asking} ref={conversation} tabIndex={-1}>
         {turns.map((t, i) =>
           t.role === "user" ? (
             <p key={i} className="asked">
@@ -138,7 +146,11 @@ export function Ask() {
         ) : null}
       </div>
 
-      {status.status === "error" ? <p className="note warn">{status.message}</p> : null}
+      {status.status === "error" ? (
+        <p className="note warn" role="alert">
+          {status.message}
+        </p>
+      ) : null}
 
       <form
         className="tailorform askform"
@@ -155,29 +167,43 @@ export function Ask() {
             maxLength={QUESTION_MAX}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              // Enter also picks a word in a Chinese or Japanese keyboard, and that is not a question yet.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 void ask(question);
               }
             }}
             placeholder="Ask about the budget, a tax or spending policy, or a score on this site"
           />
+          {question.length > QUESTION_MAX * 0.8 ? (
+            <small className="q">
+              {question.length.toLocaleString("en-US")} of {QUESTION_MAX.toLocaleString("en-US")} characters
+            </small>
+          ) : null}
         </label>
         <div className="buttons">
+          {/* Stop has a place of its own. In the place of Ask, a second press of Enter would stop the answer. */}
+          <button type="submit" aria-disabled={asking || !question.trim() || undefined}>
+            Ask
+          </button>
           {asking ? (
-            <button type="button" className="quiet" onClick={() => abort.current?.abort()}>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                keepPlace();
+                abort.current?.abort();
+              }}
+            >
               Stop
             </button>
-          ) : (
-            <button type="submit" disabled={!question.trim()}>
-              Ask
-            </button>
-          )}
+          ) : null}
           {turns.length && !asking ? (
             <button
               type="button"
               className="quiet"
               onClick={() => {
+                keepPlace();
                 setTurns([]);
                 setStatus({ status: "idle" });
               }}
@@ -187,6 +213,30 @@ export function Ask() {
           ) : null}
         </div>
       </form>
+
+      {turns.length === 0 && !asking ? (
+        <section className="starters" aria-labelledby="starters-head">
+          <h2 className="eyebrow" id="starters-head">
+            Or ask one of these
+          </h2>
+          <ul>
+            {STARTERS.map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  className="card"
+                  onClick={() => {
+                    keepPlace();
+                    void ask(s);
+                  }}
+                >
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -251,9 +301,36 @@ function AnswerView({ text, final }: { text: string; final: boolean }) {
               <Inlines parts={b.v} />
             </p>
           );
+        if (b.t === "table")
+          return (
+            <div className="tablewrap" key={i}>
+              <table className="sheet words">
+                <thead>
+                  <tr>
+                    {b.head.map((cell, j) => (
+                      <th key={j} scope="col" className={b.right[j] ? "num" : undefined}>
+                        <Inlines parts={cell} />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((row, k) => (
+                    <tr key={k}>
+                      {row.map((cell, j) => (
+                        <td key={j} className={b.right[j] ? "num" : undefined}>
+                          <Inlines parts={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
         const List = b.t === "ul" ? "ul" : "ol";
         return (
-          <List key={i}>
+          <List key={i} start={b.start}>
             {b.items.map((item, j) => (
               <li key={j}>
                 <Inlines parts={item} />

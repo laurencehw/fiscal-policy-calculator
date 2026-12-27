@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SectionNav } from "@/components/SectionNav";
 import { snapshotIndex } from "@/lib/data";
 import { API_BASE, latestEntry, type SnapshotIndexEntry } from "@/lib/research";
 import { longDate } from "@/lib/share";
@@ -34,7 +35,14 @@ const ENDPOINTS: { path: string; returns: string }[] = [
 ];
 
 /** How many snapshots the page lists before folding the rest. A new one is added most nights. */
-const NEWEST = 5;
+const NEWEST = 3;
+
+const SECTIONS = [
+  { href: "#snapshots", label: "Frozen snapshots" },
+  { href: "#api", label: "The JSON API" },
+  { href: "#reading", label: "Reading the figures" },
+  { href: "#cite", label: "How to cite" },
+];
 
 function SnapshotTable({ entries, caption }: { entries: SnapshotIndexEntry[]; caption: string }) {
   return (
@@ -95,7 +103,9 @@ export default function DataPage() {
         </p>
       </header>
 
-      <section className="reading" aria-labelledby="snapshots-head">
+      <SectionNav links={SECTIONS} />
+
+      <section className="reading" id="snapshots" aria-labelledby="snapshots-head">
         <h2 id="snapshots-head">Frozen snapshots</h2>
         <p>
           The calculator scores every proposal again each night (the API calls them presets). The export writes a new
@@ -133,7 +143,7 @@ export default function DataPage() {
         </p>
       </section>
 
-      <section className="reading" aria-labelledby="api-head">
+      <section className="reading" id="api" aria-labelledby="api-head">
         <h2 id="api-head">The JSON API</h2>
         <p>
           The API is read-only and needs no key. It serves only the snapshots, so the current figures are those in the
@@ -195,7 +205,7 @@ years <- one$conventional$year_by_year`}</code>
         </p>
       </section>
 
-      <section className="reading" aria-labelledby="read-head">
+      <section className="reading" id="reading" aria-labelledby="read-head">
         <h2 id="read-head">Reading the figures</h2>
         <p>
           A snapshot carries the same caveats as the pages, so please report each group of checks separately.{" "}
@@ -248,7 +258,7 @@ years <- one$conventional$year_by_year`}</code>
         </p>
       </section>
 
-      <section className="reading" aria-labelledby="cite-head">
+      <section className="reading" id="cite" aria-labelledby="cite-head">
         <h2 id="cite-head">How to cite</h2>
         <p>
           For one figure, use the &ldquo;Cite as&rdquo; block on its <Link href="/explore">Explore</Link>,{" "}

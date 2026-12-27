@@ -931,10 +931,13 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
 
       <div className="budget-notes">
         <p className="note">{model.residualMethodNote}</p>
+      </div>
+      <details className="budget-notes">
+        <summary>Sources, and what each figure covers</summary>
         {model.holderDefinitionNote ? <p className="note">{model.holderDefinitionNote}</p> : null}
         <p className="note">{model.mspdContextNote}</p>
         <p className="note">{model.sourceNote}</p>
-      </div>
+      </details>
     </div>
   );
 }

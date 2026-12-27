@@ -313,7 +313,9 @@ export function BudgetPageClient({
     });
   }
 
-  function clearPreset() {
+  /** The button goes away with the overlay, so the keyboard's place moves to the element that `stays` names. */
+  function clearPreset(stays: string) {
+    document.getElementById(stays)?.focus({ preventScroll: true });
     commitUrlState({
       ...urlState,
       presets: [],
@@ -344,7 +346,7 @@ export function BudgetPageClient({
               type="button"
               className="budget-step"
               onClick={() => stepYear(-1)}
-              disabled={activeYear <= data.first_year}
+              aria-disabled={activeYear <= data.first_year || undefined}
               aria-label="Previous fiscal year"
             >
               <span className="word">Previous</span>
@@ -377,7 +379,7 @@ export function BudgetPageClient({
               type="button"
               className="budget-step"
               onClick={() => stepYear(1)}
-              disabled={activeYear >= data.last_year}
+              aria-disabled={activeYear >= data.last_year || undefined}
               aria-label="Next fiscal year"
             >
               <span className="word">Next</span>
@@ -498,7 +500,7 @@ export function BudgetPageClient({
               {activePresets.length === 1 ? (
                 <Link href={`/explore/${activePresets[0].id}`}>Open proposal page</Link>
               ) : null}
-              <button type="button" className="linkish" onClick={clearPreset}>
+              <button type="button" className="linkish" onClick={() => clearPreset("budget-preset-picker")}>
                 Clear overlay
               </button>
             </div>
@@ -564,7 +566,7 @@ export function BudgetPageClient({
               {overlay.items.length === 1 ? (
                 <Link href={`/explore/${overlay.presetId}`}>Open proposal page</Link>
               ) : null}
-              <button type="button" className="linkish" onClick={clearPreset}>
+              <button type="button" className="linkish" onClick={() => clearPreset("budget-preset-picker")}>
                 Clear overlay
               </button>
             </div>
@@ -615,7 +617,9 @@ export function BudgetPageClient({
       <section id="debt" className="chart budget-section" aria-labelledby="budget-waterfall-heading">
         <div className="head">
           <div className="budget-title">
-            <h2 id="budget-waterfall-heading">Ten years of debt</h2>
+            <h2 id="budget-waterfall-heading" tabIndex={-1}>
+              Ten years of debt
+            </h2>
             <span className="budget-status projected">CBO projection</span>
           </div>
           <UnitSwitch
@@ -653,7 +657,7 @@ export function BudgetPageClient({
               {waterfallModel.overlay.presetIds.length === 1 ? (
                 <Link href={`/explore/${waterfallModel.overlay.presetId}`}>Open proposal page</Link>
               ) : null}
-              <button type="button" className="linkish" onClick={clearPreset}>
+              <button type="button" className="linkish" onClick={() => clearPreset("budget-waterfall-heading")}>
                 Clear overlay
               </button>
             </div>

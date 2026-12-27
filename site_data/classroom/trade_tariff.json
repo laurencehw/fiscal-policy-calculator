@@ -55,7 +55,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "Step 1: Effective import base = $3,200B × 70% coverage = $2,240B. Step 2: Price increase = 10% tariff × 60% pass-through = 6% consumer price rise. Step 3: Volume reduction = −0.50 elasticity × 6% = −3% fewer imports\n  → adjusted base = $2,240B × 0.97 = $2,173B.\nStep 4: Annual revenue = 10% × $2,173B = $217B. Step 5: 10-year = ~$2,170B (before behavioral decay)."
+          "text": "The arithmetic, one step at a time:\n\n  Step 1: Effective import base = $3,200B × 70% coverage = $2,240B.\n  Step 2: Price increase = 10% tariff × 60% pass-through = 6% consumer price rise.\n  Step 3: Volume reduction = −0.50 elasticity × 6% = −3% fewer imports,\n    so the adjusted base = $2,240B × 0.97 = $2,173B.\n  Step 4: Annual revenue = 10% × $2,173B = $217B.\n  Step 5: 10-year = ~$2,170B (before behavioral decay)."
         },
         {
           "level": 2,

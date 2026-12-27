@@ -1031,7 +1031,7 @@ export function BudgetSankey({
               </thead>
               <tbody>
                 <tr className="sankey-table-section">
-                  <th scope="row" colSpan={4}>
+                  <th scope="rowgroup" colSpan={4}>
                     <span>Money in</span>
                   </th>
                 </tr>
@@ -1049,8 +1049,10 @@ export function BudgetSankey({
                   <td>{pct((model.leftTotal / model.gdp) * 100, 1)}</td>
                   <td>{formatShare((model.leftTotal / model.rightTotal) * 100)}</td>
                 </tr>
+              </tbody>
+              <tbody>
                 <tr className="sankey-table-section">
-                  <th scope="row" colSpan={4}>
+                  <th scope="rowgroup" colSpan={4}>
                     <span>Money out</span>
                   </th>
                 </tr>

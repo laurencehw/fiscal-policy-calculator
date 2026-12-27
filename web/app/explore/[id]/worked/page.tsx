@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton, DownloadText } from "@/components/CopyBrief";
+import { EstimateTag } from "@/components/EstimateTag";
 import { WhyDiffer } from "@/components/WhyDiffer";
 import { publishedWindow, termsOfRun } from "@/lib/comparisonYears";
 import { manifest, missExplanations, preset, presets, snapshotFile, snapshotIndex } from "@/lib/data";
 import { SOURCES, explainDisagreement, type Source } from "@/lib/disagreement";
-import { money, pct, possessive, presetDisplayName, shortLabel, spokenSource } from "@/lib/format";
+import { capitalized, money, pct, possessive, presetDisplayName, shortLabel, spokenSource } from "@/lib/format";
+import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { publishedScore } from "@/lib/scoreparts";
-import { longDate, versionRef } from "@/lib/share";
+import { longDate, versionRef, withVersion } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { WORKED, presetHistory, workedComparison, workedExport } from "@/lib/workedComparison";
 
@@ -78,19 +80,20 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
   const { id } = await params;
   const data = load(id);
   if (!data) notFound();
-  const { d, w, name, pub, who, spec, history, limitations } = data;
+  const { c, d, w, name, pub, who, spec, history, limitations } = data;
   const m = manifest();
   const ref = versionRef(m.scores_date, m.scores_fingerprint);
   const site = siteUrl();
   const link = `${site}/explore/${id}/worked`;
   const text = workedExport(w, d, { link, snapshot: ref, history, site, presetId: id });
+  const quote = `${w.reporterSentence} Source: ${withVersion(`${site}/explore/${id}`, ref)}`;
   const order: Source[] = ["modeling", "values", "data"];
   return (
-    <article className="reading worked">
+    <>
       <header>
         <span className="eyebrow">Worked comparison · figures of {longDate(m.scores_date ?? "")}</span>
         <h1>{name}: why two estimates differ</h1>
-        <p className="sentence">
+        <p className="lede">
           The calculator and {who} have both estimated this reform, and their figures are{" "}
           {w.visiblePct === null ? "" : `${pct(w.visiblePct)} `}apart. This page takes the gap apart one step at a time,
           from the same figures the <Link href={`/explore/${id}`}>proposal page</Link>{" "}
@@ -98,21 +101,23 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </p>
       </header>
 
-      <section aria-labelledby="worked-two">
+      <section className="reading worked" aria-labelledby="worked-two">
         <h2 id="worked-two">1. Two figures</h2>
         <div className="headline">
           <div className="stage">
-            <span className="q">The calculator, {w.pageTerms}</span>
+            <span className="q">The calculator</span>
             <span className={`v ${w.pageValue > 0 ? "adds" : "reduces"}`}>{money(w.pageValue)}</span>
+            <EstimateTag identity={estimateIdentity(c, "model")} />
           </div>
           <div className="stage">
-            <span className="q">{pub.source}, {w.publishedTerms}</span>
+            <span className="q">{capitalized(who)}</span>
             <span className={`v ${w.published > 0 ? "adds" : "reduces"}`}>{money(w.published)}</span>
+            <EstimateTag identity={estimateIdentity({ ...c, cbo_source: pub.source }, "published")} />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="worked-predict">
+      <section className="reading worked" aria-labelledby="worked-predict">
         <h2 id="worked-predict">2. Predict the gap</h2>
         <p>{w.question}</p>
         <ul>
@@ -124,7 +129,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </ul>
         <details className="workedreveal">
           <summary>Show the answer</summary>
-          <p className="sentence">{w.reveal}</p>
+          <p>{w.reveal}</p>
           <WhyDiffer id="worked-steps" d={d} producer={pub.source} />
           {limitations.length ? (
             <>
@@ -139,11 +144,11 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </details>
       </section>
 
-      <section aria-labelledby="worked-quote">
+      <section className="reading worked" aria-labelledby="worked-quote">
         <h2 id="worked-quote">3. Quote it</h2>
-        <p className="quotetext">{w.reporterSentence}</p>
+        <p className="quotetext">{quote}</p>
         <p className="foot">
-          <CopyButton text={w.reporterSentence} label="Copy text" />
+          <CopyButton text={quote} label="Copy text" />
           <DownloadText text={text} file={`${id}-worked-comparison.txt`} label="Download the brief for reporters" />
         </p>
         <p className="note">
@@ -152,7 +157,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </p>
       </section>
 
-      <section aria-labelledby="worked-changed">
+      <section className="reading worked" aria-labelledby="worked-changed">
         <h2 id="worked-changed">4. What changed for this proposal</h2>
         {history.length === 1 ? (
           <p>
@@ -172,13 +177,12 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
           Each date opens the proposal page as it stood. <Link href="/changes">Everything that changed</Link> lists the
           reasons, and the <Link href={`/audit#bench-${spec.row}`}>audit row</Link> holds the published source.
         </p>
+        <p className="note">
+          For a class: <Link href="/classroom">Classroom</Link> lists this comparison with the problem sets. Ask students
+          to commit to a prediction in step 2 before anyone opens the answer. {spec.forClass} Source:{" "}
+          <a href={spec.forClassSource.href}>{spec.forClassSource.label}</a>.
+        </p>
       </section>
-
-      <p className="note">
-        For a class: <Link href="/classroom">Classroom</Link> lists this comparison with the problem sets. Ask students to
-        commit to a prediction in step 2 before anyone opens the answer. {spec.forClass} Source:{" "}
-        <a href={spec.forClassSource.href}>{spec.forClassSource.label}</a>.
-      </p>
-    </article>
+    </>
   );
 }

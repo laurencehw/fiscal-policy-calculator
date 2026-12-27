@@ -2,6 +2,7 @@
 // No React or Node fs imports, so both node:test and client components can import it.
 import type { Tier } from "./data";
 import { capitalized, listOf } from "./format";
+import type { JumpLink } from "./sectionNav";
 import { longDate } from "./share";
 import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, LEDGER_TIER_NAMES, TUNING_STRESS_TEST } from "./tiers";
@@ -394,6 +395,37 @@ export function ledgerDivision(tiers: readonly Tier[], blindTests: number): stri
 export function joinList(items: string[]): string {
   if (items.length <= 1) return items[0] ?? "";
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** Links to the Audit page's sections in their order, without a section that has nothing to show today. */
+export function auditLinks(has: {
+  gaps: boolean;
+  scorers: boolean;
+  slices: boolean;
+  sealed: boolean;
+  cbo2027: boolean;
+  twoModels: boolean;
+}): JumpLink[] {
+  const links: (JumpLink | false)[] = [
+    { label: "Three kinds of check", href: "#first-look" },
+    { label: "Reading a figure", href: "#read-a-figure" },
+    has.gaps && { label: "Reading a gap", href: "#read-a-gap" },
+    { label: "How checks shaped the tool", href: "#history" },
+    has.scorers && { label: "Where scorers disagree", href: "#experts" },
+    { label: "Plain and technical names", href: "#glossary" },
+    { label: "Every group in detail", href: "#summary" },
+    { label: "By kind of policy", href: "#by-class" },
+    has.slices && { label: "By direction and size", href: "#by-sign-size" },
+    { label: "Option checks, plotted", href: "#scatter" },
+    has.sealed && { label: "Blind tests", href: "#sealed" },
+    has.cbo2027 && { label: "CBO's December release", href: "#cbo-2027" },
+    has.twoModels && { label: "Two open-source models", href: "#two-models" },
+    { label: "Every benchmark", href: "#ledger" },
+    { label: "Tuned rows", href: "#other-checks" },
+    { label: "Limits", href: "#limits" },
+    { label: "Cite", href: "#cite" },
+  ];
+  return links.filter((link) => link !== false);
 }
 
 /** Redirect target for old /methods hash links that moved to /audit, or null to stay put. */

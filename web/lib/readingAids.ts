@@ -85,11 +85,11 @@ export const READING_AIDS: ReadingAidsMap = {
       "). A policy that conflicts with one already ticked replaces it.",
     ],
     [
-      "A row's list price is a ",
-      { term: "published-score", text: "published score" },
-      " unless its tag says otherwise. The calculator's own figures are ",
+      "Most ",
+      { term: "published-score", text: "published scores" },
+      " cover other years than the calculator's ",
       { term: "conventional-score", text: "conventional scores" },
-      ".",
+      ", so a row says how far apart the two are only when the years match.",
     ],
     [
       "The calculator's total counts a ",

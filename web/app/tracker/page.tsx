@@ -16,7 +16,7 @@ export default function Tracker() {
   const { rows, congresses, last_read: lastRead } = trackerIndex();
   return (
     <>
-      <header>
+      <header className="wide">
         <span className="eyebrow">Bill tracker</span>
         <h1>What CBO says bills would do to the deficit</h1>
         <p className="sentence">

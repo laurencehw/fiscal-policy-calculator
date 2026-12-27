@@ -39,7 +39,6 @@ export function Cbo2027Card({ blind }: { blind: Cbo2027Blind }) {
 /** The section: surtax table, every row, the approved notes and caveats. */
 export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
   const surtaxes = surtaxTable(blind);
-  const notes = blind.rows.filter((r) => r.gap_note);
   const before = blind.repeat_designs;
   const after = blind.repeat_designs_corrected;
   const log = blindLog(blind);
@@ -141,6 +140,12 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
                   <span className="cite">
                     <span>{r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, fiscal 2027-2036</span>
                   </span>
+                  {r.gap_note ? (
+                    <details className="missnote">
+                      <summary>Why the gap?</summary>
+                      <p className="missbody">{r.gap_note}</p>
+                    </details>
+                  ) : null}
                 </td>
                 <td className="wide">{r.group === "new" ? "New design" : "Repeat design"}</td>
                 <td>{money(r.published_10yr_billions)}</td>
@@ -156,20 +161,6 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
           </tbody>
         </table>
       </div>
-
-      {notes.length ? (
-        <>
-          <h3 id="cbo-2027-gaps">Why the gap?</h3>
-          <dl className="gapkinds">
-            {notes.map((r) => (
-              <div key={r.case_id}>
-                <dt>{r.label}</dt>
-                <dd>{r.gap_note}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      ) : null}
 
       <h3 id="cbo-2027-caveats">How to read this test</h3>
       <ul>

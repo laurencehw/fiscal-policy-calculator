@@ -5,7 +5,7 @@ import { CopyButton } from "@/components/CopyBrief";
 import { money } from "@/lib/format";
 import { replayComparison, type Replay } from "@/lib/frozenPackage";
 import { packageBrief } from "@/lib/packageBrief";
-import { basisEyebrow, basisName, directionSentence } from "@/lib/packageEstimate";
+import { basisName, basisWords, coverageWords, directionSentence } from "@/lib/packageEstimate";
 import { longDate } from "@/lib/share";
 
 function Column({ title, replay, dated, children }: { title: string; replay: Replay; dated: string; children?: React.ReactNode }) {
@@ -13,7 +13,9 @@ function Column({ title, replay, dated, children }: { title: string; replay: Rep
   return (
     <section className="replaycol" aria-labelledby={`${title.replace(/\W+/g, "-").toLowerCase()}-head`}>
       <h2 id={`${title.replace(/\W+/g, "-").toLowerCase()}-head`}>{title}</h2>
-      <span className="eyebrow">{basisEyebrow(e)}</span>
+      <span className="eyebrow">
+        {basisWords(e)} · {coverageWords(e)}
+      </span>
       <p className="q">{basisName(e)}, figures of {dated}</p>
       {e.components.length ? (
         <>

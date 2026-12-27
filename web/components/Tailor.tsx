@@ -6,7 +6,8 @@ import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { ResultSections } from "@/components/ResultSections";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { YearChart } from "@/components/YearChart";
-import { direction, money } from "@/lib/format";
+import { bringIntoView } from "@/lib/bringIntoView";
+import { capitalized, direction, money } from "@/lib/format";
 import { estimateIdentity, type EstimateIdentity } from "@/lib/identity";
 import { matchingPreset } from "@/lib/adjust";
 import { withVersion } from "@/lib/share";
@@ -101,17 +102,14 @@ export function Tailor({
   const started = useRef(false);
   // Only the latest run may write results; an older answer arriving late is dropped.
   const latest = useRef(0);
-  // After a press of Score it, bring the result into view if it landed below the fold (phones).
+  // After a press of Score it, bring the result into view if it landed off the screen (phones).
   const scrollToResult = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (state.status !== "done" || !scrollToResult.current) return;
     scrollToResult.current = false;
-    const box = resultRef.current;
-    if (box && box.getBoundingClientRect().top > window.innerHeight * 0.6) {
-      box.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    bringIntoView(resultRef.current);
   }, [state]);
 
   async function score(next: TailorInput, lock: Frozen = frozen, teaching = instructor) {
@@ -196,6 +194,11 @@ export function Tailor({
       return next;
     });
 
+  const delta =
+    state.status === "done"
+      ? runDelta(previous, { input: state.input, tenYear: state.result.ten_year_deficit_impact }, money)
+      : "";
+
   return (
     <>
       {frozen.frozen ? (
@@ -210,7 +213,7 @@ export function Tailor({
         className="tailorform wide"
         onSubmit={(e) => {
           e.preventDefault();
-          if (input.rate === 0) return;
+          if (input.rate === 0 || state.status === "scoring") return;
           scrollToResult.current = true;
           void score(input);
         }}
@@ -373,7 +376,9 @@ export function Tailor({
             ) : null}
           </div>
           <div className="tailorgo">
-            <button type="submit" disabled={state.status === "scoring" || input.rate === 0}>
+            {/* While it scores, the button is greyed out with aria-disabled: one that is switched off drops the
+                keyboard's place. */}
+            <button type="submit" disabled={input.rate === 0} aria-disabled={state.status === "scoring" || undefined}>
               {state.status === "scoring" ? "Scoring…" : "Score it"}
             </button>
             <p className="note">
@@ -397,51 +402,61 @@ export function Tailor({
         <AssignmentLink query={toQuery(state.input)} vintage={state.result.baseline_vintage} />
       ) : null}
 
-      <div aria-live="polite" ref={resultRef} className="tailorout">
-        {state.status === "idle" ? (
-          <div className="tailorempty">
-            <p>
-              Your result will appear here: the effect on the deficit over ten years, a year-by-year chart, who pays, and
-              the effects on the economy.
+      <div ref={resultRef} className="tailorout" tabIndex={-1}>
+        {/* A screen reader reads this part out when it changes. The result below it, with its charts and tables, would
+            take minutes. */}
+        <div aria-live="polite" className="runnote">
+          {state.status === "idle" ? (
+            <div className="tailorempty">
+              <p>
+                Your result will appear here: the effect on the deficit over ten years, a year-by-year chart, who pays,
+                and the effects on the economy.
+              </p>
+            </div>
+          ) : null}
+          {state.status === "scoring" ? (
+            <div className="tailorempty">
+              <p>
+                Scoring <b>{describe(state.input)}</b>. The first run after a quiet spell can take up to ten seconds.
+              </p>
+            </div>
+          ) : null}
+          {state.status === "error" ? (
+            <p className="note warn">
+              {describe(state.input)} was not scored. {state.message}
             </p>
-          </div>
-        ) : null}
-        {state.status === "scoring" ? (
-          <div className="tailorempty">
-            <p>
-              Scoring <b>{describe(state.input)}</b>. The first run after a quiet spell can take up to ten seconds.
+          ) : null}
+          {state.status === "done" ? (
+            <p className="sr-only">
+              Scored: {describe(state.input)}. It {direction(state.result.ten_year_deficit_impact)}:{" "}
+              {money(state.result.ten_year_deficit_impact)} over ten years.
             </p>
-          </div>
-        ) : null}
-        {state.status === "error" ? (
-          <p className="note warn">
-            {describe(state.input)} was not scored. {state.message}
-          </p>
-        ) : null}
-        {state.status === "done" && isStaleDraft(input, state.input) && !frozen.frozen ? (
-          <div className="note warn tailorstale" role="status">
-            <p>
-              The result below is from your last run, <b>{describe(state.input)}</b>. The form now describes{" "}
-              <b>{describe(input)}</b>, which has not been scored. The share link still points to the last run.
-            </p>
-            {input.rate !== 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  scrollToResult.current = true;
-                  void score(input);
-                }}
-              >
-                Score {describe(input)}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-        {state.status === "done" && runDelta(previous, { input: state.input, tenYear: state.result.ten_year_deficit_impact }, money) ? (
-          <p className="note tailordelta">
-            {runDelta(previous, { input: state.input, tenYear: state.result.ten_year_deficit_impact }, money)}
-          </p>
-        ) : null}
+          ) : null}
+          {state.status === "done" && isStaleDraft(input, state.input) && !frozen.frozen ? (
+            <div className="note warn tailorstale">
+              <p>
+                The result below is from your last run, <b>{describe(state.input)}</b>. The form now describes{" "}
+                <b>{describe(input)}</b>, which has not been scored. The share link still points to the last run.
+              </p>
+              {input.rate !== 0 ? (
+                <div className="buttons">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // This button goes away with its note, so the keyboard's place moves to the result.
+                      resultRef.current?.focus({ preventScroll: true });
+                      scrollToResult.current = true;
+                      void score(input);
+                    }}
+                  >
+                    Score {describe(input)}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {delta ? <p className="note">{delta}</p> : null}
+        </div>
         {state.status === "done" ? (
           <Result
             result={state.result}
@@ -453,9 +468,11 @@ export function Tailor({
         ) : null}
       </div>
       {state.status === "done" ? (
-        <div aria-live="polite">
-          {views.status === "loading" ? <p className="note">Loading who pays, economic effects and other models…</p> : null}
-          {views.status === "error" ? <p className="note warn">{views.message}</p> : null}
+        <div className="tailorviews">
+          <div aria-live="polite">
+            {views.status === "loading" ? <p className="note">Loading who pays, economic effects and other models…</p> : null}
+            {views.status === "error" ? <p className="note warn">{views.message}</p> : null}
+          </div>
           {views.status === "done" ? (
             <ResultSections
               views={views.views}
@@ -503,7 +520,7 @@ function Result({
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
           <EstimateTag identity={modelIdentity} />
           <span className="q">
-            {direction(headline)}
+            {capitalized(direction(headline))}
             {yearlySize(result)}
           </span>
         </div>
@@ -574,7 +591,7 @@ function ShareLink({ query, scoresDate }: { query: string; scoresDate: string })
   const [copied, setCopied] = useState(false);
   const href = withVersion(`/tailor?${query}`, scoresDate);
   return (
-    <div className="tailorform buttons">
+    <div className="buttons">
       <button
         type="button"
         className="quiet"
@@ -604,7 +621,7 @@ function AssignmentLink({ query, vintage }: { query: string; vintage: string }) 
         <b>For instructors.</b> A frozen link opens this policy with every input locked, scored on the {vintage} baseline. If the site
         later moves to a new baseline, the link refuses to score rather than show different numbers.
       </p>
-      <div className="tailorform buttons">
+      <div className="buttons">
         <button
           type="button"
           onClick={() => {

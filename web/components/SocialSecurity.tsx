@@ -1,8 +1,9 @@
 "use client";
 // Social Security reform menu: pick OCACT options, see the share of the 75-year
 // shortfall closed, the depletion year and the trust fund ratio path. State lives
-// in ?options=, so a plan can be shared.
-import { useEffect, useMemo, useState } from "react";
+// in ?options=, so a plan can be shared. On a phone the four figures stay at the
+// bottom of the screen while the options are in view.
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   formatLedgerEquation,
@@ -11,9 +12,9 @@ import {
   formatSignedRate,
   ledgerStep,
 } from "@/lib/arithmetic";
-import { AXIS_TEXT } from "@/lib/chartaxis";
+import { AXIS_TEXT, verticalAxis } from "@/lib/chartaxis";
 import { money } from "@/lib/format";
-import { orderIds, project, selectOption, type SSData, type SSProvision } from "@/lib/socialSecurity";
+import { orderIds, project, runsOut, selectOption, shareAlone, signed, yearsLater, type SSData, type SSProvision } from "@/lib/socialSecurity";
 
 const NO_CHANGE = "none";
 
@@ -28,12 +29,22 @@ const GROUP_LABELS: Record<string, string> = {
   benefit_taxation: "Income tax on benefits",
 };
 
-function depletion(year: number | null): string {
-  return year === null ? "Not before 2100" : String(year);
+/** An option's name and the share of the shortfall that it closes on its own. */
+function OptionText({ data, option }: { data: SSData; option: SSProvision }) {
+  return (
+    <>
+      <span title={option.description}>{option.label}</span>
+      <span className="share">
+        <span className="sr-only">, share of the shortfall closed </span>
+        {shareAlone(data, option)}
+      </span>
+    </>
+  );
 }
 
 export function SocialSecurityMenu({ data }: { data: SSData }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("options");
@@ -68,6 +79,10 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
       ? plan.depletionYear - baseline.depletionYear
       : null;
 
+  const fate = (year: number | null) => (year === null ? `does not run out by ${data.last_year}` : `runs out in ${year}`);
+  const lawLine = `Current law ${fate(baseline.depletionYear)}`;
+  const planLine = selected.length ? `Your plan ${fate(plan.depletionYear)}` : null;
+
   function groupChoice(group: string, members: SSProvision[]) {
     const current = members.find((p) => selected.includes(p.provision_id))?.provision_id ?? NO_CHANGE;
     return (
@@ -90,7 +105,7 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
               checked={current === p.provision_id}
               onChange={() => setSelected((s) => selectOption(data, s.filter((x) => x !== p.provision_id), p.provision_id))}
             />
-            <span title={p.description}>{p.label}</span>
+            <OptionText data={data} option={p} />
           </label>
         ))}
       </fieldset>
@@ -100,8 +115,14 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
   return (
     <>
       <div className="ssgrid">
-        <div className="ssmenu">
-          <span className="eyebrow">Options</span>
+        <div className="ssmenu" role="group" aria-labelledby="ssmenu-label" ref={menu} tabIndex={-1}>
+          <span className="eyebrow" id="ssmenu-label">
+            Options
+          </span>
+          <p className="note">
+            Beside each option is the share of the 75-year shortfall that it closes on its own. A minus means it adds to
+            the shortfall.
+          </p>
           {Object.entries(data.categories).map(([category, heading], index) => {
             const members = data.provisions.filter((p) => p.category === category);
             if (!members.length) return null;
@@ -122,50 +143,59 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                       checked={selected.includes(p.provision_id)}
                       onChange={() => setSelected((s) => selectOption(data, s, p.provision_id))}
                     />
-                    <span title={p.description}>{p.label}</span>
+                    <OptionText data={data} option={p} />
                   </label>
                 ))}
               </details>
             );
           })}
           {selected.length ? (
-            <button type="button" onClick={() => setSelected([])}>
+            <button
+              type="button"
+              onClick={() => {
+                // This button goes away with the choices, so the keyboard's place moves to the list of options.
+                menu.current?.focus({ preventScroll: true });
+                setSelected([]);
+              }}
+            >
               Clear all
             </button>
           ) : null}
         </div>
 
-        <div className="ssresult" aria-live="polite">
-          <div className="cycle four">
-            <div className="stage">
-              <span className="q">75-year shortfall closed</span>
-              <span className="v">{Math.round(plan.shareClosed * 100)}%</span>
+        <div className="ssresult">
+          <div className="ssfigures" aria-live="polite">
+            <div className="cycle four">
+              <div className="stage">
+                <span className="q">75-year shortfall closed</span>
+                <span className="v">{Math.round(plan.shareClosed * 100)}%</span>
+              </div>
+              <div className="stage">
+                <span className="q">Trust funds run out</span>
+                <span className="v">
+                  {runsOut(data, plan.depletionYear)}
+                  {delta !== null ? <small> {yearsLater(delta)}</small> : null}
+                </span>
+              </div>
+              <div className="stage">
+                <span className="q">Benefit cut when they do</span>
+                <span className="v">{plan.cutAtDepletion === null ? "None" : `${Math.round(plan.cutAtDepletion * 100)}%`}</span>
+              </div>
+              <div className="stage">
+                <span className="q">75-year balance</span>
+                <span className="v">
+                  {signed(plan.actuarialBalance)} <small>% of payroll</small>
+                </span>
+              </div>
             </div>
-            <div className="stage">
-              <span className="q">Trust funds run out</span>
-              <span className="v">
-                {depletion(plan.depletionYear)}
-                {delta !== null ? <small> {delta ? `${delta > 0 ? "+" : ""}${delta} yrs` : "no change"}</small> : null}
-              </span>
-            </div>
-            <div className="stage">
-              <span className="q">Benefit cut when they do</span>
-              <span className="v">{plan.cutAtDepletion === null ? "None" : `${Math.round(plan.cutAtDepletion * 100)}%`}</span>
-            </div>
-            <div className="stage">
-              <span className="q">75-year balance, % of payroll</span>
-              <span className="v">
-                {`${plan.actuarialBalance > 0 ? "+" : plan.actuarialBalance < 0 ? "\u2212" : ""}${Math.abs(plan.actuarialBalance).toFixed(2)}`}
-              </span>
-            </div>
+            <p className="cyclenote">
+              {selected.length
+                ? selected.length === 1
+                  ? "One option, on OCACT's estimate."
+                  : `The sum of ${selected.length} options, without interactions.`
+                : "This is current law. Pick options to build a plan."}
+            </p>
           </div>
-          <p className="cyclenote">
-            {selected.length
-              ? selected.length === 1
-                ? "One option, on OCACT's estimate."
-                : `The sum of ${selected.length} options that OCACT scored one at a time, without interactions.`
-              : "This is current law. Pick options to build a plan."}
-          </p>
 
           <section className="chart">
             <div className="head">
@@ -173,17 +203,17 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
             </div>
             <p className="units">Reserves at the start of each year as a percent of that year&apos;s cost</p>
             <div className="legend">
-              <span className={selected.length ? "dashed" : undefined} style={{ ["--c" as string]: "var(--ink)" }}>
-                Current law
+              <span className={planLine ? "dashed" : undefined} style={{ ["--c" as string]: "var(--ink)" }}>
+                {lawLine}
               </span>
-              {selected.length ? <span style={{ ["--c" as string]: "var(--accent)" }}>Your plan</span> : null}
+              {planLine ? <span style={{ ["--c" as string]: "var(--accent)" }}>{planLine}</span> : null}
             </div>
-            <div className="plot" role="img" aria-label="Trust fund ratio by year, current law and your plan">
+            <div className="plot" role="img" aria-label={`Trust fund ratio by year. ${[lawLine, planLine].filter(Boolean).join(". ")}.`}>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart accessibilityLayer={false} data={chart} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="var(--grid)" vertical={false} />
                   <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval={9} />
-                  <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
+                  <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={56} {...verticalAxis(chart.flatMap((row) => [row.law, row.plan ?? 0]))} />
                   <Tooltip
                     content={({ active, payload, label }) =>
                       active && payload?.length ? (
@@ -194,27 +224,12 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                       ) : null
                     }
                   />
+                  {/* The years are in the legend: a label here was crossed by the plan's line. */}
                   {baseline.depletionYear ? (
-                    <ReferenceLine
-                      x={baseline.depletionYear}
-                      stroke="var(--warn)"
-                      strokeDasharray="2 3"
-                      label={{
-                        value: `Current law runs out ${baseline.depletionYear}`,
-                        position: "insideTopLeft",
-                        fill: "var(--warn)",
-                        fontSize: AXIS_TEXT.fontSize,
-                        fontFamily: AXIS_TEXT.fontFamily,
-                      }}
-                    />
+                    <ReferenceLine x={baseline.depletionYear} stroke="var(--muted)" strokeDasharray="2 3" />
                   ) : null}
                   {selected.length && plan.depletionYear && plan.depletionYear !== baseline.depletionYear ? (
-                    <ReferenceLine
-                      x={plan.depletionYear}
-                      stroke="var(--accent)"
-                      strokeDasharray="2 3"
-                      label={{ value: `Plan runs out ${plan.depletionYear}`, position: "insideTopRight", fill: "var(--accent)", fontSize: AXIS_TEXT.fontSize, fontFamily: AXIS_TEXT.fontFamily }}
-                    />
+                    <ReferenceLine x={plan.depletionYear} stroke="var(--accent)" strokeDasharray="2 3" />
                   ) : null}
                   <Line type="monotone" dataKey="law" name="Current law" stroke="var(--ink)" strokeWidth={1.5} strokeDasharray={selected.length ? "4 4" : undefined} dot={false} isAnimationActive={false} />
                   {selected.length ? (
@@ -351,14 +366,14 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
         <section>
           <h2>Your options</h2>
           <div className="tablewrap">
-            <table className="sheet">
+            <table className="sheet named ssoptions">
               <thead>
                 <tr>
-                  <th>Option</th>
-                  <th>Change in balance</th>
-                  <th>Share of shortfall</th>
-                  <th>Runs out (alone)</th>
-                  <th>OCACT</th>
+                  <th scope="col">Option</th>
+                  <th scope="col">Change in balance</th>
+                  <th scope="col">Share of shortfall</th>
+                  <th scope="col">Runs out (alone)</th>
+                  <th scope="col">Source</th>
                 </tr>
               </thead>
               <tbody>
@@ -366,12 +381,15 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
                   const p = byId.get(id)!;
                   return (
                     <tr key={id}>
-                      <td className="billtitle">{p.label}</td>
-                      <td>{`${p.ocact_change_actuarial_balance > 0 ? "+" : p.ocact_change_actuarial_balance < 0 ? "\u2212" : ""}${Math.abs(p.ocact_change_actuarial_balance).toFixed(2)}`}</td>
-                      <td>{Math.round((p.ocact_change_actuarial_balance / -data.trustees.actuarial_balance) * 100)}%</td>
-                      <td>{p.ocact_depletion_year ?? "after 2100"}</td>
+                      <td className="billtitle">
+                        {p.label}
+                        <small>{p.description}.</small>
+                      </td>
+                      <td>{signed(p.ocact_change_actuarial_balance)}</td>
+                      <td>{shareAlone(data, p)}</td>
+                      <td>{runsOut(data, p.ocact_depletion_year)}</td>
                       <td>
-                        <a href={p.source_url}>run {p.ocact_run}</a>
+                        <a href={p.source_url}>OCACT run {p.ocact_run}</a>
                       </td>
                     </tr>
                   );

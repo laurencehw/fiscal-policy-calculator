@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
+import { FigureBar } from "@/components/FigureBar";
 import { ILLUSTRATIVE_CHIP_NOTE, areaNote, areaTitle } from "@/lib/areas";
 import { MAX_COMPARE, compareHref, toggleId } from "@/lib/compare";
 import {
@@ -36,20 +37,6 @@ const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
   none: "Only those with no published score.",
 };
 
-/** One bar on the shared scale. `to` is the far end of a published range, drawn fainter beyond the near one. */
-function Bar({ value, to, scale, published }: { value: number; to?: number; scale: number; published?: boolean }) {
-  const width = `${Math.max(1, (Math.abs(value) / scale) * 100)}%`;
-  const tone = published ? "published" : value > 0 ? "adds" : "reduces";
-  return (
-    <span className="bartrack" aria-hidden="true">
-      {to === undefined ? null : (
-        <span className={`bar ${tone} beyond`} style={{ width: `${((Math.abs(to) - Math.abs(value)) / scale) * 100}%` }} />
-      )}
-      <span className={`bar ${tone}`} style={{ width }} />
-    </span>
-  );
-}
-
 /** Explore's list: a filter box, a benchmark filter, a sort toggle, and one bar per figure on a shared scale. */
 export function ExploreList({
   rows,
@@ -63,6 +50,7 @@ export function ExploreList({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ExploreSort>("topic");
   const [picked, setPicked] = useState<string[]>([]);
+  const bar = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<ExploreShow>("all");
   const [bench, setBench] = useState<ExploreBench>("all");
   const [ready, setReady] = useState(false);
@@ -161,7 +149,11 @@ export function ExploreList({
           group.area ? (
             <li key={group.area} className="exploresection">
               <h2>{areaTitle(group.area)}</h2>
-              {areaNote(group.area) ? <p className="note">{areaNote(group.area)}</p> : null}
+            </li>
+          ) : null,
+          group.area && areaNote(group.area) ? (
+            <li key={`${group.area} note`} className="explorenote">
+              <p className="note">{areaNote(group.area)}</p>
             </li>
           ) : null,
           ...group.rows.map((row) => (
@@ -204,7 +196,7 @@ export function ExploreList({
                       <span className="sr-only">Calculator: </span>
                       {money(row.conventional)}
                     </span>
-                    <Bar value={row.conventional} scale={scale} />
+                    <FigureBar value={row.conventional} scale={scale} />
                   </>
                 )}
               </span>
@@ -217,7 +209,7 @@ export function ExploreList({
                       <span className="sr-only">Published: </span>
                       {publishedText(row.published, row.publishedRange)}
                     </span>
-                    <Bar value={row.published} to={row.publishedRange?.[1]} scale={scale} published />
+                    <FigureBar value={row.published} to={row.publishedRange?.[1]} scale={scale} published />
                   </>
                 )}
               </span>
@@ -242,18 +234,27 @@ export function ExploreList({
         ])}
       </ul>
       {/* Stays at the bottom of the screen while the list is in view, so a tick far down the list shows what it did. */}
-      <div className="comparebar" aria-live="polite">
+      <div className="comparebar" aria-live="polite" ref={bar} tabIndex={-1}>
         {picked.length ? (
           <p className="comparepick">
             <Link href={compareHref(picked)}>
               Compare {picked.length} {picked.length === 1 ? "proposal" : "proposals"}
             </Link>
             {picked.length >= MAX_COMPARE ? <span className="note"> (the most the page shows)</span> : null}
-            <button type="button" onClick={() => setPicked([])}>
+            <button
+              type="button"
+              onClick={() => {
+                // This button goes away with the ticks, so the keyboard's place moves to the bar it was on.
+                bar.current?.focus({ preventScroll: true });
+                setPicked([]);
+              }}
+            >
               Clear
             </button>
           </p>
-        ) : null}
+        ) : (
+          <span className="sr-only">No proposal is ticked.</span>
+        )}
       </div>
     </div>
   );

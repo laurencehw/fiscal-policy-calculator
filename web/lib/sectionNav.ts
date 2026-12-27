@@ -1,4 +1,7 @@
-// Which of a page's sections is being read, for the links that stay at the top of the screen.
+// The links to a long page's sections, and which of those sections is being read.
+
+/** A link to a section. A `sub` one leads to a part of the section before it. */
+export type JumpLink = { label: string; href: string; sub?: boolean };
 
 /**
  * The last section whose heading has passed under the links, by its place in the
@@ -12,4 +15,11 @@ export function currentSection(tops: readonly (number | null)[], under: number, 
     if (top !== null && (atEnd || top <= under)) found = index;
   });
   return found;
+}
+
+/** The section that the current link is a part of, by its place in the list, or null when the link is no part of one. */
+export function parentSection(links: readonly JumpLink[], current: number | null): number | null {
+  if (current === null || !links[current]?.sub) return null;
+  for (let at = current - 1; at >= 0; at--) if (!links[at].sub) return at;
+  return null;
 }

@@ -14,6 +14,7 @@ import {
   trimHistory,
   validateAsk,
   unescapeDollars,
+  type Inline,
   type Turn,
 } from "./ask";
 
@@ -152,4 +153,60 @@ test("the done frame's final text replaces the streamed answer", () => {
   assert.equal(finalAnswer(done, "Raw [^3]."), "Clean [citation needed].");
   assert.equal(finalAnswer(JSON.stringify({ model: "m" }), "Raw."), "Raw.");
   assert.equal(finalAnswer("not json", "Raw."), "Raw.");
+});
+
+const words = (parts: Inline[]) => parts.map((x) => (x.t === "cite" ? `[${x.n}]` : x.v)).join("");
+
+test("a table in an answer is a table, with its figures on the right", () => {
+  const text = [
+    "Two estimates of a 28% rate:",
+    "| Source | Ten years | Years |",
+    "|---|---|---|",
+    "| CBO | **-\\$1,347 billion** [^1] | FY2025-2034 |",
+    "| Penn Wharton \\| 2024 | -\\$1,140.9 billion |",
+    "",
+    "They cover the same years.",
+    "",
+    "## Sources",
+    "[^1]: CBO (2024), https://www.cbo.gov/budget-options/60943",
+  ].join("\n");
+  const { blocks } = parseAnswer(text);
+  assert.deepEqual(blocks.map((b) => b.t), ["p", "table", "p"]);
+  const table = blocks[1];
+  if (table.t !== "table") return;
+  assert.deepEqual(table.head.map(words), ["Source", "Ten years", "Years"]);
+  assert.deepEqual(table.rows.map((row) => row.map(words)), [
+    ["CBO", "-$1,347 billion [1]", "FY2025-2034"],
+    ["Penn Wharton | 2024", "-$1,140.9 billion", ""],
+  ]);
+  assert.deepEqual(table.right, [false, true, false]);
+  assert.deepEqual((parseAnswer("| a | b |\n|:--|--:|\n| 1 | x |").blocks[0] as { right: boolean[] }).right, [false, true]);
+});
+
+test("a table that is still being written never shows its pipes", () => {
+  const shape = (text: string) => parseAnswer(text, false).blocks.map((b) => (b.t === "table" ? `table ${b.rows.length}` : b.t));
+  assert.deepEqual(shape("Here:\n\n| Source | Score"), ["p"]);
+  assert.deepEqual(shape("Here:\n\n| Source | Score |\n|---"), ["p"]);
+  assert.deepEqual(shape("Here:\n\n| Source | Score |\n|---|---|\n| CBO"), ["p", "table 0"]);
+  assert.deepEqual(shape("Here:\n\n| Source | Score |\n|---|---|\n| CBO | 5 |\n| JCT | 6 |"), ["p", "table 2"]);
+  // A pipe in a sentence is only a pipe.
+  assert.deepEqual(parseAnswer("The ratio a | b\nfalls.").blocks, [{ t: "p", v: [{ t: "text", v: "The ratio a | b falls." }] }]);
+});
+
+test("a numbered list keeps its numbers across blank lines and what stands between its items", () => {
+  const list = (text: string) =>
+    parseAnswer(text).blocks.map((b) => (b.t === "ol" || b.t === "ul" ? `${b.t}${b.start ?? ""}:${b.items.map(words).join("/")}` : b.t));
+  assert.deepEqual(list("1. one\n\n2. two\n\n   and more\n\n3. three"), ["ol:one/two and more/three"]);
+  assert.deepEqual(list("1. one\n   - a\n   - b\n2. two"), ["ol:one", "ul:a/b", "ol2:two"]);
+  assert.deepEqual(list("1. one\n1. two"), ["ol:one/two"], "every item may be numbered 1");
+  assert.deepEqual(list("1. one\n2. two\n\n1. first of another"), ["ol:one/two", "ol:first of another"]);
+  assert.deepEqual(list("- a\n\n- b\n\nThen a paragraph."), ["ul:a/b", "p"]);
+});
+
+test("a citation inside bold text is a citation", () => {
+  const { blocks } = parseAnswer("It costs **\\$1.2 trillion[^1]**.\n\n## Sources\n[^1]: CBO, https://www.cbo.gov/x");
+  assert.deepEqual(blocks[0], {
+    t: "p",
+    v: [{ t: "text", v: "It costs " }, { t: "b", v: "$1.2 trillion" }, { t: "cite", n: 1, href: "https://www.cbo.gov/x" }, { t: "text", v: "." }],
+  });
 });

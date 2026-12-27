@@ -62,7 +62,7 @@ export function Benchmarks({
 }) {
   const sorted = [...rows].sort((a, b) => a.abs_percent_difference - b.abs_percent_difference);
   return (
-    <details open={tier === "out_of_sample" || undefined}>
+    <details id={`ledger-${tier}`} open={tier === "out_of_sample" || undefined}>
       <summary>
         {TIER_NAME[tier]} ({rows.length})
       </summary>

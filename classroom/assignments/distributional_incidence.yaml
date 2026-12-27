@@ -145,9 +145,10 @@ exercises:
     complexity: graduate
     prompt: >
       Compare the distributional profiles of three policies:
-      1. Universal 10% tariff on all imports
-      2. 2pp income tax cut on income above $400K
-      3. Child Tax Credit expansion ($1,000 increase per child, all filers)
+
+        1. Universal 10% tariff on all imports
+        2. 2pp income tax cut on income above $400K
+        3. Child Tax Credit expansion ($1,000 increase per child, all filers)
 
       For each policy, determine whether it is regressive, proportional, or
       progressive. Use this criterion: a policy is progressive if it raises

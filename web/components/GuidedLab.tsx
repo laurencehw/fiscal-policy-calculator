@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFlash } from "@/components/ChartActions";
 import { yearsText } from "@/lib/comparisonYears";
-import { direction, money, pct } from "@/lib/format";
+import { capitalized, direction, money, pct } from "@/lib/format";
 import { SUPPLY_SIDE_FOR } from "@/lib/identity";
 import {
   checkOffsetShare,
@@ -389,7 +389,7 @@ export function GuidedLab({
               <div className="stage">
                 <span className="q">Dynamic score</span>
                 <span className="v">{money(active.dynamic.total)}</span>
-                <span className="q">{direction(active.dynamic.total)}</span>
+                <span className="q">{capitalized(direction(active.dynamic.total))}</span>
               </div>
             </div>
             <p className="note">{DYNAMIC_CAVEAT}</p>
@@ -414,41 +414,45 @@ export function GuidedLab({
       <section className="chart labstep noprint" aria-labelledby="lab-step-5">
         <h2 id="lab-step-5">5. Write and quote</h2>
         <p>
-          Start from the sentence below and add your takeaway. Before you copy or print it, check it against the list of
-          what not to say.
+          The box holds the sentence I suggest for quoting this figure, with your takeaway from step 4 after it. Edit it,
+          then check it against the list of what not to say.
         </p>
+        <div className="tailorform">
+          <label className="field">
+            <span>Your quote and takeaway</span>
+            <textarea
+              rows={8}
+              maxLength={8000}
+              value={draftValue}
+              onChange={(e) => patch({ quoteDraft: e.target.value })}
+            />
+          </label>
+        </div>
+        {draftValue.includes(active.quoteGuide.sentence) ? null : (
+          <details>
+            <summary>The sentence I suggested</summary>
+            <p className="quotetext">{active.quoteGuide.sentence}</p>
+          </details>
+        )}
         <div className="cite">
-          <span className="tag">To quote this figure</span>
-          <p className="quotetext">{active.quoteGuide.sentence}</p>
-          <span className="tag quotetag">What not to say</span>
+          <span className="tag">What not to say</span>
           <ul className="quotedonts">
             {active.quoteGuide.donts.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </div>
-        <div className="tailorform">
-          <label className="field">
-            <span>Your quote and takeaway</span>
-            <textarea
-              rows={6}
-              maxLength={8000}
-              value={draftValue}
-              onChange={(e) => patch({ quoteDraft: e.target.value })}
-            />
-          </label>
-          <div className="buttons">
-            <button type="button" onClick={() => void copyText(draftValue).then(() => flashCopy("Copied"))}>
-              {copyNote || "Copy"}
-            </button>
-            <button type="button" className="quiet" onClick={() => window.print()}>
-              Print
-            </button>
-          </div>
-          <span className="sr-only" aria-live="polite">
-            {copyNote}
-          </span>
+        <div className="buttons">
+          <button type="button" onClick={() => void copyText(draftValue).then(() => flashCopy("Copied"))}>
+            {copyNote || "Copy"}
+          </button>
+          <button type="button" className="quiet" onClick={() => window.print()}>
+            Print or save as PDF
+          </button>
         </div>
+        <span className="sr-only" aria-live="polite">
+          {copyNote}
+        </span>
       </section>
 
       <section className="chart submission labprint" aria-label="Printable lab summary">

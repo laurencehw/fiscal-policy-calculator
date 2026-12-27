@@ -14,6 +14,23 @@ export const MAX_COMPARE = 3;
  */
 export const DEFAULT_PAIR = ["top-rate-39-6", "corporate-28pct"] as const;
 
+/**
+ * What an empty Compare page offers. The page says that every proposal in these sets has a published score and that
+ * the calculator is not tuned to it, and a test holds the sets to that.
+ */
+export const STARTING_SETS: readonly { label: string; ids: readonly string[] }[] = [
+  { label: "A higher top income tax rate, or a higher corporate rate", ids: DEFAULT_PAIR },
+  { label: "The corporate rate, up to 28% or down to 15%", ids: ["corporate-28pct", "corporate-15pct"] },
+  {
+    label: "Three ways to tax higher earnings for Social Security",
+    ids: ["ss-cap-90pct", "ss-donut-250k", "ss-cap-eliminate"],
+  },
+  {
+    label: "Keeping the deductions for tips, overtime and seniors",
+    ids: ["tips-deduction-permanent", "overtime-deduction-permanent", "senior-deduction-permanent"],
+  },
+];
+
 export type CompareYear = { year: number; value: number };
 
 export type CompareItem = {

@@ -15,7 +15,7 @@ export default function StatesPage() {
   const data = statesData();
   return (
     <>
-      <header>
+      <header className="wide">
         <span className="eyebrow">Ten largest states · {data.year} law</span>
         <h1>Federal and state taxes together</h1>
         <p className="sentence">

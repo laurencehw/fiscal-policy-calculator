@@ -35,9 +35,10 @@ exercises:
 
       Under the baseline (current law), the model shows rising net lifetime
       tax rates for younger cohorts. This is because:
-      (a) The national debt is being passed to future taxpayers
-      (b) Social Security is projected to face funding shortfalls after 2035
-      (c) Capital crowding out reduces wages for future workers
+
+        (a) The national debt is being passed to future taxpayers
+        (b) Social Security is projected to face funding shortfalls after 2035
+        (c) Capital crowding out reduces wages for future workers
 
       Run the baseline OLG simulation and report: what is the average net
       lifetime tax rate for cohorts born 1980-2010 (current workers)?
@@ -85,8 +86,9 @@ exercises:
     complexity: undergraduate
     prompt: >
       Compare two scenarios:
-      A) Baseline: current-law deficit path (~6% GDP/year)
-      B) Higher deficit: add 2% of GDP more borrowing each year for 10 years
+
+        A) Baseline: current-law deficit path (~6% GDP/year)
+        B) Higher deficit: add 2% of GDP more borrowing each year for 10 years
 
       In scenario B, the government borrows more now to finance spending
       (perhaps on infrastructure or social programs). Future taxpayers
@@ -146,9 +148,10 @@ exercises:
       This spreads the burden across all current workers.
 
       Compare the generational incidence of each option:
-      1. Which cohorts bear the burden in each scenario?
-      2. For cohorts born 1960-1970, which option is worse?
-      3. Which option is more generationally equitable?
+
+        1. Which cohorts bear the burden in each scenario?
+        2. For cohorts born 1960-1970, which option is worse?
+        3. Which option is more generationally equitable?
 
       Use the OLG model's ss_replacement_change parameter to simulate Option A.
     parameters:

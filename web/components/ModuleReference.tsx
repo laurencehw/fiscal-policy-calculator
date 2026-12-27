@@ -24,18 +24,12 @@ export function ModuleReference({ modules, sourceCommit }: Props) {
         its code lives.
       </p>
 
-      <nav aria-label="Engine modules" className="jumpnav">
-        {modules.map((mod) => (
-          <a key={mod.id} href={`#ref-${mod.id}`}>
-            {mod.title}
-          </a>
-        ))}
-      </nav>
-
       <div className="methodcards">
         {modules.map((mod) => (
-          <article key={mod.id} id={`ref-${mod.id}`} className="methodcard">
-            <h3>{mod.title}</h3>
+          <details key={mod.id} id={`ref-${mod.id}`} className="methodcard">
+            <summary>
+              <h3>{mod.title}</h3>
+            </summary>
             <p>{mod.summary}</p>
 
             {mod.equations.length > 0 ? (
@@ -103,7 +97,7 @@ export function ModuleReference({ modules, sourceCommit }: Props) {
               <a href={`${REPO_BLOB_BASE}/${ref}/${mod.source_file}`}>Source code</a>
               <Link href={`/explore/${mod.worked_example}#working`}>See a worked example</Link>
             </div>
-          </article>
+          </details>
         ))}
       </div>
     </section>

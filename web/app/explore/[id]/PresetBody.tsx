@@ -17,6 +17,7 @@ import { buildPriceNote } from "@/lib/explore";
 import { otherPart } from "@/lib/billParts";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
+import { KeepYears } from "@/components/KeepYears";
 import { CheckNotes, Checked, YearTable } from "@/components/ScoreParts";
 import { SectionNav } from "@/components/SectionNav";
 import { TariffSplit } from "@/components/TariffSplit";
@@ -32,7 +33,7 @@ import {
   updatedPageNote,
 } from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
-import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
+import { capitalized, direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
 import { estimateIdentity, identityLine, onItsBaseline } from "@/lib/identity";
 import { baselineEyebrow, baselineGapNote, baselineName, scoredAgainst } from "@/lib/lawStatus";
@@ -156,7 +157,9 @@ export async function PresetBody({ id }: { id: string }) {
         <p className="params">
           <b>{about.params}</b> {about.design}
         </p>
-        <p className="takeaway">{opener}</p>
+        <p className="takeaway">
+          <KeepYears text={opener} />
+        </p>
         {status ? <LawStatusNote status={status} /> : null}
         <StaleLink scoresDate={scoresDate} />
       </header>
@@ -173,8 +176,8 @@ export async function PresetBody({ id }: { id: string }) {
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
           <EstimateTag identity={modelIdentity} />
           <span className="q">
-            {direction(headline)}
-            {gdpShare === null ? "" : `, ${gdpShareLine(gdpShare, c.budget_window)}`}
+            {capitalized(direction(headline))}
+            {gdpShare === null ? "" : <KeepYears text={`, ${gdpShareLine(gdpShare, c.budget_window)}`} />}
           </span>
           {about.warning ? <span className="q figurewarning">{about.warning}</span> : null}
         </div>
@@ -185,7 +188,11 @@ export async function PresetBody({ id }: { id: string }) {
               <span className="pv">{pubStage.figure}</span>
               {published ? <EstimateTag identity={published} /> : null}
               {pubStage.date ? <span className="q">{pubStage.date}</span> : null}
-              {pubStage.windowLine ? <span className="q">{pubStage.windowLine}</span> : null}
+              {pubStage.windowLine ? (
+                <span className="q">
+                  <KeepYears text={pubStage.windowLine} />
+                </span>
+              ) : null}
               {buildRow?.source_url ? (
                 <span className="stagelinks">
                   <a href={buildRow.source_url}>Read the source</a>

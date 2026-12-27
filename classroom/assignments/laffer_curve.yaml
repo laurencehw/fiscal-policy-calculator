@@ -331,17 +331,17 @@ exercises:
     prompt: >
       Conduct a full sensitivity analysis of the Laffer curve for top earners.
 
-      1. Compute the 10-year revenue effect at rate changes from −5pp to +30pp
-         in 1pp increments, using ETI ∈ {0.10, 0.25, 0.40, 0.80}.
-      2. Plot revenue vs. rate for each ETI assumption.
-      3. Compute the analytical Diamond-Saez revenue-maximizing rate
-         τ* = 1 / (1 + a × e) for each ETI using the model's Pareto ratio a,
-         and explain why the model's plotted lines are linear (and flip slope
-         once ETI × weight > 1) rather than curving to a peak.
-      4. Compare your estimates to PWBM (Penn Wharton) and Tax Foundation published
-         scores for similar top-rate increases.
-      5. Write a 200-word methodology note explaining why your estimates differ
-         from the published scores.
+        1. Compute the 10-year revenue effect at rate changes from −5pp to +30pp
+           in 1pp increments, using ETI ∈ {0.10, 0.25, 0.40, 0.80}.
+        2. Plot revenue vs. rate for each ETI assumption.
+        3. Compute the analytical Diamond-Saez revenue-maximizing rate
+           τ* = 1 / (1 + a × e) for each ETI using the model's Pareto ratio a,
+           and explain why the model's plotted lines are linear (and flip slope
+           once ETI × weight > 1) rather than curving to a peak.
+        4. Compare your estimates to PWBM (Penn Wharton) and Tax Foundation published
+           scores for similar top-rate increases.
+        5. Write a 200-word methodology note explaining why your estimates differ
+           from the published scores.
 
       Use the model's batch scoring via: rate_change in np.linspace(-0.05, 0.30, 36)
     parameters:

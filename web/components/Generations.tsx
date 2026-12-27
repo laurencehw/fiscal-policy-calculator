@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AXIS_TEXT, verticalAxis } from "@/lib/chartaxis";
+import { bringIntoView } from "@/lib/bringIntoView";
 import { signed } from "@/lib/format";
-import { OLG_SLIDERS, againstTheEconomy, olgFromQuery, olgToQuery, payrollFromQuery, wageTax, type OlgKey } from "@/lib/olg";
+import { OLG_SLIDERS, againstTheEconomy, changedRates, olgFromQuery, olgToQuery, payrollFromQuery, sameRates, wageTax, type OlgKey } from "@/lib/olg";
 import type { OlgResult } from "@/lib/types";
 
 const BASE = Object.fromEntries(OLG_SLIDERS.map((s) => [s.key, s.base])) as Record<OlgKey, number>;
@@ -15,7 +16,11 @@ const PATHS = [
   ["interest_path_ppts", "Interest rate", " pt"],
 ] as const;
 
-type State = { status: "idle" | "running" } | { status: "done"; result: OlgResult } | { status: "error"; message: string };
+// A result keeps the rates it was run on, because the sliders can move after it.
+type State =
+  | { status: "idle" | "running" }
+  | { status: "done"; result: OlgResult; rates: Record<OlgKey, number> }
+  | { status: "error"; message: string };
 
 export function Generations() {
   const [values, setValues] = useState<Record<OlgKey, number>>(BASE);
@@ -23,6 +28,15 @@ export function Generations() {
   const [linkPayroll, setLinkPayroll] = useState<number | null>(null);
   const started = useRef(false);
   const latest = useRef(0);
+  // After a press of "Run the model", bring the result into view if it landed off the screen (phones).
+  const scrollToResult = useRef(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state.status !== "done" || !scrollToResult.current) return;
+    scrollToResult.current = false;
+    bringIntoView(resultRef.current);
+  }, [state]);
 
   async function run(next: Record<OlgKey, number>) {
     const id = ++latest.current;
@@ -40,7 +54,7 @@ export function Generations() {
         setState({ status: "error", message: data?.error ?? "The model did not run. Try again in a moment." });
         return;
       }
-      setState({ status: "done", result: data as OlgResult });
+      setState({ status: "done", result: data as OlgResult, rates: next });
     } catch {
       if (id !== latest.current) return;
       setState({ status: "error", message: "Could not reach the site. Check your connection and try again." });
@@ -57,7 +71,23 @@ export function Generations() {
     if (OLG_SLIDERS.some((s) => params.has(s.param))) void run(fromLink);
   }, []);
 
-  const unchanged = OLG_SLIDERS.every((s) => Math.abs(values[s.key] - s.base) < 0.05);
+  const unchanged = sameRates(values, BASE);
+  const atRest = unchanged && state.status === "idle";
+
+  function press() {
+    if (state.status === "running") return;
+    scrollToResult.current = true;
+    void run(values);
+  }
+
+  /** The sliders and the result go back together, with the address. A run still under way is dropped. */
+  function reset() {
+    if (atRest) return;
+    latest.current += 1;
+    setValues(BASE);
+    setState({ status: "idle" });
+    window.history.replaceState(null, "", window.location.pathname);
+  }
 
   return (
     <>
@@ -65,7 +95,7 @@ export function Generations() {
         className="tailorform"
         onSubmit={(e) => {
           e.preventDefault();
-          void run(values);
+          press();
         }}
       >
         {OLG_SLIDERS.map((s) => (
@@ -86,12 +116,15 @@ export function Generations() {
           </label>
         ))}
         <div className="buttons">
-          <button type="submit" disabled={state.status === "running" || unchanged}>
+          {/* A button that greys out after its own press is marked with aria-disabled, because one that is switched
+              off drops the keyboard's place. */}
+          <button type="submit" disabled={unchanged} aria-disabled={state.status === "running" || undefined}>
             {state.status === "running" ? "Running…" : "Run the model"}
           </button>
-          <button type="button" className="quiet" onClick={() => setValues(BASE)} disabled={unchanged}>
+          <button type="button" className="quiet" onClick={reset} aria-disabled={atRest || undefined}>
             Back to baseline
           </button>
+          {unchanged ? <span className="note">Move a slider to run the model.</span> : null}
         </div>
         <p className="note">
           {linkPayroll === null
@@ -101,9 +134,36 @@ export function Generations() {
           goes up, the general tax comes down by as much.
         </p>
       </form>
-      <div aria-live="polite">
-        {state.status === "running" ? <p className="note">Running the model. The first run after a quiet spell can take up to ten seconds.</p> : null}
-        {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
+      <div ref={resultRef} className="tailorout" tabIndex={-1}>
+        <div aria-live="polite" className="runnote">
+          {state.status === "running" ? <p className="note">Running the model. The first run after a quiet spell can take up to ten seconds.</p> : null}
+          {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
+          {state.status === "done" && changedRates(state.rates) ? (
+            sameRates(values, state.rates) ? (
+              <p className="note">The results below are for {changedRates(state.rates)}.</p>
+            ) : (
+              <div className="note warn tailorstale">
+                <p>
+                  The results below are for <b>{changedRates(state.rates)}</b>. The sliders have moved since.
+                </p>
+                {unchanged ? null : (
+                  <div className="buttons">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // This button goes away with its note, so the keyboard's place moves to the result.
+                        resultRef.current?.focus({ preventScroll: true });
+                        press();
+                      }}
+                    >
+                      Run the model again
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          ) : null}
+        </div>
         {state.status === "done" ? <Result r={state.result} /> : null}
       </div>
     </>

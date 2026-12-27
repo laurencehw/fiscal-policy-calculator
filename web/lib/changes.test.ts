@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byDate, changeReason, changeSentence, collapseSameDay, recentChanges, type ChangeItem } from "./changes";
+import { byDate, byReason, changeReason, changeSentence, collapseSameDay, recentChanges, scoreMove, type ChangeItem } from "./changes";
 import { changes } from "./data";
 
 function item(date: string, id: string, extra: Partial<ChangeItem> = {}): ChangeItem {
@@ -13,8 +13,7 @@ test("the page lists the last 30 days, newest first", () => {
   assert.deepEqual(byDate([item("2026-11-05", "a"), item("2026-11-05", "c"), item("2026-11-01", "b")]).map((g) => g.items.length), [2, 1]);
 });
 
-test("each kind gets its own sentence, and a score change is never called a refresh", () => {
-  assert.match(changeSentence(item("2026-11-05", "a", { old_dynamic: -90, new_dynamic: -95 })), /from -\$100\.0B to -\$102\.0B; with economic feedback, from -\$90\.0B to -\$95\.0B/);
+test("a new projection and a bill on the tracker each get their own sentence", () => {
   assert.match(changeSentence(item("2026-11-05", "s", { category: "data", kind: "cbo_listed", old: null, new: null })), /I added CBO's estimate of this bill/);
   assert.match(
     changeSentence(item("2026-11-05", "baseline", { category: "data", kind: "baseline", old: "January 2025", new: "February 2026" })),
@@ -43,9 +42,26 @@ test("two steps for one preset on one day are listed once, from the first figure
   assert.deepEqual([out[0].old, out[0].new, out[0].old_dynamic, out[0].new_dynamic], [-1310.9, -968.8, -1467.3, -1085.9]);
 });
 
-test("a move only in the dynamic figure says the conventional score did not move", () => {
-  const s = changeSentence(item("2026-11-25", "c", { old: -968.8, new: -968.8, old_dynamic: -1085.9, new_dynamic: -923.7 }));
-  assert.match(s, /did not move \(-\$968\.8B\); with economic feedback, it moved from -\$1,085\.9B to -\$923\.7B/);
+test("a pair of figures says so where the score did not move", () => {
+  assert.deepEqual(scoreMove(-100, -102), { before: "-$100.0B", after: "-$102.0B", moved: true });
+  assert.deepEqual(scoreMove(-968.8, -968.8), { before: "-$968.8B", after: "No change", moved: false });
+  // Less than the last digit on the page is no move. An export without the pair has nothing to show.
+  assert.equal(scoreMove(-968.81, -968.84)!.after, "No change");
+  assert.equal(scoreMove(undefined, undefined), null);
+});
+
+test("scores that moved for one reason are listed together, and none is left out", () => {
+  const file = changes();
+  for (const { date, items } of byDate(collapseSameDay(file.items))) {
+    const scores = items.filter((i) => i.kind === "preset");
+    const groups = byReason(scores, file.items);
+    assert.deepEqual(groups.flatMap((g) => g.scores.map((i) => i.id)).sort(), scores.map((i) => i.id).sort(), date);
+    const reasons = groups.map((g) => g.reason?.text ?? "");
+    assert.equal(new Set(reasons).size, reasons.length, date);
+  }
+  // Two proposals share a reason, and a third has its own.
+  const day = ["corporate-15pct", "corporate-28pct", "gilti-reform"].map((id) => item("2026-12-23", id));
+  assert.deepEqual(byReason([day[0], day[2], day[1]]).map((g) => g.scores.map((i) => i.id)), [["corporate-15pct", "corporate-28pct"], ["gilti-reform"]]);
 });
 
 test("every preset move in the last export window carries a reason", () => {

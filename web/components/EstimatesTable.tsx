@@ -1,3 +1,4 @@
+import { KeepYears } from "@/components/KeepYears";
 import { yearsText } from "@/lib/comparisonYears";
 import {
   LAW_LABELS,
@@ -78,7 +79,7 @@ export function EstimatesTable({
                   <ul className="reasons">
                     {reasons.map((reason, index) => (
                       <li key={`${reason.code}-${index}`} data-reason={reason.code}>
-                        <strong>{reason.label}.</strong> {reason.summary}
+                        <strong>{reason.label}.</strong> <KeepYears text={reason.summary} />
                       </li>
                     ))}
                   </ul>

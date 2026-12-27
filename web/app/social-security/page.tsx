@@ -21,7 +21,7 @@ export default function SocialSecurity() {
   const t = data.trustees;
   return (
     <>
-      <header>
+      <header className="wide">
         <span className="eyebrow">Social Security</span>
         <h1>Fix the trust fund</h1>
         <p className="sentence">

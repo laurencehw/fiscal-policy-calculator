@@ -205,7 +205,7 @@ test("a check's projection is named only where the page is on another one", () =
 test("over the same ten years, the sentences say that the two figures start from different projections", () => {
   assert.equal(
     checkedSentence(OLDER, -991.2, "FY2027-2036", null, "February 2027"),
-    "Published score -$1,410.0B (real-policy check). Run on the published estimate's own window (calendar 2027-2036) and terms, the calculator gives -$958.6B, 32.0% away from it. " +
+    "Published score -$1,410.0B (real-policy check). Run on the published estimate's own years (calendar 2027-2036) and terms, the calculator gives -$958.6B, 32.0% away from it. " +
       "That run starts from CBO's February 2026 projection. " +
       "The figure above is scored on FY2027-2036 against this site's baseline, CBO's February 2027 projection, so it sits 29.7% from the published number.",
   );

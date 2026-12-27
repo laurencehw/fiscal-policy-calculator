@@ -2,12 +2,14 @@
 // the shared axis, then the difference line or the sentence saying why there is
 // none. Server-rendered from site_data; only the picker needs JavaScript.
 import Link from "next/link";
+import { ChangeLink } from "@/components/ChangeLink";
 import { CompareChart } from "@/components/CompareChart";
 import { EstimateTag } from "@/components/EstimateTag";
+import { KeepYears } from "@/components/KeepYears";
 import { ILLUSTRATIVE_CHIP_NOTE } from "@/lib/areas";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
 import { gdpShareLine } from "@/lib/baseline";
-import { direction, money, uncapitalized } from "@/lib/format";
+import { capitalized, direction, money, uncapitalized } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { chipWorthy } from "@/lib/lawStatus";
 import { publishedText, type PublishedRange } from "@/lib/publishedRange";
@@ -89,8 +91,8 @@ export function Compare({
               <span className={`v ${item.tenYear > 0 ? "adds" : "reduces"}`}>{money(item.tenYear)}</span>
               <EstimateTag identity={calculator} />
               <span className="q">
-                {direction(item.tenYear)}
-                {gdpShare === null || gdpShare === undefined ? "" : `, ${gdpShareLine(gdpShare, item.window)}`}
+                {capitalized(direction(item.tenYear))}
+                {gdpShare === null || gdpShare === undefined ? "" : <KeepYears text={`, ${gdpShareLine(gdpShare, item.window)}`} />}
               </span>
             </div>
             <CompareChart
@@ -115,7 +117,7 @@ export function Compare({
               </dd>
               <dt>Checked as</dt>
               <dd>
-                {checkedAs(calculator)}
+                {capitalized(checkedAs(calculator))}
               </dd>
               {gap ? (
                 <>
@@ -133,7 +135,7 @@ export function Compare({
             <p className="foot">
               <Link href={`/explore/${item.id}#who-pays`}>Who pays</Link>
               <Link href={`/explore/${item.id}#economy`}>Dynamic estimate</Link>
-              {removable ? <a href={compareHref(toggleId(ids, item.id))}>Remove from comparison</a> : null}
+              {removable ? <ChangeLink href={compareHref(toggleId(ids, item.id))}>Remove from comparison</ChangeLink> : null}
             </p>
           </section>
         ))}

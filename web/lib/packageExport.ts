@@ -34,7 +34,7 @@ export function packageCsv(
   const list = rows.filter((r) => shown.has(r.build_id));
   const inTotal = new Set(e.covered);
   const lines = [
-    `# ${basisName(e)}: ${money(r1(e.value))}. Basis: ${e.basis}. Producer: ${e.producer}. Window: ${e.window}. Baseline: ${e.baseline}. Law: ${e.legalStatus}.`,
+    `# ${basisName(e)}: ${money(r1(e.value))}. Basis: ${e.basis}. Producer: ${e.producer}. Years: ${e.window}. Baseline: ${e.baseline}. Law: ${e.legalStatus}.`,
     ...estimateNotes(e).map((n) => `# ${n}`),
     ...(opts.notes ?? []).map((n) => `# ${n}`),
     "# Billions of dollars over ten years. Positive increases the deficit, negative reduces it.",

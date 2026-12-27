@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalog, valuesArchetypes } from "./data";
-import { addToPackage, choose, contributions, covered, fromQuery, philosophyResult, philosophyTotal, publishedYearsNote, replacedBy, towardTarget, total, undoReplacement, calculatorGap, sameBasis } from "./package";
+import { addToPackage, besideListPrice, choose, contributions, covered, currentLawPackage, fromQuery, philosophyResult, philosophyTotal, publishedYearsNote, replacedBy, searchRows, setAside, tickedFor, towardTarget, total, undoReplacement, calculatorGap, sameBasis } from "./package";
+import type { EstimateIdentity } from "./identity";
 
 const rows = buildCatalog();
 
@@ -51,6 +52,48 @@ test("Build flags a row when the calculator is a quarter or more from the publis
   assert.equal(calculatorGap(-100, -124).differs, false);
   // Opposite signs always differ, however small the numbers.
   assert.equal(calculatorGap(11.4, -2).differs, true);
+});
+
+test("a search finds a policy by its name, its topic or the source of its list price", () => {
+  const ids = (query: string) => searchRows(rows, query).map((r) => r.build_id);
+  assert.equal(ids("").length, rows.length);
+  assert.deepEqual(ids("rate 28%"), ["corporate-28pct"]);
+  assert.ok(ids("medicare").includes("medicare-part-b-premiums"));
+  // "Social Security" is the topic of a policy whose name says only "SS".
+  assert.ok(ids("social security").includes("ss-cap-90pct"));
+  assert.ok(ids("treasury").includes("top-rate-39-6"));
+  assert.deepEqual(ids("no policy has these words"), []);
+});
+
+test("a score is set beside a list price in words only where the two are on the same terms", () => {
+  const on = (window: string, baseline = ""): EstimateIdentity => ({ window, baseline }) as EstimateIdentity;
+  const same = { listed: on("2026-2035"), model: on("FY2026-2035") };
+  assert.deepEqual(besideListPrice({ score: -1500, cbo_range: null }, -749.7, same), { text: "my score is 50% smaller", far: true });
+  assert.deepEqual(besideListPrice({ score: 311, cbo_range: null }, 506, same), { text: "my score is 63% larger", far: true });
+  assert.deepEqual(besideListPrice({ score: 11.4, cbo_range: null }, -2, same), { text: "my score has the opposite sign", far: true });
+  // Close together, or for other years: nothing to say.
+  assert.equal(besideListPrice({ score: 350, cbo_range: null }, 365.7, same), null);
+  assert.equal(besideListPrice({ score: -1410, cbo_range: null }, -899.6, { listed: on("calendar 2027-2036"), model: on("FY2026-2035") }), null);
+  // A range gets a place and no percentage.
+  assert.deepEqual(besideListPrice({ score: -100, cbo_range: [-100, -200] }, -103.7, null), { text: "my score is inside that range", far: false });
+});
+
+test("a line of the panel takes out the policy, or the archived one it stands in for", () => {
+  const kept = rows.find((r) => r.build_id === "corporate-28pct")!;
+  assert.deepEqual(tickedFor(["corporate-28pct", "salt-cap-repeal"], currentLawPackage(rows, ["corporate-28pct", "salt-cap-repeal"]), kept.build_id), ["corporate-28pct"]);
+  const law = { ids: ["b"], zero: [], mapped: [{ id: "old-b", to: "b", reason: "", dropped: [] }], unscored: [] };
+  assert.deepEqual(tickedFor(["a", "old-b"], law, "b"), ["old-b"]);
+});
+
+test("every ticked policy has a line: the ones current law keeps out of the total say so", () => {
+  const ticked = ["corporate-28pct", "tcja-full-extension"];
+  const law = currentLawPackage(rows, ticked);
+  assert.deepEqual(setAside(rows, law), [{ id: "tcja-full-extension", label: "TCJA Full Extension", figure: "$0" }]);
+  for (const r of rows.filter((x) => x.status?.pre_2025_law)) {
+    const alone = currentLawPackage(rows, [r.build_id]);
+    const lines = [...alone.ids.filter((id) => tickedFor([r.build_id], alone, id).length), ...setAside(rows, alone).map((x) => x.id)];
+    assert.equal(lines.length, 1, `${r.build_id} has ${lines.length} lines`);
+  }
 });
 
 test("replacedBy names the added policy and what it pushed out, and nothing for a plain untick", () => {

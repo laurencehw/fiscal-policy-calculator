@@ -34,49 +34,68 @@ export default function ClassroomPage() {
           the model, the site checks it against a fresh run at your settings, so the problem sets stay current when I
           update the baseline. Unless its entry says otherwise, an assignment asks about current law.
         </p>
+      </header>
+
+      <section className="linkpart" aria-labelledby="start-head">
+        <h2 id="start-head">Start here</h2>
+        <ul className="presetlist">
+          <li>
+            <span>
+              <Link href="/classroom/lab">Guided lab: score a proposal</Link>
+              <small className="linkmeta">Build a score step by step, check it against a published one and quote it.</small>
+            </span>
+            <span className="fig">15 min</span>
+          </li>
+          <li>
+            <span>
+              <Link href="/explore/salt-cap-repeal/worked">Worked comparison: why two estimates of ending the SALT cap differ</Link>
+              <small className="linkmeta">
+                Predict whether a gap comes from modeling, values or data, then see what is left of it once both cover the
+                same years.
+              </small>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section className="linkpart" aria-labelledby="sets-head">
+        <h2 id="sets-head">Problem sets</h2>
+        <ul className="presetlist">
+          {rows.map((row) => {
+            const tag = baselineTag(row.baseline_mode);
+            return (
+              <li key={row.id}>
+                <span>
+                  <Link href={`/classroom/${row.id}`}>{row.title}</Link>
+                  <small className="linkmeta">
+                    {row.levels.map((l) => `${LEVEL_LABELS[l]}\u00a0(${row.exercises[l] ?? 0})`).join(" · ")}
+                  </small>
+                  {tag.archived ? (
+                    <small className="linkmeta">
+                      Asks about: <span className="tierbadge">{tag.label}</span>
+                    </small>
+                  ) : null}
+                </span>
+                <span className="fig">{row.minutes} min</span>
+              </li>
+            );
+          })}
+        </ul>
         <p className="note">
-          New here? <Link href="/classroom/lab">Try the 15-minute lab</Link>.
+          The number after a level is how many exercises it has. Progress is saved in this browser only. When you finish,
+          print the submission page or save it as a PDF to hand in. The <Link href="/glossary">glossary</Link> defines the
+          public-finance terms used in these problem sets.
         </p>
-        <p className="note">
+      </section>
+
+      <section className="linkpart" aria-labelledby="teach-head">
+        <h2 id="teach-head">For instructors</h2>
+        <p>
           Teaching with this? <Link href="/classroom/instructors">The instructor page</Link> has rubrics, links for a
           class and figures for slides.
         </p>
-        <p className="note">
-          Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand
-          in. The <Link href="/glossary">glossary</Link> defines the public-finance terms used in these problem sets.
-        </p>
-      </header>
-      <section className="workedcard" aria-labelledby="worked-head">
-        <h2 id="worked-head">A worked comparison</h2>
-        <p>
-          <Link href="/explore/salt-cap-repeal/worked">Repeal the SALT cap: why two estimates differ</Link>. Students
-          predict whether the gap between the calculator and Tax Foundation comes from modeling, values or data, then
-          see what happens to it once both cover the same years. A second question asks why Penn Wharton&apos;s own two
-          figures for the same repeal are so far apart.
-        </p>
+        <SyllabusMap rows={syllabus} />
       </section>
-      <SyllabusMap rows={syllabus} />
-      <ul className="presetlist">
-        {rows.map((row) => {
-          const tag = baselineTag(row.baseline_mode);
-          return (
-            <li key={row.id}>
-              <span>
-                <Link href={`/classroom/${row.id}`}>{row.title}</Link>
-                <small className="classmeta">
-                  {row.levels.map((l) => `${LEVEL_LABELS[l]} (${row.exercises[l] ?? 0})`).join(" · ")}
-                </small>
-                {tag.archived ? (
-                  <small className="classmeta">
-                    Asks about: <span className="tierbadge">{tag.label}</span>
-                  </small>
-                ) : null}
-              </span>
-              <span className="fig">{row.minutes} min</span>
-            </li>
-          );
-        })}
-      </ul>
     </>
   );
 }
