@@ -24,6 +24,11 @@ them. Published estimates put 28% of children in families that earn too little
 for the full credit. This file has 27% to 28% and the adjusted copy 17%
 (``planning/lanes/REVIEW_todays_law.md`` §2.1).
 
+**How many children.** For a child credit, families with children are reweighted so
+that the children under 6, from 6 to 16 and aged 17 are as many as CBO projects for
+the year. CBO expects 8% fewer children in 2035 than in 2026
+(``planning/lanes/REVIEW_congress_child_credit.md``).
+
 **What is left out.** Nobody works more or less because of the credit, and
 everyone who qualifies claims it. The file has no self-employment, farm, rental
 or pension income, so some working families look poorer than they are, and people
@@ -39,7 +44,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from . import cbo_income_detail
+from . import cbo_income_detail, cbo_population
 from .cbo_tax_parameters import (
     BRACKET_COUNT,
     bracket_floor,
@@ -59,14 +64,15 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 #: The survey asks about income in the calendar year before it.
 SURVEY_INCOME_YEAR = 2023
 
-_CHILD_BANDS = ["dependents_under_6", "dependents_6_to_16", "dependents_age_17"]
+CHILD_BANDS = ["dependents_under_6", "dependents_6_to_16", "dependents_age_17"]
 
 
 #: A credit as ``MicroTaxCalculator`` settings.
 Settings = dict[str, float]
 
 
-def _child_credit_today(year: int) -> Settings:
+def child_credit_today(year: int) -> Settings:
+    """Today's child credit in ``year``."""
     edition = current_edition()
     return {
         "ctc_amount": parameter(edition, "tp_ctc_per_child", year),
@@ -115,7 +121,7 @@ def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
         proposal = CreditSchedule(policy.childless_credit_parameters())
         prices = price_factor(edition, stated_for, year)
         return _childless_credit_today(year), proposal.grown(prices).params
-    today = _child_credit_today(year)
+    today = child_credit_today(year)
     return today, _at_least(policy.child_credit_parameters(), today)
 
 
@@ -139,7 +145,31 @@ def _families() -> pd.DataFrame:
     return credit_columns(load_tax_microdata()[0])
 
 
-def _calculator(year: int) -> MicroTaxCalculator:
+def families_in(year: int) -> pd.DataFrame:
+    """Every family with its income in ``year``, at the Census Bureau's weights."""
+    growth = _income_growth(year)
+    families = _families()
+    return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
+
+
+def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
+    """``families`` reweighted so that each age band has as many children as CBO expects.
+
+    A family's weight is multiplied by one plus a number for each of its children.
+    There are three such numbers, one for each band, and three totals to meet, so
+    they follow from the totals. Families without children keep their weight.
+    """
+    projected = cbo_population.children(year)
+    wanted = np.array([projected.under_6, projected.age_6_to_16, projected.age_17], dtype=float)
+    children = families[CHILD_BANDS].to_numpy(dtype=float)
+    weight = families["weight"].to_numpy(dtype=float)
+    per_child = np.linalg.solve(
+        (children * weight[:, None]).T @ children, wanted - weight @ children
+    )
+    return families.assign(weight=weight * (1.0 + children @ per_child))
+
+
+def calculator_for(year: int) -> MicroTaxCalculator:
     """The household calculator on ``year``'s brackets and standard deductions.
 
     The file only separates married filers from the rest. The child credit
@@ -163,12 +193,14 @@ def _calculator(year: int) -> MicroTaxCalculator:
     return calculator
 
 
-def _credit_for_17_year_olds(before: pd.DataFrame, law: Settings, year: int) -> pd.Series:
-    """What today's $500 credit for a 17-year-old is worth to each family.
+def credits_today(
+    before: pd.DataFrame, law: Settings, year: int, others: pd.Series | float
+) -> pd.Series:
+    """What today's credits for children and for ``others`` are worth to each family.
 
-    The tax form adds it to the child credit, phases the two out together, and
-    refunds an unused part up to the child credit's own limits (Schedule 8812).
-    So it is worth the two together less the child credit alone.
+    ``others`` counts the dependents who bring a $500 credit. The tax form adds it to
+    the child credit, phases the two out together, and refunds an unused part up to
+    the child credit's own limits (Schedule 8812).
     """
     children = before["dependents_under_6"] + before["dependents_6_to_16"]
     start = np.where(
@@ -177,35 +209,37 @@ def _credit_for_17_year_olds(before: pd.DataFrame, law: Settings, year: int) -> 
         law["ctc_phaseout_start_single"],
     )
     phased_out = np.ceil((before["agi"] - start).clip(lower=0) / 1000) * 50.0
-    credit_at_17 = parameter(current_edition(), "tp_ctc_per_other_dependent", year)
-    both = law["ctc_amount"] * children + credit_at_17 * before["dependents_age_17"]
-    tax = np.maximum(before["income_tax_before_credits"], before["amt_tax"])
+    for_another = parameter(current_edition(), "tp_ctc_per_other_dependent", year)
+    credit = (law["ctc_amount"] * children + for_another * others - phased_out).clip(lower=0)
     refund_limit = np.minimum(
         law["actc_max_per_child"] * children,
         law["actc_phasein_rate"]
         * (before["wages"] - law["actc_earned_threshold"]).clip(lower=0),
     )
+    against_tax = np.minimum(credit, tax_owed(before))
+    return against_tax + np.minimum(credit - against_tax, refund_limit)
 
-    def usable(credit: pd.Series) -> pd.Series:
-        against_tax = np.minimum(credit, tax)
-        return against_tax + np.minimum(credit - against_tax, refund_limit)
 
-    return usable((both - phased_out).clip(lower=0)) - usable(before["ctc_value"])
+def tax_owed(before: pd.DataFrame) -> pd.Series:
+    """Each family's income tax before credits, or its AMT if that is higher."""
+    return np.maximum(before["income_tax_before_credits"], before["amt_tax"])
 
 
 def _changes(today: Settings, proposal: Settings, year: int) -> pd.DataFrame:
-    growth = _income_growth(year)
-    families = _families()
-    families = families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
+    families = families_in(year)
     child_credit = "ctc_amount" in proposal
-    affected = families[families[_CHILD_BANDS].sum(axis=1) > 0] if child_credit else families
+    if child_credit:
+        families = with_projected_children(families, year)
+    affected = families[families[CHILD_BANDS].sum(axis=1) > 0] if child_credit else families
 
-    calculator = _calculator(year)
+    calculator = calculator_for(year)
     before = calculator.apply_reform(affected, today)
     after = calculator.apply_reform(affected, proposal)
     change = after["final_tax"] - before["final_tax"]
     if child_credit and proposal["ctc_qualifying_age"] > today["ctc_qualifying_age"]:
-        change = change + _credit_for_17_year_olds(before, today, year)
+        # A 17-year-old who gets the child credit no longer brings the $500 one.
+        with_17 = credits_today(before, today, year, before["dependents_age_17"])
+        change = change + with_17 - credits_today(before, today, year, 0.0)
     return families[["agi", "weight"]].assign(
         tax_change=change.reindex(families.index, fill_value=0.0)
     )
@@ -243,4 +277,16 @@ def changes_by_family(policy: TaxCreditPolicy, year: int) -> pd.DataFrame:
     return families.assign(tax_change=families["tax_change"] * policy.effective_take_up_rate())
 
 
-__all__ = ["annual_effect", "changes_by_family", "schedules"]
+__all__ = [
+    "CHILD_BANDS",
+    "Settings",
+    "annual_effect",
+    "calculator_for",
+    "changes_by_family",
+    "child_credit_today",
+    "credits_today",
+    "families_in",
+    "schedules",
+    "tax_owed",
+    "with_projected_children",
+]

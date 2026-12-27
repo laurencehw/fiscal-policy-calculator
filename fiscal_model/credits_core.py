@@ -35,11 +35,14 @@ amended by P.L. 115-97.
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 
 from .policies import PolicyType, TaxPolicy
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    import pandas as pd
 
 #: Score from the fitted window-average annual.
 CREDIT_MODE_REPORTED = "reported"
@@ -549,12 +552,22 @@ class TaxCreditPolicy(TaxPolicy):
     def scores_by_year(self) -> bool:
         return self.mode == CREDIT_MODE_CURRENT_LAW or super().scores_by_year()
 
-    def current_law_path(self) -> list[tuple[int, float]]:
-        """Revenue against today's credit in each year of the window, $B."""
+    def annual_effect(self, year: int) -> float:
+        """Revenue against today's credit in ``year``, $B. ``current_law`` mode only."""
         from .credits_current_law import annual_effect
 
+        return annual_effect(self, year)
+
+    def changes_by_family(self, year: int) -> "pd.DataFrame":
+        """Each family's income, weight and change in tax. ``current_law`` mode only."""
+        from .credits_current_law import changes_by_family
+
+        return changes_by_family(self, year)
+
+    def current_law_path(self) -> list[tuple[int, float]]:
+        """Revenue against today's credit in each year of the window, $B."""
         years = range(self.start_year, self.start_year + self.duration_years)
-        return [(year, annual_effect(self, year)) for year in years]
+        return [(year, self.annual_effect(year)) for year in years]
 
     def estimate_static_revenue_effect_for_year(
         self,
@@ -566,9 +579,7 @@ class TaxCreditPolicy(TaxPolicy):
     ) -> float:
         if year is None or self.mode != CREDIT_MODE_CURRENT_LAW:
             return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
-        from .credits_current_law import annual_effect
-
-        return annual_effect(self, int(year))
+        return self.annual_effect(int(year))
 
     def uses_window_average_annual(self) -> bool:
         """Whether this policy's annual is already a window average.

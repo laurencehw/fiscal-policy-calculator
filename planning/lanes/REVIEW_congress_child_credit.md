@@ -156,3 +156,32 @@ real-policy check, because every amount comes from the bill, the survey and CBO.
 2. Today's credit misses CBO's line by more than 6% in any year.
 3. Any page or comparison not named in §4 moves.
 4. A family gets a negative credit, or more than its allowance.
+
+## 8. The first score, 27 December 2026
+
+Run once with the method of §3, with no outside score of the bill opened.
+
+| | Expected in §4 | First run |
+|---|--:|--:|
+| New page, FY2026–2035 | +1,150 to +1,500 | **+1,474.8** |
+| Its first year | +115 to +150 | 142.7 |
+| `ctc-expansion-2021`, FY2026–2035 | +680 to +715 | +705.2 |
+| its first and last year | 84 to 89, and 53 to 58 | 87.1 and 56.4 |
+| Its comparison, 2027–2036 | +560 to +585 | +576.3, 4.2% over 553.2 |
+
+By year the new page has 142.7, 142.2, 148.0, 141.0, 146.7, 148.2, 153.8, 147.2, 152.5
+and 152.5. It moves in steps, because the monthly amount and today's credit are both
+rounded and do not step in the same years.
+
+**The check on today's credit failed.** I had written 6% as the most it may miss CBO's
+line by. It is 4.7% under in 2026, 6.1% under in 2030 and 7.7% under in 2034.
+
+| Today's credit, $B | 2026 | 2030 | 2035 |
+|---|--:|--:|--:|
+| The file, children only | 115.5 | 120.1 | 127.0 |
+| The file, with other dependents | 120.0 | 124.7 | 131.5 |
+| CBO | 126.0 | 132.7 | 142.1 |
+
+Part of the shortfall was known. The file lacks self-employment, farm, rental and
+pension income, so some families look too poor for the full credit. That makes today's
+credit too small and the page's cost too large.

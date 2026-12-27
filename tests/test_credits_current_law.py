@@ -124,8 +124,8 @@ def _share_short_of_the_full_credit(population: pd.DataFrame, year: int) -> floa
     growth = credits_current_law._income_growth(year)
     families = credit_columns(population)
     families = families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
-    today = credits_current_law._child_credit_today(year)
-    calculator = credits_current_law._calculator(year)
+    today = credits_current_law.child_credit_today(year)
+    calculator = credits_current_law.calculator_for(year)
     with_credit = calculator.apply_reform(families, today)
     without = calculator.apply_reform(families, {**today, "ctc_amount": 0.0})
     children = families["dependents_under_6"] + families["dependents_6_to_16"]
