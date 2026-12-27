@@ -242,7 +242,7 @@ TARIFFS_IN_FORCE_ENTERED_COMMIT = "d59932e8c68d1f3e0373c7b80dc3aa4d854e8e55"
 TARIFFS_IN_FORCE_ENTERED_DATE = "2026-12-27"
 
 #: Commit in which the row was first actually scored.
-TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT = "pending (stamped in a following commit)"
+TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT = "7b9e7f373bacbcd6f3f7fd129b608ac8f1dc5d7c"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
