@@ -105,7 +105,7 @@ export const PEER_SCORERS: readonly PeerScorer[] = [
     url: "https://budgetlab.yale.edu/",
     role: "A non-partisan policy research center that analyzes federal policy proposals and makes the code behind its analysis public.",
     relation:
-      "Its tariff estimates are among the published figures cited on the reciprocal tariff preset. The Audit page also sets the calculator beside its Tax-Simulator.",
+      "Its estimates are beside two of my pages, the one on the tariffs of April 2025 and the one on the Millionaires Surtax Act. The Audit page also sets the calculator beside its Tax-Simulator.",
     goThere: "For analysis of long-term effects on the economy, the income distribution and recipients.",
     source_urls: ["https://budgetlab.yale.edu/about"],
     verified_date: "2026-12-07",

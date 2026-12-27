@@ -99,6 +99,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "2-Point Rate Cut on Income Above $50K": "middle-class-rate-cut-2pp",
     "Across-the-Board Rate Cut (5pp)": "across-the-board-rate-cut-5pp",
     "3-Point Surtax on Income Above $2M": "ultra-millionaire-surtax-3pp",
+    "Millionaires Surtax Act (10 Points)": "millionaires-surtax-act",
     "Top Rate to 45%": "top-rate-45",
     "High-Earner Medicare Surcharge 2pp": "medicare-surcharge-2pp",
     # International
@@ -417,6 +418,7 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
         "top-rate-45",
         "millionaire-surtax-5pp",
         "ultra-millionaire-surtax-3pp",
+        "millionaires-surtax-act",
     ),
     "individual-rate-cut": (
         "middle-class-rate-cut-2pp",

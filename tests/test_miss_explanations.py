@@ -87,7 +87,13 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset()
+STILL_DRAFT: frozenset[str] = frozenset(
+    {
+        "cbo_opt46_agi_surtax_2pp_100k",
+        "jct2021_bbba_high_income_surcharge",
+        "yale2025_agi_surtax_10pp",
+    }
+)
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix

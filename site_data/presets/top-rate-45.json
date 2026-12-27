@@ -140,7 +140,7 @@
         "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. It reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "ordinary_rate_change",
@@ -293,7 +293,7 @@
         "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. It reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 11 option checks on income tax rate changes test changes of up to 2.6 points, and this one is 8 points. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "ordinary_rate_change",

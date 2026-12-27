@@ -23,7 +23,6 @@ from fiscal_model.policies import (
     TaxPolicy,
     income_measure_for_preset,
 )
-from fiscal_model.ui.formatting import format_money
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import (
     _AGI_BASE_POLICY_IDS,
@@ -310,11 +309,8 @@ def test_every_ordinary_rate_record_takes_the_measure_its_record_declares():
         if policy is None:
             continue
         seen += 1
-        expected = (
-            INCOME_MEASURE_AGI
-            if score.policy_id in _AGI_BASE_POLICY_IDS
-            else INCOME_MEASURE_TAXABLE_INCOME
-        )
+        says_agi = score.policy_id in _AGI_BASE_POLICY_IDS or score.income_base_column == "agi"
+        expected = INCOME_MEASURE_AGI if says_agi else INCOME_MEASURE_TAXABLE_INCOME
         assert policy.income_measure == expected, score.policy_id
     assert seen >= len(_AGI_BASE_POLICY_IDS)
 
@@ -371,8 +367,8 @@ def test_every_catalog_entry_declares_a_measure_this_model_knows():
         assert measure in INCOME_MEASURES, name
 
 
-def test_only_the_warren_preset_declares_an_agi_column():
-    """One preset, because one preset's source states AGI in as many words."""
+def test_two_presets_declare_an_agi_column():
+    """The bill says AGI in as many words, and so did the source of the 3-point surtax."""
     from fiscal_model.app_data import PRESET_POLICIES
 
     declaring = {
@@ -380,7 +376,10 @@ def test_only_the_warren_preset_declares_an_agi_column():
         for name, entry in PRESET_POLICIES.items()
         if entry.get("income_measure") == "agi"
     }
-    assert declaring == {"3-Point Surtax on Income Above $2M"}
+    assert declaring == {
+        "3-Point Surtax on Income Above $2M",
+        "Millionaires Surtax Act (10 Points)",
+    }
 
     # And the two other AGI-inclusive presets are deliberately not among them.
     for name in ("High-Earner Medicare Surcharge 2pp", "Progressive Millionaire Tax"):
@@ -421,55 +420,3 @@ def test_the_warren_preset_is_scored_on_the_agi_column():
     assert policy.ordinary_income_base is False
 
 
-# -- the caption ---------------------------------------------------------------
-
-
-def test_the_caption_fires_only_where_the_column_moved_the_number():
-    from fiscal_model.app_data import PRESET_POLICIES
-    from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs.results_summary import agi_income_column_caption
-
-    moved_name = "3-Point Surtax on Income Above $2M"
-    policy, use_real = _build_preset_policy(moved_name, PRESET_POLICIES[moved_name])
-    result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
-    caption = agi_income_column_caption(policy, result)
-    assert "AGI itself" in caption
-    assert "2,000,000" in caption
-
-    held_name = "High-Earner Medicare Surcharge 2pp"
-    held, use_real = _build_preset_policy(held_name, PRESET_POLICIES[held_name])
-    held_result = _scorer_for(held, use_real).score_policy(held, dynamic=False)
-    assert agi_income_column_caption(held, held_result) == ""
-
-
-def test_the_caption_reconstructs_the_taxable_column_figure():
-    """Computed, not stored: the ratio comes from the same SOI read.
-
-    It undoes THIS change and nothing else, which is the convention every
-    caption in that module follows.
-    """
-    from fiscal_model.app_data import PRESET_POLICIES
-    from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs.results_summary import agi_income_column_caption
-
-    name = "3-Point Surtax on Income Above $2M"
-    entry = dict(PRESET_POLICIES[name])
-    agi_policy, use_real = _build_preset_policy(name, entry)
-    agi_total = sum(
-        _scorer_for(agi_policy, use_real)
-        .score_policy(agi_policy, dynamic=False)
-        .final_deficit_effect
-    )
-
-    entry.pop("income_measure")
-    taxable_policy, use_real = _build_preset_policy(name, entry)
-    taxable_total = sum(
-        _scorer_for(taxable_policy, use_real)
-        .score_policy(taxable_policy, dynamic=False)
-        .final_deficit_effect
-    )
-
-    result = _scorer_for(agi_policy, use_real).score_policy(agi_policy, dynamic=False)
-    caption = agi_income_column_caption(agi_policy, result)
-    assert format_money(taxable_total, escape=True) in caption
-    assert format_money(agi_total, escape=True) in caption

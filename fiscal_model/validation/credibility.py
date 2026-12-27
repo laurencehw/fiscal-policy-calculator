@@ -332,8 +332,14 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
 
 
 def _rate_change(policy_id: str, scores: Any) -> float:
-    """The rate change one benchmark row scores, zero when it scores none."""
-    return float(getattr(scores.get(policy_id), "rate_change", None) or 0.0)
+    """The rate change one benchmark row scores, zero when it scores none.
+
+    A surtax with several steps counts with all of them added up, which is what the
+    people above its highest threshold pay.
+    """
+    score = scores.get(policy_id)
+    further = getattr(score, "further_surtax_steps", None) or ()
+    return float(getattr(score, "rate_change", None) or 0.0) + sum(step[0] for step in further)
 
 
 def _tested_rate_changes(policy_ids: list[str], scores: Any) -> tuple[float, ...]:
@@ -425,6 +431,7 @@ def _outside_tested_range(
     rate = getattr(policy, "rate_change", None)
     if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not rate:
         return None
+    rate += sum(step.rate_change for step in getattr(policy, "further_steps", ()))
     same_sign = [t for t in band.tested_rate_changes if (t > 0) == (rate > 0)]
     if not same_sign:
         missing, this = ("cut", "a cut") if rate < 0 else ("increase", "an increase")
@@ -453,8 +460,8 @@ def outside_tested_range_reason(policy: Any) -> str | None:
     rule exists for (outside review, 23 Nov 2026).
 
     Only a policy carrying a plain non-zero ``rate_change`` is checked, against
-    the rows of its own class that do too. No threshold is chosen here: the
-    range is the rows' own.
+    the rows of its own class that do too. A surtax with several steps is as large
+    as all of them together. No threshold is chosen here: the range is the rows' own.
     """
     result = _outside_tested_range(policy)
     return None if result is None else result[1]
@@ -714,6 +721,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "ForeignIncomePolicy": "International",
     "DrugPricingPolicy": "Pharma",
     "IRSEnforcementPolicy": "Enforcement",
+    "IncomeSurtaxPolicy": "Surtaxes",
     "CorporateTaxPolicy": "Corporate",
     "TCJAExtensionPolicy": "TCJA",
     "TaxCreditPolicy": "Credits",

@@ -657,6 +657,21 @@ CBO_SCORE_MAP = {
             "Stop CHEATERS Act (S. 4298)"
         ),
     },
+    # The sponsors of S. 4306 quote this figure for it. The Budget Lab priced the same
+    # rate and thresholds from 2026, with thresholds that rise with prices.
+    "Millionaires Surtax Act (10 Points)": {
+        "official_score": -1500.0,
+        "source": "The Budget Lab at Yale",
+        "source_date": "2025-05",
+        "source_url": (
+            "https://budgetlab.yale.edu/sites/default/files/2025-04/"
+            "TBL-WhyNot-AGISurtax-20250505.pdf"
+        ),
+        "notes": (
+            "10 points on adjusted gross income above \\$1 million, or \\$2 million on a "
+            "joint return, from 2026, with thresholds that rise with prices"
+        ),
+    },
     # Pharmaceutical
     "💊 Expand Drug Negotiation": {
         "official_score": -500.0,
@@ -1388,6 +1403,27 @@ PRESET_POLICIES = {
             "A 3-point surtax on adjusted gross income above \\$2 million, with capital "
             "gains and qualified dividends included. No official score of it was found, "
             "so the figure shown is this calculator's own estimate."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    # S. 4306 and H.R. 8294 of the 119th Congress. The rate, the income it reaches,
+    # the two thresholds and the first year are read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119s4306is/xml/BILLS-119s4306is.xml
+    # ``rate_change`` and ``threshold`` repeat what the policy built in
+    # ``fiscal_model/surtax.py`` holds, for code that reads a preset without building it.
+    "Millionaires Surtax Act (10 Points)": {
+        "is_income_surtax": True,
+        "surtax_type": "millionaires_surtax_act",
+        "rate_change": 10.0,
+        "threshold": 1_000_000,
+        "agi_inclusive_base": True,
+        "income_measure": "agi",
+        "description": (
+            "A tax of 10% on adjusted gross income above \\$1 million, or above \\$2 "
+            "million for couples who file together, on top of today's income tax. It "
+            "would start in 2027 and reach capital gains and dividends as well as "
+            "wages. The two amounts would stay the same every year."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",

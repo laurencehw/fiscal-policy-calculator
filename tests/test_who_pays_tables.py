@@ -45,6 +45,7 @@ HOUSEHOLD_PAGES = {
     "medicare-surcharge-2pp": 49.8,
     "middle-class-rate-cut-2pp": -118.0,
     "millionaire-surtax-5pp": 80.4,
+    "millionaires-surtax-act": 147.6,
     "salt-cap-40k-permanent": -55.4,
     "salt-cap-repeal": -57.3,
     "tcja-rates-only": -257.2,

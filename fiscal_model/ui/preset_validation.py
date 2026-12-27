@@ -97,6 +97,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "international-package": "biden_full_international",
     "irs-enforcement-ira": "ira_enforcement",
     "irs-enforcement-double": "irs_money_restored",
+    "millionaires-surtax-act": "yale2025_agi_surtax_10pp",
     "drug-negotiation-expand": "expand_drug_negotiation",
     "insulin-cap-universal": "insulin_private_2022",
     "drug-reference-pricing": "international_reference_pricing",
@@ -199,6 +200,13 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "runner_shape",
         "app 2,453.6 vs row 2,154.7 (13.9%), measured 2026-12-23: the same "
         "window difference as tcja-full-extension.",
+    ),
+    "millionaires-surtax-act": (
+        "runner_shape",
+        "app 749.7 vs row 781.6 (4.1%), measured 2026-12-27: the app scores the "
+        "bill, which starts in 2027 and fixes its thresholds in dollars. The row "
+        "runs the design the Budget Lab priced, which starts in 2026 with "
+        "thresholds that rise with prices.",
     ),
     "ss-chained-cpi-cola": (
         "runner_shape",

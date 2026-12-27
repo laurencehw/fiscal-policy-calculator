@@ -426,6 +426,9 @@ def test_no_other_row_left_the_fitted_tier():
 
     Lane REVIEW-drug-pages registered two more that never had one,
     `medicare_negotiation_2022_law` and `insulin_private_2022`. Counts 22/52.
+
+    Lane REVIEW-tariffs-in-force added five on today's tariffs, and lane
+    REVIEW-congress-surtax one, `yale2025_agi_surtax_10pp`. Counts 22/58.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -449,8 +452,8 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-typed-in-pages four, lane REVIEW-source-labels one and lane
     # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55
     # and added one, lane REVIEW-drug-pages added two, and lane
-    # REVIEW-tariffs-in-force added five.
-    assert len(reconstructions) == 57, len(reconstructions)
+    # REVIEW-tariffs-in-force added five and lane REVIEW-congress-surtax one.
+    assert len(reconstructions) == 58, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved two more that are back among the fitted
     # rows: ``tcja_rates_only`` repeats its published figure, and

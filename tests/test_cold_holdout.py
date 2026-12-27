@@ -234,8 +234,10 @@ def test_the_two_base_report_repeats_the_battery_on_each_rows_own_base():
     both = income_rows_on_both_bases()
     battery = {e["policy_id"]: e for e in build_report()["out_of_sample"]["entries"]}
     rows = {r["policy_id"]: r for r in both["entries"]}
-    # Every income tax rate row is in it, including the one that sets a level.
+    # Every income tax rate row is in it, including the one that sets a level. The
+    # surcharge in steps is not, because it can only be a tax on all income.
     assert len(rows) == 15 and "biden_high_income_tax" in rows
+    assert "jct2021_bbba_high_income_surcharge" in set(battery) - set(rows)
     for policy_id, row in rows.items():
         model = row[f"model_{row['compared_on']}"]
         assert model == pytest.approx(battery[policy_id]["model_10yr_billions"], abs=0.051), policy_id
@@ -301,7 +303,8 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
     # alternative, and the 2018 one *replaces the ACA excise tax*, so its target
     # is net of repealing a levy the expenditure module's baseline does not
     # contain. See planning/lanes/R3_tier1_battery.md section 2.2.
-    assert classes["agi_inclusive_surtax"]["n"] == 4
+    # Lane REVIEW_congress_surtax added a fifth surtax, the 2021 surcharge.
+    assert classes["agi_inclusive_surtax"]["n"] == 5
     assert classes["capital_gains"]["n"] == 7
     assert classes["ordinary_rate_change"]["n"] == 11
     assert classes["corporate"]["n"] == 4
@@ -309,7 +312,7 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
     assert classes["discretionary_spending"]["n"] == 5
     assert classes["payroll"]["n"] == 8
     assert classes["tax_expenditure"]["n"] == 2
-    assert sum(c["n"] for c in classes.values()) == 44
+    assert sum(c["n"] for c in classes.values()) == 45
 
     # The two Option 46 rows are AGI-stated (H2b read the column off CBO's own
     # sentence); the two Option 45 rows are ordinary-rate. If those ever swap,

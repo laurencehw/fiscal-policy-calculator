@@ -140,7 +140,7 @@
         "The calculator starts from the Tax Policy Center's April 2025 projection of how many people would have paid the AMT, and how much, once the relief ended.",
         "CBO's figure covers FY2025-2034, and the relief costs next to nothing in the first of those years. Over them the calculator would give $742B."
       ],
-      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -293,7 +293,7 @@
         "The calculator starts from the Tax Policy Center's April 2025 projection of how many people would have paid the AMT, and how much, once the relief ended.",
         "CBO's figure covers FY2025-2034, and the relief costs next to nothing in the first of those years. Over them the calculator would give $742B."
       ],
-      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

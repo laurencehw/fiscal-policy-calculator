@@ -760,6 +760,9 @@ class MicroTaxCalculator:
                 - 'income_rate_change_base': the income it applies to: 'ordinary'
                   taxable income (the default), all 'taxable' income including
                   gains and dividends, or 'agi'
+                - 'income_surtax_steps': points added on AGI above a threshold, one
+                  (points, threshold of a married couple, threshold of anybody
+                  else) for each step
                 - 'capital_gains_rate_change' / '_threshold': change in the rates
                   on gains and dividends stacked above the threshold
                 - 'eitc_expansion': multiplier for EITC amounts (e.g., 1.5)
@@ -902,7 +905,9 @@ class MicroTaxCalculator:
                     float(reforms.get('income_rate_change', 0.0) or 0.0),
                 ),
             )
-            if 'income_rate_change' in reforms or 'capital_gains_rate_change' in reforms:
+            if reforms.keys() & {
+                'income_rate_change', 'income_surtax_steps', 'capital_gains_rate_change'
+            }:
                 adjustment = np.zeros(len(result))
                 if 'income_rate_change' in reforms:
                     threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
@@ -912,6 +917,11 @@ class MicroTaxCalculator:
                     adjustment = (
                         np.maximum(0, base - threshold) * float(reforms['income_rate_change'])
                     )
+                for points, joint, other in reforms.get('income_surtax_steps', ()):
+                    above = self._rate_change_base(result, 'agi') - np.where(
+                        result['married'].values == 1, joint, other
+                    )
+                    adjustment = adjustment + points * np.maximum(0, above)
                 if 'capital_gains_rate_change' in reforms:
                     adjustment = adjustment + self._gains_rate_change_tax(
                         result,
