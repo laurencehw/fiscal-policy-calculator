@@ -10,10 +10,8 @@ Two things that are easy to regress and invisible in unit tests:
    and ``/build`` — a unit test against a fake ``st`` cannot see the popover
    body execute.
 
-2. **User-facing tracker copy states the condition, not the shell command.**
-   ``python scripts/update_bills.py`` is only actionable by whoever runs the
-   deployment; visitors get "data refresh pending" and operators get the
-   runbook behind ``?admin=<token>``.
+2. **The older app's tracker says that its copy is no longer updated** and
+   names the website's list, and it prints no shell command.
 """
 
 from __future__ import annotations
@@ -184,83 +182,37 @@ def test_caveats_still_readable_in_the_data_status_panel(_caveats_only_health_sn
 # ---------------------------------------------------------------------------
 
 
-class _FakeExpander:
-    def __init__(self, sink: list[str], label: str) -> None:
-        self.sink = sink
-        self.label = label
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc, tb):
-        return False
-
-
 class _FakeStreamlit:
-    """Minimal ``st`` stand-in recording what the tracker renders."""
+    """Records the warnings the tracker shows."""
 
-    def __init__(self, query_params: dict | None = None) -> None:
+    def __init__(self) -> None:
         self.warnings: list[str] = []
-        self.markdowns: list[str] = []
-        self.expanders: list[str] = []
-        if query_params is not None:
-            self.query_params = query_params
 
-    def warning(self, text, *args, **kwargs):
-        del args, kwargs
-        self.warnings.append(str(text))
-
-    def markdown(self, text="", *args, **kwargs):
-        del args, kwargs
-        self.markdowns.append(str(text))
-
-    def expander(self, label, *args, **kwargs):
-        del args, kwargs
-        self.expanders.append(str(label))
-        return _FakeExpander(self.markdowns, str(label))
-
-    def all_text(self) -> str:
-        return "\n".join(self.warnings + self.markdowns + self.expanders)
+    def warning(self, text: str) -> None:
+        self.warnings.append(text)
 
 
-def test_no_db_state_says_refresh_pending_not_a_shell_command():
+def test_without_bill_data_the_tracker_names_the_website():
     st = _FakeStreamlit()
     bill_tracker._render_no_db_state(st)
 
-    assert st.warnings
-    assert "data refresh pending" in st.warnings[0].lower()
-    assert "scripts/update_bills.py" not in st.all_text()
-    assert "update pipeline" not in st.all_text().lower()
+    assert bill_tracker.WEBSITE_TRACKER in st.warnings[0]
+    assert "scripts/" not in st.warnings[0]
 
 
-def test_operator_runbook_is_hidden_from_ordinary_visitors():
-    st = _FakeStreamlit(query_params={})
-    bill_tracker._render_update_instructions(st)
+def test_the_tracker_says_that_its_copy_is_no_longer_updated():
+    from datetime import datetime, timezone
 
-    assert st.expanders == []
-    assert "scripts/update_bills.py" not in st.all_text()
-
-
-def test_operator_runbook_is_visible_behind_the_admin_token(monkeypatch):
-    monkeypatch.setenv("ASSISTANT_ADMIN_TOKEN", "s3cret")
-    st = _FakeStreamlit(query_params={"admin": "s3cret"})
-    bill_tracker._render_update_instructions(st)
-
-    assert st.expanders, "operator runbook should render for an admin request"
-    assert "scripts/update_bills.py" in st.all_text()
-
-
-def test_stale_data_banner_says_refresh_pending_without_a_command():
     class _DB:
         def get_last_update(self):
-            from datetime import datetime, timedelta, timezone
-
-            return datetime.now(timezone.utc) - timedelta(days=30)
+            return datetime(2026, 12, 26, 6, 8, tzinfo=timezone.utc)
 
     st = _FakeStreamlit()
     assert bill_tracker._render_global_freshness_banner(st, _DB()) is True
-    assert "data refresh pending" in st.warnings[0].lower()
-    assert "scripts/" not in st.all_text()
+    assert "Dec 26, 2026" in st.warnings[0]
+    assert "no longer updated" in st.warnings[0]
+    assert bill_tracker.WEBSITE_TRACKER in st.warnings[0]
+    assert "scripts/" not in st.warnings[0]
 
 
 # ---------------------------------------------------------------------------

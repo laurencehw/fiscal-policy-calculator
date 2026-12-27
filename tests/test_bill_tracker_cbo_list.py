@@ -15,9 +15,9 @@ import pytest
 from bill_tracker.cbo_list import LIST_PATH, load_estimates
 from bill_tracker.database import BillDatabase
 from bill_tracker.ingestor import BILL_STATUSES, bill_status
+from bill_tracker.status_file import load_records
 
 ROOT = Path(__file__).resolve().parents[1]
-BILLS_DB = ROOT / "fiscal_model" / "data_files" / "bills.db"
 
 #: Bills whose official title says too little, so the list describes them instead.
 DESCRIBED = {"hr-1-119", "hr-1834-119", "hjres-25-119", "s-1533-119"}
@@ -53,27 +53,19 @@ def _list_file(tmp_path: Path, *rows: dict[str, str]) -> Path:
     return path
 
 
-def _titles() -> dict[str, str]:
-    conn = sqlite3.connect(f"file:{BILLS_DB}?mode=ro", uri=True)
-    try:
-        return dict(conn.execute("SELECT bill_id, title FROM bills"))
-    finally:
-        conn.close()
-
-
 def _words(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"['’]", "", text.lower())))
 
 
 def test_every_amount_sits_beside_its_own_bill():
     """The old file failed here: 115 of the 147 amounts carried another bill's name."""
-    titles = _titles()
+    records = load_records()
     estimates = load_estimates()
-    assert set(estimates) <= set(titles), "a listed bill the database lacks has no status to show"
-    assert DESCRIBED <= set(estimates)
-    for bill_id, estimate in estimates.items():
+    assert set(records) <= set(estimates)
+    assert set(records) >= DESCRIBED
+    for bill_id, record in records.items():
         if bill_id not in DESCRIBED:
-            assert _words(estimate.name) == _words(titles[bill_id]), bill_id
+            assert _words(estimates[bill_id].name) == _words(record.title), bill_id
 
 
 def test_an_amount_i_can_check_by_heart():

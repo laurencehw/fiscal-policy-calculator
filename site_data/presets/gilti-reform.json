@@ -135,7 +135,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation (JCT) says today's deduction costs each year, and takes off the extra foreign tax that companies could then credit. JCT's own estimate of this proposal, which CBO published, is about 1.4 times the cost of the deduction. CBO's page does not say why.",
-        "The calculator treats American companies as one, so one company's unused foreign tax credits can cover another's tax. Working the tax out for each country separately, as the Biden budgets and the bill in Congress would, raises about $422 billion over the same ten years.",
+        "The calculator treats American companies as one, so one company's unused foreign tax credits can cover another's tax. Working the tax out for each country separately, as the Biden budgets and a 2025 bill (H.R. 995) would, raises about $422 billion over the same ten years.",
         "It assumes that companies do not move profits in response, because profits reported at home would then pay about the same tax. It also leaves out the corporate minimum tax, the minimum tax on payments abroad (BEAT) and the exception for highly taxed foreign income."
       ],
       "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -286,7 +286,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation (JCT) says today's deduction costs each year, and takes off the extra foreign tax that companies could then credit. JCT's own estimate of this proposal, which CBO published, is about 1.4 times the cost of the deduction. CBO's page does not say why.",
-        "The calculator treats American companies as one, so one company's unused foreign tax credits can cover another's tax. Working the tax out for each country separately, as the Biden budgets and the bill in Congress would, raises about $422 billion over the same ten years.",
+        "The calculator treats American companies as one, so one company's unused foreign tax credits can cover another's tax. Working the tax out for each country separately, as the Biden budgets and a 2025 bill (H.R. 995) would, raises about $422 billion over the same ten years.",
         "It assumes that companies do not move profits in response, because profits reported at home would then pay about the same tax. It also leaves out the corporate minimum tax, the minimum tax on payments abroad (BEAT) and the exception for highly taxed foreign income."
       ],
       "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",

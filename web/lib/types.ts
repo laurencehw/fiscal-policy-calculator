@@ -251,21 +251,31 @@ export type TrackerRow = {
   type: string;
   number: string;
   name: string;
-  status: string;
+  /** Null until the nightly job has read the bill's record on congress.gov. */
+  status: string | null;
+  /** The status a lapsed bill had when its Congress ended. */
+  reached: string | null;
   law: string | null;
-  latest_action: string;
+  latest_action: string | null;
   latest_action_date: string | null;
-  url: string | null;
+  /** The day the bill's record was last read. */
+  read_on: string | null;
+  url: string;
   estimate: TrackerEstimate;
+  /** A CBO estimate published since I last looked at CBO's page for this bill. */
+  newer_estimate: { published: string; url: string } | null;
   /** What has happened to the bill since CBO wrote, and where that was read. */
   note: string | null;
   note_url: string | null;
 };
 
+export type TrackerCongress = { number: number; ends: string; over: boolean };
+
 export type TrackerIndex = {
-  last_update: string | null;
-  bills: number;
   listed: number;
+  /** The newest day on which a bill's record was read. */
+  last_read: string | null;
+  congresses: TrackerCongress[];
   sign_convention: string;
   rows: TrackerRow[];
 };

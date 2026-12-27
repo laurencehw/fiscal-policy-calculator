@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
     COMPLETE_LIST_STATUS_AS_OF,
@@ -52,6 +54,20 @@ def test_a_note_does_not_repeat_its_chip():
     for name, status in POLICY_STATUS_MAP.items():
         if status.status == "proposed":
             assert "not enacted" not in status.note.lower(), name
+
+
+def test_a_bill_that_is_not_law_comes_with_its_congress():
+    """A bill lapses when its Congress ends, and a note stays on the site after that.
+
+    "The closest bill, ..., would pay more" reads as if the bill were still alive.
+    """
+    named = 0
+    for name, status in POLICY_STATUS_MAP.items():
+        for sentence in re.split(r"(?<=[a-z)])\. (?=[A-Z])", status.note):
+            if re.search(r"\b(H\.R\.|S\.) \d+", sentence) and " would " in sentence:
+                assert re.search(r"of the \d+th Congress \(\d{4}–\d{4}\)", sentence), name
+                named += 1
+    assert named == 10
 
 
 def test_a_design_made_for_the_calculator_says_so():

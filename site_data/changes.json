@@ -3,6 +3,26 @@
   "items": [
     {
       "date": "2026-12-26",
+      "category": "data",
+      "kind": "cbo_listed",
+      "id": "hr-11321-119",
+      "title": "Health Care Extenders and Improvement Act",
+      "old": null,
+      "new": null,
+      "href": "/tracker"
+    },
+    {
+      "date": "2026-12-26",
+      "category": "data",
+      "kind": "cbo_listed",
+      "id": "s-3385-119",
+      "title": "Lower Health Care Costs Act",
+      "old": null,
+      "new": null,
+      "href": "/tracker"
+    },
+    {
+      "date": "2026-12-26",
       "category": "score",
       "kind": "preset",
       "id": "salt-cap-40k-permanent",
