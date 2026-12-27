@@ -361,3 +361,107 @@ counts as money for the Treasury in the economic view, and section 3 that the vi
 receipts. The view the site shows always got them. What goes is the tariff module's own estimate of the
 revenue a smaller economy loses, which no page read, and a branch in a library function that no page
 calls.
+
+## 11. Outturn
+
+*Written 2026-12-27, in this lane's last commit.*
+
+### 11.1 The checks
+
+| Check | Result |
+|---|---|
+| CBO's own result for November 2025, within 5% | The same to the third decimal, $2,380.6B |
+| Duties a month at today's rates in 2026, $24B to $28B | $24.5B, against the $25.6B the Treasury collected in November |
+| The fifteen pages and rows of section 7 | Thirteen inside the range written down before, two above it (section 10) |
+| No other page or row moves | None does. Of the 123 comparisons only the ten on tariffs differ from `main`, and of the 61 older proposals only the five tariff pages |
+| The out-of-sample tier and leave-one-out | The same: 11.5% over 44, and 28.6% over 19 |
+| The accuracy limits in CI | They all hold, and none was changed |
+| The test suite, the type check, the site's tests | 7,191 and 611 tests pass, 8 are skipped, and the type check is clean |
+| The site | It builds, and 246 page views, phone width included, have no layout fault |
+
+### 11.2 What was built
+
+The method, the tables, the five new pages and the ten comparisons are the ones in sections 2 to
+5. The API's tariff endpoint, the classroom exercise, Build and the economic view use them too.
+Three things go beyond the plan:
+
+- **The tariffs a page starts from.** CBO's February 2026 baseline doesn't hold today's tariffs, so
+  each live tariff page says "with the tariffs in force in December 2026" beside its baseline, in
+  its citation as well.
+- **A split on every live page.** The plan promised one for the first page. Each of the five shows
+  how much of its score comes from each tariff and each country.
+- **The two things that take money off a tariff, in dollars.** "Show the math" gives what is lost
+  because buyers switch and what is lost in other taxes, where the site used to print one
+  behavioral line.
+
+### 11.3 Where the gaps with Tax Foundation come from
+
+Its tracker prints duties before other taxes as well as the net figures, so the gap can be split.
+$B, calendar 2026–2035:
+
+| row | duties left after buyers respond | | taken off for other taxes | | net |
+|---|--:|--:|--:|--:|--:|
+| | calculator | Tax Foundation | calculator | Tax Foundation | gap |
+| all tariffs in force | 2,050.7 | 2,018.1 | 24.4% | 29.3% | 8.7% over |
+| July 2026 tariffs | 824.7 | 805.6 | 24.4% | 29.0% | 9.1% over |
+| metals | 688.5 | 459.2 | 24.4% | 32.3% | 67.4% over |
+| cars, trucks and parts | 463.0 | 508.7 | 24.4% | 28.8% | 3.3% under |
+
+- **What comes off** is a real difference. The calculator uses the Joint Committee's yearly share
+  for lower income and payroll taxes. Tax Foundation's note gives the same reason for its share and
+  adds that tariffs act on each other. It explains about three quarters of the gap on the July 2026
+  tariffs.
+- **The metals tariffs** stay far over, as section 7 expected. The calculator has 50% more duties
+  left. Tax Foundation's buyers import much less at a rate of 50%, and it takes off 10% for goods
+  that avoid the tariff. Those two are about four fifths of the gap.
+- **The first row looks closer than it is.** Tax Foundation's total also counts tariffs that the
+  calculator leaves out, $173.0B of its $2,018.1B of duties. On the tariffs both count, the
+  calculator would be about 19% over: it has 11% more duties, all of it from the metals tariffs, and
+  takes less off. Section 5 says why the printed total stays the figure compared with. The page now
+  says this next to the gap.
+- **The page is not all of one date.** Its net table is marked August 2026 and its table of duties
+  September 2026, and for the July 2026 tariffs its text gives two other totals ($611.7B net and
+  $797B of duties). A gap of a few percent to it says little.
+
+### 11.4 The averages
+
+The real-policy average goes from 28.7% over 50 to 25.3% over 55. On the same 50 rows it is 26.0%,
+so 2.6 of the 3.3 points come from the older tariff rows and the rest from the five new ones, which
+average 18.3%. The older five went from 43.6% to 17.3%, and not all of them got better: the April
+2025 tariffs went from 10.3% to 54.0% over, which is also above all three published estimates.
+
+### 11.5 What the plan did not foresee
+
+- **Goods that never pay.** CBO's code leaves out American goods that come back and military goods.
+  I found that step after the first run. Section 10 has both runs.
+- **"The same policy."** Checking the first row turned up three pages that set the calculator beside
+  a score for a slightly different policy. Two of them, the $3.5 million estate exemption and the
+  insulin cap, said the calculator had been run on the published estimate's terms. The records
+  already named the difference. It now reaches the pages (`own_row_scope_differs`) and the Audit
+  table (`scope_differs`), and every place that shows the gap says that the two do not cover
+  exactly the same policy (`ERR-2026-032`).
+- **"Already law."** The site called an archived policy that is in effect "already law under
+  P.L. 119-21". That is wrong for a tariff, and six places now take the words from its status. Of
+  the two older tariffs in effect, only the one on metals counts as $0 today. The car tariff in
+  force is not the one announced, so its value today is marked as not computed.
+- **Printed rates.** The April 2025 rates printed for India and the Philippines are not what the
+  announced formula gives, so the printed ones are used.
+- **Counts in section 6.** They were made before the returned goods were left out, and they use the
+  average growth of imports. With CBO's growth for each kind of good, the metals tariffs reach $324B
+  of imports in 2026 instead of $316B. The added duty is $251.1B on 2024 imports instead of $253B,
+  and the average rate 10.4% instead of 10.1%.
+
+### 11.6 Found and left as it is
+
+- **The rates are kept by hand.** `tariffs_in_force.csv` has a source and a first day for every line.
+  A tariff that ends or changes moves the five live pages and the comparisons behind them, so it
+  needs its own change with its reasons. The first to look at is the step for furniture and cabinets
+  on 1 January 2027. Home builders asked for a delay on 18 December, and I found no decision by 27
+  December.
+- **The tables are rebuilt only where the downloads are.** The test that builds them again from the
+  pinned files needs CBO's and Yale's files (`TARIFF_SOURCES_DIR`). It passes here, and CI skips it.
+- **Two shares have no source.** The API and the older app put 60% of a tariff on consumers and 30%
+  on retaliation in their household figures. METHODOLOGY calls both assumptions.
+- **Older files stay.** Nothing but tests reads `section232_hts_bases.csv` and
+  `tariff_scoring_inputs.csv` now.
+- **"Who pays"** has no table for tariffs, as section 8 says.
