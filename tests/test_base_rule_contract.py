@@ -333,6 +333,7 @@ def test_the_millionaire_surtax_says_its_base_is_a_design_choice():
 
 SURTAX_PRESETS = (
     "3-Point Surtax on Income Above $2M",
+    "Millionaires Surtax Act (10 Points)",
     "High-Earner Medicare Surcharge 2pp",
     "Progressive Millionaire Tax",
 )
@@ -369,6 +370,7 @@ def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
     parts = [
         policy.surtax_response(float(amount), int(year))
         for year, amount in zip(result.years, taxed, strict=True)
+        if policy.is_active(int(year))
     ]
     before = float(taxed.sum())
     gains = abs(sum(part.gains for part in parts))

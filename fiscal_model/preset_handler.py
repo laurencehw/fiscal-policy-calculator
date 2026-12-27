@@ -61,7 +61,8 @@ from fiscal_model.pharma import (
     create_private_insulin_cap,
     create_reference_pricing,
 )
-from fiscal_model.policies import create_gains_at_death_tax
+from fiscal_model.policies import IncomeSurtaxPolicy, create_gains_at_death_tax
+from fiscal_model.surtax import create_millionaires_surtax_act
 from fiscal_model.trade import (
     create_all_imports_2_points,
     create_auto_tariff_25,
@@ -111,6 +112,15 @@ def create_policy_from_preset(
     return _open_no_earlier_than(policy, start_year)
 
 
+def scored_on_cbo_projection(policy: Any) -> bool:
+    """Whether a policy built here needs CBO's own projection of incomes.
+
+    Most of these policies carry their own amounts. A surtax does not: the income it
+    taxes grows with CBO's projection, as on every page that only changes a rate.
+    """
+    return isinstance(policy, IncomeSurtaxPolicy)
+
+
 def _open_no_earlier_than(policy: Any, start_year: int | None) -> Any:
     """Move ``policy`` forward to ``start_year`` if it opens before it.
 
@@ -130,6 +140,9 @@ def _dispatch_preset(preset_data: dict) -> Any | None:
     """Route ``preset_data`` to the factory for its policy family."""
     if preset_data.get("is_tcja", False):
         return _create_tcja_policy(preset_data)
+
+    elif preset_data.get("is_income_surtax", False):
+        return _create_income_surtax(preset_data)
 
     elif preset_data.get("is_corporate", False):
         return _create_corporate_policy(preset_data)
@@ -193,6 +206,12 @@ def _create_tcja_policy(preset_data: dict):
         )
     else:
         return create_tcja_extension(extend_all=True)
+
+
+def _create_income_surtax(preset_data: dict) -> IncomeSurtaxPolicy:
+    """Create a surtax on all income, by the bill it comes from."""
+    factories = {"millionaires_surtax_act": create_millionaires_surtax_act}
+    return factories[preset_data["surtax_type"]]()
 
 
 def _create_corporate_policy(preset_data: dict):

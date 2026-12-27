@@ -1053,8 +1053,11 @@ def surtax_caption(policy: Any, result: Any) -> str:
     gains = abs(sum(part.gains for part in parts))
     other = abs(sum(part.other_income for part in parts))
     verb = "raises" if before > 0 else "costs"
+    couples = (policy.threshold_by_filing_status or {}).get("joint")
+    for_couples = rf" (\${couples:,.0f} for couples who file together)" if couples else ""
     return (
-        rf"Income base: the rate applies to all income above \${policy.affected_income_threshold:,.0f}, "
+        rf"Income base: the rate applies to all income above \${policy.affected_income_threshold:,.0f}"
+        f"{for_couples}, "
         f"realized capital gains and qualified dividends included. Before anyone "
         f"responds it {verb} {format_money(abs(before), escape=True)}. Gains and "
         f"dividends take {format_money(gains, escape=True)} off that, because people "

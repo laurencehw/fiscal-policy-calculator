@@ -40,6 +40,7 @@ from collections.abc import Callable
 
 from ..app_data import CBO_SCORE_MAP
 from ..edition import COMPARISON_EDITION, on_edition
+from ..preset_handler import scored_on_cbo_projection
 from ..scoring import FiscalPolicyScorer
 from .benchmark_sources import provenance_for
 from .core import (
@@ -55,6 +56,7 @@ from .scenarios import (
     INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
     PHARMA_VALIDATION_SCENARIOS_COMPARE,
     SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
+    SURTAX_VALIDATION_SCENARIOS_COMPARE,
     TRADE_VALIDATION_SCENARIOS_COMPARE,
 )
 
@@ -70,6 +72,7 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
     "Climate": CLIMATE_VALIDATION_SCENARIOS_COMPARE,
     "Deductions": DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
     "Social Security": SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
+    "Surtaxes": SURTAX_VALIDATION_SCENARIOS_COMPARE,
 }
 
 #: The FY2025-2034 window these targets are quoted for, unless a scenario names
@@ -148,7 +151,9 @@ def validate_sectoral_policy(
     first_year = int(scenario.get("window_first_year", _SCORER_START_YEAR))
     policy.start_year = first_year
 
-    scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=False)
+    scorer = FiscalPolicyScorer(
+        start_year=first_year, use_real_data=scored_on_cbo_projection(policy)
+    )
     result = scorer.score_policy(policy, dynamic=False)
 
     validation_result = build_validation_result(
@@ -327,6 +332,11 @@ def validate_all_social_security(verbose: bool = True) -> list[ValidationResult]
     return _run_suite("Social Security", verbose, "SOCIAL SECURITY OPTION VALIDATION")
 
 
+def validate_all_surtaxes(verbose: bool = True) -> list[ValidationResult]:
+    """Validate surtaxes on all income against outside scores of the same design."""
+    return _run_suite("Surtaxes", verbose, "INCOME SURTAX VALIDATION")
+
+
 #: Category → runner, in the order the scorecard should report them.
 SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "International": validate_all_international,
@@ -336,6 +346,7 @@ SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Climate": validate_all_climate,
     "Deductions": validate_all_deductions,
     "Social Security": validate_all_social_security,
+    "Surtaxes": validate_all_surtaxes,
 }
 
 
@@ -349,6 +360,7 @@ __all__ = [
     "validate_all_international",
     "validate_all_pharma",
     "validate_all_social_security",
+    "validate_all_surtaxes",
     "validate_all_trade",
     "validate_sectoral_policy",
 ]

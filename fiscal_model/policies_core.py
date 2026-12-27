@@ -884,6 +884,10 @@ class TaxPolicy(Policy):
             )
         return vintage, read_year
 
+    def first_taxed_year(self) -> int:
+        """The first tax year the change applies to."""
+        return self.start_year
+
     def _amounts_in_year(self, amounts: dict[str, float], year: int) -> dict[str, float]:
         """Dollar thresholds as they stand in ``year``: fixed, or raised with prices."""
         if self.threshold_indexation != THRESHOLD_INDEXATION_PRICES:
@@ -891,7 +895,7 @@ class TaxPolicy(Policy):
         from fiscal_model import cbo_tax_parameters
 
         vintage, read_year = self._schedule_year(year)
-        _, first_year = self._schedule_year(self.start_year)
+        _, first_year = self._schedule_year(self.first_taxed_year())
         factor = cbo_tax_parameters.price_factor(vintage, first_year, max(read_year, first_year))
         return {status: amount * factor for status, amount in amounts.items()}
 
@@ -1378,14 +1382,25 @@ class SurtaxStep:
 
 @dataclass
 class IncomeSurtaxPolicy(TaxPolicy):
-    """A surtax with more than one step.
+    """A surtax as a bill writes it: with several steps, or with a later first year.
 
     ``rate_change`` and the thresholds of :class:`TaxPolicy` are the first step. The
     points of each further step come on top of the steps below it, as in the House's
     2021 surcharge: 5% above $10 million and 3% more above $25 million.
     """
 
+    #: A surtax falls on all income, gains and dividends included.
+    ordinary_income_base: bool = False
     further_steps: tuple[SurtaxStep, ...] = ()
+    #: The first tax year the surtax applies to, where that is after the first year
+    #: scored. ``start_year`` stays the first year of the ten that are scored.
+    first_tax_year: int | None = None
+
+    def first_taxed_year(self) -> int:
+        return max(self.start_year, self.first_tax_year or self.start_year)
+
+    def is_active(self, year: int) -> bool:
+        return super().is_active(year) and year >= self.first_taxed_year()
 
     def __post_init__(self):
         super().__post_init__()
@@ -1399,6 +1414,16 @@ class IncomeSurtaxPolicy(TaxPolicy):
             if any(above[status] <= below[status] for status in above):
                 raise ValueError("each step of a surtax needs a higher threshold than the one before")
             below = above
+
+    def steps_in_year(
+        self, year: int, income_growth: float = 1.0
+    ) -> list[tuple[dict[str, float], float]]:
+        """The thresholds of ``year`` and the points each adds.
+
+        ``income_growth`` is the growth of income per return from another year to
+        ``year``. The thresholds are then in the dollars of that other year.
+        """
+        return self._surtax_steps(int(year), income_growth)
 
     def _surtax_steps(
         self, scored_year: int | None, threshold_deflator: float

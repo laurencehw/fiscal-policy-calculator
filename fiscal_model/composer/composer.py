@@ -51,7 +51,7 @@ from fiscal_model.policies import (
 )
 from fiscal_model.policies_factory import create_spending_increase
 from fiscal_model.policy_status import get_policy_status
-from fiscal_model.preset_handler import create_policy_from_preset
+from fiscal_model.preset_handler import create_policy_from_preset, scored_on_cbo_projection
 from fiscal_model.preset_ids import conflicting_selections, subsumed_selections
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.helpers import escape_markdown_dollars
@@ -147,12 +147,12 @@ def _build_preset_policy(
     ``None`` for are built as a plain ``TaxPolicy``, matching
     ``api._build_preset_policy`` and the comparison tabs.
 
-    Returns ``(policy, use_real_data)`` — the generic path scores against
-    live IRS SOI data, the calibrated constructors do not.
+    Returns ``(policy, use_real_data)`` — the generic path and a surtax score
+    against live IRS SOI data, the calibrated constructors do not.
     """
     policy = create_policy_from_preset(preset_data, start_year=start_year)
     if policy is not None:
-        return policy, False
+        return policy, scored_on_cbo_projection(policy)
 
     raw_rate_change = float(preset_data.get("rate_change", 0.0))
     policy = TaxPolicy(

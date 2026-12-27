@@ -34,7 +34,7 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from fiscal_model.data.capital_gains import CapitalGainsBaseline, GainsBracket
-from fiscal_model.policies_core import CapitalGainsPolicy, PolicyType
+from fiscal_model.policies_core import CapitalGainsPolicy, IncomeSurtaxPolicy, PolicyType
 
 if TYPE_CHECKING:
     from fiscal_model.policies_core import TaxPolicy
@@ -289,14 +289,51 @@ def response_in_year(
             name=f"{policy.name}: gains",
             description="Gains and dividends of the people above the threshold",
             policy_type=PolicyType.CAPITAL_GAINS_TAX,
-            start_year=policy.start_year,
+            start_year=policy.first_taxed_year(),
             duration_years=policy.duration_years,
             data_year=soi_year,
         )
         gains._bracket_cache = brackets
         lost_on_gains = gains.estimate_behavioral_offset(
             0.0,
-            years_since_start=int(year) - int(policy.start_year),
+            years_since_start=int(year) - int(policy.first_taxed_year()),
             phase=policy.get_phase_in_factor(year),
         )
     return SurtaxResponse(other_income=other_income * growth, gains=lost_on_gains)
+
+
+def create_millionaires_surtax_act() -> IncomeSurtaxPolicy:
+    """The Millionaires Surtax Act: S. 4306 and H.R. 8294 of the 119th Congress.
+
+    10% of modified adjusted gross income above $1 million, or $2 million on a joint
+    return, for tax years after 2026. The bill has no inflation adjustment, so the two
+    amounts stay as they are. ``planning/lanes/REVIEW_congress_surtax.md`` says what is
+    left out: estates and trusts, the deduction for investment interest, and the tax
+    on sales brought forward into 2026.
+    """
+    return IncomeSurtaxPolicy(
+        name="Millionaires Surtax Act",
+        description="10 points on adjusted gross income above $1 million, $2 million on a joint return",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.10,
+        affected_income_threshold=1_000_000.0,
+        threshold_by_filing_status={"joint": 2_000_000.0},
+        threshold_indexation="nominal",
+        income_measure="agi",
+        start_year=2026,
+        first_tax_year=2027,
+    )
+
+
+def create_budget_lab_agi_surtax() -> IncomeSurtaxPolicy:
+    """The surtax the Budget Lab at Yale priced in May 2025.
+
+    The rate and the thresholds of the Millionaires Surtax Act, but from 2026 and with
+    thresholds that rise with prices. No page shows it: it is what the calculator runs
+    to be compared with the Budget Lab's figure on the Budget Lab's own terms.
+    """
+    policy = create_millionaires_surtax_act()
+    policy.name = "The Budget Lab's surtax on millionaires"
+    policy.first_tax_year = None
+    policy.threshold_indexation = "prices"
+    return policy

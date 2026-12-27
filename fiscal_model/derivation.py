@@ -3,9 +3,9 @@
 Read-only over a policy object and the JSON-ready ``conventional`` and
 ``dynamic`` scoring dicts that ``scripts/export_static.py`` already writes.
 Every figure in the output comes from those exported dicts; nothing is
-recomputed or moved. Two things those dicts do not list are read from the
-policy: the money an IRS proposal spends, and the two parts of a tariff's
-response.
+recomputed or moved. What those dicts do not list is read from the policy: the
+money an IRS proposal spends, and the two parts of the response to a tariff or to
+a surtax.
 """
 
 from __future__ import annotations
@@ -124,7 +124,12 @@ def _module_for_policy(policy: Any) -> str:
     """Map a policy object to its parameter-registry module id, or ``'other'``."""
     try:
         from fiscal_model.corporate import CorporateTaxPolicy
-        from fiscal_model.policies_core import CapitalGainsPolicy, PolicyType, TaxPolicy
+        from fiscal_model.policies_core import (
+            CapitalGainsPolicy,
+            IncomeSurtaxPolicy,
+            PolicyType,
+            TaxPolicy,
+        )
         from fiscal_model.trade import TariffPolicy
 
         if isinstance(policy, CapitalGainsPolicy):
@@ -134,7 +139,7 @@ def _module_for_policy(policy: Any) -> str:
         if isinstance(policy, TariffPolicy):
             return "tariffs"
         if (
-            type(policy) is TaxPolicy
+            type(policy) in (TaxPolicy, IncomeSurtaxPolicy)
             and getattr(policy, "policy_type", None) == PolicyType.INCOME_TAX
         ):
             return "individual_income"
@@ -158,14 +163,36 @@ def _tariff_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any]
     }
 
 
+def _surtax_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """A surtax's offset on gains and on other income, when they add up to the exported one."""
+    from fiscal_model.scoring import FiscalPolicyScorer
+
+    # The two parts belong to a run of the policy, and the one here may not have had any.
+    FiscalPolicyScorer(start_year=years[0]["year"]).score_policy(policy, dynamic=False)
+    parts = [
+        policy.surtax_response(row["static_revenue"], row["year"])
+        for row in years
+        if abs(row["static_revenue"]) > _ZERO_TOL
+    ]
+    if not parts or None in parts:
+        return None
+    gains = sum(part.gains for part in parts)
+    other_income = sum(part.other_income for part in parts)
+    offset = sum(row["behavioral_offset"] for row in years)
+    if abs(gains + other_income - offset) > IDENTITY_TOLERANCE:
+        return None
+    return {"kind": "surtax", "lost_on_gains": gains, "lost_on_other_income": other_income}
+
+
 def _behavior_block(
     policy: Any,
     years: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
     """The behavioral offset taken apart, when the parts reproduce the exported one.
 
-    For an income-tax rate change that is the elasticity and its weight, and for a
-    tariff the two things that shrink what it brings in. Any other policy has none.
+    For a change in ordinary rates that is the elasticity and its weight, for a surtax
+    what gains and other income each lose, and for a tariff the two things that shrink
+    what it brings in. Any other policy has none.
     """
     if not years:
         return None
@@ -175,6 +202,9 @@ def _behavior_block(
 
         from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
         from fiscal_model.policies_core import PolicyType, TaxPolicy
+
+        if isinstance(policy, TaxPolicy) and policy.is_surtax():
+            return _surtax_behavior(policy, years)
 
         if (
             type(policy) is not TaxPolicy
@@ -248,7 +278,16 @@ def _parameters_for_policy(
     ids: list[str] = []
     try:
         if module == "individual_income":
-            if behavior is not None:
+            if behavior is not None and behavior["kind"] == "surtax":
+                ids.extend(
+                    [
+                        "eti",
+                        "cg_elasticity_persistent",
+                        "cg_elasticity_transitory",
+                        "cg_reference_rate",
+                    ]
+                )
+            elif behavior is not None:
                 ids.append(behavior["elasticity_param"])
                 if behavior["weight_param"] is not None:
                     ids.append(behavior["weight_param"])

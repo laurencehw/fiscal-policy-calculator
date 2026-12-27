@@ -163,6 +163,7 @@ _CLASS_ROUTE: dict[str, str] = {
     "PayrollTaxPolicy": "payroll",
     "CapitalGainsPolicy": "capital_gains",
     "TaxExpenditurePolicy": "tax_expenditure",
+    "IncomeSurtaxPolicy": "agi_inclusive_surtax",
 }
 
 #: ``policy_type`` values on a :class:`SpendingPolicy` that the five CBO

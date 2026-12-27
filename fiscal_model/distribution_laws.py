@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
-from .policies import CapitalGainsPolicy, TaxPolicy
+from .policies import CapitalGainsPolicy, IncomeSurtaxPolicy, TaxPolicy
 
 #: The CBO edition whose current law still let the 2017 rates expire, and the
 #: first year they would have been gone.
@@ -199,6 +199,30 @@ def _rate_change_law(policy: TaxPolicy) -> MicrosimLaw | None:
     )
 
 
+def _surtax_law(policy: IncomeSurtaxPolicy, year: int) -> MicrosimLaw:
+    """A surtax with thresholds in the dollars of ``year``, on the household file's incomes."""
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+
+    growth = income_per_return_growth(current_edition(), FILE_YEAR, year)
+    steps = policy.steps_in_year(year, growth)
+    joint, other = (steps[0][0][status] for status in ("joint", "single"))
+    return MicrosimLaw(
+        reform={
+            "income_surtax_steps": tuple(
+                (points, floors["joint"], floors["single"]) for floors, points in steps
+            )
+        },
+        note=(
+            "The added rate also applies to capital gains and dividends above the threshold. "
+            f"The file holds incomes of {FILE_YEAR}, so I lower the thresholds of {year} by "
+            "the growth of income per return between the two years, to about "
+            f"${round(joint, -3):,.0f} for a couple and ${round(other, -3):,.0f} for anybody else."
+        ),
+    )
+
+
 def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
     """The two laws to run for ``policy`` in ``year``, or ``None`` if it has no mapping.
 
@@ -220,6 +244,8 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
                 ),
             }
         )
+    if isinstance(policy, IncomeSurtaxPolicy):
+        return _surtax_law(policy, year)
     if type(policy) is TaxPolicy:
         return _rate_change_law(policy)
     if isinstance(policy, TaxCreditPolicy):
@@ -249,9 +275,12 @@ def first_year_in_force(policy: Any) -> int:
 
     A proposal to keep a provision after it expires changes nothing until then:
     the raised SALT cap runs through 2029 and the four temporary deductions
-    through 2028 whatever year the scoring window opens.
+    through 2028 whatever year the scoring window opens. A surtax may name a
+    first tax year after the first one scored.
     """
     start = int(getattr(policy, "start_year", 2025) or 2025)
+    if isinstance(policy, IncomeSurtaxPolicy):
+        return policy.first_taxed_year()
     reform_path = getattr(policy, "salt_reform_path", None)
     if reform_path is not None:
         for year in range(start, start + int(getattr(policy, "duration_years", 10) or 10)):

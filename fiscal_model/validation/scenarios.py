@@ -74,6 +74,7 @@ from ..social_security.options import (
     create_ss_chained_cpi_cola,
     create_ss_cover_state_local,
 )
+from ..surtax import create_budget_lab_agi_surtax
 from ..tax_expenditures import (
     SaltCapBaseline,
     create_cap_charitable_deduction,
@@ -2191,6 +2192,36 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
 # Money for the IRS, after its cost (planning/lanes/REVIEW_irs_funding.md). The
 # calculator follows the method CBO described in 2024, so a small gap to CBO says that
 # the method was applied as CBO applies it, and says little about whether CBO is right.
+SURTAX_VALIDATION_SCENARIOS_COMPARE = {
+    "yale2025_agi_surtax_10pp": {
+        "description": "10% surtax on income above $1 million, as the Budget Lab priced it",
+        "preset": "Millionaires Surtax Act (10 Points)",
+        "policy_factory": create_budget_lab_agi_surtax,
+        "window_first_year": 2026,
+        "official_source": "The Budget Lab at Yale",
+        "benchmark_date": "2025-05",
+        "benchmark_url": (
+            "https://budgetlab.yale.edu/sites/default/files/2025-04/"
+            "TBL-WhyNot-AGISurtax-20250505.pdf"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "10 points on adjusted gross income above $1M, or $2M on a joint return, from "
+            "2026, with thresholds that rise with prices. The Millionaires Surtax Act "
+            "starts in 2027 and its thresholds stay the same."
+        ),
+        "limitations": [
+            "The gap is how much people respond. The calculator lets capital gains respond "
+            "as the Treasury study behind its capital gains pages found, and other income "
+            "as on every page that changes a rate. The Budget Lab names a weaker response "
+            "of gains and none of other income. With its two in place of the calculator's, "
+            "the score is between -$1,422B and -$1,528B.",
+            "The Budget Lab prints one rounded figure and no yearly amounts.",
+        ],
+    },
+}
+
+
 ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
     "ira_enforcement": {
         "description": "The 2022 law's $80B for the IRS",

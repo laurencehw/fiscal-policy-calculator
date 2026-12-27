@@ -167,6 +167,8 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "step-up-basis-eliminate": frozenset({"capital_gains", "estate"}),
     # Ordinary rates
     "top-rate-39-6": frozenset({ORDINARY_RATE}),
+    # A surtax on adjusted gross income, which counts capital gains
+    "millionaires-surtax-act": frozenset({"income_surtax", "capital_gains"}),
     # International (acts on the corporate base)
     "gilti-reform": frozenset({"corporate", "international"}),
     "fdii-repeal": frozenset({"corporate", "international"}),
@@ -219,6 +221,23 @@ _OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
 _CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
 _FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
 
+#: Deductions and credits that come after adjusted gross income on a tax return, so a
+#: surtax on adjusted gross income does not change with them. The two credits also end
+#: far below its threshold.
+_AFTER_ADJUSTED_GROSS_INCOME: tuple[str, ...] = (
+    "salt-cap-repeal",
+    "salt-cap-40k-permanent",
+    "salt-deduction-eliminate",
+    "mortgage-deduction-eliminate",
+    "charitable-deduction-cap",
+    "tips-deduction-permanent",
+    "overtime-deduction-permanent",
+    "senior-deduction-permanent",
+    "car-loan-interest-deduction-permanent",
+    "ctc-expansion-2021",
+    "eitc-childless-expansion",
+)
+
 #: Pairs the law keeps apart. The senior and car-loan deductions phase out
 #: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
 #: top-rate option starts at $400,000 of taxable income. The credit for workers
@@ -233,6 +252,7 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
         frozenset({"eitc-childless-expansion", "salt-cap-repeal"}),
         frozenset({"eitc-childless-expansion", "charitable-deduction-cap"}),
         frozenset({"eitc-childless-expansion", "ctc-expansion-2021"}),
+        *(frozenset({"millionaires-surtax-act", other}) for other in _AFTER_ADJUSTED_GROSS_INCOME),
     }
 )
 
@@ -696,6 +716,7 @@ _CHANNEL_LABELS: dict[str, str] = {
     "international": "international tax",
     "estate": "the estate tax",
     "capital_gains": "capital gains",
+    "income_surtax": "an added tax on high incomes",
     "payroll": "payroll taxes",
     "tariff": "tariffs",
     "health_credit": "ACA premium credits",

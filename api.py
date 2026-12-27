@@ -70,7 +70,7 @@ from fiscal_model.policies import (
     income_measure_for_preset,
     ordinary_income_base_for_preset,
 )
-from fiscal_model.preset_handler import create_policy_from_preset
+from fiscal_model.preset_handler import create_policy_from_preset, scored_on_cbo_projection
 from fiscal_model.preset_ids import (
     CUSTOM_POLICY_LABEL,
     PRESET_ID_BY_LABEL,
@@ -1121,7 +1121,7 @@ def _build_preset_policy(
     preset = PRESET_POLICIES[preset_name]
     policy = create_policy_from_preset(preset, start_year=start_year)
     if policy is not None:
-        return policy, False
+        return policy, scored_on_cbo_projection(policy)
 
     raw_rate_change = float(preset.get("rate_change", 0.0))
     policy = TaxPolicy(
