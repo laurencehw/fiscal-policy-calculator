@@ -49,6 +49,10 @@ test("a package of archived policies alone adds nothing or has no total, and nei
   const unscored = rows.filter((r) => est([r.build_id]).coverage.of > 0 && !est([r.build_id]).counted.length);
   assert.ok(unscored.length > 0);
   for (const r of unscored) assert.equal(totalKind(est([r.build_id])), "none", r.build_id);
+  // One that is already law and one without a score: $0, and a subtotal.
+  const mixed = est([archived("already_law"), unscored[0].build_id]);
+  assert.equal(totalKind(mixed), "nothing");
+  assert.equal(mixed.subtotal, true);
 });
 
 const r1 = (x: number) => Math.round(x * 10) / 10;

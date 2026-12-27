@@ -111,7 +111,8 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
   const leadTag = e.basis === "calculator" ? calculatorIdentity : packageIdentity;
   const otherTag = e.basis === "calculator" ? packageIdentity : calculatorIdentity;
   const hasAny = e.selected.length > 0;
-  // A package of archived policies alone has no figures to describe: it adds $0, or it has no total.
+  // A package of archived policies alone has no figures to describe: it adds $0, or it has no total, and then
+  // the sentence under the total has said it for every policy.
   const total = totalKind(e);
   const figures = hasAny && total === "figures";
 
@@ -190,7 +191,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
             ) : null}
             {warning ? <p className="note exclusion packagewarning">{warning}</p> : null}
             {migration ? <p className="note packagemigration">{migration}</p> : null}
-            {beside.filter((n) => figures || n !== notes[0]).map((n) => (
+            {beside.filter((n) => figures || (total === "nothing" && n !== notes[0])).map((n) => (
               <p className={n === notes[0] ? "note sheetonly" : "note summarykeep"} key={n}>
                 {n}
               </p>

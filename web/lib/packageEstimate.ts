@@ -311,12 +311,12 @@ export function basisWords(e: PackageEstimate): string {
 }
 
 /**
- * What there is to total. "figures": at least one policy counts. "nothing": every policy is already
- * law, so the package adds $0. "none": no policy has a score on current law, so there is no total.
+ * What there is to total. "figures": at least one policy counts. "nothing": no policy counts, and at least
+ * one is already law, so the package adds $0. "none": no policy has an answer on current law, so there is no total.
  */
-export function totalKind(e: Pick<PackageEstimate, "counted" | "coverage">): "figures" | "nothing" | "none" {
+export function totalKind(e: Pick<PackageEstimate, "counted" | "coverage" | "selected">): "figures" | "nothing" | "none" {
   if (e.counted.length) return "figures";
-  return e.coverage.of ? "none" : "nothing";
+  return e.selected.length > 0 && e.coverage.of === e.selected.length ? "none" : "nothing";
 }
 
 /** How much of the package the total covers: "2 of 3 scored". */
