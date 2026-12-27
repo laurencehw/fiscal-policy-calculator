@@ -159,3 +159,58 @@ code. $B over ten years; minus reduces the deficit.
    set beside it, and the page says what they are.
 5. The correction for the three live pages in the corrections log, their texts, the reasons on the
    Changes page, the documents, and the export.
+
+## 9. Corrections and details, written on December 27, 2026, before any score
+
+I opened the documents of the 2021 surcharge and read the code that the method changes. Nothing below
+comes from a score on the new method, because none has been computed.
+
+**The 2021 surcharge (section 6).**
+
+- It is section 138206 of the House bill. Section 138203, named above, is the wider net investment income
+  tax ([EY's summary of the bill](https://taxnews.ey.com/news/2021-2160-tax-proposals-in-house-passed-build-back-better-act-would-affect-higher-income-individuals-trusts-and-estates)).
+- The Joint Committee's figure is $227.771 billion for fiscal years 2022 to 2031
+  ([JCX-46-21](https://www.jct.gov/publications/2021/jcx-46-21/), November 19, 2021, Subtitle H, Part 2,
+  item 3, "Surcharge on high income individuals, estates, and trusts"). By year, in millions: 40,035;
+  −18,667; 22,215; 23,436; 24,332; 24,223; 25,465; 27,540; 28,779; 30,413. It is estimated on top of the
+  wider net investment income tax, which the same table lists first.
+- Estates and trusts pay it from $200,000 and $500,000. The calculator reads individual returns only, so
+  the published figure covers more. The row says that the two do not cover exactly the same policy.
+- It taxes AGI less the deduction for investment interest, as S. 4306 does. Married people who file
+  separately pay from $5 million and $12.5 million.
+- None of the descriptions I opened says that the amounts rise with prices, and the text of the bill could
+  not be opened. They are taken as fixed in dollars, and the row's note says so.
+- The repository has only corporate receipts from CBO's May 2022 projection, and no projection of AGI. The
+  row runs on the February 2024 projection, the oldest one with AGI (2021 to 2034), for fiscal years 2022
+  to 2031. The law in it is the one before the 2025 act.
+- The first two years of the Joint Committee's figure show sales brought forward into 2021: more tax in
+  2022 and less in 2023. The calculator's method for gains counts the sales missing after a tax rise and
+  not the ones made before it. That is a fault of the capital gains pages too, so it goes to the roadmap
+  and is not changed here.
+
+**A large surtax and the response of other income (rule 2).** The engine's formula is made for small
+changes. It counts today's rate on the income that people no longer report and leaves out the surtax on
+it. For 1 or 2 points the difference is small: the amount taken off should be 5% to 8% larger. For 10
+points it should be 35% larger. For a surtax the loss is now worked out in full: people report less
+because they keep less of the next dollar, with the same elasticity of 0.25, and each dollar no longer
+reported loses today's rate plus the surtax. Rule 3 already does this for gains. On the new page it takes
+about $80 billion more off the ten-year amount. The ranges of section 7 stay as they are.
+
+**Definitions, fixed before the code.**
+
+- *Gains* are the long-term gains and qualified dividends that the IRS table shows at 0%, 15% and 20%, as
+  on the capital gains pages. Gains taxed at 25% and 28% stay out, as there.
+- *People above the threshold*: an income class that the threshold cuts is split by people and by dollars,
+  as everywhere since [REVIEW_income_class_split](REVIEW_income_class_split.md). The gains of a class are
+  shared among the filing statuses by their income in the class, and then between people below and above
+  the threshold in proportion to income.
+- *The share of gains* that rule 2 takes out is the gains of the people above the threshold divided by all
+  of their income, not only the income above the threshold. Both responses are about all the income of
+  these people.
+- All of this is read at each year's threshold, in 2023 dollars.
+- Below $20,000 the IRS table on gains has narrower classes than the table on income. Each goes to the
+  income class that contains its midpoint.
+- A policy whose elasticity is set to zero has no response at all, so its gains do not respond either.
+- A cut works the same way with the opposite sign.
+- The first year of the surtax is the year in which people bring sales forward, as on the capital gains
+  pages. If a tax phases in, the response phases in with it.
