@@ -428,9 +428,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "and 7% above the $456B of the Budget Lab at Yale. If this page is too high "
         "by as much as the first of those gaps, the change would raise about $401B.",
         "What a dollar of deductions saves in tax is worked out from the Joint "
-        "Committee's yearly lists of tax breaks. Those lists rise by more after the "
-        "2025 law than its own estimate of the law does, and I found no document "
-        "that says why.",
+        "Committee's yearly lists of tax breaks. After the 2025 law those lists "
+        "rise by more than the committee's own estimate of the write-off, and I "
+        "found no document that says why.",
         "The score leaves out several things: improvements inside commercial "
         "buildings, which have the same write-off; purchases that businesses would "
         "move into 2026 to come before the end; and state income taxes that follow "

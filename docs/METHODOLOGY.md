@@ -1596,7 +1596,7 @@ Joint Committee scored at $362.7B over FY2025–2034
 [Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/page_to_pdf/337/publication_337.pdf)
 had $456B for a similar change. The value of a deduction comes from the Joint Committee's lists,
 and from the old law to the new one those rise by $292.4B over 2026 to 2028. Its estimate of the
-law for the same three years is $187.8B, and no document was found that says why. One factor on
+write-off for the same three years is $187.8B, and no document was found that says why. One factor on
 every score would close the gap. It would also set an amount to reach a score, so none is applied.
 
 **What is left out.** Improvements inside commercial buildings, which have the same write-off.

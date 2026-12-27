@@ -1705,8 +1705,8 @@ extension adds nothing.
 **The last row checks the page on an end to 100% bonus depreciation**, for which no published
 score was found ([`planning/lanes/REVIEW_congress_bonus_depreciation.md`](../planning/lanes/REVIEW_congress_bonus_depreciation.md)).
 It runs the page's calculation on the write-off in the 2025 law. The value of a deduction comes
-from the Joint Committee's yearly lists of tax breaks, which rise by more after the law than its
-estimate of the law does.
+from the Joint Committee's yearly lists of tax breaks. After the law those rise by more than the
+committee's own estimate of the write-off.
 
 **The first two rows arrived on 2026-12-23**
 ([`planning/lanes/REVIEW_corporate_receipts.md`](../planning/lanes/REVIEW_corporate_receipts.md)),

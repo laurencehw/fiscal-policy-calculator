@@ -252,9 +252,10 @@ modules:
     worked_example: bonus-depreciation-repeal
     shortcuts:
       - >-
-        The committee's lists rise by more after the last tax law than its own
-        estimate of that law does, and I found no document that says why. My
-        figure for the law follows the lists, so it is well above the estimate.
+        After the last tax law the committee's lists rise by more than its own
+        estimate of the write-off, and I found no document that says why. My
+        figure for that law's write-off follows the lists, so it is well above
+        the estimate.
       - >-
         I leave out improvements inside commercial buildings, purchases that
         businesses would bring forward to come before the end, and state taxes

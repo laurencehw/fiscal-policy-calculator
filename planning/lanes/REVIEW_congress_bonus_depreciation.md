@@ -595,3 +595,44 @@ the smaller stock of equipment costs $79.4 billion more. Without the new channel
 have read −621.3 and said nothing about investment, which is what the write-off is for.
 
 The channel with one stock gives the corporate pages' path to the last digit.
+
+## 16. Outcome (December 27, 2026)
+
+The page, its comparison, the channel in the view with economic feedback, the section in the methods
+document and the one on the Methods page are built. The score is the one of the second run, −$538.4
+billion over FY2026–2035, and −$541.9 billion with economic feedback.
+
+**Against what was expected.** The first run missed on the slower end, on the rate for other owners and
+on the Joint Committee's yearly amounts for 2026 (section 10). The second run is inside every range of
+section 11, which I had made after I saw the first. The economic view missed on the rise in the cost of
+use for both groups of owners, and it is just outside for output in the long run (section 15).
+
+**A fault that only the finished page showed.** The export scores a page over the ten years that begin
+when its policy opens. This one opened in 2027, so the first export had −$566.0 billion over FY2027–2036
+under a heading that differed from every other page. The test that compares the README's table with the
+export found it. The policy now opens in 2026, like the others, and the write-off still ends in 2027. A
+new test holds every page to the same ten years.
+
+**One slip above.** With the final division between owners the module has $523 billion of write-offs for
+2017. Section 11 has $524 billion, from before that change. The Joint Committee's staff counted $531.9
+billion.
+
+**What reaches further than this page.** The site said that the economic view has a supply side for
+corporate rates only. It now says corporate rates and equipment write-offs, wherever it says so. No other
+page's score moved, with or without feedback, and no other comparison did.
+
+**The averages.** `pl119_21_full_expensing` joins the real-policy checks at 34.4%. They go from 25.2%
+over 60 to 25.4% over 61. Its note on the gap is a draft until the owner merges the pull request that
+quotes it.
+
+**Not in Build.** I found no published score of an end to the write-off, and a package enters each
+proposal at its published figure. So the page can't be added to one.
+
+**Left for later.**
+
+- The step between the Joint Committee's yearly lists and its estimate of the 2025 law. It decides
+  whether this page is right at 538 or too high by a third. If the Joint Committee scores an end to the
+  write-off, that score belongs on this page.
+- Improvements inside commercial buildings, which no source I found counts apart from other buildings.
+- Purchases that businesses would bring forward into 2026.
+- Who pays. It needs a published split that covers corporations and other businesses together.

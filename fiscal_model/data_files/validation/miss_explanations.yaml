@@ -706,7 +706,7 @@ entries:
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the law is $187.8 billion. I found no document that says why."
+        summary: "This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the write-off is $187.8 billion. I found no document that says why."
         share_note: null
         drawn_from:
           - known_limitations
