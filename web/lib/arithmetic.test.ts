@@ -25,7 +25,7 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
   assert.equal(corpSteps.last.year, 2035);
   assert.equal(corpSteps.rows.length, 2);
   assert.equal(corpSteps.identityHolds, true);
-  assert.equal(corpSteps.hasCorporateSupplyChannel, true);
+  assert.match(corpSteps.capitalNote ?? "", /^A corporate rate change/);
   for (const row of corpSteps.rows) {
     assert.equal(row.identityHolds, true, `FY${row.year}`);
     assert.equal(row.revenueFeedbackDeficit, -row.revenueFeedback, `FY${row.year}`);
@@ -46,7 +46,7 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
   assert.equal(topSteps.last.year, 2035);
   assert.equal(topSteps.rows.length, 2);
   assert.equal(topSteps.identityHolds, true);
-  assert.equal(topSteps.hasCorporateSupplyChannel, false);
+  assert.equal(topSteps.capitalNote, null);
   for (const row of topSteps.rows) {
     assert.equal(row.identityHolds, true, `FY${row.year}`);
     assert.ok(

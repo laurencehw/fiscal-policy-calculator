@@ -295,7 +295,10 @@ _CRS_TCJA_TABLE = (
 _JCX_CH1 = (
     "Ch.1: Providing Permanent Tax Relief for Middle-Class Families and Workers"
 )
-#: JCT's chapter heading verbatim, as the CSV carries it since PR #76 replaced
+_JCX_CH3 = (
+    "Ch.3: Establishing Certainty and Competitiveness for American Job Creators"
+)
+#: JCT's chapter headings verbatim, as the CSV carries them since PR #76 replaced
 #: the truncated "Ch.1 Permanent Tax Relief". The two are pinned to each other by
 #: ``test_pl119_21_sources_match_the_transcribed_csv``.
 BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
@@ -3781,6 +3784,30 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$500,000 of income and $10,000 from 2030, against the law before it: "
             "$10,000 in 2025 and no cap after. Scored by "
             "``tax_expenditures.create_enacted_salt_cap``."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="pl119_21_full_expensing",
+        provenance=LINE_ITEM,
+        document=_JCX_35_25,
+        publisher=_JCT,
+        url=_JCX_35_25_URL,
+        date=_JCX_35_25_DATE,
+        table=_jcx_table(_JCX_CH3),
+        row="Full expensing for certain business property (item A.1)",
+        page="PDF p. 2",
+        window=_JCX_35_25_WINDOW,
+        published_10yr_billions=362.650,
+        note=(
+            "JCT prints -362,650M of revenue over FY2025-2034, which is "
+            "$+362.650B of deficit effect in this repository's sign "
+            "convention. The whole price written off at once for property acquired "
+            "after January 19, 2025, against the 2017 law's schedule of 40% in "
+            "2025, 20% in 2026 and none after that. JCT's letter to Senator Warren "
+            "of October 28, 2025 prints it as $362.7 billion in its table 13. In "
+            "January 2025 the Budget Lab at Yale put a permanent full write-off from "
+            "2025 at $456 billion over the same years (publication 337, table 1, "
+            "option 3). Scored by ``bonus_depreciation.create_enacted_full_write_off``."
         ),
     ),
 )

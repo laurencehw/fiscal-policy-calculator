@@ -35,6 +35,7 @@ Module                       ``policy_type``  What a type-only rule would claim
 ``InternationalTaxPolicy``   ``corporate_tax`` the corporate band, whose rows are
                                               *statutory rate* changes
 ``ForeignIncomePolicy``      ``corporate_tax`` the same
+``BonusDepreciationPolicy``  ``corporate_tax`` the same
 ``IRSEnforcementPolicy``     ``income_tax``   the ordinary-rate band, though no
                                               Tier 1 row scores an appropriation
 ``TCJAExtensionPolicy``      ``income_tax``   the ordinary-rate band, for a
@@ -189,6 +190,7 @@ _DISCRETIONARY_SPENDING_TYPES = frozenset(
 NO_TIER1_CLASS: dict[str, str] = {
     "AMTPolicy": "none of the option checks is on the alternative minimum tax",
     "ClimateEnergyPolicy": "none of the option checks is on a carbon tax or an energy credit",
+    "BonusDepreciationPolicy": "none of the option checks is on the depreciation of equipment",
     "DrugPricingPolicy": "none of the option checks is on drug prices",
     "EmployerHealthLimitPolicy": (
         "the option checks on this exclusion are worked out with an older method"

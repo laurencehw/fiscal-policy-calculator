@@ -3,6 +3,21 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — An end to 100% bonus depreciation
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_bonus_depreciation.md`](../planning/lanes/REVIEW_congress_bonus_depreciation.md). The fifth of six pages on proposals the new Congress may debate. No older score moves.
+
+- **The proposal.** Since January 2025 a business may deduct the whole price of new equipment and software in the year it starts to use them, and the July 2025 law made that permanent. The page ends it for what is put into use after December 31, 2026. I found no bill with these terms. Rep. Neal, who will chair the Ways and Means Committee, has said that the full write-off should be rescinded.
+- **The page** has $538.4B of revenue over FY2026–2035, $113.7B of it in 2027 and $28.1B in 2035. The deductions are not lost. They move to later years, so the revenue is largest at first.
+- **The check.** I found no published score of an end to the write-off, and the page says so. The same calculation puts the write-off in the 2025 law at $487.3B over FY2025–2034. The Joint Committee on Taxation has $362.7B, so the calculator is 34.4% over, and the Budget Lab at Yale had $456B for a similar change. The new comparison `pl119_21_full_expensing` is with the Joint Committee's score.
+- **What I can't explain.** The value of a deduction comes from the Joint Committee's yearly lists of tax breaks. Those rise by $292.4B over 2026 to 2028 from the old law to the new one, while its estimate of the write-off for the same years is $187.8B. No factor brings the calculator's result to that score.
+- **The method** is the new `fiscal_model/bonus_depreciation.py`. It takes what businesses buy by type of asset, and the tax rules for each type, from two models that CBO publishes. The share they claim comes from tax returns. The data are in `fiscal_model/data_files/business_investment/`.
+- **With economic feedback** the page has $541.9B. The stock of equipment shrinks when it costs more to use, which takes $79.4B of revenue away. The view had such a channel only for the corporate rate, and it covers the write-off now. The corporate pages are the same to the last digit.
+- **"Who pays".** No table is shown, because I found no published split that covers corporations and other businesses together.
+- **The averages.** The real-policy checks go from 25.2% over 60 to 25.4% over 61. No option check moves.
+- **Build** lists proposals with a published score, so this one is not in it.
+- **Methods.** The Methods page has a section on the write-off of equipment.
+
 ## 2026-12-27 — The Keep Your Pay Act, part by part
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_keep_your_pay.md`](../planning/lanes/REVIEW_congress_keep_your_pay.md). The fourth of six pages on proposals the new Congress may debate. No older score moves.

@@ -146,6 +146,7 @@ fiscal_model/
 ├── additional_deductions.py  # The 2025 law's deductions beside the standard one, return by return
 ├── standard_deduction.py  # A larger standard deduction and other rates, on the same returns
 ├── keep_your_pay.py      # The Keep Your Pay Act, which adds up four parts
+├── bonus_depreciation.py  # The write-off of new equipment, from what businesses buy
 ├── credits_current_law.py  # Credits for families against today's, family by family
 ├── monthly_child_credit.py  # A child credit paid by the month, in place of today's
 ├── cbo_population.py     # CBO's number of children by age and year
@@ -553,6 +554,10 @@ This section maps Yale Budget Lab’s published methodology documentation to con
 ### Depreciation / cost recovery
 
 - **Source**: [Budget Lab’s Model of Tax Depreciation](https://budgetlab.yale.edu/research/budget-labs-model-tax-depreciation)
+  - **Built since, in another place**: `fiscal_model/bonus_depreciation.py` prices the write-off of
+    equipment from CBO's data on investment and tax lives (`data_files/business_investment/`), and
+    `supply_channel.py` turns the cost of equipment into output. It does not use the Budget Lab's
+    model. Buildings and the limit on interest are not covered.
   - **Modules**: `models/yale/depreciation.py`, `models/yale/microsim.py`, `data/parameters/`
   - **Artifacts**
     - Asset classes + service lives

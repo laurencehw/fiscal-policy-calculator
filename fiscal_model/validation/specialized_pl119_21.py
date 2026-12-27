@@ -94,9 +94,10 @@ _SCORER_START_YEAR = 2025
 #: provisions are generally effective for tax years beginning after 31 December
 #: 2025, so the policy is built with ``start_year=2026`` and
 #: ``Policy.is_active()`` leaves FY2025 at zero inside the FY2025-2034 window -
-#: which is exactly what JCT prints for most of these rows. The SALT cap is the
-#: exception. It applies from tax year 2025, and its first year, its cap and its
-#: incomes come from ``scenarios.SALT_SCORING_BASELINES``.
+#: which is exactly what JCT prints for most of these rows. Two rows apply from
+#: tax year 2025. The write-off of equipment covers what was acquired after January
+#: 19, 2025. The SALT cap's first year, its cap and its incomes come from
+#: ``scenarios.SALT_SCORING_BASELINES``.
 _POLICY_EFFECTIVE_YEAR = 2026
 
 PL119_21_BENCHMARK_KIND = "Sourced line item (JCX-35-25)"
@@ -115,10 +116,11 @@ _CARRIED_SWITCH: dict[str, str] = {
     "pl119_21_estate_gift_exemption": "extend_estate",
 }
 
-#: The two rows a module prices as enacted: provision id -> its factory.
+#: The three rows a module prices as enacted: provision id -> its factory.
 _ENACTED_FACTORY: dict[str, str] = {
     "pl119_21_amt_exemption": "fiscal_model.amt.create_pl119_21_amt",
     "pl119_21_salt_cap_40k": "fiscal_model.tax_expenditures.create_enacted_salt_cap",
+    "pl119_21_full_expensing": "fiscal_model.bonus_depreciation.create_enacted_full_write_off",
 }
 
 #: Every switch ``create_tcja_extension`` accepts, so one part can be built by
@@ -187,6 +189,15 @@ _LIMITATIONS: dict[str, list[str]] = {
         "The calculator counts that whole loss in fiscal 2025, $34.8B. The Joint Committee "
         "has $5.1B in 2025 and most of the rest a year later. From 2027 to 2034 the two "
         "totals are within 1% of each other.",
+    ],
+    "pl119_21_full_expensing": [
+        "What a dollar of deductions saves in tax comes from JCT's lists of tax expenditures. "
+        "Between the list of December 2024 and that of December 2025, on the old law and on the "
+        "new one, the line for this write-off rises by $292.4 billion over 2026 to 2028. JCT's "
+        "estimate of the provision for those three years is $187.8 billion. A calculation tied "
+        "to the lists comes out near the lists. JCT says that the two are different measures, "
+        "and no document was found that explains a difference of this size.",
+        "Total investment stays as CBO projects it, which is JCT's rule for its estimates too.",
     ],
 }
 
@@ -331,6 +342,10 @@ def build_provision_policy(provision_id: str):
         from .scenarios import salt_scoring_inputs
 
         policy = create_enacted_salt_cap(**salt_scoring_inputs(provision_id))
+    elif provision_id == "pl119_21_full_expensing":
+        from ..bonus_depreciation import create_enacted_full_write_off
+
+        policy = create_enacted_full_write_off(edition=PL119_21_VINTAGE.value)
     elif provision_id in _CARRIED_SWITCH:
         from ..tcja import create_tcja_extension
 
@@ -365,7 +380,7 @@ def validate_pl119_21_provision(
 
     policy = build_provision_policy(provision_id)
     # Baseline window = JCT's window (FY2025-2034). The policy's effect starts in 2026,
-    # and in 2025 for the SALT cap.
+    # and in 2025 for the SALT cap and the write-off of equipment.
     scorer = build_scorer_for_vintage(
         PL119_21_VINTAGE, start_year=_SCORER_START_YEAR, use_real_data=False
     )

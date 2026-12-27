@@ -455,6 +455,13 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
+    "End 100% Bonus Depreciation": PolicyStatus(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} Representative Richard Neal, who will chair the House Ways "
+        "and Means Committee, said in December 2026 that the full write-off should be rescinded. "
+        "No bill with terms was found by December 27, 2026.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
     "🏢 Cut the Corporate Rate to 15% ($1.10T)": PolicyStatus(
         "proposed",
         "In September 2024, Donald Trump proposed a 15% rate for companies that "
