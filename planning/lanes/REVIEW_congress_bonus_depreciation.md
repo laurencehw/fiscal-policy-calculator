@@ -288,3 +288,50 @@ one as everything that isn't a building. That adds the regulated utilities' powe
 lines and gas mains, which section 4 had left out, to the comparison with the alternative
 system. If JCT means less by the word, the tax on a dollar of deductions comes out too low
 here, and so does the page. I will report the page's figure without them as well.
+
+## 10. The first run (December 27, 2026, before any outside estimate was opened)
+
+`fiscal_model/bonus_depreciation.py` on the two tables of `scripts/build_business_investment.py`.
+Billions, fiscal years 2026 to 2035 on CBO's February 2026 projection. Minus lowers the deficit.
+
+| | First run | Expected | |
+|---|--:|---|---|
+| The page: no write-off from 2027 | **−589.2** | −650 to −350 | inside |
+| Its largest year (2028) | −129.8 | −150 to −90 | inside |
+| Its last year, 2035 | −30.9 | −45 to −15 | inside |
+| The same, one year later (from 2028) | −579.7 | −600 to −300 | inside |
+| A slower end, 80% in 2027 and 20 points less each year | −562.8 | −500 to −250 | **missed** |
+| The tax on a dollar of corporate deductions | 11.9 cents | 8 to 21 | inside |
+| The same for owners of other businesses | 49.3 cents | 15 to 45 | **missed** |
+
+The page by fiscal year from 2026: 0.0, −124.2, −129.8, −90.0, −63.4, −47.5, −37.9, −33.8, −31.7,
+−30.9. Corporations bring 351.5 of it and other owners 237.7.
+
+I had the slower end wrong by not working it through. Whether the write-off ends in one step or
+in five, nearly all of the money arrives before the window closes, because most equipment is
+deducted within six years.
+
+The rate for other owners is above any tax rate they pay. Section 6 said why it might be: CBO's
+file gives these businesses 17% of the deductions, and the Joint Committee's list gives them 41%
+of the saving.
+
+**The checks:**
+
+| | First run | Expected | |
+|---|--:|---|---|
+| 1. The 2025 law's own provision, 2025 to 2034 (January 2025 projection) | +546.6 | +330 to +600 | inside |
+| The Joint Committee's score of it | +362.65 | | 50.7% over |
+| 2. The Joint Committee's yearly saving, corporations | +16.4%, +5.1%, −4.0%, −8.6%, −11.1% | within 12% | **missed in 2026** |
+| The same, other owners | +13.2%, +4.8%, −1.8%, −7.0%, −11.7% | within 12% | **missed in 2026** |
+| 3. Investment that qualifies in 2014, $1,293.4 billion in tax data | $1,378.4 billion, 6.6% over | within 15% | inside |
+| The write-off claimed in 2011, $548.4 billion in tax data | $617.8 billion, 12.7% over | within 15% | inside |
+| 4. The page at tax rates of 21% and 29.6%, nothing for losses | −858.0 | −900 to −650 | inside |
+| 5. The page without the rule for losses | −661.6, 12.3% larger | 8% to 14% | inside |
+
+Without the regulated utilities in the comparison with the alternative system the page is −608.5.
+
+Check 1 is inside a range that I had made wide, and it is the one that matters most: the
+calculator puts the cost of the law's own provision half as high again as the Joint Committee
+did. The yearly check misses too. The saving falls faster from 2026 to 2030 in the calculator
+than in the Joint Committee's list. I will look for the reason before a page is built, and any
+change to the method gets its own section here before it is run.
