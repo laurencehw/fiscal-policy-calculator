@@ -434,10 +434,32 @@ def test_the_docs_leave_one_out_figures_match_the_report(report) -> None:
         f"| {suite['held_out_mean_abs_error']}% |"
     ) in validation
 
+    methods = _plain("docs/METHODOLOGY.md")
     assert (
         f"{suite['n']} derivable cases, mean absolute error {suite['mean_abs_error']}%, "
         f"median {suite['median_abs_error']}%, {suite['within_15pct']} of {suite['n']} within 15%"
-    ) in _plain("docs/METHODOLOGY.md")
+    ) in methods
+    in_words = {5: "five"}
+    assert (
+        f"Only {in_words[suite['held_out_n']]} of the {suite['n']} still have an amount to take "
+        f"away, and they average {suite['held_out_mean_abs_error']}%"
+    ) in methods
+
+
+def test_the_methodologys_table_of_tiers_matches_the_report(report) -> None:
+    calibrated = report["calibrated"]
+    expected = {
+        "1 ": report["out_of_sample"],
+        "2a": calibrated["fitted"],
+        "2b": calibrated["reconstruction"],
+        "2c": report["leave_one_out"],
+    }
+    rows = _methodology_rows("| Tier | What it measures | n | Mean | Median |")
+    assert [row[0][:2] for row in rows] == list(expected)
+    for (_, _, count, mean, median), figures in zip(rows, expected.values(), strict=True):
+        assert int(count) == figures["n"]
+        assert mean.strip("*") == f"{figures['mean_abs_error']}%"
+        assert median == f"{figures['median_abs_error']}%"
 
 
 def test_the_table_of_who_pays_gaps_matches_the_report(report) -> None:
@@ -533,14 +555,15 @@ def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_r
     rows = [
         row for row in report["out_of_sample_rows"] if row["class"] == "agi_inclusive_surtax"
     ]
-    gaps = [row["error"] for row in rows]
     mean = report["out_of_sample_classes"]["agi_inclusive_surtax"]["mean_abs_error"]
-    assert all(abs(row["model"]) < abs(row["published"]) for row in rows)
+    over = [row for row in rows if abs(row["model"]) > abs(row["published"])]
+    under = [row["error"] for row in rows if row not in over]
+    assert len(rows) == 5 and len(over) == 1
     assert (
-        f"All five option checks on surtaxes come out under their figure, by {min(gaps)}% to "
-        f"{max(gaps)}% and by {mean}% on average."
+        f"The five option checks on surtaxes are {mean}% off on average. One is "
+        f"{over[0]['error']}% over its figure, and the other four are under theirs, by "
+        f"{min(under)}% to {max(under)}%."
     ) in text
-    assert len(rows) == 5
 
     budget_lab = scorecard_rows["yale2025_agi_surtax_10pp"]
     assert (

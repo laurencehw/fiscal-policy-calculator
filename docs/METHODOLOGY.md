@@ -3891,12 +3891,12 @@ the three corporate/PTC arrivals was either, and every row carries a
 ### Tier 2c — Calibrated modules, held out (leave-one-out)
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
-method to rebuild the score. **19 derivable cases, mean absolute error 27.8%, median 17.1%,
+method to rebuild the score. **19 derivable cases, mean absolute error 28.0%, median 17.1%,
 8 of 19 within 15%** (2026-12-27), plus **10 cases declared not cross-validatable**. In three
 of the ten the score restates a published figure. In the other seven nothing was ever fitted,
 so there is nothing to hold out. All ten are reported and never folded into the aggregate.
 
-**Only five of the 19 still have an amount to take away**, and they average **48.2%**: the
+**Only five of the 19 still have an amount to take away**, and they average **49.1%**: the
 2017 estate exemption, repeal of the individual AMT, the 2021 child credit on 2021 law, the
 $50,000 employer-health cap and the 28% charitable limit. The other 14 are worked out the
 same way in Tier 2b, so their errors here repeat the ones there.
@@ -3905,7 +3905,7 @@ same way in Tier 2b, so their errors here repeat the ones there.
 |---|---|--:|--:|--:|
 | Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
 | Estate | structural | 3 | 0 | 14.4% |
-| Credits | structural (CPS ASEC per-unit) | 3 | 3 | 6.8% |
+| Credits | structural (CPS ASEC per-unit) | 3 | 3 | 8.4% |
 | Expenditures | bottom-up | 5 | 4 | 31.3% |
 | CapitalGains | structural | 3 | 0 | 45.0% |
 | AMT | structural | 2 | 2 | 67.2% |
@@ -3997,13 +3997,13 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
-| 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.2%** | 4.6% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 55 | **25.3%** | 20.6% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **28.6%** | 17.1% |
+| 1 — out-of-sample, pre-registered | prediction | 45 | **12.5%** | 10.0% |
+| 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.3%** | 4.3% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 62 | **27.1%** | 21.7% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **28.0%** | 17.1% |
 
-*The table is as of 2026-12-27. The rest of this section describes the tiers as they
-stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
+*The table has today's figures, and a test compares them with the report. The rest of this
+section describes the tiers as they stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
 constant-population readings belong next to them: **Tier 2a is 23 at 7.7%, 21/23
 within 15%** with the sweep's two reclassified rows held in place (28 at 8.0% with
 Wave 4's five held in too, 29 at 10.0% with the TCJA-AMT row on top) — and, on

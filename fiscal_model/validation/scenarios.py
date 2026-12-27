@@ -523,10 +523,11 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "calibrated_to_target": False,
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
-            "THE YEARS DIFFER. The row counts ten full years, FY2026-2035, at "
-            "one average of $80.0B. The published figure covers FY2025-2034, "
-            "with nothing in the first year and $38.8B in the second. Its "
-            "other eight years average $81.8B.",
+            "THE YEARS DIFFER. The row covers FY2026-2035, with $37.6B in the "
+            "first year and $80.0B in each of the others. The published figure "
+            "covers FY2025-2034, with nothing in the first year and $38.8B in "
+            "the second. Its other eight years average $81.8B. On those ten "
+            "years the calculator has $677.3B, which is 2.2% under it.",
             "The survey file is matched to tax returns, and that choice moves "
             "the row more than the gap does. On the file as the Census Bureau "
             "publishes it the same method gives $676.4B.",

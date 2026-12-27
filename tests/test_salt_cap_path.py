@@ -18,6 +18,7 @@ Lane ``planning/lanes/SALT_current_law_baseline.md``. What these pin:
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import pytest
 
@@ -44,6 +45,8 @@ from fiscal_model.validation.scenarios import (
 )
 from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_pl119_21 import build_provision_policy
+
+METHODS_DOCUMENT = Path(__file__).resolve().parents[1] / "docs" / "METHODOLOGY.md"
 
 #: The figures below were worked out on CBO's February 2026 projection.
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -343,6 +346,13 @@ def test_cbos_row_quotes_its_first_two_years_and_the_eight_after():
     assert f"CBO has ${-sum(theirs[:2]):.0f}B and the calculator ${-sum(ours[:2]):.0f}B" in text
     assert "From 2027 on the two totals are within 1% of each other" in text
     assert abs(sum(ours[2:]) / sum(theirs[2:]) - 1) < 0.01
+    # The methods document uses this row as its check on when the money arrives.
+    methods = " ".join(METHODS_DOCUMENT.read_text(encoding="utf-8").split())
+    assert (
+        f"For fiscal 2025 and 2026 together CBO has ${-sum(theirs[:2]):.0f}B and the calculator "
+        f"${-sum(ours[:2]):.0f}B. After that every year is within 2%."
+    ) in methods
+    assert all(abs(a / b - 1) < 0.02 for a, b in zip(ours[2:], theirs[2:], strict=True))
 
 
 def test_the_joint_committees_row_quotes_2025_and_the_eight_years_from_2027():

@@ -296,7 +296,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "middle-class-rate-cut-2pp": (
         _NO_ROW,
         _THRESHOLD,
-        _MINIMUM_TAX.format(billions="26"),
+        _MINIMUM_TAX.format(billions="25"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),

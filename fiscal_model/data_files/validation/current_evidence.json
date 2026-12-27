@@ -322,9 +322,9 @@
   ],
   "generated_by": "scripts/build_current_evidence.py",
   "leave_one_out": {
-    "held_out_mean_abs_error": 48.2,
+    "held_out_mean_abs_error": 49.1,
     "held_out_n": 5,
-    "mean_abs_error": 27.8,
+    "mean_abs_error": 28.0,
     "median_abs_error": 17.1,
     "n": 19,
     "not_cross_validatable": 10,
