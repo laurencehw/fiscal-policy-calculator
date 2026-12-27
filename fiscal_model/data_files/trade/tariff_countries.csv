@@ -1,0 +1,235 @@
+# The sellers in tariff_imports_2024.csv, by Census Bureau code.
+#
+# Written by scripts/build_tariff_tables.py, read 2026-12-27, from:
+#   US-CBO/conventional-tariff-analysis-model @ 59ea68fd
+#     inputs/base_imports/all_countries_2024_CY_2025-11-12.csv
+#   Budget-Lab-Yale/tariff-rate-tracker @ 77c52c33
+#     config/policy_params.yaml
+#
+# july_2026  the rate under the July 2026 tariffs on 60 economies, percent. 'in all'
+#            means that it only fills up to that total rate
+country,name,european_union,july_2026
+1010,Greenland,0,
+1220,Canada,0,10
+1610,St Pierre and Miquelon,0,
+2010,Mexico,0,10
+2050,Guatemala,0,10
+2080,Belize,0,
+2110,El Salvador,0,10
+2150,Honduras,0,10
+2190,Nicaragua,0,12.5
+2230,Costa Rica,0,12.5
+2250,Panama,0,
+2320,Bermuda,0,
+2360,Bahamas,0,12.5
+2390,Cuba,0,
+2410,Jamaica,0,
+2430,Turks and Caicos Islands,0,
+2440,Cayman Islands,0,
+2450,Haiti,0,
+2470,Dominican Republic,0,12.5
+2481,Anguilla,0,
+2482,British Virgin Islands,0,
+2483,St Kitts and Nevis,0,
+2484,Antigua and Barbuda,0,
+2485,Montserrat,0,
+2486,Dominica,0,
+2487,St Lucia,0,
+2488,St Vincent and The Grenadines,0,
+2489,Grenada,0,
+2720,Barbados,0,
+2740,Trinidad and Tobago,0,10
+2774,Sint Maarten,0,
+2777,Curacao,0,
+2779,Aruba,0,
+2831,Guadeloupe,0,
+2839,Martinique,0,
+3010,Colombia,0,12.5
+3070,Venezuela,0,12.5
+3120,Guyana,0,12.5
+3150,Suriname,0,
+3170,French Guiana,0,
+3310,Ecuador,0,10
+3330,Peru,0,12.5
+3350,Bolivia,0,
+3370,Chile,0,12.5
+3510,Brazil,0,12.5
+3530,Paraguay,0,
+3550,Uruguay,0,12.5
+3570,Argentina,0,10
+3720,Falkland Islands,0,
+4000,Iceland,0,
+4010,Sweden,1,10 in all
+4039,Norway,0,12.5
+4050,Finland,1,10 in all
+4091,Faroe Islands,0,
+4099,Denmark,1,10 in all
+4120,United Kingdom,0,10
+4190,Ireland,1,10 in all
+4210,Netherlands,1,10 in all
+4231,Belgium,1,10 in all
+4239,Luxembourg,1,10 in all
+4271,Andorra,0,
+4272,Monaco,0,
+4279,France,1,10 in all
+4280,Germany,1,10 in all
+4330,Austria,1,10 in all
+4351,Czech Republic,1,10 in all
+4359,Slovakia,1,10 in all
+4370,Hungary,1,10 in all
+4411,Liechtenstein,0,
+4419,Switzerland,0,12.5 in all
+4470,Estonia,1,10 in all
+4490,Latvia,1,10 in all
+4510,Lithuania,1,10 in all
+4550,Poland,1,10 in all
+4621,Russia,0,12.5
+4622,Belarus,0,
+4623,Ukraine,0,
+4631,Armenia,0,
+4632,Azerbaijan,0,
+4633,Georgia,0,
+4634,Kazakhstan,0,12.5
+4635,Kyrgyzstan,0,
+4641,Moldova,0,
+4642,Tajikistan,0,
+4643,Turkmenistan,0,
+4644,Uzbekistan,0,
+4700,Spain,1,10 in all
+4710,Portugal,1,10 in all
+4720,Gibraltar,0,
+4730,Malta,1,10 in all
+4751,San Marino,0,
+4752,Vatican City,0,
+4759,Italy,1,10 in all
+4791,Croatia,1,10 in all
+4792,Slovenia,1,10 in all
+4793,Bosnia and Herzegovina,0,
+4794,North Macedonia,0,
+4801,Serbia,0,
+4803,Kosovo,0,
+4804,Montenegro,0,
+4810,Albania,0,
+4840,Greece,1,10 in all
+4850,Romania,1,10 in all
+4870,Bulgaria,1,10 in all
+4890,Turkey,0,12.5
+4910,Cyprus,1,10 in all
+5020,Syria,0,
+5040,Lebanon,0,
+5050,Iraq,0,12.5
+5070,Iran,0,
+5081,Israel,0,12.5
+5083,West Bank Administered By Israel,0,
+5110,Jordan,0,10
+5130,Kuwait,0,12.5
+5170,Saudi Arabia,0,12.5
+5180,Qatar,0,12.5
+5200,United Arab Emirates,0,12.5
+5210,Yemen,0,
+5230,Oman,0,12.5
+5250,Bahrain,0,12.5
+5310,Afghanistan,0,
+5330,India,0,10
+5350,Pakistan,0,10
+5360,Nepal,0,
+5380,Bangladesh,0,10
+5420,Sri Lanka,0,10
+5460,Myanmar,0,
+5490,Thailand,0,12.5
+5520,Vietnam,0,12.5
+5530,Laos,0,
+5550,Cambodia,0,10
+5570,Malaysia,0,10
+5590,Singapore,0,12.5
+5600,Indonesia,0,10
+5601,Timor-Leste,0,
+5610,Brunei,0,
+5650,Philippines,0,12.5
+5660,Macau,0,
+5682,Bhutan,0,
+5683,Maldives,0,
+5700,China,0,12.5
+5740,Mongolia,0,
+5800,South Korea,0,12.5 in all
+5820,Hong Kong,0,12.5
+5830,Taiwan,0,10 in all
+5880,Japan,0,12.5 in all
+6021,Australia,0,12.5
+6022,Norfolk Island,0,
+6023,Cocos (Keeling) Islands,0,
+6024,Christmas Island,0,
+6040,Papua New Guinea,0,
+6141,New Zealand,0,12.5
+6142,Cook Islands,0,
+6143,Tokelau,0,
+6144,Niue,0,
+6150,Samoa,0,
+6223,Solomon Islands,0,
+6224,Vanuatu,0,
+6226,Kiribati,0,
+6412,New Caledonia,0,
+6414,French Polynesia,0,
+6810,Marshall Islands,0,
+6820,Micronesia,0,
+6830,Palau,0,
+6862,Nauru,0,
+6863,Fiji,0,
+6864,Tonga,0,
+7140,Morocco,0,12.5
+7210,Algeria,0,12.5
+7230,Tunisia,0,
+7250,Libya,0,12.5
+7290,Egypt,0,12.5
+7321,Sudan,0,
+7323,South Sudan,0,
+7380,Equatorial Guinea,0,
+7410,Mauritania,0,
+7420,Cameroon,0,
+7440,Senegal,0,
+7450,Mali,0,
+7460,Guinea,0,
+7470,Sierra Leone,0,
+7480,Ivory Coast,0,
+7490,Ghana,0,
+7500,Gambia,0,
+7510,Niger,0,
+7520,Togo,0,
+7530,Nigeria,0,12.5
+7540,Central African Republic,0,
+7550,Gabon,0,
+7560,Chad,0,
+7580,St Helena,0,
+7600,Burkina Faso,0,
+7610,Benin,0,
+7620,Angola,0,12.5
+7630,Congo (Brazzaville),0,
+7643,Cabo Verde,0,
+7644,Sao Tome and Principe,0,
+7650,Liberia,0,
+7660,Congo (Kinshasa),0,
+7670,Burundi,0,
+7690,Rwanda,0,
+7700,Somalia,0,
+7741,Eritrea,0,
+7749,Ethiopia,0,
+7770,Djibouti,0,
+7780,Uganda,0,
+7790,Kenya,0,
+7800,Seychelles,0,
+7810,British Indian Ocean Territories,0,
+7830,Tanzania,0,
+7850,Mauritius,0,
+7870,Mozambique,0,
+7880,Madagascar,0,
+7881,Mayotte,0,
+7890,Comoros,0,
+7904,Reunion,0,
+7910,South Africa,0,12.5
+7920,Namibia,0,
+7930,Botswana,0,
+7940,Zambia,0,
+7950,Eswatini,0,
+7960,Zimbabwe,0,
+7970,Malawi,0,
+7990,Lesotho,0,
