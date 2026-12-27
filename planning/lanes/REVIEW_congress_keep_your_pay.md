@@ -118,3 +118,12 @@ the scores of the American Family Act and of the credit for workers without chil
 1. A check in section 5 fails and I cannot say why.
 2. A part falls outside its range in section 4 and I cannot say which step of the arithmetic was wrong.
 3. A page or a comparison that exists today moves.
+
+## 8. One change before the first run (December 27, 2026)
+
+Found while writing the code. Nothing had been computed.
+
+Section 3 limits the $500 credit for other dependents by the tax under the bill. The returns already do
+that. What credits other than the child credit take off the tax is a share of the tax that is left, and
+this credit is one of them. To limit it again on the Census file would count its loss twice. So the Census
+file limits it by today's tax, as on the American Family Act's page, and the returns carry the loss.
