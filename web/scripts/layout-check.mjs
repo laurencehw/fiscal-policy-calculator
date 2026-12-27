@@ -28,6 +28,7 @@ export const PAGES = [
   "/explore/corporate-28pct",
   FROZEN_PRESET_ROUTE,
   "/explore/corporate-15pct",
+  "/explore/salt-cap-repeal/worked",
   "/compare",
   "/compare?ids=corporate-28pct,corporate-15pct",
   "/compare?ids=top-rate-39-6,top-rate-45,tariff-universal-10pct",
@@ -43,6 +44,7 @@ export const PAGES = [
   "/ask",
   "/classroom",
   "/classroom/lab",
+  "/classroom/laffer_curve",
   "/classroom/instructors",
   "/classroom/lab?v=2026-11-05-3fe9d5533318",
   "/methods",
@@ -327,6 +329,21 @@ async function checkPage(browser, route, viewport) {
     if (lead && !exports.cite.includes(lead.replace(/\s+/g, ""))) problems.push(`Build citation does not carry the total shown (${lead})`);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
+  if (route === "/compare") {
+    // With nothing chosen, the page used to be a search box and a sentence.
+    const sets = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('main a[href^="/compare?ids="]')];
+      return links.filter((link) => link.getBoundingClientRect().bottom <= window.innerHeight).length;
+    });
+    if (sets < 3) problems.push(`an empty page offers ${sets} sets of proposals on the first screen`);
+  }
+  if (route === "/classroom/laffer_curve") {
+    // Its questions have paragraphs and formulas, which used to be one block with bare line breaks.
+    const runs = await page.evaluate(
+      () => [...document.querySelectorAll("main .prompt")].filter((prompt) => prompt.children.length < 2).length,
+    );
+    if (runs) problems.push(`${runs} questions print as one block of text`);
+  }
   if (route === "/ask") {
     // The box is what a reader comes for. The examples used to fill the screen above it.
     const box = await page.evaluate(() => document.querySelector("main textarea")?.getBoundingClientRect().bottom ?? Infinity);
@@ -354,7 +371,7 @@ async function checkPage(browser, route, viewport) {
   }
   // Frozen replay pages render plain cite links in #cite rather than the interactive CiteBlock (.cite .citetext).
   if ((route.startsWith("/explore/") && route !== FROZEN_PRESET_ROUTE) || route.startsWith("/compare?ids=")) {
-    const cite = await page.evaluate(() => document.querySelector(".cite .citetext")?.textContent ?? "");
+    const cite = await page.evaluate(() => document.querySelector(".cite .citetext, .worked .quotetext")?.textContent ?? "");
     if (!/v=\d{4}-\d{2}-\d{2}/.test(cite)) problems.push("citation has no v= link");
   }
   if (viewport.name === "desktop" && route.startsWith("/explore/")) {

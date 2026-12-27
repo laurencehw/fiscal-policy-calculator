@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton, DownloadText } from "@/components/CopyBrief";
+import { EstimateTag } from "@/components/EstimateTag";
 import { WhyDiffer } from "@/components/WhyDiffer";
 import { publishedWindow, termsOfRun } from "@/lib/comparisonYears";
 import { manifest, missExplanations, preset, presets, snapshotFile, snapshotIndex } from "@/lib/data";
 import { SOURCES, explainDisagreement, type Source } from "@/lib/disagreement";
-import { money, pct, possessive, presetDisplayName, shortLabel, spokenSource } from "@/lib/format";
+import { capitalized, money, pct, possessive, presetDisplayName, shortLabel, spokenSource } from "@/lib/format";
+import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { publishedScore } from "@/lib/scoreparts";
-import { longDate, versionRef } from "@/lib/share";
+import { longDate, versionRef, withVersion } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { WORKED, presetHistory, workedComparison, workedExport } from "@/lib/workedComparison";
 
@@ -78,12 +80,13 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
   const { id } = await params;
   const data = load(id);
   if (!data) notFound();
-  const { d, w, name, pub, who, spec, history, limitations } = data;
+  const { c, d, w, name, pub, who, spec, history, limitations } = data;
   const m = manifest();
   const ref = versionRef(m.scores_date, m.scores_fingerprint);
   const site = siteUrl();
   const link = `${site}/explore/${id}/worked`;
   const text = workedExport(w, d, { link, snapshot: ref, history, site, presetId: id });
+  const quote = `${w.reporterSentence} Source: ${withVersion(`${site}/explore/${id}`, ref)}`;
   const order: Source[] = ["modeling", "values", "data"];
   return (
     <>
@@ -102,12 +105,14 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         <h2 id="worked-two">1. Two figures</h2>
         <div className="headline">
           <div className="stage">
-            <span className="q">The calculator, {w.pageTerms}</span>
+            <span className="q">The calculator</span>
             <span className={`v ${w.pageValue > 0 ? "adds" : "reduces"}`}>{money(w.pageValue)}</span>
+            <EstimateTag identity={estimateIdentity(c, "model")} />
           </div>
           <div className="stage">
-            <span className="q">{pub.source}, {w.publishedTerms}</span>
+            <span className="q">{capitalized(who)}</span>
             <span className={`v ${w.published > 0 ? "adds" : "reduces"}`}>{money(w.published)}</span>
+            <EstimateTag identity={estimateIdentity({ ...c, cbo_source: pub.source }, "published")} />
           </div>
         </div>
       </section>
@@ -141,9 +146,9 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
 
       <section className="reading worked" aria-labelledby="worked-quote">
         <h2 id="worked-quote">3. Quote it</h2>
-        <p className="quotetext">{w.reporterSentence}</p>
+        <p className="quotetext">{quote}</p>
         <p className="foot">
-          <CopyButton text={w.reporterSentence} label="Copy text" />
+          <CopyButton text={quote} label="Copy text" />
           <DownloadText text={text} file={`${id}-worked-comparison.txt`} label="Download the brief for reporters" />
         </p>
         <p className="note">

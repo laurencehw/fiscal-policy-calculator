@@ -217,6 +217,19 @@ main textarea { height: auto; padding-block: 8px; }
 .tailorform :is(legend, .field > span), .ssmenu legend, .budget-picker label, .estfilterlabel { padding: 0; margin-bottom: 4px; font-family: var(--label); font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
 .homeswap label, .exploretools .benchfilter > span, .budget-basis-label, .statepick { font-family: var(--label); font-size: 14px; color: var(--muted); }
 .statepick { display: inline-flex; align-items: center; gap: 8px; }
+/* States: the curve and its table side by side where both fit. On a phone the three figures above are one line each. */
+.ratecurve { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ratecurve > * { min-width: 0; }
+.ratecurve .legend { margin-bottom: 12px; }
+.ratecurve .plot { height: 260px; }
+@media (min-width: 1000px) {
+  .ratecurve { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 48px; align-items: start; }
+  .ratecurve .plot { height: 440px; }
+}
+@media (max-width: 720px) {
+  .statefigs .stage { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; }
+  .statefigs .stage .v { font-size: 20px; }
+}
 /* Buttons: the one that does the page's work is filled in the accent, the others are outlines. Black is for the
    choice that is switched on. */
 :where(.homehero) a.button, :where(.tailorform, .buttons) button { display: inline-flex; align-items: center; justify-self: start; box-sizing: border-box; min-height: 40px; padding: 4px 18px;
@@ -408,8 +421,8 @@ details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary::before { conten
 .tailorform input[type="range"] { width: 100%; max-width: 28rem; }
 .tailorform .field b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tailorform small.q { color: var(--muted); font-size: 14px; }
-.tailorform .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.tailorform .buttons .note { margin: 0; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.buttons .note { margin: 0; }
 .note.warn { color: var(--warn); }
 .tailorresult { display: grid; gap: 20px; min-width: 0; }
 .tailorresult > * { min-width: 0; }
@@ -520,17 +533,37 @@ table.sheet.words td.num { text-align: right; white-space: nowrap; }
 table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 
 /* Classroom */
+/* A part of a page that is a heading and a list of links, each with a line on what it leads to. */
+.linkpart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 48rem; }
+.linkpart > :is(h2, p) { margin: 0; }
+.comparesearch + .linkpart { margin-top: 20px; }
+.linkpart .linkmeta { margin-top: 2px; line-height: 1.45; }
 .classbar { display: grid; gap: 16px; min-width: 0; }
 .classbar > *, .classnames .field, .tailorform input[type="text"] { min-width: 0; }
-.classnames { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 40rem; margin-bottom: 0; }
+.classnames { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 40rem; margin-block: 4px 8px; }
 .tailorform :is(input[type="text"], textarea) { width: 100%; }
 .tailorform textarea { max-width: 40rem; resize: vertical; }
-.classmeta { display: block; color: var(--muted); font-size: 13px; font-family: var(--label); }
+/* A box for a paragraph grows with it, where the browser can do that. Elsewhere it has the rows it was given. */
+@supports (field-sizing: content) {
+  .tailorform textarea { field-sizing: content; min-height: calc(5lh + 18px); max-height: 24lh; }
+  .askform textarea { min-height: calc(3lh + 18px); max-height: 10lh; }
+}
+.linkmeta { display: block; color: var(--muted); font-size: 13px; font-family: var(--label); }
 .exercises { display: grid; gap: 40px; }
-.exercise .prompt { white-space: pre-line; margin: 0; max-width: 70ch; }
+.prompt { display: grid; gap: 10px; max-width: 70ch; }
+.prompt :is(p, ul, ol) { margin: 0; }
+.prompt :is(ul, ol) { display: grid; gap: 6px; padding-left: 1.35em; }
+.prompt li > div > :is(p, ul, ol) { margin-top: 6px; }
+/* The question refers to "(a)" and to "Scenario B", so a lettered list keeps its markers as written. */
+.prompt ul.lettered { list-style: none; padding-left: 0; }
+.prompt ul.lettered > li { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; }
+.prompt .setapart { padding-left: 1.35em; }
+.prompt .setapart > span { display: block; }
 .exercise .tailorform { margin-bottom: 0; }
-.hints { display: grid; gap: 8px; border-left: 2px solid var(--rule); padding-left: 12px; max-width: 70ch; }
-.hint { margin: 0; font-size: 16px; }
+.hints { display: grid; gap: 12px; max-width: 70ch; }
+.hint { border-left: 2px solid var(--rule); padding-left: 12px; font-size: 16px; }
+.assignbody { display: grid; gap: 16px; margin-top: 12px; }
+.assignbody > p { margin: 0; max-width: 70ch; font-size: 16px; }
 .feedback p { margin: 0; max-width: 70ch; white-space: pre-line; }
 .submission .subitem h3 { font-size: 17px; margin: 8px 0 2px; }
 .submission .subitem h3 small { font-family: var(--label); font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 8px; }
@@ -539,6 +572,8 @@ table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 .frozen { border: 1px solid var(--rule); border-left: 3px solid var(--ink); padding: 8px 12px; display: grid; gap: 4px; max-width: 40rem; }
 .frozen p { margin: 0; font-size: 15px; }
 .blankonly { display: none; }
+.exercise .blankonly p { margin: 0 0 8px; font-size: 16px; }
+.exercise .answerline { padding-bottom: 32px; border-bottom: 1px solid var(--rule); }
 @media print {
   :root { --paper: #fff; --surface: #fff; --ink: #000; --muted: #444; --rule: #bbb; }
   .noprint { display: none !important; }
@@ -727,7 +762,6 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .runnote > * { margin: 0; }
 .tailorempty { border: 1px dashed var(--rule); padding: 28px 20px; min-height: 140px; display: grid; align-content: center; color: var(--muted); }
 .tailorempty p { margin: 0; max-width: 36rem; }
-.tailorform.buttons { margin-bottom: 0; align-items: center; }
 
 /* Home: headline figures under the title */
 .homestats { list-style: none; margin: 0 0 36px; padding: 16px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -1566,7 +1600,6 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .worked .workedreveal > h3 { margin-top: 26px; }
 .workedreveal[open] { border-left: 3px solid var(--accent); padding-left: 12px; }
 .worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
-.workedcard { margin: 16px 0; }
 
 /* For journalists (/for/journalists) and CiteBlock link. */
 .cite .quotemore { margin: 6px 0 0; font-family: var(--label); font-size: 13px; }

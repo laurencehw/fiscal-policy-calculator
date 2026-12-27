@@ -108,8 +108,9 @@ export default function InstructorsPage() {
       <section className="reading" aria-labelledby="class-links-head">
         <h2 id="class-links-head">Links for a class</h2>
         <p>
-          The tool at the end of each problem set makes a link that opens it at one level. You can also add the level to
-          its address yourself, for example <code style={{ whiteSpace: "nowrap" }}>?level=graduate</code>.
+          At the end of each problem set, &ldquo;For instructors&rdquo; makes a link that opens it at one level. It also
+          copies a text for your course page and prints a blank worksheet. You can add the level to an address yourself,
+          for example <code style={{ whiteSpace: "nowrap" }}>?level=graduate</code>.
         </p>
         <p>
           Tailor can make a frozen link, which gives a whole class the same policy and baseline. The control shows when

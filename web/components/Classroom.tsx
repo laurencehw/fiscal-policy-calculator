@@ -3,7 +3,7 @@
 // the engine, progress saved in this browser, and a printable submission.
 import { useEffect, useRef, useState } from "react";
 import { useFlash } from "@/components/ChartActions";
-import { ClassroomText } from "@/components/ClassroomText";
+import { ClassroomBlocks } from "@/components/ClassroomText";
 import {
   assignedFrom,
   assignedLink,
@@ -31,6 +31,7 @@ import {
   type CheckResult,
   type ClassroomAssignment,
   type ClassroomExercise,
+  type ClassroomParam,
   type ExerciseProgress,
   type Level,
   type Progress,
@@ -154,18 +155,9 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
             {notice.text}
           </p>
         ) : null}
-        <div className="tailorform classnames">
-          <label className="field">
-            <span>Your name</span>
-            <input type="text" value={progress.name} maxLength={200} onChange={(e) => setProgress((p) => ({ ...p, name: e.target.value }))} />
-          </label>
-          <label className="field">
-            <span>Course</span>
-            <input type="text" value={progress.course} maxLength={200} onChange={(e) => setProgress((p) => ({ ...p, course: e.target.value }))} />
-          </label>
-        </div>
         <p className="note">
-          {done} of {exercises.length} exercises complete at the {LEVEL_LABELS[level].toLowerCase()} level. Saved in this browser.
+          {done} of {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"} complete at the{" "}
+          {LEVEL_LABELS[level].toLowerCase()} level. Saved in this browser.
         </p>
       </section>
 
@@ -186,17 +178,18 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
         ))}
       </div>
 
-      <Submission assignment={assignment} level={level} exercises={exercises} progress={progress} figuresLine={figuresLine} />
+      <Submission
+        assignment={assignment}
+        level={level}
+        exercises={exercises}
+        progress={progress}
+        figuresLine={figuresLine}
+        fill={(patch) => setProgress((p) => ({ ...p, ...patch }))}
+      />
 
-      <div className="buttons tailorform noprint">
+      <div className="buttons noprint">
         <button type="button" onClick={() => window.print()}>
           Print or save as PDF
-        </button>
-        <button type="button" className="quiet" onClick={printBlankWorksheet}>
-          Print blank worksheet
-        </button>
-        <button type="button" className="quiet" onClick={() => void copyAssignmentText()}>
-          {copyNote || "Copy assignment text"}
         </button>
         <button
           type="button"
@@ -210,14 +203,33 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
             setConfirmReset(false);
           }}
         >
-          {confirmReset ? "Click again to clear every answer at this level" : "Start this level over"}
+          {confirmReset ? "Press again to clear every answer at this level" : "Start this level over"}
         </button>
-        <span className="sr-only" aria-live="polite">
-          {copyNote}
-        </span>
       </div>
 
-      {assigned.lock ? null : <AssignLink levels={assignment.levels} activeLevel={level} current={current} />}
+      {assigned.lock ? null : (
+        <details className="assign noprint">
+          <summary>For instructors</summary>
+          <div className="assignbody">
+            <AssignLink levels={assignment.levels} activeLevel={level} current={current} />
+            <p>
+              You can also copy a short text for a course page, with the title, the link, the level and the time to allow, or
+              print this level&apos;s questions as a blank worksheet.
+            </p>
+            <div className="buttons">
+              <button type="button" className="quiet" onClick={() => void copyAssignmentText()}>
+                {copyNote || "Copy the text"}
+              </button>
+              <button type="button" className="quiet" onClick={printBlankWorksheet}>
+                Print the worksheet
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copyNote}
+              </span>
+            </div>
+          </div>
+        </details>
+      )}
     </>
   );
 }
@@ -244,6 +256,10 @@ function Exercise({
   const hints = saved?.hints ?? 0;
   const shown = exercise.hints.slice(0, hints);
   const unit = exercise.answer_unit || "$B";
+  const setting = ({ name, step }: ClassroomParam) => {
+    const digits = stepDigits(step);
+    return params[name].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
 
   async function submit() {
     const value = Number(answer);
@@ -290,9 +306,17 @@ function Exercise({
           {saved?.done ? <span className="savedanswer"> · complete</span> : null}
         </span>
       </div>
-      <p className="prompt">
-        <ClassroomText text={exercise.prompt} />
-      </p>
+      <div className="prompt">
+        <ClassroomBlocks text={exercise.prompt} />
+      </div>
+      <div className="blankonly">
+        {exercise.parameters.length ? (
+          <p>Settings: {exercise.parameters.map((p) => `${p.label}: ${setting(p)}`).join("; ")}</p>
+        ) : null}
+        <p className="answerline">
+          {exercise.checked ? `${answerLabel(unit)}:` : "Your write-up, on a separate page"}
+        </p>
+      </div>
 
       <form
         className="tailorform"
@@ -302,32 +326,29 @@ function Exercise({
           else update({ done: true, note });
         }}
       >
-        {exercise.parameters.map((p) => {
-          const digits = stepDigits(p.step);
-          return (
-            <label className="field" key={p.name}>
-              <span>
-                {p.label}: <b>{params[p.name].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}</b>
-              </span>
-              <input
-                type="range"
-                min={p.min}
-                max={p.max}
-                step={p.step}
-                value={params[p.name]}
-                onChange={(e) => setParams((cur) => ({ ...cur, [p.name]: Number(e.target.value) }))}
-              />
-              {p.description ? <small className="q">{p.description}</small> : null}
-            </label>
-          );
-        })}
+        {exercise.parameters.map((p) => (
+          <label className="field" key={p.name}>
+            <span>
+              {p.label}: <b>{setting(p)}</b>
+            </span>
+            <input
+              type="range"
+              min={p.min}
+              max={p.max}
+              step={p.step}
+              value={params[p.name]}
+              onChange={(e) => setParams((cur) => ({ ...cur, [p.name]: Number(e.target.value) }))}
+            />
+            {p.description ? <small className="q">{p.description}</small> : null}
+          </label>
+        ))}
 
         {exercise.hints.length ? (
           <div className="hints">
             {shown.map((h) => (
-              <p key={h.level} className="hint">
-                <b>Hint {h.level}.</b> <ClassroomText text={h.text} />
-              </p>
+              <div key={h.level} className="hint prompt">
+                <ClassroomBlocks text={h.text} lead={<b>Hint {h.level}.</b>} />
+              </div>
             ))}
             {hints < exercise.hints.length ? (
               <button type="button" className="quiet" onClick={() => update({ hints: hints + 1 })}>
@@ -364,10 +385,8 @@ function Exercise({
         {saved?.feedback && check.status === "idle" ? <p className={saved.correct ? "check" : "check no"}>{saved.feedback.replace(/\*\*/g, "")}</p> : null}
       </div>
       {saved?.done && exercise.insight ? (
-        <div className="checked">
-          <p>
-            <b>Key insight.</b> <ClassroomText text={exercise.insight} />
-          </p>
+        <div className="checked prompt">
+          <ClassroomBlocks text={exercise.insight} lead={<b>Key insight.</b>} />
         </div>
       ) : null}
     </section>
@@ -386,12 +405,14 @@ function Submission({
   exercises,
   progress,
   figuresLine,
+  fill,
 }: {
   assignment: ClassroomAssignment;
   level: Level;
   exercises: ClassroomExercise[];
   progress: Progress;
   figuresLine: string;
+  fill: (patch: Partial<Progress>) => void;
 }) {
   const [today, setToday] = useState("");
   useEffect(() => setToday(new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })), []);
@@ -402,6 +423,16 @@ function Submission({
         <span className="tag">
           {LEVEL_LABELS[level]} · {completed(progress, exercises)} of {exercises.length} complete
         </span>
+      </div>
+      <div className="tailorform classnames noprint">
+        <label className="field">
+          <span>Your name</span>
+          <input type="text" autoComplete="name" value={progress.name} maxLength={200} onChange={(e) => fill({ name: e.target.value })} />
+        </label>
+        <label className="field">
+          <span>Course</span>
+          <input type="text" value={progress.course} maxLength={200} onChange={(e) => fill({ course: e.target.value })} />
+        </label>
       </div>
       <p className="note">
         {progress.name || "Name not given"}
@@ -464,88 +495,85 @@ function AssignLink({
   const figureDetails = [current.ref, current.baseline].filter(Boolean).join(", ");
 
   return (
-    <details className="assign noprint">
-      <summary>For instructors: make an assignment link</summary>
-      <div className="frozen">
-        <p>
-          This link opens the problem set at one level with the level switch hidden, and records the figures it was made
-          on{figureDetails ? ` (${figureDetails})` : ""}. If I recompute the numbers later, the page tells the student.
-          Answers are always checked against the calculator as it stands that day.
-        </p>
-        <div className="tailorform assignfields">
+    <div className="frozen">
+      <p>
+        This link opens the problem set at one level with the level switch hidden, and records the figures it was made
+        on{figureDetails ? ` (${figureDetails})` : ""}. If I recompute the numbers later, the page tells the student.
+        Answers are always checked against the calculator as it stands that day.
+      </p>
+      <div className="tailorform assignfields">
+        <label className="field">
+          <span>Level</span>
+          <select
+            value={chosenLevel}
+            onChange={(e) => {
+              setChosenLevel(e.target.value as Level);
+              setLink("");
+              setCopied(false);
+            }}
+          >
+            {levels.map((l) => (
+              <option key={l} value={l}>
+                {LEVEL_LABELS[l]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="field">
           <label className="field">
-            <span>Level</span>
-            <select
-              value={chosenLevel}
+            <span>Course label (optional)</span>
+            <input
+              type="text"
+              value={course}
+              maxLength={40}
               onChange={(e) => {
-                setChosenLevel(e.target.value as Level);
+                setCourse(e.target.value);
                 setLink("");
                 setCopied(false);
               }}
-            >
-              {levels.map((l) => (
-                <option key={l} value={l}>
-                  {LEVEL_LABELS[l]}
-                </option>
-              ))}
-            </select>
+            />
           </label>
-          <div className="field">
-            <label className="field">
-              <span>Course label (optional)</span>
-              <input
-                type="text"
-                value={course}
-                maxLength={40}
-                onChange={(e) => {
-                  setCourse(e.target.value);
-                  setLink("");
-                  setCopied(false);
-                }}
-              />
-            </label>
-            <p className="note">
-              The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on
-              the student&apos;s sheet.
-            </p>
-          </div>
-          <div className="buttons">
+          <p className="note">
+            The label is added after the # in the link, so it is never sent to the site. It fills in the Course line on
+            the student&apos;s sheet.
+          </p>
+        </div>
+        <div className="buttons">
+          <button
+            type="button"
+            onClick={() => {
+              setLink(assignedLink(window.location.origin, window.location.pathname, chosenLevel, current.ref, course));
+              setCopied(false);
+            }}
+          >
+            Make an assignment link
+          </button>
+          {link ? (
             <button
               type="button"
+              className="quiet"
               onClick={() => {
-                setLink(assignedLink(window.location.origin, window.location.pathname, chosenLevel, current.ref, course));
-                setCopied(false);
+                navigator.clipboard?.writeText(link).then(
+                  () => setCopied(true),
+                  () => setCopied(false),
+                );
               }}
             >
-              Make an assignment link
+              {copied ? "Copied" : "Copy"}
             </button>
-            {link ? (
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => {
-                  navigator.clipboard?.writeText(link).then(
-                    () => setCopied(true),
-                    () => setCopied(false),
-                  );
-                }}
-              >
-                {copied ? "Copied" : "Copy"}
-              </button>
-            ) : null}
-          </div>
+          ) : null}
         </div>
-        {link ? (
-          <input
-            className="linkbox"
-            type="text"
-            readOnly
-            value={link}
-            aria-label="Assignment link"
-            onFocus={(e) => e.currentTarget.select()}
-          />
-        ) : null}
       </div>
-    </details>
+      {link ? (
+        <input
+          className="linkbox"
+          type="text"
+          readOnly
+          value={link}
+          aria-label="Assignment link"
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      ) : null}
+    </div>
   );
 }
