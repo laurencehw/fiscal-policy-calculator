@@ -64,8 +64,8 @@ test("a pair the calculator adds by construction is never called no interaction"
     ),
   };
   const text = interactionNotes(rows, ["top-rate-39-6", "eitc-childless-expansion"], saved).join(" ");
-  assert.match(text, /add by construction in this model/);
-  assert.match(text, /not a measurement of zero/);
+  assert.match(text, /one after the other, so it cannot see an overlap between them/);
+  assert.match(text, /which does not mean there is none/);
   assert.doesNotMatch(text, /no interaction/i);
 });
 
@@ -139,14 +139,14 @@ test("nothing to show under two policies or when none is scored", () => {
   assert.deepEqual(interactionNotes(rows, ["top-rate-39-6"], joint), []);
 });
 
-test("the sentence names every kind of check it mixes", () => {
-  assert.equal(tierSentence({ fitted: 2 }), "Both are set from existing figures.");
+test("the sentence names every kind of check behind the total", () => {
+  assert.equal(tierSentence({ fitted: 2 }), "How the scores were checked: 2 set from existing figures.");
   assert.equal(
     tierSentence({ reconstruction: 3, out_of_sample: 1 }),
-    "Mixes kinds of check: 1 option check, 3 real-policy checks.",
+    "How the scores were checked: 1 option check, 3 real-policy checks.",
   );
-  assert.equal(tierSentence({ out_of_sample: 1 }), "The one I score is an option check.");
-  assert.equal(tierSentence({ reconstruction: 1 }), "The one I score is a real-policy check.");
+  assert.equal(tierSentence({ out_of_sample: 1 }), "How the score was checked: 1 option check.");
+  assert.equal(tierSentence({ reconstruction: 1, none: 2 }), "How the scores were checked: 1 real-policy check, 2 with no published benchmark.");
 });
 
 test("every catalog row has an interaction channel entry", () => {

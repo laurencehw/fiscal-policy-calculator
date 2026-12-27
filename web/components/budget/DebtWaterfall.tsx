@@ -1,7 +1,7 @@
 "use client";
 
 import { formatBudgetDollars } from "@/lib/anatomy";
-import { pct } from "@/lib/format";
+import { pct, uncapitalized } from "@/lib/format";
 import {
   computeNiceAxis,
   formatWaterfallAxisTick,
@@ -420,7 +420,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                   textAnchor="middle"
                   className="waterfall-period"
                 >
-                  Stock
+                  Debt
                 </text>
               </>
             )}
@@ -473,7 +473,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                 textAnchor="middle"
                 className="waterfall-period"
               >
-                Stock
+                Debt
               </text>
             </g>
           ) : null}
@@ -694,7 +694,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
           <div className="tablewrap">
             <table className="sheet">
               <caption>
-                Annual CBO baseline figures ({model.windowLabel}, $ billions except debt/GDP)
+                CBO&apos;s baseline by year ({model.windowLabel}, $ billions unless a column says otherwise)
               </caption>
               <thead>
                 <tr>
@@ -703,8 +703,8 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                   <th scope="col">Net interest</th>
                   <th scope="col">Other financing</th>
                   <th scope="col">GDP</th>
-                  <th scope="col">Debt end</th>
-                  <th scope="col">Debt/GDP</th>
+                  <th scope="col">Debt at year end</th>
+                  <th scope="col">Debt, % of GDP</th>
                 </tr>
               </thead>
               <tbody>
@@ -723,9 +723,9 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
             </table>
           </div>
           <p className="note">
-            Opening stock ({model.startLabel}): debt held by the public of{" "}
-            {formatBudgetDollars(model.startDebtDollars)} and nominal GDP of{" "}
-            {formatBudgetDollars(model.startGdpDollars)} ({pct(model.startDebtPctGdp, 1)} of GDP).
+            At the {uncapitalized(model.startLabel)}, debt held by the public was{" "}
+            {formatBudgetDollars(model.startDebtDollars)}, or {pct(model.startDebtPctGdp, 1)} of a nominal GDP of{" "}
+            {formatBudgetDollars(model.startGdpDollars)}.
           </p>
         </div>
       </details>

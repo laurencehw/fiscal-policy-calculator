@@ -123,6 +123,7 @@ def test_every_proposal_the_pilot_skips_says_why_in_one_plain_sentence():
 
 
 def _policy_classes() -> set[type]:
+    """Every kind of proposal. A name with a leading underscore is part of another kind's method."""
     for module in pkgutil.iter_modules(fiscal_model.__path__):
         if not module.ispkg:
             importlib.import_module(f"fiscal_model.{module.name}")
@@ -134,7 +135,7 @@ def _policy_classes() -> set[type]:
             if cls.__module__.startswith("fiscal_model.") and cls not in found:
                 found.add(cls)
                 todo.append(cls)
-    return found
+    return {cls for cls in found if not cls.__name__.startswith("_")}
 
 
 def test_every_policy_class_has_a_family():

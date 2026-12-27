@@ -13,6 +13,7 @@ import {
   hasOther,
   jumpLinks,
   publishedStage,
+  windowsDiffer,
   singleFigure,
   updatedPageNote,
   yearRows,
@@ -306,6 +307,17 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   }
 });
 
+test("years a document does not call fiscal or calendar are read as its check was run", () => {
+  const page = "FY2026-2035";
+  assert.equal(windowsDiffer({ window: "2026-2035", scoredWindow: "FY2026-2035" }, page), false);
+  assert.equal(windowsDiffer({ window: "2026-2035", scoredWindow: "CY2026-2035" }, page), true);
+  assert.equal(windowsDiffer({ window: "2026-2035", scoredWindow: null }, page), true);
+  assert.equal(windowsDiffer({ window: "CY2026-2035", scoredWindow: "FY2026-2035" }, page), true);
+  assert.equal(windowsDiffer({ window: "2027-2036", scoredWindow: "FY2026-2035" }, page), true);
+  assert.equal(windowsDiffer({ window: "FY2026–2035" }, page), false);
+  assert.equal(windowsDiffer({ window: null }, page), false);
+});
+
 test("publishedStage distinguishes published windows, unpublished references and missing scores", () => {
   const pubInfo: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> = {
     cbo_published: true,
@@ -400,6 +412,14 @@ test("jumpLinks lists rendered sections in reading order and omits absent ones",
     [
       { label: "Year by year", href: "#year-by-year" },
       { label: "By country", href: "#by-country" },
+      { label: "Working", href: "#working" },
+    ],
+  );
+  assert.deepEqual(
+    jumpLinks({ parts: true, working: true, otherEstimates: false, views: false, limitations: false }).slice(0, 3),
+    [
+      { label: "Year by year", href: "#year-by-year" },
+      { label: "Part by part", href: "#parts" },
       { label: "Working", href: "#working" },
     ],
   );

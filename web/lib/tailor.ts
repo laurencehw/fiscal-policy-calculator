@@ -206,12 +206,6 @@ export function runDelta(
   const both = Math.sign(prev.tenYear) === Math.sign(next.tenYear) && prev.tenYear !== 0;
   const plain = !both
     ? ""
-    : prev.tenYear < 0
-      ? diff > 0
-        ? " (a smaller deficit reduction)"
-        : " (a larger deficit reduction)"
-      : diff > 0
-        ? " (a larger deficit increase)"
-        : " (a smaller deficit increase)";
+    : `, so it is a ${(diff > 0) === (prev.tenYear < 0) ? "smaller" : "larger"} deficit ${prev.tenYear < 0 ? "reduction" : "increase"}`;
   return `This run leaves deficits ${size} ${diff > 0 ? "higher" : "lower"} over ten years than your last run (${label})${plain}.`;
 }

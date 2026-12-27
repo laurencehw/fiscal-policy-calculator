@@ -37,17 +37,21 @@ def _score(policy: TaxCreditPolicy):
 
 
 def test_the_page_matches_the_pre_registration():
-    """§4.1 registered 700.6. The $500 credit is now worked out as the form does it."""
+    """§10 of ``planning/lanes/REVIEW_congress_child_credit.md``.
+
+    ``REVIEW_todays_law.md`` had registered 700.4, with the survey's number of children
+    in every year.
+    """
     result = _score(create_restore_2021_child_credit())
-    expected = [83.1, 78.3, 77.2, 72.7, 71.6, 67.8, 66.6, 63.0, 61.8, 58.4]
+    expected = [86.9, 81.0, 78.9, 73.7, 71.9, 67.7, 66.0, 62.0, 60.3, 56.6]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(700.4, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(705.0, abs=0.1)
     assert float(result.behavioral_offset.sum()) == 0.0
 
 
 def test_the_published_comparison_matches_the_pre_registration():
     policy = create_restore_2021_child_credit(start_year=2027, include_age_17=False)
-    assert _score(policy).total_10_year_cost == pytest.approx(580.8, abs=0.1)
+    assert _score(policy).total_10_year_cost == pytest.approx(576.5, abs=0.1)
 
 
 def test_todays_credit_is_cbos_schedule():
@@ -109,12 +113,13 @@ def test_families_worked_by_hand(monkeypatch):
     assert changes.to_dict() == pytest.approx(expected, abs=0.01)
 
 
-@pytest.mark.parametrize("year", [2026, 2035])
-def test_no_family_loses_and_the_families_add_up(year):
+@pytest.mark.parametrize(("year", "millions"), [(2026, 192.6), (2035, 189.4)])
+def test_no_family_loses_and_the_families_add_up(year, millions):
     policy = create_restore_2021_child_credit()
     families = changes_by_family(policy, year)
     assert families["tax_change"].max() <= 1e-6
-    assert families["weight"].sum() == pytest.approx(191.1e6, rel=0.001)
+    # The survey has 191.1 million. Those with children follow CBO's number of children.
+    assert families["weight"].sum() == pytest.approx(millions * 1e6, rel=0.001)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     assert total == pytest.approx(annual_effect(policy, year))
 
@@ -124,8 +129,8 @@ def _share_short_of_the_full_credit(population: pd.DataFrame, year: int) -> floa
     growth = credits_current_law._income_growth(year)
     families = credit_columns(population)
     families = families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
-    today = credits_current_law._child_credit_today(year)
-    calculator = credits_current_law._calculator(year)
+    today = credits_current_law.child_credit_today(year)
+    calculator = credits_current_law.calculator_for(year)
     with_credit = calculator.apply_reform(families, today)
     without = calculator.apply_reform(families, {**today, "ctc_amount": 0.0})
     children = families["dependents_under_6"] + families["dependents_6_to_16"]

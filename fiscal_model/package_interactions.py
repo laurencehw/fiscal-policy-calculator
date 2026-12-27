@@ -126,6 +126,7 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "corporate-15pct": frozenset({"corporate"}),
     # Credits
     "ctc-expansion-2021": frozenset({REFUNDABLE_CREDIT}),
+    "american-family-act-child-credit": frozenset({REFUNDABLE_CREDIT}),
     "ctc-extension": frozenset({REFUNDABLE_CREDIT}),
     "eitc-childless-expansion": frozenset({REFUNDABLE_CREDIT}),
     # Estate
@@ -167,6 +168,25 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "step-up-basis-eliminate": frozenset({"capital_gains", "estate"}),
     # Ordinary rates
     "top-rate-39-6": frozenset({ORDINARY_RATE}),
+    # A surtax on adjusted gross income, which counts capital gains
+    "millionaires-surtax-act": frozenset({"income_surtax", "capital_gains"}),
+    "working-americans-surtax": frozenset({"income_surtax", "capital_gains"}),
+    # A limit on the income tax of people under a set income
+    "working-americans-tax-cut": frozenset({"tax_limit"}),
+    # A larger standard deduction, two credits and higher top rates in one bill. Most people
+    # who itemize today would stop, the AMT takes part of the gain back from some couples,
+    # and the 2025 law's deductions come off the same taxable income.
+    "keep-your-pay-act": frozenset(
+        {
+            STD_DEDUCTION,
+            SALT_ITEMIZATION,
+            AMT_EXEMPTION,
+            ORDINARY_RATE,
+            REFUNDABLE_CREDIT,
+            "pl119_21_deductions",
+            "tax_limit",
+        }
+    ),
     # International (acts on the corporate base)
     "gilti-reform": frozenset({"corporate", "international"}),
     "fdii-repeal": frozenset({"corporate", "international"}),
@@ -219,7 +239,29 @@ _OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
 _CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
 _FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
 
-#: Pairs the law keeps apart. The senior and car-loan deductions phase out
+#: Deductions and credits that come after adjusted gross income on a tax return, so a
+#: surtax on adjusted gross income does not change with them. The two credits also end
+#: far below its threshold.
+_AFTER_ADJUSTED_GROSS_INCOME: tuple[str, ...] = (
+    "salt-cap-repeal",
+    "salt-cap-40k-permanent",
+    "salt-deduction-eliminate",
+    "mortgage-deduction-eliminate",
+    "charitable-deduction-cap",
+    "tips-deduction-permanent",
+    "overtime-deduction-permanent",
+    "senior-deduction-permanent",
+    "car-loan-interest-deduction-permanent",
+    "ctc-expansion-2021",
+    "american-family-act-child-credit",
+    "eitc-childless-expansion",
+)
+
+#: Bills that add a tax on adjusted gross income above $1 million.
+_SURTAX_BILLS: tuple[str, ...] = ("millionaires-surtax-act", "working-americans-surtax")
+
+#: Pairs the law keeps apart. The limit on the income tax in S. 4083 ends at $161,000 of
+#: income, far below the top rate and the surtaxes. The senior and car-loan deductions phase out
 #: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
 #: top-rate option starts at $400,000 of taxable income. The credit for workers
 #: without children depends on earnings and adjusted gross income (IRC 32), which
@@ -233,6 +275,14 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
         frozenset({"eitc-childless-expansion", "salt-cap-repeal"}),
         frozenset({"eitc-childless-expansion", "charitable-deduction-cap"}),
         frozenset({"eitc-childless-expansion", "ctc-expansion-2021"}),
+        frozenset({"eitc-childless-expansion", "american-family-act-child-credit"}),
+        *(
+            frozenset({surtax, other})
+            for surtax in _SURTAX_BILLS
+            for other in (*_AFTER_ADJUSTED_GROSS_INCOME, "working-americans-tax-cut")
+        ),
+        frozenset({"working-americans-tax-cut", "top-rate-39-6"}),
+        frozenset({"working-americans-tax-cut", "eitc-childless-expansion"}),
     }
 )
 
@@ -696,6 +746,8 @@ _CHANNEL_LABELS: dict[str, str] = {
     "international": "international tax",
     "estate": "the estate tax",
     "capital_gains": "capital gains",
+    "income_surtax": "an added tax on high incomes",
+    "tax_limit": "the income tax of people under a set income",
     "payroll": "payroll taxes",
     "tariff": "tariffs",
     "health_credit": "ACA premium credits",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SocialSecurityMenu } from "@/components/SocialSecurity";
 import { HowToRead } from "@/components/HowToRead";
 import { socialSecurity } from "@/lib/data";
+import { uncapitalized } from "@/lib/format";
 import { READING_AIDS } from "@/lib/readingAids";
 import { pageMeta } from "@/lib/meta";
 
@@ -27,10 +28,10 @@ export default function SocialSecurity() {
           Pick reform options and see how far they go toward keeping Social Security solvent for the next 75 years.
         </p>
         <p className="note">
-          Each option&apos;s effect is the published estimate from SSA&apos;s Office of the Chief Actuary on the 2026
-          Trustees Report baseline. I transcribe those estimates and use the calculator only to run the trust fund
-          ledger. As in CRFB&apos;s Reformer, I add options without interactions. A plan&apos;s total is a rough guide,
-          not a formal score.
+          Each option&apos;s effect is the estimate that Social Security&apos;s Office of the Chief Actuary (OCACT)
+          published on the 2026 Trustees Report baseline. The calculator only runs the trust fund ledger. Like
+          CRFB&apos;s Reformer, it adds options up without interactions, so a plan&apos;s total is a rough guide and not a
+          formal score.
         </p>
       </header>
 
@@ -40,18 +41,18 @@ export default function SocialSecurity() {
       <SocialSecurityMenu data={{ ...data, checks: [] }} />
 
       <p className="note">
-        This page models the combined OASDI funds (retirement plus disability), which the Trustees project to run out
-        in {t.oasdi_depletion_year} with {t.oasdi_payable_pct}% of scheduled benefits payable. The retirement fund alone
-        (OASI) runs out sooner, in {t.oasi_depletion}, with {t.oasi_payable_pct}% payable (a {100 - t.oasi_payable_pct}% cut).
-        CRFB uses the OASI date as its headline, so the two tools&apos; current-law dates differ by definition.
+        This page treats the retirement and disability funds as one (OASDI). The Trustees project that the combined
+        funds run out in {t.oasdi_depletion_year}, with {t.oasdi_payable_pct}% of scheduled benefits payable. The
+        retirement fund alone (OASI) runs out sooner, in {t.oasi_depletion}, with {t.oasi_payable_pct}% payable
+        (a {100 - t.oasi_payable_pct}% cut). CRFB&apos;s headline uses the OASI date, so the two tools&apos; current-law
+        dates differ by definition.
       </p>
 
       <section>
         <h2>How this compares with CRFB</h2>
         <p className="note">
           CRFB&apos;s <a href={CRFB_REFORMER_URL}>Social Security Reformer</a> does not publish its option figures as a
-          table, so I compare against the numbers CRFB states in its posts. I report the gaps as they are and have not
-          tuned them away.
+          table, so I compare this page with the numbers in CRFB&apos;s posts. I have tuned nothing to close the gaps.
           CRFB&apos;s figures rest on the 2025 Trustees Report, whose 75-year deficit was smaller, so the same option
           closes a larger share there.
         </p>
@@ -88,7 +89,7 @@ export default function SocialSecurity() {
           <ul className="marked">
             {data.crfb.map((r, i) => (
               <li key={i}>
-                <b>{r.crfb_item}, {r.measure.toLowerCase()}:</b> {r.note} ({r.our_basis})
+                <b>{r.crfb_item}, {uncapitalized(r.measure)}:</b> {r.note} ({r.our_basis})
               </li>
             ))}
           </ul>
@@ -107,17 +108,17 @@ export default function SocialSecurity() {
             <a href={OCACT_INDEX_URL}>OCACT&apos;s provision tables</a>.
           </li>
           <li>
-            Ledger: reserves grow at the Trustees&apos; interest factor plus each year&apos;s income minus cost. The
-            funds run out in the first year reserves end negative.
+            Ledger: each year, reserves grow by the Trustees&apos; interest factor and by income minus cost. The funds
+            run out in the first year that ends with negative reserves.
           </li>
           <li>
-            Checks: current law comes out at 2034 and 83% payable (Trustees: 2034, 83%), and the 75-year balance at
-            −4.44% (Trustees: −4.42%). Each option&apos;s change in the balance matches OCACT&apos;s own figure to 0.01
-            points, and its depletion year matches in 32 of 33 cases (one is a year early).
+            Checks: on current law the ledger gives 2034 with 83% payable (Trustees: 2034, 83%) and a 75-year balance
+            of −4.44% (Trustees: −4.42%). Each option&apos;s change in the balance matches OCACT&apos;s own figure to
+            0.01 points, and its depletion year matches in 32 of 33 cases (one is a year early).
           </li>
           <li>
             Not modeled: interactions between options, effects on the rest of the budget, who gains and loses, and
-            Medicare&apos;s trust fund. For the ten-year budget cost of payroll tax changes, see the payroll proposals on{" "}
+            Medicare&apos;s trust fund. For what payroll tax changes do to the ten-year deficit, see the payroll proposals on{" "}
             <a href="/explore">Explore</a>.
           </li>
         </ul>

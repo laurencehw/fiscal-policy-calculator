@@ -83,6 +83,19 @@ def series(vintage: str, variable: str) -> dict[int, float]:
     return dict(_table().get((str(vintage), str(variable)), {}))
 
 
+def income_per_return_growth(vintage: str, from_year: int, to_year: int) -> float:
+    """Growth of adjusted gross income per return between two years of one edition.
+
+    A threshold in dollars is compared with what one return reports, so this is what
+    carries it from one year's incomes to another's. 1.0 when the edition does not
+    cover both years.
+    """
+    income, returns = series(vintage, "rev_iit_agi"), series(vintage, "rev_iit_returns_total")
+    if not all(year in income and returns.get(year) for year in (from_year, to_year)):
+        return 1.0
+    return (income[to_year] / returns[to_year]) / (income[from_year] / returns[from_year])
+
+
 def match_grade(vintage: str) -> str | None:
     """``exact`` or ``nearest_vintage`` for a transcribed vintage, else ``None``."""
     entry = provenance().get(str(vintage))

@@ -559,8 +559,8 @@ def test_the_state_tab_prices_the_conventional_path():
 def test_captions_under_the_headline_quote_the_conventional_score_on_a_dynamic_run():
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
     from fiscal_model.ui.tabs.results_summary import (
-        agi_income_column_caption,
         salt_current_law_caption,
+        surtax_caption,
     )
 
     salt_policy = create_policy_from_preset(PRESET_POLICIES[SALT_PRESET])
@@ -570,7 +570,7 @@ def test_captions_under_the_headline_quote_the_conventional_score_on_a_dynamic_r
     )
     cases = (
         (salt_current_law_caption, salt_policy, salt_scorer),
-        (agi_income_column_caption, warren, _scorer_for(warren, use_real)),
+        (surtax_caption, warren, _scorer_for(warren, use_real)),
     )
     for caption, policy, scorer in cases:
         static = scorer.score_policy(policy, dynamic=False)

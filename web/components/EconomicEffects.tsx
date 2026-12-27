@@ -16,7 +16,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
     <>
       <div className="cycle four">
         <div className="stage">
-          <span className="q">GDP, summed over the window</span>
+          <span className="q">GDP, summed over the ten years</span>
           <span className="v">{signed(econ.gdp_percent_years, 2)}</span>
           <span className="q">percent-years</span>
         </div>

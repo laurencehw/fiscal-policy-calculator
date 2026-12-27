@@ -225,9 +225,12 @@ exercises:
          in the policy list, with no "calculator" figure beside it, and say
          what you would need to know about the source, budget window or
          distributional effects before quoting them.
-      4. Address the gap: none of the five packages reaches its target in
-         full. Argue either that the residual gap is acceptable, or that your
-         target was wrong.
+      4. Address the gap: at list prices the egalitarian package passes its
+         target and the other four fall short of theirs. If yours falls short,
+         argue either that the residual gap is acceptable, or that your target
+         was wrong. If you chose the egalitarian package, lead with the
+         calculator's total instead, say how far short that leaves you, and
+         name the pick that makes most of the difference.
       5. Name one overlapping pair that "Your package" flags under "These act
          on the same tax or program and have no joint model, so their sum is
          not a joint score:" (or tick a conflicting alternative in the
@@ -263,6 +266,14 @@ exercises:
           constraint". A 3%-of-GDP target is a claim that debt should grow no
           faster than the economy; a 4.5% target is a claim that something else
           matters more. Both are arguable; neither is arithmetic.
+      - level: 3
+        text: >
+          For the egalitarian package, open the page "Millionaires Surtax Act
+          (10 Points)". The published figure there is about twice the
+          calculator's, and the page says why. With the calculator's score of
+          that one policy in place of the published one, the package falls short
+          of its target. The calculator's total also leaves out the two picks it
+          does not score.
     validation:
       method: none
     expected_insight: >

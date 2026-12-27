@@ -183,7 +183,7 @@ test("a total with a live tariff in it names the tariffs in force beside the bas
   assert.match(exported(mixed).csv, new RegExp(`Baseline: ${against}\\. Law`));
   assert.ok(brief(mixed).includes(`measured against the ${against}: `));
   // Both scores start from today's law, so the total rests on one baseline.
-  assert.match(estimateNotes(mixed)[0], /on one window and one baseline/);
+  assert.match(estimateNotes(mixed)[0], /for the same years and baseline/);
   assert.equal(onPackageBaseline(tag, mixed).baseline, "CBO Feb 2026 baseline, with the tariffs in force in December 2026");
 
   // An archived tariff leaves the total, and takes its starting point with it.
@@ -205,7 +205,7 @@ test("a package cited before 27 December 2026 is never said to rest on one basel
   assert.equal(mixed.baseline, against);
   assert.match(exported(mixed).csv, new RegExp(`Baseline: ${against}\\. Law`));
   assert.ok(brief(mixed).includes(`measured against the ${against}: -$3,288.5B`));
-  assert.match(estimateNotes(mixed)[0], /^My own conventional scores on one window, added/);
+  assert.match(estimateNotes(mixed)[0], /^My own conventional scores for the same years, added/);
   assert.equal(onPackageBaseline(tag, mixed).baseline, "CBO Feb 2026 baseline, and the tariffs in place in 2024");
 
   const tariffs = est(["tariff-auto-25pct", "tariff-china-60pct"], null, cited);
@@ -216,7 +216,7 @@ test("a package cited before 27 December 2026 is never said to rest on one basel
   const none = est(["corporate-28pct", "top-rate-39-6"]);
   assert.equal(none.scoredAgainst, null);
   assert.equal(none.baseline, "CBO February 2026 baseline");
-  assert.match(estimateNotes(none)[0], /on one window and one baseline/);
+  assert.match(estimateNotes(none)[0], /for the same years and baseline/);
   assert.equal(onPackageBaseline(tag, none), tag);
 
   assert.equal(est(["corporate-28pct", "tariff-reciprocal"], "list", cited).baseline, "each source's own baseline");
@@ -257,7 +257,9 @@ test("when the calculator covers part of a package, the opposite direction is pu
 });
 
 test("the note says how the scores are added, and speaks of an exception only when there is one", () => {
-  assert.match(estimateNotes(est(["tariffs-end-metals"]))[0], / one baseline, added as standalone estimates\.$/);
+  assert.match(estimateNotes(est(["tariffs-end-metals", "corporate-28pct"]))[0], / and baseline, added up as if each policy stood alone\.$/);
+  assert.equal(estimateNotes(est(["tariffs-end-metals"]))[0], "My own conventional score of one policy.");
+  assert.equal(estimateNotes(est(["tariffs-end-metals"], "list"))[0], "The list price of one policy, for its own source's years.");
   const overlapping = estimateNotes(est(["top-rate-39-6", "salt-cap-repeal"]))[0];
-  assert.match(overlapping, /, with the measured overlap applied, added as standalone estimates otherwise\.$/);
+  assert.match(overlapping, /, added up and adjusted for the overlap I measured\. Otherwise each policy counts as if it stood alone\.$/);
 });

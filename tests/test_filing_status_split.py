@@ -333,6 +333,14 @@ EXPECTED_SHAPE_THRESHOLDS = {
         "head_of_household": 100_000.0,
         "single": 100_000.0,
     },
+    # H.R. 5376 as passed by the House in 2021, section 138206: half for a married
+    # person who files alone. The second step is in further_surtax_steps.
+    "jct2021_bbba_high_income_surcharge": {
+        "joint": 10_000_000.0,
+        "separate": 5_000_000.0,
+        "head_of_household": 10_000_000.0,
+        "single": 10_000_000.0,
+    },
     # FY2025 Green Book, report p. 78 - all four printed in the proposal.
     "biden_high_income_tax": {
         "joint": 450_000.0,

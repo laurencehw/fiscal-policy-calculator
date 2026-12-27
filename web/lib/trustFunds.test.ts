@@ -296,11 +296,11 @@ test("buildTrustFundsSplitModel checks identities, sentences, basis notes, and n
 
   // Projected year badge and context note.
   assert.equal(fy26Baseline.heading, "Trust funds and federal funds, FY2026");
-  assert.equal(fy26Baseline.headingBadge, "Actual, Treasury MTS");
+  assert.equal(fy26Baseline.headingBadge, "Actual, from Treasury");
   assert.equal(fy26Baseline.showTreasuryBasisNote, false);
   assert.equal(
     fy26Baseline.projectionContextNote,
-    "This split uses Treasury actuals; the chart above is showing the February 2026 projection.",
+    "This split uses Treasury's actual figures, while the chart above shows the February 2026 projection.",
   );
 
   // FY2026 sentences (trust surplus + OASI deficit).
@@ -459,7 +459,7 @@ test("committed budget-anatomy.json trust_funds satisfy identities, coverage gat
       );
       assert.equal(model.showTreasuryBasisNote, maxDiff > TREASURY_BASIS_DIFF_THRESHOLD);
     } else {
-      assert.equal(model.headingBadge, "Actual, Treasury MTS");
+      assert.equal(model.headingBadge, "Actual, from Treasury");
     }
 
     assert.doesNotMatch(model.summarySentence, /[\u2013\u2014]/);

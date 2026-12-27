@@ -403,15 +403,15 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
 
   assert.equal(
     estimatesSummary([{ estimator: "cbo" }]),
-    "1 published figure from 1 organization, shown as published. Nothing is rescaled to this calculator's window.",
+    "1 published figure from 1 organization, shown as published. Nothing is rescaled to this calculator's years.",
   );
   assert.equal(
     estimatesSummary([{ estimator: "jct" }, { estimator: "jct" }]),
-    "2 published figures from 1 organization, shown as published. Nothing is rescaled to this calculator's window.",
+    "2 published figures from 1 organization, shown as published. Nothing is rescaled to this calculator's years.",
   );
   assert.equal(
     estimatesSummary([{ estimator: "cbo" }, { estimator: "pwbm" }, { estimator: "cbo" }]),
-    "3 published figures from 2 organizations, shown as published. Nothing is rescaled to this calculator's window.",
+    "3 published figures from 2 organizations, shown as published. Nothing is rescaled to this calculator's years.",
   );
 
   assert.equal(recordLabel({ estimator_label: "JCT", variant_label: null }), "JCT");

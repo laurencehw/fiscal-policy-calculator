@@ -1,0 +1,12 @@
+# What other organizations published for each part of a bill that has one page here.
+# Each amount was read on the page in url on the day in read_on, in billions of dollars
+# from first_year to last_year. Plus raises the deficit. No calculation uses them.
+preset_id,part,source,published,first_year,last_year,billions,url,read_on
+keep-your-pay-act,standard_deduction,Tax Foundation,2026-03-16,2026,2035,5875.4,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
+keep-your-pay-act,child_credit,Tax Foundation,2026-03-16,2026,2035,1795.4,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
+keep-your-pay-act,childless_credit,Tax Foundation,2026-03-16,2026,2035,111.9,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
+keep-your-pay-act,higher_rates,Tax Foundation,2026-03-16,2026,2035,-1070.2,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
+keep-your-pay-act,standard_deduction,Penn Wharton Budget Model,2026-03-11,2026,2035,5105.4,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
+keep-your-pay-act,child_credit,Penn Wharton Budget Model,2026-03-11,2026,2035,1261.6,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
+keep-your-pay-act,childless_credit,Penn Wharton Budget Model,2026-03-11,2026,2035,63.8,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
+keep-your-pay-act,higher_rates,Penn Wharton Budget Model,2026-03-11,2026,2035,-1445.8,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27

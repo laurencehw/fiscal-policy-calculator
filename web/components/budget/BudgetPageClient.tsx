@@ -464,9 +464,9 @@ export function BudgetPageClient({
             ))}
           </select>
           <p className="note budget-picker-note">
-            Or open <Link href="/build">Build</Link> and use &ldquo;See it in the budget&rdquo; to draw a whole package. Related
-            tools: <Link href="/social-security">Social Security options</Link>, <Link href="/tailor">your own tax rate
-            change</Link>, <Link href="/explore">every proposal</Link>.
+            To draw a whole package, open <Link href="/build">Build</Link> and choose &ldquo;See it in the budget.&rdquo;
+            Related tools: <Link href="/social-security">Social Security options</Link>,{" "}
+            <Link href="/tailor">your own tax rate change</Link>, <Link href="/explore">every proposal</Link>.
           </p>
         </div>
 
@@ -488,8 +488,8 @@ export function BudgetPageClient({
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">
               {activePresets.length === 1
-                ? `The overlay for ${activePresets[0].name} is drawn on the ${projectionLabel}.`
-                : `The overlay for these ${activePresets.length} proposals is drawn on the ${projectionLabel}.`}
+                ? `${activePresets[0].name} can be drawn only on the ${projectionLabel}.`
+                : `These ${activePresets.length} proposals can be drawn only on the ${projectionLabel}.`}
             </p>
             <div className="budget-overlay-actions">
               <button type="button" className="linkish" onClick={() => selectBasis("baseline")}>
@@ -507,7 +507,7 @@ export function BudgetPageClient({
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">{overlay.message}</p>
             {overlapNote ? <p className="note warn budget-overlay-overlap">{overlapNote}</p> : null}
-            {overlay.status === "active" && overlay.packageNote ? (
+            {overlay.status === "active" && overlay.packageNote && !overlapNote ? (
               <p className="note budget-overlay-packagenote">{overlay.packageNote}</p>
             ) : null}
             {overlay.items.length === 1 ? (
@@ -548,7 +548,7 @@ export function BudgetPageClient({
                             : {item.outsideWindowNote}.
                           </span>
                         ) : (
-                          ":"
+                          "."
                         )}{" "}
                         <span>{item.evidenceSentence}</span>
                         {hasBand ? (
@@ -578,12 +578,12 @@ export function BudgetPageClient({
         {activeBasis === "actual" && activeActual ? (
           <div className="budget-notes">
             <p className="note">
-              Shares are percentages of net outlays. Monthly Treasury Statement outlays are reported net of offsetting
-              receipts, so no offsetting receipts node or mandatory and discretionary group brackets appear on this
-              basis.
+              Shares are percentages of net outlays. The Monthly Treasury Statement (MTS) reports outlays after subtracting
+              offsetting receipts, so this view shows no such receipts and does not group outlays into mandatory and
+              discretionary.
             </p>
             <p className="note">
-              Percent-of-GDP figures divide Treasury actual flows by CBO&apos;s projected nominal GDP for FY
+              Figures in percent of GDP divide Treasury&apos;s actual amounts by the nominal GDP that CBO projected for FY
               {model.year} ({data.source.vintage_label}).
             </p>
             <p className="note">
@@ -595,18 +595,18 @@ export function BudgetPageClient({
           <div className="budget-notes">
             <p className="note">
               {model.isSurplus
-                ? "Shares are percentages of the right-hand total (gross outlays plus the surplus, before subtracting offsetting receipts on the left)."
-                : "Shares are percentages of the right-hand total (gross outlays before subtracting offsetting receipts, which appear on the left)."}
+                ? "Shares are percentages of the total on the right, which is gross outlays plus the surplus. Offsetting receipts are not subtracted from it and appear on the left."
+                : "Shares are percentages of the total on the right, which is gross outlays. Offsetting receipts are not subtracted from it and appear on the left."}
             </p>
             <p className="note">
-              Offsetting receipts are mostly Medicare premiums; CBO nets them against mandatory spending. Other mandatory
-              includes health programs other than Medicare and Medicaid.
+              Offsetting receipts are mostly Medicare premiums, which CBO subtracts from mandatory spending. Other
+              mandatory includes health programs other than Medicare and Medicaid.
               {model.hasRepaymentInflow
-                ? ` In FY${model.year}, net repayments exceeded other mandatory outlays, so that line appears on the left as an inflow.`
+                ? ` In FY${model.year}, repayments to the government exceeded other mandatory outlays, so that line appears on the left as money coming in.`
                 : ""}
             </p>
             <p className="note">
-              Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+              Source: {data.source.publisher} ({data.source.vintage_label}).
             </p>
           </div>
         )}
@@ -626,10 +626,9 @@ export function BudgetPageClient({
         </div>
 
         <p className="sentence">
-          This chart bridges federal debt held by the public from the end of FY{waterfallModel.startStockYear} to the end
-          of FY{waterfallModel.windowEndYear} across the ten-year scoring window ({waterfallModel.windowLabel}). The
-          solid columns at each end are stocks of debt on a single date, and the floating steps between them are ten years
-          of cumulative flows.
+          This chart follows federal debt held by the public from the end of FY{waterfallModel.startStockYear} to the end
+          of FY{waterfallModel.windowEndYear}, the ten years that the scores on this site cover. The solid columns show
+          the debt on a single date, and the steps between them show what the ten years add or take away.
         </p>
 
         {waterfallModel.overlay.status !== "none" ? (
@@ -666,8 +665,8 @@ export function BudgetPageClient({
         <div className="budget-notes">
           <p className="note">
             {waterfallUnit === "pct_gdp"
-              ? `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual ratios to that year's GDP across ${waterfallModel.windowLabel}, and growth in GDP is the annual dilution term from rising nominal GDP.`
-              : `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual flows across ${waterfallModel.windowLabel}: primary deficits (deficits minus net interest), net interest, and other means of financing.`}
+              ? `Each step adds up ten yearly amounts (${waterfallModel.windowLabel}), each as a percent of that year's GDP. Growth in GDP has a step of its own, because a larger nominal GDP makes the same debt a smaller share.`
+              : `Each step adds up ten yearly amounts (${waterfallModel.windowLabel}): primary deficits (deficits minus net interest), net interest, and other means of financing.`}
           </p>
           <p className="note">
             Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
@@ -684,7 +683,7 @@ export function BudgetPageClient({
           <div className="head">
             <div className="budget-title">
               <h2 id="budget-holders-heading">Who holds the debt</h2>
-              <span className="budget-status">Dated stocks</span>
+              <span className="budget-status">Amounts outstanding</span>
             </div>
           </div>
 
@@ -706,9 +705,8 @@ export function BudgetPageClient({
         </div>
 
         <p className="sentence">
-          Federal revenue and spending have moved differently from FY{data.first_year} through FY{data.last_year}. Each
-          panel stacks annual flows from the bottom up, with a dashed vertical line where the {data.source.vintage_label}{" "}
-          projection begins in FY{data.first_projected_year}.
+          These panels stack each year&apos;s federal revenue and outlays from FY{data.first_year} to FY{data.last_year}.
+          The dashed line marks FY{data.first_projected_year}, where CBO&apos;s {projectionLabel} begins.
         </p>
 
         <CompositionRibbons model={ribbonsModel} />
@@ -716,11 +714,11 @@ export function BudgetPageClient({
         <div className="budget-notes">
           <p className="note">
             {ribbonsUnit === "pct_gdp"
-              ? "Both panels share one percent-of-GDP scale so total revenue and total outlays can be compared by eye."
-              : "In nominal dollars, each panel uses its own vertical scale so the revenue bands remain readable alongside larger outlays."}
+              ? "Both panels use the same scale, so total revenue and total outlays can be compared by eye."
+              : "In nominal dollars, each panel has its own scale, so that the revenue bands stay readable beside the larger outlays."}
           </p>
           <p className="note">
-            Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+            Source: {data.source.publisher} ({data.source.vintage_label}).
           </p>
         </div>
       </section>
@@ -739,11 +737,10 @@ export function BudgetPageClient({
           </div>
 
           <p className="sentence">
-            Federal policy also works through tax preferences in the income tax code, called tax
-            expenditures. These paired bars compare FY{taxExpendituresModel.outlaysYear} direct
-            outlays (Treasury MTS actuals, per year) with the plain sum of FY
-            {taxExpendituresModel.year} income tax expenditure estimates from Treasury&apos;s Office
-            of Tax Analysis, grouped by budget function on one dollar scale.
+            Federal policy also works through preferences in the income tax, called tax expenditures. For
+            each budget function, the bars set direct outlays in FY{taxExpendituresModel.outlaysYear}{" "}
+            (Treasury&apos;s actual figures) beside the plain sum of the tax expenditures that Treasury&apos;s
+            Office of Tax Analysis estimates for FY{taxExpendituresModel.year}, all on one dollar scale.
           </p>
 
           <TaxExpendituresChart model={taxExpendituresModel} />

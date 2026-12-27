@@ -102,7 +102,7 @@ export function Generations() {
         </p>
       </form>
       <div aria-live="polite">
-        {state.status === "running" ? <p className="note">Running on the engine. The first run after a quiet spell takes up to ten seconds.</p> : null}
+        {state.status === "running" ? <p className="note">Running the model. The first run after a quiet spell can take up to ten seconds.</p> : null}
         {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
         {state.status === "done" ? <Result r={state.result} /> : null}
       </div>
@@ -128,7 +128,7 @@ function Result({ r }: { r: OlgResult }) {
       <section className="chart">
         <div className="head">
           <h2>Long run</h2>
-          <span className="tag">new steady state against the baseline</span>
+          <span className="tag">change from the baseline</span>
         </div>
         <div className={tax ? "cycle" : "cycle four"}>
           <div className="stage">

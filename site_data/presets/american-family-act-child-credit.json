@@ -1,0 +1,444 @@
+{
+  "id": "american-family-act-child-credit",
+  "conventional": {
+    "policy_name": "American Family Act (Monthly Child Credit)",
+    "policy_description": "A child credit paid every month in place of today's child tax credit. The bill sets \\$300 a month for each child aged 6 to 17, \\$360 for a child under 6 and \\$2,400 for the month of birth, and raises them with prices. In 2026 that makes \\$310, \\$372 and \\$2,480. All of it would be paid out, whatever the parents earn. It would shrink to \\$2,000 a year for each child for couples with incomes above \\$170,000 and single parents above \\$127,500, and then to nothing for incomes above \\$400,000 and \\$300,000. Today's credit is \\$2,200 a child in 2026, and families that owe little tax get only part of it.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 1474.7884,
+    "static_revenue_effect": -1474.7884,
+    "behavioral_offset": 0.0,
+    "final_static_effect": -1474.7884,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -142.4228558,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 142.4228558,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -142.0371559,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 142.0371559,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -147.8465651,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 147.8465651,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -140.872477,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 140.872477,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -146.6520911,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 146.6520911,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -148.2774039,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 148.2774039,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -153.860459,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 153.860459,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -147.3864261,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 147.3864261,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -152.67122,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 152.67122,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -152.7617464,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 152.7617464,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Credits",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a refundable credit",
+      "own_row_policy_id": "tpc2026_american_family_act",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 8.961093477,
+      "own_row_official_billions": 1353.5,
+      "own_row_caption": "Unfitted reconstruction, 9.0% from $1.35T (Tax Policy Center) — no constant is fitted to this figure.",
+      "own_row_model_billions": 1474.7884,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "I work the credit out for each family in the Census Bureau's survey, on 2023 incomes grown with CBO's projection of wages, and with as many children as CBO projects for each year. The survey has too little of today's credit: $1,261B over the ten years, where CBO projects $1,345B. With CBO's amount the cost would be $85B lower, and 3% above the Tax Policy Center's.",
+        "One reason is that the survey has wages but no self-employment, farm, rental or pension income, so some families look too poor to get all of today's credit.",
+        "Some families would get less than today. The bill leaves $2,000 a child to couples and parents with high incomes, and today's credit is $2,200 and rises with prices. In 2026 about 2.9 million families would get less, by $279 on average.",
+        "The table of who pays ranks families by the income that counts for tax. The Tax Policy Center counts more kinds of income, allows for the size of the family, and puts the same number of people in each fifth. With Social Security counted and the same two rules, my figures give the lowest fifth 32% and the top fifth 4% of the money. The center has 33% and 1%.",
+        "The score assumes that nobody works more or less because of the credit, and that every family that qualifies claims it.",
+        "The survey does not cover Puerto Rico, where families would qualify. It also does not say who has a Social Security number. Today's credit needs one for the child and for a parent, and the new one would not. Both make my figure too low.",
+        "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets for each year. A new version in the next Congress would start later."
+      ],
+      "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "American Family Act (Monthly Child Credit)",
+    "policy_description": "A child credit paid every month in place of today's child tax credit. The bill sets \\$300 a month for each child aged 6 to 17, \\$360 for a child under 6 and \\$2,400 for the month of birth, and raises them with prices. In 2026 that makes \\$310, \\$372 and \\$2,480. All of it would be paid out, whatever the parents earn. It would shrink to \\$2,000 a year for each child for couples with incomes above \\$170,000 and single parents above \\$127,500, and then to nothing for incomes above \\$400,000 and \\$300,000. Today's credit is \\$2,200 a child in 2026, and families that owe little tax get only part of it.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 1474.7884,
+    "static_revenue_effect": -1474.7884,
+    "behavioral_offset": 0.0,
+    "final_static_effect": -1474.7884,
+    "gdp_effect": 1.801607583,
+    "employment_effect": 115.3028853,
+    "revenue_feedback": 126.1125308,
+    "debt_service": 320.3379075,
+    "dynamic_adjusted_impact": 1669.013777,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -142.4228558,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 24.39153769,
+        "final_effect": 142.4228558,
+        "debt_service": 5.696914233,
+        "dynamic_effect": 123.7282324
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -142.0371559,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 27.09933741,
+        "final_effect": 142.0371559,
+        "debt_service": 11.37840047,
+        "dynamic_effect": 126.3162189
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -147.8465651,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 23.12743782,
+        "final_effect": 147.8465651,
+        "debt_service": 17.29226307,
+        "dynamic_effect": 142.0113904
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -140.872477,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 17.20802186,
+        "final_effect": 140.872477,
+        "debt_service": 22.92716215,
+        "dynamic_effect": 146.5916172
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -146.6520911,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 12.27356555,
+        "final_effect": 146.6520911,
+        "debt_service": 28.79324579,
+        "dynamic_effect": 163.1717713
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -148.2774039,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 8.452907171,
+        "final_effect": 148.2774039,
+        "debt_service": 34.72434195,
+        "dynamic_effect": 174.5488386
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -153.860459,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 5.730850992,
+        "final_effect": 153.860459,
+        "debt_service": 40.87876031,
+        "dynamic_effect": 189.0083683
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -147.3864261,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 3.7634733,
+        "final_effect": 147.3864261,
+        "debt_service": 46.77421735,
+        "dynamic_effect": 190.3971702
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -152.67122,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 2.466254533,
+        "final_effect": 152.67122,
+        "debt_service": 52.88106615,
+        "dynamic_effect": 203.0860316
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -152.7617464,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 1.599144503,
+        "final_effect": 152.7617464,
+        "debt_service": 58.99153601,
+        "dynamic_effect": 210.1541379
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Credits",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a refundable credit",
+      "own_row_policy_id": "tpc2026_american_family_act",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 8.961093477,
+      "own_row_official_billions": 1353.5,
+      "own_row_caption": "Unfitted reconstruction, 9.0% from $1.35T (Tax Policy Center) — no constant is fitted to this figure.",
+      "own_row_model_billions": 1474.7884,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "I work the credit out for each family in the Census Bureau's survey, on 2023 incomes grown with CBO's projection of wages, and with as many children as CBO projects for each year. The survey has too little of today's credit: $1,261B over the ten years, where CBO projects $1,345B. With CBO's amount the cost would be $85B lower, and 3% above the Tax Policy Center's.",
+        "One reason is that the survey has wages but no self-employment, farm, rental or pension income, so some families look too poor to get all of today's credit.",
+        "Some families would get less than today. The bill leaves $2,000 a child to couples and parents with high incomes, and today's credit is $2,200 and rises with prices. In 2026 about 2.9 million families would get less, by $279 on average.",
+        "The table of who pays ranks families by the income that counts for tax. The Tax Policy Center counts more kinds of income, allows for the size of the family, and puts the same number of people in each fifth. With Social Security counted and the same two rules, my figures give the lowest fifth 32% and the top fifth 4% of the money. The center has 33% and 1%.",
+        "The score assumes that nobody works more or less because of the credit, and that every family that qualifies claims it.",
+        "The survey does not cover Puerto Rico, where families would qualify. It also does not say who has a Social Security number. Today's credit needs one for the child and for a parent, and the new one would not. Both make my figure too low.",
+        "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets for each year. A new version in the next Congress would start later."
+      ],
+      "caption": "No error range: none of the option checks is on a refundable credit. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -142.4228558,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 142.4228558,
+        "revenue_feedback": 24.39153769,
+        "debt_service": 5.696914233,
+        "dynamic_deficit": 123.7282324
+      },
+      {
+        "year": 2027,
+        "static_revenue": -142.0371559,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 142.0371559,
+        "revenue_feedback": 27.09933741,
+        "debt_service": 11.37840047,
+        "dynamic_deficit": 126.3162189
+      },
+      {
+        "year": 2028,
+        "static_revenue": -147.8465651,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 147.8465651,
+        "revenue_feedback": 23.12743782,
+        "debt_service": 17.29226307,
+        "dynamic_deficit": 142.0113904
+      },
+      {
+        "year": 2029,
+        "static_revenue": -140.872477,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 140.872477,
+        "revenue_feedback": 17.20802186,
+        "debt_service": 22.92716215,
+        "dynamic_deficit": 146.5916172
+      },
+      {
+        "year": 2030,
+        "static_revenue": -146.6520911,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 146.6520911,
+        "revenue_feedback": 12.27356555,
+        "debt_service": 28.79324579,
+        "dynamic_deficit": 163.1717713
+      },
+      {
+        "year": 2031,
+        "static_revenue": -148.2774039,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 148.2774039,
+        "revenue_feedback": 8.452907171,
+        "debt_service": 34.72434195,
+        "dynamic_deficit": 174.5488386
+      },
+      {
+        "year": 2032,
+        "static_revenue": -153.860459,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 153.860459,
+        "revenue_feedback": 5.730850992,
+        "debt_service": 40.87876031,
+        "dynamic_deficit": 189.0083683
+      },
+      {
+        "year": 2033,
+        "static_revenue": -147.3864261,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 147.3864261,
+        "revenue_feedback": 3.7634733,
+        "debt_service": 46.77421735,
+        "dynamic_deficit": 190.3971702
+      },
+      {
+        "year": 2034,
+        "static_revenue": -152.67122,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 152.67122,
+        "revenue_feedback": 2.466254533,
+        "debt_service": 52.88106615,
+        "dynamic_deficit": 203.0860316
+      },
+      {
+        "year": 2035,
+        "static_revenue": -152.7617464,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 152.7617464,
+        "revenue_feedback": 1.599144503,
+        "debt_service": 58.99153601,
+        "dynamic_deficit": 210.1541379
+      }
+    ],
+    "totals": {
+      "static_revenue": -1474.7884,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": 1474.7884,
+      "revenue_feedback": 126.1125308,
+      "debt_service": 320.3379075,
+      "dynamic_deficit": 1669.013777
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

@@ -157,6 +157,9 @@ def test_preset_factory_covers_flagged_presets():
         "is_pharma",
         "is_trade",
         "is_climate",
+        "is_income_surtax",
+        "is_income_tax_limit",
+        "is_keep_your_pay",
     ]
 
     for name, preset in PRESET_POLICIES.items():

@@ -63,7 +63,7 @@ export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCar
       name: FIGURE_TIERS.out_of_sample.name,
       headline: gapPct(oos.mean_abs_error),
       lines: [
-        `Average gap over ${oos.n} published options${designs ? ` (${designs} distinct reforms)` : ""}, never tuned to their answers.`,
+        `This covers ${oos.n} published options${designs ? ` (${designs} distinct reforms)` : ""}, and I never tuned a number to their answers.`,
         oos.tax_cuts === 0 ? "None of them is a tax cut." : `${oos.tax_cuts} of them are tax cuts.`,
         "I studied these misses to improve the model, so this is a practice set, not a blind test.",
       ],
@@ -74,8 +74,8 @@ export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCar
       name: FIGURE_TIERS.reconstruction.name,
       headline: gapPct(rec.mean_abs_error),
       lines: [
-        `Average gap over ${rec.n} real proposals, tariffs and enacted laws, never tuned to their answers.`,
-        `${realPolicyTaxCutSentence(ev)}More varied than the options, so the gaps are wider.`,
+        `This covers ${rec.n} real proposals, tariffs and enacted laws, and I never tuned a number to their answers.`,
+        `${realPolicyTaxCutSentence(ev)}The set is more varied than the options, so its gaps are wider.`,
         ...(recPublished ? [recPublished] : []),
       ],
       href: FIGURE_TIERS.reconstruction.href,
@@ -90,7 +90,7 @@ export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCar
       lines: [
         ...scored.map((r) => `${blindTestLabel(r.name)}: ${gapPct(r.abs_percent_error as number)}`),
         sealed.summary.mean_abs_error !== null
-          ? `Average of the ${scored.length}: ${gapPct(sealed.summary.mean_abs_error)}. Too few cases for an error rate, so read each one.`
+          ? `The average of the ${scored.length} is ${gapPct(sealed.summary.mean_abs_error)}. That is too few cases for an error rate, so read each one.`
           : "Not yet scored.",
       ],
       href: FIGURE_TIERS.sealed.href,
@@ -138,8 +138,8 @@ export function blindPublisherNote(sealed: SealedBattery | null): string | null 
   const windows = [...new Set(sealed.rows.map((r) => r.window).filter(Boolean))];
   if (sources.length !== 1) return null;
   const who = sources[0];
-  const window = windows.length === 1 ? ` (${yearsText(windows[0])})` : "";
-  return `All ${sealed.rows.length} blind tests come from ${who}, an independent group with its own model, baseline and window${window}. CBO and JCT are Congress's official scorekeepers. A gap here can come from my calculator or from a difference between the two models, and each row's note says which.`;
+  const terms = windows.length === 1 ? `its own model and baseline, for ${yearsText(windows[0])}` : "its own model, baseline and years";
+  return `All ${sealed.rows.length} blind tests come from ${who}, an independent group with ${terms}. CBO and JCT are Congress's official scorekeepers. A gap here can come from my calculator or from a difference between the two models, and each row's note says which.`;
 }
 
 /** The kinds a reader is shown, in order; a withdrawn target is counted apart. */
@@ -178,7 +178,7 @@ export function gapKindCounts(misses: MissExplanations | null): GapKindCounts {
 /** The aggregate line in the "How to read a gap" box. */
 export function gapKindSentence(counts: GapKindCounts): string {
   if (!counts.explained) return "";
-  return `Across the ${counts.explained} explained misses, ${counts.calculator_limit} involve a calculator limit, ${counts.scoring_rules} a difference in scoring rules, ${counts.economics} a disputed economic response and ${counts.data} different data (${counts.mixed} involve more than one).`;
+  return `Of the ${counts.explained} gaps with a note, ${counts.calculator_limit} involve a calculator limit, ${counts.scoring_rules} a difference in scoring rules, ${counts.economics} a disputed economic response and ${counts.data} different data (${counts.mixed} involve more than one).`;
 }
 
 /** The short history of how the checks shaped the tool, read from the export. */
@@ -189,11 +189,11 @@ export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead
   const items = [
     {
       lead: "Tuning first.",
-      body: `I built the early modules to reproduce existing figures, most of them from CBO and JCT, so how close those rows come tests nothing. ${fit.n} rows are marked that way today. ${stressTestSentence(ev)}`,
+      body: `I built the early modules to reproduce existing figures, most of them from CBO and JCT, so how close those rows come says nothing about accuracy. ${fit.n} rows are marked that way today.`,
     },
     {
       lead: "A practice set.",
-      body: `I then wrote down ${oos.n} standard options before scoring them and never tuned a number to their answers. When they missed, I studied why and fixed the model, writing the expected change down first. So the ${gapPct(oos.mean_abs_error)} is what the model does on cases it has learned from.`,
+      body: `I then wrote down ${oos.n} standard options before scoring them and never tuned a number to their answers. When they missed, I studied why and fixed the model, and I wrote down the change I expected before each fix. So the ${gapPct(oos.mean_abs_error)} is what the model does on cases it has learned from.`,
     },
     {
       lead: "Real-policy checks.",
@@ -203,7 +203,7 @@ export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead
   if (sealed && sealed.rows.length) {
     items.push({
       lead: "Blind tests.",
-      body: `On ${longDate(sealed.summary.lock_date)} I locked ${sealed.rows.length} published scores and promised not to fix the model against them. Their gaps stay visible on purpose.`,
+      body: `On ${longDate(sealed.summary.lock_date)} I locked ${sealed.rows.length} published scores and promised never to use them to fix the model. Their gaps stay visible on purpose.`,
     });
   }
   return items;
@@ -214,7 +214,7 @@ export function bothTrueSentence(ev: Evidence, sealed: SealedBattery | null): st
   const mean = sealed?.summary.mean_abs_error;
   if (!sealed || mean === null || mean === undefined) return null;
   const cut = sealed.summary.tax_cuts_entered > 0 ? ", and one of them is a tax cut" : "";
-  return `${gapPct(ev.out_of_sample.mean_abs_error)} and ${gapPct(mean)} answer different questions. The first is how close the model gets on familiar official options it has learned from. The second is the average of ${sealed.rows.length} new cases from a different publisher, with its own model and window${cut}. A handful of cases cannot give an error rate, which is why the card shows each result.`;
+  return `The ${gapPct(ev.out_of_sample.mean_abs_error)} and the ${gapPct(mean)} answer different questions. The first is how close the model comes on official options it has already learned from. The second is the average of ${sealed.rows.length} new cases from another publisher, with its own model and years${cut}.`;
 }
 
 export type SpreadRecord = {

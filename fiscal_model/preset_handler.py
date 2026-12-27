@@ -55,13 +55,20 @@ from fiscal_model.international import (
     create_biden_full_international,
     create_pillar_two_adoption,
 )
+from fiscal_model.keep_your_pay import create_keep_your_pay_act
+from fiscal_model.monthly_child_credit import create_american_family_act_credit
 from fiscal_model.pharma import (
     create_comprehensive_pharma_reform,
     create_expand_drug_negotiation,
     create_private_insulin_cap,
     create_reference_pricing,
 )
-from fiscal_model.policies import create_gains_at_death_tax
+from fiscal_model.policies import IncomeSurtaxPolicy, create_gains_at_death_tax
+from fiscal_model.surtax import (
+    create_millionaires_surtax_act,
+    create_working_americans_surtax,
+)
+from fiscal_model.tax_exemption import create_working_americans_tax_cut
 from fiscal_model.trade import (
     create_all_imports_2_points,
     create_auto_tariff_25,
@@ -111,6 +118,15 @@ def create_policy_from_preset(
     return _open_no_earlier_than(policy, start_year)
 
 
+def scored_on_cbo_projection(policy: Any) -> bool:
+    """Whether a policy built here needs CBO's own projection of incomes.
+
+    Most of these policies carry their own amounts. A surtax does not: the income it
+    taxes grows with CBO's projection, as on every page that only changes a rate.
+    """
+    return isinstance(policy, IncomeSurtaxPolicy)
+
+
 def _open_no_earlier_than(policy: Any, start_year: int | None) -> Any:
     """Move ``policy`` forward to ``start_year`` if it opens before it.
 
@@ -130,6 +146,13 @@ def _dispatch_preset(preset_data: dict) -> Any | None:
     """Route ``preset_data`` to the factory for its policy family."""
     if preset_data.get("is_tcja", False):
         return _create_tcja_policy(preset_data)
+
+    elif preset_data.get("is_income_surtax", False):
+        return _create_income_surtax(preset_data)
+    elif preset_data.get("is_income_tax_limit", False):
+        return create_working_americans_tax_cut()
+    elif preset_data.get("is_keep_your_pay", False):
+        return create_keep_your_pay_act()
 
     elif preset_data.get("is_corporate", False):
         return _create_corporate_policy(preset_data)
@@ -195,6 +218,15 @@ def _create_tcja_policy(preset_data: dict):
         return create_tcja_extension(extend_all=True)
 
 
+def _create_income_surtax(preset_data: dict) -> IncomeSurtaxPolicy:
+    """Create a surtax on all income, by the bill it comes from."""
+    factories = {
+        "millionaires_surtax_act": create_millionaires_surtax_act,
+        "working_americans": create_working_americans_surtax,
+    }
+    return factories[preset_data["surtax_type"]]()
+
+
 def _create_corporate_policy(preset_data: dict):
     """Create corporate tax policy based on type."""
     corporate_type = preset_data.get("corporate_type", "biden_28")
@@ -215,6 +247,8 @@ def _create_credit_policy(preset_data: dict):
         return create_ctc_permanent_extension()
     elif credit_type == "childless_2021":
         return create_restore_2021_childless_credit()
+    elif credit_type == "american_family_act":
+        return create_american_family_act_credit()
     else:
         return create_restore_2021_child_credit()
 

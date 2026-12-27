@@ -163,6 +163,7 @@ _CLASS_ROUTE: dict[str, str] = {
     "PayrollTaxPolicy": "payroll",
     "CapitalGainsPolicy": "capital_gains",
     "TaxExpenditurePolicy": "tax_expenditure",
+    "IncomeSurtaxPolicy": "agi_inclusive_surtax",
 }
 
 #: ``policy_type`` values on a :class:`SpendingPolicy` that the five CBO
@@ -195,7 +196,10 @@ NO_TIER1_CLASS: dict[str, str] = {
     "EstateTaxPolicy": "none of the option checks is on the estate tax",
     "ForeignIncomePolicy": "none of the option checks is on the tax on foreign income",
     "IRSEnforcementPolicy": "none of the option checks is on money for the IRS",
+    "IncomeTaxLimitPolicy": "none of the option checks is on a limit on the income tax",
     "InternationalTaxPolicy": "none of the option checks is on the tax on foreign income",
+    "KeepYourPayPolicy": "none of the option checks is on a larger standard deduction",
+    "MonthlyChildCreditPolicy": "none of the option checks is on a refundable credit",
     "PremiumTaxCreditPolicy": "none of the option checks is on the ACA premium credits",
     "TCJAExtensionPolicy": (
         "none of the option checks is on a bundle of rates, brackets, the standard "

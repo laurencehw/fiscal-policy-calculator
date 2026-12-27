@@ -22,7 +22,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
-from .policies import CapitalGainsPolicy, TaxPolicy
+from .keep_your_pay import KeepYourPayPolicy
+from .policies import CapitalGainsPolicy, IncomeSurtaxPolicy, TaxPolicy
+from .tax_exemption import IncomeTaxLimitPolicy
 
 #: The CBO edition whose current law still let the 2017 rates expire, and the
 #: first year they would have been gone.
@@ -138,14 +140,14 @@ def scored_by_family(policy: Any) -> bool:
     """Whether the score adds up families, so that its own results are the split."""
     from .credits import TaxCreditPolicy
 
+    if isinstance(policy, KeepYourPayPolicy):
+        return True
     return isinstance(policy, TaxCreditPolicy) and policy.scores_by_year()
 
 
 def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
     if scored_by_family(policy):
-        from .credits_current_law import schedules as schedules_in
-
-        today, proposal = schedules_in(policy, year)
+        today, proposal = policy.laws_in(year)
         if "ctc_amount" in today:
             credit = f"child credit, which is ${today['ctc_amount']:,.0f} a child"
         else:
@@ -199,6 +201,147 @@ def _rate_change_law(policy: TaxPolicy) -> MicrosimLaw | None:
     )
 
 
+def _surtax_law(policy: IncomeSurtaxPolicy, year: int) -> MicrosimLaw:
+    """A surtax with thresholds in the dollars of ``year``, on the household file's incomes."""
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+
+    growth = income_per_return_growth(current_edition(), FILE_YEAR, year)
+    steps = policy.steps_in_year(year, growth)
+    joint, other = (steps[0][0][status] for status in ("joint", "single"))
+    return MicrosimLaw(
+        reform={
+            "income_surtax_steps": tuple(
+                (points, floors["joint"], floors["single"]) for floors, points in steps
+            )
+        },
+        note=(
+            "The added rate also applies to capital gains and dividends above the threshold. "
+            f"The file holds incomes of {FILE_YEAR}, so I lower the thresholds of {year} by "
+            "the growth of income per return between the two years, to about "
+            f"${round(joint, -3):,.0f} for a couple and ${round(other, -3):,.0f} for anybody else."
+        ),
+    )
+
+
+def todays_law_on_file_incomes(year: int) -> dict[str, Any]:
+    """Today's rates, standard deduction and child credit of ``year``, in the file's dollars.
+
+    The household file holds incomes of 2023. Lowering every amount of the law by the
+    growth of income per return puts each family where it stands in ``year``.
+    """
+    from . import cbo_tax_parameters as cbo
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+
+    edition = current_edition()
+    growth = income_per_return_growth(edition, FILE_YEAR, year)
+    indices = range(1, cbo.BRACKET_COUNT + 1)
+
+    def amount(name: str) -> float:
+        return cbo.parameter(edition, name, year) / growth
+
+    def floors(status: str) -> list[float]:
+        return [cbo.bracket_floor(edition, i, status, year) / growth for i in indices]
+
+    return {
+        "ordinary_schedule": {
+            "single": floors("single"),
+            "married": floors("joint"),
+            "rates": [cbo.ordinary_rate(edition, i, year) for i in indices],
+        },
+        "std_deductions": (amount("tp_std_deduction_single"), amount("tp_std_deduction_mfj")),
+        "ctc_amount": amount("tp_ctc_per_child"),
+        "actc_max_per_child": amount("tp_ctc_max_refundable"),
+        "actc_earned_threshold": amount("tp_ctc_refund_threshold"),
+    }
+
+
+def _tax_limit_law(policy: IncomeTaxLimitPolicy, year: int) -> MicrosimLaw:
+    """A limit on the income tax, beside today's law of ``year``."""
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.engine import IncomeTaxLimit
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+    from .salt_itemizers import STATUSES
+
+    growth = income_per_return_growth(current_edition(), FILE_YEAR, year)
+    exemptions = dict(zip(STATUSES, policy.limit.exemptions(year) / growth, strict=True))
+    law = todays_law_on_file_incomes(year)
+    return MicrosimLaw(
+        baseline=law,
+        reform={
+            **law,
+            "income_tax_limit": IncomeTaxLimit(
+                rate=policy.limit.rate,
+                reach=policy.limit.reach,
+                joint=exemptions["joint"],
+                head_of_household=exemptions["head_of_household"],
+                other=exemptions["single"],
+            ),
+        },
+        note=_file_incomes_note(year),
+    )
+
+
+def _file_incomes_note(year: int) -> str:
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+
+    return (
+        f"The file holds incomes of {FILE_YEAR}, so I lower the amounts of today's law and "
+        f"of the bill in {year} by the growth of income per return between the two years."
+    )
+
+
+def _keep_your_pay_law(year: int) -> MicrosimLaw:
+    """The Keep Your Pay Act beside today's law of ``year``, both in the file's dollars."""
+    from . import keep_your_pay as bill
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+    from .salt_itemizers import STATUSES
+
+    edition = current_edition()
+    growth = income_per_return_growth(edition, FILE_YEAR, year)
+    law = todays_law_on_file_incomes(year)
+    childless_today, childless = (
+        {name: value / growth if value > 100 else value for name, value in side.items()}
+        for side in bill.childless_credit().laws_in(year)
+    )
+    larger = dict(
+        zip(STATUSES, bill.DEDUCTION_AND_RATES.deductions(year, edition) / growth, strict=True)
+    )
+    monthly = bill.CHILD_CREDIT.terms.in_year(year)
+    in_file_dollars = {
+        name: getattr(monthly, name) / growth
+        for name in (
+            "amount",
+            "kept",
+            "first_married",
+            "first_unmarried",
+            "second_married",
+            "second_unmarried",
+        )
+    }
+    return MicrosimLaw(
+        baseline={**law, **childless_today},
+        reform={
+            **law,
+            **childless,
+            "ordinary_schedule": {
+                **law["ordinary_schedule"],
+                "rates": list(bill.DEDUCTION_AND_RATES.rates or ()),
+            },
+            "std_deductions": (float(larger["single"]), float(larger["joint"])),
+            "ctc_fully_refundable": True,
+            "monthly_child_credit": monthly._replace(**in_file_dollars),
+        },
+        note=_file_incomes_note(year),
+    )
+
+
 def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
     """The two laws to run for ``policy`` in ``year``, or ``None`` if it has no mapping.
 
@@ -220,6 +363,12 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
                 ),
             }
         )
+    if isinstance(policy, IncomeSurtaxPolicy):
+        return _surtax_law(policy, year)
+    if isinstance(policy, IncomeTaxLimitPolicy):
+        return _tax_limit_law(policy, year)
+    if isinstance(policy, KeepYourPayPolicy):
+        return _keep_your_pay_law(year)
     if type(policy) is TaxPolicy:
         return _rate_change_law(policy)
     if isinstance(policy, TaxCreditPolicy):
@@ -249,9 +398,12 @@ def first_year_in_force(policy: Any) -> int:
 
     A proposal to keep a provision after it expires changes nothing until then:
     the raised SALT cap runs through 2029 and the four temporary deductions
-    through 2028 whatever year the scoring window opens.
+    through 2028 whatever year the scoring window opens. A surtax may name a
+    first tax year after the first one scored.
     """
     start = int(getattr(policy, "start_year", 2025) or 2025)
+    if isinstance(policy, IncomeSurtaxPolicy):
+        return policy.first_taxed_year()
     reform_path = getattr(policy, "salt_reform_path", None)
     if reform_path is not None:
         for year in range(start, start + int(getattr(policy, "duration_years", 10) or 10)):

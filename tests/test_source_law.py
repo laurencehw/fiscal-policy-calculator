@@ -191,8 +191,12 @@ def test_the_whole_base_can_be_asked_for(scorer):
     whole = create_policy_from_score(_record(), ordinary_income_base=False)
     assert all(p.ordinary_income_base for p in ordinary.policies)
     assert not any(p.ordinary_income_base for p in whole.policies)
-    assert abs(score_built_policy(scorer, whole).total_10_year_cost) > abs(
-        score_built_policy(scorer, ordinary).total_10_year_cost
+    # The whole base holds gains too, so it is larger. Its score need not be: gains
+    # respond as on the capital gains pages, and at a rate rise this large they fall
+    # by more than the higher rate brings in.
+    assert (
+        score_built_policy(scorer, whole).static_revenue_effect.sum()
+        > score_built_policy(scorer, ordinary).static_revenue_effect.sum()
     )
 
 

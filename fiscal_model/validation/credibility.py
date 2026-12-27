@@ -35,8 +35,7 @@ evidence about a number the user just produced.
 table, ``cold_holdout.py --max-class-mean-error``'s eight ceilings and the
 documents all quote, and one that two to eleven rows can support. The outer half-width is the
 class's **worst** row. The share of the class's own rows that falls inside the
-inner band is **computed, not assumed**: it is not ≥ 50% everywhere. The income
-surtaxes cover one row of four and the spending laws one of three, because in both
+inner band is **computed, not assumed**: it is not ≥ 50% everywhere, because in some
 classes the mean sits below the median. Both statistics are computed on each row's
 error *as reported* — rounded to one decimal, the figure ``cold_holdout.py``
 prints — so the app cannot sit a tenth of a point from the published record.
@@ -44,9 +43,12 @@ prints — so the app cannot sit a tenth of a point from the published record.
 **A policy whose class has no Tier 1 row gets no band and says why.** That is
 most of the shipped catalog, and it is the measurement rather than a gap.
 Where such a policy has a scorecard row of any tier, that row's own error and
-tier print beside the absence — read from ``ui/preset_validation``, which
-already knows them and shares the one ``cached_default_scorecard``
-materialisation this module also uses. Nothing here recomputes the scorecard.
+tier print beside the absence, read from ``ui/preset_validation``.
+
+**Only the rows an answer needs are worked out.** Those are the option checks and
+the policy's own category, both from ``validation/scorecard.rows_in``. The other
+categories would add seconds to the first answer of a fresh process, and more with
+every proposal the site takes in.
 """
 
 from __future__ import annotations
@@ -262,22 +264,16 @@ def class_design_summary(rows: Iterable[tuple[str, float]]) -> dict[str, Any]:
 
 @lru_cache(maxsize=1)
 def tier1_class_bands() -> dict[str, EmpiricalBand]:
-    """The eight bands, materialised once per process from the live scorecard.
+    """The eight bands, worked out once per process from the option checks.
 
-    Reads ``cached_default_scorecard`` — the same one materialisation the
-    Validation tab, the API endpoint and ``ui/preset_validation`` share — and
-    keeps only the out-of-sample tier, bucketed by
+    The rows are the scorecard's own, bucketed by
     :func:`~fiscal_model.validation.policy_classes.classify_policy`.
     """
-    from fiscal_model.validation import cached_default_scorecard
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES
-    from fiscal_model.validation.scorecard import GENERIC_CATEGORY
+    from fiscal_model.validation.scorecard import GENERIC_CATEGORY, rows_in
 
-    summary = cached_default_scorecard()
     buckets: dict[str, list[tuple[float, str, float]]] = {}
-    for entry in summary.entries:
-        if entry.category != GENERIC_CATEGORY:
-            continue
+    for entry in rows_in(GENERIC_CATEGORY):
         slug = classify_policy(entry.policy_id)
         if slug not in POLICY_CLASS_LABELS:
             # An unclassified Tier 1 row is a gate failure, not a band. It is
@@ -332,8 +328,14 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
 
 
 def _rate_change(policy_id: str, scores: Any) -> float:
-    """The rate change one benchmark row scores, zero when it scores none."""
-    return float(getattr(scores.get(policy_id), "rate_change", None) or 0.0)
+    """The rate change one benchmark row scores, zero when it scores none.
+
+    A surtax with several steps counts with all of them added up, which is what the
+    people above its highest threshold pay.
+    """
+    score = scores.get(policy_id)
+    further = getattr(score, "further_surtax_steps", None) or ()
+    return float(getattr(score, "rate_change", None) or 0.0) + sum(step[0] for step in further)
 
 
 def _tested_rate_changes(policy_ids: list[str], scores: Any) -> tuple[float, ...]:
@@ -425,6 +427,7 @@ def _outside_tested_range(
     rate = getattr(policy, "rate_change", None)
     if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not rate:
         return None
+    rate += sum(step.rate_change for step in getattr(policy, "further_steps", ()))
     same_sign = [t for t in band.tested_rate_changes if (t > 0) == (rate > 0)]
     if not same_sign:
         missing, this = ("cut", "a cut") if rate < 0 else ("increase", "an increase")
@@ -453,8 +456,8 @@ def outside_tested_range_reason(policy: Any) -> str | None:
     rule exists for (outside review, 23 Nov 2026).
 
     Only a policy carrying a plain non-zero ``rate_change`` is checked, against
-    the rows of its own class that do too. No threshold is chosen here: the
-    range is the rows' own.
+    the rows of its own class that do too. A surtax with several steps is as large
+    as all of them together. No threshold is chosen here: the range is the rows' own.
     """
     result = _outside_tested_range(policy)
     return None if result is None else result[1]
@@ -714,9 +717,13 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "ForeignIncomePolicy": "International",
     "DrugPricingPolicy": "Pharma",
     "IRSEnforcementPolicy": "Enforcement",
+    "IncomeSurtaxPolicy": "Surtaxes",
+    "IncomeTaxLimitPolicy": "Tax Limits",
+    "KeepYourPayPolicy": "Standard Deduction",
     "CorporateTaxPolicy": "Corporate",
     "TCJAExtensionPolicy": "TCJA",
     "TaxCreditPolicy": "Credits",
+    "MonthlyChildCreditPolicy": "Credits",
     "EstateTaxPolicy": "Estate",
     "PayrollTaxPolicy": "Payroll",
     "AMTPolicy": "AMT",
@@ -855,13 +862,6 @@ def _category_entry_limitations(
     row use concise class-level caveats instead of concatenating all 44
     out-of-sample rows.
     """
-    try:
-        from fiscal_model.validation import cached_default_scorecard
-
-        summary = cached_default_scorecard()
-    except Exception:
-        summary = None
-
     limitations: list[str] = []
 
     seen: set[str] = set()
@@ -879,11 +879,15 @@ def _category_entry_limitations(
             seen.add(key)
             limitations.append(cleaned)
 
-    if summary is not None and own_policy_id:
-        for entry in summary.entries:
-            if entry.policy_id == own_policy_id:
-                _add(list(entry.known_limitations))
-                break
+    if own_policy_id:
+        try:
+            from fiscal_model.validation.scorecard import row_for
+
+            own_row = row_for(own_policy_id)
+        except Exception:
+            own_row = None
+        if own_row is not None:
+            _add(list(own_row.known_limitations))
         if limitations:
             return limitations
 
@@ -899,14 +903,14 @@ def _category_entry_limitations(
 def _category_holdout_status(category: str) -> str:
     """Return category-level holdout availability."""
     try:
-        from fiscal_model.validation import cached_default_scorecard
         from fiscal_model.validation.holdout import category_holdout_status
+        from fiscal_model.validation.scorecard import rows_in
 
-        summary = cached_default_scorecard()
+        rows = list(rows_in(category))
     except Exception:
         return "unknown"
 
-    return category_holdout_status(category, list(summary.entries))
+    return category_holdout_status(category, rows)
 
 
 # ---------------------------------------------------------------------------

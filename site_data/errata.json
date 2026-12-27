@@ -2,6 +2,56 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-034",
+      "date_logged": "2026-12-27",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/ask"
+      ],
+      "affected_presets": [
+        "ctc-expansion-2021"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on bringing back the 2021 child credit counted 69.0 million children under 18 in every year from 2026 to 2035. That is the number in the Census Bureau's survey of March 2024, and the page did not say that it stayed the same. CBO expects 71.5 million in 2026 and 65.7 million in 2035. The page now follows CBO's population projection for children under 6, aged 6 to 16 and aged 17. The ten-year cost goes from +$700.4B to +$705.0B: more in the first years (2026 from $83.1B to $86.9B) and less in the last ones (2035 from $58.4B to $56.6B). The comparison with Tax Foundation's $553.2B goes from 5.0% over to 4.2% over.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_congress_child_credit.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_congress_child_credit.md",
+        "quote": "The number of children never changes."
+      }
+    },
+    {
+      "id": "ERR-2026-033",
+      "date_logged": "2026-12-27",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/ask"
+      ],
+      "affected_presets": [
+        "millionaire-surtax-5pp",
+        "ultra-millionaire-surtax-3pp",
+        "medicare-surcharge-2pp"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The three pages on a surtax showed about twice what this calculator's own method for capital gains supports. A surtax falls on all income, gains included, and people sell less when a sale is taxed more. The pages about capital gains have always counted that. The surtax pages gave gains the much weaker response of wages. Gains and dividends inside a surtax now respond as they do on the capital gains pages, and other income responds as before. Over FY2026-2035, 5 points above $1 million goes from -$820.4B to -$394.1B, 3 points above $2 million from -$435.8B to -$231.3B, and 2 points on high earners from -$505.6B to -$323.4B. None of the three has a published score beside it. The four checks of this kind against CBO's options also had a threshold that rose with incomes, where CBO's rises with prices or follows the standard deduction. The two faults hid each other, so the fix makes those four worse, from 6.5% to 11.7% on average. A fifth check, on a surcharge the House passed in 2021, starts at $10 million. The old method is 68.7% over its published figure and the new one 44.6% under.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_congress_surtax.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_congress_surtax.md",
+        "quote": "Capital gains inside a surtax respond like wages."
+      }
+    },
+    {
       "id": "ERR-2026-032",
       "date_logged": "2026-12-27",
       "severity": "methodological",

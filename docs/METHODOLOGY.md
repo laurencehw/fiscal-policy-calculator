@@ -177,12 +177,14 @@ kind of income as the threshold `T`. `TaxPolicy.income_measure` says which:
 `"taxable_income"`, the default, or `"agi"`.
 
 A comparison reads the kind its source names, under one rule (`AGI_BASE_RULE` in
-`fiscal_model/validation/core.py`). Four option checks read AGI because CBO's text
-does: both alternatives of Option 46 (publication 60557, report p. 56) and
-alternatives 3 and 4 of Option 13 (publication 58164, report p. 72). The others read
+`fiscal_model/validation/core.py`). Five option checks read AGI because their text
+does: both alternatives of CBO's Option 46 (publication 60557, report p. 56),
+alternatives 3 and 4 of its Option 13 (publication 58164, report p. 72), and the
+surcharge in the House's 2021 bill. The others read
 taxable income, and a source that leaves the question open keeps taxable income, with
-the doubt recorded on the row. On the website the 3-point surtax above $2 million
-reads AGI, and the other two surtaxes read taxable income. For the Medicare surcharge
+the doubt recorded on the row. On the website the Millionaires Surtax Act and the
+3-point surtax above $2 million read AGI, and the other two surtaxes read taxable
+income. For the Medicare surcharge
 that is an approximation, because the tax it is modeled on falls on wages and net
 investment income. AGI would add business profits, pensions and retirement
 withdrawals to those, and taxable income subtracts deductions from them.
@@ -204,8 +206,11 @@ The default is shared. `DEFAULT_ORDINARY_INCOME_BASE` in
 `fiscal_model/policies_core.py` is `True`, and the `TaxPolicy` class, the older app's
 Tailor, the API (and through it the website's Tailor), Build and Ask all read it. A
 test fails if one of them types its own. For a surtax on all income, set
-`ordinary_income_base=False`; a comparison row says `CBOScore.agi_inclusive_base=True`,
-the older app has a checkbox, and the website's Tailor has no such switch. Until
+`ordinary_income_base=False`. `IncomeSurtaxPolicy`, the class for a surtax with several
+steps or a later start, has it off. A comparison row says `CBOScore.agi_inclusive_base=True`,
+the older app has a checkbox, and the website's Tailor has no such switch. People
+answer a surtax in two ways, one for gains and one for other income
+([Surtaxes on All Income](#surtaxes-on-all-income)). Until
 September 2026 each surface set its own default, and a 2-point surtax above $400,000
 read −$166.5B in Tailor and −$314.6B in Ask.
 `python scripts/cold_holdout.py --ordinary-base` prices every income tax row both ways.
@@ -229,7 +234,9 @@ no such projection uses nominal GDP throughout.
 
 Two things follow. Growing the whole amount above a threshold is the same as letting
 the threshold rise with incomes, so a tax whose threshold stays fixed in dollars would
-raise more than its score says. And a base that the caller supplies is never projected:
+raise more than its score says. Where the source of a proposal says how the amount moves,
+the score follows it
+([below](#year-indexed-statutory-thresholds-threshold_indexation)). And a base that the caller supplies is never projected:
 the model uses it as given.
 
 Until September 2026 the generic path returned the same 2023 amount ten times. PR #144
@@ -243,8 +250,8 @@ taxable income's 1.431.
 **What the steps were worth when they were added.** Option 46's first alternative went
 from 49.8% under CBO to 34.1% with the growth and to 7.4% with the AGI average. The
 second went from 37.4% under to 17.9% under, and then to 2.9% over. Later changes to the
-growth path and to the behavioral response have moved the two rows to 7.0% and 8.5%
-under.
+growth path and to the behavioral response have moved the two rows to 11.0% and
+20.2% under.
 
 #### Filing-status thresholds (`threshold_by_filing_status`)
 
@@ -322,15 +329,16 @@ head-of-household**, because the pre-TCJA 28% bracket sits differently against
 TCJA's 24% bracket in each status. A scalar cannot express that, and neither can a
 scalar plus one joint amount.
 
-`TaxPolicy.threshold_indexation` is a three-valued enum, and writing it down is
+`TaxPolicy.threshold_indexation` has four values, and writing it down is
 half the value of the change, because the shipped behavior had been an unnamed
 assumption:
 
 | value | meaning | who gets it |
 |---|---|---|
-| `"income"` | the threshold rises with the same projection of incomes as the base | **the default**: every proposal on the website, every Tailor run, and every comparison whose source states a dollar amount of its own |
-| `"statutory"` | the boundary is read from CBO's schedule per year per filing status | the rows whose own sources describe a statutory ordinary-income bracket |
-| `"nominal"` | the amount is fixed in year-`t` dollars, i.e. deflated by the index | nothing today; it can be set from Python |
+| `"income"` | the threshold rises with the same projection of incomes as the base | **the default**: every proposal on the website except the Millionaires Surtax Act, every Tailor run, and every comparison on ordinary rates whose source states a dollar amount of its own |
+| `"statutory"` | the boundary is read from CBO's schedule per year per filing status. For a surtax on AGI, that year's standard deduction and personal exemptions are added to it | the rows whose own sources describe a statutory ordinary-income bracket, and CBO's two surtaxes above the standard deduction (2022 volume, Option 13) |
+| `"prices"` | the amount rises with CBO's chained consumer price index from the first year of the tax | CBO's two surtaxes above dollar amounts (2024 volume, Option 46) and the Budget Lab at Yale's |
+| `"nominal"` | the amount stays the same in dollars | the Millionaires Surtax Act and the House's 2021 surcharge. The bill has no inflation adjustment, and no description of the surcharge that could be opened mentions one |
 
 **The unit conversion is not a choice.** The base projection already scales
 aggregate marginal income above a fixed nominal threshold by an index `g(t)`,
@@ -344,6 +352,13 @@ base(t) = g(t) · Σ_status Σ_returns max(0, y_i − T_status(t) / g(t)) · n_i
 
 where `g(t)` is the growth of the base from the SOI year to year `t`, described in part
 (3) above. It is read from the scored edition's own projection and applied once.
+
+**A surtax divides its threshold by income per return.** The growth `g(t)` has two parts,
+more returns and more income on each, and only the second moves anybody across a threshold.
+So a surtax's amount is divided by `g(t)` without CBO's growth in the number of returns
+(`income_per_return_ratio`). Statutory brackets of ordinary rates are still divided by the
+whole of it, which puts them 9% too low by 2035. That correction moves other pages and is on
+the [roadmap](../planning/ROADMAP.md).
 
 **The arithmetically wrong variant scored four times better and was not taken.** When
 the schedule was added, applying `T(t)` directly to SOI-year incomes, a 2031 threshold
@@ -428,7 +443,7 @@ behavioral_offset = static_effect * ETI * w   # signed, same sign as static
 
 The weight is about 0.35 for a change to every bracket and 0.9 to 1.0 from $200K up. τ is federal only; state and payroll rates are not in it. Lane SSG (`planning/lanes/SSG_bracket_behavioural_offset.md`) introduced it in place of a flat `w = 0.5`.
 
-Only a plain `TaxPolicy` uses this formula. Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
+A change in ordinary rates uses this formula for all of its income. A surtax uses it, in the form for larger changes, for the income that is not gains or dividends ([Surtaxes on All Income](#surtaxes-on-all-income)). Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
 
 *(This line carried a leading minus until the 2026-09 docs sync. `TaxPolicy.estimate_behavioral_offset` returns `static_effect * self.taxable_income_elasticity * self.behavioral_erosion_weight()`, a signed value with the static effect's own sign, so the minus was a transcription error. Reading it as written is the defect PR #119's sweep found in seven modules.)*
 
@@ -510,9 +525,11 @@ contract said nothing about any reform that class could express — and
 `test_no_whole_class_is_exempt_from_the_contract` fails if any class ever has
 all its cases exempted again. At that merge the audit read **14 correct, 1 convention, 1
 zero**, against 13/1/1 at the branch point and 6 correct against 7 defects at
-PR #119's. It now covers 18 cases and reads 14 correct, 1 convention and 3 zero
-(`python scripts/audit_offset_signs.py`). The three zeros are money for the IRS, the
-employer health limit and the 2017-law extension, which add no response of their own.
+PR #119's. It now covers 22 cases and reads 15 correct, 1 convention and 6 zero
+(`python scripts/audit_offset_signs.py`). The six zeros add no response of their own: money
+for the IRS, the employer health limit, the monthly child credit, the limit on what people
+owe, the SALT cap and the 2017-law extension. A bill that cuts one tax and raises another, such as
+the Keep Your Pay Act, is judged by the part that people respond to.
 
 **The magnitudes were unsourced on all five entries when this was written, and
 Wave D's PR #157 sourced two of them.** The paragraph is corrected here rather
@@ -674,6 +691,176 @@ own baseline returns realizations toward a historical share of GDP, and tax year
 2023 is a trough ($1,283.6B in 2022, $943.4B in 2023, $1,368.1B in 2024). The
 level anchor is probably low and the growth possibly high, in opposite
 directions, and neither is corrected.
+
+### Surtaxes on All Income
+
+A surtax on total income reaches wages, business income, gains and dividends alike, and
+people answer differently for each. `fiscal_model/surtax.py` splits the income above the
+threshold into two parts. Until December 27, 2026 the whole of it had the weaker response
+of ordinary income
+([lane record](../planning/lanes/REVIEW_congress_surtax.md)).
+
+- **Gains and dividends** respond as in the section above, with the same lasting and
+  first-year elasticities, the same growth of gains, and the same effect of unsold gains on
+  later sales. The IRS tables on gains have no filing status, so each income class's gains
+  are shared by the AGI of each status in it. All the gains of the people above the
+  threshold count, because each of their sales is taxed at the higher rate. On the
+  Millionaires Surtax Act this part takes $885.0B of the $2,062.0B that the tax would
+  raise before anybody responds.
+- **Other income** responds with the elasticity of 0.25, and each dollar that is no longer
+  reported loses today's rate `τ` plus the surtax `s`. For a small change this is the
+  formula of [ETI](#elasticity-of-taxable-income-eti). It takes another $427.2B:
+
+```
+lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0.25)
+```
+
+- **Steps.** Where a surtax has several thresholds, people above the highest one respond to
+  the whole added rate, and not to each step by itself.
+- **The first year.** `first_tax_year` is the first year of the tax where that comes after
+  the first year of the ten that are scored. Sales that people bring forward to beat the tax
+  are then missing in its first year.
+
+**How far from the published figures.** All five option checks on surtaxes come out under
+their figure, by 1.9% to 44.6% and by 18.2% on average. The largest gap is the surcharge the
+House passed in 2021, of 5% above $10 million and 8% above $25 million, where the two
+responses take 76% of what the calculator says the tax would raise before them. The Joint
+Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion for a
+surtax of 10 points above $1 million, and the calculator has $781.6B for the same design.
+With the response of gains in the Budget Lab's
+[public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)
+in place of its own, and none of other income, the calculator gives $1,450B.
+
+**What is left out.** Estates and trusts, which these surtaxes also reach. The deduction for
+interest on money borrowed to invest. The tax on sales brought forward, which would be paid
+in the year before the surtax starts. And the timing of payments: a whole year's tax is
+counted in the fiscal year of the same number.
+
+### A Limit on the Tax People Owe
+
+The Working Americans' Tax Cut Act (S. 4083) keeps today's rates and deductions and adds a
+limit. The income tax before credits may not exceed 25.5% of the income above $46,000, for
+people whose income is below 1.75 times that amount. The amount is $92,000 on a joint return
+and $64,400 for a head of household, and it rises with the consumer price index (CPI-U). The
+bill pays for this with a surtax on high incomes, which has a page of its own and is
+[scored as above](#surtaxes-on-all-income). `fiscal_model/tax_exemption.py` works out what
+the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
+
+- **The returns** are those that price the [SALT cap](#salt-cap): the IRS's of 2023 in 15
+  income classes and four filing statuses, with who itemizes, carried to each year with
+  CBO's projections. Each group of returns owes today's tax or the limit, whichever is
+  smaller.
+- **Today's tax** has CBO's brackets and standard deduction for the year, and the five
+  deductions that the 2025 law put beside it (`fiscal_model/additional_deductions.py`). The
+  one for people of 65 and over follows the law's own amounts. Those for tips, overtime and
+  car loans end after 2028 and are what people claimed for 2025, by income band, in
+  Treasury's data. The one for gifts of people who do not itemize is a share of income, set
+  so that it costs what the Joint Committee on Taxation expects for fiscal 2027, $7.8B
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)).
+- **Income** under the limit counts the Social Security benefits that are not taxed. The IRS
+  tables say which returns belong to someone of 65 or over, and the Census Bureau's survey
+  says what they receive. The number of returns with benefits is set so that the taxed part
+  comes to CBO's projection of it.
+- **The child credit** comes after the limit. A family that owes less than its credit is paid
+  only a part of the rest, so a lower tax also takes some of the credit away. How many
+  children there are, by filing status and income class, comes from the survey.
+- **Other credits** take the same share of the tax that is left as they do today. A part of
+  them is paid out when the tax falls. The IRS's Table 3.3 gives that part for each income
+  class.
+- **No response is added.** The Joint Committee puts the elasticity of taxable income at
+  these incomes between 0 and 0.06
+  ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
+  p. 18).
+
+**Checks.** Today's tax before credits comes within 0.7% of CBO's projection in every year.
+The child credit of 2026 comes to $123.0B, of which $24.5B is paid as a refund. The Joint
+Committee has $127.6B and $46.6B for fiscal 2026
+([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
+The survey counts too few children in families with one parent and a low income. With half as
+many children again on those returns, the limit costs $0.8B a year less.
+
+**The score.** The limit costs $1,469.6B over FY2026–2035. In 2026 it lowers the tax of 66.8
+million returns. Tax Foundation has
+[$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+and Penn Wharton
+[$1,366.5B](https://budgetmodel.wharton.upenn.edu/p/2026-03-16-working-americans-tax-cut-act-revenue-and-distributional-effects/).
+The first score was $1,505.7B, written down before either figure was opened. It left out the
+credits that are paid out and four of the five deductions. The correction was planned in
+writing before it was made, and it takes the score further from Tax Foundation's, from 3.7%
+under it to 6.0%.
+
+**The bill's surtax** raises $771.1B here, $1,476.7B by Tax Foundation's estimate and
+$1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
+the section above. So the whole bill adds $698.5B to the deficit by these scores and $86.4B
+by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
+
+**What is left out.** Returns with less than $15,000 of income in 2023, which owe almost
+nothing. Income earned abroad that is not taxed, which the bill counts. And the timing of
+payments, as for surtaxes. A family's whole income stands in for its earnings in the refund
+of the child credit.
+
+### A Larger Standard Deduction
+
+The Keep Your Pay Act (S. 4042) would raise the standard deduction to $37,500 for one person,
+$56,250 for a head of household and $75,000 for a couple. In 2026 it is $16,100, $24,150 and
+$32,200. The bill also has the monthly child credit of the
+[American Family Act](#the-american-family-acts-monthly-credit-against-todays), a larger
+earned income credit for workers without children, and rates of 41% and 43% in place of 35%
+and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
+`fiscal_model/standard_deduction.py` prices the deduction and the rates
+([lane record](../planning/lanes/REVIEW_congress_keep_your_pay.md)).
+
+- **The returns** and today's tax are those of the section above, with the same deductions
+  beside the standard one. Each group of returns takes the standard deduction or itemizes,
+  whichever leaves the lower tax, under today's law and under the bill. Of the returns with
+  at least $15,000 of income in 2023, 24.1 million itemize in 2026 under today's law and 4.4
+  million under the bill.
+- **The alternative minimum tax** allows no standard deduction, so it takes part of a larger
+  one back from the people who owe it.
+- **The order.** Today's child credit ends first. The deduction is priced on the tax before
+  that credit, and the higher rates on the income that is left after the deduction. Penn
+  Wharton starts with the deduction. In its order $94.0B moves from the deduction to the child
+  credit, and the total stays the same.
+- **Other credits** take the same share of the tax that is left as they do today, and part of
+  them is paid out, as in the section above. If nobody lost any of them, the deduction would
+  cost 3.9% more, and the limit in the section above 11.6% more.
+- **The two credits** are worked out for each family in the Census Bureau's survey, like
+  [the credit of 2021](#the-2021-credit-for-workers-without-children-against-todays). The
+  monthly child credit has the bill's later base years, so $300 is the amount for 2026. A
+  worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in 2026
+  against $664 today, from age 19 and with no upper age limit.
+- **The response.** People respond to the higher rates as on the pages about tax rates, which
+  takes back 24.3% of what they raise. No response to the larger deduction is added. The Joint
+  Committee puts the elasticity of taxable income at the incomes it reaches between 0 and 0.06.
+
+**Checks.** Today's tax before credits is between 0.8% under and 0.2% over CBO's projection
+in every year. The same code gives $1,153.7B for the larger deduction in the 2025 law, over tax
+years 2025 to 2034, where the Joint Committee has $1,424.7B
+([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). That is 19.0% under, and the plan
+had allowed 15%. Two things explain it. The committee's amounts fit an order in which the
+relief from the alternative minimum tax comes before the deduction, which would give
+$1,327.0B. And if nobody lost any other credit, the result would be $1,434.0B.
+
+**The score.** The bill costs $6,118.3B over FY2026–2035: $5,707.9B for the deduction, $1,381.9B
+for the child credit and $86.6B for workers without children, less $1,058.1B from the higher
+rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
+about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
+$4,985.0B. The calculator's score was written down before any of the three was opened, and it
+has not changed since. It is 8.9% under Tax Foundation's, mostly because of the child credit,
+where Tax Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 2.9%
+under Tax Foundation's and the higher rates 1.1% under. Most of the distance to Penn Wharton is
+timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
+timing the calculator's three tax cuts come to $6,461.1B, and Penn Wharton has $6,430.8B.
+
+**The table of who pays** adds up the survey's families, before people respond. The survey does
+not say who itemizes and has too little income at the top. So what the deduction gives and the
+rates take is scaled to the amount from the returns, in each of the 15 income classes.
+
+**What is left out.** Returns with less than $15,000 of income in 2023, and estates and trusts,
+which also pay the two highest rates. The bill's payments to Puerto Rico and the other
+territories, and its choice of an earlier year's income for the two credits. And the timing of
+payments, as for surtaxes.
 
 ### Step-Up Basis at Death
 
@@ -1077,7 +1264,12 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
    year's. That is the last year of the window for a change still phasing in.
 5. **Averages** divide by every return in the group. Returns and incomes are
    carried to the table's year with CBO's projections. Income cutoffs stay in the
-   dollars of the income year.
+   dollars of the income year. A threshold that a bill fixes in dollars is divided by
+   the growth of income per return, so the $1 million of the Millionaires Surtax Act
+   is about $816,000 in the household file's 2023 incomes. For the
+   [limit on what people owe](#a-limit-on-the-tax-people-owe), the brackets, the standard
+   deduction, the child credit and the limit itself are divided in the same way, because it
+   matters how close each family is to all of them.
 6. **Counts** of who pays more or less appear only where returns are counted one
    by one. They never appear for the SALT cap, because the household file has far
    too many itemizers.
@@ -1647,12 +1839,26 @@ The 2021 law raised the credit to \$3,000 a child, \$3,600 under six, for one ye
 
 - **Today's credit** comes from CBO's February 2026 tax parameters: \$2,200 a child in 2026 rising to \$2,700 in 2035, the refundable part, the 15% phase-in above \$2,500, and phase-outs from \$200,000 for a single parent and \$400,000 for a couple.
 - **The 2021 credit** is fully refundable and covers 17-year-olds, and the extra amount phases out from \$112,500 for a single parent and \$150,000 for a couple. Its amounts are not indexed, as in the 2021 law. Where today's credit is larger, the family keeps today's.
-- **The families** are those in the Census Bureau's survey (CPS ASEC 2024) at its own weights, with incomes grown by CBO's wages per return. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
+- **The families** are those in the Census Bureau's survey (CPS ASEC 2024), with incomes grown by CBO's wages per return. Their weights are the survey's own, adjusted for families with children so that each age band (under 6, 6 to 16, and 17) has as many children as CBO projects for the year. CBO expects 71.5 million children under 18 in 2026 and 65.7 million in 2035. Until December 27, 2026 the page kept the survey's 69.0 million in every year. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
 - **Left out**: any change in work, families who do not claim, and self-employment, farm, rental and pension income, which the file lacks. Adding that income back would lower the score by about 8%.
 
-It scores **+\$700.4B** over FY2026–2035, falling from \$83.1B in 2026 to \$58.4B in 2035, because today's credit rises with prices and the 2021 amounts do not. Without 17-year-olds it comes to \$580.8B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **5.0% over**.
+It scores **+\$705.0B** over FY2026–2035, falling from \$86.9B in 2026 to \$56.6B in 2035, because today's credit rises with prices and the 2021 amounts do not, and because the number of children falls. Without 17-year-olds it comes to \$576.5B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **4.2% over**.
 
 An older row, `biden_ctc_2021`, still repeats the \$1,600B estimate from 2021, when the credit was due to fall to \$1,000. No page uses it.
+
+### The American Family Act's monthly credit, against today's
+
+H.R. 2763 and S. 1393 of the 119th Congress would end today's child credit and pay one every month. `fiscal_model/monthly_child_credit.py` holds the terms of the [bill](https://www.govinfo.gov/content/pkg/BILLS-119hr2763ih/html/BILLS-119hr2763ih.htm), and the household calculator (`microsim/engine.py`) works out what each family gets.
+
+- **The amount.** \$300 a month for a child aged 6 to 17, a fifth more for a child under 6, and eight times as much for the month of birth. The \$300 is set for 2025 and rises with the CPI-U, with the increase rounded to \$10. CBO's prices make it \$310 in 2026 and \$380 in 2035. All of it is paid out, whatever the parents earn.
+- **Two steps down.** Above \$170,000 for a couple and \$127,500 for a single parent in 2026, a month's credit falls by a twelfth of 5% of the income above the line, until \$166.67 a child is left. Above \$400,000 and \$300,000 it falls at the same rate to nothing. The first pair of lines rises with prices. The second pair and the \$166.67 do not.
+- **What it replaces.** Today's child credit ends. The \$500 for every other dependent stays, and 17-year-olds move from that one to the new credit. Nobody keeps today's amount where it is larger, so about 2.9 million families would get less in 2026, by \$279 on average.
+- **The families** are the ones that price the 2021 credit, with CBO's number of children. The share of the children under 6 who are born in the year is CBO's too.
+- **Left out**: any change in work, families who do not claim, families in Puerto Rico (who would qualify), and the rule that lets a family use its income of one of the two years before. The survey does not say who has a Social Security number. Today's credit needs one and the new one would not, and everybody is taken to have one, which makes the cost too low.
+
+It scores **+\$1,474.8B** over FY2026–2035. The [Tax Policy Center](https://www.urban.org/research/publication/making-life-more-affordable) has \$1,353.5B, so the calculator reads **9.0% over**. Most of the gap is today's credit, which the new one replaces. The survey has \$1,260.6B of it over the ten years and CBO projects \$1,345.2B. With CBO's amount the score would be \$1,390.2B, 2.7% over. That shortfall was measured before the center's figure was opened, and the method was not changed afterwards. It comes from the incomes in the survey: families with low incomes have too little of today's credit there, and families above \$100,000 too much.
+
+The table of who pays ranks families by adjusted gross income and gives the top fifth 22% of the money. The center ranks people by a wider measure of income that allows for the size of the family, and gives the top fifth 1%. The same families, ranked by income with Social Security over the square root of the family's size and with equal numbers of people in each fifth, give 32%, 23%, 20%, 20% and 4% from the lowest fifth to the highest, beside the center's 33%, 27%, 22%, 16% and 1%.
 
 ### The 2021 credit for workers without children, against today's
 
@@ -3023,35 +3229,37 @@ No fitting to the official target — the genuine test of predictive accuracy.
 Every case is pre-registered in `fiscal_model/validation/preregistered.py`, in a
 commit that lands *before* the commit that first scores it.
 
-**44 pre-registered cases, mean absolute error 11.5% (median 9.1%); 33 of 44
-within 15%, 40 of 44 within 25%** (`python scripts/cold_holdout.py`). The website calls them
+**45 pre-registered cases, mean absolute error 12.7% (median 10.5%); 32 of 45
+within 15%, 40 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
 option checks. They are 38 options from four of CBO's *Options for Reducing the Deficit*
-volumes (2018, 2020, 2022 and 2024), three Treasury proposals and parts of three enacted laws.
+volumes (2018, 2020, 2022 and 2024), three Treasury proposals, a surcharge that the House
+passed in 2021 and parts of three enacted laws.
 The [Audit page](https://fiscal.lwilsesamson.com/audit) lists every case and gives a reason for
 every gap of 15% or more. [VALIDATION.md](VALIDATION.md) has the full record.
 
 | Kind of policy | Cases | Average gap | Largest gap |
 |----------------|------:|------------:|------------:|
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
-| Income surtaxes | 4 | 6.5% | 8.5% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Spending laws | 3 | 7.4% | 12.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Income tax rate changes | 11 | 12.6% | 38.8% |
 | Capital gains changes | 7 | 14.1% | 35.5% |
+| Income surtaxes | 5 | 18.2% | 44.6% |
 | Payroll tax changes | 8 | 18.6% | 34.6% |
 
 What to know before quoting the average:
 
-- **The 44 cases are 22 different designs**, because CBO prices the same option again in later
-  volumes. Averaged by design the error is 11.4%. The four corporate cases are one reform, a
+- **The 45 cases are 23 different designs**, because CBO prices the same option again in later
+  volumes. Averaged by design the error is 13.3%. The four corporate cases are one reform, a
   one-point rise, from four volumes.
-- **None of the 44 is a tax cut.**
+- **None of the 45 is a tax cut.**
 - **The corporate cases use a factor set from Tax Foundation's and Penn Wharton's estimates**
-  ([Corporate Tax](#corporate-tax)). Without it the average is 14.4%, with 29 of 44 within 15%
-  and 37 of 44 within 25%.
-- **The largest gaps** are Treasury's 39.6% top rate (38.8%), CBO's option to tax gains at death
-  (35.5%) and CBO's 2020 options for a higher Medicare payroll tax (34.6% and 33.7%).
+  ([Corporate Tax](#corporate-tax)). Without it the average is 15.5%, with 28 of 45 within 15%
+  and 37 of 45 within 25%.
+- **The largest gaps** are the House's 2021 surcharge above $10 million (44.6%), Treasury's 39.6%
+  top rate (38.8%), CBO's option to tax gains at death (35.5%) and CBO's 2020 options for a higher
+  Medicare payroll tax (34.6% and 33.7%).
 - **The base follows the source's own words.** Changes to ordinary brackets are scored on
   ordinary taxable income, without long-term gains and dividends. Surtaxes are scored on the
   income their source names. The choice is never made to fit.
@@ -3062,7 +3270,7 @@ A custom rate change shows the error range of its kind where enough designs were
 #### The years each case is scored on
 
 The tier's default window is FY2025–2034, which is also the window of 17 of the sources.
-`CBOScore.scoring_window_first_year` scores a case on other years, and 24 cases use it to match
+`CBOScore.scoring_window_first_year` scores a case on other years, and 25 cases use it to match
 their source. Three still run on years their source does not cover:
 `fra_2023_discretionary_caps`, `illustrative_1pp_all` and `ssfa_wep_gpo_repeal_outlays`.
 `tests/test_comparison_years.py` names every such row in all the tiers.
@@ -3106,6 +3314,7 @@ Two cases went through it.
 | Nov 25 | The response to a rate change depends on the bracket (#283) | 44 | 10.6% |
 | Nov 26 | A capital gains rate change reaches only the brackets it names (#292) | 44 | 10.5% |
 | Dec 22 | People and income above a threshold are counted separately, and Treasury's 39.6% top rate is scored on the law Treasury used (#397) | 44 | 11.5% |
+| Dec 27 | Gains inside a surtax respond as on the capital gains pages, a surtax's threshold follows its source, and the House's 2021 surcharge joins (#434) | 45 | 12.7% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the step to 44 raised the average because the new cases were harder. Several steps
@@ -3184,7 +3393,9 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Corporate rate to 28%, on today's law** | **−$1,410B** | **−$959B** | **32.0%** | reconstruction from CBO's receipts |
 | **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
-| **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | reconstruction, family by family |
+| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,118B** | **8.9%** | reconstruction, tax returns and families |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
 | **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
@@ -3227,10 +3438,16 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**55 policies, mean absolute error 25.3%, median 20.6%; 21 of 55 within 15%, 31 of
-55 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 57 at 38.4%). Two of the 55 rows have a figure no document prints, and the other 53
-read 25.4%. It read 28.7% over 50 until the tariffs were scored with CBO's method. On the same
+**60 policies, mean absolute error 25.2%, median 20.3%; 24 of 60 within 15%, 34 of
+60 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 62 at 37.2%). Two of the 60 rows have a figure no document prints, and the other 58
+read 25.3%. Five rows on bills before Congress joined that day. The Budget Lab at Yale's
+surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
+Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
+Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
+over the Tax Policy Center's, was the fourth, and the Keep Your Pay Act, 8.9% under Tax
+Foundation's, the fifth. The tier read 28.7% over 50 until the tariffs were
+scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
 read 29.9% over 50 until December 26, when the four SALT rows were worked out from who would
@@ -3250,7 +3467,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 68 at 25.2%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 73 at 25.1%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

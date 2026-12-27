@@ -101,6 +101,16 @@ CBO_SCORE_MAP = {
         ),
     },
     # Tax Credits
+    "American Family Act (Monthly Child Credit)": {
+        "official_score": 1353.5,
+        "source": "Tax Policy Center",
+        "source_date": "2026-12",
+        "source_url": (
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-"
+            "Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+        ),
+        "notes": "The credits of the American Family Act, H.R. 2763, fiscal years 2026-2035",
+    },
     "👶 Restore the 2021 Child Tax Credit ($553B)": {
         # Lane REVIEW-todays-law (2026-12-23). The list price was \\$1.6T, a
         # 2021 figure (CBO publication 57673, \\$1,597B) measured on the law in
@@ -657,6 +667,50 @@ CBO_SCORE_MAP = {
             "Stop CHEATERS Act (S. 4298)"
         ),
     },
+    # The sponsors of S. 4306 quote this figure for it. The Budget Lab priced the same
+    # rate and thresholds from 2026, with thresholds that rise with prices.
+    "Millionaires Surtax Act (10 Points)": {
+        "official_score": -1500.0,
+        "source": "The Budget Lab at Yale",
+        "source_date": "2025-05",
+        "source_url": (
+            "https://budgetlab.yale.edu/sites/default/files/2025-04/"
+            "TBL-WhyNot-AGISurtax-20250505.pdf"
+        ),
+        "notes": (
+            "10 points on adjusted gross income above \\$1 million, or \\$2 million on a "
+            "joint return, from 2026, with thresholds that rise with prices"
+        ),
+    },
+    # Tax Foundation prints the two parts of S. 4083 separately. It is the one of three
+    # scores that does and that raises the bill's amounts with prices.
+    "Working Americans' Tax Cut Act (Tax Cut Only)": {
+        "official_score": 1563.0,
+        "source": "Tax Foundation",
+        "source_date": "2026-03",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "notes": "The alternative maximum tax of S. 4083, conventional, 2026-2035",
+    },
+    "Working Americans' Tax Cut Act (Surtax Only)": {
+        "official_score": -1476.7,
+        "source": "Tax Foundation",
+        "source_date": "2026-03",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "notes": "The millionaire surtax of S. 4083, conventional, 2026-2035",
+    },
+    "Keep Your Pay Act ($75,000 Standard Deduction)": {
+        "official_score": 6712.5,
+        "source": "Tax Foundation",
+        "source_date": "2026-03",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "notes": "All of S. 4042, conventional, 2026-2035",
+    },
     # Pharmaceutical
     "💊 Expand Drug Negotiation": {
         "official_score": -500.0,
@@ -1005,6 +1059,27 @@ PRESET_POLICIES = {
         "is_corporate": False,
         "is_credit": True,
         "credit_type": "biden_ctc_2021",
+    },
+    # H.R. 2763 and S. 1393 of the 119th Congress, read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119hr2763ih/html/BILLS-119hr2763ih.htm
+    # The amounts for 2026 follow from its rule for prices and CBO's CPI-U.
+    "American Family Act (Monthly Child Credit)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "A child credit paid every month in place of today's child tax credit. The bill "
+            "sets \\$300 a month for each child aged 6 to 17, \\$360 for a child under 6 and "
+            "\\$2,400 for the month of birth, and raises them with prices. In 2026 that makes "
+            "\\$310, \\$372 and \\$2,480. All of it would be paid out, whatever the parents "
+            "earn. It would shrink to \\$2,000 a year for each child for couples with incomes "
+            "above \\$170,000 and single parents above \\$127,500, and then to nothing for "
+            "incomes above \\$400,000 and \\$300,000. Today's credit is \\$2,200 a child in "
+            "2026, and families that owe little tax get only part of it."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_credit": True,
+        "credit_type": "american_family_act",
     },
     "👶 CTC Extension": {
         "rate_change": 0.0,
@@ -1388,6 +1463,81 @@ PRESET_POLICIES = {
             "A 3-point surtax on adjusted gross income above \\$2 million, with capital "
             "gains and qualified dividends included. No official score of it was found, "
             "so the figure shown is this calculator's own estimate."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    # S. 4306 and H.R. 8294 of the 119th Congress. The rate, the income it reaches,
+    # the two thresholds and the first year are read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119s4306is/xml/BILLS-119s4306is.xml
+    # ``rate_change`` and ``threshold`` repeat what the policy built in
+    # ``fiscal_model/surtax.py`` holds, for code that reads a preset without building it.
+    "Millionaires Surtax Act (10 Points)": {
+        "is_income_surtax": True,
+        "surtax_type": "millionaires_surtax_act",
+        "rate_change": 10.0,
+        "threshold": 1_000_000,
+        "agi_inclusive_base": True,
+        "income_measure": "agi",
+        "description": (
+            "A tax of 10% on adjusted gross income above \\$1 million, or above \\$2 "
+            "million for couples who file together, on top of today's income tax. It "
+            "would start in 2027 and reach capital gains and dividends as well as "
+            "wages. The two amounts would stay the same every year."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    # The two parts of S. 4083 and H.R. 7937 of the 119th Congress, each on its own page.
+    # Read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119s4083is/html/BILLS-119s4083is.htm
+    # ``planning/lanes/REVIEW_congress_exemption.md`` section 11 has the reason for two.
+    "Working Americans' Tax Cut Act (Tax Cut Only)": {
+        "is_income_tax_limit": True,
+        "description": (
+            "No income tax on the first \\$46,000 of income, or \\$92,000 for couples who "
+            "file together and \\$64,400 for heads of household. Above that untaxed amount, the "
+            "income tax before credits could not be more than 25.5% of the rest. The limit would "
+            "end at \\$80,500, \\$161,000 and \\$112,700, where today's tax is about as high. "
+            "It would start in 2026, and the amounts would rise with prices. "
+            "This is one part of the bill. The other is a surtax on incomes above \\$1 million."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    "Working Americans' Tax Cut Act (Surtax Only)": {
+        "is_income_surtax": True,
+        "surtax_type": "working_americans",
+        "rate_change": 5.0,
+        "threshold": 1_000_000,
+        "agi_inclusive_base": True,
+        "income_measure": "agi",
+        "description": (
+            "A tax on adjusted gross income on top of today's income tax: 5% above \\$1 "
+            "million, 10% above \\$2 million and 12% above \\$5 million. For couples who "
+            "file together the lines are \\$1.5 million, \\$3 million and \\$7.5 million. It "
+            "would start in 2026 and reach capital gains and dividends as well as wages, "
+            "and the amounts would rise with prices. This is one part of the bill. The "
+            "other is a tax cut for people with low and middle incomes."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    # S. 4042 of the 119th Congress, read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119s4042is/html/BILLS-119s4042is.htm
+    "Keep Your Pay Act ($75,000 Standard Deduction)": {
+        "is_keep_your_pay": True,
+        "description": (
+            "The standard deduction would be \\$37,500 for a single person, \\$75,000 for a "
+            "couple and \\$56,250 for a head of household. Today's standard deduction is "
+            "\\$16,100, \\$32,200 and \\$24,150. A child credit of \\$300 a month for each child "
+            "aged 6 to 17 and \\$360 for a child under 6 would replace today's. Families with no "
+            "income would get all of it, and it would shrink at high incomes. Workers without "
+            "children would get an earned income credit of up to \\$1,502, against \\$664 today, "
+            "from age 19 and with no upper age limit. The two "
+            "highest income tax rates would go from 35% to 41% and from 37% to 43%, which pays "
+            "for a small part. It would start in 2026. The larger deduction and the higher "
+            "rates would end after 2035."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",

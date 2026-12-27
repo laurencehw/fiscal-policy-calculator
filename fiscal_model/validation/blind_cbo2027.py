@@ -448,8 +448,10 @@ STUDY_RECORD: dict[str, str] = {
 def corrected_entry(case: SealedCase) -> SealedCase | None:
     """The row as it should have been entered, or ``None`` if it was right.
 
-    Only the income column changes, to the one CBO's text names. The reading
-    this produces is not blind.
+    The income column changes to the one CBO's text names. Since December 27,
+    2026 the thresholds also rise with prices after 2027, as the option's page
+    says (https://www.cbo.gov/budget-options/62985); they rose with incomes. The
+    reading this produces is not blind.
     """
     if case.case_id not in ENTERED_ON_TAXABLE_INCOME_IN_ERROR:
         return None
@@ -457,6 +459,11 @@ def corrected_entry(case: SealedCase) -> SealedCase | None:
         case.score,
         income_base_column="agi",
         agi_base_source_sentence=case.score.description,
+        surtax_threshold_rule="prices",
+        surtax_threshold_source=(
+            "CBO's page for the option (https://www.cbo.gov/budget-options/62985) "
+            "adjusts the thresholds for inflation after 2027"
+        ),
     )
     return replace(case, score=score)
 

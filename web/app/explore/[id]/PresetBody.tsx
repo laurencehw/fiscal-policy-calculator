@@ -14,11 +14,13 @@ import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { calculatorLawVintage } from "@/lib/houses";
 import { gdpShareLine, shareOfGdp } from "@/lib/baseline";
 import { buildPriceNote } from "@/lib/explore";
+import { otherPart } from "@/lib/billParts";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { CheckNotes, Checked, YearTable } from "@/components/ScoreParts";
 import { SectionNav } from "@/components/SectionNav";
 import { TariffSplit } from "@/components/TariffSplit";
+import { BillParts } from "@/components/BillParts";
 import { Working } from "@/components/Working";
 import {
   checkStage,
@@ -130,10 +132,12 @@ export async function PresetBody({ id }: { id: string }) {
           miss: c.credibility?.own_row_policy_id ? missExplanations()?.rows[c.credibility.own_row_policy_id] : null,
         })
       : null;
+  const other = otherPart(id, buildCatalog(), (part) => preset(part)?.conventional.ten_year_deficit_impact ?? null);
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
     check: why ? "differ" : c.credibility ? "checked" : null,
     countries: Boolean(v?.tariffs),
+    parts: Boolean(v?.parts),
     working: Boolean(file.derivation),
     otherEstimates: showEstimates,
     views: Boolean(v),
@@ -234,6 +238,12 @@ export async function PresetBody({ id }: { id: string }) {
           This proposal is not in Build&apos;s list, so it cannot be added to a package there.
         </p>
       )}
+      {other ? (
+        <p className="sentence">
+          The {other.name} has <Link href={other.href}>a page of its own</Link>. {other.total}{" "}
+          <a href={other.togetherHref}>Build adds them up</a>.
+        </p>
+      ) : null}
 
       <SectionNav links={jumps} />
 
@@ -336,6 +346,7 @@ export async function PresetBody({ id }: { id: string }) {
       </section>
 
       {v?.tariffs ? <TariffSplit split={v.tariffs} id="by-country" /> : null}
+      {v?.parts ? <BillParts parts={v.parts} id="parts" /> : null}
 
       <Working derivation={file.derivation} parameters={allParameters} />
 

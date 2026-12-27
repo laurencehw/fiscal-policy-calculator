@@ -87,9 +87,9 @@ def validated_policy_count(*, allow_compute: bool = True) -> int:
 
     Three sources, in order, and the first two are free:
 
-    1. **A scorecard already computed in this process** — the Validation tab,
-       the preset evidence badge or the API endpoint got there first. Exact by
-       definition, so it wins whenever it is available.
+    1. **A scorecard already computed in this process**, by the API endpoint
+       or a readiness check. Exact by definition, so it wins whenever it is
+       available.
     2. **The pinned artifact** (:mod:`fiscal_model.ui.validation_headline`),
        generated from the scorecard by ``scripts/build_validation_headline.py``
        and gated by ``tests/test_validation_headline.py``, which recomputes the
@@ -193,6 +193,8 @@ PRESET_CATEGORY_BY_FLAG: tuple[tuple[str, str], ...] = (
     ("is_pharma", "Drug Pricing"),
     ("is_trade", "Trade / Tariffs"),
     ("is_climate", "Climate / Energy"),
+    ("is_income_tax_limit", "Income Tax"),
+    ("is_keep_your_pay", "Income Tax"),
 )
 
 #: Presets with no module flag are plain rate-and-threshold income-tax

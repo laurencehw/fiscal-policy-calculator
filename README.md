@@ -19,15 +19,15 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 2. **Behavioral adjustment** — Taxpayer response via the Elasticity of Taxable Income (ETI = 0.25, [Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
 3. **Dynamic feedback** *(optional)* — GDP, employment, and interest rate effects using FRB/US-calibrated multipliers
 
-### 66 pre-built proposals across 13 policy areas, plus an illustrative group
+### 71 pre-built proposals across 13 policy areas, plus an illustrative group
 
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
-| Income Tax | 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 6 |
+| Income Tax | The Millionaires Surtax Act (-\$750B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.47T and a surtax of -\$771B), the Keep Your Pay Act (+\$6.12T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B) | 2 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
-| Tax Credits | 2021 child credit restored (+\$700B), 2021 credit for workers without children (+\$146B) | 3 |
+| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$705B), 2021 credit for workers without children (+\$146B) | 4 |
 | Estate Tax | TCJA extension, \$3.5M exemption and 45% rate, full repeal | 3 |
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
@@ -142,24 +142,24 @@ A score is set beside a published one wherever a document prints one for the pol
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 44 | 11.5% | 9.1% | 33 | 40 |
-| Real-policy checks (`reconstruction`) | 55 | 25.3% | 20.6% | 21 | 31 |
+| Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
+| Real-policy checks (`reconstruction`) | 60 | 25.2% | 20.3% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.4% over 57. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.2% over 68.
-- **Published figures.** 115 of 123 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.4% (53 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 62. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.1% over 73.
+- **Published figures.** 121 of 129 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.3% (58 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Payroll tax changes | 8 | 18.6% | 34.6% |
+| Income surtaxes | 5 | 18.2% | 44.6% |
 | Capital gains changes | 7 | 14.1% | 35.5% |
 | Income tax rate changes | 11 | 12.6% | 38.8% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Spending laws | 3 | 7.4% | 12.2% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
-| Income surtaxes | 4 | 6.5% | 8.5% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 <!-- end of the accuracy figures -->
 
@@ -290,6 +290,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `pharma.py` | Drug pricing, Medicare negotiation |
 | `corporate.py` | Corporate rate, pass-through, book minimum |
 | `tcja.py` | TCJA extension with component breakdown |
+| `surtax.py` | Surtaxes on all income, with one response for gains and another for other income |
 | `credits.py` | CTC, EITC with phase-in/out |
 | `estate.py` | Estate tax with exemption modeling |
 | `payroll.py` | SS cap, donut hole, NIIT |

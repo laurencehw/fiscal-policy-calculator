@@ -80,73 +80,75 @@ export const READING_AIDS: ReadingAidsMap = {
 
   build: [
     [
-      "Positive figures add to the deficit, negative ones reduce it (",
+      "Positive figures add to the deficit, and negative ones reduce it (",
       { term: "deficit-sign-convention", text: "deficit sign convention" },
-      "); a conflicting policy replaces the earlier one.",
+      "). A policy that conflicts with one already ticked replaces it.",
     ],
     [
-      "Each row shows a list price, ",
-      { term: "published-score", text: "published" },
-      " unless tagged otherwise; when I score a ticked policy, my ",
-      { term: "conventional-score", text: "conventional" },
-      " total leads and you can switch.",
+      "A row's list price is a ",
+      { term: "published-score", text: "published score" },
+      " unless its tag says otherwise. The calculator's own figures are ",
+      { term: "conventional-score", text: "conventional scores" },
+      ".",
     ],
     [
-      "My total applies a measured ",
+      "The calculator's total counts a ",
       { term: "package-interaction", text: "package interaction" },
-      " where one exists; the list-price sum does not adjust for interactions.",
+      " where I have measured one. The sum of the list prices does not adjust for interactions.",
     ],
   ],
 
   tailor: [
     [
-      "This page scores income, capital gains and dividends, or corporate rate changes; spending changes are not on this page.",
+      "Positive figures add to the deficit, and negative ones reduce it (",
+      { term: "deficit-sign-convention", text: "deficit sign convention" },
+      ").",
     ],
     [
       "Each run shows a ",
       { term: "conventional-score", text: "conventional score" },
       " beside a ",
       { term: "dynamic-score", text: "dynamic score" },
-      " with economic feedback and debt service.",
+      ", which adds economic feedback and debt service.",
     ],
     [
-      "Income runs let you vary ",
-      { term: "elasticity-of-taxable-income", text: "behavioral ETI" },
-      "; capital gains runs let you vary the ",
+      "For an income tax you can change the ",
+      { term: "elasticity-of-taxable-income", text: "elasticity of taxable income" },
+      ", and for capital gains the ",
       { term: "capital-gains-realization-response", text: "realization elasticity" },
-      ".",
+      ". Both measure how strongly people respond to the tax rate.",
     ],
   ],
 
   "social-security": [
     [
-      "This page models the combined OASDI funds (retirement plus disability), tracking the ",
+      "The chart follows the ",
       { term: "trust-fund-ratio", text: "trust fund ratio" },
-      " and ",
+      ". When it reaches zero the funds have run out (",
       { term: "trust-fund-depletion", text: "trust fund depletion" },
-      ".",
+      "), and benefits are cut to what the program takes in.",
     ],
     [
-      "Each option uses SSA's Office of the Chief Actuary estimate; I transcribe those estimates and run the trust fund ledger.",
+      "The balance compares the program's income with its cost over the long run, as a share of the wages it taxes. A negative balance is a shortfall.",
     ],
     [
-      "I add options without interactions, so the total is a rough guide, not a formal score, leaving out effects on the rest of the budget.",
+      "A plan's total also leaves out what its options do to the rest of the budget.",
     ],
   ],
 
   generations: [
     [
-      "This ",
+      "An ",
       { term: "overlapping-generations-model", text: "overlapping-generations model" },
-      " is separate from the ten-year scores on Explore and Tailor.",
+      " follows people of every age at once, so it can show a reform treating the young and the old differently.",
     ],
     [
-      "These are long-run model estimates with wide uncertainty. Read them for direction and rough size.",
+      "The long run is where the economy settles once every generation has adjusted, which takes decades.",
     ],
     [
       "In ",
       { term: "lifetime-net-taxes", text: "lifetime net taxes and welfare" },
-      ", positive welfare means a generation gains, while positive lifetime net tax means that generation pays more. The two can differ, because welfare also counts wages and the return on savings.",
+      ", positive welfare means that a generation gains, and positive net taxes mean that it pays more. The two can differ, because welfare also counts wages and the return on savings.",
     ],
   ],
 
@@ -157,15 +159,15 @@ export const READING_AIDS: ReadingAidsMap = {
         : "the largest states";
     return [
       [
-        `This page covers ${countText} as approximations; I do not model local income, property or sales taxes in the income-tax curves.`,
+        `This page covers ${countText}. The curves count income tax only, so a household's whole tax bill is higher.`,
       ],
       [
-        "Effective tax rate in the chart and table is income tax paid divided by AGI, comparing federal, state and combined rates.",
+        "An effective rate is the tax paid as a share of all income, so it is usually lower than the rate on the last dollar earned.",
       ],
       [
-        "The SALT table shows per-year federal deficit effects using the ",
+        "In the SALT table, a positive figure adds to the federal deficit in one year (",
         { term: "deficit-sign-convention", text: "deficit sign convention" },
-        ", built from each state's own IRS deduction distribution.",
+        ").",
       ],
     ];
   },
