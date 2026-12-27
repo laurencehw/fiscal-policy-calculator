@@ -226,3 +226,81 @@ over the real-policy checks goes from 25.4% to about 26%.
 * A page or comparison outside the tables moves.
 * A page or comparison lands outside its range. That is reported as a miss, and nothing is changed
   to bring it back.
+
+## 7. Added on December 27, 2026, after the first results: sales made a year early
+
+**This section is not blind.** All the scores of sections 3 to 5 were known when I wrote it. I found the
+gap while I compared the calculator with CBO's option on capital gains year by year: the whole distance
+was in the first two years. The amounts below come from arithmetic on the first run's yearly amounts.
+The code that computes them had not been written.
+
+**What is missing.** When a higher tax on gains is coming, some people sell in the year before it starts.
+The calculator's response has a part for that, in the first year only: an elasticity of 1.20 on top of the
+lasting 0.72, from the same paper (Dowd, McClelland and Muthitacharoen 2015). It takes those sales out of
+the first year. It has never counted the tax that is paid on them in the year before. The plan for the
+surtaxes found this fault and put it on the roadmap (`REVIEW_congress_surtax.md`, sections 5 and 9).
+
+As long as a tax year was counted in the fiscal year of the same number, the fault only touched a change
+that starts after the first scored year, because the year before was outside the ten years. With the
+timing of section 3, 55% of the tax on the year before arrives in the first scored fiscal year. So the
+timing cannot be right for gains without it.
+
+**What the sources say.**
+
+- Sales of assets at a gain went from $170.6 billion in 1985 to $324.4 billion in 1986, before the higher
+  rate of 1987, and then to $144.2 billion in 1987 (Congressional Research Service,
+  [R41364](https://www.everycrsreport.com/files/2026-03-03_R41364_940b6a05599778ea4652ed549ebb7e47698eed2e.html)).
+- Final payments for 2012, the year before the rates of 2013, were $66 billion or 36% higher than the
+  year before. CBO put that down to people with high incomes who expected a change in the law
+  ([Monthly Budget Review, April 2013](https://www.cbo.gov/publication/44144)).
+- The Joint Committee's estimate of the surcharge that the House passed in 2021 has $40.0 billion more in
+  its first fiscal year and $18.7 billion less in its second (JCX-46-21, p. 6, transcribed in
+  `fiscal_model/validation/benchmark_sources.py`).
+
+**The method.** The sales that the first year loses to the first-year part of the response are made in the
+year before instead, and pay today's rate there. That tax is counted like all tax on gains, 45% in its own
+fiscal year and 55% in the next. For a lower rate it runs the other way: people wait, and the year before
+loses the tax. Nothing is added when the change was already law before the first scored year. A comparison
+on calendar years leaves it out when the change starts in the first of them. It holds for the gains inside
+a surtax too. Gains taxed at death have no such part, because nobody chooses that year.
+
+No number is new. In 1986 the rise was far larger than the shortfall of the next year, so the amount is
+more likely too small than too large.
+
+**What I expect.** For a page that starts in 2026, 55% of the tax is inside the ten years. The Millionaires
+Surtax Act starts in 2027, so there all of it is.
+
+| page | first run | expected |
+|---|--:|--:|
+| `millionaire-surtax-5pp` | −382.7 | −399 to −406 |
+| `ultra-millionaire-surtax-3pp` | −224.1 | −234 to −238 |
+| `millionaires-surtax-act` | −726.4 | −771 to −787 |
+| `working-americans-surtax` | −754.4 | −784 to −795 |
+| `medicare-surcharge-2pp` | −347.0 | −356 to −360 |
+
+| comparison | published | first run | expected | gap, first run | gap, expected |
+|---|--:|--:|--:|--:|--:|
+| `cbo2019_opt2_ltcg_qdiv_2pp` | −69.6 | −59.4 | −66 to −70 | 14.7% | about 2% |
+| `cbo2021_opt2_ltcg_qdiv_2pp` | −75.2 | −66.5 | −74 to −78 | 11.6% | about 1% |
+| `cbo2023_opt37_ltcg_qdiv_2pp` | −102.1 | −74.4 | −83 to −87 | 27.1% | about 17% |
+| `cbo_opt47_ltcg_qdiv_2pp` | −103.3 | −83.3 | −93 to −98 | 19.4% | about 8% |
+| `biden_capital_gains_39` | −288.6 | −302.7 | −328 to −338 | 4.9% | about 15% |
+| `treasury_capgains_39_plus_stepup_elim` | −322.0 | −261.1 | −282 to −291 | 18.9% | about 11% |
+| `cbo2023_opt13_agi_surtax_1pp_stdded` | −1,329.1 | −1,348.9 | −1,353 to −1,356 | 1.5% | about 2% |
+| `cbo2023_opt13_agi_surtax_2pp_bracket4` | −773.8 | −759.0 | −767 to −771 | 1.9% | about 1% |
+| `cbo_opt46_agi_surtax_1pp_20k` | −1,440.1 | −1,337.5 | −1,342 to −1,345 | 7.1% | about 7% |
+| `cbo_opt46_agi_surtax_2pp_100k` | −1,051.0 | −959.0 | −968 to −973 | 8.8% | about 8% |
+| `jct2021_bbba_high_income_surcharge` | −227.8 | −124.1 | −132 to −137 | 45.5% | about 41% |
+| `cbo_2pp_all_brackets` | −70.0 | −74.2 | −80 to −84 | 6.0% | about 17% |
+| `pwbm_39_no_stepup` | −113.0 | −24.3 | −28 to −30 | 78.5% | about 75% |
+| `pwbm_39_with_stepup` | +33.0 | +23.2 | +18 to +20 | 29.7% | about 44% |
+| `yale2025_agi_surtax_10pp` | −1,500.0 | −761.1 | −784 to −793 | 49.3% | about 47% |
+
+Three rows get further from their figure by more than ten points: `biden_capital_gains_39`,
+`cbo_2pp_all_brackets` and `pwbm_39_with_stepup`. The capital gains checks would come to about 14% on
+average, against 20.1% after the first run and 14.1% before this lane. The option checks together would
+come to about 12.4%, with 39 of 45 within 25%. The second fiscal year of CBO's option on gains stays wrong:
+CBO has +8.3 there, and the calculator will still be below zero.
+
+**What would show that this section is wrong.** A page or comparison outside these tables moves, or the tax
+added is larger than today's rate on the sales that the first year loses.
