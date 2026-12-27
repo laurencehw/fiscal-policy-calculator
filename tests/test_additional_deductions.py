@@ -87,12 +87,12 @@ def test_the_deduction_for_gifts_costs_what_jct_expects():
 
 def test_the_refundable_credits_are_the_irs_tables():
     """Table 3.3 for 2023: $750 million of them went against the tax of incomes from
-    $30,000 to $40,000, where $22.1 billion was left after the child credit."""
+    $30,000 to $40,000, where $22.5 billion was left after the child credit."""
     shares = refundable_share_by_class()
     assert len(shares) == len(class_floors())
     assert all(0.0 <= share < 0.1 for share in shares)
     at_30 = shares[class_floors().index(30_000.0)]
-    assert at_30 == pytest.approx(0.0340, abs=0.0010)
+    assert at_30 == pytest.approx(0.0334, abs=0.0001)
 
 
 def test_a_smaller_tax_pays_those_credits_out(monkeypatch):

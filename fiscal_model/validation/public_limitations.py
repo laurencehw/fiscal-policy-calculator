@@ -157,7 +157,7 @@ _SURTAX_RESPONSE = (
 #: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
 #: to its scores.
 _WORKING_AMERICANS_TOTAL = (
-    "By my scores the two parts together add about $735B to the deficit over ten years, "
+    "By my scores the two parts together add about $700B to the deficit over ten years, "
     "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
     "$264B, and the Budget Lab at Yale has it paying for itself."
 )
@@ -313,13 +313,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How "
         "many children a family has comes from a survey, which counts too few of them in "
         "families with one parent and a low income. With half as many again there, the "
-        "tax cut would cost about $0.7B a year less.",
-        "The deductions for tips, overtime and car loans, which end after 2028, are left "
-        "out. Today's tax is a little too high without them until then, and so is the cost "
-        "of the tax cut.",
+        "tax cut would cost about $0.8B a year less.",
+        "Today's tax already has the 2025 law's deductions for older people, tips, overtime, "
+        "car loans and gifts. Treasury counts most of them in broad income bands. Within a "
+        "band I spread them by income, which is an assumption.",
         "The score counts a whole year's tax cut in the fiscal year of the same number, "
         "although most of the money moves later. Penn Wharton has $13B in fiscal 2026 and "
-        "$125B in 2027, where I have $124B and $130B.",
+        "$125B in 2027, where I have $114B and $119B.",
         _WORKING_AMERICANS_START,
     ),
     "working-americans-surtax": (

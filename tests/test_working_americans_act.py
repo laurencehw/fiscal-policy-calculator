@@ -114,8 +114,8 @@ def test_the_page_scores_its_own_part(preset_id, kind):
 
 
 def test_the_scores_are_those_of_the_plan():
-    """Section 9 of the plan, committed before any outside score of the bill was opened."""
-    assert _ten_years(TAX_CUT) == pytest.approx(1_505.7, abs=0.05)
+    """Section 14 of the plan for the tax cut, and section 9 for the surtax."""
+    assert _ten_years(TAX_CUT) == pytest.approx(1_469.6, abs=0.05)
     assert _ten_years(SURTAX) == pytest.approx(-771.1, abs=0.05)
 
 
@@ -135,11 +135,11 @@ def test_what_the_two_parts_come_to_together():
     """Both pages give the bill's total, which no single page can show."""
     mine = _ten_years(TAX_CUT) + _ten_years(SURTAX)
     published = sum(CBO_SCORE_MAP[LABEL_BY_PRESET_ID[i]]["official_score"] for i in (TAX_CUT, SURTAX))
-    assert round(mine / 5) * 5 == 735
+    assert round(mine, -1) == 700
     for preset_id in (TAX_CUT, SURTAX):
         said = _text(preset_id)
         assert "This is one part of the bill." in said
-        assert "add about $735B to the deficit" in said
+        assert "add about $700B to the deficit" in said
         assert f"Tax Foundation has ${published:.0f}B" in said
 
 

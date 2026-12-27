@@ -303,3 +303,30 @@ high while the temporary deductions were missing.
   $13.7 billion in 2035, and JCT has $10.1 billion in fiscal 2034. The model's extra is among people who
   stop itemizing in 2030, when the cap on the state and local tax deduction falls back. They are above the
   reach of the limit.
+
+## 14. December 27, 2026: the second score
+
+Computed from the code of `6a794aba`. $B; plus adds to the deficit.
+
+| | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | Ten years |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Tax cut, first score | 124.0 | 130.0 | 135.7 | 145.2 | 151.2 | 155.0 | 160.9 | 163.6 | 168.7 | 171.4 | 1,505.7 |
+| Credits that are paid out | 2.2 | 2.3 | 2.3 | 2.5 | 2.6 | 2.7 | 2.9 | 3.0 | 3.1 | 3.2 | 26.8 |
+| Tips, overtime and car loans | −10.8 | −11.8 | −12.7 | | | | | | | | −35.3 |
+| Gifts | −1.8 | −1.9 | −2.0 | −2.7 | −2.9 | −3.0 | −3.1 | −3.3 | −3.3 | −3.5 | −27.6 |
+| **Tax cut, second score** | 113.5 | 118.6 | 123.4 | 145.1 | 150.9 | 154.7 | 160.6 | 163.3 | 168.4 | 171.1 | **1,469.6** |
+| Surtax, unchanged | −0.7 | −78.7 | −79.2 | −81.3 | −83.2 | −84.7 | −87.1 | −89.4 | −92.0 | −94.7 | −771.1 |
+| **The bill** | 112.8 | 39.9 | 44.2 | 63.8 | 67.7 | 70.0 | 73.5 | 73.9 | 76.4 | 76.4 | **+698.5** |
+
+Against what I expected: the ten years ($1,415 billion to $1,475 billion) and the credits ($2 billion to
+$4 billion a year) are inside. The pay deductions are inside from 2027 and just outside in 2026 ($11 billion
+to $15 billion). The gifts are outside ($4 billion to $7 billion): most of that deduction goes to people
+above the reach of the limit.
+
+The page uses this score. It is 6.0% below Tax Foundation's $1,563.0 billion, where the first one was 3.7%
+below, and 7.5% above Penn Wharton's $1,366.5 billion.
+
+- **By filing status in 2026:** $48.6 billion for couples, $46.3 billion for single people, $16.4 billion
+  for heads of household and $2.3 billion for separate returns.
+- **Who pays less:** 66.8 million returns in 2026 and 81.4 million in 2035. The first score had 73.3 million
+  in 2026. The deductions already take the tax of some of them to zero.
