@@ -330,3 +330,31 @@ below, and 7.5% above Penn Wharton's $1,366.5 billion.
   for heads of household and $2.3 billion for separate returns.
 - **Who pays less:** 66.8 million returns in 2026 and 81.4 million in 2035. The first score had 73.3 million
   in 2026. The deductions already take the tax of some of them to zero.
+
+## 15. Outcome
+
+Written before the pull request. $B over fiscal 2026 to 2035; plus adds to the deficit.
+
+- **Two pages.** The tax cut comes to +1,469.6 and the surtax to −771.1, so the bill adds $698.5 billion.
+  Each page links to the other and to both in Build, and says what they come to together.
+- **Against the ranges written down first.** In the blind run the ten-year amounts were inside, and the tax
+  cut of 2026 was below its range. In the second run the ten years and the credits were inside. The
+  deductions for tips, overtime and car loans were just outside in 2026, and the ones for gifts were
+  outside in every year.
+- **Against the published figures.** The tax cut is 6.0% under Tax Foundation and 7.5% over Penn Wharton.
+  The surtax is 47.8% under Tax Foundation and 52.7% under Penn Wharton. With the response of gains that
+  the Budget Lab at Yale publishes, and none of other income, it would raise $1,486.7 billion. So this gap
+  is the one of [the first proposal](REVIEW_congress_surtax.md), and the same evidence would settle both.
+- **What I had wrong.** The first score left out three parts of today's law. I noticed while writing the
+  method down, when the outside figures were already open. The score on the page is therefore not blind. It
+  is also further from Tax Foundation's than the blind one, 6.0% against 3.7%.
+- **The averages.** The real-policy checks go from 25.7% over 56 to 25.8% over 58. No option check, no
+  older page and no starting package in Build moves.
+- **What stays open.** A whole year's tax cut is booked in the fiscal year of the same number, where Penn
+  Wharton has only $12.8 billion in 2026. That is the first item on the [roadmap](../ROADMAP.md). The
+  survey counts too few children in families with one parent, and people with less than $15,000 of income
+  are not in the returns.
+- **For the next proposal.** The Keep Your Pay Act raises the standard deduction to $75,000 for a couple, so
+  it needs every deduction beside the standard one, and they are now in
+  `fiscal_model/additional_deductions.py`. The one for gifts is too large there from 2030 on (section 13).
+  It did little to a limit that ends at $161,000. It will matter more to a deduction that everybody takes.

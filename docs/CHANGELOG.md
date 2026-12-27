@@ -15,7 +15,7 @@ Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/la
 - **The method** is in the new `fiscal_model/tax_exemption.py`, on the returns that price the SALT cap. `fiscal_model/additional_deductions.py` gives each return the deductions that the 2025 law put beside the standard one. Today's tax before credits comes within 0.7% of CBO's projection in every year.
 - **"Who pays"** has both halves, from the household file. For the limit, all of today's law is moved to the incomes of the file, because it matters how close a family is to each amount.
 - **The averages.** The real-policy checks go from 25.7% over 56 to 25.8% over 58. No option check moves.
-- **Build** adds the two halves up, because nobody is in reach of both. It says that it has no joint estimate for the limit together with another cut in the income tax.
+- **Build** adds the two halves up, because nobody is in reach of both. It says that it has no joint estimate for the limit together with another cut in the income tax. No starting package picks either half.
 - **Methods.** The Methods page has a section on limits on what people owe.
 
 ## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax

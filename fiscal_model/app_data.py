@@ -1456,10 +1456,10 @@ PRESET_POLICIES = {
         "is_income_tax_limit": True,
         "description": (
             "No income tax on the first \\$46,000 of income, or \\$92,000 for couples who "
-            "file together and \\$64,400 for heads of household. Above that, the income tax "
-            "before credits could not be more than 25.5% of the income over the line. The "
-            "limit would end at \\$80,500, \\$161,000 and \\$112,700, where today's tax is "
-            "about as high. It would start in 2026, and the amounts would rise with prices. "
+            "file together and \\$64,400 for heads of household. Above that untaxed amount, the "
+            "income tax before credits could not be more than 25.5% of the rest. The limit would "
+            "end at \\$80,500, \\$161,000 and \\$112,700, where today's tax is about as high. "
+            "It would start in 2026, and the amounts would rise with prices. "
             "This is one part of the bill. The other is a surtax on incomes above \\$1 million."
         ),
         "is_tcja": False,
