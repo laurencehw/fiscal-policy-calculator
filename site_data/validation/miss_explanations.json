@@ -769,6 +769,22 @@
         "economics"
       ]
     },
+    "reciprocal_tariffs": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-27",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The announced rates average 27 points on half of all imports, and models differ most on how buyers respond to tariffs that large. This calculator uses CBO's response, which differs by industry and takes ten years to build up. The three published estimates each use their own.",
+          "share_note": "The three published estimates run from $1.4 trillion to $1.8 trillion, and this one is above them all. The figure in this comparison is Tax Foundation's, $1.5 trillion."
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
     "repeal_ev_credits": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -894,6 +910,38 @@
       "gap_kinds": [
         "calculator_limit",
         "scoring_rules",
+        "economics"
+      ]
+    },
+    "steel_tariff_25": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-27",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The two estimates count about the same imports: $98 billion here, from CBO's list for March 2025, and $97 billion at Tax Foundation. They use different responses by buyers. This calculator's comes from CBO, differs by industry and takes ten years to build up.",
+          "share_note": "Tax Foundation's figure comes from a copy of a page that has since been rewritten, and it may be a misprint. About $143B instead of $123.9B would fit the rest of its list."
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
+    "tariffs_metals_in_force": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-27",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The two count about the same imports, $320 billion in 2026. Once buyers respond, Tax Foundation has $459 billion of duties left over ten years and this calculator $688 billion. Tax Foundation's buyers import much less at a rate of 50 percent, and it takes off 10 percent for goods that avoid the tariff.",
+          "share_note": "Those two explain about four fifths of the gap. The rest is what comes off for lost income and payroll taxes and for how tariffs act on each other: 32 percent there and 24 percent here."
+        }
+      ],
+      "gap_kinds": [
         "economics"
       ]
     },

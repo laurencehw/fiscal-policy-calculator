@@ -69,10 +69,11 @@
 # 2026-12-27, lane REVIEW-tariffs-in-force: every tariff is scored with CBO's
 # published method now. Three approved notes came out because their gaps closed
 # (auto_tariff_25, trump_china_60 and trump_universal_10, all under 10 percent) and
-# the reasons they gave no longer describe the calculator. steel_tariff_25 is a draft
+# the reasons they gave no longer describe the calculator. steel_tariff_25 was a draft
 # again for the same reason: both estimates count about the same imports now. Two
-# more arrive as drafts, reciprocal_tariffs, which passes 15 percent for the first
-# time, and the new row tariffs_metals_in_force.
+# more arrived as drafts, reciprocal_tariffs, which passes 15 percent for the first
+# time, and the new row tariffs_metals_in_force. The owner approved the three that day
+# by merging pull request 426, whose text quoted them.
 # 2026-12-27, lane REVIEW-congress-surtax: gains and other income respond apart inside
 # a surtax now. cbo_opt46_agi_surtax_2pp_100k passes 15 percent for the first time, and
 # two new rows arrive as drafts with it, jct2021_bbba_high_income_surcharge and
@@ -733,8 +734,8 @@ entries:
 
   reciprocal_tariffs:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response
@@ -846,8 +847,8 @@ entries:
 
   steel_tariff_25:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced..."
     # Approved on 2026-12-24 and replaced on 2026-12-27: "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025, before the Commerce Department added 407 product categories in August."
     needs: null
@@ -861,8 +862,8 @@ entries:
           - target_note
   tariffs_metals_in_force:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response

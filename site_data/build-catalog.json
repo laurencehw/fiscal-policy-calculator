@@ -1328,6 +1328,39 @@
     }
   },
   {
+    "build_id": "millionaires-surtax-act",
+    "label": "Millionaires Surtax Act (10 Points)",
+    "score": -1500.0,
+    "area": "Individual rates",
+    "source": "The Budget Lab at Yale",
+    "source_date": "2025-05",
+    "source_url": "https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf",
+    "exclusive_groups": [
+      "top-marginal-rate"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), S. 4306 and H.R. 8294, introduced on April 15, 2026 by Senator Chris Van Hollen and Representative Don Beyer. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
     "build_id": "drug-negotiation-expand",
     "label": "💊 Expand Drug Negotiation",
     "score": -76.5,

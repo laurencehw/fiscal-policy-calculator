@@ -847,6 +847,27 @@
       }
     },
     {
+      "id": "millionaires-surtax-act",
+      "name": "Millionaires Surtax Act (10 Points)",
+      "display_name": "Millionaires Surtax Act (10 Points)",
+      "description": "A tax of 10% on adjusted gross income above \\$1 million, or above \\$2 million for couples who file together, on top of today's income tax. It would start in 2027 and reach capital gains and dividends as well as wages. The two amounts would stay the same every year.",
+      "cbo_score": -1500.0,
+      "cbo_published": true,
+      "cbo_range": null,
+      "cbo_source": "The Budget Lab at Yale",
+      "cbo_date": "2025-05",
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "A bill of the 119th Congress (2025–2026), S. 4306 and H.R. 8294, introduced on April 15, 2026 by Senator Chris Van Hollen and Representative Don Beyer. It was sent to the tax committees and has had no vote.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "starts_from": null,
+        "as_of": "2026-12-27",
+        "current_law": null
+      }
+    },
+    {
       "id": "top-rate-45",
       "name": "Top Rate to 45%",
       "display_name": "Top Rate to 45%",
@@ -1526,5 +1547,5 @@
       }
     }
   ],
-  "count": 66
+  "count": 67
 }

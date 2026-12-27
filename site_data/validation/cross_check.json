@@ -1,0 +1,270 @@
+{
+  "report": {
+    "number": "R49052",
+    "title": "A Comparison of Two Open-Source Tax Microsimulation Models",
+    "publisher": "Congressional Research Service",
+    "date": "2026-07-30",
+    "url": "https://www.everycrsreport.com/reports/R49052.html"
+  },
+  "models": {
+    "tax_simulator": {
+      "name": "Tax-Simulator",
+      "owner": "Yale Budget Lab",
+      "years": "fiscal years 2026 to 2035"
+    },
+    "tax_calculator": {
+      "name": "Tax-Calculator",
+      "owner": "Policy Simulation Library",
+      "years": "calendar years 2026 to 2035"
+    }
+  },
+  "options": [
+    {
+      "number": 1,
+      "label": "Raise the top rate from 37% to 39.6%",
+      "read_before": true,
+      "left_out": null,
+      "calculator": {
+        "before_response": -435.5352133,
+        "after_response": -333.6936381
+      },
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": -459.4,
+          "faces": "before_response",
+          "gap_pct": -5.194772901
+        },
+        "tax_calculator": {
+          "ten_year_billions": -465.0,
+          "faces": "before_response",
+          "gap_pct": -6.336513271
+        }
+      },
+      "models_apart_pct": 1.21898128
+    },
+    {
+      "number": 2,
+      "label": "Lower all seven ordinary rates by 2 points",
+      "read_before": false,
+      "left_out": null,
+      "calculator": {
+        "before_response": 3010.293135,
+        "after_response": 2750.692566
+      },
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": 2893.7,
+          "faces": "before_response",
+          "gap_pct": 4.029206029
+        },
+        "tax_calculator": {
+          "ten_year_billions": 2926.7,
+          "faces": "before_response",
+          "gap_pct": 2.856224924
+        }
+      },
+      "models_apart_pct": 1.140408474
+    },
+    {
+      "number": 3,
+      "label": "Tax long-term gains and qualified dividends as ordinary income",
+      "read_before": false,
+      "left_out": "The calculator changes a gains rate by the same number of points in every bracket it reaches, and here the number differs by bracket.",
+      "calculator": null,
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": -2827.3,
+          "faces": null,
+          "gap_pct": null
+        },
+        "tax_calculator": {
+          "ten_year_billions": -2771.8,
+          "faces": null,
+          "gap_pct": null
+        }
+      },
+      "models_apart_pct": 2.002308969
+    },
+    {
+      "number": 4,
+      "label": "Lower the top rate on long-term gains and qualified dividends from 20% to 18%",
+      "read_before": false,
+      "left_out": null,
+      "calculator": {
+        "before_response": 210.0349971,
+        "after_response": 44.9697463
+      },
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": 220.2,
+          "faces": "after_response",
+          "gap_pct": -79.57777189
+        },
+        "tax_calculator": {
+          "ten_year_billions": 122.3,
+          "faces": "before_response",
+          "gap_pct": 71.73752832
+        }
+      },
+      "models_apart_pct": 80.04905969
+    },
+    {
+      "number": 5,
+      "label": "Raise the deduction for business income (section 199A) from 20% to 25%",
+      "read_before": false,
+      "left_out": "The calculator has only CBO's amount for the deduction as it is.",
+      "calculator": null,
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": 198.9,
+          "faces": null,
+          "gap_pct": null
+        },
+        "tax_calculator": {
+          "ten_year_billions": 66.7,
+          "faces": null,
+          "gap_pct": null
+        }
+      },
+      "models_apart_pct": 198.2008996
+    },
+    {
+      "number": 6,
+      "label": "Hold the SALT cap at $10,000 in 2026 to 2029",
+      "read_before": false,
+      "left_out": null,
+      "calculator": {
+        "before_response": -158.5766569,
+        "after_response": -158.5766569
+      },
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": -155.4,
+          "faces": "before_response",
+          "gap_pct": 2.044180773
+        },
+        "tax_calculator": {
+          "ten_year_billions": -163.9,
+          "faces": "before_response",
+          "gap_pct": -3.247921342
+        }
+      },
+      "models_apart_pct": 5.46975547
+    },
+    {
+      "number": 7,
+      "label": "Double the SALT cap for married couples and keep the cap of 2029",
+      "read_before": false,
+      "left_out": "The calculator's cap is one amount for single filers and couples.",
+      "calculator": null,
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": 528.4,
+          "faces": null,
+          "gap_pct": null
+        },
+        "tax_calculator": {
+          "ten_year_billions": 651.3,
+          "faces": null,
+          "gap_pct": null
+        }
+      },
+      "models_apart_pct": 23.25889478
+    },
+    {
+      "number": 8,
+      "label": "Raise the income thresholds of the net investment income tax",
+      "read_before": false,
+      "left_out": "The calculator does not count that tax's base by threshold.",
+      "calculator": null,
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": 64.6,
+          "faces": null,
+          "gap_pct": null
+        },
+        "tax_calculator": {
+          "ten_year_billions": 79.2,
+          "faces": null,
+          "gap_pct": null
+        }
+      },
+      "models_apart_pct": 22.6006192
+    },
+    {
+      "number": 9,
+      "label": "Extend the net investment income tax to active business income",
+      "read_before": false,
+      "left_out": "The calculator repeats CBO's published amount, so a comparison would test CBO.",
+      "calculator": null,
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": -321.6,
+          "faces": null,
+          "gap_pct": null
+        },
+        "tax_calculator": {
+          "ten_year_billions": -500.5,
+          "faces": null,
+          "gap_pct": null
+        }
+      },
+      "models_apart_pct": 55.62810945
+    },
+    {
+      "number": 10,
+      "label": "Make the child and dependent care credit refundable",
+      "read_before": false,
+      "left_out": "The calculator does not model this credit.",
+      "calculator": null,
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": 19.6,
+          "faces": null,
+          "gap_pct": null
+        },
+        "tax_calculator": {
+          "ten_year_billions": 7.4,
+          "faces": null,
+          "gap_pct": null
+        }
+      },
+      "models_apart_pct": 164.8648649
+    },
+    {
+      "number": 11,
+      "label": "Subject all earnings to the 12.4% Social Security tax",
+      "read_before": false,
+      "left_out": null,
+      "calculator": {
+        "before_response": -2941.795789,
+        "after_response": -2023.230713
+      },
+      "models": {
+        "tax_simulator": {
+          "ten_year_billions": -2402.4,
+          "faces": "after_response",
+          "gap_pct": -15.78293736
+        },
+        "tax_calculator": {
+          "ten_year_billions": -2862.0,
+          "faces": "before_response",
+          "gap_pct": 2.788112841
+        }
+      },
+      "models_apart_pct": 19.13086913
+    }
+  ],
+  "social_security": {
+    "payroll_tax_billions": {
+      "tax_simulator": 2814.0,
+      "tax_calculator": 2899.5,
+      "calculator": 2941.795789
+    },
+    "lost_pct": {
+      "tax_simulator": 14.62686567,
+      "tax_calculator": 1.293326436,
+      "calculator": 31.22463768
+    }
+  }
+}

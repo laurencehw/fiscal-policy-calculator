@@ -24,7 +24,9 @@ Known limits:
   own count. Ask's daily cost cap is counted per instance too, in SQLite under
   `/tmp`, unless a shared Redis store is set (`UPSTASH_REDIS_REST_URL` and
   `UPSTASH_REDIS_REST_TOKEN`, or Vercel's `KV_REST_API_URL` and
-  `KV_REST_API_TOKEN`). A count per instance is not a hard ceiling under load.
+  `KV_REST_API_TOKEN`). Without that store Ask refuses every paid call here,
+  because a count per instance is not a ceiling at all under load
+  (`ASSISTANT_ALLOW_LOCAL_LEDGER=1` overrides, for a deliberate test).
 
 Check locally from the repository root:
 

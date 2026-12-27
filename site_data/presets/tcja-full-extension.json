@@ -5,10 +5,10 @@
     "policy_description": "Keep the 2017 tax law's individual and estate provisions after 2025, when they were due to expire. They include the rate cuts, the doubled standard deduction, the \\$10,000 cap on the deduction for state and local taxes, the 20% deduction for business income and the larger child tax credit. Business provisions and interest on the added debt are left out.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 3893.398503900419,
-    "static_revenue_effect": -3893.398503900419,
+    "ten_year_deficit_impact": 3893.398504,
+    "static_revenue_effect": -3893.398504,
     "behavioral_offset": 0.0,
-    "final_static_effect": -3893.398503900419,
+    "final_static_effect": -3893.398504,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -99,10 +99,10 @@
       },
       {
         "year": 2035,
-        "revenue_effect": -477.39850390041914,
+        "revenue_effect": -477.3985039,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 477.39850390041914,
+        "final_effect": 477.3985039,
         "debt_service": null,
         "dynamic_effect": null
       }
@@ -126,7 +126,7 @@
       "own_row_policy_id": "tcja_full_extension",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
-      "own_row_abs_pct_error": 0.2044989775051125,
+      "own_row_abs_pct_error": 0.2044989775,
       "own_row_official_billions": 3423.0,
       "own_row_caption": "Repeats published amounts, so matching $3.42T (Congressional Budget Office) is not a test of the calculator.",
       "own_row_model_billions": 3416.0,
@@ -140,7 +140,7 @@
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
         "Business provisions and interest on the added debt are left out. CBO's $4.6 trillion for the law counts both."
       ],
-      "caption": "No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -158,15 +158,15 @@
     "policy_description": "Keep the 2017 tax law's individual and estate provisions after 2025, when they were due to expire. They include the rate cuts, the doubled standard deduction, the \\$10,000 cap on the deduction for state and local taxes, the 20% deduction for business income and the larger child tax credit. Business provisions and interest on the added debt are left out.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 3893.398503900419,
-    "static_revenue_effect": -3893.398503900419,
+    "ten_year_deficit_impact": 3893.398504,
+    "static_revenue_effect": -3893.398504,
     "behavioral_offset": 0.0,
-    "final_static_effect": -3893.398503900419,
-    "gdp_effect": 3.2721337243382664,
-    "employment_effect": 209.4165583576491,
-    "revenue_feedback": 229.04936070367867,
-    "debt_service": 777.0159401560168,
-    "dynamic_adjusted_impact": 4441.365083352757,
+    "final_static_effect": -3893.398504,
+    "gdp_effect": 3.272133724,
+    "employment_effect": 209.4165584,
+    "revenue_feedback": 229.0493607,
+    "debt_service": 777.0159402,
+    "dynamic_adjusted_impact": 4441.365083,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
     "year_by_year": [
       {
@@ -182,82 +182,82 @@
         "year": 2027,
         "revenue_effect": -383.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 51.856893156249996,
+        "dynamic_feedback": 51.85689316,
         "final_effect": 383.0,
         "debt_service": 21.32,
-        "dynamic_effect": 352.46310684375
+        "dynamic_effect": 352.4631068
       },
       {
         "year": 2028,
         "revenue_effect": -372.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 47.517997693359376,
+        "dynamic_feedback": 47.51799769,
         "final_effect": 372.0,
         "debt_service": 36.2,
-        "dynamic_effect": 360.68200230664064
+        "dynamic_effect": 360.6820023
       },
       {
         "year": 2029,
         "revenue_effect": -382.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 36.44371459644043,
+        "dynamic_feedback": 36.4437146,
         "final_effect": 382.0,
-        "debt_service": 51.480000000000004,
-        "dynamic_effect": 397.0362854035596
+        "debt_service": 51.48,
+        "dynamic_effect": 397.0362854
       },
       {
         "year": 2030,
         "revenue_effect": -394.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 25.66967091123383,
+        "dynamic_feedback": 25.66967091,
         "final_effect": 394.0,
         "debt_service": 67.24,
-        "dynamic_effect": 435.5703290887662
+        "dynamic_effect": 435.5703291
       },
       {
         "year": 2031,
         "revenue_effect": -408.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 17.178424179828856,
+        "dynamic_feedback": 17.17842418,
         "final_effect": 408.0,
         "debt_service": 83.56,
-        "dynamic_effect": 474.3815758201711
+        "dynamic_effect": 474.3815758
       },
       {
         "year": 2032,
         "revenue_effect": -425.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 11.090998159069988,
+        "dynamic_feedback": 11.09099816,
         "final_effect": 425.0,
         "debt_service": 100.56,
-        "dynamic_effect": 514.46900184093
+        "dynamic_effect": 514.4690018
       },
       {
         "year": 2033,
         "revenue_effect": -443.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 6.944827655111368,
+        "dynamic_feedback": 6.944827655,
         "final_effect": 443.0,
         "debt_service": 118.28,
-        "dynamic_effect": 554.3351723448886
+        "dynamic_effect": 554.3351723
       },
       {
         "year": 2034,
         "revenue_effect": -459.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 4.214719327314761,
+        "dynamic_feedback": 4.214719327,
         "final_effect": 459.0,
-        "debt_service": 136.64000000000001,
-        "dynamic_effect": 591.4252806726853
+        "debt_service": 136.64,
+        "dynamic_effect": 591.4252807
       },
       {
         "year": 2035,
-        "revenue_effect": -477.39850390041914,
+        "revenue_effect": -477.3985039,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 2.4727400250700624,
-        "final_effect": 477.39850390041914,
-        "debt_service": 155.73594015601677,
-        "dynamic_effect": 630.6617040313658
+        "dynamic_feedback": 2.472740025,
+        "final_effect": 477.3985039,
+        "debt_service": 155.7359402,
+        "dynamic_effect": 630.661704
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -279,7 +279,7 @@
       "own_row_policy_id": "tcja_full_extension",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
-      "own_row_abs_pct_error": 0.2044989775051125,
+      "own_row_abs_pct_error": 0.2044989775,
       "own_row_official_billions": 3423.0,
       "own_row_caption": "Repeats published amounts, so matching $3.42T (Congressional Budget Office) is not a test of the calculator.",
       "own_row_model_billions": 3416.0,
@@ -293,7 +293,7 @@
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
         "Business provisions and interest on the added debt are left out. CBO's $4.6 trillion for the law counts both."
       ],
-      "caption": "No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a bundle of rates, brackets, the standard deduction, the child credit, the AMT and the pass-through deduction together. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -326,9 +326,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 383.0,
-        "revenue_feedback": 51.856893156249996,
+        "revenue_feedback": 51.85689316,
         "debt_service": 21.32,
-        "dynamic_deficit": 352.46310684375
+        "dynamic_deficit": 352.4631068
       },
       {
         "year": 2028,
@@ -336,9 +336,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 372.0,
-        "revenue_feedback": 47.517997693359376,
+        "revenue_feedback": 47.51799769,
         "debt_service": 36.2,
-        "dynamic_deficit": 360.68200230664064
+        "dynamic_deficit": 360.6820023
       },
       {
         "year": 2029,
@@ -346,9 +346,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 382.0,
-        "revenue_feedback": 36.44371459644043,
-        "debt_service": 51.480000000000004,
-        "dynamic_deficit": 397.0362854035596
+        "revenue_feedback": 36.4437146,
+        "debt_service": 51.48,
+        "dynamic_deficit": 397.0362854
       },
       {
         "year": 2030,
@@ -356,9 +356,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 394.0,
-        "revenue_feedback": 25.66967091123383,
+        "revenue_feedback": 25.66967091,
         "debt_service": 67.24,
-        "dynamic_deficit": 435.5703290887662
+        "dynamic_deficit": 435.5703291
       },
       {
         "year": 2031,
@@ -366,9 +366,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 408.0,
-        "revenue_feedback": 17.178424179828856,
+        "revenue_feedback": 17.17842418,
         "debt_service": 83.56,
-        "dynamic_deficit": 474.3815758201711
+        "dynamic_deficit": 474.3815758
       },
       {
         "year": 2032,
@@ -376,9 +376,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 425.0,
-        "revenue_feedback": 11.090998159069988,
+        "revenue_feedback": 11.09099816,
         "debt_service": 100.56,
-        "dynamic_deficit": 514.46900184093
+        "dynamic_deficit": 514.4690018
       },
       {
         "year": 2033,
@@ -386,9 +386,9 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 443.0,
-        "revenue_feedback": 6.944827655111368,
+        "revenue_feedback": 6.944827655,
         "debt_service": 118.28,
-        "dynamic_deficit": 554.3351723448886
+        "dynamic_deficit": 554.3351723
       },
       {
         "year": 2034,
@@ -396,29 +396,29 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 459.0,
-        "revenue_feedback": 4.214719327314761,
-        "debt_service": 136.64000000000001,
-        "dynamic_deficit": 591.4252806726853
+        "revenue_feedback": 4.214719327,
+        "debt_service": 136.64,
+        "dynamic_deficit": 591.4252807
       },
       {
         "year": 2035,
-        "static_revenue": -477.39850390041914,
+        "static_revenue": -477.3985039,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 477.39850390041914,
-        "revenue_feedback": 2.4727400250700624,
-        "debt_service": 155.73594015601677,
-        "dynamic_deficit": 630.6617040313658
+        "conventional_deficit": 477.3985039,
+        "revenue_feedback": 2.472740025,
+        "debt_service": 155.7359402,
+        "dynamic_deficit": 630.661704
       }
     ],
     "totals": {
-      "static_revenue": -3893.398503900419,
+      "static_revenue": -3893.398504,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": 3893.398503900419,
-      "revenue_feedback": 229.04936070367867,
-      "debt_service": 777.0159401560168,
-      "dynamic_deficit": 4441.365083352757
+      "conventional_deficit": 3893.398504,
+      "revenue_feedback": 229.0493607,
+      "debt_service": 777.0159402,
+      "dynamic_deficit": 4441.365083
     },
     "checks": {
       "conventional_identity": true,

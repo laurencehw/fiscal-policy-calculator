@@ -4,8 +4,8 @@ A daily spend and turn counter shared by every copy of the server.
 The sqlite ledger in :mod:`.rate_limit` is one file per process. That is one
 ledger for the Streamlit app, but on a serverless host every warm instance has
 its own ``/tmp``, so the $5/day cap became $5/day *per instance*. This module
-keeps the two numbers the caps need, today's spend and each session's turns
-today, in a Redis store reached over HTTPS (Upstash's REST API, which Vercel's
+keeps the numbers the caps need, today's spend, the month's spend and each
+session's turns today, in a Redis store reached over HTTPS (Upstash's REST API, which Vercel's
 Upstash integration provisions). The sqlite ledger still keeps the per-turn
 telemetry rows.
 
@@ -26,6 +26,8 @@ from typing import Any
 #: Counters outlive their day by two, so a request that straddles midnight
 #: still finds yesterday's key, and the store cleans itself.
 _TTL_SECONDS = 3 * 24 * 3600
+#: A month's spend outlives the longest month by nine days.
+_MONTH_TTL_SECONDS = 40 * 24 * 3600
 _TIMEOUT_SECONDS = 3.0
 
 
@@ -89,6 +91,10 @@ class SharedLedger:
     def _spend_key(self, day: str) -> str:
         return f"{self.prefix}:spend:{day}"
 
+    def _month_key(self, day: str) -> str:
+        """The month's spend key; ``day`` is an ISO date, ``YYYY-MM-DD``."""
+        return f"{self.prefix}:spend-month:{day[:7]}"
+
     def _turns_key(self, day: str, session_id: str) -> str:
         return f"{self.prefix}:turns:{day}:{session_id}"
 
@@ -98,9 +104,13 @@ class SharedLedger:
         (value,) = self._pipeline([["GET", self._spend_key(day)]])
         return float(value or 0.0)
 
+    def month_spend_usd(self, day: str) -> float:
+        """Spend so far in the calendar month (UTC) that ``day`` falls in."""
+        (value,) = self._pipeline([["GET", self._month_key(day)]])
+        return float(value or 0.0)
+
     def add_spend(self, day: str, cost_usd: float) -> None:
-        key = self._spend_key(day)
-        self._pipeline([["INCRBYFLOAT", key, f"{cost_usd:.6f}"], ["EXPIRE", key, _TTL_SECONDS]])
+        self.incr_spend_day_and_month(day, cost_usd)
 
     def session_turns(self, day: str, session_id: str) -> int:
         (value,) = self._pipeline([["GET", self._turns_key(day, session_id)]])
@@ -117,12 +127,25 @@ class SharedLedger:
     # slip under a cap that only one of them fits beneath.
 
     def incr_spend(self, day: str, amount_usd: float) -> float:
-        """Add ``amount_usd`` (may be negative) and return the new total."""
-        key = self._spend_key(day)
-        value, _ = self._pipeline(
-            [["INCRBYFLOAT", key, f"{amount_usd:.6f}"], ["EXPIRE", key, _TTL_SECONDS]]
+        """Add ``amount_usd`` (may be negative) and return the day's new total."""
+        return self.incr_spend_day_and_month(day, amount_usd)[0]
+
+    def incr_spend_day_and_month(self, day: str, amount_usd: float) -> tuple[float, float]:
+        """Add ``amount_usd`` to the day and to its month; return both new totals.
+
+        One pipeline, so the two counters never disagree about a booking.
+        """
+        day_key, month_key = self._spend_key(day), self._month_key(day)
+        amount = f"{amount_usd:.6f}"
+        day_total, _, month_total, _ = self._pipeline(
+            [
+                ["INCRBYFLOAT", day_key, amount],
+                ["EXPIRE", day_key, _TTL_SECONDS],
+                ["INCRBYFLOAT", month_key, amount],
+                ["EXPIRE", month_key, _MONTH_TTL_SECONDS],
+            ]
         )
-        return float(value or 0.0)
+        return float(day_total or 0.0), float(month_total or 0.0)
 
     def incr_turn(self, day: str, session_id: str) -> int:
         """Count one turn and return the session's new count."""
