@@ -109,7 +109,7 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
   const live = estimateIdentity(noRow.conventional, "model");
   if ((noRow.conventional.credibility?.n_tier1_rows ?? 0) > 0) {
     assert.equal(live.tier, "out_of_sample");
-    assert.match(live.tierLabel, /option checks, n=4/);
+    assert.match(live.tierLabel, /option checks, n=5/);
     assert.equal(live.classBand, true);
   } else {
     assert.equal(live.tier, "none");

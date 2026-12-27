@@ -142,7 +142,13 @@ test("the Audit table and the pages have the same record of a difference in poli
   const rows = new Map(scorecardEntries().map((row) => [row.policy_id, row.scope_differs ?? ""]));
   assert.deepEqual(
     [...rows].filter(([, scope]) => scope).map(([id]) => id).sort(),
-    ["biden_corporate_28", "biden_estate_reform", "insulin_private_2022", "tariffs_in_force"],
+    [
+      "biden_corporate_28",
+      "biden_estate_reform",
+      "insulin_private_2022",
+      "jct2021_bbba_high_income_surcharge",
+      "tariffs_in_force",
+    ],
   );
   for (const info of presets()) {
     const cred = preset(info.id)!.conventional.credibility;

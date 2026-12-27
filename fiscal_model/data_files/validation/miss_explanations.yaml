@@ -73,6 +73,10 @@
 # again for the same reason: both estimates count about the same imports now. Two
 # more arrive as drafts, reciprocal_tariffs, which passes 15 percent for the first
 # time, and the new row tariffs_metals_in_force.
+# 2026-12-27, lane REVIEW-congress-surtax: gains and other income respond apart inside
+# a surtax now. cbo_opt46_agi_surtax_2pp_100k passes 15 percent for the first time, and
+# two new rows arrive as drafts with it, jct2021_bbba_high_income_surcharge and
+# yale2025_agi_surtax_10pp.
 
 schema_version: 1
 entries:
@@ -293,6 +297,18 @@ entries:
         share_note: null
         drawn_from:
           - notes
+
+  cbo_opt46_agi_surtax_2pp_100k:
+    tier: out_of_sample
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "The calculator expects people to respond more than CBO's figure leaves room for. In 2034 it would collect $160.2 billion if nobody changed anything. It takes off $24.0 billion because people sell less and $32.1 billion because other income falls. CBO's figure for that year is $133.9 billion."
+        share_note: null
+        drawn_from:
+          - known_limitations
 
   cbo_opt51_gains_at_death:
     tier: out_of_sample
@@ -557,6 +573,29 @@ entries:
           - retired_reason
           - known_limitations
           - source_note
+
+  jct2021_bbba_high_income_surcharge:
+    tier: out_of_sample
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "Most of the gap is the response, which takes 76 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: timing_or_phase_in
+        summary: "The published figure counts the tax on gains that people would have sold in 2021, before the surcharge began. The calculator leaves those sales out of 2022 and does not count the tax paid on them a year early."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: scope_mismatch
+        summary: "The published figure includes estates and trusts, which would have paid from $200,000 of income. The calculator reads the returns of people only."
+        share_note: null
+        drawn_from:
+          - known_limitations
+          - scope_differs
 
   keep_car_loan_deduction:
     tier: reconstruction
@@ -908,5 +947,17 @@ entries:
       - code: base_definition_gap
         summary: "I hold ASPE's $734 million Part D out-of-pocket relief figure flat at its 2020 level across the ten-year window rather than modeling growth in insulin costs and enrollment."
         share_note: null
+        drawn_from:
+          - known_limitations
+
+  yale2025_agi_surtax_10pp:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,450 billion."
+        share_note: "This accounts for nearly all of the gap."
         drawn_from:
           - known_limitations

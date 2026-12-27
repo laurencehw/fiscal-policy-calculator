@@ -327,3 +327,35 @@ the other three are within 1%. A weaker response alone would push all of them up
 them the same way: the calculator books a whole tax year in the fiscal year of the same number, and CBO's
 path above has about two thirds of it arriving in that year. The two faults have been hiding each other,
 as the two in section 2 did. They belong in one plan, which is the first lane on the roadmap.
+
+## 12. Corrections to section 11
+
+Written on December 27, 2026, after the page, the comparison and its gap note were drafted and before the
+pull request. Section 11 stays as it was.
+
+1. **The last line of its table is wrong.** It came from scaling the calculator's loss on gains by the ratio
+   of two falls. For the first year I took the fall that the timing response of 1.20 gives alone, 42%. The
+   calculator adds 1.20 to the lasting 0.72 for gains a person can time, so its first-year fall is 57%. The
+   scaling also kept the calculator's stock of unsold gains, which belongs to its own response. With each
+   formula put into the calculator in place of its own, the same three give −1,413 to −1,516, and not
+   −1,422 to −1,528.
+2. **The formula is published, so no range is needed.** The Budget Lab's public code has a module for the
+   elasticity its analysis names
+   ([`src/behavior/kg/62.R`](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R),
+   read on December 27, 2026). Long-term gains change by exp(−0.62 / 0.238 × the change in their rate), by
+   the same share in every year, and nothing else responds. The analysis of May 2025 does not say that it
+   ran this module. With it in place of the calculator's own response:
+
+   | Ten years, 2026 to 2035, $B | Tax before any response | Lost on gains | Lost on other income | Score |
+   |---|--:|--:|--:|--:|
+   | The calculator | 2,141.1 | 922.0 | 437.6 | −781.6 |
+   | No response of other income | 2,141.1 | 922.0 | 0 | −1,219.1 |
+   | And the Budget Lab's module for gains | 2,141.1 | 691.0 | 0 | −1,450.2 |
+
+   That is 3% below the published figure, which is rounded to a tenth of a trillion. The page, the
+   comparison and the gap note give this one number.
+3. **"The two agree on who is taxed and on how much" is an inference.** The Budget Lab does not print what
+   the tax raises before anybody responds. What the table shows is that the calculator's incomes with the
+   Budget Lab's response give the Budget Lab's total.
+4. **The study behind the response of gains is not Treasury's.** It is an article by Dowd, McClelland and
+   Muthitacharoen in the National Tax Journal (2015). Treasury uses an elasticity of the same size.

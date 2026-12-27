@@ -151,14 +151,18 @@ export function checkClause(
       const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
       const elsewhere = [years.published, years.run].some((w) => w !== "" && !sameYears(w, page.window));
       const older = otherProjection(cred, page.baseline);
-      if ((elsewhere || older) && pageOff !== off) {
+      // The same years and projection, and still another run: the check has the published terms.
+      const run = cred.own_row_model_billions ?? page.point;
+      const reran = Math.abs(page.point - run) > 0.005 * Math.abs(run);
+      if ((elsewhere || older || reran) && pageOff !== off) {
         const own = off < 1 ? "within 1% of" : `about ${off}% from`;
         const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
         // The same ten years, so what differs is the projection each figure starts from.
-        if (!elsewhere) {
+        if (!elsewhere && older) {
           return `Run on CBO's ${older} projection, the calculator is ${own} the published ${money(published)}; the figure below, on the ${page.baseline} one, is ${below}.`;
         }
-        const here = years.same === false && sameYears(years.run, page.window) ? "on this page's own terms" : `on ${page.window}`;
+        const ownTerms = !elsewhere || (years.same === false && sameYears(years.run, page.window));
+        const here = ownTerms ? "on this page's own terms" : `on ${page.window}`;
         const terms = scope
           ? `Run for ${years.same ? `the published estimate's years (${years.published})` : `${years.run} rather than the published estimate's ${years.published}`}`
           : `Run on the published estimate's terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}`;

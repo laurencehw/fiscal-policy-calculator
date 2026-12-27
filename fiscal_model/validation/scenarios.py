@@ -2211,12 +2211,13 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "starts in 2027 and its thresholds stay the same."
         ),
         "limitations": [
-            "The gap is how much people respond. The calculator lets capital gains respond "
-            "as the Treasury study behind its capital gains pages found, and other income "
-            "as on every page that changes a rate. The Budget Lab names a weaker response "
-            "of gains and none of other income. With its two in place of the calculator's, "
-            "the score is between -$1,422B and -$1,528B.",
-            "The Budget Lab prints one rounded figure and no yearly amounts.",
+            "How much people respond accounts for the gap. The calculator lets capital gains "
+            "respond as on its pages about capital gains, and other income as on every page "
+            "that changes a rate. The Budget Lab names a weaker response of gains and none "
+            "of other income. With the response from its public code in place of the "
+            "calculator's, the score is -$1,450B.",
+            "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
+            "not say what the tax would raise before anybody responds.",
         ],
     },
 }

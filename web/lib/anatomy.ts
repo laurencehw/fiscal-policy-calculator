@@ -375,6 +375,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "middle-class-rate-cut-2pp": "rev_individual_income",
   "across-the-board-rate-cut-5pp": "rev_individual_income",
   "ultra-millionaire-surtax-3pp": "rev_individual_income",
+  "millionaires-surtax-act": "rev_individual_income",
   "top-rate-45": "rev_individual_income",
   "salt-cap-repeal": "rev_individual_income",
   "salt-cap-40k-permanent": "rev_individual_income",

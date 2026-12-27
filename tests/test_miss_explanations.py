@@ -88,7 +88,14 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
 STILL_DRAFT: frozenset[str] = frozenset(
-    {"reciprocal_tariffs", "steel_tariff_25", "tariffs_metals_in_force"}
+    {
+        "cbo_opt46_agi_surtax_2pp_100k",
+        "jct2021_bbba_high_income_surcharge",
+        "reciprocal_tariffs",
+        "steel_tariff_25",
+        "tariffs_metals_in_force",
+        "yale2025_agi_surtax_10pp",
+    }
 )
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four

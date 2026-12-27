@@ -85,6 +85,7 @@ test("every organization behind a published figure has a name a sentence can use
     "the Committee for a Responsible Federal Budget",
     "the Congressional Research Service",
     "the Tax Policy Center",
+    "the Budget Lab at Yale",
     "the Yale Budget Lab",
   ]);
   const sources = [

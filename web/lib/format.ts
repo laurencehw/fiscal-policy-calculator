@@ -36,6 +36,7 @@ const SPOKEN_NAMES: Record<string, string> = {
   "Congressional Research Service": "the Congressional Research Service",
   "Penn Wharton Budget Model": "the Penn Wharton Budget Model",
   "Tax Policy Center": "the Tax Policy Center",
+  "The Budget Lab at Yale": "the Budget Lab at Yale",
   "Yale Budget Lab": "the Yale Budget Lab",
 };
 

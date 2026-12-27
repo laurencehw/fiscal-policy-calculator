@@ -15,17 +15,18 @@ import pandas as pd
 import pytest
 
 import api
-from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy
+from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy, surtax
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.cbo_income_detail import income_per_return_growth, series
 from fiscal_model.distribution_laws import first_year_in_force
 from fiscal_model.microsim.engine import MicroTaxCalculator
-from fiscal_model.policies import CapitalGainsPolicy, IncomeSurtaxPolicy
+from fiscal_model.policies import IncomeSurtaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset, scored_on_cbo_projection
 from fiscal_model.preset_ids import LABEL_BY_PRESET_ID
 from fiscal_model.surtax import create_budget_lab_agi_surtax, create_millionaires_surtax_act
 from fiscal_model.validation import cached_default_scorecard
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
+from fiscal_model.validation.scenarios import SURTAX_VALIDATION_SCENARIOS_COMPARE
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
@@ -137,45 +138,32 @@ def test_the_comparison_runs_the_budget_labs_own_design():
     assert first == 1_000_000 < last
 
 
-def test_what_the_page_says_about_the_budget_labs_responses():
-    """With the Budget Lab's responses in place of its own, the calculator gives its figure or a bit less.
+def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
+    """With the Budget Lab's response in place of its own, the calculator gives $1.45 trillion.
 
-    The Budget Lab gives capital gains an elasticity of 0.62 and names no response of
-    other income. It does not say what form the first one has, so three are tried.
+    The analysis names an elasticity of 0.62 for capital gains and none for other income.
+    The Budget Lab's public code has a module for it, ``src/behavior/kg/62.R`` in its
+    Tax-Simulator repository, read on December 27, 2026: long-term gains change by
+    exp(-0.62 / 0.238 x the change in their rate), by the same share in every year.
     """
-    said = next(text for text in PUBLIC_LIMITATIONS[PRESET_ID] if "Budget Lab" in text)
-    assert "$1.4 to $1.5 trillion" in said
 
-    policy, result = _scored(create_budget_lab_agi_surtax)
-    taxed = [float(amount) for amount in result.static_revenue_effect]
-    lost = [
-        policy.surtax_response(amount, int(year)).gains
-        for year, amount in zip(result.years, taxed, strict=True)
-    ]
-    # Today's top rate on gains, and the rate with the surtax on top of it.
-    before, after = 0.238, 0.338
-    added = after - before
-    rules = CapitalGainsPolicy(
-        name="x", description="x", policy_type=PolicyType.CAPITAL_GAINS_TAX, rate_change=0.0
+    def kept(self, bracket, years_since_start):
+        added = self._reform_rate(bracket) - bracket.effective_rate
+        return 1 - bracket.long_term_share * (1 - math.exp(-0.62 / 0.238 * added))
+
+    monkeypatch.setattr(surtax._GainsUnderSurtax, "_realizations_ratio", kept)
+    monkeypatch.setattr(surtax._GainsUnderSurtax, "stock_ratio", lambda self, *_, **__: 1.0)
+    policy, result = _scored.__wrapped__(create_budget_lab_agi_surtax)
+    raised = sum(
+        float(amount) - policy.surtax_response(float(amount), int(year)).gains
+        for year, amount in zip(result.years, result.static_revenue_effect, strict=True)
     )
-    at = rules.elasticity_reference_rate
-    own = [1 - math.exp(-rules.transitory_elasticity / at * added)] + [
-        1 - math.exp(-rules.persistent_elasticity / at * added)
-    ] * (len(taxed) - 1)
-    budget_lab = (
-        1 - (after / before) ** -0.62,
-        0.62 * added / ((before + after) / 2),
-        1 - math.exp(-0.62 / before * added),
-    )
-    scores = [
-        sum(
-            amount - gains * fall / mine
-            for amount, gains, mine in zip(taxed, lost, own, strict=True)
-        )
-        for fall in budget_lab
-    ]
-    assert round(min(scores), -2) == 1_400
-    assert round(max(scores), -2) == 1_500
+    assert raised == pytest.approx(1_450, abs=0.5)
+
+    said = next(text for text in PUBLIC_LIMITATIONS[PRESET_ID] if "Budget Lab" in text)
+    assert "$1.45 trillion" in said
+    row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
+    assert any("-$1,450B" in text for text in row["limitations"])
 
 
 # ---------------------------------------------------------------------------

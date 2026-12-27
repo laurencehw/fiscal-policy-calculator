@@ -50,6 +50,15 @@ function tariffBehaviorNote(ends: boolean, switching: number, otherTaxes: number
   return `${lead} Buyers who switch away from the taxed goods account for ${unsignedMoney(switching)} of the difference, and lower income and payroll taxes for ${unsignedMoney(otherTaxes)}.`;
 }
 
+/** What capital gains and what other income each lose to a surtax, in dollars. */
+function surtaxBehaviorNote(cuts: boolean, onGains: number, onOtherIncome: number): string {
+  const gains = unsignedMoney(onGains);
+  const other = unsignedMoney(onOtherIncome);
+  return cuts
+    ? `People sell more when a sale is taxed less, which brings back ${gains}. They also report more of other income, which brings back ${other}.`
+    : `People sell less when a sale is taxed more, which loses ${gains}. They also report less of other income, which loses ${other}.`;
+}
+
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
 
 const UNBROKEN_BEHAVIOR_NOTE =
@@ -100,6 +109,18 @@ const FEEDBACK_PARAM_IDS = new Set([
   "corp_capital_output_ratio",
   "c_corp_capital_share",
 ]);
+
+/** The response in dollars, for a kind of proposal whose two parts are known. */
+function twoPartNote({ behavior, totals }: Derivation): string | null {
+  const cuts = totals.static_revenue < 0;
+  if (behavior?.kind === "tariff") {
+    return tariffBehaviorNote(cuts, behavior.lost_to_response, behavior.lost_in_other_taxes);
+  }
+  if (behavior?.kind === "surtax") {
+    return surtaxBehaviorNote(cuts, behavior.lost_on_gains, behavior.lost_on_other_income);
+  }
+  return null;
+}
 
 /** Which step of the panel a registry parameter is listed under, or null if none. */
 export function stepOfParameter(id: string): WorkingStepId | null {
@@ -285,15 +306,13 @@ export function workingSteps(
       broken_down: false,
     });
   } else {
-    const tariff = behavior?.kind === "tariff" ? behavior : null;
+    const twoParts = twoPartNote(derivation);
     const revResponse = -totals.behavioral_offset;
     const behaviorTerms = [makeTerm("Behavioral response", revResponse, true)];
     steps.push({
       id: "behavior",
       title: "Behavior",
-      note: tariff
-        ? tariffBehaviorNote(totals.static_revenue < 0, tariff.lost_to_response, tariff.lost_in_other_taxes)
-        : UNBROKEN_BEHAVIOR_NOTE,
+      note: twoParts ?? UNBROKEN_BEHAVIOR_NOTE,
       formula: null,
       terms: behaviorTerms,
       result: revResponse,
@@ -301,7 +320,7 @@ export function workingSteps(
       equation: formatEquation(behaviorTerms, revResponse, false),
       parameterIds: behaviorIds,
       parameters: resolveParams(behaviorIds, parametersById),
-      broken_down: tariff !== null,
+      broken_down: twoParts !== null,
     });
   }
 

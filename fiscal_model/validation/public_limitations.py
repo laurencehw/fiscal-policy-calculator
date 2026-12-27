@@ -279,8 +279,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The Budget Lab at Yale has about twice as much, for a surtax with the same rate "
         "and thresholds that starts in 2026 and raises its thresholds with prices. It lets "
         "capital gains respond less than I do, and it names no response of other income. "
-        "With its two responses in place of mine, the calculator gives $1.4 to $1.5 "
-        "trillion.",
+        "With the response from its public code in place of mine, the calculator gives "
+        "$1.45 trillion.",
         _SURTAX_RESPONSE,
         "People can sell in 2026, before the tax starts. The score counts the sales that "
         "are then missing in 2027, and leaves out the tax on the ones made a year early.",
