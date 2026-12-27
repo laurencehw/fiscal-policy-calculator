@@ -103,6 +103,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "Millionaires Surtax Act (10 Points)": "millionaires-surtax-act",
     "Working Americans' Tax Cut Act (Tax Cut Only)": "working-americans-tax-cut",
     "Working Americans' Tax Cut Act (Surtax Only)": "working-americans-surtax",
+    "Keep Your Pay Act ($75,000 Standard Deduction)": "keep-your-pay-act",
     "Top Rate to 45%": "top-rate-45",
     "High-Earner Medicare Surcharge 2pp": "medicare-surcharge-2pp",
     # International
@@ -392,13 +393,19 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
     # one replaces the package.
     "foreign-profits": ("gilti-reform", "international-package"),
     "export-deduction": ("fdii-repeal", "international-package"),
-    # The 2021 expansion supersedes a straight extension of the $2,000 credit, and the
-    # American Family Act puts a credit of its own in place of either.
+    # The 2021 expansion supersedes a straight extension of the $2,000 credit. The
+    # American Family Act puts a credit of its own in place of either, and the Keep Your
+    # Pay Act has that credit in it.
     "child-tax-credit": (
         "ctc-expansion-2021",
         "american-family-act-child-credit",
+        "keep-your-pay-act",
         "ctc-extension",
     ),
+    # Two bills that would end the income tax on low and middle incomes, one with a limit
+    # on the tax and one with a larger standard deduction. What one gives, the other
+    # cannot give again.
+    "untaxed-income": ("working-americans-tax-cut", "keep-your-pay-act"),
     "estate-regime": (
         "estate-extend-tcja",
         "estate-exemption-3-5m",
@@ -428,6 +435,7 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
         "ultra-millionaire-surtax-3pp",
         "millionaires-surtax-act",
         "working-americans-surtax",
+        "keep-your-pay-act",
     ),
     "individual-rate-cut": (
         "middle-class-rate-cut-2pp",
@@ -467,6 +475,8 @@ SUBSUMES: dict[str, tuple[str, ...]] = {
     ),
     "drug-reform-comprehensive": ("insulin-cap-universal",),
     "ira-clean-energy-repeal": ("ev-credit-repeal",),
+    # Section 201 of the bill is a larger credit for workers without children.
+    "keep-your-pay-act": ("eitc-childless-expansion",),
     "tariffs-end-added-since-2025": (
         "tariffs-end-60-economies",
         "tariffs-end-metals",

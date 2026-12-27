@@ -430,12 +430,14 @@ export type JumpLink = { label: string; href: string };
 /** In-page links for a preset page, omitting sections not rendered on that preset. */
 export function jumpLinks({
   countries = false,
+  parts = false,
   working,
   otherEstimates,
   views,
   limitations,
 }: {
   countries?: boolean;
+  parts?: boolean;
   working: boolean;
   otherEstimates: boolean;
   views: boolean;
@@ -443,6 +445,7 @@ export function jumpLinks({
 }): JumpLink[] {
   const links: JumpLink[] = [{ label: "Year by year", href: "#year-by-year" }];
   if (countries) links.push({ label: "By country", href: "#by-country" });
+  if (parts) links.push({ label: "Part by part", href: "#parts" });
   if (working) links.push({ label: "Working", href: "#working" });
   if (otherEstimates) links.push({ label: "Other estimates", href: "#other-estimates" });
   links.push({ label: "Baseline", href: "#baseline" });

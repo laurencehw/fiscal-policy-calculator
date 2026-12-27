@@ -1,11 +1,13 @@
 /**
- * Bills that have a page for each of their parts.
+ * Bills with several parts.
  *
- * One such page shows a single side of a bill, so it points to the other side, says what the two
- * come to together, and links to both in Build.
+ * Some have a page for each part. One such page shows a single side of a bill, so it points to the
+ * other side, says what the two come to together, and links to both in Build. Others have one page
+ * for all of it, which shows what each part comes to.
  */
-import { money } from "./format";
-import type { BuildRow } from "./types";
+import { listOf, money } from "./format";
+import { longDate } from "./share";
+import type { BillPartsView, BuildRow } from "./types";
 
 export interface BillPart {
   id: string;
@@ -74,4 +76,25 @@ function together(
     `Together the two parts come to ${money(mine[0] + mine[1])} by my scores and ` +
     `${money(first.score + second.score)} by ${first.source}'s.`
   );
+}
+
+/** What the table of parts shows, in a sentence. */
+export function partsIntro({ sources }: BillPartsView): string {
+  if (!sources.length) return "The ten-year score, part by part.";
+  const names = listOf(sources.map((source) => source.name));
+  return `The ten-year score, part by part, beside what ${names} ${sources.length === 1 ? "has" : "have"} for the same parts.`;
+}
+
+/** The totals under the table: the page's score, and each organization's own. */
+export function partsTotals({ rows, sources }: BillPartsView): { mine: number; published: number[] } {
+  return {
+    mine: rows.reduce((sum, row) => sum + row.ten_year, 0),
+    published: sources.map((_, i) => rows.reduce((sum, row) => sum + row.published[i], 0)),
+  };
+}
+
+/** The day of each source and what the calculator does with the order of the parts. */
+export function partsNote({ sources, note }: BillPartsView): string {
+  const dated = sources.map((source) => `${source.name}'s figures are from ${longDate(source.date)}.`);
+  return [...dated, "Plus adds to the deficit.", note].join(" ");
 }

@@ -209,6 +209,7 @@ _GROUP_LABELS: dict[str, str] = {
     "salt-cap": "SALT option",
     "corporate-rate": "corporate rate",
     "child-tax-credit": "CTC option",
+    "untaxed-income": "bill on untaxed income",
     "estate-regime": "estate regime",
     "foreign-profits": "foreign-profits option",
     "export-deduction": "export-deduction option",

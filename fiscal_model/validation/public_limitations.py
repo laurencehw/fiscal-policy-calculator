@@ -322,6 +322,32 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$125B in 2027, where I have $114B and $119B.",
         _WORKING_AMERICANS_START,
     ),
+    "keep-your-pay-act": (
+        "The Budget Lab at Yale has a cost of about $5.4 trillion and Penn Wharton one of "
+        "$5.0 trillion, both below mine.",
+        "Most of the distance to Penn Wharton is timing. A family gets most of a year's tax cut "
+        "in the spring after, and Penn Wharton counts it then: $71B in fiscal 2026 and $579B in "
+        "2027 for the three tax cuts. I count each year's tax cut in the fiscal year of the same "
+        "number, $605B and $623B. On its timing my three tax cuts would come to $6.46 trillion "
+        "over the ten years. Penn Wharton has $6.43 trillion.",
+        "People respond to the higher rates as on the pages about tax rates, which takes $339B "
+        "off what the rates would raise. Penn Wharton names no response and has more. I count no "
+        "response to the larger deduction. The Joint Committee on Taxation puts it close to zero "
+        "at the incomes it reaches.",
+        "Credits such as those for education and child care are worth nothing to a family that "
+        "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
+        "them, the larger deduction would cost 3.9% more.",
+        "The returns behind the deduction and the rates are the IRS's of 2023, with incomes that "
+        "grow as CBO projects. They leave out returns with less than $15,000 of income. Estates "
+        "and trusts, which also pay the two highest rates, are left out too.",
+        "The credits are worked out for each family in the Census Bureau's survey, which has too "
+        "little of today's child credit. That makes the child credit's cost about $85B too high "
+        "over the ten years.",
+        "The bill also helps Puerto Rico and the other territories pay for credits of their own, "
+        "and lets a family whose earnings fell use the year before's. Neither is in the score. "
+        "The survey does not cover Puerto Rico, whose families would get the child credit, and "
+        "it does not say who is a student.",
+    ),
     "working-americans-surtax": (
         "This is one part of the bill. The other is a tax cut for people with low and "
         "middle incomes, with a page of its own. " + _WORKING_AMERICANS_TOTAL,

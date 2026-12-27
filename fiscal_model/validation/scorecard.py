@@ -46,6 +46,7 @@ from .specialized import (
     validate_all_pharma,
     validate_all_ptc,
     validate_all_social_security,
+    validate_all_standard_deduction,
     validate_all_surtaxes,
     validate_all_tax_limits,
     validate_all_tcja,
@@ -130,6 +131,8 @@ DEFAULT_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Surtaxes": validate_all_surtaxes,
     # The tax cut of S. 4083. Its surtax is in the group above.
     "Tax Limits": validate_all_tax_limits,
+    # The whole of S. 4042, most of which is a larger standard deduction.
+    "Standard Deduction": validate_all_standard_deduction,
     # Phase D, plan section 4.3: the first sourced line-item block in the
     # calibrated tier - individual rows of JCT's JCX-35-25 estimate of
     # P.L. 119-21, scored on the January 2025 baseline CBO measured the law

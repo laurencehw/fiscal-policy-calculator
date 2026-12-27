@@ -56,6 +56,7 @@ from .scenarios import (
     INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
     PHARMA_VALIDATION_SCENARIOS_COMPARE,
     SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
+    STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
     SURTAX_VALIDATION_SCENARIOS_COMPARE,
     TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE,
     TRADE_VALIDATION_SCENARIOS_COMPARE,
@@ -75,6 +76,7 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
     "Social Security": SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
     "Surtaxes": SURTAX_VALIDATION_SCENARIOS_COMPARE,
     "Tax Limits": TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE,
+    "Standard Deduction": STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
 }
 
 #: The FY2025-2034 window these targets are quoted for, unless a scenario names
@@ -344,6 +346,11 @@ def validate_all_tax_limits(verbose: bool = True) -> list[ValidationResult]:
     return _run_suite("Tax Limits", verbose, "INCOME TAX LIMIT VALIDATION")
 
 
+def validate_all_standard_deduction(verbose: bool = True) -> list[ValidationResult]:
+    """Validate a larger standard deduction against an outside score of the same bill."""
+    return _run_suite("Standard Deduction", verbose, "STANDARD DEDUCTION VALIDATION")
+
+
 #: Category → runner, in the order the scorecard should report them.
 SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "International": validate_all_international,
@@ -355,6 +362,7 @@ SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Social Security": validate_all_social_security,
     "Surtaxes": validate_all_surtaxes,
     "Tax Limits": validate_all_tax_limits,
+    "Standard Deduction": validate_all_standard_deduction,
 }
 
 
@@ -368,6 +376,7 @@ __all__ = [
     "validate_all_international",
     "validate_all_pharma",
     "validate_all_social_security",
+    "validate_all_standard_deduction",
     "validate_all_surtaxes",
     "validate_all_tax_limits",
     "validate_all_trade",

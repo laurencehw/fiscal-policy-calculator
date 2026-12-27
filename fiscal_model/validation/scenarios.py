@@ -54,6 +54,7 @@ from ..international import (
     create_fdii_repeal,
     create_pillar_two_adoption,
 )
+from ..keep_your_pay import create_keep_your_pay_act
 from ..monthly_child_credit import create_american_family_act_credit
 from ..payroll import (
     create_expand_niit,
@@ -2298,6 +2299,34 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
             "Penn Wharton Budget Model has $1,366.5B for the same years. It books only "
             "$12.8B in fiscal 2026, because most of a tax year's money arrives later, and "
             "the calculator books a whole year. The Budget Lab at Yale has about $1.6T.",
+        ],
+    },
+}
+
+#: A larger standard deduction, in a bill of 2026 with credits and higher rates beside it.
+STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
+    "tf2026_keep_your_pay_act": {
+        "description": "$75,000 standard deduction, larger credits and higher top rates, S. 4042",
+        "preset": "Keep Your Pay Act ($75,000 Standard Deduction)",
+        "policy_factory": create_keep_your_pay_act,
+        "window_first_year": 2026,
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2026-03",
+        "benchmark_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "S. 4042 from 2026: a standard deduction of $37,500 for one person and $75,000 for "
+            "a couple, a monthly child credit that is paid out in full, a credit of 15.3% for "
+            "workers without children, and rates of 41% and 43% in place of 35% and 37%."
+        ),
+        "limitations": [
+            "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the "
+            "calculator $1,382B and Penn Wharton Budget Model $1,262B.",
+            "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
+            "the next fiscal year. On that timing the calculator's three tax cuts would come to "
+            "$6,461B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

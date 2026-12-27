@@ -173,6 +173,20 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "working-americans-surtax": frozenset({"income_surtax", "capital_gains"}),
     # A limit on the income tax of people under a set income
     "working-americans-tax-cut": frozenset({"tax_limit"}),
+    # A larger standard deduction, two credits and higher top rates in one bill. Most people
+    # who itemize today would stop, the AMT takes part of the gain back from some couples,
+    # and the 2025 law's deductions come off the same taxable income.
+    "keep-your-pay-act": frozenset(
+        {
+            STD_DEDUCTION,
+            SALT_ITEMIZATION,
+            AMT_EXEMPTION,
+            ORDINARY_RATE,
+            REFUNDABLE_CREDIT,
+            "pl119_21_deductions",
+            "tax_limit",
+        }
+    ),
     # International (acts on the corporate base)
     "gilti-reform": frozenset({"corporate", "international"}),
     "fdii-repeal": frozenset({"corporate", "international"}),

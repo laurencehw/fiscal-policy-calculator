@@ -37,7 +37,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fiscal_model.scoring import FiscalPolicyScorer  # noqa: E402
-from scripts.audit_offset_signs import PROBE, build_cases  # noqa: E402
+from scripts.audit_offset_signs import PROBE, build_cases, window_effects  # noqa: E402
 
 #: Cases allowed to return an **opposite-signed** offset, each with the source
 #: that says the behavioural response *raises revenue* for that reform, so the
@@ -145,13 +145,13 @@ def test_final_effect_does_not_exceed_the_static_effect(case, direction, scorer)
 
     This is the sign contract's consequence in the quantity a user sees. It
     also catches a same-signed offset large enough to flip the score, which the
-    function-level check above cannot see.
+    function-level check above cannot see. A bill with several parts is held on the part
+    that people respond to.
     """
     builder = case.build_increase if direction == "increase" else case.build_cut
     policy = builder()
     result = scorer.score_policy(policy, dynamic=False, include_uncertainty=False)
-    static = float(np.sum(result.static_deficit_effect))
-    final = float(np.sum(result.final_deficit_effect))
+    static, final = window_effects(case, result)
 
     if case.label in CONVENTION_EXCEPTIONS:
         pytest.skip(
@@ -285,7 +285,6 @@ def test_the_caption_fires_on_exactly_the_two_presets_that_moved(scorer):
 
 def test_the_caption_carries_the_scored_figures_and_the_old_headline(scorer):
     """Computed from the result, so it cannot drift from the number above it."""
-    import numpy as np
 
     from fiscal_model.corporate import (
         CORPORATE_MODE_REPORTED,
@@ -433,7 +432,8 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-congress-exemption added the two parts of S. 4083,
     `tf2026_income_tax_limit` and `tf2026_agi_surtax_5_10_12`. Counts 22/60.
 
-    Lane REVIEW-congress-child-credit added `tpc2026_american_family_act`. Counts 22/61.
+    Lane REVIEW-congress-child-credit added `tpc2026_american_family_act`, and lane
+    REVIEW-congress-keep-your-pay `tf2026_keep_your_pay_act`. Counts 22/62.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -458,8 +458,9 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55
     # and added one, lane REVIEW-drug-pages added two, and lane
     # REVIEW-tariffs-in-force added five and lane REVIEW-congress-surtax one.
-    # Lane REVIEW-congress-exemption added two, REVIEW-congress-child-credit one.
-    assert len(reconstructions) == 61, len(reconstructions)
+    # Lane REVIEW-congress-exemption added two, REVIEW-congress-child-credit one and
+    # REVIEW-congress-keep-your-pay one.
+    assert len(reconstructions) == 62, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved two more that are back among the fitted
     # rows: ``tcja_rates_only`` repeats its published figure, and

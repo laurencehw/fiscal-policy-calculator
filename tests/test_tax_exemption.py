@@ -13,8 +13,8 @@ from fiscal_model.edition import current_edition
 from fiscal_model.salt_itemizers import FIT_YEAR, STATUSES, growth_since_2023, returns_of_2023
 from fiscal_model.tax_exemption import (
     WORKING_AMERICANS_LIMIT,
-    TaxLimit,
     ChildCredit,
+    TaxLimit,
     tax_cut,
     untaxed_benefits,
 )

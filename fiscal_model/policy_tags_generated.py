@@ -315,6 +315,13 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'base': 'individual',
         'generational': 'current',
     },
+    'keep-your-pay-act': {
+        'direction': 'cut_revenue',
+        'progressivity': 'progressive',
+        'govt_size': 'shrink',
+        'base': 'individual',
+        'generational': 'current',
+    },
     'top-rate-45': {
         'direction': 'raise_revenue',
         'progressivity': 'strong_progressive',
@@ -804,6 +811,13 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
     'working-americans-surtax': {
         'direction': 'derived:deficit_sign',
         'progressivity': 'engine:microsim',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
+    },
+    'keep-your-pay-act': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'engine:score',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',

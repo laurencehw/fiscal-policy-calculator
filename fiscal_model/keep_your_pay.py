@@ -23,8 +23,10 @@ rates on estates and trusts.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cache
+from typing import ClassVar
 
 import pandas as pd
 
@@ -165,9 +167,8 @@ def _changes(year: int, edition: str) -> pd.DataFrame:
     returns = over_families(year, DEDUCTION_AND_RATES, families)
     credit = CHILD_CREDIT.changes_by_family(year)["tax_change"]
     childless = changes_by_family(childless_credit(), year)["tax_change"]
-    after_response = returns["rates"] * (1.0 - _response_share(edition))
     return families[["agi", "weight"]].assign(
-        tax_change=credit + childless - returns["deduction"] + after_response
+        tax_change=credit + childless - returns["deduction"] + returns["rates"]
     )
 
 
@@ -176,6 +177,14 @@ class KeepYourPayPolicy(TaxPolicy):
     """The whole bill, worked out for each year."""
 
     policy_type: PolicyType = PolicyType.INCOME_TAX
+
+    #: Shown under the page's table of parts. The amount is checked in
+    #: ``tests/test_keep_your_pay_act.py``.
+    parts_note: ClassVar[str] = (
+        "The split depends on the order. I end today's child credit first and work out the "
+        "larger deduction after it. Penn Wharton does it the other way around. In its order "
+        "$94B of my deduction would move to the child credit, and the total would be the same."
+    )
 
     def scores_by_year(self) -> bool:
         return True
@@ -199,8 +208,21 @@ class KeepYourPayPolicy(TaxPolicy):
         parts = parts_in(self.start_year if year is None else year)
         return parts.response - parts.total
 
+    def parts_over(self, years: Iterable[int]) -> dict[str, float]:
+        """What each part comes to over ``years``. Plus raises the deficit."""
+        yearly = [parts_in(int(year)) for year in years]
+        return {
+            "standard_deduction": sum(part.standard_deduction for part in yearly),
+            "child_credit": sum(part.child_credit for part in yearly),
+            "childless_credit": sum(part.childless_credit for part in yearly),
+            "higher_rates": sum(part.rates + part.response for part in yearly),
+        }
+
     def changes_by_family(self, year: int) -> pd.DataFrame:
-        """Each family's income, weight and change in tax. They add up to the year's score."""
+        """Each family's income, weight and change in tax, before people respond.
+
+        They add up to the year's score without the response to the higher rates.
+        """
         return _changes(year, current_edition())
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:

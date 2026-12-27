@@ -136,7 +136,12 @@ test("every preset has who-pays and economic views", () => {
       const { quintile, decile, jct_dollar: brackets } = v.distribution.groupings;
       const published = Boolean(v.distribution.sources);
       const fromScore = quintile?.engine === "score";
-      const families = ["american-family-act-child-credit", "ctc-expansion-2021", "eitc-childless-expansion"];
+      const families = [
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "keep-your-pay-act",
+      ];
       assert.equal(fromScore, families.includes(info.id), info.id);
       assert.ok(published || (quintile && brackets && Boolean(decile) !== fromScore), info.id);
       assert.ok(quintile || brackets, info.id);

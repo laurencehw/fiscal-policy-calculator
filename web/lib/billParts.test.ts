@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { otherPart, SPLIT_BILLS } from "./billParts";
-import { buildCatalog, preset, presets } from "./data";
+import { otherPart, partsIntro, partsNote, partsTotals, SPLIT_BILLS } from "./billParts";
+import { buildCatalog, preset, presets, views } from "./data";
 import { money, presetDisplayName } from "./format";
 import { fromQuery } from "./package";
 
@@ -45,4 +45,41 @@ test("without two published scores from one organization there is no sentence", 
 
 test("a page that stands alone has no other part", () => {
   assert.equal(otherPart("millionaires-surtax-act", buildCatalog(), score), null);
+});
+
+test("a page for a whole bill shows parts that add up to its score", () => {
+  const withParts = presets()
+    .map((row) => ({ id: row.id, parts: views(row.id)?.parts }))
+    .filter((page) => page.parts);
+  assert.deepEqual(withParts.map((page) => page.id), ["keep-your-pay-act"]);
+  for (const { id, parts } of withParts) {
+    assert.ok(parts);
+    const totals = partsTotals(parts);
+    assert.ok(Math.abs(totals.mine - score(id)!) < 0.05, id);
+    assert.equal(totals.published.length, parts.sources.length);
+    for (const row of parts.rows) assert.equal(row.published.length, parts.sources.length, row.name);
+    const benchmark = buildCatalog().find((row) => row.build_id === id)!;
+    assert.ok(totals.published.some((amount) => Math.abs(amount - benchmark.score) < 0.05), id);
+    assert.ok(!partsNote(parts).includes("undefined"));
+  }
+});
+
+test("the sentences beside the parts name each organization and the day of its figures", () => {
+  const source = (name: string, date: string) => ({ name, date, years: "2026-2035", url: `https://example.test/${name}` });
+  const parts = {
+    rows: [{ name: "One", ten_year: 3, published: [2, 4] }],
+    sources: [source("House A", "2026-03-16"), source("House B", "2026-03-11")],
+    note: "The order matters.",
+  };
+  assert.equal(
+    partsIntro(parts),
+    "The ten-year score, part by part, beside what House A and House B have for the same parts.",
+  );
+  assert.equal(
+    partsNote(parts),
+    "House A's figures are from 16 March 2026. House B's figures are from 11 March 2026. " +
+      "Plus adds to the deficit. The order matters.",
+  );
+  assert.ok(partsIntro({ ...parts, sources: parts.sources.slice(0, 1) }).includes("what House A has for"));
+  assert.equal(partsIntro({ ...parts, sources: [] }), "The ten-year score, part by part.");
 });

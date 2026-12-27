@@ -2090,6 +2090,34 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="tf2026_keep_your_pay_act",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Details and Analysis of the Van Hollen and Booker Tax Cut "
+            "Plans' (Watson and York, 16 March 2026)"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+        date="2026-03",
+        table="10-Year Revenue Effects of Senator Booker's Keep Your Pay Act, 2026-2035",
+        row="Total, conventional",
+        page="Revenue Effects",
+        window="2026-2035",
+        published_10yr_billions=6712.5,
+        note=(
+            "The parts: standard deduction 5,875.4, child credit 1,795.4, earned income credit "
+            "111.9, higher rates -1,070.2. With economic feedback the total is 6,913.8. Taxes on "
+            "companies that were announced with the bill are in neither the bill nor the total."
+        ),
+        alternatives=(
+            "Penn Wharton Budget Model, 11 March 2026: 4,985.0 for fiscal 2026-2035. The parts: "
+            "standard deduction 5,105.4, child credit 1,261.6, earned income credit 63.8, "
+            "higher rates -1,445.8.",
+            "The Budget Lab at Yale, 12 March 2026, corrected 17 March: about $5.4 trillion "
+            "over the same years.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="jct2021_bbba_high_income_surcharge",
         provenance=LINE_ITEM_DIFFERS,
         document=(

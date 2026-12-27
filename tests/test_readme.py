@@ -31,6 +31,7 @@ CATALOG_SCORES = {
         "millionaires-surtax-act",
         "working-americans-tax-cut",
         "working-americans-surtax",
+        "keep-your-pay-act",
     ],
     "Corporate": ["corporate-28pct", "corporate-15pct"],
     "International Tax": ["gilti-reform"],

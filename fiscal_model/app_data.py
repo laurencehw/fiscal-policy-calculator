@@ -702,6 +702,15 @@ CBO_SCORE_MAP = {
         ),
         "notes": "The millionaire surtax of S. 4083, conventional, 2026-2035",
     },
+    "Keep Your Pay Act ($75,000 Standard Deduction)": {
+        "official_score": 6712.5,
+        "source": "Tax Foundation",
+        "source_date": "2026-03",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "notes": "All of S. 4042, conventional, 2026-2035",
+    },
     # Pharmaceutical
     "💊 Expand Drug Negotiation": {
         "official_score": -500.0,
@@ -1510,6 +1519,25 @@ PRESET_POLICIES = {
             "would start in 2026 and reach capital gains and dividends as well as wages, "
             "and the amounts would rise with prices. This is one part of the bill. The "
             "other is a tax cut for people with low and middle incomes."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    # S. 4042 of the 119th Congress, read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119s4042is/html/BILLS-119s4042is.htm
+    "Keep Your Pay Act ($75,000 Standard Deduction)": {
+        "is_keep_your_pay": True,
+        "description": (
+            "The standard deduction would be \\$37,500 for a single person, \\$75,000 for a "
+            "couple and \\$56,250 for a head of household. In 2026 it is \\$16,100, \\$32,200 "
+            "and \\$24,150. A child credit of \\$300 a month for each child aged 6 to 17 and "
+            "\\$360 for a child under 6 would replace today's. Families with no income would get "
+            "all of it, and it would shrink at high incomes. Workers without children would get "
+            "an earned income credit of up to \\$1,502, against \\$664 today, from age 19 and "
+            "with no upper age limit. The two "
+            "highest income tax rates would go from 35% to 41% and from 37% to 43%, which pays "
+            "for a small part. It would start in 2026. The larger deduction and the higher "
+            "rates would end after 2035."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",
