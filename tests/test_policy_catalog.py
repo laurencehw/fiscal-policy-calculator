@@ -617,3 +617,20 @@ class TestDisplayName:
         for item in response.presets:
             assert item.display_name == pid.display_name(item.name)
             assert item.display_name != ""
+
+
+def test_every_page_covers_the_same_ten_years():
+    """A page is scored from the year its policy opens, so one that opens later moves the ten years.
+
+    A change that begins later keeps that year in a field of its own.
+    """
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.preset_handler import create_policy_from_preset
+
+    opens = {
+        label: policy.start_year
+        for label, preset in PRESET_POLICIES.items()
+        if (policy := create_policy_from_preset(preset)) is not None
+    }
+    assert len(opens) > 50
+    assert not {label: year for label, year in opens.items() if year != APP_DEFAULT_START_YEAR}

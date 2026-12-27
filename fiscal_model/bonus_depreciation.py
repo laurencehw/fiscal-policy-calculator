@@ -478,8 +478,8 @@ class BonusDepreciationPolicy(TaxPolicy):
         return True
 
     def estimate_static_revenue_effect(self, baseline_revenue: float, use_real_data: bool = True) -> float:
-        """The first full year. The engine asks for each year separately."""
-        return self.fiscal_year_effect(self.start_year + 1)
+        """The first full fiscal year. The engine asks for each year separately."""
+        return self.fiscal_year_effect(min([*self.shares_from, *self.measured_from], default=self.start_year) + 1)
 
     def estimate_static_revenue_effect_for_year(
         self,
@@ -532,7 +532,8 @@ def create_end_of_full_write_off() -> BonusDepreciationPolicy:
     return BonusDepreciationPolicy(
         name="End 100% Bonus Depreciation",
         description="No write-off in the first year for equipment put into use after December 31, 2026",
-        start_year=2027,
+        # The first year of the ten that every page covers. The change begins in 2027.
+        start_year=2026,
         shares_from={2027: 0.0},
     )
 
