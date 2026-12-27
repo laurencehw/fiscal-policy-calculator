@@ -127,3 +127,59 @@ Section 3 limits the $500 credit for other dependents by the tax under the bill.
 that. What credits other than the child credit take off the tax is a share of the tax that is left, and
 this credit is one of them. To limit it again on the Census file would count its loss twice. So the Census
 file limits it by today's tax, as on the American Family Act's page, and the returns carry the loss.
+
+## 9. The first run (December 27, 2026)
+
+Written before any outside score of the bill was opened. The code is `fiscal_model/standard_deduction.py`
+and `fiscal_model/keep_your_pay.py`, on CBO's February 2026 projection.
+
+| $ billions, FY2026–2035 | Expected | First run |
+|---|--:|--:|
+| Standard deduction | +4,600 to +6,000 | **+5,707.9** |
+| Child credit | +1,300 to +1,420 | **+1,381.9** |
+| Workers without children | +75 to +90 | **+86.6** |
+| Higher rates, after the response | −500 to −800 | **−1,058.2** |
+| **The whole bill** | **+5,300 to +6,900** | **+6,118.3** |
+
+The larger deduction costs $464.4 billion in 2026 and $673.6 billion in 2035. In 2026 it lowers the tax
+before credits of 126 million returns, and the number that owe none goes from 8 million to 45 million, the
+returns with less than $15,000 of income not counted. The higher rates raise $1,397.3 billion before
+people respond.
+
+**An error in the code on the way.** The very first run gave +5,899.7. It took the response of all
+taxpayers (8.6%) for the higher rates, because the code named the bracket and left out its floor. Section 3
+asks for the response on the rate pages, which is 24.3% for these two brackets. The method did not change.
+
+**The part outside its range** is the higher rates. I worked the range out from CBO's options of 2018 and
+2020 for these two brackets ($123.4 and $113.8 billion for one point) and did not raise them to the incomes
+of 2026 to 2035. The rate pages have $1,521.8 billion for the same six points before any response.
+
+**The checks of section 5.**
+
+1. *Today's tax* is between 0.8% under and 0.2% over CBO's in every year. By income class, the tax of 2023
+   is within 1% of the IRS table's in each of the 14 classes under $10 million, and 4.2% over in the last.
+2. *The 2025 law's own standard deduction* **fails.** As registered, the code gives $1,153.6 billion for
+   tax years 2025 to 2034, 19.0% under JCT's $1,424.7 billion, where I had allowed 15%.
+3. *The higher rates* on today's law raise $1,482.5 billion on the returns, 2.6% under the rate pages.
+4. *The child credit* is the American Family Act's code, so the same terms give the same score.
+5. *Nobody* pays more because of the larger deduction.
+
+**Why the second check fails.** Two reasons cover the whole gap.
+
+- **The older AMT.** I had left it in place, as in JCT's table, where its relief is item 7. Under that law
+  22 million returns owe the AMT, and it takes back what they gain from the deduction. JCT's own amounts
+  fit another order. With the relief straight after the rates, my averages for a year are $254.1, $161.4
+  and $84.1 billion for the rates, the AMT and the deduction for business income, beside JCT's $255.7,
+  $160.7 and $85.7. In that order the standard deduction comes to $1,326.9 billion, 6.9% under. JCT does
+  not say in which order it worked, so this is a conclusion from its numbers. It does not matter for the
+  bill, because the AMT of today's law reaches few people and stays as it is.
+- **Other credits.** The method lets credits such as those for education and child care fall in proportion
+  to the tax. Most people who still owe tax would keep them in full. If nobody lost any, the check would
+  come to $1,434.0 billion, 0.7% over JCT.
+
+The second reason matters for the bill, but little. If no other credit were lost, the larger deduction would
+cost 3.9% more. The truth lies between, because 37 million returns lose all their tax and with it these
+credits. I leave the method as it is and name this among the limits. The page on S. 4083 has the same one:
+there it would be 11.8%.
+
+**Everything else.** No page and no comparison that exists today moves.

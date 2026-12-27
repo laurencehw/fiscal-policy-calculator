@@ -153,6 +153,11 @@ class Returns:
         return np.asarray(self.status == STATUSES.index("separate"))[:, None, None, None]
 
 
+def by_group(values: np.ndarray) -> np.ndarray:
+    """One value for each income class and filing status, on the axes of :class:`Returns`."""
+    return np.asarray(values, dtype=float)[:, None, None, None]
+
+
 @dataclass(frozen=True)
 class YearLaw:
     """One year's income tax. The last axis of an array runs over ``STATUSES``."""

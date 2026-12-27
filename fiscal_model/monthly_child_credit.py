@@ -29,7 +29,7 @@ Plan: ``planning/lanes/REVIEW_congress_child_credit.md``.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 import numpy as np
@@ -79,6 +79,10 @@ class MonthlyCreditTerms:
     phase_out_rate: float
     #: The credit for every other dependent, by the year.
     other_dependent: float
+
+    def stated_for(self, *, amount: int, first_phase_out: int) -> MonthlyCreditTerms:
+        """The same dollars, stated for other tax years. They start to rise after these."""
+        return replace(self, amount_from=amount, first_from=first_phase_out)
 
     def in_year(self, year: int) -> MonthlyChildCredit:
         """The credit with ``year``'s amounts, and CBO's births for every child under 6."""

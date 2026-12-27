@@ -14,7 +14,7 @@ from fiscal_model.salt_itemizers import FIT_YEAR, STATUSES, growth_since_2023, r
 from fiscal_model.tax_exemption import (
     WORKING_AMERICANS_LIMIT,
     TaxLimit,
-    _ChildCredit,
+    ChildCredit,
     tax_cut,
     untaxed_benefits,
 )
@@ -98,7 +98,7 @@ def test_benefits_left_out_of_income_follow_section_86():
 
 def test_a_lower_tax_takes_part_of_the_child_credit_away():
     """Two children, 2026: a $4,400 credit, of which $3,400 can be a refund."""
-    credit = _ChildCredit.of(2026)
+    credit = ChildCredit.of(2026)
     income, children, start = np.array([60_000.0]), np.array([2.0]), np.array([200_000.0])
     used, refund = credit.split(np.array([3_948.0]), income, children, start)
     assert (used[0], refund[0]) == (3_948.0, pytest.approx(452.0))
@@ -107,7 +107,7 @@ def test_a_lower_tax_takes_part_of_the_child_credit_away():
 
 
 def test_a_refund_needs_earnings():
-    credit = _ChildCredit.of(2026)
+    credit = ChildCredit.of(2026)
     _, refund = credit.split(
         np.array([0.0]), np.array([10_000.0]), np.array([2.0]), np.array([200_000.0])
     )

@@ -159,11 +159,11 @@ def test_what_the_pages_say_about_single_years():
 
 def test_what_the_page_says_about_children(monkeypatch):
     """With half as many children again in families with one parent, the cut costs less."""
-    shares, children, with_benefits, benefits = tax_exemption._survey()
+    shares, children, with_benefits, benefits = tax_exemption.survey_families()
     more = children.copy()
     more[tax_exemption.returns_of_2023().status == tax_exemption._HEAD] *= 1.5
     monkeypatch.setattr(tax_exemption, "_survey", lambda: (shares, more, with_benefits, benefits))
-    caches = (tax_exemption._tax_cut, tax_exemption._others_share)
+    caches = (tax_exemption._tax_cut, tax_exemption.share_of_other_credits)
     for cached in caches:
         cached.cache_clear()
     with_more = tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT).cost

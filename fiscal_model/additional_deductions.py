@@ -30,7 +30,14 @@ from pathlib import Path
 import numpy as np
 
 from .edition import current_edition
-from .salt_itemizers import STATUSES, Returns, class_floors, growth_since_2023, returns_of_2023
+from .salt_itemizers import (
+    STATUSES,
+    Returns,
+    by_group,
+    class_floors,
+    growth_since_2023,
+    returns_of_2023,
+)
 from .temporary_deductions import (
     BAND_CEILINGS,
     BANDS,
@@ -65,10 +72,6 @@ GIFTS_COST = 7.791e9
 _CREDITS_FILE = Path(__file__).parent / "data_files" / "irs_soi" / "table_3_3_2023.csv"
 
 
-def _by_group(values: np.ndarray) -> np.ndarray:
-    return np.asarray(values, dtype=float)[:, None, None, None]
-
-
 def senior_deduction(
     year: int, income: np.ndarray, people: np.ndarray, joint: np.ndarray
 ) -> np.ndarray | float:
@@ -76,8 +79,8 @@ def senior_deduction(
     if year not in TEMPORARY_YEARS:
         return 0.0
     start = np.where(joint, *SENIOR_PHASEOUT_START)
-    reduced = SENIOR_DEDUCTION - SENIOR_PHASEOUT_RATE * np.maximum(income - _by_group(start), 0.0)
-    return np.asarray(_by_group(people) * np.maximum(reduced, 0.0))
+    reduced = SENIOR_DEDUCTION - SENIOR_PHASEOUT_RATE * np.maximum(income - by_group(start), 0.0)
+    return np.asarray(by_group(people) * np.maximum(reduced, 0.0))
 
 
 def _band_of(who: Returns, edition: str) -> np.ndarray:
@@ -85,7 +88,7 @@ def _band_of(who: Returns, edition: str) -> np.ndarray:
     growth, _ = growth_since_2023(edition, CLAIMS_TAX_YEAR)
     income = who.income * growth
     ceilings = [BAND_CEILINGS[band] for band in BANDS[:-1]]
-    last = _by_group(np.where(who.status == _JOINT, *PAY_DEDUCTIONS_END))
+    last = by_group(np.where(who.status == _JOINT, *PAY_DEDUCTIONS_END))
     return np.where(income < last, np.searchsorted(ceilings, income, side="right"), -1)
 
 
@@ -94,7 +97,7 @@ def _pay_and_car_shares(year: int, edition: str, older: tuple[float, ...]) -> tu
     """What tips, overtime and car loans take off, as a share of income in each band."""
     who = returns_of_2023()
     income_growth, return_growth = growth_since_2023(edition, year)
-    returns = who.count * return_growth / who.income.shape[1] * (1.0 - _by_group(np.array(older)))
+    returns = who.count * return_growth / who.income.shape[1] * (1.0 - by_group(np.array(older)))
     income = np.broadcast_to(who.income * income_growth, np.broadcast(returns, who.income).shape)
     dollars = np.broadcast_to(returns, income.shape) * income
     bands = np.broadcast_to(_band_of(who, edition), income.shape)
@@ -133,7 +136,7 @@ def gifts_without_itemizing(
     """The deduction for gifts of ``share`` of income, for who takes the standard deduction."""
     if year < GIFTS_FROM or share <= 0.0:
         return 0.0
-    return np.asarray(np.minimum(share * income, _by_group(np.where(joint, *GIFT_LIMITS))))
+    return np.asarray(np.minimum(share * income, by_group(np.where(joint, *GIFT_LIMITS))))
 
 
 @lru_cache(maxsize=1)
