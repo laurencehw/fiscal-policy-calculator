@@ -46,7 +46,7 @@ export function EstimatesTable({
           <th scope="col" className="num">
             Published score
           </th>
-          <th scope="col">Window and law</th>
+          <th scope="col">Years and law</th>
           <th scope="col">Basis</th>
           <th scope="col">Why it differs from this calculator&apos;s figure</th>
           <th scope="col">Source</th>

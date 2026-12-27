@@ -58,7 +58,7 @@ export function briefCaveat(e: PackageEstimate, extra: string[] = []): string {
       ? "It applies the overlap the calculator measures between these policies and adds the rest as standalone estimates."
       : "It adds standalone estimates; interactions between the policies are not modeled.";
   }
-  return "Each figure is on its own source's window and baseline, and the sum does not adjust for interactions between the policies.";
+  return "Each figure is on its own source's years and baseline, and the sum does not adjust for interactions between the policies.";
 }
 
 export type BriefOptions = {
@@ -83,7 +83,7 @@ export function packageBrief(e: PackageEstimate, opts: BriefOptions): string {
   const terms =
     e.basis === "calculator"
       ? ` over ${e.window}${e.baseline ? `, measured against the ${e.baseline}` : ""}`
-      : ", with each figure on its own source's budget window and baseline";
+      : ", with each figure on its own source's years and baseline";
   const sub = e.subtotal ? " (a subtotal)" : "";
   return [
     `${subject} ${verb}${terms}${sub}: ${signed} in the convention where a positive figure adds to the deficit.`,
