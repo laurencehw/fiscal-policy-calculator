@@ -178,6 +178,14 @@ class KeepYourPayPolicy(TaxPolicy):
 
     policy_type: PolicyType = PolicyType.INCOME_TAX
 
+    #: How the families in the "Who pays" table were worked out.
+    families_note: ClassVar[str] = (
+        "This compares the bill with today's law in {year}. The survey says nothing about who "
+        "itemizes and has too little income at the top. So I scale what families gain from the "
+        "larger deduction, and what they pay because of the higher rates, to the amounts on tax "
+        "returns, one income class at a time."
+    )
+
     #: Shown under the page's table of parts. The amount is checked in
     #: ``tests/test_keep_your_pay_act.py``.
     parts_note: ClassVar[str] = (

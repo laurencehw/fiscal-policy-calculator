@@ -10,7 +10,7 @@ export function BillParts({ parts, id }: { parts: BillPartsView; id: string }) {
       <h2>Part by part</h2>
       <p className="sentence">{partsIntro(parts)}</p>
       <div className="tablewrap">
-        <table className="sheet">
+        <table className="sheet billparts">
           <thead>
             <tr>
               <th scope="col">Part of the bill</th>

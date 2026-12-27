@@ -598,6 +598,58 @@ modules:
       - fiscal_model/tax_exemption.py
       - fiscal_model/additional_deductions.py
 
+  - id: standard_deduction
+    title: A larger standard deduction
+    summary: >-
+      The standard deduction is what most people take off their income before the
+      tax is worked out. I price a larger one on the groups of tax returns that
+      price the state and local tax deduction. Each group takes the standard
+      deduction or itemizes, whichever leaves the lower tax, under today's law and
+      under the bill. People with little income have no tax left to lower. People
+      who itemize gain less than others, because they give up their own deductions
+      to take the larger one. A bill can raise tax rates in the same step. The
+      higher rates come after the deduction, on the income that is left to tax.
+    equations:
+      - text: "tax = min(tax_with_standard_deduction, tax_with_itemized_deductions)"
+        where: >-
+          Both include the alternative minimum tax. That tax allows no standard
+          deduction, so it takes part of a larger one back from the people who owe
+          it. The deductions that sit beside the standard one, such as those for
+          age, tips and overtime, come off as well.
+        source_symbol: its_standard
+      - text: "cost = (tax_today - child_credit - tax_with_bill) * kept + child_credit"
+        where: >-
+          child_credit is what today's child credit takes off the tax. The bill
+          replaces that credit, and the new one is counted in full as a part of
+          its own. kept is the share of a lower tax that the budget loses, once
+          the other credits have shrunk with the tax they are taken from.
+        source_symbol: freed
+      - text: "raised = (tax_with_higher_rates - tax_with_bill) * kept"
+        where: >-
+          Both taxes have the larger deduction. People then respond to the higher
+          rates as on the pages about tax rates.
+        source_symbol: raised_by_rates
+    source_file: fiscal_model/standard_deduction.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: keep-your-pay-act
+    shortcuts:
+      - >-
+        No response to the larger deduction is added, because the Joint Committee
+        on Taxation finds almost none at the incomes it reaches.
+      - >-
+        I let credits such as those for education and child care shrink in line
+        with the tax that is left. Many people who still owe tax would keep them
+        in full, so the deduction may cost a little more than I say.
+      - >-
+        Returns with very low incomes are left out, because they owe almost
+        nothing. So are estates and trusts, which pay the highest rates too.
+    drawn_from:
+      - fiscal_model/standard_deduction.py
+      - fiscal_model/keep_your_pay.py
+      - fiscal_model/salt_itemizers.py
+      - fiscal_model/additional_deductions.py
+
   - id: tariffs
     title: Trade and tariffs
     summary: >-

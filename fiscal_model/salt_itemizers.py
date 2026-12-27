@@ -336,7 +336,7 @@ def income_tax(
     income: np.ndarray,
     *,
     taxes: np.ndarray | float,
-    others: np.ndarray,
+    others: np.ndarray | float,
     below_the_line: np.ndarray | float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """``(income tax before credits, AMT in it)`` for returns that take the larger deduction.

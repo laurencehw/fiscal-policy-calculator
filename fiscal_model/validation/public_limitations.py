@@ -317,6 +317,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Today's tax already has the 2025 law's deductions for older people, tips, overtime, "
         "car loans and gifts. Treasury counts most of them in broad income bands. Within a "
         "band I spread them by income, which is an assumption.",
+        "Credits such as those for education and child care are worth nothing to a family that "
+        "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
+        "them, the tax cut would cost 11.6% more.",
         "The score counts a whole year's tax cut in the fiscal year of the same number, "
         "although most of the money moves later. Penn Wharton has $13B in fiscal 2026 and "
         "$125B in 2027, where I have $114B and $119B.",

@@ -282,10 +282,16 @@ def _tax_limit_law(policy: IncomeTaxLimitPolicy, year: int) -> MicrosimLaw:
                 other=exemptions["single"],
             ),
         },
-        note=(
-            f"The file holds incomes of {FILE_YEAR}, so I lower the amounts of today's law and "
-            f"of the bill in {year} by the growth of income per return between the two years."
-        ),
+        note=_file_incomes_note(year),
+    )
+
+
+def _file_incomes_note(year: int) -> str:
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+
+    return (
+        f"The file holds incomes of {FILE_YEAR}, so I lower the amounts of today's law and "
+        f"of the bill in {year} by the growth of income per return between the two years."
     )
 
 
@@ -332,12 +338,7 @@ def _keep_your_pay_law(year: int) -> MicrosimLaw:
             "ctc_fully_refundable": True,
             "monthly_child_credit": monthly._replace(**in_file_dollars),
         },
-        note=(
-            f"This compares the bill with today's law in {year}. The survey says nothing about "
-            "who itemizes and has too little income at the top. So I scale what families gain "
-            "from the larger deduction, and what they pay because of the higher rates, to the "
-            "amounts on tax returns, one income class at a time."
-        ),
+        note=_file_incomes_note(year),
     )
 
 

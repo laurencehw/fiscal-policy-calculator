@@ -235,9 +235,12 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
         year = analysis.year if analysis.engine == "score" else first_year_in_force(policy)
         law = policy_to_microsim_law(policy, year)
         if law is not None:
-            notes.append(law.note)
             if analysis.engine == "score":
-                notes.append(SCORED_FAMILIES_NOTE.format(year=year))
+                # A bill whose families are not all counted on the survey says how they were made.
+                own = getattr(policy, "families_note", "").format(year=year)
+                notes += [own or law.note, SCORED_FAMILIES_NOTE.format(year=year)]
+            else:
+                notes.append(law.note)
             if _changes_salt(law):
                 notes += [SALT_TEST_NOTE, SALT_COUNT_NOTE]
     else:

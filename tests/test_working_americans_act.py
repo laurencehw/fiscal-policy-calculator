@@ -175,6 +175,22 @@ def test_what_the_page_says_about_children(monkeypatch):
     assert f"the limit costs ${less:.1f}B a year less" in _methods_document()
 
 
+def test_what_the_page_says_about_lost_credits(monkeypatch):
+    """No other credit is lost when all of it is paid out."""
+    edition = "cbo_feb_2026"
+    score = _ten_years(TAX_CUT)
+    keeps_all = tuple(min(share, 1.0) for share in tax_exemption.share_of_other_credits(edition))
+    monkeypatch.setattr(tax_exemption, "refundable_share_by_class", lambda: keeps_all)
+    # Past the cache, so that no other test sees these results.
+    cost = sum(
+        tax_exemption._tax_cut.__wrapped__(year, WORKING_AMERICANS_LIMIT, edition).cost
+        for year in range(2026, 2036)
+    )
+    more = 100 * (cost / score - 1)
+    assert f"the tax cut would cost {more:.1f}% more" in _text(TAX_CUT)
+    assert f"the limit in the section above {more:.1f}% more" in _methods_document()
+
+
 def test_the_methods_document_gives_todays_figures():
     """The section on the limit in docs/METHODOLOGY.md."""
     said = _methods_document()

@@ -19,6 +19,7 @@ const EXPECTED_MODULE_ORDER = [
   "monthly_child_credit",
   "salt_deduction",
   "tax_limit",
+  "standard_deduction",
   "tariffs",
   "health",
   "employer_health",

@@ -3,6 +3,21 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The Keep Your Pay Act, part by part
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_keep_your_pay.md`](../planning/lanes/REVIEW_congress_keep_your_pay.md). The fourth of six pages on proposals the new Congress may debate. No older score moves.
+
+- **The bill** (S. 4042) raises the standard deduction to $37,500 for one person and $75,000 for a couple, replaces today's child credit with a monthly one, pays workers without children up to $1,502 in place of $664, and raises the two highest tax rates to 41% and 43%.
+- **The page** has a cost of $6,118.3B over FY2026–2035: $5,707.9B for the deduction, $1,381.9B for the child credit and $86.6B for workers without children, less $1,058.1B from the higher rates. Tax Foundation has $6,712.5B, the Budget Lab at Yale about $5.4 trillion and Penn Wharton $4,985.0B. The calculator's answer was committed before any of the three was opened, and it has not changed since.
+- **Part by part.** Tax Foundation and Penn Wharton print an amount for each part, so the page sets the calculator's own beside them (`fiscal_model/data_files/validation/bill_parts.csv`). A total this large can hide errors that cancel. The largest gap is the child credit, where Tax Foundation has $1,795.4B.
+- **Timing.** Penn Wharton counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its timing the calculator's three tax cuts come to $6,461.1B, beside its $6,430.8B. When income-tax money arrives is the first item on the [roadmap](../planning/ROADMAP.md).
+- **The method** is in the new `fiscal_model/standard_deduction.py`, on the returns that price the SALT cap, and `fiscal_model/keep_your_pay.py` adds up the parts. Two results fell outside what the plan had allowed. The higher rates raise more than expected, because the range had not been raised to the incomes of these years. And the same code comes out 19.0% under the Joint Committee on Taxation's cost of the 2025 law's own larger deduction, where 15% was allowed. The plan has the two reasons.
+- **The page on the Working Americans' Tax Cut Act** names a limit that this plan brought up. The score lets credits such as those for education and child care shrink with the tax. If nobody lost any, its tax cut would cost 11.6% more.
+- **"Who pays"** comes from the survey's families, scaled in each income class to the amount on tax returns. The first fifth to the last get 5%, 6%, 16%, 37% and 35% of the net tax cut of 2026. Families with $1 million or more pay $156,000 more on average.
+- **The averages.** The real-policy checks go from 25.5% over 59 to 25.2% over 60. No option check moves.
+- **Build** treats the bill as another version of what it contains. A package can hold it, or another child credit, another top rate, a surtax on high incomes or the tax cut of the Working Americans' Tax Cut Act. It already includes the larger credit for workers without children. No starting package changes.
+- **Methods.** The Methods page has a section on a larger standard deduction.
+
 ## 2026-12-27 — The American Family Act's monthly child credit, and CBO's number of children
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_child_credit.md`](../planning/lanes/REVIEW_congress_child_credit.md). Correction `ERR-2026-034`. The third of six pages on proposals the new Congress may debate.

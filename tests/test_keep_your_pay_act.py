@@ -8,6 +8,7 @@ are in ``test_standard_deduction.py``.
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -41,6 +42,7 @@ from fiscal_model.preset_ids import (
 )
 from fiscal_model.result_views import bill_parts_view
 from fiscal_model.salt_itemizers import RestOfLaw, law_in
+from fiscal_model.tax_exemption import share_of_other_credits
 from fiscal_model.validation import cached_default_scorecard
 from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.bill_parts import published_parts
@@ -221,6 +223,19 @@ def test_build_names_what_the_bill_shares_with_another_proposal(other, shared):
     assert finding.shared_channels == (shared,)
 
 
+def test_what_the_page_says_about_lost_credits(monkeypatch, text):
+    """No other credit is lost when all of it is paid out."""
+    score = sum(parts_in(year).standard_deduction for year in YEARS)
+    keeps_all = tuple(min(share, 1.0) for share in share_of_other_credits(EDITION))
+    monkeypatch.setattr(standard_deduction, "refundable_share_by_class", lambda: keeps_all)
+    # Past the cache, so that no other test sees these results.
+    cost = sum(
+        standard_deduction._priced.__wrapped__(year, DEDUCTION_AND_RATES, EDITION).cost
+        for year in YEARS
+    )
+    assert f"the larger deduction would cost {100 * (cost / score - 1):.1f}% more" in text
+
+
 def test_few_people_would_still_itemize():
     before, after = standard_deduction.priced(2026, DEDUCTION_AND_RATES).itemizers[:2]
     assert after < before / 5
@@ -236,6 +251,43 @@ def _on_penn_whartons_timing(part: str) -> float:
     growth = mine[1] / mine[0]
     share = first / (second - (growth - 1.0) * first)
     return sum(mine) - (1.0 - share) * mine[-1]
+
+
+def test_the_methods_document_gives_todays_figures():
+    """The section on the larger deduction in docs/METHODOLOGY.md."""
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    said = " ".join(path.read_text(encoding="utf-8").replace("**", "").split())
+    over = create_keep_your_pay_act().parts_over(YEARS)
+    score = sum(over.values())
+    assert (
+        f"The bill costs ${score:,.1f}B over FY2026–2035: ${over['standard_deduction']:,.1f}B for "
+        f"the deduction, ${over['child_credit']:,.1f}B for the child credit and "
+        f"${over['childless_credit']:.1f}B for workers without children, less "
+        f"${-over['higher_rates']:,.1f}B from the higher rates."
+    ) in said
+    today, bill = standard_deduction.priced(2026, DEDUCTION_AND_RATES).itemizers[:2]
+    assert f"{today:.1f} million itemize in 2026 under today's law and {bill:.1f} million" in said
+    first = parts_in(2026)
+    assert f"takes back {-100 * first.response / first.rates:.1f}% of what they raise" in said
+    moved = sum(_on_penn_whartons_timing(part) for part in TAX_CUTS)
+    assert f"three tax cuts come to ${moved:,.1f}B" in said
+
+    foundation, wharton = published_parts(PRESET_ID)
+    credit = foundation.billions["child_credit"]
+    assert (
+        f"It is {100 * (1 - score / foundation.total):.1f}% under Tax Foundation's, mostly because "
+        f"of the child credit, where Tax Foundation is {100 * (credit / over['child_credit'] - 1):.0f}% "
+        f"over the calculator and {100 * (credit / wharton.billions['child_credit'] - 1):.0f}% over "
+        "Penn Wharton."
+    ) in said
+    deduction, rates = (
+        100 * (1 - over[part] / foundation.billions[part])
+        for part in ("standard_deduction", "higher_rates")
+    )
+    assert (
+        f"The deduction is {deduction:.1f}% under Tax Foundation's and the higher rates "
+        f"{rates:.1f}% under."
+    ) in said
 
 
 def test_what_the_page_says_about_timing(text):

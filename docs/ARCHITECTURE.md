@@ -144,6 +144,8 @@ fiscal_model/
 ├── surtax.py             # Surtaxes on all income: what gains and other income lose to people's response
 ├── tax_exemption.py      # A limit on what people owe, on the returns that price the SALT cap
 ├── additional_deductions.py  # The 2025 law's deductions beside the standard one, return by return
+├── standard_deduction.py  # A larger standard deduction and other rates, on the same returns
+├── keep_your_pay.py      # The Keep Your Pay Act, which adds up four parts
 ├── credits_current_law.py  # Credits for families against today's, family by family
 ├── monthly_child_credit.py  # A child credit paid by the month, in place of today's
 ├── cbo_population.py     # CBO's number of children by age and year
@@ -753,9 +755,10 @@ class ModelComparison:
    laws. The difference is the change that a table shows.
 
 The pages on the 2021 child credit, on the American Family Act's monthly credit and on the credit
-for childless workers use the file from step 1, because a refundable credit also reaches families
-that file no return. For the two child credits, the weights of families with children are then set
-so that each age band has as many children as CBO projects for the year.
+for childless workers use the file from step 1, and so do the two credits in the Keep Your Pay Act,
+because a refundable credit also reaches families that file no return. For the child credits, the
+weights of families with children are then set so that each age band has as many children as CBO
+projects for the year.
 
 ---
 
