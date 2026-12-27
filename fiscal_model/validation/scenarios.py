@@ -74,7 +74,8 @@ from ..social_security.options import (
     create_ss_chained_cpi_cola,
     create_ss_cover_state_local,
 )
-from ..surtax import create_budget_lab_agi_surtax
+from ..surtax import create_budget_lab_agi_surtax, create_working_americans_surtax
+from ..tax_exemption import create_working_americans_tax_cut
 from ..tax_expenditures import (
     SaltCapBaseline,
     create_cap_charitable_deduction,
@@ -2218,6 +2219,56 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "calculator's, the score is -$1,450B.",
             "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
             "not say what the tax would raise before anybody responds.",
+        ],
+    },
+    "tf2026_agi_surtax_5_10_12": {
+        "description": "Surtax of 5% to 12% on income above $1 million, S. 4083",
+        "preset": "Working Americans' Tax Cut Act (Surtax Only)",
+        "policy_factory": create_working_americans_surtax,
+        "window_first_year": 2026,
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2026-03",
+        "benchmark_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "Section 3 of S. 4083: 5% of adjusted gross income above $1M, 10% above $2M and "
+            "12% above $5M, with lines half as high again on a joint return, from 2026 and "
+            "rising with prices."
+        ),
+        "limitations": [
+            "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. "
+            "With the response of gains that the Budget Lab publishes and none of other "
+            "income, the calculator gives -$1,487B.",
+            "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
+            "that do not rise with prices.",
+        ],
+    },
+}
+
+#: A limit on the income tax before credits, from a bill of 2026.
+TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
+    "tf2026_income_tax_limit": {
+        "description": "No income tax below $46,000 and a limit above it, S. 4083",
+        "preset": "Working Americans' Tax Cut Act (Tax Cut Only)",
+        "policy_factory": create_working_americans_tax_cut,
+        "window_first_year": 2026,
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2026-03",
+        "benchmark_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of "
+            "income above $46,000 for one person, $92,000 for couples and $64,400 for heads "
+            "of household, for incomes up to 175% of those amounts, from 2026."
+        ),
+        "limitations": [
+            "Penn Wharton Budget Model has $1,366.5B for the same years. It books only "
+            "$12.8B in fiscal 2026, because most of a tax year's money arrives later, and "
+            "the calculator books a whole year. The Budget Lab at Yale has about $1.6T.",
         ],
     },
 }

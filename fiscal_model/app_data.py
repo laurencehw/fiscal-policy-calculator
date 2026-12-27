@@ -672,6 +672,26 @@ CBO_SCORE_MAP = {
             "joint return, from 2026, with thresholds that rise with prices"
         ),
     },
+    # Tax Foundation prints the two parts of S. 4083 separately. It is the one of three
+    # scores that does and that raises the bill's amounts with prices.
+    "Working Americans' Tax Cut Act (Tax Cut Only)": {
+        "official_score": 1563.0,
+        "source": "Tax Foundation",
+        "source_date": "2026-03",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "notes": "The alternative maximum tax of S. 4083, conventional, 2026-2035",
+    },
+    "Working Americans' Tax Cut Act (Surtax Only)": {
+        "official_score": -1476.7,
+        "source": "Tax Foundation",
+        "source_date": "2026-03",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "notes": "The millionaire surtax of S. 4083, conventional, 2026-2035",
+    },
     # Pharmaceutical
     "💊 Expand Drug Negotiation": {
         "official_score": -500.0,
@@ -1424,6 +1444,41 @@ PRESET_POLICIES = {
             "million for couples who file together, on top of today's income tax. It "
             "would start in 2027 and reach capital gains and dividends as well as "
             "wages. The two amounts would stay the same every year."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    # The two parts of S. 4083 and H.R. 7937 of the 119th Congress, each on its own page.
+    # Read from the bill's text:
+    # https://www.govinfo.gov/content/pkg/BILLS-119s4083is/html/BILLS-119s4083is.htm
+    # ``planning/lanes/REVIEW_congress_exemption.md`` section 11 has the reason for two.
+    "Working Americans' Tax Cut Act (Tax Cut Only)": {
+        "is_income_tax_limit": True,
+        "description": (
+            "No income tax on the first \\$46,000 of income, or \\$92,000 for couples who "
+            "file together and \\$64,400 for heads of household. Above that untaxed amount, the "
+            "income tax before credits could not be more than 25.5% of the rest. The limit would "
+            "end at \\$80,500, \\$161,000 and \\$112,700, where today's tax is about as high. "
+            "It would start in 2026, and the amounts would rise with prices. "
+            "This is one part of the bill. The other is a surtax on incomes above \\$1 million."
+        ),
+        "is_tcja": False,
+        "ui_category": "Income Tax",
+    },
+    "Working Americans' Tax Cut Act (Surtax Only)": {
+        "is_income_surtax": True,
+        "surtax_type": "working_americans",
+        "rate_change": 5.0,
+        "threshold": 1_000_000,
+        "agi_inclusive_base": True,
+        "income_measure": "agi",
+        "description": (
+            "A tax on adjusted gross income on top of today's income tax: 5% above \\$1 "
+            "million, 10% above \\$2 million and 12% above \\$5 million. For couples who "
+            "file together the lines are \\$1.5 million, \\$3 million and \\$7.5 million. It "
+            "would start in 2026 and reach capital gains and dividends as well as wages, "
+            "and the amounts would rise with prices. This is one part of the bill. The "
+            "other is a tax cut for people with low and middle incomes."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",

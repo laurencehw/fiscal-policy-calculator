@@ -151,6 +151,7 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
                 "millionaire-surtax-5pp",
                 "ultra-millionaire-surtax-3pp",
                 "millionaires-surtax-act",
+                "working-americans-surtax",
                 "medicare-surcharge-2pp",
                 "niit-expand",
                 "ss-cap-eliminate",

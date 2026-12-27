@@ -80,6 +80,8 @@ has not passed lapses when the 119th Congress ends on 3 January 2027.
 The entry for the Millionaires Surtax Act was checked against the text of S. 4306 and
 govinfo's status records of S. 4306 and H.R. 8294 (read on 27 December 2026). Both
 bills were sent to a committee on 15 April 2026 and neither record has a later step.
+The two entries for the Working Americans' Tax Cut Act were checked the same way: S. 4083
+was sent to a committee on 12 March 2026 and H.R. 7937 on 16 March.
 
 On 25 December 2026 the last sixteen proposals got an entry, and the ones for the
 premium credits, the 39.6% rate, the SALT cap after 2029 and the Social Security
@@ -146,6 +148,11 @@ DRUG_STATUS_AS_OF = "2026-12-26"
 
 #: The day the bills that the new Congress may take up again were read.
 NEW_CONGRESS_STATUS_AS_OF = "2026-12-27"
+
+_WORKING_AMERICANS_BILL = (
+    "Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don "
+    "Beyer on March 16. It was sent to the tax committees and has had no vote."
+)
 
 #: What the five archived tariff scores are changes from, as a phrase that completes
 #: "measured against ...". The live tariff pages start from the tariffs in force.
@@ -459,6 +466,16 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         f"A bill {_THE_119TH}, S. 4306 and H.R. 8294, introduced on April 15, 2026 by "
         "Senator Chris Van Hollen and Representative Don Beyer. It was sent to the tax "
         "committees and has had no vote.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "Working Americans' Tax Cut Act (Tax Cut Only)": PolicyStatus(
+        "proposed",
+        f"Section 2 of a bill {_THE_119TH}, S. 4083 and H.R. 7937. {_WORKING_AMERICANS_BILL}",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "Working Americans' Tax Cut Act (Surtax Only)": PolicyStatus(
+        "proposed",
+        f"Section 3 of a bill {_THE_119TH}, S. 4083 and H.R. 7937. {_WORKING_AMERICANS_BILL}",
         as_of=NEW_CONGRESS_STATUS_AS_OF,
     ),
     # ── Social Security solvency options ─────────────────────────────────

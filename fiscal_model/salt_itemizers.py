@@ -47,7 +47,7 @@ from dataclasses import dataclass, fields, replace
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 from scipy.special import ndtr, ndtri
@@ -219,10 +219,19 @@ def income_slices(floor: float, ceiling: float, mean: float, count: int) -> np.n
 
 
 @lru_cache(maxsize=1)
+def _fitted_rows() -> list[dict[str, str]]:
+    with FIT_PATH.open(encoding="utf-8") as fh:
+        return list(csv.DictReader(line for line in fh if not line.startswith("#")))
+
+
+def class_floors() -> list[float]:
+    """Where the income class of each group of :class:`Returns` starts, in 2023."""
+    return [float(row["agi_lower"]) for row in _fitted_rows()]
+
+
 def returns_of_2023() -> Returns:
     """The fitted returns, from the file that ``scripts/fit_salt_itemizers.py`` writes."""
-    with FIT_PATH.open(encoding="utf-8") as fh:
-        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+    rows = _fitted_rows()
 
     def column(name: str) -> np.ndarray:
         return np.array([float(row[name]) for row in rows])[:, None, None, None]
@@ -323,14 +332,16 @@ def income_tax(
     *,
     taxes: np.ndarray | float,
     others: np.ndarray,
+    below_the_line: np.ndarray | float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """``(income tax before credits, AMT in it)`` for returns that take the larger deduction.
 
     ``law`` is laid out by :meth:`YearLaw.of`. ``taxes`` is what the cap leaves of
     state and local taxes, and ``others`` the other itemized deductions.
+    ``below_the_line`` is a deduction that everybody may take beside either one.
     """
     business = who.business_share * income if law.business_deduction else 0.0
-    before_deductions = income - business
+    before_deductions = income - business - below_the_line
     standard = law.standard_deduction + who.age_amount * law.age_amount_growth
     itemized = others + taxes
     if law.exemption:
@@ -352,7 +363,7 @@ def income_tax(
 
     # The AMT allows neither the standard deduction nor state and local taxes. Gains
     # keep the brackets that they reach under the regular tax, 26 U.S.C. 55(b)(3).
-    amt_income = income - business - np.where(itemized > standard, others, 0.0)
+    amt_income = income - business - below_the_line - np.where(itemized > standard, others, 0.0)
     exemption = np.maximum(
         law.amt_exemption
         - law.amt_phaseout_rate * np.maximum(amt_income - law.amt_phaseout_floor, 0.0),
@@ -390,23 +401,33 @@ def _by_amt_rate(law: YearLaw, base: np.ndarray) -> np.ndarray:
     return np.asarray(low * base + (high - low) * np.maximum(base - law.amt_upper_floor, 0.0))
 
 
-def price_deduction(
+class WhoItemizes(NamedTuple):
+    """Returns laid out by what they could deduct, under one year's law and cap."""
+
+    #: Returns in each cell of state and local taxes.
+    returns: np.ndarray
+    #: Those taxes, before and after the cap.
+    paid: np.ndarray
+    allowed: np.ndarray
+    #: The center of the logarithm of other deductions, in dollars.
+    log_others: np.ndarray
+    #: The share of a cell that takes the standard deduction, and the share that
+    #: would without the state and local taxes.
+    take_standard: np.ndarray
+    would_take_standard: np.ndarray
+
+
+def who_itemizes(
     law: YearLaw,
+    who: Returns,
+    income: np.ndarray,
     cap: SaltCapYear | None,
     *,
-    income_growth: float,
     return_growth: float,
     others_factor: float = 1.0,
-) -> DeductionYear:
-    """The deduction under one year's law and cap. ``None`` is no cap at all.
-
-    ``income_growth`` and ``return_growth`` are over 2023. ``others_factor`` scales
-    everybody's other itemized deductions, to test how much they matter.
-    """
-    who = returns_of_2023()
-    law = law.of(who.status)
+) -> WhoItemizes:
+    """Who takes which deduction. ``law`` is laid out by :meth:`YearLaw.of`."""
     cells = np.diff(ndtr(_TAX_EDGES))
-    income = who.income * income_growth
     returns = who.count * return_growth / INCOME_SLICES * cells[:, None]
 
     # Each cell pays the average of its part of the distribution.
@@ -429,6 +450,41 @@ def price_deduction(
     standard = law.standard_deduction + who.age_amount * law.age_amount_growth
     first = share_below(standard - allowed)
     second = np.broadcast_to(share_below(standard), first.shape)
+    return WhoItemizes(returns, paid, allowed, log_others, first, second)
+
+
+def other_deductions(
+    who: Returns, laid_out: WhoItemizes, low: np.ndarray, high: np.ndarray, points: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """``(other deductions, returns)`` at ``points`` ranks between two shares of a cell."""
+    position, weight = np.polynomial.legendre.leggauss(points)
+    rank = low + (high - low) * (position + 1.0) / 2.0
+    others = np.exp(
+        laid_out.log_others + who.others_spread * ndtri(np.clip(rank, 1e-15, 1 - 1e-15))
+    )
+    return others, laid_out.returns * (high - low) * weight / 2.0
+
+
+def price_deduction(
+    law: YearLaw,
+    cap: SaltCapYear | None,
+    *,
+    income_growth: float,
+    return_growth: float,
+    others_factor: float = 1.0,
+) -> DeductionYear:
+    """The deduction under one year's law and cap. ``None`` is no cap at all.
+
+    ``income_growth`` and ``return_growth`` are over 2023. ``others_factor`` scales
+    everybody's other itemized deductions, to test how much they matter.
+    """
+    who = returns_of_2023()
+    law = law.of(who.status)
+    income = who.income * income_growth
+    laid_out = who_itemizes(
+        law, who, income, cap, return_growth=return_growth, others_factor=others_factor
+    )
+    returns, paid, allowed, log_others, first, second = laid_out
 
     cost = amt = amt_returns = 0.0
     for low, high, points in (
@@ -436,10 +492,7 @@ def price_deduction(
         (first, second, 4),
         (second, np.ones_like(first), 8),
     ):
-        position, weight = np.polynomial.legendre.leggauss(points)
-        rank = low + (high - low) * (position + 1.0) / 2.0
-        others = np.exp(log_others + who.others_spread * ndtri(np.clip(rank, 1e-15, 1 - 1e-15)))
-        group = returns * (high - low) * weight / 2.0
+        others, group = other_deductions(who, laid_out, low, high, points)
         with_taxes, amt_owed = income_tax(law, who, income, taxes=allowed, others=others)
         without_taxes, _ = income_tax(law, who, income, taxes=0.0, others=others)
         cost += float((group * (without_taxes - with_taxes)).sum())

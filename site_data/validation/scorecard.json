@@ -1,11 +1,11 @@
 {
-  "total_entries": 125,
+  "total_entries": 127,
   "within_5pct": 35,
-  "within_10pct": 54,
-  "within_15pct": 72,
-  "within_20pct": 80,
-  "direction_match": 125,
-  "poor": 45,
+  "within_10pct": 55,
+  "within_15pct": 73,
+  "within_20pct": 81,
+  "direction_match": 127,
+  "poor": 46,
   "by_tier": {
     "out_of_sample": {
       "n": 45,
@@ -20,10 +20,10 @@
       "within_15pct": 19
     },
     "reconstruction": {
-      "n": 56,
-      "mean_abs_percent_difference": 25.74116591,
+      "n": 58,
+      "mean_abs_percent_difference": 25.7804061,
       "median_abs_percent_difference": 21.74969916,
-      "within_15pct": 21
+      "within_15pct": 22
     },
     "retired": {
       "n": 2,
@@ -32,36 +32,36 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 80,
+  "calibrated_entries": 82,
   "generic_entries": 45,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 35,
-    "Poor": 45,
+    "Poor": 46,
     "Acceptable": 26,
-    "Good": 19
+    "Good": 20
   },
   "provenance_breakdown": {
-    "line_item": 109,
+    "line_item": 111,
     "line_item_differs": 9,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 65,
+    "line_item": 67,
     "line_item_differs": 8,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 72,
+  "calibrated_published_entries": 74,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 117,
+  "published_entries": 119,
   "unpublished_entries": 8,
   "model_estimate_entries": 2,
-  "transcribed_entries": 75,
+  "transcribed_entries": 77,
   "line_item_differs_entries": 9,
   "revised_target_entries": 32,
   "retired_target_entries": 2,
@@ -214,11 +214,19 @@
       }
     },
     "Surtaxes": {
-      "n": 1,
-      "mean_abs_percent_difference": 47.89538363,
+      "n": 2,
+      "mean_abs_percent_difference": 47.83871499,
       "within_15pct": 0,
       "ratings": {
-        "Poor": 1
+        "Poor": 2
+      }
+    },
+    "Tax Limits": {
+      "n": 1,
+      "mean_abs_percent_difference": 5.976216909,
+      "within_15pct": 1,
+      "ratings": {
+        "Good": 1
       }
     },
     "PL119_21": {
@@ -3547,6 +3555,95 @@
       "holdout_status": "calibration_reference"
     },
     {
+      "category": "Surtaxes",
+      "policy_id": "tf2026_agi_surtax_5_10_12",
+      "policy_name": "Surtax of 5% to 12% on income above $1 million, S. 4083",
+      "official_10yr_billions": -1476.7,
+      "official_source": "Tax Foundation",
+      "benchmark_kind": "Published external estimate",
+      "benchmark_date": "2026-03",
+      "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+      "model_10yr_billions": -771.1025216,
+      "difference_billions": 705.5974784,
+      "percent_difference": 47.78204635,
+      "abs_percent_difference": 47.78204635,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,487B.",
+        "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
+      ],
+      "notes": "Section 3 of S. 4083: 5% of adjusted gross income above $1M, 10% above $2M and 12% above $5M, with lines half as high again on a joint return, from 2026 and rising with prices.",
+      "scored_window": "FY2026-2035",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "10-Year Revenue Effects of Senator Van Hollen's Working Americans' Tax Cut Act, 2026-2035 — Millionaire Surtax, conventional (Revenue Effects)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "The table also has a figure with economic feedback, 1,180.6. The page does not say how much gains or other income respond. The bill also taxes estates and trusts, and the page does not say whether its figure does.",
+      "scope_differs": "",
+      "budget_window": "2026-2035",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Tax Limits",
+      "policy_id": "tf2026_income_tax_limit",
+      "policy_name": "No income tax below $46,000 and a limit above it, S. 4083",
+      "official_10yr_billions": 1563.0,
+      "official_source": "Tax Foundation",
+      "benchmark_kind": "Published external estimate",
+      "benchmark_date": "2026-03",
+      "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+      "model_10yr_billions": 1469.59173,
+      "difference_billions": -93.40827028,
+      "percent_difference": -5.976216909,
+      "abs_percent_difference": 5.976216909,
+      "rating": "Good",
+      "direction_match": true,
+      "known_limitations": [
+        "Penn Wharton Budget Model has $1,366.5B for the same years. It books only $12.8B in fiscal 2026, because most of a tax year's money arrives later, and the calculator books a whole year. The Budget Lab at Yale has about $1.6T."
+      ],
+      "notes": "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of income above $46,000 for one person, $92,000 for couples and $64,400 for heads of household, for incomes up to 175% of those amounts, from 2026.",
+      "scored_window": "FY2026-2035",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "10-Year Revenue Effects of Senator Van Hollen's Working Americans' Tax Cut Act, 2026-2035 — Alternative Maximum Tax, conventional (Revenue Effects)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "The table also has a figure with economic feedback, 1,359.8.",
+      "scope_differs": "",
+      "budget_window": "2026-2035",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
       "category": "PL119_21",
       "policy_id": "pl119_21_rate_extension",
       "policy_name": "P.L. 119-21: Extension and limited enhancement of reduced rates",
@@ -6553,6 +6650,24 @@
         "known_limitations": [
           "How much people respond accounts for the gap. The calculator lets capital gains respond as on its pages about capital gains, and other income as on every page that changes a rate. The Budget Lab names a weaker response of gains and none of other income. With the response from its public code in place of the calculator's, the score is -$1,450B.",
           "The Budget Lab prints one rounded figure. It gives no yearly amounts and does not say what the tax would raise before anybody responds."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "tf2026_agi_surtax_5_10_12",
+      "category": "Surtaxes",
+      "rating": "Poor",
+      "message": "tf2026_agi_surtax_5_10_12 has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 47.78204635,
+        "known_limitations": [
+          "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,487B.",
+          "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
         ],
         "holdout_status": "calibration_reference"
       }

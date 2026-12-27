@@ -2003,6 +2003,62 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="tf2026_agi_surtax_5_10_12",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Details and Analysis of the Van Hollen and Booker Tax Cut "
+            "Plans' (Watson and York, 16 March 2026)"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+        date="2026-03",
+        table=(
+            "10-Year Revenue Effects of Senator Van Hollen's Working Americans' Tax Cut "
+            "Act, 2026-2035"
+        ),
+        row="Millionaire Surtax, conventional",
+        page="Revenue Effects",
+        window="2026-2035",
+        published_10yr_billions=-1476.7,
+        note=(
+            "The table also has a figure with economic feedback, 1,180.6. The page does not "
+            "say how much gains or other income respond. The bill also taxes estates and "
+            "trusts, and the page does not say whether its figure does."
+        ),
+        alternatives=(
+            "Penn Wharton Budget Model, 16 March 2026: -1,630.4 for fiscal 2026-2035, with "
+            "thresholds that do not rise with prices.",
+            "The Budget Lab at Yale, 12 March 2026: a table that is a picture, and the "
+            "statement that the surtax about pays for the tax cut, which costs about "
+            "$1.6 trillion.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="tf2026_income_tax_limit",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Details and Analysis of the Van Hollen and Booker Tax Cut "
+            "Plans' (Watson and York, 16 March 2026)"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+        date="2026-03",
+        table=(
+            "10-Year Revenue Effects of Senator Van Hollen's Working Americans' Tax Cut "
+            "Act, 2026-2035"
+        ),
+        row="Alternative Maximum Tax, conventional",
+        page="Revenue Effects",
+        window="2026-2035",
+        published_10yr_billions=1563.0,
+        note="The table also has a figure with economic feedback, 1,359.8.",
+        alternatives=(
+            "Penn Wharton Budget Model, 16 March 2026: 1,366.5 for fiscal 2026-2035. By "
+            "year: 12.8, 124.5, 127.6, 136.8, 155.4, 157.8, 158.4, 162.4, 163.2, 167.6.",
+            "The Budget Lab at Yale, 12 March 2026: about $1.6 trillion over the same years.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="jct2021_bbba_high_income_surcharge",
         provenance=LINE_ITEM_DIFFERS,
         document=(

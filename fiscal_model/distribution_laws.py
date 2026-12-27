@@ -23,6 +23,7 @@ from functools import lru_cache
 from typing import Any
 
 from .policies import CapitalGainsPolicy, IncomeSurtaxPolicy, TaxPolicy
+from .tax_exemption import IncomeTaxLimitPolicy
 
 #: The CBO edition whose current law still let the 2017 rates expire, and the
 #: first year they would have been gone.
@@ -223,6 +224,70 @@ def _surtax_law(policy: IncomeSurtaxPolicy, year: int) -> MicrosimLaw:
     )
 
 
+def todays_law_on_file_incomes(year: int) -> dict[str, Any]:
+    """Today's rates, standard deduction and child credit of ``year``, in the file's dollars.
+
+    The household file holds incomes of 2023. Lowering every amount of the law by the
+    growth of income per return puts each family where it stands in ``year``.
+    """
+    from . import cbo_tax_parameters as cbo
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+
+    edition = current_edition()
+    growth = income_per_return_growth(edition, FILE_YEAR, year)
+    indices = range(1, cbo.BRACKET_COUNT + 1)
+
+    def amount(name: str) -> float:
+        return cbo.parameter(edition, name, year) / growth
+
+    def floors(status: str) -> list[float]:
+        return [cbo.bracket_floor(edition, i, status, year) / growth for i in indices]
+
+    return {
+        "ordinary_schedule": {
+            "single": floors("single"),
+            "married": floors("joint"),
+            "rates": [cbo.ordinary_rate(edition, i, year) for i in indices],
+        },
+        "std_deductions": (amount("tp_std_deduction_single"), amount("tp_std_deduction_mfj")),
+        "ctc_amount": amount("tp_ctc_per_child"),
+        "actc_max_per_child": amount("tp_ctc_max_refundable"),
+        "actc_earned_threshold": amount("tp_ctc_refund_threshold"),
+    }
+
+
+def _tax_limit_law(policy: IncomeTaxLimitPolicy, year: int) -> MicrosimLaw:
+    """A limit on the income tax, beside today's law of ``year``."""
+    from .cbo_income_detail import income_per_return_growth
+    from .edition import current_edition
+    from .microsim.engine import IncomeTaxLimit
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
+    from .salt_itemizers import STATUSES
+
+    growth = income_per_return_growth(current_edition(), FILE_YEAR, year)
+    exemptions = dict(zip(STATUSES, policy.limit.exemptions(year) / growth, strict=True))
+    law = todays_law_on_file_incomes(year)
+    return MicrosimLaw(
+        baseline=law,
+        reform={
+            **law,
+            "income_tax_limit": IncomeTaxLimit(
+                rate=policy.limit.rate,
+                reach=policy.limit.reach,
+                joint=exemptions["joint"],
+                head_of_household=exemptions["head_of_household"],
+                other=exemptions["single"],
+            ),
+        },
+        note=(
+            f"The file holds incomes of {FILE_YEAR}, so I lower the amounts of today's law and "
+            f"of the bill in {year} by the growth of income per return between the two years."
+        ),
+    )
+
+
 def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
     """The two laws to run for ``policy`` in ``year``, or ``None`` if it has no mapping.
 
@@ -246,6 +311,8 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
         )
     if isinstance(policy, IncomeSurtaxPolicy):
         return _surtax_law(policy, year)
+    if isinstance(policy, IncomeTaxLimitPolicy):
+        return _tax_limit_law(policy, year)
     if type(policy) is TaxPolicy:
         return _rate_change_law(policy)
     if isinstance(policy, TaxCreditPolicy):

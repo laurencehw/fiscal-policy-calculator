@@ -52,6 +52,8 @@ HOUSEHOLD_PAGES = {
     "top-rate-39-6": 31.4,
     "top-rate-45": 64.0,
     "ultra-millionaire-surtax-3pp": 38.4,
+    "working-americans-surtax": 156.5,
+    "working-americans-tax-cut": -138.2,
 }
 #: Pages whose score adds up families, so the table is the score itself.
 #: For each: how the change divides among the five income groups, and the credit

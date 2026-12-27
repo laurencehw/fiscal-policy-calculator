@@ -490,6 +490,56 @@ modules:
       - fiscal_model/tax_expenditures_core.py
       - scripts/fit_salt_itemizers.py
 
+  - id: tax_limit
+    title: A limit on what people owe
+    summary: >-
+      Some bills keep today's rates and deductions and put a limit on the tax. I
+      work out today's income tax and the limited one for each group of returns
+      that prices the state and local tax deduction, and the tax is the smaller
+      of the two. Families often owe less than their child credit, and a lower
+      tax gives them less than it seems, because only part of that credit can be
+      paid as a refund. I leave out any response, because the Joint Committee on
+      Taxation finds almost none at these incomes.
+    equations:
+      - text: "most_owed = rate * max(0, income - exemption)"
+        where: >-
+          rate and exemption come from the bill, and the exemption rises with
+          prices. income is adjusted gross income plus the Social Security
+          benefits that are not taxed. The limit applies while income is below a
+          multiple of the exemption that the bill sets.
+        source_symbol: limit.rate
+      - text: "refund = min(credit - used, refundable * children, rate * (income - threshold))"
+        where: >-
+          credit is the family's child credit and used is the part that lowers its
+          tax. The other terms are the law's limits on the refund, with the
+          family's income in place of its earnings.
+        source_symbol: refundable
+      - text: "cost = less_tax * (1 - other_credits) + larger_refund"
+        where: >-
+          less_tax is the fall in the tax after the child credit, and other_credits
+          is the share of that tax that other credits take, without the ones that
+          are paid out when no tax is left. larger_refund is what the refund of the
+          child credit grows by.
+        source_symbol: freed
+    source_file: fiscal_model/tax_exemption.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: working-americans-tax-cut
+    shortcuts:
+      - >-
+        The IRS tables do not say how many children a family has. I take that from
+        a survey, which counts too few of them in families with one parent and a
+        low income.
+      - >-
+        Today's tax counts what people deduct for tips, overtime, car loans and
+        gifts. I spread those amounts by income within broad bands.
+      - >-
+        Returns with very low incomes are left out, because they owe almost
+        nothing.
+    drawn_from:
+      - fiscal_model/tax_exemption.py
+      - fiscal_model/additional_deductions.py
+
   - id: tariffs
     title: Trade and tariffs
     summary: >-

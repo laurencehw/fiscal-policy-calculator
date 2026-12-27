@@ -169,6 +169,9 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "top-rate-39-6": frozenset({ORDINARY_RATE}),
     # A surtax on adjusted gross income, which counts capital gains
     "millionaires-surtax-act": frozenset({"income_surtax", "capital_gains"}),
+    "working-americans-surtax": frozenset({"income_surtax", "capital_gains"}),
+    # A limit on the income tax of people under a set income
+    "working-americans-tax-cut": frozenset({"tax_limit"}),
     # International (acts on the corporate base)
     "gilti-reform": frozenset({"corporate", "international"}),
     "fdii-repeal": frozenset({"corporate", "international"}),
@@ -238,7 +241,11 @@ _AFTER_ADJUSTED_GROSS_INCOME: tuple[str, ...] = (
     "eitc-childless-expansion",
 )
 
-#: Pairs the law keeps apart. The senior and car-loan deductions phase out
+#: Bills that add a tax on adjusted gross income above $1 million.
+_SURTAX_BILLS: tuple[str, ...] = ("millionaires-surtax-act", "working-americans-surtax")
+
+#: Pairs the law keeps apart. The limit on the income tax in S. 4083 ends at $161,000 of
+#: income, far below the top rate and the surtaxes. The senior and car-loan deductions phase out
 #: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
 #: top-rate option starts at $400,000 of taxable income. The credit for workers
 #: without children depends on earnings and adjusted gross income (IRC 32), which
@@ -252,7 +259,13 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
         frozenset({"eitc-childless-expansion", "salt-cap-repeal"}),
         frozenset({"eitc-childless-expansion", "charitable-deduction-cap"}),
         frozenset({"eitc-childless-expansion", "ctc-expansion-2021"}),
-        *(frozenset({"millionaires-surtax-act", other}) for other in _AFTER_ADJUSTED_GROSS_INCOME),
+        *(
+            frozenset({surtax, other})
+            for surtax in _SURTAX_BILLS
+            for other in (*_AFTER_ADJUSTED_GROSS_INCOME, "working-americans-tax-cut")
+        ),
+        frozenset({"working-americans-tax-cut", "top-rate-39-6"}),
+        frozenset({"working-americans-tax-cut", "eitc-childless-expansion"}),
     }
 )
 
@@ -717,6 +730,7 @@ _CHANNEL_LABELS: dict[str, str] = {
     "estate": "the estate tax",
     "capital_gains": "capital gains",
     "income_surtax": "an added tax on high incomes",
+    "tax_limit": "the income tax of people under a set income",
     "payroll": "payroll taxes",
     "tariff": "tariffs",
     "health_credit": "ACA premium credits",

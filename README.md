@@ -19,12 +19,12 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 2. **Behavioral adjustment** — Taxpayer response via the Elasticity of Taxable Income (ETI = 0.25, [Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
 3. **Dynamic feedback** *(optional)* — GDP, employment, and interest rate effects using FRB/US-calibrated multipliers
 
-### 67 pre-built proposals across 13 policy areas, plus an illustrative group
+### 69 pre-built proposals across 13 policy areas, plus an illustrative group
 
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$750B), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 7 |
+| Income Tax | The Millionaires Surtax Act (-\$750B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.47T and a surtax of -\$771B), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 9 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B) | 2 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
 | Tax Credits | 2021 child credit restored (+\$700B), 2021 credit for workers without children (+\$146B) | 3 |
@@ -143,11 +143,11 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 56 | 25.7% | 21.7% | 21 | 31 |
+| Real-policy checks (`reconstruction`) | 58 | 25.8% | 21.7% | 22 | 32 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.5% over 58. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.6% over 69.
-- **Published figures.** 117 of 125 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.8% (54 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.2% over 60. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.6% over 71.
+- **Published figures.** 119 of 127 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.9% (56 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 

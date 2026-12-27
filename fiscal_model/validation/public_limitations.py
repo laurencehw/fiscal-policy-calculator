@@ -153,6 +153,22 @@ _SURTAX_RESPONSE = (
     "surtax reaches. The model leaves out income that moves from the individual tax to "
     "the corporate one."
 )
+#: The two parts of S. 4083 are two pages, so each says what the bill comes to with both.
+#: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
+#: to its scores.
+_WORKING_AMERICANS_TOTAL = (
+    "By my scores the two parts together add about $700B to the deficit over ten years, "
+    "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
+    "$264B, and the Budget Lab at Yale has it paying for itself."
+)
+_WORKING_AMERICANS_START = (
+    "The bill starts in January 2026, and so does the score. A new version in the next "
+    "Congress would start later."
+)
+_TAX_YEAR_AS_FISCAL_YEAR = (
+    "The score counts a whole year's tax in the fiscal year of the same number, "
+    "although part of the money arrives in the next one."
+)
 _TARIFF_RESPONSE = (
     "Buyers respond as in the tariff model CBO publishes. They switch to other "
     "countries, buy something else or import less, and the response takes ten "
@@ -286,8 +302,39 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "are then missing in 2027, and leaves out the tax on the ones made a year early.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",
-        "The score counts a whole year's tax in the fiscal year of the same number, "
-        "although part of the money arrives in the next one.",
+        _TAX_YEAR_AS_FISCAL_YEAR,
+    ),
+    "working-americans-tax-cut": (
+        "This is one part of the bill. The other is a surtax on incomes above $1 million, "
+        "with a page of its own. " + _WORKING_AMERICANS_TOTAL,
+        "The score counts nobody who would work more, or report other income, because of "
+        "the tax cut. The Joint Committee on Taxation puts that response close to zero at "
+        "these incomes.",
+        "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How "
+        "many children a family has comes from a survey, which counts too few of them in "
+        "families with one parent and a low income. With half as many again there, the "
+        "tax cut would cost about $0.8B a year less.",
+        "Today's tax already has the 2025 law's deductions for older people, tips, overtime, "
+        "car loans and gifts. Treasury counts most of them in broad income bands. Within a "
+        "band I spread them by income, which is an assumption.",
+        "The score counts a whole year's tax cut in the fiscal year of the same number, "
+        "although most of the money moves later. Penn Wharton has $13B in fiscal 2026 and "
+        "$125B in 2027, where I have $114B and $119B.",
+        _WORKING_AMERICANS_START,
+    ),
+    "working-americans-surtax": (
+        "This is one part of the bill. The other is a tax cut for people with low and "
+        "middle incomes, with a page of its own. " + _WORKING_AMERICANS_TOTAL,
+        "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as "
+        "much for the surtax. Nearly all of the gap is how strongly people respond. With "
+        "the response from the Budget Lab's public code in place of mine, the calculator "
+        "gives $1.49 trillion.",
+        _SURTAX_RESPONSE,
+        "By my score the surtax raises almost nothing in 2026, because many people would "
+        "put off selling. In 2027 it raises $79B.",
+        "The bill also taxes estates and trusts, which the score leaves out.",
+        _TAX_YEAR_AS_FISCAL_YEAR,
+        _WORKING_AMERICANS_START,
     ),
     "medicare-surcharge-2pp": (
         _NO_ROW,

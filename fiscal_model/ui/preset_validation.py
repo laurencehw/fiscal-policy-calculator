@@ -98,6 +98,8 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "irs-enforcement-ira": "ira_enforcement",
     "irs-enforcement-double": "irs_money_restored",
     "millionaires-surtax-act": "yale2025_agi_surtax_10pp",
+    "working-americans-tax-cut": "tf2026_income_tax_limit",
+    "working-americans-surtax": "tf2026_agi_surtax_5_10_12",
     "drug-negotiation-expand": "expand_drug_negotiation",
     "insulin-cap-universal": "insulin_private_2022",
     "drug-reference-pricing": "international_reference_pricing",

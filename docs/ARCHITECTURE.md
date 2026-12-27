@@ -142,6 +142,8 @@ fiscal_model/
 ├── policies_core.py      # Core policy dataclasses and behaviors
 ├── policies_factory.py   # Policy construction helpers
 ├── surtax.py             # Surtaxes on all income: what gains and other income lose to people's response
+├── tax_exemption.py      # A limit on what people owe, on the returns that price the SALT cap
+├── additional_deductions.py  # The 2025 law's deductions beside the standard one, return by return
 ├── scoring.py            # Public scoring facade
 ├── scoring_engine.py     # Main scoring engine implementation
 ├── scoring_result.py     # Result containers and helpers

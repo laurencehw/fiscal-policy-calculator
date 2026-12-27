@@ -734,6 +734,69 @@ interest on money borrowed to invest. The tax on sales brought forward, which wo
 in the year before the surtax starts. And the timing of payments: a whole year's tax is
 counted in the fiscal year of the same number.
 
+### A Limit on the Tax People Owe
+
+The Working Americans' Tax Cut Act (S. 4083) keeps today's rates and deductions and adds a
+limit. The income tax before credits may not exceed 25.5% of the income above $46,000, for
+people whose income is below 1.75 times that amount. The amount is $92,000 on a joint return
+and $64,400 for a head of household, and it rises with the consumer price index (CPI-U). The
+bill pays for this with a surtax on high incomes, which has a page of its own and is
+[scored as above](#surtaxes-on-all-income). `fiscal_model/tax_exemption.py` works out what
+the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
+
+- **The returns** are those that price the [SALT cap](#salt-cap): the IRS's of 2023 in 15
+  income classes and four filing statuses, with who itemizes, carried to each year with
+  CBO's projections. Each group of returns owes today's tax or the limit, whichever is
+  smaller.
+- **Today's tax** has CBO's brackets and standard deduction for the year, and the five
+  deductions that the 2025 law put beside it (`fiscal_model/additional_deductions.py`). The
+  one for people of 65 and over follows the law's own amounts. Those for tips, overtime and
+  car loans end after 2028 and are what people claimed for 2025, by income band, in
+  Treasury's data. The one for gifts of people who do not itemize is a share of income, set
+  so that it costs what the Joint Committee on Taxation expects for fiscal 2027, $7.8B
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)).
+- **Income** under the limit counts the Social Security benefits that are not taxed. The IRS
+  tables say which returns belong to someone of 65 or over, and the Census Bureau's survey
+  says what they receive. The number of returns with benefits is set so that the taxed part
+  comes to CBO's projection of it.
+- **The child credit** comes after the limit. A family that owes less than its credit is paid
+  only a part of the rest, so a lower tax also takes some of the credit away. How many
+  children there are, by filing status and income class, comes from the survey.
+- **Other credits** take the same share of the tax that is left as they do today. A part of
+  them is paid out when the tax falls. The IRS's Table 3.3 gives that part for each income
+  class.
+- **No response is added.** The Joint Committee puts the elasticity of taxable income at
+  these incomes between 0 and 0.06
+  ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
+  p. 18).
+
+**Checks.** Today's tax before credits comes within 0.7% of CBO's projection in every year.
+The child credit of 2026 comes to $123.0B, of which $24.5B is paid as a refund. The Joint
+Committee has $127.6B and $46.6B for fiscal 2026
+([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
+The survey counts too few children in families with one parent and a low income. With half as
+many children again on those returns, the limit costs $0.8B a year less.
+
+**The score.** The limit costs $1,469.6B over FY2026–2035. In 2026 it lowers the tax of 66.8
+million returns. Tax Foundation has
+[$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+and Penn Wharton
+[$1,366.5B](https://budgetmodel.wharton.upenn.edu/p/2026-03-16-working-americans-tax-cut-act-revenue-and-distributional-effects/).
+The first score was $1,505.7B, written down before either figure was opened. It left out the
+credits that are paid out and four of the five deductions. The correction was planned in
+writing before it was made, and it takes the score further from Tax Foundation's, from 3.7%
+under it to 6.0%.
+
+**The bill's surtax** raises $771.1B here, $1,476.7B by Tax Foundation's estimate and
+$1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
+the section above. So the whole bill adds $698.5B to the deficit by these scores and $86.4B
+by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
+
+**What is left out.** Returns with less than $15,000 of income in 2023, which owe almost
+nothing. Income earned abroad that is not taxed, which the bill counts. And the timing of
+payments, as for surtaxes. A family's whole income stands in for its earnings in the refund
+of the child credit.
+
 ### Step-Up Basis at Death
 
 Under current law unrealized gains are forgiven at death, so holding until death
@@ -1138,7 +1201,10 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
    carried to the table's year with CBO's projections. Income cutoffs stay in the
    dollars of the income year. A threshold that a bill fixes in dollars is divided by
    the growth of income per return, so the $1 million of the Millionaires Surtax Act
-   is about $816,000 in the household file's 2023 incomes.
+   is about $816,000 in the household file's 2023 incomes. For the
+   [limit on what people owe](#a-limit-on-the-tax-people-owe), the brackets, the standard
+   deduction, the child credit and the limit itself are divided in the same way, because it
+   matters how close each family is to all of them.
 6. **Counts** of who pays more or less appear only where returns are counted one
    by one. They never appear for the SALT cap, because the household file has far
    too many itemizers.
@@ -3291,11 +3357,14 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**56 policies, mean absolute error 25.7%, median 21.7%; 21 of 56 within 15%, 31 of
-56 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 58 at 38.5%). Two of the 56 rows have a figure no document prints, and the other 54
-read 25.8%. It read 25.3% over 55 until the Budget Lab at Yale's surtax joined, 47.9% under
-its figure. It read 28.7% over 50 until the tariffs were scored with CBO's method. On the same
+**58 policies, mean absolute error 25.8%, median 21.7%; 22 of 58 within 15%, 32 of
+58 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 60 at 38.2%). Two of the 58 rows have a figure no document prints, and the other 56
+read 25.9%. Three rows on bills before Congress joined that day. The Budget Lab at Yale's
+surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
+Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
+Foundation's figure, and its surtax, 47.8% under. It read 28.7% over 50 until the tariffs were
+scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
 read 29.9% over 50 until December 26, when the four SALT rows were worked out from who would
@@ -3315,7 +3384,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 69 at 25.6%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 71 at 25.6%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

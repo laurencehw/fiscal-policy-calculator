@@ -294,6 +294,20 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'base': 'individual',
         'generational': 'current',
     },
+    'working-americans-tax-cut': {
+        'direction': 'cut_revenue',
+        'progressivity': 'strong_progressive',
+        'govt_size': 'shrink',
+        'base': 'individual',
+        'generational': 'current',
+    },
+    'working-americans-surtax': {
+        'direction': 'raise_revenue',
+        'progressivity': 'strong_progressive',
+        'govt_size': 'grow',
+        'base': 'individual',
+        'generational': 'current',
+    },
     'top-rate-45': {
         'direction': 'raise_revenue',
         'progressivity': 'strong_progressive',
@@ -760,6 +774,20 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
         'generational': 'derived:policy_module',
     },
     'millionaires-surtax-act': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'engine:microsim',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
+    },
+    'working-americans-tax-cut': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'engine:microsim',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
+    },
+    'working-americans-surtax': {
         'direction': 'derived:deficit_sign',
         'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',

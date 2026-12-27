@@ -1,4 +1,6 @@
 
+from typing import NamedTuple
+
 import numpy as np
 import pandas as pd
 
@@ -17,6 +19,20 @@ _EITC_AGE_BANDS = (
     "dependents_age_18",
     "dependents_19_to_23_student",
 )
+
+
+class IncomeTaxLimit(NamedTuple):
+    """A limit on the income tax before credits, as in S. 4083.
+
+    The tax may not exceed ``rate`` times the income above an exemption, for incomes
+    below ``reach`` times the exemption.
+    """
+
+    rate: float
+    reach: float
+    joint: float
+    head_of_household: float
+    other: float
 
 
 class MicroTaxCalculator:
@@ -69,11 +85,15 @@ class MicroTaxCalculator:
         "amt_exemption_single",
         "amt_exemption_married",
         "charitable_value_cap",
+        "income_tax_limit",
     )
 
     #: The most a dollar of itemized gifts may be worth (None: no limit). Only
     #: the package-overlap reforms set it (lane BL3).
     charitable_value_cap: float | None = None
+
+    #: The most a family may owe before credits (None: no limit). Only a reform sets it.
+    income_tax_limit: IncomeTaxLimit | None = None
 
     def __init__(self, year: int = 2025):
         self.year = year
@@ -267,6 +287,8 @@ class MicroTaxCalculator:
         tax = self._calculate_income_tax_vectorized(df)
         if self.charitable_value_cap is not None:
             tax = tax + self._charitable_limit_tax(df, rate_adder)
+        if self.income_tax_limit is not None:
+            tax = np.minimum(tax, self._most_owed(df, self.income_tax_limit))
         df.loc[:, 'income_tax_before_credits'] = tax
 
         # 5. Credits. The CTC has a non-refundable part (offsets positive tax)
@@ -453,6 +475,26 @@ class MicroTaxCalculator:
         itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
         gifts = np.where(itemizing, df['charitable_deductions'].values, 0.0)
         return np.asarray(gifts * np.maximum(0.0, rate - float(self.charitable_value_cap or 0.0)))
+
+    def _most_owed(self, df: pd.DataFrame, limit: IncomeTaxLimit) -> np.ndarray:
+        """What the limit leaves of the income tax at most; no bound above its reach.
+
+        Income is AGI plus the Social Security benefits that are not taxed. An unmarried
+        person with a dependent counts as a head of household here, although the file has
+        no such status and their tax today is worked out as a single person's.
+        """
+        from fiscal_model.tax_exemption import untaxed_benefits
+
+        agi = df['agi'].to_numpy(dtype=float)
+        married = df['married'].to_numpy() == 1
+        benefits = df['social_security'].to_numpy(dtype=float)
+        income = agi + untaxed_benefits(agi, benefits, couple=married)
+        parent = df['dependent_count'].to_numpy() > 0
+        exemption = np.where(
+            married, limit.joint, np.where(parent, limit.head_of_household, limit.other)
+        )
+        most = limit.rate * np.maximum(0.0, income - exemption)
+        return np.asarray(np.where(income < limit.reach * exemption, most, np.inf))
 
     def _ctc_reduction(
         self,
@@ -753,6 +795,7 @@ class MicroTaxCalculator:
                   for a limit that shrinks with income)
                 - 'ordinary_schedule': a whole ordinary rate schedule,
                   ``{'single': floors, 'married': floors, 'rates': rates}``
+                - 'std_deductions': the standard deduction, (single, married)
                 - 'std_deduction_bonus': additional std deduction
                 - 'new_top_rate': override top marginal rate
                 - 'income_rate_change': rate change above income_rate_change_threshold
@@ -768,6 +811,7 @@ class MicroTaxCalculator:
                 - 'eitc_expansion': multiplier for EITC amounts (e.g., 1.5)
                 - 'amt_exemption_adjustment': adjustment to AMT exemption
                 - 'charitable_value_cap': most a dollar of gifts may save (0.28)
+                - 'income_tax_limit': an :class:`IncomeTaxLimit`
 
         Returns:
             Calculated DataFrame with reform applied
@@ -851,6 +895,8 @@ class MicroTaxCalculator:
                 self.salt_cap = reforms['salt_cap']
 
             # Apply standard deduction bonus
+            if 'std_deductions' in reforms:
+                self.std_deduction_single, self.std_deduction_married = reforms['std_deductions']
             if 'std_deduction_bonus' in reforms:
                 bonus = reforms['std_deduction_bonus']
                 self.std_deduction_single += bonus
@@ -895,6 +941,9 @@ class MicroTaxCalculator:
 
             if 'charitable_value_cap' in reforms:
                 self.charitable_value_cap = float(reforms['charitable_value_cap'])
+
+            if 'income_tax_limit' in reforms:
+                self.income_tax_limit = reforms['income_tax_limit']
 
             # Calculate with reforms
             result = self.calculate(
