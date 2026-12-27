@@ -435,7 +435,7 @@ table.syllabustable td:nth-child(3) { min-width: 18ch; }
 .rubric > summary::before { content: "\25B8"; font-size: 0.75em; color: var(--muted); flex: none; }
 .rubric[open] > summary::before { content: "\25BE"; }
 .rubric-body { display: grid; gap: 10px; padding: 4px 0 6px 16px; border-left: 2px solid var(--rule); margin-top: 4px; min-width: 0; }
-.rubric-body h3 { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; margin: 4px 0 0; }
+.rubric-body h3 { font-family: var(--label); font-size: 13px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; margin: 4px 0 0; }
 @media (max-width: 720px) {
   .rubric > summary { align-items: center; min-height: 44px; }
 }
