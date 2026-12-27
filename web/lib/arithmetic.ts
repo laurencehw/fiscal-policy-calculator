@@ -43,11 +43,17 @@ export type MacroSteps = {
   rows: MacroStepRow[];
   /** True when the identity holds for both the first and last year. */
   identityHolds: boolean;
-  /** True when derivation.parameters reports the corporate capital-stock supply channel. */
-  hasCorporateSupplyChannel: boolean;
+  /** What the capital channel adds, on the pages of proposals that have it. */
+  capitalNote: string | null;
 };
 
-const CORPORATE_SUPPLY_PARAM_ID = "c_corp_capital_share";
+/** One sentence on the capital channel. Its inputs are among the page's parameters when it ran. */
+function capitalNote(parameters: string[] | undefined): string | null {
+  if (!parameters?.includes("corp_capital_output_ratio")) return null;
+  return parameters.includes("c_corp_capital_share")
+    ? "A corporate rate change also moves the capital stock."
+    : "Slower deductions make equipment cost more to use, so the stock of it shrinks too.";
+}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -89,15 +95,12 @@ export function macroSteps(derivation: Derivation | null | undefined): MacroStep
   const last = buildMacroRow(derivation.years[derivation.years.length - 1]);
   if (!first || !last) return null;
   const rows = first.year === last.year ? [first] : [first, last];
-  const hasCorporateSupplyChannel = Array.isArray(derivation.parameters)
-    ? derivation.parameters.includes(CORPORATE_SUPPLY_PARAM_ID)
-    : false;
   return {
     first,
     last,
     rows,
     identityHolds: first.identityHolds && last.identityHolds,
-    hasCorporateSupplyChannel,
+    capitalNote: capitalNote(derivation.parameters),
   };
 }
 

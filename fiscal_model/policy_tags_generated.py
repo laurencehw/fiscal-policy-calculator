@@ -56,6 +56,13 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'base': 'corporate',
         'generational': 'mixed',
     },
+    'bonus-depreciation-repeal': {
+        'direction': 'raise_revenue',
+        'progressivity': 'not_modeled',
+        'govt_size': 'grow',
+        'base': 'corporate',
+        'generational': 'mixed',
+    },
     'ctc-expansion-2021': {
         'direction': 'add_spending',
         'progressivity': 'strong_progressive',
@@ -552,6 +559,13 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
     'corporate-15pct': {
         'direction': 'derived:deficit_sign',
         'progressivity': 'fallback:corporate',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
+    },
+    'bonus-depreciation-repeal': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'override',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',

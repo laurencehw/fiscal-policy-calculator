@@ -525,10 +525,10 @@ contract said nothing about any reform that class could express — and
 `test_no_whole_class_is_exempt_from_the_contract` fails if any class ever has
 all its cases exempted again. At that merge the audit read **14 correct, 1 convention, 1
 zero**, against 13/1/1 at the branch point and 6 correct against 7 defects at
-PR #119's. It now covers 22 cases and reads 15 correct, 1 convention and 6 zero
-(`python scripts/audit_offset_signs.py`). The six zeros add no response of their own: money
+PR #119's. It now covers 23 cases and reads 15 correct, 1 convention and 7 zero
+(`python scripts/audit_offset_signs.py`). The seven zeros add no response of their own: money
 for the IRS, the employer health limit, the monthly child credit, the limit on what people
-owe, the SALT cap and the 2017-law extension. A bill that cuts one tax and raises another, such as
+owe, the SALT cap, the write-off of equipment and the 2017-law extension. A bill that cuts one tax and raises another, such as
 the Keep Your Pay Act, is judged by the part that people respond to.
 
 **The magnitudes were unsourced on all five entries when this was written, and
@@ -1180,11 +1180,14 @@ long_rate_ppts  = 0.03 * (D / 28_000 * 100)        # 0.03 points per 1% of GDP o
 short_rate_ppts = 0.7 * long_rate_ppts
 ```
 
-`supply_pct` is zero for every policy except a change in the corporate tax rate. That one
-also moves the corporate capital stock and, unlike demand, does not fade
+`supply_pct` is zero for every policy except two: a change in the corporate tax rate, and a
+change in the [write-off of equipment](#writing-off-new-equipment-at-once). These also move the
+stock of capital, and that effect does not fade as demand does
 (`fiscal_model/supply_channel.py`,
 [`planning/lanes/SUPPLY_corporate_capital_channel.md`](../planning/lanes/SUPPLY_corporate_capital_channel.md)).
-No policy changes how much people work in this view.
+For the write-off only the property that qualifies moves. Without the write-off it would cost 1.7%
+more to use for corporations and 2.5% more for other owners, and output would be 0.13% lower
+in 2035. No policy changes how much people work in this view.
 
 ### Revenue Feedback and Interest
 
@@ -1535,6 +1538,71 @@ one pointing the score *down*. The §904 foreign-tax-credit carryover is a label
 **$78.02B residual**. Neither can be priced: SOI's excess-credit /
 excess-limitation tables exist for **TY2010 only**. CAMT is blocked on a TY2023
 Complete Report that does not exist yet.
+
+### Writing Off New Equipment at Once
+
+A business may deduct the whole price of new equipment, software and some structures in the
+year it starts to use them. The July 2025 law (P.L. 119-21) made this "bonus depreciation"
+permanent for what is bought after January 19, 2025. `fiscal_model/bonus_depreciation.py`
+scores a change in the share that is deducted at once
+([lane record](../planning/lanes/REVIEW_congress_bonus_depreciation.md)). Its page ends the
+write-off for what is put into use after December 31, 2026, the date in the 2017 law's own
+schedule. No bill with these terms was found. What cannot be deducted at once is deducted over
+the years that the tax law sets, so most of such a score is a change in when tax is paid.
+
+- **What businesses buy.** The purchases of 41 types of assets in each year since 1990, which the
+  Bureau of Economic Analysis counts and CBO publishes with its model of business investment.
+  After the last year that a projection knew, every type grows with CBO's projection of business
+  investment. What falls under the write-off for small businesses (section 179) is left out,
+  because it keeps its deduction.
+- **The tax rules.** The life of each type, its ordinary schedule and the part of it that
+  qualifies come from CBO's CapTax model. Its life under the slow "alternative" system comes from
+  the IRS's classes of property.
+- **How much is claimed.** Businesses claim the write-off on 61.8% of what qualifies. That is
+  CBO's figure, from the Treasury's study of tax returns
+  ([Kitchen and Knittel, 2016](https://home.treasury.gov/system/files/131/wp-110.pdf)). It gives
+  $523B of write-offs for 2017, where the Joint Committee on Taxation's staff counted $531.9B
+  ([JCX-15-21](https://www.jct.gov/publications/2021/jcx-15-21/)).
+- **What a deduction is worth.** The Joint Committee lists how much less tax corporations and
+  other owners pay because equipment is deducted faster than under the alternative system. Three
+  of its lists are used, and one of them is on the law before 2025
+  ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/),
+  [JCX-45-25](https://www.jct.gov/publications/2025/jcx-45-25/) and
+  [JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)). Two values for each group are
+  fitted to the fifteen yearly amounts by least squares. A dollar written off at once saves a
+  corporation 13.9 cents of tax and another owner 18.9 cents. A dollar of ordinary faster
+  depreciation saves 20.8 and 23.1 cents, and it is in no score.
+- **Losses.** A company with a loss saves nothing until it has a profit. So 16.1% of a change
+  counts only in the later years in which such losses are used. That is the size of corporate
+  losses beside corporate profits in the IRS's data for 2021.
+- **Timing.** Three quarters of a tax year's change arrive in the fiscal year with the same
+  number, as for the corporate rate.
+- **The response.** None is added. Total investment stays as CBO projects it, which is the Joint
+  Committee's rule for a conventional estimate. The
+  [view with economic feedback](#output-jobs-and-interest-rates) counts that businesses would buy
+  less equipment.
+
+**The score.** An end to the write-off raises $538.4B over FY2026–2035. It raises $113.7B in 2027
+and $28.1B in 2035, because more and more of the slower deductions come in. A write-off of 50%
+would raise half as much. With economic feedback it raises $541.9B: $137.2B less interest on the
+debt, $54.4B less revenue from weaker demand and $79.4B less because of the smaller stock of
+equipment.
+
+**The check.** No published score of an end to the write-off was found. So the comparison
+`pl119_21_full_expensing` runs the same calculation on the write-off in the 2025 law, which the
+Joint Committee scored at $362.7B over FY2025–2034
+([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). On CBO's projection of January
+2025 the calculator gives $487.3B, which is 34.4% more. The
+[Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/page_to_pdf/337/publication_337.pdf)
+had $456B for a similar change. The value of a deduction comes from the Joint Committee's lists,
+and from the old law to the new one those rise by $292.4B over 2026 to 2028. Its estimate of the
+write-off for the same three years is $187.8B, and no document was found that says why. One factor on
+every score would close the gap. It would also set an amount to reach a score, so none is applied.
+
+**What is left out.** Improvements inside commercial buildings, which have the same write-off.
+Purchases that businesses would move into 2026 to come before the end. State income taxes that
+follow the federal rule. And no "Who pays" table is shown, because no published split was found
+that covers corporations and other businesses together.
 
 ---
 
@@ -3392,6 +3460,7 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **2017 law, full extension** | **$3,423B** | **$3,416B** | **0.2%** | carries published amounts (was $4,582B against $4,600B until 2026-12-23) |
 | **Corporate rate to 28%, on today's law** | **−$1,410B** | **−$959B** | **32.0%** | reconstruction from CBO's receipts |
 | **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
+| **The 2025 law's write-off of equipment** | **$363B** | **$487B** | **34.4%** | reconstruction from what businesses buy |
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
 | **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
 | **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
@@ -3438,15 +3507,17 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**60 policies, mean absolute error 25.2%, median 20.3%; 24 of 60 within 15%, 34 of
-60 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 62 at 37.2%). Two of the 60 rows have a figure no document prints, and the other 58
-read 25.3%. Five rows on bills before Congress joined that day. The Budget Lab at Yale's
+**61 policies, mean absolute error 25.4%, median 20.6%; 24 of 61 within 15%, 34 of
+61 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 63 at 37.2%). Two of the 61 rows have a figure no document prints, and the other 59
+read 25.4%. Six rows for proposals before Congress joined that day. The Budget Lab at Yale's
 surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
 Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
 Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
 over the Tax Policy Center's, was the fourth, and the Keep Your Pay Act, 8.9% under Tax
-Foundation's, the fifth. The tier read 28.7% over 50 until the tariffs were
+Foundation's, the fifth. The sixth checks the page on bonus depreciation: the 2025 law's
+write-off of equipment, 34.4% over the Joint Committee's score. The tier read 28.7% over 50
+until the tariffs were
 scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
@@ -3467,7 +3538,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 73 at 25.1%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 74 at 25.2%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -3832,7 +3903,7 @@ parameter with its source, from `fiscal_model/parameter_registry.py`. These are 
 | Crowding out, per $1 trillion of deficits added or avoided | 15% of the demand effect | An assumption, with no source |
 | Federal revenue per dollar of added GDP | 0.25 | CBO |
 
-Only a corporate rate change also has a supply-side effect, through the capital stock
-(`fiscal_model/supply_channel.py`). `score_policy(dynamic=True)` runs a different and older
+Only a change in the corporate rate or in the write-off of equipment also has a supply-side
+effect, through the stock of capital (`fiscal_model/supply_channel.py`). `score_policy(dynamic=True)` runs a different and older
 engine, `EconomicModel`, with multipliers and elasticities of its own. The website, the API and
 Ask do not use it (see [Dynamic Scoring](#dynamic-scoring)).

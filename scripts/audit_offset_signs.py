@@ -55,6 +55,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from fiscal_model.amt import AMT_MODE_REPORTED, AMTPolicy, AMTType
+from fiscal_model.bonus_depreciation import (
+    create_enacted_full_write_off,
+    create_end_of_full_write_off,
+)
 from fiscal_model.corporate import (
     CORPORATE_MODE_DERIVED,
     CORPORATE_MODE_REPORTED,
@@ -402,6 +406,13 @@ def build_cases() -> list[Case]:
                 start_year=2026,
             ),
             note="export income only; foreign profits book no response",
+        ),
+        Case(
+            "BonusDepreciationPolicy",
+            "bonus_depreciation.py",
+            create_end_of_full_write_off,
+            create_enacted_full_write_off,
+            note="no response: total investment stays as CBO projects it",
         ),
         Case(
             "EmployerHealthLimitPolicy",

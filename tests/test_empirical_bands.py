@@ -178,12 +178,13 @@ def test_every_band_slug_is_one_of_the_eight_published_classes():
 
 
 # ---------------------------------------------------------------------------
-# §4.4 — no band where no row, asserted on the ten modules the route sends
+# §4.4 — no band where no row, asserted on the modules the route sends
 #        nowhere
 # ---------------------------------------------------------------------------
 
 _NO_BAND_MODULES = (
     "AMTPolicy",
+    "BonusDepreciationPolicy",
     "ClimateEnergyPolicy",
     "DrugPricingPolicy",
     "EmployerHealthLimitPolicy",

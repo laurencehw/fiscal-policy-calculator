@@ -153,9 +153,9 @@ def build_macro_scenario(
         receipts_change = np.array(-net_deficit)
         outlays_change = np.zeros(horizon)
 
-    from fiscal_model.supply_channel import corporate_supply_path
+    from fiscal_model.supply_channel import supply_path
 
-    supply = corporate_supply_path(policy, result.baseline)
+    supply = supply_path(policy, result.baseline)
     extra: dict[str, Any] = {}
     if supply is not None:
         extra["supply_gdp_fraction"] = supply[:horizon]

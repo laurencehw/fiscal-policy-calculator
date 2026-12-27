@@ -36,6 +36,7 @@ class EngineSupport:
 #: every subclass of ``Policy``, so a new class must be added here.
 FAMILY_BY_CLASS = {
     "AMTPolicy": "amt",
+    "BonusDepreciationPolicy": "corporate",
     "CapitalGainsPolicy": "capital_gains",
     "ClimateEnergyPolicy": "climate",
     "CorporateTaxPolicy": "corporate",

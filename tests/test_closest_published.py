@@ -16,7 +16,12 @@ from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
 from fiscal_model.validation.benchmark_sources import source_for
-from fiscal_model.validation.closest_published import _ENTRIES, no_published_score_for
+from fiscal_model.validation.closest_published import (
+    _ENTRIES,
+    _PAGES,
+    _ROW_WITH_THE_AMOUNTS,
+    no_published_score_for,
+)
 from fiscal_model.validation.credibility import credibility_to_dict, get_credibility_for_result
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scorecard import cached_default_scorecard
@@ -29,6 +34,9 @@ SOURCE = re.compile(
 )
 
 
+#: What the site says for a row without a published figure, and for a page without a row.
+SAID = {**_ENTRIES, **_PAGES}
+
 #: What a search cannot show. "I found no published score" is what it can.
 CLAIMS_NOBODY_SCORED_IT = re.compile(
     r"\b(nobody|no one|no agency|nothing published)\b[^.]*\b(scored?s?|published|estimated?)\b"
@@ -40,8 +48,8 @@ CLAIMS_NOBODY_SCORED_IT = re.compile(
 @pytest.mark.parametrize(
     "texts",
     [
-        [entry.reason for entry in _ENTRIES.values()],
-        [figure.text for entry in _ENTRIES.values() for figure in entry.closest],
+        [entry.reason for entry in SAID.values()],
+        [figure.text for entry in SAID.values() for figure in entry.closest],
         [line for lines in PUBLIC_LIMITATIONS.values() for line in lines],
         [str(preset.get("description", "")) for preset in PRESET_POLICIES.values()],
         [str(score.get("notes", "")) for score in CBO_SCORE_MAP.values()],
@@ -63,9 +71,9 @@ def test_every_row_without_a_published_figure_has_an_entry_and_no_other_does():
     assert set(_ENTRIES) == unpublished
 
 
-@pytest.mark.parametrize("row_id", sorted(_ENTRIES))
-def test_an_entry_gives_a_reason_and_a_link_for_each_figure(row_id):
-    entry = no_published_score_for(row_id)
+@pytest.mark.parametrize("entry_id", sorted(SAID))
+def test_an_entry_gives_a_reason_and_a_link_for_each_figure(entry_id):
+    entry = SAID[entry_id]
     assert entry.reason.endswith(".")
     assert entry.closest
     for figure in entry.closest:
@@ -74,10 +82,11 @@ def test_an_entry_gives_a_reason_and_a_link_for_each_figure(row_id):
         assert ESTIMATE.search(figure.text) and figure.text.endswith("."), figure.text
 
 
-@pytest.mark.parametrize("row_id", sorted(_ENTRIES))
-def test_every_estimate_is_in_the_rows_source_record(row_id):
+@pytest.mark.parametrize("entry_id", sorted(SAID))
+def test_every_estimate_is_in_a_rows_source_record(entry_id):
     """A figure on a page has to be one somebody transcribed with its document."""
-    entry = no_published_score_for(row_id)
+    entry = SAID[entry_id]
+    row_id = _ROW_WITH_THE_AMOUNTS.get(entry_id, entry_id)
     record = str(astuple(source_for(row_id)))
     recorded = {float(number.replace(",", "")) for number in re.findall(r"\d[\d,]*(?:\.\d+)?", record)}
     for text in (entry.reason, *(figure.text for figure in entry.closest)):
@@ -95,6 +104,20 @@ def test_a_page_carries_a_published_score_or_the_reason_there_is_none():
             assert page["own_row_policy_id"] == row_id, preset_id
             assert page["no_score_reason"] is None and not page["closest_published"], preset_id
             continue
+        assert not any(value for key, value in page.items() if key.startswith("own_row_")), preset_id
+        assert page["no_score_reason"] == entry.reason, preset_id
+        assert [figure["url"] for figure in page["closest_published"]] == [
+            figure.url for figure in entry.closest
+        ], preset_id
+
+
+def test_a_page_without_a_row_carries_what_the_search_found():
+    assert set(_ROW_WITH_THE_AMOUNTS) == set(_PAGES)
+    for preset_id, entry in _PAGES.items():
+        assert preset_id not in PRESET_ID_TO_SCORECARD_ID
+        page = credibility_to_dict(
+            get_credibility_for_result(point_estimate=-100.0, policy_name=label_for_preset_id(preset_id))
+        )
         assert not any(value for key, value in page.items() if key.startswith("own_row_")), preset_id
         assert page["no_score_reason"] == entry.reason, preset_id
         assert [figure["url"] for figure in page["closest_published"]] == [
@@ -135,6 +158,25 @@ def _page_score(preset_id: str) -> float:
 def _row_score(policy: pharma.DrugPricingPolicy) -> float:
     scorer = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False)
     return float(sum(scorer.score_policy(policy).final_deficit_effect))
+
+
+@pytest.mark.usefixtures("february_2026")
+def test_the_write_off_page_checks_the_method_on_the_law_that_was_scored():
+    """The page has no published score, so its limits say how far off the 2025 law comes out."""
+    law = next(
+        row
+        for row in cached_default_scorecard().entries
+        if row.policy_id == _ROW_WITH_THE_AMOUNTS["bonus-depreciation-repeal"]
+    )
+    over_jct = law.model_10yr_billions / law.official_10yr_billions
+    text = _limitations("bonus-depreciation-repeal")
+    for figure in (
+        f"at ${law.model_10yr_billions:.0f}B over 2025 to 2034",
+        f"{100 * (over_jct - 1):.0f}% above the Joint Committee on Taxation's ${law.official_10yr_billions:.0f}B",
+        f"{100 * (law.model_10yr_billions / 456 - 1):.0f}% above the $456B of the Budget Lab",
+        f"would raise about ${-_page_score('bonus-depreciation-repeal') / over_jct:.0f}B",
+    ):
+        assert figure in text, figure
 
 
 def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():

@@ -64,6 +64,7 @@ from fiscal_model.validation.closest_published import (
     ClosestFigure,
     NoPublishedScore,
     no_published_score_for,
+    no_published_score_for_page,
 )
 from fiscal_model.validation.policy_classes import (
     POLICY_CLASS_LABELS,
@@ -721,6 +722,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "IncomeTaxLimitPolicy": "Tax Limits",
     "KeepYourPayPolicy": "Standard Deduction",
     "CorporateTaxPolicy": "Corporate",
+    "BonusDepreciationPolicy": "Depreciation",
     "TCJAExtensionPolicy": "TCJA",
     "TaxCreditPolicy": "Credits",
     "MonthlyChildCreditPolicy": "Credits",
@@ -1022,12 +1024,13 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
 
 
 def no_published_score(policy_name: str | None) -> NoPublishedScore | None:
-    """Why this preset has no published score, when its row's figure is not one."""
+    """Why this preset has no published score, when a search found none."""
     from fiscal_model.preset_ids import preset_id_for_token
     from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
 
-    row_id = PRESET_ID_TO_SCORECARD_ID.get(preset_id_for_token(policy_name) or "")
-    return None if row_id is None else no_published_score_for(row_id)
+    preset_id = preset_id_for_token(policy_name) or ""
+    row_id = PRESET_ID_TO_SCORECARD_ID.get(preset_id)
+    return no_published_score_for_page(preset_id) if row_id is None else no_published_score_for(row_id)
 
 
 # ---------------------------------------------------------------------------
