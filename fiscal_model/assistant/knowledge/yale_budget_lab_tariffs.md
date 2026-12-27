@@ -48,11 +48,13 @@ conventional revenue over 2026 to 2035.
 
 ## Using these figures with this calculator
 
-- Yale's figures cover all the tariffs in place at a date. This calculator scores
-  five single tariffs, each measured against the tariffs in place in 2024, so the
-  two are not estimates of the same thing. The exception is the "reciprocal"
-  schedule, which both have scored.
-- This calculator's household-cost figures are simpler than Yale's: they assume
-  that 60% of a tariff reaches consumer prices and divide the total by the number
-  of households.
+- Yale's \$1.9 trillion for the tariffs in force is closest to this calculator's
+  proposal to end every tariff added since January 2025, which loses \$1.54 trillion
+  over fiscal years 2026 to 2035. The calculator leaves out the tariffs on patented
+  drugs, certain chips and some smaller groups of goods.
+- The "reciprocal" schedule of April 2, 2025 is an archived proposal here. It starts
+  from the tariffs of 2024.
+- This calculator's household-cost figures are simpler than Yale's: they assume that
+  60% of the duties reaches consumer prices and divide the total by the number of
+  households.
 - Cite Yale for household costs, price effects and who pays.
