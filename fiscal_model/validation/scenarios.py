@@ -529,7 +529,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "other eight years average $81.8B.",
             "The survey file is matched to tax returns, and that choice moves "
             "the row more than the gap does. On the file as the Census Bureau "
-            "publishes it the same method gives $714.2B.",
+            "publishes it the same method gives $676.4B.",
             "Everyone who qualifies is counted as claiming the credit, and "
             "nobody changes how much they work because of it.",
             "The $500 credit for other dependents is in neither figure. The "
@@ -553,7 +553,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file is matched to tax returns, and that choice moves "
             "the row far more than the gap does. On the file as the Census "
-            "Bureau publishes it the same method gives $110.4B, 32% under.",
+            "Bureau publishes it the same method gives $100.5B, 38% under.",
             "Two groups the credit would reach are mostly missing, which makes "
             "the figure smaller. The file counts only wages as earnings, so it "
             "leaves out the self-employed. It also puts 19-to-23-year-olds who "

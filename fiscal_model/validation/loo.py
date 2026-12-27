@@ -940,6 +940,19 @@ def derive_credit_annual(case_id: str) -> float | None:
         return None
 
 
+def _credit_derived_runner(case_id: str, verbose: bool = False) -> ValidationResult:
+    """Score a credit case family by family, with the money in the fiscal years it arrives in."""
+    original_factory = TAX_CREDIT_VALIDATION_SCENARIOS[case_id]["policy_factory"]
+
+    def factory(**kwargs: Any):
+        policy = original_factory(**kwargs)
+        policy.mode = CREDIT_HELD_OUT_MODE
+        return policy
+
+    with _patched_scenario(TAX_CREDIT_VALIDATION_SCENARIOS, case_id, {"policy_factory": factory}):
+        return validate_credit_policy(case_id, verbose=verbose)
+
+
 @on_edition(COMPARISON_EDITION)
 def run_credits_loo() -> LOOReport:
     """
@@ -1002,7 +1015,8 @@ def run_credits_loo() -> LOOReport:
                 module="Credits",
                 case_id=case_id,
                 registry=TAX_CREDIT_VALIDATION_SCENARIOS,
-                runner=validate_credit_policy,
+                runner=_credit_derived_runner,
+                calibrated_runner=validate_credit_policy,
                 derived_annual=derived,
                 derivation=(
                     DERIVATION_STRUCTURAL if derived is not None else DERIVATION_NONE

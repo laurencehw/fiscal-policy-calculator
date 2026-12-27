@@ -9,29 +9,30 @@
 1. [Overview](#overview)
 2. [Static Scoring](#static-scoring)
 3. [Behavioral Response](#behavioral-response)
-4. [Dynamic Scoring](#dynamic-scoring)
-5. [Distributional Analysis](#distributional-analysis)
-6. [Microsimulation Engine](#microsimulation-engine)
-7. [Corporate Tax](#corporate-tax)
-8. [International Tax](#international-tax)
-9. [Estate Tax](#estate-tax)
-10. [Payroll Tax and Social Security](#payroll-tax-and-social-security)
-11. [Alternative Minimum Tax](#alternative-minimum-tax)
-12. [Tax Credits](#tax-credits)
-13. [Tax Expenditures](#tax-expenditures)
-14. [Premium Tax Credits (ACA)](#premium-tax-credits-aca)
-15. [TCJA Extension](#tcja-extension)
-16. [Tariff and Trade Policy](#tariff-and-trade-policy)
-17. [IRS Enforcement](#irs-enforcement)
-18. [Drug Pricing and Pharmaceutical Policy](#drug-pricing-and-pharmaceutical-policy)
-19. [State-Level Modeling](#state-level-modeling)
-20. [Overlapping Generations Model](#overlapping-generations-model)
-21. [Spending Multipliers](#spending-multipliers)
-22. [Uncertainty Analysis](#uncertainty-analysis)
-23. [Comparison to Official Methods](#comparison-to-official-methods)
-24. [Validation Results](#validation-results)
-25. [References](#references)
-26. [Appendix: Parameter Defaults](#appendix-parameter-defaults)
+4. [When the Money Arrives](#when-the-money-arrives)
+5. [Dynamic Scoring](#dynamic-scoring)
+6. [Distributional Analysis](#distributional-analysis)
+7. [Microsimulation Engine](#microsimulation-engine)
+8. [Corporate Tax](#corporate-tax)
+9. [International Tax](#international-tax)
+10. [Estate Tax](#estate-tax)
+11. [Payroll Tax and Social Security](#payroll-tax-and-social-security)
+12. [Alternative Minimum Tax](#alternative-minimum-tax)
+13. [Tax Credits](#tax-credits)
+14. [Tax Expenditures](#tax-expenditures)
+15. [Premium Tax Credits (ACA)](#premium-tax-credits-aca)
+16. [TCJA Extension](#tcja-extension)
+17. [Tariff and Trade Policy](#tariff-and-trade-policy)
+18. [IRS Enforcement](#irs-enforcement)
+19. [Drug Pricing and Pharmaceutical Policy](#drug-pricing-and-pharmaceutical-policy)
+20. [State-Level Modeling](#state-level-modeling)
+21. [Overlapping Generations Model](#overlapping-generations-model)
+22. [Spending Multipliers](#spending-multipliers)
+23. [Uncertainty Analysis](#uncertainty-analysis)
+24. [Comparison to Official Methods](#comparison-to-official-methods)
+25. [Validation Results](#validation-results)
+26. [References](#references)
+27. [Appendix: Parameter Defaults](#appendix-parameter-defaults)
 
 ---
 
@@ -60,10 +61,10 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 ### Key Principles
 
 1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five older tariff proposals, which are archived, are a change from the tariffs of 2024, and the other archived proposals start from the law they were written against
-2. **10-Year Budget Window**: the app scores **FY2026–FY2035**, the first ten years of the CBO February 2026 baseline — `fiscal_model.baseline.APP_DEFAULT_START_YEAR`, which every app surface and the public API route through. Which projection that is, and so which ten years, is one setting in `fiscal_model/edition.py` ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). The **validation suite keeps its own window**, `DEFAULT_VALIDATION_START_YEAR = 2025`, because most published estimates it is compared with cover FY2025–FY2034, JCT's window for the P.L. 119-21 line items among them (see [VALIDATION.md](VALIDATION.md), “Scoring window”). A row whose document covers other years should be run on those years, and most are. Twenty-one still are not, so every row records the ten years it was run on (`ScorecardEntry.scored_window`) and the projection it started from (`scored_baseline`), and the pages name both where they differ. A row keeps its projection when CBO publishes a new one. The library defaults (`FiscalPolicyScorer`, `Policy.start_year`) stay at 2025 for the same reason. Inputs are **tax-year** (calendar-year) SOI aggregates; outputs are fiscal-year totals, and the model carries the former into the latter without a calendar-to-fiscal conversion
+2. **10-Year Budget Window**: the app scores **FY2026–FY2035**, the first ten years of the CBO February 2026 baseline — `fiscal_model.baseline.APP_DEFAULT_START_YEAR`, which every app surface and the public API route through. Which projection that is, and so which ten years, is one setting in `fiscal_model/edition.py` ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). The **validation suite keeps its own window**, `DEFAULT_VALIDATION_START_YEAR = 2025`, because most published estimates it is compared with cover FY2025–FY2034, JCT's window for the P.L. 119-21 line items among them (see [VALIDATION.md](VALIDATION.md), “Scoring window”). A row whose document covers other years should be run on those years, and most are. Seventeen still are not, so every row records the ten years it was run on (`ScorecardEntry.scored_window`) and the projection it started from (`scored_baseline`), and the pages name both where they differ. A row keeps its projection when CBO publishes a new one. The library defaults (`FiscalPolicyScorer`, `Policy.start_year`) stay at 2025 for the same reason. Inputs are **tax-year** (calendar-year) SOI aggregates and outputs are fiscal-year totals. The last step of a score counts the money in the fiscal years it arrives in ([When the Money Arrives](#when-the-money-arrives))
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional macroeconomic feedback via FRB/US-calibrated adapter
-5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 44 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
+5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 45 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
 
@@ -153,7 +154,7 @@ marginal_income = 1.009M - 0.4M = 609K  # Income ABOVE threshold
 static_revenue = 0.026 × 609,000 × 3,820,000 = $60.5B/year
 ```
 
-About 36% of that income is long-term capital gains and qualified dividends, which have their own rates, so an ordinary-rate change raises about $38.5B a year on 2023 incomes. The app's score for fiscal 2026 to 2035 then grows the base with CBO's projections and takes off the behavioral response.
+About 36% of that income is long-term capital gains and qualified dividends, which have their own rates, so an ordinary-rate change raises about $38.5B a year on 2023 incomes. The app's score for fiscal 2026 to 2035 then grows the base with CBO's projections, takes off the behavioral response, and counts the money in the fiscal years it arrives in.
 
 Only income *above* the threshold is subject to the rate change. A filer earning $500K with a $400K threshold has only $100K of marginal income affected.
 
@@ -250,8 +251,8 @@ taxable income's 1.431.
 **What the steps were worth when they were added.** Option 46's first alternative went
 from 49.8% under CBO to 34.1% with the growth and to 7.4% with the AGI average. The
 second went from 37.4% under to 17.9% under, and then to 2.9% over. Later changes to the
-growth path and to the behavioral response have moved the two rows to 11.0% and
-20.2% under.
+growth path, to the behavioral response and to the timing have moved the two rows to 6.7% and
+7.7% under.
 
 #### Filing-status thresholds (`threshold_by_filing_status`)
 
@@ -364,8 +365,8 @@ the [roadmap](../planning/ROADMAP.md).
 the schedule was added, applying `T(t)` directly to SOI-year incomes, a 2031 threshold
 against a 2023 income, would have put CBO Option 45's top-four-brackets row at 3.61%.
 The correct conversion put it at 17.86%, worse than the 14.31% a fixed threshold gave.
-Later changes to the growth path and to the behavioral response have moved the row to
-0.7%.
+Later changes to the growth path, to the behavioral response and to the timing have moved the
+row to 8.6%.
 
 **Which rows get a schedule is fixed by rule, not by proximity.**
 `STATUTORY_BRACKET_SCHEDULE_RULE` (`fiscal_model/validation/core.py`): a record's
@@ -385,6 +386,35 @@ February 2026, **`nearest_vintage`** for the February 2024 Options battery, sinc
 graded in the data. Its size was measured when the schedule was added: scoring that
 row with the actual 2025 floors of Rev. Proc. 2024-40 gave −$671.20B against −$671.21B,
 a difference of $0.01B.
+
+### What the Alternative Minimum Tax Takes Back
+
+A return pays the higher of two taxes: the regular one and the alternative minimum tax (AMT),
+which has two rates of its own. When the ordinary rates go down, the regular tax of some returns
+falls under their AMT, and they keep only part of the cut. When the rates go up, a return on the
+AMT pays nothing more until its regular tax has caught up. A surtax is added to both taxes, so the
+AMT takes nothing back from it.
+
+`fiscal_model/amt_on_rate_changes.py` works this out on the returns that price the deduction for
+state and local taxes ([SALT Cap](#salt-cap)): the IRS tables of 2023, taken to each year with
+CBO's incomes and number of returns. Each return gets the change on its own ordinary income above
+the threshold, and the higher of the two taxes is taken again. The share of the change that is left
+multiplies the static effect of the year.
+
+The 2025 tax law leaves almost nobody on the AMT, so on today's law it takes nothing from a rate
+increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,037.5B over
+ten tax years, out of $7,525.7B, and $25.5B of the two-point cut above $50,000, out of $1,683.7B.
+
+CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
+it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
+same change has 11% for tax year 2015: $7.3B of $65.6B
+([JCX-75-15](https://jct.gov/getattachment/0308b4da-ff48-4e9e-92f6-3592eb6a45ac/x-75-15-4776.pdf),
+p. 41).
+
+**What is left out.** The returns stand for groups of taxpayers, and special deductions that put
+single people on the AMT are not in the tables. On the older law they give $50B to $54B of AMT in
+2026, where CBO has $76B to $83B, and on today's law none, where CBO has $7B. So the calculator
+takes back too little rather than too much.
 
 ### Data Source: IRS SOI
 
@@ -436,14 +466,45 @@ The **behavioral offset** shrinks the magnitude of the static estimate:
 behavioral_offset = static_effect * ETI * w   # signed, same sign as static
 ```
 
-`w` converts the income elasticity into a share of the rate change's mechanical revenue. For a plain `TaxPolicy` of type `INCOME_TAX` with a non-zero rate change it is Saez, Slemrod and Giertz's (2012, *JEL* 50(1), eq. 3) erosion weight, `w = τ/(1−τ) × a` with `a = z_m/(z_m − z*)`, computed in `fiscal_model/behavioral_weight.py`:
+`w` converts the elasticity into a share of what the change raises before anyone responds. For a change
+of the income tax rates it comes from the formula of Saez, Slemrod and Giertz (2012, *JEL* 50(1), eq. 3),
+worked out for two groups of people and added up (`fiscal_model/behavioral_weight.py`):
 
-- `τ` is CBO's statutory ordinary rate (publication 53724, via `cbo_tax_parameters`) at each SOI class's mean taxable income per return, in its own filing status's schedule, weighted by that class's income above the floor.
-- `a` comes from SOI Table 1.1, apportioned across filing statuses as the static base is, measured in the policy's own `income_measure`. `z*` is the return-weighted mean of the per-status floors; a $0 floor gives `a = 1`.
+```
+ETI × w = Σ over the two groups of  e × τ/(1−τ) × Z  ÷  income above the floor of everybody
+```
 
-The weight is about 0.35 for a change to every bracket and 0.9 to 1.0 from $200K up. τ is federal only; state and payroll rates are not in it. Lane SSG (`planning/lanes/SSG_bracket_behavioural_offset.md`) introduced it in place of a flat `w = 0.5`.
+- **People whose next dollar is in the top ordinary bracket** respond with the policy's elasticity, 0.25
+  unless a reader types another.
+- **Everybody else** responds with 0.03, the middle of the 0.00 to 0.06 that the Joint Committee on
+  Taxation measured where the old 15% bracket ended
+  ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
+  part IV). For people in the 24% to 35% brackets that is an assumption, because the measurement is from
+  the middle of the income range. A typed elasticity moves this one in proportion.
 
-A change in ordinary rates uses this formula for all of its income. A surtax uses it, in the form for larger changes, for the income that is not gains or dividends ([Surtaxes on All Income](#surtaxes-on-all-income)). Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
+`τ` is CBO's statutory ordinary rate (publication 53724, via `cbo_tax_parameters`) at each SOI class's mean
+taxable income per return, in its own filing status's schedule, averaged over the group's income. `Z` is
+all the income of the group's people above the floor, from SOI Table 1.1, apportioned across filing
+statuses as the static base is and measured in the policy's own `income_measure`. The rates are federal
+only; state and payroll rates are not in them.
+
+| One more point on income above (2023 dollars) | The response takes |
+|---|--:|
+| $0 | 4.2% |
+| $50,000 | 6.7% |
+| $200,000 | 13.3% |
+| $400,000 | 18.5% |
+| $1,000,000 | 22.6% |
+
+Until December 2026 everybody responded like people at the top, and one more point on every rate lost 8.6%.
+Tax Foundation gives 0.25 to income in the top bracket and none to the rest
+([methodology, July 2026](https://taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf), p. 4), and
+the Tax Policy Center's elasticity rises with income to 0.25 for the top 0.1%
+([description](https://taxpolicycenter.org/projects/resources/tax-model-resources/brief-description-tax-model)).
+The formula itself replaced a flat `w = 0.5` in an earlier lane
+([SSG](../planning/lanes/SSG_bracket_behavioural_offset.md)).
+
+A change in ordinary rates uses this formula for all of its income. A surtax uses it, with the same two groups and in the form for larger changes, for the income that is not gains or dividends ([Surtaxes on All Income](#surtaxes-on-all-income)). Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
 
 *(This line carried a leading minus until the 2026-09 docs sync. `TaxPolicy.estimate_behavioral_offset` returns `static_effect * self.taxable_income_elasticity * self.behavioral_erosion_weight()`, a signed value with the static effect's own sign, so the minus was a transcription error. Reading it as written is the defect PR #119's sweep found in seven modules.)*
 
@@ -601,11 +662,13 @@ clamp is not a contract.
 | [Joint Committee on Taxation (January 2017)](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf) | 0.1 to 0.4 | Its reading of most studies that compare groups before and after a tax change |
 
 The Joint Committee's staff use elasticities that rise with income and do not publish
-the values. No published figure was found for the elasticity CBO or the Treasury uses.
+the values. The same document reports its own measurement where the old 15% bracket ended, 0.00 to
+0.06, and warns against using zero for high incomes. No published figure was found for the elasticity CBO or the Treasury uses.
 Until December 2026 this table credited 0.25 to CBO and to the Joint Committee without
 a document.
 
-**Default**: ETI = 0.25 (user-adjustable in policy definition)
+**Default**: 0.25 for people in the top ordinary bracket and 0.03 for everybody else. A policy's
+`taxable_income_elasticity` is the first, and the second moves in proportion.
 
 ### Capital Gains: Realizations Elasticity
 
@@ -691,6 +754,12 @@ as the first-year part, and it arrives like any other tax on gains, 45% in its o
 fiscal year and 55% in the next
 ([lane record](../planning/lanes/REVIEW_income_tax_timing.md), section 7). For a change
 that starts in January of the first scored year, only the 55% falls in the ten years.
+
+**What CBO's figures imply.** CBO has priced two more points on every gain in four volumes, and
+the Joint Committee made those estimates. On the calculator's base, timing and first-year response,
+the lasting elasticity that would reach each figure is 0.71 (2018), 0.72 (2020), 0.65 (2022) and 0.69
+(2024). The calculator's 0.72 was fixed in September 2026, before the timing and the early sales were
+in the method, and is not set from them. `tests/test_receipts_timing.py` works the four out again.
 
 **What the rate channel does not do.** 5.80% is a net-worth CAGR carried forward,
 not a realizations projection: CBO's
@@ -892,15 +961,16 @@ alternative of [CBO's Option 47](https://www.cbo.gov/budget-options/62994), Dece
 2026. The score uses the flow of gains and the reliefs described below. Nothing is added
 for people who would sell sooner once waiting no longer avoided the tax.
 
-It scores **−$368.0B** over FY2026–2035. With an exemption of $1 million a person it would
-score −$132.6B. Over CBO's ten years the calculator has −$391.6B and CBO −$757.5B, so it
-reads **48.3% under**. Most of that gap is the amount of gain there is to tax. For fiscal
+It scores **−$320.1B** over FY2026–2035. The tax on a death is settled with the return that is due
+the next April, so nothing arrives in fiscal 2026. With an exemption of $1 million a person it would
+score −$113.6B. Over CBO's ten years the calculator has −$340.6B and CBO −$757.5B, so it
+reads **55.0% under**. Most of that gap is the amount of gain there is to tax. For fiscal
 2026 the Joint Committee on Taxation, which estimated CBO's option, puts the income tax
 lost on gains at death at $77.6B
 ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), Table 1). The Treasury
 puts it at $40.3B
 ([*Tax Expenditures*, FY2027](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx),
-line 75), and the calculator has $38.4B.
+line 75), and the calculator has $38.4B for deaths in 2026.
 
 Until December 2026 the page repeated $43.6B a year, an amount typed in to come near a
 −$500B figure that no document prints, for a design that exempted the first $1 million. The
@@ -1057,7 +1127,7 @@ always had, which holds the death channel down.
   flow already excludes inter-spousal transfers, which is the convention every
   realization-at-death proposal uses and which removes most of a first death.
   Nobody has measured how much. It matters because it points the **other way**
-  from the headcount fix — CBO Option 51 under-predicts at 35.5%, so a larger
+  from the headcount fix — CBO Option 51 under-predicts, by 43.9% today, so a larger
   level would close what the count opened — and because it is a level nobody may
   change by implication.
 - **The decedent universe is an open question and two of its three candidates
@@ -1065,8 +1135,8 @@ always had, which holds the death channel down.
   a universe *smaller* than all deaths, while the shipped rate puts 3,384,194
   decedents against roughly 3.09 million NCHS deaths, 9.5% over. The crude adult
   life-table rate (1.6619%) gives 2,124,898 and the crude all-age rate (1.2910%)
-  gives 1,650,702; they read Option 51 at 32.1% and 28.4% against the shipped
-  35.5%. **They are recorded and deliberately not taken** — picking the best of
+  gives 1,650,702; when they were tried they read Option 51 at 32.1% and 28.4% against
+  35.5% for the shipped rate. **They are recorded and deliberately not taken** — picking the best of
   three would be fitting a parameter to a benchmark. Deciding which universe PW's
   flow describes needs a document, not a preference.
 - **The $1M → $5M exclusion step now overshoots Treasury's own figure.** It was
@@ -1103,6 +1173,64 @@ always had, which holds the death channel down.
 
 ---
 
+## When the Money Arrives
+
+People owe income tax for a calendar year. The government's year ends on September 30. Part of a
+year's tax is withheld or paid while the year runs, and the rest is settled by April 15 of the next
+one. So a fiscal year holds part of its own tax year and the rest of the one before.
+
+The calculator works out tax years. The last step of a score moves the money to the fiscal years it
+arrives in (`fiscal_model/receipts_timing.py`).
+
+| What changes | Share that arrives in its own fiscal year | Where the share comes from |
+|---|--:|---|
+| Rates, brackets, the standard deduction, a limit on the tax, a surtax on income other than gains | 70% | Joint Committee on Taxation, [JCX-67-17](https://www.jct.gov/getattachment/2f1d880c-ca26-429d-9044-63ac084d07cd/x-67-17-5053.pdf), rows A.1 to A.3 |
+| Itemized deductions | 60% | the same table, row D.1 |
+| A child credit claimed on the return | 47% | the same table, row C.1 |
+| The individual AMT | 30%, and 10% in the first year of a change | the same table, row G |
+| Capital gains and dividends, and a surtax on them | 45% | CBO's [letter of February 23, 2006](https://corpora.tika.apache.org/base/docs/govdocs1/145/145858.pdf), with the tax on gains by calendar year beside the receipts by fiscal year, 1990 to 2005 |
+| Credits that are mostly refunded | 10% | Tax Policy Center, [methodology](https://taxpolicycenter.org/resources/tpcs-methodology-model-revenue-estimates) |
+| Gains taxed at death | 0% | the last return is due on April 15 of the next year: IRS [Publication 559](https://www.irs.gov/pub/irs-prior/p559--2025.pdf), p. 5 |
+| A credit paid every month from January | 75% | nine of the calendar year's twelve months are in the fiscal year |
+
+**The first five shares are computed and not typed.** JCX-67-17 is the Joint Committee's estimate
+of the 2017 tax law, year by year. Most of that law ended after 2025, so fiscal 2026 holds only what
+tax year 2025 still brings. That amount beside the one for fiscal 2025 gives the split. The share for
+gains is the one that fits CBO's sixteen years best. The amounts are in
+`fiscal_model/data_files/receipts_timing/`.
+
+**What it does to a score.** A tax that starts on January 1, 2026 brings in nine whole tax years and
+part of the tenth by September 2035. For a change of rates that is 70% of the tenth year, and for a
+tax on gains 45%. The rest arrives after the ten years and is not in the score. When a proposal
+extends a law that was in force the year before, the first fiscal year also holds the rest of that
+older year, which is taken to be as large as the first one scored.
+
+**The response moves with the tax.** Each part of a proposal moves with its own share, before and
+after people respond. What people do a year early is described with
+[capital gains](#capital-gains-realizations-elasticity).
+
+**What skips this step.**
+
+- Amounts that are for fiscal years already: the parts of the 2017 tax law, the premium credits and
+  the investment tax on active owners' profits.
+- The Joint Committee's yearly cost of a tax break, which is for a fiscal year too. A change to it
+  that begins in January loses part of the first year only.
+- Methods with a timing of their own: the four deductions of the 2025 law, the employer health limit,
+  estates, payroll taxes, the taxes on companies, tariffs, drugs and IRS money. Their chapters say how.
+- An amount that somebody types in. It keeps its years.
+
+**A comparison uses the years of its document.** CBO, the Joint Committee, the Treasury and Penn
+Wharton print fiscal years, and so does the Tax Policy Center for the American Family Act. Tax
+Foundation prints calendar years, so its rows count whole tax years.
+
+**A check.** CBO's 2024 option to end the deduction for state and local taxes is given year by year.
+For fiscal 2025 and 2026 together CBO has $98B and the calculator $115B. After that every year is
+within 2%. So the shares hold once a change has settled in, and may bring the first money in too soon.
+
+Until December 2026 a score counted a whole tax year in the fiscal year of the same number. The
+[lane record](../planning/lanes/REVIEW_income_tax_timing.md) lists what the change did to every page
+and every comparison.
+
 ## Dynamic Scoring
 
 ### When to Use Dynamic Scoring
@@ -1121,7 +1249,7 @@ The repository ships **two** dynamic engines, and they give different answers fo
 - **`FRBUSAdapterLite` (reduced-form FRB/US) is what the website, the API and the Ask assistant report.** They all run `fiscal_model/dynamic_view.py` with the default model. The older Streamlit app runs the model its ⚙ setting names: this one by default, or a simple multiplier. It is a small set of formulas calibrated to the Federal Reserve's FRB/US model, with first-year effects of **1.4** per dollar of spending and **0.7** per dollar of tax change, and it nets interest on the added debt against revenue feedback. The headline stays the conventional score: dynamic total = conventional − revenue feedback + debt service, reported beside it.
 - **`EconomicModel` (state-dependent) is what the library's `score_policy(dynamic=True)` runs.** Only library callers read it: `ScoringResult.dynamic_effects`, `quick_score(dynamic=True)` and the `fiscal_model.reporting` tables. It starts from multipliers of **1.0** for spending and **0.5** for taxes, adds labor and capital effects, and raises the multipliers in recessions and at the zero lower bound (see [Spending Multipliers](#spending-multipliers)).
 
-**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$418.1B**. The dynamic view gives **-\$470.0B**: lower output costs \$34.5B of revenue, and the smaller debt saves \$86.5B of interest. `EconomicModel` gives **-\$312.4B**, because its revenue loss is \$105.6B and it counts no interest. Quote the view.
+**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$432.8B**. The dynamic view gives **-\$487.2B**: lower output costs \$33.0B of revenue, and the smaller debt saves \$87.4B of interest. `EconomicModel` gives **-\$326.9B**, because its revenue loss is \$105.9B and it counts no interest. Quote the view.
 
 `EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect also reaches output whole, without labor's 0.65 share, which makes it about half as large again. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
 
@@ -1895,8 +2023,10 @@ The 2017 law cut AMT exposure sharply by raising the exemption and the income at
 
 **Repealing the tax on today's law (`current_law` mode).** The site's repeal
 proposal costs what CBO's February 2026 projection says the individual AMT will
-raise: \$7.0B in 2026, \$8.2B in 2035, **+\$73.1B** over the window, with no
-behavioral response. Tax Foundation puts a repeal over 2027–2036 at
+raise: \$7.0B in 2026 and \$8.2B in 2035, with no behavioral response. Most of a year's
+AMT is settled with the return of the next spring ([when the money
+arrives](#when-the-money-arrives)), so fiscal 2026 loses a tenth of the first year, and
+the score is **+\$67.4B** over the window. Tax Foundation puts a repeal over 2027–2036 at
 [+\$271.1B](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-individual-alternative-minimum-tax/),
 where CBO expects the tax to raise \$74.6B. Its page does not explain the
 difference, and no third projection on today's law was found.
@@ -1918,32 +2048,34 @@ The TPC table's baseline is the law in place as of 1 January 2025, so it carries
 the TCJA sunset: AMT payers go from **0.2M in 2025 to 7.6M in 2026** — a cliff,
 not a ramp — and the post-sunset path then grows from **$71.6B in 2026 to
 $124.2B in 2035**. The derived ten-year cost of extending TCJA AMT relief is
-therefore **$855.3B**, above the flat identity's ~$73B/yr, and full repeal from
-2026 is **$948.9B**.
+therefore **$776.2B**, above the flat identity's ~$73B/yr, and full repeal from
+2026 is **$862.0B**. Both were a tenth higher until the money counted in the fiscal
+year it arrives in.
 
 **`reported` is the default for a policy built without a mode, and stayed there
 when the targets were corrected.** Owner Decision 1's rule is that a module keeps its fitted mode
 until its derived error beats its fitted error, and across the three AMT
-benchmarks it does not: **22.3% reported against 54.2% derived**.
+benchmarks it does not: **22.3% reported against 49.6% derived**.
 
 | Benchmark | Target | Reported (fitted) | Err | Derived (structural) | Err |
 |---|--:|--:|--:|--:|--:|
-| `extend_tcja_amt` | $1,357.1B | $450.5B | **−66.8%** | **$855.3B** | **−37.0%** |
-| `repeal_individual_amt` | $450.0B | $450.5B | +0.1% | $948.9B | +110.9% |
+| `extend_tcja_amt` | $1,357.1B | $450.5B | **−66.8%** | **$776.2B** | **−42.8%** |
+| `repeal_individual_amt` | $450.0B | $450.5B | +0.1% | $862.0B | +91.5% |
 | `repeal_corporate_amt` | $220.0B | $220.1B | +0.05% | $252.2B | +14.6% |
-| **Mean abs** | | | **22.3%** | | **54.2%** |
+| **Mean abs** | | | **22.3%** | | **49.6%** |
 
 Read the two rows on which derived loses before treating that mean as evidence
 for the fitted path: both are targets a constant was fitted to, so their ~0% is bookkeeping,
 and `repeal_corporate_amt`'s derived path is the flat base `loo.py`'s leakage
 guard already flags. **The one AMT benchmark whose target no constant was fitted
-to is the one derived wins**, by a factor of 1.8. `AMT_SCORECARD_MODE` also stays
+to is the one derived wins**, by a factor of 1.6. `AMT_SCORECARD_MODE` also stays
 `reported`; `derived` is the default in the held-out validation path.
 
 **Extending the 2017 law's relief uses `derived` since 2026-12-24**, on its archived page
 and on the scorecard. The fitted annual had been set to reach an older $450B, so the 66.8%
 in the table above measured the distance between two outside figures. The page went from
-+$450.9B to **+$855.3B**, 37.0% under CBO's figure. CBO scores the higher exemption inside
++$450.9B to +$855.3B, and three days later to **+$776.2B** with the money in the fiscal year
+it arrives in, 42.8% under CBO's figure. CBO scores the higher exemption inside
 a full extension of the law, where lower regular rates push more filers into the AMT, and
 this calculator scores it alone.
 
@@ -1989,7 +2121,7 @@ The 2021 law raised the credit to \$3,000 a child, \$3,600 under six, for one ye
 - **The families** are those in the Census Bureau's survey (CPS ASEC 2024), with incomes grown by CBO's wages per return. Their weights are the survey's own, adjusted for families with children so that each age band (under 6, 6 to 16, and 17) has as many children as CBO projects for the year. CBO expects 71.5 million children under 18 in 2026 and 65.7 million in 2035. Until December 27, 2026 the page kept the survey's 69.0 million in every year. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
 - **Left out**: any change in work, families who do not claim, and self-employment, farm, rental and pension income, which the file lacks. Adding that income back would lower the score by about 8%.
 
-It scores **+\$705.0B** over FY2026–2035, falling from \$86.9B in 2026 to \$56.6B in 2035, because today's credit rises with prices and the 2021 amounts do not, and because the number of children falls. Without 17-year-olds it comes to \$576.5B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **4.2% over**.
+It scores **+\$675.1B** over FY2026–2035. The cost of a tax year falls from \$86.9B in 2026 to \$56.6B in 2035, because today's credit rises with prices and the 2021 amounts do not, and because the number of children falls. About half of each year's credit is paid out in the spring after it, which is the next fiscal year. Without 17-year-olds it comes to \$576.5B over the calendar years 2027 to 2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **4.2% over**.
 
 An older row, `biden_ctc_2021`, still repeats the \$1,600B estimate from 2021, when the credit was due to fall to \$1,000. No page uses it.
 
@@ -2003,7 +2135,7 @@ H.R. 2763 and S. 1393 of the 119th Congress would end today's child credit and p
 - **The families** are the ones that price the 2021 credit, with CBO's number of children. The share of the children under 6 who are born in the year is CBO's too.
 - **Left out**: any change in work, families who do not claim, families in Puerto Rico (who would qualify), and the rule that lets a family use its income of one of the two years before. The survey does not say who has a Social Security number. Today's credit needs one and the new one would not, and everybody is taken to have one, which makes the cost too low.
 
-It scores **+\$1,474.8B** over FY2026–2035. The [Tax Policy Center](https://www.urban.org/research/publication/making-life-more-affordable) has \$1,353.5B, so the calculator reads **9.0% over**. Most of the gap is today's credit, which the new one replaces. The survey has \$1,260.6B of it over the ten years and CBO projects \$1,345.2B. With CBO's amount the score would be \$1,390.2B, 2.7% over. That shortfall was measured before the center's figure was opened, and the method was not changed afterwards. It comes from the incomes in the survey: families with low incomes have too little of today's credit there, and families above \$100,000 too much.
+It scores **+\$1,472.5B** over FY2026–2035. The [Tax Policy Center](https://www.urban.org/research/publication/making-life-more-affordable) has \$1,353.5B. The center takes the bill to be in force since January 2025. On those terms the calculator has \$1,475.3B and reads **9.0% over**. Most of the gap is today's credit, which the new one replaces. The survey has \$1,260.6B of it over the ten years and CBO projects \$1,345.2B. With CBO's amount the score would be about \$1,390B, 2.7% over. That shortfall was measured before the center's figure was opened, and the method was not changed afterwards. It comes from the incomes in the survey: families with low incomes have too little of today's credit there, and families above \$100,000 too much.
 
 The table of who pays ranks families by adjusted gross income and gives the top fifth 22% of the money. The center ranks people by a wider measure of income that allows for the size of the family, and gives the top fifth 1%. The same families, ranked by income with Social Security over the square root of the family's size and with equal numbers of people in each fifth, give 32%, 23%, 20%, 20% and 4% from the lowest fifth to the highest, beside the center's 33%, 27%, 22%, 16% and 1%.
 
@@ -2015,9 +2147,9 @@ The 2021 law also raised the earned income credit for workers without children, 
 - **The restored credit** is at most \$1,883 in 2027, reached at \$12,310 of earnings. It falls once income passes \$14,560 for a single person or \$22,020 for a couple. The rate is 15.3% both ways, twice today's. All three amounts rise with chained CPI after 2027, and ages 19 and over qualify with no upper limit.
 - **Left out**: any change in work, and people who do not claim. The survey has no self-employment income, so it misses some workers who would gain and gives others too much. It does not say who is a student, and the 2021 law left out most students under 24, so those who live on their own are counted.
 
-It scores **+\$145.9B** over FY2026–2035, close to \$14.6B a year. Over 2027–2036 it comes to \$146.8B, and [Tax Foundation](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) has \$143.2B for the same design, so the calculator reads **2.5% over**. On the copy of the survey adjusted to IRS totals the figure would be \$236.3B. That copy is not used, for the reason given above.
+It scores **+\$132.5B** over FY2026–2035. It costs close to \$14.6B a tax year, and nine tenths of a year is paid out in the spring after it, so fiscal 2026 has \$1.4B. Over the calendar years 2027 to 2036 it comes to \$146.8B, and [Tax Foundation](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) has \$143.2B for the same design, so the calculator reads **2.5% over**. On the copy of the survey adjusted to IRS totals the figure would be \$236.3B. That copy is not used, for the reason given above.
 
-An older row, `biden_eitc_childless`, keeps the Treasury's 2024 design. Since 2026-12-24 it is worked out worker by worker in the `derived` mode below, and reads \$176.8B against the Treasury's \$162.6B, 8.7% over. It had repeated \$17.8B a year, a tenth of an older figure. No page uses it.
+An older row, `biden_eitc_childless`, keeps the Treasury's 2024 design. Since 2026-12-24 it is worked out worker by worker in the `derived` mode below, and reads \$160.9B against the Treasury's \$162.6B, 1.1% under. It had repeated \$17.8B a year, a tenth of an older figure. No page uses it.
 
 ### The derived path — per-unit over CPS ASEC tax units (Wave 3, lane L3)
 
@@ -2032,20 +2164,22 @@ the refundable leg's earnings phase-in, which is precisely what a
 every expansion.
 
 **Two proposals use it by default since 2026-12-24**: the extension of the 2017 child
-credit, whose archived page went from +$600.0B to **+$799.6B**, and the Treasury's
+credit, whose archived page went from +$600.0B to +$799.6B, and the Treasury's
 childless credit. Each had repeated an annual equal to a tenth of an older figure for the
 policy. They run on the copy of the survey adjusted to IRS totals, with incomes grown 3% a
-year and no change in work. On the survey at its own weights they would read $714.2B and
-$110.4B. The extension is set beside the Tax Policy Center's +$692.8B and reads 15.4%
-over. The row counts ten full years, and the published figure covers FY2025–2034, with
-nothing in the first year and half a year in the second.
+year and no change in work. With the money in the fiscal year it arrives in, the extension
+scores **+$757.2B**. On the survey at its own weights the two would read $676.4B and $100.5B.
+The extension is set beside the Tax Policy Center's +$692.8B and reads 9.3% over. The row
+covers FY2026–2035, and the published figure FY2025–2034, with nothing in the first year and
+half a year in the second.
 
 **The counterfactual moves with the law.** IRC §24's $2,000 reverts to $1,000
 after 2025 (P.L. 115-97 §11022(b)) under the law before July 2025, so a ten-year
 window opening in 2025 is scored against the $2,000 credit for one year and the
 pre-TCJA regime for nine. Against a fixed $2,000 baseline the 2021 credit costs
-**$717B** over FY2025–2034; against the counterfactual the statute specifies,
-**$1,440B**, 10.0% under the $1,600B published in 2021. That single point is worth
+**$717B** over the ten tax years 2025 to 2034; against the counterfactual the statute
+specifies, **$1,440B**. Of that $1,364B arrives in the ten fiscal years, 14.7% under the
+$1,600B published in 2021. That single point is worth
 more than 40 percentage points on the held-out `biden_ctc_2021` case.
 
 **`expand_qualifying_age`, `include_childless_adults` and `take_up_rate_change`
@@ -2145,7 +2279,7 @@ deduction costs $58.2B in 2026, and $21.4B in 2030, when the cap is $10,000 agai
 it would cost $128.6B and $149.9B.
 
 **No input was set to reach a published score.** The method was checked against counts and
-costs that are not scores of a proposal:
+costs that are not scores of a proposal. The calculator's costs in this table are for tax years:
 
 | Check | Calculator | Published |
 |---|---:|---:|
@@ -2167,24 +2301,22 @@ expected above it and came out below. The checks and the full list of weak spots
 
 | Score | Years | Rest of the income tax | Calculator | Published |
 |---|---|---|---:|---:|
-| End the cap (a page) | FY2026–2035 | today's law | +$1,175.4B | |
-| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$286.6B | none found |
-| End the cap (`salt_cap_repeal_current_law`) | 2027–2036 | today's law | +$1,278.7B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
-| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law | −$957.3B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
-| End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,207.5B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
-| End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,731.4B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
+| End the cap (a page) | FY2026–2035 | today's law | +$1,109.5B | |
+| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$265.3B | none found |
+| End the cap (`salt_cap_repeal_current_law`) | calendar 2027–2036 | today's law | +$1,278.7B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
+| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law | −$895.2B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
+| End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,147.9B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
+| End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,641.4B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
 
 The score beside the live page is **39.5% over** Tax Foundation's, and most of that gap is
-unexplained. The other three are 1.2%, 3.3% and 6.8% over. Three of the four came out above the
-range written down for them before the first run, and nothing was changed after it.
+unexplained. The other three are 5.4% under, 1.8% under and 1.3% over. On the first run, before
+the money counted in the fiscal year it arrives in, they were 1.2%, 3.3% and 6.8% over. Three of the
+four had come out above the range written down for them then, and nothing was changed after it.
 
 **What the scores leave out.**
 
 - *Responses.* States might raise taxes once people can deduct more of them, which would raise
   the cost. CBO describes this and gives no size, so none is counted.
-- *Timing.* A whole tax year is counted in the fiscal year of the same number. CBO and Penn
-  Wharton book about half of a year's change in the next one. That makes the total for ending
-  the cap about 8% larger than on their timing, and the total for keeping the raised cap 10%.
 - *Itemizers after 2029.* CBO expects itemized deductions to grow faster than incomes once the
   cap falls. On its amounts, ending the cap would cost about 4% more and keeping the raised one
   about 13% more.
