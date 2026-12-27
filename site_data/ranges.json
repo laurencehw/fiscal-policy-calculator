@@ -1,7 +1,7 @@
 {
   "corporate-28pct": {
     "policy_id": "corporate_28_current_law",
-    "model_billions": -899.554744484173,
+    "model_billions": -899.5547445,
     "subject": "a 7.0pp corporate rate increase",
     "window": "2027–2036",
     "basis": "each house's own published ten-year score divided by its own rate step, times this policy's step",
@@ -10,14 +10,14 @@
       {
         "estimator": "Tax Foundation",
         "document": "Options for Reforming America's Tax Code 3.0 (2026), Option 49, \"Raise the Corporate Income Tax Rate to 28 Percent\"",
-        "value_billions": -1410.0000000000007,
+        "value_billions": -1410.0,
         "fitted": false,
         "calibrated": false
       },
       {
         "estimator": "JCT",
         "document": "Options for Reducing the Deficit: 2027 to 2036 (pub. 62259), Option 51, \"Increase the Corporate Income Tax Rate\", alternative \"Increase the corporate income tax rate by 2 percentage points to 23 percent\"",
-        "value_billions": -1084.3000000000006,
+        "value_billions": -1084.3,
         "fitted": false,
         "calibrated": false
       }
@@ -26,7 +26,7 @@
   },
   "corporate-15pct": {
     "policy_id": "corporate_15_current_law",
-    "model_billions": 874.3831095133341,
+    "model_billions": 874.3831095,
     "subject": "a 6.0pp corporate rate cut",
     "window": "2027–2036",
     "basis": "each house's own published ten-year score divided by its own rate step, times this policy's step",
@@ -35,7 +35,7 @@
       {
         "estimator": "JCT",
         "document": "Options for Reducing the Deficit: 2027 to 2036 (pub. 62259), Option 51, \"Increase the Corporate Income Tax Rate\", alternative \"Increase the corporate income tax rate by 2 percentage points to 23 percent\"",
-        "value_billions": 929.4000000000001,
+        "value_billions": 929.4,
         "fitted": false,
         "calibrated": false
       },
@@ -51,7 +51,7 @@
   },
   "pillar-two-adoption": {
     "policy_id": "pillar_two_adoption",
-    "model_billions": -61.19999999999999,
+    "model_billions": -61.2,
     "subject": "Published scores of this reform",
     "window": "",
     "basis": "",
@@ -67,7 +67,7 @@
   },
   "tariff-reciprocal": {
     "policy_id": "reciprocal_tariffs",
-    "model_billions": -2388.905825979341,
+    "model_billions": -2388.905826,
     "subject": "Published scores of this reform",
     "window": "",
     "basis": "",
@@ -83,7 +83,7 @@
   },
   "tariff-universal-10pct": {
     "policy_id": "trump_universal_10",
-    "model_billions": -2382.0286176127297,
+    "model_billions": -2382.028618,
     "subject": "Published scores of this reform",
     "window": "",
     "basis": "conventional ten-year scores, as each house printed them",
@@ -112,7 +112,7 @@
   },
   "tcja-full-extension": {
     "policy_id": "tcja_full_extension",
-    "model_billions": 3893.398503900419,
+    "model_billions": 3893.398504,
     "subject": "Published scores of this reform",
     "window": "FY2025-2034",
     "basis": "conventional ten-year scores, as each house printed them",

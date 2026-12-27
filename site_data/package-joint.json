@@ -293,7 +293,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.024115891428605315,
+      "share": -0.02411589143,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },
@@ -301,7 +301,7 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.1315280715731794,
+      "share": 0.1315280716,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -309,7 +309,7 @@
       "a": "corporate-15pct",
       "b": "fdii-repeal",
       "kind": "interacting",
-      "share": -0.24450549450549472,
+      "share": -0.2445054945,
       "reference": "fdii-repeal",
       "method": "calculator"
     },
@@ -317,7 +317,7 @@
       "a": "corporate-15pct",
       "b": "gilti-reform",
       "kind": "interacting",
-      "share": -0.7215885064205979,
+      "share": -0.7215885064,
       "reference": "gilti-reform",
       "method": "calculator"
     },
@@ -325,7 +325,7 @@
       "a": "corporate-28pct",
       "b": "fdii-repeal",
       "kind": "interacting",
-      "share": 0.24358974358974358,
+      "share": 0.2435897436,
       "reference": "fdii-repeal",
       "method": "calculator"
     },
@@ -333,7 +333,7 @@
       "a": "corporate-28pct",
       "b": "gilti-reform",
       "kind": "interacting",
-      "share": 0.39449924373880696,
+      "share": 0.3944992437,
       "reference": "gilti-reform",
       "method": "calculator"
     },
@@ -365,7 +365,7 @@
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -0.163463829183665,
+      "share": -0.1634638292,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
