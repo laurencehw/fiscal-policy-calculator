@@ -33,7 +33,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from fiscal_model.data.capital_gains import CapitalGainsBaseline, GainsBracket
+from fiscal_model.data.capital_gains import GainsBracket, shipped_gains
 from fiscal_model.policies_core import (
     CapitalGainsPolicy,
     IncomeSurtaxPolicy,
@@ -118,7 +118,7 @@ def _gains_by_income_class(
     From $20,000 up the tables have the same classes. Below that the table by rate
     has narrower ones, and each goes to the class that contains its midpoint.
     """
-    source = CapitalGainsBaseline()
+    source = shipped_gains()
     resolved = source._resolve_year(year)
     by_rate: list[dict[tuple[float, float], float]] = [{} for _ in classes]
     long_term = [0.0 for _ in classes]

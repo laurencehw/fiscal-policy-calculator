@@ -291,6 +291,13 @@ def rate_table() -> tuple[Rate, ...]:
     )
 
 
+@lru_cache(maxsize=256)
+def _sold_by(sellers: str) -> Array:
+    """Which flows come from the sellers a cell of ``tariffs_in_force.csv`` names."""
+    return load_flows().from_sellers(sellers)
+
+
+@lru_cache(maxsize=256)
 def _covered(goods: str, freed: tuple[str, ...] = ()) -> Array:
     """Share of each flow that a cell of the ``goods`` column covers.
 
@@ -354,7 +361,7 @@ def rates_in_force(
         if begun_by is not None and row.since > begun_by:
             continue
         covered = _covered(row.goods, freed if row.goods == "july_2026" else ())
-        here = (covered > 0) & flows.from_sellers(row.countries)
+        here = (covered > 0) & _sold_by(row.countries)
         if row.scope == "agreement":
             here = here & flows.agreement
         full: Array = np.full(len(here), row.rate)

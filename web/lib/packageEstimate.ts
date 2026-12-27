@@ -9,7 +9,7 @@
 // price on its source's own window. A difference between them is legitimate;
 // losing the selected one on the way out is the defect.
 import { listOf, money, shortLabel } from "./format";
-import type { EstimateIdentity } from "./identity";
+import { LIST_SUM_NOTE, type EstimateIdentity } from "./identity";
 import type { LawResolution } from "./lawStatus";
 import { listPriceStatus, type ListPriceStatus } from "./package";
 import { calculatorTotal, type Overlap, type PackageJoint } from "./packageJoint";
@@ -306,7 +306,7 @@ export function directionPhrase(billions: number): string {
 
 /** The eyebrow over the headline, e.g. "Calculator · conventional · FY2026-2035 · 2 of 2 scored". */
 export function basisEyebrow(e: PackageEstimate): string {
-  const what = e.basis === "calculator" ? `Calculator · conventional${e.window ? ` · ${e.window}` : ""}` : `${e.producer} · each on its own window`;
+  const what = e.basis === "calculator" ? `Calculator · conventional${e.window ? ` · ${e.window}` : ""}` : `${e.producer} · each for its own years`;
   return `${what} · ${e.coverage.scored} of ${e.coverage.of} ${e.basis === "calculator" ? "scored" : "priced"}`;
 }
 
@@ -327,15 +327,19 @@ export function estimateNotes(e: PackageEstimate): string[] {
   const notes: string[] = [];
   if (e.basis === "calculator") {
     const joint = e.interactions.length;
-    notes.push(
-      `My own conventional scores on one window${e.scoredAgainst && !e.scoredAgainst.current ? "" : " and one baseline"}${joint ? `, with the measured ${joint > 1 ? "overlaps" : "overlap"} applied` : ""}, added as standalone estimates${joint ? " otherwise" : ""}.`,
-    );
+    const terms = e.scoredAgainst && !e.scoredAgainst.current ? "" : " and baseline";
+    if (e.components.length === 1) notes.push("My own conventional score of one policy.");
+    else if (joint) {
+      notes.push(
+        `My own conventional scores for the same years${terms}, added up and adjusted for the ${joint > 1 ? "overlaps" : "overlap"} I measured. Otherwise each policy counts as if it stood alone.`,
+      );
+    } else notes.push(`My own conventional scores for the same years${terms}, added up as if each policy stood alone.`);
   } else {
-    notes.push("Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.");
+    notes.push(e.components.length === 1 ? "The list price of one policy, for its own source's years." : LIST_SUM_NOTE);
   }
   if (e.excluded.length) {
     notes.push(
-      `${e.coverage.scored} of ${e.coverage.of} scored. Leaves out ${e.excluded.map((x) => `${x.label} (${money(x.listPrice)} list price)`).join(", ")}, which the calculator does not score, so this is a subtotal, not a score of the whole package.`,
+      `${e.coverage.scored} of ${e.coverage.of} scored. The calculator does not score ${listOf(e.excluded.map((x) => `${x.label} (list price ${money(x.listPrice)})`))}, so this is a subtotal, not a score of the whole package.`,
     );
   }
   notes.push(...e.lawNotes);
@@ -349,17 +353,17 @@ export function estimateNotes(e: PackageEstimate): string[] {
     }
     if (e.oppositeByCoverage) {
       const left = of - scored;
-      const whole = `Together they ${directionPhrase(e.other.value)}, each on its source's own window.`;
+      const whole = `Together they ${directionPhrase(e.other.value)}, each for its own source's years.`;
       return [
         ...notes,
-        `${otherName} point the other way, because they include the ${left === 1 ? "policy" : `${left} policies`} the calculator does not score. ${whole} These sources did not score the package together.`,
+        `${otherName} point the other way, because they include the ${left === 1 ? "policy" : `${left} policies`} the calculator does not score. ${whole} None of these sources scored the package as a whole.`,
       ];
     }
-    const lead = `${otherName} point the other way: together they ${directionPhrase(e.other.value)}${e.other.basis === "list" ? ", each on its source's own window" : ""}.`;
+    const lead = `${otherName} point the other way: together they ${directionPhrase(e.other.value)}${e.other.basis === "list" ? ", each for its own source's years" : ""}.`;
     const why = e.driver
-      ? ` The largest difference is ${e.driver.label}: ${money(e.driver.calculator)} in the calculator against ${money(e.driver.list)} list price, ${money(Math.abs(e.driver.difference)).replace("+", "")} apart.`
+      ? ` The largest difference is ${e.driver.label}: ${money(e.driver.calculator)} in the calculator and ${money(e.driver.list)} at list price, ${money(Math.abs(e.driver.difference)).replace("+", "")} apart.`
       : "";
-    notes.push(`${lead}${why} These sources did not score the package together.`);
+    notes.push(`${lead}${why} None of these sources scored the package as a whole.`);
   }
   return notes;
 }

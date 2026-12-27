@@ -4,7 +4,7 @@
     {
       "id": "individual_income",
       "title": "Individual income tax",
-      "summary": "I score an individual income tax rate change in two conventional steps from IRS Statistics of Income data: the static change on income above the threshold, then a behavioral offset using the elasticity of taxable income. For ordinary-bracket rate changes I exclude preferentially taxed long-term capital gains from the base, while AGI-stated surtaxes keep total income above the floor. The behavioral weight uses equation three of Saez, Slemrod and Giertz for rate changes and falls back to a flat half-weight on other income tax changes.",
+      "summary": "I score an individual income tax rate change in two conventional steps from IRS Statistics of Income data: the static change on income above the threshold, then a behavioral offset using the elasticity of taxable income. Long-term capital gains and qualified dividends stay out of the base, because they have tax rates of their own. A surtax on all income has its own section below. The behavioral weight uses equation three of Saez, Slemrod and Giertz for rate changes and falls back to a flat half-weight on other income tax changes.",
       "equations": [
         {
           "text": "static_revenue = rate_change * marginal_income * ordinary_share * num_filers",
@@ -22,8 +22,7 @@
         "individual_income"
       ],
       "validation_classes": [
-        "ordinary_rate_change",
-        "agi_inclusive_surtax"
+        "ordinary_rate_change"
       ],
       "worked_example": "top-rate-39-6",
       "shortcuts": [
@@ -64,13 +63,6 @@
           "n": 11,
           "mean_abs_error": 12.6,
           "within_15pct": 7
-        },
-        {
-          "key": "agi_inclusive_surtax",
-          "label": "AGI-inclusive surtax",
-          "n": 4,
-          "mean_abs_error": 6.5,
-          "within_15pct": 4
         }
       ]
     },
@@ -143,6 +135,49 @@
           "n": 7,
           "mean_abs_error": 14.1,
           "within_15pct": 4
+        }
+      ]
+    },
+    {
+      "id": "surtax",
+      "title": "Surtaxes on all income",
+      "summary": "A surtax falls on wages, business income, gains and dividends alike, so I start from all the income above the threshold and split the response in two. Gains and dividends respond as they do to a change in the capital gains rates, because the surtax raises the tax on a sale. Other income responds with the elasticity of taxable income, and each dollar that is no longer reported loses today's rate plus the surtax. Where a surtax has several steps, people above the highest one respond to the whole added rate.",
+      "equations": [
+        {
+          "text": "lost_per_dollar = (tau + s) * (1 - ((1 - tau - s) / (1 - tau)) ^ elasticity)",
+          "where": "tau is the marginal rate that the people above the threshold pay on other income today, s is the surtax, and elasticity is the elasticity of taxable income. The result is the tax lost on each dollar of income that is not a gain or a dividend.",
+          "source_symbol": "lost_per_dollar"
+        },
+        {
+          "text": "R1 = R0 * exp(-b * s), b = elasticity / reference_rate",
+          "where": "R0 and R1 are the gains and dividends of the people above the threshold before and after the surtax, s is the surtax, and b is the coefficient of the capital gains section, with the same higher value in the first year.",
+          "source_symbol": "_GainsUnderSurtax"
+        }
+      ],
+      "source_file": "fiscal_model/surtax.py",
+      "parameter_modules": [],
+      "validation_classes": [
+        "agi_inclusive_surtax"
+      ],
+      "worked_example": "millionaires-surtax-act",
+      "shortcuts": [
+        "Most surtaxes also reach estates and trusts. I count the returns of people only.",
+        "Some people sell early to beat a surtax. I count the sales that are missing in its first year, and I leave out the tax paid on them the year before.",
+        "The IRS tables on gains do not separate couples from single people, so I share each income class's gains among them by their income.",
+        "A bill's own threshold stays fixed or rises with prices, whichever the bill says. The thresholds of the surtaxes made for this calculator rise with incomes."
+      ],
+      "drawn_from": [
+        "fiscal_model/surtax.py",
+        "planning/lanes/REVIEW_congress_surtax.md"
+      ],
+      "parameters": [],
+      "validation": [
+        {
+          "key": "agi_inclusive_surtax",
+          "label": "AGI-inclusive surtax",
+          "n": 5,
+          "mean_abs_error": 18.2,
+          "within_15pct": 3
         }
       ]
     },
@@ -373,7 +408,7 @@
       "validation_classes": [],
       "worked_example": "ctc-expansion-2021",
       "shortcuts": [
-        "Both restored credits count families at the Census Bureau's own weights. The copy of the survey adjusted to IRS totals, which the who-pays tables for rate changes and the SALT cap use, has too few of the families that file no return. The archived extension of the older child credit still uses that copy.",
+        "Both restored credits start from the Census Bureau's own weights. For the child credit I then change the weights of families with children, so that each age group has as many children as CBO projects for the year. The copy of the survey adjusted to IRS totals, which the who-pays tables for rate changes and the SALT cap use, has too few of the families that file no return. The archived extension of the older child credit still uses that copy.",
         "Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.",
         "The survey file has no self-employment, farm, rental or pension income, so some working families look poorer than they are. It does not say who is a student, so students who live on their own count as workers."
       ],
@@ -382,6 +417,46 @@
         "fiscal_model/credits_current_law.py",
         "fiscal_model/credits_microdata.py",
         "web/app/methods/page.tsx"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "monthly_child_credit",
+      "title": "A child credit paid every month",
+      "summary": "The American Family Act would end today's child credit and pay a larger one every month, in full, whatever the parents earn. I work out both credits for each family in the Census CPS household survey and in every year. The cost is the difference. Families whose credit has shrunk with their income can get less than today, because the bill does not let them keep the old one.",
+      "equations": [
+        {
+          "text": "credit = max(0, allowance - min(rate * (income - first), allowance - kept * children) - rate * (income - second))",
+          "where": "Everything is for one month. allowance adds up the amounts for the children, with more for a child under six and for the month of birth. rate is a twelfth of the yearly phase-out rate. The credit starts to shrink at first and shrinks again at second, and neither step counts income below its line. The first one stops when kept is left for each child, or when income reaches second.",
+          "source_symbol": "paid_in_the_year"
+        },
+        {
+          "text": "amount(year) = amount + step * round(amount * price_rise / step)",
+          "where": "price_rise is how far CBO's index of consumer prices has gone up since the bill's base year, and step is the rounding in the bill. The line first moves by the same rule. second and kept never move.",
+          "source_symbol": "_raised"
+        },
+        {
+          "text": "cost(year) = sum(weight * (new_credits - todays_credits))",
+          "where": "weight is how many families a survey family stands for, once each age group has as many children as CBO projects for the year. Both sides include the smaller credit for other dependents, which the bill keeps.",
+          "source_symbol": "with_projected_children"
+        }
+      ],
+      "source_file": "fiscal_model/monthly_child_credit.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "american-family-act-child-credit",
+      "shortcuts": [
+        "The survey has too little of today's credit, above all for families with low incomes, so replacing it looks more expensive than it is.",
+        "Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.",
+        "The survey does not cover Puerto Rico, where families would qualify. It does not say who has a Social Security number either. Today's credit needs one and the new credit would not, and I treat everybody as having one.",
+        "A family could use its income from one of the two years before. I use the income of the year itself."
+      ],
+      "drawn_from": [
+        "fiscal_model/monthly_child_credit.py",
+        "fiscal_model/credits_current_law.py",
+        "fiscal_model/cbo_population.py",
+        "fiscal_model/microsim/engine.py"
       ],
       "parameters": [],
       "validation": []
@@ -427,6 +502,43 @@
         "fiscal_model/salt_itemizers.py",
         "fiscal_model/tax_expenditures_core.py",
         "scripts/fit_salt_itemizers.py"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "tax_limit",
+      "title": "A limit on what people owe",
+      "summary": "Some bills keep today's rates and deductions and put a limit on the tax. I work out today's income tax and the limited one for each group of returns that prices the state and local tax deduction, and the tax is the smaller of the two. Families often owe less than their child credit, and a lower tax gives them less than it seems, because only part of that credit can be paid as a refund. I leave out any response, because the Joint Committee on Taxation finds almost none at these incomes.",
+      "equations": [
+        {
+          "text": "most_owed = rate * max(0, income - exemption)",
+          "where": "rate and exemption come from the bill, and the exemption rises with prices. income is adjusted gross income plus the Social Security benefits that are not taxed. The limit applies while income is below a multiple of the exemption that the bill sets.",
+          "source_symbol": "limit.rate"
+        },
+        {
+          "text": "refund = min(credit - used, refundable * children, rate * (income - threshold))",
+          "where": "credit is the family's child credit and used is the part that lowers its tax. The other terms are the law's limits on the refund, with the family's income in place of its earnings.",
+          "source_symbol": "refundable"
+        },
+        {
+          "text": "cost = less_tax * (1 - other_credits) + larger_refund",
+          "where": "less_tax is the fall in the tax after the child credit, and other_credits is the share of that tax that other credits take, without the ones that are paid out when no tax is left. larger_refund is what the refund of the child credit grows by.",
+          "source_symbol": "freed"
+        }
+      ],
+      "source_file": "fiscal_model/tax_exemption.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "working-americans-tax-cut",
+      "shortcuts": [
+        "The IRS tables do not say how many children a family has. I take that from a survey, which counts too few of them in families with one parent and a low income.",
+        "Today's tax counts what people deduct for tips, overtime, car loans and gifts. I spread those amounts by income within broad bands.",
+        "Returns with very low incomes are left out, because they owe almost nothing."
+      ],
+      "drawn_from": [
+        "fiscal_model/tax_exemption.py",
+        "fiscal_model/additional_deductions.py"
       ],
       "parameters": [],
       "validation": []

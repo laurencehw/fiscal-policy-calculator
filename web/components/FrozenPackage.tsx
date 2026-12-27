@@ -84,11 +84,11 @@ export function FrozenPackage({
         {cited ? (
           <p className="note frozenbanner" role="status">
             This link was made on {citedDate === latestDate ? "an earlier set of figures from" : "the figures of"}{" "}
-            {longDate(citedDate)} (snapshot {citedRef}). The left column reopens the
-            package on those figures, with the package rules, current-law answers and measured overlaps recorded that day.
-            The right column is the same package on the latest figures.
+            {longDate(citedDate)} (snapshot {citedRef}). &ldquo;As cited&rdquo; is the package on those figures, with the
+            package rules, current-law answers and measured overlaps recorded that day. &ldquo;On the latest
+            figures&rdquo; is the same package recomputed.
             <span className="stagelinks">
-              <Link href={latestHref}>Recompute on latest in Build</Link>
+              <Link href={latestHref}>Open on the latest figures in Build</Link>
               <Link href="/changes">What changed</Link>
             </span>
           </p>
@@ -110,7 +110,7 @@ export function FrozenPackage({
             </p>
           </Column>
         ) : null}
-        <Column title="Recompute on latest" replay={latest} dated={longDate(latestDate)}>
+        <Column title="On the latest figures" replay={latest} dated={longDate(latestDate)}>
           <p className="foot">
             <Link href={latestHref}>Edit this package in Build</Link>
           </p>

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preset, presets, views } from "./data";
 import { againstTariffs, currentLawFigure } from "./lawStatus";
-import { checkClause, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
+import { checkClause, effectLine, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
 import { scoreMathRows, parametersLine } from "./scoreMath";
 import type { Credibility, DistGrouping, Distribution } from "./types";
@@ -67,6 +67,14 @@ test("sizes read as a yearly average without a sign", () => {
   assert.equal(sizeClause({ ten_year_deficit_impact: -1036.7, year_by_year: years }), "Cuts the deficit by about $104B a year");
   assert.equal(sizeClause({ ten_year_deficit_impact: 600, year_by_year: years }), "Adds about $60B a year to the deficit");
   assert.equal(sizeClause({ ten_year_deficit_impact: 0, year_by_year: years }), "Leaves the deficit about where it is");
+});
+
+test("a search description opens with the ten-year effect in words", () => {
+  assert.equal(effectLine(-899.6, "FY2026-2035"), "Reduces the deficit by $899.6B over FY2026-2035.");
+  assert.equal(effectLine(1542.8, "FY2026-2035", " against the tariffs in force"), "Adds $1,542.8B to the deficit over FY2026-2035 against the tariffs in force.");
+  assert.equal(effectLine(0, "FY2026-2035"), "Leaves the deficit about where it is over FY2026-2035.");
+  // A dated export can lack its years.
+  assert.equal(effectLine(-12, null), "Reduces the deficit by $12.0B.");
 });
 
 test("who pays names the fewest top bands, in the table's own year", () => {
@@ -139,6 +147,7 @@ test("every preset gets a takeaway built only from figures on its page", () => {
       status: info.status,
       currentLaw: lawNow,
       isPublished: info.cbo_published !== false,
+      source: info.cbo_source,
     });
     assert.ok(text.length > 30 && text.length < 480, `${info.id}: ${text}`);
     // A share in the lead always names its own year, never the ten-year figure.
@@ -155,7 +164,7 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     }
     // An unpublished reference figure is never called a published score, or quoted at all.
     if (info.cbo_published === false) {
-      assert.doesNotMatch(text, /off the published score|calibrated to a published|reference figure/, info.id);
+      assert.doesNotMatch(text, /published (score|range) (of|is)\b|calibrated to a published|reference figure/, info.id);
     }
   }
 });
@@ -175,7 +184,7 @@ test("a check on another window names both gaps (6 Dec 2026 review)", () => {
   );
   assert.equal(
     text,
-    "Run on the published estimate's terms (FY2025-2034), the calculator is about 1% from its -$245.9B; the figure below, on FY2026-2035, is 6% from it.",
+    "The published score is -$245.9B. Run on its terms (FY2025-2034), the calculator is about 1% from it; the figure below, on FY2026-2035, is 6% from it.",
   );
 });
 
@@ -184,12 +193,12 @@ test("a check on the page's years but not the published ones says so", () => {
   const page = { point: 740.3, window: "FY2026-2035" };
   assert.equal(
     checkClause(cred({ ...row, own_row_scored_window: "FY2026-2035" }), true, page),
-    "Run on the published estimate's terms, but for FY2026-2035 rather than FY2025-2034, the calculator is about 1% from its +$1,169.0B; the figure below, on this page's own terms, is 37% from it.",
+    "The published score is +$1,169.0B. Run on its terms, but for FY2026-2035 rather than FY2025-2034, the calculator is about 1% from it; the figure below, on this page's own terms, is 37% from it.",
   );
   // A dated export that does not record the check's years makes no claim about them.
   assert.equal(
     checkClause(cred(row), true, page),
-    "In its check the calculator is about 1% from the published +$1,169.0B; the figure below, on FY2026-2035, is 37% from it.",
+    "The published score is +$1,169.0B. In its check, the calculator is about 1% from it; the figure below, on FY2026-2035, is 37% from it.",
   );
 });
 
@@ -204,7 +213,7 @@ test("a check on the page's years but on other terms names both gaps", () => {
   const page = { point: -749.7, window: "FY2026-2035" };
   assert.equal(
     checkClause(cred({ ...row, own_row_model_billions: -781.6 }), true, page),
-    "Run on the published estimate's terms (2026-2035), the calculator is about 48% from its -$1,500.0B; the figure below, on this page's own terms, is 50% from it.",
+    "The published score is -$1,500.0B. Run on its terms (2026-2035), the calculator is about 48% from it; the figure below, on this page's own terms, is 50% from it.",
   );
   // The same run as the page's: one gap, however it rounds.
   assert.equal(
@@ -224,20 +233,39 @@ test("a published figure for a slightly different policy is not on the same term
   const page = { point: 1.2, window: "FY2026-2035" };
   assert.equal(
     checkClause(cred({ ...row, own_row_scored_window: "FY2023-2032" }), true, page),
-    "Run for the published estimate's years (FY2023-2032), the calculator is about 80% from its +$7.3B; the figure below, on FY2026-2035, is 84% from it. The two do not cover exactly the same policy.",
+    "The published score is +$7.3B. Run for its years (FY2023-2032), the calculator is about 80% from it; the figure below, on FY2026-2035, is 84% from it. The two do not cover exactly the same policy.",
   );
   assert.equal(
     checkClause(cred({ ...row, own_row_scored_window: "FY2026-2035" }), true, { point: 2.5, window: "FY2026-2035" }),
-    "Run for FY2026-2035 rather than the published estimate's FY2023-2032, the calculator is about 80% from its +$7.3B; the figure below, on this page's own terms, is 66% from it. The two do not cover exactly the same policy.",
+    "The published score is +$7.3B. Run for FY2026-2035 rather than its FY2023-2032, the calculator is about 80% from it; the figure below, on this page's own terms, is 66% from it. The two do not cover exactly the same policy.",
   );
 });
 
 test("a gap under 1% on either window reads as within 1%, never as 0%", () => {
   const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -429.6, own_row_window: "FY2022-2031", own_row_scored_window: "FY2022-2031" };
   const page = checkClause(cred({ ...row, own_row_abs_pct_error: 22.9 }), true, { point: -431.7, window: "FY2026-2035" });
-  assert.match(page, /is about 23% from its -\$429\.6B; the figure below, on FY2026-2035, is within 1% of it\.$/);
+  assert.match(page, /^The published score is -\$429\.6B\. Run on its terms \(FY2022-2031\), the calculator is about 23% from it; the figure below, on FY2026-2035, is within 1% of it\.$/);
   const matched = checkClause(cred({ ...row, own_row_abs_pct_error: 0.4 }), true, { point: -400, window: "FY2026-2035" });
-  assert.match(matched, /the calculator is within 1% of its -\$429\.6B; the figure below, on FY2026-2035, is 7% from it\.$/);
+  assert.match(matched, /the calculator is within 1% of it; the figure below, on FY2026-2035, is 7% from it\.$/);
+});
+
+test("the check clause names whose score it is", () => {
+  const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -148.8, own_row_abs_pct_error: 16.4, own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034" };
+  const page = { point: -110.2, window: "FY2026-2035" };
+  assert.equal(
+    checkClause(cred(row), true, page, "CBO/JCT (pub. 60557), Option 63"),
+    "CBO and JCT's published score is -$148.8B. Run on its terms (FY2025-2034), the calculator is about 16% from it; the figure below, on FY2026-2035, is 26% from it.",
+  );
+  assert.equal(
+    checkClause(cred({ ...row, own_row_tier: "fitted" }), true, page, "JCT"),
+    "The calculator's amount here was set from an existing figure, so how close it comes to JCT's published score of -$148.8B says nothing about accuracy.",
+  );
+  assert.equal(
+    checkClause(cred({ ...row, own_row_range_billions: [-100, -200] }), true, { ...page, point: -148.8 }, "Committee for a Responsible Federal Budget"),
+    "This calculator's figure is inside the Committee for a Responsible Federal Budget's published range of -$100.0B to -$200.0B.",
+  );
+  // A figure no document prints is nobody's score, whoever the index names.
+  assert.equal(checkClause(cred(row), false, page, "Treasury"), "There is no published score on file to check it against.");
 });
 
 // Outside review, 12 Dec 2026, task 05: five cases, and the body, social description
@@ -251,6 +279,7 @@ function opener(id: string): string {
     status: info.status,
     currentLaw: currentLawFigure(info.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null),
     isPublished: info.cbo_published !== false,
+    source: info.cbo_source,
   });
 }
 
@@ -319,7 +348,7 @@ test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -
       ["Direct change in receipts", -1159.2],
       ["Behavioral response", 259.7],
       ["Conventional estimate", -899.6],
-      ["Economic feedback", 230.7],
+      ["Revenue feedback", 230.7],
       ["Debt service", -183.6],
       ["With economic feedback", -852.5],
     ],

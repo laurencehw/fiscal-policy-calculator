@@ -78,7 +78,7 @@ test("the gap sentence names both sets of years when the check ran on others tha
   assert.equal(
     checkedSentence(cred, 740.3, "FY2026-2035"),
     "Published score +$1,169.0B (real-policy check). It covers FY2025-2034, against an extended-TCJA baseline. " +
-      "The model run on its other terms for FY2026-2035, +$1,155.6B, is 1.1% away from it. " +
+      "Run on its other terms but for FY2026-2035, the calculator gives +$1,155.6B, 1.1% away from it. " +
       "The figure above is scored on FY2026-2035 against this site's baseline, so it sits 36.7% from the published number.",
   );
   // An archived proposal or a tariff is not measured against the CBO baseline.
@@ -89,7 +89,7 @@ test("the gap sentence names both sets of years when the check ran on others tha
   // An export from before the years were recorded claims nothing about them.
   assert.match(
     checkedSentence({ ...cred, own_row_scored_window: undefined }, 740.3, "FY2026-2035"),
-    /\. The model run behind the check, \+\$1,155\.6B, is 1\.1% away from it\. The figure above/,
+    /\. In its check, the calculator gives \+\$1,155\.6B, 1\.1% away from it\. The figure above/,
   );
 });
 

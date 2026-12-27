@@ -47,6 +47,8 @@ class CboEstimate:
     #: What has happened to the bill since, and where that was read. Often empty.
     note: str = ""
     note_url: str = ""
+    #: The day somebody checked a document that congress.gov does not link to the bill.
+    unlinked_checked_on: date | None = None
 
 
 def _amount(text: str) -> float | None:
@@ -73,6 +75,9 @@ def _estimate(row: dict[str, str]) -> CboEstimate:
         read_on=date.fromisoformat(row["read_on"]),
         note=row["note"],
         note_url=row["note_url"],
+        unlinked_checked_on=(
+            date.fromisoformat(row["unlinked_checked_on"]) if row["unlinked_checked_on"] else None
+        ),
     )
 
 

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FrozenPreset } from "@/components/FrozenPreset";
 import { manifest, preset, presets, snapshotFile, snapshotIndex, views } from "@/lib/data";
-import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
+import { presetDisplayName, shortLabel } from "@/lib/format";
 import { frozenEyebrow, frozenView } from "@/lib/frozenPreset";
 import { againstPhrase, currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
 import { latestEntry, resolveSnapshot } from "@/lib/research";
 import { longDate, versionRef } from "@/lib/share";
-import { takeaway } from "@/lib/takeaway";
+import { effectLine, searchDescription, takeaway } from "@/lib/takeaway";
 import { PresetBody } from "../../PresetBody";
 
 // "/explore/<id>?v=<ref>" lands here through a rewrite (next.config.ts), so the
@@ -41,7 +41,7 @@ export async function generateMetadata({
     const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
     const meta = pageMeta({
       title: name,
-      description: `${money(c.ten_year_deficit_impact)} over ${c.budget_window}${against}: ${direction(c.ten_year_deficit_impact)}. ${plainDescription(c.policy_description)}`.slice(0, 199),
+      description: searchDescription(effectLine(c.ten_year_deficit_impact, c.budget_window, against), c.policy_description),
       path: `/explore/${id}`,
     });
     const opener = takeaway({
@@ -50,6 +50,7 @@ export async function generateMetadata({
       status: info?.status,
       currentLaw: lawNow,
       isPublished: info?.cbo_published !== false,
+      source: info?.cbo_source,
     });
     const card = { url: `/explore/${id}/opengraph-image`, width: 1200, height: 630, alt: `${name}: ten-year deficit effect` };
     return {
@@ -66,7 +67,7 @@ export async function generateMetadata({
   const dateLabel = longDate(entry.scores_date);
   const description =
     view && view.conventional !== null
-      ? `${money(view.conventional)}${view.budgetWindow ? ` over ${view.budgetWindow}` : ""}: ${direction(view.conventional)}. Frozen figures from ${dateLabel}.`
+      ? `${effectLine(view.conventional, view.budgetWindow)} Frozen figures from ${dateLabel}.`
       : `Frozen figures from ${dateLabel} (snapshot ${entry.id}).`;
   const meta = pageMeta({
     title: `${baseName} (figures of ${dateLabel})`,

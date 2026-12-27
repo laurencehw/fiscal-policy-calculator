@@ -83,7 +83,7 @@ export function philosophyResult(a: ValuesArchetype): string {
 
 /** The package's list-price total, what the target needs, and the largest option its limits ruled out. */
 export function philosophyTotal(a: ValuesArchetype): string {
-  const total = `The package adds up to ${money(a.total_billions)} against a gap of ${money(a.gap_billions).replace("+", "")} to a deficit of ${a.target_pct_gdp.toFixed(1)}% of GDP.`;
+  const total = `At list prices, the package adds up to ${money(a.total_billions)}. Bringing the deficit to ${a.target_pct_gdp.toFixed(1)}% of GDP takes a reduction of ${money(a.gap_billions).replace("+", "")} over ten years.`;
   return a.off_the_table ? `${total} ${a.off_the_table}` : total;
 }
 

@@ -90,8 +90,8 @@ export function BaselineChart({
         </div>
       </div>
       <p className="units">
-        Conventional, no feedback. Current law runs a {trillions(baselineTotal)} deficit over these years. This proposal
-        changes that by {money(gap)}
+        Conventional, without economic feedback. Under current law, deficits add up to {trillions(baselineTotal)} over
+        these years. This proposal changes that by {money(gap)}
         {Math.abs(gap - headline) < 0.05 ? "" : `, against a headline of ${money(headline)}`}.
       </p>
       {note ? <p className="note">{note}</p> : null}

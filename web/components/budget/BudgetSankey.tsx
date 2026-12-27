@@ -424,10 +424,9 @@ function ComparisonTable({
 }) {
   return (
     <div className="budget-comparison-tableblock">
-      <p className="scrollhint">Swipe horizontally to see all columns.</p>
       <div className="tablewrap">
         <table className="sheet budget-comparison-table">
-          <caption className="budget-comparison-caption">{caption}</caption>
+          <caption>{caption}</caption>
           <thead>
             <tr>
               <th scope="col">Line item</th>
@@ -449,7 +448,7 @@ function ComparisonTable({
               return (
                 <tr key={row.id} className={row.isTotal ? "sankey-table-total" : undefined}>
                   {row.isTotal ? (
-                    <th scope="row" className="budget-comp-rowhead">
+                    <th scope="row">
                       {rowLabel}
                     </th>
                   ) : (
@@ -1033,7 +1032,7 @@ export function BudgetSankey({
               <tbody>
                 <tr className="sankey-table-section">
                   <th scope="row" colSpan={4}>
-                    Money in
+                    <span>Money in</span>
                   </th>
                 </tr>
                 {model.left.map((node) => (
@@ -1052,7 +1051,7 @@ export function BudgetSankey({
                 </tr>
                 <tr className="sankey-table-section">
                   <th scope="row" colSpan={4}>
-                    Money out
+                    <span>Money out</span>
                   </th>
                 </tr>
                 {model.right.map((node) => (
@@ -1071,12 +1070,12 @@ export function BudgetSankey({
                 </tr>
               </tbody>
             </table>
-            <p className="note">
-              {isActualBasis
-                ? `FY${model.year} nominal GDP (CBO projection): ${formatBudgetDollars(model.gdp)}. Shares are percentages of net outlays (${formatBudgetDollars(model.outlaysTotal)}).`
-                : `FY${model.year} nominal GDP: ${formatBudgetDollars(model.gdp)}. Net outlays (after offsetting receipts): ${formatBudgetDollars(model.outlaysTotal)}.`}
-            </p>
           </div>
+          <p className="note">
+            {isActualBasis
+              ? `FY${model.year} nominal GDP (CBO projection): ${formatBudgetDollars(model.gdp)}. Shares are percentages of net outlays (${formatBudgetDollars(model.outlaysTotal)}).`
+              : `FY${model.year} nominal GDP: ${formatBudgetDollars(model.gdp)}. Net outlays (after offsetting receipts): ${formatBudgetDollars(model.outlaysTotal)}.`}
+          </p>
           {comparison ? (
             <ComparisonTable comparison={comparison} unit={unit} caption={comparisonCaption} />
           ) : null}

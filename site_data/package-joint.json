@@ -6,6 +6,9 @@
     "aca-ptc-repeal": [
       "health_credit"
     ],
+    "american-family-act-child-credit": [
+      "refundable_credit"
+    ],
     "amt-extend-tcja-relief": [
       "amt_exemption"
     ],
@@ -113,6 +116,10 @@
     ],
     "medicare-part-b-premiums": [
       "medicare"
+    ],
+    "millionaires-surtax-act": [
+      "capital_gains",
+      "income_surtax"
     ],
     "mortgage-deduction-eliminate": [
       "salt_itemization"
@@ -239,6 +246,13 @@
     ],
     "va-disability-means-test": [
       "veterans"
+    ],
+    "working-americans-surtax": [
+      "capital_gains",
+      "income_surtax"
+    ],
+    "working-americans-tax-cut": [
+      "tax_limit"
     ]
   },
   "channel_labels": {
@@ -251,6 +265,8 @@
     "international": "international tax",
     "estate": "the estate tax",
     "capital_gains": "capital gains",
+    "income_surtax": "an added tax on high incomes",
+    "tax_limit": "the income tax of people under a set income",
     "payroll": "payroll taxes",
     "tariff": "tariffs",
     "health_credit": "ACA premium credits",
@@ -274,8 +290,48 @@
   ],
   "pairs": [
     {
+      "a": "american-family-act-child-credit",
+      "b": "eitc-childless-expansion",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "american-family-act-child-credit",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "american-family-act-child-credit",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "car-loan-interest-deduction-permanent",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
       "a": "car-loan-interest-deduction-permanent",
       "b": "top-rate-39-6",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "car-loan-interest-deduction-permanent",
+      "b": "working-americans-surtax",
       "kind": "no_overlap",
       "share": null,
       "reference": null,
@@ -291,9 +347,17 @@
     },
     {
       "a": "charitable-deduction-cap",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.024115891428605315,
+      "share": -0.02411589143,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },
@@ -301,15 +365,23 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.1315280715731794,
+      "share": 0.1315280716,
       "reference": "top-rate-39-6",
       "method": "microsim"
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
     },
     {
       "a": "corporate-15pct",
       "b": "fdii-repeal",
       "kind": "interacting",
-      "share": -0.24450549450549472,
+      "share": -0.2445054945,
       "reference": "fdii-repeal",
       "method": "calculator"
     },
@@ -317,7 +389,7 @@
       "a": "corporate-15pct",
       "b": "gilti-reform",
       "kind": "interacting",
-      "share": -0.7215885064205979,
+      "share": -0.7215885064,
       "reference": "gilti-reform",
       "method": "calculator"
     },
@@ -325,7 +397,7 @@
       "a": "corporate-28pct",
       "b": "fdii-repeal",
       "kind": "interacting",
-      "share": 0.24358974358974358,
+      "share": 0.2435897436,
       "reference": "fdii-repeal",
       "method": "calculator"
     },
@@ -333,7 +405,7 @@
       "a": "corporate-28pct",
       "b": "gilti-reform",
       "kind": "interacting",
-      "share": 0.39449924373880696,
+      "share": 0.3944992437,
       "reference": "gilti-reform",
       "method": "calculator"
     },
@@ -346,6 +418,30 @@
       "method": null
     },
     {
+      "a": "ctc-expansion-2021",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "ctc-expansion-2021",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "eitc-childless-expansion",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
       "a": "eitc-childless-expansion",
       "b": "salt-cap-repeal",
       "kind": "no_overlap",
@@ -362,16 +458,168 @@
       "method": null
     },
     {
+      "a": "eitc-childless-expansion",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "eitc-childless-expansion",
+      "b": "working-americans-tax-cut",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "mortgage-deduction-eliminate",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "overtime-deduction-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "salt-cap-40k-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "salt-cap-repeal",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "salt-deduction-eliminate",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "senior-deduction-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "tips-deduction-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "working-americans-tax-cut",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "mortgage-deduction-eliminate",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "overtime-deduction-permanent",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "salt-cap-40k-permanent",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -0.163463829183665,
+      "share": -0.1634638292,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
     {
+      "a": "salt-cap-repeal",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "salt-deduction-eliminate",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
       "a": "senior-deduction-permanent",
       "b": "top-rate-39-6",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "senior-deduction-permanent",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "tips-deduction-permanent",
+      "b": "working-americans-surtax",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "top-rate-39-6",
+      "b": "working-americans-tax-cut",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "working-americans-surtax",
+      "b": "working-americans-tax-cut",
       "kind": "no_overlap",
       "share": null,
       "reference": null,

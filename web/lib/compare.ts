@@ -2,7 +2,7 @@
 // without a page. The page reads ids from the URL, these functions decide which
 // ids stand, the shared axis, and whether a difference can be stated.
 import { zeroAxis } from "./chartaxis";
-import { money } from "./format";
+import { listOf, money } from "./format";
 
 export const MAX_COMPARE = 3;
 
@@ -87,7 +87,7 @@ export function difference(items: readonly CompareItem[]): Difference {
       drawn: false,
       reason:
         items.length > 2
-          ? "With three proposals I show each on its own and draw no difference or total; pick two to see the gap between them."
+          ? "With three proposals I show each on its own, with no difference or total. Pick two to see the gap between them."
           : "Add a second proposal to see the gap between two ten-year figures.",
     };
   }
@@ -95,21 +95,21 @@ export function difference(items: readonly CompareItem[]): Difference {
   if (a.window !== b.window) {
     return {
       drawn: false,
-      reason: `These two are scored on different windows (${a.window} and ${b.window}), so I do not subtract one from the other.`,
+      reason: `These two scores cover different years (${a.window} and ${b.window}), so I do not subtract one from the other.`,
     };
   }
   if (a.baseline !== b.baseline) {
     return {
       drawn: false,
-      reason: `These two are scored on different baselines (${a.baseline} and ${b.baseline}), so I do not subtract one from the other.`,
+      reason: `These two scores start from different baselines (${a.baseline} and ${b.baseline}), so I do not subtract one from the other.`,
     };
   }
   const billions = b.tenYear - a.tenYear;
   const gap = money(Math.abs(billions)).replace(/^[+-]/, "");
   const sentence =
     billions === 0
-      ? `${a.name} and ${b.name} have the same ten-year effect on the deficit, ${a.window}.`
-      : `Over ${a.window}, ${b.name} leaves the deficit ${gap} ${billions > 0 ? "higher" : "lower"} than ${a.name} does. Each is scored on its own, so this is the gap between two standalone figures, not the effect of doing both.`;
+      ? `"${a.name}" and "${b.name}" have the same effect on the deficit over ${a.window}.`
+      : `Over ${a.window}, "${b.name}" leaves the deficit ${gap} ${billions > 0 ? "higher" : "lower"} than "${a.name}" does. Each is scored on its own, so this is the gap between two separate scores, not the effect of doing both.`;
   return { drawn: true, sentence, billions };
 }
 
@@ -117,11 +117,11 @@ export function difference(items: readonly CompareItem[]): Difference {
 export function droppedSentences(parsed: ParsedIds): string[] {
   const lines: string[] = [];
   if (parsed.unknown.length) {
-    const list = parsed.unknown.map((id) => `"${id}"`).join(", ");
+    const list = parsed.unknown.map((id) => `"${id}"`).join(" or ");
     lines.push(`No proposal is called ${list}, so ${parsed.unknown.length === 1 ? "it is" : "they are"} left out.`);
   }
   if (parsed.refused.length) {
-    const list = parsed.refused.map((id) => `"${id}"`).join(", ");
+    const list = listOf(parsed.refused.map((id) => `"${id}"`));
     lines.push(`The page compares at most ${MAX_COMPARE} proposals, so ${list} ${parsed.refused.length === 1 ? "is" : "are"} left out.`);
   }
   return lines;

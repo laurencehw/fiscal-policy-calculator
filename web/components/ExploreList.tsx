@@ -26,7 +26,7 @@ import { FIGURE_TIERS } from "@/lib/tiers";
 import { LawChip } from "@/components/LawStatus";
 
 const GAP_NOTE =
-  "This is the audited gap from the benchmark record, where the calculator is run on the published score's terms where it can be. Some checks cover other years than the published score, or a slightly different policy, and each proposal's page says which. The gap can differ from the distance between the two figures on a row. A row I tuned to match shows no gap, because its number is set from an existing figure.";
+  "The gap is from the check behind each proposal, which runs the calculator on the published score's own terms where it can, so it can differ from the distance between the two figures on a row. Some checks cover other years than the published score, or a slightly different policy, and each proposal's page says which. A row I tuned to match shows no gap, because its number is set from an existing figure.";
 
 const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
   published: "Only those with a published score.",
@@ -141,32 +141,21 @@ export function ExploreList({
           ) : null}
           {shown.length === 0 ? " Nothing matches. Try a shorter word." : null}
         </p>
-        {picked.length ? (
-          <p className="comparepick" aria-live="polite">
-            <Link href={compareHref(picked)}>
-              Compare {picked.length} {picked.length === 1 ? "proposal" : "proposals"}
-            </Link>
-            {picked.length >= MAX_COMPARE ? <span className="note"> (the most the page shows)</span> : null}
-            <button type="button" onClick={() => setPicked([])}>
-              Clear
-            </button>
-          </p>
-        ) : null}
       </div>
       <p className="note identitynote">
         <EstimateTag identity={calculator} />
-        <EstimateTag identity={published} />
       </p>
       {sort === "gap" ? <p className="note">{GAP_NOTE}</p> : null}
       <ul className="presetlist explorelist">
         <li className="explorehead" aria-hidden="true">
-          <span />
+          <span>Compare</span>
           <span className="figlabel">
             <EstimateTag identity={calculator} short />
           </span>
           <span className="figlabel">
             <EstimateTag identity={published} short />
           </span>
+          <span className="checklabel">How it was checked</span>
         </li>
         {groups.flatMap((group) => [
           group.area ? (
@@ -186,7 +175,6 @@ export function ExploreList({
                     disabled={!picked.includes(row.id) && picked.length >= MAX_COMPARE}
                     onChange={() => setPicked((ids) => toggleId(ids, row.id))}
                   />
-                  <span aria-hidden="true">Compare</span>
                 </label>
                 <span className="rowtext">
                   <Link href={`/explore/${row.id}`}>{row.name}</Link>
@@ -225,36 +213,48 @@ export function ExploreList({
                   <span className="fig published none">none</span>
                 ) : (
                   <>
-                    <span className={row.publishedRange ? "figline ranged" : "figline"}>
-                      {row.tier ? (
-                        <span className="rowbench">
-                          <span className="tierbadge" data-tier={row.tier} title={FIGURE_TIERS[row.tier].description}>
-                            {FIGURE_TIERS[row.tier].badge}
-                          </span>
-                          {row.rangePlace ? (
-                            <span className="rowgap" title="The source gives a range and no single figure.">
-                              {row.rangePlace}
-                            </span>
-                          ) : row.gapPct != null ? (
-                            <span className="rowgap" title={row.gapWords?.title ?? undefined}>
-                              {row.gapPct.toFixed(1)}% {row.gapWords?.label ?? "gap"}
-                            </span>
-                          ) : null}
-                        </span>
-                      ) : null}
-                      <span className={row.publishedRange ? "fig published range" : "fig published"}>
-                        <span className="sr-only">Published: </span>
-                        {publishedText(row.published, row.publishedRange)}
-                      </span>
+                    <span className={row.publishedRange ? "fig published range" : "fig published"}>
+                      <span className="sr-only">Published: </span>
+                      {publishedText(row.published, row.publishedRange)}
                     </span>
                     <Bar value={row.published} to={row.publishedRange?.[1]} scale={scale} published />
                   </>
                 )}
               </span>
+              {row.published !== null && row.tier ? (
+                <span className="rowbench">
+                  <span className="tierbadge" data-tier={row.tier} title={FIGURE_TIERS[row.tier].description}>
+                    {FIGURE_TIERS[row.tier].badge}
+                  </span>
+                  {row.rangePlace ? (
+                    <span className="rowgap" title="The source gives a range and no single figure.">
+                      {row.rangePlace}
+                    </span>
+                  ) : row.gapPct != null ? (
+                    <span className="rowgap" title={row.gapWords?.title ?? undefined}>
+                      {row.gapPct.toFixed(1)}% {row.gapWords?.label ?? "gap"}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
             </li>
           )),
         ])}
       </ul>
+      {/* Stays at the bottom of the screen while the list is in view, so a tick far down the list shows what it did. */}
+      <div className="comparebar" aria-live="polite">
+        {picked.length ? (
+          <p className="comparepick">
+            <Link href={compareHref(picked)}>
+              Compare {picked.length} {picked.length === 1 ? "proposal" : "proposals"}
+            </Link>
+            {picked.length >= MAX_COMPARE ? <span className="note"> (the most the page shows)</span> : null}
+            <button type="button" onClick={() => setPicked([])}>
+              Clear
+            </button>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
