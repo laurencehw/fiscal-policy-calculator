@@ -50,13 +50,12 @@ from .cbo_tax_parameters import (
 )
 from .credits_core import CTC_CURRENT_LAW, CreditType
 from .credits_microdata import INCOME_COLUMNS, CreditSchedule, credit_columns
+from .edition import current_edition
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .credits_core import TaxCreditPolicy
     from .microsim.engine import MicroTaxCalculator
 
-#: The CBO edition that today's law and income growth come from.
-VINTAGE = "cbo_feb_2026"
 #: The survey asks about income in the calendar year before it.
 SURVEY_INCOME_YEAR = 2023
 
@@ -68,15 +67,16 @@ Settings = dict[str, float]
 
 
 def _child_credit_today(year: int) -> Settings:
+    edition = current_edition()
     return {
-        "ctc_amount": parameter(VINTAGE, "tp_ctc_per_child", year),
+        "ctc_amount": parameter(edition, "tp_ctc_per_child", year),
         "ctc_qualifying_age": int(CTC_CURRENT_LAW["qualifying_age"]),
         "ctc_fully_refundable": False,
         "ctc_phaseout_start_single": CTC_CURRENT_LAW["phase_out_start_single"],
         "ctc_phaseout_start_married": CTC_CURRENT_LAW["phase_out_start_married"],
-        "actc_max_per_child": parameter(VINTAGE, "tp_ctc_max_refundable", year),
-        "actc_earned_threshold": parameter(VINTAGE, "tp_ctc_refund_threshold", year),
-        "actc_phasein_rate": parameter(VINTAGE, "tp_ctc_refund_rate", year) / 100.0,
+        "actc_max_per_child": parameter(edition, "tp_ctc_max_refundable", year),
+        "actc_earned_threshold": parameter(edition, "tp_ctc_refund_threshold", year),
+        "actc_phasein_rate": parameter(edition, "tp_ctc_refund_rate", year) / 100.0,
     }
 
 
@@ -91,7 +91,7 @@ def _at_least(proposal: Settings, today: Settings) -> Settings:
 
 def _childless_credit_today(year: int) -> Settings:
     def amount(name: str) -> float:
-        return parameter(VINTAGE, f"tp_eitc_{name}_0", year)
+        return parameter(current_edition(), f"tp_eitc_{name}_0", year)
 
     return {
         "eitc_childless_max_credit": amount("max_credit"),
@@ -107,12 +107,13 @@ def _childless_credit_today(year: int) -> Settings:
 
 def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
     """Today's credit in ``year`` and the proposal's."""
-    if year not in years_available(VINTAGE):
+    edition = current_edition()
+    if year not in years_available(edition):
         raise ValueError(f"CBO's tax parameters do not cover {year}")
     if policy.credit_type is CreditType.EARNED_INCOME_CREDIT:
         stated_for = policy.amounts_stated_for or year
         proposal = CreditSchedule(policy.childless_credit_parameters())
-        prices = price_factor(VINTAGE, stated_for, year)
+        prices = price_factor(edition, stated_for, year)
         return _childless_credit_today(year), proposal.grown(prices).params
     today = _child_credit_today(year)
     return today, _at_least(policy.child_credit_parameters(), today)
@@ -120,8 +121,9 @@ def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
 
 def _income_growth(year: int) -> float:
     """CBO's wages per return in ``year`` over the survey year's."""
-    wages = cbo_income_detail.series(VINTAGE, "rev_iit_wages")
-    returns = cbo_income_detail.series(VINTAGE, "rev_iit_returns_total")
+    edition = current_edition()
+    wages = cbo_income_detail.series(edition, "rev_iit_wages")
+    returns = cbo_income_detail.series(edition, "rev_iit_returns_total")
     if year not in wages:
         raise ValueError(f"CBO's wage projection does not cover {year}")
     return (wages[year] / returns[year]) / (
@@ -147,16 +149,17 @@ def _calculator(year: int) -> MicroTaxCalculator:
     """
     from .microsim.engine import MicroTaxCalculator
 
+    edition = current_edition()
     calculator = MicroTaxCalculator(year=year)
     brackets = range(1, BRACKET_COUNT + 1)
-    calculator.brackets_mfj = [bracket_floor(VINTAGE, i, "joint", year) for i in brackets]
+    calculator.brackets_mfj = [bracket_floor(edition, i, "joint", year) for i in brackets]
     calculator.brackets_single = [
-        bracket_floor(VINTAGE, i, "head_of_household", year) for i in brackets
+        bracket_floor(edition, i, "head_of_household", year) for i in brackets
     ]
-    calculator.rates_mfj = [ordinary_rate(VINTAGE, i, year) for i in brackets]
+    calculator.rates_mfj = [ordinary_rate(edition, i, year) for i in brackets]
     calculator.rates_single = list(calculator.rates_mfj)
-    calculator.std_deduction_married = parameter(VINTAGE, "tp_std_deduction_mfj", year)
-    calculator.std_deduction_single = parameter(VINTAGE, "tp_std_deduction_hoh", year)
+    calculator.std_deduction_married = parameter(edition, "tp_std_deduction_mfj", year)
+    calculator.std_deduction_single = parameter(edition, "tp_std_deduction_hoh", year)
     return calculator
 
 
@@ -174,10 +177,8 @@ def _credit_for_17_year_olds(before: pd.DataFrame, law: Settings, year: int) -> 
         law["ctc_phaseout_start_single"],
     )
     phased_out = np.ceil((before["agi"] - start).clip(lower=0) / 1000) * 50.0
-    both = (
-        law["ctc_amount"] * children
-        + parameter(VINTAGE, "tp_ctc_per_other_dependent", year) * before["dependents_age_17"]
-    )
+    credit_at_17 = parameter(current_edition(), "tp_ctc_per_other_dependent", year)
+    both = law["ctc_amount"] * children + credit_at_17 * before["dependents_age_17"]
     tax = np.maximum(before["income_tax_before_credits"], before["amt_tax"])
     refund_limit = np.minimum(
         law["actc_max_per_child"] * children,
@@ -214,7 +215,12 @@ _FrozenSettings = tuple[tuple[str, float], ...]
 
 
 @cache
-def _annual_effect(today: _FrozenSettings, proposal: _FrozenSettings, year: int) -> float:
+def _annual_effect(
+    edition: str, today: _FrozenSettings, proposal: _FrozenSettings, year: int
+) -> float:
+    """``edition`` is the one in use. The incomes and tax brackets come from it, so
+    the cache has to keep editions apart.
+    """
     families = _changes(dict(today), dict(proposal), year)
     return float((families["tax_change"] * families["weight"]).sum() / 1e9)
 
@@ -222,7 +228,8 @@ def _annual_effect(today: _FrozenSettings, proposal: _FrozenSettings, year: int)
 def annual_effect(policy: TaxCreditPolicy, year: int) -> float:
     """Revenue against today's credit in ``year``, $B. Negative when it costs money."""
     today, proposal = (tuple(sorted(law.items())) for law in schedules(policy, year))
-    return _annual_effect(today, proposal, year) * policy.effective_take_up_rate()
+    effect = _annual_effect(current_edition(), today, proposal, year)
+    return effect * policy.effective_take_up_rate()
 
 
 def changes_by_family(policy: TaxCreditPolicy, year: int) -> pd.DataFrame:

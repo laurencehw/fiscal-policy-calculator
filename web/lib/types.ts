@@ -37,6 +37,8 @@ export type Credibility = {
   own_row_window?: string | null;
   /** The window that check ran the model on, which can differ from the published one (lib/comparisonYears.ts); absent in exports before 23 Dec 2026. */
   own_row_scored_window?: string | null;
+  /** The CBO projection the check's run starts from, "February 2026"; absent in older exports. */
+  own_row_scored_baseline?: string | null;
   /** Why no published score checks this policy, in one sentence. Null where one does; absent in exports before 24 Dec 2026. */
   no_score_reason?: string | null;
   /** The nearest published figures for a policy with no score of its own. None of them scores this policy. */
@@ -437,6 +439,8 @@ export type ScorecardEntry = {
   budget_window?: string | null;
   /** The window the calculator was run on for this row; absent in exports before 23 Dec 2026. */
   scored_window?: string | null;
+  /** The CBO projection the calculator's run starts from, "February 2026". */
+  scored_baseline?: string | null;
   /** What the record says about the published figure and the terms it was scored on. */
   notes?: string | null;
 };

@@ -55,7 +55,6 @@ from scipy.special import ndtr, ndtri
 from .cbo_income_detail import series
 from .cbo_tax_parameters import (
     BRACKET_COUNT,
-    DEFAULT_BASELINE_VINTAGE,
     FILING_STATUS_SUFFIX,
     bracket_floor,
     ordinary_rate,
@@ -63,6 +62,7 @@ from .cbo_tax_parameters import (
     price_factor,
 )
 from .data.class_density import class_index
+from .edition import current_edition
 
 if TYPE_CHECKING:
     from .tax_expenditures_core import SaltCapYear
@@ -461,22 +461,30 @@ def price_deduction(
     )
 
 
-@lru_cache(maxsize=1024)
 def deduction_in(
     year: int,
     cap: SaltCapYear | None,
-    incomes: str = DEFAULT_BASELINE_VINTAGE,
+    incomes: str | None = None,
     law: RestOfLaw = RestOfLaw.TODAY,
 ) -> DeductionYear:
     """The deduction in one tax year, on the incomes of one CBO projection.
 
-    Today's law is only in CBO's newest table of parameters. The 2017 law's
-    amounts come from the projection's own edition.
+    ``None`` is the edition in use. Today's law comes from that edition too,
+    because older tables of parameters don't have it. The 2017 law's amounts
+    come from the edition the incomes are from.
     """
-    edition = DEFAULT_BASELINE_VINTAGE if law is RestOfLaw.TODAY else incomes
+    incomes = incomes or current_edition()
+    law_from = current_edition() if law is RestOfLaw.TODAY else incomes
+    return _deduction(year, cap, incomes, law, law_from)
+
+
+@lru_cache(maxsize=1024)
+def _deduction(
+    year: int, cap: SaltCapYear | None, incomes: str, law: RestOfLaw, law_from: str
+) -> DeductionYear:
     income_growth, return_growth = growth_since_2023(incomes, year)
     return price_deduction(
-        law_in(year, edition, law),
+        law_in(year, law_from, law),
         cap,
         income_growth=income_growth,
         return_growth=return_growth,

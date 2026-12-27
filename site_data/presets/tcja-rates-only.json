@@ -132,6 +132,7 @@
       "own_row_model_billions": 2154.723830350987,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
@@ -159,7 +160,7 @@
     "static_revenue_effect": -2453.6041119220317,
     "behavioral_offset": 0.0,
     "final_static_effect": -2453.6041119220317,
-    "gdp_effect": 2.274499058566193,
+    "gdp_effect": 2.2744990585661924,
     "employment_effect": 145.56793974823634,
     "revenue_feedback": 159.2149340996335,
     "debt_service": 491.4291901152553,
@@ -197,7 +198,7 @@
         "year": 2029,
         "revenue_effect": -241.24588374035062,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 25.12899058674929,
+        "dynamic_feedback": 25.128990586749286,
         "final_effect": 241.24588374035062,
         "debt_service": 32.71295321403945,
         "dynamic_effect": 248.82984636764078
@@ -242,7 +243,7 @@
         "year": 2034,
         "revenue_effect": -287.676470807666,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 3.6769757098177718,
+        "dynamic_feedback": 3.676975709817772,
         "final_effect": 287.676470807666,
         "debt_service": 86.18895321403949,
         "dynamic_effect": 370.1884483118877
@@ -251,7 +252,7 @@
         "year": 2035,
         "revenue_effect": -298.8802815710445,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 2.3583973946721004,
+        "dynamic_feedback": 2.358397394672101,
         "final_effect": 298.8802815710445,
         "debt_service": 98.14416447688127,
         "dynamic_effect": 394.66604865325365
@@ -282,6 +283,7 @@
       "own_row_model_billions": 2154.723830350987,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
@@ -340,7 +342,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 241.24588374035062,
-        "revenue_feedback": 25.12899058674929,
+        "revenue_feedback": 25.128990586749286,
         "debt_service": 32.71295321403945,
         "dynamic_deficit": 248.82984636764078
       },
@@ -390,7 +392,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 287.676470807666,
-        "revenue_feedback": 3.6769757098177718,
+        "revenue_feedback": 3.676975709817772,
         "debt_service": 86.18895321403949,
         "dynamic_deficit": 370.1884483118877
       },
@@ -400,7 +402,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 298.8802815710445,
-        "revenue_feedback": 2.3583973946721004,
+        "revenue_feedback": 2.358397394672101,
         "debt_service": 98.14416447688127,
         "dynamic_deficit": 394.66604865325365
       }

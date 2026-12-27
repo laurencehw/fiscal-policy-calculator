@@ -535,6 +535,7 @@ function Result({
         cred={match?.credibility ?? result.credibility}
         point={headline}
         window={result.budget_window}
+        baseline={result.baseline_vintage}
         published={match?.published ?? null}
       />
       <section className="chart">

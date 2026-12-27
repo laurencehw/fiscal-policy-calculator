@@ -327,6 +327,13 @@ def _preset_json_to_doc(
             lines.append(
                 f"That comparison ran the calculator on {scored_window} rather than on the published figure's years."
             )
+        # A comparison keeps the projection it was made on when the site's moves on.
+        scored_baseline = str(cred.get("own_row_scored_baseline") or "").strip()
+        if scored_baseline and not measured and scored_baseline != vintage:
+            lines.append(
+                f"That comparison ran the calculator on CBO's {scored_baseline} projection, "
+                f"and the estimate above starts from the {vintage} one."
+            )
     if status.get("note"):
         lines.append(
             f"Legal status as of {status.get('as_of')}: {status.get('label')}. {status['note']}"

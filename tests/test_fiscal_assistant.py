@@ -43,6 +43,7 @@ from fiscal_model.assistant.tools import (
     AssistantTools,
     web_search_tool_definition,
 )
+from fiscal_model.edition import LIVE_EDITION, edition_label
 from fiscal_model.policies import PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
 
@@ -886,7 +887,7 @@ class TestPresetRagAndNarrationSuppression:
             elif status.get("pre_2025_law"):
                 assert "measured against pre-2025 law" in body, row["id"]
             else:
-                assert "February 2026 CBO baseline)" in body, row["id"]
+                assert f"{edition_label(LIVE_EDITION)} CBO baseline)" in body, row["id"]
                 continue
             # A score on another baseline never carries CBO's name.
             assert "CBO baseline)" not in body, row["id"]

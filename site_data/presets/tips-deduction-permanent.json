@@ -132,6 +132,7 @@
       "own_row_model_billions": 36.35728787484623,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
@@ -215,7 +216,7 @@
         "year": 2031,
         "revenue_effect": -6.58017237291018,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 0.2543360587217583,
+        "dynamic_feedback": 0.25433605872175835,
         "final_effect": 6.58017237291018,
         "debt_service": 0.6035935960933988,
         "dynamic_effect": 6.92942991028182
@@ -233,7 +234,7 @@
         "year": 2033,
         "revenue_effect": -7.0868723221281735,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 0.16461767269271785,
+        "dynamic_feedback": 0.16461767269271782,
         "final_effect": 7.0868723221281735,
         "debt_service": 1.1603459178297326,
         "dynamic_effect": 8.082600567265189
@@ -282,6 +283,7 @@
       "own_row_model_billions": 36.35728787484623,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
@@ -360,7 +362,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 6.58017237291018,
-        "revenue_feedback": 0.2543360587217583,
+        "revenue_feedback": 0.25433605872175835,
         "debt_service": 0.6035935960933988,
         "dynamic_deficit": 6.92942991028182
       },
@@ -380,7 +382,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 7.0868723221281735,
-        "revenue_feedback": 0.16461767269271785,
+        "revenue_feedback": 0.16461767269271782,
         "debt_service": 1.1603459178297326,
         "dynamic_deficit": 8.082600567265189
       },

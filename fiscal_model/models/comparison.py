@@ -27,6 +27,7 @@ from .base import (
     BaseScoringModel,
     CBOStyleModel,
     ModelResult,
+    ScorerCache,
     build_scorer_for_start_year,
     policy_start_year,
 )
@@ -333,7 +334,7 @@ class PWBMScoringModel(BaseScoringModel):
         use_real_data: bool = False,
     ):
         self._scorer_cls = fiscal_policy_scorer_cls
-        self._scorers: dict[int, Any] = {}
+        self._scorers: ScorerCache = {}
         self.use_real_data = use_real_data
         self.macro_model = macro_model or PWBMModel()
 

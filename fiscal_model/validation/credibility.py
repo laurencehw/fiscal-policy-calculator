@@ -941,6 +941,9 @@ class OwnRow:
     #: published figure's own years and some do not, so a surface compares this
     #: with ``window`` before it says the two match.
     scored_window: str | None = None
+    #: The CBO projection ``model_billions`` starts from, such as
+    #: ``"February 2026"``. The page's own figure can be on a newer one.
+    scored_baseline: str | None = None
     #: Both ends of the published figure, smaller effect first, where its source
     #: prints a range and no single one. ``official_billions`` is then one end.
     range_billions: tuple[float, float] | None = None
@@ -998,6 +1001,7 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         model_billions=None if badge.get("model") is None else float(badge["model"]),
         window=window,
         scored_window=badge.get("scored_window"),
+        scored_baseline=badge.get("scored_baseline"),
         range_billions=range_billions,
     )
 
@@ -1049,6 +1053,9 @@ class ResultCredibility:
     #: The window ``own_row_model_billions`` was run on, which can differ from
     #: both.
     own_row_scored_window: str | None
+    #: The CBO projection ``own_row_model_billions`` starts from, such as
+    #: ``"February 2026"``.
+    own_row_scored_baseline: str | None
     holdout_status: str
     limitations: list[str]
     caption: str
@@ -1168,6 +1175,7 @@ def get_credibility_for_result(
         own_row_model_billions=None if own is None else own.model_billions,
         own_row_window=None if own is None else own.window,
         own_row_scored_window=None if own is None else own.scored_window,
+        own_row_scored_baseline=None if own is None else own.scored_baseline,
         holdout_status=_category_holdout_status(category),
         limitations=limitations,
         caption=format_band_caption(

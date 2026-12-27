@@ -716,6 +716,10 @@ class PremiumTaxCreditPolicy(TaxPolicy):
     # Calibration
     annual_revenue_change_billions: float | None = None
 
+    def own_edition(self) -> str | None:
+        """The edition of CBO and JCT's health insurance tables."""
+        return self.baseline_vintage
+
     def __post_init__(self):
         """Set default policy type."""
         if self.policy_type == PolicyType.INCOME_TAX:

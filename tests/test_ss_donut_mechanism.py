@@ -134,6 +134,7 @@ def test_the_donut_is_declared_unfitted():
     }
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_the_shipped_preset_on_the_app_window():
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
@@ -198,6 +199,7 @@ def test_the_social_security_page_export_is_byte_identical():
 # ── Decision 6 caption ───────────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_the_caption_is_computed_from_the_scored_result():
     from fiscal_model.ui.tabs.results_summary import ss_wage_distribution_caption
 

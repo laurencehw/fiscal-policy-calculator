@@ -104,6 +104,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from fiscal_model.edition import LIVE_EDITION, edition_label, live_first_year
+
 STATUS_AS_OF = "2026-11-17"
 
 #: When the tariff entries were last checked against the sources above.
@@ -464,7 +466,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "Section 232, so the Supreme Court's February 2026 ruling did not touch "
         "it. This score applies the full 25% to every country, measured against "
         "the tariffs in place in 2024, so much of this revenue is already being "
-        "collected and is already in CBO's February 2026 baseline.",
+        f"collected and is already in CBO's {edition_label(LIVE_EDITION)} baseline.",
     ),
     "🏭 25% Steel/Aluminum Tariff": _tariff(
         "in_effect",
@@ -508,7 +510,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "The enhanced credits of the 2021 and 2022 laws ended after 2025. In January "
         "2026 the House passed a bill to bring them back for three years (H.R. 1834), "
         "which has not become law. This page scores bringing them back for good, from "
-        "2026.",
+        f"{live_first_year()}.",
     ),
     "🏥 Repeal ACA Premium Credits": _complete_list(
         "proposed",

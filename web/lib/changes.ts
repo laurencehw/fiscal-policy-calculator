@@ -105,7 +105,7 @@ export function changeSentence(item: ChangeItem): string {
     return `${conv}${dyn}.`;
   }
   if (item.kind === "cbo_listed") return "I added CBO's estimate of this bill to the Bill tracker.";
-  return `The baseline changed from ${figure(item.old)} to ${figure(item.new)}. Every score is now on the new baseline.`;
+  return `The calculator moved from CBO's ${figure(item.old)} projection to its ${figure(item.new)} one. The proposals whose scores moved are listed under the same date.`;
 }
 
 export const CATEGORY_LABEL: Record<ChangeItem["category"], string> = {
@@ -301,6 +301,14 @@ for (const [id, text] of Object.entries(SALT_REASONS)) {
   CHANGE_REASONS[`2026-12-26:${id}`] = { text, href: `${REPO}/421` };
 }
 
-export function changeReason(item: ChangeItem): { text: string; href: string } | null {
-  return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
+/**
+ * Why a score moved: the reason written for it, or the new CBO projection where
+ * `items` show that the calculator moved to one on the same day.
+ */
+export function changeReason(item: ChangeItem, items: readonly ChangeItem[] = []): { text: string; href: string } | null {
+  const written = CHANGE_REASONS[`${item.date}:${item.id}`];
+  if (written || item.kind !== "preset") return written ?? null;
+  const moved = items.find((other) => other.kind === "baseline" && other.date === item.date);
+  if (!moved) return null;
+  return { text: `The score is now on CBO's ${figure(moved.new)} projection and the ten fiscal years that go with it`, href: moved.href };
 }

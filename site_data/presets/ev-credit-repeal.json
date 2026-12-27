@@ -132,6 +132,7 @@
       "own_row_model_billions": -228.41683017809316,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The model scores this as a $7,500 credit on a vehicle count growing 15% a year. It leaves out the income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit ends."
@@ -281,6 +282,7 @@
       "own_row_model_billions": -228.41683017809316,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The model scores this as a $7,500 credit on a vehicle count growing 15% a year. It leaves out the income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit ends."

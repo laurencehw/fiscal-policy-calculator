@@ -8,7 +8,6 @@ from fiscal_model import cbo_income_detail
 from fiscal_model.amt import (
     AMT_MODE_CURRENT_LAW,
     AMT_PROJECTION_SERIES,
-    AMT_PROJECTION_VINTAGE,
     AMTPolicy,
     AMTType,
     create_extend_tcja_amt_relief,
@@ -16,8 +15,12 @@ from fiscal_model.amt import (
     create_repeal_individual_amt,
     estimate_amt_revenue,
 )
+from fiscal_model.edition import current_edition
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 
 def _repeal(start_year: int = 2026) -> AMTPolicy:
@@ -37,7 +40,7 @@ def test_scores_match_the_pre_registration(start_year, expected):
 
 def test_repeal_loses_exactly_what_cbo_projects():
     result = _score(_repeal())
-    printed = cbo_income_detail.series(AMT_PROJECTION_VINTAGE, AMT_PROJECTION_SERIES)
+    printed = cbo_income_detail.series(current_edition(), AMT_PROJECTION_SERIES)
     by_year = dict(zip(result.years, result.final_deficit_effect, strict=True))
     assert by_year == pytest.approx({year: printed[year] for year in range(2026, 2036)})
     # No response is taken off the loss: a repeal cannot lose more than the tax raises.

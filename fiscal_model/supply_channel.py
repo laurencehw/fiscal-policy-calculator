@@ -64,6 +64,7 @@ def _target_ky_ratio() -> float:
 
 def _vintage(baseline: Any) -> str | None:
     from fiscal_model import cbo_tax_parameters as ctp
+    from fiscal_model.edition import current_edition
 
     if not ctp.is_available():
         return None
@@ -71,7 +72,7 @@ def _vintage(baseline: Any) -> str | None:
     vintages = ctp.schedule_vintages()
     if key in vintages:
         return key
-    return ctp.DEFAULT_BASELINE_VINTAGE if ctp.DEFAULT_BASELINE_VINTAGE in vintages else None
+    return current_edition() if current_edition() in vintages else None
 
 
 @lru_cache(maxsize=8)

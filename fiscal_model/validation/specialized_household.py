@@ -2,9 +2,10 @@
 Household-side validation runners for credits, estate, and payroll policies.
 """
 
+from ..edition import COMPARISON_EDITION, on_edition
 from ..estate import ESTATE_MODES, ESTATE_SCORECARD_MODE
 from ..scoring import FiscalPolicyScorer
-from .core import ValidationResult, _rate_accuracy, build_validation_result, run_years
+from .core import ValidationResult, _rate_accuracy, build_validation_result
 from .scenarios import (
     ESTATE_TAX_VALIDATION_SCENARIOS,
     PAYROLL_TAX_VALIDATION_SCENARIOS,
@@ -12,6 +13,7 @@ from .scenarios import (
 )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_credit_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -43,7 +45,7 @@ def validate_credit_policy(
         official_source=official_source,
         model_10yr=model_10yr,
         model_first_year=abs(result.final_deficit_effect[0]),
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "credit_type": (
                 str(policy.credit_type.value) if hasattr(policy, "credit_type") else "unknown"
@@ -124,6 +126,7 @@ def validate_all_credits(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_estate_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -178,7 +181,7 @@ def validate_estate_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "mode": resolved_mode,
             "exemption_change": getattr(policy, "exemption_change", 0),
@@ -257,6 +260,7 @@ def validate_all_estate(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_payroll_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -283,7 +287,7 @@ def validate_payroll_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "ss_eliminate_cap": getattr(policy, "ss_eliminate_cap", False),
             "ss_cover_90_pct": getattr(policy, "ss_cover_90_pct", False),

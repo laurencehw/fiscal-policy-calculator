@@ -51,7 +51,9 @@ def test_cbo_feb_baseline_read_in_august_is_fresh():
 
 def test_cbo_fresh_across_the_old_stale_thresholds():
     for days in (100, 150, 200, 300, 390):
-        report = evaluate_cbo_baseline(FEB_2026, now=FEB_2026 + timedelta(days=days))
+        report = evaluate_cbo_baseline(
+            FEB_2026, now=FEB_2026 + timedelta(days=days), known_releases=(FEB_2026,)
+        )
         assert report.level is FreshnessLevel.FRESH, days
 
 
@@ -128,7 +130,7 @@ def test_cbo_unknown_when_vintage_is_none():
 def test_cbo_accepts_naive_datetime():
     """Known publication dates live in local tuples in docs; the helper
     should normalize naive datetimes to UTC rather than crashing."""
-    naive = datetime(2026, 2, 4)
+    naive = FEB_2026.replace(tzinfo=None)
     report = evaluate_cbo_baseline(naive, now=_utc(2026, 3, 1))
     assert report.level is FreshnessLevel.FRESH
 

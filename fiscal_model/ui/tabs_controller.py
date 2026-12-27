@@ -16,6 +16,7 @@ import logging
 from typing import Any
 
 from fiscal_model.data.irs_soi import IRSSOIData
+from fiscal_model.edition import edition_label
 from fiscal_model.ui.helpers import TEXTBOOK_HOME, validated_policy_count
 
 _logger = logging.getLogger(__name__)
@@ -500,5 +501,5 @@ def render_footer(st_module: Any) -> None:
         "[Methodology](/methodology) · "
         f"[Textbook]({TEXTBOOK_HOME}) · "
         f"{_footer_validation_clause()}"
-        f"Data: IRS SOI {_latest_soi_year()}, FRED, CBO Feb 2026"
+        f"Data: IRS SOI {_latest_soi_year()}, FRED, CBO {edition_label(short=True)}"
     )

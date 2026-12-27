@@ -94,6 +94,7 @@ from typing import Any
 from ..amt import AMT_HELD_OUT_MODE, AMT_MODE_REPORTED
 from ..credits_core import CREDIT_HELD_OUT_MODE
 from ..credits_microdata import CreditMicrodataUnavailable
+from ..edition import COMPARISON_EDITION, on_edition
 from ..estate import (
     ESTATE_HELD_OUT_MODE,
     ESTATE_MODE_RECEIPTS,
@@ -552,6 +553,7 @@ def _restates_target(derived_annual: float, official_10yr: float) -> bool:
 # ---------------------------------------------------------------------------
 
 
+@on_edition(COMPARISON_EDITION)
 def run_payroll_loo() -> LOOReport:
     """
     Report the four payroll benchmarks.
@@ -630,6 +632,7 @@ def _estate_reported_runner(case_id: str, verbose: bool = False) -> ValidationRe
     return validate_estate_policy(case_id, verbose=verbose, mode=ESTATE_MODE_REPORTED)
 
 
+@on_edition(COMPARISON_EDITION)
 def derive_estate_annual(case_id: str) -> float | None:
     """
     Re-derive an estate benchmark's annual from the size distribution.
@@ -655,6 +658,7 @@ def derive_estate_annual(case_id: str) -> float | None:
     return policy.derived_window_average()
 
 
+@on_edition(COMPARISON_EDITION)
 def run_estate_loo() -> LOOReport:
     """
     Report the three estate benchmarks.
@@ -756,6 +760,7 @@ def _amt_reported_runner(case_id: str, verbose: bool = False) -> ValidationResul
     return validate_amt_policy(case_id, verbose=verbose, mode=AMT_MODE_REPORTED)
 
 
+@on_edition(COMPARISON_EDITION)
 def derive_amt_annual(case_id: str) -> float | None:
     """
     Re-derive an individual-AMT benchmark from the module's published base.
@@ -790,6 +795,7 @@ def derive_amt_annual(case_id: str) -> float | None:
     return float(policy.derived_anchor_effect())
 
 
+@on_edition(COMPARISON_EDITION)
 def run_amt_loo() -> LOOReport:
     """
     Leave-one-out over the AMT benchmarks.
@@ -898,6 +904,7 @@ def run_amt_loo() -> LOOReport:
 # ---------------------------------------------------------------------------
 
 
+@on_edition(COMPARISON_EDITION)
 def derive_credit_annual(case_id: str) -> float | None:
     """
     Re-derive a credit benchmark by summing per-unit credits over the CPS file.
@@ -932,6 +939,7 @@ def derive_credit_annual(case_id: str) -> float | None:
         return None
 
 
+@on_edition(COMPARISON_EDITION)
 def run_credits_loo() -> LOOReport:
     """
     Leave-one-out over the tax-credit benchmarks.
@@ -1026,6 +1034,7 @@ def run_credits_loo() -> LOOReport:
 # ---------------------------------------------------------------------------
 
 
+@on_edition(COMPARISON_EDITION)
 def derive_expenditure_annual(case_id: str) -> float | None:
     """
     Rebuild a tax-expenditure benchmark from the module's yearly costs.
@@ -1061,6 +1070,7 @@ def derive_expenditure_annual(case_id: str) -> float | None:
         return None
 
 
+@on_edition(COMPARISON_EDITION)
 def run_tax_expenditure_loo() -> LOOReport:
     """
     Leave-one-out over the tax-expenditure benchmarks.
@@ -1171,6 +1181,7 @@ FROZEN_CAPITAL_GAINS_PARAMS: dict[str, float] = {
 }
 
 
+@on_edition(COMPARISON_EDITION)
 def run_capital_gains_loo() -> LOOReport:
     """
     Score all three capital-gains benchmarks with one frozen elasticity set.

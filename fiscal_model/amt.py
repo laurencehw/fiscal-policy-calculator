@@ -65,6 +65,7 @@ from pathlib import Path
 import numpy as np
 
 from . import cbo_income_detail
+from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 
 
@@ -94,9 +95,8 @@ AMT_MODE_CURRENT_LAW = "current_law"
 
 AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED, AMT_MODE_CURRENT_LAW)
 
-#: The CBO projection ``current_law`` mode reads: individual AMT liability by
-#: calendar year.
-AMT_PROJECTION_VINTAGE = "cbo_feb_2026"
+#: The line of CBO's projection that ``current_law`` mode reads: individual AMT
+#: liability by calendar year.
 AMT_PROJECTION_SERIES = "rev_iit_tax_amt"
 
 #: The default (Decision 1). It decides the score of the two repeals that still
@@ -1106,7 +1106,7 @@ class AMTPolicy(TaxPolicy):
 
     def current_law_effect(self, year: int) -> float:
         """Revenue lost by repeal in ``year``: all the AMT CBO projects, $B."""
-        projected = cbo_income_detail.series(AMT_PROJECTION_VINTAGE, AMT_PROJECTION_SERIES)
+        projected = cbo_income_detail.series(current_edition(), AMT_PROJECTION_SERIES)
         if year not in projected:
             raise ValueError(f"CBO's AMT projection does not cover {year}")
         return -projected[year]

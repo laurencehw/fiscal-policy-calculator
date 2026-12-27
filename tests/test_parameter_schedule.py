@@ -45,8 +45,8 @@ TCJA_RATES = (0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37)
 # --------------------------------------------------------------------------
 
 
-def test_all_three_vintages_are_transcribed():
-    assert tp.schedule_vintages() == (
+def test_the_schedules_are_on_file_oldest_first():
+    assert tp.schedule_vintages()[:3] == (
         "cbo_feb_2024",
         "cbo_jan_2025",
         "cbo_feb_2026",

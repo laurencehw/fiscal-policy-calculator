@@ -26,13 +26,18 @@ import pytest
 
 from fiscal_model import FiscalPolicyScorer, PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.constants import ASYMMETRY_HIGH, ASYMMETRY_LOW
+from fiscal_model.edition import on_edition
 from fiscal_model.policies import PolicyPackage
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 
 @pytest.fixture(scope="module")
 def scorer() -> FiscalPolicyScorer:
     # The configuration ROUTE_TO_9 used for its reproduction.
-    return FiscalPolicyScorer(use_real_data=False)
+    with on_edition("cbo_feb_2026"):
+        return FiscalPolicyScorer(use_real_data=False)
 
 
 def _income_tax(rate_change: float = 0.01, name: str = "+1pp income tax") -> TaxPolicy:

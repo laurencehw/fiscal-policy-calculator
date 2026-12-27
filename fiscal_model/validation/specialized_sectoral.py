@@ -44,6 +44,7 @@ import logging
 from collections.abc import Callable
 
 from ..app_data import CBO_SCORE_MAP
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from .benchmark_sources import provenance_for
 from .core import (
@@ -51,7 +52,6 @@ from .core import (
     _infer_benchmark_kind,
     build_validation_result,
     calculate_percent_difference,
-    run_years,
 )
 from .scenarios import (
     CLIMATE_VALIDATION_SCENARIOS_COMPARE,
@@ -120,6 +120,7 @@ def official_target_for(scenario: dict) -> float:
     return float(record["official_score"])
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_sectoral_policy(
     category: str,
     scenario_id: str,
@@ -162,7 +163,7 @@ def validate_sectoral_policy(
         official_source=scenario["official_source"],
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "preset": scenario.get("preset"),
             "provenance": provenance_for(scenario_id),

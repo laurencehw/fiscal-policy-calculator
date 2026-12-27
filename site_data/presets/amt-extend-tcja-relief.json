@@ -132,6 +132,7 @@
       "own_row_model_billions": 855.3273011896375,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator comes out more than a third below the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
@@ -180,7 +181,7 @@
         "year": 2027,
         "revenue_effect": -66.66143622297163,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 12.77790693423354,
+        "dynamic_feedback": 12.777906934233538,
         "final_effect": 66.66143622297163,
         "debt_service": 5.221950406665344,
         "dynamic_effect": 59.10547969540343
@@ -234,7 +235,7 @@
         "year": 2033,
         "revenue_effect": -98.89569540770263,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 2.4281019929544256,
+        "dynamic_feedback": 2.428101992954425,
         "final_effect": 98.89569540770263,
         "debt_service": 25.506419468933256,
         "dynamic_effect": 121.97401288368147
@@ -243,7 +244,7 @@
         "year": 2034,
         "revenue_effect": -104.66030225591543,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 1.68178242595896,
+        "dynamic_feedback": 1.6817824259589598,
         "final_effect": 104.66030225591543,
         "debt_service": 29.69283155916987,
         "dynamic_effect": 132.67135138912633
@@ -283,6 +284,7 @@
       "own_row_model_billions": 855.3273011896375,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator comes out more than a third below the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
@@ -322,7 +324,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 66.66143622297163,
-        "revenue_feedback": 12.77790693423354,
+        "revenue_feedback": 12.777906934233538,
         "debt_service": 5.221950406665344,
         "dynamic_deficit": 59.10547969540343
       },
@@ -382,7 +384,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 98.89569540770263,
-        "revenue_feedback": 2.4281019929544256,
+        "revenue_feedback": 2.428101992954425,
         "debt_service": 25.506419468933256,
         "dynamic_deficit": 121.97401288368147
       },
@@ -392,7 +394,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 104.66030225591543,
-        "revenue_feedback": 1.68178242595896,
+        "revenue_feedback": 1.6817824259589598,
         "debt_service": 29.69283155916987,
         "dynamic_deficit": 132.67135138912633
       },

@@ -9,6 +9,8 @@ import json
 from collections.abc import Callable
 from typing import Any
 
+from fiscal_model.edition import edition_label
+
 # Engine validation messages name internal variables; translate the common
 # ones into user language (with the fix) before showing them.
 _FRIENDLY_ERROR_PATTERNS: tuple[tuple[str, str], ...] = (
@@ -202,7 +204,7 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
 
 - **Elasticity (ETI):** {eti:.2f} (best long-run estimates: 0.12–0.40)
 - **Dynamic scoring:** {'Enabled' if dynamic_scoring else 'Static only'}
-- **Baseline:** CBO Feb 2026 economic assumptions
+- **Baseline:** CBO {edition_label(short=True)} economic assumptions
 """
 
         if badge:

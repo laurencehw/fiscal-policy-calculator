@@ -289,26 +289,28 @@ def methods_modules_payload(
 
 
 def baseline_payload() -> dict[str, Any]:
-    """February 2026 deficit, debt and nominal GDP, FY2026-2035.
+    """The live CBO edition's deficit, debt and nominal GDP over its ten years.
 
     Read from the transcribed CBO tables. ``deficit_billions`` keeps CBO's
     sign: negative is a deficit. The site flips it for display.
     """
+    from fiscal_model.edition import LIVE_EDITION, edition_label, live_first_year
+
     data = ROOT / "fiscal_model" / "data_files" / "cbo_baseline"
-    vintage = "cbo_feb_2026"
+    first = live_first_year()
     budget: dict[tuple[str, int], float] = {}
     for row in _commented_csv(data / "cbo_budget_baseline.csv"):
-        if row["vintage"] != vintage:
+        if row["vintage"] != LIVE_EDITION:
             continue
         if row["variable"] not in {"deficit_total", "debt_held_by_public"}:
             continue
         budget[(row["variable"], int(row["fiscal_year"]))] = float(row["value"])
     gdp: dict[int, float] = {}
     for row in _commented_csv(data / "cbo_economic_baseline.csv"):
-        if row["vintage"] == vintage and row["variable"] == "nominal_gdp":
+        if row["vintage"] == LIVE_EDITION and row["variable"] == "nominal_gdp":
             gdp[int(row["fiscal_year"])] = float(row["value"])
     years = []
-    for year in range(2026, 2036):
+    for year in range(first, first + 10):
         years.append(
             {
                 "fiscal_year": year,
@@ -318,9 +320,9 @@ def baseline_payload() -> dict[str, Any]:
             }
         )
     return {
-        "vintage": vintage,
-        "vintage_label": "February 2026",
-        "window": "FY2026-2035",
+        "vintage": LIVE_EDITION,
+        "vintage_label": edition_label(LIVE_EDITION),
+        "window": f"FY{first}-{first + 9}",
         "years": years,
     }
 

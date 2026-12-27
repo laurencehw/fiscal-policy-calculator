@@ -44,11 +44,9 @@ def test_vintages_are_graded_like_the_other_transcriptions():
         vintage: row["match"]
         for vintage, row in cbo_revenue_detail.provenance().items()
     }
-    assert grades == {
-        "cbo_feb_2024": "nearest_vintage",
-        "cbo_jan_2025": "exact",
-        "cbo_feb_2026": "exact",
-    }
+    assert grades.pop("cbo_feb_2024") == "nearest_vintage"
+    assert set(grades) >= {"cbo_jan_2025", "cbo_feb_2026"}
+    assert set(grades.values()) == {"exact"}
 
 
 def test_estate_and_gift_receipts_are_the_printed_ones():

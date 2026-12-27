@@ -13,9 +13,10 @@ tests, the API — can consult the same rules without importing Streamlit.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, time
 from enum import Enum
 
+from fiscal_model.edition import EDITIONS
 from fiscal_model.time_utils import ensure_utc, utc_now
 
 
@@ -79,11 +80,10 @@ _CBO_CYCLE_DAYS = 395     # ~13 months: one annual cycle plus a month of slack
 _CBO_OVERDUE_DAYS = 425   # ~14 months: past any plausible CBO cycle
 
 # Known CBO baseline publication dates, keyed by the vintage enum value
-# (see :mod:`fiscal_model.baseline`). These are the vintages this app bundles.
+# (see :mod:`fiscal_model.edition`). These are the vintages this app bundles.
 CBO_VINTAGE_PUBLICATION_DATES: dict[str, datetime] = {
-    "cbo_feb_2024": ensure_utc(datetime(2024, 2, 7)),
-    "cbo_jan_2025": ensure_utc(datetime(2025, 1, 17)),
-    "cbo_feb_2026": ensure_utc(datetime(2026, 2, 4)),
+    key: ensure_utc(datetime.combine(edition.published, time()))
+    for key, edition in EDITIONS.items()
 }
 
 # CBO baselines that have been *published* but are not bundled here yet.

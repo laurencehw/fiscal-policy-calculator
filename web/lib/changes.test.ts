@@ -16,7 +16,10 @@ test("the page lists the last 30 days, newest first", () => {
 test("each kind gets its own sentence, and a score change is never called a refresh", () => {
   assert.match(changeSentence(item("2026-11-05", "a", { old_dynamic: -90, new_dynamic: -95 })), /from -\$100\.0B to -\$102\.0B; with macroeconomic feedback, from -\$90\.0B to -\$95\.0B/);
   assert.match(changeSentence(item("2026-11-05", "s", { category: "data", kind: "cbo_listed", old: null, new: null })), /I added CBO's estimate of this bill/);
-  assert.match(changeSentence(item("2026-11-05", "baseline", { category: "data", kind: "baseline", old: "January 2025", new: "February 2026" })), /January 2025 to February 2026/);
+  assert.match(
+    changeSentence(item("2026-11-05", "baseline", { category: "data", kind: "baseline", old: "January 2025", new: "February 2026" })),
+    /moved from CBO's January 2025 projection to its February 2026 one\./,
+  );
 });
 
 test("the exported changes file reads", () => {
@@ -49,7 +52,20 @@ test("every preset move in the last export window carries a reason", () => {
   const file = changes();
   const missing = collapseSameDay(file.items)
     .filter((i) => i.kind === "preset" && i.date >= "2026-11-01")
-    .filter((i) => !changeReason(i))
+    .filter((i) => !changeReason(i, file.items))
     .map((i) => `${i.date}:${i.id}`);
   assert.deepEqual(missing, []);
+});
+
+test("a score that moves on the day of a new CBO projection has that as its reason, unless one is written for it", () => {
+  const move = item("2027-02-20", "baseline", { category: "data", kind: "baseline", old: "February 2026", new: "February 2027", href: "/methods" });
+  const score = item("2027-02-20", "corporate-28pct");
+  assert.equal(changeReason(score, [move, score])!.text, "The score is now on CBO's February 2027 projection and the ten fiscal years that go with it");
+  assert.equal(changeReason(score, [move, score])!.href, "/methods");
+  // Another day, or no new projection: a reason has to be written.
+  assert.equal(changeReason(item("2027-02-21", "corporate-28pct"), [move]), null);
+  assert.equal(changeReason(score, [score]), null);
+  // A written reason comes first, and the projection itself needs none.
+  assert.match(changeReason(item("2026-12-25", "ctc-extension"), [{ ...move, date: "2026-12-25" }])!.href, /pull\/413$/);
+  assert.equal(changeReason(move, [move]), null);
 });

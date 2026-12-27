@@ -36,6 +36,9 @@ from fiscal_model.ptc import (
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 # ---------------------------------------------------------------------------
 # The transcription reproduces CBO's own printed arithmetic (falsification 4)
 # ---------------------------------------------------------------------------

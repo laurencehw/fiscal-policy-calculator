@@ -39,6 +39,7 @@ from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.models.base import (
     DEFAULT_SCORER_START_YEAR,
+    ScorerCache,
     build_scorer_for_start_year,
     policy_start_year,
 )
@@ -120,8 +121,8 @@ class RevenueCandidate:
 # so rebuilding the library each time would re-score ~50 presets and
 # re-run ~35 distributional analyses per keystroke.
 _CANDIDATE_CACHE: list[RevenueCandidate] | None = None
-_PRESET_SCORER_CACHE: dict[int, Any] = {}      # complex presets: use_real_data=False
-_GENERIC_SCORER_CACHE: dict[int, Any] = {}     # simple rate/threshold presets
+_PRESET_SCORER_CACHE: ScorerCache = {}      # complex presets: use_real_data=False
+_GENERIC_SCORER_CACHE: ScorerCache = {}     # simple rate/threshold presets
 
 
 def reset_caches() -> None:
@@ -132,7 +133,12 @@ def reset_caches() -> None:
     _GENERIC_SCORER_CACHE.clear()
 
 
-def _build_preset_policy(preset_name: str, preset_data: dict[str, Any]) -> tuple[Any, bool]:
+def _build_preset_policy(
+    preset_name: str,
+    preset_data: dict[str, Any],
+    *,
+    start_year: int = DEFAULT_SCORER_START_YEAR,
+) -> tuple[Any, bool]:
     """Build a preset's policy object on the app's own routing path.
 
     Complex presets go through ``create_policy_from_preset`` — the single
@@ -144,7 +150,7 @@ def _build_preset_policy(preset_name: str, preset_data: dict[str, Any]) -> tuple
     Returns ``(policy, use_real_data)`` — the generic path scores against
     live IRS SOI data, the calibrated constructors do not.
     """
-    policy = create_policy_from_preset(preset_data)
+    policy = create_policy_from_preset(preset_data, start_year=start_year)
     if policy is not None:
         return policy, False
 
@@ -156,7 +162,7 @@ def _build_preset_policy(preset_name: str, preset_data: dict[str, Any]) -> tuple
         rate_change=raw_rate_change / 100.0 if abs(raw_rate_change) > 1 else raw_rate_change,
         affected_income_threshold=float(preset_data.get("threshold", 0.0)),
         taxable_income_elasticity=0.25,
-        start_year=DEFAULT_SCORER_START_YEAR,
+        start_year=start_year,
         duration_years=WINDOW_YEARS,
         # The preset's own source decides the base; absent a declaration it
         # takes the one shared default rather than this call site's opinion.

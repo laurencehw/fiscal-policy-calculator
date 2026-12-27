@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from functools import cache, cached_property
 from pathlib import Path
 
+from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 
 DATA_DIR = Path(__file__).resolve().parent / "data_files" / "irs_funding"
@@ -68,11 +69,6 @@ LOST_AFTER_TABLE = 0.20
 AUDIT_SHARE_OF_2022_LAW = 0.90
 
 CBO_FEB_2024 = "cbo_feb_2024"
-CBO_FEB_2026 = "cbo_feb_2026"
-OUTLAY_FILES = {
-    CBO_FEB_2024: "irs_outlays_2024_report.csv",
-    CBO_FEB_2026: "irs_outlays_feb_2026.csv",
-}
 DISCRETIONARY = "discretionary"
 MANDATORY = "mandatory"
 
@@ -110,9 +106,14 @@ def _rows(filename: str) -> list[dict[str, str]]:
 
 @cache
 def irs_outlays(edition: str) -> dict[tuple[str, str], dict[int, float]]:
-    """``{(account, kind): {fiscal year: $ billions}}`` in one CBO baseline."""
+    """``{(account, kind): {fiscal year: $ billions}}`` in one CBO baseline.
+
+    ``scripts/fetch_irs_outlays.py`` writes a file for each edition. February
+    2024's comes from CBO's report on the method.
+    """
+    name = "2024_report" if edition == CBO_FEB_2024 else edition.removeprefix("cbo_")
     outlays: dict[tuple[str, str], dict[int, float]] = {}
-    for row in _rows(OUTLAY_FILES[edition]):
+    for row in _rows(f"irs_outlays_{name}.csv"):
         path = outlays.setdefault((row["account"], row["kind"]), {})
         path[int(row["fiscal_year"])] = float(row["millions"]) / 1000.0
     return outlays
@@ -294,7 +295,7 @@ class IRSEnforcementPolicy(TaxPolicy):
     policy_type: PolicyType = PolicyType.INCOME_TAX
     money: Money = field(default_factory=dict)
     already_in_law: Money | None = None
-    edition: str = CBO_FEB_2026
+    edition: str = field(default_factory=current_edition)
     reading: Reading = field(default_factory=Reading)
     #: Money for the IRS does not change a tax rate.
     taxable_income_elasticity: float = 0.0
@@ -351,6 +352,10 @@ class IRSEnforcementPolicy(TaxPolicy):
             raise ValueError(f"CBO's projection of IRS money stops in {last_year(self.edition)}")
         return self._revenue.get(year, 0.0)
 
+    def own_edition(self) -> str | None:
+        """The projection of the IRS's budget that the money is added to."""
+        return self.edition
+
     def scores_by_year(self) -> bool:
         return True
 
@@ -396,7 +401,7 @@ def split_like_2022_law(total: Yearly) -> dict[str, dict[int, float]]:
 
 
 def create_ira_enforcement(
-    *, edition: str = CBO_FEB_2026, start_year: int = 2026
+    *, edition: str | None = None, start_year: int = 2026
 ) -> IRSEnforcementPolicy:
     """The 2022 law's money, in the years CBO expected it to be spent."""
     return IRSEnforcementPolicy(
@@ -407,7 +412,7 @@ def create_ira_enforcement(
         ),
         money=split_like_2022_law(cbo_estimate("law_2022")["money"]),
         already_in_law={},
-        edition=edition,
+        edition=edition or current_edition(),
         start_year=start_year,
     )
 
@@ -467,6 +472,6 @@ def create_high_income_enforcement(*, start_year: int = 2026) -> IRSEnforcementP
     return IRSEnforcementPolicy(
         name="Add $5B a Year for IRS Audits",
         description="Give the IRS $5 billion more a year for enforcement from 2027",
-        money={ENFORCEMENT: dict.fromkeys(range(2027, last_year(CBO_FEB_2026) + 1), 5.0)},
+        money={ENFORCEMENT: dict.fromkeys(range(2027, last_year(current_edition()) + 1), 5.0)},
         start_year=start_year,
     )

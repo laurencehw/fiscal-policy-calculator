@@ -132,6 +132,7 @@
       "own_row_model_billions": 402.719,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The cost is what CBO projects the estate and gift taxes will collect in each year, so a close match with Tax Foundation's estimate compares two projections and says little about the calculator.",
@@ -198,7 +199,7 @@
         "year": 2029,
         "revenue_effect": -35.609,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 3.8924066817258653,
+        "dynamic_feedback": 3.892406681725866,
         "final_effect": 35.609,
         "debt_service": 4.26708,
         "dynamic_effect": 35.983673318274136
@@ -234,7 +235,7 @@
         "year": 2033,
         "revenue_effect": -41.391000000000005,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 1.0977669464175717,
+        "dynamic_feedback": 1.0977669464175714,
         "final_effect": 41.391000000000005,
         "debt_service": 10.43612,
         "dynamic_effect": 50.729353053582436
@@ -283,6 +284,7 @@
       "own_row_model_billions": 402.719,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The cost is what CBO projects the estate and gift taxes will collect in each year, so a close match with Tax Foundation's estimate compares two projections and says little about the calculator.",
@@ -342,7 +344,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 35.609,
-        "revenue_feedback": 3.8924066817258653,
+        "revenue_feedback": 3.892406681725866,
         "debt_service": 4.26708,
         "dynamic_deficit": 35.983673318274136
       },
@@ -382,7 +384,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 41.391000000000005,
-        "revenue_feedback": 1.0977669464175717,
+        "revenue_feedback": 1.0977669464175714,
         "debt_service": 10.43612,
         "dynamic_deficit": 50.729353053582436
       },
@@ -412,7 +414,7 @@
       "behavioral_offset": 0.0,
       "outlays": null,
       "conventional_deficit": 352.044,
-      "revenue_feedback": 21.57130440095164,
+      "revenue_feedback": 21.571304400951643,
       "debt_service": 66.9372,
       "dynamic_deficit": 397.40989559904835
     },

@@ -15,7 +15,6 @@ import pytest
 
 from fiscal_model import cbo_baseline_data as cbo_data
 from fiscal_model.baseline import (
-    APP_DEFAULT_START_YEAR,
     BaselineProjection,
     BaselineVintage,
     CBOBaseline,
@@ -23,6 +22,11 @@ from fiscal_model.baseline import (
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.formatting import format_money
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+#: First year of the ten they are for.
+FIRST_YEAR = 2026
 
 SOI_TAX_YEAR = 2023
 
@@ -178,8 +182,8 @@ def test_a_later_window_projects_further():
     early = _scorer(start_year=2025).score_policy(
         _policy(start_year=2025), dynamic=False
     )
-    late = _scorer(start_year=APP_DEFAULT_START_YEAR).score_policy(
-        _policy(start_year=APP_DEFAULT_START_YEAR), dynamic=False
+    late = _scorer(start_year=FIRST_YEAR).score_policy(
+        _policy(start_year=FIRST_YEAR), dynamic=False
     )
     assert abs(late.total_10_year_cost) > abs(early.total_10_year_cost)
 
@@ -299,8 +303,8 @@ def test_the_split_path_grows_year_by_year_too():
 def test_the_caption_reconstructs_the_figure_the_app_used_to_print():
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
-    scorer = _scorer(start_year=APP_DEFAULT_START_YEAR)
-    policy = _policy(start_year=APP_DEFAULT_START_YEAR)
+    scorer = _scorer(start_year=FIRST_YEAR)
+    policy = _policy(start_year=FIRST_YEAR)
     result = scorer.score_policy(policy, dynamic=False)
     caption = income_base_projection_caption(policy, result)
 
@@ -339,8 +343,8 @@ def test_the_caption_quotes_the_conventional_score_on_a_dynamic_run():
     """
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
-    scorer = _scorer(start_year=APP_DEFAULT_START_YEAR)
-    policy = _policy(start_year=APP_DEFAULT_START_YEAR)
+    scorer = _scorer(start_year=FIRST_YEAR)
+    policy = _policy(start_year=FIRST_YEAR)
     dynamic = scorer.score_policy(policy, dynamic=True)
 
     conventional = np.asarray(dynamic.static_deficit_effect, dtype=float) + np.asarray(
@@ -372,13 +376,13 @@ def test_the_caption_says_the_same_thing_static_and_dynamic():
     """The projection is a property of the base, not of the engine mode."""
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
-    scorer = _scorer(start_year=APP_DEFAULT_START_YEAR)
+    scorer = _scorer(start_year=FIRST_YEAR)
     static_caption = income_base_projection_caption(
-        (p := _policy(start_year=APP_DEFAULT_START_YEAR)),
+        (p := _policy(start_year=FIRST_YEAR)),
         scorer.score_policy(p, dynamic=False),
     )
     dynamic_caption = income_base_projection_caption(
-        (q := _policy(start_year=APP_DEFAULT_START_YEAR)),
+        (q := _policy(start_year=FIRST_YEAR)),
         scorer.score_policy(q, dynamic=True),
     )
     assert static_caption == dynamic_caption != ""
@@ -411,7 +415,7 @@ def test_the_two_captions_are_a_2x2_and_it_closes():
     )
 
     label = "3-Point Surtax on Income Above $2M"
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=FIRST_YEAR)
     scorer = _scorer_for(policy, use_real)
     result = scorer.score_policy(policy, dynamic=False)
 
@@ -494,8 +498,8 @@ def test_the_static_caption_is_unchanged_by_the_conventional_path():
     """On a static run the two arrays are the same, so nothing moved."""
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
-    scorer = _scorer(start_year=APP_DEFAULT_START_YEAR)
-    policy = _policy(start_year=APP_DEFAULT_START_YEAR)
+    scorer = _scorer(start_year=FIRST_YEAR)
+    policy = _policy(start_year=FIRST_YEAR)
     result = scorer.score_policy(policy, dynamic=False)
     conventional = np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
         result.behavioral_offset, dtype=float

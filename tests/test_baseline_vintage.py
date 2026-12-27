@@ -141,9 +141,8 @@ def test_transcribed_assumptions_replaced_the_hand_entered_ones():
     from fiscal_model.baseline import _HAND_ENTERED_ASSUMPTIONS
 
     worst = {}
-    for vintage in BaselineVintage:
+    for vintage, hand in _HAND_ENTERED_ASSUMPTIONS.items():
         live = vintage_assumptions(vintage)
-        hand = _HAND_ENTERED_ASSUMPTIONS[vintage]
         worst[vintage] = max(
             float(np.max(np.abs(np.asarray(live[key]) - np.asarray(hand[key]))))
             for key in hand

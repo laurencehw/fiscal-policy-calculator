@@ -101,6 +101,7 @@ export type SnapshotValidationRow = {
   budget_window: string | null;
   /** The window the calculator was run on for this row (since 23 Dec 2026). Older snapshots lack it. */
   scored_window?: string | null;
+  scored_baseline?: string | null;
   published_billions: Num;
   published_range_low_billions: Num;
   published_range_high_billions: Num;

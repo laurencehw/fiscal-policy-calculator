@@ -132,6 +132,7 @@
       "own_row_model_billions": 219.53268678516207,
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.",
@@ -160,7 +161,7 @@
     "static_revenue_effect": -217.04664190332898,
     "behavioral_offset": 0.0,
     "final_static_effect": -217.04664190332898,
-    "gdp_effect": 0.260313033182008,
+    "gdp_effect": 0.26031303318200805,
     "employment_effect": 16.660034123648515,
     "revenue_feedback": 18.22191232274056,
     "debt_service": 45.04661641276409,
@@ -171,7 +172,7 @@
         "year": 2026,
         "revenue_effect": -18.1,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 3.1589002374999997,
+        "dynamic_feedback": 3.1589002375,
         "final_effect": 18.1,
         "debt_service": 0.7240000000000001,
         "dynamic_effect": 15.665099762500002
@@ -243,7 +244,7 @@
         "year": 2034,
         "revenue_effect": -24.60838599460849,
         "behavioral_offset": -0.0,
-        "dynamic_feedback": 0.45459280657612816,
+        "dynamic_feedback": 0.4545928065761281,
         "final_effect": 24.60838599460849,
         "debt_service": 7.660352103316407,
         "dynamic_effect": 31.81414529134877
@@ -283,6 +284,7 @@
       "own_row_model_billions": 219.53268678516207,
       "own_row_window": "FY2022-2031",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.",
@@ -312,7 +314,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 18.1,
-        "revenue_feedback": 3.1589002374999997,
+        "revenue_feedback": 3.1589002375,
         "debt_service": 0.7240000000000001,
         "dynamic_deficit": 15.665099762500002
       },
@@ -392,7 +394,7 @@
         "behavioral_offset": -0.0,
         "outlays": null,
         "conventional_deficit": 24.60838599460849,
-        "revenue_feedback": 0.45459280657612816,
+        "revenue_feedback": 0.4545928065761281,
         "debt_service": 7.660352103316407,
         "dynamic_deficit": 31.81414529134877
       },

@@ -42,6 +42,7 @@ from pathlib import Path
 
 from .cbo_revenue_detail import series
 from .cbo_tax_parameters import parameter
+from .edition import current_edition
 from .estate import (
     CURRENT_ESTATE_TAX_RATE,
     ESTATE_BASE_GROWTH_RATE,
@@ -61,9 +62,6 @@ COUNTS_YEAR = 2026
 
 RECEIPTS_SERIES = "rev_estate_gift"
 
-#: Vintage whose chained CPI projects the exemption past the last published one.
-_PRICE_VINTAGE = "cbo_feb_2026"
-
 #: Exemptions by year of death, from the IRS's own table:
 #: https://www.irs.gov/businesses/small-businesses-self-employed/estate-tax
 PUBLISHED_EXEMPTIONS: dict[int, float] = {
@@ -80,10 +78,12 @@ PUBLISHED_EXEMPTIONS: dict[int, float] = {
 class StartingLaw:
     """The law a proposal changes, and CBO's receipts under it."""
 
-    #: Vintages to read receipts from. A later one fills years the first lacks.
-    receipts_vintages: tuple[str, ...]
-    #: Last year whose exemption is published. Later ones follow the chained CPI.
+    #: Last year whose exemption is published. Later ones follow the chained CPI
+    #: of the edition in use.
     last_published_exemption: int
+    #: Editions to read receipts from. A later one fills years the first lacks.
+    #: Without any, receipts come from the edition in use.
+    receipts_vintages: tuple[str, ...] = ()
     #: What the exemption is multiplied by after that year.
     then_scaled_by: float = 1.0
 
@@ -98,7 +98,7 @@ class StartingLaw:
 
     def receipts(self, fiscal_year: int) -> float:
         """CBO's estate and gift receipts in one fiscal year, $ billions."""
-        for vintage in self.receipts_vintages:
+        for vintage in self.receipts_vintages or (current_edition(),):
             projected = series(vintage, RECEIPTS_SERIES)
             if fiscal_year in projected:
                 return projected[fiscal_year]
@@ -106,10 +106,7 @@ class StartingLaw:
 
 
 STARTING_LAWS: dict[str, StartingLaw] = {
-    ESTATE_LAW_CURRENT: StartingLaw(
-        receipts_vintages=("cbo_feb_2026",),
-        last_published_exemption=2027,
-    ),
+    ESTATE_LAW_CURRENT: StartingLaw(last_published_exemption=2027),
     # The doubled exemption was due to halve after 2025. The January 2025
     # projection starts in FY2024; the June 2024 one has the FY2023 actual.
     ESTATE_LAW_BEFORE_2025_ACT: StartingLaw(
@@ -121,7 +118,7 @@ STARTING_LAWS: dict[str, StartingLaw] = {
 
 
 def _chained_cpi(year: int) -> float:
-    value = parameter(_PRICE_VINTAGE, "tp_c_cpi_u", year)
+    value = parameter(current_edition(), "tp_c_cpi_u", year)
     if value is None:
         raise ValueError(f"CBO's price path does not cover {year}")
     return float(value)

@@ -14,10 +14,10 @@ import pytest
 
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
+from fiscal_model.edition import current_edition
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.temporary_deductions import (
     LAST_CURRENT_LAW_TAX_YEAR,
-    WAGE_SERIES_VINTAGE,
     TemporaryDeductionPolicy,
     band_values,
     car_loan_interest_by_age,
@@ -26,6 +26,9 @@ from fiscal_model.temporary_deductions import (
     load_claims,
     marginal_value,
 )
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 ROOT = Path(__file__).resolve().parents[1]
 DEDUCTIONS = ("tips", "overtime", "senior", "car_loan")
@@ -78,7 +81,7 @@ def test_first_fiscal_year_leaves_the_tail_to_the_next(deduction):
 
 def test_claims_track_cbos_own_projection_of_the_four_deductions():
     """The check nothing is fitted to: CBO prints the four as one line."""
-    cbo = series(WAGE_SERIES_VINTAGE, "rev_iit_additional_deductions")
+    cbo = series(current_edition(), "rev_iit_additional_deductions")
     for year in range(2025, 2029):
         model = sum(
             load_claims()[d].total_billions * claims_growth(d, year) for d in DEDUCTIONS

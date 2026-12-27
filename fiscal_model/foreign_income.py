@@ -57,6 +57,7 @@ from .corporate import (
     ESTIMATED_PAYMENT_SAME_FY_SHARE,
     PROFIT_SHIFTING_SEMI_ELASTICITY,
 )
+from .edition import current_edition
 from .international import INTERNATIONAL_BASELINE, load_foreign_profit_by_etr
 from .policies import PolicyType, TaxPolicy
 
@@ -74,7 +75,6 @@ DEDUCTION_TODAY: dict[str, float] = {FOREIGN_PROFITS: 0.40, EXPORT_INCOME: 0.333
 #: Share of the foreign tax on foreign profits that can be credited, IRC 960(d).
 CREDIT_SHARE_TODAY = 0.90
 
-RECEIPTS_VINTAGE = "cbo_feb_2026"
 RECEIPTS_SERIES = "rev_corporate_income"
 
 
@@ -96,7 +96,7 @@ def deduction_cost(income: str, fiscal_year: int) -> float:
     if fiscal_year in published:
         return published[fiscal_year]
     last = max(published)
-    receipts = series(RECEIPTS_VINTAGE, RECEIPTS_SERIES)
+    receipts = series(current_edition(), RECEIPTS_SERIES)
     if fiscal_year < last or fiscal_year not in receipts:
         raise ValueError(f"No cost of today's deductions for fiscal year {fiscal_year}")
     return published[last] * receipts[fiscal_year] / receipts[last]

@@ -219,7 +219,10 @@ class TestWhichScoresAreListed:
         assert nearby["policy_id"] == "biden_high_income_tax"
         assert nearby["published_ten_year_billions"] == -245.9
         # The two top rates are read from CBO's schedule, not typed.
-        assert "39.6% in 2026, where today's has 37.0%" in nearby["why_not_comparable"]
+        assert (
+            f"39.6% in {APP_DEFAULT_START_YEAR}, where today's has 37.0%"
+            in nearby["why_not_comparable"]
+        )
         assert rate_level_scores_nearby(ORDINARY_RATES, 0.026, 0) == []
         assert rate_level_scores_nearby(ORDINARY_RATES, -0.026, 400_000) == []
         assert rate_level_scores_nearby(CORPORATE_RATE, 0.026, 400_000) == []

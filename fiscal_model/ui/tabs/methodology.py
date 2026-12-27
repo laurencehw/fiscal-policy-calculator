@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from fiscal_model.edition import live_first_year
 from fiscal_model.ui.helpers import TEXTBOOK_LINKS, escape_markdown_dollars
 from fiscal_model.validation import current_evidence
 
@@ -318,7 +319,10 @@ def render_methodology_tab(st_module: Any) -> None:
         )
 
     # ── Example 2: extending the 2017 tax law ─────────────────────────────
-    with st_module.expander("Example 2 — Extending the 2017 tax law (2026–2035)"):
+    first = live_first_year()
+    with st_module.expander(
+        f"Example 2 — Extending the 2017 tax law ({first}–{first + 9})"
+    ):
         st_module.markdown(
             "The Tax Cuts and Jobs Act of 2017 cut individual taxes through 2025. The "
             "July 2025 law has since made those cuts permanent, so this example measures "

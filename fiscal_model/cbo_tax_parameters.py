@@ -58,15 +58,6 @@ FILING_STATUS_SUFFIX: dict[str, str] = {
     "single": "single",
 }
 
-#: The baseline vintage a policy is scored on, when it names none.
-#:
-#: :class:`fiscal_model.baseline.CBOBaseline` defaults to February 2026, so a
-#: policy built by Tailor, Ask, Build or the API is scored on that vintage's own
-#: law. Stated here rather than imported to keep this module free of a cycle:
-#: ``baseline.py`` has no reason to know about tax parameters, and a mismatch
-#: would be caught by :func:`schedule_vintages` returning a key nothing serves.
-DEFAULT_BASELINE_VINTAGE = "cbo_feb_2026"
-
 #: Chained CPI, the index the statute raises dollar amounts by. The value for a
 #: year is the one that sets that year's amounts, so it needs no lag.
 CHAINED_CPI = "tp_c_cpi_u"

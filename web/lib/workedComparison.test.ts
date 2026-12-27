@@ -40,18 +40,20 @@ function salt() {
 }
 
 /** A made-up check, for the wording the SALT page does not use today. */
-function made(args: { page: number; model: number; published: number; window: string; run: string }) {
+function made(args: { page: number; model: number; published: number; window: string; run: string; projection?: string }) {
   const cred = {
     own_row_tier: "reconstruction",
     own_row_official_billions: args.published,
     own_row_model_billions: args.model,
     own_row_window: args.window,
     own_row_scored_window: args.run,
+    own_row_scored_baseline: args.projection,
   } as never;
   const d: Disagreement = explainDisagreement({
     pageValue: args.page,
     pageWindow: "FY2026-2035",
     pageBaseline: "CBO February 2026 baseline",
+    pageProjection: "February 2026",
     cred,
     producer: "Penn Wharton (Table 3)",
     miss: null,
@@ -229,4 +231,15 @@ test("no copied package brief states the wrong direction", () => {
     }
   }
   assert.ok(checked > 2000, `${checked}`);
+});
+
+test("a check on an older projection says so, and counts it among the terms", () => {
+  const years = made({ page: -900, model: -700, published: -650, window: "FY2025-2034", run: "FY2025-2034", projection: "February 2024" });
+  assert.match(years.reveal, /^\S.*Asked Penn Wharton's own question \(FY2025-2034, on CBO's February 2024 projection\), the same calculator gives -\$700\.0B/);
+  assert.match(years.reporterSentence, /the choice of years and CBO projection, not a modeling error\.$/);
+  const alone = made({ page: -900, model: -700, published: -650, window: "FY2026-2035", run: "FY2026-2035", projection: "February 2024" });
+  assert.match(alone.reporterSentence, /the choice of CBO projection, not a modeling error\.$/);
+  // The same projection as the page's is not a term that differs.
+  const same = made({ page: -900, model: -700, published: -650, window: "FY2025-2034", run: "FY2025-2034", projection: "February 2026" });
+  assert.doesNotMatch(same.reveal + same.reporterSentence, /projection/);
 });

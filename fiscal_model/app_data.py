@@ -16,6 +16,7 @@ about the labels or their order changes.
 """
 
 from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE
+from fiscal_model.edition import live_first_year
 
 # =============================================================================
 # CBO SCORE MAPPING - Maps preset policy names to official CBO/JCT scores
@@ -1018,7 +1019,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Lower the estate tax exemption to \\$3.5M a person, from \\$15M in 2026, and raise the tax rate from 40% to 45%, starting with deaths in 2026. The closest published score is JCT's estimate that a broader 2021 bill, called \"For the 99.5 Percent Act,\" would raise \\$430B over FY2021-2031. That bill had rates up to 65%, and it was measured against a law in which the exemption was due to halve in 2026."
+            f"Lower the estate tax exemption to \\$3.5M a person, from \\$15M in 2026, and raise the tax rate from 40% to 45%, starting with deaths in {live_first_year()}. The closest published score is JCT's estimate that a broader 2021 bill, called \"For the 99.5 Percent Act,\" would raise \\$430B over FY2021-2031. That bill had rates up to 65%, and it was measured against a law in which the exemption was due to halve in 2026."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1030,7 +1031,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "End the federal estate and gift taxes, starting with deaths and gifts in 2026. Published estimate: \\$407B over 2027-2036 (Tax Foundation, Options 3.0, Option 83)."
+            f"End the federal estate and gift taxes, starting with deaths and gifts in {live_first_year()}. Published estimate: \\$407B over 2027-2036 (Tax Foundation, Options 3.0, Option 83)."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1144,7 +1145,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "End the individual alternative minimum tax from 2026. The July 2025 law kept the tax and made its higher exemptions permanent, so CBO projects that it will bring in only \\$7B to \\$8B a year. Published estimate: \\$271B over 2027-2036 (Tax Foundation, Options 3.0, Option 38)."
+            f"End the individual alternative minimum tax from {live_first_year()}. The July 2025 law kept the tax and made its higher exemptions permanent, so CBO projects that it will bring in only \\$7B to \\$8B a year. Published estimate: \\$271B over 2027-2036 (Tax Foundation, Options 3.0, Option 38)."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1223,7 +1224,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in 2026. With an exemption of \\$1 million a person, the calculator's figure would be about \\$133B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47)."
+            f"Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in {live_first_year()}. With an exemption of \\$1 million a person, the calculator's figure would be about \\$133B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47)."
         ),
         "is_tcja": False,
         "is_corporate": False,

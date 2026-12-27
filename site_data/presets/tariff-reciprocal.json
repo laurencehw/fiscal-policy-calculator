@@ -132,6 +132,7 @@
       "own_row_model_billions": -1654.6828073254642,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
@@ -283,6 +284,7 @@
       "own_row_model_billions": -1654.6828073254642,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",

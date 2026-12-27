@@ -132,6 +132,7 @@
       "own_row_model_billions": -222.57940926635104,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation says the deduction costs each year. Treasury's figure for 2026 to 2030 is 28% higher.",
@@ -283,6 +284,7 @@
       "own_row_model_billions": -222.57940926635104,
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation says the deduction costs each year. Treasury's figure for 2026 to 2030 is 28% higher.",

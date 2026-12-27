@@ -17,8 +17,10 @@ from fiscal_model.app_data import PRESET_POLICIES, PRESETS_BY_ID
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.policies_core import DEFAULT_THRESHOLD_INDEXATION
+from fiscal_model.policy_status import get_policy_status
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation import public_limitations
 from fiscal_model.validation.credibility import get_credibility_for_result
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
@@ -153,6 +155,54 @@ def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence)
     # The Tax Policy Center's figure for the credit, which its sentence names.
     text = sentence.format(total=total, above=100 * (total / 692.8 - 1))
     assert text in " ".join(PUBLIC_LIMITATIONS[preset_id])
+
+
+@pytest.mark.parametrize(
+    ("first_year", "after_2034", "tax_foundation"),
+    [
+        (2026, ("2035", "the year"), "one year later than this page."),
+        (2027, ("2035 and 2036", "the years"), "the same years as this page, 2027 to 2036."),
+        (2028, ("2035 to 2037", "the years"), "one year earlier than this page."),
+    ],
+)
+def test_a_sentence_about_this_pages_years_follows_them(
+    monkeypatch, first_year, after_2034, tax_foundation
+):
+    monkeypatch.setattr(public_limitations, "live_first_year", lambda: first_year)
+    assert public_limitations._after_2034() == after_2034
+    assert public_limitations._tax_foundation_years().endswith(tax_foundation)
+    later = first_year - 2026
+    assert public_limitations._negotiated_drugs() == (180 + 20 * later, 390 + 50 * later)
+
+
+def test_the_comparisons_figure_names_its_projection_once_the_page_has_left_it(monkeypatch):
+    monkeypatch.setattr(public_limitations, "LIVE_EDITION", public_limitations.COMPARISON_EDITION)
+    assert public_limitations._on_those_years() == "On those years"
+    monkeypatch.setattr(public_limitations, "LIVE_EDITION", "a_later_one")
+    assert (
+        public_limitations._on_those_years()
+        == "On those years and CBO's February 2026 projection"
+    )
+
+
+@pytest.mark.parametrize(
+    ("preset_id", "sentence"),
+    [
+        ("amt-repeal-individual", "individual alternative minimum tax from {year}."),
+        ("estate-exemption-3-5m", "starting with deaths in {year}."),
+        ("estate-repeal", "starting with deaths and gifts in {year}."),
+        ("step-up-basis-eliminate", "This page starts the tax in {year}."),
+        ("aca-ptc-extend-enhanced", "bringing them back for good, from {year}."),
+    ],
+)
+def test_a_page_names_the_year_its_proposal_starts(preset_id, sentence):
+    from api import _build_preset_policy
+
+    label = resolve_preset(preset_id)
+    policy, _use_real_data = _build_preset_policy(label)
+    status = get_policy_status(label)
+    texts = f"{PRESET_POLICIES[label]['description']} {status.note if status else ''}"
+    assert sentence.format(year=policy.start_year) in texts
 
 
 def test_the_clean_energy_page_names_its_set_amount():

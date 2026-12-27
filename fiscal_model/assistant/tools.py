@@ -335,7 +335,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "description": (
             "Return the 10-year CBO baseline projection currently loaded in "
             "this app: years, revenues, outlays, deficits, debt, and the "
-            "vintage label (e.g. 'cbo_feb_2026'). Use this for questions "
+            "vintage label. Use this for questions "
             "about baseline deficit/debt path."
         ),
         "input_schema": {

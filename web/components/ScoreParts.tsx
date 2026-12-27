@@ -21,6 +21,7 @@ export function Checked({
   point,
   window,
   measured,
+  baseline,
   published,
   id,
 }: {
@@ -29,6 +30,8 @@ export function Checked({
   window: string;
   /** The older law or tariffs the score is measured against, when it is not the CBO baseline. */
   measured?: string | null;
+  /** The CBO projection the score is made on, "February 2026". */
+  baseline?: string | null;
   published?: EstimateIdentity | null;
   id?: string;
 }) {
@@ -41,7 +44,7 @@ export function Checked({
       <span className="tag">Checked against</span>
       {published ? <EstimateTag identity={published} /> : null}
       <p>
-        {checkedSentence(cred, point, window, measured)}
+        {checkedSentence(cred, point, window, measured, baseline)}
         {extra ? ` ${extra}` : ""}
       </p>
       {closest.length ? (

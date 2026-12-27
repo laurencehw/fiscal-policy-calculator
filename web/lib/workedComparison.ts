@@ -130,16 +130,21 @@ export function workedComparison(args: {
   const pageTerms = `${args.pageWindow}, ${args.pageBaseline}`;
   const question = `The calculator puts ${args.name} at ${money(first.value)} (${pageTerms}). ${capitalized(who)} puts it at ${money(last.value)}, ${pct(d.visiblePct)} apart. Before you open the answer, which do you think explains most of that ${abs(gapDollars)}: ${SOURCES.modeling.label.toLowerCase()}, ${SOURCES.values.label.toLowerCase()}, ${SOURCES.data.label.toLowerCase()}, or more than one of them?`;
   // The check can run on other years than the published figure covers, and the brief says so.
-  const asked = same === false ? `Asked ${theirs} question for ${run} rather than ${covered}` : `Asked ${theirs} own question (${args.matchedTerms})`;
+  const basis = d.projection ? `, on CBO's ${d.projection} projection` : "";
+  const asked =
+    same === false
+      ? `Asked ${theirs} question for ${run} rather than ${covered}${basis}`
+      : `Asked ${theirs} own question (${args.matchedTerms}${basis})`;
   const remains = same === false ? "with the years still different" : "on matched terms";
   const once = same === false ? "once the calculator takes on the published estimate's terms, all but its years" : "once both estimates answer the same question";
   const askedToo = same === false ? `asked that question for ${run}` : "asked that question";
-  // What that question changes: the law after the years in the published terms, the years, or both.
-  const changed =
-    [
-      ...(args.matchedTerms.includes(",") ? ["starting law"] : []),
-      ...(sameYears(run || args.matchedTerms, args.pageWindow) ? [] : ["years"]),
-    ].join(" and ") || "terms";
+  // What that question changes: the law after the years in the published terms, the years, the projection.
+  const changes = [
+    ...(args.matchedTerms.includes(",") ? ["starting law"] : []),
+    ...(sameYears(run || args.matchedTerms, args.pageWindow) ? [] : ["years"]),
+    ...(d.projection ? ["CBO projection"] : []),
+  ];
+  const changed = changes.length ? listOf(changes) : "terms";
   const lead = `The Fiscal Policy Calculator estimates that ${spec.subject} would ${first.value >= 0 ? "add" : "cut"} ${abs(first.value)} ${first.value >= 0 ? "to" : "from"} deficits over ${args.pageWindow} under current law.`;
   let reveal = `${named(answer)}. ${biggest.why}`;
   let reporterSentence = `${lead} ${capitalized(who)} estimates ${money(last.value)}, ${pct(d.visiblePct)} apart. ${spec.remainder}`;
@@ -186,7 +191,7 @@ export function workedExport(w: Worked, d: Disagreement, opts: { link: string; s
     "",
     "Figures (billions of dollars over ten years; a positive figure adds to the deficit)",
     `- Calculator, ${w.pageTerms}: ${money(w.pageValue)}`,
-    ...(w.matched !== null ? [`- Calculator on ${possessive(spokenSource(w.producer))} terms${d.years.same === false ? " except its years" : ""} (${w.matchedTerms}): ${money(w.matched)}`] : []),
+    ...(w.matched !== null ? [`- Calculator on ${possessive(spokenSource(w.producer))} terms${d.years.same === false ? " except its years" : ""} (${w.matchedTerms}${d.projection ? `, on CBO's ${d.projection} projection` : ""}): ${money(w.matched)}`] : []),
     `- ${w.producer}, ${w.publishedTerms}: ${money(w.published)}`,
     `- Apart as shown: ${pct(w.visiblePct)}; apart on ${d.years.same === false ? "those terms" : "matched terms"}: ${pct(w.matchedPct)}`,
     "",

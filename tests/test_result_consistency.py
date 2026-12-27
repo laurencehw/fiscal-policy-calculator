@@ -27,6 +27,7 @@ import pytest
 
 from components.results import ScoredResult
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
+from fiscal_model.edition import on_edition
 from fiscal_model.models.macro_adapter import (
     FRBUSAdapterLite,
     MacroScenario,
@@ -44,6 +45,9 @@ from fiscal_model.ui.tabs.results_summary import (
     build_text_summary,
     render_metrics_block,
 )
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 TCJA_PRESET = next(name for name in PRESET_POLICIES if "TCJA Full Extension" in name)
 TCJA_OFFICIAL = CBO_SCORE_MAP[TCJA_PRESET]["official_score"]
@@ -185,7 +189,7 @@ def _build(result_data, *, dynamic: bool, spec_hash: str = "hash-1"):
 
 
 def _tcja_run(dynamic: bool):
-    policy = create_policy_from_preset(PRESET_POLICIES[TCJA_PRESET])
+    policy = create_policy_from_preset(PRESET_POLICIES[TCJA_PRESET], start_year=2026)
     data = _score(
         policy,
         dynamic=dynamic,
@@ -219,7 +223,8 @@ CASES = {
 
 @pytest.fixture(scope="module")
 def runs():
-    return {name: builder(dynamic) for name, (builder, dynamic) in CASES.items()}
+    with on_edition("cbo_feb_2026"):
+        return {name: builder(dynamic) for name, (builder, dynamic) in CASES.items()}
 
 
 # ---------------------------------------------------------------------------

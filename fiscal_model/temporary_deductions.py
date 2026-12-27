@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 
 DATA_DIR = Path(__file__).parent / "data_files" / "deductions"
@@ -37,7 +38,6 @@ DATA_DIR = Path(__file__).parent / "data_files" / "deductions"
 CLAIMS_TAX_YEAR = 2025
 #: The deductions are already law through this tax year (P.L. 119-21).
 LAST_CURRENT_LAW_TAX_YEAR = 2028
-WAGE_SERIES_VINTAGE = "cbo_feb_2026"
 
 #: Commercial-bank rate on 60-month new-car loans, August 2026 (Federal Reserve
 #: G.19, FRED RIFLPBCIANM60NM).
@@ -153,7 +153,7 @@ def claims_growth(deduction: str, tax_year: int) -> float:
         return _index(_population_65_plus(), tax_year)
     from .cbo_income_detail import series
 
-    return _index(series(WAGE_SERIES_VINTAGE, "rev_iit_wages"), tax_year)
+    return _index(series(current_edition(), "rev_iit_wages"), tax_year)
 
 
 @dataclass

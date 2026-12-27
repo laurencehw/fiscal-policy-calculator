@@ -132,6 +132,7 @@
       "own_row_model_billions": 799.6075800884419,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, weighted to match IRS counts of 2023 tax returns. The survey file has wages but no self-employment income, so it gets some families' credits wrong.",
@@ -216,7 +217,7 @@
         "year": 2031,
         "revenue_effect": -79.96075800884418,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 4.954380964648112,
+        "dynamic_feedback": 4.954380964648113,
         "final_effect": 79.96075800884418,
         "debt_service": 19.190581922122607,
         "dynamic_effect": 94.19695896631868
@@ -283,6 +284,7 @@
       "own_row_model_billions": 799.6075800884419,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, weighted to match IRS counts of 2023 tax returns. The survey file has wages but no self-employment income, so it gets some families' credits wrong.",
@@ -362,7 +364,7 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 79.96075800884418,
-        "revenue_feedback": 4.954380964648112,
+        "revenue_feedback": 4.954380964648113,
         "debt_service": 19.190581922122607,
         "dynamic_deficit": 94.19695896631868
       },

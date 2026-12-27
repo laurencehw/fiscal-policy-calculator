@@ -51,10 +51,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from fiscal_model.cbo_tax_parameters import (  # noqa: E402
-    DEFAULT_BASELINE_VINTAGE,
     FILING_STATUS_SUFFIX,
     parameter,
 )
+from fiscal_model.edition import current_edition  # noqa: E402
 from fiscal_model.salt_itemizers import (  # noqa: E402
     FIT_PATH,
     FIT_YEAR,
@@ -305,7 +305,7 @@ def table(classes: list[IncomeClass], fits: list[Fit]) -> list[dict[str, str | f
         for status in STATUSES:
             figures = income_class.table_1_2[status]
             basic = parameter(
-                DEFAULT_BASELINE_VINTAGE,
+                current_edition(),
                 f"tp_std_deduction_{FILING_STATUS_SUFFIX[status]}",
                 FIT_YEAR,
             )

@@ -21,6 +21,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 
+from ..edition import edition_label
 from .benchmark_sources import BenchmarkSource, source_for
 from .core import ValidationResult, validate_all
 from .provenance import (
@@ -169,6 +170,8 @@ class ScorecardEntry:
     #: ``benchmark_sources`` and are not always the same ones; ``None`` when the
     #: run failed.
     scored_window: str | None = None
+    #: The CBO projection that run starts from, such as ``"February 2026"``.
+    scored_baseline: str | None = None
     #: Where the *target* came from: ``line_item`` / ``line_item_differs`` /
     #: ``secondhand`` / ``model_estimate`` / ``unclassified``. See
     #: :mod:`.provenance`.
@@ -319,6 +322,7 @@ class ScorecardEntry:
             scored_window=(
                 f"FY{r.scored_years[0]}-{r.scored_years[1]}" if r.scored_years else None
             ),
+            scored_baseline=edition_label(r.scored_edition) if r.scored_edition else None,
             provenance=provenance,
             target_is_published=published,
             calibrated_to_target=(

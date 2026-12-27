@@ -14,18 +14,22 @@ import pytest
 from fiscal_model import cbo_tax_parameters as ctp
 from fiscal_model import supply_channel
 from fiscal_model.corporate import CorporateTaxPolicy
+from fiscal_model.edition import on_edition
 from fiscal_model.scoring import FiscalPolicyScorer
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+#: First year of the ten they are for.
+FIRST_YEAR = 2026
 
 
 @pytest.fixture(scope="module")
 def baseline():
-    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-
-    return FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
+    with on_edition("cbo_feb_2026"):
+        return FiscalPolicyScorer(start_year=FIRST_YEAR).baseline
 
 
 def _corp(rate_change: float, **kwargs) -> CorporateTaxPolicy:
-    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
     from fiscal_model.policies import PolicyType
 
     return CorporateTaxPolicy(
@@ -33,7 +37,7 @@ def _corp(rate_change: float, **kwargs) -> CorporateTaxPolicy:
         description="c",
         policy_type=PolicyType.CORPORATE_TAX,
         rate_change=rate_change,
-        start_year=APP_DEFAULT_START_YEAR,
+        start_year=FIRST_YEAR,
         **kwargs,
     )
 
@@ -125,7 +129,7 @@ def test_the_presets_land_on_their_preregistration(stem, figures):
     from fiscal_model.dynamic_view import run_dynamic_view
 
     label = next(name for name in PRESET_POLICIES if stem in name)
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=FIRST_YEAR)
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     view, _ = run_dynamic_view(policy, result)
     conventional, feedback, total = figures
@@ -179,7 +183,7 @@ def test_the_caption_computes_the_old_feedback_from_the_run():
     from fiscal_model.dynamic_view import run_dynamic_view
 
     label = next(name for name in PRESET_POLICIES if "Raise the Corporate Rate to 28%" in name)
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=FIRST_YEAR)
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     _, macro = run_dynamic_view(policy, result)
     caption = supply_channel.supply_feedback_caption(macro)

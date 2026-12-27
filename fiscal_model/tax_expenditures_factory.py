@@ -12,7 +12,7 @@ reach an outside figure. They default to
 and runs the same rules, which is how ``validation/loo.py`` measures them.
 """
 
-from .cbo_tax_parameters import DEFAULT_BASELINE_VINTAGE
+from .edition import current_edition
 from .policies import PolicyType
 from .salt_itemizers import RestOfLaw
 from .tax_expenditures_core import (
@@ -88,7 +88,7 @@ def create_repeal_salt_cap(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
-    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_incomes: str | None = None,
     salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
@@ -110,7 +110,7 @@ def create_repeal_salt_cap(
         action="expand",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
-        salt_incomes=salt_incomes,
+        salt_incomes=salt_incomes or current_edition(),
         salt_rest_of_law=salt_rest_of_law,
         start_year=start_year,
         duration_years=duration_years,
@@ -123,7 +123,7 @@ def create_keep_raised_salt_cap(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
-    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_incomes: str | None = None,
     salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
@@ -146,7 +146,7 @@ def create_keep_raised_salt_cap(
         action="expand",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
-        salt_incomes=salt_incomes,
+        salt_incomes=salt_incomes or current_edition(),
         salt_rest_of_law=salt_rest_of_law,
         salt_reform_path=SaltCapBaseline.RAISED_CAP_PERMANENT,
         start_year=start_year,
@@ -160,7 +160,7 @@ def create_enacted_salt_cap(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.LAPSED_CAP,
-    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_incomes: str | None = None,
     salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
@@ -184,7 +184,7 @@ def create_enacted_salt_cap(
         action="expand",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
-        salt_incomes=salt_incomes,
+        salt_incomes=salt_incomes or current_edition(),
         salt_rest_of_law=salt_rest_of_law,
         salt_reform_path=SaltCapBaseline.CURRENT_LAW,
         start_year=start_year,
@@ -198,7 +198,7 @@ def create_eliminate_salt_deduction(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
-    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_incomes: str | None = None,
     salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
@@ -218,7 +218,7 @@ def create_eliminate_salt_deduction(
         action="eliminate",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
-        salt_incomes=salt_incomes,
+        salt_incomes=salt_incomes or current_edition(),
         salt_rest_of_law=salt_rest_of_law,
         start_year=start_year,
         duration_years=duration_years,

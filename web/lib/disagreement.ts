@@ -10,7 +10,7 @@
 // Different economics, Different data) are kept as the finer label. Baseline
 // law (a choice of question) and baseline vintage (data) are separate codes
 // since 12 Dec 2026, at the owner's request.
-import { comparisonYears, termsOfRun, yearsSentence, type ComparisonYears } from "./comparisonYears";
+import { comparisonYears, otherProjection, termsOfRun, yearsSentence, type ComparisonYears } from "./comparisonYears";
 import { capitalized, money, possessive, spokenSource } from "./format";
 import type { Credibility, MissExplanationRow } from "./types";
 
@@ -64,6 +64,8 @@ export type Disagreement = {
   matchedPct: number | null;
   /** The years the published figure covers and the years of that run, which are not always the same. */
   years: ComparisonYears;
+  /** The CBO projection the matched run starts from when it is not the page's own, else "". */
+  projection: string;
   /** The share apart a reader would compute from the page figure and the published one. */
   visiblePct: number | null;
   /** "Comparison" when both cover the same policy, "Related estimate" when the scope still differs. */
@@ -100,6 +102,8 @@ export function explainDisagreement(args: {
   pageBaseline: string;
   /** What the page's score is a change from when that is not current law (lawStatus.scoredAgainst). */
   scoredAgainst?: string | null;
+  /** The CBO projection behind the page's score, "February 2026"; left out with `scoredAgainst`. */
+  pageProjection?: string | null;
   cred: Credibility | null | undefined;
   producer: string;
   miss: MissExplanationRow | null | undefined;
@@ -111,6 +115,7 @@ export function explainDisagreement(args: {
   if (typeof published !== "number" || typeof matched !== "number") return null;
   const years = comparisonYears(cred);
   const terms = termsOfRun(cred);
+  const projection = args.scoredAgainst ? "" : otherProjection(cred, args.pageProjection);
   const steps: Step[] = [
     {
       label: `This page: ${args.pageWindow}, ${args.pageBaseline}`,
@@ -133,7 +138,9 @@ export function explainDisagreement(args: {
       value: matched,
       change,
       sources: ["values"],
-      why: `Same model, set to the published estimate's terms: ${set} Choosing those terms is a judgment, not an error.`,
+      why: `Same model, set to the published estimate's terms: ${set} ${
+        projection ? `That run starts from CBO's ${projection} projection, and this page from the ${args.pageProjection} one. ` : ""
+      }Choosing those terms is a judgment, not an error.`,
     });
   }
   // From the row above, so the changes add up to the published figure.
@@ -163,6 +170,7 @@ export function explainDisagreement(args: {
     steps,
     matchedPct,
     years,
+    projection,
     visiblePct: pctApart(args.pageValue, published),
     kind: scope ? "Related estimate" : "Comparison",
   };

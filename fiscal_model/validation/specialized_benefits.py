@@ -3,14 +3,16 @@ Benefit-side validation runners for AMT and premium tax credits.
 """
 
 from ..amt import AMT_MODES, AMT_SCORECARD_MODE
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
-from .core import ValidationResult, build_validation_result, run_years
+from .core import ValidationResult, build_validation_result
 from .scenarios import (
     AMT_VALIDATION_SCENARIOS_COMPARE,
     PTC_VALIDATION_SCENARIOS_COMPARE,
 )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_amt_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -58,7 +60,7 @@ def validate_amt_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "amt_type": str(policy.amt_type.value) if hasattr(policy, "amt_type") else "unknown",
             "mode": resolved_mode,
@@ -136,6 +138,7 @@ def validate_all_amt(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_ptc_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -162,7 +165,7 @@ def validate_ptc_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "scenario": (
                 str(policy.scenario.value) if hasattr(policy, "scenario") else "unknown"
