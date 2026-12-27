@@ -18,7 +18,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from fiscal_model.microsim.population import load_default_population  # noqa: E402
+from fiscal_model.microsim.population import (  # noqa: E402
+    load_default_population,
+    without_dependents,
+)
 from fiscal_model.validation.benchmark_runners import (  # noqa: E402
     default_model_runner,
     shares_by_count,
@@ -43,7 +46,7 @@ def _line(label: str, comparison: BenchmarkComparison) -> str:
 
 def _other_readings(benchmark: DistributionalBenchmark) -> list[str]:
     units = [row.units for row in benchmark.rows]
-    in_file = float(load_default_population()["weight"].sum())
+    in_file = float(without_dependents(load_default_population())["weight"].sum())
     by_share = [count * in_file / sum(units) for count in units]
     readings = [("Groups sized by share of units", by_share)]
     if benchmark.policy_id == "jct_salt_cap_2019":

@@ -42,6 +42,7 @@ def test_analyze_policy_microsim_handles_empty_groups_and_weighted_changes(monke
         {
             "agi": [2_000_000.0, 4_000_000.0],
             "weight": [1.0, 2.0],
+            "married": [0, 0],
         }
     )
     groups = [

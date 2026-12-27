@@ -62,10 +62,11 @@ class TestGroupTotals:
         [IncomeGroupType.QUINTILE, IncomeGroupType.DECILE, IncomeGroupType.JCT_DOLLAR],
     )
     def test_group_totals_sum_to_the_weighted_population(self, group_type):
-        """Invariant: the groups partition AGI >= 0, so their totals add up."""
+        """Invariant: everybody is in one group, so the groups' totals add up."""
         rng = np.random.default_rng(7)
         n = 2_000
         agi = rng.lognormal(mean=11.0, sigma=1.2, size=n)
+        agi[:20] *= -1  # People who lost more than they earned are in the lowest group.
         frame = pd.DataFrame(
             {
                 "agi": agi,
@@ -94,8 +95,7 @@ class TestGroupTotals:
         frame["taxable_income"] = frame["agi"]
         frame["final_tax"] = frame["agi"] * 0.1
         groups = create_groups_from_microdata(frame, IncomeGroupType.QUINTILE)
-        in_scope = frame["agi"] >= 0
-        expected_agi = (frame.loc[in_scope, "agi"] * frame.loc[in_scope, "weight"]).sum() / 1e9
+        expected_agi = (frame["agi"] * frame["weight"]).sum() / 1e9
         assert sum(g.total_agi for g in groups) == pytest.approx(expected_agi, rel=1e-12)
         # The defect put the top quintile's average AGI near $130; a weighted
         # average sits inside the group's own range.
@@ -137,7 +137,7 @@ def two_row_analysis(monkeypatch):
         rate_change=0.01,
         affected_income_threshold=0,
     )
-    frame = _two_row_frame()[["agi", "weight"]].assign(state_fips=6)
+    frame = _two_row_frame()[["agi", "weight"]].assign(state_fips=6, married=0)
     return DistributionalEngine().analyze_policy_microsim(
         policy, microdata=frame, group_type=IncomeGroupType.QUINTILE, year=2026
     )

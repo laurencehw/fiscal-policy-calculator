@@ -24,6 +24,7 @@ from .distribution_grouping import (
     equal_count_thresholds_from_microdata,
     generate_synthetic_brackets,
     get_group_thresholds,
+    in_income_group,
 )
 from .distribution_households import (
     HOUSEHOLD,
@@ -299,9 +300,7 @@ class DistributionalEngine:
         total = float((change * weight).sum()) / 1e9
         results = []
         for group in groups:
-            inside = income >= group.floor
-            if group.ceiling:
-                inside &= income < group.ceiling
+            inside = in_income_group(income, group.floor, group.ceiling)
             count = float(weight[inside].sum())
             dollars = float((change * weight)[inside].sum())
             more = float(weight[inside & (change > 0.01)].sum()) / count * 100 if count else 0.0
@@ -430,12 +429,10 @@ class DistributionalEngine:
         results = []
         total_tax_change = 0.0
         total_affected = 0
+        income = merged["agi"].to_numpy(dtype=float)
 
         for group in groups:
-            in_group = (merged["agi"] >= group.floor) & (
-                (merged["agi"] < group.ceiling) if group.ceiling else (merged["agi"] >= group.floor)
-            )
-            group_data = merged[in_group]
+            group_data = merged[in_income_group(income, group.floor, group.ceiling)]
 
             if len(group_data) == 0:
                 result = DistributionalResult(

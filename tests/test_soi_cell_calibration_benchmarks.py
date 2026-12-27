@@ -1,16 +1,9 @@
-"""
-What cell calibration moves downstream, recorded as measurements.
+"""What the match to the IRS's returns does to the credits that are worked out from families.
 
-Cell calibration is the default population since R6c
-(``planning/lanes/R6c_salt_mechanism_and_calibration_default.md``); before that
-it was opt-in (``planning/lanes/R6_microdata_cell_calibration.md``). This file
-records, raw CPS file against the calibrated default, what the swap does to the
-three derived credits rows. It does **not** assert that calibration improves
-anything. It used to record the seven distributional benchmarks too; they were
-withdrawn in December 2026 (``planning/lanes/REVIEW_distribution_sources.md``).
-
-If a number here moves, an upstream module changed; update the record with the
-new measurement and say why, never retune the calibration to restore a figure.
+The survey's own returns are swapped in for the matched ones, and both answers are recorded.
+The test does not say that the match makes anything better. If a number here moves, a module
+upstream changed: record the new one and say why, and never change the match to get an old one
+back. The figures are those of ``planning/lanes/REVIEW_household_file.md``.
 """
 
 from __future__ import annotations
@@ -21,7 +14,6 @@ import pytest
 import fiscal_model.credits_microdata as credits_microdata
 from fiscal_model.credits_factory import (
     create_biden_ctc_2021,
-    create_biden_eitc_childless,
     create_ctc_permanent_extension,
 )
 from fiscal_model.data.cps_asec import load_tax_microdata
@@ -42,19 +34,14 @@ class TestCreditsRows:
     @pytest.mark.parametrize(
         ("factory", "raw_10yr", "calibrated_10yr"),
         [
-            (create_biden_ctc_2021, -1528.5, -1440.5),
-            (create_ctc_permanent_extension, -714.2, -799.6),
-            (create_biden_eitc_childless, -110.4, -176.8),
+            (create_biden_ctc_2021, -1469.2, -1501.8),
+            (create_ctc_permanent_extension, -767.6, -739.8),
         ],
     )
     def test_derived_credits_score_on_the_two_populations(
         self, monkeypatch, raw, factory, raw_10yr, calibrated_10yr
     ):
-        """Recorded movement of the derived (not fitted) credits rows, $B over ten years.
-
-        The default population is the calibrated one (R6c); the raw CPS file is
-        swapped in to record what it gave.
-        """
+        """What each credit costs over ten years, in $B."""
         original = credits_microdata._base_population
         keep = [c for c in original().columns if c in raw.columns]
 

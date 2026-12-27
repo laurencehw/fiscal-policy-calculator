@@ -30,6 +30,7 @@ from fiscal_model.credits import (
 from fiscal_model.credits_core import (
     CREDIT_APP_MODE,
     CREDIT_HELD_OUT_MODE,
+    CREDIT_MODE_CURRENT_LAW,
     CREDIT_MODE_DERIVED,
     CREDIT_MODE_REPORTED,
     CREDIT_SCORECARD_MODE,
@@ -109,7 +110,7 @@ class TestQualifyingChildren:
             "dependents_6_to_16": 1,
             "dependents_age_17": 0,
             "dependents_age_18": 0,
-            "dependents_19_to_23_student": 0,
+            "dependents_19_and_over": 0,
         }
         row.update(bands)
         return pd.DataFrame([row])
@@ -117,7 +118,7 @@ class TestQualifyingChildren:
     def test_eitc_counts_18_year_olds_and_students(self):
         """IRC sec. 32(c)(3): under 19, or under 24 and a full-time student."""
         calc = MicroTaxCalculator()
-        pop = self._unit(dependents_age_18=1, dependents_19_to_23_student=1)
+        pop = self._unit(dependents_age_18=1, dependents_19_and_over=1)
         assert calc.eitc_qualifying_children(pop)[0] == 3
 
     def test_ctc_stops_at_17_under_current_law(self):
@@ -327,10 +328,13 @@ class TestModes:
     def test_two_of_the_three_comparisons_are_worked_out_and_not_typed_in(self):
         """Lane REVIEW-older-figures removed the other two annuals."""
         assert create_biden_ctc_2021().annual_revenue_change_billions == -160.0
-        for factory in (create_ctc_permanent_extension, create_biden_eitc_childless):
+        for factory, mode in (
+            (create_ctc_permanent_extension, CREDIT_MODE_DERIVED),
+            (create_biden_eitc_childless, CREDIT_MODE_CURRENT_LAW),
+        ):
             policy = factory()
             assert policy.annual_revenue_change_billions is None
-            assert policy.mode == CREDIT_MODE_DERIVED
+            assert policy.mode == mode
 
     def test_no_response_is_taken_off_a_credit_worked_out_family_by_family(self):
         """The flat 12% and 5% have no source, so only ``reported`` still uses them."""
@@ -346,11 +350,7 @@ class TestModes:
         assert unsourced.estimate_behavioral_offset(-50.0) == pytest.approx(-2.5)
 
     def test_derived_annuals_are_window_averages_and_not_regrown(self):
-        for factory in (
-            create_biden_ctc_2021,
-            create_ctc_permanent_extension,
-            create_biden_eitc_childless,
-        ):
+        for factory in (create_biden_ctc_2021, create_ctc_permanent_extension):
             policy = factory()
             policy.mode = CREDIT_MODE_DERIVED
             assert policy.uses_window_average_annual() is True
@@ -360,19 +360,15 @@ class TestDerivedScores:
     """Levels the mechanism produces, so a silent break is visible.
 
     Bands are wide enough to survive a CPS revision but narrow enough to catch
-    a structural regression; the point estimates are in
-    ``planning/lanes/L3_credits.md`` §4. Re-centred in R6c, when the credits
-    population became the SOI-calibrated default (window averages -144.05,
-    -79.96 and -17.68; pre-registered in
-    ``planning/lanes/R6c_salt_mechanism_and_calibration_default.md`` §3.2).
+    a structural regression. On the household file of
+    ``planning/lanes/REVIEW_household_file.md`` the averages are -150.2 and -74.0.
     """
 
     @pytest.mark.parametrize(
         ("factory", "low", "high"),
         [
             (create_biden_ctc_2021, -170.0, -125.0),
-            (create_ctc_permanent_extension, -90.0, -70.0),
-            (create_biden_eitc_childless, -21.0, -14.0),
+            (create_ctc_permanent_extension, -85.0, -65.0),
         ],
     )
     def test_derived_window_average_is_in_band(self, factory, low, high):
@@ -393,6 +389,7 @@ class TestDerivedScores:
 
     def test_the_eitc_counterfactual_does_not_switch(self):
         policy = create_biden_eitc_childless()
+        policy.mode = CREDIT_MODE_DERIVED
         baseline_for_year, _ = policy.credit_schedules()
         for year in (2025, 2026, 2034):
             assert baseline_for_year(year).params == current_law_eitc_schedule().params
@@ -410,7 +407,7 @@ class TestDerivedScores:
     def test_take_up_level_is_not_applied(self):
         """Only the change. The docstring says why; this stops it drifting."""
         policy = create_biden_eitc_childless()
-        assert policy.participation_rate == pytest.approx(0.75)
+        assert policy.participation_rate == pytest.approx(0.85)
         assert policy.effective_take_up_rate() == pytest.approx(1.0)
 
     def test_recovery_rebate_is_expressible_per_person(self):

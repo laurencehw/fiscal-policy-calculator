@@ -90,10 +90,14 @@ def test_biden_eitc_childless_maps_to_the_childless_schedule_only():
     childless keys move the childless schedule and nothing else.
     """
     from fiscal_model.credits import create_biden_eitc_childless
+    from fiscal_model.distribution_laws import policy_to_microsim_law
 
-    reforms = policy_to_microsim_reforms(create_biden_eitc_childless())
+    # The credit is measured against its own year's law, so the mapping names both laws.
+    law = policy_to_microsim_law(create_biden_eitc_childless(), 2024)
+    reforms = law.reform
     assert "eitc_expansion" not in reforms
-    assert reforms["eitc_childless_max_credit"] == pytest.approx(1500.0)
+    assert reforms["eitc_childless_max_credit"] == pytest.approx(1749.0)
+    assert law.baseline["eitc_childless_max_credit"] == pytest.approx(632.0)
     assert reforms["eitc_childless_phasein_rate"] == pytest.approx(0.153)
     assert reforms["eitc_childless_phaseout_rate"] == pytest.approx(0.153)
     # The age expansion the description always claimed and the code never made.

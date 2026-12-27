@@ -30,25 +30,25 @@ import pandas as pd
 DEFAULT_CALIBRATION_YEAR = 2023
 
 
-def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) -> pd.DataFrame:
-    """``units`` with the weights of those who file set to the IRS's returns and income.
+def survey_weight_that_files(
+    units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
+) -> np.ndarray:
+    """How much of each unit's survey weight files a return.
 
     Whoever has to file or has wages counts as a filer. Where the IRS has more returns of a
     class and status than that, the same part of the other units with income there files too,
-    up to all of them. The weights are then tilted to meet the IRS's count and income. What
-    this leaves of a unit's survey weight stays in ``weight`` as people who file nothing,
-    unless the law asks for their return.
+    up to all of them.
 
     The IRS also has 2.2 million returns without income, most of them with a business loss.
     The survey has almost none, so they are left out.
     """
-    from .filing_threshold import likely_files, must_file
-    from .soi_calibration import calibrate_cells_to_soi, filing_status_cells, returns_by_cell
+    from .filing_threshold import likely_files
+    from .soi_calibration import filing_status_cells, returns_by_cell
 
     income = units["agi"].to_numpy(dtype=float)
     survey = units["weight"].to_numpy(dtype=float)
     earns = income >= 1
-    files, due = likely_files(units) & earns, must_file(units)
+    files = likely_files(units) & earns
     filing = np.where(files, survey, 0.0)
     floors, published = returns_by_cell(year)
     income_class = np.searchsorted(floors, income, side="right") - 1
@@ -60,11 +60,26 @@ def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) 
             missing, there = wanted - filing[here].sum(), survey[others].sum()
             if missing > 0 and there > 0:
                 filing[others] = survey[others] * min(1.0, missing / there)
+    return filing
 
+
+def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) -> pd.DataFrame:
+    """``units`` with the weights of those who file set to the IRS's returns and income.
+
+    The weights of :func:`survey_weight_that_files` are tilted to meet the IRS's count and
+    income in each class and status. What this leaves of a unit's survey weight stays in
+    ``weight`` as people who file nothing, unless the law asks for their return.
+    """
+    from .filing_threshold import must_file
+    from .soi_calibration import calibrate_cells_to_soi
+
+    survey = units["weight"].to_numpy(dtype=float)
+    filing = survey_weight_that_files(units, year)
     filers = filing > 0
     matched, _ = calibrate_cells_to_soi(units[filers].assign(weight=filing[filers]), year=year)
     filing[filers] = matched["weight"].to_numpy(dtype=float)
-    everybody = np.where(due & earns, filing, np.maximum(filing, survey))
+    due = must_file(units) & (units["agi"].to_numpy(dtype=float) >= 1)
+    everybody = np.where(due, filing, np.maximum(filing, survey))
     return units.assign(weight=everybody, filing_weight=filing)
 
 
@@ -119,5 +134,6 @@ __all__ = [
     "load_default_population",
     "load_filed_returns",
     "match_to_returns",
+    "survey_weight_that_files",
     "without_dependents",
 ]

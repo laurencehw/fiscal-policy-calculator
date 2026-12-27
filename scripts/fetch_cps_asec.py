@@ -3,9 +3,9 @@
 Fetch the raw CPS ASEC extract the microdata builder reads, by script.
 
 Owner Decision 4 (``planning/MODELING_IMPROVEMENT.md`` §6, accepted
-2026-09-01): the raw CPS ASEC person and household files are **fetched at
-build time and never vendored**. Only the derived tax-unit file
-(``fiscal_model/microsim/tax_microdata_2024.csv``, 8.6 MB) is under version
+2026-09-01): the raw CPS ASEC files are **fetched at build time and never
+vendored**. Only the derived tax-unit file
+(``fiscal_model/microsim/tax_microdata_2024.csv``, 7.5 MB) is under version
 control; the source archive is 148 MB and lives in a cache outside the
 repository.
 
@@ -19,8 +19,9 @@ What this script does
    re-published file cannot change the derived microdata without anyone
    noticing. ``--allow-checksum-mismatch`` records the observed digest and
    continues, for the case where Census reissues the year.
-3. Extracts ``pppub24.csv`` and ``hhpub24.csv`` next to the archive and prints
-   the directory ``fiscal_model.microsim.data_builder`` should be pointed at.
+3. Extracts the files of persons, households and families
+   (:data:`ASEC_2024_MEMBERS`) next to the archive and prints the directory
+   ``fiscal_model.microsim.data_builder`` should be pointed at.
 
 Usage
 -----

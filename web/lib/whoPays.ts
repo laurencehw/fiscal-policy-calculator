@@ -95,7 +95,7 @@ export function methodText(g: DistGrouping, notes: readonly string[] = []): stri
   const microsim = g.engine === "microsim";
   const parts = [
     microsim
-      ? `The split comes from a separate calculation on a file of ${incomeYear(g)} tax returns, built from Census survey data and adjusted to match IRS totals.`
+      ? `The split comes from a separate calculation on a file of families with their ${incomeYear(g)} incomes, built from Census survey data and adjusted to match IRS totals. It includes families who file no tax return.`
       : `This table is approximate. It splits the total across IRS income classes for ${incomeYear(g)} instead of calculating each return, so read it for the pattern.`,
   ];
   if (g.scaled_to_score && typeof g.own_total_billions === "number") {
