@@ -39,7 +39,7 @@ who is a student, so students who live on their own count as workers.
 from __future__ import annotations
 
 from functools import cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -67,8 +67,8 @@ SURVEY_INCOME_YEAR = 2023
 CHILD_BANDS = ["dependents_under_6", "dependents_6_to_16", "dependents_age_17"]
 
 
-#: A credit as ``MicroTaxCalculator`` settings.
-Settings = dict[str, float]
+#: A credit as ``MicroTaxCalculator`` settings. All are numbers but a monthly credit.
+Settings = dict[str, Any]
 
 
 def child_credit_today(year: int) -> Settings:

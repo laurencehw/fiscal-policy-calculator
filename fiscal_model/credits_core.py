@@ -44,6 +44,8 @@ from .policies import PolicyType, TaxPolicy
 if TYPE_CHECKING:  # pragma: no cover - typing only
     import pandas as pd
 
+    from .credits_current_law import Settings
+
 #: Score from the fitted window-average annual.
 CREDIT_MODE_REPORTED = "reported"
 
@@ -563,6 +565,12 @@ class TaxCreditPolicy(TaxPolicy):
         from .credits_current_law import changes_by_family
 
         return changes_by_family(self, year)
+
+    def laws_in(self, year: int) -> "tuple[Settings, Settings]":
+        """Today's credit and the proposal's in ``year``. ``current_law`` mode only."""
+        from .credits_current_law import schedules
+
+        return schedules(self, year)
 
     def current_law_path(self) -> list[tuple[int, float]]:
         """Revenue against today's credit in each year of the window, $B."""

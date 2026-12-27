@@ -40,6 +40,7 @@ from .cbo_tax_parameters import CPI_U, price_factor
 from .credits_core import CREDIT_MODE_CURRENT_LAW, CreditType, TaxCreditPolicy
 from .credits_current_law import (
     CHILD_BANDS,
+    Settings,
     calculator_for,
     child_credit_today,
     credits_today,
@@ -48,12 +49,13 @@ from .credits_current_law import (
     with_projected_children,
 )
 from .edition import current_edition
+from .microsim.engine import MonthlyChildCredit
 from .policies import PolicyType
 
 
 @dataclass(frozen=True)
-class MonthlyChildCredit:
-    """A bill's terms, in dollars. The amounts by the month are for one child."""
+class MonthlyCreditTerms:
+    """What a bill says, in dollars. The amounts by the month are for one child."""
 
     #: For a child aged 6 to 17. It rises with the CPI-U after ``amount_from``, and the
     #: increase is rounded.
@@ -78,15 +80,20 @@ class MonthlyChildCredit:
     #: The credit for every other dependent, by the year.
     other_dependent: float
 
-    def monthly_amount(self, year: int) -> float:
-        """The amount for a child aged 6 to 17 in ``year``."""
-        return _raised(self.amount, self.amount_from, year, self.amount_step)
-
-    def first_thresholds(self, year: int) -> tuple[float, float]:
-        """Where the first phase-out starts in ``year``, for a couple and a parent."""
-        return (
-            _raised(self.first_married, self.first_from, year, self.first_step),
-            _raised(self.first_unmarried, self.first_from, year, self.first_step),
+    def in_year(self, year: int) -> MonthlyChildCredit:
+        """The credit with ``year``'s amounts, and CBO's births for every child under 6."""
+        projected = cbo_population.children(year)
+        return MonthlyChildCredit(
+            amount=_raised(self.amount, self.amount_from, year, self.amount_step),
+            under_6=self.under_6,
+            birth=self.birth,
+            births=projected.under_1 / projected.under_6,
+            kept=self.kept,
+            first_married=_raised(self.first_married, self.first_from, year, self.first_step),
+            first_unmarried=_raised(self.first_unmarried, self.first_from, year, self.first_step),
+            second_married=self.second_married,
+            second_unmarried=self.second_unmarried,
+            rate=self.phase_out_rate,
         )
 
 
@@ -98,7 +105,7 @@ def _raised(amount: float, since: int, year: int, step: float) -> float:
 
 #: H.R. 2763, sec. 2, new sections 24A and 24B. Its base years for prices are 2024 and
 #: 2022, whose prices set the amounts of tax years 2025 and 2023.
-AMERICAN_FAMILY_ACT = MonthlyChildCredit(
+AMERICAN_FAMILY_ACT = MonthlyCreditTerms(
     amount=300.0,
     amount_from=2025,
     amount_step=10.0,
@@ -116,37 +123,8 @@ AMERICAN_FAMILY_ACT = MonthlyChildCredit(
 )
 
 
-def credit_in_a_year(families: pd.DataFrame, terms: MonthlyChildCredit, year: int) -> np.ndarray:
-    """The monthly credit each family gets in ``year``, in dollars for the whole year."""
-    under_6 = families["dependents_under_6"].to_numpy(dtype=float)
-    children = families[CHILD_BANDS].to_numpy(dtype=float).sum(axis=1)
-    married = families["married"].to_numpy() == 1
-    income = families["agi"].to_numpy(dtype=float)
-    first = np.where(married, *terms.first_thresholds(year))
-    second = np.where(married, terms.second_married, terms.second_unmarried)
-    a_month = terms.phase_out_rate / 12.0
-
-    def paid(allowance: np.ndarray) -> np.ndarray:
-        first_reduction = np.minimum(
-            np.minimum(
-                a_month * np.maximum(0.0, income - first), allowance - terms.kept * children
-            ),
-            a_month * (second - first),
-        )
-        second_reduction = a_month * np.maximum(0.0, income - second)
-        return np.asarray(np.maximum(0.0, allowance - first_reduction - second_reduction))
-
-    amount = terms.monthly_amount(year)
-    allowance = amount * (children - under_6 + terms.under_6 * under_6)
-    month = paid(allowance)
-    month_with_a_birth = paid(allowance + amount * (terms.birth - terms.under_6))
-    projected = cbo_population.children(year)
-    births = under_6 * projected.under_1 / projected.under_6
-    return np.asarray(12.0 * month + births * (month_with_a_birth - month))
-
-
 @cache
-def _changes(terms: MonthlyChildCredit, year: int, edition: str) -> pd.DataFrame:
+def _changes(terms: MonthlyCreditTerms, year: int, edition: str) -> pd.DataFrame:
     """``edition`` is the one in use, so that the cache keeps editions apart."""
     families = with_projected_children(families_in(year), year)
     with_dependents = families[families["dependent_count"] > 0]
@@ -162,7 +140,8 @@ def _changes(terms: MonthlyChildCredit, year: int, edition: str) -> pd.DataFrame
     for_others = (
         terms.other_dependent * (before["dependent_count"] - children) - phased_out
     ).clip(lower=0)
-    proposed = credit_in_a_year(before, terms, year) + np.minimum(for_others, tax_owed(before))
+    monthly = terms.in_year(year).paid_in_the_year(before)
+    proposed = monthly + np.minimum(for_others, tax_owed(before))
     return families[["agi", "weight"]].assign(
         tax_change=(today - proposed).reindex(families.index, fill_value=0.0)
     )
@@ -174,7 +153,7 @@ class MonthlyChildCreditPolicy(TaxCreditPolicy):
 
     credit_type: CreditType = CreditType.CHILD_TAX_CREDIT
     mode: str = CREDIT_MODE_CURRENT_LAW
-    terms: MonthlyChildCredit = AMERICAN_FAMILY_ACT
+    terms: MonthlyCreditTerms = AMERICAN_FAMILY_ACT
     taxable_income_elasticity: float = 0.0
     labor_supply_elasticity: float = 0.0
 
@@ -184,6 +163,13 @@ class MonthlyChildCreditPolicy(TaxCreditPolicy):
 
     def changes_by_family(self, year: int) -> pd.DataFrame:
         return _changes(self.terms, year, current_edition())
+
+    def laws_in(self, year: int) -> tuple[Settings, Settings]:
+        proposal: Settings = {
+            "ctc_fully_refundable": True,
+            "monthly_child_credit": self.terms.in_year(year),
+        }
+        return child_credit_today(year), proposal
 
 
 def create_american_family_act_credit() -> MonthlyChildCreditPolicy:
@@ -204,8 +190,7 @@ def create_american_family_act_credit() -> MonthlyChildCreditPolicy:
 
 __all__ = [
     "AMERICAN_FAMILY_ACT",
-    "MonthlyChildCredit",
     "MonthlyChildCreditPolicy",
+    "MonthlyCreditTerms",
     "create_american_family_act_credit",
-    "credit_in_a_year",
 ]
