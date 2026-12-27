@@ -12,6 +12,8 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+from fiscal_model.preset_handler import scored_on_cbo_projection
+
 from ..charts import apply_base_layout, theme_figure
 from ..helpers import build_scorable_policy_map
 
@@ -96,7 +98,9 @@ def render_policy_package_tab(
                 if not policy:
                     continue
 
-                scorer = fiscal_policy_scorer_cls(start_year=policy.start_year, use_real_data=False)
+                scorer = fiscal_policy_scorer_cls(
+                    start_year=policy.start_year, use_real_data=scored_on_cbo_projection(policy)
+                )
                 result = scorer.score_policy(policy, dynamic=False)
                 static = result.static_revenue_effect.sum()
                 behavioral = result.behavioral_offset.sum()

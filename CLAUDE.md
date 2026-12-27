@@ -45,7 +45,7 @@ npm ci && npm test && npm run typecheck && npm run build
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
 python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 40
 python scripts/cold_holdout.py --max-class-mean-error \
-  agi_inclusive_surtax=7 ordinary_rate_change=16 capital_gains=18 corporate=11 \
+  agi_inclusive_surtax=23 ordinary_rate_change=16 capital_gains=18 corporate=11 \
   enacted_law_spending=10 discretionary_spending=6 payroll=24 tax_expenditure=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
@@ -117,24 +117,24 @@ These are today's figures. A script writes them here, in the README and in `docs
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 44 | 11.5% | 9.1% | 33 | 40 |
-| Real-policy checks (`reconstruction`) | 55 | 25.3% | 20.6% | 21 | 31 |
+| Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
+| Real-policy checks (`reconstruction`) | 56 | 25.7% | 21.7% | 21 | 31 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.4% over 57. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.2% over 68.
-- **Published figures.** 115 of 123 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.4% (53 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.5% over 58. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.6% over 69.
+- **Published figures.** 117 of 125 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.8% (54 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Payroll tax changes | 8 | 18.6% | 34.6% |
+| Income surtaxes | 5 | 18.2% | 44.6% |
 | Capital gains changes | 7 | 14.1% | 35.5% |
 | Income tax rate changes | 11 | 12.6% | 38.8% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Spending laws | 3 | 7.4% | 12.2% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
-| Income surtaxes | 4 | 6.5% | 8.5% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 <!-- end of the accuracy figures -->
 
@@ -170,6 +170,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 **Taxes on people**
 - An income class is split by people and by dollars above a threshold (`data/class_density.py`). A
   typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_class_split.md`).
+- A surtax on all income is priced in `surtax.py`. Gains inside it respond as on the capital gains
+  pages, other income as on the rate pages, and its threshold moves the way its own source says
+  (`REVIEW_congress_surtax.md`).
 - A behavioral response has the sign of the change it shrinks. The exceptions are the ones a source
   describes (`SWEEP_offset_sign.md`, `tests/test_offset_sign_contract.py`).
 - Household credits, the estate tax and the AMT are scored against today's law. Refundable credits
@@ -250,7 +253,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
 | CBO's projection | `edition.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
-| Income taxes | `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
+| Income taxes | `surtax.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |

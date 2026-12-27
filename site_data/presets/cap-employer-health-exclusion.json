@@ -141,7 +141,7 @@
         "It also leaves out the workers who would lose job-based coverage and get subsidized insurance instead, which works the other way.",
         "The limits start in 2030, so this page's ten years, fiscal 2026 to 2035, hold six years of them. CBO's figure counts seven."
       ],
-      "caption": "No error range: the 2 option checks on changes to deductions and exclusions use an older method than this score. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 2 option checks on changes to deductions and exclusions use an older method than this score. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "tax_expenditure",
@@ -295,7 +295,7 @@
         "It also leaves out the workers who would lose job-based coverage and get subsidized insurance instead, which works the other way.",
         "The limits start in 2030, so this page's ten years, fiscal 2026 to 2035, hold six years of them. CBO's figure counts seven."
       ],
-      "caption": "No error range: the 2 option checks on changes to deductions and exclusions use an older method than this score. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 2 option checks on changes to deductions and exclusions use an older method than this score. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "tax_expenditure",

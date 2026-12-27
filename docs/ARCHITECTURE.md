@@ -141,6 +141,7 @@ fiscal_model/
 ├── policies.py           # Public policy facade
 ├── policies_core.py      # Core policy dataclasses and behaviors
 ├── policies_factory.py   # Policy construction helpers
+├── surtax.py             # Surtaxes on all income: what gains and other income lose to people's response
 ├── scoring.py            # Public scoring facade
 ├── scoring_engine.py     # Main scoring engine implementation
 ├── scoring_result.py     # Result containers and helpers

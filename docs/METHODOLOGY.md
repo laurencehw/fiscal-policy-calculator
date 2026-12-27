@@ -177,12 +177,14 @@ kind of income as the threshold `T`. `TaxPolicy.income_measure` says which:
 `"taxable_income"`, the default, or `"agi"`.
 
 A comparison reads the kind its source names, under one rule (`AGI_BASE_RULE` in
-`fiscal_model/validation/core.py`). Four option checks read AGI because CBO's text
-does: both alternatives of Option 46 (publication 60557, report p. 56) and
-alternatives 3 and 4 of Option 13 (publication 58164, report p. 72). The others read
+`fiscal_model/validation/core.py`). Five option checks read AGI because their text
+does: both alternatives of CBO's Option 46 (publication 60557, report p. 56),
+alternatives 3 and 4 of its Option 13 (publication 58164, report p. 72), and the
+surcharge in the House's 2021 bill. The others read
 taxable income, and a source that leaves the question open keeps taxable income, with
-the doubt recorded on the row. On the website the 3-point surtax above $2 million
-reads AGI, and the other two surtaxes read taxable income. For the Medicare surcharge
+the doubt recorded on the row. On the website the Millionaires Surtax Act and the
+3-point surtax above $2 million read AGI, and the other two surtaxes read taxable
+income. For the Medicare surcharge
 that is an approximation, because the tax it is modeled on falls on wages and net
 investment income. AGI would add business profits, pensions and retirement
 withdrawals to those, and taxable income subtracts deductions from them.
@@ -204,8 +206,11 @@ The default is shared. `DEFAULT_ORDINARY_INCOME_BASE` in
 `fiscal_model/policies_core.py` is `True`, and the `TaxPolicy` class, the older app's
 Tailor, the API (and through it the website's Tailor), Build and Ask all read it. A
 test fails if one of them types its own. For a surtax on all income, set
-`ordinary_income_base=False`; a comparison row says `CBOScore.agi_inclusive_base=True`,
-the older app has a checkbox, and the website's Tailor has no such switch. Until
+`ordinary_income_base=False`. `IncomeSurtaxPolicy`, the class for a surtax with several
+steps or a later start, has it off. A comparison row says `CBOScore.agi_inclusive_base=True`,
+the older app has a checkbox, and the website's Tailor has no such switch. People
+answer a surtax in two ways, one for gains and one for other income
+([Surtaxes on All Income](#surtaxes-on-all-income)). Until
 September 2026 each surface set its own default, and a 2-point surtax above $400,000
 read −$166.5B in Tailor and −$314.6B in Ask.
 `python scripts/cold_holdout.py --ordinary-base` prices every income tax row both ways.
@@ -229,7 +234,9 @@ no such projection uses nominal GDP throughout.
 
 Two things follow. Growing the whole amount above a threshold is the same as letting
 the threshold rise with incomes, so a tax whose threshold stays fixed in dollars would
-raise more than its score says. And a base that the caller supplies is never projected:
+raise more than its score says. Where the source of a proposal says how the amount moves,
+the score follows it
+([below](#year-indexed-statutory-thresholds-threshold_indexation)). And a base that the caller supplies is never projected:
 the model uses it as given.
 
 Until September 2026 the generic path returned the same 2023 amount ten times. PR #144
@@ -243,8 +250,8 @@ taxable income's 1.431.
 **What the steps were worth when they were added.** Option 46's first alternative went
 from 49.8% under CBO to 34.1% with the growth and to 7.4% with the AGI average. The
 second went from 37.4% under to 17.9% under, and then to 2.9% over. Later changes to the
-growth path and to the behavioral response have moved the two rows to 7.0% and 8.5%
-under.
+growth path and to the behavioral response have moved the two rows to 11.0% and
+20.2% under.
 
 #### Filing-status thresholds (`threshold_by_filing_status`)
 
@@ -322,15 +329,16 @@ head-of-household**, because the pre-TCJA 28% bracket sits differently against
 TCJA's 24% bracket in each status. A scalar cannot express that, and neither can a
 scalar plus one joint amount.
 
-`TaxPolicy.threshold_indexation` is a three-valued enum, and writing it down is
+`TaxPolicy.threshold_indexation` has four values, and writing it down is
 half the value of the change, because the shipped behavior had been an unnamed
 assumption:
 
 | value | meaning | who gets it |
 |---|---|---|
-| `"income"` | the threshold rises with the same projection of incomes as the base | **the default**: every proposal on the website, every Tailor run, and every comparison whose source states a dollar amount of its own |
-| `"statutory"` | the boundary is read from CBO's schedule per year per filing status | the rows whose own sources describe a statutory ordinary-income bracket |
-| `"nominal"` | the amount is fixed in year-`t` dollars, i.e. deflated by the index | nothing today; it can be set from Python |
+| `"income"` | the threshold rises with the same projection of incomes as the base | **the default**: every proposal on the website except the Millionaires Surtax Act, every Tailor run, and every comparison on ordinary rates whose source states a dollar amount of its own |
+| `"statutory"` | the boundary is read from CBO's schedule per year per filing status. For a surtax on AGI, that year's standard deduction and personal exemptions are added to it | the rows whose own sources describe a statutory ordinary-income bracket, and CBO's two surtaxes above the standard deduction (2022 volume, Option 13) |
+| `"prices"` | the amount rises with CBO's chained consumer price index from the first year of the tax | CBO's two surtaxes above dollar amounts (2024 volume, Option 46) and the Budget Lab at Yale's |
+| `"nominal"` | the amount stays the same in dollars | the Millionaires Surtax Act and the House's 2021 surcharge. The bill has no inflation adjustment, and no description of the surcharge that could be opened mentions one |
 
 **The unit conversion is not a choice.** The base projection already scales
 aggregate marginal income above a fixed nominal threshold by an index `g(t)`,
@@ -344,6 +352,13 @@ base(t) = g(t) · Σ_status Σ_returns max(0, y_i − T_status(t) / g(t)) · n_i
 
 where `g(t)` is the growth of the base from the SOI year to year `t`, described in part
 (3) above. It is read from the scored edition's own projection and applied once.
+
+**A surtax divides its threshold by income per return.** The growth `g(t)` has two parts,
+more returns and more income on each, and only the second moves anybody across a threshold.
+So a surtax's amount is divided by `g(t)` without CBO's growth in the number of returns
+(`income_per_return_ratio`). Statutory brackets of ordinary rates are still divided by the
+whole of it, which puts them 9% too low by 2035. That correction moves other pages and is on
+the [roadmap](../planning/ROADMAP.md).
 
 **The arithmetically wrong variant scored four times better and was not taken.** When
 the schedule was added, applying `T(t)` directly to SOI-year incomes, a 2031 threshold
@@ -428,7 +443,7 @@ behavioral_offset = static_effect * ETI * w   # signed, same sign as static
 
 The weight is about 0.35 for a change to every bracket and 0.9 to 1.0 from $200K up. τ is federal only; state and payroll rates are not in it. Lane SSG (`planning/lanes/SSG_bracket_behavioural_offset.md`) introduced it in place of a flat `w = 0.5`.
 
-Only a plain `TaxPolicy` uses this formula. Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
+A change in ordinary rates uses this formula for all of its income. A surtax uses it, in the form for larger changes, for the income that is not gains or dividends ([Surtaxes on All Income](#surtaxes-on-all-income)). Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
 
 *(This line carried a leading minus until the 2026-09 docs sync. `TaxPolicy.estimate_behavioral_offset` returns `static_effect * self.taxable_income_elasticity * self.behavioral_erosion_weight()`, a signed value with the static effect's own sign, so the minus was a transcription error. Reading it as written is the defect PR #119's sweep found in seven modules.)*
 
@@ -674,6 +689,50 @@ own baseline returns realizations toward a historical share of GDP, and tax year
 2023 is a trough ($1,283.6B in 2022, $943.4B in 2023, $1,368.1B in 2024). The
 level anchor is probably low and the growth possibly high, in opposite
 directions, and neither is corrected.
+
+### Surtaxes on All Income
+
+A surtax on total income reaches wages, business income, gains and dividends alike, and
+people answer differently for each. `fiscal_model/surtax.py` splits the income above the
+threshold into two parts. Until December 27, 2026 the whole of it had the weaker response
+of ordinary income
+([lane record](../planning/lanes/REVIEW_congress_surtax.md)).
+
+- **Gains and dividends** respond as in the section above, with the same lasting and
+  first-year elasticities, the same growth of gains, and the same effect of unsold gains on
+  later sales. The IRS tables on gains have no filing status, so each income class's gains
+  are shared by the AGI of each status in it. All the gains of the people above the
+  threshold count, because each of their sales is taxed at the higher rate. On the
+  Millionaires Surtax Act this part takes $885.0B of the $2,062.0B that the tax would
+  raise before anybody responds.
+- **Other income** responds with the elasticity of 0.25, and each dollar that is no longer
+  reported loses today's rate `τ` plus the surtax `s`. For a small change this is the
+  formula of [ETI](#elasticity-of-taxable-income-eti). It takes another $427.2B:
+
+```
+lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0.25)
+```
+
+- **Steps.** Where a surtax has several thresholds, people above the highest one respond to
+  the whole added rate, and not to each step by itself.
+- **The first year.** `first_tax_year` is the first year of the tax where that comes after
+  the first year of the ten that are scored. Sales that people bring forward to beat the tax
+  are then missing in its first year.
+
+**How far from the published figures.** All five option checks on surtaxes come out under
+their figure, by 1.9% to 44.6% and by 18.2% on average. The largest gap is the surcharge the
+House passed in 2021, of 5% above $10 million and 8% above $25 million, where the two
+responses take 76% of what the calculator says the tax would raise before them. The Joint
+Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion for a
+surtax of 10 points above $1 million, and the calculator has $781.6B for the same design.
+With the response of gains in the Budget Lab's
+[public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)
+in place of its own, and none of other income, the calculator gives $1,450B.
+
+**What is left out.** Estates and trusts, which these surtaxes also reach. The deduction for
+interest on money borrowed to invest. The tax on sales brought forward, which would be paid
+in the year before the surtax starts. And the timing of payments: a whole year's tax is
+counted in the fiscal year of the same number.
 
 ### Step-Up Basis at Death
 
@@ -1077,7 +1136,9 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
    year's. That is the last year of the window for a change still phasing in.
 5. **Averages** divide by every return in the group. Returns and incomes are
    carried to the table's year with CBO's projections. Income cutoffs stay in the
-   dollars of the income year.
+   dollars of the income year. A threshold that a bill fixes in dollars is divided by
+   the growth of income per return, so the $1 million of the Millionaires Surtax Act
+   is about $816,000 in the household file's 2023 incomes.
 6. **Counts** of who pays more or less appear only where returns are counted one
    by one. They never appear for the SALT cap, because the household file has far
    too many itemizers.
@@ -3023,35 +3084,37 @@ No fitting to the official target — the genuine test of predictive accuracy.
 Every case is pre-registered in `fiscal_model/validation/preregistered.py`, in a
 commit that lands *before* the commit that first scores it.
 
-**44 pre-registered cases, mean absolute error 11.5% (median 9.1%); 33 of 44
-within 15%, 40 of 44 within 25%** (`python scripts/cold_holdout.py`). The website calls them
+**45 pre-registered cases, mean absolute error 12.7% (median 10.5%); 32 of 45
+within 15%, 40 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
 option checks. They are 38 options from four of CBO's *Options for Reducing the Deficit*
-volumes (2018, 2020, 2022 and 2024), three Treasury proposals and parts of three enacted laws.
+volumes (2018, 2020, 2022 and 2024), three Treasury proposals, a surcharge that the House
+passed in 2021 and parts of three enacted laws.
 The [Audit page](https://fiscal.lwilsesamson.com/audit) lists every case and gives a reason for
 every gap of 15% or more. [VALIDATION.md](VALIDATION.md) has the full record.
 
 | Kind of policy | Cases | Average gap | Largest gap |
 |----------------|------:|------------:|------------:|
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
-| Income surtaxes | 4 | 6.5% | 8.5% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Spending laws | 3 | 7.4% | 12.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Income tax rate changes | 11 | 12.6% | 38.8% |
 | Capital gains changes | 7 | 14.1% | 35.5% |
+| Income surtaxes | 5 | 18.2% | 44.6% |
 | Payroll tax changes | 8 | 18.6% | 34.6% |
 
 What to know before quoting the average:
 
-- **The 44 cases are 22 different designs**, because CBO prices the same option again in later
-  volumes. Averaged by design the error is 11.4%. The four corporate cases are one reform, a
+- **The 45 cases are 23 different designs**, because CBO prices the same option again in later
+  volumes. Averaged by design the error is 13.3%. The four corporate cases are one reform, a
   one-point rise, from four volumes.
-- **None of the 44 is a tax cut.**
+- **None of the 45 is a tax cut.**
 - **The corporate cases use a factor set from Tax Foundation's and Penn Wharton's estimates**
-  ([Corporate Tax](#corporate-tax)). Without it the average is 14.4%, with 29 of 44 within 15%
-  and 37 of 44 within 25%.
-- **The largest gaps** are Treasury's 39.6% top rate (38.8%), CBO's option to tax gains at death
-  (35.5%) and CBO's 2020 options for a higher Medicare payroll tax (34.6% and 33.7%).
+  ([Corporate Tax](#corporate-tax)). Without it the average is 15.5%, with 28 of 45 within 15%
+  and 37 of 45 within 25%.
+- **The largest gaps** are the House's 2021 surcharge above $10 million (44.6%), Treasury's 39.6%
+  top rate (38.8%), CBO's option to tax gains at death (35.5%) and CBO's 2020 options for a higher
+  Medicare payroll tax (34.6% and 33.7%).
 - **The base follows the source's own words.** Changes to ordinary brackets are scored on
   ordinary taxable income, without long-term gains and dividends. Surtaxes are scored on the
   income their source names. The choice is never made to fit.
@@ -3062,7 +3125,7 @@ A custom rate change shows the error range of its kind where enough designs were
 #### The years each case is scored on
 
 The tier's default window is FY2025–2034, which is also the window of 17 of the sources.
-`CBOScore.scoring_window_first_year` scores a case on other years, and 24 cases use it to match
+`CBOScore.scoring_window_first_year` scores a case on other years, and 25 cases use it to match
 their source. Three still run on years their source does not cover:
 `fra_2023_discretionary_caps`, `illustrative_1pp_all` and `ssfa_wep_gpo_repeal_outlays`.
 `tests/test_comparison_years.py` names every such row in all the tiers.
@@ -3106,6 +3169,7 @@ Two cases went through it.
 | Nov 25 | The response to a rate change depends on the bracket (#283) | 44 | 10.6% |
 | Nov 26 | A capital gains rate change reaches only the brackets it names (#292) | 44 | 10.5% |
 | Dec 22 | People and income above a threshold are counted separately, and Treasury's 39.6% top rate is scored on the law Treasury used (#397) | 44 | 11.5% |
+| Dec 27 | Gains inside a surtax respond as on the capital gains pages, a surtax's threshold follows its source, and the House's 2021 surcharge joins (#434) | 45 | 12.7% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the step to 44 raised the average because the new cases were harder. Several steps
@@ -3227,10 +3291,11 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**55 policies, mean absolute error 25.3%, median 20.6%; 21 of 55 within 15%, 31 of
-55 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 57 at 38.4%). Two of the 55 rows have a figure no document prints, and the other 53
-read 25.4%. It read 28.7% over 50 until the tariffs were scored with CBO's method. On the same
+**56 policies, mean absolute error 25.7%, median 21.7%; 21 of 56 within 15%, 31 of
+56 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 58 at 38.5%). Two of the 56 rows have a figure no document prints, and the other 54
+read 25.8%. It read 25.3% over 55 until the Budget Lab at Yale's surtax joined, 47.9% under
+its figure. It read 28.7% over 50 until the tariffs were scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
 read 29.9% over 50 until December 26, when the four SALT rows were worked out from who would
@@ -3250,7 +3315,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 68 at 25.2%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 69 at 25.6%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

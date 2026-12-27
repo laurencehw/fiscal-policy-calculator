@@ -99,6 +99,7 @@ def test_runners_cover_the_expected_families():
         "Climate",
         "Deductions",
         "Social Security",
+        "Surtaxes",
     }
 
 
@@ -764,7 +765,7 @@ def test_confirmed_line_items_agree_with_their_source(scorecard):
 
 #: Rows that have had the printed figure as their target since they were added, although
 #: the document covers something else too. No older figure was moved for them.
-ADDED_ON_THE_PRINTED_FIGURE = {"tariffs_in_force"}
+ADDED_ON_THE_PRINTED_FIGURE = {"tariffs_in_force", "jct2021_bbba_high_income_surcharge"}
 
 
 def test_target_values_were_not_moved_to_match_a_transcription(scorecard):
@@ -800,7 +801,8 @@ def test_target_values_were_not_moved_to_match_a_transcription(scorecard):
                 "ledger row moved it there"
             )
             assert entry.superseded_10yr_billions != entry.official_10yr_billions
-        assert not entry.calibrated_to_target
+        # The flag says nothing about an option check, which no amount was set to match.
+        assert entry.category == GENERIC_CATEGORY or not entry.calibrated_to_target
         assert source is not None and source.scope_differs.strip(), (
             f"{entry.policy_id}: the figures agree and no scope difference is "
             "named, so nothing is left to disagree about"

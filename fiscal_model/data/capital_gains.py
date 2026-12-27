@@ -93,11 +93,12 @@ estate size was measured and refused: the wealthy are older and so die at a
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import cached_property, lru_cache
 from itertools import pairwise
-from functools import cached_property
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import pandas as pd
 
@@ -224,6 +225,7 @@ class CapitalGainsBaseline:
         # The family-business recapture asks for the realization hazard once per
         # slice per year, and the hazard is a pure function of the year.
         self._hazard_cache: dict[int, float] = {}
+        self._tail_cache: dict[int, float] = {}
 
     # ------------------------------------------------------------------
     # Loading
@@ -242,6 +244,14 @@ class CapitalGainsBaseline:
     @cached_property
     def _holding(self) -> pd.DataFrame:
         return self._read(self.HOLDING_FILE)
+
+    @cached_property
+    def _bracket_rows(self) -> dict[int, list[dict[str, Any]]]:
+        return _rows_by_tax_year(self._brackets)
+
+    @cached_property
+    def _holding_rows(self) -> dict[int, list[dict[str, Any]]]:
+        return _rows_by_tax_year(self._holding)
 
     @cached_property
     def _parameters(self) -> dict[str, float]:
@@ -357,7 +367,13 @@ class CapitalGainsBaseline:
         of it - if the fit is degenerate, which keeps the old behaviour as the
         fallback rather than as the rule.
         """
-        frame = self._brackets[self._brackets["tax_year"] == self._resolve_year(year)]
+        resolved = self._resolve_year(year)
+        if resolved not in self._tail_cache:
+            self._tail_cache[resolved] = self._fit_tail(resolved)
+        return self._tail_cache[resolved]
+
+    def _fit_tail(self, resolved: int) -> float:
+        frame = self._brackets[self._brackets["tax_year"] == resolved]
         frame = frame[frame["statutory_rate"].isin(self.RATE_CHANGE_BRACKETS)]
         if frame.empty:
             return 1.0
@@ -380,7 +396,7 @@ class CapitalGainsBaseline:
         return 1.0 - math.log(share) / math.log(top_lower / previous_lower)
 
     def _share_of_class_above(
-        self, row: pd.Series, threshold: float, tail_index: float = 1.0
+        self, row: Mapping[str, Any], threshold: float, tail_index: float = 1.0
     ) -> float:
         """Share of an AGI class that lies above ``threshold``.
 
@@ -422,9 +438,8 @@ class CapitalGainsBaseline:
         """
         resolved = self._resolve_year(year)
         tail_index = self.pareto_tail_index(resolved)
-        holding = self._holding[self._holding["tax_year"] == resolved]
         long_term = 0.0
-        for _, row in holding.iterrows():
+        for row in self._holding_rows.get(resolved, []):
             share = self._share_of_class_above(row, threshold, tail_index)
             if share > 0:
                 long_term += share * float(row["net_long_term_gain_thousands"]) / 1e6
@@ -454,7 +469,6 @@ class CapitalGainsBaseline:
         """
         resolved = self._resolve_year(year)
         threshold = max(0.0, float(threshold))
-        frame = self._brackets[self._brackets["tax_year"] == resolved]
         tail_index = self.pareto_tail_index(resolved)
         timing_share = (
             self.timing_margin_share(resolved, threshold)
@@ -463,7 +477,7 @@ class CapitalGainsBaseline:
         )
 
         buckets: dict[tuple[float, float], list[float]] = {}
-        for _, row in frame.iterrows():
+        for row in self._bracket_rows[resolved]:
             statutory = float(row["statutory_rate"])
             if rate_change_brackets_only and statutory not in self.RATE_CHANGE_BRACKETS:
                 continue
@@ -822,3 +836,17 @@ class CapitalGainsBaseline:
         if gain_dollars >= NIIT_THRESHOLD:
             rate += NIIT_RATE
         return rate
+
+
+def _rows_by_tax_year(table: pd.DataFrame) -> dict[int, list[dict[str, Any]]]:
+    """The rows of each tax year, in the order of the file."""
+    return {
+        int(year): [{str(name): value for name, value in row.items()} for row in rows.to_dict("records")]
+        for year, rows in table.groupby("tax_year")
+    }
+
+
+@lru_cache(maxsize=1)
+def shipped_gains() -> CapitalGainsBaseline:
+    """The loader of the tables that come with the calculator. It reads them once."""
+    return CapitalGainsBaseline()

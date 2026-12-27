@@ -1,0 +1,448 @@
+{
+  "id": "millionaires-surtax-act",
+  "conventional": {
+    "policy_name": "Millionaires Surtax Act (10 Points)",
+    "policy_description": "A tax of 10% on adjusted gross income above \\$1 million, or above \\$2 million for couples who file together, on top of today's income tax. It would start in 2027 and reach capital gains and dividends as well as wages. The two amounts would stay the same every year.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -749.7445361,
+    "static_revenue_effect": 2061.962675,
+    "behavioral_offset": 1312.218139,
+    "final_static_effect": 749.7445361,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 189.143597,
+        "behavioral_offset": 185.3184756,
+        "dynamic_feedback": 0.0,
+        "final_effect": -3.825121431,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 196.4654055,
+        "behavioral_offset": 115.8867865,
+        "dynamic_feedback": 0.0,
+        "final_effect": -80.57861907,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 206.2289691,
+        "behavioral_offset": 122.2886079,
+        "dynamic_feedback": 0.0,
+        "final_effect": -83.94036114,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 216.2516118,
+        "behavioral_offset": 129.0092619,
+        "dynamic_feedback": 0.0,
+        "final_effect": -87.24234986,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 226.0654524,
+        "behavioral_offset": 135.7857869,
+        "dynamic_feedback": 0.0,
+        "final_effect": -90.27966547,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 237.6576059,
+        "behavioral_offset": 143.3349226,
+        "dynamic_feedback": 0.0,
+        "final_effect": -94.32268333,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 249.9084495,
+        "behavioral_offset": 151.3734144,
+        "dynamic_feedback": 0.0,
+        "final_effect": -98.53503508,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 263.111069,
+        "behavioral_offset": 160.0074755,
+        "dynamic_feedback": 0.0,
+        "final_effect": -103.1035935,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 277.1305146,
+        "behavioral_offset": 169.2134074,
+        "dynamic_feedback": 0.0,
+        "final_effect": -107.9171072,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Generic",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 5 option checks on income surtaxes test changes of up to 8 points, and this one is 10 points",
+      "own_row_policy_id": "yale2025_agi_surtax_10pp",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 47.89538363,
+      "own_row_official_billions": -1500.0,
+      "own_row_caption": "Unfitted reconstruction, 47.9% from -$1.50T (The Budget Lab at Yale) — no constant is fitted to this figure.",
+      "own_row_model_billions": -781.5692455,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "not_applicable_generic",
+      "limitations": [
+        "The Budget Lab at Yale has about twice as much, for a surtax with the same rate and thresholds that starts in 2026 and raises its thresholds with prices. It lets capital gains respond less than I do, and it names no response of other income. With the response from its public code in place of mine, the calculator gives $1.45 trillion.",
+        "Capital gains and dividends above the threshold respond as on the pages about capital gains, because the surtax raises the tax on a sale. Other income responds with one elasticity (0.25), weighted by how far up the income distribution the surtax reaches. The model leaves out income that moves from the individual tax to the corporate one.",
+        "People can sell in 2026, before the tax starts. The score counts the sales that are then missing in 2027, and leaves out the tax on the ones made a year early.",
+        "The bill also taxes estates and trusts, and it allows a deduction for interest on money borrowed to invest. The score leaves out both.",
+        "The score counts a whole year's tax in the fiscal year of the same number, although part of the money arrives in the next one."
+      ],
+      "caption": "No error range: the 5 option checks on income surtaxes test changes of up to 8 points, and this one is 10 points. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "step_size_out_of_range",
+      "withheld_class": "agi_inclusive_surtax",
+      "withheld_class_label": "AGI-inclusive surtax",
+      "withheld_class_rows": 5,
+      "withheld_class_designs": 3,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "Millionaires Surtax Act (10 Points)",
+    "policy_description": "A tax of 10% on adjusted gross income above \\$1 million, or above \\$2 million for couples who file together, on top of today's income tax. It would start in 2027 and reach capital gains and dividends as well as wages. The two amounts would stay the same every year.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -749.7445361,
+    "static_revenue_effect": 2061.962675,
+    "behavioral_offset": 1312.218139,
+    "final_static_effect": 749.7445361,
+    "gdp_effect": -0.4637580971,
+    "employment_effect": -29.68051822,
+    "revenue_feedback": -32.4630668,
+    "debt_service": -129.1404053,
+    "dynamic_adjusted_impact": -846.4218746,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 189.143597,
+        "behavioral_offset": 185.3184756,
+        "dynamic_feedback": -0.4348579118,
+        "final_effect": -3.825121431,
+        "debt_service": -0.1530048572,
+        "dynamic_effect": -3.543268376
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 196.4654055,
+        "behavioral_offset": 115.8867865,
+        "dynamic_feedback": -6.091782232,
+        "final_effect": -80.57861907,
+        "debt_service": -3.37614962,
+        "dynamic_effect": -77.86298646
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 206.2289691,
+        "behavioral_offset": 122.2886079,
+        "dynamic_feedback": -6.864125371,
+        "final_effect": -83.94036114,
+        "debt_service": -6.733764066,
+        "dynamic_effect": -83.80999984
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 216.2516118,
+        "behavioral_offset": 129.0092619,
+        "dynamic_feedback": -5.922181118,
+        "final_effect": -87.24234986,
+        "debt_service": -10.22345806,
+        "dynamic_effect": -91.5436268
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 226.0654524,
+        "behavioral_offset": 135.7857869,
+        "dynamic_feedback": -4.584441597,
+        "final_effect": -90.27966547,
+        "debt_service": -13.83464468,
+        "dynamic_effect": -99.52986855
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 237.6576059,
+        "behavioral_offset": 143.3349226,
+        "dynamic_feedback": -3.364265559,
+        "final_effect": -94.32268333,
+        "debt_service": -17.60755201,
+        "dynamic_effect": -108.5659698
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 249.9084495,
+        "behavioral_offset": 151.3734144,
+        "dynamic_feedback": -2.391137754,
+        "final_effect": -98.53503508,
+        "debt_service": -21.54895341,
+        "dynamic_effect": -117.6928507
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 263.111069,
+        "behavioral_offset": 160.0074755,
+        "dynamic_feedback": -1.665650503,
+        "final_effect": -103.1035935,
+        "debt_service": -25.67309716,
+        "dynamic_effect": -127.1110402
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 277.1305146,
+        "behavioral_offset": 169.2134074,
+        "dynamic_feedback": -1.144624754,
+        "final_effect": -107.9171072,
+        "debt_service": -29.98978144,
+        "dynamic_effect": -136.7622639
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Generic",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 5 option checks on income surtaxes test changes of up to 8 points, and this one is 10 points",
+      "own_row_policy_id": "yale2025_agi_surtax_10pp",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 47.89538363,
+      "own_row_official_billions": -1500.0,
+      "own_row_caption": "Unfitted reconstruction, 47.9% from -$1.50T (The Budget Lab at Yale) — no constant is fitted to this figure.",
+      "own_row_model_billions": -781.5692455,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "not_applicable_generic",
+      "limitations": [
+        "The Budget Lab at Yale has about twice as much, for a surtax with the same rate and thresholds that starts in 2026 and raises its thresholds with prices. It lets capital gains respond less than I do, and it names no response of other income. With the response from its public code in place of mine, the calculator gives $1.45 trillion.",
+        "Capital gains and dividends above the threshold respond as on the pages about capital gains, because the surtax raises the tax on a sale. Other income responds with one elasticity (0.25), weighted by how far up the income distribution the surtax reaches. The model leaves out income that moves from the individual tax to the corporate one.",
+        "People can sell in 2026, before the tax starts. The score counts the sales that are then missing in 2027, and leaves out the tax on the ones made a year early.",
+        "The bill also taxes estates and trusts, and it allows a deduction for interest on money borrowed to invest. The score leaves out both.",
+        "The score counts a whole year's tax in the fiscal year of the same number, although part of the money arrives in the next one."
+      ],
+      "caption": "No error range: the 5 option checks on income surtaxes test changes of up to 8 points, and this one is 10 points. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "step_size_out_of_range",
+      "withheld_class": "agi_inclusive_surtax",
+      "withheld_class_label": "AGI-inclusive surtax",
+      "withheld_class_rows": 5,
+      "withheld_class_designs": 3,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "individual_income",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2027,
+        "static_revenue": 189.143597,
+        "behavioral_offset": 185.3184756,
+        "outlays": null,
+        "conventional_deficit": -3.825121431,
+        "revenue_feedback": -0.4348579118,
+        "debt_service": -0.1530048572,
+        "dynamic_deficit": -3.543268376
+      },
+      {
+        "year": 2028,
+        "static_revenue": 196.4654055,
+        "behavioral_offset": 115.8867865,
+        "outlays": null,
+        "conventional_deficit": -80.57861907,
+        "revenue_feedback": -6.091782232,
+        "debt_service": -3.37614962,
+        "dynamic_deficit": -77.86298646
+      },
+      {
+        "year": 2029,
+        "static_revenue": 206.2289691,
+        "behavioral_offset": 122.2886079,
+        "outlays": null,
+        "conventional_deficit": -83.94036114,
+        "revenue_feedback": -6.864125371,
+        "debt_service": -6.733764066,
+        "dynamic_deficit": -83.80999984
+      },
+      {
+        "year": 2030,
+        "static_revenue": 216.2516118,
+        "behavioral_offset": 129.0092619,
+        "outlays": null,
+        "conventional_deficit": -87.24234986,
+        "revenue_feedback": -5.922181118,
+        "debt_service": -10.22345806,
+        "dynamic_deficit": -91.5436268
+      },
+      {
+        "year": 2031,
+        "static_revenue": 226.0654524,
+        "behavioral_offset": 135.7857869,
+        "outlays": null,
+        "conventional_deficit": -90.27966547,
+        "revenue_feedback": -4.584441597,
+        "debt_service": -13.83464468,
+        "dynamic_deficit": -99.52986855
+      },
+      {
+        "year": 2032,
+        "static_revenue": 237.6576059,
+        "behavioral_offset": 143.3349226,
+        "outlays": null,
+        "conventional_deficit": -94.32268333,
+        "revenue_feedback": -3.364265559,
+        "debt_service": -17.60755201,
+        "dynamic_deficit": -108.5659698
+      },
+      {
+        "year": 2033,
+        "static_revenue": 249.9084495,
+        "behavioral_offset": 151.3734144,
+        "outlays": null,
+        "conventional_deficit": -98.53503508,
+        "revenue_feedback": -2.391137754,
+        "debt_service": -21.54895341,
+        "dynamic_deficit": -117.6928507
+      },
+      {
+        "year": 2034,
+        "static_revenue": 263.111069,
+        "behavioral_offset": 160.0074755,
+        "outlays": null,
+        "conventional_deficit": -103.1035935,
+        "revenue_feedback": -1.665650503,
+        "debt_service": -25.67309716,
+        "dynamic_deficit": -127.1110402
+      },
+      {
+        "year": 2035,
+        "static_revenue": 277.1305146,
+        "behavioral_offset": 169.2134074,
+        "outlays": null,
+        "conventional_deficit": -107.9171072,
+        "revenue_feedback": -1.144624754,
+        "debt_service": -29.98978144,
+        "dynamic_deficit": -136.7622639
+      }
+    ],
+    "totals": {
+      "static_revenue": 2061.962675,
+      "behavioral_offset": 1312.218139,
+      "outlays": null,
+      "conventional_deficit": -749.7445361,
+      "revenue_feedback": -32.4630668,
+      "debt_service": -129.1404053,
+      "dynamic_deficit": -846.4218746
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "surtax",
+      "lost_on_gains": 884.9685241,
+      "lost_on_other_income": 427.2496147
+    },
+    "parameters": [
+      "eti",
+      "cg_elasticity_persistent",
+      "cg_elasticity_transitory",
+      "cg_reference_rate",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

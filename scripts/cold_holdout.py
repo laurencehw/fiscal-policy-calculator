@@ -394,6 +394,9 @@ def income_rows_on_both_bases() -> dict:
         # Only the income tax rate shapes have two bases to choose between.
         if score is None or validation_shape(score) not in ("ordinary_rate", "rate_level"):
             continue
+        # A surtax in steps is a tax on all income, and has no other base to try.
+        if score.further_surtax_steps:
+            continue
         with_gains = create_policy_from_score(score, ordinary_income_base=False)
         without_gains = create_policy_from_score(score, ordinary_income_base=True)
         if with_gains is None or without_gains is None:

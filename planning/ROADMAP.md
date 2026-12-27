@@ -10,11 +10,20 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **When income-tax money arrives.** A score counts a whole tax year in the fiscal year of the same
-   number. CBO and Penn Wharton book about half of a year's change in the next one, which makes the
-   calculator's ten-year totals 7% to 10% larger where it was measured
-   ([SALT](lanes/REVIEW_salt_method.md)). The split needs a source, such as Treasury's monthly
-   receipts. A published score cannot be it.
+**In hand: pages on proposals the new Congress may debate**, one pull request each. The Millionaires
+Surtax Act is the first ([plan](lanes/REVIEW_congress_surtax.md)). The others are the Working
+Americans' Tax Cut Act (S. 4083, no income tax on the first $46,000), the Keep Your Pay Act (a larger
+standard deduction, child credit and EITC), the American Family Act's child credit, an end to permanent
+bonus depreciation, and a higher tax on stock buybacks. The calculator's own answer is written down
+before anybody else's is opened.
+
+1. **When income-tax money arrives, and how much ordinary earners respond.** Two faults, in one plan,
+   because each hides the other. A score counts a whole tax year in the fiscal year of the same number.
+   CBO and Penn Wharton book part of it in the next one, which makes the calculator's ten-year totals 7%
+   to 10% larger where it was measured ([SALT](lanes/REVIEW_salt_method.md)). And the response of wages
+   takes 8.6% off a one-point rise in every rate, where the Joint Committee's own example of 2015
+   implies 1% to 3%. Section 11 of the [surtax plan](lanes/REVIEW_congress_surtax.md) has the documents
+   for both. A score that the calculator is compared with cannot be the source of either.
 2. **The household file.** It has 77.7 million itemizers where CBO counts 15.3 million, and its incomes
    are for 2023. Families that file no return, people who earn more than the Social Security cap and
    business income are thin or missing. With these repaired, the parts of the 2017 law could be priced
@@ -28,8 +37,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    credits typed into `climate.py` need a source.
 5. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
    taken from taxable income. That is worth 3% to 5% of a score up to $1 million, and 15% at $5
-   million. The thresholds of surtaxes belong to the same piece: they should rise with prices where the
-   proposal says so.
+   million. A statutory bracket is also divided by the growth of the country's income where the growth
+   of income per return is what counts, which puts it 9% too low by 2035. Surtaxes have that right.
 6. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
@@ -61,7 +70,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
   [reader test](../docs/READER_TEST_PROTOCOL.md). The same goes for one or two instructors.
 - **Modelers.** Ask the groups whose estimates are quoted to check the entries about their own work.
   Journalists come after that.
-- **The new Congress.** Choose the five or six proposals it is likely to debate. They become pages.
+- **The new Congress.** The six proposals above were picked without the owner. Any of them can be
+  dropped before its pull request merges.
 - **The first version.** The Streamlit app is about 26,000 lines, and about 100 test files read it. The
   site still takes some functions from `fiscal_model/ui/`, so they would have to move before the rest
   could go.
@@ -81,6 +91,10 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   in `tax_expenditures_core.py`, and the shares for work and avoidance in `payroll.py`.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in
   November 2026 to keep it.
+- **Sales brought forward.** People sell before a tax on gains rises. The scores count the sales that
+  are then missing and leave out the tax paid on them the year before, about $50 billion for the
+  Millionaires Surtax Act.
+- **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

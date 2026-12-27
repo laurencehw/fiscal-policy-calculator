@@ -44,6 +44,7 @@ FAMILY_BY_CLASS = {
     "EstateTaxPolicy": "estate",
     "ForeignIncomePolicy": "international",
     "IRSEnforcementPolicy": "enforcement",
+    "IncomeSurtaxPolicy": "income_tax",
     "InternationalTaxPolicy": "international",
     "PayrollTaxPolicy": "payroll",
     "PremiumTaxCreditPolicy": "ptc",
