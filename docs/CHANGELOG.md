@@ -3,6 +3,18 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The tables that come with the calculator are read once
+
+Every score made its own loader of the IRS tables, and every loader read them again.
+
+- **Half the time.** Working out all comparisons in a new process takes 19 seconds on my machine,
+  where it took 42. The older app does that before it shows its first proposal, and on a busy
+  machine its browser check went past its limit of 25 seconds.
+- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`). The
+  tariff model remembers which goods each tariff covers. The tax cut of S. 4083 lays out a year's
+  returns once.
+- **No number moved.** All fields of the 127 comparisons are the same to the last digit.
+
 ## 2026-12-27 — The Working Americans' Tax Cut Act, one page for each half
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/lanes/REVIEW_congress_exemption.md). The second of six pages on proposals the new Congress may debate. No older score moves.

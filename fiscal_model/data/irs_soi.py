@@ -62,7 +62,7 @@ _BLOCK_OFFSET_TAXABLE_INCOME = 7
 _BLOCK_OFFSET_TOTAL_TAX = 11
 
 
-@dataclass
+@dataclass(frozen=True)
 class TaxBracketData:
     """IRS SOI bracket-level aggregates (amounts in billions)."""
 
@@ -77,6 +77,21 @@ class TaxBracketData:
     total_agi: float
     taxable_income: float
     total_tax: float
+
+
+class _Read:
+    """What one folder's tables hold, by year, as they were read."""
+
+    def __init__(self) -> None:
+        self.table: dict[int, pd.DataFrame] = {}
+        self.brackets: dict[int, list[TaxBracketData]] = {}
+        self.status_table: dict[int, pd.DataFrame] = {}
+        self.status_brackets: dict[int, dict[str, list[TaxBracketData]]] = {}
+
+
+#: The shipped tables are read once. Every score makes a loader of its own, and the files do not
+#: change while the program runs. A loader for another folder keeps to itself.
+_SHIPPED = _Read()
 
 
 class IRSSOIData:
@@ -95,10 +110,7 @@ class IRSSOIData:
     def __init__(self, data_dir: Optional[Path] = None):
         default_dir = Path(__file__).resolve().parent.parent / "data_files" / "irs_soi"
         self.data_dir = Path(data_dir) if data_dir else default_dir
-        self._bracket_cache: dict[int, list[TaxBracketData]] = {}
-        self._table_cache: dict[int, pd.DataFrame] = {}
-        self._status_bracket_cache: dict[int, dict[str, list[TaxBracketData]]] = {}
-        self._status_table_cache: dict[int, pd.DataFrame] = {}
+        self._read = _Read() if data_dir else _SHIPPED
 
     def get_data_years_available(self) -> list[int]:
         years: list[int] = []
@@ -125,8 +137,8 @@ class IRSSOIData:
         return total_tax_thousands / 1_000_000.0
 
     def get_bracket_distribution(self, year: int) -> list[TaxBracketData]:
-        if year in self._bracket_cache:
-            return self._bracket_cache[year]
+        if year in self._read.brackets:
+            return list(self._read.brackets[year])
 
         df = self._read_table_1_1(year)
         start_idx = self._first_all_returns_idx(df)
@@ -161,8 +173,8 @@ class IRSSOIData:
             )
 
         brackets.sort(key=lambda b: b.agi_floor)
-        self._bracket_cache[year] = brackets
-        return brackets
+        self._read.brackets[year] = brackets
+        return list(brackets)
 
     def get_filers_by_bracket(self, year: int, threshold: float) -> dict:
         """
@@ -234,8 +246,8 @@ class IRSSOIData:
         Returns one list per entry of :data:`FILING_STATUSES`, aligned index for
         index with :meth:`get_bracket_distribution` for the same year.
         """
-        if year in self._status_bracket_cache:
-            return self._status_bracket_cache[year]
+        if year in self._read.status_brackets:
+            return {status: list(cells) for status, cells in self._read.status_brackets[year].items()}
 
         pooled = self.get_bracket_distribution(year)
         class_rows = self._read_table_1_2_classes(year)
@@ -272,8 +284,8 @@ class IRSSOIData:
                     )
                 )
 
-        self._status_bracket_cache[year] = split
-        return split
+        self._read.status_brackets[year] = split
+        return {status: list(cells) for status, cells in split.items()}
 
     def get_filers_by_status_thresholds(
         self,
@@ -453,8 +465,8 @@ class IRSSOIData:
         return {status: columns[status] for status in FILING_STATUSES}
 
     def _read_table_1_2(self, year: int) -> pd.DataFrame:
-        if year in self._status_table_cache:
-            return self._status_table_cache[year]
+        if year in self._read.status_table:
+            return self._read.status_table[year]
 
         path = self.data_dir / f"table_1_2_{year}.csv"
         if not path.exists():
@@ -464,19 +476,19 @@ class IRSSOIData:
             )
 
         df = pd.read_csv(path, header=None, dtype=str, na_filter=False)
-        self._status_table_cache[year] = df
+        self._read.status_table[year] = df
         return df
 
     def _read_table_1_1(self, year: int) -> pd.DataFrame:
-        if year in self._table_cache:
-            return self._table_cache[year]
+        if year in self._read.table:
+            return self._read.table[year]
 
         path = self.data_dir / f"table_1_1_{year}.csv"
         if not path.exists():
             raise FileNotFoundError(f"IRS SOI table not found: {path}")
 
         df = pd.read_csv(path, header=None, dtype=str, na_filter=False)
-        self._table_cache[year] = df
+        self._read.table[year] = df
         return df
 
     @staticmethod
