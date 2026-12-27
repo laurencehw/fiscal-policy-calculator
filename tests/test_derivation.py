@@ -425,6 +425,23 @@ def test_a_surtaxs_response_comes_in_two_parts_that_add_up(preset_id):
     assert {"eti", "cg_elasticity_persistent", "cg_reference_rate"} <= set(payload["parameters"])
 
 
+def test_a_buyback_taxs_response_comes_in_three_parts_that_add_up():
+    payload = _payload_for("stock-buyback-tax-4pct")
+    behavior = payload["behavior"]
+    assert payload["module"] == "buyback_tax"
+    assert behavior["kind"] == "buybacks"
+    fewer, other_taxes, dividends = (
+        behavior["lost_to_fewer_buybacks"],
+        behavior["lost_in_other_taxes"],
+        behavior["from_dividends"],
+    )
+    assert fewer + other_taxes - dividends == pytest.approx(
+        payload["totals"]["behavioral_offset"], abs=0.005
+    )
+    assert min(fewer, other_taxes, dividends) > 0
+    assert {"buyback_fewer_per_point", "buyback_dividend_tax_gap"} <= set(payload["parameters"])
+
+
 def test_a_tariffs_response_that_does_not_add_up_is_left_out():
     policy = create_end_metals_tariffs()
     policy.start_year = 2026

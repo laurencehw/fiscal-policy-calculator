@@ -433,7 +433,9 @@ def test_no_other_row_left_the_fitted_tier():
     `tf2026_income_tax_limit` and `tf2026_agi_surtax_5_10_12`. Counts 22/60.
 
     Lane REVIEW-congress-child-credit added `tpc2026_american_family_act`, and lane
-    REVIEW-congress-keep-your-pay `tf2026_keep_your_pay_act`. Counts 22/62.
+    REVIEW-congress-keep-your-pay `tf2026_keep_your_pay_act`. Counts 22/62. Lane
+    REVIEW-congress-bonus-depreciation added `pl119_21_full_expensing` and lane
+    REVIEW-congress-buyback-tax `jct2024_buyback_tax_4pct`. Counts 22/64.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -459,8 +461,9 @@ def test_no_other_row_left_the_fitted_tier():
     # and added one, lane REVIEW-drug-pages added two, and lane
     # REVIEW-tariffs-in-force added five and lane REVIEW-congress-surtax one.
     # Lane REVIEW-congress-exemption added two, REVIEW-congress-child-credit one,
-    # REVIEW-congress-keep-your-pay one and REVIEW-congress-bonus-depreciation one.
-    assert len(reconstructions) == 63, len(reconstructions)
+    # REVIEW-congress-keep-your-pay one, REVIEW-congress-bonus-depreciation one and
+    # REVIEW-congress-buyback-tax one.
+    assert len(reconstructions) == 64, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved two more that are back among the fitted
     # rows: ``tcja_rates_only`` repeats its published figure, and

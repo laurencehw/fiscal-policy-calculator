@@ -33,7 +33,12 @@ CATALOG_SCORES = {
         "working-americans-surtax",
         "keep-your-pay-act",
     ],
-    "Corporate": ["corporate-28pct", "corporate-15pct", "bonus-depreciation-repeal"],
+    "Corporate": [
+        "corporate-28pct",
+        "corporate-15pct",
+        "bonus-depreciation-repeal",
+        "stock-buyback-tax-4pct",
+    ],
     "International Tax": ["gilti-reform"],
     "Tax Credits": [
         "american-family-act-child-credit",

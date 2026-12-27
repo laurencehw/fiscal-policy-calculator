@@ -422,6 +422,39 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "15% rate, which would take back part of the cut.",
         _CORPORATE,
     ),
+    "stock-buyback-tax-4pct": (
+        "Published estimates of a 4% rate are far apart. For fiscal 2025 to 2034, with a start "
+        "in January 2024, the Joint Committee on Taxation and Tax Foundation have $79B, Penn "
+        "Wharton has $129B and the Treasury $166B. My method gives $170B on those terms. For "
+        "2026 to 2035 Penn Wharton has $246B. The Joint Committee's figure is quoted in a paper "
+        "by the Committee for a Responsible Federal Budget, which the link to the source opens. "
+        "I found no table by the Joint Committee itself.",
+        "None of these documents says how far companies would cut their buybacks, which can move "
+        "the score a lot. One study finds that today's 1% lowered them by 5% to 10%. I take 7.5% "
+        "and give each further point the same effect, so at 4% companies would buy back 21% less "
+        "than they do now. That every point works like the first, and that the effect lasts, are "
+        "assumptions. At 5% a point the score would be -$160B, and at 10% a point -$130B.",
+        "The Joint Committee seems to expect a much stronger reaction, or fewer buybacks to begin "
+        "with. Its figure for three more points comes to $7.9B a year. In 2022 it expected the "
+        "first point alone to bring $8.6B a year. For my method to give its $79B, companies "
+        "would have to buy back 54% less.",
+        "I take about a quarter off, as CBO and the Joint Committee do for every excise tax, "
+        "because money paid in this tax is no longer income that other taxes reach. The case "
+        "for that is weaker here than for a tax on gasoline. Companies cannot deduct the tax, "
+        "and they pay it out of profits that have been taxed already. Without this step the "
+        "score would be -$184B.",
+        "Some of the money that companies no longer spend on buybacks would go into dividends, "
+        "which bring more income tax than buybacks do. The size is the Tax Policy Center's "
+        "estimate for today's 1%, again for every point. The rest stays in the companies, and I "
+        "count no tax on it.",
+        "The bill's second part is not in the score. Companies could no longer subtract the "
+        "shares they give to top executives and to others who are paid more than $1 million a "
+        "year. I found no figure for those shares. Each $10B of them a year would add $0.4B of "
+        "tax a year.",
+        "I leave out buybacks that companies would move ahead of the start. I also treat every "
+        "company as if its tax year were the calendar year, so fiscal 2028 comes out a little "
+        "too high.",
+    ),
     "bonus-depreciation-repeal": (
         "The same calculation puts the 2025 law's own write-off at $487B over "
         "2025 to 2034. That is 34% above the Joint Committee on Taxation's $363B "

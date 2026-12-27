@@ -1,6 +1,6 @@
 // Pure helpers for the "Show the working" panel on preset pages (no React, no fs).
 import { direction, money, pct } from "./format";
-import type { Derivation, Parameter } from "./types";
+import type { Derivation, DerivationModule, Parameter } from "./types";
 
 export type WorkingTerm = {
   label: string;
@@ -41,6 +41,20 @@ const STATIC_NOTE =
 
 const TARIFF_STATIC_NOTE =
   "The duty at the tariff's rates if nobody changed what they buy, worked out for each kind of good from each country.";
+
+const BUYBACK_STATIC_NOTE =
+  "CBO projects what today's 1% tax brings in. Divided by 1%, that is how much companies spend on the buybacks it reaches. This is the added rate on the same amount.";
+
+/** The first step, for the kinds of proposal whose inputs a sentence can name. */
+const STATIC_NOTES: Partial<Record<DerivationModule, string>> = {
+  tariffs: TARIFF_STATIC_NOTE,
+  buyback_tax: BUYBACK_STATIC_NOTE,
+};
+
+/** What a tax on stock buybacks loses and gains when companies react to it, in dollars. */
+function buybackBehaviorNote(fewer: number, otherTaxes: number, dividends: number): string {
+  return `Companies buy back less, which loses ${unsignedMoney(fewer)}. Lower income and payroll taxes take ${unsignedMoney(otherTaxes)}. Higher dividends bring ${unsignedMoney(dividends)} back in income tax.`;
+}
 
 /** The two things that make a tariff bring in less than its rate, in dollars. */
 function tariffBehaviorNote(ends: boolean, switching: number, otherTaxes: number): string {
@@ -86,6 +100,10 @@ const BEHAVIOR_PARAM_IDS = new Set([
   "cg_elasticity_transitory",
   "cg_reference_rate",
   "corp_profit_shifting_semi_elasticity",
+  "buyback_fewer_per_point",
+  "buyback_more_dividends_per_point",
+  "buyback_dividends_per_dollar",
+  "buyback_dividend_tax_gap",
   "tariff_absorbed_abroad",
   "tariff_elasticity_between_countries",
   "tariff_between_goods",
@@ -110,11 +128,18 @@ const FEEDBACK_PARAM_IDS = new Set([
   "c_corp_capital_share",
 ]);
 
-/** The response in dollars, for a kind of proposal whose two parts are known. */
-function twoPartNote({ behavior, totals }: Derivation): string | null {
+/** The response in dollars, for a kind of proposal whose parts are known. */
+function partsNote({ behavior, totals }: Derivation): string | null {
   const cuts = totals.static_revenue < 0;
   if (behavior?.kind === "tariff") {
     return tariffBehaviorNote(cuts, behavior.lost_to_response, behavior.lost_in_other_taxes);
+  }
+  if (behavior?.kind === "buybacks") {
+    return buybackBehaviorNote(
+      behavior.lost_to_fewer_buybacks,
+      behavior.lost_in_other_taxes,
+      behavior.from_dividends,
+    );
   }
   if (behavior?.kind === "surtax") {
     return surtaxBehaviorNote(cuts, behavior.lost_on_gains, behavior.lost_on_other_income);
@@ -256,7 +281,7 @@ export function workingSteps(
   steps.push({
     id: "static",
     title: "Static",
-    note: derivation.module === "tariffs" ? TARIFF_STATIC_NOTE : STATIC_NOTE,
+    note: STATIC_NOTES[derivation.module] ?? STATIC_NOTE,
     formula: null,
     terms: staticTerms,
     result: totals.static_revenue,
@@ -306,13 +331,13 @@ export function workingSteps(
       broken_down: false,
     });
   } else {
-    const twoParts = twoPartNote(derivation);
+    const inParts = partsNote(derivation);
     const revResponse = -totals.behavioral_offset;
     const behaviorTerms = [makeTerm("Behavioral response", revResponse, true)];
     steps.push({
       id: "behavior",
       title: "Behavior",
-      note: twoParts ?? UNBROKEN_BEHAVIOR_NOTE,
+      note: inParts ?? UNBROKEN_BEHAVIOR_NOTE,
       formula: null,
       terms: behaviorTerms,
       result: revResponse,
@@ -320,7 +345,7 @@ export function workingSteps(
       equation: formatEquation(behaviorTerms, revResponse, false),
       parameterIds: behaviorIds,
       parameters: resolveParams(behaviorIds, parametersById),
-      broken_down: twoParts !== null,
+      broken_down: inParts !== null,
     });
   }
 

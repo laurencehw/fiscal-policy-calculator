@@ -2121,6 +2121,54 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="jct2024_buyback_tax_4pct",
+        provenance=LINE_ITEM_DIFFERS,
+        document=(
+            "Committee for a Responsible Federal Budget, 'The Fiscal Impact of the Harris and "
+            "Trump Campaign Plans' (October 2024), which quotes the Joint Committee"
+        ),
+        publisher="Joint Committee on Taxation",
+        url=(
+            "https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_"
+            "The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf"
+        ),
+        date="2024-10",
+        table="Notes",
+        row="Note 16, the estimates of a tax of 4 percent on stock buybacks",
+        page="p. 32",
+        window="FY2025-2034",
+        published_10yr_billions=-79.0,
+        also_printed_10yr_billions=(-166.0, -129.0),
+        scope_differs=(
+            "The proposal also taxes more of the buybacks of foreign companies, the ones that run "
+            "through a foreign subsidiary of their American business. The calculator scores the "
+            "higher rate alone."
+        ),
+        note=(
+            "Read 2026-12-27. No table of the Joint Committee's own was found. CBO's analysis "
+            "of the President's 2025 budget (publication 60438, p. 5) says that the Joint "
+            "Committee's estimate was $87B below the Administration's, which is $165,966 million "
+            "for FY2025-2034, so the two documents agree on $79B. Neither says why. The "
+            "proposal covers buybacks after December 31, 2023 (General Explanations, March "
+            "2024, pp. 4-5). In August 2022 the Joint "
+            "Committee expected today's 1% to bring $73,686 million over FY2022-2031 "
+            "(JCX-18-22), and $8.6B a year over 2025-2031."
+        ),
+        alternatives=(
+            "Treasury, General Explanations of the Administration's Fiscal Year 2025 Revenue "
+            "Proposals, March 2024, p. 239: -$165,966 million for FY2025-2034. "
+            "https://home.treasury.gov/system/files/131/General-Explanations-FY2025-Table.pdf",
+            "Tax Foundation, June 2024: -$78.9B for 2025-2034, which leaves out a move from "
+            "buybacks to dividends. "
+            "https://taxfoundation.org/research/all/federal/biden-budget-2025-tax-proposals/",
+            "Penn Wharton Budget Model, 22 May 2024: -$129B for FY2025-2034. "
+            "https://budgetmodel.wharton.upenn.edu/p/2024-05-22-president-bidens-fy2025-budget-proposal/",
+            "Penn Wharton Budget Model, 13 January 2025: -$246.4B for FY2026-2035, without a "
+            "start date. https://budgetmodel.wharton.upenn.edu/estimates/"
+            "2025-01-13-raise-the-excise-tax-rate-on-stock-repurchases/doc.pdf",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="jct2021_bbba_high_income_surcharge",
         provenance=LINE_ITEM_DIFFERS,
         document=(

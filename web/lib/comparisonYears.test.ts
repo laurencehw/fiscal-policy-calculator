@@ -135,7 +135,12 @@ test("a page whose published figure covers another policy says so and never call
     const said = [...Object.values(beside), gap.label, disagreementLead(d, pub.source), last.why].join("\n");
     assert.doesNotMatch(said, /own terms|matched terms|same question|question matches|estimate's terms/i, info.id);
   }
-  assert.deepEqual(found.sort(), ["estate-exemption-3-5m", "insulin-cap-universal", "tariffs-end-added-since-2025"]);
+  assert.deepEqual(found.sort(), [
+    "estate-exemption-3-5m",
+    "insulin-cap-universal",
+    "stock-buyback-tax-4pct",
+    "tariffs-end-added-since-2025",
+  ]);
 });
 
 test("the Audit table and the pages have the same record of a difference in policy", () => {
@@ -147,6 +152,7 @@ test("the Audit table and the pages have the same record of a difference in poli
       "biden_estate_reform",
       "insulin_private_2022",
       "jct2021_bbba_high_income_surcharge",
+      "jct2024_buyback_tax_4pct",
       "tariffs_in_force",
     ],
   );

@@ -50,6 +50,7 @@ from .core import (
     calculate_percent_difference,
 )
 from .scenarios import (
+    BUYBACK_TAX_VALIDATION_SCENARIOS_COMPARE,
     CLIMATE_VALIDATION_SCENARIOS_COMPARE,
     DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
     ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
@@ -77,6 +78,7 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
     "Surtaxes": SURTAX_VALIDATION_SCENARIOS_COMPARE,
     "Tax Limits": TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE,
     "Standard Deduction": STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
+    "Stock Buybacks": BUYBACK_TAX_VALIDATION_SCENARIOS_COMPARE,
 }
 
 #: The FY2025-2034 window these targets are quoted for, unless a scenario names
@@ -351,6 +353,11 @@ def validate_all_standard_deduction(verbose: bool = True) -> list[ValidationResu
     return _run_suite("Standard Deduction", verbose, "STANDARD DEDUCTION VALIDATION")
 
 
+def validate_all_buyback_tax(verbose: bool = True) -> list[ValidationResult]:
+    """Validate a higher tax on stock buybacks against the Joint Committee's figure."""
+    return _run_suite("Stock Buybacks", verbose, "STOCK BUYBACK TAX VALIDATION")
+
+
 #: Category → runner, in the order the scorecard should report them.
 SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "International": validate_all_international,
@@ -363,6 +370,7 @@ SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Surtaxes": validate_all_surtaxes,
     "Tax Limits": validate_all_tax_limits,
     "Standard Deduction": validate_all_standard_deduction,
+    "Stock Buybacks": validate_all_buyback_tax,
 }
 
 
@@ -370,6 +378,7 @@ __all__ = [
     "SECTORAL_RUNNERS",
     "SECTORAL_SCENARIO_REGISTRIES",
     "official_target_for",
+    "validate_all_buyback_tax",
     "validate_all_climate",
     "validate_all_deductions",
     "validate_all_enforcement",

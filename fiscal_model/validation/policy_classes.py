@@ -23,7 +23,7 @@ Two callers, two entry points, **one vocabulary**:
 The second is not the first with a different argument, and the difference is the
 point.
 
-**Why the object route is an allowlist and not a ``policy_type`` lookup.** Five
+**Why the object route is an allowlist and not a ``policy_type`` lookup.** Six
 modules carry a ``policy_type`` that does not describe the reform they price,
 and a type-only rule would hand each of them a band measured on something else:
 
@@ -191,6 +191,7 @@ NO_TIER1_CLASS: dict[str, str] = {
     "AMTPolicy": "none of the option checks is on the alternative minimum tax",
     "ClimateEnergyPolicy": "none of the option checks is on a carbon tax or an energy credit",
     "BonusDepreciationPolicy": "none of the option checks is on the depreciation of equipment",
+    "BuybackTaxPolicy": "none of the option checks is on a tax on stock buybacks",
     "DrugPricingPolicy": "none of the option checks is on drug prices",
     "EmployerHealthLimitPolicy": (
         "the option checks on this exclusion are worked out with an older method"

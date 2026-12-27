@@ -1,11 +1,11 @@
 {
-  "total_entries": 130,
+  "total_entries": 131,
   "within_5pct": 35,
   "within_10pct": 57,
   "within_15pct": 75,
   "within_20pct": 83,
-  "direction_match": 130,
-  "poor": 47,
+  "direction_match": 131,
+  "poor": 48,
   "by_tier": {
     "out_of_sample": {
       "n": 45,
@@ -20,9 +20,9 @@
       "within_15pct": 19
     },
     "reconstruction": {
-      "n": 61,
-      "mean_abs_percent_difference": 25.35538964,
-      "median_abs_percent_difference": 20.55309958,
+      "n": 62,
+      "mean_abs_percent_difference": 26.81046825,
+      "median_abs_percent_difference": 21.74969916,
       "within_15pct": 24
     },
     "retired": {
@@ -32,37 +32,37 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 85,
+  "calibrated_entries": 86,
   "generic_entries": 45,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 35,
-    "Poor": 47,
+    "Poor": 48,
     "Acceptable": 26,
     "Good": 22
   },
   "provenance_breakdown": {
     "line_item": 114,
-    "line_item_differs": 9,
+    "line_item_differs": 10,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
     "line_item": 70,
-    "line_item_differs": 8,
+    "line_item_differs": 9,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 77,
+  "calibrated_published_entries": 78,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 122,
+  "published_entries": 123,
   "unpublished_entries": 8,
   "model_estimate_entries": 2,
-  "transcribed_entries": 80,
-  "line_item_differs_entries": 9,
+  "transcribed_entries": 81,
+  "line_item_differs_entries": 10,
   "revised_target_entries": 32,
   "retired_target_entries": 2,
   "by_category": {
@@ -235,6 +235,14 @@
       "within_15pct": 1,
       "ratings": {
         "Good": 1
+      }
+    },
+    "Stock Buybacks": {
+      "n": 1,
+      "mean_abs_percent_difference": 115.5702632,
+      "within_15pct": 0,
+      "ratings": {
+        "Poor": 1
       }
     },
     "PL119_21": {
@@ -3743,6 +3751,53 @@
       "holdout_status": "calibration_reference"
     },
     {
+      "category": "Stock Buybacks",
+      "policy_id": "jct2024_buyback_tax_4pct",
+      "policy_name": "Tax on stock buybacks from 1% to 4%, in the 2025 budget",
+      "official_10yr_billions": -79.0,
+      "official_source": "Joint Committee on Taxation",
+      "benchmark_kind": "Official budget score",
+      "benchmark_date": "2024-10",
+      "benchmark_url": "https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf",
+      "model_10yr_billions": -170.3005079,
+      "difference_billions": -91.30050794,
+      "percent_difference": -115.5702632,
+      "abs_percent_difference": 115.5702632,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "The Joint Committee's figure for three more points of tax comes to $7.9B a year. In 2022 it expected the first point alone to bring $8.6B a year over 2025-2031 (JCX-18-22). So it seems to expect companies to buy back far less at a rate of 4%, or to start from fewer buybacks than in 2022. It does not say which.",
+        "The calculator lets companies buy back 21% less. For it to give $79B they would have to buy back 54% less.",
+        "Other estimates of the same proposal over the same years are far apart: Treasury has $166.0B, Penn Wharton Budget Model $129B and Tax Foundation $78.9B, which leaves out a move from buybacks to dividends.",
+        "The figure is second hand. The Committee for a Responsible Federal Budget prints it, and CBO says that it was $87B below the Treasury's."
+      ],
+      "notes": "4% on buybacks after December 31, 2023, as the President's budget for fiscal year 2025 proposed. S. 4796, the bill behind the page, has the same rate and would start in 2027.",
+      "scored_window": "FY2025-2034",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item_differs",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Notes — Note 16, the estimates of a tax of 4 percent on stock buybacks (p. 32)",
+      "official_10yr_billions_line_item": -79.0,
+      "sourcing_note": "Read 2026-12-27. No table of the Joint Committee's own was found. CBO's analysis of the President's 2025 budget (publication 60438, p. 5) says that the Joint Committee's estimate was $87B below the Administration's, which is $165,966 million for FY2025-2034, so the two documents agree on $79B. Neither says why. The proposal covers buybacks after December 31, 2023 (General Explanations, March 2024, pp. 4-5). In August 2022 the Joint Committee expected today's 1% to bring $73,686 million over FY2022-2031 (JCX-18-22), and $8.6B a year over 2025-2031.",
+      "scope_differs": "The proposal also taxes more of the buybacks of foreign companies, the ones that run through a foreign subsidiary of their American business. The calculator scores the higher rate alone.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
       "category": "PL119_21",
       "policy_id": "pl119_21_rate_extension",
       "policy_name": "P.L. 119-21: Extension and limited enhancement of reduced rates",
@@ -6812,6 +6867,26 @@
         "known_limitations": [
           "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,487B.",
           "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "jct2024_buyback_tax_4pct",
+      "category": "Stock Buybacks",
+      "rating": "Poor",
+      "message": "jct2024_buyback_tax_4pct has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 115.5702632,
+        "known_limitations": [
+          "The Joint Committee's figure for three more points of tax comes to $7.9B a year. In 2022 it expected the first point alone to bring $8.6B a year over 2025-2031 (JCX-18-22). So it seems to expect companies to buy back far less at a rate of 4%, or to start from fewer buybacks than in 2022. It does not say which.",
+          "The calculator lets companies buy back 21% less. For it to give $79B they would have to buy back 54% less.",
+          "Other estimates of the same proposal over the same years are far apart: Treasury has $166.0B, Penn Wharton Budget Model $129B and Tax Foundation $78.9B, which leaves out a move from buybacks to dividends.",
+          "The figure is second hand. The Committee for a Responsible Federal Budget prints it, and CBO says that it was $87B below the Treasury's."
         ],
         "holdout_status": "calibration_reference"
       }

@@ -59,6 +59,7 @@ from fiscal_model.bonus_depreciation import (
     create_enacted_full_write_off,
     create_end_of_full_write_off,
 )
+from fiscal_model.buyback_tax import BuybackTaxPolicy, create_buyback_tax_of_4_percent
 from fiscal_model.corporate import (
     CORPORATE_MODE_DERIVED,
     CORPORATE_MODE_REPORTED,
@@ -413,6 +414,18 @@ def build_cases() -> list[Case]:
             create_end_of_full_write_off,
             create_enacted_full_write_off,
             note="no response: total investment stays as CBO projects it",
+        ),
+        Case(
+            "BuybackTaxPolicy",
+            "buyback_tax.py",
+            create_buyback_tax_of_4_percent,
+            lambda: BuybackTaxPolicy(
+                name="No tax on buybacks", description="audit", start_year=2026, new_rate=0.0
+            ),
+            note=(
+                "fewer buybacks and lower income taxes, less the tax on added dividends, which "
+                "comes a year before the tax itself"
+            ),
         ),
         Case(
             "EmployerHealthLimitPolicy",

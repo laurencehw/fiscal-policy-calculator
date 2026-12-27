@@ -37,6 +37,7 @@ day, and update one only from its own new edition.
 | Health insurance subsidies (the ACA credits) | `data_files/ptc/`, `ptc.PTC_BASELINE_VINTAGE` | CBO and JCT's own tables, published apart from the projection |
 | The cost of tax breaks (employer health coverage, foreign income) | `data_files/tax_expenditures/`, `data_files/international/` | JCT's list, each December |
 | What faster deductions for equipment save | `JCT_LISTS` in `bonus_depreciation.py`, each with its own projection | JCT's list, each December |
+| What today's 1% tax on stock buybacks brings in | `rev_excise_stock_buybacks` in the receipts file. `buyback_tax.py` stops with an error if a projection has no such line. `RECEIVED` there holds fiscal year 2025, which only the comparison needs | CBO's detailed receipts, with each projection |
 | What businesses buy, by type of asset | `data_files/business_investment/`, by `scripts/build_business_investment.py` | CBO's investment model on GitHub, once a year. A projection that has no newer purchases grows from the last year on file |
 | CBO's budget options | `spending_options.py`, `data_files/validation/cbo_options_2027/`, the two lists in `assistant/benchmarks.py` | Every second December |
 | Wages by size, for the Social Security cap | `data_files/payroll/ssa_net_compensation.csv` | The Social Security Administration, each autumn |

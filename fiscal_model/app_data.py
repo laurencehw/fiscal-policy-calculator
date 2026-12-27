@@ -101,6 +101,16 @@ CBO_SCORE_MAP = {
         ),
     },
     # Tax Credits
+    "4% Tax on Stock Buybacks": {
+        "official_score": -79.0,
+        "source": "Joint Committee on Taxation",
+        "source_date": "2024-10",
+        "source_url": (
+            "https://www.crfb.org/sites/default/files/media/documents/CRFB_US%20Budget%20Watch%202024_"
+            "The%20Fiscal%20Impact%20of%20the%20Harris%20and%20Trump%20Campaign%20Plans_Final_10062024.pdf"
+        ),
+        "notes": "Quoted by the Committee for a Responsible Federal Budget, note 16; FY2025-2034",
+    },
     "American Family Act (Monthly Child Credit)": {
         "official_score": 1353.5,
         "source": "Tax Policy Center",
@@ -1060,6 +1070,22 @@ PRESET_POLICIES = {
             "into use after December 31, 2026. What a business already uses would keep it. Most of "
             "the money comes in the first years, because the deductions only move to later ones. "
             "The separate write-offs for small businesses, research and new factories would stay."
+        ),
+        "is_tcja": False,
+        "ui_category": "Corporate",
+    },
+    # S. 4796 of the 119th Congress, read from the bill's text:
+    # https://www.democrats.senate.gov/imo/media/doc/stock_buyback_accountability_act.pdf
+    "4% Tax on Stock Buybacks": {
+        "is_buyback_tax": True,
+        "description": (
+            "Companies listed on a stock exchange would pay a tax of 4% on what they spend on "
+            "buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares "
+            "that a company issues in the same year are taken off first. The higher rate would "
+            "apply to buybacks from January 1, 2027. A company pays the tax for one year in the "
+            "spring of the next, so the money starts to come in fiscal year 2028. The bill also "
+            "says that shares given to top executives, and to others who are paid more than "
+            "\\$1 million a year, no longer come off. That part is not in the score."
         ),
         "is_tcja": False,
         "ui_category": "Corporate",

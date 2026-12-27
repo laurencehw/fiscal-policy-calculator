@@ -100,6 +100,7 @@ test("every organization behind a published figure has a name a sentence can use
     "Tax Foundation",
     "the Committee for a Responsible Federal Budget",
     "the Congressional Research Service",
+    "the Joint Committee on Taxation",
     "the Tax Policy Center",
     "the Budget Lab at Yale",
     "the Yale Budget Lab",

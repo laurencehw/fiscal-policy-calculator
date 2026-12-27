@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from fiscal_model import behavioral_weight, constants, corporate, tariff_model
+from fiscal_model import behavioral_weight, buyback_tax, constants, corporate, tariff_model
 from fiscal_model.models.macro_adapter_frbus import FRBUSAdapterLite
 from fiscal_model.models.olg import calibration
 from fiscal_model.models.olg.parameters import OLGParameters
@@ -125,6 +125,10 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
         "corporate_credit_factor": float(corporate.marginal_credit_factor()),
         "corp_profit_shifting_semi_elasticity": float(corporate.PROFIT_SHIFTING_SEMI_ELASTICITY),
         "corp_estimated_payment_same_fy": float(corporate.ESTIMATED_PAYMENT_SAME_FY_SHARE),
+        "buyback_fewer_per_point": buyback_tax.FEWER_BUYBACKS_PER_POINT,
+        "buyback_more_dividends_per_point": buyback_tax.MORE_DIVIDENDS_PER_POINT,
+        "buyback_dividends_per_dollar": buyback_tax.DIVIDENDS_PER_TAXED_DOLLAR,
+        "buyback_dividend_tax_gap": buyback_tax.TAX_GAP_PER_DOLLAR,
         "tariff_same_fiscal_year": tariff_model.SAME_FISCAL_YEAR,
         "tariff_absorbed_abroad": tariff_model.ABSORBED_ABROAD,
         "tariff_elasticity_between_countries": tariff_model.mean_elasticity(),

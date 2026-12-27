@@ -116,6 +116,7 @@ def test_a_proposal_page_carries_how_the_published_policy_differs():
     assert set(differ) == {
         "estate-exemption-3-5m",
         "insulin-cap-universal",
+        "stock-buyback-tax-4pct",
         "tariffs-end-added-since-2025",
     }
     assert "do not cover the same tariffs" in differ["tariffs-end-added-since-2025"]

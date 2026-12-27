@@ -18,6 +18,21 @@ No score, comparison or average moves. I opened every page on a computer and on 
 - **A page that fails** says so under the site's menu, with a button to try again and an address to write to. It used to be a bare message without a menu.
 - **What guards it.** The layout check (`web/scripts/layout-check.mjs`) opens about 40 pages at up to four widths, more than 90 views in all, and fails on about 60 kinds of fault, where it knew about 30. The new ones cover, among other things, the size of a finger's target, cut-off tables and labels, links that lead nowhere, and the keyboard's path through every page.
 
+## 2026-12-27 — A 4% tax on stock buybacks
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_buyback_tax.md`](../planning/lanes/REVIEW_congress_buyback_tax.md). The last of six pages on proposals the new Congress may debate. No older score moves.
+
+- **The proposal.** A company listed on a stock exchange pays 1% of what it spends on buying back its own shares. S. 4796, the Stock Buyback Accountability Act, would raise that to 4%. The page starts the higher rate on January 1, 2027.
+- **The page** has $144.7B of revenue over FY2026–2035. Companies pay the tax with a return in the following year, so the first full year is 2028, with $16.5B.
+- **The published figures are a factor of three apart.** For the same rate in the President's 2025 budget, over FY2025–2034, the Joint Committee on Taxation and Tax Foundation have $79B, Penn Wharton $129B and the Treasury $166B. The calculator gives $170.3B on those terms. In January 2025 Penn Wharton had $246.4B for FY2026–2035. I wrote the page's score down before I opened any of them, and the method did not change afterwards.
+- **The check.** The new comparison `jct2024_buyback_tax_4pct` is with the Joint Committee's figure, which I found only in a paper of the Committee for a Responsible Federal Budget. The calculator is 115.6% over it. No comparison that counts has a larger gap.
+- **What none of them says** is how far companies would cut their buybacks. One study finds 5% to 10% for today's 1%. The calculator takes 7.5% for each point, which makes 21% at 4%. It would take 54% to give the Joint Committee's figure, unless that committee starts from fewer buybacks.
+- **The method** is the new `fiscal_model/buyback_tax.py`. It starts from CBO's projection of what today's tax brings in. It counts fewer buybacks, lower income and payroll taxes, and more tax on dividends. "Show the working" gives the three amounts, and the Parameters page the four numbers behind them.
+- **With economic feedback** the page has $163.3B, because less debt costs less interest.
+- **The averages.** This one row takes the real-policy checks from 25.4% over 61 to 26.8% over 62. No option check moves.
+- **Build** lists the proposal at the Joint Committee's $79B, like every other one with a published figure.
+- **Published estimates.** The five figures are in the ledger and wait for the owner's check, so the site's table of outside estimates does not have them yet. The page names them in its limits.
+
 ## 2026-12-27 — An end to 100% bonus depreciation
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_bonus_depreciation.md`](../planning/lanes/REVIEW_congress_bonus_depreciation.md). The fifth of six pages on proposals the new Congress may debate. No older score moves.

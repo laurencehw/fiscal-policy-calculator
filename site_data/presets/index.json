@@ -151,6 +151,27 @@
       }
     },
     {
+      "id": "stock-buyback-tax-4pct",
+      "name": "4% Tax on Stock Buybacks",
+      "display_name": "4% Tax on Stock Buybacks",
+      "description": "Companies listed on a stock exchange would pay a tax of 4% on what they spend on buying back their own shares, in place of today's 1%. The 1% began in 2023. Shares that a company issues in the same year are taken off first. The higher rate would apply to buybacks from January 1, 2027. A company pays the tax for one year in the spring of the next, so the money starts to come in fiscal year 2028. The bill also says that shares given to top executives, and to others who are paid more than \\$1 million a year, no longer come off. That part is not in the score.",
+      "cbo_score": -79.0,
+      "cbo_published": true,
+      "cbo_range": null,
+      "cbo_source": "Joint Committee on Taxation",
+      "cbo_date": "2024-10",
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "A bill of the 119th Congress (2025–2026), S. 4796, the Stock Buyback Accountability Act. Senator Chuck Schumer introduced it on June 16, 2026. It was sent to the Senate Finance Committee and has had no vote. President Biden's budget for fiscal year 2025 proposed the same rate.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "starts_from": null,
+        "as_of": "2026-12-27",
+        "current_law": null
+      }
+    },
+    {
       "id": "ctc-expansion-2021",
       "name": "👶 Restore the 2021 Child Tax Credit ($553B)",
       "display_name": "Restore the 2021 Child Tax Credit",
@@ -1652,5 +1673,5 @@
       }
     }
   ],
-  "count": 72
+  "count": 73
 }

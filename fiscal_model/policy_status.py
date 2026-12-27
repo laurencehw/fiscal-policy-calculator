@@ -455,6 +455,13 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
+    "4% Tax on Stock Buybacks": PolicyStatus(
+        "proposed",
+        f"A bill {_THE_119TH}, S. 4796, the Stock Buyback Accountability Act. Senator Chuck "
+        "Schumer introduced it on June 16, 2026. It was sent to the Senate Finance Committee "
+        "and has had no vote. President Biden's budget for fiscal year 2025 proposed the same rate.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
     "End 100% Bonus Depreciation": PolicyStatus(
         "hypothetical",
         f"{_MADE_FOR_THE_CALCULATOR} Representative Richard Neal, who will chair the House Ways "
