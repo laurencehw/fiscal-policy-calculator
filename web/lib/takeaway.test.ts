@@ -4,7 +4,8 @@ import { preset, presets, views } from "./data";
 import { againstTariffs, currentLawFigure } from "./lawStatus";
 import { checkClause, effectLine, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
-import { scoreMathRows, parametersLine } from "./scoreMath";
+import { descriptionParts, parametersLine, scoreMathRows } from "./scoreMath";
+import { plainDescription } from "./format";
 import type { Credibility, DistGrouping, Distribution } from "./types";
 
 const group = (floor: number, share: number) => ({
@@ -378,4 +379,28 @@ test("the parameters line is the description's first sentence", () => {
   assert.equal(parametersLine("Raise corporate rate from 21% to 28%. Treasury estimate: raises ~$1.35T."), "Raise corporate rate from 21% to 28%.");
   assert.equal(parametersLine("Repeal the $7,500 clean-vehicle credit (sec. 30D). Scored by JCT."), "Repeal the $7,500 clean-vehicle credit (sec. 30D).");
   assert.equal(parametersLine("Repeal the federal estate tax"), "Repeal the federal estate tax");
+});
+
+test("a description is cut into its opening, a warning and its published estimate, and no word is lost", () => {
+  assert.deepEqual(
+    descriptionParts("Cap it at $35. Medicare has one. Illustrative: read it as a sketch. Published estimate: costs $7B. It covers more."),
+    {
+      params: "Cap it at $35.",
+      design: "Medicare has one.",
+      warning: "Illustrative: read it as a sketch.",
+      published: "Published estimate: costs $7B. It covers more.",
+    },
+  );
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).sort();
+  for (const { id } of presets()) {
+    const c = preset(id)!.conventional;
+    const description = plainDescription(c.policy_description);
+    const parts = descriptionParts(description);
+    assert.equal(parts.params, parametersLine(description), id);
+    assert.deepEqual(words(Object.values(parts).join(" ")), words(description), id);
+    // The page shows the published estimate with the check, so a page without a check would lose it.
+    if (parts.published) assert.ok(c.credibility, id);
+    // A warning not to quote the figure stands beside it, never in the running text.
+    assert.equal(/don't quote/.test(parts.warning), /don't quote/.test(description), id);
+  }
 });

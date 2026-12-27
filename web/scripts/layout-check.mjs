@@ -271,6 +271,26 @@ async function checkPage(browser, route, viewport) {
     });
     if (!above) problems.push("headline figure is below the fold");
   }
+  if (route === "/explore/corporate-28pct") {
+    // What a reader can do with the figure is on the first screen of a computer, and the links to the sections stay
+    // in view: one lands with its heading just under them and is marked as the one being read.
+    const place = await page.evaluate(async () => {
+      const buttons = document.querySelector("nav.actions")?.getBoundingClientRect().bottom ?? Infinity;
+      const link = document.querySelector('.sectionnav a[href="#year-by-year"]');
+      link?.click();
+      await new Promise((r) => setTimeout(r, 300));
+      const row = document.querySelector(".sectionnav")?.getBoundingClientRect();
+      const heading = document.querySelector("#year-by-year h2")?.getBoundingClientRect();
+      const landed = !!row && !!heading && row.top >= 0 && heading.top >= row.bottom && heading.top < row.bottom + 120;
+      const marked = link?.getAttribute("aria-current") === "location";
+      history.replaceState(null, "", location.pathname);
+      window.scrollTo(0, 0);
+      return { buttons, landed, marked };
+    });
+    if (viewport.name === "desktop" && place.buttons > viewport.height) problems.push("the buttons under the figure are below the fold");
+    if (!place.landed) problems.push("a section link does not land with the section's heading under the links");
+    if (!place.marked) problems.push("the section being read is not marked");
+  }
   if (viewport.name === "desktop" && route === "/explore") {
     const visible = await page.evaluate(() =>
       [...document.querySelectorAll(".explorelist a")].filter((el) => {
@@ -281,7 +301,7 @@ async function checkPage(browser, route, viewport) {
     if (visible < 12) problems.push(`only ${visible} proposals visible on first load`);
   }
   const wideProse = await page.evaluate(() => {
-    const nodes = [...document.querySelectorAll(".work .sentence, .work .lede, .work .note, .work header p, .work .checked p")];
+    const nodes = [...document.querySelectorAll(".work .sentence, .work .lede, .work .note, .work header p, .work .checked p, .work .checknotes p, .whytable small")];
     const over = [];
     for (const el of nodes) {
       const probe = document.createElement("span");
