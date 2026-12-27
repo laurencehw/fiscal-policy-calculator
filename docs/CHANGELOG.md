@@ -11,9 +11,9 @@ Plan and outturn: [`planning/lanes/REVIEW_new_cbo_edition.md`](../planning/lanes
 - **The switch** is `LIVE_EDITION` in the new `fiscal_model/edition.py`. Every module that reads one of CBO's tables asks it, and so do the first year of the pages and the sentences that name the projection.
 - **Comparisons with published estimates stay where they are.** In a first trial 17 of the 118 moved along with the pages. A comparison now runs on the February 2026 projection, or on an older one that it names, and records which. Four live pages name the older projection their comparison ran on.
 - **Remembered answers belong to a projection.** The premium figures behind the employer health limit, and the scorers that Compare and Build keep for reuse, were stored without saying which projection they came from. With one projection in use nothing went wrong.
-- **A rehearsal:** `python scripts/rehearse_new_edition.py` makes up a projection for a year later, switches a copy of the repository to it and prints what moves. 51 of the 61 proposals do and no comparison does.
+- **A rehearsal:** `python scripts/rehearse_new_edition.py` makes up a projection for a year later, switches a copy of the repository to it and prints what moves. 51 of the 61 proposals do and no comparison does. Reading the site built on that projection turned up twelve sentences with a typed year, such as "This page starts the tax in 2026". They now take the year from the switch, and the rehearsal lists every sentence on a proposal's page that gives only the first or last of the old ten years.
 - **Tests that hold a figure worked out on February 2026 name that projection**, so they go on passing. What fails after a switch is the list of texts and figures to bring up to date.
-- **The steps for the day** are rewritten and a sixth as long: [`BASELINE_ROLLOVER.md`](BASELINE_ROLLOVER.md).
+- **The steps for the day** are rewritten and a quarter as long: [`BASELINE_ROLLOVER.md`](BASELINE_ROLLOVER.md).
 - **API and site data:** `scored_baseline` on every scorecard entry, and `own_row_scored_baseline` in a proposal's check, name the projection the comparison ran on.
 
 ## 2026-12-26 — The tracker's nightly job reads the listed bills, and a bill lapses with its Congress

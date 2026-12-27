@@ -56,11 +56,23 @@ python scripts/rehearse_new_edition.py --tests    # and the test suite, about fo
 The rehearsal copies the last commit, adds a made-up projection a year later than the
 live one, switches the copy to it and exports the site's data. It prints which
 proposals move, whether a comparison moves (none should), which texts still name the old
-projection, and which tests fail. On 27 December 2026, 51 of the 61 proposals moved, no
-comparison did, and 45 tests failed. Two of those compare the made-up tables with the
-files they claim to come from. The other 43 name the texts and figures to bring up to date
-(step 8). Run it again in the weeks before CBO publishes, and after any change to how a
-module reads CBO's tables.
+projection or its years, and which tests fail. On 27 December 2026, 51 of the 61 proposals
+moved, no comparison did, and 45 tests failed. Two of those compare the made-up tables
+with the files they claim to come from. The other 43 name the texts and figures to bring
+up to date (step 8). Run it again in the weeks before CBO publishes, and after any change to
+how a module reads CBO's tables.
+
+With `--keep FOLDER` the copy stays, so the website can be built on the made-up projection:
+
+```bash
+python scripts/rehearse_new_edition.py --keep ../rehearsal
+cd ../rehearsal/web && npm ci && npm run build && npm test
+cd - && git worktree remove --force ../rehearsal
+```
+
+On the same day the website built there, and 33 of its 600 tests failed. 32 of them type a
+figure, a year or a label from the pages. The other one lays a proposal over the budget
+page, whose own file still had the old years.
 
 A test that holds a figure worked out on one projection has to name that projection:
 use the `february_2026` fixture in `tests/conftest.py`, or `on_edition()`.
@@ -130,8 +142,8 @@ python scripts/rehearse_new_edition.py --compare OLD/site_data site_data
 moved against the plan. One that moved in a direction the plan did not expect is a
 question to answer before going on.
 
-**8. Bring the labels and texts up to date.** Run the test suite. What fails now is text
-and typed figures that quote the old projection:
+**8. Bring the labels and texts up to date.** Run the test suite, and `npm test` in `web/`.
+What fails now is text and typed figures that quote the old projection:
 
 - the worked answers in `classroom/assignments/`, 17 of the 43;
 - Ask's notes in `fiscal_model/assistant/knowledge/`, above all `cbo_baseline_2026.md`,
@@ -147,10 +159,12 @@ and typed figures that quote the old projection:
   `tests/test_policy_tags_current.py` fails: run `python scripts/derive_policy_tags.py`.
   Read the five packages beside their cards either way, because the scores choose them too.
 
-Then read the list of texts that the comparison in step 7 printed. Some of them name the
-old projection because they are about it, such as the notes on the Supreme Court's ruling
-of February 2026. The Changes page writes its own reason beside each score that moved
-with the projection.
+Then read the two lists that the comparison in step 7 printed. The first has the texts that
+name the old projection or its ten years. Some of them are about it, such as the notes on the
+Supreme Court's ruling of February 2026. The second has the sentences on the proposals' pages
+that give only the first or the last of the old ten years. Most of those are about a law or a
+published figure and stay. Any that describes this site's own years is wrong now. The
+Changes page writes its own reason beside each score that moved with the projection.
 
 **9. Finish as with any change that moves scores:** the checks in
 [`CLAUDE.md`](../CLAUDE.md), an entry in [`CHANGELOG.md`](CHANGELOG.md) with the last old
