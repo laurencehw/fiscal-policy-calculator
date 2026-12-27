@@ -1,0 +1,444 @@
+{
+  "id": "keep-your-pay-act",
+  "conventional": {
+    "policy_name": "Keep Your Pay Act ($75,000 Standard Deduction)",
+    "policy_description": "The standard deduction would be \\$37,500 for a single person, \\$75,000 for a couple and \\$56,250 for a head of household. Today's standard deduction is \\$16,100, \\$32,200 and \\$24,150. A child credit of \\$300 a month for each child aged 6 to 17 and \\$360 for a child under 6 would replace today's. Families with no income would get all of it, and it would shrink at high incomes. Workers without children would get an earned income credit of up to \\$1,502, against \\$664 today, from age 19 and with no upper age limit. The two highest income tax rates would go from 35% to 41% and from 37% to 43%, which pays for a small part. It would start in 2026. The larger deduction and the higher rates would end after 2035.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 6118.348956,
+    "static_revenue_effect": -5779.226272,
+    "behavioral_offset": 339.1226834,
+    "final_static_effect": -6118.348956,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -488.3609609,
+        "behavioral_offset": 28.24280754,
+        "dynamic_feedback": 0.0,
+        "final_effect": 516.6037685,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -501.6817424,
+        "behavioral_offset": 29.36723698,
+        "dynamic_feedback": 0.0,
+        "final_effect": 531.0489794,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -518.9193181,
+        "behavioral_offset": 30.18576376,
+        "dynamic_feedback": 0.0,
+        "final_effect": 549.1050819,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -535.4461262,
+        "behavioral_offset": 31.48427044,
+        "dynamic_feedback": 0.0,
+        "final_effect": 566.9303967,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -584.5365816,
+        "behavioral_offset": 32.84860905,
+        "dynamic_feedback": 0.0,
+        "final_effect": 617.3851907,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -600.0989484,
+        "behavioral_offset": 34.09273793,
+        "dynamic_feedback": 0.0,
+        "final_effect": 634.1916864,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -618.2275096,
+        "behavioral_offset": 35.64501824,
+        "dynamic_feedback": 0.0,
+        "final_effect": 653.8725279,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -633.4166327,
+        "behavioral_offset": 37.27839157,
+        "dynamic_feedback": 0.0,
+        "final_effect": 670.6950243,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -641.9275767,
+        "behavioral_offset": 39.04969403,
+        "dynamic_feedback": 0.0,
+        "final_effect": 680.9772707,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -656.6108755,
+        "behavioral_offset": 40.92815387,
+        "dynamic_feedback": 0.0,
+        "final_effect": 697.5390293,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Generic",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a larger standard deduction",
+      "own_row_policy_id": "tf2026_keep_your_pay_act",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 8.851412205,
+      "own_row_official_billions": 6712.5,
+      "own_row_caption": "Unfitted reconstruction, 8.9% from $6.71T (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": 6118.348956,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "not_applicable_generic",
+      "limitations": [
+        "The Budget Lab at Yale has a cost of about $5.4 trillion and Penn Wharton one of $5.0 trillion, both below mine.",
+        "Most of the distance to Penn Wharton is timing. A family gets most of a year's tax cut in the spring after, and Penn Wharton counts it then: $71B in fiscal 2026 and $579B in 2027 for the three tax cuts. I count each year's tax cut in the fiscal year of the same number, $605B and $623B. On its timing my three tax cuts would come to $6.46 trillion over the ten years. Penn Wharton has $6.43 trillion.",
+        "People respond to the higher rates as on the pages about tax rates, which takes $339B off what the rates would raise. Penn Wharton names no response and has more. I count no response to the larger deduction. The Joint Committee on Taxation puts it close to zero at the incomes it reaches.",
+        "Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the larger deduction would cost 3.9% more.",
+        "The returns behind the deduction and the rates are the IRS's of 2023, with incomes that grow as CBO projects. They leave out returns with less than $15,000 of income. Estates and trusts, which also pay the two highest rates, are left out too.",
+        "The credits are worked out for each family in the Census Bureau's survey, which has too little of today's child credit. That makes the child credit's cost about $85B too high over the ten years.",
+        "The bill also helps Puerto Rico and the other territories pay for credits of their own, and lets a family whose earnings fell use the year before's. Neither is in the score. The survey does not cover Puerto Rico, whose families would get the child credit, and it does not say who is a student."
+      ],
+      "caption": "No error range: none of the option checks is on a larger standard deduction. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "Keep Your Pay Act ($75,000 Standard Deduction)",
+    "policy_description": "The standard deduction would be \\$37,500 for a single person, \\$75,000 for a couple and \\$56,250 for a head of household. Today's standard deduction is \\$16,100, \\$32,200 and \\$24,150. A child credit of \\$300 a month for each child aged 6 to 17 and \\$360 for a child under 6 would replace today's. Families with no income would get all of it, and it would shrink at high incomes. Workers without children would get an earned income credit of up to \\$1,502, against \\$664 today, from age 19 and with no upper age limit. The two highest income tax rates would go from 35% to 41% and from 37% to 43%, which pays for a small part. It would start in 2026. The larger deduction and the higher rates would end after 2035.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 6118.348956,
+    "static_revenue_effect": -5779.226272,
+    "behavioral_offset": 339.1226834,
+    "final_static_effect": -6118.348956,
+    "gdp_effect": 5.144278849,
+    "employment_effect": 329.2338463,
+    "revenue_feedback": 360.0995194,
+    "debt_service": 1274.766811,
+    "dynamic_adjusted_impact": 7033.016247,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -488.3609609,
+        "behavioral_offset": 28.24280754,
+        "dynamic_feedback": 83.40007383,
+        "final_effect": 516.6037685,
+        "debt_service": 20.66415074,
+        "dynamic_effect": 453.8678454
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -501.6817424,
+        "behavioral_offset": 29.36723698,
+        "dynamic_feedback": 88.06083248,
+        "final_effect": 531.0489794,
+        "debt_service": 41.90610992,
+        "dynamic_effect": 484.8942569
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -518.9193181,
+        "behavioral_offset": 30.18576376,
+        "dynamic_feedback": 69.60978681,
+        "final_effect": 549.1050819,
+        "debt_service": 63.87031319,
+        "dynamic_effect": 543.3656083
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -535.4461262,
+        "behavioral_offset": 31.48427044,
+        "dynamic_feedback": 48.54353577,
+        "final_effect": 566.9303967,
+        "debt_service": 86.54752906,
+        "dynamic_effect": 604.9343899
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -584.5365816,
+        "behavioral_offset": 32.84860905,
+        "dynamic_feedback": 31.66114031,
+        "final_effect": 617.3851907,
+        "debt_service": 111.2429367,
+        "dynamic_effect": 696.9669871
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -600.0989484,
+        "behavioral_offset": 34.09273793,
+        "dynamic_feedback": 19.19599499,
+        "final_effect": 634.1916864,
+        "debt_service": 136.6106041,
+        "dynamic_effect": 751.6062955
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -618.2275096,
+        "behavioral_offset": 35.64501824,
+        "dynamic_feedback": 10.83860417,
+        "final_effect": 653.8725279,
+        "debt_service": 162.7655053,
+        "dynamic_effect": 805.799429
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -633.4166327,
+        "behavioral_offset": 37.27839157,
+        "dynamic_feedback": 5.582510609,
+        "final_effect": 670.6950243,
+        "debt_service": 189.5933062,
+        "dynamic_effect": 854.7058199
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -641.9275767,
+        "behavioral_offset": 39.04969403,
+        "dynamic_feedback": 2.469294864,
+        "final_effect": 680.9772707,
+        "debt_service": 216.8323971,
+        "dynamic_effect": 895.3403729
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -656.6108755,
+        "behavioral_offset": 40.92815387,
+        "dynamic_feedback": 0.7377456126,
+        "final_effect": 697.5390293,
+        "debt_service": 244.7339582,
+        "dynamic_effect": 941.5352419
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Generic",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a larger standard deduction",
+      "own_row_policy_id": "tf2026_keep_your_pay_act",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 8.851412205,
+      "own_row_official_billions": 6712.5,
+      "own_row_caption": "Unfitted reconstruction, 8.9% from $6.71T (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": 6118.348956,
+      "own_row_window": "2026-2035",
+      "own_row_scored_window": "FY2026-2035",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "not_applicable_generic",
+      "limitations": [
+        "The Budget Lab at Yale has a cost of about $5.4 trillion and Penn Wharton one of $5.0 trillion, both below mine.",
+        "Most of the distance to Penn Wharton is timing. A family gets most of a year's tax cut in the spring after, and Penn Wharton counts it then: $71B in fiscal 2026 and $579B in 2027 for the three tax cuts. I count each year's tax cut in the fiscal year of the same number, $605B and $623B. On its timing my three tax cuts would come to $6.46 trillion over the ten years. Penn Wharton has $6.43 trillion.",
+        "People respond to the higher rates as on the pages about tax rates, which takes $339B off what the rates would raise. Penn Wharton names no response and has more. I count no response to the larger deduction. The Joint Committee on Taxation puts it close to zero at the incomes it reaches.",
+        "Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the larger deduction would cost 3.9% more.",
+        "The returns behind the deduction and the rates are the IRS's of 2023, with incomes that grow as CBO projects. They leave out returns with less than $15,000 of income. Estates and trusts, which also pay the two highest rates, are left out too.",
+        "The credits are worked out for each family in the Census Bureau's survey, which has too little of today's child credit. That makes the child credit's cost about $85B too high over the ten years.",
+        "The bill also helps Puerto Rico and the other territories pay for credits of their own, and lets a family whose earnings fell use the year before's. Neither is in the score. The survey does not cover Puerto Rico, whose families would get the child credit, and it does not say who is a student."
+      ],
+      "caption": "No error range: none of the option checks is on a larger standard deduction. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -488.3609609,
+        "behavioral_offset": 28.24280754,
+        "outlays": null,
+        "conventional_deficit": 516.6037685,
+        "revenue_feedback": 83.40007383,
+        "debt_service": 20.66415074,
+        "dynamic_deficit": 453.8678454
+      },
+      {
+        "year": 2027,
+        "static_revenue": -501.6817424,
+        "behavioral_offset": 29.36723698,
+        "outlays": null,
+        "conventional_deficit": 531.0489794,
+        "revenue_feedback": 88.06083248,
+        "debt_service": 41.90610992,
+        "dynamic_deficit": 484.8942569
+      },
+      {
+        "year": 2028,
+        "static_revenue": -518.9193181,
+        "behavioral_offset": 30.18576376,
+        "outlays": null,
+        "conventional_deficit": 549.1050819,
+        "revenue_feedback": 69.60978681,
+        "debt_service": 63.87031319,
+        "dynamic_deficit": 543.3656083
+      },
+      {
+        "year": 2029,
+        "static_revenue": -535.4461262,
+        "behavioral_offset": 31.48427044,
+        "outlays": null,
+        "conventional_deficit": 566.9303967,
+        "revenue_feedback": 48.54353577,
+        "debt_service": 86.54752906,
+        "dynamic_deficit": 604.9343899
+      },
+      {
+        "year": 2030,
+        "static_revenue": -584.5365816,
+        "behavioral_offset": 32.84860905,
+        "outlays": null,
+        "conventional_deficit": 617.3851907,
+        "revenue_feedback": 31.66114031,
+        "debt_service": 111.2429367,
+        "dynamic_deficit": 696.9669871
+      },
+      {
+        "year": 2031,
+        "static_revenue": -600.0989484,
+        "behavioral_offset": 34.09273793,
+        "outlays": null,
+        "conventional_deficit": 634.1916864,
+        "revenue_feedback": 19.19599499,
+        "debt_service": 136.6106041,
+        "dynamic_deficit": 751.6062955
+      },
+      {
+        "year": 2032,
+        "static_revenue": -618.2275096,
+        "behavioral_offset": 35.64501824,
+        "outlays": null,
+        "conventional_deficit": 653.8725279,
+        "revenue_feedback": 10.83860417,
+        "debt_service": 162.7655053,
+        "dynamic_deficit": 805.799429
+      },
+      {
+        "year": 2033,
+        "static_revenue": -633.4166327,
+        "behavioral_offset": 37.27839157,
+        "outlays": null,
+        "conventional_deficit": 670.6950243,
+        "revenue_feedback": 5.582510609,
+        "debt_service": 189.5933062,
+        "dynamic_deficit": 854.7058199
+      },
+      {
+        "year": 2034,
+        "static_revenue": -641.9275767,
+        "behavioral_offset": 39.04969403,
+        "outlays": null,
+        "conventional_deficit": 680.9772707,
+        "revenue_feedback": 2.469294864,
+        "debt_service": 216.8323971,
+        "dynamic_deficit": 895.3403729
+      },
+      {
+        "year": 2035,
+        "static_revenue": -656.6108755,
+        "behavioral_offset": 40.92815387,
+        "outlays": null,
+        "conventional_deficit": 697.5390293,
+        "revenue_feedback": 0.7377456126,
+        "debt_service": 244.7339582,
+        "dynamic_deficit": 941.5352419
+      }
+    ],
+    "totals": {
+      "static_revenue": -5779.226272,
+      "behavioral_offset": 339.1226834,
+      "outlays": null,
+      "conventional_deficit": 6118.348956,
+      "revenue_feedback": 360.0995194,
+      "debt_service": 1274.766811,
+      "dynamic_deficit": 7033.016247
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

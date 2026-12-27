@@ -5,7 +5,7 @@
     "reason": null,
     "notes": [
       "This compares the proposal with today's child credit, which is $2,200 a child in 2026.",
-      "The families come from the Census Bureau's survey of 2023 incomes, which I raise to 2026 with the Congressional Budget Office's wage forecast. They include people who do not file a tax return today, because those people can claim this credit too. About 34 million of the families have no income that counts for tax, many of them living on Social Security, and they fill most of the lowest fifth. The survey file has no income from self-employment, farming, rent or pensions, so some families look poorer than they are."
+      "The families come from the Census Bureau's survey of 2023 incomes, which I raise to 2026 with the Congressional Budget Office's wage forecast. They include people who do not file a tax return today, because a credit that is paid out can reach them too. About 34 million of the families have no income that counts for tax, many of them living on Social Security, and they fill most of the lowest fifth. The survey file has no income from self-employment, farming, rent or pensions, so some families look poorer than they are."
     ],
     "groupings": {
       "quintile": {

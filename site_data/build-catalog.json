@@ -1401,7 +1401,9 @@
     "source": "Tax Foundation",
     "source_date": "2026-03",
     "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-    "exclusive_groups": [],
+    "exclusive_groups": [
+      "untaxed-income"
+    ],
     "subsumes": [],
     "tags": {
       "direction": "cut_revenue",
@@ -1450,6 +1452,43 @@
       "status": "proposed",
       "label": "Proposed — not enacted",
       "note": "Section 3 of a bill of the 119th Congress (2025–2026), S. 4083 and H.R. 7937. Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don Beyer on March 16. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "keep-your-pay-act",
+    "label": "Keep Your Pay Act ($75,000 Standard Deduction)",
+    "score": 6712.5,
+    "area": "Individual rates",
+    "source": "Tax Foundation",
+    "source_date": "2026-03",
+    "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+    "exclusive_groups": [
+      "child-tax-credit",
+      "untaxed-income",
+      "top-marginal-rate"
+    ],
+    "subsumes": [
+      "eitc-childless-expansion"
+    ],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), S. 4042. Senator Cory Booker introduced it on March 10, 2026. It was sent to the Senate Finance Committee and has had no vote. When announcing it the senator also spoke of higher taxes on companies. They are not in the bill, and the score leaves them out.",
       "pre_2025_law": false,
       "scored_against": null,
       "starts_from": null,
