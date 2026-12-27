@@ -308,3 +308,30 @@ them share a return. My file copied the step and added the parent's income to th
 Now whoever becomes a filer on the way gets a return of their own. The file goes from 76,903 returns to 76,904, and
 all the others stay as they were. This is one of 184.6 million returns with their weights, so I expect no printed
 figure to move. If one does, it goes into the outcome.
+
+## 11. Gifts above the law's limit (December 27, 2026)
+
+The tests of Build's overlaps led to this. Two of the three overlaps that are measured on the file moved much more
+than the half that section 8 allowed:
+
+| overlap, as a share of the second proposal's amount | pull request 452 | third run |
+|---|--:|--:|
+| cap on gifts with a 39.6% top rate | +13.2% | +3.8% |
+| cap on gifts with a repealed SALT cap | -2.4% | -0.5% |
+| repealed SALT cap with a 39.6% top rate | -16.3% | -10.2% |
+
+Most of the first two is right, because gifts are now deducted by the returns that itemize and not by five times as
+many. Part of it is a fault in the draws. Among the returns with more than $10 million that itemize, 3% drew gifts
+of more than 60% of their income. The class deducts $66 billion of gifts, and $35 billion of that is above the 60%.
+The law does not allow it: cash gifts can be deducted up to 60% of adjusted gross income (26 U.S.C. 170(b)(1)(G)),
+and other gifts have lower limits. The fitted distribution of that class has a long tail, and the draw takes it
+literally. A return like that owes almost no tax, so a cap on the value of its gifts takes nothing from it.
+
+**The change.** A drawn deduction stops where its gifts reach 60% of the return's income. The other returns of the
+same class and filing status deduct more in proportion, so that the class keeps its total. A class in which no gift
+passes the limit stays as it is, to the last digit. The limit is the law's, and no published score plays a part. The
+SALT pages work with the fitted distribution itself. They stay as they are, and the point goes on the roadmap.
+
+**What I expect.** The cap on gifts overlaps with the 39.6% rate by +5% to +7% and with a repealed SALT cap by -0.4%
+to -1.5%. The third overlap is between -9.5% and -11%. The "Who pays" check on the SALT cap stays between 3.3 and 3.7
+share points, and the other three move by less than 0.02. No page and no comparison moves by more than $0.1 billion.
