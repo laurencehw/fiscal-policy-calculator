@@ -380,3 +380,33 @@ Built on December 27, 2026, on the method of sections 3 and 9. No score of secti
   the calculator's own total beside the published one.
 - **The three pages made for the calculator** keep the rule for a typed amount: 2023 dollars that rise
   with incomes.
+
+## 14. Outcome
+
+Written before the pull request. $B over ten years.
+
+- **Every result landed inside its range from section 7**, on the first run, and none was changed after it.
+  The three live pages went from −820.4 to −394.1, from −435.8 to −231.3 and from −505.6 to −323.4, and the
+  new page gives −749.7.
+- **The option checks on surtaxes got worse, as section 7 expected.** The four rows of before go from 6.5%
+  to 11.7% on average, and with the 2021 surcharge the five average 18.2%. The older code would give 18.9%
+  on the same five. All option checks together go from 11.5% over 44 to 12.7% over 45.
+- **The limit for this kind of check goes from 7% to 23%.** The owner decided it on December 27, 2026, on a
+  choice between that and leaving the branch until the response of wages is fixed. By the rule in
+  `docs/VALIDATION.md` it is a quarter above the average, rounded up. No other limit moves.
+- **The new page is 50.0% under the Budget Lab at Yale's figure, 47.9% on its years.** With the response in
+  the Budget Lab's public code in place of the calculator's, the gap is 3%. So what the two disagree about
+  is how much people respond, and I found no evidence that settles it at ten points.
+- **What I had wrong on the way.** The first reconciliation with Yale used the timing response of the first
+  year alone, left the calculator's stock of unsold gains in place and called the study behind the response
+  Treasury's (section 12). The texts that quoted it were never on the site.
+- **The error range counted a surtax's first step only.** The 2021 surcharge tests 8 points at the top, so the
+  range now reaches surtaxes of up to 8 points, all steps added up, where section 13 says 5. The page of
+  S. 4306, at 10, still has none.
+- **What the lane found and left.** The response of wages at middle incomes, which every page on ordinary
+  rates shares, and the year in which income-tax money arrives. Each hides the other today, so
+  `planning/ROADMAP.md` puts them first, together. Estates and trusts, and sales brought forward into the
+  year before a surtax starts, are the next two.
+- **One text outside the lane changed.** A Classroom exercise said that none of Build's starting packages
+  reaches its target. The egalitarian one now does, at list prices, because it carries the Budget Lab's
+  figure. The exercise says so.
