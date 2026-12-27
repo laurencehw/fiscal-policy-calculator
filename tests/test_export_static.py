@@ -144,13 +144,21 @@ def test_law_status_reaches_the_site(exported: Path):
         "irs-enforcement-ira",
         "international-package",
         "pillar-two-adoption",
+        "tariff-universal-10pct",
+        "tariff-china-60pct",
+        "tariff-auto-25pct",
+        "tariff-steel-aluminum-25pct",
+        "tariff-reciprocal",
     } == pre_2025
     assert index["tcja-full-extension"]["status"]["status"] == "superseded"
-    # The tariffs name what they are measured against, with the date they were checked.
-    named = {pid for pid, p in index.items() if p["status"] and p["status"]["scored_against"]}
-    assert named - pre_2025 == {pid for pid in index if pid.startswith("tariff-")}
+    # The older tariffs name what they are measured against, with the date they were checked.
     # The IRS funding starts from a law older than the other archived scores do.
-    assert named & pre_2025 == {"irs-enforcement-ira"}
+    named = {pid for pid, p in index.items() if p["status"] and p["status"]["scored_against"]}
+    tariffs = {pid for pid in index if pid.startswith("tariff")}
+    assert named == (tariffs & pre_2025) | {"irs-enforcement-ira"}
+    # The tariff pages on today's law name the tariffs in force, which the baseline doesn't count.
+    starts = {pid for pid, p in index.items() if p["status"] and p["status"]["starts_from"]}
+    assert starts == tariffs - pre_2025 and len(starts) == 5
     assert "2022" in index["irs-enforcement-ira"]["status"]["scored_against"]
     assert index["tariff-reciprocal"]["status"]["status"] == "struck_down"
     assert index["tariff-reciprocal"]["status"]["scored_against"] == "the tariffs in place in 2024"

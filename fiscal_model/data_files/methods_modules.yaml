@@ -496,12 +496,12 @@ modules:
         certain chips, polysilicon, drones and quartz, and the end of the
         exemption for small parcels.
       - >-
-        Some goods pay a total that counts their regular duty, such as 15% in
-        all. That duty is read from what was collected in 2024.
+        Some goods pay a total that counts their regular duty. That duty is read
+        from what was collected before the increases began.
       - >-
-        Rates and lists of goods are those of 27 December 2026, with the changes
-        already ordered for later dates. An order after that day is not in the
-        scores.
+        Rates and lists of goods are the ones in force on the status date that
+        each live page shows, with the changes already ordered for later dates.
+        An order after that day is not in the scores.
     drawn_from:
       - fiscal_model/tariff_model.py
       - fiscal_model/data_files/trade/tariffs_in_force.csv

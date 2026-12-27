@@ -183,9 +183,11 @@ years <- one$conventional$year_by_year`}</code>
           the figure has since been replaced, and the field <code>fitted_held_in_place</code> is gone.{" "}
           <Link href="/audit">Audit</Link> explains each group. Snapshots written from December 2026 also
           carry the blind tests and every comparison with its group. Presets scored against law from before July
-          2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
-          tariffs in place in 2024, and the IRS funding preset against the law before the 2022 act that provided
-          the money. Since December 2026 their <code>scored_against</code> field says so. Where a preset&apos;s{" "}
+          2025 say so in their <code>law_status</code> field. Since December 2026 a field named{" "}
+          <code>scored_against</code> gives what a score starts from when that is something else again: the tariffs
+          in place in 2024 for the five archived tariff presets, and the law before the 2022 act for the IRS funding
+          preset. Since 27 December 2026 <code>starts_from</code> names the tariffs in force that the five newer
+          tariff presets start from, because CBO&apos;s baseline still counts older ones. Where a preset&apos;s{" "}
           <code>is_published_score</code> is false, no published score of that exact policy is on file. Since 24
           December 2026 some of those records also say why, and name the closest published figures. Build&apos;s list
           prices are standalone scores that the site adds up, the calculator&apos;s own where no published one is on

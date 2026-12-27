@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
+import fiscal_model
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
     COMPLETE_LIST_STATUS_AS_OF,
@@ -13,6 +15,7 @@ from fiscal_model.policy_status import (
     STATUS_AS_OF,
     TARIFF_LEVEL_SCORED_AGAINST,
     TARIFF_STATUS_AS_OF,
+    TARIFFS_IN_FORCE,
     TODAYS_LAW_STATUS_AS_OF,
     PolicyStatus,
     get_policy_status,
@@ -240,7 +243,18 @@ def test_a_live_tariff_starts_from_the_tariffs_in_force():
     assert len(live) == 5
     for name, status in live.items():
         assert not status.scored_against, name
+        assert status.starts_from == TARIFFS_IN_FORCE, name
         assert status.as_of == TARIFF_STATUS_AS_OF, name
+    # The CBO baseline counts older tariffs only for these.
+    assert {name for name, s in POLICY_STATUS_MAP.items() if s.starts_from} == set(live)
+
+
+def test_the_tariffs_in_force_carry_the_month_of_their_table():
+    """The phrase on the pages moves when the hand-written table of tariffs does."""
+    table = Path(fiscal_model.__file__).parent / "data_files" / "trade" / "tariffs_in_force.csv"
+    first_line = table.read_text(encoding="utf-8").splitlines()[0]
+    month = re.search(r"in force on \d+ (\w+ \d{4})", first_line).group(1)
+    assert TARIFFS_IN_FORCE == f"the tariffs in force in {month}"
 
 
 def test_the_supreme_court_ruling_is_on_the_pages_it_changed():

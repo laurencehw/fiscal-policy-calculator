@@ -181,7 +181,7 @@ class TestTools:
         struck = tools.dispatch("get_preset", {"name": "🏭 Reciprocal Tariffs (-$1.5T)"})
         assert struck["legal_status"]["status"] == "Struck down by the Supreme Court"
         assert "February 20, 2026" in struck["legal_status"]["note"]
-        assert struck["legal_status"]["as_of"] == "2026-12-23"
+        assert struck["legal_status"]["as_of"] == "2026-12-27"
         assert struck["official_score"]["official_score"] == -1500.0
         # A preset with no recorded status says nothing rather than guessing.
         from fiscal_model.policy_status import POLICY_STATUS_MAP
@@ -887,7 +887,10 @@ class TestPresetRagAndNarrationSuppression:
             elif status.get("pre_2025_law"):
                 assert "measured against pre-2025 law" in body, row["id"]
             else:
-                assert f"{edition_label(LIVE_EDITION)} CBO baseline)" in body, row["id"]
+                basis = f"{edition_label(LIVE_EDITION)} CBO baseline"
+                if status.get("starts_from"):
+                    basis += f", with {status['starts_from']}"
+                assert f"{basis})" in body, row["id"]
                 continue
             # A score on another baseline never carries CBO's name.
             assert "CBO baseline)" not in body, row["id"]

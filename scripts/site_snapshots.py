@@ -164,6 +164,7 @@ def _preset(info: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
         "display_name": info.get("display_name") or display_name(name),
         "law_status": status.get("status") if isinstance(status, dict) else None,
         "scored_against": _scored_against(status),
+        "starts_from": _starts_from(status),
         "published": {
             "billions": _num(info.get("cbo_score")),
             "source": info.get("cbo_source"),
@@ -211,6 +212,7 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
         "subsumes": list(row.get("subsumes") or []),
         "pre_2025_law": bool(status.get("pre_2025_law")) if isinstance(status, dict) else False,
         "scored_against": _scored_against(status),
+        "starts_from": _starts_from(status),
         "current_law": _current_law(status.get("current_law") if isinstance(status, dict) else None),
     }
 
@@ -218,6 +220,11 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
 def _scored_against(status: Any) -> str | None:
     """What the score is a change from when that is not the CBO baseline, such as 2024's tariffs."""
     return (status.get("scored_against") or None) if isinstance(status, dict) else None
+
+
+def _starts_from(status: Any) -> str | None:
+    """What today's law is where the CBO baseline counts something older: the tariffs in force."""
+    return (status.get("starts_from") or None) if isinstance(status, dict) else None
 
 
 def _current_law(answer: Any) -> dict[str, Any] | None:

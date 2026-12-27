@@ -86,7 +86,24 @@ test("no proposal page claims the published figure's own years unless the check 
 });
 
 test("every benchmark row records the calculator's years", () => {
-  for (const row of scorecardEntries()) assert.match(row.scored_window ?? "", /^FY\d{4}-\d{4}$/, row.policy_id);
+  // The tariff method works by calendar year, and seven of its ten checks count them as their documents do.
+  const calendar = (row: { scored_window?: string | null }) => /^CY\d{4}-\d{4}$/.test(row.scored_window ?? "");
+  assert.deepEqual(
+    scorecardEntries().filter(calendar).map((row) => row.policy_id).sort(),
+    [
+      "auto_tariff_25",
+      "steel_tariff_25",
+      "tariffs_60_economies_in_force",
+      "tariffs_in_force",
+      "tariffs_metals_in_force",
+      "tariffs_vehicles_in_force",
+      "trump_universal_10",
+    ],
+  );
+  for (const row of scorecardEntries()) {
+    if (!calendar(row)) assert.match(row.scored_window ?? "", /^FY\d{4}-\d{4}$/, row.policy_id);
+  }
+  assert.equal(comparisonYears({ own_row_scored_window: "CY2026-2035" }).run, "calendar 2026-2035");
 });
 
 /** The same policy over the same ten years, on this page's projection and on the older one its check keeps. */

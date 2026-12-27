@@ -301,6 +301,19 @@ for (const [id, text] of Object.entries(SALT_REASONS)) {
   CHANGE_REASONS[`2026-12-26:${id}`] = { text, href: `${REPO}/421` };
 }
 
+for (const id of [
+  "tariff-auto-25pct",
+  "tariff-china-60pct",
+  "tariff-reciprocal",
+  "tariff-steel-aluminum-25pct",
+  "tariff-universal-10pct",
+]) {
+  CHANGE_REASONS[`2026-12-27:${id}`] = {
+    text: "The old figure rested on one total of 2024's imports and one response by buyers. Tariffs are now priced for each kind of good and each country, on imports that grow, with the method CBO published for its own estimates",
+    href: `${REPO}/426`,
+  };
+}
+
 /**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.

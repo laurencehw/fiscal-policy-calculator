@@ -3,7 +3,7 @@
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
 import { comparisonYears, otherProjection, sameYears } from "./comparisonYears";
 import { money, withArticle } from "./format";
-import { scoredAgainst } from "./lawStatus";
+import { againstTariffs, alreadyPhrase, scoredAgainst } from "./lawStatus";
 import { publishedText, rangePlace } from "./publishedRange";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
 import { publishers } from "./whoPays";
@@ -205,8 +205,9 @@ export function pluralClass(label: string): string {
 export function currentLawClause(status: LawStatus | null | undefined, figure: number | null): string {
   const answer = status?.current_law;
   if (!status?.pre_2025_law || !answer) return "";
-  if (answer.kind === "already_law") return "This is already law under P.L. 119-21, so against today's baseline it changes nothing.";
+  if (answer.kind === "already_law") return `This is ${alreadyPhrase(status)}, so against today's baseline it changes nothing.`;
   if (figure === null) {
+    if (againstTariffs(status)) return "The calculator does not score this against today's tariffs.";
     return answer.already_ended_billions === null
       ? "The calculator does not score this against today's law."
       : "Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline.";

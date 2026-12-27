@@ -17,6 +17,7 @@ from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.policies import PolicyType
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import LABEL_BY_PRESET_ID
+from fiscal_model.result_views import NAMED_COUNTRIES, tariff_view
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tariff_model import (
     SAME_FISCAL_YEAR,
@@ -152,6 +153,30 @@ def test_each_page_builds_its_design(preset_id):
     assert policy.change == PAGES[preset_id]().change
     assert policy.ends == (preset_id in ENDED)
     assert not policy.calendar_years
+
+
+def test_a_live_page_splits_its_score_by_country_and_by_tariff(scorer):
+    """Each list adds up to the score. The archived pages, measured from 2024, have none."""
+    sellers = tariff_model.load_flows().sellers
+    members = set(sellers.name[sellers.european_union.eq("1")])
+    several = set()
+    for preset_id, factory in PAGES.items():
+        policy = _from_2026(factory)
+        result = scorer.score_policy(policy, dynamic=False)
+        split = tariff_view(policy, result)
+        if preset_id not in {*ENDED, "tariff-all-imports-2pt"}:
+            assert split is None, preset_id
+            continue
+        score = float(result.final_deficit_effect.sum())
+        assert sum(row["ten_year"] for row in split["by_country"]) == pytest.approx(score)
+        names = [row["name"] for row in split["by_country"]]
+        assert "European Union" in names and names[-1] == "All other countries"
+        assert len(set(names)) == len(names) == NAMED_COUNTRIES + 1
+        assert not members & set(names)
+        if split["by_tariff"]:
+            several.add(preset_id)
+            assert sum(row["ten_year"] for row in split["by_tariff"]) == pytest.approx(score)
+    assert several == {"tariffs-end-added-since-2025", "tariffs-end-vehicles"}
 
 
 def test_the_page_for_ending_them_all_ends_every_tariff_the_table_holds():

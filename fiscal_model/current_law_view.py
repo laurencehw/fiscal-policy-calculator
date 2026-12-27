@@ -191,11 +191,12 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         GREEN_BOOK_FY2025,
         GREEN_BOOK_FY2025_URL,
     ),
-    "🏭 25% Auto Tariff (-$405B)": _already(
+    "🏭 25% Auto Tariff (-$405B)": CurrentLawAnswer(
+        "not_computed",
         "A 25% tariff on cars and parts has been in force since April and May 2025, "
         "with lower rates for the European Union, Japan, South Korea and the United "
-        "Kingdom. Taking those lower rates away would raise more, which is not scored "
-        "here. End the Car, Truck and Parts Tariffs scores what is in force.",
+        "Kingdom. The calculator has not scored what taking those lower rates away would "
+        "add. End the Car, Truck and Parts Tariffs scores what is in force.",
         CRS_TARIFFS,
         CRS_TARIFFS_URL,
     ),

@@ -17,14 +17,14 @@ for (const r of rows) {
 }
 const colors = { ink: "#000", muted: "#555", rule: "#ccc", adds: "#a00", reduces: "#00a", paper: "#fff" };
 
-function est(ids: string[], basis: Basis | null = null) {
-  const selected = fromQuery(rows, ids.join(","));
-  const law = currentLawPackage(rows, selected);
+function est(ids: string[], basis: Basis | null = null, catalog = rows) {
+  const selected = fromQuery(catalog, ids.join(","));
+  const law = currentLawPackage(catalog, selected);
   return packageEstimate({
-    rows,
+    rows: catalog,
     selected,
     law,
-    lawNotes: currentLawNotes(rows, law),
+    lawNotes: currentLawNotes(catalog, law),
     calculator,
     joint,
     basis,
@@ -172,19 +172,43 @@ test("the basis survives a link, and old links say what changed", () => {
   assert.equal(oldConventionDiffers(["top-rate-39-6", "corporate-28pct"], calculator, "calculator"), false);
 });
 
-test("a total with a tariff in it is never said to rest on one baseline", () => {
-  const brief = (e: ReturnType<typeof est>) => packageBrief(e, { link: "x", dated: "today" });
-  const tag = estimateIdentity({ budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: null }, "model");
+const brief = (e: ReturnType<typeof est>) => packageBrief(e, { link: "x", dated: "today" });
+const tag = estimateIdentity({ budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: null }, "model");
 
-  const mixed = est(["corporate-28pct", "tariff-reciprocal"]);
+test("a total with a live tariff in it names the tariffs in force beside the baseline", () => {
+  const against = "CBO February 2026 baseline, with the tariffs in force in December 2026";
+  const mixed = est(["corporate-28pct", "tariffs-end-metals"]);
+  assert.equal(mixed.baseline, against);
+  assert.equal(mixed.scoredAgainst?.current, true);
+  assert.match(exported(mixed).csv, new RegExp(`Baseline: ${against}\\. Law`));
+  assert.ok(brief(mixed).includes(`measured against the ${against}: `));
+  // Both scores start from today's law, so the total rests on one baseline.
+  assert.match(estimateNotes(mixed)[0], /on one window and one baseline/);
+  assert.equal(onPackageBaseline(tag, mixed).baseline, "CBO Feb 2026 baseline, with the tariffs in force in December 2026");
+
+  // An archived tariff leaves the total, and takes its starting point with it.
+  const left = est(["corporate-28pct", "tariff-reciprocal"]);
+  assert.equal(left.value, calculator["corporate-28pct"]);
+  assert.equal(left.scoredAgainst, null);
+  assert.equal(left.baseline, "CBO February 2026 baseline");
+});
+
+test("a package cited before 27 December 2026 is never said to rest on one baseline", () => {
+  // Its five tariffs counted, at scores measured against 2024's tariffs.
+  const cited = rows.map((r) =>
+    r.status?.scored_against === "the tariffs in place in 2024"
+      ? { ...r, status: { ...r.status, pre_2025_law: false, current_law: null } }
+      : r,
+  );
+  const mixed = est(["corporate-28pct", "tariff-reciprocal"], null, cited);
   const against = "CBO February 2026 baseline and, for Reciprocal Tariffs, the tariffs in place in 2024";
   assert.equal(mixed.baseline, against);
   assert.match(exported(mixed).csv, new RegExp(`Baseline: ${against}\\. Law`));
-  assert.ok(brief(mixed).includes(`measured against the ${against}: -$2,554.9B`));
+  assert.ok(brief(mixed).includes(`measured against the ${against}: -$3,288.5B`));
   assert.match(estimateNotes(mixed)[0], /^My own conventional scores on one window, added/);
   assert.equal(onPackageBaseline(tag, mixed).baseline, "CBO Feb 2026 baseline, and the tariffs in place in 2024");
 
-  const tariffs = est(["tariff-auto-25pct", "tariff-china-60pct"]);
+  const tariffs = est(["tariff-auto-25pct", "tariff-china-60pct"], null, cited);
   assert.equal(tariffs.baseline, "tariffs in place in 2024");
   assert.ok(brief(tariffs).includes("measured against the tariffs in place in 2024: "));
   assert.equal(onPackageBaseline(tag, tariffs).baseline, "against the tariffs in place in 2024");
@@ -195,7 +219,7 @@ test("a total with a tariff in it is never said to rest on one baseline", () => 
   assert.match(estimateNotes(none)[0], /on one window and one baseline/);
   assert.equal(onPackageBaseline(tag, none), tag);
 
-  assert.equal(est(["corporate-28pct", "tariff-reciprocal"], "list").baseline, "each source's own baseline");
+  assert.equal(est(["corporate-28pct", "tariff-reciprocal"], "list", cited).baseline, "each source's own baseline");
 });
 
 test("when the calculator covers part of a package, the opposite direction is put down to coverage", () => {

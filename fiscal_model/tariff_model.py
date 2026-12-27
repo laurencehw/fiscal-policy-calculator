@@ -93,6 +93,17 @@ US_CONTENT_OF_CARS = {"Canada": 0.50, "Mexico": 0.35}
 SECTION_232 = ("cars", "parts", "trucks", "wood", "metals")
 #: Every tariff in ``tariffs_in_force.csv``, in the order a breakdown lists them.
 TARIFFS = (*SECTION_232, "july_2026", "brazil", "canada")
+#: What a page calls each of them.
+TARIFF_NAMES = {
+    "cars": "Cars",
+    "parts": "Car and truck parts",
+    "trucks": "Trucks and buses",
+    "wood": "Lumber, furniture and cabinets",
+    "metals": "Steel, aluminum, copper and goods made of them",
+    "july_2026": "The July 2026 tariffs on 60 economies",
+    "brazil": "The extra tariff on Brazil",
+    "canada": "The tariff on listed goods from Canada",
+}
 
 Array = np.ndarray[Any, np.dtype[Any]]
 
@@ -662,38 +673,45 @@ def yearly(change: TariffChange, year: int, *, calendar: bool = False) -> YearOf
 
 @dataclass(frozen=True)
 class Breakdown:
-    """Net revenue over a number of years, $ billions. Each table adds up to ``total``."""
+    """Net revenue over a number of years, $ billions.
+
+    ``by_seller`` adds up to ``total``. So does ``by_tariff`` for tariffs in force. It is
+    empty for any other change.
+    """
 
     by_tariff: Mapping[str, float]
     by_seller: Mapping[str, float]
 
     @property
     def total(self) -> float:
-        return sum(self.by_tariff.values())
+        return sum(self.by_seller.values())
 
 
-def breakdown(first_year: int, last_year: int) -> Breakdown:
-    """Where the revenue of the tariffs in force comes from, by tariff and by seller.
+def breakdown(change: TariffChange, first_year: int, last_year: int) -> Breakdown:
+    """Where the revenue of ``change`` comes from, by tariff and by seller.
 
-    A good can pay two of them. Its net revenue is divided in proportion to their rates.
-    A good that pays none can still bring in a little more or less of the old duty, when
-    buyers turn to it or away from it. That goes to the tariffs on the goods of its
-    industry, in proportion to what they collect.
+    A good can pay two of the tariffs in ``change``. Its net revenue is divided in
+    proportion to their rates. A good that pays none can still bring in a little more or
+    less of its other duties, when buyers turn to it or away from it. That goes to the
+    tariffs on the goods of its industry, in proportion to what they collect.
     """
-    flows, change = load_flows(), TariffChange("in_force")
+    flows = load_flows()
     industry = flows.industry[flows.good]
+    in_force = change.design == "in_force"
     by_seller = np.zeros(len(flows.sellers))
-    by_tariff = dict.fromkeys(TARIFFS, 0.0)
+    by_tariff = dict.fromkeys(change.tariffs, 0.0) if in_force else {}
     for year in range(first_year, last_year + 1):
         for share, number in _calendar_years(change, year, calendar=False):
             kept = flow_effects(change, number).kept
             net = share * (1 - offset_rate(number)) * kept
             by_seller += np.bincount(flows.seller, net, len(by_seller))
+            if not in_force:
+                continue
             rates = rates_in_force(_day_for(number))
-            added = _sum(rates, TARIFFS)
+            added = _sum(rates, change.tariffs)
             nothing = added == 0
             owed = np.bincount(industry, flows.imports * added, len(flows.elasticity))
-            for name in TARIFFS:
+            for name in change.tariffs:
                 own = np.bincount(industry, flows.imports * rates[name], len(owed))
                 in_industry = own / np.where(owed == 0, 1, owed)
                 part = np.where(nothing, in_industry[industry], rates[name] / (added + nothing))

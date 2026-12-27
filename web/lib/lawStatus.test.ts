@@ -37,10 +37,11 @@ test("an archived score that starts from an older law names that law", () => {
     `Archived proposal · FY2026-2035 · scored against ${law}, not the CBO February 2026 baseline`,
   );
   assert.equal(chipText(older), "Scored against an older law");
-  assert.match(baselineGapNote(older)!, /^This score is measured against the law before the 2022 Inflation Reduction Act\./);
+  const note = baselineGapNote(older, "February 2026")!;
+  assert.match(note, /^This score is measured against the law before the 2022 Inflation Reduction Act\./);
   // The July 2025 law did not touch that funding, so the note cannot name it.
-  assert.doesNotMatch(baselineGapNote(older)!, /119-21|tariffs/);
-  assert.match(baselineGapNote(superseded)!, /P\.L\. 119-21/);
+  assert.doesNotMatch(note, /119-21|tariffs/);
+  assert.match(baselineGapNote(superseded, "February 2026")!, /P\.L\. 119-21/);
 });
 
 test("lists chip every status but a live proposal's", () => {
@@ -113,14 +114,14 @@ test("every exported pre-2025-law preset has a current-law answer, and no-SALT-c
   assert.equal(currentLawFigure(full?.status, read), 0);
 });
 
-test("the twelve archived presets sit in their own group, last on Explore and Build", () => {
+test("the seventeen archived presets sit in their own group, last on Explore and Build", () => {
   const groups = presetsByArea();
   const last = groups[groups.length - 1];
   assert.equal(last.area, ARCHIVED_AREA);
   const archivedIds = last.presets.map((p) => p.id).sort();
   const flagged = presets().filter((p) => isArchived(p.status)).map((p) => p.id).sort();
   assert.deepEqual(archivedIds, flagged);
-  assert.equal(flagged.length, 12);
+  assert.equal(flagged.length, 17);
   // No archived preset appears in any other group.
   for (const group of groups.slice(0, -1)) {
     for (const p of group.presets) assert.equal(isArchived(p.status), false, p.id);

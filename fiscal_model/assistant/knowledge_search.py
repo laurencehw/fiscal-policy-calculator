@@ -278,6 +278,8 @@ def _preset_json_to_doc(
         "pre-2025 law" if status.get("pre_2025_law") else None
     )
     basis = f"measured against {measured}" if measured else f"{vintage} CBO baseline"
+    if not measured and status.get("starts_from"):
+        basis += f", with {status['starts_from']}"
 
     direction = (
         "increases the deficit"

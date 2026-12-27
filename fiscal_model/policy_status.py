@@ -33,8 +33,12 @@ is a change from the duties collected in 2024 on those five pages, and that
 baseline already counts the tariffs imposed since then, so the score is not new
 revenue on top of today's tariffs. Surfaces print ``scored_against`` in place of the
 baseline's name. The IRS funding preset carries it too, because its score starts from the
-law before the 2022 act that provided the money. The five live tariff presets start
-from the tariffs in force in December 2026.
+law before the 2022 act that provided the money.
+
+The five live tariff presets start from the tariffs in force, which are not the ones
+that baseline counts. Their field ``starts_from`` names them. Their scores are changes
+from today's law all the same, so surfaces print it beside the baseline's name, and the
+scores count in a package like any other.
 
 What the tariff notes say was read on 23 December 2026 in:
 
@@ -140,7 +144,12 @@ DRUG_STATUS_AS_OF = "2026-12-26"
 #: "measured against ...". The live tariff pages start from the tariffs in force.
 TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
 
-#: The same for the IRS funding score, which the July 2025 law did not change.
+#: What the five live tariff scores start from, as a phrase that completes "with ...".
+#: The month is the one of ``data_files/trade/tariffs_in_force.csv``.
+TARIFFS_IN_FORCE = "the tariffs in force in December 2026"
+
+#: The same as TARIFF_LEVEL_SCORED_AGAINST for the IRS funding score, which the July 2025
+#: law did not change.
 LAW_BEFORE_2022_ACT = "the law before the 2022 Inflation Reduction Act"
 
 _OBBBA_NOTE = (
@@ -198,8 +207,13 @@ class PolicyStatus:
     #: What the score is a change from, when that is not the CBO baseline the
     #: site names: a phrase that completes "measured against ...". Empty for a
     #: score on the site's own baseline. A ``pre_2025_law`` entry fills it only
-    #: when its score starts from a law older than the one before July 2025.
+    #: when its score starts from something other than the law before July 2025:
+    #: an older law, or the tariffs of 2024.
     scored_against: str = ""
+    #: What today's law is for this score, where the CBO baseline the site names
+    #: still counts something older: a phrase that completes "with ...". Only the
+    #: live tariff pages have one.
+    starts_from: str = ""
     #: When this entry was last checked, if later than ``STATUS_AS_OF``.
     as_of: str = ""
 
@@ -230,7 +244,7 @@ class PolicyStatus:
 
 def _tariff(status: str, note: str) -> PolicyStatus:
     """A tariff scored against the tariffs in force, dated on its own."""
-    return PolicyStatus(status, note, as_of=TARIFF_STATUS_AS_OF)
+    return PolicyStatus(status, note, starts_from=TARIFFS_IN_FORCE, as_of=TARIFF_STATUS_AS_OF)
 
 
 def _archived_tariff(status: str, note: str) -> PolicyStatus:
@@ -683,6 +697,7 @@ __all__ = [
     "POLICY_STATUS_MAP",
     "STATUS_AS_OF",
     "TARIFF_LEVEL_SCORED_AGAINST",
+    "TARIFFS_IN_FORCE",
     "TARIFF_STATUS_AS_OF",
     "TODAYS_LAW_STATUS_AS_OF",
     "PolicyStatus",

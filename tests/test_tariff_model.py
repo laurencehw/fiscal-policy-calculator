@@ -278,6 +278,25 @@ def test_a_fiscal_year_takes_part_of_the_calendar_year_before():
     assert calendar.owed == pytest.approx(second.owed)
 
 
+def test_a_breakdown_adds_up_to_the_revenue_it_splits():
+    """By seller for any change, and by tariff too for tariffs in force."""
+    vehicles = model.TariffChange("in_force", tariffs=("cars", "parts", "trucks"))
+    two_points = model.TariffChange("all_imports", rate=0.02, on_top=True)
+    for change in (vehicles, two_points):
+        split = model.breakdown(change, 2026, 2028)
+        net = sum(model.yearly(change, year).net for year in range(2026, 2029))
+        assert split.total == pytest.approx(net, rel=1e-9)
+        if change is vehicles:
+            assert set(split.by_tariff) == {"cars", "parts", "trucks"}
+            assert sum(split.by_tariff.values()) == pytest.approx(net, rel=1e-9)
+        else:
+            assert split.by_tariff == {}
+
+
+def test_every_tariff_in_force_has_a_name_a_page_can_use():
+    assert tuple(model.TARIFF_NAMES) == model.TARIFFS
+
+
 def test_unknown_designs_and_names_are_refused():
     with pytest.raises(ValueError, match="unknown tariff design"):
         model.TariffChange("everything")

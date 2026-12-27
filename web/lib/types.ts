@@ -133,10 +133,16 @@ export type LawStatus = {
   pre_2025_law: boolean;
   /**
    * What the score is a change from, when the status names it: "the tariffs in place in
-   * 2024" for a tariff, since the CBO baseline already counts the tariffs imposed later,
-   * and the law before the 2022 act for the IRS funding. Null on every other score.
+   * 2024" for an archived tariff, since the CBO baseline already counts the tariffs imposed
+   * later, and the law before the 2022 act for the IRS funding. Null on every other score.
    */
   scored_against?: string | null;
+  /**
+   * What today's law is for this score where the CBO baseline still counts something older:
+   * "the tariffs in force in December 2026". The score is on current law, so it counts in a
+   * package like any other. Null on every page but the live tariffs, and before 27 Dec 2026.
+   */
+  starts_from?: string | null;
   as_of: string;
   /** For a pre-2025-law score: what the preset scores on the current-law baseline (fiscal_model/current_law_view.py). */
   current_law?: CurrentLaw | null;
@@ -592,7 +598,13 @@ export type ModelsView = {
 
 export type Views = { distribution: Distribution; economic: Economic; models: ModelsView };
 
-export type ResultViews = Views & { id: string };
+/** One tariff's or one country's part of a tariff score, with the score's own sign. */
+export type TariffPart = { name: string; ten_year: number };
+
+/** A live tariff score split two ways. `by_tariff` is empty when the proposal is one tariff. */
+export type TariffSplit = { by_tariff: TariffPart[]; by_country: TariffPart[] };
+
+export type ResultViews = Views & { id: string; tariffs?: TariffSplit };
 
 /** site_data/states.json: the ten modelled states. */
 export type StateProfile = {

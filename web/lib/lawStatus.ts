@@ -7,7 +7,7 @@ export const ARCHIVED_AREA = "Archived: scored against pre-2025 law";
 
 /** One line under that group's heading. */
 export const ARCHIVED_NOTE =
-  "Most of these were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws, which the July 2025 law (P.L. 119-21) has since enacted or ended. Their scores start from an older law. Each page also says what the proposal scores on current law, or that it is not scored there.";
+  "Most of these were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws, which the July 2025 law (P.L. 119-21) has since enacted or ended. Five are tariffs as they were first announced. Their scores start from an older law, or from the tariffs of 2024. Each page also says what the proposal scores on current law, or that it is not scored there.";
 
 /** True for a preset scored against pre-2025 law, which Explore and Build archive. */
 export function isArchived(status: LawStatus | null | undefined): boolean {
@@ -31,6 +31,7 @@ export function chipText(status: LawStatus): string {
   if (status.status === "superseded") return "Superseded by P.L. 119-21";
   if (status.status === "partially") {
     if (!status.pre_2025_law) return "Partly overtaken since proposed";
+    if (againstTariffs(status)) return "Scored against 2024's tariffs";
     return status.scored_against ? "Scored against an older law" : "Scored against pre-2025 law";
   }
   if (status.status === "enacted") return "Already law";
@@ -52,12 +53,36 @@ export function listChipText(status: LawStatus): string {
 
 type Basis = Pick<LawStatus, "pre_2025_law" | "scored_against">;
 
+/** True for a tariff score that is a change from the tariffs of 2024, not from a law. */
+export function againstTariffs(status: Pick<LawStatus, "scored_against"> | null | undefined): boolean {
+  return /\btariffs\b/.test(status?.scored_against ?? "");
+}
+
+/** What happened to an archived proposal that adds nothing today: a law enacted it, or a tariff order put it in force. */
+export function alreadyPhrase(status: Pick<LawStatus, "scored_against"> | null | undefined): string {
+  return againstTariffs(status) ? "already in force" : "already law under P.L. 119-21";
+}
+
 /**
  * What a score is a change from when that is not the CBO baseline the site names, else null.
  * An archived score that starts from an even older law names it in `scored_against`.
  */
 export function scoredAgainst(status: Basis | null | undefined): string | null {
   return status?.scored_against || (status?.pre_2025_law ? "pre-2025 law" : null);
+}
+
+/**
+ * What today's law is for a score where the CBO baseline still counts something older, else
+ * null: the tariffs in force. Such a score is a current-law one.
+ */
+export function startsFrom(status: Pick<LawStatus, "starts_from"> | null | undefined): string | null {
+  return status?.starts_from || null;
+}
+
+/** "CBO February 2026 baseline", with the tariffs in force where a score starts from those. */
+export function baselineName(vintage: string, status: Pick<LawStatus, "starts_from"> | null | undefined): string {
+  const starts = startsFrom(status);
+  return `CBO ${vintage} baseline${starts ? `, with ${starts}` : ""}`;
 }
 
 /** " against pre-2025 law" or " against the tariffs in place in 2024", to end a phrase; empty on the CBO baseline. */
@@ -69,7 +94,7 @@ export function againstPhrase(status: Basis | null | undefined): string {
 /** The eyebrow over a proposal: whether it is archived, its window and what it is measured against. */
 export function baselineEyebrow(window: string, vintage: string, status: LawStatus | null | undefined): string {
   const measured = scoredAgainst(status);
-  if (!measured) return `${window} · CBO ${vintage} baseline`;
+  if (!measured) return `${window} · ${baselineName(vintage, status)}`;
   const archived = isArchived(status) ? "Archived proposal · " : "";
   return `${archived}${window} · scored against ${measured}, not the CBO ${vintage} baseline`;
 }
@@ -86,19 +111,27 @@ export function baselineTariffNote(vintage: string): string | null {
 
 /**
  * The warning a chart needs when it lays a score on the CBO baseline although the
- * score is a change from something older; null when the two match.
+ * score starts from something else; null when the two match. An older tariff score
+ * counts duties that the baseline already holds, and a live one starts from tariffs
+ * that the baseline doesn't know.
  */
-export function baselineGapNote(status: Basis | null | undefined): string | null {
-  if (status?.pre_2025_law && status.scored_against) {
-    return `This score is measured against ${status.scored_against}. The baseline already includes the laws passed since then, so the gap between the lines is not what this proposal would change today.`;
+export function baselineGapNote(
+  status: (Basis & Pick<LawStatus, "starts_from">) | null | undefined,
+  vintage: string,
+): string | null {
+  const against = status?.scored_against;
+  if (againstTariffs(status)) {
+    return `This score is measured against ${against}. The baseline already counts the tariffs in place in November 2025, so the gap between the lines counts some of that revenue twice.`;
+  }
+  if (against) {
+    return `This score is measured against ${against}. The baseline already includes the laws passed since then, so the gap between the lines is not what this proposal would change today.`;
   }
   if (status?.pre_2025_law) {
     return "This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.";
   }
-  if (status?.scored_against) {
-    return `This score is measured against ${status.scored_against}. The baseline already counts the tariffs in place in November 2025, so the gap between the lines counts some of that revenue twice.`;
-  }
-  return null;
+  const starts = startsFrom(status);
+  if (!starts) return null;
+  return [`This score starts from ${starts}.`, baselineTariffNote(vintage)].filter(Boolean).join(" ");
 }
 
 /**
@@ -122,7 +155,7 @@ export function currentLawFigure(
 export function currentLawLine(status: LawStatus | null | undefined, figure: number | null): string | null {
   const answer = status?.pre_2025_law ? status.current_law : null;
   if (!answer) return null;
-  if (answer.kind === "already_law") return "$0 on current law: already law";
+  if (answer.kind === "already_law") return `$0 on current law: already ${againstTariffs(status) ? "in force" : "law"}`;
   if (figure !== null) return `${money(figure)} on current law`;
   return "Not scored on current law";
 }

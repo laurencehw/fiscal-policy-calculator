@@ -311,8 +311,15 @@ const CSV_COLUMNS: (keyof YearlyEffect)[] = [
  * One row per fiscal year: the conventional path, then the dynamic view's columns.
  * `measured` names what the score is a change from when that is not the CBO baseline.
  */
-export function yearCsv(conventional: ScoreResult, dynamic: ScoreResult, measured: string | null = null): string {
-  const basis = measured ? `Measured against ${measured}` : `Baseline ${conventional.baseline_vintage}`;
+export function yearCsv(
+  conventional: ScoreResult,
+  dynamic: ScoreResult,
+  measured: string | null = null,
+  starts: string | null = null,
+): string {
+  const basis = measured
+    ? `Measured against ${measured}`
+    : `Baseline ${conventional.baseline_vintage}${starts ? `, with ${starts}` : ""}`;
   const lines = [
     `# ${conventional.policy_name.replace(/\\\$/g, "$")}`,
     `# ${basis}, ${conventional.budget_window}. Billions of dollars.`,

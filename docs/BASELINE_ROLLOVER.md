@@ -133,6 +133,9 @@ assumes. Read these against it, and change the date beside each one checked:
   projection only;
 - the tariffs in force in `tariffs_in_force.csv`, and the sentences on the five live
   tariff pages that say what the February 2026 projection still counts;
+- `TARIFFS_IN_FORCE` in `policy_status.py`. Those five pages say they start from the
+  tariffs in force in December 2026 because the February 2026 projection holds older
+  ones. Once CBO's own projection holds the same tariffs, they need no such words;
 - the part on tariffs in `docs/METHODOLOGY.md` and in Ask's
   `tariff_scoring_methodology.md`.
 

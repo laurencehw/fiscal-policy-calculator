@@ -1845,7 +1845,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "The two count about the same imports in 2026, $320B in Tax Foundation's table and "
             "$316B here. After the response, and before the loss in other taxes, Tax Foundation "
-            "has $459.2B of duties left over the ten years and this row $688.5B.",
+            "has $459B of duties left over the ten years and this row $689B.",
             "Tax Foundation takes off 32% for lost income and payroll taxes, and this row 24%, "
             "as the Joint Committee on Taxation does.",
             *_IN_FORCE_LIMITATIONS,
@@ -1956,6 +1956,8 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "imports, less the 2018 tariffs those goods already paid."
         ),
         "limitations": [
+            "The two count about the same imports, $98B of 2024's here and about $97B at Tax "
+            "Foundation, and differ in how far buyers respond.",
             "The published figure may be misprinted. In every other line of the same list "
             "the figure with economic feedback is 86% of the conventional one, and here the "
             "two are almost equal, $123.5B and $123.9B. If the first is right, the "

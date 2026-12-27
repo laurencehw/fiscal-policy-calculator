@@ -31,7 +31,8 @@ test("a repeated amount is told from a path that only moves a little", () => {
 test("the exported proposals carry the note their path calls for", () => {
   assert.equal(quietYears(exported("cap-employer-health-exclusion")), "the deficit does not change before FY2030");
   assert.equal(quietYears(exported("corporate-28pct")), "");
-  assert.equal(sameEveryYear(exported("tariff-china-60pct")), true);
+  // A tariff's yearly amount moves with imports and with how far buyers have switched.
+  assert.equal(sameEveryYear(exported("tariff-china-60pct")), false);
   assert.equal(sameEveryYear(exported("corporate-28pct")), false);
   for (const { id } of presets()) {
     const rows = exported(id);

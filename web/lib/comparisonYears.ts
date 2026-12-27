@@ -59,7 +59,7 @@ export function sameYears(a: string, b: string): boolean {
 
 export function comparisonYears(cred: WithYears | null | undefined): ComparisonYears {
   const published = publishedWindow(cred).split(",")[0].trim();
-  const run = cred?.own_row_scored_window?.trim() ?? "";
+  const run = yearsText(cred?.own_row_scored_window?.trim());
   return { published, run, same: published && run ? sameYears(published, run) : null };
 }
 

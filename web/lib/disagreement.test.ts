@@ -141,18 +141,16 @@ test("the opening sentence claims matched years only where the check ran on them
     /^The calculator is \d+\.\d% from CRS's figure\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
   );
   assert.match(
-    disagreementLead(forPreset("tariff-auto-25pct")!, "Tax Foundation"),
-    /^Tax Foundation's figure is a related estimate, not a check: the two cover different policies as well as different years, and the calculator is/,
+    disagreementLead(forPreset("estate-exemption-3-5m")!, "JCT"),
+    /^JCT's figure is a related estimate, not a check: the two cover different policies as well as different years, and the calculator is/,
   );
 });
 
 test("the last row does not repeat the years a note or the row above already gave", () => {
   // An approved note that covers the window, and a row for the check's run.
-  for (const id of ["tariff-china-60pct", "estate-exemption-3-5m"]) {
-    const last = forPreset(id)!.steps.at(-1)!;
-    assert.doesNotMatch(last.why, /the calculator was run on/, id);
-    assert.ok(last.sources.includes("values"), id);
-  }
+  const last = forPreset("estate-exemption-3-5m")!.steps.at(-1)!;
+  assert.doesNotMatch(last.why, /the calculator was run on/);
+  assert.ok(last.sources.includes("values"));
   // A note about something else that names both windows in passing has said it too.
   const cred = { own_row_tier: "reconstruction", own_row_official_billions: -1100, own_row_model_billions: -900, own_row_window: "FY2025-2034", own_row_scored_window: "FY2026-2035" };
   const why = (summary: string) =>
@@ -171,13 +169,13 @@ test("the last row does not repeat the years a note or the row above already gav
 });
 
 test("a check whose run lands on the page's figure is not called a different question", () => {
-  // The five tariff checks start a year earlier, which moves them by less than a tenth of a percent.
-  for (const info of presets().filter((p) => p.id.startsWith("tariff-"))) {
-    const d = forPreset(info.id)!;
-    assert.equal(d.steps.length, 2, info.id);
-    assert.doesNotMatch(disagreementLead(d, "the publisher"), /different questions/, info.id);
+  // The same amount to the decimal, whether or not the years match.
+  for (const id of ["tariff-china-60pct", "ctc-extension", "amt-extend-tcja-relief", "ev-credit-repeal"]) {
+    const d = forPreset(id)!;
+    assert.equal(d.steps.length, 2, id);
+    assert.doesNotMatch(disagreementLead(d, "the publisher"), /different questions/, id);
     const end = d.steps[0].value + d.steps[1].change!;
-    assert.ok(Math.abs(end - d.steps[1].value) < 1e-9, info.id);
+    assert.ok(Math.abs(end - d.steps[1].value) < 1e-9, id);
   }
   // A real difference in years keeps its row, however small.
   assert.equal(forPreset("eitc-childless-expansion")!.steps.length, 3);

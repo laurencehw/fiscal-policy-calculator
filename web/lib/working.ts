@@ -55,9 +55,7 @@ const STATIC_PARAM_IDS = new Set([
   "corporate_base_per_receipt_dollar",
   "corporate_credit_factor",
   "corp_estimated_payment_same_fy",
-  "tariff_border_pass_through",
-  "tariff_import_elasticity",
-  "tariff_high_rate_multiplier",
+  "tariff_same_fiscal_year",
 ]);
 
 const BEHAVIOR_PARAM_IDS = new Set([
@@ -68,7 +66,12 @@ const BEHAVIOR_PARAM_IDS = new Set([
   "cg_elasticity_transitory",
   "cg_reference_rate",
   "corp_profit_shifting_semi_elasticity",
-  "tariff_avoidance_rate",
+  "tariff_absorbed_abroad",
+  "tariff_elasticity_between_countries",
+  "tariff_between_goods",
+  "tariff_between_imports_and_home",
+  "tariff_response_2026",
+  "tariff_response_first_year",
   "tariff_offset_2025",
   "tariff_offset_2035",
 ]);

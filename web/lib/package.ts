@@ -3,7 +3,7 @@
 import { sameYears } from "./comparisonYears";
 import type { EstimateIdentity } from "./identity";
 import { listOf, money, shortLabel } from "./format";
-import { resolveCurrentLaw, type LawResolution } from "./lawStatus";
+import { againstPhrase, alreadyPhrase, resolveCurrentLaw, type LawResolution } from "./lawStatus";
 import type { BuildRow, ValuesArchetype } from "./types";
 
 /**
@@ -174,26 +174,36 @@ export function currentLawPackage(rows: BuildRow[], selected: string[]): LawReso
 }
 
 /**
- * One plain sentence per archived row the resolver changed, then one naming the tariffs
- * in the package, for the summary and every export. A tariff counts at its own score,
- * which is a change from 2024's tariffs, so the total says it is not new revenue today.
+ * One plain sentence per archived row the resolver changed, then one on where the tariffs
+ * in the package start, for the summary and every export. A live tariff starts from the
+ * tariffs in force. A package cited before 27 December 2026 may hold one that counted at a
+ * score measured against 2024's tariffs, and then the total says it is not new revenue.
  */
 export function currentLawNotes(rows: BuildRow[], r: LawResolution): string[] {
   const name = (id: string) => shortLabel(rows.find((x) => x.build_id === id)?.label ?? id);
-  const tariffs = rows.filter((x) => r.ids.includes(x.build_id) && x.status?.scored_against);
+  const counted = rows.filter((x) => r.ids.includes(x.build_id));
+  const older = counted.filter((x) => x.status?.scored_against);
+  const live = counted.filter((x) => x.status?.starts_from);
   const price = (id: string) => {
     const row = rows.find((x) => x.build_id === id);
-    return row ? ` (${money(row.score)} against pre-2025 law)` : "";
+    return row ? ` (${money(row.score)}${againstPhrase(row.status) || " against pre-2025 law"})` : "";
   };
+  const statusOf = (id: string) => rows.find((x) => x.build_id === id)?.status;
   return [
-    ...r.zero.map((z) => `${name(z.id)}${price(z.id)} is already law under P.L. 119-21, so it adds $0 to this current-law total.`),
+    ...r.zero.map((z) => `${name(z.id)}${price(z.id)} is ${alreadyPhrase(statusOf(z.id))}, so it adds $0 to this current-law total.`),
     ...r.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so the total counts ${name(m.to)} once in its place.`),
     ...r.unscored.map((u) => `${name(u.id)} has no current-law score here, so the total leaves it out and is a subtotal.`),
-    ...(tariffs.length ? [tariffNote(tariffs)] : []),
+    ...(older.length ? [olderTariffNote(older)] : []),
+    ...(live.length ? [liveTariffNote(live)] : []),
   ];
 }
 
-function tariffNote(rows: BuildRow[]): string {
+function liveTariffNote(rows: BuildRow[]): string {
+  const one = rows.length === 1;
+  return `The ${one ? "score" : "scores"} for ${listOf(rows.map((x) => shortLabel(x.label)))} ${one ? "starts" : "start"} from ${rows[0].status?.starts_from}.`;
+}
+
+function olderTariffNote(rows: BuildRow[]): string {
   const one = rows.length === 1;
   return (
     `The ${one ? "score" : "scores"} for ${listOf(rows.map((x) => shortLabel(x.label)))} ${one ? "is a change" : "are changes"} from ` +

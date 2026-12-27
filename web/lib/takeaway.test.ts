@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preset, presets, views } from "./data";
-import { currentLawFigure } from "./lawStatus";
+import { againstTariffs, currentLawFigure } from "./lawStatus";
 import { checkClause, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
 import { scoreMathRows, parametersLine } from "./scoreMath";
@@ -146,7 +146,10 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
     const today = info.status?.pre_2025_law ? info.status.current_law : null;
     if (today?.kind === "not_computed" && today.already_ended_billions === null) {
-      assert.match(text, /^The calculator does not score this against today's law\. The figures below measure it against /, info.id);
+      assert.match(text, /^The calculator does not score this against today's (law|tariffs)\. The figures below measure it against /, info.id);
+      assert.equal(text.includes("today's tariffs"), againstTariffs(info.status), info.id);
+    } else if (today && againstTariffs(info.status)) {
+      assert.match(text, /^This is already in force, so against today's baseline it changes nothing\./, info.id);
     } else if (today) {
       assert.match(text, /P\.L\. 119-21/, info.id);
     }
