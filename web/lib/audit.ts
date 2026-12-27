@@ -321,6 +321,7 @@ const BENCH_SOURCE_RULES: readonly [RegExp, string][] = [
   [/Tax Policy Center/i, "Tax Policy Center"],
   [/Social Security Trustees/i, "Social Security Trustees"],
   [/\bCRFB\b|Committee for a Responsible Federal Budget/i, "CRFB"],
+  [/Budget Lab/i, "The Budget Lab at Yale"],
 ];
 
 /**

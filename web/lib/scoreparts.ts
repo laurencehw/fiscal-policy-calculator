@@ -1,6 +1,6 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
-import { comparisonYears, otherProjection, publishedWindow, scopeSentence, yearsSentence } from "./comparisonYears";
+import { comparisonYears, otherProjection, publishedWindow, sameYears, scopeSentence, yearsSentence } from "./comparisonYears";
 import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
 import { monthYear } from "./share";
@@ -228,6 +228,8 @@ export type PublishedScore = {
   /** Both ends where the source prints a range; `billions` is then the end the check compares with. */
   range: PublishedRange | null;
   window: string | null;
+  /** The window its check was run on, which says how unmarked years were read. */
+  scoredWindow: string | null;
   date: string | null;
 };
 
@@ -241,6 +243,18 @@ export type PublishedStage =
 
 export function normalizeWindow(window: string): string {
   return window.trim().replace(/\s+/g, "").replace(/[\u2013\u2014]/g, "-").toUpperCase();
+}
+
+/**
+ * Whether a published figure covers another ten-year window than the page. A document may print
+ * "2026-2035" without saying whether they are fiscal years; they are then read as its check was run.
+ */
+export function windowsDiffer(published: Pick<PublishedScore, "window"> & { scoredWindow?: string | null }, page: string): boolean {
+  if (!published.window) return false;
+  const [printed, own] = [published.window, page].map(normalizeWindow);
+  if (printed === own) return false;
+  const unmarked = /^\d/.test(printed) && sameYears(printed, own);
+  return !(unmarked && normalizeWindow(published.scoredWindow ?? "") === own);
 }
 
 /** Named published score on file for a preset, or null when absent or unpublished. */
@@ -257,6 +271,7 @@ export function publishedScore(
     billions: info.cbo_score,
     range: info.cbo_range ?? null,
     window: pubWin || null,
+    scoredWindow: cred?.own_row_scored_window ?? null,
     date: monthYear(info.cbo_date) || null,
   };
 }
@@ -281,10 +296,9 @@ export function publishedStage(
 ): PublishedStage {
   const pub = publishedScore(info, cred);
   if (pub) {
-    const windowLine =
-      pub.window && normalizeWindow(pub.window) !== normalizeWindow(budgetWindow)
-        ? `Published for ${pub.window}. The calculator's figure is for ${budgetWindow}.`
-        : null;
+    const windowLine = windowsDiffer(pub, budgetWindow)
+      ? `Published for ${pub.window}. The calculator's figure is for ${budgetWindow}.`
+      : null;
     return {
       kind: "published",
       heading: publishedHeading(pub.range),

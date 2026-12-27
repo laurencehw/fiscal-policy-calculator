@@ -16,7 +16,7 @@
       ],
       "off_the_table": "The largest option off the table is Limit the Employer Health Exclusion, because you ruled out tax increases on the middle class.",
       "gap_billions": 11666.692,
-      "total_billions": -9047.2,
+      "total_billions": -10301.3,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -29,6 +29,19 @@
             "govt_size": "grow",
             "base": "payroll",
             "generational": "future"
+          }
+        },
+        {
+          "policy_id": "millionaires-surtax-act",
+          "label": "Millionaires Surtax Act",
+          "score": -1500.0,
+          "why": "This closes 13% of the gap. It was picked because it lowers the deficit by $1,500B over ten years.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {
@@ -145,19 +158,6 @@
             "progressivity": "progressive",
             "govt_size": "shrink",
             "base": "transfer",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "top-rate-39-6",
-          "label": "Top Rate to 39.6%",
-          "score": -245.9,
-          "why": "This closes 2% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
             "generational": "current"
           }
         },
@@ -545,7 +545,7 @@
       ],
       "off_the_table": "The largest option off the table is Limit the Employer Health Exclusion, because you ruled out tax increases on the middle class.",
       "gap_billions": 5928.3865,
-      "total_billions": -5734.6,
+      "total_billions": -6354.5,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -584,6 +584,19 @@
             "govt_size": "grow",
             "base": "payroll",
             "generational": "future"
+          }
+        },
+        {
+          "policy_id": "millionaires-surtax-act",
+          "label": "Millionaires Surtax Act",
+          "score": -1500.0,
+          "why": "This closes 25% of the gap. It was picked because most of its cost falls on higher-income households.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {
@@ -626,19 +639,6 @@
           }
         },
         {
-          "policy_id": "top-rate-39-6",
-          "label": "Top Rate to 39.6%",
-          "score": -245.9,
-          "why": "This closes 4% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "corporate-28pct",
           "label": "Raise the Corporate Rate to 28%",
           "score": -1410.0,
@@ -663,32 +663,6 @@
             "base": "individual",
             "generational": "current"
           }
-        },
-        {
-          "policy_id": "gilti-reform",
-          "label": "Tax Foreign Profits at the Full Rate",
-          "score": -467.6,
-          "why": "This closes 8% of the gap. It was picked because it raises revenue for the larger government you asked for.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "fdii-repeal",
-          "label": "End the FDII Export Deduction",
-          "score": -166.6,
-          "why": "This closes 3% of the gap. It was picked because it raises revenue for the larger government you asked for.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
-          }
         }
       ]
     },
@@ -708,7 +682,7 @@
       ],
       "off_the_table": "The largest option off the table is Set a Uniform Social Security Benefit for New Beneficiaries, because you ruled out Social Security cuts that fall only on future retirees.",
       "gap_billions": 11666.692,
-      "total_billions": -9111.8,
+      "total_billions": -10463.0,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -734,6 +708,19 @@
             "govt_size": "grow",
             "base": "payroll",
             "generational": "future"
+          }
+        },
+        {
+          "policy_id": "millionaires-surtax-act",
+          "label": "Millionaires Surtax Act",
+          "score": -1500.0,
+          "why": "This closes 13% of the gap. It was picked because it lowers the deficit by $1,500B over ten years.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {
@@ -851,19 +838,6 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "ss-cover-state-local",
-          "label": "Cover New State and Local Workers",
-          "score": -148.8,
-          "why": "This closes 1% of the gap. It was picked because I rate it as helping later generations more than most options.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "regressive",
-            "govt_size": "grow",
-            "base": "payroll",
-            "generational": "future"
           }
         }
       ]

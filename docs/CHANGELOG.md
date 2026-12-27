@@ -3,6 +3,34 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The tables that come with the calculator are read once
+
+Every score made its own loader of the IRS tables, and every loader read them again.
+
+- **A faster start.** Working out all comparisons in a new process takes 12 seconds on my machine,
+  where it took 31. The older app does that before it shows its first proposal, and on a busy
+  machine its browser check went past its limit of 25 seconds.
+- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`), and the
+  tariff model remembers which goods each tariff covers.
+- **No number moved.** All fields of the 125 comparisons are the same to the last digit.
+
+## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_surtax.md`](../planning/lanes/REVIEW_congress_surtax.md). Correction `ERR-2026-033`. The first of six pages on proposals the new Congress may debate.
+
+- **What was wrong.** A surtax falls on all income, gains included, and people sell less when a sale is taxed more. The capital gains pages have always counted that. The three surtax pages gave gains the weak response of wages, so they showed about twice what the calculator's own method supports. In the four checks against CBO's options the threshold also rose with incomes, where CBO's rises with prices or follows the standard deduction.
+- **The method** is in the new `fiscal_model/surtax.py`. Gains and dividends of the people above the threshold respond as on the capital gains pages, and other income responds as before. A surtax can have several steps and a later first year. Its threshold stays fixed, rises with prices, or follows the standard deduction and a tax bracket, whichever its source says, and it is compared with income per return.
+- **The three pages** over FY2026–2035: 5 points above $1 million −$820.4B → −$394.1B, 3 points above $2 million −$435.8B → −$231.3B, 2 points on high earners −$505.6B → −$323.4B.
+- **The new page** is the Millionaires Surtax Act (S. 4306 and H.R. 8294): 10% of income above $1 million, or $2 million for a couple who file together, from 2027. It raises $749.7B over FY2026–2035. In 2027 about 0.3% of returns would pay it.
+- **The Budget Lab at Yale has twice as much**, $1.5 trillion, for a surtax that differs only in its first year and in thresholds that rise with prices. On that design the calculator gives −$781.6B. With the response in the Budget Lab's [public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R) in place of its own, it gives −$1,450B. So the gap is how far people respond, and the page says so.
+- **A check at the top of the scale.** The surcharge that the House passed in 2021 starts at $10 million, and until now no surtax in the checks started above $218,450. It was registered before the calculator scored it. The result is 44.6% under the Joint Committee on Taxation's figure, where the old method is 68.7% over.
+- **The averages get worse.** The four older checks on surtaxes go from 6.5% to 11.7% off, because their two faults had hidden each other. With the 2021 surcharge the five average 18.2%. All option checks go from 11.5% over 44 to 12.7% over 45, and the real-policy checks, which the Budget Lab's surtax joins at 47.9%, from 25.3% over 55 to 25.7% over 56.
+- **One accuracy limit goes up.** The average gap allowed on option checks for surtaxes goes from 7% to 23%, a quarter above the 18.2%, by the owner's decision of December 27, 2026. No other limit moves.
+- **What this points to.** All five checks now come out under their figure, and the four older ones reach far down the income scale. The response of wages there looks too strong. It has to be fixed together with the year in which income-tax money arrives, because those two faults hide each other as well. That is the first item on the [roadmap](../planning/ROADMAP.md).
+- **Build.** The new page enters a package at its published figure, and three starting packages pick it: Deficit Hawk −$9,047.2B → −$10,301.3B, Egalitarian −$5,734.6B → −$6,354.5B, Generational Steward −$9,111.8B → −$10,463.0B. To make room, the 39.6% top rate leaves the first two, the two proposals on foreign income leave Egalitarian, and the one on state and local workers leaves Generational Steward.
+- **Two gaps where there are two.** Where a comparison covers the same years as the page but a slightly different design, the page now gives both gaps in one sentence. That also changes the wording on three tariff pages. Two figures over the same ten years are no longer said to cover different ones.
+- **Methods, API and data.** The Methods page has a section on surtaxes. In `site_data/views/<id>.json` the working of a surtax has the behavior kind `surtax`, with `lost_on_gains` and `lost_on_other_income`.
+
 ## 2026-12-27 — The calculator beside two open-source tax models
 
 Plan and outcome: [`planning/lanes/REVIEW_crs_cross_check.md`](../planning/lanes/REVIEW_crs_cross_check.md). No score, comparison, average or limit moves.

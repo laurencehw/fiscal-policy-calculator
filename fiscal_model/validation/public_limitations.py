@@ -146,6 +146,13 @@ _SURTAX_ON_AGI = (
     "The model applies the surtax to adjusted gross income above the "
     "threshold, using IRS Statistics of Income classes. " + _SURTAX_THRESHOLD
 )
+_SURTAX_RESPONSE = (
+    "Capital gains and dividends above the threshold respond as on the pages about "
+    "capital gains, because the surtax raises the tax on a sale. Other income responds "
+    "with one elasticity (0.25), weighted by how far up the income distribution the "
+    "surtax reaches. The model leaves out income that moves from the individual tax to "
+    "the corporate one."
+)
 _TARIFF_RESPONSE = (
     "Buyers respond as in the tariff model CBO publishes. They switch to other "
     "countries, buy something else or import less, and the response takes ten "
@@ -260,18 +267,34 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (_NO_ROW, _THRESHOLD, _ETI),
-    "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _ETI),
+    "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _SURTAX_RESPONSE),
     "ultra-millionaire-surtax-3pp": (
         _NO_ROW,
         "This is a surtax on income. The calculator has no model of a tax on net "
         "worth, which is what Senator Warren's Ultra-Millionaire Tax Act proposes.",
         _SURTAX_ON_AGI,
+        _SURTAX_RESPONSE,
+    ),
+    "millionaires-surtax-act": (
+        "The Budget Lab at Yale has about twice as much, for a surtax with the same rate "
+        "and thresholds that starts in 2026 and raises its thresholds with prices. It lets "
+        "capital gains respond less than I do, and it names no response of other income. "
+        "With the response from its public code in place of mine, the calculator gives "
+        "$1.45 trillion.",
+        _SURTAX_RESPONSE,
+        "People can sell in 2026, before the tax starts. The score counts the sales that "
+        "are then missing in 2027, and leaves out the tax on the ones made a year early.",
+        "The bill also taxes estates and trusts, and it allows a deduction for interest on "
+        "money borrowed to invest. The score leaves out both.",
+        "The score counts a whole year's tax in the fiscal year of the same number, "
+        "although part of the money arrives in the next one.",
     ),
     "medicare-surcharge-2pp": (
         _NO_ROW,
         "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, "
         "not 2, so its figure is not a score of this policy.",
         _SURTAX,
+        _SURTAX_RESPONSE,
     ),
     "niit-expand": (
         "The calculator has no data on these profits by size of income, so this "

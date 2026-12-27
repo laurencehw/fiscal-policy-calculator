@@ -13,6 +13,7 @@ import {
   hasOther,
   jumpLinks,
   publishedStage,
+  windowsDiffer,
   singleFigure,
   updatedPageNote,
   yearRows,
@@ -304,6 +305,17 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
     assert.doesNotMatch(shown, /\bout[- ]of[- ]sample\b/i, shown);
     assert.doesNotMatch(shown, /\bfitted\b/i, shown);
   }
+});
+
+test("years a document does not call fiscal or calendar are read as its check was run", () => {
+  const page = "FY2026-2035";
+  assert.equal(windowsDiffer({ window: "2026-2035", scoredWindow: "FY2026-2035" }, page), false);
+  assert.equal(windowsDiffer({ window: "2026-2035", scoredWindow: "CY2026-2035" }, page), true);
+  assert.equal(windowsDiffer({ window: "2026-2035", scoredWindow: null }, page), true);
+  assert.equal(windowsDiffer({ window: "CY2026-2035", scoredWindow: "FY2026-2035" }, page), true);
+  assert.equal(windowsDiffer({ window: "2027-2036", scoredWindow: "FY2026-2035" }, page), true);
+  assert.equal(windowsDiffer({ window: "FY2026–2035" }, page), false);
+  assert.equal(windowsDiffer({ window: null }, page), false);
 });
 
 test("publishedStage distinguishes published windows, unpublished references and missing scores", () => {

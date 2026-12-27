@@ -114,6 +114,10 @@
     "medicare-part-b-premiums": [
       "medicare"
     ],
+    "millionaires-surtax-act": [
+      "capital_gains",
+      "income_surtax"
+    ],
     "mortgage-deduction-eliminate": [
       "salt_itemization"
     ],
@@ -251,6 +255,7 @@
     "international": "international tax",
     "estate": "the estate tax",
     "capital_gains": "capital gains",
+    "income_surtax": "an added tax on high incomes",
     "payroll": "payroll taxes",
     "tariff": "tariffs",
     "health_credit": "ACA premium credits",
@@ -275,6 +280,14 @@
   "pairs": [
     {
       "a": "car-loan-interest-deduction-permanent",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "car-loan-interest-deduction-permanent",
       "b": "top-rate-39-6",
       "kind": "no_overlap",
       "share": null,
@@ -284,6 +297,14 @@
     {
       "a": "charitable-deduction-cap",
       "b": "eitc-childless-expansion",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "millionaires-surtax-act",
       "kind": "no_overlap",
       "share": null,
       "reference": null,
@@ -346,6 +367,22 @@
       "method": null
     },
     {
+      "a": "ctc-expansion-2021",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "eitc-childless-expansion",
+      "b": "millionaires-surtax-act",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
       "a": "eitc-childless-expansion",
       "b": "salt-cap-repeal",
       "kind": "no_overlap",
@@ -356,6 +393,62 @@
     {
       "a": "eitc-childless-expansion",
       "b": "top-rate-39-6",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "mortgage-deduction-eliminate",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "overtime-deduction-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "salt-cap-40k-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "salt-cap-repeal",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "salt-deduction-eliminate",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "senior-deduction-permanent",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "millionaires-surtax-act",
+      "b": "tips-deduction-permanent",
       "kind": "no_overlap",
       "share": null,
       "reference": null,

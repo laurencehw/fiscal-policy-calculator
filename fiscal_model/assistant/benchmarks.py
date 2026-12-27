@@ -26,7 +26,8 @@ The rules, stated once so they can be argued with:
 5. The answer leads with the **calculator's own figure**, the one the rest of
    the site gives for the same change. A published score leads only when the
    calculator is more than :data:`DIVERGENCE_LIMIT` away from every score put in
-   proportion, which would mean that something in it is broken.
+   proportion, which would mean that something in it is broken. A score that
+   starts at a lower level is allowed to be larger by what that explains.
 6. Nothing is set beside a change that lasts under ten years. The scores are all
    for changes that stay in force.
 
@@ -87,10 +88,13 @@ _CORPORATE_RATES: tuple[tuple[str, float, str], ...] = (
 #: different stories; the redesign plan's criterion is "within ~2x, never 5x".
 DIVERGENCE_LIMIT = 2.0
 
-#: How far past the last published income level a score is still listed.
-#: Doubling the level cuts the income above it by about 40 percent, so a score at
-#: the edge of this range is already off by about 1.7x before anything else about
-#: it differs, which is most of what :data:`DIVERGENCE_LIMIT` allows.
+#: Doubling the level where a change starts cuts the income above it by about 40
+#: percent, so the change raises this many times less.
+LESS_PER_DOUBLING = 1.7
+
+#: How far past the last published income level a score is still listed. At the
+#: edge of this range a score is already off by :data:`LESS_PER_DOUBLING` before
+#: anything else about it differs, and the guard allows for that.
 MAX_INCOME_LEVEL_FACTOR = 2.0
 
 #: A published score states one level for single filers and another for couples,
@@ -269,6 +273,13 @@ def closest_scores(
         if score is not None
         and (not by_level or _within_level_factor(score.starts, asked))
     ]
+
+
+def _less_because_it_starts_higher(score: PublishedScore, income_level: float) -> float:
+    """How many times less a change raises than ``score`` because it starts higher."""
+    if score.starts <= 0.0 or income_level <= score.starts:
+        return 1.0
+    return LESS_PER_DOUBLING ** math.log2(income_level / score.starts)
 
 
 def in_proportion(score: PublishedScore, rate_change: float) -> float | None:
@@ -492,10 +503,13 @@ def build_capability_gate(
 
     listed: list[dict[str, Any]] = []
     on_this_size: list[float] = []
+    #: The least each score would be on the level the question starts at.
+    from_this_level: list[float] = []
     for score in nearest:
         scaled = in_proportion(score, rate_change)
         if scaled is not None:
             on_this_size.append(round(scaled, 1))
+            from_this_level.append(abs(scaled) / _less_because_it_starts_higher(score, level))
         listed.append(
             {
                 "policy_id": score.policy_id,
@@ -537,7 +551,7 @@ def build_capability_gate(
     if on_this_size and (
         engine * on_this_size[0] <= 0
         or abs(engine) > DIVERGENCE_LIMIT * max(map(abs, on_this_size))
-        or abs(engine) < min(map(abs, on_this_size)) / DIVERGENCE_LIMIT
+        or abs(engine) < min(from_this_level) / DIVERGENCE_LIMIT
     ):
         payload["headline_estimate_billions"] = on_this_size[0]
         payload["estimate_basis"] = "published_score"
@@ -560,6 +574,7 @@ __all__ = [
     "CAPITAL_GAINS",
     "CORPORATE_RATE",
     "DIVERGENCE_LIMIT",
+    "LESS_PER_DOUBLING",
     "MAX_INCOME_LEVEL_FACTOR",
     "MAX_SCALING",
     "ORDINARY_RATES",

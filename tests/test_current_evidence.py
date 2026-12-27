@@ -89,7 +89,7 @@ def test_the_report_agrees_with_cold_holdouts_own_summary(live_payload) -> None:
 
 def test_out_of_sample_rows_are_the_blind_cohort(report) -> None:
     rows = report["out_of_sample_rows"]
-    assert len(rows) == report["out_of_sample"]["n"] == 44
+    assert len(rows) == report["out_of_sample"]["n"] == 45
     assert [row["policy_id"] for row in rows] == sorted(row["policy_id"] for row in rows)
     for row in rows:
         assert set(row) == {"policy_id", "class", "model", "published", "error"}
@@ -498,7 +498,7 @@ def test_methodologys_table_by_kind_of_policy_matches_the_report(report) -> None
     assert printed == expected
 
 
-def test_methodologys_notes_under_the_44_case_average_match_the_report(report) -> None:
+def test_methodologys_notes_under_the_option_checks_average_match_the_report(report) -> None:
     text = _plain("docs/METHODOLOGY.md")
     oos = report["out_of_sample"]
     without = oos["without_corporate_credit_factor"]
@@ -513,20 +513,44 @@ def test_methodologys_notes_under_the_44_case_average_match_the_report(report) -
         f"of {without['n']} within 15% and {without['within_25pct']} of {without['n']} within 25%."
     ) in text
 
-    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:4]
+    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:5]
     assert [row["policy_id"] for row in worst] == [
+        "jct2021_bbba_high_income_surcharge",
         "biden_high_income_tax",
         "cbo_opt51_gains_at_death",
         "cbo2021_opt15_hi_payroll_2pp",
         "cbo2021_opt15_hi_payroll_1pp",
     ]
     assert (
-        "The largest gaps are Treasury's 39.6% top rate ({}%), CBO's option to tax gains at death "
-        "({}%) and CBO's 2020 options for a higher Medicare payroll tax ({}% and {}%)."
+        "The largest gaps are the House's 2021 surcharge above $10 million ({}%), Treasury's 39.6% "
+        "top rate ({}%), CBO's option to tax gains at death ({}%) and CBO's 2020 options for a higher "
+        "Medicare payroll tax ({}% and {}%)."
     ).format(*(row["error"] for row in worst)) in text
 
 
-def test_the_history_of_the_44_case_average_ends_at_todays_figure(report) -> None:
+def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_rows) -> None:
+    text = _plain("docs/METHODOLOGY.md")
+    rows = [
+        row for row in report["out_of_sample_rows"] if row["class"] == "agi_inclusive_surtax"
+    ]
+    gaps = [row["error"] for row in rows]
+    mean = report["out_of_sample_classes"]["agi_inclusive_surtax"]["mean_abs_error"]
+    assert all(abs(row["model"]) < abs(row["published"]) for row in rows)
+    assert (
+        f"All five option checks on surtaxes come out under their figure, by {min(gaps)}% to "
+        f"{max(gaps)}% and by {mean}% on average."
+    ) in text
+    assert len(rows) == 5
+
+    budget_lab = scorecard_rows["yale2025_agi_surtax_10pp"]
+    assert (
+        f"The Budget Lab at Yale has ${-budget_lab['official_10yr_billions'] / 1000:.1f} trillion "
+        "for a surtax of 10 points above $1 million, and the calculator has "
+        f"${-budget_lab['model_10yr_billions']:.1f}B for the same design."
+    ) in text
+
+
+def test_the_history_of_the_option_checks_average_ends_at_todays_figure(report) -> None:
     """A change that moves the average adds a row to the table in METHODOLOGY."""
     last = _methodology_rows("| 2026 | What changed | Cases | Average gap |")[-1]
     oos = report["out_of_sample"]

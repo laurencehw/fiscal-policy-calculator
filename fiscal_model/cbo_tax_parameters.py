@@ -194,3 +194,23 @@ def bracket_floors_by_status(
         status: bracket_floor(vintage, index, status, year)
         for status in FILING_STATUS_SUFFIX
     }
+
+
+def standard_allowances_by_status(vintage: str, year: int) -> dict[str, float]:
+    """What each filing status may subtract from AGI without itemizing, in dollars.
+
+    The standard deduction plus the personal exemptions of the filers themselves:
+    two on a joint return and one on every other. CBO states two surtax options
+    "above the standard deduction and exemption", and this is that sum. Children's
+    exemptions are left out, because the amount is the same for a whole status.
+    An edition without the exemption is one whose law has abolished it.
+    """
+    try:
+        exemption = parameter(vintage, "tp_personal_exemption", year)
+    except TaxParameterError:
+        exemption = 0.0
+    return {
+        status: parameter(vintage, f"tp_std_deduction_{suffix}", year)
+        + exemption * (2 if status == "joint" else 1)
+        for status, suffix in FILING_STATUS_SUFFIX.items()
+    }

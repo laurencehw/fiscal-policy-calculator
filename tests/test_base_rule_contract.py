@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import re
 
-import numpy as np
 import pytest
 
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
@@ -330,184 +329,74 @@ def test_the_millionaire_surtax_says_its_base_is_a_design_choice():
     assert "design choice" in entry["description"]
     assert "No official score" in entry["description"]
 
+# -------------------------------------------------- what a surtax's caption says
 
-# ------------------------------------------------------- the Decision 6 caption
-
-#: What each preset would print on the ordinary base, and what it prints now on
-#: the AGI-inclusive one. The caption recomputes the first from the second and
-#: the preferential-income share, so these pin both the caption and the move it
-#: explains.
-#:
-#: Both halves are **1.355952x** the figures this lane first shipped, because
-#: the base-growth lane (``planning/lanes/HSB_h2_base_growth.md``) then projected
-#: the SOI base onto the years being scored, and **1.029683x** those again since
-#: ``planning/lanes/R1_baseline_transcription.md`` replaced the reconstructed
-#: February 2026 GDP path with CBO's own published one, which ages the base
-#: 1.3963x across FY2026-2035 rather than 1.3560x, and since lane B2a
-#: (``planning/lanes/B2a_cbo_income_path.md``) by 1.024915x again (1.030172x for
-#: the Warren surtax, read on AGI): the base is aged on CBO's own taxable-income
-#: (or AGI) projection instead of nominal GDP. The ratio between the two
-#: halves - the only thing this caption is about - is untouched by either: the
-#: projection multiplies the finished annual and the ordinary-income share
-#: multiplies the base, so the two commute.
-#:
-#: Lane SSG (``planning/lanes/SSG_bracket_behavioural_offset.md``) then gave
-#: the behavioural offset a bracket-specific weight, ``tau/(1-tau) x a``, in
-#: place of a flat 0.5. That multiplies each total by ``(1 - 0.25w)/0.875`` and
-#: leaves the ratio between the halves alone, as the projection did.
-#:
-#: The Medicare surcharge then moved alone, -336.4 -> -505.6
-#: (``planning/lanes/REVIEW_income_class_split.md``): $400,000 falls inside an
-#: SOI class, and the class is now divided by dollars as well as by filers. The
-#: other two thresholds are class boundaries and did not move. This one does
-#: change the ratio between the halves, because the income above $400,000 grew
-#: and the capital gains above it did not.
-CAPTION_MOVES = {
-    "3-Point Surtax on Income Above $2M": (-174.450809, -367.361568),
-    "High-Earner Medicare Surcharge 2pp": (-321.610674, -505.630170),
-    "Progressive Millionaire Tax": (-448.910772, -820.380553),
-}
-
-#: What each of them actually scores now. It equals ``CAPTION_MOVES[...][1]``
-#: everywhere except the Warren surtax, which since 2026-09-10 is read from
-#: SOI's **AGI** column rather than its taxable-income one
-#: (``planning/lanes/HSB_h2b_agi_column.md``): its own TPC source states the
-#: surtax on AGI, and the two averages differ by 18.6% above $2M.
-#:
-#: That is why this caption reports its move **on the column it was made on**.
-#: The two captions form a chain - the base flag takes -182.5 to -384.4 and
-#: the column caption takes -384.4 to -456.0 - and every figure in it is a
-#: total this tree produces. The alternative, each caption claiming the whole
-#: gap, would print two different "used to print" numbers for one preset.
-SCORED_TOTALS = {
-    "3-Point Surtax on Income Above $2M": -435.827127,
-    "High-Earner Medicare Surcharge 2pp": -505.630170,
-    "Progressive Millionaire Tax": -820.380553,
-}
+SURTAX_PRESETS = (
+    "3-Point Surtax on Income Above $2M",
+    "Millionaires Surtax Act (10 Points)",
+    "High-Earner Medicare Surcharge 2pp",
+    "Progressive Millionaire Tax",
+)
 
 
-@pytest.mark.usefixtures("february_2026")
-@pytest.mark.parametrize(("label", "figures"), sorted(CAPTION_MOVES.items()))
-def test_the_caption_states_the_move_it_explains(label, figures):
-    """Decision 6: a shipped number that moves ships its explanation.
-
-    The old figure is **computed**, never stored — this run's own total times
-    the ordinary-income share — so the caption cannot drift from the number
-    above it. These assertions therefore pin the caption *and* the pre-registered
-    move in one place.
-    """
+def _scored_preset(label: str, *, dynamic: bool = False):
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
 
-    before, after = figures
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=2026)
-    result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
-
-    assert float(result.total_10_year_cost) == pytest.approx(
-        SCORED_TOTALS[label], abs=1e-5
-    )
-
-    caption = agi_inclusive_base_caption(policy, result)
-    assert caption, f"{label} moved and must carry a caption"
-    assert "AGI-inclusive" in caption
-    assert format_money(after, escape=True) in caption
-    assert format_money(before, escape=True) in caption
+    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
+    return policy, _scorer_for(policy, use_real).score_policy(policy, dynamic=dynamic)
 
 
-@pytest.mark.usefixtures("february_2026")
-@pytest.mark.parametrize(("label", "figures"), sorted(CAPTION_MOVES.items()))
-def test_the_caption_quotes_the_conventional_score_in_a_dynamic_run(label, figures):
-    """Dynamic scoring never moves the headline, so it must not move this either.
-
-    ``final_deficit_effect`` subtracts revenue feedback in a dynamic run, so a
-    caption reading it would print a figure that disagrees with the
-    conventional headline directly above it — the one the caption exists to
-    explain. It reads ``static_deficit_effect + behavioral_offset`` instead,
-    which is exactly ``summarize_result``'s headline.
-    """
-    from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
-
-    before, after = figures
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=2026)
-    scorer = _scorer_for(policy, use_real)
-
-    static_result = scorer.score_policy(policy, dynamic=False)
-    dynamic_result = scorer.score_policy(policy, dynamic=True)
-
-    # The premise: dynamic really does move ``final_deficit_effect`` here, so
-    # this test would catch the defect rather than pass vacuously.
-    assert float(np.asarray(dynamic_result.final_deficit_effect).sum()) != pytest.approx(
-        after, abs=1e-5
-    )
-
-    static_caption = agi_inclusive_base_caption(policy, static_result)
-    dynamic_caption = agi_inclusive_base_caption(policy, dynamic_result)
-
-    assert dynamic_caption == static_caption
-    assert format_money(after, escape=True) in dynamic_caption
-    assert format_money(before, escape=True) in dynamic_caption
-
-
-def test_the_caption_is_silent_on_every_preset_that_did_not_move():
-    from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
-
-    for label in ("Top Rate to 39.6% (Biden FY2025)", "Across-the-Board Rate Cut (5pp)", "2-Point Rate Cut on Income Above $50K"):
-        policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
-        result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
-        assert agi_inclusive_base_caption(policy, result) == "", label
-
-
-def test_the_caption_does_not_claim_a_source_the_preset_does_not_have(monkeypatch):
-    """A preset with no published score must say so — and after lane R2 that is
-    every AGI-inclusive preset in the catalog.
-
-    R2 retired the Warren surtax's and the Medicare surcharge's scorecard rows
-    (no publication prices a 3pp surtax on AGI above $2M, and Treasury's own
-    surcharge is 1.2pp rather than 2pp) and removed both ``CBO_SCORE_MAP``
-    entries with them, so all three declaring presets now take the "design
-    choice" branch. **The caption is more accurate for it, not less**: its
-    sentence is "no published score of *this reform* exists to read a base
-    off", which is precisely what R2 established. The base declarations
-    themselves are unchanged and still rest on documents — TPC states its
-    surtax on AGI, Treasury's surcharge reaches investment and wage income —
-    because a document that defines a base is not the same thing as a
-    published score of the reform.
-
-    The ``sourced`` branch therefore has no live preset, which is why it is
-    exercised here through the map rather than through the catalog: an
-    untested branch would rot before the next preset arrives with a score.
-    """
-    from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs import results_summary
-    from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
-
-    def _caption(label: str) -> str:
-        policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
-        result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
-        return agi_inclusive_base_caption(policy, result)
-
-    declaring = [
+def test_the_surtaxes_are_the_presets_that_declare_all_income():
+    declaring = {
         label
         for label, entry in PRESET_POLICIES.items()
         if isinstance(entry, dict) and entry.get("agi_inclusive_base")
-    ]
-    assert len(declaring) == 3
-    for label in declaring:
-        caption = _caption(label)
-        assert "design choice" in caption, label
-        assert "its own source uses" not in caption, label
+    }
+    assert declaring == set(SURTAX_PRESETS)
 
-    # The other branch, driven by the only input that selects it.
-    monkeypatch.setattr(
-        results_summary,
-        "_cbo_score_map",
-        lambda: {label: {"official_score": -1.0} for label in declaring},
-    )
-    sourced_caption = _caption("3-Point Surtax on Income Above $2M")
-    assert "its own source uses" in sourced_caption
-    assert "design choice" not in sourced_caption
+
+@pytest.mark.parametrize("label", SURTAX_PRESETS)
+def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
+    """What it taxes, less what gains and other income take off, is the headline.
+
+    Until December 2026 two captions rebuilt earlier figures of these presets by
+    taking one share off the score. Gains and other income have a response each
+    now, so one share no longer does it (planning/lanes/REVIEW_congress_surtax.md).
+    """
+    from fiscal_model.ui.tabs.results_summary import surtax_caption
+
+    policy, result = _scored_preset(label)
+    taxed = result.static_revenue_effect
+    parts = [
+        policy.surtax_response(float(amount), int(year))
+        for year, amount in zip(result.years, taxed, strict=True)
+        if policy.is_active(int(year))
+    ]
+    before = float(taxed.sum())
+    gains = abs(sum(part.gains for part in parts))
+    other = abs(sum(part.other_income for part in parts))
+    headline = float((result.static_deficit_effect + result.behavioral_offset).sum())
+    assert before - gains - other == pytest.approx(-headline, rel=1e-9)
+
+    caption = surtax_caption(policy, result)
+    for amount in (before, gains, other):
+        assert format_money(amount, escape=True) in caption
+    assert "realized capital gains and qualified dividends included" in caption
+
+
+def test_the_caption_of_a_surtax_is_the_same_with_economic_feedback():
+    from fiscal_model.ui.tabs.results_summary import surtax_caption
+
+    policy, plain = _scored_preset(SURTAX_PRESETS[0])
+    _, with_feedback = _scored_preset(SURTAX_PRESETS[0], dynamic=True)
+    assert surtax_caption(policy, plain) == surtax_caption(policy, with_feedback) != ""
+
+
+def test_no_other_rate_change_carries_the_surtax_caption():
+    from fiscal_model.ui.tabs.results_summary import surtax_caption
+
+    for label in ("Top Rate to 39.6% (Biden FY2025)", "Across-the-Board Rate Cut (5pp)"):
+        assert surtax_caption(*_scored_preset(label)) == "", label
 
 
 # --------------------------------------------------- no headline without a row

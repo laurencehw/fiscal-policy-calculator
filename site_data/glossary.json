@@ -64,7 +64,7 @@
       "term": "Behavioral offset",
       "group": "Budget scoring",
       "short_def": "The part of a static revenue change undone as taxpayers earn, report or time income differently in response to a tax change.",
-      "plain_explanation": "It shrinks a tax rise and a tax cut alike. Income tax rate changes use the elasticity of taxable income with a bracket weight, while capital gains, corporate and tariff modules carry their own responses.",
+      "plain_explanation": "It shrinks a tax rise and a tax cut alike. Income tax rate changes use the elasticity of taxable income with a bracket weight, while capital gains, corporate and tariff modules carry their own responses. A surtax on all income uses two, one for gains and dividends and one for the rest.",
       "parameter_ids": [],
       "related": [
         "/methods",

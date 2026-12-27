@@ -203,6 +203,26 @@ test("a check on the page's years but not the published ones says so", () => {
   );
 });
 
+test("a check on the page's years but on other terms names both gaps", () => {
+  const row = {
+    own_row_tier: "reconstruction" as const,
+    own_row_official_billions: -1500,
+    own_row_abs_pct_error: 47.9,
+    own_row_window: "2026-2035",
+    own_row_scored_window: "FY2026-2035",
+  };
+  const page = { point: -749.7, window: "FY2026-2035" };
+  assert.equal(
+    checkClause(cred({ ...row, own_row_model_billions: -781.6 }), true, page),
+    "The published score is -$1,500.0B. Run on its terms (2026-2035), the calculator is about 48% from it; the figure below, on this page's own terms, is 50% from it.",
+  );
+  // The same run as the page's: one gap, however it rounds.
+  assert.equal(
+    checkClause(cred({ ...row, own_row_model_billions: -750, own_row_abs_pct_error: 50 }), true, page),
+    "This calculator's figure is about 50% off the published score of -$1,500.0B.",
+  );
+});
+
 test("a published figure for a slightly different policy is not on the same terms, and the clause says so", () => {
   const row = {
     own_row_tier: "reconstruction" as const,
