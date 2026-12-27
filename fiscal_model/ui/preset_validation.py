@@ -24,7 +24,7 @@ moved sixteen), so a label-keyed map loses entries silently on a rename; ids are
 frozen because they ship in share links (``fiscal_model/preset_ids.py``).
 
 Cost: the preset's own category of comparisons, worked out once per process and
-shared with the API endpoint and the Validation tab
+shared with the API endpoint
 (``validation/scorecard.rows_in``). Most categories take a few hundredths of a
 second and a few take several seconds, so a badge never waits for a category that
 is not its own.
@@ -517,9 +517,9 @@ PRESET_TO_SCORECARD_ID: dict[str, str] = _label_view(LEGACY_CALIBRATED_PRESET_ID
 def _scorecard_row(policy_id: str) -> dict | None:
     """The figures of one comparison, or ``None`` if the scorecard has no such row.
 
-    The rows come from the scorecard's own cache, so the API endpoint, the
-    Validation tab and the badge never work out the same category twice, and
-    repeat Streamlit reruns or API hits never trigger a re-validation.
+    The rows come from the scorecard's own cache, so the API endpoint and the
+    badge never work out the same category twice, and repeat Streamlit reruns
+    or API hits never trigger a re-validation.
     """
     from fiscal_model.validation.benchmark_sources import source_for
     from fiscal_model.validation.scorecard import row_for
