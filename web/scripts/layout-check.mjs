@@ -52,6 +52,7 @@ export const PAGES = [
   "/contact",
   "/privacy",
   "/changes",
+  "/data",
 ];
 
 const VIEWPORTS = [
@@ -269,6 +270,26 @@ async function checkPage(browser, route, viewport) {
 
   const file = `${route === "/" ? "home" : route.slice(1).replace(/[/?=,&]/g, "-")}-${viewport.name}.png`;
   await page.screenshot({ path: path.join(OUT, file), fullPage: true });
+
+  // Last, with every fold open. On a computer screen a table wider than its place cuts off a figure. On a narrow
+  // screen it may slide, if its first column stays in view. Nothing else may run past the edge of the page.
+  const opened = await page.evaluate((roomy) => {
+    for (const fold of document.querySelectorAll("main details")) fold.open = true;
+    const found = [];
+    for (const table of document.querySelectorAll("main table.sheet")) {
+      const needs = Math.round(table.getBoundingClientRect().width);
+      const has = Math.round(table.parentElement.getBoundingClientRect().width);
+      if (needs <= has + 1) continue;
+      const name = (table.caption ?? table.tHead)?.textContent.trim().slice(0, 40);
+      const first = table.querySelector("tbody tr > :first-child:not([colspan])");
+      if (roomy) found.push(`the table "${name}" needs ${needs}px and has ${has}`);
+      else if (first && getComputedStyle(first).position !== "sticky") found.push(`the table "${name}" slides without its first column`);
+    }
+    const over = document.documentElement.scrollWidth - window.innerWidth;
+    if (over > 1) found.push(`page is ${over}px wider than the screen with every fold open`);
+    return found.slice(0, 4);
+  }, viewport.width >= 1100);
+  problems.push(...opened);
   await page.close();
   return problems;
 }

@@ -52,7 +52,7 @@ function Row({ row, lastRead }: { row: TrackerRow; lastRead: string | null }) {
 export function TrackerList({ rows, lastRead }: { rows: TrackerRow[]; lastRead: string | null }) {
   return (
     <div className="tablescroll">
-      <table className="sheet bills">
+      <table className="sheet bills stack">
         <thead>
           <tr>
             <th scope="col">Bill</th>

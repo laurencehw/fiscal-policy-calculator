@@ -77,6 +77,15 @@ export function Checked({
  * A proposal scored with one figure a year has no revenue columns, which would all read $0.0B.
  */
 export function YearRowsTable({ rows }: { rows: YearRow[] }) {
+  return (
+    <>
+      <YearRowsGrid rows={rows} />
+      <YearRowsNote rows={rows} />
+    </>
+  );
+}
+
+function YearRowsGrid({ rows }: { rows: YearRow[] }) {
   const single = singleFigure(rows);
   const spending = !single && hasOther(rows);
   const deficitCols = spending ? 5 : 4;
@@ -140,13 +149,21 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
           ))}
         </tbody>
       </table>
-      <p className="note">
-        {single
-          ? "The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns."
-          : `The conventional deficit equals minus the two revenue columns${spending ? ", plus spending" : ""}.`}{" "}
-        The dynamic deficit adds macro feedback and debt service.
-      </p>
     </div>
+  );
+}
+
+/** How the columns add up. Outside the box the table slides in, so it stays put on a phone. */
+function YearRowsNote({ rows }: { rows: YearRow[] }) {
+  const single = singleFigure(rows);
+  const spending = !single && hasOther(rows);
+  return (
+    <p className="note">
+      {single
+        ? "The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns."
+        : `The conventional deficit equals minus the two revenue columns${spending ? ", plus spending" : ""}.`}{" "}
+      The dynamic deficit adds macro feedback and debt service.
+    </p>
   );
 }
 

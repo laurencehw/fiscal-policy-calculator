@@ -671,7 +671,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                     className={row.kind === "stock" ? "sankey-table-total" : undefined}
                   >
                     {row.kind === "stock" ? (
-                      <th scope="row" className="waterfall-rowhead">
+                      <th scope="row">
                         {row.label}
                       </th>
                     ) : (
@@ -685,10 +685,9 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
             </table>
           </div>
 
-          <p className="scrollhint">Swipe horizontally to see all annual columns.</p>
           <div className="tablewrap">
             <table className="sheet">
-              <caption className="waterfall-table-caption">
+              <caption>
                 Annual CBO baseline figures ({model.windowLabel}, $ billions except debt/GDP)
               </caption>
               <thead>

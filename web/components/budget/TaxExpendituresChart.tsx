@@ -274,34 +274,30 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
       <details className="numbers">
         <summary>Show the numbers</summary>
         <div className="te-numbers-tables">
-          <p className="scrollhint">Swipe horizontally to see all columns.</p>
           {model.functions.map((fn) => (
             <div key={`table-${fn.name}`} className="te-fn-tableblock">
               <div className="tablewrap">
-                <table className="sheet te-table">
-                  <caption className="te-table-caption">
+                <table className="sheet te-table named">
+                  <caption>
                     {fn.name}: FY{model.year} income tax expenditure estimates ($ billions, per
                     year)
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Line</th>
-                      <th scope="col" className="text">
-                        Provision
-                      </th>
+                      <th scope="col">Provision</th>
                       {fn.hasGroups ? (
-                        <th scope="col" className="text">
+                        <th scope="col" className="text wide">
                           Group
                         </th>
                       ) : null}
+                      <th scope="col">Line</th>
                       <th scope="col">FY{model.year} estimate</th>
                     </tr>
                   </thead>
                   <tbody>
                     {fn.provisions.map((item) => (
                       <tr key={`row-${fn.name}-${item.line}`}>
-                        <td>{item.line}</td>
-                        <td className="text te-prov-cell">
+                        <td className="te-prov-cell">
                           <span>
                             {item.name}
                             {item.footnotes.length > 0 ? (
@@ -315,17 +311,14 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
                           ) : null}
                         </td>
                         {fn.hasGroups ? (
-                          <td className="text te-group-cell">{item.group ?? ""}</td>
+                          <td className="text te-group-cell wide">{item.group ?? ""}</td>
                         ) : null}
+                        <td>{item.line}</td>
                         <td>{item.formattedValue}</td>
                       </tr>
                     ))}
                     <tr className="sankey-table-total">
-                      <th
-                        scope="row"
-                        colSpan={fn.hasGroups ? 3 : 2}
-                        className="budget-comp-rowhead"
-                      >
+                      <th scope="row" colSpan={fn.hasGroups ? 3 : 2}>
                         Plain sum of {fn.provisionCount} provisions (not additive)
                       </th>
                       <td>{formatTaxExpProvisionDollars(fn.teSum)}</td>

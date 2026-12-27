@@ -38,8 +38,8 @@ export function EstimatesTable({
   }));
 
   return (
-    <table className="sheet words esttable">
-      <caption className="units">{caption}</caption>
+    <table className="sheet words stack esttable">
+      <caption>{caption}</caption>
       <thead>
         <tr>
           <th scope="col">Organization</th>
@@ -65,13 +65,15 @@ export function EstimatesTable({
                 ) : null}
                 {!isPlotted ? <span className="estsub">earlier edition</span> : null}
               </td>
-              <td className="num">{figureText(record)}</td>
-              <td>
+              <td className="num" data-label="Score">
+                {figureText(record)}
+              </td>
+              <td data-label="Years and law">
                 <span>{yearsText(record.window.label)}</span>
                 <span className="estsub">{LAW_LABELS[record.law_vintage]}</span>
               </td>
-              <td>{basisText(record)}</td>
-              <td>
+              <td data-label="Basis">{basisText(record)}</td>
+              <td data-label="Why it differs">
                 {reasons.length > 0 ? (
                   <ul className="reasons">
                     {reasons.map((reason, index) => (
@@ -84,7 +86,7 @@ export function EstimatesTable({
                   "No reason recorded yet."
                 )}
               </td>
-              <td className="estsource">
+              <td className="estsource" data-label="Source">
                 {record.provenance.url ? (
                   <a href={record.provenance.url} rel="noopener">
                     {record.document_title}
