@@ -1,0 +1,231 @@
+# An end to permanent bonus depreciation
+
+Written on 27 December 2026, before any score of the new page. This is the fifth
+of the six proposals in `planning/ROADMAP.md` that the new Congress may debate.
+
+## 1. What is missing
+
+**No page has this proposal.** The 2025 law made "bonus depreciation" permanent: a
+business may deduct the whole price of new equipment and software in the year it
+starts to use them. Under the 2017 law the share had fallen to 40% in 2025, was
+20% for 2026 and would have been zero from 2027. Rep. Neal, who will chair the
+Ways and Means Committee, says the 100% write-off should be rescinded and used
+"sparingly", and that the committee's staff is working on it
+([EY, December 14, 2026](https://taxnews.ey.com/news/2026-2644-this-week-in-tax-policy-for-december-14)).
+
+**The calculator has no model of depreciation.** The only trace is
+`CorporateTaxPolicy.extend_bonus_depreciation`, a flat $28.0 billion a year
+without a source, which no page has used since 12 December
+(`REVIEW_corporate_15_bonus_depreciation.md`). It is not used here either.
+
+## 2. The proposal
+
+I found no bill with this in it, so the design is the calculator's, and the page
+says so. **The write-off ends for property placed in service after December 31,
+2026.** That is the date in the 2017 law's own schedule. Everything else stays as
+it is today: the tax lives, the faster schedules (MACRS), the write-off for small
+businesses (section 179), research costs, and the separate write-off for
+factories (section 168(n)). Property from before 2027 keeps its deductions.
+
+If I find a bill or an estimate with another date or another percentage, the
+change goes into a dated section here before the page is built.
+
+## 3. What decides the size
+
+A deduction that is taken at once is not taken later. Ending the write-off raises
+tax a lot in the first years, and less afterwards, when the slower deductions of
+the years before come in. Over ten years the revenue is close to the tax on what
+is still to be deducted when the tenth year ends. Four things decide it.
+
+1. **How much businesses invest in property that qualifies.**
+2. **How fast it could be deducted otherwise.**
+3. **How much of the write-off businesses claim.** In the Treasury's tax data it was
+   about 70% for corporations in 2011 to 2014, about 60% for S corporations and 33 to
+   40% for individuals ([Kitchen and Knittel
+   2016](https://home.treasury.gov/system/files/131/wp-110.pdf)).
+4. **How much tax a dollar of deductions saves, and when.** A company in a loss saves
+   nothing in that year. It carries the loss to later years, and may never use it.
+
+The first two are in files that CBO publishes. The last two are where models
+differ. CBO's model of investment takes the claimed share from the paper above and
+applies the full tax rate to it. The Budget Lab at Yale lets only 40% of the deductions count at
+once, and [writes](https://budgetlab.yale.edu/research/budget-labs-model-tax-depreciation)
+that it chose the share so that its results match JCT's estimates. That makes the
+40% a result of JCT's scores and no evidence of its own, so I do not use it.
+
+**What I use for the fourth is JCT's list of tax expenditures.** It says how much
+less tax corporations and individuals owe in each year because equipment is
+deducted faster than by the slow, straight-line "alternative" system. It is an
+amount about today's law, like the ones under the pages on other tax breaks, and
+no score of this proposal
+([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), Table 1, page 26;
+billions):
+
+| Depreciation of equipment in excess of the alternative system | 2026 | 2027 | 2028 | 2029 | 2030 |
+|---|--:|--:|--:|--:|--:|
+| Corporations | 38.3 | 38.5 | 37.3 | 35.5 | 33.6 |
+| Individuals, with S corporations and partnerships | 27.2 | 26.9 | 26.0 | 24.5 | 23.1 |
+
+A footnote says that the line "includes bonus depreciation and general acceleration
+under MACRS". JCT also lists how such an amount differs from a revenue estimate
+(pages 15 and 16): it counts tax owed and not when it is paid, and it does not
+follow deductions that are carried to other years. The method adds both.
+
+## 4. The method
+
+New module `fiscal_model/bonus_depreciation.py`.
+
+**Investment.** Business investment by type of asset in current dollars, 1990 to
+the third quarter of 2025, as the Bureau of Economic Analysis reports it. The copy
+is in CBO's [business investment model](https://github.com/US-CBO/business-investment-model)
+(commit `6cb4cea6`). After 2025 every type grows with CBO's projection of business
+investment in current dollars, in the edition the site runs on.
+
+**Who owns it, and which rules apply.** CBO's [CapTax
+model](https://github.com/US-CBO/captax) (commit `3b31d2b7`, February 2026, with the
+2025 law) has 85 types of assets in 74 industries. For each pair it gives the stock,
+how fast it wears out, the parts owned by corporations, by pass-through businesses
+and by nonprofits, the tax life, the schedule, the part written off under section 179
+and the part of the rest that qualifies for the immediate write-off. I group the
+pairs by type, life and schedule. Within a type, each industry counts by its stock
+times the rate at which the asset wears out. (`CBO_GITHUB_SURVEY_tax.md` calls these
+stocks "investment flows". CBO's own documentation says net stocks at current cost.)
+
+I count all equipment, prepackaged and custom software, films and television programs,
+and the structures that qualify for the write-off. Equipment of regulated utilities does
+not qualify, so the proposal does not touch it. It enters only the comparison with the
+alternative system. Research, software that a company writes for itself, and the
+drilling costs of oil and gas wells have rules of their own and stay out.
+
+**The schedules.** Three, all with half a year of deductions in the first year:
+
+- the write-off: the whole price at once;
+- MACRS: the declining-balance schedule of the asset's tax life, as section 168 has it;
+- the alternative system: equal amounts over the asset's longer life. The lives are
+  those of IRS Publication 946, by type of asset as in the table of the open-source
+  [Business-Taxation model](https://github.com/PSLmodels/Business-Taxation) (commit
+  `b9f07b3a`).
+
+**The share claimed** is CBO's, 0.80 × 0.772 = 0.6176 of the property that qualifies
+(`Create_Tax_Data.prg`, from the paper above). It is the same in every year. The rest
+is deducted by MACRS with or without the proposal.
+
+**The write-off in past years** follows the law of each year: 30% and 50% from
+September 2001 to 2004, none until 2007, 50% from 2008, 100% from September 9, 2010
+to 2011, 50% to September 27, 2017, 100% to 2022, 80% in 2023, 60% in 2024, 40% to
+January 19, 2025 and 100% since. A year with two rates gets the average by days.
+
+**The tax on a dollar of deductions.** For corporations and for everybody else
+separately, it is JCT's amount for the five years 2026 to 2030 divided by the
+module's own deductions in excess of the alternative system for the same years and
+the same owners. A fiscal year takes three quarters of its own tax year and one
+quarter of the one before. The result is a rate, which I can hold against the 21%
+that corporations pay.
+
+**Companies in a loss.** A share of the change in deductions belongs to companies
+that have no income to set it against. I take the IRS's figures for all corporations
+in 2021: deficits of $782.5 billion beside net income of $4,855.4 billion, which is
+16.1% ([Publication 16](https://www.irs.gov/pub/irs-prior/p16--2025.pdf), Table 1, which
+includes S corporations and investment funds).
+CBO's model corrects its tax rate in the same way, with the figures for 2005. The
+Treasury's take-up rates give nearly the same share by another way: about 80% for
+profitable firms and 40 to 50% for firms in a loss ([Tax Notes, October 3,
+2022](https://taxpolicycenter.org/sites/default/files/publication/164663/business_uptake_of_investment_expensing.pdf)),
+with 70% for all corporations, make 18%. This share of the change counts only as the
+losses are used: about 45% of it within ten years, in the yearly steps of the Budget
+Lab's [public file](https://github.com/Budget-Lab-Yale/Cost-Recovery-Simulator) (commit
+`29fc2291`), which its documentation takes from studies of tax returns. ([Cooper and
+Knittel 2006](https://ideas.repec.org/a/ntj/journl/v59y2006i3p651-63.html) found 50 to 60%
+with the refunds for earlier years that the law then allowed, and 25 to 30% never
+used.)
+
+**When the tax is paid.** Three quarters of a tax year's change arrive in the fiscal
+year with the same number and one quarter in the next, for corporations as on the
+corporate pages, and for owners of other businesses too, because they pay estimated
+tax in the same kind of quarterly steps.
+
+**No response in the score.** Total investment stays as CBO projects it, which is
+also JCT's convention. The view with economic feedback has to show what the proposal
+does to investment, because that is what the write-off is for. I will use the channel
+that the corporate pages have (`supply_channel.py`), with the change in the tax cost
+of capital worked out from the same schedules, and set out the formula in a dated
+section here before I run it.
+
+## 5. What I already know from outside
+
+- JCT's score of the 2025 law's own provision: a cost of $362.65 billion over fiscal
+  years 2025 to 2034 (`pl119_21_full_expensing`). I know the total only.
+- CBO's earlier estimates of a permanent write-off, $272.9 billion (2023) and $378.5
+  billion (2024, before $91 billion of interest), in `crs_r48286_table1.csv`.
+- **A sum of my own, made before this plan.** With CBO's claimed share and the full tax
+  rates, the 2025 law's provision would come to about $820 billion, more than twice
+  JCT's figure. So I expected the claimed share and the losses to decide the answer
+  before I chose the method. I chose JCT's tax expenditure because it is JCT's own
+  statement of what these deductions save today. I had not worked out what it gives.
+
+I have not opened any estimate of an end to bonus depreciation. I know of one, a
+letter from JCT that Sen. Warren published on December 2, 2025.
+
+## 6. What I expect
+
+Billions, fiscal years 2026 to 2035 unless it says otherwise. Minus lowers the deficit.
+
+| | Expected |
+|---|--:|
+| The page: no write-off from 2027 | −650 to −350, about −500 in the middle |
+| Its largest year (2027 or 2028) | −150 to −90 |
+| Its last year, 2035 | −45 to −15 |
+| The same, one year later (from 2028) | −600 to −300 |
+| A slower end, 80% in 2027 and 20 points less each year | −500 to −250 |
+| The tax on a dollar of corporate deductions | 8 to 21 cents |
+| The same for owners of other businesses | 15 to 45 cents |
+
+The second rate can come out above any tax rate that these owners pay. CBO's shares
+give pass-through businesses about a fifth of the equipment, and in the Treasury's tax
+data they had a third of the write-off. The rate then carries that difference. It does
+not change the score much, because the amount for each group is JCT's.
+
+A write-off of X% in place of none scores (100 − X)% of the page's figure, because
+nothing in the method depends on the level.
+
+**Checks, with what I expect:**
+
+1. The 2025 law's own provision with the same code, fiscal years 2025 to 2034: +330 to
+   +600, beside JCT's +362.65. I open JCT's yearly amounts only after this is written
+   down.
+2. The yearly path of JCT's tax expenditure, 2026 to 2030, once the five-year sum is
+   matched: within 12% in every year.
+3. Investment that qualifies in 2014, beside the $1,293.4 billion in the Treasury's tax
+   data, and the write-off claimed in 2011, beside its $548.4 billion: within 15%.
+4. The same page with CBO's claimed share and full tax rates, and nothing for losses:
+   −900 to −650. This one is not used on the page. It shows how much hangs on the choice
+   in section 3.
+5. The page without the rule for companies in a loss: 8% to 14% larger.
+
+No other page and no comparison moves. The page may get a real-policy comparison, if a
+document prints a figure for a proposal like this one.
+
+## 7. What stays out
+
+- **Improvements inside commercial buildings.** They get the same write-off, but CBO's
+  table by type has them under buildings with a life of 39 years. JCT's report does not
+  say where it counts them. Its line for buildings other than rental housing comes to
+  $93.8 billion over five years, far more than the ordinary rules for buildings can
+  explain, so they are probably there, together with the new write-off for factories. I
+  can't tell the two apart. The page's figure is too small by the improvements' part.
+- Landlords' appliances and mobile structures, which are small.
+- Purchases moved into 2026 to get the write-off before it ends.
+- More use of the small-business write-off once the other one is gone. In the Treasury's
+  data it took 5 to 7% of the investment in every year from 2003 to 2014, whatever the
+  other rate was.
+- Used property, where the buyer's deduction stands against the seller's gain.
+- The corporate minimum tax, which already allows these deductions.
+- The states, some of which follow the federal rule.
+
+## 8. Outside scores
+
+They are looked for after the calculator's own figures are written down here and
+committed. A published figure becomes the page's comparison only if a document prints it
+for this proposal or for one with the same terms. The comparison would be a real-policy
+check: the amount is worked out from investment, tax lives, tax data and JCT's estimate
+of what today's rule saves.
