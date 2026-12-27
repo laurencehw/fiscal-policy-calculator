@@ -1,6 +1,6 @@
 // Ask: request checks, the server-sent event reader, and the answer's own
-// small markdown (paragraphs, lists, bold, links, [^N] citations, a Sources
-// list). Parsed to plain data so the page renders it without raw HTML.
+// small markdown (paragraphs, lists, tables, bold, links, [^N] citations, a
+// Sources list). Parsed to plain data so the page renders it without raw HTML.
 
 export type Turn = { role: "user" | "assistant"; content: string };
 
@@ -158,7 +158,10 @@ export type Block =
   | { t: "quote"; v: Inline[] }
   | { t: "math"; v: string }
   | { t: "hr" }
-  | { t: "ul" | "ol"; items: Inline[][] };
+  /** `start` is set where a numbered list picks up after something that stood between its items. */
+  | { t: "ul" | "ol"; items: Inline[][]; start?: number }
+  /** `right` marks the columns of figures. */
+  | { t: "table"; head: Inline[][]; rows: Inline[][][]; right: boolean[] };
 
 export type Source = { n: number; text: string; href?: string };
 
@@ -218,7 +221,14 @@ function inline(text: string, sources: Map<number, Source>, final: boolean): Inl
       const source = sources.get(n);
       // A marker with no Sources entry carries nothing to follow, once the answer is complete.
       if (source || !final) out.push({ t: "cite", n, href: source?.href });
-    } else if (m[2]) out.push({ t: "b", v: m[2] });
+    } else if (m[2]) {
+      // A citation inside bold text is still a citation.
+      for (const part of m[2].split(/(\[\^\d+\])/)) {
+        const n = /^\[\^(\d+)\]$/.exec(part)?.[1];
+        if (n) out.push(...inline(part, sources, final));
+        else if (part) out.push({ t: "b", v: part });
+      }
+    }
     else if (m[3]) out.push({ t: "code", v: m[3] });
     else if (m[4] && m[5]) {
       const href = safeHref(m[5]);
@@ -230,6 +240,27 @@ function inline(text: string, sources: Map<number, Source>, final: boolean): Inl
   }
   if (last < text.length) out.push({ t: "text", v: text.slice(last) });
   return out;
+}
+
+/** The cells of one line of a table. A pipe with a backslash before it belongs to the text. */
+function cells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/(?<!\\)\|$/, "")
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.replace(/\\\|/g, "|").trim());
+}
+
+const DIVIDER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+const FIGURE = /^[~≈<>]?\s*[-+−–]?\s*\$?\s*\d[\d,.]*\s*(?:%|pp|points?|trillion|billion|million|[TBMK])?$/i;
+
+/** A column of figures lines up on the right, as in the site's own tables, unless the answer says otherwise. */
+function figureColumn(divider: string, column: string[]): boolean {
+  if (divider.endsWith(":")) return !divider.startsWith(":");
+  if (divider.startsWith(":")) return false;
+  const written = column.map((cell) => cell.replace(/\[\^\d+\]|\*\*/g, "").trim()).filter((cell) => cell && !/^(?:n\/a|none|[-–—])$/i.test(cell));
+  return written.length > 0 && written.every((cell) => FIGURE.test(cell));
 }
 
 /** Parse an answer, streaming (``final`` false) or complete. */
@@ -261,44 +292,71 @@ export function parseAnswer(raw: string, final = true): Answer {
   const blocks: Block[] = [];
   const lines = `${body.trimEnd()}${notes ? `\n\n${notes}` : ""}`.split("\n");
   let para: string[] = [];
-  let list: { t: "ul" | "ol"; items: string[] } | null = null;
+  let list: { t: "ul" | "ol"; items: string[]; start: number } | null = null;
+  let gap = false;
+  const read = (v: string) => inline(v, sources, final);
   const flush = () => {
-    if (para.length) blocks.push({ t: "p", v: inline(para.join(" "), sources, final) });
+    if (para.length) blocks.push({ t: "p", v: read(para.join(" ")) });
     para = [];
-    if (list) blocks.push({ t: list.t, items: list.items.map((i) => inline(i, sources, final)) });
+    if (list) blocks.push({ t: list.t, items: list.items.map(read), ...(list.start > 1 ? { start: list.start } : {}) });
     list = null;
   };
-  for (const raw of lines) {
-    const line = raw.trimEnd();
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd();
     const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
-    const numbered = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+    const numbered = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
     const head = /^\s*#{1,6}\s+(.*)$/.exec(line);
     const quote = /^\s*>\s?(.*)$/.exec(line);
     const math = /^\s*\u0000MATH(\d+)\u0000\s*$/.exec(line);
-    if (!line.trim()) flush();
-    else if (math) {
+    const names = line.includes("|") ? cells(line) : [];
+    if (!line.trim()) {
+      // A blank line ends a paragraph. A list goes on if its next item follows.
+      if (para.length) flush();
+      gap = true;
+      continue;
+    }
+    if (math) {
       flush();
       blocks.push({ t: "math", v: maths[Number(math[1])] });
+    } else if (names.length > 1 && DIVIDER.test(lines[i + 1] ?? "") && cells(lines[i + 1]).length === names.length) {
+      flush();
+      const divider = cells(lines[i + 1]);
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && lines[i].includes("|"); i++) rows.push(cells(lines[i]));
+      i -= 1;
+      // While the answer is being written, its last row may still be short of cells.
+      if (!final && i === lines.length - 1 && rows.length && rows[rows.length - 1].length < names.length) rows.pop();
+      blocks.push({
+        t: "table",
+        head: names.map(read),
+        rows: rows.map((row) => names.map((_, j) => read(row[j] ?? ""))),
+        right: divider.map((d, j) => figureColumn(d, rows.map((row) => row[j] ?? ""))),
+      });
+    } else if (!final && line.trimStart().startsWith("|") && lines.slice(i).every((l) => l.trimStart().startsWith("|"))) {
+      // The first lines of a table that is still being written.
+      break;
     } else if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
       flush();
       blocks.push({ t: "hr" });
     } else if (head) {
       flush();
-      blocks.push({ t: "h", v: inline(head[1], sources, final) });
+      blocks.push({ t: "h", v: read(head[1]) });
     } else if (quote) {
       flush();
-      blocks.push({ t: "quote", v: inline(quote[1], sources, final) });
+      blocks.push({ t: "quote", v: read(quote[1]) });
     } else if (bullet || numbered) {
       const kind = bullet ? "ul" : "ol";
-      if (para.length || (list && list.t !== kind)) flush();
-      list ??= { t: kind, items: [] };
-      list.items.push((bullet ?? numbered)![1]);
-    } else if (list && /^\s{2,}/.test(raw)) {
+      const n = numbered ? Number(numbered[1]) : 1;
+      if (para.length || (list && (list.t !== kind || (gap && numbered && n === 1)))) flush();
+      list ??= { t: kind, items: [], start: n };
+      list.items.push(bullet ? bullet[1] : numbered![2]);
+    } else if (list && /^\s{2,}/.test(lines[i])) {
       list.items[list.items.length - 1] += ` ${line.trim()}`;
     } else {
       if (list) flush();
       para.push(line.trim());
     }
+    gap = false;
   }
   flush();
   return { blocks, sources: [...sources.values()].sort((a, b) => a.n - b.n) };

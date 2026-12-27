@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OLG_SLIDERS, againstTheEconomy, olgFromQuery, olgToQuery, payrollFromQuery, validateOlg, wageTax } from "./olg";
+import { OLG_SLIDERS, againstTheEconomy, changedRates, olgFromQuery, olgToQuery, payrollFromQuery, sameRates, validateOlg, wageTax } from "./olg";
 import type { OlgResult } from "./types";
 
 test("validateOlg turns percents into the engine's fractions", () => {
@@ -85,4 +85,21 @@ test("the page explains a result that runs against the size of the economy, and 
   assert.equal(againstTheEconomy(result(2.69, -0.004)), null);
   assert.equal(againstTheEconomy(result(0.87, -0.5, null)), null);
   assert.equal(againstTheEconomy({ ...result(0.87, -0.5), welfare_by_birth_year: null }), null);
+});
+
+test("a result names the rates it was run on, and only those that differ from the starting ones", () => {
+  const start = { capital_tax_rate: 30, replacement_rate: 40 };
+  assert.equal(changedRates(start), "");
+  assert.equal(changedRates({ ...start, capital_tax_rate: 20 }), "a capital tax rate of 20% instead of 30%");
+  assert.equal(
+    changedRates({ capital_tax_rate: 27.5, replacement_rate: 45 }),
+    "a capital tax rate of 27.5% instead of 30% and a Social Security replacement rate of 45% instead of 40%",
+  );
+});
+
+test("sliders that are back where a result was run count as the same rates", () => {
+  const run = { capital_tax_rate: 20, replacement_rate: 40 };
+  assert.ok(sameRates(run, { ...run }));
+  assert.ok(sameRates(run, { ...run, capital_tax_rate: 20.0000001 }), "a rounding error is not a new rate");
+  assert.ok(!sameRates(run, { ...run, replacement_rate: 41 }));
 });

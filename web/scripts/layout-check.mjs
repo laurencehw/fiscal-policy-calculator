@@ -327,6 +327,27 @@ async function checkPage(browser, route, viewport) {
     if (lead && !exports.cite.includes(lead.replace(/\s+/g, ""))) problems.push(`Build citation does not carry the total shown (${lead})`);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
+  if (route === "/ask") {
+    // The box is what a reader comes for. The examples used to fill the screen above it.
+    const box = await page.evaluate(() => document.querySelector("main textarea")?.getBoundingClientRect().bottom ?? Infinity);
+    if (box > viewport.height) problems.push("the question box is below the first screen");
+  }
+  if (route === "/social-security") {
+    // A tick shows what it did: the figures are on the same screen as the option, on a phone too.
+    const figure = () =>
+      page.evaluate(() => {
+        const value = document.querySelector(".cycle.four .v");
+        const box = value?.getBoundingClientRect();
+        return { text: value?.textContent, seen: !!box && box.top >= 0 && box.bottom <= window.innerHeight };
+      });
+    const before = await figure();
+    await page.locator('.ssmenu input[type="radio"]').nth(1).click();
+    await page.waitForTimeout(150);
+    const after = await figure();
+    if (after.text === before.text) problems.push("ticking an option changes no figure");
+    if (!after.seen) problems.push("ticking an option changes a figure that is not on the screen");
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   if (route.includes("?v=2020-01-01")) {
     const notice = await page.evaluate(() => document.querySelector(".stalelink")?.textContent ?? "");
     if (!/recomputed/.test(notice)) problems.push("an old link does not say the figures were recomputed");

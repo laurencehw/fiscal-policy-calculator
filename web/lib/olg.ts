@@ -52,6 +52,19 @@ export function olgToQuery(values: Record<OlgKey, number>): string {
   return OLG_SLIDERS.map((s) => `${s.param}=${values[s.key]}`).join("&");
 }
 
+/** Whether two sets of rates are the same to the slider's own step. */
+export function sameRates(a: Record<OlgKey, number>, b: Record<OlgKey, number>): boolean {
+  return OLG_SLIDERS.every((s) => Math.abs(a[s.key] - b[s.key]) < 0.05);
+}
+
+/** "a capital tax rate of 20% instead of 30%", for each rate that is not at its starting value. */
+export function changedRates(values: Record<OlgKey, number>): string {
+  const pct = (n: number) => `${Number(n.toFixed(1))}%`;
+  return OLG_SLIDERS.filter((s) => Math.abs(values[s.key] - s.base) >= 0.05)
+    .map((s) => `a ${s.label.replace(/^Capital/, "capital")} of ${pct(values[s.key])} instead of ${pct(s.base)}`)
+    .join(" and ");
+}
+
 function numberIn(params: URLSearchParams, name: string): number | null {
   const raw = params.get(name);
   const n = raw === null || raw.trim() === "" ? NaN : Number(raw);

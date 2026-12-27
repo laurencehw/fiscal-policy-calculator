@@ -90,6 +90,31 @@ export function orderIds(data: SSData, ids: Iterable<string>): string[] {
   return out;
 }
 
+/** A figure with its sign in front, and a real minus sign: "+1.06", "\u22120.33". */
+export function signed(value: number, digits = 2): string {
+  const size = Math.abs(value).toFixed(digits);
+  return `${Number(size) === 0 ? "" : value > 0 ? "+" : "\u2212"}${size}`;
+}
+
+/** The share of the 75-year shortfall that one option closes on its own, on OCACT's figure. */
+export function shareAlone(data: SSData, p: SSProvision): string {
+  const share = (p.ocact_change_actuarial_balance / -data.trustees.actuarial_balance) * 100;
+  const minus = share < 0 ? "\u2212" : "";
+  const whole = Math.round(Math.abs(share));
+  return share !== 0 && whole === 0 ? `${minus}<1%` : `${minus}${whole}%`;
+}
+
+/** When the funds run out: a year, or that they last through the projection. */
+export function runsOut(data: SSData, year: number | null): string {
+  return year === null ? `Not by ${data.last_year}` : String(year);
+}
+
+/** How much later a plan's funds run out than current law's: "+1 yr", "\u22122 yrs", "no change". */
+export function yearsLater(years: number): string {
+  if (!years) return "no change";
+  return `${signed(years, 0)} ${Math.abs(years) === 1 ? "yr" : "yrs"}`;
+}
+
 /** Year-end interest factors E_t = sqrt(F_t * F_{t+1}) from mid-year factors F_t. */
 export function yearEndFactors(factors: number[]): number[] {
   const n = factors.length;
