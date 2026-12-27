@@ -133,6 +133,7 @@
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Tax Foundation's estimate then rose by half between June 2024 and July 2026, and its guide does not say why, so this page sits about a third below the newer one.",
@@ -285,6 +286,7 @@
       "own_row_window": "CY2027-2036",
       "own_row_scored_window": "FY2027-2036",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Tax Foundation's estimate then rose by half between June 2024 and July 2026, and its guide does not say why, so this page sits about a third below the newer one.",

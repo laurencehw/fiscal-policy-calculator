@@ -133,6 +133,7 @@
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator estimates gains at death from the wealth of people who die and the share of that wealth held as unrealized gains. It leaves out what goes to a spouse or a charity, and most gains on homes and personal belongings.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator estimates gains at death from the wealth of people who die and the share of that wealth held as unrealized gains. It leaves out what goes to a spouse or a charity, and most gains on homes and personal belongings.",

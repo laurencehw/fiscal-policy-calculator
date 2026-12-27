@@ -133,6 +133,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
@@ -284,6 +285,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",

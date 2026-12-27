@@ -133,6 +133,7 @@
       "own_row_window": "2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator does not work this score out. It spreads one typed-in total, $783B, evenly over the ten years. That is an older reference figure that I could not find in any CBO or Joint Committee on Taxation document. So the distance from Tax Foundation's $851B is not a test.",
@@ -284,6 +285,7 @@
       "own_row_window": "2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator does not work this score out. It spreads one typed-in total, $783B, evenly over the ten years. That is an older reference figure that I could not find in any CBO or Joint Committee on Taxation document. So the distance from Tax Foundation's $851B is not a test.",

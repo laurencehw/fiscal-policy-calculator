@@ -1,0 +1,451 @@
+{
+  "id": "tariff-all-imports-2pt",
+  "conventional": {
+    "policy_name": "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)",
+    "policy_description": "Adds 2 percentage points to the tariff on every imported good from every country, on top of the tariffs in force. This is Option 63 in CBO's December 2026 volume of options. Published estimate: raises about \\$471B over FY2027-2036, conventional (CBO).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -444.10175797995385,
+    "static_revenue_effect": 674.557139535708,
+    "behavioral_offset": 230.45538155575412,
+    "final_static_effect": 444.10175797995385,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 43.728094735399964,
+        "behavioral_offset": 13.388220186029969,
+        "dynamic_feedback": 0.0,
+        "final_effect": -30.339874549369995,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 63.8070760240031,
+        "behavioral_offset": 19.819952747248188,
+        "dynamic_feedback": 0.0,
+        "final_effect": -43.987123276754915,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 65.5425187195538,
+        "behavioral_offset": 20.767462580708525,
+        "dynamic_feedback": 0.0,
+        "final_effect": -44.77505613884527,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 66.79053193417927,
+        "behavioral_offset": 21.44403452711621,
+        "dynamic_feedback": 0.0,
+        "final_effect": -45.34649740706306,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 68.19623670758838,
+        "behavioral_offset": 22.596585666759758,
+        "dynamic_feedback": 0.0,
+        "final_effect": -45.599651040828626,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 69.80410945044186,
+        "behavioral_offset": 23.49833598669549,
+        "dynamic_feedback": 0.0,
+        "final_effect": -46.30577346374636,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 71.17465701512553,
+        "behavioral_offset": 24.82502138725404,
+        "dynamic_feedback": 0.0,
+        "final_effect": -46.34963562787149,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 72.96929982499503,
+        "behavioral_offset": 26.744327718832494,
+        "dynamic_feedback": 0.0,
+        "final_effect": -46.22497210616254,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 75.03846951213197,
+        "behavioral_offset": 27.906064379332335,
+        "dynamic_feedback": 0.0,
+        "final_effect": -47.13240513279963,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 77.50614561228906,
+        "behavioral_offset": 29.46537637577712,
+        "dynamic_feedback": 0.0,
+        "final_effect": -48.04076923651194,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Trade",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a tariff",
+      "own_row_policy_id": "tariff_all_imports_2_points",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 2.879186539807186,
+      "own_row_official_billions": -470.7,
+      "own_row_caption": "Unfitted reconstruction, 2.9% from -$471B (Congressional Budget Office) — no constant is fitted to this figure.",
+      "own_row_model_billions": -457.14766895712756,
+      "own_row_window": "FY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "calibration_reference_only",
+      "limitations": [
+        "The two points come on top of the tariffs of 27 December 2026 and also reach goods that enter free of duty today.",
+        "The method is the one CBO publishes, so agreement with CBO's own estimate shows that I apply it the way CBO does. It does not show that the method is right.",
+        "Buyers respond as in the tariff model CBO publishes. They switch to other countries, buy something else or import less, and the response takes ten years to build up in full. Published models differ most on this step.",
+        "The estimate counts the fall in income and payroll taxes that a tariff causes. It leaves out retaliation by other countries. It also leaves out the effect on GDP, which the scenario with economic feedback shows."
+      ],
+      "caption": "No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "🏭 Raise Tariffs on All Imports by 2 Points (-$471B)",
+    "policy_description": "Adds 2 percentage points to the tariff on every imported good from every country, on top of the tariffs in force. This is Option 63 in CBO's December 2026 volume of options. Published estimate: raises about \\$471B over FY2027-2036, conventional (CBO).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -444.10175797995385,
+    "static_revenue_effect": 674.557139535708,
+    "behavioral_offset": 230.45538155575412,
+    "final_static_effect": 444.10175797995385,
+    "gdp_effect": -0.5254716417170121,
+    "employment_effect": -33.63018506988878,
+    "revenue_feedback": -36.783014920190844,
+    "debt_service": -93.85658391361946,
+    "dynamic_adjusted_impact": -501.1753269733824,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 43.728094735399964,
+        "behavioral_offset": 13.388220186029969,
+        "dynamic_feedback": -5.285314711463371,
+        "final_effect": -30.339874549369995,
+        "debt_service": -1.2135949819747998,
+        "dynamic_effect": -26.268154819881424
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 63.8070760240031,
+        "behavioral_offset": 19.819952747248188,
+        "dynamic_feedback": -7.507263285114608,
+        "final_effect": -43.987123276754915,
+        "debt_service": -2.9730799130449963,
+        "dynamic_effect": -39.4529399046853
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 65.5425187195538,
+        "behavioral_offset": 20.767462580708525,
+        "dynamic_feedback": -6.886345231296767,
+        "final_effect": -44.77505613884527,
+        "debt_service": -4.764082158598807,
+        "dynamic_effect": -42.65279306614731
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 66.79053193417927,
+        "behavioral_offset": 21.44403452711621,
+        "dynamic_feedback": -5.459409378851205,
+        "final_effect": -45.34649740706306,
+        "debt_service": -6.57794205488133,
+        "dynamic_effect": -46.46503008309318
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 68.19623670758838,
+        "behavioral_offset": 22.596585666759758,
+        "dynamic_feedback": -4.022385306186443,
+        "final_effect": -45.599651040828626,
+        "debt_service": -8.401928096514476,
+        "dynamic_effect": -49.97919383115666
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 69.80410945044186,
+        "behavioral_offset": 23.49833598669549,
+        "dynamic_feedback": -2.8509369682541337,
+        "final_effect": -46.30577346374636,
+        "debt_service": -10.254159035064331,
+        "dynamic_effect": -53.708995530556564
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 71.17465701512553,
+        "behavioral_offset": 24.82502138725404,
+        "dynamic_feedback": -1.9637430543496632,
+        "final_effect": -46.34963562787149,
+        "debt_service": -12.108144460179192,
+        "dynamic_effect": -56.49403703370102
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 72.96929982499503,
+        "behavioral_offset": 26.744327718832494,
+        "dynamic_feedback": -1.3261748855018833,
+        "final_effect": -46.22497210616254,
+        "debt_service": -13.957143344425695,
+        "dynamic_effect": -58.85594056508635
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 75.03846951213197,
+        "behavioral_offset": 27.906064379332335,
+        "dynamic_feedback": -0.8888966332545349,
+        "final_effect": -47.13240513279963,
+        "debt_service": -15.84243954973768,
+        "dynamic_effect": -62.08594804928278
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 77.50614561228906,
+        "behavioral_offset": 29.46537637577712,
+        "dynamic_feedback": -0.5925454659182426,
+        "final_effect": -48.04076923651194,
+        "debt_service": -17.764070319198158,
+        "dynamic_effect": -65.21229408979185
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Trade",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on a tariff",
+      "own_row_policy_id": "tariff_all_imports_2_points",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 2.879186539807186,
+      "own_row_official_billions": -470.7,
+      "own_row_caption": "Unfitted reconstruction, 2.9% from -$471B (Congressional Budget Office) — no constant is fitted to this figure.",
+      "own_row_model_billions": -457.14766895712756,
+      "own_row_window": "FY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
+      "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
+      "holdout_status": "calibration_reference_only",
+      "limitations": [
+        "The two points come on top of the tariffs of 27 December 2026 and also reach goods that enter free of duty today.",
+        "The method is the one CBO publishes, so agreement with CBO's own estimate shows that I apply it the way CBO does. It does not show that the method is right.",
+        "Buyers respond as in the tariff model CBO publishes. They switch to other countries, buy something else or import less, and the response takes ten years to build up in full. Published models differ most on this step.",
+        "The estimate counts the fall in income and payroll taxes that a tariff causes. It leaves out retaliation by other countries. It also leaves out the effect on GDP, which the scenario with economic feedback shows."
+      ],
+      "caption": "No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": [],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "tariffs",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 43.728094735399964,
+        "behavioral_offset": 13.388220186029969,
+        "outlays": null,
+        "conventional_deficit": -30.339874549369995,
+        "revenue_feedback": -5.285314711463371,
+        "debt_service": -1.2135949819747998,
+        "dynamic_deficit": -26.268154819881424
+      },
+      {
+        "year": 2027,
+        "static_revenue": 63.8070760240031,
+        "behavioral_offset": 19.819952747248188,
+        "outlays": null,
+        "conventional_deficit": -43.987123276754915,
+        "revenue_feedback": -7.507263285114608,
+        "debt_service": -2.9730799130449963,
+        "dynamic_deficit": -39.4529399046853
+      },
+      {
+        "year": 2028,
+        "static_revenue": 65.5425187195538,
+        "behavioral_offset": 20.767462580708525,
+        "outlays": null,
+        "conventional_deficit": -44.77505613884527,
+        "revenue_feedback": -6.886345231296767,
+        "debt_service": -4.764082158598807,
+        "dynamic_deficit": -42.65279306614731
+      },
+      {
+        "year": 2029,
+        "static_revenue": 66.79053193417927,
+        "behavioral_offset": 21.44403452711621,
+        "outlays": null,
+        "conventional_deficit": -45.34649740706306,
+        "revenue_feedback": -5.459409378851205,
+        "debt_service": -6.57794205488133,
+        "dynamic_deficit": -46.46503008309318
+      },
+      {
+        "year": 2030,
+        "static_revenue": 68.19623670758838,
+        "behavioral_offset": 22.596585666759758,
+        "outlays": null,
+        "conventional_deficit": -45.599651040828626,
+        "revenue_feedback": -4.022385306186443,
+        "debt_service": -8.401928096514476,
+        "dynamic_deficit": -49.97919383115666
+      },
+      {
+        "year": 2031,
+        "static_revenue": 69.80410945044186,
+        "behavioral_offset": 23.49833598669549,
+        "outlays": null,
+        "conventional_deficit": -46.30577346374636,
+        "revenue_feedback": -2.8509369682541337,
+        "debt_service": -10.254159035064331,
+        "dynamic_deficit": -53.708995530556564
+      },
+      {
+        "year": 2032,
+        "static_revenue": 71.17465701512553,
+        "behavioral_offset": 24.82502138725404,
+        "outlays": null,
+        "conventional_deficit": -46.34963562787149,
+        "revenue_feedback": -1.9637430543496632,
+        "debt_service": -12.108144460179192,
+        "dynamic_deficit": -56.49403703370102
+      },
+      {
+        "year": 2033,
+        "static_revenue": 72.96929982499503,
+        "behavioral_offset": 26.744327718832494,
+        "outlays": null,
+        "conventional_deficit": -46.22497210616254,
+        "revenue_feedback": -1.3261748855018833,
+        "debt_service": -13.957143344425695,
+        "dynamic_deficit": -58.85594056508635
+      },
+      {
+        "year": 2034,
+        "static_revenue": 75.03846951213197,
+        "behavioral_offset": 27.906064379332335,
+        "outlays": null,
+        "conventional_deficit": -47.13240513279963,
+        "revenue_feedback": -0.8888966332545349,
+        "debt_service": -15.84243954973768,
+        "dynamic_deficit": -62.08594804928278
+      },
+      {
+        "year": 2035,
+        "static_revenue": 77.50614561228906,
+        "behavioral_offset": 29.46537637577712,
+        "outlays": null,
+        "conventional_deficit": -48.04076923651194,
+        "revenue_feedback": -0.5925454659182426,
+        "debt_service": -17.764070319198158,
+        "dynamic_deficit": -65.21229408979185
+      }
+    ],
+    "totals": {
+      "static_revenue": 674.557139535708,
+      "behavioral_offset": 230.45538155575412,
+      "outlays": null,
+      "conventional_deficit": -444.10175797995385,
+      "revenue_feedback": -36.78301492019085,
+      "debt_service": -93.85658391361946,
+      "dynamic_deficit": -501.1753269733824
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "tariff",
+      "lost_to_response": 87.16998748960884,
+      "lost_in_other_taxes": 143.2853940661453
+    },
+    "parameters": [
+      "tariff_same_fiscal_year",
+      "tariff_absorbed_abroad",
+      "tariff_elasticity_between_countries",
+      "tariff_between_goods",
+      "tariff_between_imports_and_home",
+      "tariff_response_2026",
+      "tariff_response_first_year",
+      "tariff_offset_2025",
+      "tariff_offset_2035",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

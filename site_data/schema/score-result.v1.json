@@ -278,6 +278,18 @@
           "default": null,
           "title": "Own Row Scored Baseline"
         },
+        "own_row_scope_differs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Own Row Scope Differs"
+        },
         "holdout_status": {
           "title": "Holdout Status",
           "type": "string"

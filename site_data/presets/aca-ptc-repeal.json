@@ -133,6 +133,7 @@
       "own_row_window": null,
       "own_row_scored_window": null,
       "own_row_scored_baseline": null,
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.",
@@ -295,6 +296,7 @@
       "own_row_window": null,
       "own_row_scored_window": null,
       "own_row_scored_baseline": null,
+      "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.",

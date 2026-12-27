@@ -133,6 +133,7 @@
       "own_row_window": "FY2021-2031",
       "own_row_scored_window": "FY2022-2031",
       "own_row_scored_baseline": "January 2025",
+      "own_row_scope_differs": "JCT's total covers the whole bill. The bill also ends the step-up for assets in some trusts, limits valuation discounts, sets a ten-year minimum term for grantor-retained annuity trusts and changes the gift and generation-skipping taxes. The calculator scores the exemption and the rates only, and JCT prints no line for those alone.",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. I found no published estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2021-2031",
       "own_row_scored_window": "FY2022-2031",
       "own_row_scored_baseline": "January 2025",
+      "own_row_scope_differs": "JCT's total covers the whole bill. The bill also ends the step-up for assets in some trusts, limits valuation discounts, sets a ten-year minimum term for grantor-retained annuity trusts and changes the gift and generation-skipping taxes. The calculator scores the exemption and the rates only, and JCT prints no line for those alone.",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. I found no published estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.",

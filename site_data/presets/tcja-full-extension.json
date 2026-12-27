@@ -133,6 +133,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "This proposal belongs to the law before July 2025. Measured from today's law, which CBO's February 2026 baseline already counts, its effect is zero.",
@@ -285,6 +286,7 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "This proposal belongs to the law before July 2025. Measured from today's law, which CBO's February 2026 baseline already counts, its effect is zero.",

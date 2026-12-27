@@ -133,6 +133,7 @@
       "own_row_window": null,
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score rests on one figure from CBO: a dollar for enforcement brings in $6.40 of tax over several years, and less as the amounts grow. CBO based it on the IRS's own projections.",
@@ -291,6 +292,7 @@
       "own_row_window": null,
       "own_row_scored_window": "FY2026-2035",
       "own_row_scored_baseline": "February 2026",
+      "own_row_scope_differs": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score rests on one figure from CBO: a dollar for enforcement brings in $6.40 of tax over several years, and less as the amounts grow. CBO based it on the IRS's own projections.",
