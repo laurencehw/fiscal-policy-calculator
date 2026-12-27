@@ -25,6 +25,7 @@ export const PAGES = [
   "/explore/corporate-28pct",
   FROZEN_PRESET_ROUTE,
   "/explore/corporate-15pct",
+  "/explore/keep-your-pay-act",
   "/compare",
   "/compare?ids=corporate-28pct,corporate-15pct",
   "/compare?ids=top-rate-39-6,top-rate-45,tariff-universal-10pct",

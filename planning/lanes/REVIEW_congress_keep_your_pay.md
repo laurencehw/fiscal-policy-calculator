@@ -248,3 +248,45 @@ says so under it. A table with the response in it was also scaled by one factor 
 response, which made every family's gain 5% too small. So the families' changes leave the response out, and
 the table adds up to the amount before it: a tax cut of $488.4 billion in 2026, where the score has
 $516.6 billion. No score changes.
+
+## 13. Outcome (December 27, 2026)
+
+The page, its comparison, the table of parts, the "Who pays" table and the Methods section are built.
+The score is the one of the first run, +$6,118.3 billion over FY2026–2035, 8.9% under Tax Foundation's
+$6,712.5 billion.
+
+**Against what was expected (section 4).** Four of the five amounts are inside their ranges. The higher
+rates are outside, at −$1,058.1 billion where I had −$500 to −$800 billion (section 9 says why). Of the
+five checks, the second failed. The same code gives the 2025 law's own standard deduction 19.0% under
+JCT's amount, where 15% was allowed.
+
+**Slips in the sections above.** Three amounts came from sums of rounded figures. The higher rates raise
+$1,058.1 billion after the response, not $1,058.2 billion. The second check gives $1,153.7 billion and,
+in the order that fits JCT's amounts, $1,327.0 billion. Section 9 also says that S. 4083's tax cut would
+cost 11.8% more if nobody lost any other credit. That was measured on three years. Over all ten it is
+11.6%, and the page, the methods document and a test have that figure.
+
+**Three changes that reach further than this page.**
+
+- *The sign of the response.* This bill's response adds to its cost, because it takes back a part of what
+  the higher rates raise, while the bill as a whole is a tax cut. The audit of signs compared a proposal's
+  response with its total. It now compares it with the part that people respond to
+  (`scripts/audit_offset_signs.py`). No policy is excused from it.
+- *A "Who pays" table with groups on both sides.* Families with $1 million or more pay more here and the
+  rest pay less. The site used to leave such a table unscaled and say that it does not match the score.
+  This one adds up to the score already, so it now says so. No other page changes.
+- *Two notes.* The pilot household model repeated the table's note about scaling to tax returns, which it
+  does not do. It now has its own. And the note about families who file no return no longer names one
+  credit.
+
+**What other pages gain.** The page on S. 4083's tax cut now names the credits that its families may
+lose. Penn Wharton's table by year gives a second measure of when income-tax money arrives, for the next
+piece of work: about 70% of a tax year for higher top rates, 16% for a larger deduction, 11% for the
+credit for workers without children and 2% for the child credit fall in the fiscal year of the same number.
+
+**The averages.** The real-policy checks go from 25.5% over 59 to 25.2% over 60. No option check moves,
+and no other page or comparison does.
+
+**Left for later.** The timing, which is most of the distance to Penn Wharton. The credits that people
+lose when their tax falls, which need the number of families who claim each one. And the child credit in
+the survey, which is the same shortfall as on the American Family Act's page.

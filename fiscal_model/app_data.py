@@ -1529,12 +1529,12 @@ PRESET_POLICIES = {
         "is_keep_your_pay": True,
         "description": (
             "The standard deduction would be \\$37,500 for a single person, \\$75,000 for a "
-            "couple and \\$56,250 for a head of household. In 2026 it is \\$16,100, \\$32,200 "
-            "and \\$24,150. A child credit of \\$300 a month for each child aged 6 to 17 and "
-            "\\$360 for a child under 6 would replace today's. Families with no income would get "
-            "all of it, and it would shrink at high incomes. Workers without children would get "
-            "an earned income credit of up to \\$1,502, against \\$664 today, from age 19 and "
-            "with no upper age limit. The two "
+            "couple and \\$56,250 for a head of household. Today's standard deduction is "
+            "\\$16,100, \\$32,200 and \\$24,150. A child credit of \\$300 a month for each child "
+            "aged 6 to 17 and \\$360 for a child under 6 would replace today's. Families with no "
+            "income would get all of it, and it would shrink at high incomes. Workers without "
+            "children would get an earned income credit of up to \\$1,502, against \\$664 today, "
+            "from age 19 and with no upper age limit. The two "
             "highest income tax rates would go from 35% to 41% and from 37% to 43%, which pays "
             "for a small part. It would start in 2026. The larger deduction and the higher "
             "rates would end after 2035."
