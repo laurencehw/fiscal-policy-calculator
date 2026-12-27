@@ -71,7 +71,7 @@ class TestTheLine:
         text = page.read_text(encoding="utf-8")
         assert f"{PROPORTIONAL_TOP_QUINTILE_SHARE:.0%} among households" in text
         assert f"{PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES:.0%} among families" in text
-        assert "about 60% among the tax returns in my own tables" in text
+        assert "about 61% among the tax returns in my own tables" in text
         assert script.NEUTRAL_BAND == 0.05 and "at least five points" in text
 
     def test_the_calculators_tables_give_their_own(self, derived):
@@ -83,7 +83,7 @@ class TestTheLine:
         }
         assert len(lines) >= 20
         for preset_id, line in lines.items():
-            assert line == pytest.approx(0.60, abs=0.01), preset_id
+            assert line == pytest.approx(0.612, abs=0.01), preset_id
 
     @pytest.mark.parametrize(
         "preset_id",

@@ -411,8 +411,8 @@ def test_tpc_runs_a_credit_from_the_law_its_score_starts_from():
     assert any("$1,000 per child" in note for note in result.metadata["notes"])
 
 
-def test_a_credit_page_says_that_the_headline_uses_another_copy_of_the_survey():
-    """The childless credit reads +$256.5B here beside a +$145.9B headline."""
+def test_a_credit_page_says_which_families_are_in_the_survey():
+    """The headline and this model read the same families, so only S. 4042 needs more words."""
     import api
     from fiscal_model import preset_ids
 
@@ -422,14 +422,14 @@ def test_a_credit_page_says_that_the_headline_uses_another_copy_of_the_survey():
         policy, _ = api._build_preset_policy(preset_ids.resolve_preset(preset_id))
         return " ".join(pilot.score(policy).metadata["notes"])
 
-    for preset_id in ("eitc-childless-expansion", "ctc-expansion-2021"):
-        assert "The headline uses the survey before that adjustment" in notes(preset_id)
+    for preset_id in ("eitc-childless-expansion", "ctc-expansion-2021", "ctc-extension"):
+        said = notes(preset_id)
+        assert "Families that file no return are in it too." in said
+        assert "The headline uses" not in said
     bill = notes("keep-your-pay-act")
-    assert "The headline uses that survey only for the two credits" in bill
+    assert "The headline uses this survey only for the two credits." in bill
     # Only the "Who pays" table is scaled to tax returns. This model is not.
     assert "scale" not in bill
-    # The older child-credit page is scored on the adjusted survey, as the pilot is.
-    assert "before that adjustment" not in notes("ctc-extension")
     assert "adjusted to match the IRS's counts of returns and income for 2023" in notes(
         "top-rate-39-6"
     )

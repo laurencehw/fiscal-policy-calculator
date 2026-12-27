@@ -331,7 +331,7 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
     },
     'keep-your-pay-act': {
         'direction': 'cut_revenue',
-        'progressivity': 'progressive',
+        'progressivity': 'strong_progressive',
         'govt_size': 'shrink',
         'base': 'individual',
         'generational': 'current',

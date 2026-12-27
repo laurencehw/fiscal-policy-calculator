@@ -7,7 +7,7 @@
 deduction,band,microsim_value,share_with_taxable_income
 tips,under_100k,0.1206,0.7712
 tips,100k_200k,0.1943,0.9992
-tips,over_200k,0.2673,0.9992
+tips,over_200k,0.2672,0.9992
 overtime,under_100k,0.1260,0.7712
 overtime,100k_200k,0.1963,0.9992
 overtime,over_200k,0.2677,0.9992

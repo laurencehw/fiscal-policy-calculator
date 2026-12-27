@@ -334,21 +334,19 @@ class TestPreferentialAndSaltImputation:
         assert t_gains < t_wage
 
     def test_salt_imputation_adds_columns_and_scales_with_income(self):
-        import pandas as pd
-
         from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
 
-        df = pd.DataFrame({
-            'agi': [50000, 1000000],
-            'state_fips': [6, 6],  # California
-        })
-        out = impute_salt_and_itemized(df)
-        assert 'state_and_local_taxes' in out.columns
-        assert 'itemized_deductions' in out.columns
-        # SALT scales with AGI; the high earner's SALT is far larger, though by
-        # less than the 20x AGI ratio: SOI Table 2.1's SALT share of AGI falls
-        # from 11.7% at $50K to 7.0% at $1M (R6c).
-        assert out.loc[1, 'state_and_local_taxes'] > out.loc[0, 'state_and_local_taxes'] * 10
+        # Each return draws its own deductions, so the test looks at averages. All are in California.
+        low, high = 50_000.0, 1_000_000.0
+        df = pd.DataFrame(
+            {'id': range(8_000), 'agi': [low, high] * 4_000, 'married': 1, 'state_fips': 6}
+        )
+        mean = impute_salt_and_itemized(df).groupby('agi').mean()
+        salt = mean['state_and_local_taxes']
+        assert (mean['itemized_deductions'] > salt).all()
+        # A return with $1 million has far more of these taxes, but less than 20 times as much:
+        # in the IRS's Table 2.1 their share of income falls as income rises.
+        assert 10 < salt[high] / salt[low] < 20
 
 
 class TestAMT:

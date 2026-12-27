@@ -35,10 +35,10 @@ DEDUCTIONS = ("tips", "overtime", "senior", "car_loan")
 
 #: (FY2025-2034 cost, FY2026-2035 cost, CBO 61466), $ billions.
 EXPECTED = {
-    "tips": (36.4, 44.0, 52.0),
-    "overtime": (80.0, 96.0, 137.0),
-    "senior": (181.8, 215.9, 129.0),
-    "car_loan": (12.6, 15.0, 66.0),
+    "tips": (37.3, 45.2, 52.0),
+    "overtime": (81.6, 97.9, 137.0),
+    "senior": (185.2, 220.0, 129.0),
+    "car_loan": (12.8, 15.2, 66.0),
 }
 
 

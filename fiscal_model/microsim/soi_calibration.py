@@ -156,6 +156,13 @@ class CalibrationReport:
 # ---------------------------------------------------------------------------
 
 
+def _in_bracket(agi: pd.Series, lower: float, upper: float | None) -> pd.Series:
+    """Which incomes are in a bracket. The one that begins at zero has the losses too, as the
+    IRS's class without adjusted gross income does."""
+    here = agi >= lower if lower > 0.0 else pd.Series(True, index=agi.index)
+    return here if upper is None else here & (agi < upper)
+
+
 def _aggregate_microdata_by_bracket(
     microdata: pd.DataFrame,
     brackets: tuple[float, ...],
@@ -170,11 +177,7 @@ def _aggregate_microdata_by_bracket(
     rows: list[tuple[float, float | None, float, float]] = []
     for idx, lower in enumerate(brackets):
         upper = brackets[idx + 1] if idx + 1 < len(brackets) else None
-        if upper is None:
-            mask = microdata["agi"] >= lower
-        else:
-            mask = (microdata["agi"] >= lower) & (microdata["agi"] < upper)
-        slice_ = microdata.loc[mask]
+        slice_ = microdata.loc[_in_bracket(microdata["agi"], lower, upper)]
         returns = float(slice_["weight"].sum())
         agi_b = float((slice_["agi"] * slice_["weight"]).sum() / 1e9)
         rows.append((float(lower), float(upper) if upper is not None else None, returns, agi_b))
@@ -299,12 +302,7 @@ def reweight_to_soi(
         ratio = bracket.soi_returns / bracket.microsim_returns
         # Avoid extreme corrections that would blow up variance.
         ratio = float(np.clip(ratio, 0.1, 10.0))
-        if bracket.upper is None:
-            mask = microdata["agi"] >= bracket.lower
-        else:
-            mask = (microdata["agi"] >= bracket.lower) & (
-                microdata["agi"] < bracket.upper
-            )
+        mask = _in_bracket(microdata["agi"], bracket.lower, bracket.upper)
         microdata.loc[mask, "weight"] = microdata.loc[mask, "weight"] * ratio
 
     return microdata

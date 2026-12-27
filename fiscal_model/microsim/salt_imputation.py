@@ -10,6 +10,9 @@ Part of the spread in state and local taxes is a matter of where people live. Th
 by state and income class account for that part and the draw for the rest, so the spread within
 a class stays the fitted one.
 
+The fitted distributions have long tails, and the law limits a gift to 60% of income. A draw with
+more stops there, and the rest of its class deducts more, so the class keeps its total.
+
 A return below $15,000 and a dependent's own return get nothing, because few of them itemize.
 The draws depend on a return's ``id`` and on nothing else.
 """
@@ -42,6 +45,11 @@ _FIPS_TO_STATE = {
 }
 
 _STATUS_NAMES = {SINGLE: "single", MARRIED: "joint", HEAD_OF_HOUSEHOLD: "head_of_household"}
+
+
+#: Cash gifts can be deducted up to this share of adjusted gross income (26 U.S.C. 170(b)(1)(G)).
+#: The limits for shares and for gifts to private foundations are lower.
+GIFT_LIMIT = 0.60
 
 
 def _class_of(income: np.ndarray, floors: np.ndarray) -> np.ndarray:
@@ -91,6 +99,22 @@ def _state_part(df: pd.DataFrame, income: np.ndarray) -> np.ndarray:
     return out
 
 
+def _with_ceiling(share: np.ndarray, ceiling: np.ndarray, dollars: np.ndarray) -> np.ndarray:
+    """Shares of income cut at a ceiling, with the others raised until the total is the same.
+
+    ``dollars`` is what a share of one would add to the total. Raising the others can bring more
+    of them to the ceiling, so this repeats until none passes it.
+    """
+    total = (share * dollars).sum()
+    capped = np.zeros(len(share), dtype=bool)
+    while (over := ~capped & (share > ceiling)).any():
+        capped |= over
+        left = total - (ceiling * dollars)[capped].sum()
+        free = (share * dollars)[~capped].sum()
+        share = np.where(capped, ceiling, share * (left / free if free > 0.0 else 1.0))
+    return share
+
+
 def _normal_draws(ids: np.ndarray, which: int) -> np.ndarray:
     """A standard normal number for each id, the same in every run and in any order."""
     keys = ids.astype(np.uint64) * np.uint64(8) + np.uint64(which)
@@ -118,6 +142,8 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
     draws = _normal_draws(ids, 0), _normal_draws(ids, 1)
 
     fitted, floors = returns_of_2023(), np.array(class_floors())
+    gift_floors, gift_share = _gifts_share()
+    gifts = gift_share[np.clip(_class_of(income, gift_floors), 0, None)]
     taxes, others = np.zeros(len(df)), np.zeros(len(df))
     for code, name in _STATUS_NAMES.items():
         groups = np.flatnonzero(fitted.status == STATUSES.index(name))
@@ -136,13 +162,14 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
                 + state
                 + np.sqrt(max(left, 0.0)) * draws[0][here]
             )
-            others[here] = np.exp(
+            drawn = np.exp(
                 fitted.others_center[group].item()
                 + fitted.others_spread[group].item() * draws[1][here]
             )
+            others[here] = _with_ceiling(
+                drawn, GIFT_LIMIT / gifts[here], weight[here] * income[here]
+            )
 
-    gift_floors, share = _gifts_share()
-    gifts = np.where(others > 0.0, share[np.clip(_class_of(income, gift_floors), 0, None)], 0.0)
     return df.assign(
         state_and_local_taxes=income * taxes,
         itemized_deductions=income * (taxes + others),

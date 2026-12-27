@@ -82,9 +82,9 @@ def test_the_salt_repeal_reaches_the_synthetic_top_tail(augmented):
         pop, policy_to_microsim_reforms(policy, year)
     )
     amt_binds = base["amt_tax"] > base["income_tax_before_credits"]
-    # Measured 7.6% of synthetic rows, all at $1.74M-$2.04M AGI: the band just
-    # above where the §55(d)(2) phase-out completes for joint filers.
-    assert amt_binds.mean() < 0.10
-    assert base.loc[amt_binds, "agi"].max() < 2_500_000
+    # Three of the 800 rows pay it: the ones whose drawn gifts take most of their income.
+    assert amt_binds.mean() < 0.01
+    others = pop["itemized_deductions"] - pop["state_and_local_taxes"]
+    assert (others[amt_binds] > 0.5 * pop.loc[amt_binds, "agi"]).all()
     cut = reform["final_tax"].to_numpy() < base["final_tax"].to_numpy() - 1.0
     assert cut.mean() > 0.90

@@ -11,7 +11,12 @@ import pandas as pd
 import pytest
 
 from fiscal_model.microsim.engine import MicroTaxCalculator
-from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
+from fiscal_model.microsim.population import load_filed_returns
+from fiscal_model.microsim.salt_imputation import (
+    GIFT_LIMIT,
+    _with_ceiling,
+    impute_salt_and_itemized,
+)
 
 
 def _unit(**kw) -> pd.DataFrame:
@@ -93,7 +98,6 @@ def _itemizers_of_2023() -> pd.DataFrame:
     """Who itemizes in the file under the law of 2023, by the IRS's income classes."""
     from fiscal_model.credits_current_law import calculator_for
     from fiscal_model.edition import on_edition
-    from fiscal_model.microsim.population import load_filed_returns
 
     returns = impute_salt_and_itemized(load_filed_returns())
     with on_edition("cbo_feb_2026"):
@@ -129,7 +133,7 @@ def _itemizers_the_irs_counts() -> pd.DataFrame:
 def test_as_many_returns_itemize_as_the_irs_counts():
     """Under the law of 2023, in every class of income. The old file had 77.7 million."""
     mine, irs = _itemizers_of_2023(), _itemizers_the_irs_counts()
-    assert mine["itemize"].sum() == pytest.approx(15.2, abs=0.05)
+    assert mine["itemize"].sum() == pytest.approx(15.25, abs=0.05)
     assert irs["itemize"].sum() == pytest.approx(14.9, abs=0.05)
     assert mine["itemize"].to_numpy() == pytest.approx(irs["itemize"].to_numpy(), rel=0.10)
     assert mine["taxes"].to_numpy() == pytest.approx(irs["taxes"].to_numpy(), rel=0.10)
@@ -147,6 +151,27 @@ def test_a_draw_belongs_to_the_return_and_not_to_the_run():
     pd.testing.assert_frame_equal(first, mixed)
     # Two returns of the same class differ, as the IRS's do.
     assert first["state_and_local_taxes"].nunique() == len(first)
+
+
+def test_no_return_deducts_more_gifts_than_the_law_allows():
+    """60% of income is the limit, and the rest of the class makes up for what is cut."""
+    returns = impute_salt_and_itemized(load_filed_returns())
+    gifts = returns["charitable_deductions"] / returns["agi"]
+    assert gifts.max() == pytest.approx(GIFT_LIMIT)
+    # It binds for about 18,000 of 158 million returns, and for one in twenty above $10 million.
+    at_the_limit = gifts > GIFT_LIMIT - 1e-9
+    weight, top = returns["weight"], returns["agi"] >= 10_000_000
+    assert weight[at_the_limit].sum() == pytest.approx(18_200, abs=1_000)
+    assert weight[at_the_limit & top].sum() / weight[top].sum() == pytest.approx(0.05, abs=0.01)
+
+
+def test_a_class_keeps_its_total_when_a_draw_is_cut():
+    one = np.ones(3)
+    cut = _with_ceiling(np.array([0.05, 0.10, 0.85]), 0.6 * one, one)
+    assert cut == pytest.approx([0.4 / 3, 0.8 / 3, 0.6])
+    # Nothing changes where nothing is above the ceiling.
+    below = np.array([0.05, 0.10, 0.55])
+    assert _with_ceiling(below, 0.6 * one, one) is below
 
 
 def test_a_state_with_high_taxes_draws_more():

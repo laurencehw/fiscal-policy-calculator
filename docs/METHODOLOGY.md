@@ -1581,13 +1581,14 @@ anew on December 27, 2026 ([lane record](../planning/lanes/REVIEW_household_file
 - **Deductions** (`microsim/salt_imputation.py`). The survey does not ask about them. Each return
   above $15,000 draws its state and local taxes and its other deductions, as shares of income, from
   the distributions behind the [SALT cap](#salt-cap) pages for its income class and filing status.
-  The IRS's figures by state count for a part of the spread.
+  The IRS's figures by state count for a part of the spread. Gifts stop at 60% of a return's
+  income, the law's limit, and the rest of the class deducts that much more.
 
 **What it gets right and wrong**, beside the IRS's tables and CBO's income amounts for 2023:
 
 | | Household file | Published |
 |---|--:|--:|
-| Returns that itemize, above $15,000 of income | 15.2 million | 14.9 million |
+| Returns that itemize, above $15,000 of income | 15.3 million | 14.9 million |
 | Child credit of 2023 | $115.5B | $119.0B |
 | Child credit below $25,000 of income | $8.2B | $13.6B |
 | Earned income credit of 2023 | $54.5B | $66.3B |
