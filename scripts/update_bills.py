@@ -70,10 +70,15 @@ def read_listed_bills(
                 f"{bill_id}: CBO published a newer estimate on {newer.published} ({newer.url}). "
                 "Read it and update the list."
             )
-        elif record.cbo_estimates and not is_linked(estimate, record):
+        elif (
+            record.cbo_estimates
+            and not is_linked(estimate, record)
+            and estimate.unlinked_checked_on is None
+        ):
             remarks.append(
                 f"{bill_id}: congress.gov links CBO estimates to this bill, and the listed one "
-                f"({estimate.cbo_url}) is not among them. Check that it is for this bill."
+                f"({estimate.cbo_url}) is not among them. Check that it is for this bill, and "
+                "put the day in unlinked_checked_on."
             )
     return readings, remarks
 
