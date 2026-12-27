@@ -373,7 +373,7 @@ Hard rules:
   copies there. A file that Ask reads at run time has to be on that list, and
   `tests/test_engine_bundle.py` checks a real copy.
 - All env-var configuration lives in `fiscal_model/assistant/rate_limit.py`:
-  `ASSISTANT_DAILY_COST_CAP_USD`, `ASSISTANT_SESSION_MESSAGE_CAP`,
+  `ASSISTANT_DAILY_COST_CAP_USD`, `ASSISTANT_MONTHLY_COST_CAP_USD`, `ASSISTANT_SESSION_MESSAGE_CAP`,
   `ASSISTANT_COOLDOWN_SECONDS`, `ASSISTANT_DISABLED`, `ASSISTANT_USAGE_DB`,
   plus `ASSISTANT_ADMIN_TOKEN`, `ASSISTANT_MODEL`, `ASSISTANT_SHOW_TOOLS`.
 - Live smoke test: `python scripts/smoke_ask_assistant.py` (~$0.04 per run).

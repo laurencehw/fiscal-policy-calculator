@@ -17,7 +17,18 @@ enforcing five limits on every turn:
    caller that sends a stable id per visitor (the website does) caps each
    visitor. Default: 30.
 
-All five are configurable via env vars (see :data:`_ENV_NAMES`).
+6. **Monthly spend cap** — total dollar cost across all users this UTC
+   calendar month, so a run of full days cannot add up to a large bill.
+   Default: $60.00/month.
+7. **No unshared ledger on a serverless host** — on Vercel (or another
+   serverless host) every instance has its own sqlite file, so without the
+   shared store each instance would get its own daily and monthly cap. Ask
+   refuses every paid call there until the shared store is configured
+   (``ASSISTANT_ALLOW_LOCAL_LEDGER=1`` overrides, for a deliberate test).
+
+All of them are configurable via env vars (see :data:`_ENV_NAMES`). A cap
+that is not a finite, non-negative number is ignored in favour of its
+default, so ``nan`` or ``inf`` cannot switch a cap off.
 
 Check-then-record is a race: two concurrent requests both read spend under
 the cap, both call Anthropic, and both book afterwards. The HTTP endpoints
@@ -42,6 +53,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import math
 import os
 import sqlite3
 import threading
@@ -59,13 +71,25 @@ logger = logging.getLogger(__name__)
 
 _ENV_NAMES = {
     "daily_cost_cap_usd": "ASSISTANT_DAILY_COST_CAP_USD",
+    "monthly_cost_cap_usd": "ASSISTANT_MONTHLY_COST_CAP_USD",
     "session_message_cap": "ASSISTANT_SESSION_MESSAGE_CAP",
     "cooldown_seconds": "ASSISTANT_COOLDOWN_SECONDS",
     "disabled": "ASSISTANT_DISABLED",
     "session_daily_cap": "ASSISTANT_SESSION_DAILY_CAP",
     "db_path": "ASSISTANT_USAGE_DB",
     "turn_reservation_usd": "ASSISTANT_TURN_RESERVATION_USD",
+    "allow_local_ledger": "ASSISTANT_ALLOW_LOCAL_LEDGER",
 }
+
+#: Environment variables a serverless host sets in every function instance.
+_SERVERLESS_MARKERS = ("VERCEL", "AWS_LAMBDA_FUNCTION_NAME", "K_SERVICE", "FUNCTIONS_WORKER_RUNTIME")
+
+_TRUTHY = {"1", "true", "TRUE", "True", "yes", "YES"}
+
+
+def running_serverless() -> bool:
+    """True on a host where each instance would keep its own sqlite file."""
+    return any(os.environ.get(name, "").strip() for name in _SERVERLESS_MARKERS)
 
 #: ``assistant_events.role`` values. Every paid Anthropic call writes one row
 #: so :meth:`RateLimiter.today_spend_usd` — the daily cap — sees all spend.
@@ -81,12 +105,18 @@ EVENT_ROLE_TRANSLATE = "translate"
 EVENT_ROLE_RESERVATION = "reservation"
 
 _DEFAULT_DAILY_CAP_USD = 5.00
+_DEFAULT_MONTHLY_CAP_USD = 60.00
 _DEFAULT_SESSION_MESSAGE_CAP = 20
 _DEFAULT_COOLDOWN_SECONDS = 3.0
 _DEFAULT_SESSION_DAILY_CAP = 30
 #: Estimated cost of one Ask turn, reserved before the paid calls are made.
 #: A typical Sonnet turn with two or three tool calls costs 0.03-0.08 USD.
 _DEFAULT_TURN_RESERVATION_USD = 0.10
+
+_UNSHARED_REASON = (
+    "Ask is switched off on this server until its shared spending counter "
+    "is set up. Please try again later."
+)
 
 _UNREADABLE_REASON = (
     "The assistant cannot check today's budget just now, so it is "
@@ -123,20 +153,33 @@ CREATE INDEX IF NOT EXISTS idx_assistant_events_session ON assistant_events(sess
 @dataclass(frozen=True)
 class RateLimitConfig:
     daily_cost_cap_usd: float = _DEFAULT_DAILY_CAP_USD
+    monthly_cost_cap_usd: float = _DEFAULT_MONTHLY_CAP_USD
     session_message_cap: int = _DEFAULT_SESSION_MESSAGE_CAP
     cooldown_seconds: float = _DEFAULT_COOLDOWN_SECONDS
     session_daily_cap: int = _DEFAULT_SESSION_DAILY_CAP
     disabled: bool = False
     db_path: str = ""
     turn_reservation_usd: float = _DEFAULT_TURN_RESERVATION_USD
+    #: Let a serverless host run on its per-instance sqlite file alone.
+    allow_local_ledger: bool = False
 
     @classmethod
     def from_env(cls) -> RateLimitConfig:
         def _float(name: str, default: float) -> float:
-            try:
-                return float(os.environ.get(_ENV_NAMES[name], default))
-            except ValueError:
+            raw = os.environ.get(_ENV_NAMES[name], "").strip()
+            if not raw:
                 return default
+            try:
+                value = float(raw)
+            except ValueError:
+                logger.warning("Ignoring non-numeric %s=%r", _ENV_NAMES[name], raw)
+                return default
+            # ``nan`` compares false with everything and ``inf`` is never
+            # reached, so either would switch a cap off without saying so.
+            if not math.isfinite(value) or value < 0:
+                logger.warning("Ignoring %s=%r; using %s", _ENV_NAMES[name], raw, default)
+                return default
+            return value
 
         def _int(name: str, default: int) -> int:
             try:
@@ -146,15 +189,17 @@ class RateLimitConfig:
 
         return cls(
             daily_cost_cap_usd=_float("daily_cost_cap_usd", _DEFAULT_DAILY_CAP_USD),
+            monthly_cost_cap_usd=_float("monthly_cost_cap_usd", _DEFAULT_MONTHLY_CAP_USD),
             session_message_cap=_int("session_message_cap", _DEFAULT_SESSION_MESSAGE_CAP),
             cooldown_seconds=_float("cooldown_seconds", _DEFAULT_COOLDOWN_SECONDS),
             session_daily_cap=_int("session_daily_cap", _DEFAULT_SESSION_DAILY_CAP),
-            disabled=os.environ.get(_ENV_NAMES["disabled"], "").strip()
-            in {"1", "true", "TRUE", "yes"},
+            disabled=os.environ.get(_ENV_NAMES["disabled"], "").strip() in _TRUTHY,
             db_path=os.environ.get(_ENV_NAMES["db_path"], "").strip(),
             turn_reservation_usd=max(
                 0.0, _float("turn_reservation_usd", _DEFAULT_TURN_RESERVATION_USD)
             ),
+            allow_local_ledger=os.environ.get(_ENV_NAMES["allow_local_ledger"], "").strip()
+            in _TRUTHY,
         )
 
 
@@ -208,6 +253,8 @@ class RateLimitDecision:
     reason: str = ""
     today_spend_usd: float = 0.0
     daily_cap_usd: float = 0.0
+    month_spend_usd: float = 0.0
+    monthly_cap_usd: float = 0.0
     session_messages: int = 0
     session_cap: int = 0
     #: Set by :meth:`RateLimiter.reserve_turn` when the turn is allowed.
@@ -247,6 +294,16 @@ class RateLimiter:
         # Serialises reservations within this process (the in-memory
         # connection is shared); BEGIN IMMEDIATE serialises across processes.
         self._reserve_lock = threading.Lock()
+        # Read once: whether this process may spend with only its own sqlite
+        # file to count by (see the module docstring, cap 7).
+        self.unshared_on_serverless = (
+            self.shared is None and not self.config.allow_local_ledger and running_serverless()
+        )
+        if self.unshared_on_serverless:
+            logger.error(
+                "Ask refuses every paid call: this is a serverless host and no shared "
+                "ledger is configured (set UPSTASH_REDIS_REST_URL/TOKEN or KV_REST_API_URL/TOKEN)"
+            )
         self._init_schema()
 
     # ------------------------------------------------------------------
@@ -313,6 +370,19 @@ class RateLimiter:
             )
             return decision
 
+        if self.unshared_on_serverless:
+            decision.allowed = False
+            decision.reason = _UNSHARED_REASON
+            return decision
+
+        if not unreadable:
+            try:
+                decision.month_spend_usd = self.month_spend_usd(strict=True)
+                decision.monthly_cap_usd = self.config.monthly_cost_cap_usd
+            except Exception:
+                logger.warning("Monthly spend unreadable; refusing the turn", exc_info=True)
+                unreadable = True
+
         if unreadable:
             decision.allowed = False
             decision.reason = _UNREADABLE_REASON
@@ -321,6 +391,11 @@ class RateLimiter:
         if today_spend >= self.config.daily_cost_cap_usd:
             decision.allowed = False
             decision.reason = self._budget_reason(today_spend)
+            return decision
+
+        if decision.month_spend_usd >= self.config.monthly_cost_cap_usd:
+            decision.allowed = False
+            decision.reason = self._monthly_reason(decision.month_spend_usd)
             return decision
 
         if session_message_count >= self.config.session_message_cap:
@@ -364,6 +439,14 @@ class RateLimiter:
             f"(\\${today_spend:.2f} of "
             f"\\${self.config.daily_cost_cap_usd:.2f} "
             "used across all visitors). The cap resets at UTC midnight."
+        )
+
+    def _monthly_reason(self, month_spend: float) -> str:
+        return (
+            f"This month's budget for Ask is used up "
+            f"(\\${month_spend:.2f} of "
+            f"\\${self.config.monthly_cost_cap_usd:.2f} "
+            "used across all visitors). It resets on the first of next month (UTC)."
         )
 
     def _conversation_cap_reason(self) -> str:
@@ -423,6 +506,11 @@ class RateLimiter:
                 "operator. Please try again later."
             )
             return decision
+        if self.unshared_on_serverless:
+            decision.allowed = False
+            decision.reason = _UNSHARED_REASON
+            return decision
+        decision.monthly_cap_usd = self.config.monthly_cost_cap_usd
         if session_message_count >= self.config.session_message_cap:
             decision.allowed = False
             decision.reason = self._conversation_cap_reason()
@@ -434,6 +522,15 @@ class RateLimiter:
     def _over_budget(self, spend: float, estimate: float) -> bool:
         cap = self.config.daily_cost_cap_usd
         return spend >= cap or spend + estimate > cap
+
+    def _over_monthly(self, spend: float, estimate: float) -> bool:
+        cap = self.config.monthly_cost_cap_usd
+        return spend >= cap or spend + estimate > cap
+
+    @staticmethod
+    def _month_prefix(day: str) -> str:
+        """``LIKE`` pattern for every ``day_utc`` in ``day``'s month."""
+        return f"{day[:7]}-%"
 
     def _reserve_sqlite(
         self, decision: RateLimitDecision, session_id: str, estimate: float
@@ -459,6 +556,11 @@ class RateLimiter:
                     (today,),
                 ).fetchone()
                 spend = float(spend_row[0] or 0.0) if spend_row else 0.0
+                month_row = conn.execute(
+                    "SELECT COALESCE(SUM(cost_usd), 0) FROM assistant_events WHERE day_utc LIKE ?",
+                    (self._month_prefix(today),),
+                ).fetchone()
+                month_spend = float(month_row[0] or 0.0) if month_row else 0.0
                 session_row = conn.execute(
                     "SELECT COUNT(*), MAX(ts_utc) FROM assistant_events "
                     "WHERE day_utc = ? AND session_id = ? AND role IN (?, ?)",
@@ -467,10 +569,13 @@ class RateLimiter:
                 turns = int(session_row[0] or 0) if session_row else 0
                 last_ts = session_row[1] if session_row else None
                 decision.today_spend_usd = spend
+                decision.month_spend_usd = month_spend
 
                 refusal = ""
                 if self._over_budget(spend, estimate):
                     refusal = self._budget_reason(spend)
+                elif self._over_monthly(month_spend, estimate):
+                    refusal = self._monthly_reason(month_spend)
                 elif turns >= self.config.session_daily_cap:
                     refusal = self._session_cap_reason()
                 elif last_ts and self.config.cooldown_seconds > 0:
@@ -532,17 +637,24 @@ class RateLimiter:
                 decision.allowed = False
                 decision.reason = self._session_cap_reason()
                 return decision
-            total = shared.incr_spend(today, estimate)
+            total, month_total = shared.incr_spend_day_and_month(today, estimate)
             booked = True
             spend_before = max(0.0, total - estimate)
+            month_before = max(0.0, month_total - estimate)
             decision.today_spend_usd = spend_before
+            decision.month_spend_usd = month_before
+            refusal = ""
             if self._over_budget(spend_before, estimate):
-                shared.incr_spend(today, -estimate)
+                refusal = self._budget_reason(spend_before)
+            elif self._over_monthly(month_before, estimate):
+                refusal = self._monthly_reason(month_before)
+            if refusal:
+                shared.incr_spend_day_and_month(today, -estimate)
                 booked = False
                 shared.decr_turn(today, session_id)
                 counted_turn = False
                 decision.allowed = False
-                decision.reason = self._budget_reason(spend_before)
+                decision.reason = refusal
                 return decision
         except Exception:
             logger.error("Shared ledger unavailable; refusing the turn", exc_info=True)
@@ -550,7 +662,7 @@ class RateLimiter:
             # over-counts, which errs on the side of the budget.
             try:
                 if booked:
-                    shared.incr_spend(today, -estimate)
+                    shared.incr_spend_day_and_month(today, -estimate)
                 if counted_turn:
                     shared.decr_turn(today, session_id)
             except Exception:
@@ -573,11 +685,16 @@ class RateLimiter:
         """
         # Strict read: an unreadable ledger raises here instead of reading as
         # $0 spent, so ``budget_allows`` fails closed rather than spending blind.
+        if self.unshared_on_serverless:
+            return RateLimitDecision(allowed=False, reason="no shared ledger on a serverless host")
         today_spend = self.today_spend_usd(strict=True)
+        month_spend = self.month_spend_usd(strict=True)
         decision = RateLimitDecision(
             allowed=True,
             today_spend_usd=today_spend,
             daily_cap_usd=self.config.daily_cost_cap_usd,
+            month_spend_usd=month_spend,
+            monthly_cap_usd=self.config.monthly_cost_cap_usd,
         )
         if self.config.disabled:
             decision.allowed = False
@@ -585,7 +702,41 @@ class RateLimiter:
         elif today_spend >= self.config.daily_cost_cap_usd:
             decision.allowed = False
             decision.reason = "daily cost cap reached"
+        elif month_spend >= self.config.monthly_cost_cap_usd:
+            decision.allowed = False
+            decision.reason = "monthly cost cap reached"
         return decision
+
+    def month_spend_usd(self, *, strict: bool = False) -> float:
+        """Total cost recorded this UTC calendar month across all sessions.
+
+        Same failure rule as :meth:`today_spend_usd`.
+        """
+        today = datetime.now(timezone.utc).date().isoformat()
+        if self.shared is not None:
+            try:
+                return self.shared.month_spend_usd(today)
+            except Exception:
+                if strict:
+                    raise
+                logger.warning("Failed to read this month's shared assistant spend", exc_info=True)
+                return 0.0
+        try:
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    "SELECT COALESCE(SUM(cost_usd), 0) FROM assistant_events WHERE day_utc LIKE ?",
+                    (self._month_prefix(today),),
+                ).fetchone()
+                return float(row[0] or 0.0) if row else 0.0
+            finally:
+                if self.db_path != ":memory:":
+                    conn.close()
+        except sqlite3.Error:
+            if strict:
+                raise
+            logger.exception("Failed to read this month's assistant spend")
+            return 0.0
 
     def today_spend_usd(self, *, strict: bool = False) -> float:
         """Total cost recorded today (UTC) across all sessions.
@@ -809,4 +960,5 @@ __all__ = [
     "budget_allows",
     "new_session_id",
     "record_paid_call",
+    "running_serverless",
 ]
