@@ -183,3 +183,15 @@ credits. I leave the method as it is and name this among the limits. The page on
 there it would be 11.8%.
 
 **Everything else.** No page and no comparison that exists today moves.
+
+## 10. "Who pays": the scaling goes by income class (December 27, 2026)
+
+Written before the table was computed. Section 3 scales the Census file's own effect of the deduction and
+of the higher rates to the amount from the returns. One factor for each would do that badly. The file says
+nothing about itemizing, so its high earners would all gain from the larger deduction, and it has too
+little income at the top. The returns have both, by income class. So each of the two parts is scaled in
+every one of the 15 classes to what the returns have there. A class without families on the file goes to
+the one below it. Families with less income than the returns cover get nothing from the deduction.
+
+The table shows 2026 and adds up to the page's score in that year, the response to the higher rates
+included.
