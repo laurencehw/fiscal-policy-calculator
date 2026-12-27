@@ -1,6 +1,7 @@
 // The /changes page: what moved between nightly exports, read from
-// site_data/changes.json. A score change and a data refresh are kept apart, so
-// a bill added to the tracker is never read as the calculator moving.
+// site_data/changes.json. A score that moved goes into a table, and a new
+// projection or a bill added to the tracker into a list below it, so neither
+// is ever read as the other.
 import { money } from "./format";
 
 export type ChangeItem = {
@@ -89,29 +90,21 @@ function same(a: number | string | null | undefined, b: number | string | null |
   return a === b;
 }
 
-/** One sentence per item, in the page's own words. */
+/** A ten-year score before and after a move, as a table prints it, or null where the export has no such pair. */
+export function scoreMove(
+  before: ChangeItem["old_dynamic"] | ChangeItem["old"],
+  after: ChangeItem["new_dynamic"] | ChangeItem["new"],
+): { before: string; after: string; moved: boolean } | null {
+  if (before === undefined || after === undefined) return null;
+  const moved = !same(before, after);
+  return { before: figure(before), after: moved ? figure(after) : "No change", moved };
+}
+
+/** What happened, for an item that is not a score: a bill added to the tracker, or a new projection. */
 export function changeSentence(item: ChangeItem): string {
-  if (item.kind === "preset") {
-    const dynamicMoved =
-      item.old_dynamic !== undefined && item.new_dynamic !== undefined && !same(item.old_dynamic, item.new_dynamic);
-    if (same(item.old, item.new) && dynamicMoved) {
-      return `The conventional ten-year score did not move (${figure(item.new)}); with economic feedback, it moved from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}.`;
-    }
-    const conv = `The conventional ten-year score moved from ${figure(item.old)} to ${figure(item.new)}`;
-    const dyn =
-      item.old_dynamic !== undefined && item.new_dynamic !== undefined && item.old_dynamic !== item.new_dynamic
-        ? `; with economic feedback, from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}`
-        : "";
-    return `${conv}${dyn}.`;
-  }
   if (item.kind === "cbo_listed") return "I added CBO's estimate of this bill to the Bill tracker.";
   return `The calculator moved from CBO's ${figure(item.old)} projection to its ${figure(item.new)} one. The proposals whose scores moved are listed under the same date.`;
 }
-
-export const CATEGORY_LABEL: Record<ChangeItem["category"], string> = {
-  score: "Score change",
-  data: "Data refresh",
-};
 
 const REPO = "https://github.com/laurencehw/fiscal-policy-calculator/pull";
 
@@ -336,4 +329,20 @@ export function changeReason(item: ChangeItem, items: readonly ChangeItem[] = []
   const moved = items.find((other) => other.kind === "baseline" && other.date === item.date);
   if (!moved) return null;
   return { text: `The score is now on CBO's ${figure(moved.new)} projection and the ten fiscal years that go with it`, href: moved.href };
+}
+
+/** The scores that moved on one day, with the ones that moved for the same reason together, in the order they come in. */
+export function byReason(
+  scores: readonly ChangeItem[],
+  items: readonly ChangeItem[] = scores,
+): { reason: ReturnType<typeof changeReason>; scores: ChangeItem[] }[] {
+  const groups = new Map<string, { reason: ReturnType<typeof changeReason>; scores: ChangeItem[] }>();
+  for (const score of scores) {
+    const reason = changeReason(score, items);
+    const key = reason ? `${reason.href} ${reason.text}` : "";
+    const group = groups.get(key);
+    if (group) group.scores.push(score);
+    else groups.set(key, { reason, scores: [score] });
+  }
+  return [...groups.values()];
 }

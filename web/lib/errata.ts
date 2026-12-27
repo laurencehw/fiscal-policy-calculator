@@ -1,4 +1,5 @@
 // Pure helpers for the permanent errata record (/changes#corrections and /api/v1/errata).
+import { sentenceEnds } from "./format";
 import { API_BASE } from "./research";
 import { REPO_URL } from "./site";
 import type { ErrataEntry, ErrataSeverity } from "./types";
@@ -20,6 +21,12 @@ export function sortErrata(entries: readonly ErrataEntry[]): ErrataEntry[] {
   return [...entries].sort(
     (a, b) => b.date_logged.localeCompare(a.date_logged) || b.id.localeCompare(a.id),
   );
+}
+
+/** An entry cut after its first sentence, which says what was wrong. No word is added or left out. */
+export function entryParts(summary: string): { headline: string; rest: string } {
+  const end = sentenceEnds(summary)[0];
+  return { headline: summary.slice(0, end), rest: summary.slice(end).trim() };
 }
 
 /** API path for one frozen snapshot id. */

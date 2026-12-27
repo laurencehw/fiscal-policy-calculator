@@ -39,19 +39,26 @@
 
 :root { --edge: 24px; --edge-left: max(var(--edge), env(safe-area-inset-left, 0px)); --edge-right: max(var(--edge), env(safe-area-inset-right, 0px)); }
 @media (max-width: 720px) { :root { --edge: 20px; } }
+/* The place of the scrollbar is kept on a page too short to have one, or the header would jump sideways there. */
+html { scrollbar-gutter: stable; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.55;
   padding-left: var(--edge-left); padding-right: var(--edge-right); }
-/* minmax(0, 1fr) stops a wide child (a chart sized from its container, a nowrap table) from
+/* One frame for every page, so the header, the title and the footer never move from page to page.
+   minmax(0, 1fr) stops a wide child (a chart sized from its container, a nowrap table) from
    widening the track past the viewport on a phone. */
-.wrap { max-width: 920px; margin: 0 auto; padding-block: 36px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-block: 20px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .preview { font-family: var(--data); font-size: 12px; color: var(--muted); border: 1px dashed var(--rule); padding: 8px 12px; }
 header { display: grid; gap: 8px; }
-h1 { font-family: var(--display); font-weight: 500; font-size: clamp(40px, 7vw, 64px); letter-spacing: -0.02em; line-height: 1; margin: 0; text-wrap: balance; }
+h1 { font-family: var(--display); font-weight: 500; font-size: clamp(32px, 4.6vw, 48px); letter-spacing: -0.02em; line-height: 1.06; margin: 0; text-wrap: balance; }
 .lede { font-size: 20px; max-width: 60ch; margin: 0; color: var(--ink); text-wrap: pretty; }
 .sentence { font-size: 18px; max-width: 62ch; margin: 8px 0 16px; }
 .takeaway { font-size: 20px; max-width: 60ch; margin: 4px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); }
 .lede em { font-style: normal; color: var(--accent); font-weight: 600; }
 h2 { font-family: var(--display); font-weight: 500; font-size: 27px; margin: 0; line-height: 1.15; text-wrap: balance; }
+:where(h3) { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0; line-height: 1.25; }
+:where(h4) { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 0; line-height: 1.3; }
+/* No paragraph ends with one short word on a line of its own. On a phone's short lines that would cost an even edge. */
+@media (min-width: 721px) { :where(p, li, dd) { text-wrap: pretty; } }
 /* Labels are small capitals in the label face, not spaced uppercase. */
 .eyebrow { font-family: var(--label); font-size: 15px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); }
 
@@ -107,13 +114,18 @@ section.chart:has(.plot[data-direct]) .legend { display: none; }
 .check { color: var(--good); }
 .check.no { color: var(--warn); }
 .note { font-size: 15px; color: var(--muted); margin: 0; max-width: 70ch; }
-/* A note under a table, a list of cards, a drawer's heading or another note keeps a little distance from it. */
+/* A note under a table, a list of cards or a drawer's heading keeps a little distance from it, and so does a table or
+   a list under the line that opens it. */
 :is(.tablewrap, .tablescroll, .tiercards, table.sheet, summary, h2) + .note,
-.tiercards + .note + .note,
-#by-sign-size > div + .note { margin-top: 12px; }
+summary + :is(.tablewrap, .marked) { margin-top: 12px; }
 .readout { font-family: var(--data); font-size: 12px; color: var(--ink); min-height: 1.4em; font-variant-numeric: tabular-nums; }
-footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 8px; }
-footer p { margin: 0; }
+footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 16px; display: grid; gap: 8px; }
+footer p { margin: 0; max-width: 90ch; }
+/* On a wide screen the notes stand beside the links. */
+@media (min-width: 1000px) {
+  footer { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 10px 56px; }
+  footer > .footnav { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; padding-top: 0; border-top: 0; }
+}
 a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--accent); }
 /* Header: wordmark, five navigation groups, and theme toggle on one row. */
@@ -147,7 +159,9 @@ a:hover { text-decoration-color: var(--accent); }
 .footcol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .footcol a { font-size: 14px; text-decoration: none; color: var(--muted); }
 .footcol a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; min-width: 0; }
+/* A page to read keeps a column of 920 pixels. A page of tables and charts, or one to work on, uses the whole frame. */
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; min-width: 0; max-width: 920px; }
+.main:has(> :is(.work, header.wide)) { max-width: none; }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--surface); border: 1px solid var(--ink); padding: 6px 12px; font-family: var(--label); font-size: 14px; }
 .skip:focus { left: 16px; }
 /* Phone menu: hidden on wide screens, replaces the desktop nav row on narrow ones. Its button sits on the
@@ -175,10 +189,9 @@ a:hover { text-decoration-color: var(--accent); }
   .footcol a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 }
 /* Working pages: a smaller title, prose at the reading measure, charts up to 1,200px. */
-.wrap:has(.work) { max-width: 1200px; padding-top: 20px; gap: 16px; }
 .work { display: grid; gap: 8px; min-width: 0; }
-.work .sentence { margin: 0; }
-.work h1 { font-size: clamp(30px, 4.5vw, 40px); }
+.work .sentence { margin: 0; line-height: 1.5; }
+:is(.work, header.wide:not(.homeheader)) h1 { font-size: clamp(30px, 4.5vw, 40px); }
 .work :is(.chart, .tablewrap, .headline, .explore, .builder, .values) { max-width: 1200px; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .actions a { font-family: var(--label); font-size: 15px; }
@@ -186,7 +199,7 @@ a:hover { text-decoration-color: var(--accent); }
 .doors { display: grid; gap: 28px; }
 .doorgroup { display: grid; gap: 10px; }
 .doorgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0 24px; border-top: 2px solid var(--ink); }
-.door { display: grid; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit; }
+.door { display: grid; align-content: start; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit; }
 .door b { font-family: var(--display); font-weight: 500; font-size: 21px; }
 .door span { font-size: 15px; color: var(--muted); line-height: 1.4; }
 .door:hover b { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
@@ -254,10 +267,38 @@ section#cite p { overflow-wrap: anywhere; }
 .frozenbanner .stagelinks { margin-top: 6px; }
 .packageexports { border-top: 1px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; margin-top: 32px; }
 .packageexports h2 { margin: 0; }
-.changes { border-top: 1px solid var(--ink); padding-top: 12px; display: grid; gap: 8px; }
-.changes h2 { margin: 0; }
-.changelist li { color: var(--ink); overflow-wrap: anywhere; }
-.changelist .tag { margin-right: 4px; }
+/* What changed: a correction is one line that opens, with its date beside it. */
+.reading > .entries { list-style: none; padding: 0; gap: 0; border-top: 2px solid var(--ink); }
+.entry { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 2px 20px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.reading .entry { max-width: none; }
+.entrymeta { display: grid; align-content: start; font-family: var(--label); font-size: 14px; line-height: 1.5; color: var(--muted); }
+.entrymeta b { font-weight: 400; color: var(--ink); }
+.entry details { max-width: 70ch; overflow-wrap: anywhere; }
+.entry summary { margin: 0; font: inherit; line-height: 1.4; color: var(--ink); }
+.entry summary:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.entry details > p { margin: 10px 0 2px; font-size: 16px; line-height: 1.5; }
+.entry details > .note { font-size: 15px; }
+@media (max-width: 720px) {
+  .entry { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .entrymeta { display: flex; flex-wrap: wrap; gap: 0 10px; }
+}
+/* The scores that moved: the ones with one reason stand together over it. */
+table.moves tbody { border-bottom: 1px solid var(--rule); }
+table.sheet.moves tbody td { border-bottom: 0; padding-bottom: 2px; }
+@media (min-width: 721px) {
+  table.moves { table-layout: fixed; }
+  table.moves th:first-child { width: 36%; }
+  table.sheet.moves tbody tr:first-child td { padding-top: 10px; }
+}
+table.sheet.moves .still { color: var(--muted); }
+table.sheet.moves .cite { display: block; font-size: 13px; }
+table.sheet.moves .why td { white-space: normal; text-align: left; padding-bottom: 12px; }
+.moves .why p { font-family: var(--body); font-size: 15px; line-height: 1.45; color: var(--muted); }
+@media (max-width: 720px) {
+  table.sheet.moves tbody { padding-block: 4px 2px; }
+  table.sheet.moves tbody tr { border-bottom: 0; padding-block: 5px; }
+  table.sheet.moves tbody tr > td { padding: 0; }
+}
 .marked { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 70ch; color: var(--muted); font-size: 15px; }
 code { font-family: var(--code); font-size: 0.85em; }
 pre.codeblock { margin: 0; padding: 12px; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); font-size: 14px; line-height: 1.5; }
@@ -283,9 +324,15 @@ pre.codeblock code { font-size: 13px; white-space: pre; }
 .presetlist .fig.published { color: var(--muted); }
 .presetlist .figlabel { display: block; font-family: var(--label); font-size: 11px; letter-spacing: 0.04em; color: var(--muted); font-weight: 500; }
 @media (max-width: 720px) { .presetlist .figs { flex-direction: column; align-items: flex-end; gap: 2px; } }
-.reading { display: grid; gap: 12px; }
+/* The rhythm of a page that is read: 56 pixels between two sections, 12 under a heading and between paragraphs, and
+   26 above a smaller heading. A section without a class of its own has it too. */
+.reading, .main > section:not([class]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .reading p, .reading li { margin: 0; max-width: 70ch; }
-.reading ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+:is(.reading, .main > section:not([class])) :is(ul, ol):not([class]) { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.main > section:not([class]) > :is(p, ul, ol) { max-width: 70ch; }
+.main > :is(.reading, section:not([class])) > * { margin-block: 0; }
+.main > :is(.reading, section:not([class])) > * + :is(h3, h4) { margin-top: 14px; }
+.main > section + section { margin-top: 16px; }
 .checked { border-left: 2px solid var(--rule); padding-left: 12px; display: grid; gap: 6px; max-width: 70ch; }
 .checked p { margin: 0; }
 .checked.sectioned { border-left: 0; padding-left: 0; margin: 20px 0 8px; }
@@ -354,20 +401,24 @@ details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary::before { conten
 table.sheet.words th, table.sheet.words td { white-space: normal; text-align: left; vertical-align: top; }
 @media (min-width: 721px) { table.sheet.words:not(.esttable) tr > :first-child { min-width: 22ch; } }
 table.sheet.bench td:first-child { white-space: normal; min-width: 24ch; }
-table.sheet.bench .cite { display: block; margin-top: 4px; font-size: 13px; font-family: var(--label); }
+table.sheet:is(.bench, .slices) .cite { display: block; margin-top: 4px; font-size: 13px; font-family: var(--label); }
 /* Two windows carry a remark ("against an extended-TCJA baseline"). On one line they push the gap off a computer screen. */
 table.sheet.bench .window { display: inline-block; max-width: 24ch; white-space: normal; }
 .stage p { margin: 0; }
 .methodcards { display: grid; gap: 0; border-top: 2px solid var(--ink); min-width: 0; }
-.methodcard { display: grid; gap: 10px; padding: 18px 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; scroll-margin-top: 64px; }
-.methodcard > * { min-width: 0; }
-.methodcard h3 { font-family: var(--display); font-weight: 500; font-size: 21px; margin: 0; line-height: 1.25; }
-.methodcard p { margin: 0; max-width: 70ch; }
+.methodcard { border-bottom: 1px solid var(--rule); min-width: 0; }
+.methodcard > summary { margin: 0; padding-block: 10px; color: var(--ink); }
+.methodcard > summary > h3 { display: inline; }
+.methodcard > summary:hover > h3 { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.methodcard :where(p) { margin: 0; max-width: 70ch; }
+.methodcard > * + * { margin-top: 10px; min-width: 0; }
+.methodcard > summary + * { margin-top: 0; }
+.methodcard > :last-child { margin-bottom: 22px; }
 .methodeqs { display: grid; gap: 10px; min-width: 0; }
 .methodeqitem { display: grid; gap: 4px; min-width: 0; }
 .methodeq { margin: 0; padding: 8px 12px; background: var(--surface); border: 1px solid var(--rule); font-family: var(--data); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; box-sizing: border-box; }
 .methodval { display: grid; gap: 4px; min-width: 0; }
-.methodshortcuts { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 70ch; }
+.methodshortcuts { margin-bottom: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 70ch; }
 
 /* Build: start from your values */
 section.values { display: grid; gap: 10px; }
@@ -440,6 +491,8 @@ table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 @media print {
   :root { --paper: #fff; --surface: #fff; --ink: #000; --muted: #444; --rule: #bbb; }
   .noprint { display: none !important; }
+  /* A module of Methods is printed whole, also when its line is closed. */
+  .methodcard::details-content { content-visibility: visible; }
   body { background: #fff; color: #000; font-size: 12pt; }
   .wrap { padding: 0; gap: 16px; max-width: none; }
   .submission { border-top: 0; }
@@ -513,6 +566,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 /* Explore: filter and order controls, two figure columns, and bars on one shared scale. */
 /* Explore. A block, not a grid, so the compare bar at its end can stay at the bottom of the screen. */
 .explore > * + * { margin-top: 8px; }
+.explore > :is(.identitynote, .identitynote + *) { margin-top: 4px; }
 .exploretools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .exploretools .search { flex: 1 1 280px; max-width: 30rem; }
 .exploretools input[type="search"] { width: 100%; }
@@ -629,6 +683,12 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .comparegrid.n1 { max-width: 560px; }
 .comparegrid > .comparecard { margin-top: 0; }
 .comparecard { display: grid; gap: 10px; align-content: start; min-width: 0; border-top: 2px solid var(--ink); padding-top: 8px; }
+/* The five parts of a card stand level with the same parts of the card beside it, so the charts share one line for
+   zero. */
+@supports (grid-template-rows: subgrid) {
+  .comparegrid { row-gap: 10px; }
+  .comparegrid > .comparecard { grid-row: span 5; grid-template-rows: subgrid; padding-bottom: 18px; }
+}
 .comparecard h2 { font-size: 19px; margin: 0; }
 .comparecard h2 a { text-decoration: none; }
 .comparecard .stage { border: 0; padding: 0; }
@@ -637,7 +697,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .smallmultiple .axis span { position: absolute; right: 0; transform: translateY(-50%); }
 .smallmultiple svg { display: block; width: 100%; height: 180px; overflow: visible; }
 .smallmultiple .years { grid-column: 2; display: flex; justify-content: space-between; margin: 4px 0 0; }
-.comparefacts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 14px; color: var(--muted); }
+.comparefacts { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 4px 12px; margin: 0; font-size: 14px; color: var(--muted); }
 .comparefacts dt { font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-weight: 600; }
 .comparefacts dd { margin: 0; }
 .comparefacts .fig { font-family: var(--data); color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -678,7 +738,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .homeswap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--label); font-size: 14px; color: var(--muted); }
 .homeswap label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .homeswap button { font: inherit; background: none; border: 1px solid var(--field); padding: 4px 10px; cursor: pointer; color: inherit; }
-.trust { margin: 0; font-family: var(--label); font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; }
+.trust { margin: 0; font-family: var(--label); font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding: 8px max(0px, 100% - 88ch) 0 0; }
 .homeactions .primary { font-weight: 600; color: var(--accent); }
 .starts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; border-top: 2px solid var(--ink); }
 @media (max-width: 720px) { .starts { grid-template-columns: 1fr; } }
@@ -688,18 +748,15 @@ button.linkish { font: inherit; background: none; border: 0; padding: 0; color: 
 .homeswap select { min-width: 0; width: 100%; }
 @media (min-width: 721px) { .homeswap select { width: auto; max-width: 36rem; } }
 /* Shared "US economic policy" strip (same links as monetary.lwilsesamson.com). */
-.policystrip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 1rem; padding: 0.15rem 0; border-bottom: 1px solid var(--rule); font-family: var(--data); font-size: 0.75rem; line-height: 1.4; margin-bottom: -28px; }
-.wrap:has(.work) > .policystrip { margin-bottom: -10px; }
+.policystrip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 1rem; padding: 0.15rem 0; border-bottom: 1px solid var(--rule); font-family: var(--data); font-size: 0.75rem; line-height: 1.4; margin-bottom: -10px; }
 .policystrip a { text-decoration: none; }
 .policystrip a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .policystrip-label { color: var(--muted); }
 .policystrip-home { margin-left: auto; }
 @media (max-width: 720px) {
-  .wrap, .wrap:has(.work) { padding-top: 8px; }
-  .wrap { gap: 28px; }
-  .policystrip { gap: 0 0.5rem; padding: 0; font-size: 0.8125rem; }
-  .wrap > .policystrip { margin-bottom: -28px; }
-  .wrap:has(.work) > .policystrip { margin-bottom: -16px; }
+  .wrap { padding-top: 8px; }
+  .main { gap: 28px; }
+  .policystrip { gap: 0 0.5rem; padding: 0; font-size: 0.8125rem; margin-bottom: -16px; }
   .policystrip a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 6px; }
 }
 /* With the label the links take a second line. The strip's own name says the same to a screen reader. */
@@ -775,7 +832,6 @@ details.numbers table { margin-top: 8px; }
 
 /* Home hero (site review quick win 7): eyebrow, headline, lede and actions tightened so the compare cards sit above the fold. */
 .homeheader { gap: 6px; }
-.homeheader h1 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.06; }
 .homeheader .lede { font-size: 18px; line-height: 1.48; max-width: 66ch; }
 .homehero { align-items: center; margin-top: 4px; }
 .homehero a.button { min-height: 44px; }
@@ -814,7 +870,18 @@ details.whytip[open] > p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; co
 .tierbody { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tierbody p, .tierbody li { margin: 0; max-width: 65ch; font-size: 16px; line-height: 1.5; }
 .tierbody ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--muted); }
+/* Methods: the steps of a score, in the same rows, with their prose at the size of the page's own. */
+.steps .tierbody { gap: 12px; }
+.steps .tierbody p { font-size: inherit; line-height: inherit; }
 @media (max-width: 720px) { .tiercard { grid-template-columns: minmax(0, 1fr); gap: 8px; } .tiercard .stage { border-bottom: 0; } }
+/* Audit: the page's second half starts here. */
+#detail { border-top: 2px solid var(--ink); margin-top: 32px; padding-top: 20px; }
+/* Three tables under one another, with their columns in line. */
+@media (min-width: 721px) {
+  table.slices { table-layout: fixed; }
+  table.slices th:first-child { width: 23%; }
+  table.slices th:nth-child(4) { width: 17%; }
+}
 /* Audit: per-row "Why the gap?" disclosure inside benchmark and sealed tables. */
 table.sheet.bench td { vertical-align: top; }
 details.missnote { margin-top: 4px; min-width: 0; max-width: 100%; white-space: normal; }
@@ -822,7 +889,9 @@ details.missnote > summary { display: inline-block; margin-top: 0; font-size: 14
 details.missnote > summary::-webkit-details-marker { display: none; }
 details.missnote > summary:hover { color: var(--ink); }
 .missbody { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--rule); display: grid; gap: 6px; min-width: 0; overflow-wrap: break-word; }
-.misslist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-family: var(--body); font-size: 14px; line-height: 1.45; color: var(--ink); }
+.misslist, p.missbody { font-family: var(--body); font-size: 14px; line-height: 1.45; color: var(--ink); }
+.misslist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+p.missbody { margin-bottom: 0; }
 .misslist li { margin: 0; min-width: 0; }
 .misslist b { font-weight: 600; color: var(--ink); }
 .misslist .note { font-size: inherit; color: var(--muted); }
@@ -865,17 +934,32 @@ details.missnote > summary:hover { color: var(--ink); }
 .jumpnav { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 8px 0; margin-top: 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); font-family: var(--label); font-size: 14px; position: sticky; top: 0; z-index: 4; }
 .jumpnav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 .jumpnav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.work:has(.jumpnav) :is(section, .cite, .checknotes, .scoremath, .foot)[id] { scroll-margin-top: 72px; }
-/* A long page's links to its own sections: the one being read is marked. */
+/* A long page's links to its own sections: the one being read is marked, and a link stops short of the row that
+   stays at the top. */
+.main:has(.sectionnav) [id] { scroll-margin-top: 72px; }
 .sectionnav { padding-block: 0; }
 .sectionnav a { padding-block: 9px; }
-.sectionnav a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.sectionnav :is([aria-current], .within) { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.sectionside { display: contents; }
+.sectionnav :is(.navtitle, .sub) { display: none; }
 /* Where they would wrap, one line that slides sideways, so it can stay in view without covering the page. */
-@media (max-width: 1099px) {
+@media (max-width: 1247px) {
   .sectionnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
   .sectionnav a { flex: none; }
   .sectionnav a:last-child { margin-right: 40px; }
+}
+/* On a page that is read they are a list beside the text, where the screen has room for both. */
+@media (min-width: 1248px) {
+  .main:has(> .sectionside) { position: relative; max-width: none; padding-right: 280px; }
+  .main:has(> .sectionside) [id] { scroll-margin-top: 24px; }
+  .sectionside { display: block; position: absolute; inset-block: 0; right: 0; width: 232px; }
+  .sectionside .sectionnav { flex-flow: column nowrap; align-items: stretch; gap: 0; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; margin-top: 0; border: 0; }
+  .sectionside .navtitle { display: block; padding: 0 0 6px 14px; font-weight: 600; color: var(--ink); }
+  .sectionside a { padding: 5px 0 5px 14px; line-height: 1.3; white-space: normal; border-left: 1px solid var(--rule); }
+  .sectionside .sub { display: block; padding-left: 28px; font-size: 13px; }
+  .sectionside :is([aria-current], .within) { box-shadow: none; }
+  .sectionside [aria-current] { box-shadow: inset 2px 0 0 var(--accent); }
 }
 .work .cite[id] { margin-top: 24px; }
 details.modelsdetail { min-width: 0; }
@@ -1404,11 +1488,12 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .replaybrief p { max-width: 44rem; }
 
 /* A worked comparison (review task 08). */
-.worked section { margin-top: 28px; }
 .worked .headline .stage .v { font-family: var(--data); font-size: 28px; }
 .worked .headline .stage .v.adds { color: var(--s2); }
 .worked .headline .stage .v.reduces { color: var(--s1); }
 .workedreveal > summary { font-weight: 600; }
+.worked .workedreveal > * + * { margin-top: 12px; }
+.worked .workedreveal > h3 { margin-top: 26px; }
 .workedreveal[open] { border-left: 3px solid var(--accent); padding-left: 12px; }
 .worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
 .workedcard { margin: 16px 0; }

@@ -32,7 +32,7 @@ import {
   updatedPageNote,
 } from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
-import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
+import { capitalized, direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
 import { estimateIdentity, identityLine, onItsBaseline } from "@/lib/identity";
 import { baselineEyebrow, baselineGapNote, baselineName, scoredAgainst } from "@/lib/lawStatus";
@@ -173,7 +173,7 @@ export async function PresetBody({ id }: { id: string }) {
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
           <EstimateTag identity={modelIdentity} />
           <span className="q">
-            {direction(headline)}
+            {capitalized(direction(headline))}
             {gdpShare === null ? "" : `, ${gdpShareLine(gdpShare, c.budget_window)}`}
           </span>
           {about.warning ? <span className="q figurewarning">{about.warning}</span> : null}

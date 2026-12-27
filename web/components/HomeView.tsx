@@ -31,7 +31,7 @@ export function HomeView({ pair }: { pair: [string, string] }) {
   const trust = trustStrip();
   return (
     <>
-      <header className="homeheader">
+      <header className="wide homeheader">
         <span className="eyebrow">{homeKicker()}</span>
         <h1>{HOME_HEADLINE}</h1>
         <p className="lede">

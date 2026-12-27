@@ -174,24 +174,27 @@ export function directionNote(ev: Evidence): string {
     : `${base} None of the option checks is a tax cut.`;
 }
 
-/** Format one pre-registered or unfitted slice cell from the Python report's own figures. */
-export function sliceCellText(cell: EvidenceSliceCell): string {
-  if (cell.n === 0 || cell.mean_abs_error === null) return "None";
-  if (cell.n === 1) return `1 row: ${gapPct(cell.mean_abs_error)}`;
+/** What a cell of the three tables says: the gap, then what stands behind it. Null for a cell with no row. */
+export type SliceCellText = { gap: string; detail: string } | null;
 
-  const rowWord = cell.n === 1 ? "row" : "rows";
+/** One option-check or real-policy cell, from the Python report's own figures. */
+export function sliceCellText(cell: EvidenceSliceCell): SliceCellText {
+  if (cell.n === 0 || cell.mean_abs_error === null) return null;
+  const gap = gapPct(cell.mean_abs_error);
+  if (cell.n === 1) return { gap, detail: "1 row" };
+
   const designWord = cell.designs === 1 ? "design" : "designs";
-  const designWeighted = cell.design_weighted_mean_abs_error ?? cell.mean_abs_error;
-  const worst = cell.worst_abs_error ?? cell.mean_abs_error;
-  const medianPart = cell.median_abs_error !== null ? `, median ${gapPct(cell.median_abs_error)}` : "";
-  // When every row is its own design the two means are the same number, so it is printed once.
-  const designPart = cell.designs === cell.n ? "" : `, by design ${gapPct(designWeighted)}`;
-  return `${cell.n} ${rowWord}, ${cell.designs} ${designWord}: mean ${gapPct(cell.mean_abs_error)}${designPart}${medianPart}, worst ${gapPct(worst)}`;
+  const spread = [
+    // When every row is its own design the two means are the same number, so it is printed once.
+    cell.designs === cell.n ? "" : `by design ${gapPct(cell.design_weighted_mean_abs_error ?? cell.mean_abs_error)}`,
+    cell.median_abs_error === null ? "" : `median ${gapPct(cell.median_abs_error)}`,
+    `worst ${gapPct(cell.worst_abs_error ?? cell.mean_abs_error)}`,
+  ].filter(Boolean);
+  return { gap, detail: `${cell.n} rows, ${cell.designs} ${designWord}: ${spread.join(", ")}` };
 }
 
-/** Format one sealed slice cell by listing each row's gap without averaging. */
-export function sealedCellText(cell: SealedSliceCell): string {
-  if (cell.n === 0 || cell.gaps.length === 0) return "None";
-  const rowWord = cell.n === 1 ? "row" : "rows";
-  return `${cell.n} ${rowWord}: ${cell.gaps.map(gapPct).join(", ")}`;
+/** One blind-test cell: each row's gap, and no average. */
+export function sealedCellText(cell: SealedSliceCell): SliceCellText {
+  if (cell.n === 0 || cell.gaps.length === 0) return null;
+  return { gap: cell.gaps.map(gapPct).join(", "), detail: `${cell.n} ${cell.n === 1 ? "row" : "rows"}` };
 }

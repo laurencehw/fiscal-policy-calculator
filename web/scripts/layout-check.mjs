@@ -76,6 +76,9 @@ const BETWEEN = [
 // fail; that is the engine's health, which public-app-health.yml watches.
 const ENGINE_PATH = /\/api\//;
 
+// Where the first page of a run has its header, for each screen. Every other page has it in the same place.
+const frames = new Map();
+
 async function checkPage(browser, route, viewport) {
   const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
   const errors = [];
@@ -310,25 +313,56 @@ async function checkPage(browser, route, viewport) {
     });
     if (!above) problems.push("headline figure is below the fold");
   }
-  if (route === "/explore/corporate-28pct") {
-    // What a reader can do with the figure is on the first screen of a computer, and the links to the sections stay
-    // in view: one lands with its heading just under them and is marked as the one being read.
-    const place = await page.evaluate(async () => {
-      const buttons = document.querySelector("nav.actions")?.getBoundingClientRect().bottom ?? Infinity;
-      const link = document.querySelector('.sectionnav a[href="#year-by-year"]');
-      link?.click();
-      await new Promise((r) => setTimeout(r, 300));
-      const row = document.querySelector(".sectionnav")?.getBoundingClientRect();
-      const heading = document.querySelector("#year-by-year h2")?.getBoundingClientRect();
-      const landed = !!row && !!heading && row.top >= 0 && heading.top >= row.bottom && heading.top < row.bottom + 120;
-      const marked = link?.getAttribute("aria-current") === "location";
-      history.replaceState(null, "", location.pathname);
+  if (route === "/explore/corporate-28pct" && viewport.name === "desktop") {
+    // What a reader can do with the figure is on the first screen of a computer.
+    const buttons = await page.evaluate(() => document.querySelector("nav.actions")?.getBoundingClientRect().bottom ?? Infinity);
+    if (buttons > viewport.height) problems.push("the buttons under the figure are below the fold");
+  }
+  // The wordmark, the menu and the title have one place on every page. They used to move from page to page.
+  const frame = await page.evaluate(() => {
+    const nav = document.querySelector("nav.site")?.getBoundingClientRect();
+    const title = document.querySelector("main h1")?.getBoundingClientRect();
+    return nav && title ? { top: nav.top, left: nav.left, right: nav.right, title: title.left } : null;
+  });
+  if (!frame) problems.push("no page header");
+  else {
+    if (!frames.has(viewport.name)) frames.set(viewport.name, { route, frame });
+    const first = frames.get(viewport.name);
+    const moved = Object.keys(frame).filter((edge) => Math.abs(frame[edge] - first.frame[edge]) > 1);
+    if (moved.length) problems.push(`the header or the title is not where ${first.route} has it (${moved.join(", ")})`);
+  }
+  // A link to a part of the page needs that part.
+  const dead = await page.evaluate(() =>
+    [...document.querySelectorAll('main a[href^="#"]')]
+      .map((link) => link.getAttribute("href"))
+      .filter((href) => href.length > 1 && !document.getElementById(decodeURIComponent(href.slice(1)))),
+  );
+  if (dead.length) problems.push(`links to a part of the page that is not there: ${[...new Set(dead)].slice(0, 4).join(", ")}`);
+  // A long page's links to its sections stay in view: as a row, which the heading a link leads to stops under, or on
+  // a wide screen as a list beside the text. The section being read is marked, and a link opens a part that is folded.
+  if (await page.locator(".sectionnav").count()) {
+    const lost = await page.evaluate(async () => {
+      const row = document.querySelector(".sectionnav");
+      const links = [...row.querySelectorAll("a")].filter((a) => a.getBoundingClientRect().height > 0);
+      const inner = links.filter((a) => a.classList.contains("sub"));
+      const found = [];
+      for (const link of [links[1], inner[inner.length >> 1]].filter(Boolean)) {
+        link.click();
+        await new Promise((r) => setTimeout(r, 300));
+        const name = `"${link.textContent}"`;
+        const target = document.getElementById(link.hash.slice(1));
+        const heading = (target?.querySelector("h2, h3") ?? target)?.getBoundingClientRect();
+        const nav = row.getBoundingClientRect();
+        const top = heading && nav.left >= heading.right ? 0 : nav.bottom;
+        if (!heading || nav.top < 0 || heading.top < top || heading.top > top + 120) found.push(`${name} does not land with its heading in view under the links`);
+        if (target?.tagName === "DETAILS" && !target.open) found.push(`${name} does not open its part`);
+        if (link.getAttribute("aria-current") !== "location") found.push(`${name} is being read and not marked`);
+      }
+      history.replaceState(null, "", location.pathname + location.search);
       window.scrollTo(0, 0);
-      return { buttons, landed, marked };
+      return found;
     });
-    if (viewport.name === "desktop" && place.buttons > viewport.height) problems.push("the buttons under the figure are below the fold");
-    if (!place.landed) problems.push("a section link does not land with the section's heading under the links");
-    if (!place.marked) problems.push("the section being read is not marked");
+    if (lost.length) problems.push(`section links: ${lost.join("; ")}`);
   }
   if (viewport.name === "desktop" && route === "/explore") {
     const visible = await page.evaluate(() =>
@@ -382,6 +416,17 @@ async function checkPage(browser, route, viewport) {
     return found.slice(0, 4);
   }, viewport.width >= 1100);
   problems.push(...opened);
+  // A proposal's link to its row on Audit shows the row, though the list that holds it is folded away there.
+  if (route === "/explore/corporate-28pct") {
+    await page.locator('main a[href^="/audit#bench-"]').first().click();
+    await page.waitForURL(/\/audit#bench-/);
+    await page.waitForTimeout(700);
+    const shown = await page.evaluate(() => {
+      const box = document.getElementById(location.hash.slice(1))?.getBoundingClientRect();
+      return !!box && box.height > 0 && box.top >= 0 && box.top < window.innerHeight;
+    });
+    if (!shown) problems.push("the link to the proposal's row on Audit does not show the row");
+  }
   await page.close();
   return problems;
 }

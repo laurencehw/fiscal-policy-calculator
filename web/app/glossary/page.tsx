@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SectionNav } from "@/components/SectionNav";
 import { glossary, parameters } from "@/lib/data";
 import {
   BENCHMARK_TIERS_GROUP,
@@ -26,9 +27,9 @@ export default function GlossaryPage() {
   const parametersById = indexGlossaryParameters(parameters());
   const tiers = benchmarkTierEntries();
   const tiersGroupId = groupAnchor(BENCHMARK_TIERS_GROUP);
-  const jumpGroups = [
-    ...sections.map((section) => ({ id: section.id, label: section.group })),
-    { id: tiersGroupId, label: BENCHMARK_TIERS_GROUP },
+  const links = [
+    ...sections.map((section) => ({ label: section.group, href: `#${section.id}` })),
+    { label: BENCHMARK_TIERS_GROUP, href: `#${tiersGroupId}` },
   ];
 
   return (
@@ -42,13 +43,7 @@ export default function GlossaryPage() {
         </p>
       </header>
 
-      <nav aria-label="Glossary groups" className="jumpnav">
-        {jumpGroups.map((group) => (
-          <a key={group.id} href={`#${group.id}`}>
-            {group.label}
-          </a>
-        ))}
-      </nav>
+      <SectionNav side links={links} />
 
       {sections.map((section) => (
         <section key={section.id} id={section.id} className="reading glossary-group">

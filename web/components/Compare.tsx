@@ -7,7 +7,7 @@ import { EstimateTag } from "@/components/EstimateTag";
 import { ILLUSTRATIVE_CHIP_NOTE } from "@/lib/areas";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
 import { gdpShareLine } from "@/lib/baseline";
-import { direction, money, uncapitalized } from "@/lib/format";
+import { capitalized, direction, money, uncapitalized } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { chipWorthy } from "@/lib/lawStatus";
 import { publishedText, type PublishedRange } from "@/lib/publishedRange";
@@ -89,7 +89,7 @@ export function Compare({
               <span className={`v ${item.tenYear > 0 ? "adds" : "reduces"}`}>{money(item.tenYear)}</span>
               <EstimateTag identity={calculator} />
               <span className="q">
-                {direction(item.tenYear)}
+                {capitalized(direction(item.tenYear))}
                 {gdpShare === null || gdpShare === undefined ? "" : `, ${gdpShareLine(gdpShare, item.window)}`}
               </span>
             </div>

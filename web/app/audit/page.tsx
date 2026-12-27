@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { CiteBlock } from "@/components/CiteBlock";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
-import { Benchmarks } from "@/components/audit/Benchmarks";
+import { SectionNav } from "@/components/SectionNav";
+import { Benchmarks, TIER_NAME } from "@/components/audit/Benchmarks";
 import { Cbo2027Card, Cbo2027Section } from "@/components/audit/Cbo2027Blind";
 import { CrossCheckSection } from "@/components/audit/CrossCheck";
 import { SealedChecks } from "@/components/audit/SealedChecks";
 import {
+  auditLinks,
   benchSources,
   byClassTable,
   gapPct,
@@ -53,7 +56,7 @@ import { publishedScore } from "@/lib/scoreparts";
 import { citation, longDate, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { pluralClass } from "@/lib/takeaway";
-import { directionNote, sealedCellText, sliceCellText, sliceTables } from "@/lib/slices";
+import { directionNote, sealedCellText, sliceCellText, sliceTables, type SliceCellText } from "@/lib/slices";
 import { FIGURE_TIERS, TIER_GLOSSARY, TUNING_STRESS_TEST } from "@/lib/tiers";
 
 export const metadata: Metadata = pageMeta({
@@ -61,6 +64,17 @@ export const metadata: Metadata = pageMeta({
   description: "How close the calculator comes to published scores, in three kinds of check kept apart, with every comparison listed.",
   path: "/audit",
 });
+
+/** A gap, and under it the rows that it stands on. */
+function SliceCell({ text }: { text: SliceCellText }) {
+  if (!text) return <td>None</td>;
+  return (
+    <td>
+      {text.gap}
+      <span className="cite">{text.detail}</span>
+    </td>
+  );
+}
 
 export default function AuditPage() {
   const ev = evidence();
@@ -86,7 +100,9 @@ export default function AuditPage() {
   const tunedPublished = publishedOnlyNote(cal.fitted, cal.fitted_published_targets);
   const loo = ev.leave_one_out;
   const sealedGaps = (sealed?.rows ?? []).flatMap((r) => (r.abs_percent_error === undefined ? [] : [r.abs_percent_error]));
-  const tiers: Tier[] = ["out_of_sample", "fitted", "reconstruction", "retired"];
+  const ledger = (["out_of_sample", "reconstruction", "fitted", "retired"] satisfies Tier[])
+    .map((tier) => ({ tier, rows: entries.filter((e) => tierOf(e) === tier) }))
+    .filter(({ rows }) => rows.length > 0);
   const plain = plainCards(ev, sealed);
   const blindNote = blindPublisherNote(sealed);
   const bothTrue = bothTrueSentence(ev, sealed);
@@ -138,6 +154,17 @@ export default function AuditPage() {
         </p>
       </header>
 
+      <SectionNav
+        side
+        links={auditLinks({
+          gaps: Boolean(misses),
+          scorers: spreads.length > 0,
+          slices: Boolean(slices),
+          sealed: Boolean(sealed),
+          cbo2027: Boolean(cbo2027),
+          twoModels: Boolean(twoModels),
+        })}
+      />
 
       <section id="first-look">
         <h2>Three kinds of check, never averaged together</h2>
@@ -280,7 +307,7 @@ export default function AuditPage() {
 
       <section id="detail">
         <h2>Full detail</h2>
-        <p className="lede">
+        <p>
           The rest of this page is the full record. It has every group with its own figures, the split by kind of
           policy, every comparison with its note, and the tuned rows with the stress test.
         </p>
@@ -303,11 +330,14 @@ export default function AuditPage() {
                     : `${card.n} ${card.n === 1 ? "case" : "cases"}`}
                   {card.median_abs_error !== null ? ` · median ${gapPct(card.median_abs_error)}` : ""}
                 </span>
-                {card.within_15pct !== null || card.within_25pct !== null ? (
+                {card.within_15pct !== null ? (
                   <span className="q">
-                    {card.within_15pct !== null ? `${card.within_15pct} of ${card.n} within 15%` : ""}
-                    {card.within_15pct !== null && card.within_25pct !== null ? " · " : ""}
-                    {card.within_25pct !== null ? `${card.within_25pct} of ${card.n} within 25%` : ""}
+                    {card.within_15pct} of {card.n} within 15%
+                  </span>
+                ) : null}
+                {card.within_25pct !== null ? (
+                  <span className="q">
+                    {card.within_25pct} of {card.n} within 25%
                   </span>
                 ) : null}
               </div>
@@ -371,16 +401,16 @@ export default function AuditPage() {
       {slices ? (
         <section id="by-sign-size">
           <h2>By direction, size and publisher</h2>
-          <p className="lede">
+          <p>
             The average over {oos.n} option checks does not say how the calculator does on a tax cut or on a
             trillion-dollar package. So here I split each group&apos;s rows three ways, which shows where coverage is
-            thin. Every cell gives its count, because a cell with few rows says little.
+            thin. Each cell gives the average gap and then its count, because a cell with few rows says little.
           </p>
           {slices.map((table) => (
-            <div key={table.id}>
+            <Fragment key={table.id}>
               <h3>{table.title}</h3>
               <div className="tablewrap">
-                <table className="sheet words">
+                <table className="sheet words slices">
                   <thead>
                     <tr>
                       <th scope="col">{table.columnLabel}</th>
@@ -393,20 +423,20 @@ export default function AuditPage() {
                     {table.rows.map((row) => (
                       <tr key={row.key}>
                         <td>{row.label}</td>
-                        <td>{sliceCellText(row.out_of_sample)}</td>
-                        <td>{sliceCellText(row.reconstruction)}</td>
-                        <td>{sealedCellText(row.sealed)}</td>
+                        <SliceCell text={sliceCellText(row.out_of_sample)} />
+                        <SliceCell text={sliceCellText(row.reconstruction)} />
+                        <SliceCell text={sealedCellText(row.sealed)} />
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Fragment>
           ))}
           <p className="note">
             {directionNote(ev)} A design is one reform, so the same CBO option in three editions counts once, and the
-            mean by design gives each reform one vote. Size is the ten-year comparison figure without its sign. Blind
-            tests are listed one by one.
+            average by design gives each reform one vote. Size is the ten-year comparison figure without its sign.
+            Blind tests are listed one by one, without an average.
           </p>
         </section>
       ) : null}
@@ -453,8 +483,15 @@ export default function AuditPage() {
             </>
           ) : null}
         </p>
-        {tiers.map((tier) => (
-          <Benchmarks key={tier} tier={tier} rows={entries.filter((e) => tierOf(e) === tier)} misses={misses} />
+        <nav className="actions" aria-label="The groups of rows">
+          {ledger.map(({ tier, rows }) => (
+            <a key={tier} href={`#ledger-${tier}`}>
+              {TIER_NAME[tier]} ({rows.length})
+            </a>
+          ))}
+        </nav>
+        {ledger.map(({ tier, rows }) => (
+          <Benchmarks key={tier} tier={tier} rows={rows} misses={misses} />
         ))}
       </section>
 

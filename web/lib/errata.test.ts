@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { errata } from "./data";
 import {
+  entryParts,
   referenceLink,
   severityLabel,
   snapshotHref,
@@ -115,4 +116,16 @@ test("the committed errata export reads and is sorted newest first", () => {
     assert.doesNotMatch(entry.summary, /out-of-sample/i, entry.id);
     assert.doesNotMatch(entry.summary, /—/, entry.id);
   }
+});
+
+test("an entry's first sentence stands on its own, and none of its words is lost", () => {
+  for (const { id, summary } of errata()) {
+    const { headline, rest } = entryParts(summary);
+    assert.ok(headline.length <= 260 && /[.?!]$/.test(headline), `${id}: ${headline}`);
+    assert.ok(rest.length > 40, `${id} has nothing after its first sentence`);
+    assert.equal([headline, rest].join(" "), summary.trim(), id);
+  }
+  // A stop in the name of a law or a bill ends no sentence.
+  assert.equal(entryParts("The page ignored P.L. 119-21 and H.R. 1. It no longer does.").headline, "The page ignored P.L. 119-21 and H.R. 1.");
+  assert.deepEqual(entryParts("One sentence."), { headline: "One sentence.", rest: "" });
 });
