@@ -22,7 +22,7 @@ export function SyllabusMap({ rows }: { rows: SyllabusRow[] }) {
       <summary>Map to your syllabus</summary>
       <p>Standard course topics, with the problem sets and pages of this site that fit each.</p>
       <div className="tablewrap">
-        <table className="sheet words syllabustable">
+        <table className="sheet words stack syllabustable">
           <caption className="sr-only">Map to your syllabus</caption>
           <thead>
             <tr>
@@ -35,10 +35,10 @@ export function SyllabusMap({ rows }: { rows: SyllabusRow[] }) {
             {rows.map((row) => (
               <tr key={row.id}>
                 <td>{row.topic}</td>
-                <td>
+                <td data-label="Problem sets">
                   <LinkCell links={row.sets} />
                 </td>
-                <td>
+                <td data-label="Pages">
                   <LinkCell links={row.tools} />
                 </td>
               </tr>

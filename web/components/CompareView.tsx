@@ -42,8 +42,8 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
         <span className="eyebrow">Compare</span>
         <h1>Compare proposals</h1>
         <p className="sentence">
-          Up to {MAX_COMPARE} proposals side by side. Every year-by-year chart uses the same axis, so bars of equal
-          height are equal dollars. I never add the figures up. Each is scored on its own.
+          Put up to {MAX_COMPARE} proposals side by side. Every year-by-year chart uses the same axis, so bars of equal
+          height are equal dollars. Each proposal is scored on its own, so I never add the figures up.
         </p>
         <StaleLink scoresDate={scoresDate} />
       </header>

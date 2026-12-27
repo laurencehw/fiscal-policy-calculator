@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { snapshotIndex } from "@/lib/data";
-import { API_BASE, latestEntry } from "@/lib/research";
+import { API_BASE, latestEntry, type SnapshotIndexEntry } from "@/lib/research";
 import { longDate } from "@/lib/share";
 import { pageMeta } from "@/lib/meta";
 import { REPO_URL, siteUrl } from "@/lib/site";
@@ -32,6 +32,51 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   { path: "/snapshots", returns: "Every frozen snapshot, oldest first, with its sha256." },
   { path: "/snapshots/{ref}", returns: "One snapshot in full. ref is a snapshot id, a scores date, or latest." },
 ];
+
+/** How many snapshots the page lists before folding the rest. A new one is added most nights. */
+const NEWEST = 5;
+
+function SnapshotTable({ entries, caption }: { entries: SnapshotIndexEntry[]; caption: string }) {
+  return (
+    <div className="tablewrap">
+      <table className="sheet words stack snaptable">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Scores date</th>
+            <th scope="col">Snapshot</th>
+            <th scope="col">Presets</th>
+            <th scope="col">Commit</th>
+            <th scope="col">sha256</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr key={entry.id}>
+              <td>{longDate(entry.scores_date)}</td>
+              <td data-label="Snapshot">
+                <a href={`${API_BASE}/snapshots/${entry.id}`}>{entry.id}</a>
+              </td>
+              <td data-label="Presets">{entry.presets}</td>
+              <td data-label="Commit">
+                {entry.source_commit ? (
+                  <a href={`${REPO_URL}/commit/${entry.source_commit}`}>
+                    <code title={entry.source_commit}>{entry.source_commit.slice(0, 7)}</code>
+                  </a>
+                ) : (
+                  <span style={{ color: "var(--muted)" }}>not recorded</span>
+                )}
+              </td>
+              <td data-label="sha256">
+                <code title={entry.sha256}>{entry.sha256.slice(0, 12)}…</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function DataPage() {
   const index = snapshotIndex();
@@ -67,43 +112,15 @@ export default function DataPage() {
           the repository&apos;s history, and each names the commit it came from.
         </p>
         {rows.length ? (
-          <div className="tablewrap">
-            <table className="sheet words">
-              <caption className="sr-only">Frozen snapshots, newest first</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Scores date</th>
-                  <th scope="col">Snapshot</th>
-                  <th scope="col">Presets</th>
-                  <th scope="col">Commit</th>
-                  <th scope="col">sha256</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((entry) => (
-                  <tr key={entry.id}>
-                    <td>{longDate(entry.scores_date)}</td>
-                    <td>
-                      <a href={`${API_BASE}/snapshots/${entry.id}`}>{entry.id}</a>
-                    </td>
-                    <td>{entry.presets}</td>
-                    <td>
-                      {entry.source_commit ? (
-                        <a href={`${REPO_URL}/commit/${entry.source_commit}`}>
-                          <code title={entry.source_commit}>{entry.source_commit.slice(0, 7)}</code>
-                        </a>
-                      ) : (
-                        <span style={{ color: "var(--muted)" }}>not recorded</span>
-                      )}
-                    </td>
-                    <td>
-                      <code title={entry.sha256}>{entry.sha256.slice(0, 12)}…</code>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <SnapshotTable entries={rows.slice(0, NEWEST)} caption="Newest frozen snapshots" />
+            {rows.length > NEWEST ? (
+              <details>
+                <summary>{rows.length - NEWEST} older snapshots</summary>
+                <SnapshotTable entries={rows.slice(NEWEST)} caption="Older frozen snapshots, newest first" />
+              </details>
+            ) : null}
+          </>
         ) : (
           <p className="note">No snapshot has been exported yet.</p>
         )}

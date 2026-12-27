@@ -68,14 +68,18 @@ export function Benchmarks({
       </summary>
       <p className="note">{TIER_NOTE[tier]}</p>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench named">
           <thead>
             <tr>
               <th scope="col">Policy</th>
-              <th scope="col">Window</th>
+              <th scope="col" className="wide">
+                Window
+              </th>
               <th scope="col">{comparisonHeading(tier, rows)}</th>
               <th scope="col">Calculator</th>
-              <th scope="col">Gap</th>
+              <th scope="col" className="narrow">
+                Gap
+              </th>
               <th scope="col">Gap in dollars</th>
             </tr>
           </thead>
@@ -93,14 +97,14 @@ export function Benchmarks({
                     </span>
                   ) : null}
                 </td>
-                <td>
+                <td className="wide">
                   <Years row={e} />
                 </td>
                 <td>
                   <Published row={e} />
                 </td>
                 <td>{money(e.model_10yr_billions)}</td>
-                <td>{e.abs_percent_difference.toFixed(1)}%</td>
+                <td className="narrow">{e.abs_percent_difference.toFixed(1)}%</td>
                 <td>{dollarGapText(e.model_10yr_billions, e.official_10yr_billions)}</td>
               </tr>
             ))}

@@ -2,7 +2,7 @@
 // without a page. The page reads ids from the URL, these functions decide which
 // ids stand, the shared axis, and whether a difference can be stated.
 import { zeroAxis } from "./chartaxis";
-import { money } from "./format";
+import { listOf, money } from "./format";
 
 export const MAX_COMPARE = 3;
 
@@ -95,13 +95,13 @@ export function difference(items: readonly CompareItem[]): Difference {
   if (a.window !== b.window) {
     return {
       drawn: false,
-      reason: `These two are scored on different windows (${a.window} and ${b.window}), so I do not subtract one from the other.`,
+      reason: `These two scores cover different years (${a.window} and ${b.window}), so I do not subtract one from the other.`,
     };
   }
   if (a.baseline !== b.baseline) {
     return {
       drawn: false,
-      reason: `These two are scored on different baselines (${a.baseline} and ${b.baseline}), so I do not subtract one from the other.`,
+      reason: `These two scores start from different baselines (${a.baseline} and ${b.baseline}), so I do not subtract one from the other.`,
     };
   }
   const billions = b.tenYear - a.tenYear;
@@ -117,11 +117,11 @@ export function difference(items: readonly CompareItem[]): Difference {
 export function droppedSentences(parsed: ParsedIds): string[] {
   const lines: string[] = [];
   if (parsed.unknown.length) {
-    const list = parsed.unknown.map((id) => `"${id}"`).join(", ");
+    const list = parsed.unknown.map((id) => `"${id}"`).join(" or ");
     lines.push(`No proposal is called ${list}, so ${parsed.unknown.length === 1 ? "it is" : "they are"} left out.`);
   }
   if (parsed.refused.length) {
-    const list = parsed.refused.map((id) => `"${id}"`).join(", ");
+    const list = listOf(parsed.refused.map((id) => `"${id}"`));
     lines.push(`The page compares at most ${MAX_COMPARE} proposals, so ${list} ${parsed.refused.length === 1 ? "is" : "are"} left out.`);
   }
   return lines;
