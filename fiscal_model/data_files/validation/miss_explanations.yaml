@@ -87,6 +87,8 @@
 # 2026-12-27, lane REVIEW-congress-bonus-depreciation: the 2025 law's write-off of
 # equipment joins the comparisons with a gap above 15 percent, so
 # pl119_21_full_expensing arrives as a draft.
+# 2026-12-27, lane REVIEW-congress-buyback-tax: the tax on stock buybacks joins the
+# comparisons with a gap above 15 percent, so jct2024_buyback_tax_4pct arrives as a draft.
 
 schema_version: 1
 entries:
@@ -606,6 +608,18 @@ entries:
         drawn_from:
           - known_limitations
           - scope_differs
+
+  jct2024_buyback_tax_4pct:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "In 2022 the Joint Committee expected the first 1% to bring $8.6B a year. It has $7.9B a year for three more points, so it seems to expect companies to buy back far less. It does not say so. This calculator lets them buy back 21% less, and would need 54% to reach that figure."
+        share_note: null
+        drawn_from:
+          - known_limitations
 
   keep_car_loan_deduction:
     tier: reconstruction

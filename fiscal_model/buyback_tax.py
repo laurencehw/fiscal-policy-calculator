@@ -9,7 +9,8 @@ The tax
 CBO projects what the 1% brings in. Divided by 1%, that is the amount of buybacks
 that is taxed. A company pays with its return for the first full quarter after its
 tax year ends, so a fiscal year brings the tax on the calendar year before it. Every
-company is counted as if its tax year were the calendar year.
+company is counted as if its tax year were the calendar year. Fiscal year 2025, which only
+the comparison needs, is before CBO's projection begins and comes from another CBO report.
 
 What companies do
 -----------------
@@ -46,6 +47,11 @@ RATE_TODAY = 0.01
 #: CBO's projection of what today's tax brings in, by fiscal year.
 RECEIPTS = "rev_excise_stock_buybacks"
 
+#: What the tax brought in before CBO's February 2026 projection begins, by fiscal year. CBO,
+#: publication 61945, July 2026, figure 2. The tax for 2023 was due in the same fiscal year as
+#: the tax for 2024, and the report does not say whether its figure holds both.
+RECEIVED = {2025: 8.5}
+
 #: How much less companies buy back for each point of tax. Bargeron, Bonaime, Guo, Moore,
 #: Obernberger and Zhou (2024), SSRN 4981522, find 5% to 10% for the first point.
 FEWER_BUYBACKS_PER_POINT = 0.075
@@ -76,7 +82,9 @@ def taxed_buybacks(year: int, edition: str | None = None) -> float:
         raise ValueError(f"CBO's {edition} projection has no line for the tax on buybacks")
     paid, last = year + 1, max(receipts)
     if paid < min(receipts):
-        raise ValueError(f"CBO's {edition} projection has no receipts for fiscal year {paid}")
+        if paid not in RECEIVED:
+            raise ValueError(f"CBO's {edition} projection has no receipts for fiscal year {paid}")
+        return RECEIVED[paid] / RATE_TODAY
     if paid <= last:
         return receipts[paid] / RATE_TODAY
     growth = receipts[last] / receipts[last - 1]
@@ -188,4 +196,19 @@ def create_buyback_tax_of_4_percent() -> BuybackTaxPolicy:
         start_year=2026,
         new_rate=0.04,
         first_year=2027,
+    )
+
+
+def create_buyback_tax_of_the_2025_budget() -> BuybackTaxPolicy:
+    """A rate of 4% from January 1, 2024, as in the President's budget for fiscal year 2025.
+
+    The proposal that outside organizations have scored. It also taxed more of the buybacks
+    of foreign companies, which is not priced.
+    """
+    return BuybackTaxPolicy(
+        name="4% Tax on Stock Buybacks, 2025 Budget",
+        description="A rate of 4% in place of 1% on buybacks after December 31, 2023",
+        start_year=2025,
+        new_rate=0.04,
+        first_year=2024,
     )

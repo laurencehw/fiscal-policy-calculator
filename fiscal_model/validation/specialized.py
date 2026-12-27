@@ -40,6 +40,7 @@ from .specialized_pl119_21 import (
     validate_pl119_21_provision,
 )
 from .specialized_sectoral import (
+    validate_all_buyback_tax,
     validate_all_climate,
     validate_all_deductions,
     validate_all_enforcement,
@@ -57,6 +58,7 @@ from .specialized_tcja import validate_all_tcja, validate_tcja_extension
 __all__ = [
     "validate_all_amt",
     "validate_all_capital_gains",
+    "validate_all_buyback_tax",
     "validate_all_climate",
     "validate_all_corporate",
     "validate_all_credits",

@@ -37,6 +37,7 @@ class EngineSupport:
 FAMILY_BY_CLASS = {
     "AMTPolicy": "amt",
     "BonusDepreciationPolicy": "corporate",
+    "BuybackTaxPolicy": "corporate",
     "CapitalGainsPolicy": "capital_gains",
     "ClimateEnergyPolicy": "climate",
     "CorporateTaxPolicy": "corporate",
