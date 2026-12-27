@@ -90,16 +90,14 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 STILL_DRAFT: frozenset[str] = frozenset(
     {
         "jct2024_buyback_tax_4pct",
-        "pl119_21_full_expensing",
-        "tf2026_agi_surtax_5_10_12",
     }
 )
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The other eighteen were
-#: quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421 and 426, and
-#: the owner's merge approved them. ``extend_tcja_amt`` had other words, approved on
+#: landed (planning/lanes/REVIEW_income_class_split.md). The other
+#: twenty-three were quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418,
+#: 421, 426, 434, 440 and 448, and the owner's merge approved them. ``extend_tcja_amt`` had other words, approved on
 #: 2026-12-07, until the row began to be worked out instead of typed in.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
@@ -126,10 +124,12 @@ APPROVED_LATER = {
     "jct2021_bbba_high_income_surcharge": "2026-12-27",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
+    "pl119_21_full_expensing": "2026-12-27",
     "reciprocal_tariffs": "2026-12-27",
     "salt_cap_repeal_current_law": "2026-12-26",
     "steel_tariff_25": "2026-12-27",
     "tariffs_metals_in_force": "2026-12-27",
+    "tf2026_agi_surtax_5_10_12": "2026-12-27",
     "yale2025_agi_surtax_10pp": "2026-12-27",
 }
 
