@@ -1191,6 +1191,14 @@ class TaxPolicy(Policy):
         object.__setattr__(self, "_ssg_weight_cache", result)
         return result
 
+    def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
+        """The behavioral offset in ``year``.
+
+        One share answers every year unless a policy says otherwise, as tariffs do:
+        buyers take years to change suppliers.
+        """
+        return self.estimate_behavioral_offset(static_effect)
+
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         """Behavioral revenue offset under the ETI methodology.
 

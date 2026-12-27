@@ -614,6 +614,32 @@ class YearOfTariffs:
         return self.owed - self.lost_to_response - self.lost_in_other_taxes
 
 
+def mean_elasticity() -> float:
+    """The industries' elasticities between countries, averaged by 2024 imports."""
+    flows = load_flows()
+    return float(
+        np.average(flows.elasticity[flows.industry[flows.good]], weights=flows.imports)
+    )
+
+
+def _added_rates(change: TariffChange) -> Array:
+    """The rate ``change`` adds to each flow: today's rates for the tariffs in force."""
+    if change.design == "in_force":
+        return _sum(rates_in_force(), change.tariffs)
+    return change.rates()
+
+
+def imports_reached(change: TariffChange) -> float:
+    """The 2024 imports on which ``change`` adds a duty, $ billions."""
+    flows = load_flows()
+    return float(flows.imports[_added_rates(change) > 0].sum())
+
+
+def duty_on_2024_imports(change: TariffChange) -> float:
+    """The duty ``change`` adds on 2024's imports if none of them respond, $ billions."""
+    return float((_added_rates(change) * load_flows().imports).sum())
+
+
 def _calendar_years(change: TariffChange, year: int, calendar: bool) -> list[tuple[float, int]]:
     """The calendar years a year of revenue is made of, each with its share."""
     if calendar:

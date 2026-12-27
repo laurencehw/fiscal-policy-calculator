@@ -23,7 +23,11 @@ from fiscal_model.policies_core import (
 )
 from fiscal_model.policies_factory import create_gains_at_death_tax
 from fiscal_model.preset_ids import resolve_preset
-from fiscal_model.trade import create_trump_china_60, create_trump_universal_10
+from fiscal_model.trade import (
+    create_all_imports_2_points,
+    create_end_tariffs_since_2025,
+    create_trump_universal_10,
+)
 from scripts import export_static
 
 
@@ -285,19 +289,19 @@ def test_module_and_parameter_routing_for_specialized_policies():
     assert death_payload["module"] == "capital_gains"
     assert not [name for name in death_payload["parameters"] if name.startswith("cg_")]
 
-    low_tariff = create_trump_universal_10()
-    low_payload = derivation_payload(low_tariff, conv, dyn)
-    assert low_payload["module"] == "tariffs"
-    assert low_payload["behavior"] is None
-    assert "tariff_import_elasticity" in low_payload["parameters"]
-    assert "tariff_high_rate_multiplier" not in low_payload["parameters"]
-    assert set(low_payload["parameters"]) <= valid_ids
-
-    high_tariff = create_trump_china_60()
-    high_payload = derivation_payload(high_tariff, conv, dyn)
-    assert high_payload["module"] == "tariffs"
-    assert "tariff_high_rate_multiplier" in high_payload["parameters"]
-    assert set(high_payload["parameters"]) <= valid_ids
+    # What a tariff in force does to trade has been building since 2025. A new one starts now.
+    in_force, new = "tariff_response_2026", "tariff_response_first_year"
+    for tariff, responses in (
+        (create_trump_universal_10(), {new}),
+        (create_end_tariffs_since_2025(), {in_force}),
+        (create_all_imports_2_points(), {in_force, new}),
+    ):
+        payload = derivation_payload(tariff, conv, dyn)
+        assert payload["module"] == "tariffs"
+        assert payload["behavior"] is None
+        assert {in_force, new} & set(payload["parameters"]) == responses
+        assert "tariff_elasticity_between_countries" in payload["parameters"]
+        assert set(payload["parameters"]) <= valid_ids
 
 
 @pytest.mark.parametrize(

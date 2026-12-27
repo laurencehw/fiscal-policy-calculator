@@ -441,7 +441,7 @@ class FiscalPolicyScorer:
                     phase=phase,
                 )
             else:
-                behavioral[idx] = policy.estimate_behavioral_offset(revenue[idx])
+                behavioral[idx] = policy.estimate_behavioral_offset_for_year(revenue[idx], year)
 
         return revenue, behavioral
 

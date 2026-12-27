@@ -17,6 +17,8 @@ from typing import Any
 
 REGISTRY_SCHEMA = "fiscal-policy-calculator/parameters/v1"
 
+_CBO_TARIFF_MODEL = "CBO, Conventional Tariff Analysis Model"
+
 MODULE_ORDER: tuple[str, ...] = (
     "individual_income",
     "capital_gains",
@@ -121,40 +123,40 @@ def _read_corp_same_fy_share() -> float:
     return float(corporate.ESTIMATED_PAYMENT_SAME_FY_SHARE)
 
 
-def _read_tariff_offset_2025() -> float:
-    from fiscal_model import trade
+def _read_tariff_constant(name: str) -> Callable[[], float]:
+    def read() -> float:
+        from fiscal_model import tariff_model
 
-    return float(trade.income_payroll_offset_rate(2025))
+        return float(getattr(tariff_model, name))
 
-
-def _read_tariff_offset_2035() -> float:
-    from fiscal_model import trade
-
-    return float(trade.income_payroll_offset_rate(2035))
+    return read
 
 
-def _read_tariff_border_pass_through() -> float:
-    from fiscal_model.trade import TariffPolicy
+def _read_tariff_offset(year: int) -> Callable[[], float]:
+    def read() -> float:
+        from fiscal_model import tariff_model
 
-    return _dataclass_default(TariffPolicy, "border_pass_through_rate")
+        return tariff_model.offset_rate(year)
 
-
-def _read_tariff_import_elasticity() -> float:
-    from fiscal_model.trade import TariffPolicy
-
-    return _dataclass_default(TariffPolicy, "import_elasticity")
+    return read
 
 
-def _read_tariff_high_rate_multiplier() -> float:
-    from fiscal_model import trade
+def _read_tariff_elasticity() -> float:
+    from fiscal_model import tariff_model
 
-    return float(trade.TRADE_BASELINE["high_tariff_elasticity_multiplier"])
+    return tariff_model.mean_elasticity()
 
 
-def _read_tariff_avoidance_rate() -> float:
-    from fiscal_model import trade
+def _read_tariff_response_2026() -> float:
+    from fiscal_model import tariff_model
 
-    return float(trade.TRADE_BASELINE["tariff_avoidance_rate"])
+    return tariff_model.response_size(2026)
+
+
+def _read_tariff_response_first_year() -> float:
+    from fiscal_model import tariff_model
+
+    return tariff_model.response_size(tariff_model.TODAY.year, tariff_model.TODAY.year)
 
 
 def _read_frbus_default(param_name: str) -> Callable[[], float]:
@@ -417,6 +419,110 @@ REGISTRY: tuple[ParameterSpec, ...] = (
     ),
     # Tariffs
     ParameterSpec(
+        id="tariff_same_fiscal_year",
+        name="Duties that fall in the fiscal year of the same number",
+        module="tariffs",
+        unit="share",
+        provenance="agency",
+        source=_CBO_TARIFF_MODEL,
+        notes="The rest of a calendar year's duties falls in the next fiscal year.",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="SAME_FISCAL_YEAR",
+        in_methods_table=False,
+        reader=_read_tariff_constant("SAME_FISCAL_YEAR"),
+        formatter=_fmt_fixed(4),
+    ),
+    ParameterSpec(
+        id="tariff_absorbed_abroad",
+        name="Part of an added tariff that sellers abroad absorb",
+        module="tariffs",
+        unit="share",
+        provenance="agency",
+        source=_CBO_TARIFF_MODEL,
+        notes="Sellers abroad lower their prices by this share of the added duty.",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="ABSORBED_ABROAD",
+        in_methods_table=False,
+        reader=_read_tariff_constant("ABSORBED_ABROAD"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="tariff_elasticity_between_countries",
+        name="Elasticity between countries that sell the same good",
+        module="tariffs",
+        unit="elasticity",
+        provenance="agency",
+        source=_CBO_TARIFF_MODEL,
+        notes=(
+            "Each industry has a figure of its own. This is their average, weighted by 2024 "
+            "imports, once the response is complete."
+        ),
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="mean_elasticity()",
+        in_methods_table=False,
+        reader=_read_tariff_elasticity,
+        formatter=_fmt_fixed(2),
+    ),
+    ParameterSpec(
+        id="tariff_between_goods",
+        name="Divisor for moves between the goods of an industry",
+        module="tariffs",
+        unit="ratio",
+        provenance="agency",
+        source=_CBO_TARIFF_MODEL,
+        notes="An industry's elasticity between countries, divided by this.",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="BETWEEN_GOODS",
+        in_methods_table=False,
+        reader=_read_tariff_constant("BETWEEN_GOODS"),
+        formatter=_fmt_fixed(1),
+    ),
+    ParameterSpec(
+        id="tariff_between_imports_and_home",
+        name="Divisor for moves between imports and goods made here",
+        module="tariffs",
+        unit="ratio",
+        provenance="agency",
+        source=_CBO_TARIFF_MODEL,
+        notes="An industry's elasticity between countries, divided by this.",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="BETWEEN_IMPORTS_AND_HOME",
+        in_methods_table=False,
+        reader=_read_tariff_constant("BETWEEN_IMPORTS_AND_HOME"),
+        formatter=_fmt_fixed(1),
+    ),
+    ParameterSpec(
+        id="tariff_response_2026",
+        name="Response to the tariffs in force, reached by 2026",
+        module="tariffs",
+        unit="share",
+        provenance="agency",
+        source=f"{_CBO_TARIFF_MODEL}, after Boehm, Levchenko & Pandalai-Nayar (2023)",
+        notes=(
+            "The path counts from the middle of 2025, when most of these tariffs or the ones "
+            "they replaced began. It grows each year and is complete in 2034."
+        ),
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="response_size(2026)",
+        in_methods_table=False,
+        reader=_read_tariff_response_2026,
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="tariff_response_first_year",
+        name="Response to a new tariff, reached in its first year",
+        module="tariffs",
+        unit="share",
+        provenance="agency",
+        source=f"{_CBO_TARIFF_MODEL}, after Boehm, Levchenko & Pandalai-Nayar (2023)",
+        notes="It grows each year and is complete in the tenth.",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="response_size(year, begins=year)",
+        in_methods_table=False,
+        reader=_read_tariff_response_first_year,
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
         id="tariff_offset_2025",
         name="Tariff income and payroll offset, 2025",
         module="tariffs",
@@ -425,13 +531,12 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         source="JCT, via CBO's tariff model",
         notes=(
             "Start of JCT's published offset path (2025OffsetPostHR1.csv in CBO's "
-            "Conventional Tariff Analysis Model); the scorer averages the path "
-            "over the policy's window."
+            "Conventional Tariff Analysis Model). Each year of a score uses its own rate."
         ),
-        source_file="fiscal_model/trade.py",
-        source_symbol="income_payroll_offset_rate(2025)",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="offset_rate(2025)",
         in_methods_table=True,
-        reader=_read_tariff_offset_2025,
+        reader=_read_tariff_offset(2025),
         formatter=_fmt_fixed(3),
     ),
     ParameterSpec(
@@ -441,79 +546,12 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         unit="rate",
         provenance="agency",
         source="JCT, via CBO's tariff model",
-        notes=(
-            "End of JCT's published offset path; the scorer averages the path "
-            "over the policy's window."
-        ),
-        source_file="fiscal_model/trade.py",
-        source_symbol="income_payroll_offset_rate(2035)",
+        notes="End of JCT's published offset path. Each year of a score uses its own rate.",
+        source_file="fiscal_model/tariff_model.py",
+        source_symbol="offset_rate(2035)",
         in_methods_table=True,
-        reader=_read_tariff_offset_2035,
+        reader=_read_tariff_offset(2035),
         formatter=_fmt_fixed(3),
-    ),
-    ParameterSpec(
-        id="tariff_border_pass_through",
-        name="Tariff border pass-through",
-        module="tariffs",
-        unit="rate",
-        provenance="literature",
-        source="Amiti, Redding & Weinstein (2019); Fajgelbaum et al. (2020)",
-        notes="Share of a tariff increase passing through into duty-inclusive import prices.",
-        source_file="fiscal_model/trade.py",
-        source_symbol="TariffPolicy.border_pass_through_rate",
-        in_methods_table=False,
-        reader=_read_tariff_border_pass_through,
-        formatter=_fmt_fixed(2),
-    ),
-    ParameterSpec(
-        id="tariff_import_elasticity",
-        name="Import price elasticity",
-        module="tariffs",
-        unit="elasticity",
-        provenance="literature",
-        source=(
-            "Ghodsi, Gr\u00fcbler & Stehrer (2016) binding weighted-average for the US, "
-            "adopted by Tax Foundation FF861 p. 4"
-        ),
-        notes="Import-demand response to duty-inclusive border price changes.",
-        source_file="fiscal_model/trade.py",
-        source_symbol="TariffPolicy.import_elasticity",
-        in_methods_table=False,
-        reader=_read_tariff_import_elasticity,
-        formatter=_fmt_fixed(3),
-    ),
-    ParameterSpec(
-        id="tariff_high_rate_multiplier",
-        name="High-tariff elasticity multiplier",
-        module="tariffs",
-        unit="multiplier",
-        provenance="assumption",
-        source="",
-        notes=(
-            "Multiplier applied to the import-demand elasticity above a 30 percentage "
-            "point price rise. The size and the threshold are the module's own choice; "
-            "the code cites Boehm, Levchenko & Pandalai-Nayar (2023) and USITC pub. 5405 "
-            "for trade elasticities that are larger over the medium run."
-        ),
-        source_file="fiscal_model/trade.py",
-        source_symbol="TRADE_BASELINE['high_tariff_elasticity_multiplier']",
-        in_methods_table=False,
-        reader=_read_tariff_high_rate_multiplier,
-        formatter=_fmt_fixed(1),
-    ),
-    ParameterSpec(
-        id="tariff_avoidance_rate",
-        name="Tariff avoidance and evasion rate",
-        module="tariffs",
-        unit="rate",
-        provenance="assumption",
-        source="",
-        notes="Flat share of gross customs duty lost to avoidance and evasion; unsourced module default.",
-        source_file="fiscal_model/trade.py",
-        source_symbol="TRADE_BASELINE['tariff_avoidance_rate']",
-        in_methods_table=False,
-        reader=_read_tariff_avoidance_rate,
-        formatter=_fmt_pct(0),
     ),
     # Demand-side feedback
     ParameterSpec(

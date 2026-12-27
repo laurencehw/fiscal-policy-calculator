@@ -446,48 +446,66 @@ modules:
   - id: tariffs
     title: Trade and tariffs
     summary: >-
-      I score a tariff as a conventional indirect tax: gross customs duty after
-      the import-demand volume response, net of duty avoidance and JCT's
-      income-and-payroll offset path. Border pass-through carries the tariff into
-      duty-inclusive import prices, and customs duty is calculated
-      tax-inclusively because a conventional score holds nominal income fixed.
-      Economic feedback and foreign retaliation are computed separately and never
-      subtracted inside the conventional tariff score.
+      I score a tariff good by good and country by country, with the formulas the
+      Congressional Budget Office published in its tariff model. A tariff raises
+      the price of a good from one country. Buyers then turn to other countries,
+      to other goods or to American ones, and more of them do so each year for
+      ten years. The score is the duty on the imports that are left, less the
+      income and payroll taxes lost because the tariff takes part of people's
+      incomes. The live pages start from the tariffs in force today. The archived
+      pages start from the tariffs in place before the increases began.
     equations:
-      - text: "V = max(floor, 1 + import_elasticity * border_pass_through_rate * rate)"
+      - text: "price = (1 + old + 0.95 * added) / (1 + old)"
         where: >-
-          V is the share of pre-tariff import volume that still arrives below the
-          high-tariff threshold, import_elasticity is the import price
-          elasticity, border_pass_through_rate is the pass-through into import
-          prices, and rate is the tariff rate increase.
-        source_symbol: _volume_factor_at
-      - text: "gross = import_base * V * rate / (1 + rate)"
+          price is how much a good from one country costs compared with before.
+          old is the duty paid on it in 2024 and added is the new duty, both as
+          shares of its import value. Sellers abroad absorb 5% of the new duty.
+        source_symbol: _duties
+      - text: "left = (good_price / price)^e * (industry_price / good_price)^(e / 1.5) * industry_price^(-e / 2)"
         where: >-
-          import_base is the covered goods import base in billions, V is the
-          post-tariff import volume factor, and rate / (1 + rate) applies the
-          duty tax-inclusively.
-        source_symbol: estimate_static_revenue_effect
-      - text: "offset = avoidance + (gross - avoidance) * income_payroll_offset_rate"
+          left is the share of those imports that still arrives. good_price
+          averages price over the countries that sell the good, and
+          industry_price averages it over the industry's goods. e is the
+          industry's own elasticity times the part of the response reached by
+          that year.
+        source_symbol: share_left
+      - text: "kept = imports * (left * added - (1 - left) * old)"
         where: >-
-          avoidance is the flat avoidance and evasion share of gross customs
-          duty, and income_payroll_offset_rate is JCT's published offset path
-          averaged over the policy window.
-        source_symbol: estimate_behavioral_offset
-    source_file: fiscal_model/trade.py
+          imports is what would arrive that year without the new duty, growing as
+          CBO projected in January 2025. kept is the new duty on what is left,
+          less the old duty on what is not.
+        source_symbol: _duties
+      - text: "revenue(year) = 0.7024 * net(year) + 0.2976 * net(year - 1), net = kept * (1 - offset)"
+        where: >-
+          offset is the share lost in income and payroll taxes, which the Joint
+          Committee on Taxation publishes for each year. The two weights are
+          CBO's, and turn calendar years into fiscal years.
+        source_symbol: yearly
+    source_file: fiscal_model/tariff_model.py
     parameter_modules:
       - tariffs
     validation_classes: []
-    worked_example: tariff-universal-10pct
+    worked_example: tariffs-end-added-since-2025
     shortcuts:
       - >-
-        Foreign retaliation is excluded from the conventional score and reported
-        only beside the GDP-feedback channel.
+        Tariffs that other countries impose in return are left out of the score,
+        and so is what a tariff does to the size of the economy.
       - >-
-        Both the tariff avoidance rate and the high-tariff elasticity multiplier
-        threshold are module defaults rather than values read from a single
-        agency table.
+        Several tariffs in force are left out, because I found no public list of
+        the goods good enough to price them. They are the ones on patented drugs,
+        certain chips, polysilicon, drones and quartz, and the end of the
+        exemption for small parcels.
+      - >-
+        Some goods pay a total that counts their regular duty, such as 15% in
+        all. That duty is read from what was collected in 2024.
+      - >-
+        Rates and lists of goods are those of 27 December 2026, with the changes
+        already ordered for later dates. An order after that day is not in the
+        scores.
     drawn_from:
-      - fiscal_model/trade.py
+      - fiscal_model/tariff_model.py
+      - fiscal_model/data_files/trade/tariffs_in_force.csv
+      - scripts/build_tariff_tables.py
       - site_data/parameters.json
 
   - id: health

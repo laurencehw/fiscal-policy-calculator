@@ -263,34 +263,23 @@ def _parameters_for_policy(
                     ]
                 )
         elif module == "tariffs":
-            from fiscal_model.trade import TRADE_BASELINE
-
             if any(abs(row["static_revenue"]) > _ZERO_TOL for row in years):
+                change = policy.change
                 ids.extend(
                     [
-                        "tariff_offset_2025",
-                        "tariff_offset_2035",
-                        "tariff_border_pass_through",
-                        "tariff_import_elasticity",
+                        "tariff_same_fiscal_year",
+                        "tariff_absorbed_abroad",
+                        "tariff_elasticity_between_countries",
+                        "tariff_between_goods",
+                        "tariff_between_imports_and_home",
                     ]
                 )
-                threshold = float(TRADE_BASELINE["high_tariff_threshold"])
-                pass_through = _finite_float(getattr(policy, "border_pass_through_rate", 1.0))
-                if pass_through is not None:
-                    schedule = getattr(policy, "rate_schedule", ()) or ()
-                    if schedule:
-                        high_rate = any(
-                            pass_through * float(rate) > threshold
-                            for _, _, rate in schedule
-                        )
-                    else:
-                        rate_change = _finite_float(getattr(policy, "tariff_rate_change", 0.0))
-                        high_rate = (
-                            rate_change is not None and pass_through * rate_change > threshold
-                        )
-                    if high_rate:
-                        ids.append("tariff_high_rate_multiplier")
-                ids.append("tariff_avoidance_rate")
+                in_force = change.design == "in_force"
+                if in_force or change.on_top:
+                    ids.append("tariff_response_2026")
+                if not in_force:
+                    ids.append("tariff_response_first_year")
+                ids.extend(["tariff_offset_2025", "tariff_offset_2035"])
     except Exception:
         ids = []
 

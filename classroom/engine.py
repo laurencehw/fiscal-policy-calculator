@@ -19,7 +19,7 @@ Assignment lifecycle
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
 
@@ -588,21 +588,17 @@ class RelativeValidator:
     def _run_trade(self, params: dict, target_field: str) -> float:
         from fiscal_model.baseline import APP_DEFAULT_START_YEAR
         from fiscal_model.scoring import FiscalPolicyScorer
-        from fiscal_model.trade import TRADE_BASELINE, TariffPolicy
+        from fiscal_model.trade import create_trump_universal_10, share_of_imports
 
-        # The exercise's import base is total goods imports; the tariff reaches
-        # everything except imports from Canada and Mexico, as the universal
-        # preset does.
-        coverage = TRADE_BASELINE["universal_coverage_rate"]
-        imports = float(params.get("import_base_billions", TRADE_BASELINE["total_imports_billions"]))
-        policy = TariffPolicy(
-            name=str(params.get("name", "Tariff Policy")),
-            description=str(params.get("description", "")),
-            tariff_rate_change=float(params["tariff_rate"]),
-            import_base_billions=imports * coverage,
-            retaliation_export_base_billions=TRADE_BASELINE["total_exports_billions"] * coverage,
-            start_year=APP_DEFAULT_START_YEAR,
-        )
+        # The site's page for a 10% tariff, at the student's rate and import base:
+        # every good from every country, measured from the tariffs in place in 2024.
+        policy = create_trump_universal_10()
+        policy.name = str(params.get("name", "Tariff Policy"))
+        policy.description = str(params.get("description", ""))
+        policy.change = replace(policy.change, rate=float(params["tariff_rate"]))
+        base = params.get("import_base_billions")
+        policy.base_share = share_of_imports(None if base is None else float(base))
+        policy.start_year = APP_DEFAULT_START_YEAR
         scorer = FiscalPolicyScorer(
             start_year=APP_DEFAULT_START_YEAR, use_real_data=True
         )

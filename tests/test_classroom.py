@@ -40,6 +40,7 @@ from classroom.engine import (
 )
 from classroom.feedback import FeedbackEngine
 from classroom.pdf_export import generate_submission_html
+from fiscal_model.trade import create_trump_universal_10
 
 # =============================================================================
 # FIXTURES
@@ -205,6 +206,35 @@ class TestAssignmentLoader:
     def test_load_deficit_financing(self, loader):
         a = loader.load("deficit_financing")
         assert a.id == "deficit_financing"
+
+    def test_the_tariff_exercise_quotes_what_the_model_gives(self, loader):
+        """The figures its hints type, worked out again."""
+        from fiscal_model.tariff_model import load_flows, yearly
+        from fiscal_model.trade import create_tariff_on_imports, share_of_imports
+
+        params = {"tariff_rate": 0.10, "import_base_billions": 3200.0}
+        exercise = loader.load("trade_tariff").exercises[0]
+        said = " ".join(" ".join(hint.text.split()) for hint in exercise.hints)
+        said += " " + " ".join(exercise.expected_insight.split())
+
+        score = RelativeValidator()._run_trade(params, "total_10_year_cost")
+        assert round(score, -1) == -2430
+        assert "about −$2,430B over 10 years" in said
+
+        change = create_trump_universal_10().change
+        share = share_of_imports(3200.0)
+        assert round(share * yearly(change, 2027).net / 5) * 5 == 235
+        assert round(share * yearly(change, 2035).net / 5) * 5 == 265
+        assert "about $235B in its second year and $265B in its tenth" in said
+
+        today = create_tariff_on_imports(0.10, import_base_billions=3200.0)
+        today.start_year = 2026
+        assert round(today.trade_summary()["net_revenue"], -1) == 2020
+        assert "another 10% would raise about $2,020B" in said
+
+        flows = load_flows()
+        assert round(float((flows.imports * flows.old).sum())) == 76
+        assert "brought in about $76B" in said
 
     def test_load_trade_tariff(self, loader):
         a = loader.load("trade_tariff")
