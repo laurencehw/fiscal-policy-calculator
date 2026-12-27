@@ -458,24 +458,28 @@ class BonusDepreciationPolicy(TaxPolicy):
     policy_type: PolicyType = PolicyType.CORPORATE_TAX
     #: The share written off for purchases from each year on. ``{2027: 0.0}`` ends the write-off.
     shares_from: dict[int, float] = field(default_factory=lambda: {2027: 0.0})
+    #: The shares the change is measured from, where that is not today's law.
+    measured_from: dict[int, float] = field(default_factory=dict)
+    #: The CBO projection that purchases grow with, where it is not the one the site runs on.
+    edition: str | None = None
     #: The individual income tax response does not apply.
     taxable_income_elasticity: float = 0.0
 
     def __post_init__(self) -> None:
-        if any(not 0.0 <= share <= 1.0 for share in self.shares_from.values()):
+        if any(not 0.0 <= share <= 1.0 for share in (*self.shares_from.values(), *self.measured_from.values())):
             raise ValueError("a share written off lies between 0 and 1")
         super().__post_init__()
 
     def fiscal_year_effect(self, year: int) -> float:
         """Revenue in one fiscal year, $ billions."""
-        return revenue(self.shares_from, year)
+        return revenue(self.shares_from, year, self.edition) - revenue(self.measured_from, year, self.edition)
 
     def scores_by_year(self) -> bool:
         return True
 
     def estimate_static_revenue_effect(self, baseline_revenue: float, use_real_data: bool = True) -> float:
         """The first full year. The engine asks for each year separately."""
-        return self.fiscal_year_effect(min(self.shares_from) + 1)
+        return self.fiscal_year_effect(self.start_year + 1)
 
     def estimate_static_revenue_effect_for_year(
         self,
@@ -489,15 +493,28 @@ class BonusDepreciationPolicy(TaxPolicy):
             return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
         return self.fiscal_year_effect(int(year))
 
-    def share_in(self, year: int) -> float:
-        """The share written off for purchases of ``year``."""
-        return next((self.shares_from[start] for start in sorted(self.shares_from, reverse=True) if start <= year), 1.0)
+    def lost_in(self, year: int) -> tuple[float, float]:
+        """The share that purchases of ``year`` can no longer write off, before and with the change."""
+
+        def lost(shares: dict[int, float]) -> float:
+            return next((1.0 - shares[start] for start in sorted(shares, reverse=True) if start <= year), 0.0)
+
+        return lost(self.measured_from), lost(self.shares_from)
 
     def capital_it_changes(self, years: Sequence[int]) -> list[OwnCapital]:
         """The property that qualifies, for the view with economic feedback."""
-        lost = [1.0 - self.share_in(year) for year in years]
+        lost = [self.lost_in(year) for year in years]
         return [
-            OwnCapital(stock, wear, np.array([rise_in_cost(owner, life, balance, part) for part in lost]))
+            OwnCapital(
+                stock,
+                wear,
+                np.array(
+                    [
+                        rise_in_cost(owner, life, balance, after) - rise_in_cost(owner, life, balance, before)
+                        for before, after in lost
+                    ]
+                ),
+            )
             for owner in OWNERS
             for life, balance, stock, wear in stock_by_rule(owner)
         ]
@@ -505,3 +522,32 @@ class BonusDepreciationPolicy(TaxPolicy):
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         """None. Total investment stays as CBO projects it, which is the Joint Committee's rule."""
         return 0.0
+
+
+def create_end_of_full_write_off() -> BonusDepreciationPolicy:
+    """No write-off for equipment put into use after December 31, 2026.
+
+    That is the date in the 2017 law's own schedule. I found no bill with these terms.
+    """
+    return BonusDepreciationPolicy(
+        name="End 100% Bonus Depreciation",
+        description="No write-off in the first year for equipment put into use after December 31, 2026",
+        start_year=2027,
+        shares_from={2027: 0.0},
+    )
+
+
+def create_enacted_full_write_off(edition: str | None = None) -> BonusDepreciationPolicy:
+    """What the July 2025 law did: all of the price from January 20, 2025, for good.
+
+    It is measured from the law before it, under which the share fell from 40% to nothing in 2027.
+    It scores the ``pl119_21_full_expensing`` comparison and is not a page.
+    """
+    return BonusDepreciationPolicy(
+        name="The 2025 law's full write-off of equipment",
+        description="The full write-off that P.L. 119-21 made permanent, against the 2017 law's schedule",
+        start_year=2025,
+        shares_from={},
+        measured_from=dict(LAW_BEFORE_2025),
+        edition=edition,
+    )

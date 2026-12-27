@@ -260,6 +260,9 @@ def test_the_no_row_set_is_the_ten_the_lanes_enumerated():
         # prints a ten-year dollar figure for either.
         "ss-payroll-rate-13-4",
         "ss-retirement-age-68",
+        # An end to the write-off of new equipment. Two organizations scored the 2025
+        # law that brought it back, and that is the check on its method.
+        "bonus-depreciation-repeal",
     }
 
 

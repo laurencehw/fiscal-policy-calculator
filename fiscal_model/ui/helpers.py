@@ -182,6 +182,7 @@ PUBLIC_APP_URL = os.getenv(
 PRESET_CATEGORY_BY_FLAG: tuple[tuple[str, str], ...] = (
     ("is_tcja", "TCJA"),
     ("is_corporate", "Corporate"),
+    ("is_bonus_depreciation", "Corporate"),
     ("is_international", "International Tax"),
     ("is_credit", "Tax Credits"),
     ("is_estate", "Estate Tax"),

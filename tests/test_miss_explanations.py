@@ -91,6 +91,7 @@ STILL_DRAFT: frozenset[str] = frozenset(
     {
         "cbo_opt46_agi_surtax_2pp_100k",
         "jct2021_bbba_high_income_surcharge",
+        "pl119_21_full_expensing",
         "reciprocal_tariffs",
         "steel_tariff_25",
         "tariffs_metals_in_force",

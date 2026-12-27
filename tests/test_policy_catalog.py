@@ -41,6 +41,7 @@ EXPECTED_PRESET_IDS = (
     "tcja-rates-only",
     "corporate-28pct",
     "corporate-15pct",
+    "bonus-depreciation-repeal",
     "ctc-expansion-2021",
     "american-family-act-child-credit",
     "ctc-extension",

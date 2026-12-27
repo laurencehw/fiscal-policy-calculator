@@ -422,6 +422,24 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "15% rate, which would take back part of the cut.",
         _CORPORATE,
     ),
+    "bonus-depreciation-repeal": (
+        "The same calculation puts the 2025 law's own write-off at $487B over "
+        "2025 to 2034. That is 34% above the Joint Committee on Taxation's $363B "
+        "and 7% above the $456B of the Budget Lab at Yale. If this page is too high "
+        "by as much as the first of those gaps, the change would raise about $401B.",
+        "What a dollar of deductions saves in tax is worked out from the Joint "
+        "Committee's yearly lists of tax breaks. Those lists rise by more after the "
+        "2025 law than its own estimate of the law does, and I found no document "
+        "that says why.",
+        "The score leaves out several things: improvements inside commercial "
+        "buildings, which have the same write-off; purchases that businesses would "
+        "move into 2026 to come before the end; and state income taxes that follow "
+        "the federal rule. The first would raise the figure and the second would "
+        "lower it.",
+        "The score keeps total investment as CBO projects it, as the Joint "
+        "Committee's estimates do. The view with economic feedback counts that "
+        "businesses would buy less equipment.",
+    ),
     "gilti-reform": (
         "The score starts from what the Joint Committee on Taxation (JCT) says "
         "today's deduction costs each year, and takes off the extra foreign tax "

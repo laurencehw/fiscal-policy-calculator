@@ -79,6 +79,9 @@
 # yale2025_agi_surtax_10pp.
 # 2026-12-27, lane REVIEW-congress-exemption: the surtax of S. 4083 joins the comparisons
 # with a gap above 15 percent, so tf2026_agi_surtax_5_10_12 arrives as a draft.
+# 2026-12-27, lane REVIEW-congress-bonus-depreciation: the 2025 law's write-off of
+# equipment joins the comparisons with a gap above 15 percent, so
+# pl119_21_full_expensing arrives as a draft.
 
 schema_version: 1
 entries:
@@ -687,6 +690,18 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  pl119_21_full_expensing:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the law is $187.8 billion. I found no document that says why."
         share_note: null
         drawn_from:
           - known_limitations
