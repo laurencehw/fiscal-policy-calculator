@@ -229,3 +229,55 @@ committed. A published figure becomes the page's comparison only if a document p
 for this proposal or for one with the same terms. The comparison would be a real-policy
 check: the amount is worked out from investment, tax lives, tax data and JCT's estimate
 of what today's rule saves.
+
+## 9. Details fixed before the first score (December 27, 2026)
+
+I read CBO's files cell by cell before writing the script that builds the data. The
+points below make section 4 more exact. Still no score has been computed and no
+outside estimate opened.
+
+**The longer lives follow the industry too.** Section 4 took one life under the
+alternative system for each type of asset. CBO's table of the shorter lives is built on
+the IRS's classes of business property instead, and I now take the longer life from the
+same class ([Revenue Procedure
+87-56](https://bradfordtaxinstitute.com/Endnotes/Rev_Proc_87-56.pdf), printed as Table B-2
+of Publication 946):
+
+- Computers, copiers, cars, trucks, aircraft, ships, railroad cars, furniture,
+  communication equipment, power lines and a few others have a class of their own. In
+  CBO's table they keep their life in every industry, with one or two exceptions such as
+  the airlines' aircraft.
+- All other equipment has the life of the industry that uses it: 5 years and 9 in trade
+  and services, 7 and 10 in the making of machinery, 10 and 16 in refining, 20 and 30 in
+  the transmission of power.
+- Property without a class has 7 years and 12, as section 168 says.
+
+The script names the class for each of CBO's 95 industries. A test checks that the
+class's shorter life is the one in CBO's table, wherever there is a stock.
+
+**Regulated utilities** could use the write-off until the 2017 law shut them out, for
+property acquired after September 27, 2017. What they bought before counts as qualifying,
+because it has fewer deductions left today.
+
+**Films and television programs** came in with the same law on the same date. Before it
+they do not count as qualifying.
+
+**Software, films and television** have the same schedule under both systems. For them
+the write-off is the whole difference.
+
+**Section 179** is a line of its own in JCT's list. That part of the investment is in
+neither system.
+
+**Losses are not counted twice.** JCT says on page 15 of its report that a tax expenditure
+is booked in the year of the purchase even when the buyer has a loss and carries the
+deduction to another year, and that a revenue estimate is not. So the tax on a dollar of
+deductions in section 4 takes in what companies in a loss buy, at the full rate. The rule
+for losses then has to be added, once, for the revenue estimate.
+
+**The tax on a dollar of deductions is worked out once,** on CBO's projection of February
+2026, because JCT's amounts are built on it. The page uses that rate on whatever projection
+the site runs on.
+
+**Years.** The Bureau's amounts are for calendar years, which I take as tax years. After
+2025 a year grows as fast as CBO's figure for the fiscal year of the same number. The
+calculation starts with what was bought in 1990. What is left of older property is small.
