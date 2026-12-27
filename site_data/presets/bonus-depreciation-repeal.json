@@ -1,0 +1,463 @@
+{
+  "id": "bonus-depreciation-repeal",
+  "conventional": {
+    "policy_name": "End 100% Bonus Depreciation",
+    "policy_description": "Businesses could no longer deduct the full price of new equipment and software in the year they buy it. A business would deduct the price of new equipment over the years that the tax law sets: three for software, five for a computer or a truck and seven for office furniture. The full deduction in the first year is called bonus depreciation, and the July 2025 law made it permanent. It would end for what is put into use after December 31, 2026. What a business already uses would keep it. Most of the money comes in the first years, because the deductions only move to later ones. The separate write-offs for small businesses, research and new factories would stay.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -538.4327391,
+    "static_revenue_effect": 538.4327391,
+    "behavioral_offset": 0.0,
+    "final_static_effect": 538.4327391,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 113.739017,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -113.739017,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 119.1302818,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -119.1302818,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 82.1390133,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -82.1390133,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 57.30645228,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -57.30645228,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 43.21461695,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -43.21461695,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 34.88435289,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -34.88435289,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 30.98886741,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -30.98886741,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 28.95546423,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -28.95546423,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 28.07467327,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -28.07467327,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Corporate",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on the depreciation of equipment",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
+      "own_row_scope_differs": null,
+      "holdout_status": "calibration_reference_only",
+      "limitations": [
+        "The same calculation puts the 2025 law's own write-off at $487B over 2025 to 2034. That is 34% above the Joint Committee on Taxation's $363B and 7% above the $456B of the Budget Lab at Yale. If this page is too high by as much as the first of those gaps, the change would raise about $401B.",
+        "What a dollar of deductions saves in tax is worked out from the Joint Committee's yearly lists of tax breaks. After the 2025 law those lists rise by more than the committee's own estimate of the write-off, and I found no document that says why.",
+        "The score leaves out several things: improvements inside commercial buildings, which have the same write-off; purchases that businesses would move into 2026 to come before the end; and state income taxes that follow the federal rule. The first would raise the figure and the second would lower it.",
+        "The score keeps total investment as CBO projects it, as the Joint Committee's estimates do. The view with economic feedback counts that businesses would buy less equipment."
+      ],
+      "caption": "No error range: none of the option checks is on the depreciation of equipment. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of ending the write-off.",
+      "closest_published": [
+        {
+          "source": "Joint Committee on Taxation, July 2025",
+          "url": "https://www.jct.gov/publications/2025/jcx-35-25/",
+          "text": "The 2025 law made the full write-off permanent for property bought after January 19, 2025, at a cost of $362.7B over FY2025-2034."
+        },
+        {
+          "source": "Budget Lab at Yale, January 2025",
+          "url": "https://budgetlab.yale.edu/sites/default/files/page_to_pdf/337/publication_337.pdf",
+          "text": "Before the law passed, the Budget Lab put a permanent full write-off from 2025 at $456B over FY2025-2034."
+        }
+      ],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "End 100% Bonus Depreciation",
+    "policy_description": "Businesses could no longer deduct the full price of new equipment and software in the year they buy it. A business would deduct the price of new equipment over the years that the tax law sets: three for software, five for a computer or a truck and seven for office furniture. The full deduction in the first year is called bonus depreciation, and the July 2025 law made it permanent. It would end for what is put into use after December 31, 2026. What a business already uses would keep it. Most of the money comes in the first years, because the deductions only move to later ones. The separate write-offs for small businesses, research and new factories would stay.",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -538.4327391,
+    "static_revenue_effect": 538.4327391,
+    "behavioral_offset": 0.0,
+    "final_static_effect": 538.4327391,
+    "gdp_effect": -1.564641138,
+    "employment_effect": -49.71631157,
+    "revenue_feedback": -133.7682989,
+    "debt_service": -137.2027166,
+    "dynamic_adjusted_impact": -541.8671568,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 113.739017,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -15.11405597,
+        "final_effect": -113.739017,
+        "debt_service": -4.549560681,
+        "dynamic_effect": -103.1745217
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 119.1302818,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -18.9248226,
+        "final_effect": -119.1302818,
+        "debt_service": -9.314771952,
+        "dynamic_effect": -109.5202311
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 82.1390133,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -16.80491196,
+        "final_effect": -82.1390133,
+        "debt_service": -12.60033248,
+        "dynamic_effect": -77.93443382
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 57.30645228,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -14.46603572,
+        "final_effect": -57.30645228,
+        "debt_service": -14.89259058,
+        "dynamic_effect": -57.73300713
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 43.21461695,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -13.19152723,
+        "final_effect": -43.21461695,
+        "debt_service": -16.62117525,
+        "dynamic_effect": -46.64426497
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 34.88435289,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -12.8878844,
+        "final_effect": -34.88435289,
+        "debt_service": -18.01654937,
+        "dynamic_effect": -40.01301785
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 30.98886741,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -13.25997919,
+        "final_effect": -30.98886741,
+        "debt_service": -19.25610407,
+        "dynamic_effect": -36.98499229
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 28.95546423,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -14.04444444,
+        "final_effect": -28.95546423,
+        "debt_service": -20.41432263,
+        "dynamic_effect": -35.32534242
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 28.07467327,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -15.07463741,
+        "final_effect": -28.07467327,
+        "debt_service": -21.53730956,
+        "dynamic_effect": -34.53734542
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Corporate",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "none of the option checks is on the depreciation of equipment",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
+      "own_row_scored_baseline": null,
+      "own_row_scope_differs": null,
+      "holdout_status": "calibration_reference_only",
+      "limitations": [
+        "The same calculation puts the 2025 law's own write-off at $487B over 2025 to 2034. That is 34% above the Joint Committee on Taxation's $363B and 7% above the $456B of the Budget Lab at Yale. If this page is too high by as much as the first of those gaps, the change would raise about $401B.",
+        "What a dollar of deductions saves in tax is worked out from the Joint Committee's yearly lists of tax breaks. After the 2025 law those lists rise by more than the committee's own estimate of the write-off, and I found no document that says why.",
+        "The score leaves out several things: improvements inside commercial buildings, which have the same write-off; purchases that businesses would move into 2026 to come before the end; and state income taxes that follow the federal rule. The first would raise the figure and the second would lower it.",
+        "The score keeps total investment as CBO projects it, as the Joint Committee's estimates do. The view with economic feedback counts that businesses would buy less equipment."
+      ],
+      "caption": "No error range: none of the option checks is on the depreciation of equipment. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of ending the write-off.",
+      "closest_published": [
+        {
+          "source": "Joint Committee on Taxation, July 2025",
+          "url": "https://www.jct.gov/publications/2025/jcx-35-25/",
+          "text": "The 2025 law made the full write-off permanent for property bought after January 19, 2025, at a cost of $362.7B over FY2025-2034."
+        },
+        {
+          "source": "Budget Lab at Yale, January 2025",
+          "url": "https://budgetlab.yale.edu/sites/default/files/page_to_pdf/337/publication_337.pdf",
+          "text": "Before the law passed, the Budget Lab put a permanent full write-off from 2025 at $456B over FY2025-2034."
+        }
+      ],
+      "own_row_range_billions": null
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2027,
+        "static_revenue": 113.739017,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -113.739017,
+        "revenue_feedback": -15.11405597,
+        "debt_service": -4.549560681,
+        "dynamic_deficit": -103.1745217
+      },
+      {
+        "year": 2028,
+        "static_revenue": 119.1302818,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -119.1302818,
+        "revenue_feedback": -18.9248226,
+        "debt_service": -9.314771952,
+        "dynamic_deficit": -109.5202311
+      },
+      {
+        "year": 2029,
+        "static_revenue": 82.1390133,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -82.1390133,
+        "revenue_feedback": -16.80491196,
+        "debt_service": -12.60033248,
+        "dynamic_deficit": -77.93443382
+      },
+      {
+        "year": 2030,
+        "static_revenue": 57.30645228,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -57.30645228,
+        "revenue_feedback": -14.46603572,
+        "debt_service": -14.89259058,
+        "dynamic_deficit": -57.73300713
+      },
+      {
+        "year": 2031,
+        "static_revenue": 43.21461695,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -43.21461695,
+        "revenue_feedback": -13.19152723,
+        "debt_service": -16.62117525,
+        "dynamic_deficit": -46.64426497
+      },
+      {
+        "year": 2032,
+        "static_revenue": 34.88435289,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -34.88435289,
+        "revenue_feedback": -12.8878844,
+        "debt_service": -18.01654937,
+        "dynamic_deficit": -40.01301785
+      },
+      {
+        "year": 2033,
+        "static_revenue": 30.98886741,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -30.98886741,
+        "revenue_feedback": -13.25997919,
+        "debt_service": -19.25610407,
+        "dynamic_deficit": -36.98499229
+      },
+      {
+        "year": 2034,
+        "static_revenue": 28.95546423,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -28.95546423,
+        "revenue_feedback": -14.04444444,
+        "debt_service": -20.41432263,
+        "dynamic_deficit": -35.32534242
+      },
+      {
+        "year": 2035,
+        "static_revenue": 28.07467327,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -28.07467327,
+        "revenue_feedback": -15.07463741,
+        "debt_service": -21.53730956,
+        "dynamic_deficit": -34.53734542
+      }
+    ],
+    "totals": {
+      "static_revenue": 538.4327391,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": -538.4327391,
+      "revenue_feedback": -133.7682989,
+      "debt_service": -137.2027166,
+      "dynamic_deficit": -541.8671568
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output",
+      "capital_share",
+      "corp_depreciation",
+      "corp_capital_output_ratio"
+    ]
+  }
+}
