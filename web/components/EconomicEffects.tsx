@@ -25,12 +25,12 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
           <span className="v">{signed(peakJobs * 1000, 0)}K</span>
         </div>
         <div className="stage">
-          <span className="q">Deficit effect of the GDP change</span>
+          <span className="q">Revenue feedback (deficit effect)</span>
           <span className="v">{money(-econ.revenue_feedback_billions)}</span>
           <span className="q">{econ.revenue_feedback_billions < 0 ? "less tax collected" : "more tax collected"}</span>
         </div>
         <div className="stage">
-          <span className="q">Deficit effect of interest on the debt</span>
+          <span className="q">Debt service (deficit effect)</span>
           <span className="v">{money(econ.debt_service_billions)}</span>
           <span className="q">{econ.debt_service_billions < 0 ? "less debt, less interest" : "more debt, more interest"}</span>
         </div>
@@ -64,8 +64,8 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
               <th>Jobs</th>
               <th>Unemployment</th>
               <th>10-year rate</th>
-              <th>GDP change, deficit</th>
-              <th>Interest, deficit</th>
+              <th>Revenue feedback, deficit</th>
+              <th>Debt service, deficit</th>
             </tr>
           </thead>
           <tbody>
@@ -85,7 +85,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
       </div>
       <p className="note">
         {econ.model}. Demand effects fade over five to seven years as monetary policy responds. Added borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The one supply-side channel is the stock of capital, for a change in the corporate rate or in the write-off of equipment only. The
-        dynamic score is the conventional score, plus the deficit effects of the GDP change and of interest on the debt:{" "}
+        dynamic score is the conventional score, plus the deficit effects of revenue feedback and debt service:{" "}
         {money(econ.conventional_billions)} {formatSignedTerm(-econ.revenue_feedback_billions)}{" "}
         {formatSignedTerm(econ.debt_service_billions)} = {money(econ.dynamic_total_billions)}.
       </p>
@@ -94,12 +94,12 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
           <summary>Show the feedback and interest arithmetic</summary>
           <div className="arithmeticbody">
             <p className="note">
-              Revenue feedback applies the federal revenue-to-GDP feedback ratio to the change in economic output, so
-              extra revenue shrinks the deficit and lost revenue adds to it.
+              Revenue feedback is the change in output times the share of each added dollar that is collected in federal
+              taxes, so extra revenue shrinks the deficit and lost revenue adds to it.
             </p>
             <p className="note">
-              Debt service adds interest on the cumulative deficit change from higher borrowing, or subtracts interest
-              saved from lower borrowing.
+              Debt service is the interest on the change in borrowing so far. More borrowing adds interest, and less
+              borrowing saves it.
             </p>
             {steps.capitalNote ? <p className="note">{steps.capitalNote}</p> : null}
             <div className="tablescroll">

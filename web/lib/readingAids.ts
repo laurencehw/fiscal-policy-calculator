@@ -1,5 +1,4 @@
 // Pure reading-aid definitions and helpers (no React, no fs, so node:test can import directly).
-import { SUPPLY_SIDE_FOR } from "./identity";
 import { FIGURE_TIERS, RETIRED_TIER, isFigureTierKey, type FigureTierKey } from "./tiers";
 import type { GlossaryFile } from "./types";
 
@@ -69,7 +68,7 @@ export const READING_AIDS: ReadingAidsMap = {
         { term: "conventional-score", text: "conventional score" },
         "; the optional ",
         { term: "dynamic-score", text: "dynamic score" },
-        ` below adds demand feedback and debt service, with a supply side for ${SUPPLY_SIDE_FOR}.`,
+        " below adds economic feedback and debt service.",
       ],
       [
         "The badge says how I checked this figure: ",
@@ -81,41 +80,43 @@ export const READING_AIDS: ReadingAidsMap = {
 
   build: [
     [
-      "Positive figures add to the deficit, negative ones reduce it (",
+      "Positive figures add to the deficit, and negative ones reduce it (",
       { term: "deficit-sign-convention", text: "deficit sign convention" },
-      "); a conflicting policy replaces the earlier one.",
+      "). A policy that conflicts with one already ticked replaces it.",
     ],
     [
-      "Each row shows a list price, ",
-      { term: "published-score", text: "published" },
-      " unless tagged otherwise; when I score a ticked policy, my ",
-      { term: "conventional-score", text: "conventional" },
-      " total leads and you can switch.",
+      "A row's list price is a ",
+      { term: "published-score", text: "published score" },
+      " unless its tag says otherwise. The calculator's own figures are ",
+      { term: "conventional-score", text: "conventional scores" },
+      ".",
     ],
     [
-      "My total applies a measured ",
+      "The calculator's total counts a ",
       { term: "package-interaction", text: "package interaction" },
-      " where one exists; the list-price sum does not adjust for interactions.",
+      " where I have measured one. The sum of the list prices does not adjust for interactions.",
     ],
   ],
 
   tailor: [
     [
-      "This page scores income, capital gains and dividends, or corporate rate changes; spending changes are not on this page.",
+      "Positive figures add to the deficit, and negative ones reduce it (",
+      { term: "deficit-sign-convention", text: "deficit sign convention" },
+      ").",
     ],
     [
       "Each run shows a ",
       { term: "conventional-score", text: "conventional score" },
       " beside a ",
       { term: "dynamic-score", text: "dynamic score" },
-      " with demand feedback and debt service (supply side for corporate rates only).",
+      ", which adds economic feedback and debt service.",
     ],
     [
-      "Income runs let you vary ",
-      { term: "elasticity-of-taxable-income", text: "behavioral ETI" },
-      "; capital gains runs let you vary the ",
+      "For an income tax you can change the ",
+      { term: "elasticity-of-taxable-income", text: "elasticity of taxable income" },
+      ", and for capital gains the ",
       { term: "capital-gains-realization-response", text: "realization elasticity" },
-      ".",
+      ". Both measure how strongly people respond to the tax rate.",
     ],
   ],
 

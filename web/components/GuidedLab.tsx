@@ -379,7 +379,7 @@ export function GuidedLab({
                 <span className="v">{money(active.dynamic.conventional)}</span>
               </div>
               <div className="stage">
-                <span className="q">Economic feedback, deficit</span>
+                <span className="q">Revenue feedback, deficit</span>
                 <span className="v">{money(active.dynamic.revenueFeedbackDeficit)}</span>
               </div>
               <div className="stage">
@@ -506,7 +506,7 @@ export function GuidedLab({
               ? `${active.whoPays.groupName} (FY${active.whoPays.year}): ${pct(active.whoPays.topSharePct)} of that year's tax change`
               : whoPaysMissing}
             {active.dynamic
-              ? ` · Dynamic score: ${money(active.dynamic.total)} (conventional ${money(active.dynamic.conventional)}, economic feedback ${money(active.dynamic.revenueFeedbackDeficit)}, debt service ${money(active.dynamic.debtService)})`
+              ? ` · Dynamic score: ${money(active.dynamic.total)} (conventional ${money(active.dynamic.conventional)}, revenue feedback ${money(active.dynamic.revenueFeedbackDeficit)}, debt service ${money(active.dynamic.debtService)})`
               : ""}
           </p>
           {progress.takeaway.trim() ? <p className="writeup">{progress.takeaway.trim()}</p> : null}

@@ -15,7 +15,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "Tailor",
-  description: "Score your own income, capital gains or corporate tax rate change over ten years.",
+  description: "Score your own change in the income, capital gains or corporate tax rate over ten years.",
   path: "/tailor",
 });
 
@@ -45,12 +45,12 @@ export default function TailorPage() {
         <span className="eyebrow">Tailor</span>
         <h1>Score your own rate change</h1>
         <p className="sentence">
-          Raise or cut an income tax rate, the top rate on capital gains and dividends, or the corporate rate, and the
-          engine scores the ten-year deficit effect.
+          Raise or cut the tax rate on income, on capital gains and dividends, or on corporate profits, and the
+          calculator scores what that does to the deficit over ten years.
         </p>
         <p className="note">
-          Spending changes are not on this page; <a href="/build">Build</a> lists the spending options with their
-          published scores.
+          For spending changes, see <a href="/build">Build</a>, which lists the spending options with their published
+          scores.
         </p>
         <StaleLink scoresDate={scoresDate} />
       </header>

@@ -330,7 +330,7 @@ export function statusNote(records: readonly Pick<PublishedEstimate, "provenance
   const carried = records.filter((rec) => rec.provenance.verification_status === "carried_over").length;
   if (carried === 0) return "";
   if (carried === total) {
-    return "These figures were already in this site's records, and each still matches that record. I have not yet re-read them against the source tables.";
+    return "These figures come from this site's earlier records, which they still match. I have not yet re-read them against the source tables.";
   }
   return `I have not yet re-read ${carried} of these ${total} figures from earlier site records against the source tables. The rest carry the date I read them.`;
 }

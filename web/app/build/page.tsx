@@ -63,17 +63,16 @@ export default function Build() {
         <span className="eyebrow">Tools</span>
         <h1>Build a package</h1>
         <p className="sentence">
-          Each row shows a ten-year list price: a published estimate, or my own score where I found no published
-          one. Where I score a policy that also has a published estimate, I show my figure under its name. Your
-          package leads with the calculator&apos;s own total whenever it scores a policy you tick, and says how many
-          it scored. A starting philosophy&apos;s package leads with the list prices, because it was chosen on them.
-          The other total sits beside it, and you can lead with that instead. Every download, link and citation
-          carries the total you lead with.
+          Tick policies and see what the package does to the deficit over ten years. Each row shows a list price: a
+          published estimate, or the calculator&apos;s own score where I found none. Where both exist, the
+          calculator&apos;s score is under the policy&apos;s name.
         </p>
         <p className="note">
-          If you tick a policy that conflicts with one already chosen, the new one replaces it. A positive figure adds
-          to the deficit and a negative one reduces it. Most published estimates cover other years than my scores do. I
-          show how far apart the two are only when the years match. Each proposal&apos;s page compares them in full.
+          Your package leads with the calculator&apos;s own total whenever it scores a policy you tick, and says how
+          many it covers. The sum of the list prices sits beside it, and you can lead with that instead. A package
+          chosen from your values opens on the list prices, because it was chosen on them. Positive figures add to the
+          deficit, and negative ones reduce it. Most published estimates cover other years than my scores, so I show
+          how far apart the two are only when the years match. Each proposal&apos;s page compares them in full.
         </p>
         <StaleLink scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)} />
       </header>

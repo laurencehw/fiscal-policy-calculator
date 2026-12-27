@@ -3,7 +3,6 @@ import { EstimateTag } from "@/components/EstimateTag";
 import { YearRowsTable } from "@/components/ScoreParts";
 import { direction, money } from "@/lib/format";
 import { frozenBanner, type FrozenView } from "@/lib/frozenPreset";
-import { SUPPLY_SIDE_FOR } from "@/lib/identity";
 import { longDate } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { FIGURE_TIERS } from "@/lib/tiers";
@@ -72,7 +71,7 @@ export function FrozenPreset({
           {view.conventional === null ? null : <span className="q">{direction(view.conventional)}</span>}
           <div className="stagedyn">
             <span className="q">
-              With demand feedback and debt service (supply side for {SUPPLY_SIDE_FOR}):{" "}
+              With economic feedback and debt service:{" "}
               <strong className="dynv">{view.dynamic === null ? "Not available" : money(view.dynamic)}</strong>
               {view.dynamicModel ? ` · ${view.dynamicModel}` : ""}
             </span>

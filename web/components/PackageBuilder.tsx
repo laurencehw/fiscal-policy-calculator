@@ -89,7 +89,7 @@ export function PackageBuilder({
     if (row && r.dropped.every((id) => row.subsumes.includes(id))) {
       return `${nameOf(r.added)} includes ${names}, so ${r.dropped.length === 1 ? "it was" : "they were"} taken out.`;
     }
-    return `Replaced ${names} with ${nameOf(r.added)}; these are alternatives.`;
+    return `Replaced ${names} with ${nameOf(r.added)}, because they are alternatives.`;
   }
 
   function announce(r: Replacement | null) {
@@ -225,10 +225,9 @@ export function PackageBuilder({
       <section className="values">
         <h2>Start from your values</h2>
         <p className="note">
-          Pick a starting philosophy and the calculator chooses a package to match. The choice is mechanical. Each
-          policy carries tags for who pays, the size of government, the growth cost and the generations it falls on.
-          The same values always give the same package. Treat the result as a place to start. You can edit any policy
-          in the list below.
+          Pick a starting philosophy and the calculator chooses a package to match. The choice is mechanical: each
+          policy carries tags for who pays, the size of government, the cost to growth and the generations it falls on,
+          so the same values always give the same package. Treat it as a place to start, and edit it in the list below.
         </p>
         <div className="cards">
           {archetypes.map((a) => (
@@ -460,14 +459,14 @@ function PackageExports({
   }
 
   return (
-    <section className="packageexports" id="exports" aria-labeledby="exports-head">
+    <section className="packageexports" id="exports" aria-labelledby="exports-head">
       <h2 id="exports-head">Take the package with you</h2>
       <p className="note">
-        The CSV, the picture, the link and the citation all carry the total this page leads with ({basisName(estimate).charAt(0).toLowerCase() + basisName(estimate).slice(1)}),
-        under that name, with the same notes.
-        {estimate.other ? " The CSV also lists the other total, labeled as not the selected one." : null}{" "}
-        &ldquo;Copy brief&rdquo; gives a paragraph to paste: the signed total, what it does to the deficit, its years and
-        baseline, who produced it, the key caveat and a link that reopens these exact figures.
+        The CSV, the picture, the link and the citation all carry the total this page leads with, under the name
+        &ldquo;{basisName(estimate)}&rdquo; and with the same notes.
+        {estimate.other ? " The CSV also lists the other total, marked as not the selected one." : null}{" "}
+        &ldquo;Copy brief&rdquo; gives you a paragraph to paste: the total and what it does to the deficit, its years and
+        baseline, who produced it, the main caveat and a link that reopens these exact figures.
       </p>
       <p className="foot">
         <button type="button" onClick={downloadCsv}>

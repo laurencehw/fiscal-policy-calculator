@@ -75,8 +75,6 @@ _STOPWORDS = frozenset(
 )
 
 
-#: The presets that change the corporate statutory rate, the only change
-#: ``fiscal_model.supply_channel`` prices.
 #: The proposals whose view with economic feedback has a supply side (``supply_channel.py``).
 _WITH_A_SUPPLY_SIDE = frozenset({*EXCLUSIVE_GROUPS["corporate-rate"], "bonus-depreciation-repeal"})
 

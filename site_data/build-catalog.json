@@ -198,6 +198,39 @@
     }
   },
   {
+    "build_id": "american-family-act-child-credit",
+    "label": "American Family Act (Monthly Child Credit)",
+    "score": 1353.5,
+    "area": "Tax credits",
+    "source": "Tax Policy Center",
+    "source_date": "2026-12",
+    "source_url": "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf",
+    "exclusive_groups": [
+      "child-tax-credit"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "add_spending",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), H.R. 2763 and S. 1393. Representative Rosa DeLauro and Senator Michael Bennet introduced it on April 9, 2025. It was sent to the tax committees and has had no vote. It would end today's child credit, which the July 2025 law (P.L. 119-21) raised to $2,200 a child, and the score is measured against that.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
     "build_id": "ctc-expansion-2021",
     "label": "👶 Restore the 2021 Child Tax Credit ($553B)",
     "score": 553.2,
@@ -222,11 +255,11 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the American Family Act (H.R. 2763), would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
+      "note": "The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill of the 119th Congress (2025–2026), the American Family Act (H.R. 2763), has a page of its own. It would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
       "pre_2025_law": false,
       "scored_against": null,
       "starts_from": null,
-      "as_of": "2026-12-23",
+      "as_of": "2026-12-27",
       "current_law": null
     }
   },
@@ -1324,6 +1357,142 @@
       "scored_against": null,
       "starts_from": null,
       "as_of": "2026-12-24",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "millionaires-surtax-act",
+    "label": "Millionaires Surtax Act (10 Points)",
+    "score": -1500.0,
+    "area": "Individual rates",
+    "source": "The Budget Lab at Yale",
+    "source_date": "2025-05",
+    "source_url": "https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf",
+    "exclusive_groups": [
+      "top-marginal-rate"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), S. 4306 and H.R. 8294, introduced on April 15, 2026 by Senator Chris Van Hollen and Representative Don Beyer. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "working-americans-tax-cut",
+    "label": "Working Americans' Tax Cut Act (Tax Cut Only)",
+    "score": 1563.0,
+    "area": "Individual rates",
+    "source": "Tax Foundation",
+    "source_date": "2026-03",
+    "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+    "exclusive_groups": [
+      "untaxed-income"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "shrink",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Section 2 of a bill of the 119th Congress (2025–2026), S. 4083 and H.R. 7937. Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don Beyer on March 16. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "working-americans-surtax",
+    "label": "Working Americans' Tax Cut Act (Surtax Only)",
+    "score": -1476.7,
+    "area": "Individual rates",
+    "source": "Tax Foundation",
+    "source_date": "2026-03",
+    "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+    "exclusive_groups": [
+      "top-marginal-rate"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Section 3 of a bill of the 119th Congress (2025–2026), S. 4083 and H.R. 7937. Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don Beyer on March 16. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "keep-your-pay-act",
+    "label": "Keep Your Pay Act ($75,000 Standard Deduction)",
+    "score": 6712.5,
+    "area": "Individual rates",
+    "source": "Tax Foundation",
+    "source_date": "2026-03",
+    "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+    "exclusive_groups": [
+      "child-tax-credit",
+      "untaxed-income",
+      "top-marginal-rate"
+    ],
+    "subsumes": [
+      "eitc-childless-expansion"
+    ],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), S. 4042. Senator Cory Booker introduced it on March 10, 2026. It was sent to the Senate Finance Committee and has had no vote. When announcing it the senator also spoke of higher taxes on companies. They are not in the bill, and the score leaves them out.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
       "current_law": null
     }
   },

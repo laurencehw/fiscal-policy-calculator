@@ -5,7 +5,7 @@
 // published estimates ledger, and no two groups are ever averaged together.
 import { gapPct, publishedOnlyNote } from "./audit";
 import { sameYears, termsOfRun, yearsText } from "./comparisonYears";
-import { money, possessive, spokenSource } from "./format";
+import { listOf, money, possessive, spokenSource, uncapitalized } from "./format";
 import { plottedRecords } from "./houses";
 import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
@@ -29,9 +29,10 @@ export const GAP_KIND_LABELS: Record<string, string> = {
   withdrawn: "Target withdrawn",
 };
 
-/** "Calculator limit, Different scoring rules" for a row's summary line. */
+/** "Calculator limit and different scoring rules" for a row's summary line. */
 export function gapKindsLabel(kinds: readonly string[] | undefined): string {
-  return (kinds ?? []).map((k) => GAP_KIND_LABELS[k] ?? k).join(", ");
+  const labels = (kinds ?? []).map((k) => GAP_KIND_LABELS[k] ?? k);
+  return listOf(labels.map((label, i) => (i ? uncapitalized(label) : label)));
 }
 
 export type PlainCard = {

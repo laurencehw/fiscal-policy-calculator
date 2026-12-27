@@ -258,6 +258,28 @@ test("web source files use US spelling", () => {
   assert.deepEqual(failures, [], `British spelling(s) found in web source:\n${failures.join("\n")}`);
 });
 
+/** Every aria attribute the pages may use. The standard keeps its own spelling, "labelledby" included. */
+const ARIA_ATTRIBUTES = new Set(
+  ("atomic busy checked colcount colindex colspan controls current describedby description details disabled " +
+    "errormessage expanded haspopup hidden invalid keyshortcuts label labelledby level live modal multiline " +
+    "multiselectable orientation owns placeholder posinset pressed readonly relevant required roledescription " +
+    "rowcount rowindex rowspan selected setsize sort valuemax valuemin valuenow valuetext activedescendant autocomplete")
+    .split(" "),
+);
+
+test("aria attributes are spelled the way the standard spells them", () => {
+  // A misspelled one does nothing and nothing says so. The switch to US spelling had turned one into
+  // "aria-labeledby", so Build's exports lost their name for a screen reader.
+  const failures: string[] = [];
+  for (const file of ["app", "components"].flatMap((sub) => walkSourceFiles(path.join(WEB_DIR, sub)))) {
+    const source = stripComments(fs.readFileSync(file, "utf8"));
+    for (const [attribute, name] of source.matchAll(/\baria-([a-z]+)/g)) {
+      if (!ARIA_ATTRIBUTES.has(name)) failures.push(`${path.relative(WEB_DIR, file)}: ${attribute}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
 test("exported preset display_name fields, when present, have no emoji or bracketed dollar figure", () => {
   const list = presets();
   assert.ok(list.length > 0);

@@ -7,6 +7,7 @@ import {
   expertSpread,
   gapKindCounts,
   gapKindSentence,
+  gapKindsLabel,
   historyItems,
   plainCards,
   spreadSentence,
@@ -18,6 +19,13 @@ import { FIGURE_TIERS } from "./tiers";
 import type { Credibility, MissExplanations, PresetEstimates } from "./types";
 
 const FIRST_LAYER_BANNED = /pre-registered|unfitted|calibrated|leave-one-out|development set|out-of-sample/i;
+
+test("a row's kinds of gap read as one phrase", () => {
+  assert.equal(gapKindsLabel(undefined), "");
+  assert.equal(gapKindsLabel(["data"]), "Different data");
+  assert.equal(gapKindsLabel(["calculator_limit", "scoring_rules"]), "Calculator limit and different scoring rules");
+  assert.equal(gapKindsLabel(["calculator_limit", "scoring_rules", "economics"]), "Calculator limit, different scoring rules and different economics");
+});
 
 test("the first-screen cards read every figure from the export and never pool groups", () => {
   const ev = evidence();

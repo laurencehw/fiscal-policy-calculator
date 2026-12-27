@@ -4,7 +4,7 @@ import { forward, readBody, refuse, refuseCrossSite } from "@/lib/engine";
 import { engineRequest, validate } from "@/lib/tailor";
 
 export const dynamic = "force-dynamic";
-// A cold engine takes about 7 seconds before it scores anything.
+// A cold engine takes a few seconds before it scores anything.
 export const maxDuration = 60;
 
 export async function POST(request: Request) {

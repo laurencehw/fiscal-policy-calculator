@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from fiscal_model.validation import compute_scorecard
+from fiscal_model.validation import cached_default_scorecard, compute_scorecard
 from fiscal_model.validation.core import ValidationResult
 from fiscal_model.validation.scorecard import (
     DEFAULT_RUNNERS,
@@ -177,6 +177,65 @@ def test_cached_default_scorecard_memoizes_compute():
     assert first is second
     assert info_after.misses == info_before.misses + 1
     assert info_after.hits == info_before.hits + 1
+
+
+def test_a_rows_category_is_known_before_it_is_scored():
+    """``row_for`` finds a row through the runners' lists. A specialized row that is
+    missing from them would be looked for among the option checks and not found."""
+    from fiscal_model.validation.scorecard import category_of, row_for
+
+    entries = cached_default_scorecard().entries
+    assert {e.policy_id: category_of(e.policy_id) for e in entries} == {
+        e.policy_id: e.category for e in entries
+    }
+    assert all(row_for(e.policy_id) is e for e in entries)
+    assert row_for("no such row") is None
+
+
+def test_an_answer_works_out_only_the_comparisons_it_needs(monkeypatch):
+    """Working out all of them takes many seconds in a fresh process, and the live
+    engine starts one after every quiet spell."""
+    from functools import cache
+
+    from fiscal_model.policies import PolicyType, TaxPolicy
+    from fiscal_model.preset_ids import label_for_preset_id
+    from fiscal_model.ui import preset_validation
+    from fiscal_model.validation import credibility, scorecard
+
+    ran = []
+
+    def recording(category, runner):
+        def run(verbose=True):
+            ran.append(category)
+            return runner(verbose=verbose)
+
+        return run
+
+    runners = {name: recording(name, run) for name, run in scorecard.DEFAULT_RUNNERS.items()}
+    monkeypatch.setattr(scorecard, "DEFAULT_RUNNERS", runners)
+    # A cache of its own, so that the other tests keep the rows they share.
+    monkeypatch.setattr(scorecard, "rows_in", cache(scorecard.rows_in.__wrapped__))
+    credibility.reset_confidence_cache()
+    preset_validation.reset_scorecard_cache()
+
+    own_change = TaxPolicy(
+        name="Income tax +1 point above $400,000",
+        description="A change typed into Tailor",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.01,
+        affected_income_threshold=400_000,
+    )
+    note = credibility.get_credibility_for_result(
+        point_estimate=-300.0, policy_name=own_change.name, policy=own_change
+    )
+    assert note.band_eligible
+    assert ran == ["Generic"]
+
+    note = credibility.get_credibility_for_result(
+        point_estimate=400.0, policy_name=label_for_preset_id("amt-repeal-corporate")
+    )
+    assert note.own_row_policy_id == "repeal_corporate_amt"
+    assert ran == ["Generic", "AMT"]
 
 
 def test_reset_scorecard_cache_forces_recompute():

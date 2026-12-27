@@ -33,56 +33,56 @@
         {
           "agi": 30000.0,
           "federal_rate": 0.05205,
-          "state_rate": 0.013137333333333334,
-          "combined_rate": 0.06518733333333333
+          "state_rate": 0.01313733333,
+          "combined_rate": 0.06518733333
         },
         {
           "agi": 50000.0,
           "federal_rate": 0.07923,
-          "state_rate": 0.026217999999999998,
-          "combined_rate": 0.10544799999999999
+          "state_rate": 0.026218,
+          "combined_rate": 0.105448
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
-          "state_rate": 0.04192085333333333,
+          "federal_rate": 0.1081866667,
+          "state_rate": 0.04192085333,
           "combined_rate": 0.15010752
         },
         {
           "agi": 100000.0,
           "federal_rate": 0.13614,
-          "state_rate": 0.05469063999999999,
+          "state_rate": 0.05469064,
           "combined_rate": 0.19083064
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
-          "state_rate": 0.06746042666666666,
+          "federal_rate": 0.1683133333,
+          "state_rate": 0.06746042667,
           "combined_rate": 0.23577376
         },
         {
           "agi": 200000.0,
           "federal_rate": 0.186235,
           "state_rate": 0.07384532,
-          "combined_rate": 0.26008032000000003
+          "combined_rate": 0.26008032
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
-          "state_rate": 0.08023021333333333,
-          "combined_rate": 0.31122104666666667
+          "federal_rate": 0.2309908333,
+          "state_rate": 0.08023021333,
+          "combined_rate": 0.3112210467
         },
         {
           "agi": 500000.0,
           "federal_rate": 0.2785945,
-          "state_rate": 0.08976808800000001,
-          "combined_rate": 0.36836258800000005
+          "state_rate": 0.089768088,
+          "combined_rate": 0.368362588
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
-          "state_rate": 0.09813241866666667,
-          "combined_rate": 0.40342608533333335
+          "federal_rate": 0.3052936667,
+          "state_rate": 0.09813241867,
+          "combined_rate": 0.4034260853
         },
         {
           "agi": 1000000.0,
@@ -92,16 +92,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.49277461432403036,
-        "avg_deduction_change": 119045.97658847374,
-        "federal_revenue_change_billions": -20.312547456793148,
-        "effective_rate_change_ppts": -1.7068801657860868
+        "affected_filers_millions": 0.4927746143,
+        "avg_deduction_change": 119045.9766,
+        "federal_revenue_change_billions": -20.31254746,
+        "effective_rate_change_ppts": -1.706880166
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 1.9670175609480025,
-        "avg_deduction_change": 40676.92967694613,
+        "affected_filers_millions": 1.967017561,
+        "avg_deduction_change": 40676.92968,
         "federal_revenue_change_billions": -24.94027461,
-        "effective_rate_change_ppts": -2.0957519066290513
+        "effective_rate_change_ppts": -2.095751907
       }
     },
     {
@@ -143,9 +143,9 @@
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
+          "federal_rate": 0.1081866667,
           "state_rate": 0.0,
-          "combined_rate": 0.10818666666666667
+          "combined_rate": 0.1081866667
         },
         {
           "agi": 100000.0,
@@ -155,9 +155,9 @@
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
+          "federal_rate": 0.1683133333,
           "state_rate": 0.0,
-          "combined_rate": 0.16831333333333334
+          "combined_rate": 0.1683133333
         },
         {
           "agi": 200000.0,
@@ -167,9 +167,9 @@
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
+          "federal_rate": 0.2309908333,
           "state_rate": 0.0,
-          "combined_rate": 0.23099083333333334
+          "combined_rate": 0.2309908333
         },
         {
           "agi": 500000.0,
@@ -179,9 +179,9 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.0,
-          "combined_rate": 0.3052936666666667
+          "combined_rate": 0.3052936667
         },
         {
           "agi": 1000000.0,
@@ -191,16 +191,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.09166345276633249,
-        "avg_deduction_change": 35804.84858083341,
-        "federal_revenue_change_billions": -1.1698897470968814,
-        "effective_rate_change_ppts": -0.5305666465759841
+        "affected_filers_millions": 0.09166345277,
+        "avg_deduction_change": 35804.84858,
+        "federal_revenue_change_billions": -1.169889747,
+        "effective_rate_change_ppts": -0.5305666466
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.45170479343688574,
-        "avg_deduction_change": 12776.523702767348,
+        "affected_filers_millions": 0.4517047934,
+        "avg_deduction_change": 12776.5237,
         "federal_revenue_change_billions": -1.70291945,
-        "effective_rate_change_ppts": -0.7723054793989037
+        "effective_rate_change_ppts": -0.7723054794
       }
     },
     {
@@ -242,9 +242,9 @@
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
+          "federal_rate": 0.1081866667,
           "state_rate": 0.0,
-          "combined_rate": 0.10818666666666667
+          "combined_rate": 0.1081866667
         },
         {
           "agi": 100000.0,
@@ -254,9 +254,9 @@
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
+          "federal_rate": 0.1683133333,
           "state_rate": 0.0,
-          "combined_rate": 0.16831333333333334
+          "combined_rate": 0.1683133333
         },
         {
           "agi": 200000.0,
@@ -266,9 +266,9 @@
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
+          "federal_rate": 0.2309908333,
           "state_rate": 0.0,
-          "combined_rate": 0.23099083333333334
+          "combined_rate": 0.2309908333
         },
         {
           "agi": 500000.0,
@@ -278,9 +278,9 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.0,
-          "combined_rate": 0.3052936666666667
+          "combined_rate": 0.3052936667
         },
         {
           "agi": 1000000.0,
@@ -290,16 +290,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.09050511910908009,
-        "avg_deduction_change": 75074.76966131797,
-        "federal_revenue_change_billions": -2.4449270219538595,
-        "effective_rate_change_ppts": -0.8996661576999376
+        "affected_filers_millions": 0.09050511911,
+        "avg_deduction_change": 75074.76966,
+        "federal_revenue_change_billions": -2.444927022,
+        "effective_rate_change_ppts": -0.8996661577
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.3104772101173902,
-        "avg_deduction_change": 28029.05886944057,
+        "affected_filers_millions": 0.3104772101,
+        "avg_deduction_change": 28029.05887,
         "federal_revenue_change_billions": -2.84858285,
-        "effective_rate_change_ppts": -1.0482004430142056
+        "effective_rate_change_ppts": -1.048200443
       }
     },
     {
@@ -325,13 +325,13 @@
           "agi": 20000.0,
           "federal_rate": 0.025,
           "state_rate": 0.0249875,
-          "combined_rate": 0.049987500000000004
+          "combined_rate": 0.0499875
         },
         {
           "agi": 30000.0,
           "federal_rate": 0.05205,
-          "state_rate": 0.03585833333333333,
-          "combined_rate": 0.08790833333333334
+          "state_rate": 0.03585833333,
+          "combined_rate": 0.08790833333
         },
         {
           "agi": 50000.0,
@@ -341,8 +341,8 @@
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
-          "state_rate": 0.05184333333333333,
+          "federal_rate": 0.1081866667,
+          "state_rate": 0.05184333333,
           "combined_rate": 0.16003
         },
         {
@@ -353,20 +353,20 @@
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
-          "state_rate": 0.05962566666666667,
+          "federal_rate": 0.1683133333,
+          "state_rate": 0.05962566667,
           "combined_rate": 0.227939
         },
         {
           "agi": 200000.0,
           "federal_rate": 0.186235,
           "state_rate": 0.06184425,
-          "combined_rate": 0.24807925000000003
+          "combined_rate": 0.24807925
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
-          "state_rate": 0.07121216666666667,
+          "federal_rate": 0.2309908333,
+          "state_rate": 0.07121216667,
           "combined_rate": 0.302203
         },
         {
@@ -377,28 +377,28 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
-          "state_rate": 0.08638486666666667,
-          "combined_rate": 0.39167853333333336
+          "federal_rate": 0.3052936667,
+          "state_rate": 0.08638486667,
+          "combined_rate": 0.3916785333
         },
         {
           "agi": 1000000.0,
           "federal_rate": 0.32147025,
-          "state_rate": 0.08891365000000001,
+          "state_rate": 0.08891365,
           "combined_rate": 0.4103839
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.1945883386133467,
-        "avg_deduction_change": 182653.79237221973,
-        "federal_revenue_change_billions": -12.595434408201221,
-        "effective_rate_change_ppts": -2.9317603070931573
+        "affected_filers_millions": 0.1945883386,
+        "avg_deduction_change": 182653.7924,
+        "federal_revenue_change_billions": -12.59543441,
+        "effective_rate_change_ppts": -2.931760307
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.7261982030419969,
-        "avg_deduction_change": 59585.61287915716,
+        "affected_filers_millions": 0.726198203,
+        "avg_deduction_change": 59585.61288,
         "federal_revenue_change_billions": -14.23485965,
-        "effective_rate_change_ppts": -3.3133590431576065
+        "effective_rate_change_ppts": -3.313359043
       }
     },
     {
@@ -440,33 +440,33 @@
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
+          "federal_rate": 0.1081866667,
           "state_rate": 0.0307,
-          "combined_rate": 0.13888666666666666
+          "combined_rate": 0.1388866667
         },
         {
           "agi": 100000.0,
           "federal_rate": 0.13614,
           "state_rate": 0.0307,
-          "combined_rate": 0.16684000000000002
+          "combined_rate": 0.16684
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
+          "federal_rate": 0.1683133333,
           "state_rate": 0.0307,
-          "combined_rate": 0.19901333333333335
+          "combined_rate": 0.1990133333
         },
         {
           "agi": 200000.0,
           "federal_rate": 0.186235,
           "state_rate": 0.0307,
-          "combined_rate": 0.21693500000000002
+          "combined_rate": 0.216935
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
+          "federal_rate": 0.2309908333,
           "state_rate": 0.0307,
-          "combined_rate": 0.2616908333333333
+          "combined_rate": 0.2616908333
         },
         {
           "agi": 500000.0,
@@ -476,9 +476,9 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.0307,
-          "combined_rate": 0.3359936666666667
+          "combined_rate": 0.3359936667
         },
         {
           "agi": 1000000.0,
@@ -488,16 +488,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.04859659558092722,
-        "avg_deduction_change": 71422.37465096203,
-        "federal_revenue_change_billions": -1.2214211836444673,
-        "effective_rate_change_ppts": -1.2332143669611102
+        "affected_filers_millions": 0.04859659558,
+        "avg_deduction_change": 71422.37465,
+        "federal_revenue_change_billions": -1.221421184,
+        "effective_rate_change_ppts": -1.233214367
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.23338505235025914,
-        "avg_deduction_change": 22472.18897347766,
-        "federal_revenue_change_billions": -1.6102071999999998,
-        "effective_rate_change_ppts": -1.62575422746412
+        "affected_filers_millions": 0.2333850524,
+        "avg_deduction_change": 22472.18897,
+        "federal_revenue_change_billions": -1.6102072,
+        "effective_rate_change_ppts": -1.625754227
       }
     },
     {
@@ -522,13 +522,13 @@
         {
           "agi": 20000.0,
           "federal_rate": 0.025,
-          "state_rate": 0.043498125000000006,
+          "state_rate": 0.043498125,
           "combined_rate": 0.068498125
         },
         {
           "agi": 30000.0,
           "federal_rate": 0.05205,
-          "state_rate": 0.045498750000000004,
+          "state_rate": 0.04549875,
           "combined_rate": 0.09754875
         },
         {
@@ -539,21 +539,21 @@
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
-          "state_rate": 0.047899500000000005,
-          "combined_rate": 0.15608616666666666
+          "federal_rate": 0.1081866667,
+          "state_rate": 0.0478995,
+          "combined_rate": 0.1560861667
         },
         {
           "agi": 100000.0,
           "federal_rate": 0.13614,
-          "state_rate": 0.048299625000000006,
-          "combined_rate": 0.18443962500000002
+          "state_rate": 0.048299625,
+          "combined_rate": 0.184439625
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
-          "state_rate": 0.04869975000000001,
-          "combined_rate": 0.21701308333333336
+          "federal_rate": 0.1683133333,
+          "state_rate": 0.04869975,
+          "combined_rate": 0.2170130833
         },
         {
           "agi": 200000.0,
@@ -563,9 +563,9 @@
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
-          "state_rate": 0.04909987500000001,
-          "combined_rate": 0.2800907083333333
+          "federal_rate": 0.2309908333,
+          "state_rate": 0.049099875,
+          "combined_rate": 0.2800907083
         },
         {
           "agi": 500000.0,
@@ -575,9 +575,9 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.04933995,
-          "combined_rate": 0.3546336166666667
+          "combined_rate": 0.3546336167
         },
         {
           "agi": 1000000.0,
@@ -587,16 +587,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.06663183360615389,
-        "avg_deduction_change": 85303.93593347244,
-        "federal_revenue_change_billions": -2.003915110000323,
-        "effective_rate_change_ppts": -1.5268079276138866
+        "affected_filers_millions": 0.06663183361,
+        "avg_deduction_change": 85303.93593,
+        "federal_revenue_change_billions": -2.00391511,
+        "effective_rate_change_ppts": -1.526807928
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.31777757043768945,
-        "avg_deduction_change": 26047.168743216927,
+        "affected_filers_millions": 0.3177775704,
+        "avg_deduction_change": 26047.16874,
         "federal_revenue_change_billions": -2.56459896,
-        "effective_rate_change_ppts": -1.9539999492681588
+        "effective_rate_change_ppts": -1.953999949
       }
     },
     {
@@ -627,19 +627,19 @@
         {
           "agi": 30000.0,
           "federal_rate": 0.05205,
-          "state_rate": 0.0014285833333333334,
-          "combined_rate": 0.05347858333333333
+          "state_rate": 0.001428583333,
+          "combined_rate": 0.05347858333
         },
         {
           "agi": 50000.0,
           "federal_rate": 0.07923,
-          "state_rate": 0.011917150000000001,
+          "state_rate": 0.01191715,
           "combined_rate": 0.09114715
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
-          "state_rate": 0.017161433333333333,
+          "federal_rate": 0.1081866667,
+          "state_rate": 0.01716143333,
           "combined_rate": 0.1253481
         },
         {
@@ -650,52 +650,52 @@
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
-          "state_rate": 0.024738116666666667,
+          "federal_rate": 0.1683133333,
+          "state_rate": 0.02473811667,
           "combined_rate": 0.19305145
         },
         {
           "agi": 200000.0,
           "federal_rate": 0.186235,
-          "state_rate": 0.027303587500000004,
-          "combined_rate": 0.21353858750000002
+          "state_rate": 0.0273035875,
+          "combined_rate": 0.2135385875
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
-          "state_rate": 0.029869058333333337,
-          "combined_rate": 0.2608598916666667
+          "federal_rate": 0.2309908333,
+          "state_rate": 0.02986905833,
+          "combined_rate": 0.2608598917
         },
         {
           "agi": 500000.0,
           "federal_rate": 0.2785945,
-          "state_rate": 0.031921435000000005,
+          "state_rate": 0.031921435,
           "combined_rate": 0.310515935
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
-          "state_rate": 0.032947623333333335,
-          "combined_rate": 0.33824129000000003
+          "federal_rate": 0.3052936667,
+          "state_rate": 0.03294762333,
+          "combined_rate": 0.33824129
         },
         {
           "agi": 1000000.0,
           "federal_rate": 0.32147025,
-          "state_rate": 0.03346071750000001,
+          "state_rate": 0.0334607175,
           "combined_rate": 0.3549309675
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.03166910974635957,
-        "avg_deduction_change": 76166.67061339233,
-        "federal_revenue_change_billions": -0.8496622155189073,
-        "effective_rate_change_ppts": -1.177022656545262
+        "affected_filers_millions": 0.03166910975,
+        "avg_deduction_change": 76166.67061,
+        "federal_revenue_change_billions": -0.8496622155,
+        "effective_rate_change_ppts": -1.177022657
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.14925260696808423,
-        "avg_deduction_change": 23712.034730199302,
+        "affected_filers_millions": 0.149252607,
+        "avg_deduction_change": 23712.03473,
         "federal_revenue_change_billions": -1.09694102,
-        "effective_rate_change_ppts": -1.519573790444891
+        "effective_rate_change_ppts": -1.51957379
       }
     },
     {
@@ -726,8 +726,8 @@
         {
           "agi": 30000.0,
           "federal_rate": 0.05205,
-          "state_rate": 0.045017999999999996,
-          "combined_rate": 0.09706799999999999
+          "state_rate": 0.045018,
+          "combined_rate": 0.097068
         },
         {
           "agi": 50000.0,
@@ -737,9 +737,9 @@
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
+          "federal_rate": 0.1081866667,
           "state_rate": 0.0509472,
-          "combined_rate": 0.15913386666666668
+          "combined_rate": 0.1591338667
         },
         {
           "agi": 100000.0,
@@ -749,9 +749,9 @@
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
+          "federal_rate": 0.1683133333,
           "state_rate": 0.0529236,
-          "combined_rate": 0.22123693333333333
+          "combined_rate": 0.2212369333
         },
         {
           "agi": 200000.0,
@@ -761,21 +761,21 @@
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
-          "state_rate": 0.053911799999999996,
-          "combined_rate": 0.2849026333333333
+          "federal_rate": 0.2309908333,
+          "state_rate": 0.0539118,
+          "combined_rate": 0.2849026333
         },
         {
           "agi": 500000.0,
           "federal_rate": 0.2785945,
-          "state_rate": 0.054307079999999994,
-          "combined_rate": 0.33290158000000003
+          "state_rate": 0.05430708,
+          "combined_rate": 0.33290158
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.05450472,
-          "combined_rate": 0.3597983866666667
+          "combined_rate": 0.3597983867
         },
         {
           "agi": 1000000.0,
@@ -785,16 +785,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.04814349006457065,
-        "avg_deduction_change": 76593.62430697258,
-        "federal_revenue_change_billions": -1.3019481305183669,
-        "effective_rate_change_ppts": -0.9113041071087914
+        "affected_filers_millions": 0.04814349006,
+        "avg_deduction_change": 76593.62431,
+        "federal_revenue_change_billions": -1.301948131,
+        "effective_rate_change_ppts": -0.9113041071
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.2606973906694655,
-        "avg_deduction_change": 21569.90135405535,
+        "affected_filers_millions": 0.2606973907,
+        "avg_deduction_change": 21569.90135,
         "federal_revenue_change_billions": -1.72899728,
-        "effective_rate_change_ppts": -1.2102189676455017
+        "effective_rate_change_ppts": -1.210218968
       }
     },
     {
@@ -820,7 +820,7 @@
           "agi": 20000.0,
           "federal_rate": 0.025,
           "state_rate": 0.0208125,
-          "combined_rate": 0.045812500000000006
+          "combined_rate": 0.0458125
         },
         {
           "agi": 30000.0,
@@ -832,13 +832,13 @@
           "agi": 50000.0,
           "federal_rate": 0.07923,
           "state_rate": 0.035325,
-          "combined_rate": 0.11455499999999999
+          "combined_rate": 0.114555
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
+          "federal_rate": 0.1081866667,
           "state_rate": 0.03855,
-          "combined_rate": 0.14673666666666668
+          "combined_rate": 0.1467366667
         },
         {
           "agi": 100000.0,
@@ -848,9 +848,9 @@
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
+          "federal_rate": 0.1683133333,
           "state_rate": 0.041775,
-          "combined_rate": 0.21008833333333335
+          "combined_rate": 0.2100883333
         },
         {
           "agi": 200000.0,
@@ -860,9 +860,9 @@
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
+          "federal_rate": 0.2309908333,
           "state_rate": 0.0433875,
-          "combined_rate": 0.27437833333333334
+          "combined_rate": 0.2743783333
         },
         {
           "agi": 500000.0,
@@ -872,9 +872,9 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.044355,
-          "combined_rate": 0.34964866666666666
+          "combined_rate": 0.3496486667
         },
         {
           "agi": 1000000.0,
@@ -884,16 +884,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.040076124579448806,
-        "avg_deduction_change": 74851.07116646324,
-        "federal_revenue_change_billions": -1.0584862865415838,
-        "effective_rate_change_ppts": -0.9063696474261352
+        "affected_filers_millions": 0.04007612458,
+        "avg_deduction_change": 74851.07117,
+        "federal_revenue_change_billions": -1.058486287,
+        "effective_rate_change_ppts": -0.9063696474
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.19614843170802287,
-        "avg_deduction_change": 22763.470302155732,
+        "affected_filers_millions": 0.1961484317,
+        "avg_deduction_change": 22763.4703,
         "federal_revenue_change_billions": -1.38351755,
-        "effective_rate_change_ppts": -1.1846901844128015
+        "effective_rate_change_ppts": -1.184690184
       }
     },
     {
@@ -912,44 +912,44 @@
         {
           "agi": 10000.0,
           "federal_rate": 0.0,
-          "state_rate": 0.017820000000000003,
-          "combined_rate": 0.017820000000000003
+          "state_rate": 0.01782,
+          "combined_rate": 0.01782
         },
         {
           "agi": 20000.0,
           "federal_rate": 0.025,
-          "state_rate": 0.029160000000000002,
+          "state_rate": 0.02916,
           "combined_rate": 0.05416
         },
         {
           "agi": 30000.0,
           "federal_rate": 0.05205,
-          "state_rate": 0.032940000000000004,
-          "combined_rate": 0.08499000000000001
+          "state_rate": 0.03294,
+          "combined_rate": 0.08499
         },
         {
           "agi": 50000.0,
           "federal_rate": 0.07923,
           "state_rate": 0.035964,
-          "combined_rate": 0.11519399999999999
+          "combined_rate": 0.115194
         },
         {
           "agi": 75000.0,
-          "federal_rate": 0.10818666666666667,
+          "federal_rate": 0.1081866667,
           "state_rate": 0.037476,
-          "combined_rate": 0.14566266666666666
+          "combined_rate": 0.1456626667
         },
         {
           "agi": 100000.0,
           "federal_rate": 0.13614,
           "state_rate": 0.038232,
-          "combined_rate": 0.17437200000000003
+          "combined_rate": 0.174372
         },
         {
           "agi": 150000.0,
-          "federal_rate": 0.16831333333333334,
+          "federal_rate": 0.1683133333,
           "state_rate": 0.038988,
-          "combined_rate": 0.20730133333333334
+          "combined_rate": 0.2073013333
         },
         {
           "agi": 200000.0,
@@ -959,9 +959,9 @@
         },
         {
           "agi": 300000.0,
-          "federal_rate": 0.23099083333333334,
+          "federal_rate": 0.2309908333,
           "state_rate": 0.039744,
-          "combined_rate": 0.27073483333333337
+          "combined_rate": 0.2707348333
         },
         {
           "agi": 500000.0,
@@ -971,9 +971,9 @@
         },
         {
           "agi": 750000.0,
-          "federal_rate": 0.3052936666666667,
+          "federal_rate": 0.3052936667,
           "state_rate": 0.0401976,
-          "combined_rate": 0.3454912666666667
+          "combined_rate": 0.3454912667
         },
         {
           "agi": 1000000.0,
@@ -983,16 +983,16 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.02675712401160792,
-        "avg_deduction_change": 68384.99797365672,
-        "federal_revenue_change_billions": -0.6475585125369847,
-        "effective_rate_change_ppts": -0.8893526338703387
+        "affected_filers_millions": 0.02675712401,
+        "avg_deduction_change": 68384.99797,
+        "federal_revenue_change_billions": -0.6475585125,
+        "effective_rate_change_ppts": -0.8893526339
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.1483003945452278,
-        "avg_deduction_change": 19391.283541885485,
+        "affected_filers_millions": 0.1483003945,
+        "avg_deduction_change": 19391.28354,
         "federal_revenue_change_billions": -0.87624921,
-        "effective_rate_change_ppts": -1.20343494487812
+        "effective_rate_change_ppts": -1.203434945
       }
     }
   ]

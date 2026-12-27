@@ -361,7 +361,8 @@ def income_tax(
         in_top_bracket = np.maximum(before_deductions - law.brackets[-1], 0.0)
         itemized = itemized - TOP_BRACKET_LIMIT * np.minimum(itemized, in_top_bracket)
 
-    taxable = np.maximum(before_deductions - np.maximum(itemized, standard), 0.0)
+    # The arrays are large, so what follows writes into the ones it has where it can.
+    taxable = _above(before_deductions, np.maximum(itemized, standard))
     gains = np.minimum(who.gains_share * income, taxable)
     ordinary = taxable - gains
     regular = _by_bracket(law, ordinary) + _on_gains(law, ordinary, gains)
@@ -369,26 +370,32 @@ def income_tax(
     # The AMT allows neither the standard deduction nor state and local taxes. Gains
     # keep the brackets that they reach under the regular tax, 26 U.S.C. 55(b)(3).
     amt_income = income - business - below_the_line - np.where(itemized > standard, others, 0.0)
-    exemption = np.maximum(
-        law.amt_exemption
-        - law.amt_phaseout_rate * np.maximum(amt_income - law.amt_phaseout_floor, 0.0),
-        0.0,
-    )
-    amt_base = np.maximum(amt_income - exemption, 0.0)
+    phased_out = _above(amt_income, law.amt_phaseout_floor)
+    phased_out *= law.amt_phaseout_rate
+    amt_base = _above(amt_income, _above(law.amt_exemption, phased_out))
     amt_gains = np.minimum(who.gains_share * income, amt_base)
-    tentative = np.minimum(
-        _by_amt_rate(law, amt_base),
-        _by_amt_rate(law, amt_base - amt_gains) + _on_gains(law, ordinary, amt_gains),
-    )
-    amt = np.maximum(tentative - regular, 0.0)
-    return regular + amt, amt
+    tentative = _by_amt_rate(law, amt_base - amt_gains)
+    tentative += _on_gains(law, ordinary, amt_gains)
+    np.minimum(_by_amt_rate(law, amt_base), tentative, out=tentative)
+    amt = _above(tentative, regular)
+    regular += amt
+    return regular, amt
+
+
+def _above(amount: np.ndarray, line: np.ndarray | float) -> np.ndarray:
+    """What there is above a line, and nothing below it."""
+    over = np.asarray(amount - line)
+    return np.maximum(over, 0.0, out=over)
 
 
 def _by_bracket(law: YearLaw, base: np.ndarray) -> np.ndarray:
-    tax = law.rates[0] * base
+    tax = np.asarray(law.rates[0] * base)
+    over = np.empty_like(tax)
     for i in range(1, len(law.rates)):
-        step = law.rates[i] - law.rates[i - 1]
-        tax = tax + step * np.maximum(base - law.brackets[i], 0.0)
+        np.subtract(base, law.brackets[i], out=over)
+        np.maximum(over, 0.0, out=over)
+        over *= law.rates[i] - law.rates[i - 1]
+        tax += over
     return tax
 
 
@@ -396,14 +403,20 @@ def _on_gains(law: YearLaw, ordinary: np.ndarray, gains: np.ndarray) -> np.ndarr
     """Gains sit on top of ordinary income and pass through the gains brackets."""
     top = ordinary + gains
     middle, upper = law.gains_brackets
-    at_15 = np.maximum(np.minimum(top, upper) - np.maximum(ordinary, middle), 0.0)
-    at_20 = np.maximum(top - np.maximum(ordinary, upper), 0.0)
-    return np.asarray(GAINS_RATES[0] * at_15 + GAINS_RATES[1] * at_20)
+    at_15 = _above(np.minimum(top, upper), np.maximum(ordinary, middle))
+    at_20 = _above(top, np.maximum(ordinary, upper))
+    at_15 *= GAINS_RATES[0]
+    at_20 *= GAINS_RATES[1]
+    at_15 += at_20
+    return at_15
 
 
 def _by_amt_rate(law: YearLaw, base: np.ndarray) -> np.ndarray:
     low, high = AMT_RATES
-    return np.asarray(low * base + (high - low) * np.maximum(base - law.amt_upper_floor, 0.0))
+    upper = _above(base, law.amt_upper_floor)
+    upper *= high - low
+    upper += low * base
+    return upper
 
 
 class WhoItemizes(NamedTuple):
