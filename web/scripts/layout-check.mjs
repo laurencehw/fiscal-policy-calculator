@@ -55,6 +55,7 @@ export const PAGES = [
   "/contact",
   "/privacy",
   "/changes",
+  "/data",
 ];
 
 const VIEWPORTS = [
@@ -137,7 +138,18 @@ async function checkPage(browser, route, viewport) {
         .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`),
     );
     if (small.length) problems.push(`controls under 44px on a phone: ${small.slice(0, 4).join(", ")}`);
+    // The brand, the sections and the menu button take two lines, not a quarter of the screen.
+    const header = await page.evaluate(() => document.querySelector("nav.site")?.getBoundingClientRect().bottom ?? 0);
+    if (header > 120) problems.push(`the page header is ${Math.round(header)}px tall on a phone`);
   }
+  // A line that opens something shows a triangle. Styling the line as a flex row once took them all away on phones.
+  // Help worded as a question ("Why the gap?") is underlined instead.
+  const unmarked = await page.evaluate(() =>
+    [...document.querySelectorAll("main details:not(.whytip, .missnote) > summary")]
+      .filter((el) => el.getBoundingClientRect().height > 0 && getComputedStyle(el, "::before").content === "none")
+      .map((el) => (el.textContent || "").trim().slice(0, 30)),
+  );
+  if (unmarked.length) problems.push(`nothing shows that these open: ${unmarked.slice(0, 4).join(", ")}`);
   // A chart drawn by a library must not be a keyboard stop of its own: its wrapper carries the label.
   const chartStops = await page.evaluate(() => document.querySelectorAll('main .plot svg[tabindex="0"]').length);
   if (chartStops) problems.push(`${chartStops} charts are keyboard stops with nothing to say`);
@@ -217,6 +229,14 @@ async function checkPage(browser, route, viewport) {
       return !!box && box.top >= 0 && box.bottom <= window.innerHeight;
     });
     if (!inView) problems.push("package total scrolls out of view");
+    // On a phone the panel is a sheet over the list. Closed, it leaves the reader most of the screen to pick from.
+    if (viewport.name === "phone") {
+      const share = await page.evaluate(() => {
+        const box = document.querySelector(".builder .summary")?.getBoundingClientRect();
+        return box ? box.height / window.innerHeight : 1;
+      });
+      if (share > 0.4) problems.push(`Build's closed summary covers ${Math.round(share * 100)}% of a phone screen`);
+    }
     const exports = await page.evaluate(() => ({
       buttons: [...document.querySelectorAll(".packageexports button")].map((b) => b.textContent ?? ""),
       cite: document.querySelector(".packageexports .citetext")?.textContent ?? "",
@@ -282,6 +302,26 @@ async function checkPage(browser, route, viewport) {
 
   const file = `${route === "/" ? "home" : route.slice(1).replace(/[/?=,&]/g, "-")}-${viewport.name}.png`;
   await page.screenshot({ path: path.join(OUT, file), fullPage: true });
+
+  // Last, with every fold open. On a computer screen a table wider than its place cuts off a figure. On a narrow
+  // screen it may slide, if its first column stays in view. Nothing else may run past the edge of the page.
+  const opened = await page.evaluate((roomy) => {
+    for (const fold of document.querySelectorAll("main details")) fold.open = true;
+    const found = [];
+    for (const table of document.querySelectorAll("main table.sheet")) {
+      const needs = Math.round(table.getBoundingClientRect().width);
+      const has = Math.round(table.parentElement.getBoundingClientRect().width);
+      if (needs <= has + 1) continue;
+      const name = (table.caption ?? table.tHead)?.textContent.trim().slice(0, 40);
+      const first = table.querySelector("tbody tr > :first-child:not([colspan])");
+      if (roomy) found.push(`the table "${name}" needs ${needs}px and has ${has}`);
+      else if (first && getComputedStyle(first).position !== "sticky") found.push(`the table "${name}" slides without its first column`);
+    }
+    const over = document.documentElement.scrollWidth - window.innerWidth;
+    if (over > 1) found.push(`page is ${over}px wider than the screen with every fold open`);
+    return found.slice(0, 4);
+  }, viewport.width >= 1100);
+  problems.push(...opened);
   await page.close();
   return problems;
 }

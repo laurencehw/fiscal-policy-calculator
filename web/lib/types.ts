@@ -947,3 +947,36 @@ export type Cbo2027Blind = {
   caveats: string[];
   rows: Cbo2027Row[];
 };
+
+export type CrossCheckModel = "tax_simulator" | "tax_calculator";
+
+/** One of the options CRS ran. Billions of dollars over ten years, and plus adds to the deficit. */
+export type CrossCheckOption = {
+  number: number;
+  label: string;
+  /** Whether the report's figures were read before the method was fixed. */
+  read_before: boolean;
+  /** Why the calculator can't score it, or null when it does. */
+  left_out: string | null;
+  calculator: { before_response: number; after_response: number } | null;
+  models: Record<
+    CrossCheckModel,
+    {
+      ten_year_billions: number;
+      /** Which of the calculator's figures stands beside this model. */
+      faces: "before_response" | "after_response" | null;
+      /** The calculator's figure over the model's, less one. */
+      gap_pct: number | null;
+    }
+  >;
+  models_apart_pct: number;
+};
+
+/** site_data/validation/cross_check.json: the calculator beside two open-source models. Not a kind of check. */
+export type CrossCheck = {
+  report: { number: string; title: string; publisher: string; date: string; url: string };
+  models: Record<CrossCheckModel, { name: string; owner: string; years: string }>;
+  options: CrossCheckOption[];
+  /** The Social Security option in parts: the payroll tax alone, and the share of it lost as taxed pay falls. */
+  social_security: Record<"payroll_tax_billions" | "lost_pct", Record<CrossCheckModel | "calculator", number>>;
+};

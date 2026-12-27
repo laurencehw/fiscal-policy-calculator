@@ -60,7 +60,7 @@ test("the benchmark filter keeps the chosen published status or tier", () => {
 test("a row's gap says which run it measures, and names the years when they differ", () => {
   const cred = (own: Partial<Credibility>) => ({ own_row_official_billions: 1000, own_row_abs_pct_error: 10, ...own }) as Credibility;
   const same = cred({ own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034" });
-  assert.equal(gapWords(same, 1300, "FY2026-2035").label, "on matched terms");
+  assert.equal(gapWords(same, 1300, "FY2026-2035").label, "gap, same terms");
   // The same years as the row, and the same figure: the gap needs no explanation.
   const plain = cred({ own_row_window: "FY2026-2035", own_row_scored_window: "FY2026-2035" });
   assert.deepEqual(gapWords(plain, 1100, "FY2026-2035"), { label: "gap", title: null });
@@ -72,14 +72,14 @@ test("a row's gap says which run it measures, and names the years when they diff
   });
   // The check ran on other terms than the row, and on other years than the published score.
   const both = gapWords(apart, 700, "FY2026-2035");
-  assert.equal(both.label, "in its check");
+  assert.equal(both.label, "gap in its check");
   assert.match(both.title ?? "", /^Measured with the calculator run on the published estimate's terms.+ The published figure covers FY2025-2034/);
   // The published figure is for a slightly different policy: never "matched", and the tooltip says so.
   const scope = { own_row_scope_differs: "It also counts the tariffs on drugs." };
   const said = "The two do not cover exactly the same policy.";
   const years = { own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034" };
   const other = gapWords(cred({ ...years, ...scope }), 1300, "FY2026-2035");
-  assert.equal(other.label, "in its check");
+  assert.equal(other.label, "gap in its check");
   assert.ok(other.title?.endsWith(said), other.title ?? "");
   assert.deepEqual(gapWords(cred({ own_row_window: "FY2026-2035", own_row_scored_window: "FY2026-2035", ...scope }), 1100, "FY2026-2035"), {
     label: "gap",
@@ -125,7 +125,7 @@ test("Explore warns when Build will list the policy at another figure (second re
   const note = buildPriceNote({ score: -245.9, source: "Treasury", cbo_published: true }, -309.76, money);
   assert.match(note, /-\$245\.9B, Treasury's published score, not the calculator's -\$309\.8B/);
   // Build opens on the calculator's total even where it scores only part of a package.
-  assert.match(note, /Build leads with the calculator's own total and shows that sum beside it\.$/);
+  assert.match(note, /^Build leads with the calculator's own total\. Beside it is a sum of list prices/);
   assert.match(
     buildPriceNote({ score: -148.8, source: "CBO/JCT (pub. 60557), Option 63", cbo_published: true }, -110.2, money),
     /-\$148\.8B, CBO and JCT's published score, not the calculator's/,

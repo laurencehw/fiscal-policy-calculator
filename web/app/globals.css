@@ -14,6 +14,8 @@
   --s1: #1f5e7a; --s2: #b14c28; --s3: #7a5aa6; --s4: #2c8a7a; --s5: #a8821a; --s6: #6b7684;
   /* Deficit convention: adds to the deficit vs reduces it. Neutral, not red/green. */
   --adds: var(--s2); --reduces: var(--s1);
+  /* The soft edge of a table that has more to the side. */
+  --edge-shade: rgba(0, 0, 0, 0.2);
   /* Newsreader for headings and reading; Libre Franklin for labels, numbers and chart text. */
   --display: var(--font-newsreader), "Newsreader", Georgia, "Times New Roman", serif;
   --body: var(--font-newsreader), "Newsreader", Georgia, "Times New Roman", serif;
@@ -24,24 +26,26 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #131413; --surface: #1b1c1b; --ink: #e8e6e0; --muted: #a3a097; --rule: #34342f; --grid: #242522;
-  --accent: #6fb3d2; --good: #6cc492; --warn: #e0b452;
+  --accent: #6fb3d2; --good: #6cc492; --warn: #e0b452; --edge-shade: rgba(255, 255, 255, 0.24);
   --s1: #6fb3d2; --s2: #ef8a62; --s3: #a98fe0; --s4: #5fc4b0; --s5: #e0c15a; --s6: #9aa7b5;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
   --paper: #131413; --surface: #1b1c1b; --ink: #e8e6e0; --muted: #a3a097; --rule: #34342f; --grid: #242522;
-  --accent: #6fb3d2; --good: #6cc492; --warn: #e0b452;
+  --accent: #6fb3d2; --good: #6cc492; --warn: #e0b452; --edge-shade: rgba(255, 255, 255, 0.24);
   --s1: #6fb3d2; --s2: #ef8a62; --s3: #a98fe0; --s4: #5fc4b0; --s5: #e0c15a; --s6: #9aa7b5;
   color-scheme: dark; }
 
-body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+:root { --edge: 24px; --edge-left: max(var(--edge), env(safe-area-inset-left, 0px)); --edge-right: max(var(--edge), env(safe-area-inset-right, 0px)); }
+@media (max-width: 720px) { :root { --edge: 20px; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.55;
+  padding-left: var(--edge-left); padding-right: var(--edge-right); }
 /* minmax(0, 1fr) stops a wide child (a chart sized from its container, a nowrap table) from
    widening the track past the viewport on a phone. */
-.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 36px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
 .preview { font-family: var(--data); font-size: 12px; color: var(--muted); border: 1px dashed var(--rule); padding: 8px 12px; }
 header { display: grid; gap: 8px; }
 h1 { font-family: var(--display); font-weight: 500; font-size: clamp(40px, 7vw, 64px); letter-spacing: -0.02em; line-height: 1; margin: 0; text-wrap: balance; }
-.lede { font-size: 20px; max-width: 60ch; margin: 0; color: var(--ink); }
+.lede { font-size: 20px; max-width: 60ch; margin: 0; color: var(--ink); text-wrap: pretty; }
 .sentence { font-size: 18px; max-width: 62ch; margin: 8px 0 16px; }
 .takeaway { font-size: 20px; max-width: 60ch; margin: 4px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); }
 .lede em { font-style: normal; color: var(--accent); font-weight: 600; }
@@ -139,28 +143,32 @@ a:hover { text-decoration-color: var(--accent); }
 .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; min-width: 0; }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--surface); border: 1px solid var(--ink); padding: 6px 12px; font-family: var(--label); font-size: 14px; }
 .skip:focus { left: 16px; }
-/* Phone menu: hidden on wide screens, replaces the desktop nav row on narrow ones. */
-.mobilemenu { display: none; border-top: 1px solid var(--rule); }
-.mobilemenu summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 0; padding: 6px 0; cursor: pointer; }
-.mobilemenu summary::-webkit-details-marker { display: none; }
-.mobilemenu .current { font-family: var(--display); font-size: 19px; }
+/* Phone menu: hidden on wide screens, replaces the desktop nav row on narrow ones. Its button sits on the
+   site name's line and the open menu runs below, so a page starts two lines down and not four. */
+.mobilemenu { display: none; }
+.mobilemenu > summary { position: absolute; top: 0; right: 0; display: flex; align-items: center; min-height: 44px; margin-top: 0; cursor: pointer; }
 .mobilemenu .menulabel { font-family: var(--label); font-size: 14px; color: var(--muted); border: 1px solid var(--rule); padding: 2px 10px; }
 .mobilemenu[open] .menulabel { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .mobilemenu .menulabel::after { content: " \25BE"; }
 .mobilemenu[open] .menulabel::after { content: " \25B4"; }
-.menugroups { display: grid; gap: 14px; padding: 10px 0 6px; }
-.menugroup { display: grid; gap: 2px; }
-.menugroup a { font-family: var(--display); font-size: 19px; text-decoration: none; display: flex; align-items: center; min-height: 44px; padding: 4px 0; }
+.menugroups { columns: 2; column-gap: 16px; margin-top: 6px; padding: 12px 0 6px; border-top: 1px solid var(--rule); }
+.menugroup { display: grid; break-inside: avoid; padding-bottom: 10px; }
+.menugroup a { font-family: var(--display); font-size: 18px; line-height: 1.2; text-decoration: none; display: flex; align-items: center; min-height: 44px; }
 .menugroup a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 720px) {
+  .site { position: relative; gap: 0; padding-bottom: 4px; }
+  .siterow { min-height: 44px; align-items: center; }
+  .wordmark { font-size: clamp(18px, 5.4vw, 21px); }
   .topmeta { display: none; }
   .mobilemenu { display: block; }
-  .footnav { grid-template-columns: 1fr; gap: 16px; }
+  /* Two columns: the 11 pages of the last group beside the 11 of the first two. */
+  .footnav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .footcol:last-child { grid-column: 2; grid-row: 1 / span 2; }
   .footcol ul { gap: 0; }
   .footcol a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 }
 /* Working pages: a smaller title, prose at the reading measure, charts up to 1,200px. */
-.wrap:has(.work) { max-width: 1200px; padding-top: 12px; gap: 16px; }
+.wrap:has(.work) { max-width: 1200px; padding-top: 20px; gap: 16px; }
 .work { display: grid; gap: 8px; min-width: 0; }
 .work .sentence { margin: 0; }
 .work h1 { font-size: clamp(30px, 4.5vw, 40px); }
@@ -181,14 +189,27 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .footlinks { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
 .tip { background: var(--surface); border: 1px solid var(--rule); padding: 8px 10px; font-family: var(--label); font-size: 12px; color: var(--ink); }
-.tablewrap { overflow-x: auto; }
+/* Tables. A column heading wraps before its table outgrows the page, and sits on the figures under it. A row's
+   heading reads like the rest of its row. */
+.tablewrap, .tablescroll { overflow-x: auto; container-type: inline-size; }
 table.sheet { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; font-family: var(--data); }
 table.sheet th, table.sheet td { border-bottom: 1px solid var(--rule); text-align: right; padding: 6px 0 6px 12px; white-space: nowrap; }
 table.sheet th:first-child, table.sheet td:first-child { text-align: left; padding-left: 0; }
-table.sheet th { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
+table.sheet thead th { font-family: var(--label); font-size: 14px; line-height: 1.25; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; white-space: normal; vertical-align: bottom; }
+table.sheet tbody th { font-weight: 400; }
+table.sheet tbody th[colspan] { font-weight: 600; }
+table.sheet th[colspan] > span { display: inline-block; position: sticky; left: 0; }
+table.sheet caption:not(.sr-only) { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); padding-bottom: 6px; position: sticky; left: 0; max-width: 100cqw; }
+/* A table wider than its place scrolls sideways under its first column, so no figure loses its row's name. The
+   shadow beside that column shows once something has gone under it. */
+:is(.tablewrap, .tablescroll) > table.sheet tr > :first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+@supports (animation-timeline: scroll()) {
+  :is(.tablewrap, .tablescroll) > table.sheet tr > :first-child:not([colspan]) { animation: under linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; }
+  @keyframes under { to { box-shadow: 9px 0 9px -9px var(--edge-shade); } }
+}
 .twotables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px 40px; align-items: start; }
 .twotables > :only-child { max-width: 640px; }
-.twotables table.sheet td:first-child { white-space: normal; }
+.twotables table.sheet td:first-child, table.sheet.named td:first-child, table.sheet:has(.sankey-table-section) td:first-child { white-space: normal; }
 table.sheet tfoot td { font-weight: 600; }
 table.sheet th.grouphead { font-variant-caps: normal; letter-spacing: 0; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 table.sheet .groupstart { border-left: 2px solid var(--rule); padding-left: 14px; }
@@ -252,28 +273,24 @@ pre.codeblock code { font-size: 13px; white-space: pre; }
 .workingparams li { min-width: 0; overflow-wrap: anywhere; }
 
 /* Bill tracker: a figure, then a smaller line that says what it rests on. */
-.tablescroll { overflow-x: auto; margin-top: 12px; }
+.tablescroll { margin-top: 12px; }
 table.sheet.bills :is(th, td) { white-space: normal; text-align: left; vertical-align: top; }
 table.sheet.bills td { padding-block: 9px; }
 table.bills td.billtitle { min-width: 18ch; max-width: 60ch; }
-table.bills td.billtitle > span { color: var(--muted); }
 table.bills td .note { display: block; font-size: 13px; margin-top: 2px; }
-/* On a phone each bill is a card: title first, then one labelled line per figure. */
-@media (max-width: 640px) {
-  table.bills thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  table.bills, table.bills tbody, table.bills tr, table.bills td { display: block; width: 100%; box-sizing: border-box; }
-  table.bills tr { border: 1px solid var(--rule); background: var(--surface); padding: 10px 12px; margin-bottom: 10px; }
-  table.sheet.bills td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
-  table.bills td::before { content: attr(data-label); flex: none; color: var(--muted); font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-weight: 600; text-align: left; }
-  table.bills td:empty { display: none; }
-  table.sheet.bills td.billtitle { display: block; min-width: 0; max-width: none; text-align: left; padding-bottom: 6px; font-size: 15px; }
-  table.bills td.billtitle > span { display: block; }
-}
 section + section { margin-top: 40px; }
-details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label); color: var(--muted); }
+/* A disclosure draws its own triangle. The browser's belongs to list-item summaries, so a summary laid
+   out any other way (every one on a phone, for its 44px target) would look like plain text. The menus and
+   the dotted-underline help links are marked in their own way. */
+details > summary { cursor: pointer; margin-top: 16px; padding-left: 1.15em; font-family: var(--label); color: var(--muted); list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "\25B8"; content: "\25B8" / ""; display: inline-block; width: 1.15em; margin-left: -1.15em; }
+details[open] > summary::before { content: "\25BE"; content: "\25BE" / ""; }
+details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary { padding-left: 0; }
+details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary::before { content: none; }
 
 /* Build. */
-.builder { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; align-items: start; }
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 28%, 340px); gap: 40px; align-items: start; }
 @media (max-width: 860px) { .builder { grid-template-columns: 1fr; } .buildtotal { order: -1; } }
 @media (min-width: 861px) { .buildtotal { position: sticky; top: 16px; } }
 .buildlist fieldset { border: 0; margin: 0 0 28px; padding: 0; }
@@ -308,6 +325,7 @@ details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label)
 
 /* Methods: a table of words, and benchmark rows whose names wrap. */
 table.sheet.words th, table.sheet.words td { white-space: normal; text-align: left; vertical-align: top; }
+@media (min-width: 721px) { table.sheet.words:not(.esttable) tr > :first-child { min-width: 22ch; } }
 table.sheet.bench td:first-child { white-space: normal; min-width: 24ch; }
 table.sheet.bench .cite { display: block; margin-top: 4px; font-size: 13px; font-family: var(--label); }
 /* Two windows carry a remark ("against an extended-TCJA baseline"). On one line they push the gap off a computer screen. */
@@ -362,6 +380,14 @@ section.values { display: grid; gap: 10px; }
 .seg button { font: inherit; font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--rule); padding: 4px 12px; cursor: pointer; color: var(--muted); margin-right: -1px; }
 .seg button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .seg button:disabled { opacity: 0.45; cursor: default; }
+/* Parameters: every section keeps the same column widths, so the eye runs straight down the page. */
+@media (min-width: 721px) {
+  table.paramtable { table-layout: fixed; }
+  table.paramtable :is(th, td):nth-child(1) { width: 25%; }
+  table.paramtable :is(th, td):nth-child(2) { width: 17%; }
+  table.paramtable :is(th, td):nth-child(3) { width: 14%; }
+  table.paramtable td { overflow-wrap: anywhere; }
+}
 table.sheet.words td.num { text-align: right; white-space: nowrap; }
 table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 
@@ -412,9 +438,6 @@ details.assign .assignfields { gap: 12px; min-width: 0; }
 details.assign .assignfields .field { min-width: 0; }
 details.assign .assignfields select { width: 100%; box-sizing: border-box; }
 details.assign .assignfields input[type="text"] { max-width: 24rem; }
-@media (max-width: 720px) {
-  details.assign > summary { display: flex; align-items: center; min-height: 44px; }
-}
 details.whytip.syllabus { display: block; min-width: 0; }
 details.whytip.syllabus .tablewrap { margin-top: 12px; }
 table.syllabustable th, table.syllabustable td { padding: 8px 0 8px 16px; }
@@ -430,15 +453,10 @@ table.syllabustable td:nth-child(3) { min-width: 18ch; }
 }
 .rubrics { display: grid; border-top: 1px solid var(--rule); max-width: 70ch; min-width: 0; }
 .rubric { border-bottom: 1px solid var(--rule); padding: 4px 0 8px; min-width: 0; }
-.rubric > summary { list-style: none; display: flex; align-items: baseline; gap: 8px; margin-top: 0; padding: 6px 0; font-family: var(--display); font-size: 19px; line-height: 1.3; color: var(--ink); cursor: pointer; }
-.rubric > summary::-webkit-details-marker { display: none; }
-.rubric > summary::before { content: "\25B8"; font-size: 0.75em; color: var(--muted); flex: none; }
-.rubric[open] > summary::before { content: "\25BE"; }
+.rubric > summary { margin-top: 0; padding-block: 6px; font-family: var(--display); font-size: 19px; line-height: 1.3; color: var(--ink); }
+.rubric > summary::before { color: var(--muted); }
 .rubric-body { display: grid; gap: 10px; padding: 4px 0 6px 16px; border-left: 2px solid var(--rule); margin-top: 4px; min-width: 0; }
 .rubric-body h3 { font-family: var(--label); font-size: 13px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; margin: 4px 0 0; }
-@media (max-width: 720px) {
-  .rubric > summary { align-items: center; min-height: 44px; }
-}
 
 /* Ask */
 .ask { display: grid; gap: 24px; min-width: 0; }
@@ -461,8 +479,8 @@ table.syllabustable td:nth-child(3) { min-width: 18ch; }
   background:
     linear-gradient(to right, var(--paper) 30%, transparent) left / 32px 100% no-repeat local,
     linear-gradient(to left, var(--paper) 30%, transparent) right / 32px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.16), transparent) left / 12px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.16), transparent) right / 12px 100% no-repeat scroll;
+    radial-gradient(farthest-side at 0 50%, var(--edge-shade), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--edge-shade), transparent) right / 12px 100% no-repeat scroll;
 }
 table.sheet th.text, table.sheet td.text { text-align: left; }
 
@@ -538,16 +556,19 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .more { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; }
 .more button { font: inherit; font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--rule); padding: 4px 12px; cursor: pointer; color: inherit; }
 .more button:hover { border-color: var(--ink); }
-/* Build on a phone: the package total stays in view at the bottom of the screen. */
+/* Build on a phone: the package total stays in view at the bottom of the screen. Closed, the sheet has to
+   leave most of the screen to the list; each note keeps two lines, and the rest opens with the button. */
 @media (max-width: 860px) {
-  .buildtotal { position: sticky; bottom: 0; z-index: 5; order: 1; padding: 10px 0 12px; gap: 4px; box-shadow: 0 -8px 16px -12px rgba(0, 0, 0, 0.35); max-height: 70vh; overflow-y: auto; }
-  .buildtotal .big { font-size: 26px; }
-  .summary .summarylist, .summary .clear { display: none; }
-  .summary.open .summarylist, .summary.open .clear { display: grid; }
-  .summary.open .clear { display: inline-block; }
-  /* The calculator total's notes open with the policy list, so the sheet stays short. */
-  .summary .summarynote { display: none; }
-  .summary.open .summarynote { display: block; }
+  .buildtotal { position: sticky; bottom: 0; z-index: 5; order: 1; gap: 4px; max-height: 70vh; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 -8px 16px -12px rgba(0, 0, 0, 0.35);
+    margin: 0 calc(-1 * var(--edge-right)) 0 calc(-1 * var(--edge-left)); padding: 8px var(--edge-right) max(12px, env(safe-area-inset-bottom, 0px)) var(--edge-left); }
+  .buildtotal:not(.open) { max-height: 45vh; }
+  .buildtotal .big { font-size: 26px; line-height: 1.2; }
+  .summaryhead { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .summaryhead .eyebrow { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; text-wrap: balance; }
+  .summary .packagedirection { font-size: 16px; line-height: 1.35; }
+  .summary .note { font-size: 14px; line-height: 1.4; }
+  .summary:not(.open) .sheetonly { display: none; }
+  .summary:not(.open) :is(.packagewarning, .packagemigration, .summarykeep) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 }
 /* Tailor: the inputs sit in one row on a wide screen, and the result has a place before it exists. */
 .tailorform.wide { max-width: none; }
@@ -597,7 +618,10 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .dropped p { margin: 0; }
 .difference { max-width: 70ch; border-left: 2px solid var(--accent); padding-left: 12px; }
 /* Build summary (U5): contribution bars on one scale, centred on zero. */
-.summary .summarytotal { display: grid; gap: 4px; }
+.summary .summarytotal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+/* The panel scrolls inside itself once a package is long; the total and its toggle stay at the top of it. */
+.summaryhead { display: grid; gap: 2px 12px; position: sticky; top: 0; z-index: 1; background: var(--paper); }
+.summarymore { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
 .summary .exclusion { font-size: 14px; }
 .summary .summarynotice:empty { display: none; }
 .summary .summarynotice .note { color: var(--ink); }
@@ -605,7 +629,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .summary button.undo { font: inherit; font-size: 14px; background: none; border: 1px solid var(--rule); padding: 1px 10px; cursor: pointer; color: inherit; }
 .summary .summarytarget { font-size: 14px; }
 .summary .sheettoggle { display: none; font: inherit; font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--rule); padding: 3px 12px; cursor: pointer; color: inherit; justify-self: start; }
-.summarylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 50vh; overflow-y: auto; }
+.summarylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .summarylist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--rule); font-size: 14px; }
 .summarylist .summaryname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .summarylist .fig { font-size: 13px; }
@@ -613,7 +637,8 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .summarybar > span { position: absolute; top: 0; height: 4px; }
 .summarybar > span.adds { background: var(--adds); }
 .summarybar > span.reduces { background: var(--reduces); }
-.secondtotal { margin: 0; display: grid; gap: 2px; }
+.secondtotal { margin: 8px 0 0; display: grid; gap: 2px; }
+.secondtotal p { margin: 0; }
 .whys .shortresult { font-size: 17px; }
 .whys details > summary { margin-top: 0; }
 @media (min-width: 861px) { .summary { max-height: calc(100vh - 32px); overflow-y: auto; } }
@@ -643,19 +668,24 @@ button.linkish { font: inherit; background: none; border: 0; padding: 0; color: 
 .policystrip-label { color: var(--muted); }
 .policystrip-home { margin-left: auto; }
 @media (max-width: 720px) {
-  .policystrip { gap: 0.25rem 0.75rem; padding: 0.35rem 0; font-size: 0.8125rem; }
-  .policystrip a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; }
+  .wrap, .wrap:has(.work) { padding-top: 8px; }
+  .wrap { gap: 28px; }
+  .policystrip { gap: 0 0.5rem; padding: 0; font-size: 0.8125rem; }
+  .wrap > .policystrip { margin-bottom: -28px; }
+  .wrap:has(.work) > .policystrip { margin-bottom: -16px; }
+  .policystrip a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 6px; }
 }
-@media (max-width: 560px) { .policystrip-home { margin-left: 0; } }
+/* With the label the links take a second line. The strip's own name says the same to a screen reader. */
+@media (max-width: 560px) {
+  .policystrip-label { display: none; }
+  .policystrip-label + a { margin-left: -6px; }
+  .policystrip-home { margin-right: -6px; }
+}
 
 /* Manual theme toggle (uses :root[data-theme="dark"|"light"] tokens above). */
 .themetoggle { font-family: var(--label); font-size: 13px; background: none; border: 1px solid var(--rule); color: var(--muted); padding: 2px 9px; cursor: pointer; line-height: 1.4; }
 .themetoggle:hover { color: var(--ink); border-color: var(--ink); }
 .mobilemenu .themetoggle { justify-self: start; font-size: 15px; padding: 6px 14px; }
-
-/* Mobile-only scroll hint above wide data tables. */
-.scrollhint { display: none; margin: 0; font-family: var(--label); font-size: 12px; color: var(--muted); }
-@media (max-width: 760px) { .scrollhint { display: block; } }
 
 /* U9: accessibility and phone pass. */
 details.numbers { font-family: var(--label); font-size: 13px; color: var(--muted); }
@@ -675,14 +705,15 @@ details.numbers table { margin-top: 8px; }
   .menu button,
   .mobilemenu button {
     min-height: 44px;
+    box-sizing: border-box;
   }
   main button,
-  main summary,
   main .actions a {
     display: inline-flex;
     align-items: center;
   }
-  main summary { display: flex; }
+  /* A summary stays a block: as a flex row its words and the span beside them split into two columns. */
+  main summary, main .rubric > summary { padding-block: 10px; }
   main label:has(> input[type="radio"]) { min-height: 44px; display: flex; align-items: center; }
   main .actions { gap: 0 20px; }
   main .foot { align-items: center; }
@@ -713,14 +744,14 @@ details.numbers table { margin-top: 8px; }
 .homeheader h1 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.06; }
 .homeheader .lede { font-size: 18px; line-height: 1.48; max-width: 66ch; }
 .homehero { align-items: center; margin-top: 4px; }
-.homehero a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; background: var(--accent); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 17px; border-radius: 2px; }
+.homehero a.button { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 8px 20px; background: var(--accent); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 17px; border-radius: 2px; }
 .homehero a.button:hover { filter: brightness(1.1); }
 .homehero a.button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .hometip { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0; }
 details.whytip { display: inline; }
 details.whytip > summary { display: inline; margin: 0; font-size: 14px; text-decoration: underline dotted; text-underline-offset: 3px; }
 details.whytip[open] > p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; color: var(--muted); }
-@media (max-width: 720px) { main details.whytip > summary { display: inline-flex; } }
+@media (max-width: 720px) { main details.whytip > summary { display: inline-block; } }
 
 /* Home: four audience cards in a 2x2 rule grid, and the question doors below them. */
 .audienceband, .startsband { display: grid; gap: 12px; }
@@ -764,7 +795,7 @@ details.missnote > summary:hover { color: var(--ink); }
 .misslist .note { font-size: inherit; color: var(--muted); }
 .missapproved { margin: 0; font-family: var(--label); font-size: 12px; color: var(--muted); }
 @media (max-width: 720px) {
-  details.missnote > summary { display: inline-flex; align-items: center; min-height: 44px; }
+  details.missnote > summary { display: inline-block; padding-block: 12px; }
 }
 
 /* Explore preset page (unit F): three headline stages, sticky jump nav, collapsible pilot detail. */
@@ -810,7 +841,6 @@ table.sheet.words th.num { text-align: right; white-space: nowrap; }
   .jumpnav a { display: inline-flex; align-items: center; min-height: 44px; }
   .stagelinks { gap: 0 18px; }
   .stagelinks a { display: inline-flex; align-items: center; min-height: 44px; }
-  details.arithmetic > summary { display: flex; align-items: center; min-height: 44px; }
 }
 
 /* Published estimates (unit J). */
@@ -827,10 +857,18 @@ table.sheet.words th.num { text-align: right; white-space: nowrap; }
 .estmodel { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 2px; background: var(--accent); transform: translate(-50%, -50%); }
 .estspan { position: absolute; top: 50%; height: 4px; border-radius: 2px; background: var(--muted); transform: translateY(-50%); }
 .estvalue { font-family: var(--data); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--ink); }
-table.esttable caption.units { caption-side: top; text-align: left; margin: 0 0 8px; }
-table.esttable th.num { text-align: right; }
+table.sheet.esttable th.num { white-space: normal; }
 table.esttable td { vertical-align: top; }
-table.esttable .estsource { min-width: 24ch; }
+/* Sources and reasons need the room; the years and the law beside them must not break into five lines. */
+@media (min-width: 900px) {
+  table.esttable { table-layout: fixed; }
+  table.esttable :is(th, td):nth-child(1) { width: 14%; }
+  table.esttable :is(th, td):nth-child(2) { width: 10%; }
+  table.esttable :is(th, td):nth-child(3) { width: 15%; }
+  table.esttable :is(th, td):nth-child(4) { width: 11%; }
+  table.esttable :is(th, td):nth-child(5) { width: 26%; }
+  table.esttable td { overflow-wrap: break-word; }
+}
 .estsub { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
 .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-width: 22ch; }
 .reasons li { line-height: 1.4; }
@@ -860,10 +898,48 @@ section.estproposal[hidden] { display: none; }
   .estname { grid-column: 1; grid-row: 1; }
   .estvalue { grid-column: 2; grid-row: 1; }
   .esttrack { grid-column: 1 / -1; grid-row: 2; }
-  .reasonkey > summary { display: flex; align-items: center; min-height: 44px; }
   table.esttable .estsource a { display: inline-flex; align-items: center; min-height: 44px; }
-  .estsuggest a, .estall a, .estsee a { display: inline-flex; align-items: center; min-height: 44px; }
+  .estall a, .estsee a { display: inline-flex; align-items: center; min-height: 44px; }
   .estchips a { min-height: 44px; padding: 6px 12px; }
+}
+/* Tables on a phone. Closer columns let several fit that missed by a few pixels. */
+@media (max-width: 720px) {
+  table.sheet th, table.sheet td { padding-left: 6px; }
+  table.sheet thead th { letter-spacing: 0.02em; }
+  :is(.tablewrap, .tablescroll) > table.sheet tr > :first-child:not([colspan]) { padding-right: 6px; }
+  table.sheet .groupstart { padding-left: 10px; }
+  table.sheet :is(th, td):has(+ .groupstart) { padding-right: 10px; }
+}
+/* Every row of a "named" table starts with a long name, so the name takes its own line and the
+   figures sit under it, in columns that line up down the page. Their headings stay at the top of the screen. */
+@media (max-width: 720px) {
+  :is(.tablewrap, .tablescroll):has(> :is(table.named, table.stack)) { overflow: visible; background: none; }
+  table.named, table.named :is(caption:not(.sr-only), thead, tbody) { display: block; }
+  table.named thead { position: sticky; top: 0; z-index: 2; background: var(--paper); }
+  table.named tr { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  table.named thead tr { align-items: flex-end; padding: 6px 0; }
+  :is(.tablewrap, .tablescroll) > table.sheet.named tr > * { flex: 1 1 0; min-width: 0; max-width: none; border: 0; padding: 0; text-align: left; white-space: normal; }
+  :is(.tablewrap, .tablescroll) > table.sheet.named tr > :is(:first-child, .wide) { flex: 1 0 100%; position: static; }
+  :is(.tablewrap, .tablescroll) > table.sheet.named tbody tr > :first-child { font-size: 16px; }
+  :is(.tablewrap, .tablescroll) > table.sheet.named tr > .narrow { flex-grow: 0.7; }
+  :is(.tablewrap, .tablescroll) > table.sheet.named thead tr > :is(:first-child, .wide) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.named tr.sankey-table-total { border-block: 1px solid var(--ink); }
+  table.named tbody tr > .wide { color: var(--muted); font-size: 13px; }
+  table.named tbody tr > .wide[data-label]::before { content: attr(data-label) ": "; }
+  table.named tbody tr > :not(:first-child, .wide) { margin-top: 6px; }
+}
+@media (max-width: 360px) { table.sheet.named { font-size: 13px; } table.named tr { gap: 0 6px; } }
+/* A "stack" table holds words. It turns into a list: the first cell heads each entry, and every cell after it
+   carries its own label. */
+@media (max-width: 720px) {
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack, table.stack :is(caption:not(.sr-only), tbody, tr) { display: block; }
+  table.stack tr { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  :is(.tablewrap, .tablescroll) > table.sheet.stack tr > * { display: flow-root; min-width: 0; max-width: none; border: 0; padding: 3px 0 3px 7rem; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  :is(.tablewrap, .tablescroll) > table.sheet.stack tr > :first-child { position: static; padding-left: 0; font-size: 16px; }
+  :is(.tablewrap, .tablescroll) > table.sheet.stack tr > :empty { display: none; }
+  table.stack .reasons { min-width: 0; }
+  table.stack [data-label]::before { content: attr(data-label); float: left; width: 6.5rem; margin-left: -7rem; font-family: var(--label); font-size: 13px; line-height: inherit; color: var(--muted); }
 }
 /* About: peer scorers list, separated by hairline rules in the reading column. */
 #other-scorers { scroll-margin-top: 16px; }
@@ -962,10 +1038,8 @@ table.sheet tr.sankey-table-total th, table.sheet tr.sankey-table-total td { fon
 .waterfall-mobile-period { font-family: var(--label); font-size: 10.5px; font-weight: 400; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .waterfall-takeaway { margin: 0; }
 .waterfall-tables { display: grid; gap: 14px; min-width: 0; margin-top: 8px; }
-.waterfall-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 table.sheet.waterfall-summary-table td:first-child,
 table.sheet.waterfall-summary-table th:first-child { white-space: normal; }
-table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: normal; font-size: 14px; }
 /* Budget anatomy PR 3: composition ribbons (stacked areas, desktop inline labels, phone compact list). */
 .ribbons-wrap { display: grid; gap: 18px; min-width: 0; }
 .ribbons-panel { display: grid; gap: 6px; min-width: 0; }
@@ -992,7 +1066,6 @@ table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: no
 .ribbons-mobile-total .ribbons-mobile-val { color: var(--ink); }
 .ribbons-captions { display: grid; gap: 8px; min-width: 0; }
 .ribbons-tables { display: grid; gap: 16px; min-width: 0; margin-top: 8px; }
-.ribbons-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 /* Budget anatomy PR 5: projected vs actual basis toggle, gap sentences, and comparison table. */
 .budget-basis-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
 .budget-basis-label { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
@@ -1001,10 +1074,8 @@ table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: no
 .budget-actual-gaps { display: grid; gap: 8px; min-width: 0; }
 .budget-actual-gaps .sentence { margin: 0; }
 .budget-comparison-tableblock { display: grid; gap: 6px; min-width: 0; }
-.budget-comparison-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 table.sheet.budget-comparison-table td:first-child,
 table.sheet.budget-comparison-table th:first-child { white-space: normal; }
-table.sheet th.budget-comp-rowhead { font-variant-caps: normal; letter-spacing: normal; font-size: 14px; }
 table.sheet td.budget-comp-na { color: var(--muted); font-style: italic; }
 .sankey-numbers-tables { display: grid; gap: 16px; min-width: 0; margin-top: 8px; }
 /* Budget anatomy PR 7: trust funds vs federal funds toggle and split panel. */
@@ -1051,7 +1122,6 @@ table.sheet td.budget-comp-na { color: var(--muted); font-style: italic; }
 .trust-unified-val { font-family: var(--data); font-size: 20px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .trust-unified-sub { font-family: var(--data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .trust-funds-tableblock { display: grid; gap: 6px; min-width: 0; }
-.trust-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 table.sheet.trust-funds-table td:first-child,
 table.sheet.trust-funds-table th:first-child { white-space: normal; }
 @media (max-width: 639px) {
@@ -1160,7 +1230,6 @@ table.sheet.trust-funds-table th:first-child { white-space: normal; }
 .te-caveat .note { font-size: 14px; line-height: 1.5; }
 .te-numbers-tables { display: grid; gap: 18px; min-width: 0; margin-top: 8px; }
 .te-fn-tableblock { display: grid; gap: 6px; min-width: 0; }
-.te-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 table.sheet.te-table td.te-prov-cell,
 table.sheet.te-table td.te-group-cell { white-space: normal; min-width: 22ch; }
 .te-table-links { display: block; margin-top: 2px; }
@@ -1201,7 +1270,6 @@ table.sheet.te-table td.te-group-cell { white-space: normal; min-width: 22ch; }
 .debt-holders-sentences .sentence { margin: 0; }
 .debt-holders-tables { display: grid; gap: 18px; min-width: 0; margin-top: 8px; }
 .debt-holders-tableblock { display: grid; gap: 6px; min-width: 0; }
-.debt-holders-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 table.sheet.debt-holders-table td:first-child,
 table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 18ch; }
 @media (max-width: 639px) {
@@ -1282,10 +1350,7 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 /* How to read this page bar and inline glossary term decoder (unit E11). */
 .howtoread { max-width: 70ch; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6px 0; min-width: 0; }
 .main > .howtoread { margin-top: -24px; }
-.howtoread > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; margin-top: 0; font-family: var(--label); font-size: 14px; color: var(--muted); cursor: pointer; }
-.howtoread > summary::-webkit-details-marker { display: none; }
-.howtoread > summary::before { content: "\25B8"; font-size: 0.8em; }
-.howtoread[open] > summary::before { content: "\25BE"; }
+.howtoread > summary { margin-top: 0; font-size: 14px; }
 .howtoread > summary:hover, .howtoread[open] > summary { color: var(--ink); }
 .howtoread ul { margin: 8px 0 2px; padding-left: 1.2em; display: grid; gap: 6px; font-size: 15px; line-height: 1.55; color: var(--ink); }
 .howtoread li { margin: 0; min-width: 0; overflow-wrap: break-word; }
@@ -1296,7 +1361,6 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .termdef a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) {
   .howtoread { padding: 0; }
-  .howtoread > summary { display: flex; min-height: 44px; }
   .howtoread ul { margin: 6px 0 10px; }
   main button.termbtn { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; margin-block: -10px; vertical-align: baseline; box-sizing: border-box; max-width: 100%; }
 }

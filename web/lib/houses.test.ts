@@ -393,7 +393,7 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
   });
   assert.equal(
     statusNote([carried, carried]),
-    "These figures were already in this site's records, and each still matches that record. I have not yet re-read them against the source tables.",
+    "These figures come from this site's earlier records, which they still match. I have not yet re-read them against the source tables.",
   );
   assert.equal(statusNote([verified, verified]), "");
   assert.equal(
