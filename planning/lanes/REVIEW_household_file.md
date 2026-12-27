@@ -294,3 +294,17 @@ for 2021. All are in their ranges.
 2% down and 7% up, and the senior deduction between 3% and 14% down. No other page or comparison moves. The SALT cap
 check comes to 3 to 5 share points and the check on the 2017 law's rates to 0.5 to 0.9. The other two move by less
 than 0.1. The tables of pages that reach incomes above $1.5 million show more of the change there.
+
+## 10. One return held two people (December 27, 2026)
+
+The third run is done, and its figures go into the outcome below. While I wrote the test that holds the file to
+CBO's counts, it had one return fewer than CBO's table has filers: 71,498 against 71,499. In one household the
+householder's partner has a parent of 70 living with them, who has $49,547 of income. CBO's rules first send such a
+guest to the partner's return. Then they find that a parent with that income cannot be a dependent, and count them
+as a filer. The last line of that step (`4b_identify_tax_unit_relationships.do`, line 376) puts everybody who still
+has no return on the householder's, this filer included. CBO's table counts filers, so it does not show that two of
+them share a return. My file copied the step and added the parent's income to the householder's.
+
+Now whoever becomes a filer on the way gets a return of their own. The file goes from 76,903 returns to 76,904, and
+all the others stay as they were. This is one of 184.6 million returns with their weights, so I expect no printed
+figure to move. If one does, it goes into the outcome.
