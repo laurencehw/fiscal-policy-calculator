@@ -220,6 +220,12 @@ def test_the_job_says_when_the_list_needs_a_look(two_bills: dict):
     another = {**REPLY, "cboCostEstimates": [{"pubDate": "2025-01-05T14:00:00Z", "url": "https://www.cbo.gov/publication/2"}]}
     _, remarks = update_bills.read_listed_bills(genius, {}, lambda _: another, TODAY)
     assert "not among them" in remarks[0]
+    checked = {
+        "s-1582-119": replace(genius["s-1582-119"], unlinked_checked_on=date(2026, 12, 27))
+    }
+    assert update_bills.read_listed_bills(checked, {}, lambda _: another, TODAY)[1] == []
+    _, remarks = update_bills.read_listed_bills(checked, {}, lambda _: newer, date(2027, 1, 6))
+    assert "newer estimate on 2027-01-05" in remarks[0]
 
 
 def test_the_job_fails_once_a_bill_has_gone_three_days_unread(

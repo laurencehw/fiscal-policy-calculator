@@ -30,6 +30,18 @@ Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/la
 - **The averages.** The real-policy checks go from 25.7% over 56 to 25.8% over 58. No option check moves.
 - **Build** adds the two halves up, because nobody is in reach of both. It says that it has no joint estimate for the limit together with another cut in the income tax. No starting package picks either half.
 - **Methods.** The Methods page has a section on limits on what people owe.
+- **The time it takes.** The tax cut lays out each year's returns once. Working out all 127 comparisons in a new process takes 19 seconds on my machine, where it took 42 before that and before the change below.
+
+## 2026-12-27 — The tables that come with the calculator are read once
+
+Every score made its own loader of the IRS tables, and every loader read them again.
+
+- **A faster start.** Working out all comparisons in a new process takes 12 seconds on my machine,
+  where it took 31. The older app does that before it shows its first proposal, and on a busy
+  machine its browser check went past its limit of 25 seconds.
+- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`), and the
+  tariff model remembers which goods each tariff covers.
+- **No number moved.** All fields of the 125 comparisons are the same to the last digit.
 
 ## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
 
@@ -65,6 +77,7 @@ No score, comparison or average moves.
 - **`scripts/build_current_evidence.py` writes the accuracy figures** into the README, `CLAUDE.md` and the opening of `docs/VALIDATION.md`, and a test compares the three with the report. The opening of the validation document had still said that 110 of 118 comparisons use a published figure. It is 115 of 123.
 - **[`planning/ROADMAP.md`](../planning/ROADMAP.md) is the one list of what comes next.** The twelve older plans say under their titles that they are records.
 - **The export keeps ten digits of a number.** The last digits of a float differ between machines, so the nightly job had been committing up to 26 files in which nothing had changed. No number in the export changes by more than one part in two billion.
+- **The nightly job stops repeating one warning.** A row of the Bill tracker's list can now say on which day somebody checked a CBO document that congress.gov does not link to the bill. H.R. 1968 has one, which was chosen on purpose.
 
 ## 2026-12-27 — The tariff pages start from the tariffs in force, with the method CBO published
 

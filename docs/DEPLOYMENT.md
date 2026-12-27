@@ -140,14 +140,18 @@ The tab promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first rend
 | Variable | Default | Purpose |
 |---|---|---|
 | `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Daily cap on spending across all visitors. Past this, new requests get a friendly "budget exhausted" message until UTC midnight. |
+| `ASSISTANT_MONTHLY_COST_CAP_USD` | `30.00` | Monthly cap (UTC calendar month) on spending across all visitors. |
 | `ASSISTANT_SESSION_MESSAGE_CAP` | `20` | Per-session turn cap. |
 | `ASSISTANT_SESSION_DAILY_CAP` | `30` | Answers to one session per UTC day. |
 | `ASSISTANT_COOLDOWN_SECONDS` | `3` | Minimum spacing between turns from the same session. |
 | `ASSISTANT_TURN_RESERVATION_USD` | `0.10` | Booked against the daily cap before a turn starts, then replaced by what the turn cost. |
 | `ASSISTANT_DISABLED` | unset | Set to `1` to disable the assistant entirely (kill switch). |
+| `ASSISTANT_ALLOW_LOCAL_LEDGER` | unset | Set to `1` to let a serverless host run Ask on its per-copy sqlite count without the shared store (a deliberate test only). |
 | `ASSISTANT_USAGE_DB` | (auto) | Sqlite path for the `assistant_events` ledger; falls back to `:memory:` on read-only filesystems. |
 
-The caps are counted in that sqlite file. A host that runs several copies of the server, such as Vercel, gives each copy its own file, so the daily cap holds per copy. To make one count for all of them, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the names Vercel sets, `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+The caps are counted in that sqlite file. A host that runs several copies of the server, such as Vercel, gives each copy its own file, so the daily cap holds per copy. To make one count for all of them, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the names Vercel sets, `KV_REST_API_URL` and `KV_REST_API_TOKEN`. On a serverless host (Vercel, Lambda, Cloud Run, Azure Functions) Ask refuses every paid call until one of those pairs is set; `ASSISTANT_ALLOW_LOCAL_LEDGER=1` overrides that for a deliberate test.
+
+Set a monthly spend limit on the Anthropic key's workspace as well (console.anthropic.com, Settings, Limits). It is the one ceiling that holds whatever the code or its configuration does.
 
 ### Admin dashboard
 

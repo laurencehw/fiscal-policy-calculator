@@ -5,10 +5,10 @@
     "policy_description": "A tax of \\$50 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is Tax Foundation's, from November 2019: it raises \\$1.88T over 2020-2029, an earlier decade.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -1714.7797054459088,
+    "ten_year_deficit_impact": -1714.779705,
     "static_revenue_effect": 0.0,
     "behavioral_offset": 0.0,
-    "final_static_effect": 1714.7797054459088,
+    "final_static_effect": 1714.779705,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -21,7 +21,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -30,7 +30,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -39,7 +39,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -48,7 +48,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -57,7 +57,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -66,7 +66,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -75,7 +75,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -84,7 +84,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -93,7 +93,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -102,7 +102,7 @@
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -171.4779705445909,
+        "final_effect": -171.4779705,
         "debt_service": null,
         "dynamic_effect": null
       }
@@ -126,10 +126,10 @@
       "own_row_policy_id": "carbon_tax_50",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
-      "own_row_abs_pct_error": 8.642530343851423,
+      "own_row_abs_pct_error": 8.642530344,
       "own_row_official_billions": -1877.0,
       "own_row_caption": "Calibrated, 8.6% from -$1.88T (Tax Foundation) — the amount was set from an existing figure for this policy, so the gap is not a test of the calculator.",
-      "own_row_model_billions": -1714.7797054459088,
+      "own_row_model_billions": -1714.779705,
       "own_row_window": "2020-2029",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
@@ -140,7 +140,7 @@
         "Tax Foundation's estimate covers 2020 to 2029, an earlier decade. It also takes off the income and payroll taxes that a carbon tax lowers, and the calculator does not. So the two being close says little.",
         "The calculator leaves out any rebate or other use of the revenue."
       ],
-      "caption": "No error range: none of the option checks is on a carbon tax or an energy credit. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a carbon tax or an energy credit. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -158,106 +158,106 @@
     "policy_description": "A tax of \\$50 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is Tax Foundation's, from November 2019: it raises \\$1.88T over 2020-2029, an earlier decade.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -1714.7797054459088,
+    "ten_year_deficit_impact": -1714.779705,
     "static_revenue_effect": 0.0,
     "behavioral_offset": 0.0,
-    "final_static_effect": 1714.7797054459088,
-    "gdp_effect": -2.112996351250184,
-    "employment_effect": -135.23176648001174,
-    "revenue_feedback": -147.90974458751288,
-    "debt_service": -377.2515351981,
-    "dynamic_adjusted_impact": -1944.1214960564957,
+    "final_static_effect": 1714.779705,
+    "gdp_effect": -2.112996351,
+    "employment_effect": -135.2317665,
+    "revenue_feedback": -147.9097446,
+    "debt_service": -377.2515352,
+    "dynamic_adjusted_impact": -1944.121496,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
     "year_by_year": [
       {
         "year": 2026,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -29.2367716177735,
-        "final_effect": -171.4779705445909,
-        "debt_service": -6.859118821783636,
-        "dynamic_effect": -149.10031774860101
+        "dynamic_feedback": -29.23677162,
+        "final_effect": -171.4779705,
+        "debt_service": -6.859118822,
+        "dynamic_effect": -149.1003177
       },
       {
         "year": 2027,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -32.37882191890209,
-        "final_effect": -171.4779705445909,
-        "debt_service": -13.718237643567273,
-        "dynamic_effect": -152.8173862692561
+        "dynamic_feedback": -32.37882192,
+        "final_effect": -171.4779705,
+        "debt_service": -13.71823764,
+        "dynamic_effect": -152.8173863
       },
       {
         "year": 2028,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -27.056950991007618,
-        "final_effect": -171.4779705445909,
-        "debt_service": -20.57735646535091,
-        "dynamic_effect": -164.99837601893418
+        "dynamic_feedback": -27.05695099,
+        "final_effect": -171.4779705,
+        "debt_service": -20.57735647,
+        "dynamic_effect": -164.998376
       },
       {
         "year": 2029,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -20.21583962945271,
-        "final_effect": -171.4779705445909,
-        "debt_service": -27.436475287134545,
-        "dynamic_effect": -178.69860620227274
+        "dynamic_feedback": -20.21583963,
+        "final_effect": -171.4779705,
+        "debt_service": -27.43647529,
+        "dynamic_effect": -178.6986062
       },
       {
         "year": 2030,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -14.240466257354136,
-        "final_effect": -171.4779705445909,
-        "debt_service": -34.29559410891818,
-        "dynamic_effect": -191.53309839615494
+        "dynamic_feedback": -14.24046626,
+        "final_effect": -171.4779705,
+        "debt_service": -34.29559411,
+        "dynamic_effect": -191.5330984
       },
       {
         "year": 2031,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -9.681823515179733,
-        "final_effect": -171.4779705445909,
-        "debt_service": -41.15471293070182,
-        "dynamic_effect": -202.950859960113
+        "dynamic_feedback": -9.681823515,
+        "final_effect": -171.4779705,
+        "debt_service": -41.15471293,
+        "dynamic_effect": -202.95086
       },
       {
         "year": 2032,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -6.432051870972831,
-        "final_effect": -171.4779705445909,
-        "debt_service": -48.01383175248546,
-        "dynamic_effect": -213.05975042610353
+        "dynamic_feedback": -6.432051871,
+        "final_effect": -171.4779705,
+        "debt_service": -48.01383175,
+        "dynamic_effect": -213.0597504
       },
       {
         "year": 2033,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -4.20564129747951,
-        "final_effect": -171.4779705445909,
-        "debt_service": -54.87295057426909,
-        "dynamic_effect": -222.14527982138048
+        "dynamic_feedback": -4.205641297,
+        "final_effect": -171.4779705,
+        "debt_service": -54.87295057,
+        "dynamic_effect": -222.1452798
       },
       {
         "year": 2034,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -2.7187028880668773,
-        "final_effect": -171.4779705445909,
-        "debt_service": -61.73206939605272,
-        "dynamic_effect": -230.49133705257674
+        "dynamic_feedback": -2.718702888,
+        "final_effect": -171.4779705,
+        "debt_service": -61.7320694,
+        "dynamic_effect": -230.4913371
       },
       {
         "year": 2035,
         "revenue_effect": 0.0,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.7426746013238728,
-        "final_effect": -171.4779705445909,
-        "debt_service": -68.59118821783635,
-        "dynamic_effect": -238.3264841611034
+        "dynamic_feedback": -1.742674601,
+        "final_effect": -171.4779705,
+        "debt_service": -68.59118822,
+        "dynamic_effect": -238.3264842
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -279,10 +279,10 @@
       "own_row_policy_id": "carbon_tax_50",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
-      "own_row_abs_pct_error": 8.642530343851423,
+      "own_row_abs_pct_error": 8.642530344,
       "own_row_official_billions": -1877.0,
       "own_row_caption": "Calibrated, 8.6% from -$1.88T (Tax Foundation) — the amount was set from an existing figure for this policy, so the gap is not a test of the calculator.",
-      "own_row_model_billions": -1714.7797054459088,
+      "own_row_model_billions": -1714.779705,
       "own_row_window": "2020-2029",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
@@ -293,7 +293,7 @@
         "Tax Foundation's estimate covers 2020 to 2029, an earlier decade. It also takes off the income and payroll taxes that a carbon tax lowers, and the calculator does not. So the two being close says little.",
         "The calculator leaves out any rebate or other use of the revenue."
       ],
-      "caption": "No error range: none of the option checks is on a carbon tax or an energy credit. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a carbon tax or an energy credit. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -315,110 +315,110 @@
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -29.2367716177735,
-        "debt_service": -6.859118821783636,
-        "dynamic_deficit": -149.10031774860101
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -29.23677162,
+        "debt_service": -6.859118822,
+        "dynamic_deficit": -149.1003177
       },
       {
         "year": 2027,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -32.37882191890209,
-        "debt_service": -13.718237643567273,
-        "dynamic_deficit": -152.8173862692561
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -32.37882192,
+        "debt_service": -13.71823764,
+        "dynamic_deficit": -152.8173863
       },
       {
         "year": 2028,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -27.056950991007618,
-        "debt_service": -20.57735646535091,
-        "dynamic_deficit": -164.99837601893418
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -27.05695099,
+        "debt_service": -20.57735647,
+        "dynamic_deficit": -164.998376
       },
       {
         "year": 2029,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -20.21583962945271,
-        "debt_service": -27.436475287134545,
-        "dynamic_deficit": -178.69860620227274
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -20.21583963,
+        "debt_service": -27.43647529,
+        "dynamic_deficit": -178.6986062
       },
       {
         "year": 2030,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -14.240466257354136,
-        "debt_service": -34.29559410891818,
-        "dynamic_deficit": -191.53309839615494
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -14.24046626,
+        "debt_service": -34.29559411,
+        "dynamic_deficit": -191.5330984
       },
       {
         "year": 2031,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -9.681823515179733,
-        "debt_service": -41.15471293070182,
-        "dynamic_deficit": -202.950859960113
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -9.681823515,
+        "debt_service": -41.15471293,
+        "dynamic_deficit": -202.95086
       },
       {
         "year": 2032,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -6.432051870972831,
-        "debt_service": -48.01383175248546,
-        "dynamic_deficit": -213.05975042610353
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -6.432051871,
+        "debt_service": -48.01383175,
+        "dynamic_deficit": -213.0597504
       },
       {
         "year": 2033,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -4.20564129747951,
-        "debt_service": -54.87295057426909,
-        "dynamic_deficit": -222.14527982138048
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -4.205641297,
+        "debt_service": -54.87295057,
+        "dynamic_deficit": -222.1452798
       },
       {
         "year": 2034,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -2.7187028880668773,
-        "debt_service": -61.73206939605272,
-        "dynamic_deficit": -230.49133705257674
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -2.718702888,
+        "debt_service": -61.7320694,
+        "dynamic_deficit": -230.4913371
       },
       {
         "year": 2035,
         "static_revenue": 0.0,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -171.4779705445909,
-        "revenue_feedback": -1.7426746013238728,
-        "debt_service": -68.59118821783635,
-        "dynamic_deficit": -238.3264841611034
+        "conventional_deficit": -171.4779705,
+        "revenue_feedback": -1.742674601,
+        "debt_service": -68.59118822,
+        "dynamic_deficit": -238.3264842
       }
     ],
     "totals": {
       "static_revenue": 0.0,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": -1714.779705445909,
-      "revenue_feedback": -147.90974458751288,
-      "debt_service": -377.2515351981,
-      "dynamic_deficit": -1944.1214960564962
+      "conventional_deficit": -1714.779705,
+      "revenue_feedback": -147.9097446,
+      "debt_service": -377.2515352,
+      "dynamic_deficit": -1944.121496
     },
     "checks": {
       "conventional_identity": false,

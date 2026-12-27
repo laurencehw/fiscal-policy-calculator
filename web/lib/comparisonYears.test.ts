@@ -199,7 +199,7 @@ test("a check's projection is named only where the page is on another one", () =
 test("over the same ten years, the sentences say that the two figures start from different projections", () => {
   assert.equal(
     checkedSentence(OLDER, -991.2, "FY2027-2036", null, "February 2027"),
-    "Published score -$1,410.0B (real-policy check). The model run on the published estimate's own window (calendar 2027-2036) and terms, -$958.6B, is 32.0% away from it. " +
+    "Published score -$1,410.0B (real-policy check). Run on the published estimate's own window (calendar 2027-2036) and terms, the calculator gives -$958.6B, 32.0% away from it. " +
       "That run starts from CBO's February 2026 projection. " +
       "The figure above is scored on FY2027-2036 against this site's baseline, CBO's February 2027 projection, so it sits 29.7% from the published number.",
   );
@@ -207,7 +207,7 @@ test("over the same ten years, the sentences say that the two figures start from
   assert.doesNotMatch(checkedSentence(OLDER, -991.2, "FY2027-2036", "pre-2025 law", "February 2027"), /projection/);
   assert.equal(
     checkClause(OLDER, true, { point: -991.2, window: "FY2027-2036", baseline: "February 2027" }),
-    "Run on CBO's February 2026 projection, the calculator is about 32% from the published -$1,410.0B; the figure below, on the February 2027 one, is 30% from it.",
+    "The published score is -$1,410.0B. Run on CBO's February 2026 projection, the calculator is about 32% from it; the figure below, on the February 2027 one, is 30% from it.",
   );
   const d = explainDisagreement({
     pageValue: -991.2,
@@ -219,7 +219,7 @@ test("over the same ten years, the sentences say that the two figures start from
     miss: null,
   })!;
   assert.equal(d.projection, "February 2026");
-  assert.match(d.steps[1].why, /provisions\. That run starts from CBO's February 2026 projection, and this page from the February 2027 one\. Choosing/);
+  assert.match(d.steps[1].why, /provisions\. That run starts from CBO's February 2026 projection, and this page from the February 2027 one\. Which terms/);
 });
 
 test("each page names the check's projection exactly where it differs from the page's own", () => {

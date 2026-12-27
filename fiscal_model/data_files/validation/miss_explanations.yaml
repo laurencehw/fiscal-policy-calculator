@@ -69,16 +69,21 @@
 # 2026-12-27, lane REVIEW-tariffs-in-force: every tariff is scored with CBO's
 # published method now. Three approved notes came out because their gaps closed
 # (auto_tariff_25, trump_china_60 and trump_universal_10, all under 10 percent) and
-# the reasons they gave no longer describe the calculator. steel_tariff_25 is a draft
+# the reasons they gave no longer describe the calculator. steel_tariff_25 was a draft
 # again for the same reason: both estimates count about the same imports now. Two
-# more arrive as drafts, reciprocal_tariffs, which passes 15 percent for the first
-# time, and the new row tariffs_metals_in_force.
+# more arrived as drafts, reciprocal_tariffs, which passes 15 percent for the first
+# time, and the new row tariffs_metals_in_force. The owner approved the three that day
+# by merging pull request 426, whose text quoted them.
 # 2026-12-27, lane REVIEW-congress-surtax: gains and other income respond apart inside
 # a surtax now. cbo_opt46_agi_surtax_2pp_100k passes 15 percent for the first time, and
-# two new rows arrive as drafts with it, jct2021_bbba_high_income_surcharge and
-# yale2025_agi_surtax_10pp.
+# two new rows arrived as drafts with it, jct2021_bbba_high_income_surcharge and
+# yale2025_agi_surtax_10pp. The owner approved the three that day by merging pull
+# request 434, whose text quoted them.
 # 2026-12-27, lane REVIEW-congress-exemption: the surtax of S. 4083 joins the comparisons
 # with a gap above 15 percent, so tf2026_agi_surtax_5_10_12 arrives as a draft.
+# 2026-12-27: the note on tf3_opt1_top_rate_35 named only the years, while the Audit page
+# says that the tax base makes most of the gap. It names both now. The words the owner
+# approved on 2026-12-07 are kept in a comment under the row.
 
 schema_version: 1
 entries:
@@ -302,8 +307,8 @@ entries:
 
   cbo_opt46_agi_surtax_2pp_100k:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response
@@ -578,8 +583,8 @@ entries:
 
   jct2021_bbba_high_income_surcharge:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response
@@ -733,8 +738,8 @@ entries:
 
   reciprocal_tariffs:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response
@@ -846,8 +851,8 @@ entries:
 
   steel_tariff_25:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced..."
     # Approved on 2026-12-24 and replaced on 2026-12-27: "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025, before the Commerce Department added 407 product categories in August."
     needs: null
@@ -861,8 +866,8 @@ entries:
           - target_note
   tariffs_metals_in_force:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response
@@ -887,9 +892,15 @@ entries:
     tier: sealed
     status: approved
     approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The sealed record notes only the calendar 2027-2036 versus fiscal 2027-2036 window offset and gives no reason on file for the rest of the gap; decide whether to keep this cause or leave causes empty.
+    # Approved on 2026-12-07 with the second cause alone. The open note then said that the
+    # record gave no reason for the rest of the gap. The Audit page gives it: the base.
     needs: null
     causes:
+      - code: base_definition_gap
+        summary: "Most of the gap is the tax base. Even with no change in behavior, the calculator finds a little over half as much revenue in each point of the top rate as Tax Foundation does."
+        share_note: null
+        drawn_from:
+          - sealed_limitations
       - code: window_shift
         summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
         share_note: null
@@ -966,8 +977,8 @@ entries:
 
   yale2025_agi_surtax_10pp:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response

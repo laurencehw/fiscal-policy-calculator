@@ -56,21 +56,23 @@ export default function SocialSecurity() {
           closes a larger share there.
         </p>
         <div className="tablewrap">
-          <table className="sheet">
+          <table className="sheet named">
             <thead>
               <tr>
-                <th>CRFB item</th>
-                <th className="text">Measure</th>
-                <th>CRFB</th>
-                <th>This page</th>
-                <th>Source</th>
+                <th scope="col">CRFB item</th>
+                <th scope="col" className="text wide">
+                  Measure
+                </th>
+                <th scope="col">CRFB</th>
+                <th scope="col">This page</th>
+                <th scope="col">Source</th>
               </tr>
             </thead>
             <tbody>
               {data.crfb.map((r, i) => (
                 <tr key={i} title={`${r.our_basis}. ${r.note}`}>
                   <td className="billtitle">{r.crfb_item}</td>
-                  <td className="text">{r.measure}</td>
+                  <td className="text wide">{r.measure}</td>
                   <td>{r.crfb}</td>
                   <td>{r.ours}</td>
                   <td>

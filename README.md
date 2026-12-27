@@ -334,11 +334,13 @@ The Ask page is a citation-disciplined Q&A interface over this model and 22 note
 |---|---|---|
 | `ANTHROPIC_API_KEY` | — | Required to enable Ask. Set via env var or, for the older app, Streamlit Cloud Secrets (the app promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first render). Without it, the tab shows a friendly "not configured" message with a typo-detecting diagnostic — no API-key input is ever shown to end users. |
 | `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Cap on spending across all visitors per UTC day; past it, new requests return a friendly "budget exhausted" message. |
+| `ASSISTANT_MONTHLY_COST_CAP_USD` | `30.00` | Cap on spending across all visitors per UTC calendar month, so a run of full days cannot add up. A cap that is not a finite number of zero or more is ignored and its default used. |
 | `ASSISTANT_SESSION_MESSAGE_CAP` | `20` | Per-session turn cap. |
 | `ASSISTANT_SESSION_DAILY_CAP` | `30` | Answers to one session per UTC day. The website sends one id per visitor, so this caps each visitor. |
 | `ASSISTANT_COOLDOWN_SECONDS` | `3` | Minimum spacing between turns from the same session. |
 | `ASSISTANT_TURN_RESERVATION_USD` | `0.10` | Booked against the daily cap before a turn starts, then replaced by what the turn cost. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | unset | A Redis store that every copy of the server shares for today's spending and each session's turns. The names Vercel sets, `KV_REST_API_URL` and `KV_REST_API_TOKEN`, work too. Without one, each copy on Vercel keeps its own count, and the daily cap holds per copy. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | unset | A Redis store that every copy of the server shares for today's spending and each session's turns. The names Vercel sets, `KV_REST_API_URL` and `KV_REST_API_TOKEN`, work too. It also holds the month's spending. **On Vercel or another serverless host Ask refuses every paid call without one**, because each copy would otherwise keep its own daily and monthly cap. |
+| `ASSISTANT_ALLOW_LOCAL_LEDGER` | unset | Set to `1` to let a serverless host run Ask on its per-copy sqlite count anyway (a deliberate test only). |
 | `ASSISTANT_DISABLED` | unset | Set to `1` to disable the assistant entirely (kill switch). |
 | `ASSISTANT_USAGE_DB` | (auto) | Path to the sqlite `assistant_events` ledger. Defaults to a writable location under the repo or the user home; falls back to `:memory:`. |
 | `ASSISTANT_ADMIN_TOKEN` | — | Optional. When set, visiting the older Streamlit app with `?admin=<token>` reveals a 💼 Admin tab with usage analytics. |

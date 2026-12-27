@@ -27,14 +27,18 @@ export function SealedChecks({
         {s.mean_abs_error !== null ? ` The average gap over the ${s.scored} rows is ${s.mean_abs_error}%.` : ""}
       </p>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench named">
           <thead>
             <tr>
               <th scope="col">Option</th>
-              <th scope="col">Direction</th>
+              <th scope="col" className="wide">
+                Direction
+              </th>
               <th scope="col">Published</th>
               <th scope="col">Calculator</th>
-              <th scope="col">Gap</th>
+              <th scope="col" className="narrow">
+                Gap
+              </th>
               <th scope="col">Gap in dollars</th>
             </tr>
           </thead>
@@ -49,10 +53,10 @@ export function SealedChecks({
                   </span>
                   <MissDisclosure miss={missFor(misses, r.case_id)} />
                 </td>
-                <td>{r.direction === "cut" ? "Tax cut" : "Tax rise"}</td>
+                <td className="wide">{r.direction === "cut" ? "Tax cut" : "Tax rise"}</td>
                 <td>{money(r.published_10yr_billions)}</td>
                 <td>{r.model_10yr_billions === undefined ? "Not yet scored" : money(r.model_10yr_billions)}</td>
-                <td>{r.abs_percent_error === undefined ? "" : `${r.abs_percent_error.toFixed(1)}%`}</td>
+                <td className="narrow">{r.abs_percent_error === undefined ? "" : `${r.abs_percent_error.toFixed(1)}%`}</td>
                 <td>{dollarGapText(r.model_10yr_billions, r.published_10yr_billions)}</td>
               </tr>
             ))}

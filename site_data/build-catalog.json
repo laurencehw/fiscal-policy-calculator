@@ -1328,6 +1328,103 @@
     }
   },
   {
+    "build_id": "millionaires-surtax-act",
+    "label": "Millionaires Surtax Act (10 Points)",
+    "score": -1500.0,
+    "area": "Individual rates",
+    "source": "The Budget Lab at Yale",
+    "source_date": "2025-05",
+    "source_url": "https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf",
+    "exclusive_groups": [
+      "top-marginal-rate"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "A bill of the 119th Congress (2025–2026), S. 4306 and H.R. 8294, introduced on April 15, 2026 by Senator Chris Van Hollen and Representative Don Beyer. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "working-americans-tax-cut",
+    "label": "Working Americans' Tax Cut Act (Tax Cut Only)",
+    "score": 1563.0,
+    "area": "Individual rates",
+    "source": "Tax Foundation",
+    "source_date": "2026-03",
+    "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "shrink",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Section 2 of a bill of the 119th Congress (2025–2026), S. 4083 and H.R. 7937. Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don Beyer on March 16. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "working-americans-surtax",
+    "label": "Working Americans' Tax Cut Act (Surtax Only)",
+    "score": -1476.7,
+    "area": "Individual rates",
+    "source": "Tax Foundation",
+    "source_date": "2026-03",
+    "source_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+    "exclusive_groups": [
+      "top-marginal-rate"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "cbo_range": null,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Section 3 of a bill of the 119th Congress (2025–2026), S. 4083 and H.R. 7937. Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don Beyer on March 16. It was sent to the tax committees and has had no vote.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "starts_from": null,
+      "as_of": "2026-12-27",
+      "current_law": null
+    }
+  },
+  {
     "build_id": "drug-negotiation-expand",
     "label": "💊 Expand Drug Negotiation",
     "score": -76.5,

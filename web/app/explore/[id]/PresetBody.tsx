@@ -92,7 +92,14 @@ export async function PresetBody({ id }: { id: string }) {
   const params = parametersLine(description);
   const descriptionRest = description.slice(params.length).trim();
   const math = scoreMathRows(file.derivation);
-  const opener = takeaway({ c, dist: v?.distribution, status, currentLaw: lawNow, isPublished: info?.cbo_published !== false });
+  const opener = takeaway({
+    c,
+    dist: v?.distribution,
+    status,
+    currentLaw: lawNow,
+    isPublished: info?.cbo_published !== false,
+    source: info?.cbo_source,
+  });
   const pubScore = publishedScore(info, c.credibility);
   const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
   const pubStage = publishedStage(info, c.credibility, c.budget_window);
@@ -202,8 +209,8 @@ export async function PresetBody({ id }: { id: string }) {
               </span>
               {chkStage.line ? <span className="q">{chkStage.line}</span> : null}
               <span className="stagelinks">
-                <a href="#checked">Why, in full</a>
-                {chkStage.benchHref ? <Link href={chkStage.benchHref}>Benchmark row</Link> : null}
+                <a href="#checked">The check in full</a>
+                {chkStage.benchHref ? <Link href={chkStage.benchHref}>Its row on Audit</Link> : null}
               </span>
             </>
           ) : (
@@ -238,7 +245,7 @@ export async function PresetBody({ id }: { id: string }) {
             </tbody>
           </table>
           <p className="note">
-            <a href="#working">Show the working</a> traces each step to its parameters.
+            <a href="#working">The working</a>, further down, traces each step to its parameters.
           </p>
         </details>
       ) : null}
@@ -254,7 +261,7 @@ export async function PresetBody({ id }: { id: string }) {
 
       <div className="dynline">
         <span className="q">
-          Optional scenario, with demand feedback and debt service (supply side for corporate rates only):{" "}
+          Optional scenario, with economic feedback and debt service:{" "}
           <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
           {dynNote ? ` · ${dynNote}` : ""}
         </span>

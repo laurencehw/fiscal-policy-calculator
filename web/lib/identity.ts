@@ -17,6 +17,10 @@ import type { Credibility, LawStatus } from "./types";
 
 export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum" | "audit";
 
+/** What a sum of list prices is, said the same way in its tag and in Build's notes. */
+export const LIST_SUM_NOTE =
+  "The sum of the list prices, each for its own source's years. It does not adjust for interactions between the policies.";
+
 export type EstimateIdentity = {
   producer: string;
   kind: IdentityKind;
@@ -155,11 +159,11 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
   const who = publisher?.trim() ? possessive(spokenSource(publisher)) : "a";
   if (tier === "out_of_sample") {
     const against = `${who} published score for this option`;
-    return `Checked against ${against}, not tuned to match. Part of a set of standard options whose misses I studied to improve the model.`;
+    return `Checked against ${against}, not tuned to match. I studied the misses on option checks to improve the model.`;
   }
   if (tier === "reconstruction") {
     const against = `${who} ${cred.own_row_range_billions ? "published range" : "published score"}`;
-    return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
+    return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match.`;
   }
   if (tier === "fitted") return "Set from an existing figure for the policy, so how close it comes says nothing about accuracy.";
   if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
@@ -180,7 +184,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       baseline: "",
       tier: "none",
       tierLabel: "",
-      limitation: "Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.",
+      limitation: LIST_SUM_NOTE,
     };
   }
   if (kind === "audit") {

@@ -3,7 +3,7 @@
 // the total the page leads with, under the same name, with the same caveats
 // (outside review, 12 Dec 2026, task 02). A total copied into a memo travels
 // without the page around it.
-import { money, shortLabel } from "./format";
+import { money, shortLabel, uncapitalized } from "./format";
 import { listPriceStatus } from "./package";
 import { basisName, estimateNotes, type PackageEstimate } from "./packageEstimate";
 import type { BuildRow } from "./types";
@@ -15,8 +15,6 @@ function cell(value: string | number | null | undefined): string {
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
-
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /**
  * The package as CSV. Comment lines first: the selected total and its name, the
@@ -121,7 +119,7 @@ export function packageSvg(
   if (estimate.other) {
     const y = totalY + 20;
     parts.push(
-      `<text x="${pad}" y="${y}" font-family="sans-serif" font-size="12" fill="${colors.muted}">${esc(`Not the total above: ${lowerFirst(basisName({ ...estimate, ...estimate.other }))} ${money(estimate.other.value)}`)}</text>`,
+      `<text x="${pad}" y="${y}" font-family="sans-serif" font-size="12" fill="${colors.muted}">${esc(`Not the total above: ${uncapitalized(basisName({ ...estimate, ...estimate.other }))} ${money(estimate.other.value)}`)}</text>`,
     );
     height = y + pad;
   }

@@ -44,6 +44,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from itertools import pairwise
+from typing import NamedTuple
 
 import numpy as np
 
@@ -235,12 +236,15 @@ def _returns_with_benefits(year: int, edition: str) -> tuple[float, ...]:
     share = older * with_benefits[row]
     income_growth, return_growth = growth_since_2023(edition, year)
     taxed = 0.0
-    for group in np.flatnonzero(share):
+    some = np.flatnonzero(share)
+    amounts = benefits[row[some]] * income_growth
+    untaxed = untaxed_benefits(
+        who.income[some, None, :, 0, 0] * income_growth, amounts[:, :, None], couple=joint[some, None, None]
+    )
+    for at, group in enumerate(some):
         returns = who.count[group, 0, 0, 0] * return_growth / who.income.shape[1] * share[group]
-        income = who.income[group, :, 0, 0] * income_growth
-        for amount in benefits[row[group]] * income_growth:
-            untaxed = untaxed_benefits(income, amount, couple=bool(joint[group]))
-            taxed += float((returns / benefits.shape[1] * (amount - untaxed)).sum())
+        for amount, left_out in zip(amounts[at], untaxed[at], strict=True):
+            taxed += float((returns / benefits.shape[1] * (amount - left_out)).sum())
     projected = series(edition, "rev_iit_ss_benefits")[year] * 1e9
     return tuple(np.minimum(share * projected / taxed, 1.0))
 
@@ -323,12 +327,65 @@ class _ChildCredit:
         return used, np.minimum(refund, earned)
 
 
+class _Prepared(NamedTuple):
+    """One kind of return in one year, with all that neither a limit nor a gift changes."""
+
+    these: Returns
+    #: The state and local taxes that each return deducts when it itemizes.
+    taxes: np.ndarray
+    #: Deductions that need no itemizing, without the one for gifts.
+    beside: np.ndarray
+    benefits: np.ndarray
+    #: The other deductions and the number of returns, for the returns that take the standard
+    #: deduction and then for those that itemize.
+    standard: tuple[np.ndarray, np.ndarray]
+    itemized: tuple[np.ndarray, np.ndarray]
+
+
+@lru_cache(maxsize=1)
+def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
+    """Every kind of return of ``year``. The search for the share of gifts runs one year 13 times."""
+    income_growth, return_growth = growth_since_2023(edition, year)
+    who = returns_of_2023()
+    joint = who.status == _JOINT
+    law: YearLaw = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
+    income = who.income * income_growth
+    older_share, _, _ = _older(who)
+    on_pay_and_cars = pay_and_car_deductions(year, who, older_share)
+    out = []
+    for kind in _kinds(who, year):
+        if not kind.share.any():
+            continue
+        these = replace(who, age_amount=_by_group(kind.age_amount))
+        laid_out = who_itemizes(
+            law, these, income, salt_cap_schedule(year), return_growth=return_growth
+        )
+        beside = senior_deduction(year, income, kind.older_people, joint)
+        if not kind.older_people.any():
+            beside = beside + on_pay_and_cars
+        untaxed = np.zeros_like(income)
+        some = np.flatnonzero(kind.benefits)
+        if len(some):
+            untaxed[some] = untaxed_benefits(
+                income[some],
+                _by_group(kind.benefits[some]) * income_growth,
+                couple=_by_group(joint[some]),
+            )
+        first = laid_out.take_standard
+        parts = []
+        for low, high, points in ((np.zeros_like(first), first, 1), (first, np.ones_like(first), 8)):
+            others, group_returns = other_deductions(these, laid_out, low, high, points)
+            parts.append((others, group_returns * _by_group(kind.share)))
+        out.append(_Prepared(these, laid_out.allowed, np.asarray(beside), untaxed, *parts))
+    return tuple(out)
+
+
 def _run(
     year: int, limit: TaxLimit | None, others_share: np.ndarray, gifts_share: float
 ) -> TaxCutYear:
     """Today's tax and the limited one for every return of ``year``."""
     edition = current_edition()
-    income_growth, return_growth = growth_since_2023(edition, year)
+    income_growth, _ = growth_since_2023(edition, year)
     who = returns_of_2023()
     joint = who.status == _JOINT
     law: YearLaw = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
@@ -345,38 +402,19 @@ def _run(
     keep = 1.0 - _by_group(others_share)
     # What refundable credits no longer take off the tax is paid out.
     freed = np.minimum(keep + _by_group(np.array(refundable_share_by_class())), 1.0)
-    older_share, _, _ = _older(who)
-    on_pay_and_cars = pay_and_car_deductions(year, who, older_share)
     gifts = gifts_without_itemizing(year, income, joint, gifts_share)
     exemption = _by_group(limit.exemptions(year)[who.status]) if limit else np.zeros_like(start)
 
     cost = winners = below = within = credits = refunds = benefits_untaxed = 0.0
     before, after = np.zeros(len(who.status)), np.zeros(len(who.status))
-    for kind in _kinds(who, year):
-        if not kind.share.any():
-            continue
-        these = replace(who, age_amount=_by_group(kind.age_amount))
-        laid_out = who_itemizes(
-            law, these, income, salt_cap_schedule(year), return_growth=return_growth
-        )
-        beside = senior_deduction(year, income, kind.older_people, joint)
-        if not kind.older_people.any():
-            beside = beside + on_pay_and_cars
-        untaxed = np.zeros_like(income)
-        for group in np.flatnonzero(kind.benefits):
-            untaxed[group] = untaxed_benefits(
-                income[group], kind.benefits[group] * income_growth, couple=bool(joint[group])
-            )
-        counted = income + untaxed
-        first = laid_out.take_standard
-        for low, high, points, deducted in (
-            (np.zeros_like(first), first, 1, beside + gifts),
-            (first, np.ones_like(first), 8, beside),
+    for kind in _prepared(year, edition):
+        counted = income + kind.benefits
+        for (others, group_returns), deducted in (
+            (kind.standard, kind.beside + gifts),
+            (kind.itemized, kind.beside),
         ):
-            others, group_returns = other_deductions(these, laid_out, low, high, points)
-            group_returns = group_returns * _by_group(kind.share)
             tax, _ = income_tax(
-                law, these, income, taxes=laid_out.allowed, others=others, below_the_line=deducted
+                law, kind.these, income, taxes=kind.taxes, others=others, below_the_line=deducted
             )
             limited = tax
             if limit is not None:
@@ -386,7 +424,7 @@ def _run(
                 )
                 below += float((group_returns * (counted < exemption)).sum())
                 within += float((group_returns * (counted < limit.reach * exemption)).sum())
-            benefits_untaxed += float((group_returns * untaxed).sum())
+            benefits_untaxed += float((group_returns * kind.benefits).sum())
             for column in range(family_shares.shape[1]):
                 if not family_shares[:, column].any():
                     continue

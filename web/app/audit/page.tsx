@@ -259,7 +259,7 @@ export default function AuditPage() {
       <section id="glossary" className="reading">
         <h2>Plain names and technical names</h2>
         <div className="tablescroll">
-          <table className="sheet words">
+          <table className="sheet words stack">
             <thead>
               <tr>
                 <th scope="col">On this site</th>
@@ -271,8 +271,8 @@ export default function AuditPage() {
               {TIER_GLOSSARY.map((row) => (
                 <tr key={row.plain}>
                   <td>{row.plain}</td>
-                  <td>{row.technical}</td>
-                  <td>{row.description}</td>
+                  <td data-label="Technical name">{row.technical}</td>
+                  <td data-label="What it means">{row.description}</td>
                 </tr>
               ))}
             </tbody>
@@ -338,7 +338,7 @@ export default function AuditPage() {
           {byClass.ruleSentence ? ` ${byClass.ruleSentence}` : ""}
         </p>
         <div className="tablescroll">
-          <table className="sheet">
+          <table className="sheet named">
             <thead>
               <tr>
                 <th scope="col">Kind of policy</th>
@@ -346,7 +346,11 @@ export default function AuditPage() {
                 {byClass.showDesignColumns ? <th scope="col">Designs</th> : null}
                 <th scope="col">Average gap</th>
                 <th scope="col">Within 15%</th>
-                {byClass.showDesignColumns ? <th scope="col">Range shown</th> : null}
+                {byClass.showDesignColumns ? (
+                  <th scope="col" className="wide">
+                    Range shown
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -357,7 +361,11 @@ export default function AuditPage() {
                   {byClass.showDesignColumns ? <td>{c.distinct_designs}</td> : null}
                   <td>{gapPct(c.mean_abs_error)}</td>
                   <td>{c.within_15pct}</td>
-                  {byClass.showDesignColumns ? <td>{c.range_shown}</td> : null}
+                  {byClass.showDesignColumns ? (
+                    <td className="wide" data-label="Range shown">
+                      {c.range_shown}
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
