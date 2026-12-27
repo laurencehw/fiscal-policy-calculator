@@ -14,12 +14,12 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
+from fiscal_model.distribution_engine import tax_changes_by_record
 from fiscal_model.distribution_laws import (
     expired_rate_schedule,
     first_year_in_force,
     policy_to_microsim_law,
 )
-from fiscal_model.distribution_engine import tax_changes_by_record
 from fiscal_model.distribution_table import SALT_TEST_NOTE
 from fiscal_model.microsim.population import without_dependents
 from fiscal_model.published_distributions import TREASURY_2025, read_table

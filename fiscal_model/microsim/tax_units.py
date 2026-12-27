@@ -315,7 +315,9 @@ def _place_guests(p: pd.DataFrame, unit: np.ndarray, status: np.ndarray, waiting
         status[now & parent & ~qr] = HEAD
         unplaced &= ~now
         unplaced |= now & parent & ~qr
-    unit[unplaced] = 1
+    # Whoever has become a filer on the way gets a return of their own. CBO's program puts the
+    # one such person of this survey on the householder's return.
+    unit[unplaced] = np.where(status == HEAD, p["p_seq"], 1)[unplaced]
 
 
 def _collapse_subfamilies(p: pd.DataFrame, income_year: int) -> None:

@@ -44,12 +44,12 @@
     "agi"
   ],
   "summary": {
-    "records_created": 76903.0,
+    "records_created": 76904.0,
     "unique_households": 56251.0,
-    "avg_units_per_household": 1.3671401397308491,
-    "weighted_tax_units": 184616826.17,
+    "avg_units_per_household": 1.3671579171925832,
+    "weighted_tax_units": 184618757.78,
     "weighted_wages_billions": 11170.72087096301,
-    "weighted_agi_billions": 13953.142247157199,
+    "weighted_agi_billions": 13952.97035845103,
     "weighted_children_millions": 64.55808520999999,
     "weighted_dependents_millions": 89.00728357000001,
     "weighted_dependents_under_6_millions": 20.18884295,

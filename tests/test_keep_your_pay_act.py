@@ -125,21 +125,22 @@ def _whole_bill_over_tax_years() -> float:
 
 
 def test_the_page_scores_what_the_plan_says(result):
-    """The three tax cuts by tax year are those of the bill's own plan. What arrives in the
-    ten fiscal years, and a weaker response to the 41% rate, came with
+    """The tax cuts by tax year moved a little from the bill's own plan with the household
+    file of ``planning/lanes/REVIEW_household_file.md``. What arrives in the ten fiscal
+    years, and a weaker response to the 41% rate, came with
     ``planning/lanes/REVIEW_income_tax_timing.md``."""
     policy = create_policy_from_preset(PRESET_POLICIES[LABEL])
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([86.6, 1_381.9, 5_707.9], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_869.5, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([79.2, 1_376.3, 5_686.2], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_837.4, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_505.9,
-            "child_credit": 1_382.1,
-            "childless_credit": 78.6,
+            "standard_deduction": 5_484.8,
+            "child_credit": 1_377.8,
+            "childless_credit": 72.0,
             "higher_rates": -1_097.1,
         },
         abs=0.1,
@@ -165,7 +166,7 @@ def test_the_comparison_runs_the_page():
     assert entry.scored_window == "CY2026-2035"
     assert entry.model_10yr_billions == pytest.approx(_whole_bill_over_tax_years())
     assert entry.official_10yr_billions == 6712.5
-    assert entry.percent_difference == pytest.approx(-10.0, abs=0.1)
+    assert entry.percent_difference == pytest.approx(-10.6, abs=0.1)
     assert tier_of(entry) == "reconstruction"
 
 
@@ -324,10 +325,13 @@ def test_what_the_page_says_about_timing(text):
     theirs = [sum(years) for years in zip(*PENN_WHARTON_FIRST_YEARS.values(), strict=True)]
     assert f"${theirs[0]:.0f}B in fiscal 2026 and ${theirs[1]:.0f}B in 2027" in text
     moved = sum(_on_penn_whartons_timing(part) for part in TAX_CUTS)
-    assert f"my three tax cuts would come to ${moved / 1e3:.2f} trillion" in text
     penn = next(p for p in published_parts(PRESET_ID) if p.source.startswith("Penn"))
     cuts = sum(penn.billions[part] for part in TAX_CUTS)
-    assert f"Penn Wharton has ${cuts / 1e3:.2f} trillion" in text
+    assert f"{moved / 1e3:.2f}" == f"{cuts / 1e3:.2f}"
+    assert (
+        f"my three tax cuts would come to ${moved / 1e3:.2f} trillion over the ten years, "
+        "the same as Penn Wharton's"
+    ) in text
     said = " ".join(STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE[ROW_ID]["limitations"])
     assert f"${moved:,.0f}B, against its ${cuts:,.0f}B" in said
     assert f"the calculator ${sum(parts_in(year).child_credit for year in YEARS):,.0f}B" in said

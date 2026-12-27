@@ -3,9 +3,10 @@ The CPS ASEC fetch-and-build path (owner Decision 4).
 
 The raw extract is fetched by script at build time and never vendored, so
 these tests pin the two things that make the build reproducible: the archive's
-identity (URL, size, digest) and the builder's dependent age bands. Nothing
-here touches the network — the download itself is exercised only through a
-stubbed opener.
+identity (URL, size, digest) and what the bundled file says about dependents.
+Nothing here touches the network — the download itself is exercised only
+through a stubbed opener. How people are sorted into returns is in
+``tests/test_tax_units.py``.
 """
 
 from __future__ import annotations
@@ -17,15 +18,10 @@ import re
 import zipfile
 from pathlib import Path
 
-import pandas as pd
 import pytest
 
 from fiscal_model.data.cps_asec import DEPENDENT_COLUMNS, load_tax_microdata
-from fiscal_model.microsim.data_builder import (
-    OUTPUT_COLUMNS,
-    _dependent_age_bands,
-    write_provenance,
-)
+from fiscal_model.microsim.data_builder import AGE_BANDS, OUTPUT_COLUMNS, write_provenance
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,8 +63,8 @@ class TestArchiveIdentity:
         monkeypatch.setenv("FPC_CACHE_DIR", str(tmp_path))
         assert fetch.default_cache_dir() == tmp_path / "cps_asec"
 
-    def test_only_the_two_files_the_builder_reads_are_extracted(self):
-        assert fetch.ASEC_2024_MEMBERS == ("pppub24.csv", "hhpub24.csv")
+    def test_only_the_three_files_the_builder_reads_are_extracted(self):
+        assert fetch.ASEC_2024_MEMBERS == ("pppub24.csv", "hhpub24.csv", "ffpub24.csv")
 
 
 class TestChecksumEnforcement:
@@ -104,47 +100,6 @@ class TestChecksumEnforcement:
             fetch.extract_members(archive)
 
 
-class TestDependentAgeBands:
-    def _people(self, ages_and_enrollment):
-        return pd.DataFrame(
-            [
-                {"A_AGE": age, "A_ENRLW": enrolled}
-                for age, enrolled in ages_and_enrollment
-            ]
-        )
-
-    def test_bands_cut_at_the_statutory_boundaries(self):
-        people = self._people(
-            [(2, 0), (5, 0), (6, 0), (16, 0), (17, 0), (18, 0), (20, 1), (22, 2)]
-        )
-        bands = _dependent_age_bands(people)
-        assert bands == {
-            "dependents_under_6": 2,
-            "dependents_6_to_16": 2,
-            "dependents_age_17": 1,
-            "dependents_age_18": 1,
-            # 20 attends school; 22 does not, so only one counts.
-            "dependents_19_to_23_student": 1,
-        }
-
-    def test_empty_unit_gives_zeros_for_every_band(self):
-        bands = _dependent_age_bands(pd.DataFrame(columns=["A_AGE", "A_ENRLW"]))
-        assert set(bands) == {
-            "dependents_under_6",
-            "dependents_6_to_16",
-            "dependents_age_17",
-            "dependents_age_18",
-            "dependents_19_to_23_student",
-        }
-        assert all(value == 0 for value in bands.values())
-
-    def test_every_band_is_an_output_column(self):
-        for column in _dependent_age_bands(
-            pd.DataFrame(columns=["A_AGE", "A_ENRLW"])
-        ):
-            assert column in OUTPUT_COLUMNS
-
-
 class TestBundledFileCarriesDependentDetail:
     def test_loader_reports_dependent_ages_present(self):
         df, source = load_tax_microdata()
@@ -153,33 +108,17 @@ class TestBundledFileCarriesDependentDetail:
             assert column in df.columns
 
     def test_under_17_bands_reconcile_with_the_children_column(self):
-        """The two under-17 bands must sum to the legacy ``children`` column.
-
-        They are computed over different sets — the bands over the unit's
-        dependents, ``children`` over all its members — so agreement is a real
-        check on the tax-unit construction, not a tautology.
-        """
         df, _ = load_tax_microdata()
-        weighted_bands = (
-            (df["dependents_under_6"] + df["dependents_6_to_16"]) * df["weight"]
-        ).sum()
-        weighted_children = (df["children"] * df["weight"]).sum()
-        assert weighted_bands == pytest.approx(weighted_children, rel=1e-9)
+        assert (df["dependents_under_6"] + df["dependents_6_to_16"] == df["children"]).all()
 
     def test_eitc_qualifying_children_exceed_the_under_17_count(self):
-        """Under-19s and student dependents are EITC children and were invisible."""
+        """The two credits have different age limits, so the file keeps both counts."""
         df, _ = load_tax_microdata()
-        qualifying = (
-            df["dependents_under_6"]
-            + df["dependents_6_to_16"]
-            + df["dependents_age_17"]
-            + df["dependents_age_18"]
-            + df["dependents_19_to_23_student"]
-        )
+        qualifying = df[list(AGE_BANDS)].sum(axis=1)
         weighted_qualifying = (qualifying * df["weight"]).sum() / 1e6
         weighted_children = (df["children"] * df["weight"]).sum() / 1e6
-        assert weighted_children == pytest.approx(65.0, abs=0.5)
-        assert weighted_qualifying == pytest.approx(79.7, abs=0.5)
+        assert weighted_children == pytest.approx(64.56, abs=0.05)
+        assert weighted_qualifying == pytest.approx(80.82, abs=0.05)
 
     def test_provenance_sidecar_records_the_archive_digest(self):
         sidecar = (

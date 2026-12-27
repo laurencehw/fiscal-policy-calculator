@@ -192,7 +192,7 @@ class KeepYourPayPolicy(TaxPolicy):
     parts_note: ClassVar[str] = (
         "The split depends on the order. I end today's child credit first and work out the "
         "larger deduction after it. Penn Wharton does it the other way around. In its order "
-        "$94B of my deduction would move to the child credit, and the total would be the same. "
+        "$114B of my deduction would move to the child credit, and the total would be the same. "
         "My figures and Penn Wharton's count money in the fiscal year it arrives in. Tax "
         "Foundation counts calendar years, so all of the last year's tax is in its figures."
     )

@@ -236,10 +236,10 @@ def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def _base_population() -> pd.DataFrame:
-    """Load the default (SOI-calibrated) tax-unit population once per process."""
-    from .microsim.population import load_default_population
+    """Every family of the household file, whether or not it files a return, once per process."""
+    from .microsim.population import load_default_population, without_dependents
 
-    return credit_columns(load_default_population())
+    return credit_columns(without_dependents(load_default_population()))
 
 
 def _grown_population(factor: float) -> pd.DataFrame:

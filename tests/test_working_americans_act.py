@@ -129,9 +129,9 @@ def _over_tax_years(preset_id: str) -> float:
 def test_the_scores_are_those_of_the_plan():
     """Over tax years: section 14 of the plan for the tax cut, and section 9 for the surtax.
     Over fiscal years: ``planning/lanes/REVIEW_income_tax_timing.md``."""
-    assert _over_tax_years(TAX_CUT) == pytest.approx(1_469.6, abs=0.05)
+    assert _over_tax_years(TAX_CUT) == pytest.approx(1_460.8, abs=0.05)
     assert _over_tax_years(SURTAX) == pytest.approx(-771.1, abs=0.05)
-    assert _ten_years(TAX_CUT) == pytest.approx(1_418.3, abs=0.05)
+    assert _ten_years(TAX_CUT) == pytest.approx(1_409.8, abs=0.05)
     assert _ten_years(SURTAX) == pytest.approx(-781.3, abs=0.05)
 
 
@@ -153,11 +153,11 @@ def test_what_the_two_parts_come_to_together():
     """Both pages give the bill's total, which no single page can show."""
     mine = _ten_years(TAX_CUT) + _ten_years(SURTAX)
     published = sum(CBO_SCORE_MAP[LABEL_BY_PRESET_ID[i]]["official_score"] for i in (TAX_CUT, SURTAX))
-    assert round(mine, -1) == 640
+    assert round(mine, -1) == 630
     for preset_id in (TAX_CUT, SURTAX):
         said = _text(preset_id)
         assert "This is one part of the bill." in said
-        assert "add about $640B to the deficit" in said
+        assert "add about $630B to the deficit" in said
         assert f"Tax Foundation has ${published:.0f}B" in said
 
 
@@ -171,7 +171,7 @@ def test_what_the_pages_say_about_single_years():
 
 
 def test_what_the_page_says_about_children(monkeypatch):
-    """With half as many children again in families with one parent, the cut costs less."""
+    """With 50% more children in families with one parent, the cut costs a little more."""
     shares, children, with_benefits, benefits = tax_exemption.survey_families()
     more = children.copy()
     more[tax_exemption.returns_of_2023().status == tax_exemption._HEAD] *= 1.5
@@ -183,9 +183,9 @@ def test_what_the_page_says_about_children(monkeypatch):
     monkeypatch.undo()
     for cached in caches:
         cached.cache_clear()
-    less = tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT).cost - with_more
-    assert f"cost about ${less:.1f}B a year less" in _text(TAX_CUT)
-    assert f"the limit costs ${less:.1f}B a year less" in _methods_document()
+    added = with_more - tax_exemption.tax_cut(2026, WORKING_AMERICANS_LIMIT).cost
+    assert f"cost about ${added:.1f}B a year more" in _text(TAX_CUT)
+    assert f"the limit costs ${added:.1f}B a year more" in _methods_document()
 
 
 def test_what_the_page_says_about_lost_credits(monkeypatch):
@@ -320,11 +320,12 @@ def test_todays_law_moves_to_the_files_incomes():
     law = todays_law_on_file_incomes(2026)
     growth = income_per_return_growth("cbo_feb_2026", 2023, 2026)
     assert growth > 1.1
-    single, joint = law["std_deductions"]
+    single, joint, head = law["std_deductions"]
     assert single * growth == pytest.approx(
         cbo.parameter("cbo_feb_2026", "tp_std_deduction_single", 2026)
     )
     assert joint == pytest.approx(2 * single, rel=0.01)
+    assert head == pytest.approx(1.5 * single, rel=0.01)
     schedule = law["ordinary_schedule"]
     assert schedule["rates"] == sorted(schedule["rates"])
     assert len(schedule["single"]) == len(schedule["married"]) == len(schedule["rates"])
