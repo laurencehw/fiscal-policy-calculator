@@ -1,0 +1,131 @@
+# The household file
+
+Written on December 27, 2026, before any score was run on a new file. First item of
+[`planning/ROADMAP.md`](../ROADMAP.md). It starts from the branch of pull request 452.
+
+## 1. What is wrong today
+
+`fiscal_model/microsim/tax_microdata_2024.csv` holds tax returns made from the Census Bureau's survey of
+March 2024, which asks about 2023. The pages on household credits read it, and a copy matched to IRS
+totals is behind the "Who pays" tables and the overlaps in Build. It has five faults.
+
+**The returns are put together by a rule of this project.** That rule makes 191 million of them, 37
+million without any income. CBO publishes the programs that it uses for the same survey, and they make
+172 million.
+
+**Most kinds of income are missing.** The file has wages, interest, dividends, capital gains and
+unemployment benefits. It lacks self-employment, farms, rents, pensions, annuities, withdrawals from
+retirement accounts, alimony, and the taxable part of Social Security. Its income adds up to $12.4 trillion,
+and the IRS has $15.3 trillion.
+
+**The matched copy loses the families who file no return.** Its weights are set to the IRS's counts of
+returns, and people who file nothing are in no IRS table. Of the 10 million children under 17 in families
+below $15,000 it keeps 2.2 million. That is why the credit pages read the file before it is matched.
+
+**Everybody has the deductions of an itemizer.** The copy gives every return in an income class the average
+deductions of those who itemize there. So 77.7 million returns itemize, and CBO counts 15.3 million.
+
+**Nobody is a head of household.** The file says only whether a filer is married, so a parent alone is
+taxed as a single person, with a smaller standard deduction and narrower brackets.
+
+| income, 2023 | IRS returns | today's file | CBO's rules, all incomes |
+|---|--:|--:|--:|
+| none or a loss | 2.2 | 37.1 | 17.4 |
+| under $15,000 | 24.4 | 34.4 | 22.2 |
+| $15,000 to $25,000 | 16.6 | 12.5 | 13.5 |
+| $25,000 to $50,000 | 36.3 | 32.4 | 34.7 |
+| $50,000 to $75,000 | 24.1 | 21.8 | 24.2 |
+| $75,000 to $100,000 | 15.8 | 13.6 | 15.9 |
+| $100,000 to $200,000 | 27.6 | 26.0 | 29.9 |
+| $200,000 to $500,000 | 11.0 | 11.4 | 12.4 |
+| $500,000 and more | 2.6 | 1.8 | 2.0 |
+| all, millions | 160.6 | 191.0 | 172.2 |
+
+The last column has the survey's own weights. Nothing in it is matched to the IRS. It counts neither
+dependents who file a return of their own nor who files at all.
+
+## 2. The sources
+
+- **Census Bureau**, Current Population Survey, Annual Social and Economic Supplement, March 2024. It is the
+  archive that `scripts/fetch_cps_asec.py` names, with the same checksum. The surveys of March 2025 and 2026
+  are out. This one stays, because the newest IRS tables with every detail are for 2023 too.
+- **CBO**, [programs that make tax-filing units from this survey](https://github.com/US-CBO/CPS-tax-filing-units),
+  commit `94266abe`, in the public domain. CBO prints how many people of each kind they find for 2022, 2023
+  and 2024.
+- **IRS**, Statistics of Income for 2023: tables 1.1 and 1.2 (returns and income by class and status), 2.1
+  (itemized deductions) and 3.3 (credits). All are in the repository.
+- **Law for 2023** on who has to file: IRS Publication 501 (2023), table 1.
+
+I have looked at no published score for this work, and none is an input.
+
+## 3. The method
+
+1. **Returns by CBO's rules.** `fiscal_model/microsim/tax_units.py` follows the programs step by step: who can
+   be a dependent, whose return each person is on, and the three rounds in which dependents move. A return has
+   the weight of its first filer. Dependents with income of their own also get a return, marked as such.
+2. **Every kind of taxable income** that the survey asks about. Adjusted gross income is their sum and the
+   taxable part of Social Security. The deductions before that line, about 1% of income, are left out.
+3. **Heads of household.** A filer without a spouse and with a dependent is one, as in CBO's programs. The
+   household calculator gets their brackets, standard deduction and credit limits.
+4. **Who files.** A return is filed if the law asks for it, if somebody on it has wages, or if a
+   refundable credit is due. Everybody else stays in the file with the survey's weight and is marked as not
+   filing.
+5. **One matched file.** The weights of the filers are set to the IRS's returns and income by class and
+   status, by the method in use. People who don't file keep theirs. The high incomes that the survey misses
+   are added as today.
+6. **Which file the credit pages read.** They move to the matched file if today's child credit and
+   earned income credit by income class are nearer to IRS table 3.3 for 2023 there than in the survey as it
+   is. That is a check on returns that were filed. No score decides it.
+7. **Itemized deductions.** The SALT pages rest on returns fitted to IRS tables by income class and status
+   (`salt_itemizers.py`). Each return in the household file draws its state and local taxes and its other
+   deductions from the same distributions. If this makes the pull request too large, it goes into a second
+   one.
+
+## 4. What stays
+
+The way each page turns the file into a score, CBO's amounts for today's credits, CBO's number of children by
+age, the growth of incomes, and every response. No rate or amount is set from a published score.
+
+## 5. What I expect
+
+Two facts about the new file point the way, and I looked at them first. Children under 17 in families
+without earnings fall from 7.2 million to 4.7 million, mostly because work for oneself counts now. Workers
+without children who earn between $9,800 and $25,000 rise by a tenth, most of them under 25.
+
+Ten years, billions of dollars.
+
+| page | now | expected |
+|---|--:|--:|
+| `american-family-act-child-credit` | +1,472.5 | +1,380 to +1,460 |
+| `ctc-expansion-2021` | +675.1 | +600 to +665 |
+| `eitc-childless-expansion` | +132.5 | +132 to +152 |
+| `keep-your-pay-act` | +5,869.5 | +5,750 to +5,900 |
+| `working-americans-tax-cut` | +1,418.3 | +1,390 to +1,445 |
+
+No other page's score reads the file.
+
+| comparison | gap now | expected |
+|---|--:|--:|
+| `tpc2026_american_family_act` | 9.0% over | 2% to 8% over |
+| `ctc_2021_current_law` | 4.2% over | 8% under to 3% over |
+| `eitc_childless_2021_indexed` | 2.5% over | 2% to 18% over |
+| `tf2026_keep_your_pay_act` | 10.0% under | 9% to 12% under |
+| `tf2026_income_tax_limit` | 6.0% under | 4% to 8% under |
+
+Rows that price an older credit from the matched copy (`biden_eitc_childless` and the childless and child
+credits of 2021 among them), and the runs with one amount left out, can move too. I list them with the outcome.
+
+**"Who pays".** The four checks against published tables stand at 0.9, 1.7, 3.3 and 6.9 share points. I expect
+0.5 to 1.5 for the 2017 law's rates, 1 to 2.5 for its child credit, 1.5 to 3.5 for the payments and credits of
+2021, and 3 to 7 for the SALT cap. The tables of all pages that come from the household calculation will change.
+
+**Build.** The overlaps that are measured on the file move by up to a tenth of each.
+
+## 6. What would show that the method is wrong
+
+- The counts of people by role differ from CBO's at any of its four stages.
+- Before any weight is changed, a class between $25,000 and $200,000 is more than 15% off the IRS's returns.
+- After matching, today's child credit or earned income credit is further from the IRS's total for 2023 than
+  in today's file.
+- Under the law of 2023, the share of returns that itemize differs by more than a tenth from the IRS's in any
+  class above $50,000.
