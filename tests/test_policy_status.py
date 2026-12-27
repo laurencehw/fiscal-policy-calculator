@@ -67,7 +67,7 @@ def test_a_bill_that_is_not_law_comes_with_its_congress():
             if re.search(r"\b(H\.R\.|S\.) \d+", sentence) and " would " in sentence:
                 assert re.search(r"of the \d+th Congress \(\d{4}–\d{4}\)", sentence), name
                 named += 1
-    assert named == 10
+    assert named == 13
 
 
 def test_a_design_made_for_the_calculator_says_so():
@@ -187,6 +187,14 @@ def test_pre_2025_law_scores_are_flagged():
         "🌍 Pillar Two Adoption",
     }
     assert still_proposed < flagged
+    # The five older tariffs start from 2024's tariffs, and have a test of their own.
+    tariffs = {
+        name
+        for name in flagged
+        if POLICY_STATUS_MAP[name].scored_against == TARIFF_LEVEL_SCORED_AGAINST
+    }
+    assert len(tariffs) == 5
+    flagged -= tariffs
     for name in flagged:
         status = POLICY_STATUS_MAP[name]
         if name in still_proposed:
@@ -201,38 +209,67 @@ def test_pre_2025_law_scores_are_flagged():
     assert {POLICY_STATUS_MAP[name].scored_against for name in older} == {LAW_BEFORE_2022_ACT}
 
 
-def test_every_tariff_says_what_it_is_measured_against():
-    """A tariff score is a change from 2024's tariffs, which the baseline has moved past."""
-    tariffs = {name for name, preset in PRESET_POLICIES.items() if preset.get("is_trade")}
-    assert len(tariffs) == 5
-    for name in tariffs:
-        status = get_policy_status(name)
-        assert status is not None, name
+def _tariffs(archived: bool) -> dict[str, PolicyStatus]:
+    statuses = {
+        name: POLICY_STATUS_MAP[name]
+        for name, preset in PRESET_POLICIES.items()
+        if preset.get("is_trade")
+    }
+    return {name: s for name, s in statuses.items() if s.pre_2025_law == archived}
+
+
+def test_an_archived_tariff_says_what_it_is_measured_against():
+    """Its score is a change from 2024's tariffs, which the baseline has moved past."""
+    archived = _tariffs(archived=True)
+    assert len(archived) == 5
+    for name, status in archived.items():
         assert status.scored_against == TARIFF_LEVEL_SCORED_AGAINST, name
         assert status.as_of == TARIFF_STATUS_AS_OF > STATUS_AS_OF, name
-        assert not status.pre_2025_law, name
-        assert "in place in 2024" in status.note or "collected in 2024" in status.note, name
+        assert re.search(r"(in place|collected|paid) in 2024", status.note), name
     # Only tariffs are measured that way.
     measured = {
         name
         for name, status in POLICY_STATUS_MAP.items()
         if status.scored_against == TARIFF_LEVEL_SCORED_AGAINST
     }
-    assert measured == tariffs
+    assert measured == set(archived)
+
+
+def test_a_live_tariff_starts_from_the_tariffs_in_force():
+    live = _tariffs(archived=False)
+    assert len(live) == 5
+    for name, status in live.items():
+        assert not status.scored_against, name
+        assert status.as_of == TARIFF_STATUS_AS_OF, name
 
 
 def test_the_supreme_court_ruling_is_on_the_pages_it_changed():
     """The ruling ended the emergency-powers tariffs and left Section 232 alone."""
     by_type = {
-        preset["trade_type"]: get_policy_status(name)
-        for name, preset in PRESET_POLICIES.items()
-        if preset.get("is_trade")
+        PRESET_POLICIES[name]["trade_type"]: status
+        for name, status in _tariffs(archived=True).items()
     }
     assert by_type["reciprocal"].status == "struck_down"
     assert by_type["auto_25"].status == by_type["steel_25"].status == "in_effect"
-    for status in by_type.values():
+    ended = [
+        status
+        for name, status in _tariffs(archived=False).items()
+        if "Since January 2025" in name or "60 Economies" in name
+    ]
+    assert len(ended) == 2
+    for status in [*by_type.values(), *ended]:
         assert "Supreme Court" in status.note
         assert "February" in status.note and "2026" in status.note
+
+
+def test_the_pages_that_end_tariffs_name_the_closest_bill():
+    notes = {name: status.note for name, status in _tariffs(archived=False).items()}
+    (sixty,) = [note for name, note in notes.items() if "60 Economies" in name]
+    assert "S. 5390" in sixty
+    assert "leaves out Canada and the repayment" in sixty
+    for words in ("Metals", "Car, Truck"):
+        (note,) = [note for name, note in notes.items() if words in name]
+        assert "H.R. 1903" in note, words
 
 
 def test_ev_credit_repeal_is_superseded():

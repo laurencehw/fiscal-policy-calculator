@@ -181,6 +181,11 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "insulin-cap-universal": frozenset({"employer_health"}),
     "drug-reference-pricing": frozenset({"drug_pricing"}),
     # Tariffs
+    "tariffs-end-added-since-2025": frozenset({"tariff"}),
+    "tariffs-end-60-economies": frozenset({"tariff"}),
+    "tariffs-end-metals": frozenset({"tariff"}),
+    "tariffs-end-vehicles": frozenset({"tariff"}),
+    "tariff-all-imports-2pt": frozenset({"tariff"}),
     "tariff-universal-10pct": frozenset({"tariff"}),
     "tariff-china-60pct": frozenset({"tariff"}),
     "tariff-auto-25pct": frozenset({"tariff"}),

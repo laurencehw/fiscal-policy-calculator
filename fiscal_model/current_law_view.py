@@ -8,7 +8,8 @@ February 2026 Outlook (publication 61882), which already contains the July
 as it stood before July 2025?". Two more, Pillar Two and the Biden
 international package, start from the rules on foreign profits that the July
 2025 law replaced. A twelfth scores the 2022 IRS funding against the law before
-it passed. All twelve carry ``pre_2025_law=True`` in
+it passed. Five more are tariffs of 2024 and 2025, measured against the tariffs
+of 2024. All seventeen carry ``pre_2025_law=True`` in
 ``fiscal_model.policy_status``, and their stored scores answer the older
 question.
 
@@ -59,6 +60,11 @@ EY_SIDE_BY_SIDE_URL = (
     "https://taxnews.ey.com/news/2026-0115-breaking-tax-news-oecd-releases-side-by-"
     "side-arrangement-exempting-us-multinationals-from-most-pillar-two-global-"
     "minimum-tax-rules"
+)
+CRS_TARIFFS = "CRS R49481 (8 October 2026)"
+CRS_TARIFFS_URL = (
+    "https://www.everycrsreport.com/files/"
+    "2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html"
 )
 GREEN_BOOK_FY2025 = "Treasury, FY2025 Green Book (March 2024)"
 GREEN_BOOK_FY2025_URL = (
@@ -184,6 +190,47 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "not scored against today's law, so the package has no total here.",
         GREEN_BOOK_FY2025,
         GREEN_BOOK_FY2025_URL,
+    ),
+    "🏭 25% Auto Tariff (-$405B)": _already(
+        "A 25% tariff on cars and parts has been in force since April and May 2025, "
+        "with lower rates for the European Union, Japan, South Korea and the United "
+        "Kingdom. Taking those lower rates away would raise more, which is not scored "
+        "here. End the Car, Truck and Parts Tariffs scores what is in force.",
+        CRS_TARIFFS,
+        CRS_TARIFFS_URL,
+    ),
+    "🏭 25% Steel/Aluminum Tariff": _already(
+        "The tariffs on steel and aluminum went to 25% in March 2025, and the main "
+        "metals now pay 50%. End the Metals Tariffs Added Since 2025 scores what is in "
+        "force.",
+        CRS_TARIFFS,
+        CRS_TARIFFS_URL,
+    ),
+    "🏭 Trump Universal 10% Tariff (-$2.17T)": CurrentLawAnswer(
+        "not_computed",
+        "Tariffs of 10% to 12.5% on 60 economies and higher ones on metals and vehicles "
+        "are already in force, and buyers have begun to change where they buy. Ten more "
+        "points on top of them would raise less than this score. Raise Tariffs on All "
+        "Imports by 2 Points scores a smaller increase on top of today's tariffs.",
+        CRS_TARIFFS,
+        CRS_TARIFFS_URL,
+    ),
+    "🏭 Trump 60% China Tariff (-$650B)": CurrentLawAnswer(
+        "not_computed",
+        "Chinese goods have paid another 12.5% on most products since July 2026, and "
+        "metals, cars and parts pay more. The calculator has not scored what going to 60% "
+        "would add to that.",
+        CRS_TARIFFS,
+        CRS_TARIFFS_URL,
+    ),
+    "🏭 Reciprocal Tariffs (-$1.5T)": CurrentLawAnswer(
+        "not_computed",
+        "The Supreme Court struck these tariffs down in February 2026. The tariffs on 60 "
+        "economies that began in July 2026 now reach many of the same goods, and End the "
+        "July 2026 Tariffs on 60 Economies scores them. The calculator has not scored what "
+        "the April 2025 rates would add to today's.",
+        CRS_TARIFFS,
+        CRS_TARIFFS_URL,
     ),
     "🌍 Pillar Two Adoption": CurrentLawAnswer(
         "not_computed",
