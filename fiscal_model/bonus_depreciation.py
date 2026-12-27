@@ -11,9 +11,9 @@ What is deducted
 ----------------
 ``data_files/business_investment/`` holds what businesses bought in each year since 1990 by type
 of asset (Bureau of Economic Analysis), and the tax rules for each type (CBO's CapTax model). After
-2025 every type grows with CBO's projection of business investment. For a purchase the module
-knows three schedules: the write-off, the ordinary one (MACRS), and the slow one of the
-"alternative depreciation system". It takes half a year of deductions in the first year.
+the last year that is known, every type grows with CBO's projection of business investment. For a
+purchase the module knows three schedules: the write-off, the ordinary one (MACRS), and the slow
+one of the "alternative depreciation system". It takes half a year of deductions in the first year.
 
 Businesses do not claim the write-off on everything that qualifies. CBO's share is used, 61.8%, in
 every year. The rest is on the ordinary schedule with or without the proposal, and so is not part
@@ -22,12 +22,15 @@ of its score. Property under the small-business write-off (section 179) is left 
 What a dollar of deductions is worth
 ------------------------------------
 The Joint Committee on Taxation lists how much less tax corporations and other owners pay because
-equipment is deducted faster than under the alternative system (JCX-56-26, Table 1). Divided by
-the module's own deductions in excess of that system, for the same owners and years, it gives the
-tax on a dollar of deductions. The Joint Committee books a deduction in the year of the purchase,
-even when the company has a loss and has to carry it to another year. A revenue estimate does not.
-So part of the change, the share that belongs to companies in a loss, counts only as such losses
-are used in later years.
+equipment is deducted faster than under the alternative system. Three of its lists are used, one
+of them on the law before 2025. Two values for each group of owners are fitted to them by least
+squares: the tax saved by a dollar of ordinary faster depreciation, and by a dollar written off at
+once. Only the second one is in a score.
+
+The Joint Committee books a saving in the year of the purchase, even when the company has a loss
+and has to carry the deduction to another year. A revenue estimate does not. So part of the
+change, the share that belongs to companies in a loss, counts only as such losses are used in
+later years.
 
 Three quarters of a tax year's change arrive in the fiscal year with the same number, as for the
 corporate rate. The plan and its checks are in
@@ -60,16 +63,55 @@ OWNERS = (CORPORATIONS, OTHERS)
 #: The share of qualifying purchases on which businesses claim the write-off. CBO's business
 #: investment model (``Create_Tax_Data.prg``) multiplies 0.80, for companies in a loss and
 #: nonprofits, by 0.772, the use that Kitchen and Knittel (Treasury, 2016) found in tax returns.
+#: With it the module has $524 billion claimed for 2017. The Joint Committee's staff counted
+#: $531.9 billion on tax returns (JCX-15-21, Table 4).
 CLAIMED_SHARE = 0.80 * 0.772
 
-#: What the Joint Committee says faster deductions for equipment save, fiscal years 2026 to 2030,
-#: in billions: JCX-56-26 (December 2026), Table 1, page 26, on CBO's February 2026 baseline.
-JCT_SAVING = {
-    CORPORATIONS: (38.3, 38.5, 37.3, 35.5, 33.6),
-    OTHERS: (27.2, 26.9, 26.0, 24.5, 23.1),
-}
-JCT_FIRST_YEAR = 2026
-JCT_EDITION = "cbo_feb_2026"
+#: The write-off claimed for 2017 by kind of return, $ billions: C corporations; and partnerships,
+#: S corporations, sole proprietors and farms together (JCX-15-21, March 2021, Table 8).
+CLAIMED_IN_2017 = {CORPORATIONS: 337.3, OTHERS: 129.6 + 48.8 + 16.2}
+
+#: The share written off if the law of 2025 (P.L. 119-21) had not been passed.
+LAW_BEFORE_2025 = {2025: 0.40, 2026: 0.20, 2027: 0.0}
+
+
+class SavingList(NamedTuple):
+    """One of the Joint Committee's lists: what faster deductions for equipment save."""
+
+    document: str
+    #: The CBO projection that the list is built on.
+    edition: str
+    #: Shares written off that differ from today's law, from each year on.
+    law: dict[int, float]
+    first_year: int
+    #: $ billions by fiscal year.
+    saving: dict[str, tuple[float, ...]]
+
+
+#: "Depreciation of equipment in excess of the alternative depreciation system", Table 1.
+JCT_LISTS = (
+    SavingList(
+        "JCX-48-24 (December 2024), page 25",
+        "cbo_feb_2024",
+        LAW_BEFORE_2025,
+        2024,
+        {CORPORATIONS: (9.8, -7.2, -17.1, -23.4, -23.0), OTHERS: (5.4, -5.7, -12.4, -19.1, -19.1)},
+    ),
+    SavingList(
+        "JCX-45-25 (December 2025)",
+        "cbo_jan_2025",
+        {},
+        2025,
+        {CORPORATIONS: (34.2, 35.0, 34.9, 35.4, 35.4), OTHERS: (24.3, 24.5, 24.1, 24.4, 24.3)},
+    ),
+    SavingList(
+        "JCX-56-26 (December 2026), page 26",
+        "cbo_feb_2026",
+        {},
+        2026,
+        {CORPORATIONS: (38.3, 38.5, 37.3, 35.5, 33.6), OTHERS: (27.2, 26.9, 26.0, 24.5, 23.1)},
+    ),
+)
 
 #: Deficits of corporations with a loss over the income of those without, 2021: $782.5 billion over
 #: $4,855.4 billion (IRS, Publication 16 for 2021, Table 1).
@@ -99,6 +141,9 @@ LAW: tuple[tuple[date, float], ...] = (
 )
 #: From this day regulated utilities are shut out, and films and television programs are let in.
 LAW_OF_2017 = date(2017, 9, 28)
+
+#: Purchases and deductions are worked out through this year in one go.
+THROUGH = 2040
 
 
 class Rule(NamedTuple):
@@ -131,8 +176,12 @@ def investment_by_type() -> dict[str, dict[int, float]]:
 
 
 @cache
-def _shares(owner: str) -> dict[Rule, dict[str, float]]:
-    """The part of each type that ``owner`` buys under each rule, section 179 left out."""
+def _shares(owner: str, odds: float = 1.0) -> dict[Rule, dict[str, float]]:
+    """The part of each type that ``owner`` buys under each rule, section 179 left out.
+
+    CBO's file divides each type between corporations and other owners. ``odds`` moves that
+    division toward the others by the same factor for every type and leaves the type's sum as it is.
+    """
     shares: dict[Rule, dict[str, float]] = {}
     for row in _rows("rules_by_type.csv"):
         rule = Rule(
@@ -141,9 +190,42 @@ def _shares(owner: str) -> dict[Rule, dict[str, float]]:
             float(row["alternative_life"]),
             row["bonus"],
         )
+        part = {name: float(row[f"{name}_rest"]) for name in OWNERS}
+        both = part[CORPORATIONS] + part[OTHERS]
+        others = both * odds * part[OTHERS] / (odds * part[OTHERS] + part[CORPORATIONS]) if both else 0.0
         by_type = shares.setdefault(rule, {})
-        by_type[row["code"]] = by_type.get(row["code"], 0.0) + float(row[f"{owner}_rest"])
+        by_type[row["code"]] = by_type.get(row["code"], 0.0) + (others if owner == OTHERS else both - others)
     return shares
+
+
+@cache
+def odds_of_other_owners() -> float:
+    """The factor with which corporations claim the part of the write-off that they did in 2017."""
+    target = CLAIMED_IN_2017[OTHERS] / sum(CLAIMED_IN_2017.values())
+    bought = investment_by_type()
+
+    def part_of_others(odds: float) -> float:
+        claimed = {
+            owner: sum(
+                share * bought[code][2017] * share_by_law(2017, rule.bonus)
+                for rule, by_type in _shares(owner, odds).items()
+                for code, share in by_type.items()
+            )
+            for owner in OWNERS
+        }
+        return claimed[OTHERS] / sum(claimed.values())
+
+    low, high = 1.0, 20.0
+    for _ in range(60):
+        middle = (low + high) / 2
+        low, high = (middle, high) if part_of_others(middle) < target else (low, middle)
+    return low
+
+
+def last_known_year(edition: str) -> int:
+    """The last calendar year of purchases that was known when CBO made a projection."""
+    published = int(edition.rsplit("_", 1)[1])
+    return min(published - 1, max(next(iter(investment_by_type().values()))))
 
 
 @cache
@@ -154,18 +236,17 @@ def growth_after(last: int, edition: str, through: int) -> np.ndarray:
 
 
 @cache
-def purchases(owner: str, edition: str, through: int) -> dict[Rule, np.ndarray]:
+def purchases(owner: str, edition: str, through: int = THROUGH) -> dict[Rule, np.ndarray]:
     """What ``owner`` buys under each rule in every year from 1990 to ``through``, $ billions."""
-    bought = investment_by_type()
-    last = max(next(iter(bought.values())))
-    ahead = growth_after(last, edition, through) if through > last else np.empty(0)
+    first, last = first_purchase_year(), last_known_year(edition)
+    ahead = growth_after(last, edition, through)
     paths = {
-        code: np.concatenate([np.array(list(years.values())), years[last] * ahead])[: through - min(years) + 1]
-        for code, years in bought.items()
+        code: np.concatenate([np.array([years[year] for year in range(first, last + 1)]), years[last] * ahead])
+        for code, years in investment_by_type().items()
     }
     return {
         rule: np.sum([share * paths[code] for code, share in by_type.items()], axis=0)
-        for rule, by_type in _shares(owner).items()
+        for rule, by_type in _shares(owner, odds_of_other_owners()).items()
     }
 
 
@@ -233,15 +314,29 @@ def share_by_law(year: int, bonus: str = "always") -> float:
 # ---------------------------------------------------------------------------
 
 
-def deductions_ahead(owner: str, edition: str, through: int) -> np.ndarray:
-    """Deductions under today's law less those of the alternative system, by tax year from 1990."""
-    years = range(first_purchase_year(), through + 1)
-    ahead = np.zeros(len(years))
-    for rule, paid in purchases(owner, edition, through).items():
-        at_once = paid * CLAIMED_SHARE * np.array([share_by_law(year, rule.bonus) for year in years])
-        ahead += at_once + _spread(paid - at_once, macrs(rule.life, rule.declining_balance))
-        ahead -= _spread(paid, straight_line(rule.alternative_life))
-    return ahead
+def _shares_written_off(rule: Rule, new_shares: dict[int, float], years: np.ndarray) -> np.ndarray:
+    """The share of the price written off by year of purchase, with ``new_shares`` from each year on."""
+    shares = np.array([share_by_law(int(year), rule.bonus) for year in years])
+    if rule.bonus != "until_2017":
+        for since, share in sorted(new_shares.items()):
+            shares[years >= since] = share
+    return shares
+
+
+def ahead_of_slow_system(owner: str, edition: str, new_shares: dict[int, float]) -> tuple[np.ndarray, np.ndarray]:
+    """Deductions in excess of the alternative system, by tax year from 1990, $ billions.
+
+    The first part is what the ordinary schedule gives on every purchase. The second is what the
+    write-off adds to it.
+    """
+    years = np.arange(first_purchase_year(), THROUGH + 1)
+    ordinary, written_off = np.zeros(len(years)), np.zeros(len(years))
+    for rule, paid in purchases(owner, edition).items():
+        schedule = macrs(rule.life, rule.declining_balance)
+        ordinary += _spread(paid, schedule) - _spread(paid, straight_line(rule.alternative_life))
+        at_once = paid * CLAIMED_SHARE * _shares_written_off(rule, new_shares, years)
+        written_off += at_once - _spread(at_once, schedule)
+    return ordinary, written_off
 
 
 def by_fiscal_year(by_tax_year: np.ndarray) -> np.ndarray:
@@ -252,12 +347,20 @@ def by_fiscal_year(by_tax_year: np.ndarray) -> np.ndarray:
 
 
 @cache
-def tax_per_dollar(owner: str) -> float:
-    """Tax saved by a dollar of deductions, from the Joint Committee's list."""
-    saving = JCT_SAVING[owner]
-    through = JCT_FIRST_YEAR + len(saving) - 1
-    ahead = by_fiscal_year(deductions_ahead(owner, JCT_EDITION, through))[-len(saving) :]
-    return float(sum(saving) / ahead.sum())
+def tax_saved(owner: str) -> tuple[float, float]:
+    """Tax saved by a dollar of ordinary faster depreciation, and by a dollar written off at once.
+
+    Fitted by least squares to the yearly amounts of the Joint Committee's three lists.
+    """
+    deductions, savings = [], []
+    for item in JCT_LISTS:
+        amounts = item.saving[owner]
+        start = item.first_year - first_purchase_year()
+        parts = ahead_of_slow_system(owner, item.edition, item.law)
+        deductions.append(np.column_stack([by_fiscal_year(part)[start : start + len(amounts)] for part in parts]))
+        savings.append(np.array(amounts))
+    values = np.linalg.lstsq(np.vstack(deductions), np.concatenate(savings), rcond=None)[0]
+    return float(values[0]), float(values[1])
 
 
 def after_losses(change: np.ndarray, owner: str) -> np.ndarray:
@@ -266,45 +369,28 @@ def after_losses(change: np.ndarray, owner: str) -> np.ndarray:
     return counted
 
 
-def change_in_deductions(
-    owner: str, new_shares: dict[int, float], edition: str, through: int
-) -> np.ndarray:
+def change_in_deductions(owner: str, new_shares: dict[int, float], edition: str) -> np.ndarray:
     """Deductions with the proposal less those without it, by tax year from 1990.
 
     ``new_shares`` gives the share written off from each year on.
     """
-    years = np.arange(first_purchase_year(), through + 1)
-    change = np.zeros(len(years))
-    for rule, paid in purchases(owner, edition, through).items():
-        law = np.array([share_by_law(int(year), rule.bonus) for year in years])
-        proposed = law.copy()
-        if rule.bonus != "until_2017":
-            for since, share in sorted(new_shares.items()):
-                proposed[years >= since] = share
-        lost = paid * CLAIMED_SHARE * (law - proposed)
-        change += _spread(lost, macrs(rule.life, rule.declining_balance)) - lost
+    today, proposed = (ahead_of_slow_system(owner, edition, shares)[1] for shares in ({}, new_shares))
+    change: np.ndarray = proposed - today
     return change
 
 
 @cache
-def _revenue(new_shares: tuple[tuple[int, float], ...], edition: str, through: int) -> dict[int, float]:
-    first = first_purchase_year()
-    total = np.zeros(through - first + 1)
+def _revenue(new_shares: tuple[tuple[int, float], ...], edition: str) -> dict[int, float]:
+    total = np.zeros(THROUGH - first_purchase_year() + 1)
     for owner in OWNERS:
-        change = change_in_deductions(owner, dict(new_shares), edition, through)
-        total -= tax_per_dollar(owner) * after_losses(change, owner)
-    return dict(zip(range(first, through + 1), by_fiscal_year(total).tolist(), strict=True))
+        change = change_in_deductions(owner, dict(new_shares), edition)
+        total -= tax_saved(owner)[1] * after_losses(change, owner)
+    return dict(zip(range(first_purchase_year(), THROUGH + 1), by_fiscal_year(total).tolist(), strict=True))
 
 
 def revenue(new_shares: dict[int, float], fiscal_year: int, edition: str | None = None) -> float:
     """Revenue in one fiscal year, $ billions. Plus is more revenue."""
-    through = max(fiscal_year, current_window_end(fiscal_year))
-    return _revenue(tuple(sorted(new_shares.items())), edition or current_edition(), through)[fiscal_year]
-
-
-def current_window_end(fiscal_year: int) -> int:
-    """A last year to compute through, so that a window's ten years share one run."""
-    return 2040 if fiscal_year <= 2040 else fiscal_year
+    return _revenue(tuple(sorted(new_shares.items())), edition or current_edition())[fiscal_year]
 
 
 # ---------------------------------------------------------------------------

@@ -427,3 +427,41 @@ three lists, 11% lower for corporations and 3% lower for the others, so this ran
 | A dollar written off at once, corporations | 13 to 16 cents |
 | The same, other owners | 18 to 22 cents |
 | The widest gap in a year from the fifteen amounts, either group | under $12 billion |
+
+## 12. The second run (December 27, 2026, before any estimate of an end to the write-off was opened)
+
+Billions, on CBO's February 2026 projection unless it says otherwise.
+
+| | Second run | Expected in section 11 | First run |
+|---|--:|---|--:|
+| The page: no write-off from 2027 | **−538.4** | −565 to −500 | −589.2 |
+| The 2025 law's provision, 2025 to 2034, January 2025 projection | +487.3 | +450 to +520 | +546.6 |
+| A dollar written off at once, corporations | 13.9 cents | 13 to 16 | 11.9 |
+| The same, other owners | 18.9 cents | 18 to 22 | 49.3 |
+| The widest gap in a year from the lists, corporations | $10.6 billion | under 12 | |
+| The same, other owners | $8.2 billion | under 12 | |
+
+The page by fiscal year from 2026: 0.0, −113.7, −119.1, −82.1, −57.3, −43.2, −34.9, −31.0, −29.0,
+−28.1. Corporations bring 312.5 of it and other owners 225.9. One year later, from 2028, it is
+−529.9. A slower end (80% in 2027 and 20 points less each year) gives −514.4, and a write-off of
+50% from 2027 gives −269.2.
+
+**The two values make sense beside the tax rates.** A dollar of ordinary faster depreciation comes
+out at 20.8 cents for corporations, whose rate is 21%, and at 23.1 cents for the others. I set
+neither. A dollar written off at once is worth about two thirds of that for corporations and four
+fifths for the others. Read the other way, the lists fit the full rates if corporations claim 41%
+of what qualifies and not 62%. The Treasury's economists saw the share claimed by corporations
+fall after 2018 ([Tax Notes, October 3,
+2022](https://taxpolicycenter.org/sites/default/files/publication/164663/business_uptake_of_investment_expensing.pdf)),
+without printing by how much. The score is the same either way, because only the product counts.
+
+**The odds** that move CBO's division toward the other owners come out at 4.2. With them corporations
+claim 63.4% of the write-off in 2017, as on tax returns, and 63.7% in 2011, where the Treasury's
+paper says about two thirds.
+
+**What stays unexplained.** The 2025 law's provision is 34% above the Joint Committee's score.
+Both this method and the Joint Committee's own lists put the law's effect on yearly tax well
+above its revenue estimate, and I have no source for the step between them. The page has to say so.
+
+The method is settled with this run. I open the outside estimates next, and I will not change it
+because of them.
