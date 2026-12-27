@@ -141,12 +141,12 @@ export function replayPackage(data: ReplayData, policies: string | null | undefi
   const scored = estimate.counted.filter((id) => typeof calculator[id] === "number").length;
   if (data.missing.includes("package_joint") && estimate.basis === "calculator" && scored >= 2) {
     caveats.push(
-      "This snapshot predates the package_joint field, so it does not record the overlaps Build measured between policies. The calculator total here is the plain sum of the standalone scores recorded that day; any overlap applied then cannot be reapplied.",
+      "This snapshot does not record the overlaps Build measured between policies, because it predates the package_joint field. The calculator total here is the plain sum of the standalone scores recorded that day, without any overlap Build applied then.",
     );
   }
   if (data.missing.includes("current_law") && selected.length) {
     caveats.push(
-      "This snapshot predates the current_law and pre_2025_law fields, so the replay cannot tell which policies current law would set aside. Every ticked policy counts at its recorded figure.",
+      "This snapshot does not record which policies were already law, because it predates the current_law and pre_2025_law fields. Every ticked policy therefore counts at its recorded figure.",
     );
   }
   const names: Record<string, string> = {};

@@ -93,46 +93,21 @@ export function calculatorTotal(
   return { value, scored, excluded, overlaps, tiers: counts };
 }
 
-/** [one in a count, several in a count, "all are …", "the one is …"] for each scorecard tier. */
-const TIER_WORDS: Record<string, [string, string, string, string]> = {
-  fitted: ["set from an existing figure", "set from existing figures", "set from existing figures", "set from an existing figure"],
-  out_of_sample: [
-    FIGURE_TIERS.out_of_sample.singular.toLowerCase(),
-    FIGURE_TIERS.out_of_sample.name.toLowerCase(),
-    FIGURE_TIERS.out_of_sample.name.toLowerCase(),
-    `an ${FIGURE_TIERS.out_of_sample.singular.toLowerCase()}`,
-  ],
-  reconstruction: [
-    FIGURE_TIERS.reconstruction.singular.toLowerCase(),
-    FIGURE_TIERS.reconstruction.name.toLowerCase(),
-    FIGURE_TIERS.reconstruction.name.toLowerCase(),
-    `a ${FIGURE_TIERS.reconstruction.singular.toLowerCase()}`,
-  ],
-  retired: [
-    `with a ${RETIRED_TIER.singular.toLowerCase()}`,
-    `with ${RETIRED_TIER.name.toLowerCase()}`,
-    `scored against ${RETIRED_TIER.name.toLowerCase()}`,
-    `scored against a ${RETIRED_TIER.singular.toLowerCase()}`,
-  ],
-  none: [
-    `with ${FIGURE_TIERS.none.singular}`,
-    `with ${FIGURE_TIERS.none.singular}`,
-    "without a published benchmark",
-    "without a published benchmark",
-  ],
+/** [one in a count, several in a count] for each group of checks. */
+const TIER_WORDS: Record<string, [string, string]> = {
+  fitted: ["set from an existing figure", "set from existing figures"],
+  out_of_sample: [FIGURE_TIERS.out_of_sample.singular.toLowerCase(), FIGURE_TIERS.out_of_sample.name.toLowerCase()],
+  reconstruction: [FIGURE_TIERS.reconstruction.singular.toLowerCase(), FIGURE_TIERS.reconstruction.name.toLowerCase()],
+  retired: [`with a ${RETIRED_TIER.singular.toLowerCase()}`, `with ${RETIRED_TIER.name.toLowerCase()}`],
+  none: [`with ${FIGURE_TIERS.none.singular}`, `with ${FIGURE_TIERS.none.singular}`],
 };
 
-/** Which kinds of check the scored rows had, e.g. "Mixes kinds of check: 1 option check, 3 real-policy checks." */
+/** Each kind of check behind the scored rows, e.g. "How the scores were checked: 1 option check, 3 real-policy checks." */
 export function tierSentence(tiers: Record<string, number>): string {
   const keys = [...Object.keys(TIER_WORDS), ...Object.keys(tiers).filter((k) => !(k in TIER_WORDS))].filter((k) => tiers[k]);
-  const words = (k: string, n: number) => (TIER_WORDS[k] ? TIER_WORDS[k][n === 1 ? 0 : 1] : k);
-  if (keys.length === 1) {
-    const k = keys[0];
-    const n = tiers[k];
-    const lead = n === 1 ? "The one I score is" : n === 2 ? "Both are" : `All ${n} are`;
-    return `${lead} ${TIER_WORDS[k] ? TIER_WORDS[k][n === 1 ? 3 : 2] : k}.`;
-  }
-  return `Mixes kinds of check: ${keys.map((k) => `${tiers[k]} ${words(k, tiers[k])}`).join(", ")}.`;
+  const words = (k: string) => (TIER_WORDS[k] ? TIER_WORDS[k][tiers[k] === 1 ? 0 : 1] : k);
+  const n = keys.reduce((sum, k) => sum + tiers[k], 0);
+  return `How the ${n === 1 ? "score was" : "scores were"} checked: ${keys.map((k) => `${tiers[k]} ${words(k)}`).join(", ")}.`;
 }
 
 const LIMIT = 4;
@@ -183,7 +158,7 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
           const pct = Math.abs(pair.share * 100).toFixed(0);
           const way = pair.share < 0 ? "less" : "more";
           notes.push(
-            `${name(x)} and ${name(y)} overlap. Scored together ${pair.method === "calculator" ? "with the calculator's own formulas" : "on the CPS microsimulation"} they raise ${way} revenue than the two alone, by about ${pct}% of the standalone effect of ${name(pair.reference)}. That share is applied in the calculator total.`,
+            `${name(x)} and ${name(y)} overlap. Scored together ${pair.method === "calculator" ? "with the calculator's own formulas" : "on the CPS microsimulation"}, they raise ${way} revenue than the two do separately. The difference is about ${pct}% of the standalone effect of ${name(pair.reference)}, and the calculator total includes it.`,
           );
         } else if (pair.kind === "interacting") {
           notes.push(`${name(x)} and ${name(y)} overlap, and the overlap has not been measured.`);
@@ -206,7 +181,7 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   }
   if (additive.length) {
     notes.push(
-      `${listPairs(additive)} add by construction in this model: the calculator applies one after the other, so it cannot see an overlap. That is not a measurement of zero.`,
+      `The calculator handles these one after the other, so it cannot see an overlap between them, which does not mean there is none: ${listPairs(additive)}.`,
     );
   }
   if (shared.size) {
