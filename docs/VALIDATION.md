@@ -20,11 +20,11 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 60 | 25.2% | 20.3% | 24 | 34 |
+| Real-policy checks (`reconstruction`) | 61 | 25.4% | 20.6% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 62. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.1% over 73.
-- **Published figures.** 121 of 129 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.3% (58 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 63. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.2% over 74.
+- **Published figures.** 122 of 130 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.4% (59 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
@@ -769,19 +769,20 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (82) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (83) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **67** | The row was found and it says what the target says (within 1.5%). |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **68** | The row was found and it says what the target says (within 1.5%). |
 | `line_item_differs` | — | **15** | 13 | 7 | 8 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-27, when ten rows arrived, each with a printed figure. Five are on
+The live column is 2026-12-27, when eleven rows arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
 on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
-Working Americans' Tax Cut Act, with Tax Foundation's. The last two are the American Family Act's
+Working Americans' Tax Cut Act, with Tax Foundation's. Two more are the American Family Act's
 child credit, with the Tax Policy Center's, and the Keep Your Pay Act, with Tax Foundation's. The
+last is the 2025 law's write-off of equipment, with the Joint Committee on Taxation's. The
 day before, two rows on drug prices arrived,
 each with a figure that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
 rows on IRS money moved onto figures that documents print, and a third IRS row and the row
@@ -790,7 +791,7 @@ for repealing the SALT cap on today's law arrived with one. The day before that,
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 111 / 9 / 5 / 2 / 0.
+labels read 112 / 9 / 5 / 2 / 0.
 
 The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
 because every row counted unless its figure was the calculator's own. A row now counts only when its
@@ -1260,7 +1261,7 @@ The fitted mean falls because the five rows that left it averaged **2.42%**, abo
 
 This is the **first sourced line-item block in the calibrated tier**. Every other
 calibrated target here is a rounded headline figure or a model estimate; these
-eight are individual rows of a published JCT table, transcribed with page
+nine are individual rows of a published JCT table, transcribed with page
 references into
 [`fiscal_model/data_files/validation/pl119_21_jct_line_items.csv`](../fiscal_model/data_files/validation/pl119_21_jct_line_items.csv)
 by [`scripts/extract_pl119_21_line_items.py`](../scripts/extract_pl119_21_line_items.py),
@@ -1280,14 +1281,16 @@ scores the law against CBO's **January 2025** baseline — the vintage these
 provisions are scored on, and the reason that vintage was sourced from CBO's own
 tables in Phase D (see below).
 
-**Six of the eight rows are no longer a test.** Since 2026-12-23
+**Six of the nine rows are no longer a test.** Since 2026-12-23
 (`planning/lanes/REVIEW_tcja_extension_scope.md`) the 2017-law module carries the amounts
 CBO and JCT published in 2024 for each part of the law, so its figure for six of these
 provisions is JCT's own earlier estimate of extending the 2017 version. Those rows report
 `calibrated_to_target=True` and sit in the tuned tier, and what is left between the two
-columns is how far the 2025 law and the 2024 estimate differ. The other two rows are still
-tests: the AMT row runs the calculator's own AMT path, and the SALT row runs its SALT
-policy on the enacted $40,000 cap.
+columns is how far the 2025 law and the 2024 estimate differ. The other three rows are
+tests: the AMT row runs the calculator's own AMT path, the SALT row runs its SALT
+policy on the enacted $40,000 cap, and since 2026-12-27 the write-off of equipment is worked
+out from what businesses buy
+(`planning/lanes/REVIEW_congress_bonus_depreciation.md`).
 
 | Provision (JCX-35-25 item) | JCT | Calculator | Error | How it is priced | Error when last a test |
 |---|---:|---:|---:|---|---:|
@@ -1299,10 +1302,11 @@ policy on the enacted $40,000 cap.
 | Estate and gift exemption (6) | +$211.7B | +$165.0B | -22.1% | carried | -7.8% |
 | AMT exemption (7) | +$1,362.8B | +$695.0B | **-49.0%** | **tested** | -47.2% |
 | SALT limitation (20) | -$946.2B | -$957.3B | **-1.2%** | **tested** | -78.2% |
+| Full expensing of business property (ch. 3, A.1) | +$362.7B | +$487.3B | **34.4%** | **tested** | new |
 
 **Scoring window.** The scorer's baseline window is JCT's own — **FY2025-2034** —
 and the policy takes effect in FY2026, so FY2025 is zero, which is what JCT prints for
-most of these rows. An earlier revision built the scorer at 2026, which silently replaced
+most of these rows. The write-off of equipment starts in January 2025 and has an amount in FY2025. An earlier revision built the scorer at 2026, which silently replaced
 JCT's zero-effect 2025 column with a tenth year of effect in 2035 and inflated every row.
 
 **What the block showed while it was a test.** The old module reproduced CBO's aggregate to
@@ -1310,10 +1314,10 @@ JCT's zero-effect 2025 column with a tenth year of effect in 2035 and inflated e
 so the parts were free to be wrong, and they were. That finding is why the typed-in annuals
 were replaced.
 
-**Twenty further provisions are recorded `out_of_scope` with a reason and never
+**Nineteen further provisions are recorded `out_of_scope` with a reason and never
 scored** — tips, overtime, car-loan interest (lane BL1's module now prices
 keeping them after 2028, but reads its fiscal-year timing off these same JCT
-rows, so they stay out here), Trump accounts, full expensing,
+rows, so they stay out here), Trump accounts,
 section 174, section 163(j), the foreign tax credit, the FDII/GILTI successor
 deduction, BEAT, and every energy-credit termination. Two of those reasons are
 worth stating:
@@ -1696,6 +1700,13 @@ extension adds nothing.
 | 21% to 28%, Treasury's March 2024 budget | -$1,347B | -$955B | 29.1% | Poor | Treasury FY2025 Green Book, `line_item_differs` (**scope**) |
 | 21% to 28%, Treasury's 2021 budget | -$858B | -$955B | 11.4% | Acceptable | Treasury FY2022 Green Book p. 104 |
 | 21% to 15%, 2024 estimates | [+$595B, +$673B] | +$929B | 38.0% | Poor | PWBM Table 1 / Tax Foundation Table 2 (via CRFB) |
+| **The 2025 law's write-off of equipment** | **+$363B** | **+$487B** | **34.4%** | **Poor** | JCT, JCX-35-25, FY2025-2034 |
+
+**The last row checks the page on an end to 100% bonus depreciation**, for which no published
+score was found ([`planning/lanes/REVIEW_congress_bonus_depreciation.md`](../planning/lanes/REVIEW_congress_bonus_depreciation.md)).
+It runs the page's calculation on the write-off in the 2025 law. The value of a deduction comes
+from the Joint Committee's yearly lists of tax breaks, which rise by more after the law than its
+estimate of the law does.
 
 **The first two rows arrived on 2026-12-23**
 ([`planning/lanes/REVIEW_corporate_receipts.md`](../planning/lanes/REVIEW_corporate_receipts.md)),
@@ -1704,7 +1715,7 @@ the 28% rate opened when Tax Foundation raised its estimate, from $935.8B in Jun
 $1,410.0B in July 2026. CBO's receipts for 2027-2034, the years both cover, fell by 6.3%
 in between, and Tax Foundation's pages do not say why its figure rose. The share of a rate
 change that is left after tax credits was set from two 2024 estimates, one of them Tax
-Foundation's, and it has not been reset. The other three rows still use the February 2024
+Foundation's, and it has not been reset. The next three rows still use the February 2024
 projection, and no page shows them. The rest of this section describes those three.
 
 **Since the corporate credit-factor lane (`planning/lanes/BET2_corporate_credit_factor.md`) the derived rate channel is scaled by a factor of 0.739, calibrated to Tax Foundation and PWBM**, the two rate-only scores of 21% → 28% that no scorecard row targets. The FY2022 row above was deliberately kept out of that calibration, because it is this module's one unfitted corporate check, and it now reads 11.4% without having been fitted to. The FY2025 row is a registered regression (4.0% → 29.1%): its target bundles a GILTI step the factory does not build, and it left the fitted tier because `BASELINE_TAXABLE_PROFITS_BILLIONS` is fitted to `reported` while the scorecard scores `derived`. The pre-lane figures follow in the prose below.
@@ -2215,7 +2226,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 101 of the 105 tested rows are within a factor of two of the published figure |
+| Rough size | High | 102 of the 106 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

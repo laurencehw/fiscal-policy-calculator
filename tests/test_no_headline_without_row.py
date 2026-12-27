@@ -115,11 +115,13 @@ def test_the_two_sets_are_the_same_58_presets():
     Cut Act, each with Tax Foundation's figure and a row: 56 of 69. Lane
     REVIEW-congress-child-credit added the American Family Act, with the Tax Policy
     Center's figure and a row: 57 of 70. Lane REVIEW-congress-keep-your-pay added the
-    Keep Your Pay Act, with Tax Foundation's figure and a row: 58 of 71.
+    Keep Your Pay Act, with Tax Foundation's figure and a row: 58 of 71. Lane
+    REVIEW-congress-bonus-depreciation added a page without a published score, whose
+    method is checked on the 2025 law: 58 of 72.
     """
     assert len(_presets_with_an_official_score()) == 58
     assert len(PRESET_ID_TO_SCORECARD_ID) == 58
-    assert len(_catalog_ids()) == 71
+    assert len(_catalog_ids()) == 72
 
 
 def test_every_badge_names_its_tier():

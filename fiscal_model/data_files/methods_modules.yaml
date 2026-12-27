@@ -200,9 +200,9 @@ modules:
     worked_example: corporate-28pct
     shortcuts:
       - >-
-        Changes to bonus depreciation, research costs, foreign income or the
-        corporate minimum tax can be added to a rate change. Each uses one rough
-        yearly amount instead of company data.
+        Changes to research costs, foreign income or the corporate minimum tax can
+        be added to a rate change. Each uses one rough yearly amount instead of
+        company data. The write-off of equipment has a method of its own.
       - >-
         Published estimators disagree about how much a point of corporate rate
         raises. I set it from two estimates, and Tax Foundation's newest one is far
@@ -214,6 +214,58 @@ modules:
       - fiscal_model/corporate.py
       - fiscal_model/data_files/validation/corporate_rate_scores.csv
       - site_data/parameters.json
+
+  - id: bonus_depreciation
+    title: The write-off of new equipment
+    summary: >-
+      A business may deduct the whole price of new equipment and software in the
+      year it starts to use them. Without that, it would deduct the price over the
+      years that the tax law sets. I start from what businesses buy, by type of
+      asset, and let it grow with CBO's projection of business investment. They
+      claim the write-off on a part of it, which comes from tax returns. The Joint
+      Committee on Taxation lists how much tax faster deductions save, and I take
+      the value of a dollar of deductions from its lists. A deduction that is not
+      taken at once is taken later, so an end to the write-off raises the most in
+      the first years.
+    equations:
+      - text: "at_once(year) = purchases(year) * claimed_share * share_written_off(year)"
+        where: >-
+          purchases are what corporations or other owners buy of one kind of
+          property, claimed_share is the part on which they claim the write-off,
+          and share_written_off is the share of the price that the law, or the
+          proposal, lets them deduct in the first year.
+        source_symbol: at_once
+      - text: "change = (at_once - spread(at_once)) with the proposal - the same under today's law"
+        where: >-
+          spread is what the ordinary schedule would give on the same purchases,
+          in that year and in the later ones.
+        source_symbol: change_in_deductions
+      - text: "revenue = -tax_saved * after_losses(change)"
+        where: >-
+          tax_saved is the tax that a dollar written off at once saves, fitted to
+          the committee's lists. after_losses moves the part that belongs to
+          companies with a loss to the years in which such losses are used.
+        source_symbol: tax_saved
+    source_file: fiscal_model/bonus_depreciation.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: bonus-depreciation-repeal
+    shortcuts:
+      - >-
+        The committee's lists rise by more after the last tax law than its own
+        estimate of that law does, and I found no document that says why. My
+        figure for the law follows the lists, so it is well above the estimate.
+      - >-
+        I leave out improvements inside commercial buildings, purchases that
+        businesses would bring forward to come before the end, and state taxes
+        that follow the federal rule.
+      - >-
+        The score keeps total investment as CBO projects it. Only the view with
+        economic feedback counts that businesses would buy less equipment.
+    drawn_from:
+      - fiscal_model/bonus_depreciation.py
+      - fiscal_model/data_files/business_investment/investment_by_type.csv
+      - fiscal_model/data_files/business_investment/rules_by_type.csv
 
   - id: foreign_income
     title: Foreign income of American companies

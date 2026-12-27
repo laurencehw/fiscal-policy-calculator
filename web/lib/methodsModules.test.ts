@@ -12,6 +12,7 @@ const EXPECTED_MODULE_ORDER = [
   "capital_gains",
   "surtax",
   "corporate",
+  "bonus_depreciation",
   "foreign_income",
   "estate",
   "payroll",

@@ -71,7 +71,7 @@ OWNERS = (CORPORATIONS, OTHERS)
 #: The share of qualifying purchases on which businesses claim the write-off. CBO's business
 #: investment model (``Create_Tax_Data.prg``) multiplies 0.80, for companies in a loss and
 #: nonprofits, by 0.772, the use that Kitchen and Knittel (Treasury, 2016) found in tax returns.
-#: With it the module has $524 billion claimed for 2017. The Joint Committee's staff counted
+#: With it the module has $523 billion claimed for 2017. The Joint Committee's staff counted
 #: $531.9 billion on tax returns (JCX-15-21, Table 4).
 CLAIMED_SHARE = 0.80 * 0.772
 

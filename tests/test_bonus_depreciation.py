@@ -18,6 +18,7 @@ from fiscal_model.bonus_depreciation import CORPORATIONS, OWNERS, BonusDepreciat
 from fiscal_model.dynamic_view import run_dynamic_view
 from fiscal_model.edition import on_edition
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.scorecard import row_for
 
 #: The figures below were worked out on CBO's February 2026 projection.
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -256,6 +257,59 @@ def test_no_text_calls_the_write_off_a_corporate_rate(scored):
     assert "corporat" not in caption
     assert supply_channel.has_channel(policy)
     assert not supply_channel.applies_to(policy)
+
+
+def test_the_methods_document_gives_todays_figures(scored):
+    """The section on the write-off in docs/METHODOLOGY.md, and the one on output."""
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    said = " ".join(path.read_text(encoding="utf-8").replace("**", "").split())
+    policy, result = scored
+    raised = -result.final_deficit_effect
+    assert (
+        f"raises ${raised.sum():.1f}B over FY2026–2035. It raises ${raised[1]:.1f}B in 2027 and "
+        f"${raised[9]:.1f}B in 2035"
+    ) in said
+    assert f"The purchases of {len(bonus.investment_by_type())} types of assets in each year since 1990" in said
+    assert f"on {100 * bonus.CLAIMED_SHARE:.1f}% of what qualifies" in said
+    assert f"It gives ${sum(_claimed(2017).values()):.0f}B of write-offs for 2017" in said
+    (ordinary, at_once), (others_ordinary, others_at_once) = (bonus.tax_saved(owner) for owner in OWNERS)
+    assert (
+        f"saves a corporation {100 * at_once:.1f} cents of tax and another owner "
+        f"{100 * others_at_once:.1f} cents. A dollar of ordinary faster depreciation saves "
+        f"{100 * ordinary:.1f} and {100 * others_ordinary:.1f} cents"
+    ) in said
+    assert f"So {100 * bonus.LOSS_SHARE:.1f}% of a change" in said
+
+    old, new = bonus.JCT_LISTS[:2]
+    rise = sum(sum(new.saving[owner][1:4]) - sum(old.saving[owner][2:5]) for owner in OWNERS)
+    assert (old.first_year, new.first_year) == (2024, 2025)
+    assert f"those rise by ${rise:.1f}B over 2026 to 2028" in said
+    law = row_for("pl119_21_full_expensing")
+    assert f"the calculator gives ${law.model_10yr_billions:.1f}B, which is {law.percent_difference:.1f}% more" in said
+
+    view, macro = sorted(run_dynamic_view(policy, result), key=lambda part: not hasattr(part, "debt_service"))
+    supply = float(np.sum(macro.supply_revenue_feedback_billions))
+    assert (
+        f"With economic feedback it raises ${-view.dynamic_total:.1f}B: ${-view.debt_service:.1f}B less "
+        f"interest on the debt, ${-(view.feedback - supply):.1f}B less revenue from weaker demand and "
+        f"${-supply:.1f}B less because of the smaller stock"
+    ) in said
+    costs = [_average_rise_in_cost(owner) for owner in OWNERS]
+    output = supply_channel.supply_path(policy, result.baseline)[9]
+    assert (
+        f"it would cost {costs[0]:.1f}% more to use for corporations and {costs[1]:.1f}% more for "
+        f"other owners, and output would be {-100 * output:.2f}% lower in 2035"
+    ) in said
+
+
+def _average_rise_in_cost(owner: str) -> float:
+    """Percent, weighted by what each kind of property earns."""
+    earned = rises = 0.0
+    for life, balance, stock, wear in bonus.stock_by_rule(owner):
+        income = stock * (supply_channel.required_return() + wear)
+        earned += income
+        rises += income * bonus.rise_in_cost(owner, life, balance, 1.0)
+    return 100 * rises / earned
 
 
 # --- where the inputs come from ---------------------------------------------
