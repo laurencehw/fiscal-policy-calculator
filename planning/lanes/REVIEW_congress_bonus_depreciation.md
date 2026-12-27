@@ -335,3 +335,95 @@ calculator puts the cost of the law's own provision half as high again as the Jo
 did. The yearly check misses too. The saving falls faster from 2026 to 2030 in the calculator
 than in the Joint Committee's list. I will look for the reason before a page is built, and any
 change to the method gets its own section here before it is run.
+
+## 11. What I found after the first run, and a change to the method (December 27, 2026)
+
+Written before the second run. I went looking because the first run's check 1 came out half
+above the Joint Committee's score. So this section is not blind to that score, and it is the
+direction in which I was looking for errors. For that reason I list what the sources confirm as
+well as what they contradict. No estimate of an end to the write-off has been opened.
+
+**A correction to section 10.** CBO's file gives other owners 14.4% of the deductions ahead of
+the slow system in 2026 to 2030, and not the 17% that it says there.
+
+**The Joint Committee's yearly score of the 2025 provision**
+([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), page 2), opened after the first
+run was committed, beside the first run:
+
+| Fiscal year | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | Sum |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Joint Committee | 33.5 | 65.1 | 65.2 | 57.5 | 40.8 | 29.0 | 21.6 | 17.8 | 16.3 | 15.9 | 362.7 |
+| First run | 63.3 | 92.3 | 97.2 | 76.7 | 55.2 | 41.3 | 33.7 | 30.2 | 28.8 | 28.0 | 546.6 |
+
+After the first year, which the law's date of July 4 explains, the difference is one of level.
+
+**What tax returns say about the amounts.**
+
+- The Joint Committee's staff counted $531.9 billion of write-offs claimed for 2017
+  ([JCX-15-21](https://www.jct.gov/publications/2021/jcx-15-21/), Tables 4, 6 and 8). The
+  module has $524 billion. **Confirmed.**
+- It put the property that qualifies in 2019, with the part under section 179, at $1,516.5
+  billion ([JCX-10-23](https://www.jct.gov/publications/2023/jcx-10-23/), Table 6). The module
+  has $1,581 billion, 4% more. **Confirmed.**
+- Corporations claimed 63.4% of the write-off in 2017, partnerships 24.4%, S corporations 9.2%,
+  and sole proprietors and farms 3.0% (JCX-15-21, Table 8). CBO's file gives corporations 85%.
+  **Contradicted.** That is why the first run needed an impossible rate of 49 cents on the
+  dollar for the other owners.
+
+**What the Joint Committee's other lists say about the value.** I had used one list of tax
+expenditures. There are two more, and one of them is about the law before 2025
+([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/), page 25, December 2024, on CBO's
+projection of February 2024; [JCX-45-25](https://www.jct.gov/publications/2025/jcx-45-25/),
+December 2025, on the one of January 2025):
+
+| Equipment in excess of the alternative system | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 |
+|---|--:|--:|--:|--:|--:|--:|
+| Corporations, old law | 9.8 | −7.2 | −17.1 | −23.4 | −23.0 | |
+| Corporations, today's law | | 34.2 | 35.0 | 34.9 | 35.4 | 35.4 |
+| Other owners, old law | 5.4 | −5.7 | −12.4 | −19.1 | −19.1 | |
+| Other owners, today's law | | 24.3 | 24.5 | 24.1 | 24.4 | 24.3 |
+
+The first run's rates, set on the newest list alone, give −22.7, −30.9 and −20.3 for
+corporations under the old law in 2026 to 2028 and −14.4, −20.4 and −13.6 for the others. That
+is close enough to say that the calculation holds together, and about 10% too large a step
+from the old law to the new one.
+
+**So the difference is not in the write-off's size.** The two older lists differ by $292.4
+billion over 2026 to 2028. That is what the 2025 law did to the yearly saving as the Joint
+Committee counts it. Its revenue estimate for the same three years is $187.8 billion, 64% of
+that. The first run sits near the first figure, less a rule for companies in a loss that takes
+off 12%. The Joint Committee says that a revenue estimate moves the effect of losses to the
+years in which they are used and that a tax expenditure does not (JCX-56-26, page 16). It gives
+no size for this, and I have found none that would explain a third of the amount.
+
+**What changes.**
+
+1. **All three lists set the value, and the write-off gets a value of its own.** For each group
+   of owners, two numbers are fitted to the fifteen yearly amounts by least squares: the tax
+   saved by a dollar of ordinary faster depreciation, and by a dollar written off at once. Only
+   the second enters a score. The lists differ mainly in the write-off, so they say more about
+   it than one list can.
+2. **Each projection starts from the last year it knew.** On CBO's projection of January 2025
+   the purchases of 2025 are those of 2024 with its growth, and not what businesses really
+   bought in 2025. The same for February 2024.
+3. **Owners divide as on tax returns.** CBO's shares by type of asset are scaled so that
+   corporations claim 63.4% of the write-off in 2017. This changes what the two rates mean and
+   hardly changes a score.
+
+**What does not change.** The claimed share (61.8%) and the property that qualifies, which the
+tax data confirm. The rule for losses, although a larger one would bring check 1 nearer: the
+one other source I have, the Treasury's take-up rates, gives 18% where I use 16%.
+
+**What I leave as it is, knowingly.** One factor of 0.64 on every score would match the Joint
+Committee's figure for the 2025 law. That would be setting an amount to reach a score.
+
+**What I expect of the second run.** While looking I saw the two values fitted to two of the
+three lists, 11% lower for corporations and 3% lower for the others, so this range is narrow:
+
+| | Expected |
+|---|--:|
+| The page: no write-off from 2027 | −565 to −500 |
+| The 2025 law's provision, 2025 to 2034 | +450 to +520 |
+| A dollar written off at once, corporations | 13 to 16 cents |
+| The same, other owners | 18 to 22 cents |
+| The widest gap in a year from the fifteen amounts, either group | under $12 billion |
