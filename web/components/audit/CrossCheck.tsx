@@ -40,7 +40,7 @@ export function CrossCheckSection({ data, rows }: { data: CrossCheck; rows: Scor
         years, and how much smaller or larger it is.
       </p>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench named">
           <thead>
             <tr>
               <th scope="col">Option</th>
