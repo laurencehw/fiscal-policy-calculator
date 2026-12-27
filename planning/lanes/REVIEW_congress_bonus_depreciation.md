@@ -465,3 +465,58 @@ above its revenue estimate, and I have no source for the step between them. The 
 
 The method is settled with this run. I open the outside estimates next, and I will not change it
 because of them.
+
+## 13. What others published (December 27, 2026, opened after section 12 was committed)
+
+**I found no estimate of an end to the write-off.** I looked at the Joint Committee, CBO, the
+Budget Lab at Yale, Penn Wharton, Tax Foundation, the Committee for a Responsible Federal Budget
+and the Institute on Taxation and Economic Policy. None of [CBO's options of December
+2026](https://www.cbo.gov/publication/62259) is about depreciation. What is published is the cost of
+having the write-off, on other years and older projections:
+
+| Source | What it prices | Years | Billions |
+|---|---|---|--:|
+| [Joint Committee, letter to Sen. Warren, October 28, 2025](https://www.warren.senate.gov/imo/media/doc/bonus_depreciation_jct_response.pdf), its table 13, the same as JCX-35-25 | the 2025 law's provision, for property bought after January 19, 2025 | 2025–2034 | 362.7 |
+| The same letter | the same, only for property in use after July 4, 2025 | 2025–2034 | 359.6 |
+| [Joint Committee in CBO, May 2024](https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf), p. 5 | 100% for good, back to 2023 | 2025–2034 | 378 |
+| [Budget Lab at Yale, January 14, 2025](https://budgetlab.yale.edu/sites/default/files/page_to_pdf/337/publication_337.pdf), table 1, option 3 | 100% for good from 2025 | 2025–2034 | 456 |
+| [Tax Foundation, August 2022](https://taxfoundation.org/research/all/federal/permanent-100-percent-bonus-depreciation-effects/) | 100% for good from 2023 | 2023–2032 | 400.3 |
+
+[Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2025-07-01-senate-reconciliation-bill-budget-economic-and-distributional-effects-june-29-2025/)
+scored the business provisions of the Senate's bill, which became the law, together (977 billion
+over 2025–2034). It prints no line for this one.
+
+**Beside the calculator.** Its answer for the 2025 law's provision is 487.3 on the same years: 34%
+above the Joint Committee and 7% above the Budget Lab. The two houses are 26% apart themselves.
+Section 5 listed CBO's 378.5 already, which is the third line of this table.
+
+**What the letter adds on tax returns.** It is not a score, and none of it changes the method.
+
+- *The amount claimed.* 829.2, 953.1, 842.9, 980.2 and 1,160.6 billion for 2018 to 2022, together
+  4,766.1. The calculator has 883.4, 896.7, 840.2, 911.6 and 1,003.0, together 4,534.8, which is 5%
+  less. It misses the jump of 2022.
+- *Who claims it.* Corporations had 56.6% over those five years, against 63.4% in 2017, the year my
+  division comes from. With 56.6% in its place the page would read −539.2 and not −538.4, so the
+  division does not matter for the score. That is what section 12 expected.
+- *How much of what qualifies is claimed.* 66% for all businesses and 68% for corporations by the
+  letter's index, against my 62%. Section 12 offered a reading in which corporations claim 41%. The
+  letter rules that out: they claim more than I assume, and a dollar they claim is worth less.
+- *Why a dollar is worth less.* 41% of corporate returns had taxable income in 2022. Without the
+  write-off 46% would have had. The letter does not say how much of the write-off went to the rest.
+
+**What the page will say.** Section 8 allows a published figure on the page only if a document
+prints it for this proposal or for one with the same terms. None does, so the page shows no gap.
+It says that I found no published score, and it lists the Joint Committee's and the Budget Lab's
+figures for the 2025 law as the closest ones, with the calculator's own 487.3 beside them.
+
+**The comparison.** The 2025 law's provision joins the real-policy checks as
+`pl119_21_full_expensing`, on the Joint Committee's years and CBO's January 2025 projection: 487.3
+beside 362.65, a gap of 34.4%. The Joint Committee's own lists went into the calculation and its
+score did not. The gap is above 15%, so it needs a note, which starts as a draft.
+
+**What I think the gap is.** The value of a dollar comes from the Joint Committee's lists of tax
+expenditures. Between its list of December 2024 and that of 2025, on the old law and on the new, the
+line for this write-off rises by $292.4 billion over 2026 to 2028. Its revenue estimate of the
+provision for the same three years is $187.8 billion. A calculation tied to the lists comes out near
+the lists. The Joint Committee says that the two are not the same measure and does not say why
+they are this far apart here. I can't close that gap from public documents, so the page says it.
