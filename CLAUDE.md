@@ -121,10 +121,10 @@ These are today's figures. A script writes them here, in the README and in `docs
 | Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.6% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
 - **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 49.1%.
-- **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
+- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.4%.
+- **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|

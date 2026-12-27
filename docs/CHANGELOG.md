@@ -3,6 +3,21 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — The household file, made anew by CBO's rules
+
+Plan and outcome: [`planning/lanes/REVIEW_household_file.md`](../planning/lanes/REVIEW_household_file.md). 10 proposal pages and 11 comparisons move, and the "Who pays" tables of 22 pages. ERR-2026-037 and ERR-2026-038 are the correction notices.
+
+- **What it is.** The scores of household credits and most "Who pays" tables add up families from the Census Bureau's survey of March 2024. The file that holds them had five faults. Its returns were put together by a rule of this project, most kinds of income were missing, the copy that was matched to IRS totals had lost most families that file no return, every return had the deductions of people who itemize, and nobody was a head of household.
+- **Who files with whom.** The file now follows the programs that CBO publishes for the same survey, and it finds as many people of each kind as CBO does at each of CBO's four stages. It has every kind of income the survey asks about. The returns that are filed match the IRS's returns and income for 2023 in every class above $15,000. Another 26.3 million families file nothing and stay in.
+- **Deductions** go to the returns that itemize: 15.3 million above $15,000 of income, where the IRS counts 14.9 million. There were 77.7 million.
+- **"Who pays" beside published tables.** The average gap for ending the SALT cap goes from 6.9 to 3.6 share points, for the 2017 law's rates from 0.9 to 0.2, for its child credit from 1.7 to 1.5, and for the 2021 payments and credits from 3.3 to 2.8. Returns above $1 million get 41% of the tax cut from ending a $10,000 cap here, where it was 29%. The Joint Committee has 52%.
+- **The pages.** The 2021 child credit goes from $675.1B to $649.6B, and the archived extension of the 2017 child credit from $757.2B to $700.6B. The other eight move by less than 3%: the American Family Act to $1,467.6B ($1,472.5B), the Keep Your Pay Act to $5,837.4B ($5,869.5B), the Working Americans' tax cut to $1,409.8B ($1,418.3B), the credit for workers without children to $131.0B ($132.5B), and the deductions for people 65 and older to $220.0B ($215.9B), for overtime to $97.9B ($96.0B), for tips to $45.2B ($44.0B) and for car loans to $15.2B ($15.0B).
+- **The comparisons.** All 11 are real-policy checks. Seven came closer to their published figure and four moved away, and the average stays at 27.1%. The largest step away is the Treasury's 2024 design of the credit for workers without children, from 1.1% to 11.8% under. Full-time students under 24 do not get that credit here any more. The old file did not say who studies.
+- **A reason that was half of the story.** The page on the American Family Act said that too little of today's credit in the survey made most of its gap to the Tax Policy Center. The new file has 99% of the credit that CBO projects, and the gap is 8.6%, where it was 9.0%. The old file also had too many children in families with high incomes, and the two errors nearly canceled. The page says so now.
+- **Build.** The three overlaps that are measured on the file get smaller. The one between ending the SALT cap and a 39.6% top rate goes from 16.3% to 10.4% of what the rate raises. One who-pays label changes, for the Keep Your Pay Act. No starting package does.
+- **A second look.** The household calculation has a total of its own for a year. For a 39.6% top rate it was 31% under the page's score and is 1% under now, and for a 45% rate it was 40% under and is 1% under. I had not announced this check in the plan.
+- **What is still wrong.** The survey has about 61% of the pensions and 34% of the business income that CBO counts, and wages stand in for both. Today's earned income credit is 18% too small in the file. The roadmap has what comes next.
+
 ## 2026-12-27 — When income-tax money arrives, who responds to a rate change, and the minimum tax
 
 Plan and outcome: [`planning/lanes/REVIEW_income_tax_timing.md`](../planning/lanes/REVIEW_income_tax_timing.md). 21 proposal pages and 39 comparisons move. ERR-2026-035 is the correction notice.

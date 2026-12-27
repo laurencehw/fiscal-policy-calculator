@@ -335,3 +335,98 @@ SALT pages work with the fitted distribution itself. They stay as they are, and 
 **What I expect.** The cap on gifts overlaps with the 39.6% rate by +5% to +7% and with a repealed SALT cap by -0.4%
 to -1.5%. The third overlap is between -9.5% and -11%. The "Who pays" check on the SALT cap stays between 3.3 and 3.7
 share points, and the other three move by less than 0.02. No page and no comparison moves by more than $0.1 billion.
+
+## 12. Outcome (December 28, 2026)
+
+Five runs, each after the section that announced it. The third run has the two changes of section 9, the fourth
+the one return of section 10 and the fifth the limit of section 11. This is the fifth:
+
+| page | pull request 452 | expected | final |
+|---|--:|--:|--:|
+| `american-family-act-child-credit` | +1,472.5 | +1,380 to +1,460 | **+1,467.6** |
+| `ctc-expansion-2021` | +675.1 | +600 to +665 | **+649.6** |
+| `eitc-childless-expansion` | +132.5 | +138 to +151 | **+131.0** |
+| `keep-your-pay-act` | +5,869.5 | +5,840 to +5,854 | **+5,837.4** |
+| `working-americans-tax-cut` | +1,418.3 | +1,390 to +1,445 | **+1,409.8** |
+| `ctc-extension` (archived) | +757.2 | +670 to +710 | **+700.6** |
+| `tips-deduction-permanent` | +44.0 | +43.6 to +47.6 | **+45.2** |
+| `overtime-deduction-permanent` | +96.0 | +94.9 to +103.6 | **+97.9** |
+| `car-loan-interest-deduction-permanent` | +15.0 | +14.8 to +16.2 | **+15.2** |
+| `senior-deduction-permanent` | +215.9 | +210.1 to +237.0 | **+220.0** |
+
+The ranges for the last four come from section 9, for the others from section 5 or 8, whichever is later.
+
+| comparison | published | gap in 452 | expected | final |
+|---|--:|--:|--:|--:|
+| `tpc2026_american_family_act` | 1,353.5 | 9.0% over | 2% to 8% over | 8.6% over |
+| `ctc_2021_current_law` | 553.2 | 4.2% over | 8% under to 3% over | 1.1% under |
+| `ctc_extension` | 692.8 | 9.3% over | 3% under to 3% over | 1.1% over |
+| `eitc_childless_2021_indexed` | 143.2 | 2.5% over | 6% to 17% over | 1.3% over |
+| `biden_eitc_childless` | 162.6 | 1.1% under | 12% under to 3% over | 11.8% under |
+| `tf2026_keep_your_pay_act` | 6,712.5 | 10.0% under | 9% to 12% under | 10.6% under |
+| `tf2026_income_tax_limit` | 1,563.0 | 6.0% under | 4% to 8% under | 6.5% under |
+| `keep_tips_deduction` | 52.0 | 30.1% under | with its page | 28.2% under |
+| `keep_overtime_deduction` | 137.0 | 41.6% under | with its page | 40.5% under |
+| `keep_senior_deduction` | 129.0 | 40.9% over | with its page | 43.6% over |
+| `keep_car_loan_deduction` | 66.0 | 80.8% under | with its page | 80.6% under |
+
+All 131 comparisons are there, and no other one moved. Seven came closer to their figure and four moved away. They
+are all real-policy checks. The average of those stays at 27.1% over 62. No option check and no tuned row reads the
+file. With one amount left out at a time the average stays at 28.0%, and the five cases that had
+an amount to take away go from 49.1% to 48.4%.
+
+| "Who pays", average gap in share points | pull request 452 | expected | final |
+|---|--:|--:|--:|
+| End the $10,000 SALT cap | 6.89 | 3 to 5 | **3.64** |
+| The 2017 law's tax rates | 0.90 | 0.5 to 0.9 | **0.24** |
+| The 2017 law's child credit | 1.67 | as in the second run (1.52) | **1.52** |
+| The payments and credits of 2021 | 3.30 | as in the second run (2.78) | **2.78** |
+
+Build's three overlaps are +5.3%, -0.7% and -10.4%, inside the ranges of section 11. Its five starting packages are
+the same as before. One who-pays label changes: the Keep Your Pay Act goes from progressive to strongly progressive.
+
+**What missed.**
+
+- The credit for workers without children is below its range, and the Keep Your Pay Act, which has the same credit,
+  just below its own. I had underestimated the rule for students (section 9).
+- The American Family Act's page is $8 billion above its first range, and its gap is 0.6 points above the range I
+  gave for it. I had expected most of that gap to close, because the plan of its page named too little of today's
+  credit as the reason. The file now has $1,336.7B of today's credit over the ten years, where CBO projects
+  $1,345.2B. It also has fewer children in families with high incomes, who get less under the bill, and the two
+  changes nearly cancel. So the reason on the page was half of the story, and the page now says what is left.
+- The check on the 2017 law's rates came out better than its range.
+- The overlaps in Build moved much more than the tenth of section 5, and two of the three more than the half of
+  section 8.
+- Section 5 named five pages. Ten move.
+- The senior deduction moved by $0.1 billion with the one return of section 10, where I expected nothing printed to
+  move.
+
+**What section 6 asked.** The counts of people by role are CBO's at all four stages. Before any weight changes, no
+class between $25,000 and $200,000 is more than 9% off the IRS's returns. Today's child credit is 3% under the
+IRS's total for 2023 (10% before) and today's earned income credit 18% under (28% before). The share of returns that
+itemize is within a tenth of the IRS's in every class above $50,000.
+
+**A second look that I had not announced.** For the pages whose table comes from the household calculation, the file
+gives a total of its own for one year, beside the score's for the same year:
+
+| page | score | file, before | file, now |
+|---|--:|--:|--:|
+| `top-rate-39-6` | 45.8 | 31.4 | 45.2 |
+| `top-rate-45` | 106.4 | 64.0 | 105.4 |
+| `middle-class-rate-cut-2pp` | -137.5 | -118.0 | -130.0 |
+| `across-the-board-rate-cut-5pp` | -537.0 | -516.4 | -545.2 |
+| `working-americans-tax-cut` | -113.2 | -138.2 | -125.7 |
+| `tcja-rates-only` | -243.9 | -257.2 | -270.3 |
+| `ctc-extension` | -74.0 | -76.2 | -67.4 |
+| `salt-cap-40k-permanent` | -43.0 | -55.4 | -30.4 |
+| `salt-cap-repeal` | -70.4 | -57.3 | -56.0 |
+
+Five are nearer than before, two are further away and two are about as far. The five surtax pages hardly move and
+stay 11% to 21% under their scores.
+
+**What is still wrong with the file.** It has 61% of the pensions and 34% of the business income that CBO counts, and
+115% of the wages. The earned income credit is $12 billion short below $25,000 of income. The gap that is left on the
+SALT cap is above $1 million, where the Joint Committee gives 52% and the file 41%. Part of it may be the years, 2019
+there and 2023 here, because owners of a business can pay their state tax through the business in most states since
+then. The added returns above $1.5 million are single filers or couples, and the IRS has 10,000 heads of household
+there. What remains is on the [roadmap](../ROADMAP.md).

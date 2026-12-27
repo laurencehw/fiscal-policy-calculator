@@ -24,10 +24,10 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.87T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.41T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.84T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
-| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$675B), 2021 credit for workers without children (+\$132B) | 4 |
+| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$650B), 2021 credit for workers without children (+\$131B) | 4 |
 | Estate Tax | TCJA extension, \$3.5M exemption and 45% rate, full repeal | 3 |
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
@@ -146,10 +146,10 @@ A score is set beside a published one wherever a document prints one for the pol
 | Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.6% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
 - **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 49.1%.
-- **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
+- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.4%.
+- **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -422,7 +422,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 
 ### Known limitations
 
-1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's returns and income for 2023 in every class, for each filing status, and families that file nothing stay in. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
+1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. Families that file nothing stay in. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Reduced-form dynamic scoring** — Multipliers calibrated to FRB/US. The dynamic view has not been checked against any published dynamic score

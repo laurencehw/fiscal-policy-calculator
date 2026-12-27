@@ -3455,7 +3455,7 @@ cumulative chart and lists it in the CSV download, and `POST /score/tariff` retu
 | Crowding out | ✅ | ✅ An assumed size, with no source |
 | 10-year window | ✅ | ✅ |
 | Uncertainty ranges | ✅ | For kinds of policy with at least three tested designs |
-| Return-level microsimulation | ✅ ([CBO 2018](https://www.cbo.gov/publication/54096)) | On a Census household file, for "Who pays", two tax credits and some of Build's overlaps |
+| Return-level microsimulation | ✅ ([CBO 2018](https://www.cbo.gov/publication/54096)) | On a Census household file, for "Who pays", tax credits and some of Build's overlaps |
 
 ### vs. JCT (Joint Committee on Taxation)
 
@@ -3463,7 +3463,7 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 
 | Feature | JCT | This Model |
 |---------|-----|------------|
-| Return-level microsimulation | ✅ ([JCX-75-15](https://jct.gov/getattachment/0308b4da-ff48-4e9e-92f6-3592eb6a45ac/x-75-15-4776.pdf)) | On a Census household file, for "Who pays", two tax credits and some of Build's overlaps |
+| Return-level microsimulation | ✅ ([JCX-75-15](https://jct.gov/getattachment/0308b4da-ff48-4e9e-92f6-3592eb6a45ac/x-75-15-4776.pdf)) | On a Census household file, for "Who pays", tax credits and some of Build's overlaps |
 | Distributional tables | ✅ | ✅ |
 | Corporate model | ✅ | ✅ |
 | International (GILTI/FDII/Pillar Two) | ✅ | ✅ |
@@ -3481,9 +3481,9 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 
 **The household calculation is tested against four published tables**, three from
 the Joint Committee on Taxation and one from the Tax Policy Center. The average
-gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3
-for the 2021 payments and credits, and **6.9 for ending the SALT cap**. In the last
-one the calculator gives returns of $1 million and over 28.8% of the tax cut, and
+gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8
+for the 2021 payments and credits, and **3.6 for ending the SALT cap**. In the last
+one the calculator gives returns of $1 million and over 41.1% of the tax cut, and
 the Joint Committee gives them 52.2%. The full tables are in
 [VALIDATION.md](VALIDATION.md#distributional-validation), and
 `python scripts/distribution_tests.py` prints them.
@@ -3511,7 +3511,7 @@ points. Six of the seven were not what they cited, so those figures are withdraw
 | GDP and employment effects | ✅ | ✅ |
 | Revenue feedback | ✅ | ✅ |
 | Crowding out | Not as a channel of its own in FRB/US ([Yale](https://budgetlab.yale.edu/research/dynamic-scoring-using-frbus-macroeconomic-model)) | ✅ An assumed size, with no source |
-| Tax microsimulation | ✅ ([Yale](https://budgetlab.yale.edu/research/tax-microsimulation-budget-lab)) | On a Census household file, for "Who pays", two tax credits and some of Build's overlaps |
+| Tax microsimulation | ✅ ([Yale](https://budgetlab.yale.edu/research/tax-microsimulation-budget-lab)) | On a Census household file, for "Who pays", tax credits and some of Build's overlaps |
 | Distributional analysis | ✅ | ✅ |
 | Capital gains realizations | ✅ An elasticity of 0.62 ([Yale](https://budgetlab.yale.edu/research/behavioral-responses-capital-gains-realizations)) | ✅ 0.72 at a 22% tax rate, plus a first-year response |
 | Trade/tariff policy | ✅ | ✅ |
@@ -3719,9 +3719,9 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
 | **The 2025 law's write-off of equipment** | **$363B** | **$487B** | **34.4%** | reconstruction from what businesses buy |
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
-| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
-| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
-| **The Keep Your Pay Act** | **$6,713B** | **$6,038B** | **10.0%** | reconstruction, tax returns and families |
+| **2021 child credit, on today's law** | **$553B** | **$547B** | **1.1%** | reconstruction, family by family |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,469B** | **8.6%** | reconstruction, family by family |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,003B** | **10.6%** | reconstruction, tax returns and families |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
 | **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
@@ -3730,13 +3730,13 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Repeal Corporate AMT** | **$220B** | **$220B** | **0.0%** | calibrated |
 | **Limit the employer health exclusion** | **−$826B** | **−$656B** | **20.6%** | reconstruction from JCT's cost of the exclusion |
 | **Tax gains at death, no exemption** | **−$758B** | **−$341B** | **55.0%** | reconstruction from the wealth of people who die |
-| **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | reconstruction, family by family |
+| **2021 credit for workers without children, on today's law** | **$143B** | **$145B** | **1.3%** | reconstruction, family by family |
 | **Investment tax on active owners' profits** | **−$342B** | **−$342B** | **0.0%** | carries CBO's yearly estimate |
 | **Carbon tax, $50 a ton** | **−$1,877B** | **−$1,715B** | **8.6%** | calibrated: one factor was set by hand to reach an older −$1,700B |
 | Cap employer health at $50,000 | −$450B | −$450B | 0.1% | calibrated (no page uses it) |
 | **Repeal the SALT cap, on today's law** | **$916B** | **$1,279B** | **39.5%** | reconstruction from who would itemize |
 | Repeal the SALT cap, on a permanent $10,000 cap | $1,169B | $1,148B | 1.8% | reconstruction from who would itemize (was $806B, 31.0%, on 2023's itemizers) |
-| 2017 child credit, extended | $693B | $757B | 9.3% | reconstruction, family by family (was $600B on a typed-in amount) |
+| 2017 child credit, extended | $693B | $701B | 1.1% | reconstruction, family by family (was $600B on a typed-in amount) |
 | Extend the 2017 law's AMT relief | $1,357B | $776B | 42.8% | reconstruction (was $451B, 66.8%, on a typed-in amount) |
 | Eliminate mortgage deduction | −$368B | −$245B | 33.4% | reconstruction (was −$257B, 30.2%, on a typed-in amount) |
 | 2017 law, extended without the SALT cap | $5,100B | $5,119B | 0.4% | carries published amounts (was $6,495B against $5,700B) |
@@ -3765,9 +3765,14 @@ membership of both tiers and is the only place it should be read from.
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
 **62 policies, mean absolute error 27.1%, median 21.7%; 24 of 62 within 15%, 34 of
-62 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 64 at 38.7%). Two of the 62 rows have a figure no document prints, and the other 60
+62 within 25%** (2026-12-28; with the two withdrawn targets held in at the error they
+carried, 64 at 38.6%). Two of the 62 rows have a figure no document prints, and the other 60
 read 27.2%.
+
+The [household file](#the-household-file) was made anew on December 28, 2026. Eleven rows moved and
+the average did not. The childless EITC in the Treasury's 2024 design went from 1.1% to 11.8% under
+its figure and the 2017 child credit from 9.3% to 1.1% over. The other nine gaps changed by about
+three points or less.
 
 The average was 26.8% until income-tax money counted in the fiscal year it arrives in
 ([When the Money Arrives](#when-the-money-arrives)). Fourteen rows moved. Three came closer by
@@ -3933,11 +3938,11 @@ the three corporate/PTC arrivals was either, and every row carries a
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
 method to rebuild the score. **19 derivable cases, mean absolute error 28.0%, median 17.1%,
-8 of 19 within 15%** (2026-12-27), plus **10 cases declared not cross-validatable**. In three
+8 of 19 within 15%** (2026-12-28), plus **10 cases declared not cross-validatable**. In three
 of the ten the score restates a published figure. In the other seven nothing was ever fitted,
 so there is nothing to hold out. All ten are reported and never folded into the aggregate.
 
-**Only five of the 19 still have an amount to take away**, and they average **49.1%**: the
+**Only five of the 19 still have an amount to take away**, and they average **48.4%**: the
 2017 estate exemption, repeal of the individual AMT, the 2021 child credit on 2021 law, the
 $50,000 employer-health cap and the 28% charitable limit. The other 14 are worked out the
 same way in Tier 2b, so their errors here repeat the ones there.

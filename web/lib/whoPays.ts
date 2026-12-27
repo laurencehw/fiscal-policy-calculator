@@ -45,6 +45,9 @@ const YEAR_WORDS = {
   phasing_in: "when the phase-in has gone furthest",
 } as const;
 
+/** A first cutoff below this many dollars gets a sentence that says why it is so low. */
+const LOW_CUTOFF = 1000;
+
 /** Groups moving against the total by less than this share of it are rounding. */
 const OPPOSITE_WAYS_SHARE = 0.005;
 
@@ -134,10 +137,15 @@ export function readingText(g: DistGrouping, key: GroupingKey): string {
     key !== "jct_dollar" && g.equal_count
       ? `Each group holds ${key === "decile" ? "a tenth" : "a fifth"} of ${many.toLowerCase()}, ranked by adjusted gross income, with cutoffs at ${cutoffs(g)} ${dollars}.`
       : `Groups are fixed ranges of adjusted gross income ${dollars}, so they hold different numbers of ${many.toLowerCase()}.`;
+  // The notes of a table made from the score's own families already say this.
+  const lowCut = key !== "jct_dollar" && g.equal_count && g.engine !== "score" && g.groups[1].floor < LOW_CUTOFF;
+  const why = lowCut
+    ? " The first cutoff is that low because many families have no income that counts for tax. About half of them get Social Security."
+    : "";
   const rates = g.groups.some((row) => row.baseline_etr !== null && row.new_etr !== null);
   const below = rates && g.groups.some((row) => row.baseline_etr === null);
   return (
-    `${groups} The average counts every ${one} in the group, including those whose tax does not change. ` +
+    `${groups}${why} The average counts every ${one} in the group, including those whose tax does not change. ` +
     "A plus sign means the group pays more tax." +
     (rates
       ? " Tax rates are income tax as a share of adjusted gross income, with this change added in the last column."

@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 27,
+This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 28,
 2026. The other documents in this folder are records of finished work. What has changed is in the
 [changelog](../docs/CHANGELOG.md), today's accuracy figures are in the
 [README](../README.md#how-close-the-estimates-come), and open pull requests are on GitHub.

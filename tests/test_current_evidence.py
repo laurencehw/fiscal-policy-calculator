@@ -693,10 +693,10 @@ def test_the_readmes_data_vintages_match_the_report(report) -> None:
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     year = re.search(r"\| IRS Statistics of Income \| (\d{4})", readme)
     assert year and int(year.group(1)) == vintages["irs_soi_latest_tax_year"]
-    coverage = re.search(r"carries \*\*([\d.]+)% of returns but ([\d.]+)% of AGI\*\*", readme)
+    coverage = re.search(r"hold \*\*([\d.]+)% of its returns and ([\d.]+)% of its income\*\*", readme)
     assert coverage, "README's microdata coverage sentence is missing"
-    assert float(coverage.group(1)) == pytest.approx(vintages["microdata_returns_coverage_pct"], abs=0.5)
-    assert float(coverage.group(2)) == pytest.approx(vintages["microdata_agi_coverage_pct"], abs=0.5)
+    assert float(coverage.group(1)) == vintages["microdata_returns_coverage_pct"]
+    assert float(coverage.group(2)) == vintages["microdata_agi_coverage_pct"]
 
 
 def test_the_readmes_catalog_count_is_the_catalogs() -> None:
