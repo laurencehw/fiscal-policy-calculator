@@ -1040,6 +1040,7 @@ p.missbody { margin-bottom: 0; }
 .stage .figurewarning { color: var(--warn); font-size: 15px; }
 .headline ~ .actions { margin-top: 8px; }
 @media (max-width: 720px) { .takeaway { font-size: 18px; line-height: 1.5; } .lawstatus { font-size: 15px; line-height: 1.5; } }
+@media (max-width: 1099.98px) { .takeaway + .lawstatus { margin-top: 10px; } }
 /* The law note stands beside the opening on a wide screen, and the figures move up by its height. */
 @media (min-width: 1100px) {
   .work > header:has(> .lawstatus) { grid-template-columns: minmax(0, 700px) minmax(0, 1fr); column-gap: 48px; }

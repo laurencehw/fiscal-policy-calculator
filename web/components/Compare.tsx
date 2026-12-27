@@ -117,7 +117,7 @@ export function Compare({
               </dd>
               <dt>Checked as</dt>
               <dd>
-                {checkedAs(calculator)}
+                {capitalized(checkedAs(calculator))}
               </dd>
               {gap ? (
                 <>
