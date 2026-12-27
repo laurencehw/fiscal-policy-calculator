@@ -5,8 +5,8 @@ data-vintage summaries from one versioned report* so the README, the pages, the
 API and the validation reports cannot disagree. When PR #173 moved the
 out-of-sample tier 18.0% -> 15.2% on the same 44 rows, the About page, the
 Methodology page and two strings the Ask assistant hands the model kept
-printing 18.0% and "35/44", and so did the live headline sentences in
-``CLAUDE.md``, the README and ``docs/`` that the docs PR after it missed.
+printing 18.0% and "35/44", and so did sentences in ``CLAUDE.md``, the README
+and ``docs/`` that the docs PR after it missed.
 
 This file is what makes the report a measurement rather than a claim:
 
@@ -14,10 +14,11 @@ This file is what makes the report a measurement rather than a claim:
    ``python scripts/build_current_evidence.py``);
 2. the surfaces print what the report says, and degrade to saying less — never
    to a wrong number — when it cannot be read;
-3. the **live** headline sentences in the docs agree with it. Dated history is
-   deliberately not pinned: a sentence that says "PR #169 took the tier to
-   18.0%" is true forever, and only a sentence that claims to be current can go
-   stale.
+3. the README, ``CLAUDE.md`` and ``docs/VALIDATION.md`` print the figures the
+   script writes into them, and the **live** sentences elsewhere in ``docs/``
+   agree with it. Dated history is deliberately not pinned: a sentence that
+   says "PR #169 took the tier to 18.0%" is true forever, and only a sentence
+   that claims to be current can go stale.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from pathlib import Path
 import pytest
 
 from fiscal_model.validation import current_evidence as ce
+from scripts.build_current_evidence import COUNTS_PATH, DOCUMENTS, figures_in, render_figures
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 REGENERATE = "python scripts/build_current_evidence.py"
@@ -267,56 +269,43 @@ def test_no_surface_types_a_tier_figure(relative) -> None:
 _N = r"(?P<n>\d+)"
 _MEAN = r"(?P<mean>[\d.]+)"
 _MEDIAN = r"(?P<median>[\d.]+)"
-_W15 = r"(?P<w15>\d+)/(?P<n15>\d+) within 15%"
-_W25 = r"(?P<w25>\d+)/(?P<n25>\d+) within 25%"
-_CLASS_SPAN = r"running (?P<lo>[\d.]+)% to (?P<hi>[\d.]+)%"
 
 _OUT_OF_SAMPLE_SENTENCES: tuple[tuple[str, str], ...] = (
-    (
-        "README.md",
-        rf"across \*\*{_N}\*\* pre-registered cases run \*\*{_MEAN}% mean error, "
-        rf"{_MEDIAN}% median, {_W15}, {_W25}\*\*",
-    ),
-    (
-        "README.md",
-        rf"\*\*{_N} out-of-sample cases, mean abs error {_MEAN}%, {_W15}, {_W25}\*\* "
-        rf"\(median {_MEDIAN}%",
-    ),
-    (
-        "CLAUDE.md",
-        rf"genuine out-of-sample predictions \(\*\*{_N}\*\* pre-registered cases, "
-        rf"\*\*{_MEAN}% mean, {_MEDIAN}% median, {_W15}, {_W25}\*\*, and eight policy "
-        rf"classes {_CLASS_SPAN}",
-    ),
-    (
-        "CLAUDE.md",
-        rf"\*\*{_N} pre-registered cases, mean abs error {_MEAN}% \(median {_MEDIAN}%\), "
-        rf"{_W15}, {_W25}, error mass (?P<mass>[\d.]+)\*\*",
-    ),
-    (
-        "docs/VALIDATION.md",
-        rf"\*\*{_N} out-of-sample cases, mean abs error {_MEAN}%, {_W15}, {_W25}\*\* "
-        rf"\(median {_MEDIAN}%; error mass (?P<mass>[\d.]+)\)",
-    ),
-    (
-        "docs/VALIDATION.md",
-        rf"Tier 1 out-of-sample \(\*\*{_MEAN}%\*\* mean / {_MEDIAN}% median, "
-        rf"n=\*\*{_N}\*\* pre-registered; {_W15}, {_W25}, and itself eight policy "
-        rf"classes {_CLASS_SPAN}",
-    ),
-    (
-        "docs/VALIDATION.md",
-        rf"Live Tier 1 is \*\*{_N} cases @ {_MEAN}% mean / {_MEDIAN}% median\*\*",
-    ),
     (
         "docs/METHODOLOGY.md",
         rf"\*\*{_N} pre-registered cases, mean absolute error {_MEAN}% "
         rf"\(median {_MEDIAN}%\); (?P<w15>\d+) of (?P<n15>\d+)\s+within 15%, "
         rf"(?P<w25>\d+) of (?P<n25>\d+) within 25%\*\*",
     ),
-    ("README.md", rf"\*\*eight policy classes {_CLASS_SPAN}\*\*"),
-    ("CLAUDE.md", rf"The live mass is \*\*(?P<mass>[\d.]+) over {_N}\*\*"),
 )
+
+
+@pytest.fixture(scope="module")
+def counts() -> dict:
+    return json.loads(COUNTS_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("relative", DOCUMENTS)
+def test_the_documents_print_the_figures_the_script_writes(report, counts, relative) -> None:
+    assert figures_in(relative) == render_figures(report, counts), (
+        f"{relative}: the accuracy figures are not today's. Run: {REGENERATE}"
+    )
+
+
+def test_the_written_figures_are_the_reports(report, counts) -> None:
+    text = render_figures(report, counts)
+    kinds = {**report["calibrated"], "out_of_sample": report["out_of_sample"]}
+    for key in ("out_of_sample", "reconstruction", "fitted"):
+        block = kinds[key]
+        assert (
+            f"(`{key}`) | {block['n']} | {block['mean_abs_error']}% | {block['median_abs_error']}% "
+            f"| {block['within_15pct']} | {block['within_25pct']} |"
+        ) in text
+    assert f"{counts['published_entries']} of {counts['total_entries']} comparisons" in text
+    # Every kind of policy has a row, and the rows add up to the option checks.
+    rows = re.findall(r"^\| [^|]+ \| (\d+) \| [\d.]+% \| [\d.]+% \|$", text, flags=re.M)
+    assert len(rows) == len(report["out_of_sample_classes"])
+    assert sum(map(int, rows)) == report["out_of_sample"]["n"]
 
 
 def _matches(relative: str, pattern: str) -> list[re.Match]:
@@ -331,9 +320,6 @@ def _matches(relative: str, pattern: str) -> list[re.Match]:
 
 def _expected_out_of_sample(report: dict) -> dict[str, str]:
     oos = report["out_of_sample"]
-    lowest, highest = sorted(
-        report["out_of_sample_classes"].values(), key=lambda block: block["mean_abs_error"]
-    )[:: len(report["out_of_sample_classes"]) - 1]
     return {
         "n": str(oos["n"]),
         "n15": str(oos["n"]),
@@ -342,9 +328,6 @@ def _expected_out_of_sample(report: dict) -> dict[str, str]:
         "median": f"{oos['median_abs_error']}",
         "w15": str(oos["within_15pct"]),
         "w25": str(oos["within_25pct"]),
-        "mass": f"{oos['error_mass']}",
-        "lo": f"{lowest['mean_abs_error']}",
-        "hi": f"{highest['mean_abs_error']}",
     }
 
 
@@ -364,71 +347,6 @@ def test_the_docs_live_out_of_sample_headline_matches_the_report(
                 f"where the generated report says {expected[field]}: "
                 f"{match.group(0)!r}"
             )
-
-
-_CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
-    # (file, pattern, report tier) — each pattern's groups are mean and n.
-    ("README.md", r"\(\*\*(?P<mean>[\d.]+)% over (?P<n>\d+) benchmarks\*\*", "fitted"),
-    (
-        "README.md",
-        r"\*\*(?P<n>\d+) \*unfitted\* module reconstructions miss by (?P<mean>[\d.]+)% mean\*\*",
-        "reconstruction",
-    ),
-    (
-        "README.md",
-        r"is \*\*(?P<mean>[\d.]+)% over (?P<n>\d+)\*\*, printed on the line beneath",
-        "reconstruction_retired_held_in_place",
-    ),
-    (
-        "README.md",
-        r"benchmarks\*\*; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints\)",
-        "fitted_published_targets",
-    ),
-    (
-        "README.md",
-        r"mean\*\* \(\*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints\)",
-        "reconstruction_published_targets",
-    ),
-    (
-        "CLAUDE.md",
-        r"fitted calibrated reference models \(\*\*(?P<mean>[\d.]+)% over (?P<n>\d+)\*\* benchmarks",
-        "fitted",
-    ),
-    (
-        "CLAUDE.md",
-        r"unfitted module reconstructions \(\*\*(?P<mean>[\d.]+)% over (?P<n>\d+) scored\*\*",
-        "reconstruction",
-    ),
-    (
-        "CLAUDE.md",
-        r"the day they were withdrawn is (?P<mean>[\d.]+)% over (?P<n>\d+)\*\*",
-        "reconstruction_retired_held_in_place",
-    ),
-    (
-        "CLAUDE.md",
-        r"for the policy; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints; the",
-        "fitted_published_targets",
-    ),
-    (
-        "CLAUDE.md",
-        r"scored\*\*, \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints",
-        "reconstruction_published_targets",
-    ),
-)
-
-
-@pytest.mark.parametrize(
-    "relative,pattern,tier",
-    _CALIBRATED_SENTENCES,
-    ids=[f"{path}:{tier}" for path, _, tier in _CALIBRATED_SENTENCES],
-)
-def test_the_docs_live_calibrated_headlines_match_the_report(
-    report, relative, pattern, tier
-) -> None:
-    block = report["calibrated"][tier]
-    for match in _matches(relative, pattern):
-        assert match.group("mean") == f"{block['mean_abs_error']}", (relative, match.group(0))
-        assert match.group("n") == str(block["n"]), (relative, match.group(0))
 
 
 def _plain(relative: str) -> str:
@@ -451,61 +369,6 @@ _BLOCK_FIELDS = {
 # Matched against the document as one line without Markdown bold, so a rewrapped
 # paragraph still fits.
 _DETAILED_SENTENCES: tuple[tuple[str, str, str], ...] = (
-    (
-        "README.md",
-        r"There are (?P<n>\d+) of them\. They sit (?P<mean>[\d.]+)% from the figures they are "
-        r"compared with on average, (?P<w15>\d+) of (?P<n15>\d+) within 15%",
-        "fitted",
-    ),
-    (
-        "README.md",
-        r"Together they miss by (?P<mean>[\d.]+)% mean / (?P<median>[\d.]+)% median, "
-        r"(?P<w15>\d+) of (?P<n15>\d+) within 15%",
-        "reconstruction",
-    ),
-    (
-        "README.md",
-        r"on the day they were withdrawn — (?P<mean>[\d.]+)% over (?P<n>\d+) — on the line beneath",
-        "reconstruction_retired_held_in_place",
-    ),
-    (
-        "README.md",
-        r"put back at the error they last had, it reads (?P<n>\d+) at (?P<mean>[\d.]+)%",
-        "reconstruction_carried_put_back",
-    ),
-    (
-        "CLAUDE.md",
-        r"(?P<n>\d+) fitted references at (?P<mean>[\d.]+)% mean \(median (?P<median>[\d.]+)%, "
-        r"(?P<w15>\d+)/(?P<n15>\d+) within 15%",
-        "fitted",
-    ),
-    (
-        "CLAUDE.md",
-        r"against a figure a document prints — at (?P<mean>[\d.]+)% mean / (?P<median>[\d.]+)% median, "
-        r"(?P<w15>\d+)/(?P<n15>\d+) within 15%",
-        "reconstruction",
-    ),
-    (
-        "CLAUDE.md",
-        r"on the day they were withdrawn — (?P<mean>[\d.]+)% over (?P<n>\d+), "
-        r"median (?P<median>[\d.]+)%, (?P<w15>\d+)/(?P<n15>\d+) within 15%",
-        "reconstruction_retired_held_in_place",
-    ),
-    (
-        "CLAUDE.md",
-        r"at the error they last had: (?P<mean>[\d.]+)% over (?P<n>\d+)",
-        "reconstruction_carried_put_back",
-    ),
-    (
-        "docs/VALIDATION.md",
-        r"it reads (?P<mean>[\d.]+)%, median (?P<median>[\d.]+)%, (?P<w15>\d+)/(?P<n15>\d+) within 15%",
-        "reconstruction_retired_held_in_place",
-    ),
-    (
-        "docs/VALIDATION.md",
-        r"it is (?P<n>\d+) at (?P<mean>[\d.]+)%",
-        "reconstruction_carried_put_back",
-    ),
     (
         "docs/METHODOLOGY.md",
         r"(?P<n>\d+) fitted benchmarks, mean absolute error (?P<mean>[\d.]+)%, "
@@ -557,44 +420,9 @@ def test_the_docs_longer_sentences_match_the_report(report, relative, pattern, b
         assert value == str(expected), (relative, group, found.group(0))
 
 
-def test_validation_mds_table_of_named_policies_matches_the_report(report) -> None:
-    text = _plain("docs/VALIDATION.md")
-    calibrated = report["calibrated"]
-    fitted, tested = calibrated["fitted"], calibrated["reconstruction"]
-    withdrawn = calibrated["retired_targets"]["n"]
-    published_fitted = calibrated["fitted_published_targets"]
-    published_tested = calibrated["reconstruction_published_targets"]
-    assert f"| Benchmarks | {fitted['n']} | {tested['n']} | {withdrawn} |" in text
-    for label, field in (
-        ("Mean absolute error", "mean_abs_error"),
-        ("Median absolute error", "median_abs_error"),
-    ):
-        assert f"| {label} | {fitted[field]}% | {tested[field]}% |" in text, label
-    for label, field in (
-        ("Within 15% of official", "within_15pct"),
-        ("Within 25% of official", "within_25pct"),
-    ):
-        assert (
-            f"| {label} | {fitted[field]}/{fitted['n']} | {tested[field]}/{tested['n']} |" in text
-        ), label
-    assert (
-        "| Mean over the rows whose figure a document prints "
-        f"| {published_fitted['mean_abs_error']}% over {published_fitted['n']} "
-        f"| {published_tested['mean_abs_error']}% over {published_tested['n']} |"
-    ) in text
-
-
 def test_the_docs_leave_one_out_figures_match_the_report(report) -> None:
     """Most cases have no typed-in amount left to take away, so the few that do are quoted beside the suite."""
     suite = report["leave_one_out"]
-    claude = _plain("CLAUDE.md")
-    assert (
-        f"{suite['mean_abs_error']}% mean / {suite['median_abs_error']}% median over "
-        f"{suite['n']} leave-one-out cases, {suite['within_15pct']}/{suite['n']} within 15% "
-        f"({suite['not_cross_validatable']} more declared not cross-validatable"
-    ) in claude
-    assert f"those average {suite['held_out_mean_abs_error']}%" in claude
-
     validation = _plain("docs/VALIDATION.md")
     assert f"| Cases in aggregate | {suite['n']} |" in validation
     assert f"| Not cross-validatable | {suite['not_cross_validatable']} (" in validation
@@ -612,22 +440,11 @@ def test_the_docs_leave_one_out_figures_match_the_report(report) -> None:
     ) in _plain("docs/METHODOLOGY.md")
 
 
-@pytest.mark.parametrize("relative", ["README.md", "CLAUDE.md", "docs/VALIDATION.md"])
-def test_the_docs_count_of_published_figures_is_the_site_footers(relative) -> None:
-    counts = json.loads(
-        (PROJECT_ROOT / "fiscal_model/data_files/validation/headline_counts.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    assert f"{counts['published_entries']} of {counts['total_entries']}" in _plain(relative)
-
-
-@pytest.mark.parametrize("relative", ["README.md", "docs/VALIDATION.md"])
-def test_the_docs_tables_of_who_pays_gaps_match_the_report(report, relative) -> None:
-    text = _plain(relative)
+def test_the_table_of_who_pays_gaps_matches_the_report(report) -> None:
+    text = _plain("docs/VALIDATION.md")
     for test in report["distribution_tests"]:
         row = re.search(rf"\| {re.escape(test['policy_name'])} \|[^|]+\| ([\d.]+) \| (\S)([\d.]+),", text)
-        assert row, f"{relative} has no row for {test['policy_name']}"
+        assert row, f"docs/VALIDATION.md has no row for {test['policy_name']}"
         average, sign, largest = row.groups()
         assert float(average) == test["average_gap_pp"], test["policy_name"]
         assert float(largest) * (1 if sign == "+" else -1) == test["largest_gap_pp"]
@@ -636,7 +453,6 @@ def test_the_docs_tables_of_who_pays_gaps_match_the_report(report, relative) -> 
 @pytest.mark.parametrize(
     "relative",
     [
-        "CLAUDE.md",
         "docs/METHODOLOGY.md",
         "fiscal_model/assistant/knowledge/jct_distributional_methodology.md",
     ],
@@ -649,30 +465,6 @@ def test_the_sentence_about_who_pays_gaps_matches_the_report(report, relative) -
         f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, and "
         f"{gaps['jct_salt_cap_2019']} for ending the SALT cap"
     ) in _plain(relative)
-
-
-def test_claude_mds_class_table_matches_the_report_and_the_workflow(report) -> None:
-    """Three sources, one table: the report's class means and the CI ceilings."""
-    from tests.test_ci_workflow import (
-        VALIDATION_DASHBOARD_WORKFLOW_PATH,
-        _per_class_ceilings,
-    )
-
-    text = (PROJECT_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    table = text.split("| Class | n | mean | CI ceiling |", 1)[1].split("\n\n", 1)[0]
-    rows = re.findall(
-        r"^\| (?P<label>[A-Za-z -]+?) \| (?P<n>\d+) \| \**(?P<mean>[\d.]+)%\** \| (?P<ceiling>\d+) \|",
-        table,
-        flags=re.M,
-    )
-    by_label = {block["label"]: (slug, block) for slug, block in report["out_of_sample_classes"].items()}
-    ceilings = _per_class_ceilings(VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8"))
-    assert {label for label, *_ in rows} == set(by_label), "the table must list every class once"
-    for label, n, mean, ceiling in rows:
-        slug, block = by_label[label]
-        assert int(n) == block["n"], label
-        assert mean == f"{block['mean_abs_error']}", label
-        assert float(ceiling) == ceilings[slug], f"{label}: CLAUDE.md's ceiling is not the workflow's"
 
 
 def _methodology_rows(header: str) -> list[list[str]]:

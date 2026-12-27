@@ -4,7 +4,7 @@ Every preset that carries a ``CBO_SCORE_MAP`` ``official_score`` prints that
 figure on a surface a user reads, so every one of them needs a row behind it and
 a badge that says what kind of row it is. The three tiers mean different things
 and must never be collapsed into one "validated within X%" claim (CLAUDE.md,
-"Model maturity"):
+"What may be said about accuracy"):
 
 * **fitted** — the row's amount was typed in or set by hand to reach an existing
   figure for the policy, the one it is compared with or an older one, or it
