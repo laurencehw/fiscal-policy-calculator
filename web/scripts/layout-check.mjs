@@ -135,7 +135,18 @@ async function checkPage(browser, route, viewport) {
         .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`),
     );
     if (small.length) problems.push(`controls under 44px on a phone: ${small.slice(0, 4).join(", ")}`);
+    // The brand, the sections and the menu button take two lines, not a quarter of the screen.
+    const header = await page.evaluate(() => document.querySelector("nav.site")?.getBoundingClientRect().bottom ?? 0);
+    if (header > 120) problems.push(`the page header is ${Math.round(header)}px tall on a phone`);
   }
+  // A line that opens something shows a triangle. Styling the line as a flex row once took them all away on phones.
+  // Help worded as a question ("Why the gap?") is underlined instead.
+  const unmarked = await page.evaluate(() =>
+    [...document.querySelectorAll("main details:not(.whytip, .missnote) > summary")]
+      .filter((el) => el.getBoundingClientRect().height > 0 && getComputedStyle(el, "::before").content === "none")
+      .map((el) => (el.textContent || "").trim().slice(0, 30)),
+  );
+  if (unmarked.length) problems.push(`nothing shows that these open: ${unmarked.slice(0, 4).join(", ")}`);
   // A chart drawn by a library must not be a keyboard stop of its own: its wrapper carries the label.
   const chartStops = await page.evaluate(() => document.querySelectorAll('main .plot svg[tabindex="0"]').length);
   if (chartStops) problems.push(`${chartStops} charts are keyboard stops with nothing to say`);
@@ -205,6 +216,14 @@ async function checkPage(browser, route, viewport) {
       return !!box && box.top >= 0 && box.bottom <= window.innerHeight;
     });
     if (!inView) problems.push("package total scrolls out of view");
+    // On a phone the panel is a sheet over the list. Closed, it leaves the reader most of the screen to pick from.
+    if (viewport.name === "phone") {
+      const share = await page.evaluate(() => {
+        const box = document.querySelector(".builder .summary")?.getBoundingClientRect();
+        return box ? box.height / window.innerHeight : 1;
+      });
+      if (share > 0.4) problems.push(`Build's closed summary covers ${Math.round(share * 100)}% of a phone screen`);
+    }
     const exports = await page.evaluate(() => ({
       buttons: [...document.querySelectorAll(".packageexports button")].map((b) => b.textContent ?? ""),
       cite: document.querySelector(".packageexports .citetext")?.textContent ?? "",

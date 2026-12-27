@@ -66,7 +66,7 @@ test("top-rate-39-6 shape yields four steps whose terms sum to their results wit
   assert.equal(staticStep.broken_down, false);
   assert.equal(
     staticStep.note,
-    "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet. Methods covers most kinds of proposal.",
+    "The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.",
   );
   assert.match(staticStep.equation!, /\+\$354\.0B/);
   assert.equal(staticStep.resultDirection, "reduces the deficit");
@@ -192,7 +192,7 @@ test("module with its own non-zero behavioral offset marks step as not broken ou
   assert.equal(behaviorStep.broken_down, false);
   assert.equal(
     behaviorStep.note,
-    "This kind of proposal has its own behavioral response, which is not broken out here yet.",
+    "This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.",
   );
   assert.deepEqual(behaviorStep.parameterIds, ["corp_profit_shifting_semi_elasticity"]);
   assert.equal(behaviorStep.resultDirection, "adds to the deficit");

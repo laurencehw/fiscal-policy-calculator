@@ -16,6 +16,8 @@ import {
   signed,
   spokenNames,
   spokenSource,
+  uncapitalized,
+  wholeSentences,
   withArticle,
 } from "./format";
 
@@ -73,6 +75,20 @@ test("a sentence names the organization with its article and leaves the document
   assert.equal(possessive(spokenSource("JCT (JCX-18-22)")), "JCT's");
   assert.equal(possessive("Example Actuaries"), "Example Actuaries'");
   assert.equal(capitalized(possessive(spokenSource("Tax Policy Center"))), "The Tax Policy Center's");
+  assert.equal(uncapitalized("Different scoring rules"), "different scoring rules");
+});
+
+test("a search description ends with a sentence, never inside a figure", () => {
+  const text = "Adds $799.6B to the deficit. Keep the credit (sec. 24) after 2025. Published estimate: $693B over ten years.";
+  assert.equal(wholeSentences(text, 200), text);
+  assert.equal(wholeSentences(text, 95), "Adds $799.6B to the deficit. Keep the credit (sec. 24) after 2025.");
+  // One long sentence ends at a word, and never at a figure whose unit is the next word.
+  assert.equal(wholeSentences("Takes the tariffs on steel back to 2024", 30), "Takes the tariffs on steel\u2026");
+  assert.equal(wholeSentences("Raises about $1.4 trillion over the ten years", 20), "Raises about\u2026");
+  for (const row of presets()) {
+    const cut = wholeSentences(plainDescription(row.description), 150);
+    assert.ok(cut.length <= 150 && /([.!?)]|[a-z]\u2026)$/.test(cut), `${row.id}: ${cut}`);
+  }
 });
 
 test("every organization behind a published figure has a name a sentence can use", () => {

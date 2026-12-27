@@ -10,39 +10,34 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **A cross-check with another agency's models.** The Congressional Research Service's report
-   [R49052](https://www.everycrsreport.com/reports/R49052.html) (July 2026) runs two open-source models
-   on eleven options. One of them, the 39.6% top rate, was read for the plan on
-   [income classes](lanes/REVIEW_income_class_split.md). The plan for the other ten is written and
-   committed before their figures are opened.
-2. **When income-tax money arrives.** A score counts a whole tax year in the fiscal year of the same
+1. **When income-tax money arrives.** A score counts a whole tax year in the fiscal year of the same
    number. CBO and Penn Wharton book about half of a year's change in the next one, which makes the
    calculator's ten-year totals 7% to 10% larger where it was measured
    ([SALT](lanes/REVIEW_salt_method.md)). The split needs a source, such as Treasury's monthly
    receipts. A published score cannot be it.
-3. **The household file.** It has 77.7 million itemizers where CBO counts 15.3 million, and its incomes
+2. **The household file.** It has 77.7 million itemizers where CBO counts 15.3 million, and its incomes
    are for 2023. Families that file no return, people who earn more than the Social Security cap and
    business income are thin or missing. With these repaired, the parts of the 2017 law could be priced
    from households, and the four "Who pays" checks run again. CBO publishes its own tax-filing units
    (`US-CBO/CPS-tax-filing-units` on GitHub), which may help.
-4. **Comparisons on the years of their published figure.** Seventeen still run on other years
+3. **Comparisons on the years of their published figure.** Seventeen still run on other years
    (`tests/test_comparison_years.py`). Two of them, on capital gains, also use a typed-in $100 billion
    of gains a year.
-5. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
+4. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source.
-6. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
+5. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
    taken from taxable income. That is worth 3% to 5% of a score up to $1 million, and 15% at $5
    million. The thresholds of surtaxes belong to the same piece: they should rise with prices where the
    proposal says so.
-7. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
+6. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
    33 cents of private investment is a start
    ([CBO, 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9).
-8. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
+7. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
    `policy_to_scenario`, which books a spending change as receipts. No page uses them.
-9. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+8. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 

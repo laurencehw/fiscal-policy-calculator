@@ -12,7 +12,7 @@ import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ILLUSTRATIVE_AREA } from "./areas";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import type { BuildRow, Cbo2027Blind, ErrataEntry, ErrataFile, EstimatesFile, Evidence, GlossaryFile, Manifest, MethodsModulesFile, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, Cbo2027Blind, CrossCheck, ErrataEntry, ErrataFile, EstimatesFile, Evidence, GlossaryFile, Manifest, MethodsModulesFile, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -155,6 +155,12 @@ export function sealedBattery(): SealedBattery | null {
 export function cbo2027Blind(): Cbo2027Blind | null {
   const file = path.join(DATA_DIR, "validation", "cbo2027_blind.json");
   return fs.existsSync(file) ? read<Cbo2027Blind>("validation", "cbo2027_blind.json") : null;
+}
+
+/** The calculator beside two open-source models, or null before the first export that writes it. */
+export function crossCheck(): CrossCheck | null {
+  const file = path.join(DATA_DIR, "validation", "cross_check.json");
+  return fs.existsSync(file) ? read<CrossCheck>("validation", "cross_check.json") : null;
 }
 
 /** Owner-approved benchmark miss explanations, or null when the file is missing or malformed. */

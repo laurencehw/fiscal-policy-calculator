@@ -7,7 +7,7 @@ import { EstimateTag } from "@/components/EstimateTag";
 import { ILLUSTRATIVE_CHIP_NOTE } from "@/lib/areas";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
 import { gdpShareLine } from "@/lib/baseline";
-import { direction, money } from "@/lib/format";
+import { direction, money, uncapitalized } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { chipWorthy } from "@/lib/lawStatus";
 import { publishedText, type PublishedRange } from "@/lib/publishedRange";
@@ -18,7 +18,7 @@ import { MissDisclosure } from "@/components/audit/MissDisclosure";
 export type CardGap = {
   /** Cause labels, in the approved order, without repeats. */
   drivers: string[];
-  /** The row's gap kinds in plain words ("Different scoring rules"), or "" when none are tagged. */
+  /** The row's gap kinds in plain words ("Different scoring rules and different economics"), or "" when none are tagged. */
   kinds: string;
   miss: MissExplanationRow;
   /** The row on Audit. */
@@ -113,9 +113,9 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
                   <dt>Why the gap</dt>
                   <dd>
                     {gap.kinds ? `${gap.kinds}: ` : ""}
-                    {gap.drivers.join("; ")}.
+                    {gap.drivers.map((driver, i) => (gap.kinds || i ? uncapitalized(driver) : driver)).join("; ")}.
                     {gap.check ? ` ${gap.check}` : ""}{" "}
-                    <Link href={gap.href}>See the row on Audit</Link>
+                    <Link href={gap.href}>See its row on Audit</Link>.
                     <MissDisclosure miss={gap.miss} inCard />
                   </dd>
                 </>
