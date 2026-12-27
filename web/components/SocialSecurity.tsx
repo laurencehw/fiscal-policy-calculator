@@ -3,7 +3,7 @@
 // shortfall closed, the depletion year and the trust fund ratio path. State lives
 // in ?options=, so a plan can be shared. On a phone the four figures stay at the
 // bottom of the screen while the options are in view.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   formatLedgerEquation,
@@ -44,6 +44,7 @@ function OptionText({ data, option }: { data: SSData; option: SSProvision }) {
 
 export function SocialSecurityMenu({ data }: { data: SSData }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("options");
@@ -114,8 +115,10 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
   return (
     <>
       <div className="ssgrid">
-        <div className="ssmenu">
-          <span className="eyebrow">Options</span>
+        <div className="ssmenu" role="group" aria-labelledby="ssmenu-label" ref={menu} tabIndex={-1}>
+          <span className="eyebrow" id="ssmenu-label">
+            Options
+          </span>
           <p className="note">
             Beside each option is the share of the 75-year shortfall that it closes on its own. A minus means it adds to
             the shortfall.
@@ -147,7 +150,14 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
             );
           })}
           {selected.length ? (
-            <button type="button" onClick={() => setSelected([])}>
+            <button
+              type="button"
+              onClick={() => {
+                // This button goes away with the choices, so the keyboard's place moves to the list of options.
+                menu.current?.focus({ preventScroll: true });
+                setSelected([]);
+              }}
+            >
               Clear all
             </button>
           ) : null}

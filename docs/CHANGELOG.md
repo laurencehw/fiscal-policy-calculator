@@ -3,6 +3,21 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — A pass over the site's design, on a computer and on a phone
+
+No score, comparison or average moves. I opened every page on a computer and on a phone, in light and dark, and wrote down about 85 things that were hard to read, to find or to use. The work is in ten pull requests: #429, #432, #435, #438, #441, #444, #446, #447, #449 and the one with this entry.
+
+- **Proposal pages.** What a reader can do with a figure, the links to the page's sections, and a warning not to quote it now stand right under the figures. They used to come after the check, the table of differences and the math.
+- **Explore and Build.** The calculator's figure and the published one stand in columns, with bars on one scale. Build has a search box, and its panel lists the package and takes a policy out. On a phone the panel covers about a quarter of the screen at most, where it covered three quarters.
+- **Tables.** On a phone about 45 tables hid their last columns. Now every figure is on the screen, or the name of its row stays in view while the table slides.
+- **Charts.** No word in a chart is smaller than 11 pixels, at any width, and none is cut off by the edge of its drawing. On a tablet, Budget's words were 7 pixels tall.
+- **Long pages.** The header and the title have one place on every page. Audit, Methods, the Glossary and What changed list their sections. What changed is half as long and Methods a third.
+- **Ask, Generations and Social Security.** On a phone the thing to use comes first, and its result is on the screen. A result on Generations says which rates it was run on, and says so when a slider has moved since.
+- **Classroom.** A question shows its paragraphs, lists and formulas. Seven lists had run into the text. The blank worksheet prints each question's settings and has room for the answer. An empty Compare page offers four sets of proposals to start from.
+- **Keyboard and screen reader.** A table that slides can be slid with the arrow keys. Nothing the Tab key reaches is hidden behind a part that stays on the screen. A button that switches itself off or goes away leaves the keyboard where it was. In Ask, pressing Enter twice stopped the question and deleted it. Now the second press does nothing, and a question that is stopped goes back into its box.
+- **A page that fails** says so under the site's menu, with a button to try again and an address to write to. It used to be a bare message without a menu.
+- **What guards it.** The layout check (`web/scripts/layout-check.mjs`) opens about 40 pages at up to four widths, more than 90 views in all, and fails on about 60 kinds of fault, where it knew about 30. The new ones cover, among other things, the size of a finger's target, cut-off tables and labels, links that lead nowhere, and the keyboard's path through every page.
+
 ## 2026-12-27 — A 4% tax on stock buybacks
 
 Plan and outcome: [`planning/lanes/REVIEW_congress_buyback_tax.md`](../planning/lanes/REVIEW_congress_buyback_tax.md). The last of six pages on proposals the new Congress may debate. No older score moves.

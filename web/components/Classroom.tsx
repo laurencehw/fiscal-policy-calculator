@@ -322,6 +322,7 @@ function Exercise({
         className="tailorform"
         onSubmit={(e) => {
           e.preventDefault();
+          if (check.status === "checking") return;
           if (exercise.checked) void submit();
           else update({ done: true, note });
         }}
@@ -364,7 +365,7 @@ function Exercise({
               <span>{answerLabel(unit)}</span>
               <input type="number" step="any" inputMode="decimal" value={answer} onChange={(e) => setAnswer(e.target.value)} required />
             </label>
-            <button type="submit" disabled={check.status === "checking"}>
+            <button type="submit" aria-disabled={check.status === "checking" || undefined}>
               {check.status === "checking" ? "Checking…" : "Check my answer"}
             </button>
           </>

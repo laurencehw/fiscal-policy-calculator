@@ -68,7 +68,7 @@ export default function ClassroomPage() {
                 <span>
                   <Link href={`/classroom/${row.id}`}>{row.title}</Link>
                   <small className="linkmeta">
-                    {row.levels.map((l) => `${LEVEL_LABELS[l]} (${row.exercises[l] ?? 0})`).join(" · ")}
+                    {row.levels.map((l) => `${LEVEL_LABELS[l]}\u00a0(${row.exercises[l] ?? 0})`).join(" · ")}
                   </small>
                   {tag.archived ? (
                     <small className="linkmeta">

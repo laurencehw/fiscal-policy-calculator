@@ -72,14 +72,17 @@ export function Generations() {
   }, []);
 
   const unchanged = sameRates(values, BASE);
+  const atRest = unchanged && state.status === "idle";
 
   function press() {
+    if (state.status === "running") return;
     scrollToResult.current = true;
     void run(values);
   }
 
   /** The sliders and the result go back together, with the address. A run still under way is dropped. */
   function reset() {
+    if (atRest) return;
     latest.current += 1;
     setValues(BASE);
     setState({ status: "idle" });
@@ -113,10 +116,12 @@ export function Generations() {
           </label>
         ))}
         <div className="buttons">
-          <button type="submit" disabled={state.status === "running" || unchanged}>
+          {/* A button that greys out after its own press is marked with aria-disabled, because one that is switched
+              off drops the keyboard's place. */}
+          <button type="submit" disabled={unchanged} aria-disabled={state.status === "running" || undefined}>
             {state.status === "running" ? "Running…" : "Run the model"}
           </button>
-          <button type="button" className="quiet" onClick={reset} disabled={unchanged && state.status === "idle"}>
+          <button type="button" className="quiet" onClick={reset} aria-disabled={atRest || undefined}>
             Back to baseline
           </button>
           {unchanged ? <span className="note">Move a slider to run the model.</span> : null}
@@ -129,7 +134,7 @@ export function Generations() {
           goes up, the general tax comes down by as much.
         </p>
       </form>
-      <div ref={resultRef} className="tailorout">
+      <div ref={resultRef} className="tailorout" tabIndex={-1}>
         <div aria-live="polite" className="runnote">
           {state.status === "running" ? <p className="note">Running the model. The first run after a quiet spell can take up to ten seconds.</p> : null}
           {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
@@ -143,7 +148,14 @@ export function Generations() {
                 </p>
                 {unchanged ? null : (
                   <div className="buttons">
-                    <button type="button" onClick={press}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // This button goes away with its note, so the keyboard's place moves to the result.
+                        resultRef.current?.focus({ preventScroll: true });
+                        press();
+                      }}
+                    >
                       Run the model again
                     </button>
                   </div>

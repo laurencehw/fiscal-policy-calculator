@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KeepYears } from "@/components/KeepYears";
 import { lineBesideBadge, shortProducer, tierBadge, type EstimateIdentity } from "@/lib/identity";
 
 /** One line naming who produced a figure, with its tier badge. `short` is the table-cell form. */
@@ -29,7 +30,7 @@ export function EstimateTag({
             )}{" "}
           </>
         ) : null}
-        {line}
+        <KeepYears text={line} />
       </span>
     );
   }

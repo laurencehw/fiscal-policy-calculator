@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { Compare } from "@/components/Compare";
 import { HomeSwap } from "@/components/HomeSwap";
+import { KeepYears } from "@/components/KeepYears";
 import { isIllustrative, presets } from "@/lib/data";
 import { compareHref } from "@/lib/compare";
 import { buildPackageHref, compareCards } from "@/lib/compareData";
@@ -32,7 +33,9 @@ export function HomeView({ pair }: { pair: [string, string] }) {
   return (
     <>
       <header className="wide homeheader">
-        <span className="eyebrow">{homeKicker()}</span>
+        <span className="eyebrow">
+          <KeepYears text={homeKicker()} />
+        </span>
         <h1>{HOME_HEADLINE}</h1>
         <p className="lede">
           Pick one of {proposalCount} U.S. tax and spending proposals and see what it would add to or cut from the
