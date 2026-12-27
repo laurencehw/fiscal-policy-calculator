@@ -20,6 +20,7 @@ No score, comparison or average moves.
 - **`scripts/build_current_evidence.py` writes the accuracy figures** into the README, `CLAUDE.md` and the opening of `docs/VALIDATION.md`, and a test compares the three with the report. The opening of the validation document had still said that 110 of 118 comparisons use a published figure. It is 115 of 123.
 - **[`planning/ROADMAP.md`](../planning/ROADMAP.md) is the one list of what comes next.** The twelve older plans say under their titles that they are records.
 - **The export keeps ten digits of a number.** The last digits of a float differ between machines, so the nightly job had been committing up to 26 files in which nothing had changed. No number in the export changes by more than one part in two billion.
+- **The nightly job stops repeating one warning.** A row of the Bill tracker's list can now say on which day somebody checked a CBO document that congress.gov does not link to the bill. H.R. 1968 has one, which was chosen on purpose.
 
 ## 2026-12-27 — The tariff pages start from the tariffs in force, with the method CBO published
 

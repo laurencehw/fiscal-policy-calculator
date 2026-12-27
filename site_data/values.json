@@ -15,7 +15,7 @@
         "cuts to safety-net programs"
       ],
       "off_the_table": "The largest option off the table is Limit the Employer Health Exclusion, because you ruled out tax increases on the middle class.",
-      "gap_billions": 11666.692000000001,
+      "gap_billions": 11666.692,
       "total_billions": -9047.2,
       "picks": [
         {
@@ -190,7 +190,7 @@
         "tax increases"
       ],
       "off_the_table": "The largest option off the table is Eliminate SS Cap, because you ruled out tax increases.",
-      "gap_billions": 11666.692000000001,
+      "gap_billions": 11666.692,
       "total_billions": -5963.9,
       "picks": [
         {
@@ -366,8 +366,8 @@
         "tax increases on corporations"
       ],
       "off_the_table": "The largest option off the table is Eliminate SS Cap, because you ruled out higher tax rates on earnings and profits.",
-      "gap_billions": 7841.154999999999,
-      "total_billions": -5438.999999999999,
+      "gap_billions": 7841.155,
+      "total_billions": -5439.0,
       "picks": [
         {
           "policy_id": "corporate-15pct",
@@ -544,7 +544,7 @@
         "cuts to safety-net programs"
       ],
       "off_the_table": "The largest option off the table is Limit the Employer Health Exclusion, because you ruled out tax increases on the middle class.",
-      "gap_billions": 5928.386499999999,
+      "gap_billions": 5928.3865,
       "total_billions": -5734.6,
       "picks": [
         {
@@ -707,7 +707,7 @@
         "ending clean-energy incentives"
       ],
       "off_the_table": "The largest option off the table is Set a Uniform Social Security Benefit for New Beneficiaries, because you ruled out Social Security cuts that fall only on future retirees.",
-      "gap_billions": 11666.692000000001,
+      "gap_billions": 11666.692,
       "total_billions": -9111.8,
       "picks": [
         {

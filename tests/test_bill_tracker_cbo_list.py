@@ -25,7 +25,7 @@ DESCRIBED = {"hr-1-119", "hr-1834-119", "hjres-25-119", "s-1533-119"}
 HEADER = (
     "bill_id,name,version,published,first_year,last_year,direct_spending_millions,"
     "revenues_millions,deficit_millions,later_appropriations_millions,cbo_url,document_url,read_on,"
-    "note,note_url"
+    "note,note_url,unlinked_checked_on"
 )
 GOOD_ROW = {
     "bill_id": "hr-10-119",
@@ -43,6 +43,7 @@ GOOD_ROW = {
     "read_on": "2026-01-03",
     "note": "",
     "note_url": "",
+    "unlinked_checked_on": "",
 }
 
 
