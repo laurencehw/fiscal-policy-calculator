@@ -18,15 +18,17 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
 - **Behavioral response**: how much of the static effect is lost because people
   report less income. For an ordinary income-tax rate change, this calculator uses an
   elasticity of taxable income of 0.25
-  ([Saez, Slemrod and Giertz, 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)).
-  It is applied as final = static × (1 − 0.25 × w), where w is about 0.35 for a change
-  to every bracket and about 0.9-1.0 from \$200K up.
+  ([Saez, Slemrod and Giertz, 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
+  for people in the top bracket and 0.03 for everybody else.
+  It is applied as final = static × (1 − 0.25 × w), where w is about 0.17 for a change
+  to every bracket, about 0.74 from \$400K and about 0.9 from \$600K up.
 - **Dynamic score**: a conventional score plus the effects of changes in output and
   interest rates. The site shows one as an optional scenario.
 
 ## Responses this calculator assumes
 
-- **Ordinary income**: an elasticity of taxable income of 0.25.
+- **Ordinary income**: an elasticity of taxable income of 0.25 for people in the top
+  bracket, and 0.03 for everybody else.
 - **Capital gains**: 0.72 for the lasting response and 1.20 in the first year, when
   people can choose which year to sell in. Both are measured at a 22% tax rate.
 - **Corporate profits**: each point added to the federal corporate rate lowers the

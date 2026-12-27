@@ -88,6 +88,8 @@ test("who pays names the fewest top bands, in the table's own year", () => {
   // The year is explained when it is not the first one.
   assert.match(clause({ ...top, year: 2027, year_basis: "first_full_year" }), /^In FY2027, its first full year, tax filers/);
   assert.match(clause({ ...top, year: 2035, year_basis: "phasing_in" }), /^In FY2035, when the phase-in has gone furthest, tax filers/);
+  // A score worked out by tax year has its table for a tax year.
+  assert.match(clause({ ...top, tax_year: true }), /^In tax year 2026, tax filers/);
   // An approximate method says so.
   assert.match(clause({ ...top, engine: "synthetic" }), /The split is approximate\.$/);
   // A published split names its publisher, and its incomes are not adjusted gross income.

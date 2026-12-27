@@ -2,19 +2,22 @@
 
 Read-only over a policy object and the JSON-ready ``conventional`` and
 ``dynamic`` scoring dicts that ``scripts/export_static.py`` already writes.
-Every figure in the output comes from those exported dicts; nothing is
-recomputed or moved. What those dicts do not list is read from the policy: the
-money an IRS proposal spends, and the two parts of the response to a tariff or to
-a surtax.
+Every year and total in the output comes from those exported dicts; nothing is
+recomputed or moved. What those dicts do not list is read from the policy or from a
+run of it, and shown only when it adds up to the exported figure: the money an IRS
+proposal spends, the two parts of the response to a tariff or to a surtax, and the
+tax years behind a static total.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, NamedTuple
 
+from fiscal_model import receipts_timing as timing
 from fiscal_model.parameter_registry import REGISTRY
+from fiscal_model.receipts_timing import TaxYears
 
 DERIVATION_SCHEMA = "fiscal-policy-calculator/derivation/v1"
 IDENTITY_TOLERANCE = 0.005
@@ -163,30 +166,72 @@ def _tariff_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any]
     }
 
 
-def _surtax_behavior(policy: Any, years: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """A surtax's offset on gains and on other income, when they add up to the exported one."""
+class _Run(NamedTuple):
+    """A score by tax year, and the share of each year that the minimum tax leaves."""
+
+    tax_years: TaxYears
+    after_minimum_tax: list[float]
+
+
+def _run_by_tax_year(policy: Any, first_year: int) -> _Run | None:
+    """The tax years behind a score, or None when it is worked out in fiscal years."""
+    from fiscal_model.policies_core import TaxPolicy
     from fiscal_model.scoring import FiscalPolicyScorer
 
-    # The two parts belong to a run of the policy, and the one here may not have had any.
-    FiscalPolicyScorer(start_year=years[0]["year"]).score_policy(policy, dynamic=False)
-    parts = [
-        policy.surtax_response(row["static_revenue"], row["year"])
-        for row in years
-        if abs(row["static_revenue"]) > _ZERO_TOL
-    ]
-    if not parts or None in parts:
+    if not isinstance(policy, TaxPolicy):
         return None
-    gains = sum(part.gains for part in parts)
-    other_income = sum(part.other_income for part in parts)
-    offset = sum(row["behavioral_offset"] for row in years)
-    if abs(gains + other_income - offset) > IDENTITY_TOLERANCE:
+    try:
+        scorer = FiscalPolicyScorer(start_year=first_year)
+        result = scorer.score_policy(policy, dynamic=False)
+        if result.tax_years is None:
+            return None
+        amounts = zip(result.years, result.tax_years.static, strict=True)
+        shares = [
+            scorer.share_after_amt(policy, int(year)) if amount else 1.0
+            for year, amount in amounts
+        ]
+        return _Run(result.tax_years, shares)
+    except Exception:
         return None
-    return {"kind": "surtax", "lost_on_gains": gains, "lost_on_other_income": other_income}
+
+
+def _tax_year_steps(run: _Run | None, years: list[dict[str, Any]]) -> dict[str, float] | None:
+    """How the static total comes from tax years, when the steps add up to the exported one.
+
+    ``total`` is the change by tax year before anyone responds, ``minimum_tax`` what the
+    alternative minimum tax takes back of it, and ``after_window`` what arrives after the
+    last fiscal year.
+    """
+    if run is None:
+        return None
+    arrived = float(run.tax_years.fiscal_years()[0].sum())
+    if abs(arrived - sum(row["static_revenue"] for row in years)) > IDENTITY_TOLERANCE:
+        return None
+    owed = [float(amount) for amount in run.tax_years.static]
+    total = sum(amount / share for amount, share in zip(owed, run.after_minimum_tax, strict=True))
+    return {
+        "total": total,
+        "minimum_tax": total - sum(owed),
+        "after_window": sum(owed) - arrived,
+    }
+
+
+def _surtax_behavior(run: _Run | None, years: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """A surtax's offset on gains and on other income, when they add up to the exported one."""
+    if run is None or not any(run.tax_years.parts):
+        return None
+    _, gains = run.tax_years.fiscal_years(timing.is_on_gains)
+    _, both = run.tax_years.fiscal_years()
+    lost, on_gains = float(both.sum()), float(gains.sum())
+    if abs(lost - sum(row["behavioral_offset"] for row in years)) > IDENTITY_TOLERANCE:
+        return None
+    return {"kind": "surtax", "lost_on_gains": on_gains, "lost_on_other_income": lost - on_gains}
 
 
 def _behavior_block(
     policy: Any,
     years: list[dict[str, Any]],
+    run: _Run | None,
 ) -> dict[str, Any] | None:
     """The behavioral offset taken apart, when the parts reproduce the exported one.
 
@@ -204,7 +249,7 @@ def _behavior_block(
         from fiscal_model.policies_core import PolicyType, TaxPolicy
 
         if isinstance(policy, TaxPolicy) and policy.is_surtax():
-            return _surtax_behavior(policy, years)
+            return _surtax_behavior(run, years)
 
         if (
             type(policy) is not TaxPolicy
@@ -267,21 +312,49 @@ def _behavior_block(
         return None
 
 
+#: The registry's shares that say when money arrives, by the share a policy names.
+_ARRIVAL_IDS = {
+    timing.RATES: "arrival_rates",
+    timing.GAINS: "arrival_gains",
+    timing.ITEMIZED_DEDUCTIONS: "arrival_itemized",
+    timing.PAID_MONTHLY: "arrival_paid_monthly",
+    timing.CHILD_CREDIT: "arrival_child_credit",
+    timing.REFUNDED_CREDIT: "arrival_refunded_credit",
+    timing.MINIMUM_TAX: "arrival_minimum_tax",
+    timing.GAINS_AT_DEATH: "arrival_gains_at_death",
+}
+
+
+def _arrival_ids(run: _Run | None) -> list[str]:
+    """The registry's shares that say when this proposal's money arrives."""
+    if run is None:
+        return []
+    used = {
+        part.arrival
+        for year in run.tax_years.parts
+        for part in year
+        if abs(part.static) > _ZERO_TOL or abs(part.response) > _ZERO_TOL
+    }
+    return [name for arrival, name in _ARRIVAL_IDS.items() if arrival in used]
+
+
 def _parameters_for_policy(
     policy: Any,
     module: str,
     behavior: dict[str, Any] | None,
     years: list[dict[str, Any]],
     totals: dict[str, float | None],
+    run: _Run | None,
 ) -> list[str]:
     """Registry parameter ids that this preset's scoring path actually reads."""
-    ids: list[str] = []
+    ids: list[str] = _arrival_ids(run)
     try:
         if module == "individual_income":
             if behavior is not None and behavior["kind"] == "surtax":
                 ids.extend(
                     [
                         "eti",
+                        "eti_below_top",
                         "cg_elasticity_persistent",
                         "cg_elasticity_transitory",
                         "cg_reference_rate",
@@ -291,6 +364,8 @@ def _parameters_for_policy(
                 ids.append(behavior["elasticity_param"])
                 if behavior["weight_param"] is not None:
                     ids.append(behavior["weight_param"])
+                if behavior["weight_param"] == "eti_weight":
+                    ids.append("eti_below_top")
         elif module == "capital_gains":
             # A tax on gains at death by itself changes no rate, so nobody's
             # sales respond and none of these is read.
@@ -402,6 +477,7 @@ def _empty_payload() -> dict[str, Any]:
             "conventional_identity": False,
             "dynamic_identity": False,
         },
+        "tax_years": None,
         "behavior": None,
         "parameters": [],
     }
@@ -542,11 +618,12 @@ def derivation_payload(
             dyn_ok = False
 
         module = "other" if malformed else _module_for_policy(policy)
-        behavior = None if malformed else _behavior_block(policy, years)
+        run = None if malformed else _run_by_tax_year(policy, years[0]["year"])
+        behavior = None if malformed else _behavior_block(policy, years, run)
         parameters = (
             []
             if malformed
-            else _parameters_for_policy(policy, module, behavior, years, totals)
+            else _parameters_for_policy(policy, module, behavior, years, totals, run)
         )
 
         return {
@@ -558,6 +635,7 @@ def derivation_payload(
                 "conventional_identity": conv_ok,
                 "dynamic_identity": dyn_ok,
             },
+            "tax_years": _tax_year_steps(run, years),
             "behavior": behavior,
             "parameters": parameters,
         }

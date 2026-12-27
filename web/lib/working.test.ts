@@ -88,6 +88,33 @@ test("top-rate-39-6 shape yields four steps whose terms sum to their results wit
   assert.ok(dynStep.parameters.length === dynStep.parameterIds.length);
 });
 
+test("a score worked out by tax year starts from the tax years and says what falls outside", () => {
+  const year = { ...TOP_RATE_DERIVATION.totals, year: 2026 };
+  const derivation: Derivation = {
+    ...TOP_RATE_DERIVATION,
+    years: [year, { ...year, year: 2035 }],
+    tax_years: { total: 400, minimum_tax: 30, after_window: 400 - 30 - TOP_RATE_DERIVATION.totals.static_revenue },
+    parameters: ["arrival_rates", "eti", "eti_below_top", "eti_weight"],
+  };
+  const step = workingSteps(derivation, paramsById).find((s) => s.id === "static")!;
+  assert.deepEqual(
+    step.terms.map((term) => term.label),
+    ["Tax years 2026 to 2035", "Offset by the minimum tax", "Arrives after September 2035"],
+  );
+  assert.ok(Math.abs(step.terms.reduce((sum, term) => sum + term.value, 0) - step.result!) < 1e-9);
+  assert.equal(
+    step.equation,
+    "Tax years 2026 to 2035 +$400.0B - Offset by the minimum tax $30.0B - Arrives after September 2035 $16.0B = +$354.0B",
+  );
+  assert.match(step.note, /for 2035 after that September falls outside the ten fiscal years\. People who owe the alternative minimum tax/);
+  assert.deepEqual(step.parameterIds, ["arrival_rates"]);
+  // A step that rounds to nothing is left out, with its sentence.
+  const alone = { ...derivation, tax_years: { total: 354.0132736735006, minimum_tax: 0, after_window: 0.01 } };
+  const only = workingSteps(alone, paramsById).find((s) => s.id === "static")!;
+  assert.deepEqual(only.terms.map((term) => term.label), ["Tax years 2026 to 2035"]);
+  assert.doesNotMatch(only.note, /minimum tax/);
+});
+
 test("a policy with no revenue side shows its deficit figure, never a zero static revenue", () => {
   const spending: Derivation = {
     schema: "fiscal-policy-calculator/derivation/v1",

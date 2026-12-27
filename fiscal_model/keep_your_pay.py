@@ -41,6 +41,7 @@ from .credits_current_law import (
 from .edition import current_edition
 from .monthly_child_credit import AMERICAN_FAMILY_ACT, MonthlyChildCreditPolicy
 from .policies_core import THRESHOLD_INDEXATION_STATUTORY, PolicyType, TaxPolicy
+from .receipts_timing import RATES, REFUNDED_CREDIT, TimedPart, into_fiscal_years
 from .salt_itemizers import FIT_YEAR, STATUSES
 from .standard_deduction import DeductionAndRates, over_families, priced
 
@@ -216,15 +217,30 @@ class KeepYourPayPolicy(TaxPolicy):
         parts = parts_in(self.start_year if year is None else year)
         return parts.response - parts.total
 
-    def parts_over(self, years: Iterable[int]) -> dict[str, float]:
-        """What each part comes to over ``years``. Plus raises the deficit."""
-        yearly = [parts_in(int(year)) for year in years]
+    def _parts_by_arrival(self, year: int) -> dict[str, tuple[TimedPart, ...]]:
+        """One tax year of the bill, part by part. Here plus raises revenue."""
+        parts = parts_in(year)
         return {
-            "standard_deduction": sum(part.standard_deduction for part in yearly),
-            "child_credit": sum(part.child_credit for part in yearly),
-            "childless_credit": sum(part.childless_credit for part in yearly),
-            "higher_rates": sum(part.rates + part.response for part in yearly),
+            "standard_deduction": (TimedPart(RATES, -parts.standard_deduction, 0.0),),
+            "child_credit": CHILD_CREDIT.timed_parts(year, -parts.child_credit, 0.0),
+            "childless_credit": (TimedPart(REFUNDED_CREDIT, -parts.childless_credit, 0.0),),
+            "higher_rates": (TimedPart(RATES, -parts.rates, parts.response),),
         }
+
+    def timed_parts(self, year: int, static: float, response: float) -> tuple[TimedPart, ...]:
+        """Withheld tax follows the deduction and the rates. The credits come later."""
+        return tuple(
+            part for timed in self._parts_by_arrival(year).values() for part in timed
+        )
+
+    def parts_over(self, years: Iterable[int]) -> dict[str, float]:
+        """What each part comes to in the fiscal years ``years``. Plus raises the deficit."""
+        yearly = [self._parts_by_arrival(int(year)) for year in years]
+        over: dict[str, float] = {}
+        for name in yearly[0]:
+            static, response = into_fiscal_years([year[name] for year in yearly])
+            over[name] = float(response.sum() - static.sum())
+        return over
 
     def changes_by_family(self, year: int) -> pd.DataFrame:
         """Each family's income, weight and change in tax, before people respond.

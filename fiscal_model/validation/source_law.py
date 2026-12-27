@@ -212,15 +212,19 @@ def build_rate_level_package(
         to_fiscal_year = taxable_income_growth(vintage, base_year, fiscal_year)
         for tax_year, weight in tax_years_for(fiscal_year):
             growth = taxable_income_growth(vintage, base_year, tax_year)
-            for leg in rate_level_legs(score, vintage, tax_year):
-                package.add_policy(
-                    one_year_change(
-                        fiscal_year,
-                        tax_year,
-                        leg.rate_change * weight * growth / to_fiscal_year,
-                        {status: floor / growth for status, floor in leg.floors.items()},
-                    )
+            steps = tuple(
+                one_year_change(
+                    fiscal_year,
+                    tax_year,
+                    leg.rate_change * weight * growth / to_fiscal_year,
+                    {status: floor / growth for status, floor in leg.floors.items()},
                 )
+                for leg in rate_level_legs(score, vintage, tax_year)
+            )
+            for step in steps:
+                # The alternative minimum tax looks at the whole change and not at a step.
+                step.steps_of_one_change = steps  # type: ignore[attr-defined]
+                package.add_policy(step)
     if not package.policies:
         raise ValueError(
             f"{score.policy_id}: {score.raises_rate_to:.1%} is at or below the "

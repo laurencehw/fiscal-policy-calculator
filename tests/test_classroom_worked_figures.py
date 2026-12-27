@@ -22,7 +22,7 @@ import re
 import pytest
 
 from classroom.engine import AssignmentLoader, RelativeValidator
-from fiscal_model.behavioral_weight import ssg_terms
+from fiscal_model.behavioral_weight import BELOW_THE_TOP, IncomeAbove, income_above, ssg_weight
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
 from fiscal_model.tcja import part_cost
 
@@ -54,10 +54,24 @@ def _net(rate: float, threshold: float, eti: float = 0.25) -> float:
     return _answer("laffer_ug_ex2", rate, threshold, eti)
 
 
-def _terms(threshold: float) -> tuple[float, float, float]:
+def _groups(threshold: float) -> tuple[IncomeAbove, IncomeAbove]:
+    """The people above ``threshold``: in the top bracket, and below it."""
     key = tuple(sorted((status, float(threshold)) for status in FILING_STATUSES))
-    tau, a = ssg_terms(key, "taxable_income", SOI_YEAR)
-    return tau, a, tau / (1.0 - tau) * a
+    groups = income_above(key, "taxable_income", SOI_YEAR)
+    assert groups is not None
+    return groups
+
+
+def _weight(threshold: float) -> float:
+    weight = ssg_weight(
+        {status: float(threshold) for status in FILING_STATUSES}, "taxable_income", SOI_YEAR
+    )
+    assert weight is not None
+    return weight
+
+
+def _kept(group: IncomeAbove) -> float:
+    return group.marginal_rate / (1.0 - group.marginal_rate)
 
 
 def _money(value: float) -> str:
@@ -94,7 +108,7 @@ def test_the_static_exercise_describes_the_data_it_uses():
     from fiscal_model.policies import PolicyType, TaxPolicy
     from fiscal_model.scoring import FiscalPolicyScorer
 
-    whole_base = -FiscalPolicyScorer(start_year=2026).score_policy(
+    result = FiscalPolicyScorer(start_year=2026).score_policy(
         TaxPolicy(
             name="whole base",
             description="the same change on all income",
@@ -104,24 +118,43 @@ def test_the_static_exercise_describes_the_data_it_uses():
             ordinary_income_base=False,
             start_year=2026,
         )
-    ).total_static_cost
-    ordinary_share = -_static(0.02, 400_000) / whole_base
-    growth = whole_base / by_hand
+    )
+    ordinary_share = _static(0.02, 400_000) / result.total_static_cost
+    # The growth is that of the tax years, before the last of them is paid for.
+    growth = float(result.tax_year_revenue_effect.sum()) / by_hand
     assert f"about {ordinary_share:.0%} of the taxable income above $400,000" in text
     assert f"about {growth - 1:.0%} higher" in text
+    assert f"leaves about ${abs(_static(0.02, 400_000)):,.0f}B" in text
 
 
 @pytest.mark.parametrize("threshold", [200_000, 400_000, 1_000_000])
 def test_the_response_exercise_prints_the_models_weights_and_scores(threshold):
     text = _text(LAFFER["laffer_ug_ex2"])
-    tau, a, weight = _terms(threshold)
     static, net = _static(0.02, threshold), _net(0.02, threshold)
-    assert f"τ = {tau:.3f}" in text
-    assert f"a = {a:.3f}" in text
-    assert f"{weight:.3f}" in text
+    assert f"{_weight(threshold):.3f}" in text
     assert f"{1 - net / static:.1%}" in text
     assert _printed(static) in text
     assert _printed(net) in text
+
+
+def test_the_response_exercise_works_out_the_weight_from_the_two_groups():
+    text = _text(LAFFER["laffer_ug_ex2"])
+    top, below = _groups(400_000)
+    both = top.above + below.above
+    assert f"${top.income:,.0f} billion of income, τ = {top.marginal_rate:.3f}" in text
+    # The prompt rounds $1,015.5 billion up.
+    assert below.income == pytest.approx(1016, abs=0.6)
+    assert f"$1,016 billion of income, τ = {below.marginal_rate:.3f}" in text
+    assert f"income of both above $400,000: ${both:,.0f} billion" in text
+    line = (
+        f"weight = ({_kept(top):.3f} × {top.income:,.0f} "
+        f"+ {BELOW_THE_TOP:.2f} × {_kept(below):.3f} × 1,016) / {both:,.0f} = {_weight(400_000):.3f}"
+    )
+    assert line in text
+    # Above a million everybody is in the top bracket, and the paper's formula is enough.
+    alone, nobody = _groups(1_000_000)
+    assert nobody.income == 0.0
+    assert f"τ = {alone.marginal_rate:.3f}, a = {alone.income / alone.above:.3f}" in text
 
 
 def test_the_response_exercise_prints_the_models_offsets():
@@ -132,19 +165,20 @@ def test_the_response_exercise_prints_the_models_offsets():
         assert _printed(offset) in text
         assert f"{-offset / static:.1%}" in text
     assert f"raises only {_money(_net(0.02, 400_000, 1.0))}" in text
-    assert f"an ETI of about {1 / _terms(400_000)[2]:.2f}" in text
+    assert f"an ETI of about {1 / _weight(400_000):.2f}" in text
 
 
 def test_the_graduate_exercise_prints_the_models_figures():
     text = _text(LAFFER["laffer_grad_ex1"])
     for rate in (0.01, 0.05, 0.10):
-        assert _printed(_static(rate, 400_000)) in text
-        assert _printed(_net(rate, 400_000)) in text
-    _tau, a, _weight = _terms(400_000)
+        assert _printed(_static(rate, 1_000_000)) in text
+        assert _printed(_net(rate, 1_000_000)) in text
+    top, below = _groups(1_000_000)
+    assert below.income == 0.0
+    a = top.income / top.above
     assert f"a = {a:.3f}" in text
     assert f"{1 / (1 + a * 0.25):.1%}" in text
-    a_million = _terms(1_000_000)[1]
-    assert f"a = {a_million:.3f}, which gives {1 / (1 + a_million * 0.25):.1%}" in text
+    assert f"the offset there is {0.25 * _weight(400_000):.1%}" in text
 
 
 def test_no_other_dollar_figure_is_printed():
@@ -175,9 +209,9 @@ def test_the_flat_tax_assignment_uses_the_same_income_above_400k():
     answer = RelativeValidator()._compute_model_answer(
         exercise.validation, {"rate_change_top": 0.026}
     )
-    # The hint walks to "about $420B"; the checker accepts 5 percent either way.
-    assert "leaves about $420B" in text
-    assert abs(420 + answer) <= 0.05 * abs(answer)
+    # The hint walks to "about $433B"; the checker accepts 5 percent either way.
+    assert "leaves about $433B" in text
+    assert abs(433 + answer) <= 0.01 * abs(answer)
 
 
 # ---------------------------------------------------------------------------
@@ -230,10 +264,14 @@ def test_the_extension_exercise_aims_at_the_cost_the_page_shows(extension):
     assert _trillions(3423 + 550 + 605) == "$4.6 trillion"
     assert sum(policy.fiscal_year_cost(year) for year in range(2025, 2035)) == pytest.approx(3423)
 
-    per_point = _rate_cut_cost(-0.01)
-    assert per_point == pytest.approx(1375, abs=1)
-    assert "about $1,375 billion over 2026-2035" in text
-    assert f"A cut of about {cost / per_point:.1f} points" in text
+    first_point = _rate_cut_cost(-0.01)
+    assert first_point == pytest.approx(1389, abs=1)
+    assert "The first point off every rate costs about $1,389 billion over 2026-2035" in text
+    # The minimum tax takes back more of each further point, so a division falls short.
+    assert _rate_cut_cost(-0.02) < 1.98 * first_point
+    assert cost / first_point < 2.9
+    assert "A cut of about 2.9 points" in text
+    assert _rate_cut_cost(-0.0285) < cost < _rate_cut_cost(-0.0295)
 
 
 def test_the_extension_exercise_names_the_parts_at_their_cost(extension):

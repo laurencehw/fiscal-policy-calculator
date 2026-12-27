@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMeta({
 
 const MODULES: { id: ParameterModule; title: string }[] = [
   { id: "individual_income", title: "Individual income tax" },
+  { id: "receipts_timing", title: "When income-tax money arrives" },
   { id: "capital_gains", title: "Capital gains" },
   { id: "corporate", title: "Corporate tax" },
   { id: "tariffs", title: "Tariffs" },

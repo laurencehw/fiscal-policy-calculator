@@ -60,6 +60,7 @@ from fiscal_model.ptc import (
     PTC_EXTENSION_NET_10YR_BILLIONS,
     PremiumTaxCreditPolicy,
 )
+from fiscal_model.receipts_timing import is_at_death, is_on_gains
 from fiscal_model.spending_outlays import IMMEDIATE, account_class_label
 from fiscal_model.tax_expenditures_core import (
     BEHAVIORAL_ELASTICITIES,
@@ -761,27 +762,19 @@ def gains_at_death_caption(policy: Any, result: Any) -> str:
     headcount stopped being a flow of estate dollars, and the figures on this
     form moved 19-31 percent with it.
 
-    Computed by replaying the scorer's own death-channel loop over the same
-    window, so it cannot drift from the figure above it. Returns ``""`` for
-    anything that is not a step-up-elimination capital-gains policy.
+    Read from the scored result's own parts, in the fiscal years they arrive in, so it
+    cannot drift from the figure above it. Returns ``""`` for anything that is not a
+    step-up-elimination capital-gains policy.
     """
     if not isinstance(policy, CapitalGainsPolicy):
         return ""
     if not policy.eliminate_step_up or not policy.score_gains_at_death:
         return ""
 
-    years = getattr(result, "years", None)
-    if years is None or len(years) == 0:
+    tax_years = getattr(result, "tax_years", None)
+    if tax_years is None:
         return ""
-    death = 0.0
-    for year in years:
-        if not policy.is_active(int(year)):
-            continue
-        phase = policy.get_phase_in_factor(int(year))
-        death += (
-            policy.estimate_step_up_elimination_revenue(int(year) - policy.start_year)
-            * phase
-        )
+    death = float(tax_years.fiscal_years(is_at_death)[0].sum())
     if death == 0.0:
         return ""
 
@@ -1039,19 +1032,15 @@ def surtax_caption(policy: Any, result: Any) -> str:
     amount taxed describes that, so the captions that rebuild an earlier figure
     from one share say nothing about a surtax.
     """
+    from fiscal_model.behavioral_weight import BELOW_THE_TOP
+
     if not _is_surtax(policy):
         return ""
-    taxed = np.asarray(result.static_revenue_effect, dtype=float)
-    parts = [
-        policy.surtax_response(float(amount), int(year))
-        for year, amount in zip(result.years, taxed, strict=True)
-        if policy.is_active(int(year))
-    ]
-    before = float(taxed.sum())
-    if before == 0.0 or not parts:
+    before = float(np.sum(result.static_revenue_effect))
+    if before == 0.0 or result.tax_years is None:
         return ""
-    gains = abs(sum(part.gains for part in parts))
-    other = abs(sum(part.other_income for part in parts))
+    gains = abs(float(result.tax_years.fiscal_years(is_on_gains)[1].sum()))
+    other = abs(float(result.tax_years.fiscal_years(lambda part: not is_on_gains(part))[1].sum()))
     verb = "raises" if before > 0 else "costs"
     couples = (policy.threshold_by_filing_status or {}).get("joint")
     for_couples = rf" (\${couples:,.0f} for couples who file together)" if couples else ""
@@ -1063,12 +1052,26 @@ def surtax_caption(policy: Any, result: Any) -> str:
         f"dividends take {format_money(gains, escape=True)} off that, because people "
         f"sell less when a sale is taxed more, as on the capital gains presets. Other "
         f"income takes {format_money(other, escape=True)} off, with an elasticity of "
-        f"taxable income of {policy.taxable_income_elasticity:.2f}."
+        f"taxable income of {policy.taxable_income_elasticity:.2f} for people in the top "
+        f"bracket and {BELOW_THE_TOP:.0%} of it for everybody else."
     )
 
 
 def _is_surtax(policy: Any) -> bool:
     return isinstance(policy, TaxPolicy) and policy.is_surtax()
+
+
+def _total_on_other_bases(result: Any, factors: np.ndarray) -> float:
+    """The conventional total if every year's base were multiplied by its own factor.
+
+    An income tax change is worked out by tax year, so there the factor belongs to the tax
+    year, and the money is counted in the fiscal years it arrives in afterwards.
+    """
+    if result.tax_years is not None:
+        static, response = result.tax_years.scaled(factors).fiscal_years()
+        return float(np.sum(response - static))
+    path = np.asarray(result.static_deficit_effect) + np.asarray(result.behavioral_offset)
+    return float(np.sum(path * factors))
 
 
 def income_base_projection_caption(policy: Any, result: Any) -> str:
@@ -1120,12 +1123,6 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
 
     measure = getattr(policy, "income_measure", None)
 
-    # The conventional path, for the reason in the docstring: it is the one the
-    # projection is linear in, and on a static run it is final_deficit_effect
-    # to the cent.
-    path = np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
-        result.behavioral_offset, dtype=float
-    )
     # The ratio the scorer itself applied (one function for both, so this
     # caption cannot explain a number the engine did not compute).
     factors = np.array(
@@ -1141,8 +1138,9 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
     if not np.all(factors > 0) or np.allclose(factors, 1.0):
         return ""
 
-    total = float(path.sum())
-    previous = float(np.sum(path / factors))
+    # The conventional score, for the reason in the docstring.
+    total = conventional_total(result)
+    previous = _total_on_other_bases(result, 1.0 / factors)
     if total == 0.0 or previous == 0.0:
         return ""
 
@@ -1309,11 +1307,8 @@ def cbo_income_path_caption(policy: Any, result: Any) -> str:
     if np.allclose(cbo, gdp, rtol=1e-6):
         return ""
 
-    path = np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
-        result.behavioral_offset, dtype=float
-    )
-    total = float(path.sum())
-    previous = float(np.sum(path / cbo * gdp))
+    total = conventional_total(result)
+    previous = _total_on_other_bases(result, gdp / cbo)
     if total == 0.0 or previous == 0.0:
         return ""
     shift = (total - previous) / abs(previous) * 100.0
@@ -1329,19 +1324,19 @@ def cbo_income_path_caption(policy: Any, result: Any) -> str:
 
 
 def behavioural_weight_caption(policy: Any, result: Any) -> str:
-    """Decision 6 for lane SSG: the behavioural offset's weight is bracket-specific.
+    """How the response to a change in the ordinary rates is measured.
 
-    Until lane SSG (``planning/lanes/SSG_bracket_behavioural_offset.md``) every
-    income-tax rate change kept ``ETI x 0.5`` of its static effect. A plain
-    ``INCOME_TAX`` rate change now keeps ``ETI x w``, with
-    ``w = tau/(1-tau) x a`` from Saez, Slemrod and Giertz (2012, eq. 3).
+    A plain ``INCOME_TAX`` rate change keeps ``ETI x w`` of its static effect, with
+    ``w = tau/(1-tau) x a`` from Saez, Slemrod and Giertz (2012, eq. 3) and people below
+    the top bracket at 12% (``fiscal_model.behavioral_weight``). Every other income tax
+    change keeps ``ETI x 0.5``, and the caption gives the score with that weight too.
 
-    The old figure is **computed**, never stored: the conventional total
-    times ``(1 - e x 0.5) / (1 - e x w)``, which is exact because the offset
-    is the static path times one constant. Returns ``""`` when the policy
-    still uses 0.5 or the weight could not be computed.
+    That figure is **computed**, never stored: the conventional total times
+    ``(1 - e x 0.5) / (1 - e x w)``, which is exact because the offset is the static path
+    times one constant. Returns ``""`` when the policy uses 0.5 or the weight could not be
+    computed.
     """
-    from fiscal_model.behavioral_weight import LEGACY_WEIGHT
+    from fiscal_model.behavioral_weight import BELOW_THE_TOP, LEGACY_WEIGHT, OTHER_ELASTICITY
 
     # One share of the amount taxed does not describe a surtax: see surtax_caption.
     if _is_surtax(policy):
@@ -1364,17 +1359,19 @@ def behavioural_weight_caption(policy: Any, result: Any) -> str:
     total = conventional_total(result)
     if total == 0.0:
         return ""
-    previous = total * then / now
+    with_flat_weight = total * then / now
     return (
         f"Behavioural response: the share of this rate change lost to the "
-        f"taxable-income response is now measured for the incomes it reaches, "
-        f"ETI {e:.2f} × {weight:.3f}, rather than ETI × 0.5 for every income-tax "
-        f"change. The {weight:.3f} is Saez, Slemrod and Giertz's (2012) "
+        f"taxable-income response is measured for the incomes it reaches, "
+        f"ETI {e:.2f} × {weight:.3f}. The {weight:.3f} is Saez, Slemrod and Giertz's (2012) "
         f"τ/(1−τ) × a: τ is the statutory rate this income already faces "
         f"(CBO's tax-parameter schedule) and a is how far the average income "
-        f"above the floor sits above it (IRS SOI Table 1.1). It is larger at "
-        f"the top and smaller for broad changes. With 0.5 this policy scored "
-        rf"{format_money(previous, escape=True)}; it now scores "
+        f"above the floor sits above it (IRS SOI Table 1.1). People below the top "
+        f"bracket count at {BELOW_THE_TOP:.0%}, because the Joint Committee on Taxation "
+        f"measured an elasticity of about {OTHER_ELASTICITY:.2f} at ordinary incomes. The weight is "
+        f"larger at the top and smaller for broad changes. With the flat 0.5 of other "
+        f"income-tax changes this policy would score "
+        rf"{format_money(with_flat_weight, escape=True)} instead of "
         rf"{format_money(total, escape=True)}."
     )
 
@@ -1479,11 +1476,8 @@ def cbo_baseline_transcription_caption(policy: Any, result: Any) -> str:
     if not np.all(old_factors > 0) or np.allclose(old_factors, new_factors, rtol=1e-6):
         return ""
 
-    path = np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
-        result.behavioral_offset, dtype=float
-    )
-    total = float(path.sum())
-    previous = float(np.sum(path / new_factors * old_factors))
+    total = conventional_total(result)
+    previous = _total_on_other_bases(result, old_factors / new_factors)
     if total == 0.0 or previous == 0.0:
         return ""
 

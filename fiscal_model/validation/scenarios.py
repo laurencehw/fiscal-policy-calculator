@@ -102,6 +102,24 @@ from ..trade import (
     create_trump_universal_10,
 )
 
+
+def on_calendar_years(factory: Callable[..., Any]) -> Callable[..., Any]:
+    """The policy of ``factory``, counted in whole tax years, as its document counts.
+
+    Tax Foundation says in its Options guide that its ten years are calendar years. Its
+    papers on single bills and credits don't say, and come from the same model. Without
+    this mark a tax year's money moves to the fiscal years it arrives in
+    (:mod:`fiscal_model.receipts_timing`).
+    """
+
+    def build(*args: Any, **kwargs: Any) -> Any:
+        policy = factory(*args, **kwargs)
+        policy.calendar_years = True
+        return policy
+
+    return build
+
+
 #: The three capital-gains benchmarks. Every behavioural field is gone: the
 #: three hand-set elasticity/lock-in tuples these scenarios used to carry
 #: (3.2/2.8 with lock-in 1.0; 0.8/0.4 with lock-in 5.3; 0.8/0.4 with a 1.5x
@@ -552,8 +570,10 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "description": "Restore the 2021 child credit, against today's law",
         # 17-year-olds are left out because the published estimate leaves them
         # out. The proposal's own page includes them.
-        "policy_factory": functools.partial(
-            create_restore_2021_child_credit, start_year=2027, include_age_17=False
+        "policy_factory": on_calendar_years(
+            functools.partial(
+                create_restore_2021_child_credit, start_year=2027, include_age_17=False
+            )
         ),
         "expected_10yr": 553.2,
         "source": "Tax Foundation (4 December 2026), Table 1",
@@ -583,8 +603,8 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     },
     "eitc_childless_2021_indexed": {
         "description": "Bring back the 2021 credit for workers without children",
-        "policy_factory": functools.partial(
-            create_restore_2021_childless_credit, start_year=2027
+        "policy_factory": on_calendar_years(
+            functools.partial(create_restore_2021_childless_credit, start_year=2027)
         ),
         "expected_10yr": 143.2,
         "source": "Tax Foundation (15 December 2026), Table 1",
@@ -616,7 +636,10 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     },
     "tpc2026_american_family_act": {
         "description": "Monthly child credit of the American Family Act, H.R. 2763",
-        "policy_factory": create_american_family_act_credit,
+        # The document takes the bill to be law since January 2025 and prints fiscal
+        # years 2026 to 2035, so the first of them has a full year of payments.
+        "policy_factory": functools.partial(create_american_family_act_credit, start_year=2025),
+        "window_start": 2026,
         "expected_10yr": 1353.5,
         "source": "Tax Policy Center (17 December 2026), Table 1",
         "benchmark_date": "2026-12",
@@ -635,7 +658,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file has $1,260.6B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
-            "the calculator would give $1,390.2B, 2.7% over the estimate.",
+            "the calculator would give $1,387.9B, 2.5% over the estimate.",
             "Nobody changes how much they work because of the credit, and everyone who "
             "qualifies claims it.",
             "The center used its model of March 2025, so its incomes and prices come from an "
@@ -976,7 +999,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     },
     "amt_repeal_current_law": {
         "description": "Repeal the individual AMT, against today's law",
-        "policy_factory": create_repeal_individual_amt,
+        "policy_factory": on_calendar_years(create_repeal_individual_amt),
         "kwargs": {"start_year": 2027, "mode": AMT_MODE_CURRENT_LAW},
         "mode": AMT_MODE_CURRENT_LAW,
         "expected_10yr": 271.1,
@@ -1288,7 +1311,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     },
     "eliminate_mortgage": {
         "description": "Eliminate mortgage interest deduction",
-        "policy_factory": create_eliminate_mortgage_deduction,
+        "policy_factory": on_calendar_years(create_eliminate_mortgage_deduction),
         # H9 range revision (eliminate_mortgage.v1 -> .v2), which re-opened
         # Wave 4's verdict because a document contradicted its premise. That
         # verdict rested on the two known figures coming from one simulator
@@ -1503,7 +1526,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     # permanent $10,000 cap, which has not been the law since July 2025.
     "salt_cap_repeal_current_law": {
         "description": "Repeal the SALT cap in force today",
-        "policy_factory": create_repeal_salt_cap,
+        "policy_factory": on_calendar_years(create_repeal_salt_cap),
         "kwargs": salt_scoring_inputs("salt_cap_repeal_current_law"),
         "expected_10yr": 916.3,
         "source": "Tax Foundation, Options 3.0, Option 28",
@@ -2254,7 +2277,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
     "tf2026_agi_surtax_5_10_12": {
         "description": "Surtax of 5% to 12% on income above $1 million, S. 4083",
         "preset": "Working Americans' Tax Cut Act (Surtax Only)",
-        "policy_factory": create_working_americans_surtax,
+        "policy_factory": on_calendar_years(create_working_americans_surtax),
         "window_first_year": 2026,
         "official_source": "Tax Foundation",
         "benchmark_date": "2026-03",
@@ -2282,7 +2305,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
     "tf2026_income_tax_limit": {
         "description": "No income tax below $46,000 and a limit above it, S. 4083",
         "preset": "Working Americans' Tax Cut Act (Tax Cut Only)",
-        "policy_factory": create_working_americans_tax_cut,
+        "policy_factory": on_calendar_years(create_working_americans_tax_cut),
         "window_first_year": 2026,
         "official_source": "Tax Foundation",
         "benchmark_date": "2026-03",
@@ -2308,7 +2331,7 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
     "tf2026_keep_your_pay_act": {
         "description": "$75,000 standard deduction, larger credits and higher top rates, S. 4042",
         "preset": "Keep Your Pay Act ($75,000 Standard Deduction)",
-        "policy_factory": create_keep_your_pay_act,
+        "policy_factory": on_calendar_years(create_keep_your_pay_act),
         "window_first_year": 2026,
         "official_source": "Tax Foundation",
         "benchmark_date": "2026-03",

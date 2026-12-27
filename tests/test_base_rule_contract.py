@@ -46,6 +46,7 @@ from fiscal_model.preset_ids import (
     preset_id_for_token,
     resolve_preset,
 )
+from fiscal_model.receipts_timing import is_on_gains
 from fiscal_model.ui.formatting import format_money
 
 BACKSLASH = chr(92)
@@ -367,15 +368,24 @@ def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
     from fiscal_model.ui.tabs.results_summary import surtax_caption
 
     policy, result = _scored_preset(label)
-    taxed = result.static_revenue_effect
-    parts = [
-        policy.surtax_response(float(amount), int(year))
-        for year, amount in zip(result.years, taxed, strict=True)
-        if policy.is_active(int(year))
-    ]
-    before = float(taxed.sum())
-    gains = abs(sum(part.gains for part in parts))
-    other = abs(sum(part.other_income for part in parts))
+    # By tax year the policy says what each of the two loses. The caption gives the same
+    # amounts in the fiscal years they arrive in.
+    for year, owed, of_year in zip(
+        result.years, result.tax_years.static, result.tax_years.parts, strict=True
+    ):
+        if not of_year:
+            assert not policy.is_active(int(year)) and owed == 0.0
+            continue
+        lost = policy.surtax_response(float(owed), int(year))
+        on_gains, on_other = sorted(of_year, key=is_on_gains, reverse=True)
+        assert (on_gains.response, on_other.response) == pytest.approx(
+            (lost.gains, lost.other_income)
+        )
+    before = float(result.static_revenue_effect.sum())
+    gains = abs(float(result.tax_years.fiscal_years(is_on_gains)[1].sum()))
+    other = abs(
+        float(result.tax_years.fiscal_years(lambda part: not is_on_gains(part))[1].sum())
+    )
     headline = float((result.static_deficit_effect + result.behavioral_offset).sum())
     assert before - gains - other == pytest.approx(-headline, rel=1e-9)
 

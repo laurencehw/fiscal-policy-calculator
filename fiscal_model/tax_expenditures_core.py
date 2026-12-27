@@ -127,6 +127,7 @@ import numpy as np
 
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
+from .receipts_timing import GAINS_AT_DEATH, ITEMIZED_DEDUCTIONS, TimedPart
 from .salt_itemizers import RestOfLaw, deduction_in
 from .tax_expenditure_distributions import (
     CAP_INDEXATION_SERIES_NOTE,
@@ -1162,6 +1163,29 @@ class TaxExpenditurePolicy(TaxPolicy):
             year=year,
             threshold_deflator=threshold_deflator,
         )
+
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """How a year's cost of a tax break reaches the budget.
+
+        The deduction for state and local taxes is worked out for tax years. The other
+        amounts are like those in the Joint Committee's yearly list, which is for fiscal
+        years, so a change that begins in January only misses part of the first one.
+        """
+        if self.uses_salt_cap_path():
+            if self._typed_in_amount() is not None:
+                return None
+            return (TimedPart(ITEMIZED_DEDUCTIONS, static, response),)
+        if self.expenditure_type in (
+            TaxExpenditureType.MORTGAGE_INTEREST,
+            TaxExpenditureType.CHARITABLE,
+            TaxExpenditureType.MEDICAL_EXPENSES,
+        ):
+            return (TimedPart(ITEMIZED_DEDUCTIONS, static, response, by_fiscal_year=True),)
+        if self.expenditure_type is TaxExpenditureType.STEP_UP_BASIS:
+            return (TimedPart(GAINS_AT_DEATH, static, response, by_fiscal_year=True),)
+        return None
 
     def offset_direction_rule(self) -> OffsetDirectionRule | None:
         """The sourced direction rule for this reform, or ``None`` if there is none.

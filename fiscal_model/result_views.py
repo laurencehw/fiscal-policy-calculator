@@ -87,6 +87,7 @@ def _grouping_view(
         "unit": analysis.unit,
         "year": target.year if target else int(analysis.year),
         "year_basis": target.basis if target else None,
+        "tax_year": target.tax_year if target else False,
         "income_year": income_year,
         "scaled_to_score": scale is not None,
         "own_total_billions": own,

@@ -1,0 +1,23 @@
+# Source: Congressional Budget Office, letter to the Honorable Charles E. Grassley on tax
+#   receipts from capital gains, February 23, 2006, table with taxes on gains by calendar
+#   year (liabilities) and by fiscal year (receipts). CBO calls the receipts its estimate of
+#   when the taxes are paid. A readable copy:
+#   https://corpora.tika.apache.org/base/docs/govdocs1/145/145858.pdf
+# Billions of dollars. The amounts of 2005 are a projection. Read on 2026-12-27.
+year,liabilities,receipts
+1990,28,32
+1991,25,27
+1992,29,27
+1993,36,32
+1994,36,36
+1995,44,40
+1996,66,54
+1997,79,72
+1998,89,84
+1999,112,99
+2000,127,119
+2001,66,100
+2002,49,58
+2003,51,50
+2004,71,60
+2005,80,75

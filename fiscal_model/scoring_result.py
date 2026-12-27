@@ -9,6 +9,7 @@ import numpy as np
 from .baseline import BaselineProjection
 from .economics import DynamicEffects
 from .policies import Policy
+from .receipts_timing import TaxYears
 
 
 @dataclass
@@ -36,6 +37,14 @@ class ScoringResult:
     final_deficit_effect: np.ndarray = field(default_factory=lambda: np.zeros(10))
     low_estimate: np.ndarray = field(default_factory=lambda: np.zeros(10))
     high_estimate: np.ndarray = field(default_factory=lambda: np.zeros(10))
+    #: The score by tax year, where its money arrives over two fiscal years. None where the
+    #: policy's own method answers in fiscal years.
+    tax_years: TaxYears | None = None
+
+    @property
+    def tax_year_revenue_effect(self) -> np.ndarray | None:
+        """What each **tax** year's liability changes by before people respond, or None."""
+        return None if self.tax_years is None else self.tax_years.static
 
     @property
     def is_dynamic(self) -> bool:

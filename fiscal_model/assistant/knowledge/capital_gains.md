@@ -44,9 +44,9 @@ An heir takes an asset at its value on the day of death, which is called
 - **Let the heir keep the original cost instead (carryover basis).** The gain
   is taxed when the heir sells. This raises \$280.4 billion over the same
   years (same option).
-- This calculator (FY2026-2035): \$368 billion from taxing gains at death with
-  no exemption, and \$133 billion if the first \$1 million a person leaves in
-  gains were exempt. Over CBO's years its score is 48% below CBO's. Most of
+- This calculator (FY2026-2035): \$320 billion from taxing gains at death with
+  no exemption, and \$114 billion if the first \$1 million a person leaves in
+  gains were exempt. Over CBO's years its score is 55% below CBO's. Most of
   the difference is the amount of gain: the calculator starts from about half
   the lost tax that JCT does, close to Treasury's figure.
 

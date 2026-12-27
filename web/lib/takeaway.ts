@@ -6,7 +6,7 @@ import { capitalized, money, plainDescription, possessive, spokenSource, wholeSe
 import { againstTariffs, alreadyPhrase, scoredAgainst } from "./lawStatus";
 import { publishedText, rangePlace } from "./publishedRange";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
-import { publishers } from "./whoPays";
+import { publishers, tableYear } from "./whoPays";
 
 /** "$104B", "$9.5B", "$1.2T": a rounded size with no sign, for prose. */
 export function roughMoney(billions: number): string {
@@ -79,7 +79,7 @@ export function topShare(table: DistGrouping | undefined): { share: number; floo
 }
 
 /**
- * The incidence sentence. The table is the score's own estimate for one fiscal
+ * The incidence sentence. The table is the score's own estimate for one
  * year, so the sentence names that year and speaks of "the added tax", and the
  * share can never be read as a share of the ten-year figure (outside review,
  * 12 Dec 2026, task 05). Income floors are in the dollars of the year behind the
@@ -105,7 +105,7 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
     published: ` The split is from ${publishers(dist?.sources)}.`,
   }[table.engine];
   return (
-    `In FY${table.year}${when} ${unitWord(table.unit)} with ${rankingWord(table)} of at least ` +
+    `In ${tableYear(table)}${when} ${unitWord(table.unit)} with ${rankingWord(table)} of at least ` +
     `${incomeFloor(top.floor)}${dollars} would ${outcome}.${split}`
   );
 }

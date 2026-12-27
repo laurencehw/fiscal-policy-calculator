@@ -9,9 +9,10 @@ part its own response:
 * **Gains and dividends** respond as on the capital gains pages. The brackets, the
   elasticities, the first-year response and the effect of unsold gains on later sales
   are those of :class:`~fiscal_model.policies_core.CapitalGainsPolicy`.
-* **Other income** responds with the policy's elasticity of taxable income and the
-  marginal rate that :mod:`fiscal_model.behavioral_weight` measures. The loss is worked
-  out in full and not for a small change, because a surtax can be ten points.
+* **Other income** responds with the policy's elasticity where the next dollar is in the
+  top ordinary bracket, and with the far smaller one of :mod:`fiscal_model.behavioral_weight`
+  below it. That module measures both marginal rates. The loss is worked out in full and not
+  for a small change, because a surtax can be ten points.
 
 Both responses are about *all* the income of the people above the threshold and not
 only the part above it: the last dollar of each of them is taxed at the higher rate.
@@ -23,7 +24,8 @@ by the income of each status in it. A surtax with steps is handled band by band,
 the people in the highest band respond to the whole added rate.
 
 Nothing here is typed in and no published score is read. The rules were fixed before
-the first run: ``planning/lanes/REVIEW_congress_surtax.md`` sections 3 and 9.
+the first run: ``planning/lanes/REVIEW_congress_surtax.md`` sections 3 and 9, and
+``planning/lanes/REVIEW_income_tax_timing.md`` for the two groups.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
+from fiscal_model.behavioral_weight import BELOW_THE_TOP, Floors, income_above, top_bracket
 from fiscal_model.data.capital_gains import GainsBracket, shipped_gains
 from fiscal_model.policies_core import (
     CapitalGainsPolicy,
@@ -44,10 +47,6 @@ from fiscal_model.policies_core import (
 if TYPE_CHECKING:
     from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
     from fiscal_model.policies_core import TaxPolicy
-
-#: Per-status thresholds in the dollars of the IRS tables' year, sorted so that they
-#: can key a cache.
-Floors = tuple[tuple[str, float], ...]
 
 #: The highest combined rate the formulas are asked about. A typed surtax can add up
 #: to more than the whole of the next dollar, and nothing is defined there.
@@ -61,17 +60,32 @@ class PeopleAbove:
     ``income`` is all the income of these people on the surtax's own measure (AGI or
     taxable income). ``gains`` is the part of it taxed at the preferential rates, by
     (statutory rate, net investment income tax rate). ``long_term_gains`` is the part
-    of the gains that a seller can bring forward or put off.
+    of the gains that a seller can bring forward or put off. ``in_top_bracket`` is the
+    income other than gains of those whose next dollar is in the top ordinary bracket,
+    who pay ``top_rate`` on it. The rest pay ``rate_below``.
     """
 
     income: float
     gains: tuple[tuple[tuple[float, float], float], ...]
     long_term_gains: float
-    marginal_rate: float
+    in_top_bracket: float
+    top_rate: float
+    rate_below: float
 
     @property
     def total_gains(self) -> float:
         return sum(amount for _, amount in self.gains)
+
+    @property
+    def other_income(self) -> float:
+        return max(0.0, self.income - self.total_gains)
+
+    def lost_on_other_income(self, added_rate: float, elasticity: float) -> float:
+        """What ``added_rate`` on all this income loses, group by group."""
+        in_top = min(self.in_top_bracket, self.other_income)
+        return in_top * lost_per_dollar(self.top_rate, added_rate, elasticity) + (
+            self.other_income - in_top
+        ) * lost_per_dollar(self.rate_below, added_rate, elasticity * BELOW_THE_TOP)
 
 
 @dataclass(frozen=True)
@@ -180,10 +194,10 @@ def _classes_by_status(soi: IRSSOIData, year: int) -> dict[str, list[TaxBracketD
     }
 
 
-@lru_cache(maxsize=512)
-def people_above(floors: Floors, income_measure: str, year: int) -> PeopleAbove:
-    """The people above the thresholds, from the IRS tables for ``year``."""
-    from fiscal_model.behavioral_weight import ssg_terms
+def _income_and_gains(
+    floors: Floors, income_measure: str, year: int
+) -> tuple[float, dict[tuple[float, float], float], float]:
+    """All the income of the people above the thresholds, their gains, and the long-term part."""
     from fiscal_model.data.irs_soi import FILING_STATUSES, INCOME_MEASURE_AGI, IRSSOIData
 
     soi = IRSSOIData()
@@ -216,13 +230,27 @@ def people_above(floors: Floors, income_measure: str, year: int) -> PeopleAbove:
         long_term += class_long_term * kept
         for rates, amount in class_gains.items():
             gains[rates] = gains.get(rates, 0.0) + amount * kept
+    return income, {rates: amount for rates, amount in gains.items() if amount > 0.0}, long_term
 
-    terms = ssg_terms(floors, income_measure, int(year))
+
+@lru_cache(maxsize=512)
+def people_above(floors: Floors, income_measure: str, year: int) -> PeopleAbove:
+    """The people above the thresholds, from the IRS tables for ``year``."""
+    income, gains, long_term = _income_and_gains(floors, income_measure, year)
+    in_top_bracket = top_rate = rate_below = 0.0
+    top, groups = top_bracket(year, income_measure), income_above(floors, income_measure, year)
+    if top is not None and groups is not None:
+        start_of_top = as_floors({status: max(floor, top[0][status]) for status, floor in floors})
+        top_income, top_gains, _ = _income_and_gains(start_of_top, income_measure, year)
+        in_top_bracket = max(0.0, top_income - sum(top_gains.values()))
+        top_rate, rate_below = top[1], groups[1].marginal_rate
     return PeopleAbove(
         income=income,
-        gains=tuple(sorted((rates, amount) for rates, amount in gains.items() if amount > 0.0)),
+        gains=tuple(sorted(gains.items())),
         long_term_gains=max(0.0, long_term),
-        marginal_rate=terms[0] if terms is not None else 0.0,
+        in_top_bracket=in_top_bracket,
+        top_rate=top_rate,
+        rate_below=rate_below,
     )
 
 
@@ -264,7 +292,9 @@ def _bands(
                         for rates, amount in here.gains
                     ),
                     long_term_gains=max(0.0, here.long_term_gains - higher.long_term_gains),
-                    marginal_rate=here.marginal_rate,
+                    in_top_bracket=max(0.0, here.in_top_bracket - higher.in_top_bracket),
+                    top_rate=here.top_rate,
+                    rate_below=here.rate_below,
                 ),
                 added,
             )
@@ -304,8 +334,7 @@ def response_in_year(
     other_income = 0.0
     brackets: list[SurtaxedGains] = []
     for people, added in _bands(steps, policy.income_measure, soi_year):
-        ordinary = max(0.0, people.income - people.total_gains)
-        other_income += ordinary * lost_per_dollar(people.marginal_rate, added, elasticity)
+        other_income += people.lost_on_other_income(added, elasticity)
         if people.total_gains <= 0.0:
             continue
         timed = min(1.0, people.long_term_gains / people.total_gains)

@@ -59,16 +59,31 @@ def _scored() -> dict[str, dict]:
         score = cases[case_id]
         vintage = _resolve_vintage(score)
         scorer = build_scorer_for_vintage(vintage, start_year=_resolve_window_start(score))
-        result = scorer.score_policy(create_policy_from_score(score), dynamic=False)
+        policy = create_policy_from_score(score)
+        result = scorer.score_policy(policy, dynamic=False)
+        static, lost = _by_tax_year(scorer, policy, result)
         out[key] = {
             "years": [int(y) for y in result.years],
-            "static": [float(v) for v in result.static_revenue_effect],
-            "behavioural": [float(v) for v in result.behavioral_offset],
+            "static": static,
+            "behavioural": lost,
             "total": -float(result.total_10_year_cost),
             "published": -float(score.ten_year_cost),
             "vintage": vintage.value if vintage is not None else "cbo_feb_2026",
         }
     return out
+
+
+def _by_tax_year(scorer, policy, result) -> tuple[list[float], list[float]]:
+    """The static effect and the response, by tax year and before the minimum tax.
+
+    CBO's series are taxable income of a calendar year, so the base beside them is the
+    calculator's for the same tax year, before its money is counted by fiscal year and
+    before the alternative minimum tax takes part of it back.
+    """
+    years = result.tax_years
+    left = [scorer.share_after_amt(policy, int(year)) for year in result.years]
+    static = [float(v) / share for v, share in zip(years.static, left, strict=True)]
+    return static, [float(v) for v in years.response]
 
 
 def diagnose() -> dict[str, object]:
@@ -97,7 +112,7 @@ def diagnose() -> dict[str, object]:
             "static_gap_percent": (sum(model_static) / sum(cbo_static) - 1.0) * 100.0,
             "model_growth_first_to_last": (model_static[-1] / model_static[0]) ** (1 / (len(years) - 1)) - 1.0,
             "cbo_growth_first_to_last": (cbo_static[-1] / cbo_static[0]) ** (1 / (len(years) - 1)) - 1.0,
-            "model_offset_share": 1.0 - total / sum(model_static),
+            "model_offset_share": sum(series("behavioural")) / sum(model_static),
             "model_total_10yr": total,
             "published_10yr": published,
             "published_over_cbo_static": published / sum(cbo_static),
@@ -115,7 +130,9 @@ def capital_gains_and_dividends() -> dict[str, object]:
     score = next(c.score for c in blind_cases() if c.case_id == "cbo2027_opt45_ltcg_qdiv_2pp")
     vintage = _resolve_vintage(score)
     scorer = build_scorer_for_vintage(vintage, start_year=_resolve_window_start(score))
-    result = scorer.score_policy(create_policy_from_score(score), dynamic=False)
+    policy = create_policy_from_score(score)
+    result = scorer.score_policy(policy, dynamic=False)
+    model_static, lost = _by_tax_year(scorer, policy, result)
     years = [int(y) for y in result.years]
     key = vintage.value if vintage is not None else "cbo_feb_2026"
     base: dict[int, float] = {}
@@ -123,7 +140,6 @@ def capital_gains_and_dividends() -> dict[str, object]:
         for row in csv.DictReader(line for line in fh if not line.startswith("#")):
             if row["vintage"] == key and row["variable"] == "rev_iit_taxable_capgains_divs":
                 base[int(row["calendar_year"])] = float(row["value"])
-    model_static = [float(v) for v in result.static_revenue_effect]
     cbo_static = [RATE * base[y] for y in years]
     total = -float(result.total_10_year_cost)
     published = -float(score.ten_year_cost)
@@ -137,7 +153,7 @@ def capital_gains_and_dividends() -> dict[str, object]:
         "static_gap_percent": (sum(model_static) / sum(cbo_static) - 1.0) * 100.0,
         "model_static_first_three_years": sum(model_static[:3]),
         "cbo_static_first_three_years": sum(cbo_static[:3]),
-        "model_offset_share": 1.0 - total / sum(model_static),
+        "model_offset_share": sum(lost) / sum(model_static),
         "published_implied_offset_share": 1.0 - published / sum(cbo_static),
         "model_total_10yr": total,
         "published_10yr": published,

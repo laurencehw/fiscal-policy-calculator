@@ -62,8 +62,9 @@ exercises:
           threshold = $2.3T. About 64% of it is ordinary income (long-term gains
           and dividends have their own rates), and incomes average about 43%
           higher over 2026–2035 than in 2023, so the base is about $2.1T a year.
-          × 0.026 = $55B/year = $550B over 10 years. The model then takes off 24%
-          for taxpayers' response, which leaves about $420B.
+          × 0.026 = $55B/year = $550B over 10 years. About $20B of that is paid
+          after the ten fiscal years end. The model then takes off 18% for
+          taxpayers' response, which leaves about $433B.
           Bottom bracket: ~90M filers × $15K below $50K = $1.35T base/yr
           × 0.02 = $27B/year = $270B over 10 years.
           The top bracket has larger revenue impact despite far fewer filers.

@@ -72,7 +72,8 @@ test("no two proposals share a table", () => {
 test("the caption says which year the total is for, and why that one", () => {
   assert.equal(
     totalCaption(table("millionaire-surtax-5pp").g),
-    "This total is the score's estimate for FY2026, the first year the proposal applies, before any change in behavior. " +
+    "This total is the score's estimate for tax year 2026, the first year the proposal applies, before any change in behavior. " +
+      "Part of that money reaches the Treasury in the next fiscal year. " +
       "Shares are of that one year, not of the ten-year figure.",
   );
   assert.match(totalCaption(table("corporate-28pct").g), /for FY2027, the proposal's first full year,/);

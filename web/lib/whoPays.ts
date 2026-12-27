@@ -54,14 +54,15 @@ function incomeYear(g: DistGrouping): number {
 }
 
 /**
- * What the total is. The table is the score's own estimate for one fiscal year,
+ * What the total is. The table is the score's own estimate for one year,
  * so the sentence says which year, and that its shares are not of the ten-year
  * figure (outside review, 12 Dec 2026, task 05).
  */
 export function totalCaption(g: DistGrouping): string {
   if (g.scaled_to_score && g.year_basis) {
     return (
-      `This total is the score's estimate for FY${g.year}, ${YEAR_WORDS[g.year_basis]}, before any change in behavior. ` +
+      `This total is the score's estimate for ${tableYear(g)}, ${YEAR_WORDS[g.year_basis]}, before any change in behavior. ` +
+      (g.tax_year ? "Part of that money reaches the Treasury in the next fiscal year. " : "") +
       "Shares are of that one year, not of the ten-year figure."
     );
   }
@@ -77,6 +78,11 @@ export function totalCaption(g: DistGrouping): string {
     );
   }
   return "Shares are of this table's own one-year total, not of the ten-year figure.";
+}
+
+/** The year of a table: "tax year 2026", or "FY2026" where the score is worked out by fiscal year. */
+export function tableYear(g: Pick<DistGrouping, "year" | "tax_year">): string {
+  return g.tax_year ? `tax year ${g.year}` : `FY${g.year}`;
 }
 
 /** How the split was made, ending with the engine's notes for this proposal. */

@@ -417,6 +417,7 @@ def test_pl119_21_lands_in_the_pre_registered_band_against_jct():
 @pytest.mark.parametrize(
     ("factory", "kwargs", "expected"),
     [
+        # Ten tax years.
         (create_extend_tcja_amt_relief, {"start_year": 2026}, 855.33),
         (create_repeal_individual_amt, {"start_year": 2026}, 948.90),
     ],
@@ -435,7 +436,7 @@ def test_the_derived_benchmarks_did_not_move(factory, kwargs, expected):
     result = FiscalPolicyScorer(
         start_year=policy.start_year, use_real_data=False
     ).score_policy(policy, dynamic=False)
-    assert result.total_10_year_cost == pytest.approx(expected, abs=0.05)
+    assert -result.tax_year_revenue_effect.sum() == pytest.approx(expected, abs=0.05)
 
 
 def test_reported_mode_still_ignores_every_phase_out_parameter():

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Literal
 
+from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
 if TYPE_CHECKING:
@@ -939,6 +940,51 @@ class TaxPolicy(Policy):
             and self.rate_change != 0
         )
 
+    def changes_ordinary_rates(self) -> bool:
+        """Whether this is a change of the ordinary rates, priced on the IRS tables.
+
+        Some people pay the alternative minimum tax instead of the regular one, and it
+        takes back part of such a change (:mod:`fiscal_model.amt_on_rate_changes`).
+        """
+        return (
+            type(self) is TaxPolicy
+            and self.policy_type == PolicyType.INCOME_TAX
+            and self.ordinary_income_base
+            and self.rate_change != 0
+            and self.resolve_soi_base_tax_year() is not None
+        )
+
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """One tax year's amounts, each with the way its money arrives, or ``None``.
+
+        ``None`` says that the yearly amounts are for fiscal years already, that the
+        policy times them itself, or that somebody typed them in. A class with amounts
+        for tax years answers for itself. Here that is a change of rates priced on the
+        IRS tables: gains under a surtax arrive as gains do, the rest as withheld tax.
+        """
+        if (
+            type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
+            or self.policy_type != PolicyType.INCOME_TAX
+            or self._soi_base_tax_year is None
+        ):
+            return None
+        kept = self._kept_surtax_year(year) if self.is_surtax() else None
+        surtax = self.surtax_response(static, year)
+        if kept is None or surtax is None:
+            return (TimedPart(RATES, static, response),)
+        from fiscal_model.surtax import as_floors, share_from_gains
+
+        steps = [(as_floors(floors), rate) for floors, rate in kept[0]]
+        on_gains = static * share_from_gains(
+            steps, self.income_measure, int(self._soi_base_tax_year)
+        )
+        return (
+            TimedPart(GAINS, on_gains, surtax.gains),
+            TimedPart(RATES, static - on_gains, surtax.other_income),
+        )
+
     def _surtax_steps(
         self, scored_year: int | None, threshold_deflator: float
     ) -> list[tuple[dict[str, float], float]]:
@@ -960,6 +1006,13 @@ class TaxPolicy(Policy):
             float(annual),
         )
 
+    def _kept_surtax_year(
+        self, year: int
+    ) -> tuple[list[tuple[dict[str, float], float]], float] | None:
+        """The steps and the amount that the last run kept for ``year``."""
+        remembered = self.__dict__.get("_surtax_years", {})
+        return remembered.get(int(year) if self.reindexes_threshold() else None)
+
     def surtax_response(self, static_effect: float, year: int) -> "SurtaxResponse | None":
         """What one scored year loses, on gains and on other income, or ``None``.
 
@@ -968,8 +1021,7 @@ class TaxPolicy(Policy):
         """
         if not self.is_surtax() or self._soi_base_tax_year is None:
             return None
-        remembered = self.__dict__.get("_surtax_years", {})
-        kept = remembered.get(int(year) if self.reindexes_threshold() else None)
+        kept = self._kept_surtax_year(year)
         if kept is None:
             return None
         from fiscal_model.surtax import as_floors, response_in_year
@@ -2148,6 +2200,18 @@ class CapitalGainsPolicy(TaxPolicy):
         except Exception as exc:  # pragma: no cover - data-availability guard
             logger.warning("family-business deferral: hazard unavailable (%s)", exc)
             return 0.0
+
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """The tax on sales arrives as gains do, and the tax at death a year later."""
+        at_death = self.estimate_step_up_elimination_revenue(
+            int(year) - int(self.start_year)
+        ) * self.get_phase_in_factor(year)
+        return (
+            TimedPart(GAINS, static - at_death, response),
+            TimedPart(GAINS_AT_DEATH, at_death, 0.0),
+        )
 
     def estimate_step_up_elimination_revenue(self, years_since_start: int = 0) -> float:
         """Revenue from treating transfers at death as realization events.

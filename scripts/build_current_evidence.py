@@ -130,23 +130,32 @@ def render_cross_check(data: dict[str, Any]) -> str:
     from fiscal_model.validation.cross_check import AFTER, BEFORE
 
     models = data["models"]
-    names = [model["name"] for model in models.values()]
     scored = [option for option in data["options"] if option["calculator"]]
     words = {BEFORE: "before", AFTER: "after"}
 
+    def beside(option: dict[str, Any], key: str) -> list[str]:
+        model = option["models"][key]
+        mine = option["calculator"][key][model["faces"]]
+        return [
+            f"{model['ten_year_billions']:+,.1f}",
+            f"{mine:+,.1f} ({words[model['faces']]})",
+            f"{model['gap_pct']:+.1f}%",
+        ]
+
     def cells(option: dict[str, Any]) -> list[str]:
-        facing = [option["models"][key] for key in models]
         return [
             option["label"],
-            *(f"{model['ten_year_billions']:+,.1f}" for model in facing),
-            *(f"{option['calculator'][figure]:+,.1f}" for figure in (BEFORE, AFTER)),
-            *(f"{model['gap_pct']:+.1f}% ({words[model['faces']]})" for model in facing),
+            *(cell for key in models for cell in beside(option, key)),
             f"{option['models_apart_pct']:.1f}%",
         ]
 
+    headings = [
+        heading
+        for model in models.values()
+        for heading in (f"{model['name']}, {model['years']}", "Calculator, same years", "Gap")
+    ]
     lines = [
-        f"| Option | {' | '.join(names)} | Calculator before responses | Calculator after "
-        f"| {' | '.join(f'Gap to {name}' for name in names)} | The two models apart |",
+        f"| Option | {' | '.join(headings)} | The two models apart |",
         "|---|" + "--:|" * 7,
         *(f"| {' | '.join(cells(option))} |" for option in scored),
         "",

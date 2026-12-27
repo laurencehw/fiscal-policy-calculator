@@ -45,6 +45,7 @@ from fiscal_model.amt import (
     load_tpc_amt_projections,
 )
 from fiscal_model.policies import PolicyType
+from fiscal_model.receipts_timing import MINIMUM_TAX
 from fiscal_model.scoring import FiscalPolicyScorer
 
 #: The figures below were worked out on CBO's February 2026 projection.
@@ -248,7 +249,8 @@ def test_repeal_reproduces_the_published_revenue_path_year_by_year():
     policy = create_repeal_individual_amt(start_year=2026, mode=AMT_MODE_DERIVED)
     rows = load_tpc_amt_projections()
     result = _score(policy)
-    for year, effect in zip(result.years, result.final_deficit_effect, strict=False):
+    # The path is by tax year, and the score counts the money in the fiscal year it arrives.
+    for year, effect in zip(result.years, -result.tax_year_revenue_effect, strict=True):
         assert effect == pytest.approx(rows[year].revenue_billions, rel=1e-9), year
 
 
@@ -257,8 +259,12 @@ def test_derived_ten_year_total_equals_the_paths_own_sum():
         create_extend_tcja_amt_relief(mode=AMT_MODE_DERIVED),
         create_repeal_individual_amt(start_year=2026, mode=AMT_MODE_DERIVED),
     ):
-        expected = -sum(effect for _, effect in policy.derived_revenue_path())
-        assert _score(policy).total_10_year_cost == pytest.approx(expected, rel=1e-9)
+        path = [effect for _, effect in policy.derived_revenue_path()]
+        result = _score(policy)
+        assert float(result.tax_year_revenue_effect.sum()) == pytest.approx(sum(path), rel=1e-9)
+        # What the ten fiscal years miss is the late part of the last tax year.
+        late = (1.0 - MINIMUM_TAX.share) * path[-1]
+        assert result.total_10_year_cost == pytest.approx(late - sum(path), rel=1e-9)
 
 
 def test_derived_mode_ignores_the_fitted_annual():
@@ -279,7 +285,9 @@ def test_extending_the_2017_relief_is_worked_out_and_not_typed_in():
     policy = create_extend_tcja_amt_relief()
     assert policy.mode == AMT_MODE_DERIVED
     assert policy.annual_revenue_change_billions is None
-    assert _score(policy).total_10_year_cost == pytest.approx(855.3, abs=0.1)
+    result = _score(policy)
+    assert float(-result.tax_year_revenue_effect.sum()) == pytest.approx(855.3, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(776.2, abs=0.1)
 
 
 # ---------------------------------------------------------------------------
@@ -359,10 +367,9 @@ def test_a_zero_opening_year_does_not_zero_the_whole_window():
     assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(path[2026])
 
     result = _score(policy)
-    assert result.total_10_year_cost == pytest.approx(-sum(path.values()), rel=1e-9)
-    assert result.total_10_year_cost > 700.0
-    for year, effect in zip(result.years, result.final_deficit_effect, strict=False):
-        assert effect == pytest.approx(-path[year], rel=1e-9), year
+    assert result.total_10_year_cost > 600.0
+    for year, effect in zip(result.years, result.tax_year_revenue_effect, strict=True):
+        assert effect == pytest.approx(path[year], rel=1e-9), year
 
 
 def test_exemption_schedules_index_off_the_nearest_published_year():

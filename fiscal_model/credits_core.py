@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Literal
 import numpy as np
 
 from .policies import PolicyType, TaxPolicy
+from .receipts_timing import CHILD_CREDIT, REFUNDED_CREDIT, TimedPart
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     import pandas as pd
@@ -589,6 +590,22 @@ class TaxCreditPolicy(TaxPolicy):
             return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
         return self.annual_effect(int(year))
 
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """A year worked out on the survey file is a tax year, claimed on that year's return.
+
+        Part of the child credit already lowers what is withheld. The earned income credit
+        is mostly a refund, paid in the spring after the year.
+        """
+        if self.mode not in (CREDIT_MODE_DERIVED, CREDIT_MODE_CURRENT_LAW):
+            return None
+        if self.credit_type is CreditType.CHILD_TAX_CREDIT:
+            return (TimedPart(CHILD_CREDIT, static, response),)
+        if self.credit_type is CreditType.EARNED_INCOME_CREDIT:
+            return (TimedPart(REFUNDED_CREDIT, static, response),)
+        return None
+
     def uses_window_average_annual(self) -> bool:
         """Whether this policy's annual is already a window average.
 
@@ -643,7 +660,11 @@ class TaxCreditPolicy(TaxPolicy):
 
 
 def estimate_credit_cost(policy: TaxCreditPolicy) -> dict:
-    """Estimate total cost of a credit policy over 10 years."""
+    """Estimate total cost of a credit policy over 10 tax years.
+
+    The engine's score counts the money in the fiscal year it is paid
+    (:mod:`fiscal_model.receipts_timing`), so its ten years hold a little less.
+    """
     annual_static = -policy.estimate_static_revenue_effect(0)
     behavioral = -policy.estimate_behavioral_offset(-annual_static)
 

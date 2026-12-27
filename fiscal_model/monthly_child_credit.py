@@ -51,6 +51,7 @@ from .credits_current_law import (
 from .edition import current_edition
 from .microsim.engine import MonthlyChildCredit
 from .policies import PolicyType
+from .receipts_timing import CHILD_CREDIT, PAID_MONTHLY, TimedPart
 
 
 @dataclass(frozen=True)
@@ -147,7 +148,8 @@ def _changes(terms: MonthlyCreditTerms, year: int, edition: str) -> pd.DataFrame
     monthly = terms.in_year(year).paid_in_the_year(before)
     proposed = monthly + np.minimum(for_others, tax_owed(before))
     return families[["agi", "weight"]].assign(
-        tax_change=(today - proposed).reindex(families.index, fill_value=0.0)
+        tax_change=(today - proposed).reindex(families.index, fill_value=0.0),
+        paid_monthly=pd.Series(monthly, index=before.index).reindex(families.index, fill_value=0.0),
     )
 
 
@@ -166,7 +168,20 @@ class MonthlyChildCreditPolicy(TaxCreditPolicy):
         return float((families["tax_change"] * families["weight"]).sum() / 1e9)
 
     def changes_by_family(self, year: int) -> pd.DataFrame:
-        return _changes(self.terms, year, current_edition())
+        return _changes(self.terms, year, current_edition())[["agi", "weight", "tax_change"]]
+
+    def paid_monthly(self, year: int) -> float:
+        """The new credit alone, without today's that it replaces, $B."""
+        families = _changes(self.terms, year, current_edition())
+        return float((families["paid_monthly"] * families["weight"]).sum() / 1e9)
+
+    def timed_parts(self, year: int, static: float, response: float) -> tuple[TimedPart, ...]:
+        """The new credit is paid as the year runs. Today's was claimed on the return."""
+        monthly = -self.paid_monthly(year) * self.get_phase_in_factor(year)
+        return (
+            TimedPart(PAID_MONTHLY, monthly, 0.0),
+            TimedPart(CHILD_CREDIT, static - monthly, response),
+        )
 
     def laws_in(self, year: int) -> tuple[Settings, Settings]:
         proposal: Settings = {
@@ -176,8 +191,8 @@ class MonthlyChildCreditPolicy(TaxCreditPolicy):
         return child_credit_today(year), proposal
 
 
-def create_american_family_act_credit() -> MonthlyChildCreditPolicy:
-    """The child credit of the American Family Act, from 2026."""
+def create_american_family_act_credit(start_year: int = 2026) -> MonthlyChildCreditPolicy:
+    """The child credit of the American Family Act."""
     return MonthlyChildCreditPolicy(
         name="American Family Act (Monthly Child Credit)",
         description=(
@@ -187,7 +202,7 @@ def create_american_family_act_credit() -> MonthlyChildCreditPolicy:
         policy_type=PolicyType.TAX_CREDIT,
         is_refundable=True,
         make_fully_refundable=True,
-        start_year=2026,
+        start_year=start_year,
         duration_years=10,
     )
 

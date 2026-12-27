@@ -184,11 +184,13 @@ def test_duration_years_changes_the_total_monotonically(extra):
         payload = response.json()
         totals[duration] = payload["ten_year_deficit_impact"]
 
-        # Per-year rows beyond the duration are zero; inside it they are not.
+        # Per-year rows beyond the duration are zero; inside it they are not. Part of the
+        # last tax year's income tax arrives in the fiscal year after it.
         rows = payload["year_by_year"]
         assert len(rows) == 10
+        late = extra["policy_type"] != "corporate_tax"
         for index, row in enumerate(rows):
-            if index < duration:
+            if index < duration + late:
                 assert row["final_effect"] != 0.0
             else:
                 assert row["final_effect"] == 0.0

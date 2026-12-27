@@ -181,7 +181,9 @@ def render_methodology_tab(st_module: Any) -> None:
             "For an income tax rate:\n\n"
             "`Direct effect = Rate change x Income above the threshold`\n\n"
             "Only income *above* the threshold counts. A filer with \\$500K of "
-            "income and a \\$400K threshold has \\$100K above it."
+            "income and a \\$400K threshold has \\$100K above it.\n\n"
+            "About 70% of a tax year's change in rates arrives in the fiscal year of the "
+            "same number, and the rest in the next one."
         )
     with col2:
         st_module.markdown(
@@ -191,10 +193,14 @@ def render_methodology_tab(st_module: Any) -> None:
             "tax rate:\n\n"
             "`Response = Direct effect x ETI x w`\n\n"
             "The elasticity of taxable income (ETI) is **0.25** ([Saez et al. 2012]"
-            "(https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)). The "
-            "weight *w* depends on the tax rate and on how far incomes reach past "
-            "the threshold: about 0.35 for a change at every income, and 0.96 above "
-            "\\$400,000. Other kinds of proposal have rules of their own."
+            "(https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)) for people "
+            "in the top bracket and 0.03 for everybody else ([Joint Committee on "
+            "Taxation 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2"
+            "-b583-23217d5ac433/x-2-17-4967.pdf)). The "
+            "weight *w* depends on the tax rate, on how far incomes reach past the "
+            "threshold and on how many people are in the top bracket: about 0.17 for a "
+            "change at every income, and 0.74 above \\$400,000. Other kinds of proposal "
+            "have rules of their own."
         )
     with col3:
         st_module.markdown(
@@ -307,8 +313,9 @@ def render_methodology_tab(st_module: Any) -> None:
             r"w = \frac{\tau}{1 - \tau} \times \frac{\bar{Y}}{\bar{Y} - T}"
         )
         st_module.markdown(
-            "Above \\$400,000 the weight *w* is about 0.96. With an elasticity of 0.25, "
-            "the response takes back about a quarter of the direct effect."
+            "People below the top bracket count at 12% in *w*, because their elasticity is "
+            "0.03. Above \\$400,000 the weight *w* is about 0.74. With an elasticity of 0.25, "
+            "the response takes back a little under a fifth of the direct effect."
         )
 
         st_module.markdown("#### Step 3 — The score")
