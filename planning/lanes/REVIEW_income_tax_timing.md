@@ -1,0 +1,228 @@
+# Lane REVIEW-income-tax-timing: when income-tax money arrives, who responds, and the minimum tax
+
+*Pre-registered 2026-12-27 against `main` @ `24f08ff3`, in this lane's first commit, before any
+module, scenario, target or page was edited and before any new score was computed. The outturn is
+appended at the end, in the last commit.*
+
+## 1. What is wrong today
+
+Three things, in one plan, because each of them hides the others.
+
+* **A score counts a whole tax year in the fiscal year of the same number.** The government's year
+  ends on September 30. A good part of a year's income tax is paid or refunded in the spring after
+  it, which is the next fiscal year. The Joint Committee on Taxation (JCT), CBO, Treasury and Penn
+  Wharton all count it there. A change that starts on January 1, 2026 has ten tax years in the
+  calculator's 2026 to 2035, and a little more than nine in theirs.
+* **Everybody responds to a rate change like people at the top.** The calculator lets reported
+  income fall with an elasticity of 0.25 at every income. That takes 8.6% off a one-point rise in
+  every rate. The models that print their rule give 0.25 to people at the top only (section 2).
+* **A change in the rates leaves out the alternative minimum tax (AMT).** The AMT is a second
+  calculation, and people pay whichever tax is higher. Raise the ordinary rates and people on the
+  AMT pay less of it. Cut them and more people fall under it, which takes part of the cut back.
+  The page on a five-point cut of every rate counts none of this.
+
+The third is not on the roadmap. I found it while reading the documents for the first two. The
+comparisons with CBO's options come close today partly because the response is too large and the AMT
+is missing.
+
+## 2. The sources
+
+A score that the calculator is compared with is the source of none of these.
+
+**When the money arrives**
+
+| what changes | share that arrives in the same fiscal year | where it comes from |
+|---|--:|---|
+| rates, brackets, the standard deduction, a limit on the tax | 70% | JCT, [JCX-67-17](https://www.jct.gov/getattachment/2f1d880c-ca26-429d-9044-63ac084d07cd/x-67-17-5053.pdf), rows A.1 to A.3 |
+| itemized deductions | 60% | the same table, row D.1 |
+| a child credit claimed on the return | 47% | the same table, row C.1 |
+| the individual AMT | 10% in the first year of a change, 30% after it | the same table, row G |
+| credits that are mostly refunded | 10% | Tax Policy Center, [methodology](https://taxpolicycenter.org/resources/tpcs-methodology-model-revenue-estimates) |
+| capital gains and dividends at the lower rates | 45% | CBO's [letter of February 23, 2006](https://corpora.tika.apache.org/base/docs/govdocs1/145/145858.pdf): tax by calendar year beside receipts by fiscal year, 1990 to 2005 |
+| gains taxed at death | 0% | the last return is due on April 15 of the next year, IRS [Publication 559](https://www.irs.gov/pub/irs-prior/p559--2025.pdf), p. 5 |
+| a credit paid every month from January | 75% | nine of a calendar year's twelve months are in the fiscal year |
+
+JCX-67-17 is the JCT's table for the 2017 law, year by year. Most of the law's parts ended after
+2025, so fiscal 2026 holds only what tax year 2025 still brings. That amount over the one of fiscal
+2025 gives the split. For the rates it is 52.0 over 171.1, and with the 4.1% that the row grows in
+the year before, 30% arrives a year late. For the AMT the first two fiscal years hold 6.9 and 82.5.
+Together that is a whole tax year and 30% of the next one, so a year is about 68, and a tenth of it
+came in its own fiscal year. No comparison of an income-tax page uses this table.
+
+For gains, receipts are worked out as `a` times this year's tax and `1 - a` times last year's. The
+value that fits CBO's sixteen years best is 0.45.
+
+Penn Wharton books a quarter of withholding and all final payments and refunds in the next year
+([model document](https://budgetmodel.wharton.upenn.edu/model-docs/HouseholdAndBusinessTaxation.pdf),
+p. 33). The Tax Policy Center splits changes tied to wages 75 to 25. The JCT's 70% is close to both.
+
+**Who responds**
+
+* Tax Foundation: 0.25 for income in the top ordinary bracket and none below it
+  ([methodology, July 2026](https://taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf), p. 4).
+* Tax Policy Center: the elasticity rises with income and is 0.25 for the top 0.1%
+  ([description](https://taxpolicycenter.org/projects/resources/tax-model-resources/brief-description-tax-model)).
+* JCT: different elasticities by income group, rising with income, with no values printed. Its own
+  measurement where the 15% bracket ended is 0.00 to 0.06
+  ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
+  part IV), and it warns against using zero for high incomes (part V).
+* Gruber and Saez ([2002](https://eml.berkeley.edu/~saez/w7512.pdf), table 8) find next to nothing for
+  broad income below $100,000 of 1992. They call their figures by group suggestive.
+
+**The AMT.** The law is in CBO's table of tax parameters. In the JCT's worked example of one more
+point on every rate in tax year 2015
+([JCX-75-15](https://jct.gov/getattachment/0308b4da-ff48-4e9e-92f6-3592eb6a45ac/x-75-15-4776.pdf),
+p. 41), the regular tax rises by $65.6 billion and the AMT falls by $7.3 billion, or 11% of it.
+
+## 3. The method
+
+**Timing.** The calculator keeps working out tax years. A new last step turns them into fiscal
+years: a fiscal year holds the share above of its own tax year and the rest of the year before. The
+static effect and the response move together. A surtax's gains move with the share for gains and the
+rest of it with the one for rates. The shares are computed from the JCT's rows, which go into a data
+file, and not typed. If a proposal was already in force the year before the first scored one, that
+year is taken to be as large as the first.
+
+**The response.** People whose income reaches the top ordinary bracket respond with 0.25, as now.
+Everybody else responds with 0.03, the middle of the JCT's 0.00 to 0.06. That is measured near the
+middle of the income range, so for the 24% to 35% brackets it is an assumption. The same two groups
+respond to a surtax on their wages and other income. Gains keep their own response. An elasticity
+that a reader types in Tailor is the one at the top, and the other moves in proportion.
+
+**The AMT.** The returns that price the deduction for state and local taxes
+(`salt_itemizers.py`) already have their regular tax and their AMT, under today's law and under the
+law that would have returned after 2025. For a change of the ordinary rates, each return gets the
+change on its own income above the floor, and its AMT is worked out again. The AMT's part of the
+change, year by year, is taken off the static effect. A surtax is added to both taxes, so it has no
+such part.
+
+Checked before this plan, with existing code and without a score: these returns have 1% to 7% more
+ordinary taxable income than CBO's projections, bracket by bracket between 13% less and 14% more.
+Under the older law they have 6.1 to 6.7 million AMT payers in 2026 where CBO has 7.2 to 7.3 million,
+and $50 to $54 billion of AMT where CBO has $76 to $83 billion. Under today's law they have none,
+where CBO has 0.6 million payers and $7 billion. So what the AMT takes back will be too small rather
+than too large.
+
+**Comparisons use the years of their document.** CBO's, the JCT's, Treasury's and Penn Wharton's
+figures are for fiscal years, and so is the Tax Policy Center's on the American Family Act. That one
+takes the bill to be in force since January 2025. Tax Foundation's guide says that its ten years are
+calendar years. Its two papers of 2026 on bills and its two December posts on credits don't say, and
+I treat them like the guide, because they come from the same model. The calculator is compared with
+these on whole tax years, as now. The Budget Lab at Yale doesn't say, and I treat its figure as fiscal.
+
+## 4. What stays
+
+* **What already has its own timing:** the four 2025 deductions, the employer health limit, estates,
+  payroll taxes, corporate taxes, bonus depreciation, tariffs and IRS money.
+* **What is already in fiscal years:** the parts of the 2017 law, the premium credits and the net
+  investment income tax. The Joint Committee's yearly cost of a tax break is too, so only its first
+  year is cut to the share above.
+* **An amount that was typed in** keeps its years.
+* **The base.** For a rise in every rate the calculator's taxable income is 5% under CBO's in 2025
+  and 10% under in 2034. That is item 5 of the roadmap. It will show more clearly after this lane.
+* **Credits.** A lower tax leaves some families without enough tax for their credits. In the JCT's
+  example this is 0.5% of a one-point rise. It is left out, and the page on the five-point cut says so.
+
+## 5. What I expect
+
+Ten years, billions of dollars, minus lowers the deficit. The ranges are arithmetic on today's yearly
+amounts, with an AMT part of 10% to 18% of a change in every rate and 15% to 28% of one in the top
+four brackets under the older law. The new method has not been run.
+
+**Pages**
+
+| page | today | expected |
+|---|--:|--:|
+| `across-the-board-rate-cut-5pp` | +6,876.7 | +5,800 to +6,650 |
+| `middle-class-rate-cut-2pp` | +1,401.6 | +1,430 to +1,580 |
+| `top-rate-39-6` | −418.1 | −400 to −440 |
+| `top-rate-45` | −979.7 | −930 to −985 |
+| `medicare-surcharge-2pp` | −323.4 | −310 to −365 |
+| `millionaire-surtax-5pp` | −394.1 | −365 to −380 |
+| `ultra-millionaire-surtax-3pp` | −231.3 | −215 to −228 |
+| `millionaires-surtax-act` | −749.7 | −690 to −725 |
+| `working-americans-surtax` | −771.1 | −715 to −745 |
+| `working-americans-tax-cut` | +1,469.6 | +1,410 to +1,425 |
+| `keep-your-pay-act` | +6,118.3 | +5,880 to +5,960 |
+| `american-family-act-child-credit` | +1,474.8 | +1,460 to +1,490 |
+| `ctc-expansion-2021` | +705.0 | about +675 |
+| `eitc-childless-expansion` | +145.9 | about +132 |
+| `salt-cap-repeal` | +1,175.4 | about +1,109 |
+| `salt-cap-40k-permanent` | +286.6 | about +265 |
+| `charitable-deduction-cap` | −174.9 | about −169 |
+| `amt-repeal-individual` | +73.1 | about +67 |
+| `step-up-basis-eliminate` | −368.0 | about −320 |
+| `ctc-extension` (archived) | +799.6 | about +757 |
+| `amt-extend-tcja-relief` (archived) | +855.3 | about +776 |
+
+Every other page keeps its score. First years shrink the most: a change of rates that starts in 2026
+has about 70% of a year in fiscal 2026.
+
+**Option checks**
+
+| comparison | published | today | expected |
+|---|--:|--:|--:|
+| `cbo2019_opt1_all_rates_1pp` | −905.4 | −971.7 | −925 to −965 |
+| `cbo2021_opt1_all_rates_1pp` | −884.0 | −1,044.9 | −955 to −1,015 |
+| `illustrative_1pp_all` | −1,081.3 | −1,320.5 | −1,110 to −1,230 |
+| `cbo_opt45_all_rates_1pp` | −1,185.3 | −1,182.1 | −1,000 to −1,100 |
+| `cbo2019_opt1_top4_brackets_1pp` | −222.9 | −233.9 | −235 to −260 |
+| `cbo2021_opt1_top4_brackets_1pp` | −203.3 | −253.7 | −240 to −275 |
+| `cbo2023_opt13_top4_brackets_2pp` | −501.9 | −533.4 | −470 to −555 |
+| `cbo_opt45_top4_brackets_2pp` | −569.5 | −565.6 | −465 to −570 |
+| `cbo2019_opt1_top2_brackets_1pp` | −123.4 | −122.5 | −121 to −132 |
+| `cbo2021_opt1_top2_brackets_1pp` | −113.8 | −130.4 | −127 to −140 |
+| `biden_high_income_tax` | −245.9 | −150.6 | −140 to −155 |
+| `cbo2023_opt13_agi_surtax_1pp_stdded` | −1,329.1 | −1,303.7 | −1,330 to −1,360 |
+| `cbo2023_opt13_agi_surtax_2pp_bracket4` | −773.8 | −669.7 | −730 to −785 |
+| `cbo_opt46_agi_surtax_1pp_20k` | −1,440.1 | −1,281.3 | −1,315 to −1,345 |
+| `cbo_opt46_agi_surtax_2pp_100k` | −1,051.0 | −839.0 | −925 to −980 |
+| `jct2021_bbba_high_income_surcharge` | −227.8 | −126.2 | −115 to −130 |
+| `cbo2019_opt2_ltcg_qdiv_2pp` | −69.6 | −65.9 | about −59 |
+| `cbo2021_opt2_ltcg_qdiv_2pp` | −75.2 | −73.8 | about −67 |
+| `cbo2023_opt37_ltcg_qdiv_2pp` | −102.1 | −82.6 | about −74 |
+| `cbo_opt47_ltcg_qdiv_2pp` | −103.3 | −92.5 | about −83 |
+| `biden_capital_gains_39` | −288.6 | −336.7 | about −303 |
+| `treasury_capgains_39_plus_stepup_elim` | −322.0 | −291.0 | −245 to −262 |
+| `cbo_opt51_gains_at_death` | −536.1 | −345.9 | about −301 |
+
+So I expect the surtaxes to come closer, the ordinary rates to stay about where they are on average
+(12.6% today, 11% to 15% after), and **capital gains to get worse, from 14.1% to about 20%**. The
+option checks together go from 12.7% to between 12.5% and 14%.
+
+**The accuracy limits.** The one for capital gains is 18%. If the class ends above it, the limit is
+the owner's to decide, and the timing stays in either way. The one for ordinary rates is 16%, and I
+expect to stay under it.
+
+**Real-policy checks**
+
+| comparison | published | today | expected |
+|---|--:|--:|--:|
+| `repeal_salt_cap` | +1,169.0 | +1,207.5 | about +1,150 |
+| `eliminate_salt` | −1,621.0 | −1,731.4 | about −1,650 |
+| `pl119_21_salt_cap_40k` | −946.2 | −957.3 | about −905 |
+| `biden_eitc_childless` | +162.6 | +176.8 | about +159 |
+| `ctc_extension` | +692.8 | +799.6 | about +757 |
+| `extend_tcja_amt` | +1,357.1 | +855.3 | about +776 |
+| `pl119_21_amt_exemption` | +1,362.8 | +695.0 | about +615 |
+| `cap_charitable` | −200.0 | −174.9 | about −169 |
+| `eliminate_step_up` | −500.0 | −523.5 | about −480 |
+| `gains_at_death_no_exemption` | −757.5 | −391.6 | about −340 |
+| `cbo_2pp_all_brackets` | −70.0 | −79.8 | about −73 |
+| `pwbm_39_no_stepup` | −113.0 | −26.6 | −10 to −35 |
+| `pwbm_39_with_stepup` | +33.0 | +23.6 | +15 to +45 |
+| `yale2025_agi_surtax_10pp` | −1,500.0 | −781.6 | −725 to −760 |
+| `tpc2026_american_family_act` | +1,353.5 | +1,474.8 | +1,465 to +1,480 |
+
+Tax Foundation's rows keep their results, because they are compared on whole tax years. The average
+over the real-policy checks goes from 25.4% to about 26%.
+
+## 6. What would show that the method is wrong
+
+* The JCT's rows don't give shares between 0 and 1, or the ten years don't add up to the tax years
+  less what arrives after the window.
+* The AMT takes back less than 5% or more than 25% of one more point on every rate under the older
+  law, where the JCT has 11% for 2015.
+* A page or comparison outside the tables moves.
+* A page or comparison lands outside its range. That is reported as a miss, and nothing is changed
+  to bring it back.
