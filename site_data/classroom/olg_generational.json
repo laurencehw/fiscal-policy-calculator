@@ -29,7 +29,7 @@
       "title": "Reading Generational Accounts",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The OLG model computes a \"net lifetime tax rate\" for each birth cohort: the ratio of (lifetime taxes paid − lifetime SS benefits received) to lifetime wages earned.\nUnder the baseline (current law), the model shows rising net lifetime tax rates for younger cohorts. This is because: (a) The national debt is being passed to future taxpayers (b) Social Security is projected to face funding shortfalls after 2035 (c) Capital crowding out reduces wages for future workers\nRun the baseline OLG simulation and report: what is the average net lifetime tax rate for cohorts born 1980-2010 (current workers)?\nEnter the average net tax rate (as a percentage, e.g., enter 28.5 for 28.5%).",
+      "prompt": "The OLG model computes a \"net lifetime tax rate\" for each birth cohort: the ratio of (lifetime taxes paid − lifetime SS benefits received) to lifetime wages earned.\nUnder the baseline (current law), the model shows rising net lifetime tax rates for younger cohorts. This is because:\n\n  (a) The national debt is being passed to future taxpayers\n  (b) Social Security is projected to face funding shortfalls after 2035\n  (c) Capital crowding out reduces wages for future workers\n\nRun the baseline OLG simulation and report: what is the average net lifetime tax rate for cohorts born 1980-2010 (current workers)?\nEnter the average net tax rate (as a percentage, e.g., enter 28.5 for 28.5%).",
       "parameters": [
         {
           "name": "debt_shock_pct_gdp",
@@ -62,7 +62,7 @@
       "title": "Deficit Spending: Burden on Future Workers",
       "type": "comparison",
       "level": "undergraduate",
-      "prompt": "Compare two scenarios: A) Baseline: current-law deficit path (~6% GDP/year) B) Higher deficit: add 2% of GDP more borrowing each year for 10 years\nIn scenario B, the government borrows more now to finance spending (perhaps on infrastructure or social programs). Future taxpayers must service the additional debt.\nRun both scenarios and report: by how many percentage points does the average net lifetime tax rate increase for cohorts born 2025-2060 in Scenario B vs. Scenario A?\nEnter the average net lifetime tax rate for cohorts born 2025-2060 in Scenario B, in percent (for example, enter 24.0 for 24.0%). Compare it with Scenario A yourself; the check reads the Scenario B level.",
+      "prompt": "Compare two scenarios:\n\n  A) Baseline: current-law deficit path (~6% GDP/year)\n  B) Higher deficit: add 2% of GDP more borrowing each year for 10 years\n\nIn scenario B, the government borrows more now to finance spending (perhaps on infrastructure or social programs). Future taxpayers must service the additional debt.\nRun both scenarios and report: by how many percentage points does the average net lifetime tax rate increase for cohorts born 2025-2060 in Scenario B vs. Scenario A?\nEnter the average net lifetime tax rate for cohorts born 2025-2060 in Scenario B, in percent (for example, enter 24.0 for 24.0%). Compare it with Scenario A yourself; the check reads the Scenario B level.",
       "parameters": [
         {
           "name": "debt_shock_pct_gdp",
@@ -91,7 +91,7 @@
       "title": "Social Security Reform: Generational Winners and Losers",
       "type": "comparison",
       "level": "graduate",
-      "prompt": "Social Security faces a projected 75-year actuarial shortfall of ~$22T. Two reform options are commonly proposed:\nOption A: Cut benefits by 20% starting in 2035 (when trust funds are projected to be exhausted). This reduces benefits for current retirees and near-retirees.\nOption B: Increase the payroll tax rate by ~3pp immediately. This spreads the burden across all current workers.\nCompare the generational incidence of each option: 1. Which cohorts bear the burden in each scenario? 2. For cohorts born 1960-1970, which option is worse? 3. Which option is more generationally equitable?\nUse the OLG model's ss_replacement_change parameter to simulate Option A.",
+      "prompt": "Social Security faces a projected 75-year actuarial shortfall of ~$22T. Two reform options are commonly proposed:\nOption A: Cut benefits by 20% starting in 2035 (when trust funds are projected to be exhausted). This reduces benefits for current retirees and near-retirees.\nOption B: Increase the payroll tax rate by ~3pp immediately. This spreads the burden across all current workers.\nCompare the generational incidence of each option:\n\n  1. Which cohorts bear the burden in each scenario?\n  2. For cohorts born 1960-1970, which option is worse?\n  3. Which option is more generationally equitable?\n\nUse the OLG model's ss_replacement_change parameter to simulate Option A.",
       "parameters": [
         {
           "name": "ss_replacement_change",

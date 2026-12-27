@@ -4,6 +4,7 @@ import fs from "node:fs";
 import {
   DEFAULT_PAIR,
   MAX_COMPARE,
+  STARTING_SETS,
   compareHref,
   difference,
   droppedSentences,
@@ -99,6 +100,16 @@ test("the default pair names two presets that exist", () => {
     // Both carry their own published score with no constant fitted to it.
     const cred = JSON.parse(fs.readFileSync(file, "utf8")).conventional.credibility;
     assert.ok(cred.own_row_tier === "out_of_sample" || cred.own_row_tier === "reconstruction", id);
+  }
+});
+
+test("each proposal that an empty page offers has a published score, and the calculator is not tuned to it", async () => {
+  const { homeCandidates } = await import("./home");
+  const allowed = new Set(homeCandidates().map((candidate) => candidate.id));
+  assert.ok(STARTING_SETS.length >= 3);
+  for (const { label, ids } of STARTING_SETS) {
+    assert.ok(ids.length >= 2 && ids.length <= MAX_COMPARE, label);
+    for (const id of ids) assert.ok(allowed.has(id), `${label}: ${id}`);
   }
 });
 

@@ -574,7 +574,7 @@ function ShareLink({ query, scoresDate }: { query: string; scoresDate: string })
   const [copied, setCopied] = useState(false);
   const href = withVersion(`/tailor?${query}`, scoresDate);
   return (
-    <div className="tailorform buttons">
+    <div className="buttons">
       <button
         type="button"
         className="quiet"
@@ -604,7 +604,7 @@ function AssignmentLink({ query, vintage }: { query: string; vintage: string }) 
         <b>For instructors.</b> A frozen link opens this policy with every input locked, scored on the {vintage} baseline. If the site
         later moves to a new baseline, the link refuses to score rather than show different numbers.
       </p>
-      <div className="tailorform buttons">
+      <div className="buttons">
         <button
           type="button"
           onClick={() => {

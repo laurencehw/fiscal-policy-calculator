@@ -116,10 +116,11 @@ export type CheckResult = {
   params: Record<string, number>;
 };
 
+/** What an exercise asks for. "Explore" and "Compare" are pages of the site, so neither is a label here. */
 export const TYPE_LABELS: Record<ClassroomExercise["type"], string> = {
-  parameter_exploration: "Explore",
+  parameter_exploration: "Estimate",
   target_finding: "Find the target",
-  comparison: "Compare",
+  comparison: "Comparison",
   open_analysis: "Write-up",
 };
 
@@ -134,7 +135,6 @@ export function formatAnswer(value: number, unit = "$B"): string {
   return `${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
 }
 /** What the answer box asks for. Each dollar question states its own sign. */
-/** What the answer box asks for. Dollar answers carry the sign convention. */
 export function answerLabel(unit: string): string {
   if (unit === "$B") return "Your answer, billions of dollars, with the sign the question asks for";
   if (unit === "%") return "Your answer, percent";

@@ -10,7 +10,7 @@ import { CiteBlock } from "@/components/CiteBlock";
 import { StaleLink } from "@/components/StaleLink";
 import { citation, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
-import { DEFAULT_PAIR, MAX_COMPARE, compareHref, droppedSentences, parseIds } from "@/lib/compare";
+import { MAX_COMPARE, STARTING_SETS, compareHref, droppedSentences, parseIds } from "@/lib/compare";
 import { presetDisplayName } from "@/lib/format";
 import { withoutTier } from "@/lib/identity";
 
@@ -64,13 +64,22 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
           {cite ? <CiteBlock cite={cite} /> : null}
         </>
       ) : (
-        <p className="note">
-          Pick a proposal above, or start with{" "}
-          <Link href={compareHref([...DEFAULT_PAIR])}>
-            {nameOf(DEFAULT_PAIR[0])} beside {nameOf(DEFAULT_PAIR[1])}
-          </Link>
-          . Each has a published score, and I did not tune the calculator to either one.
-        </p>
+        <section className="linkpart" aria-labelledby="sets-head">
+          <h2 id="sets-head">Or start from one of these</h2>
+          <ul className="presetlist">
+            {STARTING_SETS.map(({ label, ids }) => (
+              <li key={label}>
+                <span>
+                  <Link href={compareHref(ids)}>{label}</Link>
+                  <small className="linkmeta">{ids.map(nameOf).join(" · ")}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="note">
+            Each of these proposals has a published score to compare with, and I did not tune the calculator to it.
+          </p>
+        </section>
       )}
     </div>
   );

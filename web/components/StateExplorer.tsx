@@ -35,7 +35,7 @@ export function StateExplorer({ data }: { data: StatesData }) {
             </select>
           </label>
         </div>
-        <div className="cycle three">
+        <div className="cycle three statefigs">
           <div className="stage">
             <span className="q">State income tax</span>
             <span className="v">{!s.has_income_tax ? "None" : s.flat_rate !== null ? `${pct(s.flat_rate * 100, 2)} flat` : `Up to ${pct(s.top_rate * 100)}`}</span>
@@ -50,56 +50,60 @@ export function StateExplorer({ data }: { data: StatesData }) {
           </div>
         </div>
         <h3>Effective tax rate by income</h3>
-        <div className="legend">
-          {SERIES.map(([key, label, color]) => (
-            <span key={label} className={key === "combined_rate" ? "dashed" : undefined} style={{ ["--c" as string]: color }}>
-              {label}
-            </span>
-          ))}
-        </div>
-        <div className="plot" role="img" aria-label={`Federal, state and combined effective income tax rates by income in ${s.name}`}>
-          <ResponsiveContainer width="100%" height={260}>
-            <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-              <CartesianGrid stroke="var(--grid)" vertical={false} />
-              <XAxis dataKey="agi" scale="log" domain={["dataMin", "dataMax"]} type="number" tickFormatter={incomeTick} tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} />
-              <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
-              <Tooltip
-                content={({ active, payload }) =>
-                  active && payload?.length ? (
-                    <div className="tip">
-                      {usd((payload[0].payload as { agi: number }).agi)}:{" "}
-                      {payload.map((p) => `${p.name} ${Number(p.value).toFixed(1)}%`).join(", ")}
-                    </div>
-                  ) : null
-                }
-              />
+        <div className="ratecurve">
+          <div>
+            <div className="legend">
               {SERIES.map(([key, label, color]) => (
-                <Line key={key} dataKey={key} name={label} stroke={color} strokeWidth={2} strokeDasharray={key === "combined_rate" ? "5 3" : undefined} dot={false} isAnimationActive={false} />
+                <span key={label} className={key === "combined_rate" ? "dashed" : undefined} style={{ ["--c" as string]: color }}>
+                  {label}
+                </span>
               ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="tablewrap">
-          <table className="sheet">
-            <thead>
-              <tr>
-                <th>Income (AGI)</th>
-                <th>Federal</th>
-                <th>State</th>
-                <th>Combined</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.rate_curve.map((r) => (
-                <tr key={r.agi}>
-                  <td>{usd(r.agi)}</td>
-                  <td>{pct(r.federal_rate * 100)}</td>
-                  <td>{pct(r.state_rate * 100)}</td>
-                  <td>{pct(r.combined_rate * 100)}</td>
+            </div>
+            <div className="plot" role="img" aria-label={`Federal, state and combined effective income tax rates by income in ${s.name}`}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+                  <CartesianGrid stroke="var(--grid)" vertical={false} />
+                  <XAxis dataKey="agi" scale="log" domain={["dataMin", "dataMax"]} type="number" tickFormatter={incomeTick} tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} />
+                  <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}%`} />
+                  <Tooltip
+                    content={({ active, payload }) =>
+                      active && payload?.length ? (
+                        <div className="tip">
+                          {usd((payload[0].payload as { agi: number }).agi)}:{" "}
+                          {payload.map((p) => `${p.name} ${Number(p.value).toFixed(1)}%`).join(", ")}
+                        </div>
+                      ) : null
+                    }
+                  />
+                  {SERIES.map(([key, label, color]) => (
+                    <Line key={key} dataKey={key} name={label} stroke={color} strokeWidth={2} strokeDasharray={key === "combined_rate" ? "5 3" : undefined} dot={false} isAnimationActive={false} />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="tablewrap">
+            <table className="sheet">
+              <thead>
+                <tr>
+                  <th>Income (AGI)</th>
+                  <th>Federal</th>
+                  <th>State</th>
+                  <th>Combined</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {s.rate_curve.map((r) => (
+                  <tr key={r.agi}>
+                    <td>{usd(r.agi)}</td>
+                    <td>{pct(r.federal_rate * 100)}</td>
+                    <td>{pct(r.state_rate * 100)}</td>
+                    <td>{pct(r.combined_rate * 100)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
         <p className="note">
           The effective rate is income tax paid divided by adjusted gross income (AGI). {sentence(s.notes)}
