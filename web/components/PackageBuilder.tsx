@@ -4,22 +4,23 @@
 import { useEffect, useRef, useState } from "react";
 import { PackageSummary } from "@/components/PackageSummary";
 import { EstimateTag } from "@/components/EstimateTag";
+import { FigureBar } from "@/components/FigureBar";
 import { areaNote, areaTitle } from "@/lib/areas";
 import { cleanLabel, money, shortLabel } from "@/lib/format";
-import { chipWorthy } from "@/lib/lawStatus";
+import { ARCHIVED_AREA, chipWorthy, isArchived } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
-import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, listPriceStatus, philosophyResult, philosophyTotal, publishedYearsNote, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
+import { addToPackage, besideListPrice, covered, currentLawNotes, currentLawPackage, fromQuery, listPriceStatus, philosophyResult, philosophyTotal, publishedYearsNote, searchRows, setAside, tickedFor, undoReplacement, type Replacement } from "@/lib/package";
 import type { BuildRow, ValuesArchetype } from "@/lib/types";
 import { CiteBlock } from "@/components/CiteBlock";
 import { useFlash } from "@/components/ChartActions";
 import { pngText } from "@/lib/chartpng";
-import { identityLine } from "@/lib/identity";
+import { identityLine, lineBesideBadge, tierBadge } from "@/lib/identity";
 import { packageCsv, packageSvg } from "@/lib/packageExport";
 import { packageBrief } from "@/lib/packageBrief";
-import { basisName, estimateNotes, oldConventionDiffers, onListPrices, onPackageBaseline, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
+import { basisName, estimateNotes, oldConventionDiffers, onListPrices, onPackageBaseline, packageEstimate, parseBasis, totalKind, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
-import { publishedText, rangePlace, type PublishedRange } from "@/lib/publishedRange";
+import { publishedText } from "@/lib/publishedRange";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { packageSolvency, type SSData } from "@/lib/socialSecurity";
 import { citation, longDate, monthYear, withVersion } from "@/lib/share";
@@ -79,6 +80,8 @@ export function PackageBuilder({
   // The selected basis lives in ?basis= so a refresh, a new tab or a copied link keeps it (task 02).
   const [basis, setBasis] = useState<Basis | null>(null);
   const [legacyLink, setLegacyLink] = useState(false);
+  const [query, setQuery] = useState("");
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const nameOf = (policyId: string) => shortLabel(rows.find((r) => r.build_id === policyId)?.label ?? policyId);
 
@@ -185,7 +188,17 @@ export function PackageBuilder({
     legacyLink && oldConventionDiffers(counted, calculator, estimate.basis)
       ? `Links made before 12 December 2026 led this package with ${estimate.basis === "calculator" ? "the sum of list prices" : "the calculator's total"}. It now leads with ${estimate.basis === "calculator" ? "the calculator's own total" : "the list prices"}; both are shown, and you can switch.`
       : null;
-  const areas = [...new Set(rows.map((r) => r.area))];
+  const shown = searchRows(rows, query);
+  const areas = [...new Set(shown.map((r) => r.area))];
+  // Archived policies are in no total, so they stay folded until a search or a link asks for one.
+  const archived = rows.filter((r) => isArchived(r.status));
+  const archiveNeeded = query.trim() !== "" || archived.some((r) => selected.includes(r.build_id));
+  // The figures that the total can add up are in color. An empty package will lead with the calculator's scores.
+  const lead: Basis = counted.length ? estimate.basis : "calculator";
+  // The bars share one scale, set by the policies that a total can hold.
+  const scale = Math.max(
+    ...rows.filter((r) => !isArchived(r.status)).flatMap((r) => [Math.abs(r.score), Math.abs(calculator[r.build_id] ?? 0)]),
+  );
   const label = (id: string) => cleanLabel(rows.find((r) => r.build_id === id)?.label ?? id);
 
   function toggle(id: string) {
@@ -199,6 +212,15 @@ export function PackageBuilder({
     const result = addToPackage(rows, selected, id);
     setSelected(result.selected);
     announce(result.replaced.length ? { added: id, dropped: result.replaced } : null);
+  }
+
+  /** Take one line of the panel out: the policy, or the archived one that it stands in for. */
+  function remove(id: string) {
+    const out = tickedFor(selected, law, id);
+    const left = selected.filter((x) => !out.includes(x));
+    if (left.length) setSelected(left);
+    else clear();
+    announce(null);
   }
 
   function undo() {
@@ -221,135 +243,137 @@ export function PackageBuilder({
 
   return (
     <>
-    {archetypes.length ? (
-      <section className="values">
-        <h2>Start from your values</h2>
-        <p className="note">
-          Pick a starting philosophy and the calculator chooses a package to match. The choice is mechanical: each
-          policy carries tags for who pays, the size of government, the cost to growth and the generations it falls on,
-          so the same values always give the same package. Treat it as a place to start, and edit it in the list below.
-        </p>
-        <div className="cards">
-          {archetypes.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className={`card${philosophy?.id === a.id ? " on" : ""}`}
-              aria-pressed={philosophy?.id === a.id}
-              onClick={() => loadPhilosophy(a)}
-            >
-              <b>{a.name}</b>
-              <span>{a.one_line}</span>
-              <small>{a.chips.join(" · ")}</small>
-            </button>
-          ))}
-        </div>
-        {philosophy ? (
-          <div className="whys" aria-live="polite">
-            <p className="shortresult">
-              <b>{philosophy.name}:</b> {philosophyResult(philosophy)}
-              {edited ? " You have since edited the list below." : ""}
-            </p>
-            <details>
-              <summary>Why these choices?</summary>
-              <p>{philosophyTotal(philosophy)}</p>
-              <ol>
-                {philosophy.picks.map((p) => (
-                  <li key={p.policy_id}>
-                    <span className="whyname">
-                      {cleanLabel(p.label)}{" "}
-                      <span className={`fig ${p.score > 0 ? "adds" : "reduces"}`}>{money(p.score)}</span>
-                      {identities[p.policy_id] ? (
-                        <>
-                          {" "}
-                          <EstimateTag identity={identities[p.policy_id].listed} short />
-                        </>
-                      ) : null}
-                    </span>
-                    <small>{p.why}</small>
-                  </li>
-                ))}
-              </ol>
-              <p className="note">
-                To judge who pays, I compare the highest-income fifth&apos;s share of a policy&apos;s cost with its share
-                of all income after taxes. The second share depends on who is counted. It is{" "}
-                <a href="https://www.cbo.gov/publication/58353">48% among households</a> (CBO, 2019),{" "}
-                <a href="https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf">
-                  56% among families
-                </a>{" "}
-                (Treasury, 2025) and about 60% among the tax returns in my own tables. A cost falls on higher-income
-                households when the first share is at least five points larger. The five points are my own choice.
-              </p>
-            </details>
-          </div>
-        ) : null}
-      </section>
-    ) : null}
     <div className="builder">
-      <div className="buildlist">
+      {archetypes.length ? (
+        <section className="values">
+          <h2>Start from your values</h2>
+          <p className="note">
+            Pick a philosophy, and the calculator ticks a package to match. Then edit it in the list below.
+          </p>
+          <div className="cards">
+            {archetypes.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className={`card${philosophy?.id === a.id ? " on" : ""}`}
+                aria-pressed={philosophy?.id === a.id}
+                onClick={() => loadPhilosophy(a)}
+              >
+                <b>{a.name}</b>
+                <span>{a.one_line}</span>
+              </button>
+            ))}
+          </div>
+          {philosophy ? (
+            <div className="whys" aria-live="polite">
+              <p className="shortresult">
+                <b>{philosophy.name}:</b> {philosophyResult(philosophy)}
+                {edited ? " You have since edited the list below." : ""}
+              </p>
+              <details>
+                <summary>Why these choices?</summary>
+                <p className="note">{philosophy.chips.join(" · ")}</p>
+                <p>
+                  The choice is mechanical. Each policy carries tags for who pays, the size of government, the cost to
+                  growth and the generations it falls on, so the same values always give the same package. The
+                  choice uses list prices, so the total leads with them.
+                </p>
+                <p>{philosophyTotal(philosophy)}</p>
+                <ol>
+                  {philosophy.picks.map((p) => (
+                    <li key={p.policy_id}>
+                      <span className="whyname">
+                        {cleanLabel(p.label)}{" "}
+                        <span className={`fig ${p.score > 0 ? "adds" : "reduces"}`}>{money(p.score)}</span>
+                        {identities[p.policy_id] ? (
+                          <>
+                            {" "}
+                            <EstimateTag identity={identities[p.policy_id].listed} short />
+                          </>
+                        ) : null}
+                      </span>
+                      <small>{p.why}</small>
+                    </li>
+                  ))}
+                </ol>
+                <p className="note">
+                  To judge who pays, I compare the highest-income fifth&apos;s share of a policy&apos;s cost with its share
+                  of all income after taxes. The second share depends on who is counted. It is{" "}
+                  <a href="https://www.cbo.gov/publication/58353">48% among households</a> (CBO, 2019),{" "}
+                  <a href="https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf">
+                    56% among families
+                  </a>{" "}
+                  (Treasury, 2025) and about 60% among the tax returns in my own tables. A cost falls on higher-income
+                  households when the first share is at least five points larger. The five points are my own choice.
+                </p>
+              </details>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      <div className="buildlistwrap">
         <a className="skip inlineskip" href="#your-package">
           Skip the list to your package
         </a>
-        {areas.map((area) => (
-          <fieldset key={area}>
-            <legend>{areaTitle(area)}</legend>
-            {areaNote(area) ? <p className="note">{areaNote(area)}</p> : null}
-            {rows
-              .filter((r) => r.area === area)
-              .map((r) => {
-                const by = inside.get(r.build_id);
-                const ownPrice = listPriceStatus(r) === "calculator";
-                return (
-                  <label key={r.build_id} className={by ? "covered" : undefined}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(r.build_id) || Boolean(by)}
-                      disabled={Boolean(by)}
-                      onChange={() => toggle(r.build_id)}
-                    />
-                    <span className="buildname">
-                      {shortLabel(r.label)}
-                      {chipWorthy(r.status) ? (
-                        <>
-                          {" "}
-                          <LawChip status={r.status} />
-                        </>
-                      ) : null}
-                      <small>
-                        {ownPrice ? (
-                          <>
-                            <a href={`/explore/${r.build_id}`}>My own score</a>, because I found no published one
-                          </>
-                        ) : (
-                          <>
-                            {r.source_url && !(r.build_id in calculator) ? <a href={r.source_url}>{r.source}</a> : r.source}
-                            {r.source_date ? `, ${monthYear(r.source_date)}` : ""}
-                            {publishedYearsNote(r.source, identities[r.build_id]?.listed)}
-                            {r.cbo_range ? `, the smaller end of a range, ${publishedText(r.score, r.cbo_range)}` : ""}
-                          </>
-                        )}
-                        {by ? ` · included in ${label(by)}` : ""}
-                        {r.build_id in calculator && !ownPrice ? (
-                          <CalculatorNote
-                            id={r.build_id}
-                            published={r.score}
-                            range={r.cbo_range ?? null}
-                            calc={calculator[r.build_id]}
-                            model={identities[r.build_id]?.model ?? null}
-                            publishedIdentity={identities[r.build_id]?.listed ?? null}
-                          />
-                        ) : null}
-                      </small>
-                    </span>
-                    <span className="buildfig">
-                      <span className={`fig ${r.score > 0 ? "adds" : "reduces"}`}>{money(r.score)}</span>
-                      {identities[r.build_id] ? <EstimateTag identity={identities[r.build_id].listed} short /> : null}
-                    </span>
-                  </label>
-                );
-              })}
-          </fieldset>
-        ))}
+        <div className="exploretools">
+          <label className="search">
+            <span className="sr-only">Find a policy</span>
+            <input
+              type="search"
+              placeholder="Find a policy, e.g. tariff, Medicare"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <p className="note">
+            <span aria-live="polite">
+              {shown.length === rows.length ? `${rows.length} policies.` : `${shown.length} of ${rows.length} policies.`}
+              {shown.length === 0 ? " Nothing matches. Try a shorter word." : null}
+            </span>{" "}
+            The first figure is the calculator&apos;s own score. The list price is a published score where I found one.
+            The total adds up the figures in color.
+          </p>
+        </div>
+        <ul className="presetlist explorelist buildlist" data-lead={lead}>
+          <li className="explorehead" aria-hidden="true">
+            <span>Policy</span>
+            <span className="figlabel scoredcol">
+              {calculatorIdentity ? <EstimateTag identity={calculatorIdentity} short /> : "calc."}
+            </span>
+            <span className="figlabel listcol">List price</span>
+          </li>
+          {areas.flatMap((area) => [
+            <li key={area} className="exploresection">
+              <h2>{areaTitle(area)}</h2>
+            </li>,
+            areaNote(area) ? (
+              <li key={`${area} note`} className="explorenote">
+                <p className="note">{areaNote(area)}</p>
+              </li>
+            ) : null,
+            area === ARCHIVED_AREA && !archiveNeeded ? (
+              <li key={`${area} button`} className="explorenote more">
+                <button type="button" aria-expanded={archiveOpen} onClick={() => setArchiveOpen((v) => !v)}>
+                  {archiveOpen ? "Hide" : "Show"} the {archived.length} archived policies
+                </button>
+              </li>
+            ) : null,
+            ...shown
+              .filter((r) => r.area === area && (area !== ARCHIVED_AREA || archiveNeeded || archiveOpen))
+              .map((r) => (
+                <PolicyRow
+                  key={r.build_id}
+                  row={r}
+                  ticked={selected.includes(r.build_id)}
+                  includedIn={inside.has(r.build_id) ? label(inside.get(r.build_id)!) : null}
+                  score={calculator[r.build_id] ?? null}
+                  scale={isArchived(r.status) ? null : scale}
+                  tags={identities[r.build_id]}
+                  onToggle={() => toggle(r.build_id)}
+                />
+              )),
+          ])}
+        </ul>
       </div>
       <PackageSummary
         ref={noticeRef}
@@ -371,13 +395,15 @@ export function PackageBuilder({
         canUndo={change !== null}
         onUndo={undo}
         onClear={clear}
+        onRemove={remove}
+        aside={setAside(rows, law)}
         interactions={notes}
         solvency={socialSecurity ? packageSolvency(socialSecurity, counted) : null}
         scaleCheckRef={scaleCheckRef}
         budgetOverlayIds={budgetOverlayIds ?? Object.keys(calculator)}
       />
     </div>
-    {selected.length ? (
+    {selected.length && totalKind(estimate) !== "none" ? (
       <PackageExports
         rows={rows}
         estimate={estimate}
@@ -510,47 +536,104 @@ function writeStored(value: string): void {
   }
 }
 
-function CalculatorNote({
-  id,
-  published,
-  range,
-  calc,
-  model,
-  publishedIdentity = null,
+/**
+ * One policy: a box to tick, its two figures side by side, and where the list price comes from. The whole row
+ * ticks it. A screen reader hears the policy's name, then the two figures.
+ */
+function PolicyRow({
+  row: r,
+  ticked,
+  includedIn,
+  score,
+  scale,
+  tags,
+  onToggle,
 }: {
-  id: string;
-  published: number;
-  range: PublishedRange | null;
-  calc: number;
-  model: EstimateIdentity | null;
-  publishedIdentity?: EstimateIdentity | null;
+  row: BuildRow;
+  ticked: boolean;
+  /** The broader policy in the package that already contains this one. */
+  includedIn: string | null;
+  /** The calculator's own ten-year score, where it has one. */
+  score: number | null;
+  /** The figure that a full bar stands for. Null on an archived row, whose figures are in no total. */
+  scale: number | null;
+  tags?: { listed: EstimateIdentity; model: EstimateIdentity | null };
+  onToggle: () => void;
 }) {
-  const { share, differs: apart } = calculatorGap(published, calc);
-  // A percentage means something only when both figures cover the same years under the same law,
-  // and never against one end of a published range. The row gives the published figure's years,
-  // and the page's introduction says when a percentage is shown.
-  const differs = apart && !range && sameBasis(publishedIdentity, model);
+  const id = r.build_id;
+  const ownPrice = listPriceStatus(r) === "calculator";
+  const badge = tags?.model ? tierBadge(tags.model) : null;
+  const beside = score === null || ownPrice ? null : besideListPrice(r, score, tags);
   return (
-    <>
-      {" · "}
-      <a href={`/explore/${id}`} className={differs ? "differs" : undefined}>
-        calculator {money(calc)}
-      </a>
-      {model ? (
-        <>
-          {" "}
-          <EstimateTag identity={model} short />
-        </>
-      ) : null}
-      {range ? <span>, {rangePlace(calc, range, "that range")}</span> : null}
-      {differs ? (
-        <span className="differs">
-          {Number.isFinite(share) && Math.sign(calc) === Math.sign(published)
-            ? `, ${Math.round(share * 100)}% ${Math.abs(calc) > Math.abs(published) ? "larger" : "smaller"}`
-            : ", opposite sign"}
+    <li className={includedIn || scale === null ? "buildrow uncounted" : "buildrow"}>
+      <label>
+        <input
+          type="checkbox"
+          aria-labelledby={`${id}-name`}
+          aria-describedby={`${id}-score ${id}-price`}
+          checked={ticked || Boolean(includedIn)}
+          disabled={Boolean(includedIn)}
+          onChange={onToggle}
+        />
+        <span className="buildname">
+          <span id={`${id}-name`}>{shortLabel(r.label)}</span>
+          {chipWorthy(r.status) ? (
+            <>
+              {" "}
+              <LawChip status={r.status} />
+            </>
+          ) : null}
         </span>
-      ) : null}
-    </>
+        <small className="buildnote">
+          {ownPrice ? (
+            "My own score, because I found no published one"
+          ) : (
+            <>
+              {r.source_url && score === null ? <a href={r.source_url}>{r.source}</a> : r.source}
+              {r.source_date ? `, ${monthYear(r.source_date)}` : ""}
+              {publishedYearsNote(r.source, tags?.listed)}
+              {r.cbo_range ? `, the smaller end of a range, ${publishedText(r.score, r.cbo_range)}` : ""}
+            </>
+          )}
+          {beside ? (
+            <>
+              {" · "}
+              <span className={beside.far ? "differs" : undefined}>{beside.text}</span>
+            </>
+          ) : null}
+          {includedIn ? ` · included in ${includedIn}` : ""}
+        </small>
+        <span className="figcell scoredcol" id={`${id}-score`} title={tags?.model ? lineBesideBadge(tags.model) : undefined}>
+          {score === null ? (
+            <span className="fig none">not scored</span>
+          ) : (
+            <>
+              <span className={`fig ${score > 0 ? "adds" : "reduces"}`}>
+                <span className="sr-only">Calculator: </span>
+                {money(score)}
+              </span>
+              {scale ? <FigureBar value={score} scale={scale} /> : null}
+            </>
+          )}
+          {badge ? (
+            <span className="tierbadge" data-tier={badge.key} title={badge.title}>
+              {badge.label}
+            </span>
+          ) : null}
+        </span>
+        <span className="figcell listcol" id={`${id}-price`} title={tags ? lineBesideBadge(tags.listed) : undefined}>
+          <span className={`fig ${r.score > 0 ? "adds" : "reduces"}`}>
+            <span className="sr-only">List price: </span>
+            {money(r.score)}
+          </span>
+          {scale ? <FigureBar value={r.score} scale={scale} /> : null}
+        </span>
+        {score === null ? null : (
+          <a className="builddetails" href={`/explore/${id}`} aria-label={`Details of ${shortLabel(r.label)}`}>
+            Details
+          </a>
+        )}
+      </label>
+    </li>
   );
 }
-

@@ -44,7 +44,7 @@ export type PackageEstimate = {
   unit: "billions of dollars";
   /** "This calculator", or who stands behind a sum of list prices (`listProducer`). */
   producer: string;
-  /** The calculator's window, or "each source's own window". */
+  /** The calculator's years, or "each source's own years". */
   window: string;
   baseline: string;
   /**
@@ -208,7 +208,7 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
   const lawSubtotal = law.unscored.length > 0;
   const tariffs = tariffStartingPoint(scoredRows);
   const calcWindow = inp.budgetWindow;
-  const listWindow = "each source's own window";
+  const listWindow = "each source's own years";
 
   let components: Component[];
   let excluded: PackageEstimate["excluded"] = [];
@@ -304,10 +304,24 @@ export function directionPhrase(billions: number): string {
   return "leave the deficit unchanged";
 }
 
-/** The eyebrow over the headline, e.g. "Calculator · conventional · FY2026-2035 · 2 of 2 scored". */
-export function basisEyebrow(e: PackageEstimate): string {
-  const what = e.basis === "calculator" ? `Calculator · conventional${e.window ? ` · ${e.window}` : ""}` : `${e.producer} · each for its own years`;
-  return `${what} · ${e.coverage.scored} of ${e.coverage.of} ${e.basis === "calculator" ? "scored" : "priced"}`;
+/** Whose figures the total adds up, and for which years: "Calculator · conventional · FY2026-2035". */
+export function basisWords(e: PackageEstimate): string {
+  if (e.basis === "list") return `${e.producer} · each for its own years`;
+  return `Calculator · conventional${e.window ? ` · ${e.window}` : ""}`;
+}
+
+/**
+ * What there is to total. "figures": at least one policy counts. "nothing": every policy is already
+ * law, so the package adds $0. "none": no policy has a score on current law, so there is no total.
+ */
+export function totalKind(e: Pick<PackageEstimate, "counted" | "coverage">): "figures" | "nothing" | "none" {
+  if (e.counted.length) return "figures";
+  return e.coverage.of ? "none" : "nothing";
+}
+
+/** How much of the package the total covers: "2 of 3 scored". */
+export function coverageWords(e: PackageEstimate): string {
+  return `${e.coverage.scored} of ${e.coverage.of} ${e.basis === "calculator" ? "scored" : "priced"}`;
 }
 
 /** The name a total carries wherever it travels (summary, chart, CSV, citation). */

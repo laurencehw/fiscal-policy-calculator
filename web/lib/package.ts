@@ -1,9 +1,12 @@
 // Build's package rules, as in the app's deficit_target tab: one policy per
 // exclusive group, and a policy that already contains another hides it.
+import { areaTitle } from "./areas";
 import { sameYears } from "./comparisonYears";
+import { hasEveryWord } from "./explore";
 import type { EstimateIdentity } from "./identity";
-import { listOf, money, shortLabel } from "./format";
+import { cleanLabel, listOf, money, shortLabel } from "./format";
 import { againstPhrase, alreadyPhrase, resolveCurrentLaw, type LawResolution } from "./lawStatus";
+import { rangePlace } from "./publishedRange";
 import type { BuildRow, ValuesArchetype } from "./types";
 
 /**
@@ -16,6 +19,11 @@ export type ListPriceStatus = "published" | "calculator" | "unpublished";
 export function listPriceStatus(row: Pick<BuildRow, "source" | "cbo_published">): ListPriceStatus {
   if (row.cbo_published !== false) return "published";
   return row.source.startsWith("This calculator") ? "calculator" : "unpublished";
+}
+
+/** The rows a search finds: every word of it is in the policy's name, its topic or the source of its list price. */
+export function searchRows(rows: BuildRow[], query: string): BuildRow[] {
+  return rows.filter((r) => hasEveryWord(`${cleanLabel(r.label)} ${areaTitle(r.area)} ${r.source}`, query));
 }
 
 /** Add ``id``, and name anything the exclusive-group rules dropped. */
@@ -153,6 +161,23 @@ export function sameBasis(a: Pick<EstimateIdentity, "window" | "baseline"> | nul
 }
 
 /**
+ * How the calculator's score compares with a published list price, in a few words. Null when the
+ * two are close, or are not on the same terms: a percentage means something only when both figures
+ * cover the same years under the same law, and never against one end of a published range.
+ */
+export function besideListPrice(
+  row: Pick<BuildRow, "score" | "cbo_range">,
+  score: number,
+  tags: { listed: EstimateIdentity; model: EstimateIdentity | null } | null | undefined,
+): { text: string; far: boolean } | null {
+  if (row.cbo_range) return { text: `my score is ${rangePlace(score, row.cbo_range, "that range")}`, far: false };
+  const { share, differs } = calculatorGap(row.score, score);
+  if (!differs || !sameBasis(tags?.listed ?? null, tags?.model ?? null)) return null;
+  if (!Number.isFinite(share) || Math.sign(score) !== Math.sign(row.score)) return { text: "my score has the opposite sign", far: true };
+  return { text: `my score is ${Math.round(share * 100)}% ${Math.abs(score) > Math.abs(row.score) ? "larger" : "smaller"}`, far: true };
+}
+
+/**
  * ", for FY2025-2034" after a list price's source: the years the published score covers.
  * "" when none are on record, or when the source's own name already gives them
  * ("CBO, Options 2027-2036, Option 49").
@@ -171,6 +196,25 @@ export function publishedYearsNote(source: string, listed: Pick<EstimateIdentity
 export function currentLawPackage(rows: BuildRow[], selected: string[]): LawResolution {
   const byId = new Map(rows.map((r) => [r.build_id, r]));
   return resolveCurrentLaw(selected, (id) => byId.get(id)?.status, (ids, id) => choose(rows, ids, id));
+}
+
+/**
+ * The ticked ids behind one line of the package: the policy itself, or the archived one
+ * that it answers for on current law. Taking the line out means taking these out.
+ */
+export function tickedFor(selected: string[], law: LawResolution, id: string): string[] {
+  const archived = law.mapped.filter((m) => m.to === id).map((m) => m.id);
+  return selected.filter((x) => x === id || archived.includes(x));
+}
+
+/** The ticked policies that current law keeps out of both totals, and what stands in place of their figure. */
+export function setAside(rows: BuildRow[], law: LawResolution): { id: string; label: string; figure: string }[] {
+  const line = (figure: string) => ({ id }: { id: string }) => ({
+    id,
+    label: shortLabel(rows.find((r) => r.build_id === id)?.label ?? id),
+    figure,
+  });
+  return [...law.zero.map(line("$0")), ...law.unscored.map(line("not scored"))];
 }
 
 /**

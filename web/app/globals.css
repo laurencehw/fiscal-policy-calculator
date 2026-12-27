@@ -366,18 +366,37 @@ details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary { padding-left: 
 details:is(.navmenu, .mobilemenu, .whytip, .missnote) > summary::before { content: none; }
 
 /* Build. */
-.builder { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 28%, 340px); gap: 40px; align-items: start; }
-@media (max-width: 860px) { .builder { grid-template-columns: 1fr; } .buildtotal { order: -1; } }
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 28%, 340px); gap: 30px 40px; align-items: start; }
+.builder > .values { grid-column: 1 / -1; }
+/* On a narrow screen a block, not a grid: the total sticks to the bottom of the screen for as long as its container
+   is in view, and in a grid some browsers take the item's own row for the container. */
+@media (max-width: 860px) { .builder { display: block; } }
 @media (min-width: 861px) { .buildtotal { position: sticky; top: 16px; } }
-.buildlist fieldset { border: 0; margin: 0 0 28px; padding: 0; }
-.buildlist legend { font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 4px; }
-.buildlist label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--rule); cursor: pointer; }
-.buildlist label.covered { color: var(--muted); cursor: default; }
-.buildname small { display: block; color: var(--muted); font-size: 13px; }
-.buildlist .fig, .buildtotal .fig { font-family: var(--data); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.buildfig { display: grid; justify-items: end; gap: 2px; }
+/* The list is Explore's, with a box to tick. A policy's two figures stand side by side, and only the figures that
+   the total can add up are in color: not the other column, an archived policy, or one that a broader policy holds. */
+.buildlistwrap { position: relative; display: grid; gap: 8px; min-width: 0; }
+.buildlist :is(.explorehead, label) { grid-template-columns: minmax(0, 1fr) 130px 130px; gap: 1px 18px; }
+.buildlist .buildrow { display: block; padding: 0; }
+.buildlistwrap .exploretools .search { flex: 0 1 300px; }
+.buildlistwrap .exploretools .note { flex: 1 1 300px; font-size: 14px; line-height: 1.45; }
+.buildlist label { position: relative; display: grid; grid-template-areas: "name score price" "note score details"; align-items: baseline; padding: 6px 0 7px; cursor: pointer; }
+.buildlist label > input { position: absolute; top: 10px; left: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.buildname { grid-area: name; padding-left: var(--pick); line-height: 1.35; overflow-wrap: anywhere; }
+.buildnote { grid-area: note; padding-left: var(--pick); max-width: 70ch; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.buildnote .differs { color: var(--ink); font-weight: 600; }
+.buildlist :is(.buildnote a, .builddetails) { text-decoration: underline; text-decoration-color: var(--rule); }
+.buildlist .buildrow .scoredcol { grid-area: score; }
+.buildlist .buildrow .listcol { grid-area: price; }
+.builddetails { grid-area: details; justify-self: end; font-family: var(--label); font-size: 13px; line-height: 1.4; color: var(--muted); }
+.builddetails:hover { color: var(--ink); }
+.buildlist[data-lead="calculator"] .buildrow .listcol .fig, .buildlist[data-lead="list"] .buildrow .scoredcol .fig, .buildlist .uncounted .fig, .buildlist .none, .buildlist label:has(:disabled) { color: var(--muted); }
+.buildlist[data-lead="calculator"] .buildrow .listcol .bar, .buildlist[data-lead="list"] .buildrow .scoredcol .bar, .buildlist .uncounted .bar { background: var(--muted); opacity: 0.55; }
+.buildlist[data-lead="calculator"] .explorehead .scoredcol, .buildlist[data-lead="list"] .explorehead .listcol { color: var(--ink); font-weight: 600; }
+.buildlist label:has(:disabled) { cursor: default; }
+.buildtotal .fig { font-family: var(--data); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .buildtotal { border-top: 2px solid var(--ink); padding-top: 12px; display: grid; gap: 10px; background: var(--paper); }
 .buildtotal .big { font-size: 34px; margin: 0; }
+@media (min-width: 861px) { .summaryhead .basis { display: none; } }
 .buildtotal button { justify-self: start; font: inherit; font-size: 14px; background: none; border: 1px solid var(--field); padding: 4px 12px; cursor: pointer; color: inherit; }
 
 /* Tailor. */
@@ -419,15 +438,23 @@ table.sheet.bench .window { display: inline-block; max-width: 24ch; white-space:
 .methodshortcuts { margin-bottom: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 70ch; }
 
 /* Build: start from your values */
-section.values { display: grid; gap: 10px; }
+section.values { display: grid; gap: 8px; margin-top: 26px; }
+section.values :is(h2, .note) { margin: 0; }
+.values + .buildlistwrap { margin-top: 30px; }
+@media (min-width: 861px) { .values + .buildlistwrap { margin-top: 0; } }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
 @media (min-width: 1020px) { .values .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* On a phone the five stand in one row that slides, with the next one in sight, so the list starts sooner. */
+@media (max-width: 560px) {
+  .values .cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(76%, 290px); overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--edge-right)) 0 calc(-1 * var(--edge-left)); padding: 0 var(--edge-right) 6px var(--edge-left); scroll-padding-inline: var(--edge-left) var(--edge-right); }
+  .values .card { scroll-snap-align: start; }
+}
 .card { display: grid; gap: 4px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--rule); border-top: 2px solid var(--rule); padding: 10px 12px; cursor: pointer; align-content: start; }
 .card:hover { border-top-color: var(--accent); }
 .card.on { border-top-color: var(--ink); background: var(--paper); }
 .card b { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.25; }
 .card span { font-size: 14px; line-height: 1.35; }
-.card small { font-family: var(--label); font-size: 12px; color: var(--muted); }
 .whys { border-left: 2px solid var(--ink); padding-left: 14px; display: grid; gap: 8px; }
 .whys p { margin: 0; max-width: 70ch; }
 .whys ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
@@ -579,16 +606,18 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .explorelist .exploresection { display: block; position: sticky; top: 24px; z-index: 2; padding: 10px 0 2px; border-top: 0; border-bottom: 1px solid var(--ink); background: var(--paper); }
 .explorelist .exploresection h2 { margin: 0; font-family: var(--label); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--ink); }
 .explorelist .exploresection + li { border-top: 0; }
-.explorelist .exploresection .note { font-size: 14px; line-height: 1.45; margin: 2px 0; }
+/* A group's note scrolls away under the heading, which stays. */
+.explorelist .explorenote { display: block; padding: 5px 0 6px; }
+.explorelist .explorenote .note { margin: 0; font-size: 14px; line-height: 1.45; }
 .explorelist .rowname { position: relative; min-width: 0; padding-left: var(--pick); line-height: 1.35; }
 .explorelist .rowtext { min-width: 0; overflow-wrap: anywhere; }
 /* The label is the target. It lies over the row, so it can be larger than the box without moving the figures. */
 .explorelist .comparebox { position: absolute; top: -1px; left: 0; width: var(--pick); height: 28px; box-sizing: border-box; padding-top: 7px; cursor: pointer; }
 .explorelist .comparebox input { display: block; margin: 0; accent-color: var(--accent); }
-.figcell { display: grid; gap: 3px; justify-items: end; }
+.figcell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; justify-items: end; }
 .figcell .fig { font-family: var(--data); font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .figcell .fig.range { white-space: normal; text-align: right; }
-.rowbench { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 10px; align-items: baseline; font-family: var(--label); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rowbench { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 10px; align-items: baseline; font-family: var(--label); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rowbench .tierbadge { justify-self: start; }
 @media (max-width: 1000px) {
   .explorelist li { grid-template-columns: minmax(0, 1fr) 140px 140px; }
@@ -606,9 +635,9 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 /* On a phone the name takes the full width, with the two figures under it and the check under those, so long
    names, law-status chips and the current-law line never run into the figures. */
 @media (max-width: 560px) {
-  .explorelist li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 16px; padding: 9px 0 10px; }
+  .explorelist li { grid-template-columns: calc(var(--pick) - 16px) minmax(0, 1fr) minmax(0, 1fr); gap: 5px 16px; padding: 9px 0 10px; }
   .explorelist .rowname { grid-column: 1 / -1; }
-  .explorelist li > .rowname + .figcell { margin-left: var(--pick); }
+  .explorelist :is(.rowname + .figcell, .explorehead > :nth-child(2)) { grid-column: 2; }
   .explorelist .explorehead { padding: 0; }
   .explorelist .explorehead > span:first-child { position: absolute; }
   .explorelist .exploresection { padding: 14px 0 3px; }
@@ -620,9 +649,10 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
   /* The box to tick is 13 pixels wide. Its label makes the target 44 by reaching into the page's margin, because
      the name beside it is a link of its own. */
   .explorelist .comparebox { top: -10px; left: -18px; width: 44px; height: 44px; padding: 15px 0 0 18px; }
-  /* A section that carries a long note (the archived group) scrolls away instead of
-     pinning several lines over the rows. */
-  .explorelist .exploresection:has(.note) { position: static; }
+  .buildlist :is(.explorehead, label) { grid-template-columns: calc(var(--pick) - 16px) minmax(0, 1fr) minmax(0, 1fr); gap: 3px 16px; }
+  .buildlist label { grid-template-areas: "name name name" ". score price" ". score details" "note note note"; padding: 9px 0 10px; }
+  .buildlist label > input { top: 12px; }
+  .buildlistwrap .exploretools .search { flex-basis: 100%; }
 }
 /* Up to three ticked rows go to Compare. */
 .comparebar { position: sticky; bottom: 0; z-index: 4; }
@@ -642,7 +672,6 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
   .summaryhead { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .summaryhead .eyebrow { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; text-wrap: balance; }
   .summary .packagedirection { font-size: 16px; line-height: 1.35; }
-  .summary .note { font-size: 14px; line-height: 1.4; }
   .summary:not(.open) .sheetonly { display: none; }
   .summary:not(.open) :is(.packagewarning, .packagemigration, .summarykeep) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 }
@@ -662,10 +691,6 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .tailorempty { border: 1px dashed var(--rule); padding: 28px 20px; min-height: 140px; display: grid; align-content: center; color: var(--muted); }
 .tailorempty p { margin: 0; max-width: 36rem; }
 .tailorform.buttons { margin-bottom: 0; align-items: center; }
-/* Build: the calculator's own score under a row, flagged where it is far from the published price.
-   That link stays on one line; a link to a source is long, and wraps on a phone. */
-.buildname small a[href^="/explore/"] { white-space: nowrap; }
-.buildname small .differs { color: var(--ink); font-weight: 600; }
 
 /* Home: headline figures under the title */
 .homestats { list-style: none; margin: 0 0 36px; padding: 16px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -705,10 +730,11 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .difference { max-width: 70ch; border-left: 2px solid var(--accent); padding-left: 12px; }
 /* Build summary (U5): contribution bars on one scale, centred on zero. */
 .summary .summarytotal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.summary .note { font-size: 14px; line-height: 1.45; }
+.summary :is(.summarytotal, .secondtotal) .estimatetag { margin-bottom: 4px; }
 /* The panel scrolls inside itself once a package is long; the total and its toggle stay at the top of it. */
 .summaryhead { display: grid; gap: 2px 12px; position: sticky; top: 0; z-index: 1; background: var(--paper); }
 .summarymore { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
-.summary .exclusion { font-size: 14px; }
 .summary .summarynotice:empty { display: none; }
 .summary .summarynotice .note { color: var(--ink); }
 .summary .summarynotice .note:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -716,8 +742,20 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .summary .summarytarget { font-size: 14px; }
 .summary .sheettoggle { display: none; font: inherit; font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--field); padding: 3px 12px; cursor: pointer; color: inherit; justify-self: start; }
 .summarylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.summarylist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--rule); font-size: 14px; }
-.summarylist .summaryname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summarylist li { display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; gap: 0 6px; align-items: center; padding: 3px 0 5px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.35; }
+.summarylist .summaryname { min-width: 0; overflow-wrap: anywhere; }
+.summarylist .fig { text-align: right; }
+.summarylist .summaryexcluded { color: var(--muted); }
+.summarylisthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: -4px; }
+.summary :is(.clear, .basisswitch) { font-family: var(--label); font-size: 14px; }
+.summary .takeout { justify-self: end; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; color: var(--muted); font-family: var(--label); font-size: 18px; line-height: 1; }
+.summary .takeout:hover { color: var(--ink); }
+.summarylinks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-family: var(--label); font-size: 14px; }
+@media (max-width: 860px) {
+  .summarylist li { grid-template-columns: minmax(0, 1fr) auto 44px; }
+  .summary .takeout { width: 44px; height: 44px; }
+  .summarylinks a { padding: 10px 0; }
+}
 .summarylist .fig { font-size: 13px; }
 .summarybar { grid-column: 1 / -1; position: relative; height: 4px; background: var(--grid); margin-top: 3px; }
 .summarybar > span { position: absolute; top: 0; height: 4px; }
@@ -801,7 +839,6 @@ details.numbers table { margin-top: 8px; }
   /* A slider is as easy to hit as a button, and the lines around it stay where they were. */
   main input[type="range"] { height: 44px; margin-block: -12px; }
 }
-.buildlist { position: relative; }
 .inlineskip:focus { left: 0; top: -40px; }
 #your-package:focus { outline: none; }
 
@@ -1308,8 +1345,6 @@ table.sheet.trust-funds-table th:first-child { white-space: normal; }
 .scale-check-ticks { min-width: 0; overflow-wrap: break-word; }
 .scale-check-link { font-family: var(--label); font-size: 13px; color: var(--accent); white-space: nowrap; }
 .scale-check.compact .scale-check-link { font-size: 12.5px; }
-.summary-budget { display: grid; gap: 3px; justify-items: start; margin-top: 2px; min-width: 0; }
-.summary-budget .scale-check-link { font-size: 12.5px; }
 .summary-budget-note { margin: 0; font-family: var(--label); font-size: 12px; line-height: 1.4; color: var(--muted); }
 @media (max-width: 720px) {
   .scale-check-link { display: inline-flex; align-items: center; min-height: 44px; }
@@ -1476,7 +1511,7 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .replay { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 24px; margin-top: 16px; }
 .replay > .replaycol { margin: 0; }
 .replaycol { border-top: 2px solid var(--ink); padding-top: 8px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.replaycol h2 { margin: 0; }
+.replaycol :is(h2, .q) { margin: 0; }
 .replaycol .v { font-family: var(--data); font-size: 28px; }
 .replaycol .v.adds { color: var(--s2); }
 .replaycol .v.reduces { color: var(--s1); }
