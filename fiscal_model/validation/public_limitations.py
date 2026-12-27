@@ -656,7 +656,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "ctc-extension": (
         "I work the credit out for each family in the Census Bureau's survey, "
         "weighted to match the IRS's 2023 tax returns. For that year the survey has "
-        "3% less of today's credit than the IRS, and 40% less where income is "
+        "3% less of today's credit than the IRS, and about 40% less where income is "
         "below $25,000.",
         "The page gives every tax year the average of the ten, and the calculator assumes "
         "that nobody works more or less because of the credit.",

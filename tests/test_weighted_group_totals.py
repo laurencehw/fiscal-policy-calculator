@@ -15,7 +15,7 @@ import pytest
 
 import fiscal_model.microsim.engine as microsim_engine
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
-from fiscal_model.distribution_grouping import create_groups_from_microdata
+from fiscal_model.distribution_grouping import create_groups_from_microdata, in_income_group
 from fiscal_model.distribution_laws import MicrosimLaw
 from fiscal_model.policies import PolicyType, TaxPolicy
 
@@ -168,3 +168,12 @@ class TestTaxUnitBranch:
 
         summary = generate_winners_losers_summary(two_row_analysis)
         assert summary["pct_with_increase"] == pytest.approx(100 / 1001, rel=1e-3)
+
+
+def test_people_who_lost_more_than_they_earned_are_in_the_lowest_group():
+    """Without them the groups of a table do not add up to its total."""
+    income = np.array([-20_000.0, 0.0, 9_999.0, 10_000.0, 5_000_000.0])
+    groups = [(0, 10_000), (10_000, 1_000_000), (1_000_000, None)]
+    members = np.array([in_income_group(income, *group) for group in groups])
+    assert members.sum(axis=0).tolist() == [1] * 5
+    assert members[0].tolist() == [True, True, True, False, False]

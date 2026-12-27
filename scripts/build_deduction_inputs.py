@@ -52,7 +52,7 @@ BANDS: tuple[tuple[str, float, float], ...] = (
 
 def tax_values() -> dict[tuple[str, str], tuple[float, float]]:
     """Tax saved per deducted dollar among returns that owe tax, and their share."""
-    from fiscal_model.microsim.engine import MicroTaxCalculator
+    from fiscal_model.microsim.engine import MicroTaxCalculator, filing_status
     from fiscal_model.microsim.population import load_filed_returns
     from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
     from fiscal_model.temporary_deductions import load_claims
@@ -60,7 +60,7 @@ def tax_values() -> dict[tuple[str, str], tuple[float, float]]:
     population = impute_salt_and_itemized(load_filed_returns())
     calc = MicroTaxCalculator(LAW_YEAR)
     base = calc.calculate(population)
-    status = calc.filing_status(population)
+    status = filing_status(population)
     agi = population["agi"].to_numpy()
     weight = population["weight"].to_numpy()
     taxable = base["taxable_income"].to_numpy()

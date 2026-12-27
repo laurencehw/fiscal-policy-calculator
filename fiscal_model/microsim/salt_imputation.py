@@ -31,7 +31,7 @@ from ..tax_expenditure_distributions import (
     load_deduction_distribution,
     load_state_capped_deduction_distribution,
 )
-from .engine import HEAD_OF_HOUSEHOLD, MARRIED, SINGLE, MicroTaxCalculator
+from .engine import HEAD_OF_HOUSEHOLD, MARRIED, SINGLE, filing_status
 
 _FIPS_TO_STATE = {
     1: "AL", 2: "AK", 4: "AZ", 5: "AR", 6: "CA", 8: "CO", 9: "CT", 10: "DE",
@@ -134,7 +134,7 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
         return df
 
     income = df["agi"].to_numpy(dtype=float)
-    status = MicroTaxCalculator.filing_status(df)
+    status = filing_status(df)
     ids = df["id"].to_numpy() if "id" in df.columns else np.arange(len(df))
     weight = df["weight"].to_numpy(dtype=float) if "weight" in df.columns else np.ones(len(df))
     can_itemize = df["claimed"].to_numpy() == 0 if "claimed" in df.columns else np.ones(len(df), bool)

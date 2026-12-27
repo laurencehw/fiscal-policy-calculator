@@ -89,6 +89,15 @@ class MonthlyChildCredit(NamedTuple):
         )
 
 
+def filing_status(df: pd.DataFrame) -> np.ndarray:
+    """:data:`SINGLE`, :data:`MARRIED` or :data:`HEAD_OF_HOUSEHOLD` for each return."""
+    status = np.where(df['married'].to_numpy() == 1, MARRIED, SINGLE)
+    if 'head_of_household' in df.columns:
+        head = (df['head_of_household'].to_numpy() == 1) & (status == SINGLE)
+        status = np.where(head, HEAD_OF_HOUSEHOLD, status)
+    return status
+
+
 class MicroTaxCalculator:
     """
     Vectorized tax calculator that processes individual tax units.
@@ -306,15 +315,6 @@ class MicroTaxCalculator:
         self.ltcg_thresholds_head = [0, 64750, 566700]
         self.ltcg_rates = [0.0, 0.15, 0.20]
 
-    @staticmethod
-    def filing_status(df: pd.DataFrame) -> np.ndarray:
-        """:data:`SINGLE`, :data:`MARRIED` or :data:`HEAD_OF_HOUSEHOLD` for each return."""
-        status = np.where(df['married'].to_numpy() == 1, MARRIED, SINGLE)
-        if 'head_of_household' in df.columns:
-            head = (df['head_of_household'].to_numpy() == 1) & (status == SINGLE)
-            status = np.where(head, HEAD_OF_HOUSEHOLD, status)
-        return status
-
     def _by_status(self, status: np.ndarray, name: str) -> np.ndarray:
         """A setting for each return. A head of household without one of their own has the
         single filer's, as with the minimum tax and the tax on investment income."""
@@ -334,7 +334,7 @@ class MicroTaxCalculator:
     def standard_deduction(self, df: pd.DataFrame) -> np.ndarray:
         """Each return's standard deduction, with the additions for age and the smaller one
         for a dependent where the file has the columns."""
-        status = self.filing_status(df)
+        status = filing_status(df)
         deduction = self._by_status(status, 'std_deduction').astype(float)
         if 'claimed' in df.columns:
             own = np.maximum(
@@ -566,7 +566,7 @@ class MicroTaxCalculator:
         above ``threshold`` is the part stacked above it. A cut stops at zero:
         gains already taxed at 0% cannot be cut further.
         """
-        status = self.filing_status(df)
+        status = filing_status(df)
         taxable = np.maximum(0, df['taxable_income'].values)
         pref = np.minimum(self.preferential_income(df), taxable)
         ordinary = taxable - pref
@@ -581,7 +581,7 @@ class MicroTaxCalculator:
     def _calculate_income_tax_vectorized(self, df: pd.DataFrame) -> np.ndarray:
         """Income tax = ordinary brackets on ordinary income + preferential
         brackets on long-term capital gains and qualified dividends."""
-        status = self.filing_status(df)
+        status = filing_status(df)
         taxable_income = df['taxable_income'].values
 
         # Capital gains / qualified dividends are part of taxable income (via AGI);
@@ -605,7 +605,7 @@ class MicroTaxCalculator:
         """
         taxable = np.maximum(0, df['taxable_income'].values)
         ordinary = taxable - np.minimum(self.preferential_income(df), taxable)
-        status = self.filing_status(df)
+        status = filing_status(df)
         rate = np.zeros(len(df))
         for i, bracket_rate in enumerate(self.rates_single):
             rate = np.where(ordinary > self._bracket_floor(status, i), bracket_rate, rate)
@@ -651,7 +651,7 @@ class MicroTaxCalculator:
         if self.monthly_child_credit is not None:
             return self.monthly_child_credit.paid_in_the_year(df)
         agi = df['agi'].values
-        status = self.filing_status(df)
+        status = filing_status(df)
         under_6, older = self.ctc_qualifying_children(df)
 
         gross = under_6 * self.ctc_amount_under_6 + older * self.ctc_amount
@@ -781,7 +781,7 @@ class MicroTaxCalculator:
         if not self.rebate_per_person:
             return np.zeros(len(df))
         agi = df['agi'].values
-        status = self.filing_status(df)
+        status = filing_status(df)
         start = self._by_status(status, 'rebate_phaseout_start')
         end = self._by_status(status, 'rebate_phaseout_end')
         width = np.maximum(end - start, 1.0)
@@ -807,7 +807,7 @@ class MicroTaxCalculator:
         cell-calibrated microdata, zeroing their SALT-cap benefit.
         """
         agi = df['agi'].values.astype(float)
-        status = self.filing_status(df)
+        status = filing_status(df)
 
         amti = np.maximum(0.0, agi)
         if 'itemized_after_salt_cap' in df.columns:

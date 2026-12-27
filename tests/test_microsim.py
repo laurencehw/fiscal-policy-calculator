@@ -883,3 +883,44 @@ class TestMarriedVsSingle:
         # Married couple should have marriage bonus (pay less than equivalent singles)
         # They have exactly doubled brackets which removes marriage penalty
         assert married_total_tax <= single_total_tax
+
+
+def _household(**columns) -> pd.DataFrame:
+    """One return of an unmarried person of 40, with the columns that tell more about it."""
+    row = {'agi': 0.0, 'wages': 0.0, 'married': 0, 'children': 0, 'weight': 1.0, 'age_head': 40}
+    return pd.DataFrame([row | columns])
+
+
+class TestWhatTheHouseholdFileTells:
+    """A file can mark heads of household and dependents, and list more than wages."""
+
+    calculator = MicroTaxCalculator(year=2025)
+
+    def _tax(self, **columns) -> float:
+        out = self.calculator.calculate(_household(**columns))
+        return float(out.loc[0, 'income_tax_before_credits'])
+
+    def test_a_head_of_household_has_their_own_deduction_and_brackets(self):
+        single = self._tax(agi=80_000, wages=80_000)
+        head = self._tax(agi=80_000, wages=80_000, head_of_household=1)
+        # $15,000 off, then 10%, 12% and 22%.
+        assert single == pytest.approx(1_192.50 + 0.12 * 36_550 + 0.22 * 16_525)
+        # $22,500 off, then 10% up to $17,000 and 12% on the rest.
+        assert head == pytest.approx(1_700 + 0.12 * 40_500)
+
+    def test_a_couple_marked_as_head_stays_a_couple(self):
+        couple = {'agi': 80_000, 'wages': 80_000, 'married': 1}
+        assert self._tax(**couple, head_of_household=1) == self._tax(**couple)
+
+    def test_a_dependents_deduction_follows_what_they_earn(self):
+        """At least $1,350, or earnings and $450, and never more than anybody else's."""
+        assert self._tax(agi=6_000, wages=6_000, claimed=1) == 0.0
+        assert self._tax(agi=5_000, interest_income=5_000, claimed=1) == pytest.approx(365)
+        assert self._tax(agi=40_000, wages=40_000, claimed=1) == self._tax(agi=40_000, wages=40_000)
+
+    def test_a_loss_from_a_business_takes_nothing_from_the_earned_income_credit(self):
+        """Earnings cannot fall below zero, and wages count together with self-employment."""
+        frame = _household(wages=10_000, self_employment=-15_000)
+        assert self.calculator.earned_income(frame).tolist() == [0.0]
+        frame = _household(wages=10_000, self_employment=5_000)
+        assert self.calculator.earned_income(frame).tolist() == [15_000.0]
