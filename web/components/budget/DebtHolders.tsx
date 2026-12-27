@@ -483,7 +483,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
               {model.holdersColumn.dateLabel}
             </text>
             <text x={COL1_CX} y={PLOT_BOTTOM + 40} textAnchor="middle" className="waterfall-period">
-              Stock
+              Amount outstanding
             </text>
           </g>
 
@@ -595,7 +595,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
               {model.maturityColumn.dateLabel}
             </text>
             <text x={COL2_CX} y={PLOT_BOTTOM + 40} textAnchor="middle" className="waterfall-period">
-              Stock
+              Amount outstanding
             </text>
           </g>
         </svg>
@@ -609,7 +609,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
             <span className="fig">{model.holdersColumn.grossFormatted}</span>
           </div>
           <p className="debt-holders-mobile-date">
-            {model.holdersColumn.dateLabel} (stock, shared dollar scale)
+            {model.holdersColumn.dateLabel}
           </p>
           <MobileStackedBar
             segments={model.holdersColumn.segments}
@@ -674,7 +674,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
             <span className="fig">{model.maturityColumn.columnTotalFormatted}</span>
           </div>
           <p className="debt-holders-mobile-date">
-            {model.maturityColumn.dateLabel} (stock, shared dollar scale)
+            {model.maturityColumn.dateLabel}
           </p>
           <MobileStackedBar
             segments={
@@ -746,7 +746,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
             <div className="tablewrap">
               <table className="sheet debt-holders-table named">
                 <caption>
-                  Gross federal debt by holder ({model.holdersColumn.dateLabel}, stock, $ billions)
+                  Gross federal debt by holder ({model.holdersColumn.dateLabel}, $ billions)
                 </caption>
                 <thead>
                   <tr>
@@ -807,7 +807,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
               <table className="sheet debt-holders-table named">
                 <caption>
                   {nonmkt ? "Debt held by the public by type" : "Marketable debt held by the public"} and average interest rates (
-                  {model.maturityColumn.dateLabel}, stock)
+                  {model.maturityColumn.dateLabel})
                 </caption>
                 <thead>
                   <tr>
@@ -864,8 +864,8 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
               </table>
             </div>
             <p className="note">
-              On {model.maturityColumn.dateLabel}, total public debt outstanding in MSPD Table 1
-              was{" "}
+              On {model.maturityColumn.dateLabel}, total public debt outstanding in Table 1 of Treasury&apos;s Monthly
+              Statement of the Public Debt was{" "}
               {formatDebtStockDollars(model.maturityColumn.mspdTotalPublicDebt.total, {
                 trillions: false,
               })}{" "}
@@ -888,7 +888,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                 <table className="sheet">
                   <caption>
                     Quarterly debt holders, {firstHistoryQuarter} to {lastHistoryQuarter}{" "}
-                    (end-of-quarter stocks from FRED's quarterly series, $ billions)
+                    (end of each quarter, from FRED&apos;s quarterly series, $ billions)
                   </caption>
                   <thead>
                     <tr>

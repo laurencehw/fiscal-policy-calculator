@@ -17,6 +17,10 @@ import type { Credibility, LawStatus } from "./types";
 
 export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum" | "audit";
 
+/** What a sum of list prices is, said the same way in its tag and in Build's notes. */
+export const LIST_SUM_NOTE =
+  "The sum of the list prices, each for its own source's years. It does not adjust for interactions between the policies.";
+
 export type EstimateIdentity = {
   producer: string;
   kind: IdentityKind;
@@ -180,7 +184,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       baseline: "",
       tier: "none",
       tierLabel: "",
-      limitation: "Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.",
+      limitation: LIST_SUM_NOTE,
     };
   }
   if (kind === "audit") {

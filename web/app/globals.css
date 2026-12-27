@@ -212,6 +212,8 @@ table.sheet caption:not(.sr-only) { caption-side: top; text-align: left; font-fa
 .twotables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px 40px; align-items: start; }
 .twotables > :only-child { max-width: 640px; }
 .twotables table.sheet td:first-child, table.sheet.named td:first-child, table.sheet:has(.sankey-table-section) td:first-child { white-space: normal; }
+table.sheet.billparts :is(th, td:first-child) { white-space: normal; vertical-align: bottom; }
+table.sheet.billparts th { line-height: 1.4; }
 table.sheet tfoot td { font-weight: 600; }
 table.sheet th.grouphead { text-align: left; font-variant-caps: normal; letter-spacing: 0; font-size: 14px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 table.sheet .groupstart { border-left: 2px solid var(--rule); padding-left: 14px; }

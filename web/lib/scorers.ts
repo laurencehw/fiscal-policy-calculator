@@ -13,7 +13,7 @@ export type PeerScorer = {
 };
 
 export const SCORERS_INTRO =
-  "I do not compete with CBO, JCT or the teams that build full policy models. I rely on their published scores as benchmarks and try to make the differences among them legible. Where another organization's model is built for your question, go there directly.";
+  "I do not compete with CBO, JCT or the teams that build full policy models. I use their published scores as benchmarks and try to show why they differ. Where another organization's model is built for your question, go there directly.";
 
 export const PEER_SCORERS: readonly PeerScorer[] = [
   {
@@ -22,7 +22,7 @@ export const PEER_SCORERS: readonly PeerScorer[] = [
     url: "https://www.cbo.gov/",
     role: "Congress's nonpartisan budget office, set up by the Congressional Budget Act of 1974. It publishes baseline budget and economic projections, cost estimates for legislation and budget options.",
     relation:
-      "CBO's baseline is the one every figure here is measured against, and CBO scores are among the benchmark rows.",
+      "CBO's baseline is the one every figure here is measured against, and its scores are among the published ones I check against.",
     goThere: "For the official cost estimate of a bill, and for the baseline itself.",
     source_urls: ["https://www.cbo.gov/about/overview", "https://www.cbo.gov/about/products"],
     verified_date: "2026-12-07",
@@ -32,7 +32,7 @@ export const PEER_SCORERS: readonly PeerScorer[] = [
     name: "Joint Committee on Taxation",
     url: "https://www.jct.gov/",
     role: "A nonpartisan committee of Congress, established under the Revenue Act of 1926. Its staff prepare the official revenue estimates of all tax legislation that Congress considers.",
-    relation: "JCT estimates are among the benchmark rows, including many of the option checks.",
+    relation: "JCT's estimates are among the published scores I check against, including many of the option checks.",
     goThere: "For the official revenue estimate of a tax bill.",
     source_urls: ["https://www.jct.gov/about-us/overview/"],
     verified_date: "2026-12-07",
@@ -105,7 +105,7 @@ export const PEER_SCORERS: readonly PeerScorer[] = [
     url: "https://budgetlab.yale.edu/",
     role: "A non-partisan policy research center that analyzes federal policy proposals and makes the code behind its analysis public.",
     relation:
-      "Its tariff estimates are among the published figures cited on the reciprocal tariff preset. The Audit page also sets the calculator beside its Tax-Simulator.",
+      "Its estimates are beside two of my pages, the one on the tariffs of April 2025 and the one on the Millionaires Surtax Act. The Audit page also sets the calculator beside its Tax-Simulator.",
     goThere: "For analysis of long-term effects on the economy, the income distribution and recipients.",
     source_urls: ["https://budgetlab.yale.edu/about"],
     verified_date: "2026-12-07",

@@ -52,7 +52,7 @@ from fiscal_model.pharma import (
     negotiation_saving_rate,
     part_d_federal_channels,
 )
-from fiscal_model.policies import INCOME_MEASURE_AGI, CapitalGainsPolicy, TaxPolicy
+from fiscal_model.policies import CapitalGainsPolicy, TaxPolicy
 from fiscal_model.ptc import (
     CBO_OFFSETTING_SHARE,
     PTC_BASELINE_VINTAGE_LABELS,
@@ -1030,256 +1030,45 @@ def salt_current_law_caption(policy: Any, result: Any) -> str:
     )
 
 
-def _preset_declares_agi_inclusive(policy_name: str) -> bool:
-    """True when a catalog preset of this name declares an AGI-inclusive base.
+def surtax_caption(policy: Any, result: Any) -> str:
+    """What a surtax on all income taxes, and what people's response takes off it.
 
-    Read off ``PRESET_POLICIES`` rather than a hard-coded list of three names,
-    so a preset that gains or loses the declaration carries or drops the
-    caption with it. Imported lazily: ``app_data`` builds the whole catalog at
-    import time and this module is on the landing page's path.
+    ``planning/lanes/REVIEW_congress_surtax.md``. Gains and dividends inside a
+    surtax respond as they do on the capital gains presets, and everything else
+    responds with the elasticity of taxable income. No single share of the
+    amount taxed describes that, so the captions that rebuild an earlier figure
+    from one share say nothing about a surtax.
     """
-    try:
-        from fiscal_model.app_data import PRESET_POLICIES
-    except Exception:  # pragma: no cover — defensive
-        return False
-    entry = PRESET_POLICIES.get(policy_name)
-    return bool(entry and entry.get("agi_inclusive_base"))
-
-
-def _cbo_score_map() -> Any:
-    """``CBO_SCORE_MAP``, or an empty mapping when the catalog will not load."""
-    try:
-        from fiscal_model.app_data import CBO_SCORE_MAP
-
-        return CBO_SCORE_MAP
-    except Exception:  # pragma: no cover — defensive
-        return {}
-
-
-def _agi_marginal_ratio(policy: Any) -> float | None:
-    """Marginal AGI over marginal taxable income for this policy's own SOI read.
-
-    ``None`` unless the policy was scored on the AGI column by the pooled SOI
-    path. Both averages come from the same read over the same filers, so this is
-    exactly the factor that separated the two answers, and it lets each caption
-    below reconstruct *only its own* change: the base-flag caption reports the
-    move on the taxable column, and the column caption picks up where it stops.
-    Without it the two would print two different "used to print" figures for one
-    preset and neither would be a total this tree produces.
-    """
-    if getattr(policy, "income_measure", None) != INCOME_MEASURE_AGI:
-        return None
-    if getattr(policy, "threshold_by_filing_status", None):
-        return None
-    avg_agi = getattr(policy, "_soi_avg_agi_in_bracket", None)
-    avg_taxable = float(getattr(policy, "avg_taxable_income_in_bracket", 0.0) or 0.0)
-    if not avg_agi or avg_taxable <= 0:
-        return None
-    threshold = float(getattr(policy, "affected_income_threshold", 0.0))
-    marginal_agi = float(avg_agi) if threshold == 0 else max(0.0, float(avg_agi) - threshold)
-    marginal_taxable = avg_taxable if threshold == 0 else max(0.0, avg_taxable - threshold)
-    if marginal_agi <= 0 or marginal_taxable <= 0:
-        return None
-    ratio = marginal_agi / marginal_taxable
-    return ratio if ratio > 0 and abs(ratio - 1.0) >= 1e-9 else None
-
-
-def agi_inclusive_base_caption(policy: Any, result: Any) -> str:
-    """One line saying the preset's base came from its source, and what moved.
-
-    Three shipped surtax presets are stated by their own sources on **total
-    income above a threshold** — TPC scores the Warren surtax on AGI, and
-    Treasury's FY2025 Green Book row applies the Medicare surcharge to
-    "investment + wage income" — but no preset carried the attribute, so all
-    three were scored on the *ordinary* base, which excludes long-term capital
-    gains and qualified dividends. The app therefore printed −$134.6B beside a
-    label quoting TPC's −$350B, a 61.5% gap, while the scorecard row for the
-    same reform reported 19.0%, because validation had been reading the base
-    off the record all along.
-
-    The presets now declare it and the surfaces read it. Three numbers roughly
-    doubled, so they ship with their explanation rather than in silence
-    (Decision 6).
-
-    Two things this caption must not get wrong, both found in review:
-
-    * **The figure it quotes is the conventional score**, ``static +
-      behavioral``, which is what the headline above it shows. Reading
-      ``final_deficit_effect`` would subtract revenue feedback in a dynamic run
-      and print a number that disagrees with the one it is explaining.
-    * **The share comes from the policy**, not from a fourth hand-written copy
-      of ``(avg − threshold) × filers``. That copy could not see the
-      per-status split path, where four populations face four floors and the
-      identity does not hold — so a preset with ``threshold_by_filing_status``
-      would have had its "before" figure derived from the pooled base while its
-      "now" figure came from the split one.
-
-    The counterfactual is still **computed, not stored**: the ordinary-income
-    share multiplies the base and nothing else, so the figure this preset used
-    to print is this run's own conventional total times that share. Returns
-    ``""`` for every policy whose number did not move.
-    """
-    if not isinstance(policy, TaxPolicy) or policy.ordinary_income_base:
+    if not _is_surtax(policy):
         return ""
-    if not _preset_declares_agi_inclusive(getattr(policy, "name", "")):
+    taxed = np.asarray(result.static_revenue_effect, dtype=float)
+    parts = [
+        policy.surtax_response(float(amount), int(year))
+        for year, amount in zip(result.years, taxed, strict=True)
+        if policy.is_active(int(year))
+    ]
+    before = float(taxed.sum())
+    if before == 0.0 or not parts:
         return ""
-
-    # The conventional score, matching ``summarize_result``'s headline. Dynamic
-    # scoring never moves that, so this caption does not move with it either.
-    total = float(
-        np.asarray(result.static_deficit_effect).sum()
-        + np.asarray(result.behavioral_offset).sum()
-    )
-    # On a policy since moved onto SOI's AGI column, report this move on the
-    # column it was made on. The column change is its own caption below, and a
-    # chain of two honest steps beats two captions each claiming the whole gap.
-    column_ratio = _agi_marginal_ratio(policy)
-    if column_ratio:
-        total /= column_ratio
-    if total == 0.0:
-        return ""
-
-    # One guard: a zero base, a non-income-tax policy and an unscored policy all
-    # come back as 0.0 from the helper, so the checks they used to need here are
-    # implied by this one.
-    # On the AGI column the recorded base is the AGI one; this caption reports
-    # the base-flag move on the taxable column, so it asks for that base's share.
-    pref = (
-        policy.preferential_share_of_base(base_dollars=policy.marginal_income_dollars())
-        if column_ratio
-        else policy.preferential_share_of_base()
-    )
-    if pref <= 0.0:
-        return ""
-    previous = total * (1.0 - pref)
-    threshold = float(policy.affected_income_threshold)
-
-    # A preset with a published score has a document that states its base; the
-    # millionaire surtax has none, and the caption must not imply otherwise.
-    sourced = getattr(policy, "name", "") in _cbo_score_map()
-    provenance = (
-        "its own source uses"
-        if sourced
-        else "this preset declares — a design choice, since no published score of "
-        "this reform exists to read a base off"
-    )
+    gains = abs(sum(part.gains for part in parts))
+    other = abs(sum(part.other_income for part in parts))
+    verb = "raises" if before > 0 else "costs"
+    couples = (policy.threshold_by_filing_status or {}).get("joint")
+    for_couples = rf" (\${couples:,.0f} for couples who file together)" if couples else ""
     return (
-        f"Income base: this preset is scored on the **AGI-inclusive** base "
-        f"{provenance} — the rate applies to all income above "
-        rf"\${threshold:,.0f}, realized capital gains and qualified dividends "
-        f"included. On the ordinary-bracket base, which excludes them, it "
-        rf"would score {format_money(previous, escape=True)} rather than the {format_money(total, escape=True)} "
-        f"above: the preferentially taxed income is {pref:.1%} of the marginal "
-        f"income here. That is where this preset used to be scored. Nothing in "
-        f"the model changed — the presets now carry the base attribute the "
-        f"validation records always read, so the app and its own scorecard "
-        f"price the same policy."
+        rf"Income base: the rate applies to all income above \${policy.affected_income_threshold:,.0f}"
+        f"{for_couples}, "
+        f"realized capital gains and qualified dividends included. Before anyone "
+        f"responds it {verb} {format_money(abs(before), escape=True)}. Gains and "
+        f"dividends take {format_money(gains, escape=True)} off that, because people "
+        f"sell less when a sale is taxed more, as on the capital gains presets. Other "
+        f"income takes {format_money(other, escape=True)} off, with an elasticity of "
+        f"taxable income of {policy.taxable_income_elasticity:.2f}."
     )
 
 
-def _column_erosion_factor(policy) -> float:
-    """``(1 - e w_taxable) / (1 - e w_agi)`` for an AGI-column policy, else 1.
-
-    Lane SSG (``planning/lanes/SSG_bracket_behavioural_offset.md``) measures
-    the behavioural weight on the policy's own ``income_measure``, so the
-    taxable-column figure a caption reconstructs carries the taxable column's
-    weight, not this run's.
-    """
-    import dataclasses
-
-    if getattr(policy, "income_measure", None) != "agi":
-        return 1.0
-    try:
-        taxable = dataclasses.replace(policy, income_measure="taxable_income")
-        e = float(policy.taxable_income_elasticity)
-        here = 1.0 - e * float(policy.behavioral_erosion_weight())
-        there = 1.0 - e * float(taxable.behavioral_erosion_weight())
-    except (TypeError, ValueError, AttributeError):
-        return 1.0
-    if here == 0.0:
-        return 1.0
-    return there / here
-
-
-def agi_income_column_caption(policy: Any, result: Any) -> str:
-    """One line saying the base is AGI itself, because the source says AGI.
-
-    IRS SOI Table 1.1's rows are **AGI size classes** and it publishes both an
-    AGI column and a taxable-income column. Until 2026-09-10 the generic path
-    read the taxable one for every policy, so a surtax whose source states it on
-    AGI — TPC scores the Warren surtax on "AGI above \\$2M" — was priced by
-    subtracting an AGI threshold from an average of *taxable* income. Same
-    returns, same floor, two different quantities.
-
-    The counterfactual is **computed, not stored**: the AGI and taxable averages
-    come from the same SOI read over the same filers, so the ratio of the two
-    marginal amounts is exactly the factor that separated the two answers, and
-    dividing this run's own total by it reconstructs what this policy printed on
-    the taxable column.
-
-    It reconstructs **only this change**, which is the convention every caption
-    in this file follows: :func:`agi_inclusive_base_caption` undoes the
-    preferential correction and nothing else, and
-    :func:`income_base_projection_caption` undoes the year projection and
-    nothing else. On a policy that moved under two of them, no single caption's
-    figure is the number the app printed a month ago, and each says which change
-    its own figure isolates.
-
-    Returns ``""`` for every policy scored on the taxable column, for one whose
-    base the caller supplied, and for the per-filing-status path, whose ratio is
-    not recoverable from an aggregate average (no shipped preset uses it).
-    """
-    if not isinstance(policy, TaxPolicy) or isinstance(policy, CapitalGainsPolicy):
-        return ""
-    ratio = _agi_marginal_ratio(policy)
-    if ratio is None:
-        return ""
-
-    threshold = float(policy.affected_income_threshold)
-    # The conventional score, the headline above in every mode.
-    # ``final_deficit_effect`` would carry EconomicModel feedback on a dynamic run.
-    total = conventional_total(result)
-    if total == 0.0:
-        return ""
-    previous = total / ratio
-    # Since lane B2a the column also picks the projection series (CBO's AGI path
-    # rather than its taxable-income path), so undoing the column undoes that
-    # year by year too - the taxable column was aged on taxable income.
-    baseline = getattr(result, "baseline", None)
-    years = getattr(result, "years", None)
-    soi_year = getattr(policy, "soi_base_tax_year", None)
-    if baseline is not None and years is not None and len(years) and soi_year is not None:
-        from fiscal_model.scoring_engine import income_base_ratio
-
-        path = np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
-            result.behavioral_offset, dtype=float
-        )
-        swap = np.array(
-            [
-                income_base_ratio(baseline, int(soi_year), int(y), "taxable_income")
-                / income_base_ratio(baseline, int(soi_year), int(y), "agi")
-                for y in years
-            ]
-        )
-        if np.all(np.isfinite(swap)) and np.all(swap > 0):
-            previous = float(np.sum(path * swap)) / ratio
-    # Since lane SSG the behavioural weight is measured in the policy's own
-    # income column too (``a = z_m / (z_m - z*)`` reads z_m on that column), so
-    # undoing the column undoes that weight as well.
-    previous *= _column_erosion_factor(policy)
-
-    return (
-        f"Income column: the base is **AGI itself**, not taxable income, because "
-        f"this policy's own source states the surtax on AGI. IRS SOI Table 1.1 "
-        f"publishes both columns by AGI size class, and above "
-        rf"\${threshold:,.0f} the AGI average exceeds the taxable-income "
-        f"average by {ratio - 1:.1%}. Until 2026-09-10 the generic path "
-        f"subtracted the AGI threshold from the *taxable* average — the same "
-        f"returns and the same floor, but two different quantities — so this "
-        rf"policy printed {format_money(previous, escape=True)} where it now prints "
-        rf"{format_money(total, escape=True)}. Presets whose sources state taxable income, or a "
-        f"base that is neither column, are unchanged."
-    )
+def _is_surtax(policy: Any) -> bool:
+    return isinstance(policy, TaxPolicy) and policy.is_surtax()
 
 
 def income_base_projection_caption(policy: Any, result: Any) -> str:
@@ -1311,6 +1100,9 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
     Returns ``""`` for every policy whose base did not come from SOI, and for a
     baseline carrying no GDP path.
     """
+    # One share of the amount taxed does not describe a surtax: see surtax_caption.
+    if _is_surtax(policy):
+        return ""
     if not isinstance(policy, TaxPolicy) or isinstance(policy, CapitalGainsPolicy):
         return ""
     soi_year = getattr(policy, "soi_base_tax_year", None)
@@ -1492,6 +1284,9 @@ def cbo_income_path_caption(policy: Any, result: Any) -> str:
     Returns ``""`` for a policy whose base did not come from SOI, a baseline
     with no CBO projection, and whenever the two paths agree.
     """
+    # One share of the amount taxed does not describe a surtax: see surtax_caption.
+    if _is_surtax(policy):
+        return ""
     if not isinstance(policy, TaxPolicy) or isinstance(policy, CapitalGainsPolicy):
         return ""
     soi_year = getattr(policy, "soi_base_tax_year", None)
@@ -1548,6 +1343,9 @@ def behavioural_weight_caption(policy: Any, result: Any) -> str:
     """
     from fiscal_model.behavioral_weight import LEGACY_WEIGHT
 
+    # One share of the amount taxed does not describe a surtax: see surtax_caption.
+    if _is_surtax(policy):
+        return ""
     if not isinstance(policy, TaxPolicy):
         return ""
     weight_of = getattr(policy, "behavioral_erosion_weight", None)
@@ -2474,12 +2272,9 @@ def render_headline_block(st_module: Any, scored: Any, result_data: dict[str, An
     magnitude_note = expenditure_offset_magnitude_caption(policy, result)
     if magnitude_note:
         st_module.caption(magnitude_note)
-    base_note = agi_inclusive_base_caption(policy, result)
-    if base_note:
-        st_module.caption(base_note)
-    column_note = agi_income_column_caption(policy, result)
-    if column_note:
-        st_module.caption(column_note)
+    surtax_note = surtax_caption(policy, result)
+    if surtax_note:
+        st_module.caption(surtax_note)
     base_year_note = income_base_projection_caption(policy, result)
     if base_year_note:
         st_module.caption(base_year_note)

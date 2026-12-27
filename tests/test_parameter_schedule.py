@@ -476,9 +476,12 @@ def test_the_unmoved_generic_rows_are_unmoved():
     The Green Book row was the third of these until it was given the law it was
     written against (planning/lanes/REVIEW_income_class_split.md section 4). It
     reads the schedule now, and tests/test_source_law.py pins it.
+
+    Re-pinned once more when gains inside a surtax began to respond like gains and
+    thresholds to rise with prices (planning/lanes/REVIEW_congress_surtax.md).
     """
-    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1338.94, abs=0.01)
-    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-961.37, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1281.35, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-838.96, abs=0.01)
 
 
 def test_a_uniform_schedule_threshold_equals_the_fixed_one():

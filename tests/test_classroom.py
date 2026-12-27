@@ -1222,7 +1222,31 @@ def test_the_values_exercises_accept_what_the_composer_returns():
     # What the later exercises say about the five packages.
     for other in packages.values():
         assert ("ss-cap-eliminate" in other.policy_ids) != ("ss-cap-eliminate" in dict(other.vetoed))
-        assert other.coverage < 1
+    assert {name for name, other in packages.items() if other.coverage >= 1} == {"egalitarian"}
+    defend = exercises["values_adv_ex1"]
+    assert (
+        "at list prices the egalitarian package passes its target and the other four fall short of theirs"
+        in " ".join(defend.prompt.split())
+    )
+
+    # Its hint: one published figure carries that package past its target, and the
+    # calculator's own total, which leaves two picks out, falls short.
+    egalitarian = packages["egalitarian"]
+    presets = Path(__file__).resolve().parents[1] / "site_data" / "presets"
+    own = {
+        pick.policy_id: json.loads(path.read_text(encoding="utf-8"))["conventional"]["ten_year_deficit_impact"]
+        for pick in egalitarian.picks
+        if (path := presets / f"{pick.policy_id}.json").exists()
+    }
+    listed = {pick.policy_id: pick.score for pick in egalitarian.picks}
+    surtax = "millionaires-surtax-act"
+    label = values_catalog()[surtax].label
+    assert f'open the page "{label}"' in " ".join(" ".join(h.text for h in defend.hints).split())
+    assert 1.8 < listed[surtax] / own[surtax] < 2.2
+    assert max(own, key=lambda policy_id: own[policy_id] - listed[policy_id]) == surtax
+    assert -(sum(listed.values()) - listed[surtax] + own[surtax]) < egalitarian.gap_billions
+    assert len(egalitarian.picks) - len(own) == 2
+    assert -sum(own.values()) < egalitarian.gap_billions
     assert any("it lowers the deficit by" in pick.why for pick in package.picks)
 
 

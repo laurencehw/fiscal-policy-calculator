@@ -103,7 +103,7 @@ test("a smaller real-policy group is shown beside its average with the untested 
   };
   const [note] = putBackNote(moved);
   assert.match(note, /^2 rows are no longer tests/);
-  assert.match(note, /put back at the gaps they last had: 34\.8% over 47\.$/);
+  assert.match(note, /put back at the gaps they last had, the average is 34\.8% over 47\.$/);
   const card = tierCards(moved, null).find((c) => c.id === "reconstruction");
   assert.ok(card);
   assert.ok(card.notes.includes(note), "the card carries the note");

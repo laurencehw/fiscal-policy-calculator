@@ -255,6 +255,18 @@ RATE_LEVEL_ENTERED_DATE = "2026-12-22"
 #: writes ``raises_rate_to`` onto the ``KNOWN_SCORES`` record).
 RATE_LEVEL_FIRST_SCORED_COMMIT = "34e6187f98de965aca37ccb62c933bd506075b08"
 
+#: Commit that entered the surcharge of the House's 2021 bill
+#: (``jct2021_bbba_high_income_surcharge.v1``), the first surtax in the battery
+#: with a threshold above $218,450. The same two-commit protocol: the row is
+#: written here and into ``KNOWN_SCORES`` with ``runnable=False``, and first
+#: scored in :data:`SURCHARGE_2021_FIRST_SCORED_COMMIT`, a *later* commit.
+#: Zeros mean "not stamped yet". ``planning/lanes/REVIEW_congress_surtax.md``.
+SURCHARGE_2021_ENTERED_COMMIT = "e092a79b46945af0a7da01c7ead1c05ccb8be56d"
+SURCHARGE_2021_ENTERED_DATE = "2026-12-27"
+
+#: Commit in which that surcharge was first scored.
+SURCHARGE_2021_FIRST_SCORED_COMMIT = "1f8e8c09512d29ed45dda7a3e3e0af3d9e9946cc"
+
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
 #: notes because a per-case choice of law, year or bracket would be a knob.
@@ -1813,6 +1825,34 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
             "registered because all three are parameters CBO itself publishes "
             "for the option's own first calendar year."
             + " " + R3_SELECTION_RULE
+            + " " + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
+    PreregisteredCase(
+        case_id="jct2021_bbba_high_income_surcharge.v1",
+        policy_id="jct2021_bbba_high_income_surcharge",
+        official_10yr_billions=-227.771,
+        source_name="Joint Committee on Taxation",
+        source_url="https://www.jct.gov/publications/2021/jcx-46-21/",
+        source_date="2021-11",
+        source_baseline_vintage=(
+            "JCT's present-law baseline of November 2021 (JCX-46-21, "
+            "FY2022-2031) - VINTAGE MISMATCH: the repository has no projection "
+            "of adjusted gross income from 2021 or 2022, so this row is scored "
+            "on CBO_FEB_2024 on its own FY2022-2031 window"
+        ),
+        entered_commit=SURCHARGE_2021_ENTERED_COMMIT,
+        entered_date=SURCHARGE_2021_ENTERED_DATE,
+        first_scoring_run_commit=SURCHARGE_2021_FIRST_SCORED_COMMIT,
+        note=(
+            "JCX-46-21, Subtitle H, Part 2, item 3, 'Surcharge on high income "
+            "individuals, estates, and trusts': $227,771 million over "
+            "FY2022-2031. Registered as a test of a surtax at the top, where a "
+            "new page has its threshold: no other surtax in the battery starts "
+            "above $218,450. It stays whatever its gap is. The published figure "
+            "also covers estates and trusts, which the calculator does not. "
+            "Known before it was entered: my memory that the figure was about "
+            "$228 billion (planning/lanes/REVIEW_congress_surtax.md section 4)."
             + " " + FY2022_TARGET_WINDOW_RULE
         ),
     ),

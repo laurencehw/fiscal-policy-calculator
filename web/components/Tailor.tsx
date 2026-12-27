@@ -163,13 +163,13 @@ export function Tailor({
       const data = await response.json().catch(() => null);
       if (id !== latest.current) return;
       if (!response.ok) {
-        setViews({ status: "error", message: data?.error ?? "The detail views did not load." });
+        setViews({ status: "error", message: data?.error ?? "Who pays and the economic effects did not load." });
         return;
       }
       setViews({ status: "done", views: data as Views });
     } catch {
       if (id !== latest.current) return;
-      setViews({ status: "error", message: "The detail views did not load. Check your connection." });
+      setViews({ status: "error", message: "Who pays and the economic effects did not load. Check your connection." });
     }
   }
 
@@ -201,8 +201,8 @@ export function Tailor({
       {frozen.frozen ? (
         <div className="frozen" role="note">
           <p>
-            <b>Frozen for this assignment.</b> The policy and the baseline are fixed by your instructor&apos;s link, so everyone in
-            the class gets the same numbers.
+            <b>Frozen for this assignment.</b> Your instructor&apos;s link fixes the policy and the baseline, so everyone in the
+            class gets the same numbers.
           </p>
         </div>
       ) : null}
@@ -239,7 +239,7 @@ export function Tailor({
             </fieldset>
             <div className="field">
               <label className="field">
-                <span>Rate change, points</span>
+                <span>Rate change, in points</span>
                 <input
                   type="number"
                   min={RATE_MIN}
@@ -261,7 +261,7 @@ export function Tailor({
             {input.kind !== "corporate" ? (
               <div className="field">
                 <label className="field">
-                  <span>Who pays it</span>
+                  <span>Who it applies to</span>
                   <select value={input.who} onChange={(e) => set({ who: Number(e.target.value) })}>
                     {WHO_CHOICES.map((c) => (
                       <option key={c.token} value={c.dollars}>
@@ -275,8 +275,8 @@ export function Tailor({
                 </label>
                 {input.kind === "income" && input.who > 0 && irsYear !== null ? (
                   <p className="note">
-                    This is in {irsYear} dollars and rises with incomes each year. A threshold fixed in dollars would
-                    reach more people over time, so the effect would be larger.
+                    The threshold is in {irsYear} dollars and rises with incomes each year. One fixed in dollars would
+                    reach more people over time, so its effect would be larger.
                   </p>
                 ) : null}
               </div>
@@ -295,7 +295,7 @@ export function Tailor({
             {input.kind === "income" ? (
               <div className="field">
                 <label className="field">
-                  <span>Behavioral ETI</span>
+                  <span>Elasticity of taxable income (ETI)</span>
                   <input
                     type="number"
                     min={ETI_MIN}
@@ -325,6 +325,9 @@ export function Tailor({
                     );
                   })}
                 </div>
+                <p className="note">
+                  This measures how strongly taxable income responds to the tax rate. At 0 there is no response.
+                </p>
               </div>
             ) : null}
             {input.kind === "capital_gains" ? (
@@ -361,9 +364,10 @@ export function Tailor({
                   })}
                 </div>
                 <p className="note">
-                  This measures how strongly people time asset sales in response to the tax rate. At the base 0.72,
-                  revenue peaks near a 31% rate, so a large increase at the top raises little. Most published scores of
-                  such increases imply a weaker response. The one-year timing response scales with it.
+                  This measures how strongly asset sales respond to the tax rate. At the base of 0.72, revenue peaks
+                  near a 31% rate, so a large increase at the top raises little. Most published scores of such
+                  increases imply a weaker response. The extra response in the first year, when people also change the
+                  timing of sales, scales with it.
                 </p>
               </div>
             ) : null}
@@ -377,7 +381,7 @@ export function Tailor({
                 "Choose a rate change other than zero."
               ) : (
                 <>
-                  Scores <b>{describe(input)}</b>, for {input.duration} year{input.duration === 1 ? "" : "s"}
+                  Ready to score: <b>{describe(input)}</b>, for {input.duration} year{input.duration === 1 ? "" : "s"}
                   {input.kind === "income" && input.eti !== undefined ? ` (ETI ${input.eti.toFixed(2)})` : ""}
                   {input.kind === "capital_gains" && input.cge !== undefined
                     ? ` (realization elasticity ${input.cge.toFixed(2)})`
@@ -397,16 +401,15 @@ export function Tailor({
         {state.status === "idle" ? (
           <div className="tailorempty">
             <p>
-              Your result appears here: the ten-year deficit effect, a year-by-year chart, who pays, and the economic
-              effects.
+              Your result will appear here: the effect on the deficit over ten years, a year-by-year chart, who pays, and
+              the effects on the economy.
             </p>
           </div>
         ) : null}
         {state.status === "scoring" ? (
           <div className="tailorempty">
             <p>
-              Scoring <b>{describe(state.input)}</b> on the engine. The first request after a quiet spell takes up to ten
-              seconds.
+              Scoring <b>{describe(state.input)}</b>. The first run after a quiet spell can take up to ten seconds.
             </p>
           </div>
         ) : null}
@@ -521,8 +524,8 @@ function Result({
       />
       {match ? null : (
         <p className="note">
-          The budget page can draw a proposal from Explore year by year. A custom run is not carried there, so that link
-          opens the budget without an overlay.
+          The budget page can draw proposals from Explore, but not a run of your own, so that link opens the budget
+          without it.
         </p>
       )}
       {match ? (
@@ -599,7 +602,7 @@ function AssignmentLink({ query, vintage }: { query: string; vintage: string }) 
     <div className="frozen">
       <p>
         <b>For instructors.</b> A frozen link opens this policy with every input locked, scored on the {vintage} baseline. If the site
-        later moves to a new baseline, the link refuses to score so it does not show different numbers.
+        later moves to a new baseline, the link refuses to score rather than show different numbers.
       </p>
       <div className="tailorform buttons">
         <button

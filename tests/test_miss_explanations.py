@@ -87,7 +87,11 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset()
+STILL_DRAFT: frozenset[str] = frozenset(
+    {
+        "tf2026_agi_surtax_5_10_12",
+    }
+)
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
@@ -104,6 +108,7 @@ APPROVED_LATER = {
     "ss_cover_state_local": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
     "cbo2021_opt1_top4_brackets_1pp": "2026-12-22",
+    "cbo_opt46_agi_surtax_2pp_100k": "2026-12-27",
     "amt_repeal_current_law": "2026-12-23",
     "biden_estate_reform": "2026-12-23",
     "corporate_15_current_law": "2026-12-23",
@@ -116,12 +121,14 @@ APPROVED_LATER = {
     "foreign_profits_full_rate": "2026-12-23",
     "gains_at_death_no_exemption": "2026-12-23",
     "insulin_private_2022": "2026-12-26",
+    "jct2021_bbba_high_income_surcharge": "2026-12-27",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "reciprocal_tariffs": "2026-12-27",
     "salt_cap_repeal_current_law": "2026-12-26",
     "steel_tariff_25": "2026-12-27",
     "tariffs_metals_in_force": "2026-12-27",
+    "yale2025_agi_surtax_10pp": "2026-12-27",
 }
 
 

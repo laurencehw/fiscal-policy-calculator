@@ -4,8 +4,8 @@ Consolidated revenue-level validation scorecard.
 Aggregates every category of validation runner (specialized TCJA, corporate,
 credits, estate, payroll, AMT, PTC, capital gains, tax expenditures, the five
 sectoral modules, plus the generic fallback) into one scorecard with summary
-statistics. Powers the ``/validation/scorecard`` API endpoint and the
-Streamlit Validation tab.
+statistics. Powers the ``/validation/scorecard`` API endpoint, whose exported
+answer the website's Audit page and the Streamlit Validation tab show.
 
 Each entry also carries a ``provenance`` label (:mod:`.provenance`) recording
 what kind of source the *target* came from — a table row, a rounded summary,
@@ -17,9 +17,10 @@ count takes in only the rows whose figure a document prints for the policy
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
-from functools import lru_cache
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import asdict, dataclass, field, fields
+from functools import cache, lru_cache
+from typing import Any
 
 from ..edition import edition_label
 from .benchmark_sources import BenchmarkSource, source_for
@@ -31,6 +32,17 @@ from .provenance import (
     classify_provenance,
 )
 from .published_figures import target_is_published
+from .scenarios import (
+    AMT_VALIDATION_SCENARIOS_COMPARE,
+    CAPITAL_GAINS_VALIDATION_SCENARIOS,
+    CORPORATE_VALIDATION_SCENARIOS,
+    ESTATE_TAX_VALIDATION_SCENARIOS,
+    PAYROLL_TAX_VALIDATION_SCENARIOS,
+    PTC_VALIDATION_SCENARIOS_COMPARE,
+    TAX_CREDIT_VALIDATION_SCENARIOS,
+    TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
+    TCJA_VALIDATION_SCENARIOS,
+)
 from .specialized import (
     validate_all_amt,
     validate_all_capital_gains,
@@ -46,10 +58,14 @@ from .specialized import (
     validate_all_pharma,
     validate_all_ptc,
     validate_all_social_security,
+    validate_all_standard_deduction,
+    validate_all_surtaxes,
+    validate_all_tax_limits,
     validate_all_tcja,
     validate_all_trade,
 )
-from .specialized_pl119_21 import validate_all_pl119_21
+from .specialized_pl119_21 import mapped_line_items, validate_all_pl119_21
+from .specialized_sectoral import SECTORAL_SCENARIO_REGISTRIES
 from .target_revisions import (
     live_target_for,
     retired_target_for,
@@ -123,6 +139,13 @@ DEFAULT_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Deductions": validate_all_deductions,
     # Lane BL2: OCACT's paths in dollars, scored against CBO's 2024 options.
     "Social Security": validate_all_social_security,
+    # The surtax of the Millionaires Surtax Act, on the terms of the outside score
+    # its sponsors quote.
+    "Surtaxes": validate_all_surtaxes,
+    # The tax cut of S. 4083. Its surtax is in the group above.
+    "Tax Limits": validate_all_tax_limits,
+    # The whole of S. 4042, most of which is a larger standard deduction.
+    "Standard Deduction": validate_all_standard_deduction,
     # Phase D, plan section 4.3: the first sourced line-item block in the
     # calibrated tier - individual rows of JCT's JCX-35-25 estimate of
     # P.L. 119-21, scored on the January 2025 baseline CBO measured the law
@@ -536,6 +559,55 @@ def tier_summaries(entries: list[ScorecardEntry]) -> dict[str, dict]:
     return out
 
 
+@cache
+def _category_by_row() -> dict[str, str]:
+    lists: dict[str, Iterable[str]] = {
+        "TCJA": TCJA_VALIDATION_SCENARIOS,
+        "Corporate": CORPORATE_VALIDATION_SCENARIOS,
+        "Credits": TAX_CREDIT_VALIDATION_SCENARIOS,
+        "Estate": ESTATE_TAX_VALIDATION_SCENARIOS,
+        "Payroll": PAYROLL_TAX_VALIDATION_SCENARIOS,
+        "AMT": AMT_VALIDATION_SCENARIOS_COMPARE,
+        "PTC": PTC_VALIDATION_SCENARIOS_COMPARE,
+        "CapitalGains": CAPITAL_GAINS_VALIDATION_SCENARIOS,
+        "Expenditures": TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
+        **SECTORAL_SCENARIO_REGISTRIES,
+        "PL119_21": [item.provision_id for item in mapped_line_items()],
+    }
+    return {row_id: category for category, rows in lists.items() for row_id in rows}
+
+
+def category_of(policy_id: str) -> str:
+    """The category a row is in, read from the runners' lists before anything is scored.
+
+    A row on none of those lists is an option check.
+    """
+    return _category_by_row().get(policy_id, GENERIC_CATEGORY)
+
+
+def _run(
+    category: str, runner: Callable[..., list[ValidationResult]]
+) -> list[ScorecardEntry]:
+    return [ScorecardEntry.from_result(category, r) for r in runner(verbose=False)]
+
+
+@cache
+def rows_in(category: str) -> tuple[ScorecardEntry, ...]:
+    """One category's rows, worked out once per process. Empty if there is no such category.
+
+    A page shows its own comparison and the range the option checks support, so it
+    asks for those two categories here. A few of the others price a proposal family
+    by family and take seconds each, and no page should wait for them.
+    """
+    runner = DEFAULT_RUNNERS.get(category)
+    return () if runner is None else tuple(_run(category, runner))
+
+
+def row_for(policy_id: str) -> ScorecardEntry | None:
+    """One row, without the categories it is not in. ``None`` if there is no such row."""
+    return next((r for r in rows_in(category_of(policy_id)) if r.policy_id == policy_id), None)
+
+
 def compute_scorecard(
     runners: dict[str, Callable[..., list[ValidationResult]]] | None = None,
 ) -> ScorecardSummary:
@@ -551,20 +623,14 @@ def compute_scorecard(
         statistics suitable for serialization.
     """
     runners = runners if runners is not None else DEFAULT_RUNNERS
+    return _summarize({category: _run(category, runner) for category, runner in runners.items()})
 
-    entries: list[ScorecardEntry] = []
-    for category, runner in runners.items():
-        results = runner(verbose=False)
-        for r in results:
-            entries.append(ScorecardEntry.from_result(category, r))
 
+def _summarize(rows: Mapping[str, Sequence[ScorecardEntry]]) -> ScorecardSummary:
+    entries = [entry for category_rows in rows.values() for entry in category_rows]
     abs_diffs = [e.abs_percent_difference for e in entries]
     ratings = Counter(e.rating for e in entries)
-
-    by_cat: dict[str, dict] = {}
-    for cat in runners:
-        cat_entries = [e for e in entries if e.category == cat]
-        by_cat[cat] = _category_summary(cat_entries)
+    by_cat = {category: _category_summary(list(found)) for category, found in rows.items()}
 
     calibrated = [e for e in entries if e.category != GENERIC_CATEGORY]
     provenance_breakdown = _provenance_counts(entries)
@@ -600,6 +666,16 @@ def compute_scorecard(
     )
 
 
+def scorecard_from_rows(rows: Iterable[Mapping[str, Any]]) -> ScorecardSummary:
+    """The scorecard of rows that were written out, as in ``site_data/validation/scorecard.json``."""
+    names = [field.name for field in fields(ScorecardEntry)]
+    by_category: dict[str, list[ScorecardEntry]] = {}
+    for row in rows:
+        entry = ScorecardEntry(**{name: row[name] for name in names})
+        by_category.setdefault(entry.category, []).append(entry)
+    return _summarize(by_category)
+
+
 def scorecard_to_dict(summary: ScorecardSummary) -> dict:
     """Serialize a scorecard to a plain dict suitable for JSON / Pydantic."""
     payload = asdict(summary)
@@ -609,12 +685,13 @@ def scorecard_to_dict(summary: ScorecardSummary) -> dict:
 
 @lru_cache(maxsize=1)
 def cached_default_scorecard() -> ScorecardSummary:
-    """Memoized default scorecard.
+    """Memoized default scorecard: every row of every runner in :data:`DEFAULT_RUNNERS`.
 
-    The full scorecard takes about 25 seconds in a fresh process, because it runs
-    every runner in :data:`DEFAULT_RUNNERS`, 116 rows today. Treat it as seconds
-    when deciding where to call it from. The result is static for the lifetime of
-    the process: the score database, the runners and the engine all live in code.
+    It takes many seconds in a fresh process, nearly all of them in a few categories.
+    A page or an API answer that needs one policy's row asks :func:`row_for`, and one
+    that needs a whole category asks :func:`rows_in`. Both share their work with this.
+    The result is static for the lifetime of the process: the score database, the
+    runners and the engine all live in code.
 
     Streamlit reruns every tab body on every interaction (clicks,
     sidebar widget changes), and the API endpoint is publicly reachable,
@@ -625,15 +702,16 @@ def cached_default_scorecard() -> ScorecardSummary:
     Use ``compute_scorecard(runners=...)`` directly when you want a
     one-off run with stub runners (e.g., in tests).
     """
-    return compute_scorecard()
+    return _summarize({category: rows_in(category) for category in DEFAULT_RUNNERS})
 
 
 def reset_scorecard_cache() -> None:
-    """Clear the memoized default scorecard. Mainly for tests that
-    monkeypatch the underlying validators."""
-    cache_clear = getattr(cached_default_scorecard, "cache_clear", None)
-    if cache_clear is not None:
-        cache_clear()
+    """Clear the memoized default scorecard and its categories. Mainly for tests
+    that monkeypatch the underlying validators."""
+    for cached in (cached_default_scorecard, rows_in):
+        cache_clear = getattr(cached, "cache_clear", None)
+        if cache_clear is not None:
+            cache_clear()
 
 
 __all__ = [
@@ -644,7 +722,10 @@ __all__ = [
     "ScorecardEntry",
     "ScorecardSummary",
     "cached_default_scorecard",
+    "category_of",
     "compute_scorecard",
     "reset_scorecard_cache",
+    "row_for",
+    "rows_in",
     "scorecard_to_dict",
 ]

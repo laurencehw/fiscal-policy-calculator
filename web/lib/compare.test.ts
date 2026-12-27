@@ -62,10 +62,10 @@ test("the shared axis covers every series and includes zero", () => {
   assert.deepEqual(sharedAxis([]).ticks.includes(0), true);
 });
 
-test("a pair on different windows shows the reason and no difference", () => {
+test("a pair scored for different years shows the reason and no difference", () => {
   const result = difference([item("a", [1, 2]), item("b", [3, 4], "FY2025-2034")]);
   assert.equal(result.drawn, false);
-  assert.ok(!result.drawn && /different windows/.test(result.reason));
+  assert.ok(!result.drawn && /different years/.test(result.reason));
   const baselines = difference([item("a", [1]), item("b", [2], "FY2026-2035", "June 2024")]);
   assert.ok(!baselines.drawn && /different baselines/.test(baselines.reason));
 });

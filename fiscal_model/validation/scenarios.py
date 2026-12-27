@@ -54,6 +54,8 @@ from ..international import (
     create_fdii_repeal,
     create_pillar_two_adoption,
 )
+from ..keep_your_pay import create_keep_your_pay_act
+from ..monthly_child_credit import create_american_family_act_credit
 from ..payroll import (
     create_expand_niit,
     create_ss_cap_90_percent,
@@ -74,6 +76,8 @@ from ..social_security.options import (
     create_ss_chained_cpi_cola,
     create_ss_cover_state_local,
 )
+from ..surtax import create_budget_lab_agi_surtax, create_working_americans_surtax
+from ..tax_exemption import create_working_americans_tax_cut
 from ..tax_expenditures import (
     SaltCapBaseline,
     create_cap_charitable_deduction,
@@ -566,14 +570,14 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file counts only wages as earnings. Adding back the "
             "self-employment, farm, rental and pension income it leaves out "
-            "lowers this row to $524.8B, 5.1% under the estimate.",
+            "lowered this row by 9.6% when it was tried in December 2026.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "Four smaller options in the same table agree less well: $276.5B "
+            "Four smaller options in the same table agree less well: $271.2B "
             "against $205.5B for paying today's credit in full to every family, "
-            "$9.1B against $14.8B for paying it from the first dollar of "
-            "earnings, $7.5B against $22.7B for removing the limit on the "
-            "refundable part, and $18.2B against $42.7B for the last two "
+            "$8.9B against $14.8B for paying it from the first dollar of "
+            "earnings, $7.4B against $22.7B for removing the limit on the "
+            "refundable part, and $17.9B against $42.7B for the last two "
             "together.",
         ],
     },
@@ -608,6 +612,34 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "The same method gives $81.6B for the cheaper version in the same "
             "table, which keeps the 2021 dollar amounts until 2027. The "
             "published figure is $80.1B.",
+        ],
+    },
+    "tpc2026_american_family_act": {
+        "description": "Monthly child credit of the American Family Act, H.R. 2763",
+        "policy_factory": create_american_family_act_credit,
+        "expected_10yr": 1353.5,
+        "source": "Tax Policy Center (17 December 2026), Table 1",
+        "benchmark_date": "2026-12",
+        "benchmark_url": (
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-"
+            "Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+        ),
+        # Lane REVIEW-congress-child-credit: the amounts are the bill's, nothing fitted.
+        "calibrated_to_target": False,
+        "notes": (
+            "$300 a month for a child aged 6 to 17, a fifth more under 6 and eight times "
+            "as much for the month of birth, raised with prices and paid in full, in place "
+            "of today's credit. Worked out family by family and year by year; nothing "
+            "fitted."
+        ),
+        "limitations": [
+            "The survey file has $1,260.6B of today's credits for children and other "
+            "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
+            "the calculator would give $1,390.2B, 2.7% over the estimate.",
+            "Nobody changes how much they work because of the credit, and everyone who "
+            "qualifies claims it.",
+            "The center used its model of March 2025, so its incomes and prices come from an "
+            "older projection. The brief does not say how it raises the $300 with prices.",
         ],
     },
 }
@@ -2191,6 +2223,115 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
 # Money for the IRS, after its cost (planning/lanes/REVIEW_irs_funding.md). The
 # calculator follows the method CBO described in 2024, so a small gap to CBO says that
 # the method was applied as CBO applies it, and says little about whether CBO is right.
+SURTAX_VALIDATION_SCENARIOS_COMPARE = {
+    "yale2025_agi_surtax_10pp": {
+        "description": "10% surtax on income above $1 million, as the Budget Lab priced it",
+        "preset": "Millionaires Surtax Act (10 Points)",
+        "policy_factory": create_budget_lab_agi_surtax,
+        "window_first_year": 2026,
+        "official_source": "The Budget Lab at Yale",
+        "benchmark_date": "2025-05",
+        "benchmark_url": (
+            "https://budgetlab.yale.edu/sites/default/files/2025-04/"
+            "TBL-WhyNot-AGISurtax-20250505.pdf"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "10 points on adjusted gross income above $1M, or $2M on a joint return, from "
+            "2026, with thresholds that rise with prices. The Millionaires Surtax Act "
+            "starts in 2027 and its thresholds stay the same."
+        ),
+        "limitations": [
+            "How much people respond accounts for the gap. The calculator lets capital gains "
+            "respond as on its pages about capital gains, and other income as on every page "
+            "that changes a rate. The Budget Lab names a weaker response of gains and none "
+            "of other income. With the response from its public code in place of the "
+            "calculator's, the score is -$1,450B.",
+            "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
+            "not say what the tax would raise before anybody responds.",
+        ],
+    },
+    "tf2026_agi_surtax_5_10_12": {
+        "description": "Surtax of 5% to 12% on income above $1 million, S. 4083",
+        "preset": "Working Americans' Tax Cut Act (Surtax Only)",
+        "policy_factory": create_working_americans_surtax,
+        "window_first_year": 2026,
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2026-03",
+        "benchmark_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "Section 3 of S. 4083: 5% of adjusted gross income above $1M, 10% above $2M and "
+            "12% above $5M, with lines half as high again on a joint return, from 2026 and "
+            "rising with prices."
+        ),
+        "limitations": [
+            "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. "
+            "With the response of gains that the Budget Lab publishes and none of other "
+            "income, the calculator gives -$1,487B.",
+            "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
+            "that do not rise with prices.",
+        ],
+    },
+}
+
+#: A limit on the income tax before credits, from a bill of 2026.
+TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
+    "tf2026_income_tax_limit": {
+        "description": "No income tax below $46,000 and a limit above it, S. 4083",
+        "preset": "Working Americans' Tax Cut Act (Tax Cut Only)",
+        "policy_factory": create_working_americans_tax_cut,
+        "window_first_year": 2026,
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2026-03",
+        "benchmark_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of "
+            "income above $46,000 for one person, $92,000 for couples and $64,400 for heads "
+            "of household, for incomes up to 175% of those amounts, from 2026."
+        ),
+        "limitations": [
+            "Penn Wharton Budget Model has $1,366.5B for the same years. It books only "
+            "$12.8B in fiscal 2026, because most of a tax year's money arrives later, and "
+            "the calculator books a whole year. The Budget Lab at Yale has about $1.6T.",
+        ],
+    },
+}
+
+#: A larger standard deduction, in a bill of 2026 with credits and higher rates beside it.
+STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
+    "tf2026_keep_your_pay_act": {
+        "description": "$75,000 standard deduction, larger credits and higher top rates, S. 4042",
+        "preset": "Keep Your Pay Act ($75,000 Standard Deduction)",
+        "policy_factory": create_keep_your_pay_act,
+        "window_first_year": 2026,
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2026-03",
+        "benchmark_url": (
+            "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "S. 4042 from 2026: a standard deduction of $37,500 for one person and $75,000 for "
+            "a couple, a monthly child credit that is paid out in full, a credit of 15.3% for "
+            "workers without children, and rates of 41% and 43% in place of 35% and 37%."
+        ),
+        "limitations": [
+            "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the "
+            "calculator $1,382B and Penn Wharton Budget Model $1,262B.",
+            "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
+            "the next fiscal year. On that timing the calculator's three tax cuts would come to "
+            "$6,461B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+        ],
+    },
+}
+
+
 ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
     "ira_enforcement": {
         "description": "The 2022 law's $80B for the IRS",

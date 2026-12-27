@@ -10,12 +10,16 @@ const WEB_DIR = fileURLToPath(new URL("..", import.meta.url));
 const EXPECTED_MODULE_ORDER = [
   "individual_income",
   "capital_gains",
+  "surtax",
   "corporate",
   "foreign_income",
   "estate",
   "payroll",
   "credits",
+  "monthly_child_credit",
   "salt_deduction",
+  "tax_limit",
+  "standard_deduction",
   "tariffs",
   "health",
   "employer_health",
@@ -28,7 +32,7 @@ const PREEXISTING_METHODS_PCT_LINES: readonly string[] = [
   "Top Rate to 39.6%",
   "The 28% corporate rate therefore raises less once the economy responds.",
   "same sign, losing about 29% of its conventional score to feedback against",
-  "the 28% corporate rate, its in-window feedback is close to Tax Foundation",
+  "the 28% corporate rate, its feedback within the ten years is close to Tax Foundation",
 ];
 
 test("methods-modules.json ships every engine module in the required order", () => {

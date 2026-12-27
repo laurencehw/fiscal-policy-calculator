@@ -61,6 +61,8 @@ FILING_STATUS_SUFFIX: dict[str, str] = {
 #: Chained CPI, the index the statute raises dollar amounts by. The value for a
 #: year is the one that sets that year's amounts, so it needs no lag.
 CHAINED_CPI = "tp_c_cpi_u"
+#: The older index, all urban consumers, which some bills name. Also by tax year.
+CPI_U = "tp_cpi_u"
 
 
 class TaxParameterError(LookupError):
@@ -135,9 +137,11 @@ def parameter(vintage: str, variable: str, year: int) -> float:
         ) from exc
 
 
-def price_factor(vintage: str, from_year: int, to_year: int) -> float:
+def price_factor(
+    vintage: str, from_year: int, to_year: int, *, index: str = CHAINED_CPI
+) -> float:
     """What an indexed dollar amount set for one year is multiplied by in another."""
-    return parameter(vintage, CHAINED_CPI, to_year) / parameter(vintage, CHAINED_CPI, from_year)
+    return parameter(vintage, index, to_year) / parameter(vintage, index, from_year)
 
 
 def bracket_floor(vintage: str, index: int, filing_status: str, year: int) -> float:
@@ -193,4 +197,24 @@ def bracket_floors_by_status(
     return {
         status: bracket_floor(vintage, index, status, year)
         for status in FILING_STATUS_SUFFIX
+    }
+
+
+def standard_allowances_by_status(vintage: str, year: int) -> dict[str, float]:
+    """What each filing status may subtract from AGI without itemizing, in dollars.
+
+    The standard deduction plus the personal exemptions of the filers themselves:
+    two on a joint return and one on every other. CBO states two surtax options
+    "above the standard deduction and exemption", and this is that sum. Children's
+    exemptions are left out, because the amount is the same for a whole status.
+    An edition without the exemption is one whose law has abolished it.
+    """
+    try:
+        exemption = parameter(vintage, "tp_personal_exemption", year)
+    except TaxParameterError:
+        exemption = 0.0
+    return {
+        status: parameter(vintage, f"tp_std_deduction_{suffix}", year)
+        + exemption * (2 if status == "joint" else 1)
+        for status, suffix in FILING_STATUS_SUFFIX.items()
     }

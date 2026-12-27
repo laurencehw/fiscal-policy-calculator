@@ -1,15 +1,16 @@
 """
-Validation tab — live scorecard of model accuracy against published
+Validation tab: the scorecard of model accuracy against published
 agency and think-tank revenue scores.
 
-Surfaces the same data as the ``/validation/scorecard`` API endpoint so
-users can verify, in-app, what's actually been validated and at what
-error margin — instead of relying on a static table in the README.
+Shows the same rows as the website's Audit page, so users can see in the
+app what has been compared and how far apart the figures are.
 """
 
 from __future__ import annotations
 
+import json
 import logging
+from pathlib import Path
 from typing import Any
 
 from fiscal_model.validation.provenance import UNCLASSIFIED
@@ -17,9 +18,13 @@ from fiscal_model.validation.scorecard import (
     ScorecardEntry,
     ScorecardSummary,
     cached_default_scorecard,
+    scorecard_from_rows,
 )
 
 _logger = logging.getLogger(__name__)
+
+#: The rows of the last export (``scripts/export_static.py``), which the website shows.
+_EXPORTED_ROWS = Path(__file__).resolve().parents[3] / "site_data" / "validation" / "scorecard.json"
 
 _RATING_COLOR = {
     "Excellent": "🟢",
@@ -293,13 +298,25 @@ def _render_caveats(st_module: Any, summary: ScorecardSummary) -> None:
                     st_module.markdown(f"- {lim}")
 
 
+def _comparisons() -> ScorecardSummary:
+    """The rows of the last export. Without one they are worked out.
+
+    Working out every row takes ten seconds and more, and the section that shows them starts closed.
+    """
+    try:
+        return scorecard_from_rows(json.loads(_EXPORTED_ROWS.read_text(encoding="utf-8"))["entries"])
+    except (OSError, ValueError, KeyError):
+        return cached_default_scorecard()
+
+
 def render_validation_scorecard_tab(st_module: Any) -> None:
-    """Render the Validation tab with live model-vs-official comparisons."""
+    """Render the Validation tab with model-vs-official comparisons."""
     st_module.header("Validation scorecard")
     st_module.markdown(
-        "Live comparison of this model's revenue scores against published "
-        "estimates from CBO, JCT, Treasury, SSA, TPC, PWBM and the Tax "
-        "Foundation.\n\n"
+        "This model's revenue scores beside published estimates from CBO, JCT, "
+        "Treasury, SSA, TPC, PWBM and the Tax Foundation. The rows are those of "
+        "the [Audit page](https://fiscal.lwilsesamson.com/audit) of the new "
+        "site.\n\n"
         "Ratings: 🟢 **Excellent** ≤5%, 🟢 **Good** ≤10%, 🟡 **Acceptable** ≤20%, "
         "🔴 **Poor** >20%. The **Generic** category uses raw "
         "rate/threshold parameters and is expected to drift — calibrated "
@@ -307,7 +324,7 @@ def render_validation_scorecard_tab(st_module: Any) -> None:
     )
 
     try:
-        summary = cached_default_scorecard()
+        summary = _comparisons()
     except Exception:
         _logger.exception("Failed to compute validation scorecard")
         st_module.error(

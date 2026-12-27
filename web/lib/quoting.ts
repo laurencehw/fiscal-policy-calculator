@@ -4,7 +4,7 @@ import { capitalized, money, possessive, spokenSource } from "./format";
 import { PRE_2025_BASELINE } from "./identity";
 import { againstTariffs } from "./lawStatus";
 import { publishedText, type PublishedRange } from "./publishedRange";
-import { normalizeWindow } from "./scoreparts";
+import { windowsDiffer } from "./scoreparts";
 import type { FigureTierKey } from "./tiers";
 
 export type QuotePublished = {
@@ -13,6 +13,8 @@ export type QuotePublished = {
   /** Both ends where the source prints a range and no single figure. */
   range?: PublishedRange | null;
   window: string | null;
+  /** The window its check was run on. */
+  scoredWindow?: string | null;
 };
 
 export type QuoteGuide = {
@@ -97,12 +99,8 @@ export function quoteGuide(args: {
   } else if (measured) {
     donts.push(`Do not quote this as the cost of enacting the proposal today. It is measured against ${measured}.`);
   }
-  if (
-    args.published !== null &&
-    pubWindow !== null &&
-    normalizeWindow(pubWindow) !== normalizeWindow(windowText)
-  ) {
-    donts.push("Do not quote the gap between the two figures without saying they cover different ten-year windows.");
+  if (args.published !== null && windowsDiffer(args.published, windowText)) {
+    donts.push("Do not quote the gap between the two figures without saying that they cover different years.");
   }
   if (args.published?.range) {
     donts.push("Do not quote one end of the published range on its own. Its source gives no single figure.");

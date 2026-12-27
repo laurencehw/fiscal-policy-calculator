@@ -966,6 +966,37 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="tpc2026_american_family_act",
+        provenance=LINE_ITEM,
+        document=(
+            "Margot Crandall-Hollick and Elaine Maag, 'Making Life More Affordable: A "
+            "Review of Child Tax Credit and Earned Income Tax Credit Legislation in the "
+            "119th Congress and a Look Ahead', Urban Institute, 17 December 2026"
+        ),
+        publisher="Tax Policy Center",
+        url=(
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-"
+            "Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+        ),
+        date="2026-12",
+        table="Table 1, from the Tax Policy Center's tables T26-0029 and T26-0031",
+        row="American Family Act, impact on revenue, fiscal years 2026-2035",
+        page="Table 1",
+        window="2026-2035",
+        published_10yr_billions=1353.5,
+        note=(
+            "Read 2026-12-27. The table prints revenue, so -$1,353.5B there is +$1,353.5B "
+            "here. By year: 133.9, 127.7, 133.1, 135.3, 135.1, 134.9, 138.3, 135.6, 139.9 "
+            "and 139.7. The bill is taken as in force since January 2025, so every fiscal "
+            "year holds a full year of the credit, and it is compared with today's law and "
+            "its $2,200 credit. The model is the center's version of March 2025."
+        ),
+        alternatives=(
+            "The same authors for the Tax Policy Center on 1 June 2026: about $1.4 trillion "
+            "over the same years.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="eitc_childless_2021_indexed",
         provenance=LINE_ITEM,
         document=(
@@ -1966,6 +1997,151 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "The Budget Lab at Yale, letter to Senator Warren (dated 24 March 2026): "
             "about -$998B over 2026-2035, after the cost. It gives much more weight "
             "than CBO to what people pay because others are audited.",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # A surtax on all income
+    # ------------------------------------------------------------------
+    BenchmarkSource(
+        policy_id="yale2025_agi_surtax_10pp",
+        provenance=LINE_ITEM,
+        document=(
+            "The Budget Lab at Yale, 'Budgetary and Distributional Analysis of a "
+            "Progressive AGI Surtax' (5 May 2025)"
+        ),
+        publisher="The Budget Lab at Yale",
+        url=(
+            "https://budgetlab.yale.edu/sites/default/files/2025-04/"
+            "TBL-WhyNot-AGISurtax-20250505.pdf"
+        ),
+        date="2025-05",
+        table="Text",
+        row="We estimate that the proposal would raise $1.5 trillion over the next ten years",
+        page="Budgetary Effects; the table beside it is headed 2026-2055",
+        window="2026-2035",
+        published_10yr_billions=-1500.0,
+        note=(
+            "A rounded figure with no yearly amounts. The document says \"the next ten "
+            "years\", the tax starts in 2026 and its table runs from 2026, so the window "
+            "is read as 2026-2035. It names the response of capital gains and no other. "
+            "The sponsors of S. 4306 quote the figure for their bill, which starts a year "
+            "later and does not raise its thresholds."
+        ),
+        alternatives=(
+            "Tax Policy Center, 2019: about $635B over ten years, for the bill of that "
+            "year, quoted by its sponsors (7 November 2019). It rests on the incomes "
+            "of the time.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="tf2026_agi_surtax_5_10_12",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Details and Analysis of the Van Hollen and Booker Tax Cut "
+            "Plans' (Watson and York, 16 March 2026)"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+        date="2026-03",
+        table=(
+            "10-Year Revenue Effects of Senator Van Hollen's Working Americans' Tax Cut "
+            "Act, 2026-2035"
+        ),
+        row="Millionaire Surtax, conventional",
+        page="Revenue Effects",
+        window="2026-2035",
+        published_10yr_billions=-1476.7,
+        note=(
+            "The table also has a figure with economic feedback, 1,180.6. The page does not "
+            "say how much gains or other income respond. The bill also taxes estates and "
+            "trusts, and the page does not say whether its figure does."
+        ),
+        alternatives=(
+            "Penn Wharton Budget Model, 16 March 2026: -1,630.4 for fiscal 2026-2035, with "
+            "thresholds that do not rise with prices.",
+            "The Budget Lab at Yale, 12 March 2026: a table that is a picture, and the "
+            "statement that the surtax about pays for the tax cut, which costs about "
+            "$1.6 trillion.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="tf2026_income_tax_limit",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Details and Analysis of the Van Hollen and Booker Tax Cut "
+            "Plans' (Watson and York, 16 March 2026)"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+        date="2026-03",
+        table=(
+            "10-Year Revenue Effects of Senator Van Hollen's Working Americans' Tax Cut "
+            "Act, 2026-2035"
+        ),
+        row="Alternative Maximum Tax, conventional",
+        page="Revenue Effects",
+        window="2026-2035",
+        published_10yr_billions=1563.0,
+        note="The table also has a figure with economic feedback, 1,359.8.",
+        alternatives=(
+            "Penn Wharton Budget Model, 16 March 2026: 1,366.5 for fiscal 2026-2035. By "
+            "year: 12.8, 124.5, 127.6, 136.8, 155.4, 157.8, 158.4, 162.4, 163.2, 167.6.",
+            "The Budget Lab at Yale, 12 March 2026: about $1.6 trillion over the same years.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="tf2026_keep_your_pay_act",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Details and Analysis of the Van Hollen and Booker Tax Cut "
+            "Plans' (Watson and York, 16 March 2026)"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
+        date="2026-03",
+        table="10-Year Revenue Effects of Senator Booker's Keep Your Pay Act, 2026-2035",
+        row="Total, conventional",
+        page="Revenue Effects",
+        window="2026-2035",
+        published_10yr_billions=6712.5,
+        note=(
+            "The parts: standard deduction 5,875.4, child credit 1,795.4, earned income credit "
+            "111.9, higher rates -1,070.2. With economic feedback the total is 6,913.8. Taxes on "
+            "companies that were announced with the bill are in neither the bill nor the total."
+        ),
+        alternatives=(
+            "Penn Wharton Budget Model, 11 March 2026: 4,985.0 for fiscal 2026-2035. The parts: "
+            "standard deduction 5,105.4, child credit 1,261.6, earned income credit 63.8, "
+            "higher rates -1,445.8.",
+            "The Budget Lab at Yale, 12 March 2026, corrected 17 March: about $5.4 trillion "
+            "over the same years.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="jct2021_bbba_high_income_surcharge",
+        provenance=LINE_ITEM_DIFFERS,
+        document=(
+            "Joint Committee on Taxation, 'Estimated Budget Effects of the Revenue "
+            "Provisions of Title XIII - Committee on Ways and Means' of H.R. 5376, as "
+            "passed by the House of Representatives (JCX-46-21, 19 November 2021)"
+        ),
+        publisher="Joint Committee on Taxation",
+        url="https://www.jct.gov/publications/2021/jcx-46-21/",
+        date="2021-11",
+        table="Subtitle H, Part 2, Tax Increases for High-Income Individuals",
+        row="3. Surcharge on high income individuals, estates, and trusts",
+        page="p. 6",
+        window="FY2022-2031",
+        published_10yr_billions=-227.771,
+        scope_differs=(
+            "The tax also applied to estates and trusts, from $200,000 of income. The "
+            "calculator reads the returns of people only."
+        ),
+        note=(
+            "By year, FY2022-2031, in millions: 40,035, -18,667, 22,215, 23,436, "
+            "24,332, 24,223, 25,465, 27,540, 28,779, 30,413. The first two years are "
+            "sales brought forward into 2021, before the tax would have started, which "
+            "the calculator does not count."
         ),
     ),
     # ------------------------------------------------------------------

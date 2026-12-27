@@ -3,6 +3,88 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — The Keep Your Pay Act, part by part
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_keep_your_pay.md`](../planning/lanes/REVIEW_congress_keep_your_pay.md). The fourth of six pages on proposals the new Congress may debate. No older score moves.
+
+- **The bill** (S. 4042) raises the standard deduction to $37,500 for one person and $75,000 for a couple, replaces today's child credit with a monthly one, pays workers without children up to $1,502 in place of $664, and raises the two highest tax rates to 41% and 43%.
+- **The page** has a cost of $6,118.3B over FY2026–2035: $5,707.9B for the deduction, $1,381.9B for the child credit and $86.6B for workers without children, less $1,058.1B from the higher rates. Tax Foundation has $6,712.5B, the Budget Lab at Yale about $5.4 trillion and Penn Wharton $4,985.0B. The calculator's answer was committed before any of the three was opened, and it has not changed since.
+- **Part by part.** Tax Foundation and Penn Wharton print an amount for each part, so the page sets the calculator's own beside them (`fiscal_model/data_files/validation/bill_parts.csv`). A total this large can hide errors that cancel. The largest gap is the child credit, where Tax Foundation has $1,795.4B.
+- **Timing.** Penn Wharton counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its timing the calculator's three tax cuts come to $6,461.1B, beside its $6,430.8B. When income-tax money arrives is the first item on the [roadmap](../planning/ROADMAP.md).
+- **The method** is in the new `fiscal_model/standard_deduction.py`, on the returns that price the SALT cap, and `fiscal_model/keep_your_pay.py` adds up the parts. Two results fell outside what the plan had allowed. The higher rates raise more than expected, because the range had not been raised to the incomes of these years. And the same code comes out 19.0% under the Joint Committee on Taxation's cost of the 2025 law's own larger deduction, where 15% was allowed. The plan has the two reasons.
+- **The page on the Working Americans' Tax Cut Act** names a limit that this plan brought up. The score lets credits such as those for education and child care shrink with the tax. If nobody lost any, its tax cut would cost 11.6% more.
+- **"Who pays"** comes from the survey's families, scaled in each income class to the amount on tax returns. The first fifth to the last get 5%, 6%, 16%, 37% and 35% of the net tax cut of 2026. Families with $1 million or more pay $156,000 more on average.
+- **The averages.** The real-policy checks go from 25.5% over 59 to 25.2% over 60. No option check moves.
+- **Build** treats the bill as another version of what it contains. A package can hold it, or another child credit, another top rate, a surtax on high incomes or the tax cut of the Working Americans' Tax Cut Act. It already includes the larger credit for workers without children. No starting package changes.
+- **Methods.** The Methods page has a section on a larger standard deduction.
+
+## 2026-12-27 — The American Family Act's monthly child credit, and CBO's number of children
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_child_credit.md`](../planning/lanes/REVIEW_congress_child_credit.md). Correction `ERR-2026-034`. The third of six pages on proposals the new Congress may debate.
+
+- **The bill** (H.R. 2763 and S. 1393) ends today's child credit and pays one every month: $300 for a child aged 6 to 17, $360 under 6 and $2,400 for the month of birth, rising with prices. All of it is paid out, whatever the parents earn. It shrinks to $2,000 a year for each child at higher incomes and then to nothing.
+- **The page** has a cost of $1,474.8B over FY2026–2035. The Tax Policy Center has $1,353.5B, so the calculator is 9.0% over. Most of the gap is the credit that the bill replaces: the survey has $1,260.6B of it over the ten years, and CBO projects $1,345.2B. With CBO's amount the calculator would be 2.7% over. The center's figure was opened after the calculator's answer was committed, and the method was not changed afterwards.
+- **What was wrong on the older page.** The page on the 2021 child credit counted the 69.0 million children of the survey in every year. CBO expects 71.5 million in 2026 and 65.7 million in 2035. Both pages now follow CBO's population projection, in the new `fiscal_model/cbo_population.py`. The 2021 credit goes from +$700.4B to +$705.0B, with more in the first years and less in the last ones, and its comparison with Tax Foundation from 5.0% over to 4.2%.
+- **Who gets less.** The bill does not let families keep today's credit where it is larger. About 2.9 million families would get less in 2026, by $279 on average, most of them with incomes between $200,000 and $500,000. The page says so.
+- **"Who pays"** comes from the same families. Its fifths differ from the center's, and the page explains why: the center counts more kinds of income, allows for the size of the family and puts equal numbers of people in each fifth.
+- **The averages.** The real-policy checks go from 25.8% over 58 to 25.5% over 59. No option check moves.
+- **Build** treats the act and the 2021 credit as two versions of one proposal, so a package can hold only one. No starting package changes.
+- **Methods.** The Methods page has a section on a child credit paid every month.
+
+## 2026-12-27 — The Working Americans' Tax Cut Act, one page for each half
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_exemption.md`](../planning/lanes/REVIEW_congress_exemption.md). The second of six pages on proposals the new Congress may debate. No older score moves.
+
+- **The bill** (S. 4083 and H.R. 7937) takes the income tax off the first $46,000 of income, or $92,000 for a couple who file together, and helps people up to 1.75 times that amount. A surtax pays for it: 5% of income above $1 million, 10% above $2 million and 12% above $5 million, with higher lines for couples.
+- **The tax cut** costs $1,469.6B over FY2026–2035. In 2026 it lowers the tax of 66.8 million returns. That is 6.0% under Tax Foundation's $1,563.0B and 7.5% over Penn Wharton's $1,366.5B.
+- **The surtax** raises $771.1B. Tax Foundation has $1,476.7B and Penn Wharton $1,630.4B. The gap is the response of gains and dividends, as on the page of the Millionaires Surtax Act. With the response in the Budget Lab at Yale's public code, and none of other income, the calculator gives $1,487B.
+- **Why two pages.** The bill as a whole is the small difference between two large amounts: +$698.5B by these scores, +$86.4B by Tax Foundation's and −$263.9B by Penn Wharton's. One gap for the whole would hide that the calculator is close on one half and far off on the other. Each page gives the total and links to Build with both halves chosen.
+- **Two scores of the tax cut.** The first, $1,505.7B, was committed before anybody else's was opened. Writing up the method showed that it left out three parts of today's law: credits that are paid out when no tax is left, the deductions for tips, overtime and car loans, and the one for gifts of people who do not itemize. The correction was planned in writing before it was made. It takes the score further from Tax Foundation's, from 3.7% under it to 6.0%, and the page uses it.
+- **The method** is in the new `fiscal_model/tax_exemption.py`, on the returns that price the SALT cap. `fiscal_model/additional_deductions.py` gives each return the deductions that the 2025 law put beside the standard one. Today's tax before credits comes within 0.7% of CBO's projection in every year.
+- **"Who pays"** has both halves, from the household file. For the limit, all of today's law is moved to the incomes of the file, because it matters how close a family is to each amount.
+- **The averages.** The real-policy checks go from 25.7% over 56 to 25.8% over 58. No option check moves.
+- **Build** adds the two halves up, because nobody is in reach of both. It says that it has no joint estimate for the limit together with another cut in the income tax. No starting package picks either half.
+- **Methods.** The Methods page has a section on limits on what people owe.
+- **The time it takes.** The tax cut lays out each year's returns once. Working out all 127 comparisons in a new process takes 19 seconds on my machine, where it took 42 before that and before the change below.
+
+## 2026-12-27 — The tables that come with the calculator are read once
+
+Every score made its own loader of the IRS tables, and every loader read them again.
+
+- **A faster start.** Working out all comparisons in a new process takes 12 seconds on my machine,
+  where it took 31. The older app does that before it shows its first proposal, and on a busy
+  machine its browser check went past its limit of 25 seconds.
+- **What changed.** The IRS and capital gains tables are read once (`fiscal_model/data/`), and the
+  tariff model remembers which goods each tariff covers.
+- **No number moved.** All fields of the 125 comparisons are the same to the last digit.
+
+## 2026-12-27 — The engine works out only the comparisons an answer shows
+
+An answer from the scoring engine says how far the option checks of the same kind were off, and it carries the policy's own comparison where there is one. For those two the engine worked out all 125 comparisons.
+
+- **What it cost.** The live engine starts a fresh process after every quiet spell, and the first visitor to score a change in Tailor waited for every comparison. On a machine with four cores that answer took 12.5 seconds, and each new proposal with a long calculation added to it.
+- **What changed.** `rows_in` in `fiscal_model/validation/scorecard.py` works out one category of comparisons and keeps it. An answer asks for the option checks and for the policy's own category. The API's scorecard and the checks on GitHub still ask for all of them.
+- **The older app's Methodology page** waited for every comparison too, although the section that shows them starts closed. It now reads the comparisons of the last export, as the website's Audit page does, and draws in half a second instead of 11.2 seconds.
+- **What it saves.** The same first answer now takes 1.2 seconds, and the older app opens its first scored page in 3.6 seconds instead of 17.6. A proposal that joins the comparisons no longer slows down the answers about other policies.
+- **No number moved.** All 4,625 fields of the 125 comparisons are the same to the last digit, and so is the export.
+
+## 2026-12-27 — The Millionaires Surtax Act, and gains inside a surtax
+
+Plan and outcome: [`planning/lanes/REVIEW_congress_surtax.md`](../planning/lanes/REVIEW_congress_surtax.md). Correction `ERR-2026-033`. The first of six pages on proposals the new Congress may debate.
+
+- **What was wrong.** A surtax falls on all income, gains included, and people sell less when a sale is taxed more. The capital gains pages have always counted that. The three surtax pages gave gains the weak response of wages, so they showed about twice what the calculator's own method supports. In the four checks against CBO's options the threshold also rose with incomes, where CBO's rises with prices or follows the standard deduction.
+- **The method** is in the new `fiscal_model/surtax.py`. Gains and dividends of the people above the threshold respond as on the capital gains pages, and other income responds as before. A surtax can have several steps and a later first year. Its threshold stays fixed, rises with prices, or follows the standard deduction and a tax bracket, whichever its source says, and it is compared with income per return.
+- **The three pages** over FY2026–2035: 5 points above $1 million −$820.4B → −$394.1B, 3 points above $2 million −$435.8B → −$231.3B, 2 points on high earners −$505.6B → −$323.4B.
+- **The new page** is the Millionaires Surtax Act (S. 4306 and H.R. 8294): 10% of income above $1 million, or $2 million for a couple who file together, from 2027. It raises $749.7B over FY2026–2035. In 2027 about 0.3% of returns would pay it.
+- **The Budget Lab at Yale has twice as much**, $1.5 trillion, for a surtax that differs only in its first year and in thresholds that rise with prices. On that design the calculator gives −$781.6B. With the response in the Budget Lab's [public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R) in place of its own, it gives −$1,450B. So the gap is how far people respond, and the page says so.
+- **A check at the top of the scale.** The surcharge that the House passed in 2021 starts at $10 million, and until now no surtax in the checks started above $218,450. It was registered before the calculator scored it. The result is 44.6% under the Joint Committee on Taxation's figure, where the old method is 68.7% over.
+- **The averages get worse.** The four older checks on surtaxes go from 6.5% to 11.7% off, because their two faults had hidden each other. With the 2021 surcharge the five average 18.2%. All option checks go from 11.5% over 44 to 12.7% over 45, and the real-policy checks, which the Budget Lab's surtax joins at 47.9%, from 25.3% over 55 to 25.7% over 56.
+- **One accuracy limit goes up.** The average gap allowed on option checks for surtaxes goes from 7% to 23%, a quarter above the 18.2%, by the owner's decision of December 27, 2026. No other limit moves.
+- **What this points to.** All five checks now come out under their figure, and the four older ones reach far down the income scale. The response of wages there looks too strong. It has to be fixed together with the year in which income-tax money arrives, because those two faults hide each other as well. That is the first item on the [roadmap](../planning/ROADMAP.md).
+- **Build.** The new page enters a package at its published figure, and three starting packages pick it: Deficit Hawk −$9,047.2B → −$10,301.3B, Egalitarian −$5,734.6B → −$6,354.5B, Generational Steward −$9,111.8B → −$10,463.0B. To make room, the 39.6% top rate leaves the first two, the two proposals on foreign income leave Egalitarian, and the one on state and local workers leaves Generational Steward.
+- **Two gaps where there are two.** Where a comparison covers the same years as the page but a slightly different design, the page now gives both gaps in one sentence. That also changes the wording on three tariff pages. Two figures over the same ten years are no longer said to cover different ones.
+- **Methods, API and data.** The Methods page has a section on surtaxes. In `site_data/views/<id>.json` the working of a surtax has the behavior kind `surtax`, with `lost_on_gains` and `lost_on_other_income`.
+
 ## 2026-12-27 — The calculator beside two open-source tax models
 
 Plan and outcome: [`planning/lanes/REVIEW_crs_cross_check.md`](../planning/lanes/REVIEW_crs_cross_check.md). No score, comparison, average or limit moves.
@@ -11,6 +93,15 @@ Plan and outcome: [`planning/lanes/REVIEW_crs_cross_check.md`](../planning/lanes
 - **How it was done.** The method, a range for every gap and the calculator's own answers were committed before the report's table was opened. The results for the 39.6% top rate had been read earlier, and the page says so.
 - **What came out.** Before responses, the calculator is within 7% of both models on the 39.6% top rate, on 2 points off every ordinary rate and on a $10,000 SALT cap. Without the Social Security cap it is 2.8% above Tax-Calculator before the offset and 15.8% below Tax-Simulator after it.
 - **Both misses are on a lower capital gains rate**, where the two models are 80% apart from each other. The calculator's response takes back 79% of the cost, which leaves $45.0B against Tax-Simulator's $220.2B. Six of the eight new gaps are inside the ranges written down before.
+
+## 2026-12-27 — Shorter, clearer and more consistent wording on the site
+
+No score, comparison or average moves, and no caveat is lost. The work is in five pull requests: #431, #433, #436, #437 and the one with this entry.
+
+- **One name for one thing.** On a proposal's page the money that comes back through the economy had four names. It is now "revenue feedback", and the view that counts it is "with economic feedback". An entry on Explore is a "proposal", where some pages said "preset", and scores cover "years", where many sentences said "window". The list is in [`STYLE_SHEET.md`](STYLE_SHEET.md).
+- **Less repetition.** Audit gave the real-policy averages twice, Build said three times which total leads, and the "How to read this page" boxes on three model pages repeated the introduction above them. Those boxes now explain the figures.
+- **Sentences that were wrong.** Tailor said its capital gains elasticity measures the timing of sales, and it sets the lasting response. Methods gave the revenue lost in its example of the 28% corporate rate without the interest saved, so the figures did not add up. Audit said that blind tests are never averaged, below a card with their average. Several notes said "left" and "right", which is wrong on a phone.
+- **What did not change.** The notes on gaps, the glossary, the parameters and the names of the proposals come from the exported data and read as before.
 
 ## 2026-12-27 — A short instruction file, one roadmap, and accuracy figures that a script writes
 

@@ -41,13 +41,14 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE_PRESETS_DIR = ROOT / "site_data" / "presets"
 
 # Registered prediction from planning/lanes/NICHE_C_band_gate.md sections 2 and 3.1.
-# A change to the scorecard that moves this table needs a new lane.
+# A change to the scorecard that moves this table needs a new lane. The surtaxes got
+# their third design, the 2021 surcharge, in planning/lanes/REVIEW_congress_surtax.md.
 EXPECTED_CLASSES: dict[str, tuple[int, int, int, bool, bool]] = {
     # slug: (rows, designs_deficit_reducing, designs_deficit_increasing, band_reducing, band_increasing)
     "ordinary_rate_change": (11, 4, 0, True, False),
     "capital_gains": (7, 4, 0, True, False),
     "discretionary_spending": (5, 5, 0, True, False),
-    "agi_inclusive_surtax": (4, 2, 0, False, False),
+    "agi_inclusive_surtax": (5, 3, 0, True, False),
     "payroll": (8, 2, 0, False, False),
     "corporate": (4, 1, 0, False, False),
     "tax_expenditure": (2, 1, 0, False, False),
@@ -58,7 +59,7 @@ EXPECTED_CLASSES: dict[str, tuple[int, int, int, bool, bool]] = {
 # Sign check runs before design count, so the two SALT presets read untested_sign.
 EXPECTED_ELEVEN_PRESETS: dict[str, tuple[bool, str | None]] = {
     "top-rate-39-6": (True, None),
-    "medicare-surcharge-2pp": (False, "too_few_designs"),
+    "medicare-surcharge-2pp": (True, None),
     "niit-expand": (False, "too_few_designs"),
     "ss-cap-90pct": (False, "too_few_designs"),
     "ss-cap-eliminate": (False, "too_few_designs"),
@@ -232,8 +233,8 @@ def test_eleven_presets_match_registered_band_gate_predictions():
             assert cred.no_band_reason, preset_id
 
 
-def test_exactly_one_exported_preset_carries_a_band_and_ineligible_presets_have_null_ranges():
-    """Across all exported presets, only top-rate-39-6 passes the gate."""
+def test_four_exported_presets_carry_a_band_and_ineligible_presets_have_null_ranges():
+    """Across all exported presets, one ordinary rate and three surtaxes pass the gate."""
     presets = api_module.list_presets().presets
     assert len(presets) >= 53  # 53 when the lane was registered
 
@@ -263,7 +264,12 @@ def test_exactly_one_exported_preset_carries_a_band_and_ineligible_presets_have_
             assert cred.class_label is None, info.id
             assert cred.n_tier1_rows == 0, info.id
 
-    assert eligible_ids == ["top-rate-39-6"]
+    assert sorted(eligible_ids) == [
+        "medicare-surcharge-2pp",
+        "millionaire-surtax-5pp",
+        "top-rate-39-6",
+        "ultra-millionaire-surtax-3pp",
+    ]
 
 
 def test_a_design_that_changes_no_rate_needs_three_like_it():
@@ -385,12 +391,26 @@ def test_zero_or_missing_point_estimate_uses_larger_design_count_and_tailor_shap
     cap_gains = _probe_policy("capital_gains")
     assert band_decision(cap_gains, -100.0).band is not None
 
-    surtax = _probe_policy("agi_inclusive_surtax")
-    surtax_dec = band_decision(surtax, -300.0)
-    assert surtax_dec.band is None
-    assert surtax_dec.reason_code == "too_few_designs"
-    assert f"at least {MIN_DISTINCT_DESIGNS}" in surtax_dec.reason
-    assert band_for_policy(surtax) is None
+    assert band_decision(_probe_policy("agi_inclusive_surtax"), -300.0).band is not None
+
+    payroll = _probe_policy("payroll")
+    payroll_dec = band_decision(payroll, -300.0)
+    assert payroll_dec.band is None
+    assert payroll_dec.reason_code == "too_few_designs"
+    assert f"at least {MIN_DISTINCT_DESIGNS}" in payroll_dec.reason
+    assert band_for_policy(payroll) is None
+
+    ten_points = TaxPolicy(
+        name="surtax +10pp",
+        description="probe",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.10,
+        affected_income_threshold=1_000_000.0,
+        ordinary_income_base=False,
+    )
+    ten_dec = band_decision(ten_points, -750.0)
+    assert ten_dec.band is None
+    assert ten_dec.reason_code == "step_size_out_of_range"
 
     ordinary_cut = TaxPolicy(
         name="ordinary -1pp",

@@ -14,7 +14,7 @@ export const TOP_PROVISIONS_LIMIT = 5;
 export const NO_MATCHING_OUTLAY_LABEL = "No matching outlay function";
 
 export const TAX_EXPENDITURE_CAVEAT =
-  "Treasury estimates each provision on its own and says the estimates would differ if several were changed at once, because provisions interact. Each function figure here is therefore a plain sum, shown for scale. For refundable credits (marked 1/ in Treasury's table), the refundable part is a budget outlay that Treasury lists in a separate table; it is not in these sums. Tax expenditures and outlays are never added together here.";
+  "Treasury estimates each provision on its own and says that the estimates would differ if several were changed at once, because provisions interact. The totals here are thus plain sums, shown for scale. The refundable part of a credit (marked 1/ in Treasury's table) is a budget outlay that Treasury lists in a separate table, so it is not in these sums. I never add tax expenditures and outlays together.";
 
 export type TaxExpenditurePresetTarget = {
   /** Budget function heading in Treasury Table 1 (exact match). */
@@ -37,6 +37,7 @@ export const TAX_EXPENDITURE_PRESET_MAP: Record<string, TaxExpenditurePresetTarg
 
   // Income security
   "ctc-expansion-2021": { functionName: "Income security", line: 141 },
+  "american-family-act-child-credit": { functionName: "Income security", line: 141 },
   "ctc-extension": { functionName: "Income security", line: 141 },
   "eitc-childless-expansion": { functionName: "Income security", line: 164 },
 
@@ -267,7 +268,7 @@ function buildSummarySentences(
         );
       } else {
         sentences.push(
-          `The largest plain sum among these functions is ${largest.name} at ${formatTaxExpBarDollars(largest.te_sum)}, which has no matching outlay function in Treasury MTS Table 9.`,
+          `The largest plain sum among these functions is ${largest.name} at ${formatTaxExpBarDollars(largest.te_sum)}, which has no matching function in Treasury's table of outlays.`,
         );
       }
     }
@@ -359,7 +360,7 @@ export function buildTaxExpendituresModel(
         : NO_MATCHING_OUTLAY_LABEL.toLowerCase();
     return `${fn.name}: ${outlayPart}, ${fn.teSumFormatted} plain sum of tax expenditure estimates`;
   });
-  const ariaLabel = `Paired horizontal bars comparing FY${data.outlays_source.year} direct outlays (Treasury MTS actuals, per year) and FY${data.source.year} income tax expenditure estimates (Treasury plain sum of provisions, per year) across ${functions.length} budget functions on one dollar scale. ${fnDescriptions.join(". ")}.`;
+  const ariaLabel = `Paired horizontal bars comparing FY${data.outlays_source.year} direct outlays (Treasury actuals, per year) and FY${data.source.year} income tax expenditure estimates (Treasury plain sum of provisions, per year) across ${functions.length} budget functions on one dollar scale. ${fnDescriptions.join(". ")}.`;
 
   return {
     year: data.source.year,

@@ -85,16 +85,16 @@ export const TUNING_STRESS_TEST = {
 
 /** Plain name beside the technical name, for the glossary on /audit. */
 export const TIER_GLOSSARY: readonly { plain: string; technical: string; description: string }[] = [
-  { plain: "Blind tests", technical: "Sealed checks", description: "Locked before the calculator ran on them; never used to fix it; never pooled." },
+  { plain: "Blind tests", technical: "Sealed checks", description: "Published scores locked before the calculator ran on them. I never use them to fix it and never average them with the other groups." },
   {
     plain: "Option checks",
     technical: "Pre-registered predictions",
-    description: "Registered before first scored, with no constant fitted to their targets; their misses were studied to improve the model.",
+    description: "Registered before they were first scored, with no number tuned to their targets. I later studied their misses to improve the model.",
   },
   {
     plain: "Real-policy checks",
     technical: "Unfitted reconstructions",
-    description: "Compared with a figure that no constant is fitted to, in nearly every case a published score.",
+    description: "Compared with figures I never tuned a number to, nearly all of them published scores.",
   },
   {
     plain: "Tuned to match",

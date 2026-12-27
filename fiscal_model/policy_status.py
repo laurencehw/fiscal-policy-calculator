@@ -77,6 +77,12 @@ The entry for the IRS funding bill was checked against the text of S. 4298 (Stop
 CHEATERS Act, 15 April 2026) and Senator Warren's one-page summary of it. A bill that
 has not passed lapses when the 119th Congress ends on 3 January 2027.
 
+The entry for the Millionaires Surtax Act was checked against the text of S. 4306 and
+govinfo's status records of S. 4306 and H.R. 8294 (read on 27 December 2026). Both
+bills were sent to a committee on 15 April 2026 and neither record has a later step.
+The two entries for the Working Americans' Tax Cut Act were checked the same way: S. 4083
+was sent to a committee on 12 March 2026 and H.R. 7937 on 16 March.
+
 On 25 December 2026 the last sixteen proposals got an entry, and the ones for the
 premium credits, the 39.6% rate, the SALT cap after 2029 and the Social Security
 options were read again. What they say was checked in:
@@ -139,6 +145,14 @@ COMPLETE_LIST_STATUS_AS_OF = "2026-12-25"
 
 #: When the four drug-price entries were last checked.
 DRUG_STATUS_AS_OF = "2026-12-26"
+
+#: The day the bills that the new Congress may take up again were read.
+NEW_CONGRESS_STATUS_AS_OF = "2026-12-27"
+
+_WORKING_AMERICANS_BILL = (
+    "Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don "
+    "Beyer on March 16. It was sent to the tax committees and has had no vote."
+)
 
 #: What the five archived tariff scores are changes from, as a phrase that completes
 #: "measured against ...". The live tariff pages start from the tariffs in force.
@@ -306,9 +320,17 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "The July 2025 law (P.L. 119-21) raised today's credit to "
         "\\$2,200 a child, made it permanent and indexed it to prices, and the score "
         f"is measured against that. The closest bill {_THE_119TH}, the American Family "
-        "Act (H.R. 2763), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
-        "for an older one, rising with prices.",
-        as_of=TODAYS_LAW_STATUS_AS_OF,
+        "Act (H.R. 2763), has a page of its own. It would pay more: \\$4,320 for a child "
+        "under 6 and \\$3,600 for an older one, rising with prices.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "American Family Act (Monthly Child Credit)": PolicyStatus(
+        "proposed",
+        f"A bill {_THE_119TH}, H.R. 2763 and S. 1393. Representative Rosa DeLauro and Senator "
+        "Michael Bennet introduced it on April 9, 2025. It was sent to the tax committees and "
+        "has had no vote. It would end today's child credit, which the July 2025 law (P.L. "
+        "119-21) raised to \\$2,200 a child, and the score is measured against that.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
     ),
     "💼 Expand the Childless EITC ($143B)": PolicyStatus(
         "proposed",
@@ -446,6 +468,31 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         f"{_MADE_FOR_THE_CALCULATOR} Until December 2026 this page carried Senator "
         "Warren's name, but the senator's Ultra-Millionaire Tax Act (S. 4246, March "
         "2026) is a yearly tax on net worth above \\$50 million.",
+    ),
+    "Millionaires Surtax Act (10 Points)": PolicyStatus(
+        "proposed",
+        f"A bill {_THE_119TH}, S. 4306 and H.R. 8294, introduced on April 15, 2026 by "
+        "Senator Chris Van Hollen and Representative Don Beyer. It was sent to the tax "
+        "committees and has had no vote.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "Working Americans' Tax Cut Act (Tax Cut Only)": PolicyStatus(
+        "proposed",
+        f"Section 2 of a bill {_THE_119TH}, S. 4083 and H.R. 7937. {_WORKING_AMERICANS_BILL}",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "Working Americans' Tax Cut Act (Surtax Only)": PolicyStatus(
+        "proposed",
+        f"Section 3 of a bill {_THE_119TH}, S. 4083 and H.R. 7937. {_WORKING_AMERICANS_BILL}",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
+    ),
+    "Keep Your Pay Act ($75,000 Standard Deduction)": PolicyStatus(
+        "proposed",
+        f"A bill {_THE_119TH}, S. 4042. Senator Cory Booker introduced it on March 10, "
+        "2026. It was sent to the Senate Finance Committee and has had no vote. When "
+        "announcing it the senator also spoke of higher taxes on companies. They are not in "
+        "the bill, and the score leaves them out.",
+        as_of=NEW_CONGRESS_STATUS_AS_OF,
     ),
     # ── Social Security solvency options ─────────────────────────────────
     "💰 SS Cap to 90% (CBO: -$728B)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),

@@ -1,27 +1,26 @@
-import { AUTHOR_URL, CONTACT_EMAIL, REPO_URL } from "./site";
+import { CONTACT_EMAIL } from "./site";
 
 export function contactParagraphs(): string[] {
   return [
-    `Email ${CONTACT_EMAIL}.`,
-    "I maintain the Fiscal Policy Calculator as a personal research project. Please write if a score looks wrong or if there is a published figure I should check against. You can also write about a classroom assignment or a correction to the methods. There is no comment form and no account, so email is the only way to reach me.",
-    "The calculator estimates what a U.S. tax or spending proposal does to the federal deficit over ten years. Its figures are not official scores from the Congressional Budget Office, the Joint Committee on Taxation, or the Treasury. An email reply is not an official score either. If a number on the site disagrees with a published document, it helps if you name both the page and the document.",
-    `The source and the validation ledger are on GitHub at ${REPO_URL}. The author's site is ${AUTHOR_URL}. This project has no office and no postal address. It is not a business and it does not take payments.`,
+    "I maintain the Fiscal Policy Calculator alone, as a personal research project alongside teaching. Please write if a score looks wrong, if there is a published figure I should check against, or if you have a question about a classroom assignment or the methods. If a number on the site disagrees with a published document, it helps if you name both the page and the document.",
+    "The figures here are not official scores from the Congressional Budget Office, the Joint Committee on Taxation or the Treasury, and an email reply is not one either.",
+    "The site has no comment form and no accounts. The project is not a business, takes no payments, and has no office or postal address.",
   ];
 }
 
 export function contactText(): string {
-  return ["Contact", ...contactParagraphs()].join(" ");
+  return ["Contact", `Email ${CONTACT_EMAIL}.`, ...contactParagraphs()].join(" ");
 }
 
 export function privacyParagraphs(): string[] {
   return [
-    "The Fiscal Policy Calculator does not ask you to create an account, and it does not sell personal information. The pages are static estimates computed nightly from public budget data. Opening one is a request for a page.",
-    "Four pages send what you enter to this site's scoring engine, a separate server I run. They are Tailor (the policy settings you choose), Generations (the rates you set), Classroom (an answer you check) and Ask (your question). The engine scores the request and does not store it.",
-    "Ask also sends your question to Anthropic to answer. The question is not stored by this site. Anthropic's handling of that request is covered by Anthropic's own terms. Do not send secrets, account numbers, or anyone else's personal information in a question.",
-    "The site keeps a daily cost cap and a per-visitor limit so the assistant cannot run without bound. Those counters exist only to keep the site running. They do not build a profile and are not linked to your name, which the site never asks for.",
-    "Classroom saves progress in the browser on the computer you are using. Clearing that browser's storage clears it. The site does not receive a class roster.",
+    "You do not need an account to use the Fiscal Policy Calculator, and it does not sell personal information. The pages hold estimates computed nightly from public budget data, and opening one is an ordinary request for a web page.",
+    "Four pages send what you enter to this site's scoring engine, a separate server that I run: Tailor (the policy settings you choose), Generations (the rates you set), Classroom (an answer you check) and Ask (your question). The engine scores the request and does not store it.",
+    "Ask also sends your question to Anthropic, whose model answers it. The question is not stored by this site, and Anthropic's own terms cover how Anthropic handles it. Please do not put secrets, account numbers or anyone else's personal information in a question.",
+    "Ask has caps on what it may cost in a day and in a month, and a limit per visitor. The counters behind them exist only to keep the site running. They do not build a profile, and they are not linked to your name, which the site never asks for.",
+    "Classroom saves your progress in the browser on the computer you are using, and clearing that browser's storage clears it. The site does not receive a class roster.",
     "The site loads no analytics or tracking script, and it does not count page views in your browser.",
-    "The host may record an address and a path for a short time, the way any host does, to keep the site up. Those logs are not used to build a marketing list. There is no advertising on the site.",
+    "To keep the site up, the host may record for a short time which address asked for which page, as any host does. Those logs are not used to build a marketing list. There is no advertising on the site.",
     `The author is Laurence Wilse-Samson, ${CONTACT_EMAIL}. This page is the whole privacy policy. There is no separate company and no postal address.`,
   ];
 }

@@ -16,7 +16,7 @@ const CALIBRATED_DONT =
 const PRE_2025_DONT =
   "Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.";
 const WINDOW_DONT =
-  "Do not quote the gap between the two figures without saying they cover different ten-year windows.";
+  "Do not quote the gap between the two figures without saying that they cover different years.";
 const NO_PUBLISHED_DONT = "Do not describe this figure as checked against a published score. It has not been.";
 const CONVENTIONAL_DONT =
   "This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.";

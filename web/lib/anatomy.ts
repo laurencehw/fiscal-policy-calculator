@@ -375,6 +375,10 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "middle-class-rate-cut-2pp": "rev_individual_income",
   "across-the-board-rate-cut-5pp": "rev_individual_income",
   "ultra-millionaire-surtax-3pp": "rev_individual_income",
+  "millionaires-surtax-act": "rev_individual_income",
+  "working-americans-tax-cut": "rev_individual_income",
+  "working-americans-surtax": "rev_individual_income",
+  "keep-your-pay-act": "several", // spans individual income revenue and refundable credits
   "top-rate-45": "rev_individual_income",
   "salt-cap-repeal": "rev_individual_income",
   "salt-cap-40k-permanent": "rev_individual_income",
@@ -392,6 +396,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
 
   // Refundable child and earned income credits
   "ctc-expansion-2021": "several", // splits between individual income tax receipts and refundable income security outlays
+  "american-family-act-child-credit": "several", // splits between individual income tax receipts and refundable income security outlays
   "ctc-extension": "several", // splits between individual income tax receipts and refundable income security outlays
   "eitc-childless-expansion": "several", // splits between individual income tax receipts and refundable income security outlays
 
@@ -688,8 +693,8 @@ export function closedYearProjectionNote(
   const deficit = formatBudgetDollars(actual.deficit, { trillions: true });
   const customs = formatBudgetDollars(actual.revenue.customs, { trillions: true });
   return (
-    `FY${actual.year} is shown on CBO's ${projectionLabel} to match the calculator's scoring window. ` +
-    `The year has closed: Treasury reports a ${deficit} deficit and ${customs} of customs receipts after refunds. ` +
+    `FY${actual.year} has ended, and Treasury reports a ${deficit} deficit and ${customs} of customs receipts after refunds. ` +
+    `The chart shows CBO's ${projectionLabel} for the year, to match the years that the scores cover. ` +
     `Switch Basis to see the actual figures.`
   );
 }
@@ -754,7 +759,7 @@ export function buildYearSankey(row: BudgetAnatomyYear): YearSankeyModel {
       label: NODE_LABELS.offsetting_receipts,
       value: row.offsetting_receipts,
       color: "var(--muted)",
-      note: "mostly Medicare premiums; CBO nets them against mandatory spending",
+      note: "mostly Medicare premiums, which CBO subtracts from mandatory spending",
     },
   ];
 
@@ -765,7 +770,7 @@ export function buildYearSankey(row: BudgetAnatomyYear): YearSankeyModel {
       label: NODE_LABELS.mand_other_repayments,
       value: -row.mandatory.other,
       color: "var(--muted)",
-      note: "net repayments exceeded other mandatory outlays in this year",
+      note: "repayments to the government exceeded other mandatory outlays in this year",
     });
   }
 
@@ -1632,7 +1637,7 @@ export function computeOverlay(
 
   const packageNote =
     countInOverlay > 1
-      ? `Sum of ${countInOverlay} standalone conventional scores. The sum does not adjust for interactions between the policies.`
+      ? `This is the sum of ${countInOverlay} conventional scores, each worked out on its own. It does not adjust for how the policies interact.`
       : null;
 
   return {
@@ -1666,7 +1671,7 @@ export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): strin
     : `borrowing of ${formatBudgetValue(model.deficit, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`;
 
   if (model.basis === "actual") {
-    const label = model.basisLabel ?? "Treasury MTS actual";
+    const label = model.basisLabel ?? "Actual, from Treasury";
     return `Federal budget flows for FY${model.year}, ${label}. Total net outlays of ${totalText}, with ${revText} in revenue and ${balanceText}.`;
   }
 
@@ -1694,9 +1699,9 @@ export function currentLawOverlays(
   const name = (id: string) => overlays[id]?.name ?? id;
   const tariffs = law.ids.filter((id) => overlays[id]?.status?.starts_from);
   const notes = [
-    ...law.zero.map((z) => `${name(z.id)} is ${alreadyPhrase(overlays[z.id]?.status)}, so it changes nothing against the current-law baseline and is not drawn.`),
-    ...law.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so ${name(m.to)} is drawn once in its place.`),
-    ...law.unscored.map((u) => `${name(u.id)} has no current-law score, so it is not drawn and the overlay covers the rest.`),
+    ...law.zero.map((z) => `${name(z.id)} is ${alreadyPhrase(overlays[z.id]?.status)}, so it would change nothing and is not drawn.`),
+    ...law.mapped.map((m) => `On current law, ${name(m.id)} is the same question as ${name(m.to)}, so only ${name(m.to)} is drawn.`),
+    ...law.unscored.map((u) => `${name(u.id)} has no score on current law, so it is not drawn.`),
     ...(tariffs.length
       ? [
           `The ${tariffs.length === 1 ? "score" : "scores"} for ${listOf(tariffs.map(name))} ${tariffs.length === 1 ? "starts" : "start"} from ${overlays[tariffs[0]]?.status?.starts_from}.`,

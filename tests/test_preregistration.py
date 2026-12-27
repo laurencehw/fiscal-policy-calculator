@@ -293,13 +293,14 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
     ``iija_2021_discretionary.v3`` (owner decision (3)). Lane R3's 22 rows
     carry one **from registration**, because each is an option CBO published on
     its own decade and scoring it on a later one would measure nominal growth
-    between decades rather than the model (R2 finding 3). Those are the only
-    two routes in, and this test says so.
+    between decades rather than the model (R2 finding 3). The surcharge of the
+    House's 2021 bill carries one from registration for the same reason. Those
+    are the only two routes in, and this test says so.
 
     The stronger assertion is the second one — a window is not a number a lane
     may pick, it is the first year of the window the record's own
     ``budget_window`` states, which is :data:`FY2022_TARGET_WINDOW_RULE`
-    written as a test, and it holds for all 24.
+    written as a test, and it holds for all 25.
     """
     from fiscal_model.validation.preregistered import (
         PREREGISTERED_CASES,
@@ -321,7 +322,8 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
         if case.entered_commit == R3_MULTI_VOLUME_ENTERED_COMMIT and case.is_live
     }
     assert len(registered_by_r3) == 22
-    assert named == superseded_in | registered_by_r3
+    registered_later = {"jct2021_bbba_high_income_surcharge"}
+    assert named == superseded_in | registered_by_r3 | registered_later
     for policy_id in named:
         score = KNOWN_SCORES[policy_id]
         stated = int(str(score.budget_window).split("-")[0].removeprefix("FY"))

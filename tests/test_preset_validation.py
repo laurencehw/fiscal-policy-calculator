@@ -87,7 +87,7 @@ def test_the_legacy_map_keeps_the_members_the_old_package_code_reads():
     # with them. The legacy map is untouched at 24, which is the invariant this
     # test is really guarding: the id map may shrink or grow, the membership
     # read as "calibrated" may not drift with it.
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 53
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 58
     assert LEGACY_CALIBRATED_PRESET_IDS <= set(PRESET_ID_TO_SCORECARD_ID)
 
 
@@ -305,35 +305,29 @@ def test_badge_tier_for_a_preset_with_no_row():
 
 
 def test_badge_lookup_is_cached():
-    """Repeated lookups must hit the lru_cache rather than recomputing.
-
-    The scorecard costs ~6.5s on a scored route (MODELING_IMPROVEMENT §6.2 item
-    39); nothing this lane added may buy a second one.
-    """
-    from fiscal_model.ui.preset_validation import _scorecard_index
+    """A repeated lookup must hit the cache rather than score the policy again."""
+    from fiscal_model.ui.preset_validation import _scorecard_row
 
     reset_scorecard_cache()
-    assert _scorecard_index.cache_info().hits == 0
+    assert _scorecard_row.cache_info().hits == 0
 
     get_validation_badge("tcja-full-extension")
-    get_validation_badge("corporate-28pct")
-    get_validation_badge("amt-repeal-corporate")
-    badge_tier("tariff-universal-10pct")
+    get_validation_badge("tcja-full-extension")
+    badge_tier("tcja-full-extension")
 
-    info = _scorecard_index.cache_info()
-    # One miss (first call computes), three hits for the follow-up lookups.
+    info = _scorecard_row.cache_info()
     assert info.misses == 1
-    assert info.hits == 3
+    assert info.hits == 2
 
 
 def test_badge_returns_none_when_compute_fails(monkeypatch):
     """A scorecard failure must not break the sidebar — fall back to no badge."""
     from fiscal_model.ui import preset_validation as module
 
-    def _boom():
+    def _boom(policy_id):
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(module, "_scorecard_index", _boom)
+    monkeypatch.setattr(module, "_scorecard_row", _boom)
     reset_scorecard_cache()
 
     assert get_validation_badge("tcja-full-extension") is None

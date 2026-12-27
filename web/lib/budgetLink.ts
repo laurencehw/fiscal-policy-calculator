@@ -55,17 +55,17 @@ export function buildPackageBudgetLink(
   if (includedIds.length === 0 && leftOutCount > 0) {
     note =
       leftOutCount === 1
-        ? "This selected policy has only a published list price (no calculator year-by-year path), so the budget page opens without an overlay."
-        : `All ${leftOutCount} selected policies have only a published list price (no calculator year-by-year path), so the budget page opens without an overlay.`;
+        ? "The calculator does not score this policy year by year, so the budget page opens without it."
+        : `The calculator does not score any of these ${leftOutCount} policies year by year, so the budget page opens without them.`;
   } else if (leftOutCount > 0 && cappedCount > 0) {
-    note = `${leftOutCount} selected ${leftOutCount === 1 ? "policy has" : "policies have"} only a published list price (no calculator year-by-year path), and ${cappedCount} more ${cappedCount === 1 ? "exceeds" : "exceed"} the ${cap}-policy overlay limit, so they are left out.`;
+    note = `The calculator does not score ${leftOutCount} of these policies year by year, and the budget page draws at most ${cap} at a time, so it leaves out ${leftOutCount === 1 ? "that one" : "those"} and ${cappedCount} more.`;
   } else if (leftOutCount > 0) {
     note =
       leftOutCount === 1
-        ? "1 selected policy has only a published list price (no calculator year-by-year path), so it is left out of the budget overlay."
-        : `${leftOutCount} selected policies have only a published list price (no calculator year-by-year path), so they are left out of the budget overlay.`;
+        ? "The calculator does not score 1 of these policies year by year, so the budget page leaves it out."
+        : `The calculator does not score ${leftOutCount} of these policies year by year, so the budget page leaves them out.`;
   } else if (cappedCount > 0) {
-    note = `The budget overlay shows up to ${cap} policies at a time, so ${cappedCount} more ${cappedCount === 1 ? "is" : "are"} left out.`;
+    note = `The budget page draws at most ${cap} policies at a time, so it leaves out ${cappedCount} of these.`;
   }
 
   return {
@@ -108,8 +108,8 @@ export function budgetOverlapNote(
   const overlap = found.reduce((s, x) => s + x.billions, 0);
   const which = found.map((x) => `${names[x.a] ?? x.a} and ${names[x.b] ?? x.b}`).join("; ");
   return (
-    `These paths are added as standalone scores. Scored together, the calculator measures a ${fmt(overlap)} ten-year overlap ` +
-    `between ${which}, so the combined conventional effect is ${fmt(standalone + overlap)}, not ${fmt(standalone)}. ` +
-    "The overlap is measured for the decade as a whole, so it is not spread across the years shown here."
+    `This chart adds up conventional scores that were each worked out alone. Scored together, these proposals come to ` +
+    `${fmt(standalone + overlap)} over ten years, not ${fmt(standalone)}, because of a ${fmt(overlap)} overlap between ${which}. ` +
+    "I measure an overlap only for the ten years as a whole, so it is not spread across the years shown here."
   );
 }

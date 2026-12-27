@@ -412,6 +412,19 @@ def test_a_tariffs_response_comes_in_two_parts_that_add_up(preset_id):
     assert behavior["lost_in_other_taxes"] * static > 0
 
 
+@pytest.mark.parametrize("preset_id", ["millionaires-surtax-act", "millionaire-surtax-5pp"])
+def test_a_surtaxs_response_comes_in_two_parts_that_add_up(preset_id):
+    payload = _payload_for(preset_id)
+    behavior = payload["behavior"]
+    assert behavior["kind"] == "surtax"
+    offset = payload["totals"]["behavioral_offset"]
+    parts = behavior["lost_on_gains"], behavior["lost_on_other_income"]
+    assert sum(parts) == pytest.approx(offset, abs=0.005)
+    # Both parts take something off what the surtax would bring in.
+    assert all(0 < part < payload["totals"]["static_revenue"] for part in parts)
+    assert {"eti", "cg_elasticity_persistent", "cg_reference_rate"} <= set(payload["parameters"])
+
+
 def test_a_tariffs_response_that_does_not_add_up_is_left_out():
     policy = create_end_metals_tariffs()
     policy.start_year = 2026

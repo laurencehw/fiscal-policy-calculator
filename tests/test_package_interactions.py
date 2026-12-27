@@ -215,6 +215,24 @@ def test_the_childless_credit_does_not_overlap_these(catalog, other):
     assert not finding.measurable
 
 
+@pytest.mark.parametrize(
+    ("other", "status"),
+    [
+        # Taken off after adjusted gross income, which is what the surtax is on.
+        ("salt-cap-repeal", "no_overlap"),
+        ("mortgage-deduction-eliminate", "no_overlap"),
+        ("ctc-expansion-2021", "no_overlap"),
+    ],
+)
+def test_a_surtax_on_adjusted_gross_income_does_not_overlap_deductions(catalog, other, status):
+    assert classify_package(["millionaires-surtax-act", other], catalog).status == status
+
+
+@pytest.mark.parametrize("other", ["top-rate-39-6", "step-up-basis-eliminate"])
+def test_a_surtax_overlaps_what_else_is_taken_from_the_same_people(catalog, other):
+    assert classify_package(["millionaires-surtax-act", other], catalog).status != "no_overlap"
+
+
 # ---------------------------------------------------------------------------
 # Inconsistent list prices (the TCJA + AMT-repeal case)
 # ---------------------------------------------------------------------------

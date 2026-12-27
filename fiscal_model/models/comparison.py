@@ -19,6 +19,7 @@ from fiscal_model.distribution_laws import (
     scored_by_family,
 )
 from fiscal_model.feasibility import DEFAULT_MICRODATA_RELATIVE_PATH
+from fiscal_model.keep_your_pay import KeepYourPayPolicy
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.top_tail import augment_top_tail
 from fiscal_model.models.olg import PWBMModel
@@ -127,6 +128,20 @@ _RATE_CHANGE_INCOME = {
     "taxable": "taxable income, including capital gains and dividends",
     "agi": "adjusted gross income, including capital gains and dividends",
 }
+
+
+def _headline_population_note(policy: Any) -> str:
+    """Whom the headline counts, where that is not the file this model reads."""
+    if isinstance(policy, KeepYourPayPolicy):
+        return (
+            "The headline uses that survey only for the two credits, and before the adjustment, "
+            "because they also reach people who file no tax return. It works out the deduction "
+            "and the rates on the IRS's tables of 2023 tax returns."
+        )
+    return (
+        "The headline uses the survey before that adjustment, because this credit "
+        "also reaches people who file no tax return."
+    )
 
 
 def _rate_change_note(reform: dict[str, Any]) -> str:
@@ -270,10 +285,7 @@ class TPCMicrosimModel(BaseScoringModel):
         annual_effects = [annual_deficit_effect] * horizon
 
         if self._reads_the_default_population and scored_by_family(policy):
-            notes.append(
-                "The headline uses the survey before that adjustment, because this credit "
-                "also reaches people who file no tax return."
-            )
+            notes.append(_headline_population_note(policy))
         if "income_rate_change" in law.reform:
             notes.append(_rate_change_note(law.reform))
         elif law.note:

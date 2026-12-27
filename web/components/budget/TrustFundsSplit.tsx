@@ -152,7 +152,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               fill="var(--s1)"
               fillOpacity="0.85"
             >
-              <title>{`Federal funds receipts in, FY${model.year}: ${fedRcptText}`}</title>
+              <title>{`Federal funds receipts, FY${model.year}: ${fedRcptText}`}</title>
             </rect>
             <text
               x={FED_RCPT_X + BAR_W / 2}
@@ -168,7 +168,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               textAnchor="middle"
               className="trust-svg-barlabel"
             >
-              Receipts in
+              Receipts
             </text>
 
             <rect
@@ -179,7 +179,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               fill="var(--s2)"
               fillOpacity="0.85"
             >
-              <title>{`Federal funds outlays out, FY${model.year}: ${fedOutText}`}</title>
+              <title>{`Federal funds outlays, FY${model.year}: ${fedOutText}`}</title>
             </rect>
             <text
               x={FED_OUT_X + BAR_W / 2}
@@ -195,7 +195,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               textAnchor="middle"
               className="trust-svg-barlabel"
             >
-              Outlays out
+              Outlays
             </text>
 
             <text
@@ -240,7 +240,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               fill="var(--s4)"
               fillOpacity="0.85"
             >
-              <title>{`Trust funds receipts in, FY${model.year}: ${trustRcptText}`}</title>
+              <title>{`Trust funds receipts, FY${model.year}: ${trustRcptText}`}</title>
             </rect>
             <text
               x={TRUST_RCPT_X + BAR_W / 2}
@@ -256,7 +256,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               textAnchor="middle"
               className="trust-svg-barlabel"
             >
-              Receipts in
+              Receipts
             </text>
 
             <rect
@@ -267,7 +267,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               fill="var(--s3)"
               fillOpacity="0.85"
             >
-              <title>{`Trust funds outlays out, FY${model.year}: ${trustOutText}`}</title>
+              <title>{`Trust funds outlays, FY${model.year}: ${trustOutText}`}</title>
             </rect>
             <text
               x={TRUST_OUT_X + BAR_W / 2}
@@ -283,7 +283,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
               textAnchor="middle"
               className="trust-svg-barlabel"
             >
-              Outlays out
+              Outlays
             </text>
 
             <text
@@ -310,13 +310,13 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
             </span>
           </div>
           <MobileFlowRow
-            label="Receipts in"
+            label="Receipts"
             value={model.federal.receipts}
             scaleMax={model.scaleMax}
             color="var(--s1)"
           />
           <MobileFlowRow
-            label="Outlays out"
+            label="Outlays"
             value={model.federal.outlays}
             scaleMax={model.scaleMax}
             color="var(--s2)"
@@ -342,13 +342,13 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
             </span>
           </div>
           <MobileFlowRow
-            label="Receipts in"
+            label="Receipts"
             value={model.trust.receipts}
             scaleMax={model.scaleMax}
             color="var(--s4)"
           />
           <MobileFlowRow
-            label="Outlays out"
+            label="Outlays"
             value={model.trust.outlays}
             scaleMax={model.scaleMax}
             color="var(--s3)"
@@ -391,8 +391,7 @@ export function TrustFundsSplit({ model }: { model: TrustFundsSplitModel }) {
         <div className="tablewrap">
           <table className="sheet trust-funds-table">
             <caption>
-              Major trust funds, FY{model.year} ($ billions; flows are per year, balances are stocks at the end of FY
-              {model.year})
+              Major trust funds, FY{model.year} ($ billions)
             </caption>
             <thead>
               <tr>
