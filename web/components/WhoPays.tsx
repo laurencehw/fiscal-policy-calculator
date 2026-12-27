@@ -133,7 +133,6 @@ export function WhoPays({ dist }: { dist: Distribution }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="scrollhint" aria-hidden="true">Scroll table sideways to see all columns →</p>
       <div className="tablewrap" tabIndex={0} role="region" aria-label="Distribution table by income group">
         <table className="sheet">
           <thead>
