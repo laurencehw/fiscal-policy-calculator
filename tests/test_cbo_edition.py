@@ -19,6 +19,7 @@ import pytest
 
 from fiscal_model.baseline import BaselineVintage
 from fiscal_model.edition import (
+    COMPARISON_EDITION,
     EDITIONS,
     LIVE_EDITION,
     current_edition,
@@ -82,20 +83,47 @@ def test_the_typed_list_of_editions_matches():
     assert {vintage.value for vintage in BaselineVintage} == set(EDITIONS)
 
 
-@pytest.mark.parametrize(("table", "year_column"), TABLES.items())
-def test_every_cbo_table_covers_the_live_ten_years(table, year_column):
+#: Lines that CBO has stopped publishing and that no score on a newer edition reads.
+DROPPED = {"rev_excise_health_care", "tp_personal_exemption"} | {
+    f"{line}_{status}"
+    for line in ("tp_itemized_limit", "tp_pep_threshold")
+    for status in ("single", "mfj", "mfs", "hoh")
+}
+
+
+def _whole_lines(table: str, year_column: str, edition: str) -> set[str]:
+    """The lines of a table that have a figure for each of an edition's ten years."""
+    years: dict[str, set[int]] = {}
     with (DATA / table).open(encoding="utf-8", newline="") as file:
-        rows = csv.DictReader(line for line in file if not line.startswith("#"))
-        years = {int(row[year_column]) for row in rows if row["vintage"] == LIVE_EDITION}
-    first = live_first_year()
-    missing = set(range(first, first + 10)) - years
-    assert not missing, f"{table} has no {edition_label(LIVE_EDITION)} figures for {missing}"
+        for row in csv.DictReader(line for line in file if not line.startswith("#")):
+            if row["vintage"] == edition:
+                years.setdefault(row["variable"], set()).add(int(row[year_column]))
+    first = EDITIONS[edition].first_year
+    return {name for name, on_file in years.items() if on_file.issuperset(range(first, first + 10))}
+
+
+def _edition_before(edition: str) -> str:
+    older = [key for key in EDITIONS if EDITIONS[key].published < EDITIONS[edition].published]
+    return max(older, key=lambda key: EDITIONS[key].published)
+
+
+@pytest.mark.parametrize(("table", "year_column"), TABLES.items())
+def test_the_live_edition_has_every_line_of_the_one_before(table, year_column):
+    """The budget table counts an absent line as zero, and the script that copies
+    CBO's file only prints a note about it."""
+    now = _whole_lines(table, year_column, LIVE_EDITION)
+    assert now, f"{table} has no line that covers the ten years of {LIVE_EDITION}"
+    gone = sorted(_whole_lines(table, year_column, _edition_before(LIVE_EDITION)) - now - DROPPED)
+    assert not gone, f"{table} has no {edition_label(LIVE_EDITION)} figures for {gone}"
+    back = sorted(DROPPED & now)
+    assert not back, f"CBO publishes {back} again"
 
 
 def test_the_irs_budget_covers_the_live_ten_years():
     from fiscal_model.enforcement import irs_outlays, last_year
 
     assert irs_outlays(LIVE_EDITION)
+    assert irs_outlays(LIVE_EDITION).keys() >= irs_outlays(COMPARISON_EDITION).keys()
     assert last_year(LIVE_EDITION) >= live_first_year() + 9
 
 

@@ -117,7 +117,10 @@ a corrected report about six weeks after the first one, so look again later.
 **5. Switch.** Add the edition to `EDITIONS` in `fiscal_model/edition.py` with its
 date, its first year and its citation. Change `LIVE_EDITION`. Add the member to
 `BaselineVintage` in `fiscal_model/baseline.py`. Take the date out of
-`_UNBUNDLED_CBO_RELEASES`.
+`_UNBUNDLED_CBO_RELEASES`. Then run `tests/test_cbo_edition.py`. It fails when a table
+lacks one of the ten years, or a line that the last projection had. The budget table
+counts an absent line as zero, so find out what became of it before going on: CBO may
+have renamed it.
 
 **6. Check the law.** CBO's report says which laws and which tariffs its projection
 assumes. Read these against it, and change the date beside each one checked:
@@ -173,6 +176,8 @@ new export at phone width too, because the first and last year change in every c
 
 ## What this can't do
 
+- The rehearsal makes its tables from the ones on file. A change in the layout of CBO's
+  own files shows only on the day.
 - It can't serve two projections side by side. The switch is one value for the whole
   site.
 - A frozen Build link is not locked on the website (`web/components/PackageBuilder.tsx`
