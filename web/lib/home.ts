@@ -183,7 +183,7 @@ export function homeKicker(): string {
   const m = manifest();
   const window = m.budget_windows[0] ?? "";
   const vintage = m.baseline_vintages[0] ?? "";
-  return `Open public economics workbench \u00b7 ${window}, CBO ${vintage} baseline`;
+  return `Open workbench for public economics \u00b7 ${window}, CBO ${vintage} baseline`;
 }
 
 /**
@@ -210,14 +210,14 @@ export function accuracySentence(): string {
   const parts = [`On standard options the average gap is ${ev.out_of_sample.mean_abs_error.toFixed(1)}%`];
   if (classes.length >= 2) {
     parts.push(
-      `closest on ${pluralClass(classes[0].label)} and widest on ${pluralClass(classes[classes.length - 1].label)}`,
+      `smallest for ${pluralClass(classes[0].label)} and largest for ${pluralClass(classes[classes.length - 1].label)}`,
     );
   }
   const real = ev.calibrated.reconstruction;
   const scored = ev.calibrated.reconstruction_published_targets;
   // The full average keeps the rows that no published score covers, so both readings are given.
   const over = scored && scored.n < real.n ? `, or ${scored.mean_abs_error.toFixed(1)}% over those with a published score` : "";
-  return `${parts.join(", ")}; on real proposals, including tariffs and tax cuts, it is ${real.mean_abs_error.toFixed(1)}%${over}.`;
+  return `${parts.join(", ")}. On real proposals, including tariffs and tax cuts, it is ${real.mean_abs_error.toFixed(1)}%${over}.`;
 }
 
 const TIER_ARTICLE: Record<HomeCandidateTier, "a" | "an"> = {
@@ -241,7 +241,7 @@ export function homeTierNote(pair: readonly [string, string]): string {
     grouped.set(own, [...(grouped.get(own) ?? []), name]);
   }
   const parts: string[] = [
-    "Each proposal you can pick here has a published score of its own, and no constant in the model is fitted to it, so the gap on each card tests the model.",
+    "Every proposal you can pick here has a published score that I did not tune the calculator to match, so the gap on its card is a test.",
   ];
   const named: string[] = [];
   for (const [tier, names] of grouped) {

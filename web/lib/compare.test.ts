@@ -74,7 +74,7 @@ test("a pair on one window and baseline gets a difference; one or three never do
   const pair = difference([item("a", [-100, -200]), item("b", [-50, -50])]);
   assert.ok(pair.drawn);
   assert.equal(pair.drawn && pair.billions, 200);
-  assert.match(pair.drawn ? pair.sentence : "", /B leaves the deficit \$200\.0B higher than A/);
+  assert.match(pair.drawn ? pair.sentence : "", /"B" leaves the deficit \$200\.0B higher than "A" does/);
   assert.match(pair.drawn ? pair.sentence : "", /not the effect of doing both/);
   assert.equal(difference([item("a", [1])]).drawn, false);
   const three = difference([item("a", [1]), item("b", [2]), item("c", [3])]);
@@ -136,7 +136,7 @@ test("a card's gap drivers come only from approved explanations", async () => {
   assert.deepEqual(gap.drivers, [...new Set(row.causes.map((cause) => cause.label))]);
   assert.equal(gap.href, "/audit#bench-foreign_profits_full_rate");
   // The card is FY2026-2035 and CBO's row FY2027-2036, so the check's own figure is given.
-  assert.match(gap.check, /^On the published figure's own terms \(FY2027-2036\) the calculator scores -\$[\d,.]+B, 36\.1% from it\.$/);
+  assert.match(gap.check, /^On the published figure's own terms \(FY2027-2036\), the calculator scores -\$[\d,.]+B, 36\.1% from it\.$/);
   // The figure behind the insulin page is for a bill that did more than cap private plans' prices.
   const [insulin] = compareCards(["insulin-cap-universal"]);
   assert.match(insulin.gap!.check, /^On the published figure's own years \(FY2023-2032\).+ The two do not cover exactly the same policy\.$/);

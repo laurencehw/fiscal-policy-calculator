@@ -11,7 +11,7 @@ import { rangePlace } from "@/lib/publishedRange";
 
 export const metadata: Metadata = pageMeta({
   title: "Explore",
-  description: "Every proposal, with its ten-year deficit effect.",
+  description: "Every proposal with its ten-year effect on the federal deficit, beside the published score where one exists.",
   path: "/explore",
 });
 
@@ -59,8 +59,9 @@ export default function Explore() {
         <span className="eyebrow">Explore</span>
         <h1>Proposals</h1>
         <p className="sentence">
-          Ten-year conventional deficit effects, {m.budget_windows.join(", ")}, with this calculator&apos;s score
-          beside the published score where one exists.
+          What each proposal would do to the federal deficit over {m.budget_windows.join(", ")}: this calculator&apos;s
+          conventional score, beside the published one where it exists. Positive figures add to the deficit, and
+          negative ones reduce it.
         </p>
       </header>
       <ExploreList

@@ -26,7 +26,7 @@ export type ExploreRow = {
   illustrative?: boolean;
 };
 
-export type GapWords = { label: "gap" | "on matched terms" | "in its check"; title: string | null };
+export type GapWords = { label: "gap" | "gap, same terms" | "gap in its check"; title: string | null };
 
 /**
  * How a row words its audited gap. The gap comes from the check behind the
@@ -38,7 +38,7 @@ export function gapWords(cred: Credibility, figure: number | null, window: strin
   const scope = scopeSentence(cred);
   if (years.same && !sameYears(years.published, window)) {
     const run = "Measured with the calculator run on the published estimate's own years and baseline, not between the two figures on this row.";
-    return scope ? { label: "in its check", title: `${run} ${scope}` } : { label: "on matched terms", title: run };
+    return scope ? { label: "gap in its check", title: `${run} ${scope}` } : { label: "gap, same terms", title: run };
   }
   const published = cred.own_row_official_billions;
   const shown = figure === null || !published ? null : (Math.abs(figure - published) / Math.abs(published)) * 100;
@@ -46,7 +46,7 @@ export function gapWords(cred: Credibility, figure: number | null, window: strin
   const apart = [scope, yearsSentence(years)].filter(Boolean);
   if (!otherRun) return { label: "gap", title: apart.join(" ") || null };
   const run = scope ? "in the calculator's run for the check" : "with the calculator run on the published estimate's terms";
-  return { label: "in its check", title: [`Measured ${run}, not between the two figures on this row.`, ...apart].join(" ") };
+  return { label: "gap in its check", title: [`Measured ${run}, not between the two figures on this row.`, ...apart].join(" ") };
 }
 
 export type ExploreSort = "topic" | "size" | "gap";
@@ -183,5 +183,5 @@ export function buildPriceNote(
   const whose = row.cbo_range
     ? `the smaller end of ${theirs} published range (${publishedText(row.score, row.cbo_range)})`
     : `${theirs} published score`;
-  return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${whose}, not the calculator's ${money(calculator)}. Build leads with the calculator's own total and shows that sum beside it.`;
+  return `Build leads with the calculator's own total. Beside it is a sum of list prices, which counts this policy at ${money(row.score)}, ${whose}, not the calculator's ${money(calculator)}.`;
 }

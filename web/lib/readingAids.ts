@@ -68,7 +68,7 @@ export const READING_AIDS: ReadingAidsMap = {
         { term: "conventional-score", text: "conventional score" },
         "; the optional ",
         { term: "dynamic-score", text: "dynamic score" },
-        " below adds demand feedback and debt service, with a supply side for corporate rates only.",
+        " below adds economic feedback and debt service.",
       ],
       [
         "The badge says how I checked this figure: ",
@@ -107,7 +107,7 @@ export const READING_AIDS: ReadingAidsMap = {
       { term: "conventional-score", text: "conventional score" },
       " beside a ",
       { term: "dynamic-score", text: "dynamic score" },
-      " with demand feedback and debt service (supply side for corporate rates only).",
+      " with economic feedback and debt service.",
     ],
     [
       "Income runs let you vary ",

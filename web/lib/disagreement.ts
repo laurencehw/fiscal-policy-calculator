@@ -139,9 +139,9 @@ export function explainDisagreement(args: {
       value: matched,
       change,
       sources: ["values"],
-      why: `Same model, set to the published estimate's terms: ${set} ${
+      why: `The same model, set to the published estimate's terms: ${set} ${
         projection ? `That run starts from CBO's ${projection} projection, and this page from the ${args.pageProjection} one. ` : ""
-      }Choosing those terms is a judgment, not an error.`,
+      }Which terms to use is a judgment, and neither choice is an error.`,
     });
   }
   // From the row above, so the changes add up to the published figure.
@@ -163,7 +163,7 @@ export function explainDisagreement(args: {
       ? scope
         ? `Apart from that, the gap comes from ${small}`
         : `Gaps this small have no separate note; they come from ${small}`
-      : "No approved note explains this gap yet; the benchmark row lists the known limits.";
+      : "I have not written up the reasons for this gap yet; its row on Audit lists the known limits.";
   const matches = years.same && !scope;
   const left = `${matches ? "What is left once the question matches" : "What is left"}: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}.`;
   // Name the two sets of years once: the row above or an approved note may already have done it.
@@ -207,7 +207,7 @@ export function disagreementLead(d: Disagreement, producer: string): string {
   if (d.steps.length === 3 && d.visiblePct !== null) {
     const asked =
       same === false ? `Asked the same question for ${run} rather than ${published}` : same ? "Asked the same question" : "In its check";
-    return `This page and ${who} are ${pct(d.visiblePct)} apart as printed, but they answer different questions. ${asked}, the calculator is ${pct(d.matchedPct)} from ${theirs}.`;
+    return `As printed, this page's figure is ${pct(d.visiblePct)} from ${possessive(who)}, but the two answer different questions. ${asked}, the calculator is ${pct(d.matchedPct)} from it.`;
   }
   if (same) return `On matched terms the calculator is ${pct(d.matchedPct)} from ${theirs}.`;
   return [`The calculator is ${pct(d.matchedPct)} from ${theirs}.`, yearsSentence(d.years)].filter(Boolean).join(" ");

@@ -107,7 +107,7 @@ function checkSentence(cred: Credibility, cardWindow: string, cardBaseline: stri
     : `${cred.own_row_abs_pct_error.toFixed(1)}% from it`;
   const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${off}.${scope ? ` ${scope}` : ""}`;
   if (cardTerms) return `In its check, run on CBO's ${older} projection, ${found}`;
-  if (years.same) return `On the published figure's own ${scope ? "years" : "terms"} (${window})${projection} ${found}`;
+  if (years.same) return `On the published figure's own ${scope ? "years" : "terms"} (${window})${projection}, ${found}`;
   if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}${projection}, ${found}`;
-  return `In its check ${found}`;
+  return `In its check, ${found}`;
 }
