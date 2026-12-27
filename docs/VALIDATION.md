@@ -314,8 +314,15 @@ covers. A range was written down for each row before its first run:
 - **The April 2025 tariffs got worse.** The row had been inside its published range (-$1,800B
   to -$1,400B) and is now $509.5B outside it. The old score was one response applied to one total.
 - **Ending the metals tariffs is the weakest of the new rows.** About four fifths of the gap to
-  Tax Foundation is how far buyers would switch back, and the rest is the share of a tariff that
-  is lost in other taxes: the Joint Committee's path has 24% where Tax Foundation takes 32%.
+  Tax Foundation is how far buyers would switch back. The rest is what comes off the duties: 24%
+  for other taxes on the Joint Committee's path, and 32% between Tax Foundation's two tables,
+  which also covers how tariffs act on each other.
+- **Ending every tariff looks closer than it is.** Tax Foundation's total also counts tariffs the
+  calculator leaves out because they have no public list of goods, and one that ended in July
+  2026: $173.0B of its $2,018.1B of duties before other taxes. On the tariffs both count, the gap
+  would be about 19%. The calculator has 11% more duties there, because of the metals tariffs, and
+  takes less off. The row keeps the printed total, because a comparison figure has to be one that
+  a document prints, and its page says that the two do not cover the same tariffs.
 - **The car target moved again**, from -$386.2B to -$404.7B. The first is Tax Foundation's
   estimate of the tariff in force in 2026, after agreements with several countries. The row
   scores the tariff as it was announced, which the second figure prices.
@@ -802,7 +809,7 @@ Those disagreements have since been resolved by moving the *target* rather than 
 |---|--:|--:|---|
 | `pillar_two_adoption` | −$80.0B | −$102.6B | Wave 3 **range revision**, [−$102.6B, +$56.5B]; in-range anchor. Model −$61.2B is **inside**, distance $0.0B |
 | `reciprocal_tariffs` | −$1,500.0B | −$1,800.0B | Wave 4 **range revision**, [−$1,800B, −$1,400B]; in-range anchor. Model −$2,309.5B sits **$509.5B outside** the nearer bound since 2026-12-27; it was inside at −$1,654.7B, with the older method |
-| `tariffs_in_force` | +$1,426.1B | +$1,426.1B | New on 2026-12-27, a **scope verdict**: Tax Foundation's total also counts the tariffs on drugs, drones, polysilicon and quartz, and the Section 122 tariffs that ended in July 2026. The calculator leaves those out. Model +$1,550.5B, 8.7% over |
+| `tariffs_in_force` | +$1,426.1B | +$1,426.1B | New on 2026-12-27, a **scope verdict**: Tax Foundation's total also counts the tariffs on drugs, drones, polysilicon and quartz, and the Section 122 tariffs that ended in July 2026. The calculator leaves those out. Model +$1,550.5B, 8.7% over, and about 19% on the tariffs both count |
 | `biden_estate_reform` | −$429.6B (−$450.0B until 2026-12-23) | −$429.6B | Wave 3 **examined-and-left**, then a **scope verdict**: the row now scores the bill's exemption and rates on the law and years JCT scored, and JCT's total also covers its trust, gift and valuation rules. Model −$331.0B, 22.9% under |
 | `eliminate_mortgage` | −$367.9B | −$495.0B | H9 **range revision**, [−$495.0B, −$367.9B]; in-range anchor (Tax Foundation). Model −$245.0B sits **$122.9B outside** the nearer bound |
 | `double_enforcement` (left on 2026-12-24) | −$340.0B, then **−$236.7B** | −$320.0B, then **−$236.7B** | Wave 4 **examined-and-left**: Treasury's 2021 figure was 6% away but scored an **$80B** increase, where the preset added about $160B to the 2022 law's $80B. The row now scores the plan in the President's 2025 budget against that budget's own figure after its cost. Model −$165.5B, 30.1% under |

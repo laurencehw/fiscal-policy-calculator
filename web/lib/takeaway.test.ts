@@ -193,6 +193,25 @@ test("a check on the page's years but not the published ones says so", () => {
   );
 });
 
+test("a published figure for a slightly different policy is not on the same terms, and the clause says so", () => {
+  const row = {
+    own_row_tier: "reconstruction" as const,
+    own_row_official_billions: 7.3,
+    own_row_abs_pct_error: 80.1,
+    own_row_window: "FY2023-2032",
+    own_row_scope_differs: "The bill did more than cap prices.",
+  };
+  const page = { point: 1.2, window: "FY2026-2035" };
+  assert.equal(
+    checkClause(cred({ ...row, own_row_scored_window: "FY2023-2032" }), true, page),
+    "Run for the published estimate's years (FY2023-2032), the calculator is about 80% from its +$7.3B; the figure below, on FY2026-2035, is 84% from it. The two do not cover exactly the same policy.",
+  );
+  assert.equal(
+    checkClause(cred({ ...row, own_row_scored_window: "FY2026-2035" }), true, { point: 2.5, window: "FY2026-2035" }),
+    "Run for FY2026-2035 rather than the published estimate's FY2023-2032, the calculator is about 80% from its +$7.3B; the figure below, on this page's own terms, is 66% from it. The two do not cover exactly the same policy.",
+  );
+});
+
 test("a gap under 1% on either window reads as within 1%, never as 0%", () => {
   const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -429.6, own_row_window: "FY2022-2031", own_row_scored_window: "FY2022-2031" };
   const page = checkClause(cred({ ...row, own_row_abs_pct_error: 22.9 }), true, { point: -431.7, window: "FY2026-2035" });

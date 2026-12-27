@@ -137,6 +137,9 @@ test("a card's gap drivers come only from approved explanations", async () => {
   assert.equal(gap.href, "/audit#bench-foreign_profits_full_rate");
   // The card is FY2026-2035 and CBO's row FY2027-2036, so the check's own figure is given.
   assert.match(gap.check, /^On the published figure's own terms \(FY2027-2036\) the calculator scores -\$[\d,.]+B, 36\.1% from it\.$/);
+  // The figure behind the insulin page is for a bill that did more than cap private plans' prices.
+  const [insulin] = compareCards(["insulin-cap-universal"]);
+  assert.match(insulin.gap!.check, /^On the published figure's own years \(FY2023-2032\).+ The two do not cover exactly the same policy\.$/);
   // This check ran on the card's years, and the published figure covers others.
   assert.match(
     compareCards(["amt-extend-tcja-relief"])[0].gap!.check,

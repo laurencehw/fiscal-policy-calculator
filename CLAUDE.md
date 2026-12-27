@@ -647,7 +647,7 @@ Ordinary-bracket rate changes (JCT 1pp, Biden $400K, CBO Option 45) score on the
 | **2021 child credit, today's law** | **$553B** (Tax Foundation) | **$581B** | **5.0%** | reconstruction, family by family (the site's page) |
 | **2017 child credit, extended** | **$693B** (Tax Policy Center) | **$800B** | **15.4%** | reconstruction, family by family (was a typed-in $600B); no live page |
 | **Repeal the SALT cap, today's law** | **$916B** (Tax Foundation) | **$1,279B** | **39.5%** | reconstruction from who would itemize (the site's page); most of the gap is unexplained |
-| **End all tariffs added since January 2025** | **$1,426B** (Tax Foundation) | **$1,551B** | **8.7%** | reconstruction with CBO's method (the site's page); most of the gap is the share lost in other taxes |
+| **End all tariffs added since January 2025** | **$1,426B** (Tax Foundation) | **$1,551B** | **8.7%** | reconstruction with CBO's method (the site's page); Tax Foundation's total also counts tariffs the calculator leaves out, and on the ones both count the gap is about 19% |
 | **End the metals tariffs** | **$311B** (Tax Foundation) | **$521B** | **67.4%** | reconstruction with CBO's method (the site's page); most of the gap is how far buyers switch |
 | **April 2025 reciprocal tariffs** | **-$1,500B** (Tax Foundation) | **-$2,310B** | **54.0%** | reconstruction with CBO's method; archived page (was 10.3%) |
 | **25% steel and aluminum tariff** | **-$124B** (Tax Foundation, from a copy) | **-$145B** | **16.8%** | reconstruction with CBO's method; archived page (was -$215B, 73.4%) |

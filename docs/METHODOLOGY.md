@@ -2204,9 +2204,11 @@ effect of the net receipts on demand and the interest on the debt, as for every 
 - At today's rates it puts customs duties at $24.5B a month in 2026. The Treasury collected $25.6B
   in November.
 - Ten scores are set beside a published one, on that document's years ([`VALIDATION.md`](VALIDATION.md)).
-  Most come out above it. Tax Foundation loses more of the imports early and takes 29% off for
-  other taxes where the Joint Committee's share is 24%. For the metals tariffs, where rates are
-  highest, that leaves this method 67% above it.
+  Most come out above it. Tax Foundation loses more of the imports early. It also takes 29% off
+  its duties, for other taxes and for how tariffs act on each other, where the Joint Committee's
+  share for other taxes is 24%. For the metals tariffs, where rates are highest, that leaves this
+  method 67% above it. Its total for all the tariffs counts some that this method leaves out. On
+  the ones both count, the gap would be about 19%, where the totals are 8.7% apart.
 
 ### What households pay (shown, not scored)
 

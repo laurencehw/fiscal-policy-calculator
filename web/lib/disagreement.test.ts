@@ -197,6 +197,36 @@ test("the run claims the published figure's years only where both are on record"
   assert.equal(label(), "Calculator on the published estimate's terms except its years: FY2025-2034");
 });
 
+test("a published figure for a slightly different policy says how, in the record's words or an approved note's", () => {
+  const scope = "The published total also counts the tariffs on drugs. Without them the gap would be about 19%.";
+  const run = (miss: unknown) =>
+    explainDisagreement({
+      pageValue: 1542.8,
+      pageWindow: "FY2026-2035",
+      pageBaseline: "CBO February 2026 baseline",
+      cred: {
+        own_row_tier: "reconstruction",
+        own_row_official_billions: 1426.1,
+        own_row_model_billions: 1550.5,
+        own_row_abs_pct_error: 8.72,
+        own_row_window: "FY2026-2035",
+        own_row_scored_window: "FY2026-2035",
+        own_row_scope_differs: scope,
+      } as never,
+      producer: "Tax Foundation",
+      miss: miss as never,
+    })!;
+  const plain = run(null);
+  assert.equal(plain.kind, "Related estimate");
+  assert.equal(plain.steps.at(-1)!.why, `What is left: 8.7%. ${scope} Apart from that, the gap comes from how each model is built and the data each reads.`);
+  assert.ok(plain.steps.at(-1)!.sources.includes("values"));
+  const cause = { code: "scope_mismatch", label: "A different policy", gap_kind: "definition", summary: "The approved words.", share_note: null };
+  const noted = run({ tier: "reconstruction", approved_at: "2026-12-27", gap_kinds: ["definition"], causes: [cause] });
+  assert.equal(noted.kind, "Related estimate");
+  assert.match(noted.steps.at(-1)!.why, /^The approved words\./);
+  assert.ok(!noted.steps.at(-1)!.why.includes(scope), "the note already says it");
+});
+
 test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2026)", () => {
   assert.equal(CAUSE_SOURCE.baseline_law, "values");
   assert.equal(CAUSE_SOURCE.window_shift, "values");

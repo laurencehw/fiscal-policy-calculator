@@ -103,6 +103,7 @@ export function credibilityFromBand(band: Record<string, unknown> | null | undef
     own_row_window: strOrNull(band.own_row_window),
     own_row_scored_window: strOrNull(band.own_row_scored_window),
     own_row_scored_baseline: strOrNull(band.own_row_scored_baseline),
+    own_row_scope_differs: strOrNull(band.own_row_scope_differs),
     no_score_reason: strOrNull(band.no_score_reason),
     own_row_range_billions: rangeOrNull(band.own_row_range_billions),
     limitations: [],

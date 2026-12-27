@@ -1,6 +1,6 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
-import { comparisonYears, otherProjection, publishedWindow, yearsSentence } from "./comparisonYears";
+import { comparisonYears, otherProjection, publishedWindow, scopeSentence, yearsSentence } from "./comparisonYears";
 import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
 import { monthYear } from "./share";
@@ -110,7 +110,8 @@ export function closestLabel(figures: readonly ClosestFigure[]): string {
  * estimate's years, so the sentence names both windows where they differ, and
  * both CBO projections where the check keeps an older one than the page
  * (`baseline`, the page's own, is left out for a score measured against
- * something else).
+ * something else). Where the published figure is for a slightly different
+ * policy, it says that too and does not claim the published terms.
  */
 export function checkedSentence(
   cred: Credibility,
@@ -135,17 +136,20 @@ export function checkedSentence(
   const err = cred.own_row_abs_pct_error;
   if (err === null) return `Published score ${money(published)}${tier}.`;
   const shown = displayedGapPct(point, published);
+  const scope = scopeSentence(cred);
+  const apart = scope ? ` ${scope}` : "";
   if (Math.abs(shown - err) <= 0.5) {
-    return `Published score ${money(published)}; this estimate is ${pct(err)} away${tier}.`;
+    return `Published score ${money(published)}; this estimate is ${pct(err)} away${tier}.${apart}`;
   }
   const figure = cred.own_row_model_billions == null ? "" : `, ${money(cred.own_row_model_billions)},`;
   const years = comparisonYears(cred);
   let check = `The model run behind the check${figure} is ${pct(err)} away from it.`;
   if (years.same) {
-    check = `The model run on the published estimate's own window (${publishedWindow(cred)}) and terms${figure} is ${pct(err)} away from it.`;
+    check = `The model run on the published estimate's own window (${publishedWindow(cred)})${scope ? "" : " and terms"}${figure} is ${pct(err)} away from it.`;
   } else if (years.same === false) {
-    check = `It covers ${publishedWindow(cred)}. The model run on its other terms for ${years.run}${figure} is ${pct(err)} away from it.`;
+    check = `It covers ${publishedWindow(cred)}. The model run ${scope ? "" : "on its other terms "}for ${years.run}${figure} is ${pct(err)} away from it.`;
   }
+  check += apart;
   const older = measured ? "" : otherProjection(cred, baseline);
   if (older) check += ` That run starts from CBO's ${older} projection.`;
   const against = measured ?? `this site's baseline${older ? `, CBO's ${baseline} projection` : ""}`;
@@ -309,6 +313,7 @@ export type OwnRowCredibility = {
   own_row_range_billions?: PublishedRange | null;
   own_row_window?: string | null;
   own_row_scored_window?: string | null;
+  own_row_scope_differs?: string | null;
   evidence_type?: string | null;
 };
 
@@ -323,8 +328,9 @@ export function resolveOwnRowTier(
 /**
  * The row's own error line, worded as on the preset page's "How it was checked" stage.
  * It says "on that score's own terms" only where the check ran on the published
- * figure's years, and names both sets of years where it did not. Against a
- * published range it says whether the figure is inside, with no percentage.
+ * figure's years and both cover the same policy. Where they do not it says so,
+ * and names both sets of years. Against a published range it says whether the
+ * figure is inside, with no percentage.
  * Returns null when the row has no own benchmark error to state.
  */
 export function ownRowErrorLine(cred: OwnRowCredibility | null | undefined): string | null {
@@ -336,12 +342,14 @@ export function ownRowErrorLine(cred: OwnRowCredibility | null | undefined): str
   ) {
     const range = cred.own_row_range_billions;
     const years = comparisonYears(cred);
+    const scope = scopeSentence(cred);
+    const apart = [scope, yearsSentence(years)].filter(Boolean);
     if (range && typeof cred.own_row_model_billions === "number") {
       const place = rangePlace(cred.own_row_model_billions, range);
-      return [`${place[0].toUpperCase()}${place.slice(1)}.`, yearsSentence(years)].filter(Boolean).join(" ");
+      return [`${place[0].toUpperCase()}${place.slice(1)}.`, ...apart].join(" ");
     }
     const off = `${pct(cred.own_row_abs_pct_error)} from the published score`;
-    return years.same ? `${off}, on that score's own terms.` : [`${off}.`, yearsSentence(years)].filter(Boolean).join(" ");
+    return years.same && !scope ? `${off}, on that score's own terms.` : [`${off}.`, ...apart].join(" ");
   }
   if (tierKey === "fitted") {
     return "Its number is set from an existing figure.";

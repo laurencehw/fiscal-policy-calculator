@@ -18,6 +18,7 @@ from api import _benchmark_window
 from fiscal_model.assistant.knowledge_search import _preset_json_to_doc
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
+from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.credibility import own_row_for
 from fiscal_model.validation.scorecard import cached_default_scorecard
 
@@ -98,6 +99,47 @@ def test_a_proposal_page_carries_both_sets_of_years(rows):
     same_years = own_row_for(label_for_preset_id("salt-cap-repeal"))
     assert (same_years.window or "").startswith("CY2027-2036")
     assert same_years.scored_window == "FY2027-2036"
+
+
+def test_a_proposal_page_carries_how_the_published_policy_differs():
+    """A page may call a comparison matched only if both figures cover the same policy."""
+    differ = {}
+    for preset_id, policy_id in PRESET_ID_TO_SCORECARD_ID.items():
+        own = own_row_for(label_for_preset_id(preset_id))
+        if own is None:
+            continue
+        assert own.scope_differs == (source_for(policy_id).scope_differs or None), preset_id
+        if own.scope_differs:
+            differ[preset_id] = own.scope_differs
+    # A page added here has to say so wherever it shows its gap, which
+    # web/lib/comparisonYears.test.ts checks on every exported page.
+    assert set(differ) == {
+        "estate-exemption-3-5m",
+        "insulin-cap-universal",
+        "tariffs-end-added-since-2025",
+    }
+    assert "do not cover the same tariffs" in differ["tariffs-end-added-since-2025"]
+
+
+def test_the_assistant_says_how_the_published_policy_differs(tmp_path):
+    path = tmp_path / "example.json"
+    credibility = {
+        "own_row_official_billions": 7.3,
+        "own_row_tier_label": "Real-policy check",
+        "own_row_abs_pct_error": 80.1,
+        "own_row_window": "FY2023-2032",
+        "own_row_scored_window": "FY2023-2032",
+        "own_row_scope_differs": "The bill did more than cap what patients pay.",
+    }
+    conventional = {
+        "policy_name": "Example",
+        "ten_year_deficit_impact": 1.2,
+        "budget_window": "FY2026-2035",
+        "baseline_vintage": "February 2026",
+        "credibility": credibility,
+    }
+    path.write_text(json.dumps({"id": "example", "conventional": conventional}), encoding="utf-8")
+    assert "The bill did more than cap what patients pay." in _preset_json_to_doc(path, {}).body
 
 
 @pytest.mark.parametrize(

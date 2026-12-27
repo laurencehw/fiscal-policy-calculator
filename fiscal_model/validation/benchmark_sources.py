@@ -1394,7 +1394,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         scope_differs=(
             "The two do not cover the same tariffs. Tax Foundation's total also counts "
             "the tariffs on drugs, drones, polysilicon and quartz, and the Section 122 "
-            "tariffs that ended in July 2026."
+            "tariffs that ended in July 2026. In its table of duties, before anything "
+            "comes off for other taxes, they are $173.0B of $2,018.1B. Without them the "
+            "gap would be about 19%."
         ),
         note=(
             "$1,426.1B conventional and $1,043.9B dynamic. The page prints what the "
@@ -1403,10 +1405,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$362.0B for cars, trucks and parts, $311.0B for metals, $124.0B for the "
             "other Section 232 tariffs and quartz, $20.5B for the Section 122 tariffs, "
             "$20.8B for the tariffs on some Canadian goods and $16.1B for those on "
-            "Brazil. The page does not say how much of the $124.0B is for drugs, "
-            "drones, polysilicon and quartz, so nothing is taken off for them. It does "
-            "not say whether its ten years are calendar years either. Its table for "
-            "2026 is, and the row counts calendar years."
+            "Brazil. A second table on the page gives the duties before anything comes "
+            "off for other taxes, $2,018.1B. The calculator leaves out $173.0B of them: "
+            "$103.3B on drugs, $28.9B on aircraft and drones, $12.0B on solar products "
+            "and polysilicon, $0.6B on quartz and $28.2B under Section 122. Taking "
+            "those tariffs out of the net total in proportion leaves about $1,299B. "
+            "The target stays the printed total, because a comparison figure has to be "
+            "one that a document prints. The page does not say whether its ten years "
+            "are calendar years. Its table for 2026 is, and the row counts calendar "
+            "years."
         ),
         alternatives=(
             "Tax Foundation, same row, dynamic: $1,043.9B.",
@@ -1450,7 +1457,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$311.0B conventional and $213.4B dynamic, for steel, aluminum, copper and "
             "goods made of them, at 50%, 25% and 15%. The row scores ending them, so the "
             "sign is turned. Table 1 of the same page puts the imports they reach at "
-            "$320B in 2026, before any response."
+            "$320B in 2026, before any response. Its table of ten years of duties has "
+            "$459.2B for them, before anything comes off for other taxes."
         ),
         alternatives=("Tax Foundation, same row, dynamic: $213.4B.",),
     ),

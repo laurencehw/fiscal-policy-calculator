@@ -2,8 +2,10 @@
 // ran the calculator on. Many published estimates are older than the ten years
 // the calculator scores, so a page says that the two were compared on the same
 // years only where the export shows that they were. A check also keeps the CBO
-// projection it was made on when the site moves to a newer one. No React or
-// Node imports, so node:test can exercise it directly.
+// projection it was made on when the site moves to a newer one. And a few
+// published figures cover a policy that is not quite the one scored, which a
+// page has to say before it calls the two a match. No React or Node imports, so
+// node:test can exercise it directly.
 
 type WithYears = {
   /** The years the published figure covers, sometimes with a note on its baseline after a comma. */
@@ -12,6 +14,11 @@ type WithYears = {
   own_row_scored_window?: string | null;
   /** The CBO projection that run starts from, "February 2026"; absent in exports before 27 Dec 2026. */
   own_row_scored_baseline?: string | null;
+};
+
+type WithScope = {
+  /** How the policy behind the published figure differs from the one scored; absent in exports before 27 Dec 2026. */
+  own_row_scope_differs?: string | null;
 };
 
 export type ComparisonYears = {
@@ -68,6 +75,16 @@ export function yearsSentence(years: ComparisonYears): string {
   return years.same === false
     ? `The published figure covers ${years.published}, and the calculator was run on ${years.run}.`
     : "";
+}
+
+/** How the two policies differ, in the record's own words, or "" when it names no difference. */
+export function scopeDiffers(cred: WithScope | null | undefined): string {
+  return cred?.own_row_scope_differs?.trim() ?? "";
+}
+
+/** The same in one short sentence, for a line with no room for the record's words. */
+export function scopeSentence(cred: WithScope | null | undefined): string {
+  return scopeDiffers(cred) ? "The two do not cover exactly the same policy." : "";
 }
 
 /**

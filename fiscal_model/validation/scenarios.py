@@ -1799,7 +1799,7 @@ _IN_FORCE_LIMITATIONS = [
     "Tax Foundation uses one response for every good, a fall of 2% in imports for each 1% "
     "on the price, and takes 10% off for goods that avoid the tariff. The calculator "
     "follows CBO, whose response differs by industry, starts at about two-fifths of its "
-    "full size in 2026 and reaches it in 2035.",
+    "full size in 2026 and reaches it in 2034.",
     "Tax Foundation's page does not say whether its ten years are calendar years. Its "
     "table for 2026 is, so this row counts calendar years.",
 ]
@@ -1817,8 +1817,14 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "notes": _IN_FORCE_NOTES,
         "limitations": [
             "The two do not cover the same tariffs. Tax Foundation's total also counts the "
-            "tariffs on drugs, drones, polysilicon and quartz, and $20.5B from the Section "
-            "122 tariffs that ended in July 2026.",
+            "tariffs on drugs, drones, polysilicon and quartz, and the Section 122 tariffs "
+            "that ended in July 2026. In its table of duties, before anything comes off for "
+            "other taxes, they are $173.0B of $2,018.1B. Without them the gap would be about "
+            "19%.",
+            "On the tariffs both count, this row has 11% more duties left after buyers "
+            "respond, because of the metals tariffs. On the others the two are within 2%. It "
+            "takes off 24% for other taxes, as the Joint Committee on Taxation does. Tax "
+            "Foundation takes off about 30%, which also covers how tariffs act on each other.",
             *_IN_FORCE_LIMITATIONS,
         ],
     },
@@ -1846,10 +1852,11 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "notes": _IN_FORCE_NOTES,
         "limitations": [
             "The two count about the same imports in 2026, $320B in Tax Foundation's table and "
-            "$316B here. After the response, and before the loss in other taxes, Tax Foundation "
-            "has $459B of duties left over the ten years and this row $689B.",
-            "Tax Foundation takes off 32% for lost income and payroll taxes, and this row 24%, "
-            "as the Joint Committee on Taxation does.",
+            "$324B here. After the response, and before the loss in other taxes, Tax Foundation "
+            "has $459B of duties left over the ten years and this row $688B.",
+            "Between its duties and its net revenue Tax Foundation takes off 32%, for lost "
+            "income and payroll taxes and for how tariffs act on each other. This row takes "
+            "off 24% for those taxes, as the Joint Committee on Taxation does.",
             *_IN_FORCE_LIMITATIONS,
         ],
     },

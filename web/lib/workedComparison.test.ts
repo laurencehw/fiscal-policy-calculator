@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalog, cbo2027Blind, missExplanations, packageJoint, preset, presets, scorecardEntries } from "./data";
 import { blindLog, BLIND_OPEN_QUESTIONS } from "./cbo2027";
-import { publishedWindow, termsOfRun } from "./comparisonYears";
+import { publishedWindow, scopeDiffers, termsOfRun } from "./comparisonYears";
 import { explainDisagreement, type Disagreement } from "./disagreement";
 import { presetDisplayName } from "./format";
 import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
@@ -69,6 +69,11 @@ function made(args: { page: number; model: number; published: number; window: st
     matchedTerms: termsOfRun(cred),
   })!;
 }
+
+test("a worked comparison is written only where the published figure covers the same policy", () => {
+  // Its steps say the last gap is on one question, which a figure for another policy could not support.
+  for (const id of Object.keys(WORKED)) assert.equal(scopeDiffers(preset(id)!.conventional.credibility), "", id);
+});
 
 test("the SALT worked comparison uses the proposal page's own figures", () => {
   const { c, d, w } = salt();

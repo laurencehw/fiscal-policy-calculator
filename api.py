@@ -485,6 +485,9 @@ class ResultCredibilityModel(BaseModel):
     #: The CBO projection ``own_row_model_billions`` starts from, such as
     #: "February 2026". This response's own is ``baseline_vintage``.
     own_row_scored_baseline: str | None = None
+    #: How the policy behind the published figure differs from the one scored,
+    #: null where the two are the same policy.
+    own_row_scope_differs: str | None = None
     holdout_status: str
     limitations: list[str] = Field(default_factory=list)
     caption: str

@@ -25,6 +25,7 @@ from fiscal_model.tariff_model import (
     TariffChange,
     calendar_year,
 )
+from fiscal_model.validation.scenarios import TRADE_VALIDATION_SCENARIOS_COMPARE
 
 ENDED = {
     "tariffs-end-added-since-2025": trade.create_end_tariffs_since_2025,
@@ -240,6 +241,95 @@ def test_the_methodology_describes_the_method_as_it_runs(methodology):
     assert f"customs duties at ${a_month:.1f}B a month in 2026" in methodology
     assert f"{100 * trade.CONSUMER_SHARE:.0f}% of the duties owed" in methodology
     assert f"{100 * trade.RETALIATION:.0f}% as large" in methodology
+
+
+#: Tax Foundation's two tables of 23 November 2026, in billions over 2026 to
+#: 2035: the duties before anything comes off for other taxes, and the net
+#: revenue (https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/).
+#: Its net table has one line for wood, solar products, drugs, aircraft and quartz.
+_TAX_FOUNDATION_DUTIES = {
+    "metals": 459.2,
+    "vehicles": 508.7,
+    "wood": 23.6,
+    "solar": 12.0,
+    "drugs": 103.3,
+    "aircraft": 28.9,
+    "section_122": 28.2,
+    "july_2026": 805.6,
+    "brazil": 17.7,
+    "canada": 30.3,
+    "quartz": 0.6,
+}
+_TAX_FOUNDATION_NET = {"all": 1426.1, "metals": 311.0, "other": 124.0, "section_122": 20.5}
+
+
+def test_the_gap_on_the_tariffs_both_sources_count():
+    """The first comparison's published total covers more tariffs than the page."""
+    left_out = ("solar", "drugs", "aircraft", "quartz")
+    duties = _TAX_FOUNDATION_DUTIES
+    out = sum(duties[name] for name in left_out)
+    assert sum(duties.values()) == pytest.approx(2018.1, abs=0.05)
+    assert out + duties["section_122"] == pytest.approx(173.0, abs=0.05)
+    share = out / (out + duties["wood"])
+    both_net = (
+        _TAX_FOUNDATION_NET["all"]
+        - _TAX_FOUNDATION_NET["section_122"]
+        - share * _TAX_FOUNDATION_NET["other"]
+    )
+    both_duties = sum(duties.values()) - out - duties["section_122"]
+    assert both_net == pytest.approx(1299, abs=1)
+
+    rows = TRADE_VALIDATION_SCENARIOS_COMPARE
+    ours = {
+        name: rows[row]["policy_factory"]().trade_summary(years=range(2026, 2036))
+        for name, row in (("all", "tariffs_in_force"), ("metals", "tariffs_metals_in_force"))
+    }
+    left = {name: abs(row["duties_owed"]) - abs(row["lost_to_response"]) for name, row in ours.items()}
+    net = {name: abs(row["net_revenue"]) for name, row in ours.items()}
+    scope, on_both, *_ = rows["tariffs_in_force"]["limitations"]
+    assert "$173.0B of $2,018.1B" in scope and "about 19%" in scope
+    assert net["all"] / both_net - 1 == pytest.approx(0.19, abs=0.005)
+    assert "11% more duties" in on_both and "within 2%" in on_both
+    assert left["all"] / both_duties - 1 == pytest.approx(0.11, abs=0.005)
+    without_metals = (left["all"] - left["metals"]) / (both_duties - duties["metals"])
+    assert abs(without_metals - 1) < 0.02
+    assert "takes off 24%" in on_both and "about 30%" in on_both
+    assert 1 - net["all"] / left["all"] == pytest.approx(0.24, abs=0.005)
+    assert 1 - both_net / both_duties == pytest.approx(0.30, abs=0.005)
+
+    counted, taken_off, *_ = rows["tariffs_metals_in_force"]["limitations"]
+    assert "$459B" in counted and f"${left['metals']:.0f}B" in counted
+    flows = tariff_model.load_flows()
+    taxed = tariff_model.rates_in_force()["metals"] > 0
+    assert f"${flows.imports_in(2026)[taxed].sum():.0f}B here" in counted
+    assert "32%" in taken_off and "24%" in taken_off
+    assert 1 - _TAX_FOUNDATION_NET["metals"] / duties["metals"] == pytest.approx(0.32, abs=0.005)
+
+
+def test_the_notes_on_the_other_rows_give_the_calculators_figures():
+    """The numbers in the known limits of the tariff rows, worked out again."""
+    rows = TRADE_VALIDATION_SCENARIOS_COMPARE
+    said = {row: " ".join(spec["limitations"]) for row, spec in rows.items()}
+
+    assert "about two-fifths of its full size in 2026 and reaches it in 2034" in said["tariffs_in_force"]
+    assert tariff_model.response_size(2026) == pytest.approx(0.40, abs=0.01)
+    assert tariff_model.response_size(2033) < 1 == tariff_model.response_size(2034)
+
+    china = rows["trump_china_60"]["policy_factory"]()
+    first, last = (
+        abs(tariff_model.yearly(china.change, year, calendar=china.calendar_years).net)
+        for year in (2027, 2035)
+    )
+    assert f"about ${first:.0f}B in 2027 to ${last:.0f}B in 2035" in said["trump_china_60"]
+
+    steel = rows["steel_tariff_25"]["policy_factory"]().change
+    assert f"${tariff_model.imports_reached(steel):.0f}B of 2024's here" in said["steel_tariff_25"]
+
+    april = rows["reciprocal_tariffs"]["policy_factory"]().change
+    reached = tariff_model.imports_reached(april)
+    points = 100 * tariff_model.duty_on_2024_imports(april) / reached
+    assert f"average {points:.0f} points on ${reached:,.0f}B of 2024 imports, half" in said["reciprocal_tariffs"]
+    assert reached / tariff_model.load_flows().imports.sum() == pytest.approx(0.5, abs=0.005)
 
 
 def test_the_methodology_gives_the_cost_on_the_other_reading(methodology):

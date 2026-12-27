@@ -825,8 +825,8 @@ entries:
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The two count about the same imports, $320 billion in 2026. Once buyers respond, Tax Foundation has $459 billion of duties left over ten years and this calculator $689 billion. Tax Foundation's buyers import much less at a rate of 50 percent, and it takes off 10 percent for goods that avoid the tariff."
-        share_note: "The response explains about four fifths of the gap. The rest is lost income and payroll taxes, where Tax Foundation takes off 32 percent and this calculator 24 percent."
+        summary: "The two count about the same imports, $320 billion in 2026. Once buyers respond, Tax Foundation has $459 billion of duties left over ten years and this calculator $688 billion. Tax Foundation's buyers import much less at a rate of 50 percent, and it takes off 10 percent for goods that avoid the tariff."
+        share_note: "The response explains about four fifths of the gap. The rest is what comes off for lost income and payroll taxes and for how tariffs act on each other: 32 percent there and 24 percent here."
         drawn_from:
           - known_limitations
           - source_note

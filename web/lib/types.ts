@@ -39,6 +39,8 @@ export type Credibility = {
   own_row_scored_window?: string | null;
   /** The CBO projection the check's run starts from, "February 2026"; absent in older exports. */
   own_row_scored_baseline?: string | null;
+  /** How the policy behind the published figure differs from this one, in the record's own words; null where they are the same policy, absent in exports before 27 Dec 2026. */
+  own_row_scope_differs?: string | null;
   /** Why no published score checks this policy, in one sentence. Null where one does; absent in exports before 24 Dec 2026. */
   no_score_reason?: string | null;
   /** The nearest published figures for a policy with no score of its own. None of them scores this policy. */

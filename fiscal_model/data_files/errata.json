@@ -2,6 +2,29 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-032",
+      "date_logged": "2026-12-27",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/budget"
+      ],
+      "affected_presets": [
+        "estate-exemption-3-5m",
+        "insulin-cap-universal"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Two proposal pages said the calculator had been run on the terms of a published estimate that covers a wider policy. CBO's figure for the insulin cap is for a bill that also certified insulins and barred rebates on them. The Joint Committee on Taxation's figure for the estate tax is for a bill that also changed the rules for trusts, gifts and valuations. A note further down each page already said so, but the sentences beside the gap did not. They now say that the two do not cover exactly the same policy. No score changed, and neither did any gap from a published score.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_tariffs_in_force.md",
+      "support": {
+        "path": "tests/test_comparison_years.py",
+        "quote": "A page may call a comparison matched only if both figures cover the same policy."
+      }
+    },
+    {
       "id": "ERR-2026-031",
       "date_logged": "2026-12-27",
       "severity": "substantive",

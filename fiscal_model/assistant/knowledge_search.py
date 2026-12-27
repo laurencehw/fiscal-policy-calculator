@@ -329,6 +329,9 @@ def _preset_json_to_doc(
             lines.append(
                 f"That comparison ran the calculator on {scored_window} rather than on the published figure's years."
             )
+        # Nor is every published figure for quite the same policy.
+        if cred.get("own_row_scope_differs"):
+            lines.append(str(cred["own_row_scope_differs"]).strip())
         # A comparison keeps the projection it was made on when the site's moves on.
         scored_baseline = str(cred.get("own_row_scored_baseline") or "").strip()
         if scored_baseline and not measured and scored_baseline != vintage:

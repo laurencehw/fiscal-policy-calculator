@@ -74,6 +74,17 @@ test("a row's gap says which run it measures, and names the years when they diff
   const both = gapWords(apart, 700, "FY2026-2035");
   assert.equal(both.label, "in its check");
   assert.match(both.title ?? "", /^Measured with the calculator run on the published estimate's terms.+ The published figure covers FY2025-2034/);
+  // The published figure is for a slightly different policy: never "matched", and the tooltip says so.
+  const scope = { own_row_scope_differs: "It also counts the tariffs on drugs." };
+  const said = "The two do not cover exactly the same policy.";
+  const years = { own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034" };
+  const other = gapWords(cred({ ...years, ...scope }), 1300, "FY2026-2035");
+  assert.equal(other.label, "in its check");
+  assert.ok(other.title?.endsWith(said), other.title ?? "");
+  assert.deepEqual(gapWords(cred({ own_row_window: "FY2026-2035", own_row_scored_window: "FY2026-2035", ...scope }), 1100, "FY2026-2035"), {
+    label: "gap",
+    title: said,
+  });
 });
 
 test("bars share one scale, the largest figure of either kind", () => {

@@ -117,4 +117,6 @@ https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/.
   dynamic score adds effects on demand and interest on the debt.
 - No tariff input is set to reach a published score, so the gaps are real misses.
   Ending every tariff comes out about 9% above Tax Foundation's figure on the same
-  years, and ending the metals tariffs about 67% above it.
+  years, and ending the metals tariffs about 67% above it. Tax Foundation's total
+  also counts tariffs this calculator leaves out. On the ones both count, the gap
+  would be about 19%.

@@ -784,7 +784,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "price. So is the end of the exemption for small parcels.",
         _TARIFF_RESPONSE,
         "Published totals are far apart. Tax Foundation's is $1.4 trillion for 2026 "
-        "to 2035, and the Yale Budget Lab's is about $1.9 trillion over ten years.",
+        "to 2035, with the tariffs on drugs and a few other goods that this page "
+        "leaves out. The Yale Budget Lab's is about $1.9 trillion over ten years.",
         _TARIFF_FULL_YEARS,
         _TARIFF_CONVENTIONAL,
     ),

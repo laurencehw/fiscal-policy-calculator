@@ -146,6 +146,7 @@ CREDIBILITY_KEYS = (
     "own_row_window",
     "own_row_scored_window",
     "own_row_scored_baseline",
+    "own_row_scope_differs",
     "no_score_reason",
     "closest_published",
     "own_row_range_billions",

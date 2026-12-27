@@ -1,7 +1,7 @@
 // The one plain-language sentence that opens an Explore page (site review quick
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
-import { comparisonYears, otherProjection, sameYears } from "./comparisonYears";
+import { comparisonYears, otherProjection, sameYears, scopeSentence } from "./comparisonYears";
 import { money, withArticle } from "./format";
 import { againstTariffs, alreadyPhrase, scoredAgainst } from "./lawStatus";
 import { publishedText, rangePlace } from "./publishedRange";
@@ -140,6 +140,9 @@ export function checkClause(
   }
   if (err !== null && published !== null && cred.own_row_tier) {
     const off = Math.round(err);
+    // A published figure for a slightly different policy is not on the same terms, whatever its years.
+    const scope = scopeSentence(cred);
+    const apart = scope ? ` ${scope}` : "";
     // The check's run and the headline can differ in their years or terms, and then the two figures
     // a reader can divide disagree with the checked gap. Say both (6 Dec 2026 review, finding 1.2),
     // and name the run's years where the published estimate covers others.
@@ -156,17 +159,19 @@ export function checkClause(
           return `Run on CBO's ${older} projection, the calculator is ${own} the published ${money(published)}; the figure below, on the ${page.baseline} one, is ${below}.`;
         }
         const here = years.same === false && sameYears(years.run, page.window) ? "on this page's own terms" : `on ${page.window}`;
+        const terms = scope
+          ? `Run for ${years.same ? `the published estimate's years (${years.published})` : `${years.run} rather than the published estimate's ${years.published}`}`
+          : `Run on the published estimate's terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}`;
         const check =
           years.same === null
             ? `In its check the calculator is ${own} the published ${money(published)}`
-            : `Run on the published estimate's terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}, ` +
-              `the calculator is ${own} its ${money(published)}`;
-        return `${check}; the figure below, ${here}, is ${below}.`;
+            : `${terms}, the calculator is ${own} its ${money(published)}`;
+        return `${check}; the figure below, ${here}, is ${below}.${apart}`;
       }
     }
-    if (off < 1) return `This calculator's figure is within 1% of the published score of ${money(published)}.`;
+    if (off < 1) return `This calculator's figure is within 1% of the published score of ${money(published)}.${apart}`;
     const tail = off > 50 ? ", a large miss, so read it as illustrative" : "";
-    return `This calculator's figure is about ${off}% off the published score of ${money(published)}${tail}.`;
+    return `This calculator's figure is about ${off}% off the published score of ${money(published)}${tail}.${apart}`;
   }
   if (cred.mean_abs_pct_error !== null && cred.n_tier1_rows > 0 && cred.class_label) {
     return (
