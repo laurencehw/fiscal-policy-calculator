@@ -1,0 +1,158 @@
+# A 4% tax on stock buybacks
+
+Written on 27 December 2026, before any score of the new page. This is the last of
+the six proposals in `planning/ROADMAP.md` that the new Congress may debate.
+
+## 1. What is missing
+
+**No page has this proposal, and no part of the calculator knows the tax.** Since 2023
+a company listed on a stock exchange has paid 1% of what it spends on buying back its
+own shares, after taking off the shares that it issues in the same year (section 4501
+of the tax code, from the 2022 Inflation Reduction Act).
+
+## 2. The proposal
+
+The [Stock Buyback Accountability Act of
+2026](https://www.democrats.senate.gov/imo/media/doc/stock_buyback_accountability_act.pdf)
+(Sen. Schumer, with Sens. Wyden and Warren) makes two changes.
+
+1. The rate goes from 1% to 4%, for repurchases after the day on which the bill becomes
+   law.
+2. Shares that a company gives to its top executives, and to other people whom it pays
+   more than $1 million in a year, no longer reduce the amount that is taxed.
+
+**The page prices the first change, from January 1, 2027**, the start that the other
+pages for the new Congress have. It does not price the second. I found no figure for
+the shares that those people get. The page says that this part is left out and that it
+would raise more. For scale: each $10 billion a year of such shares would add $0.4
+billion of tax a year before any response.
+
+## 3. The method
+
+New module `fiscal_model/buyback_tax.py`.
+
+**What companies buy back.** CBO projects the receipts of today's tax for every fiscal
+year (`rev_excise_stock_buybacks`, February 2026): $8.3 billion in 2026, $10.5 billion in
+2035, $10.9 billion in 2036. Divided by 1%, that is the amount of buybacks that is taxed.
+CBO lets it grow with the income of corporations
+([report 61945](https://www.cbo.gov/system/files/2026-07/61945-excise-tax.pdf), page 8).
+What CBO projects a tax to collect is an input here, as on the corporate pages.
+
+**When it is paid.** A company pays with its return for the first full quarter after its
+tax year ends. For a calendar year that is April 30 of the next year ([regulation of July
+3, 2024](https://www.govinfo.gov/content/pkg/FR-2024-07-03/html/2024-14426.htm)). So a
+fiscal year brings the tax on the buybacks of the calendar year before it, and a change
+that begins in January 2027 brings nothing before fiscal year 2028. I count every company
+as if its tax year were the calendar year. Some large ones end theirs in January, June or
+September, so the first year of the change comes out a little too high.
+
+**How much less companies would buy back.** One study of the 1% tax uses monthly data and
+compares companies that the tax reaches more and less. It finds that they bought back 5%
+to 10% less once the tax was in force ([Bargeron, Bonaime, Guo, Moore, Obernberger and Zhou
+2024](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4981522)). I take the middle,
+7.5%, and give every further point the same effect: 0.925 × 0.925 × 0.925 = 0.791, so
+companies would buy back 21% less at 4% than they do at 1%. Two things in this are
+assumptions: that the second, third and fourth points work like the first, and that the
+effect lasts. The evidence on both is mixed.
+
+- [Autore, Barnes, Clarke and Schrowang
+  2025](https://ideas.repec.org/a/eee/corfin/v95y2025ics092911992500149x.html) find a
+  larger fall for the average company, about 25% from 2022 to 2023.
+- [A 2026 conference
+  paper](https://aaahq.org/portals/0/documents/meetings/2026/ATA/3.03%20-%20Corporate%20Tax%20Planning%20Under%20the%20Stock%20Repurchase%20Excise%20Tax.pdf)
+  finds buybacks below their 2022 level in 2023 and 2024 and no clear difference in 2025.
+- S&P wrote in March 2025 that the 1% had not affected buybacks as a whole
+  ([release](https://press.spglobal.com/2025-03-19-S-P-500-Q4-2024-Buybacks-Increase-7-4-and-2024-Expenditure-Sets-New-Record-by-Increasing-18-5-Earnings-Per-Share-Increases-from-Buybacks-Decline-for-the-Quarter,-as-Q1-2025s-Impact-is-Expected-to-Increase?asPDF=1)).
+
+The plan's outcome gives the score with 5%, with 10% and with no response.
+
+**Where that money goes.** The study with monthly data finds that dividends rose, by less
+than buybacks fell, and that companies kept more cash. For the size I take the Tax Policy
+Center's estimate for this tax: a 1% rate raises dividends by about 1.5% ([Matheson and
+Brosy 2021](https://www.taxpolicycenter.org/taxvox/1-buyback-tax-could-lead-higher-dividend-payouts)),
+again for every further point. To turn that into dollars I need dividends beside taxed
+buybacks. In the twelve months to September 2025 the companies of the S&P 500 paid $664.9
+billion in dividends, and S&P puts their buyback tax at 0.40% of operating earnings of
+$2,164.6 billion ([release of December 18,
+2025](https://press.spglobal.com/2025-12-18-S-P-500-Q3-2025-Buybacks-Post-Modest-6-2-Gain-to-249-0-Billion-After-Declining-20-1-Amidst-Uncertainty-in-Q2-Q4-2025-Expenditures-Expected-to-Post-Similar-Growth,-As-2025-Anticipates-a-Record-1-Trillion)).
+That is $866 billion of taxed buybacks, so 77 cents of dividends for each dollar.
+
+A dollar paid as dividends brings 7.2 cents more income tax than a dollar of buybacks
+([Brosy and Rosenthal
+2024](https://www.taxpolicycenter.org/sites/default/files/publication/165800/what_is_the_us_tax_advantage_of_stock_buybacks_over_dividends.pdf),
+table 3: Americans who owe tax hold 28% of the stock, foreigners 32%, and the rest is in
+accounts that pay nothing). It is counted in the year of the dividends. The part that
+companies keep as cash brings no tax in this method, although some of it would be paid
+out later.
+
+**What it does to other taxes.** CBO and the Joint Committee count a change in an excise
+tax after an offset, because the money it takes is no longer income that the income and
+payroll taxes reach. What is left is about three quarters. CBO's report lists this tax
+among the excise taxes, makes no exception for it, and gives as its example the new tax on
+money sent abroad, which is no more a part of the price of goods than this one (page 9). I
+use the Joint Committee's percentages by year, the ones under the tariff pages
+(`data_files/trade/income_payroll_offset_path.csv`). The case for the offset is weaker here
+than for a tax on gasoline. Companies cannot deduct this tax, and they pay it out of
+profits that have been taxed already. The outcome gives the score without the offset as
+well.
+
+**Not in the method:** buybacks moved ahead of the start, more shares issued to bring the
+taxed amount down, buybacks that the final regulations of November 2025 took out of the
+tax if CBO's projection does not know them, and any effect on investment.
+
+## 4. What I already know from outside
+
+- **Two figures from memory.** The Treasury put nearly the same change at about $238 billion
+  for 2024 to 2033 (budget of March 2023) and at about $166 billion for 2025 to 2034 (budget
+  of March 2024). I have not opened either for this plan.
+- **Titles of estimates that I have not opened:** Penn Wharton (January 2025, and a brief of
+  March 2023), a report from October 2024 on the Joint Committee's estimates of a candidate's
+  tax plans, and Tax Foundation's pages.
+- **How collections compare with projections so far.** The Joint Committee expected $7.9
+  billion for fiscal year 2024. The IRS counted $4.5 billion
+  ([report](https://www.jdsupra.com/legalnews/taxation-representation-sept-2025-3-9290344/)).
+  CBO's report shows $8.5 billion for 2025. The payments for 2023 were due on October 31,
+  2024 and those for 2024 on April 30, 2025, so both fell in fiscal year 2025, and I cannot
+  tell from CBO's report whether its figure holds one year of buybacks or two.
+
+By hand, three times CBO's receipts for fiscal years 2028 to 2035 is $225 billion before the
+offset and about $170 billion after it. Each of the two figures from memory lies near one of
+these, so they cannot tell me which rule is right. I follow CBO's.
+
+## 5. What I expect
+
+Billions, fiscal years 2026 to 2035. Minus lowers the deficit. These come from arithmetic by
+hand on the method above, before the module exists.
+
+| | Expected |
+|---|--:|
+| The page | −165 to −125, about −145 in the middle |
+| Fiscal years 2026 and 2027 | nothing but the tax on added dividends, under −3 |
+| With a response of 5% for each point | about −160 |
+| With a response of 10% for each point | about −130 |
+| With no response | about −170 |
+| Without the offset | about −185 |
+
+No other page and no comparison moves.
+
+## 6. The comparison
+
+The target is chosen by this order, which I write down before I open any of them. The first
+one that prints a ten-year amount for a rate of 4% by itself is the target: the Joint
+Committee or CBO, then the Treasury, then Penn Wharton, then Tax Foundation, then anybody
+else. Within one source the newest counts. The others that I find go into this plan with the
+calculator's figure on their years.
+
+The comparison runs on the document's own years and start, with CBO's projection of February
+2026, because no older edition in the repository gives this tax a line of its own. If the
+document covers more than the rate, the row says so. I expect the calculator to come out
+below the published figure, by 10% to 40%. The response is large, and the Treasury's two
+figures from memory are both above what I expect here.
+
+## 7. Steps
+
+1. This plan.
+2. The module and its first score, written down here.
+3. Open the outside estimates and set each beside the calculator's figure.
+4. The page, the comparison, the texts, the documents and the tests.
+5. The export and the outcome.
