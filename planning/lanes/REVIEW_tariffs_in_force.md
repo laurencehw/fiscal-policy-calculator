@@ -98,7 +98,7 @@ the import value) and the added rate *a*:
    third of its long-run size in the first twelve months and reaches it after ten years (from
    Boehm, Levchenko and Pandalai-Nayar).
 6. **Growth.** Without the tariffs, imports follow CBO's January 2025 projection for six kinds of
-   goods (food, petroleum, vehicles, two kinds of capital goods, and the rest). CBO made it before
+   goods (food, petroleum, aircraft, computers, other capital goods, and the rest). CBO made it before
    the 2025 tariffs. For 2036 I use the growth rate of 2035.
 7. **Money.** Revenue = *a* × the imports that remain + *old* × (imports that remain − imports
    before). The second part is the duty lost on imports that no longer come.
