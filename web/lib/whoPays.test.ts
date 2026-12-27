@@ -43,10 +43,17 @@ test("every table adds up to its own page's score in the year it names", () => {
       assert.ok(year, `${info.id}: FY${g.year} is not in the score's window`);
       assert.equal(g.scaled_to_score, true, `${info.id}: ${key}`);
       // revenue_effect is before any behavioral response; positive means more tax.
-      assert.ok(
-        Math.abs(g.total_tax_change_billions - year.revenue_effect) < 0.01,
-        `${info.id} ${key}: table ${g.total_tax_change_billions}, score ${year.revenue_effect}`,
-      );
+      const both = `${info.id} ${key}: table ${g.total_tax_change_billions}, score ${year.revenue_effect}`;
+      if (g.tax_year) {
+        // This score is worked out by tax year and its table is for a whole one, the first. The page's
+        // fiscal year has the part of it that arrives by then. tests/test_who_pays_tables.py compares
+        // the table with the tax year itself.
+        assert.ok(preset(info.id)!.derivation?.tax_years, `${info.id}: no tax years behind the score`);
+        const arrived = year.revenue_effect / g.total_tax_change_billions;
+        assert.ok(arrived > 0 && arrived < 1, both);
+      } else {
+        assert.ok(Math.abs(g.total_tax_change_billions - year.revenue_effect) < 0.01, both);
+      }
       // Returns times the average is the dollars, group by group.
       const summed = g.groups.reduce((sum, row) => sum + (row.returns_millions * row.avg_tax_change) / 1000, 0);
       // The Treasury prints rounded counts and averages, and its total includes

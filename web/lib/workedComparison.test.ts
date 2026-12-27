@@ -101,7 +101,7 @@ test("the prediction's answer is the step that moves the most dollars, and the r
   assert.ok(
     w.reveal.startsWith(
       `${noted ? "Modeling" : "Modeling and data"}. Asked Tax Foundation's own question (calendar 2027-2036), the same calculator gives +$1,278.7B, which is further from Tax Foundation's figure. ` +
-        "So the choice of years explains none of the $259.1B. On matched terms the two are $362.4B apart, and 28.3% becomes 39.5%. Most of that difference is unexplained.",
+        "So the choice of years explains none of the $193.2B. On matched terms the two are $362.4B apart, and 21.1% becomes 39.5%. Most of that difference is unexplained.",
     ),
     w.reveal,
   );
@@ -122,7 +122,7 @@ test("where the published years close part of the gap, the reveal says how much"
 test("the text to quote names producer, years, both figures and what is left", () => {
   const { w } = salt();
   const s = w.reporterSentence;
-  assert.match(s, /^The Fiscal Policy Calculator estimates that repealing the cap on the state and local tax \(SALT\) deduction would add \$1,175\.4B to deficits over FY2026-2035 under current law\./);
+  assert.match(s, /^The Fiscal Policy Calculator estimates that repealing the cap on the state and local tax \(SALT\) deduction would add \$1,109\.5B to deficits over FY2026-2035 under current law\./);
   assert.ok(s.includes("Tax Foundation's +$916.3B answers a different question (calendar 2027-2036); asked that question, the calculator gives +$1,278.7B, 39.5% apart."), s);
   assert.ok(s.endsWith(WORKED["salt-cap-repeal"].remainder), s);
   // It goes into someone else's article, so it is in the third person.

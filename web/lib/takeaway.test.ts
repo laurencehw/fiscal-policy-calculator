@@ -153,8 +153,8 @@ test("every preset gets a takeaway built only from figures on its page", () => {
       source: info.cbo_source,
     });
     assert.ok(text.length > 30 && text.length < 480, `${info.id}: ${text}`);
-    // A share in the lead always names its own year, never the ten-year figure.
-    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In FY\d{4},( its first full year,)? tax filers with/, info.id);
+    // A share in the lead always names its own year, a fiscal or a tax year, never the ten-year figure.
+    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In (FY|tax year )\d{4},( its first full year,)? tax filers with/, info.id);
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
     const today = info.status?.pre_2025_law ? info.status.current_law : null;
     if (today?.kind === "not_computed" && today.already_ended_billions === null) {
@@ -176,7 +176,7 @@ test("the top-rate page opens the way the review asked", () => {
   const file = preset("top-rate-45");
   assert.ok(file);
   const text = takeaway({ c: file.conventional, dist: views("top-rate-45")?.distribution });
-  assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In FY2026, tax filers with adjusted gross income of at least \$1M \(in 2023 dollars\) would pay about \d+% of the added tax\./);
+  assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In tax year 2026, tax filers with adjusted gross income of at least \$1M \(in 2023 dollars\) would pay about \d+% of the added tax\./);
 });
 
 test("a check on another window names both gaps (6 Dec 2026 review)", () => {
