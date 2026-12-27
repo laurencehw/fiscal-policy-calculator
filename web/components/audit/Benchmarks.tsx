@@ -1,5 +1,5 @@
 import { TIER_NAME, TIER_NOTE, comparisonHeading, dollarGapText, missFor, notPublishedNote } from "@/lib/audit";
-import { comparisonYears, yearsText } from "@/lib/comparisonYears";
+import { comparisonYears, scopeSentence, yearsText } from "@/lib/comparisonYears";
 import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
 import { publishedText, smallerFirst } from "@/lib/publishedRange";
@@ -45,6 +45,12 @@ function Published({ row }: { row: ScorecardEntry }) {
   );
 }
 
+/** Says so where the published figure is for a slightly different policy. A gap to one can look smaller than it is. */
+function Scope({ row }: { row: ScorecardEntry }) {
+  const scope = scopeSentence({ own_row_scope_differs: row.scope_differs });
+  return scope ? <span className="cite">{scope}</span> : null;
+}
+
 export function Benchmarks({
   tier,
   rows,
@@ -79,6 +85,7 @@ export function Benchmarks({
                 <td>
                   {e.policy_name}
                   <Source row={e} />
+                  <Scope row={e} />
                   <MissDisclosure miss={missFor(misses, e.policy_id)} />
                   {workedHrefForRow(e.policy_id) ? (
                     <span className="cite">

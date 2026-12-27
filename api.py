@@ -868,6 +868,9 @@ class ScorecardEntryModel(BaseModel):
     official_10yr_billions_line_item: float | None = None
     # One line on what the transcription established, or what was searched.
     sourcing_note: str = ""
+    # How the policy behind the published figure differs from the one scored.
+    # Empty when the two cover the same policy.
+    scope_differs: str = ""
     # The budget window the published figure covers, where a record states one.
     budget_window: str | None = None
     # True when somebody opened the primary document and read the row, as

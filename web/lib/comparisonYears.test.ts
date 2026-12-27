@@ -138,6 +138,18 @@ test("a page whose published figure covers another policy says so and never call
   assert.deepEqual(found.sort(), ["estate-exemption-3-5m", "insulin-cap-universal", "tariffs-end-added-since-2025"]);
 });
 
+test("the Audit table and the pages have the same record of a difference in policy", () => {
+  const rows = new Map(scorecardEntries().map((row) => [row.policy_id, row.scope_differs ?? ""]));
+  assert.deepEqual(
+    [...rows].filter(([, scope]) => scope).map(([id]) => id).sort(),
+    ["biden_corporate_28", "biden_estate_reform", "insulin_private_2022", "tariffs_in_force"],
+  );
+  for (const info of presets()) {
+    const cred = preset(info.id)!.conventional.credibility;
+    if (cred?.own_row_policy_id) assert.equal(scopeDiffers(cred), rows.get(cred.own_row_policy_id), info.id);
+  }
+});
+
 test("every benchmark row records the calculator's years", () => {
   // The tariff method works by calendar year, and seven of its ten checks count them as their documents do.
   const calendar = (row: { scored_window?: string | null }) => /^CY\d{4}-\d{4}$/.test(row.scored_window ?? "");

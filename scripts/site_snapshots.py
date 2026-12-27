@@ -308,6 +308,7 @@ def _scorecard_row(entry: dict[str, Any]) -> dict[str, Any]:
         "budget_window": entry.get("budget_window"),
         "scored_window": entry.get("scored_window"),
         "scored_baseline": entry.get("scored_baseline"),
+        "scope_differs": entry.get("scope_differs") or None,
         "published_billions": _num(entry.get("official_10yr_billions")),
         "published_range_low_billions": _num(entry.get("published_range_low_billions")),
         "published_range_high_billions": _num(entry.get("published_range_high_billions")),

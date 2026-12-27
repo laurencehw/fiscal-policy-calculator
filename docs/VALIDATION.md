@@ -314,9 +314,10 @@ covers. A range was written down for each row before its first run:
 - **The April 2025 tariffs got worse.** The row had been inside its published range (-$1,800B
   to -$1,400B) and is now $509.5B outside it. The old score was one response applied to one total.
 - **Ending the metals tariffs is the weakest of the new rows.** About four fifths of the gap to
-  Tax Foundation is how far buyers would switch back. The rest is what comes off the duties: 24%
-  for other taxes on the Joint Committee's path, and 32% between Tax Foundation's two tables,
-  which also covers how tariffs act on each other.
+  Tax Foundation is in the duties that are left. Its buyers import much less at a rate of 50%, and
+  it takes off 10% for goods that avoid the tariff. The rest is what comes off after that: 24% for
+  other taxes on the Joint Committee's path, and 32% between Tax Foundation's two tables, which
+  also covers how tariffs act on each other.
 - **Ending every tariff looks closer than it is.** Tax Foundation's total also counts tariffs the
   calculator leaves out because they have no public list of goods, and one that ended in July
   2026: $173.0B of its $2,018.1B of duties before other taxes. On the tariffs both count, the gap

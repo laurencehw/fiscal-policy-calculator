@@ -454,6 +454,8 @@ export type ScorecardEntry = {
   scored_baseline?: string | null;
   /** What the record says about the published figure and the terms it was scored on. */
   notes?: string | null;
+  /** How the policy behind the published figure differs from the one scored, or ""; absent in exports before 27 Dec 2026. */
+  scope_differs?: string;
 };
 
 /** site_data/validation/sealed.json: the sealed battery, never pooled with the 44 rows. */

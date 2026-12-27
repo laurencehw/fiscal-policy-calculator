@@ -304,6 +304,10 @@ def test_the_gap_on_the_tariffs_both_sources_count():
     assert f"${flows.imports_in(2026)[taxed].sum():.0f}B here" in counted
     assert "32%" in taken_off and "24%" in taken_off
     assert 1 - _TAX_FOUNDATION_NET["metals"] / duties["metals"] == pytest.approx(0.32, abs=0.005)
+    # The gap note: the duties left explain about four fifths of the gap in the net figures.
+    kept = (net["metals"] / left["metals"] + _TAX_FOUNDATION_NET["metals"] / duties["metals"]) / 2
+    gap = net["metals"] - _TAX_FOUNDATION_NET["metals"]
+    assert kept * (left["metals"] - duties["metals"]) / gap == pytest.approx(0.8, abs=0.03)
 
 
 def test_the_notes_on_the_other_rows_give_the_calculators_figures():
