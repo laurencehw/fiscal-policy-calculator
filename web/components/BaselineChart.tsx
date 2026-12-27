@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { UnitSwitch } from "@/components/UnitSwitch";
 import { axisMoney, deficitPaths, pathGap, sum, trillions, type BaselineYear, type Effect } from "@/lib/baseline";
-import { AXIS_TEXT, verticalAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, LAST_YEAR, verticalAxis } from "@/lib/chartaxis";
 import { money } from "@/lib/format";
 
 type Point = { year: number; law: number; plan: number };
@@ -19,7 +19,7 @@ function Chart({ rows, dollars, label }: { rows: Point[]; dollars: boolean; labe
   return (
     <div className="plot" role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height={240}>
-        <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 4 }}>
+        <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: LAST_YEAR, bottom: 0, left: 4 }}>
           <CartesianGrid stroke="var(--grid)" vertical={false} />
           <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
           <YAxis
