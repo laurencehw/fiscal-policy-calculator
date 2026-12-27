@@ -87,7 +87,7 @@ export function difference(items: readonly CompareItem[]): Difference {
       drawn: false,
       reason:
         items.length > 2
-          ? "With three proposals I show each on its own and draw no difference or total; pick two to see the gap between them."
+          ? "With three proposals I show each on its own, with no difference or total. Pick two to see the gap between them."
           : "Add a second proposal to see the gap between two ten-year figures.",
     };
   }
@@ -108,8 +108,8 @@ export function difference(items: readonly CompareItem[]): Difference {
   const gap = money(Math.abs(billions)).replace(/^[+-]/, "");
   const sentence =
     billions === 0
-      ? `${a.name} and ${b.name} have the same ten-year effect on the deficit, ${a.window}.`
-      : `Over ${a.window}, ${b.name} leaves the deficit ${gap} ${billions > 0 ? "higher" : "lower"} than ${a.name} does. Each is scored on its own, so this is the gap between two standalone figures, not the effect of doing both.`;
+      ? `"${a.name}" and "${b.name}" have the same effect on the deficit over ${a.window}.`
+      : `Over ${a.window}, "${b.name}" leaves the deficit ${gap} ${billions > 0 ? "higher" : "lower"} than "${a.name}" does. Each is scored on its own, so this is the gap between two separate scores, not the effect of doing both.`;
   return { drawn: true, sentence, billions };
 }
 

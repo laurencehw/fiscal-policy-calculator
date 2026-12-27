@@ -129,12 +129,12 @@ test("the opening sentence claims matched years only where the check ran on them
   // Penn Wharton scored other years than this check ran on, and Tax Foundation the same ones.
   assert.match(
     disagreementLead(OTHER_YEARS, "Penn Wharton"),
-    /Asked the same question for FY2026-2035 rather than FY2025-2034, the calculator is 1\.1% from Penn Wharton's figure\.$/,
+    /Asked the same question for FY2026-2035 rather than FY2025-2034, the calculator is 1\.1% from it\.$/,
   );
   // The document stays in the table's last row; the sentence names the organization.
   assert.match(
     disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation (Options 3.0, Option 48)"),
-    /^This page and Tax Foundation are .* Asked the same question, the calculator is \d+\.\d% from Tax Foundation's figure\.$/,
+    /^As printed, this page's figure is \d+\.\d% from Tax Foundation's, but the two answer different questions\. Asked the same question, the calculator is \d+\.\d% from it\.$/,
   );
   assert.match(
     disagreementLead(forPreset("amt-extend-tcja-relief")!, "CRS"),
@@ -248,7 +248,7 @@ test("a large gap with no approved note says so instead of calling itself small"
   const senior = forPreset("senior-deduction-permanent", false)!;
   const why = senior.steps.at(-1)!.why;
   assert.doesNotMatch(why, /Gaps this small/);
-  assert.match(why, /No approved note explains this gap yet/);
+  assert.match(why, /I have not written up the reasons for this gap yet/);
   // The owner approved this row's note on 2026-12-21, so the page shows it.
   assert.match(forPreset("senior-deduction-permanent")!.steps.at(-1)!.why, /leaves out pension income/);
 });

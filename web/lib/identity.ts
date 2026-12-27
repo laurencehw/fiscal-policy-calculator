@@ -155,11 +155,11 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
   const who = publisher?.trim() ? possessive(spokenSource(publisher)) : "a";
   if (tier === "out_of_sample") {
     const against = `${who} published score for this option`;
-    return `Checked against ${against}, not tuned to match. Part of a set of standard options whose misses I studied to improve the model.`;
+    return `Checked against ${against}, not tuned to match. I studied the misses on option checks to improve the model.`;
   }
   if (tier === "reconstruction") {
     const against = `${who} ${cred.own_row_range_billions ? "published range" : "published score"}`;
-    return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
+    return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match.`;
   }
   if (tier === "fitted") return "Set from an existing figure for the policy, so how close it comes says nothing about accuracy.";
   if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
