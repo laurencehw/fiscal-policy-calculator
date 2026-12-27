@@ -57,6 +57,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏢 Cut the Corporate Rate to 15% ($1.10T)": "corporate-15pct",
     # Credits
     "👶 Restore the 2021 Child Tax Credit ($553B)": "ctc-expansion-2021",
+    "American Family Act (Monthly Child Credit)": "american-family-act-child-credit",
     "👶 CTC Extension": "ctc-extension",
     "💼 Expand the Childless EITC ($143B)": "eitc-childless-expansion",
     # Estate
@@ -391,8 +392,13 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
     # one replaces the package.
     "foreign-profits": ("gilti-reform", "international-package"),
     "export-deduction": ("fdii-repeal", "international-package"),
-    # The 2021 expansion supersedes a straight extension of the $2,000 credit.
-    "child-tax-credit": ("ctc-expansion-2021", "ctc-extension"),
+    # The 2021 expansion supersedes a straight extension of the $2,000 credit, and the
+    # American Family Act puts a credit of its own in place of either.
+    "child-tax-credit": (
+        "ctc-expansion-2021",
+        "american-family-act-child-credit",
+        "ctc-extension",
+    ),
     "estate-regime": (
         "estate-extend-tcja",
         "estate-exemption-3-5m",

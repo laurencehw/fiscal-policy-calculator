@@ -37,6 +37,7 @@ export const TAX_EXPENDITURE_PRESET_MAP: Record<string, TaxExpenditurePresetTarg
 
   // Income security
   "ctc-expansion-2021": { functionName: "Income security", line: 141 },
+  "american-family-act-child-credit": { functionName: "Income security", line: 141 },
   "ctc-extension": { functionName: "Income security", line: 141 },
   "eitc-childless-expansion": { functionName: "Income security", line: 164 },
 

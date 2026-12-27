@@ -63,6 +63,13 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'base': 'transfer',
         'generational': 'mixed',
     },
+    'american-family-act-child-credit': {
+        'direction': 'add_spending',
+        'progressivity': 'strong_progressive',
+        'govt_size': 'grow',
+        'base': 'transfer',
+        'generational': 'current',
+    },
     'ctc-extension': {
         'direction': 'add_spending',
         'progressivity': 'progressive',
@@ -548,6 +555,13 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'override',
+    },
+    'american-family-act-child-credit': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'engine:score',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
     },
     'ctc-extension': {
         'direction': 'derived:deficit_sign',

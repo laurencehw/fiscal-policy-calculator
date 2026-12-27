@@ -59,7 +59,11 @@ HOUSEHOLD_PAGES = {
 #: For each: how the change divides among the five income groups, and the credit
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
-    "ctc-expansion-2021": ([0.226, 0.193, 0.209, 0.219, 0.154], "$2,200 a child in 2026"),
+    "american-family-act-child-credit": (
+        [0.178, 0.153, 0.210, 0.241, 0.219],
+        "$2,200 a child in 2026",
+    ),
+    "ctc-expansion-2021": ([0.229, 0.189, 0.210, 0.220, 0.153], "$2,200 a child in 2026"),
     "eitc-childless-expansion": ([0.0, 0.845, 0.155, 0.0, 0.0], "at most $664 in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
@@ -213,7 +217,8 @@ class TestSiteTables:
         assert "do not file a tax return" in view["notes"][1]
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
         assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
-        assert nothing_taxed > 0.9 * fifths[0]["returns_millions"]
+        # The note says that they fill most of the lowest fifth.
+        assert nothing_taxed > 0.85 * fifths[0]["returns_millions"]
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):

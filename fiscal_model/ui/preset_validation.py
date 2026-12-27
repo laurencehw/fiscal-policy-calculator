@@ -57,6 +57,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "corporate-28pct": "corporate_28_current_law",
     "corporate-15pct": "corporate_15_current_law",
     "ctc-expansion-2021": "ctc_2021_current_law",
+    "american-family-act-child-credit": "tpc2026_american_family_act",
     "ctc-extension": "ctc_extension",
     "eitc-childless-expansion": "eitc_childless_2021_indexed",
     "estate-extend-tcja": "extend_tcja_exemption",
@@ -373,7 +374,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ctc-expansion-2021": (
         "runner_shape",
-        "app +700.4 vs row +580.8 (20.6%), measured 2026-12-23: the page scores "
+        "app +705.0 vs row +576.5 (22.3%), measured 2026-12-27: the page scores "
         "FY2026-2035 and pays the credit for 17-year-olds, as the 2021 law did. "
         "The row scores FY2027-2036 without them, as Tax Foundation's estimate "
         "does. See planning/lanes/REVIEW_todays_law.md.",

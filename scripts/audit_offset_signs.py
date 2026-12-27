@@ -69,6 +69,7 @@ from fiscal_model.international import (
     InternationalReformType,
     InternationalTaxPolicy,
 )
+from fiscal_model.monthly_child_credit import create_american_family_act_credit
 from fiscal_model.payroll import PayrollTaxPolicy
 from fiscal_model.policies_core import (
     CapitalGainsPolicy,
@@ -395,6 +396,13 @@ def build_cases() -> list[Case]:
             create_employer_health_limit,
             None,
             note="returns 0.0: total pay is held fixed; a limit can only raise revenue",
+        ),
+        Case(
+            "MonthlyChildCreditPolicy",
+            "monthly_child_credit.py",
+            create_american_family_act_credit,
+            None,
+            note="returns 0.0: no response is added; the credit only costs money",
         ),
         Case(
             "IncomeTaxLimitPolicy",

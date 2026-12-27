@@ -520,15 +520,40 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Credits -----------------------------------------------------------
     "ctc-expansion-2021": (
         "I work the credit out for each family in the Census Bureau's survey, on "
-        "2023 incomes grown with CBO's projection of wages. The survey file has "
+        "2023 incomes grown with CBO's projection of wages, and with as many "
+        "children as CBO projects for each year. The survey file has "
         "wages but no self-employment, farm, rental or pension income, so some "
         "families look poorer than they are. Adding that income back would lower "
         "the cost by about 8%.",
         "The calculator assumes that nobody works more or less because of the "
         "credit, and that every family that qualifies claims it.",
         "Tax Foundation's estimate leaves out 17-year-olds, who got the 2021 credit, "
-        "and covers 2027 to 2036. On those terms the calculator gives $581 "
-        "billion, 5% above it.",
+        "and covers 2027 to 2036. On those terms the calculator gives $577 "
+        "billion, 4% above it.",
+    ),
+    "american-family-act-child-credit": (
+        "I work the credit out for each family in the Census Bureau's survey, on 2023 "
+        "incomes grown with CBO's projection of wages, and with as many children as CBO "
+        "projects for each year. The survey has too little of today's credit: $1,261B over "
+        "the ten years, where CBO projects $1,345B. With CBO's amount the cost would be "
+        "$85B lower, and 3% above the Tax Policy Center's.",
+        "One reason is that the survey has wages but no self-employment, farm, rental or "
+        "pension income, so some families look too poor to get all of today's credit.",
+        "Some families would get less than today. The bill leaves $2,000 a child to couples "
+        "and parents with high incomes, and today's credit is $2,200 and rises with prices. "
+        "In 2026 about 2.9 million families would get less, by $279 on average.",
+        "The table of who pays ranks families by the income that counts for tax. The Tax "
+        "Policy Center counts more kinds of income, allows for the size of the family, and "
+        "puts the same number of people in each fifth. With Social Security counted and the "
+        "same two rules, my figures give the lowest fifth 32% and the top fifth 4% of the "
+        "money. The center has 33% and 1%.",
+        "The score assumes that nobody works more or less because of the credit, and that "
+        "every family that qualifies claims it.",
+        "The survey does not cover Puerto Rico, where families would qualify. It also does "
+        "not say who has a Social Security number. Today's credit needs one for the child "
+        "and for a parent, and the new one would not. Both make my figure too low.",
+        "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets "
+        "for each year. A new version in the next Congress would start later.",
     ),
     "ctc-extension": (
         "I work the credit out for each family in the Census Bureau's survey, "

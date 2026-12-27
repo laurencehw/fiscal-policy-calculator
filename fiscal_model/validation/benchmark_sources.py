@@ -966,6 +966,37 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="tpc2026_american_family_act",
+        provenance=LINE_ITEM,
+        document=(
+            "Margot Crandall-Hollick and Elaine Maag, 'Making Life More Affordable: A "
+            "Review of Child Tax Credit and Earned Income Tax Credit Legislation in the "
+            "119th Congress and a Look Ahead', Urban Institute, 17 December 2026"
+        ),
+        publisher="Tax Policy Center",
+        url=(
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-"
+            "Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+        ),
+        date="2026-12",
+        table="Table 1, from the Tax Policy Center's tables T26-0029 and T26-0031",
+        row="American Family Act, impact on revenue, fiscal years 2026-2035",
+        page="Table 1",
+        window="2026-2035",
+        published_10yr_billions=1353.5,
+        note=(
+            "Read 2026-12-27. The table prints revenue, so -$1,353.5B there is +$1,353.5B "
+            "here. By year: 133.9, 127.7, 133.1, 135.3, 135.1, 134.9, 138.3, 135.6, 139.9 "
+            "and 139.7. The bill is taken as in force since January 2025, so every fiscal "
+            "year holds a full year of the credit, and it is compared with today's law and "
+            "its $2,200 credit. The model is the center's version of March 2025."
+        ),
+        alternatives=(
+            "The same authors for the Tax Policy Center on 1 June 2026: about $1.4 trillion "
+            "over the same years.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="eitc_childless_2021_indexed",
         provenance=LINE_ITEM,
         document=(

@@ -54,6 +54,7 @@ FAMILY_BY_CLASS = {
     "TCJAExtensionPolicy": "tcja",
     "TariffPolicy": "trade",
     "TaxCreditPolicy": "credit",
+    "MonthlyChildCreditPolicy": "credit",
     "TaxExpenditurePolicy": "tax_expenditure",
     "TaxPolicy": "income_tax",
     "TemporaryDeductionPolicy": "tax_expenditure",

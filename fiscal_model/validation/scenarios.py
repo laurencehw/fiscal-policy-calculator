@@ -54,6 +54,7 @@ from ..international import (
     create_fdii_repeal,
     create_pillar_two_adoption,
 )
+from ..monthly_child_credit import create_american_family_act_credit
 from ..payroll import (
     create_expand_niit,
     create_ss_cap_90_percent,
@@ -568,14 +569,14 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file counts only wages as earnings. Adding back the "
             "self-employment, farm, rental and pension income it leaves out "
-            "lowers this row to $524.8B, 5.1% under the estimate.",
+            "lowered this row by 9.6% when it was tried in December 2026.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "Four smaller options in the same table agree less well: $276.5B "
+            "Four smaller options in the same table agree less well: $271.2B "
             "against $205.5B for paying today's credit in full to every family, "
-            "$9.1B against $14.8B for paying it from the first dollar of "
-            "earnings, $7.5B against $22.7B for removing the limit on the "
-            "refundable part, and $18.2B against $42.7B for the last two "
+            "$8.9B against $14.8B for paying it from the first dollar of "
+            "earnings, $7.4B against $22.7B for removing the limit on the "
+            "refundable part, and $17.9B against $42.7B for the last two "
             "together.",
         ],
     },
@@ -610,6 +611,34 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "The same method gives $81.6B for the cheaper version in the same "
             "table, which keeps the 2021 dollar amounts until 2027. The "
             "published figure is $80.1B.",
+        ],
+    },
+    "tpc2026_american_family_act": {
+        "description": "Monthly child credit of the American Family Act, H.R. 2763",
+        "policy_factory": create_american_family_act_credit,
+        "expected_10yr": 1353.5,
+        "source": "Tax Policy Center (17 December 2026), Table 1",
+        "benchmark_date": "2026-12",
+        "benchmark_url": (
+            "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-"
+            "Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf"
+        ),
+        # Lane REVIEW-congress-child-credit: the amounts are the bill's, nothing fitted.
+        "calibrated_to_target": False,
+        "notes": (
+            "$300 a month for a child aged 6 to 17, a fifth more under 6 and eight times "
+            "as much for the month of birth, raised with prices and paid in full, in place "
+            "of today's credit. Worked out family by family and year by year; nothing "
+            "fitted."
+        ),
+        "limitations": [
+            "The survey file has $1,260.6B of today's credits for children and other "
+            "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
+            "the calculator would give $1,390.2B, 2.7% over the estimate.",
+            "Nobody changes how much they work because of the credit, and everyone who "
+            "qualifies claims it.",
+            "The center used its model of March 2025, so its incomes and prices come from an "
+            "older projection. The brief does not say how it raises the $300 with prices.",
         ],
     },
 }

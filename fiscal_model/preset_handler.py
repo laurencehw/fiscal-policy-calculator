@@ -55,6 +55,7 @@ from fiscal_model.international import (
     create_biden_full_international,
     create_pillar_two_adoption,
 )
+from fiscal_model.monthly_child_credit import create_american_family_act_credit
 from fiscal_model.pharma import (
     create_comprehensive_pharma_reform,
     create_expand_drug_negotiation,
@@ -243,6 +244,8 @@ def _create_credit_policy(preset_data: dict):
         return create_ctc_permanent_extension()
     elif credit_type == "childless_2021":
         return create_restore_2021_childless_credit()
+    elif credit_type == "american_family_act":
+        return create_american_family_act_credit()
     else:
         return create_restore_2021_child_credit()
 

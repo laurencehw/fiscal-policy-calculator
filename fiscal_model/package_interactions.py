@@ -126,6 +126,7 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "corporate-15pct": frozenset({"corporate"}),
     # Credits
     "ctc-expansion-2021": frozenset({REFUNDABLE_CREDIT}),
+    "american-family-act-child-credit": frozenset({REFUNDABLE_CREDIT}),
     "ctc-extension": frozenset({REFUNDABLE_CREDIT}),
     "eitc-childless-expansion": frozenset({REFUNDABLE_CREDIT}),
     # Estate
@@ -238,6 +239,7 @@ _AFTER_ADJUSTED_GROSS_INCOME: tuple[str, ...] = (
     "senior-deduction-permanent",
     "car-loan-interest-deduction-permanent",
     "ctc-expansion-2021",
+    "american-family-act-child-credit",
     "eitc-childless-expansion",
 )
 
@@ -259,6 +261,7 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
         frozenset({"eitc-childless-expansion", "salt-cap-repeal"}),
         frozenset({"eitc-childless-expansion", "charitable-deduction-cap"}),
         frozenset({"eitc-childless-expansion", "ctc-expansion-2021"}),
+        frozenset({"eitc-childless-expansion", "american-family-act-child-credit"}),
         *(
             frozenset({surtax, other})
             for surtax in _SURTAX_BILLS
