@@ -122,33 +122,33 @@ export const READING_AIDS: ReadingAidsMap = {
 
   "social-security": [
     [
-      "This page models the combined OASDI funds (retirement plus disability), tracking the ",
+      "The chart follows the ",
       { term: "trust-fund-ratio", text: "trust fund ratio" },
-      " and ",
+      ". When it reaches zero the funds have run out (",
       { term: "trust-fund-depletion", text: "trust fund depletion" },
-      ".",
+      "), and benefits are cut to what the program takes in.",
     ],
     [
-      "Each option uses SSA's Office of the Chief Actuary estimate; I transcribe those estimates and run the trust fund ledger.",
+      "The balance compares the program's income with its cost over the long run, as a share of the wages it taxes. A negative balance is a shortfall.",
     ],
     [
-      "I add options without interactions, so the total is a rough guide, not a formal score, leaving out effects on the rest of the budget.",
+      "A plan's total also leaves out what its options do to the rest of the budget.",
     ],
   ],
 
   generations: [
     [
-      "This ",
+      "An ",
       { term: "overlapping-generations-model", text: "overlapping-generations model" },
-      " is separate from the ten-year scores on Explore and Tailor.",
+      " follows people of every age at once, so it can show a reform treating the young and the old differently.",
     ],
     [
-      "These are long-run model estimates with wide uncertainty. Read them for direction and rough size.",
+      "The long run is where the economy settles once every generation has adjusted, which takes decades.",
     ],
     [
       "In ",
       { term: "lifetime-net-taxes", text: "lifetime net taxes and welfare" },
-      ", positive welfare means a generation gains, while positive lifetime net tax means that generation pays more. The two can differ, because welfare also counts wages and the return on savings.",
+      ", positive welfare means that a generation gains, and positive net taxes mean that it pays more. The two can differ, because welfare also counts wages and the return on savings.",
     ],
   ],
 
@@ -159,15 +159,15 @@ export const READING_AIDS: ReadingAidsMap = {
         : "the largest states";
     return [
       [
-        `This page covers ${countText} as approximations; I do not model local income, property or sales taxes in the income-tax curves.`,
+        `This page covers ${countText}. The curves count income tax only, so a household's whole tax bill is higher.`,
       ],
       [
-        "Effective tax rate in the chart and table is income tax paid divided by AGI, comparing federal, state and combined rates.",
+        "An effective rate is the tax paid as a share of all income, so it is usually lower than the rate on the last dollar earned.",
       ],
       [
-        "The SALT table shows per-year federal deficit effects using the ",
+        "In the SALT table, a positive figure adds to the federal deficit in one year (",
         { term: "deficit-sign-convention", text: "deficit sign convention" },
-        ", built from each state's own IRS deduction distribution.",
+        ").",
       ],
     ];
   },

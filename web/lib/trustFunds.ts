@@ -17,7 +17,7 @@ import { money } from "./format";
 export const TREASURY_BASIS_DIFF_THRESHOLD = 0.5;
 
 export const TREASURY_BASIS_DIFF_NOTE =
-  "Treasury basis; totals can differ from CBO's by a few billion dollars.";
+  "These are Treasury's figures, and their totals can differ from CBO's by a few billion dollars.";
 
 export const NOT_REPORTED_TEXT = "Not reported";
 
@@ -283,7 +283,7 @@ export function buildTrustFundsSplitModel(opts: {
 
   const projectionContextNote =
     isProjectedBaselineYear && sankeyBasis === "baseline"
-      ? `This split uses Treasury actuals; the chart above is showing the ${projectionBasisLabel(vintageLabel)}.`
+      ? `This split uses Treasury's actual figures, while the chart above shows the ${projectionBasisLabel(vintageLabel)}.`
       : null;
 
   const summarySentence = buildTrustFundsSummarySentence(yearRecord);

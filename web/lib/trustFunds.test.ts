@@ -300,7 +300,7 @@ test("buildTrustFundsSplitModel checks identities, sentences, basis notes, and n
   assert.equal(fy26Baseline.showTreasuryBasisNote, false);
   assert.equal(
     fy26Baseline.projectionContextNote,
-    "This split uses Treasury actuals; the chart above is showing the February 2026 projection.",
+    "This split uses Treasury's actual figures, while the chart above shows the February 2026 projection.",
   );
 
   // FY2026 sentences (trust surplus + OASI deficit).

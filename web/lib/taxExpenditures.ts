@@ -14,7 +14,7 @@ export const TOP_PROVISIONS_LIMIT = 5;
 export const NO_MATCHING_OUTLAY_LABEL = "No matching outlay function";
 
 export const TAX_EXPENDITURE_CAVEAT =
-  "Treasury estimates each provision on its own and says the estimates would differ if several were changed at once, because provisions interact. Each function figure here is therefore a plain sum, shown for scale. For refundable credits (marked 1/ in Treasury's table), the refundable part is a budget outlay that Treasury lists in a separate table; it is not in these sums. Tax expenditures and outlays are never added together here.";
+  "Treasury estimates each provision on its own and says that the estimates would differ if several were changed at once, because provisions interact. The totals here are thus plain sums, shown for scale. The refundable part of a credit (marked 1/ in Treasury's table) is a budget outlay that Treasury lists in a separate table, so it is not in these sums. I never add tax expenditures and outlays together.";
 
 export type TaxExpenditurePresetTarget = {
   /** Budget function heading in Treasury Table 1 (exact match). */

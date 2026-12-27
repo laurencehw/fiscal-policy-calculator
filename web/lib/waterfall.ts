@@ -34,11 +34,14 @@ export function scoringWindow(file: Pick<BudgetAnatomyFile, "first_projected_yea
 }
 
 export const PROPOSAL_STEP_LABEL =
-  "This proposal (conventional score, excludes the resulting change in interest costs)";
+  "This proposal (conventional score, without the change in interest costs)";
+
+/** What the step for one proposal counts, as a sentence. */
+const SCORE_BASIS = "This is the conventional score, without the change in interest costs.";
 
 /** Step label for a multi-preset conventional sum on the debt waterfall (PR 6). */
 export function packageProposalStepLabel(count: number): string {
-  return `Sum of ${count} standalone conventional scores (excludes interactions and the resulting change in interest costs)`;
+  return `Sum of ${count} conventional scores (without interactions or the change in interest costs)`;
 }
 
 export type WaterfallStepId =
@@ -405,11 +408,11 @@ export function buildDebtWaterfall(
             lastYear,
             note:
               firstYear !== null && lastYear !== null
-                ? `not in the ${windowLabel} waterfall (score covers FY${firstYear}-FY${lastYear})`
-                : `not in the ${windowLabel} waterfall`,
+                ? `not in this chart, because its score covers FY${firstYear}-FY${lastYear}`
+                : "not in this chart",
           },
         ],
-        message: `${preset.name} has no scored years inside ${windowLabel}${rangeSuffix}, so no proposal step is added to the waterfall.`,
+        message: `${preset.name} has no scored years inside ${windowLabel}${rangeSuffix}, so the chart has no step for it.`,
       };
     } else {
       let totalDollars = 0;
@@ -454,7 +457,7 @@ export function buildDebtWaterfall(
         endWithProposalDollars,
         endWithProposalPctGdp,
         outsideWindowPresets: [],
-        message: `${preset.name} ${actionText} (conventional score, excludes the resulting change in interest costs), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`,
+        message: `${preset.name} ${actionText}, which brings debt at the ${endLabel.replace(/^End/, "end")} to ${endText}. ${SCORE_BASIS}`,
       };
     }
   } else if (presetList.length > 1) {
@@ -481,8 +484,8 @@ export function buildDebtWaterfall(
           lastYear,
           note:
             firstYear !== null && lastYear !== null
-              ? `not in the ${windowLabel} waterfall (score covers FY${firstYear}-FY${lastYear})`
-              : `not in the ${windowLabel} waterfall`,
+              ? `not in this chart, because its score covers FY${firstYear}-FY${lastYear}`
+              : "not in this chart",
         });
         continue;
       }
@@ -511,7 +514,7 @@ export function buildDebtWaterfall(
         firstYear: firstYears.length > 0 ? Math.min(...firstYears) : null,
         lastYear: lastYears.length > 0 ? Math.max(...lastYears) : null,
         outsideWindowPresets,
-        message: `None of these ${presetList.length} proposals have scored years inside ${windowLabel}, so no proposal step is added to the waterfall.`,
+        message: `None of these ${presetList.length} proposals have scored years inside ${windowLabel}, so the chart has no step for them.`,
       };
     } else {
       const coveredYears = [...coveredSet].sort((a, b) => a - b);
@@ -542,8 +545,8 @@ export function buildDebtWaterfall(
 
       const message =
         includedCount === 1
-          ? `${includedPresets[0].name} ${actionText} (conventional score, excludes the resulting change in interest costs), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`
-          : `Together, these ${includedCount} proposals ${actionText} (a sum of standalone conventional scores, which excludes interactions and the resulting change in interest costs), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`;
+          ? `${includedPresets[0].name} ${actionText}, which brings debt at the ${endLabel.replace(/^End/, "end")} to ${endText}. ${SCORE_BASIS}`
+          : `Together, these ${includedCount} proposals ${actionText}, which brings debt at the ${endLabel.replace(/^End/, "end")} to ${endText}. This is a sum of conventional scores, without interactions or the change in interest costs.`;
 
       overlay = {
         status: "active",
@@ -578,7 +581,7 @@ export function buildDebtWaterfall(
       label: startLabel,
       desktopLabelLines: [startLabel],
       mobileLabelLines: [startLabel],
-      periodLabel: "Stock",
+      periodLabel: "Debt",
       start: 0,
       end: startVal,
       delta: startVal,
@@ -674,25 +677,25 @@ export function buildDebtWaterfall(
       label: stepLabel,
       desktopLabelLines: isMulti
         ? [
-            `Sum of ${overlay.includedCount} standalone`,
+            `Sum of ${overlay.includedCount}`,
             "conventional scores",
-            "(excludes interactions",
-            "and interest effects)",
+            "(without interactions",
+            "or interest effects)",
           ]
         : [
             "This proposal",
             "(conventional score,",
-            "excludes the change",
+            "without the change",
             "in interest costs)",
           ],
       mobileLabelLines: isMulti
         ? [
-            `Sum of ${overlay.includedCount} standalone conventional scores`,
-            "(excludes interactions and the change in interest costs)",
+            `Sum of ${overlay.includedCount} conventional scores`,
+            "(without interactions or the change in interest costs)",
           ]
         : [
             "This proposal",
-            "(conventional score, excludes the",
+            "(conventional score, without the",
             "change in interest costs)",
           ],
       periodLabel: coveredRange,
@@ -711,7 +714,7 @@ export function buildDebtWaterfall(
       label: endOverlayLabel,
       desktopLabelLines: [isMulti ? `With ${overlay.includedCount} proposals` : "With proposal"],
       mobileLabelLines: [endOverlayLabel],
-      periodLabel: "Stock",
+      periodLabel: "Debt",
       start: 0,
       end: endWithProposalVal,
       delta: endWithProposalVal,
@@ -728,7 +731,7 @@ export function buildDebtWaterfall(
     label: overlay.status === "active" ? `${endLabel} (baseline)` : endLabel,
     desktopLabelLines: overlay.status === "active" ? ["Baseline"] : [endLabel],
     mobileLabelLines: [overlay.status === "active" ? `${endLabel} (baseline)` : endLabel],
-    periodLabel: "Stock",
+    periodLabel: "Debt",
     start: 0,
     end: endVal,
     delta: endVal,
@@ -854,12 +857,10 @@ export function waterfallAriaLabel(model: DebtWaterfallModel): string {
       model.unit === "pct_gdp"
         ? `${absVal.toFixed(1)} points of GDP`
         : formatBudgetDollars(absVal, { trillions: true });
-    if (absVal < 1e-6) {
-      return `${step.label} adds ${amount}`;
-    }
-    return step.delta >= 0
-      ? `${step.label} adds ${amount}`
-      : `${step.label} subtracts ${amount}`;
+    const adds = absVal < 1e-6 || step.delta >= 0;
+    // "Primary deficits" and "Other means of financing" are plural.
+    const plural = step.id === "primary_deficits" || step.id === "other_financing";
+    return `${step.label} ${adds ? "add" : "subtract"}${plural ? "" : "s"} ${amount}`;
   };
 
   const startStep = model.steps[0];
@@ -873,7 +874,7 @@ export function waterfallAriaLabel(model: DebtWaterfallModel): string {
   let text = `Ten-year federal debt waterfall for ${model.windowLabel} in ${unitName}. Debt held by the public starts at ${formatLevel(startStep.end)} at the end of FY${model.startStockYear}. Over ${model.windowLabel}, ${flowList}, reaching ${baselineEndText} at the end of FY${model.windowEndYear}.`;
 
   if (proposalStep && model.endWithProposalStep) {
-    text += ` With ${formatStepChange(proposalStep)}, end of FY${model.windowEndYear} debt reaches ${formatLevel(model.endWithProposalStep.end)}.`;
+    text += ` ${formatStepChange(proposalStep)}, and debt at the end of FY${model.windowEndYear} reaches ${formatLevel(model.endWithProposalStep.end)}.`;
   }
 
   return text;
