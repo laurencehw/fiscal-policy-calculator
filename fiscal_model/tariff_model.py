@@ -357,7 +357,7 @@ def rates_in_force(
         here = (covered > 0) & flows.from_sellers(row.countries)
         if row.scope == "agreement":
             here = here & flows.agreement
-        full = np.full(len(here), row.rate)
+        full: Array = np.full(len(here), row.rate)
         if row.rule == "fill":
             full = np.maximum(row.rate - regular_duty(), 0.0)
         if row.tariff == "metals":
@@ -551,7 +551,7 @@ def _duties_on_top(added: Array, year: int, size: float) -> Effect:
 
 
 def _sum(rates: Mapping[str, Array], names: tuple[str, ...]) -> Array:
-    total = np.zeros(len(load_flows().good))
+    total: Array = np.zeros(len(load_flows().good))
     for name in names:
         total = total + rates[name]
     return total
