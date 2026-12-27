@@ -241,3 +241,56 @@ the law and the budget again. That is how I found the first two points, and both
 The other pages and rows of the first run stay where they are. Of the "Who pays" checks, the SALT cap should
 come to 1 to 6 share points, and the other three stay within half a point of the first run. The overlaps in
 Build that involve the SALT cap or gifts can move by half, because five times fewer returns itemize.
+
+## 9. After the second run (December 27, 2026)
+
+| page | pull request 452 | expected | second run |
+|---|--:|--:|--:|
+| `american-family-act-child-credit` | +1,472.5 | as in the first run | +1,467.6 |
+| `ctc-expansion-2021` | +675.1 | as in the first run | +649.6 |
+| `eitc-childless-expansion` | +132.5 | +138 to +151 | +131.0 |
+| `keep-your-pay-act` | +5,869.5 | +5,840 to +5,854 | +5,837.4 |
+| `working-americans-tax-cut` | +1,418.3 | as in the first run | +1,409.8 |
+| `ctc-extension` (archived) | +757.2 | +670 to +710 | +700.6 |
+| `tips-deduction-permanent` | +44.0 | 8% less to 5% more | +44.5 |
+| `overtime-deduction-permanent` | +96.0 | 8% less to 5% more | +96.8 |
+| `car-loan-interest-deduction-permanent` | +15.0 | 8% less to 5% more | +15.1 |
+| `senior-deduction-permanent` | +215.9 | 5% less to 20% more | +244.3 |
+
+| comparison | published | gap in 452 | expected | second run |
+|---|--:|--:|--:|--:|
+| `eitc_childless_2021_indexed` | 143.2 | 2.5% over | 6% to 17% over | 1.3% over |
+| `biden_eitc_childless` | 162.6 | 1.1% under | 12% under to 3% over | 11.8% under |
+| `ctc_extension` | 692.8 | 9.3% over | 3% under to 3% over | 1.1% over |
+| `keep_senior_deduction` | 129.0 | 40.9% over | with its page | 59.4% over |
+| `keep_tips_deduction` | 52.0 | 30.1% under | with its page | 29.2% under |
+| `keep_overtime_deduction` | 137.0 | 41.6% under | with its page | 41.1% under |
+| `keep_car_loan_deduction` | 66.0 | 80.8% under | with its page | 80.7% under |
+
+The other rows are as in the first run. The credit for workers without children came out below its range, because
+the rule for students takes away more than I thought. Of 10.3 million single workers of 19 to 23 on returns of
+their own, 2.8 million study full time. `biden_eitc_childless` first ran on fiscal years 2024 to 2033, because
+I had not told the row where its table begins. The figure above is for 2025 to 2034, as in the budget.
+
+"Who pays": 5.25 share points for the SALT cap, 0.93 for the 2017 law's rates, 1.52 for its child credit and 2.78
+for 2021. All are in their ranges.
+
+**What the second run made me look at.**
+
+1. **The value of the temporary deductions has two parts that do not fit together.** One is what a deducted dollar
+   saves among returns that owe tax, from the household file. The other is the share of returns that owe tax. It
+   comes from an IRS table of all returns (75.7% below $100,000), because the old file could not tell who files.
+   The new file can, so both now come from it, for the same people: returns with wages, or with somebody of 65
+   or older. Until now only the first filer's age counted.
+2. **The high incomes that are added to the survey have too many capital gains.** Every added return has 40% of
+   its income in gains and 15% in dividends, which is meant for incomes above $10 million. The IRS has 17% of
+   income taxed at the capital gains rates between $1.5 and $2 million, 20% up to $5 million, 26% up to $10 million
+   and 40% above (Table 3.5 for 2023, in the fit behind the SALT pages). The file has $1.6 trillion of such income
+   in all, and the IRS's shares make $1.1 trillion. I found it while looking for the reason why the group above $1
+   million gets 34% of a repealed SALT cap here and 52% in the Joint Committee's table. The added returns get the
+   IRS's share of their class. How gains and dividends, and wages and interest, divide stays as it is.
+
+**What I expect of the third run.** Against the second run, the pages on tips, overtime and car loans move between
+2% down and 7% up, and the senior deduction between 3% and 14% down. No other page or comparison moves. The SALT cap
+check comes to 3 to 5 share points and the check on the 2017 law's rates to 0.5 to 0.9. The other two move by less
+than 0.1. The tables of pages that reach incomes above $1.5 million show more of the change there.
