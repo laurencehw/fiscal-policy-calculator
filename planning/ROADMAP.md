@@ -30,7 +30,11 @@ before anybody else's is opened.
    are for 2023. Families that file no return, people who earn more than the Social Security cap and
    business income are thin or missing. With these repaired, the parts of the 2017 law could be priced
    from households, and the four "Who pays" checks run again. CBO publishes its own tax-filing units
-   (`US-CBO/CPS-tax-filing-units` on GitHub), which may help.
+   (`US-CBO/CPS-tax-filing-units` on GitHub), which may help. The file also has too little of today's
+   child credit below $50,000 of income and too much above $100,000, which is most of the gap on the
+   American Family Act's page ([plan](lanes/REVIEW_congress_child_credit.md), section 8). The Working
+   Americans' Tax Cut Act keeps the survey's number of children per return in every year. With CBO's
+   falling number its cost would be about 1% lower.
 3. **Comparisons on the years of their published figure.** Seventeen still run on other years
    (`tests/test_comparison_years.py`). Two of them, on capital gains, also use a typed-in $100 billion
    of gains a year.

@@ -277,3 +277,48 @@ million families with a child under 18, so the center's count includes older dep
 I looked for other scores of this bill and found none with a ten-year figure. The Budget
 Lab at Yale and the Penn Wharton Budget Model scored S. 4042, which contains the same
 credit, and those pages stay closed until that lane has its own first score.
+
+## 12. Outcome, 27 December 2026
+
+The page, its comparison, the Methods section and `ERR-2026-034` are built.
+
+| $B | Expected (§4) | Result |
+|---|--:|--:|
+| New page, FY2026–2035 | +1,150 to +1,500 | **+1,474.8** |
+| Its first year | +115 to +150 | +142.4 |
+| `ctc-expansion-2021`, FY2026–2035 | +680 to +715 | **+705.0** |
+| Its first and last year | 84 to 89, and 53 to 58 | 86.9 and 56.6 |
+| Its comparison | +560 to +585 | +576.5, 4.2% over (was 5.0%) |
+
+**The four checks of §7.** One failed. Today's credit is 4.6% to 7.7% under CBO's line,
+where 6% was allowed (§8). The new page is inside its range, near the top. No page or
+comparison moved that §4 does not name. No family in the file gets a negative credit or
+more than its allowance (`tests/test_american_family_act.py`).
+
+**A slip in §11.** The amounts of today's credit there were added up after rounding. The
+file has $1,260.6B and not $1,260.7B, and with CBO's amount the calculator would give
+$1,390.2B and not $1,390.3B. The page and the tests use the exact figures.
+
+**Who gets the money.** The page's table gives the top fifth 22% of it, and the Tax Policy
+Center gives the top fifth 1%. Most of that is the ranking. The center counts more kinds
+of income, allows for the size of the family and puts the same number of people in each
+fifth. With Social Security counted and those two rules, the same families give:
+
+| Share of the money | Lowest | Second | Middle | Fourth | Top |
+|---|--:|--:|--:|--:|--:|
+| Tax Policy Center | 33% | 27% | 22% | 16% | 1% |
+| Calculator, ranked that way | 32% | 23% | 20% | 20% | 4% |
+| Calculator, as on the page | 18% | 15% | 21% | 24% | 22% |
+
+The page says this. Changing the ranking of every "Who pays" table is a question for the
+household file's own piece of work.
+
+**The averages.** The real-policy checks go from 25.8% over 58 to 25.5% over 59. Without
+the new row they would be 25.8% again, because the older credit's row improves by less
+than a point. No option check moves.
+
+**Left for later.** The page on the Working Americans' Tax Cut Act keeps the survey's
+number of children per return in every year. With CBO's falling number its tax cut would
+cost $1,452.8B in place of $1,469.6B, 1.1% less. That belongs to the household file, where
+the level of the credit has to be settled first: with CBO's number of children the credit on
+those returns would be 7% to 10% under CBO's line, and it is 2% under to 10% over it now.

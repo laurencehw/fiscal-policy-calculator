@@ -1789,7 +1789,7 @@ H.R. 2763 and S. 1393 of the 119th Congress would end today's child credit and p
 - **Two steps down.** Above \$170,000 for a couple and \$127,500 for a single parent in 2026, a month's credit falls by a twelfth of 5% of the income above the line, until \$166.67 a child is left. Above \$400,000 and \$300,000 it falls at the same rate to nothing. The first pair of lines rises with prices. The second pair and the \$166.67 do not.
 - **What it replaces.** Today's child credit ends. The \$500 for every other dependent stays, and 17-year-olds move from that one to the new credit. Nobody keeps today's amount where it is larger, so about 2.9 million families would get less in 2026, by \$279 on average.
 - **The families** are the ones that price the 2021 credit, with CBO's number of children. The share of the children under 6 who are born in the year is CBO's too.
-- **Left out**: any change in work, families who do not claim, families in Puerto Rico (who would qualify), children and parents without a Social Security number (who would too), and the rule that lets a family use its income of one of the two years before.
+- **Left out**: any change in work, families who do not claim, families in Puerto Rico (who would qualify), and the rule that lets a family use its income of one of the two years before. The survey does not say who has a Social Security number. Today's credit needs one and the new one would not, and everybody is taken to have one, which makes the cost too low.
 
 It scores **+\$1,474.8B** over FY2026–2035. The [Tax Policy Center](https://www.urban.org/research/publication/making-life-more-affordable) has \$1,353.5B, so the calculator reads **9.0% over**. Most of the gap is today's credit, which the new one replaces. The survey has \$1,260.6B of it over the ten years and CBO projects \$1,345.2B. With CBO's amount the score would be \$1,390.2B, 2.7% over. That shortfall was measured before the center's figure was opened, and the method was not changed afterwards. It comes from the incomes in the survey: families with low incomes have too little of today's credit there, and families above \$100,000 too much.
 
@@ -3400,7 +3400,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 71 at 25.6%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 72 at 25.3%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

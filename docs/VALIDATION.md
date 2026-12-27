@@ -1470,7 +1470,7 @@ The 8.2% above is a bookkeeping number, because every row in it repeats a publis
 | Aggregate — derivable cases only | Value |
 |---|---|
 | Cases in aggregate | 19 |
-| Not cross-validatable | 9 (reported alongside, never folded in) |
+| Not cross-validatable | 10 (reported alongside, never folded in) |
 | Mean absolute error | **28.6%** |
 | Median absolute error | 17.1% |
 | Within 15% of official | 8/19 (42%) |
@@ -2213,7 +2213,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 99 of the 103 tested rows are within a factor of two of the published figure |
+| Rough size | High | 100 of the 104 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

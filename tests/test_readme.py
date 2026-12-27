@@ -34,7 +34,11 @@ CATALOG_SCORES = {
     ],
     "Corporate": ["corporate-28pct", "corporate-15pct"],
     "International Tax": ["gilti-reform"],
-    "Tax Credits": ["ctc-expansion-2021", "eitc-childless-expansion"],
+    "Tax Credits": [
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+    ],
     "Payroll / SS": ["niit-expand"],
     "Tax Expenditures": ["cap-employer-health-exclusion", "step-up-basis-eliminate"],
     "IRS Enforcement": ["irs-enforcement-high-income"],
