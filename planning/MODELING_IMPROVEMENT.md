@@ -1,5 +1,7 @@
 # Modeling improvement plan — close the errors by modelling the mechanism
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 *Written 2026-09-01 against `main` @ `257219b` (Phases A/B/C/E landed: PRs #69, #72, #70, #71).*
 *Error budget (§2) and sequencing (§5) re-derived 2026-09-01 against `main` @ `b616144`, after Phase D (enacted-law components, P.L. 119-21 line items) and Phase E provenance landed. Every number below is from `python scripts/cold_holdout.py --json` and `python scripts/run_loo.py --donor-matrix` on that commit, or from a `file:line` in the tree.*
 

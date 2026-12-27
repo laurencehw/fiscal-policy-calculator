@@ -1,5 +1,7 @@
 # The route from 7.5 to 8.5
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 *Written 2026-09-11 on `planning/route-to-8-5`, branched from `main` @ `20e356d` with
 `memo/cbo-github-survey-tax` (PR #154) and `memo/cbo-github-survey-macro` (PR #153) merged in.
 Every figure below is from one of four runs on **this** tree — `ANTHROPIC_API_KEY= python

@@ -1,5 +1,7 @@
 # Next Steps — Fiscal Policy Calculator
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 > The scorecard table below was re-derived 2026-09-13 (after PR #173); the platform sections further down were last reviewed in April 2026 and are marked where they have since landed. **The active plan is [ROUTE_TO_9.md](ROUTE_TO_9.md) (2026-09-22)**, and [ROADMAP.md](ROADMAP.md) says which planning document answers which question. This file tracks the scorecard and its history.
 
 For a manuscript-focused path to citation-grade quality, see [MANUSCRIPT_95_PLUS.md](MANUSCRIPT_95_PLUS.md). For repo-grounded go/no-go gates on the two biggest upgrades, see [FEASIBILITY_CHECKLISTS.md](FEASIBILITY_CHECKLISTS.md).

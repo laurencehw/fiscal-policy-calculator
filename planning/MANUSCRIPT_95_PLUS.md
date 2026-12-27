@@ -1,5 +1,7 @@
 # Manuscript 9.5+ Plan
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 > Practical path from "strong teaching/prototyping tool" to "credible citation-grade research artifact"
 
 ---

@@ -1,5 +1,7 @@
 # Assessment and route to 9/10
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 Assessment date: 2026-09-22. Reviewed revision: `2d0ecab`.
 
 ## Assessment

@@ -1,5 +1,7 @@
 # The workbench: review of the November design brief, and the web plan
 
+> **A record, not the current plan.** What is open now is in [ROADMAP.md](ROADMAP.md).
+
 *Written 2026-11-04 against `main` @ `b01edc3`. Source: an outside product and design review of the
 live site ("Fiscal Policy Calculator: a path to 9.5/10", 4 November 2026), which Laurence forwarded.
 This document sits beside [PRIORITY5_AND_CHARTS.md](PRIORITY5_AND_CHARTS.md). That plan owns the
