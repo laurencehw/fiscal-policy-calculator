@@ -20,11 +20,11 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 12.7% | 10.5% | 32 | 40 |
-| Real-policy checks (`reconstruction`) | 56 | 25.7% | 21.7% | 21 | 31 |
+| Real-policy checks (`reconstruction`) | 60 | 25.2% | 20.3% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.2% | 4.6% | 19 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.5% over 58. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.6% over 69.
-- **Published figures.** 117 of 125 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.8% (54 of them) and the tuned ones 9.1% (18).
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 37.2% over 62. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 25.1% over 73.
+- **Published figures.** 121 of 129 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 25.3% (58 of them) and the tuned ones 9.1% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.6% off on average. Only 5 of them had a typed-in amount to take away, and those average 51.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
 
@@ -488,7 +488,7 @@ prints that reading too, now with the six of 2026-12-24 put back as well.
 scored from the law before July 2025. The row for the 2021 estate bill moved from the left
 column to the middle one: its 0.0% was the target written into the module, and worked out
 from CBO's receipts, on the law and years JCT scored, it reads 22.9% under. Two rows are
-new, both on today's law: the 2021 child credit, 5.0% over Tax Foundation, and an AMT
+new, both on today's law: the 2021 child credit, 5.0% over Tax Foundation (4.2% since 2026-12-27), and an AMT
 repeal, 72.5% under it. That took the left column from 19 at 3.5% to 18 at 3.7% and the
 middle one from 40 at 35.7% to 43 at 35.3%.
 
@@ -769,17 +769,20 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (80) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (82) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **65** | The row was found and it says what the target says (within 1.5%). |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **67** | The row was found and it says what the target says (within 1.5%). |
 | `line_item_differs` | — | **15** | 13 | 7 | 8 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-27, when five rows on the tariffs in force arrived, four with a
-figure from Tax Foundation and one from CBO, and a sixth on a surtax above $1 million, with the
-Budget Lab at Yale's. The day before, two rows on drug prices arrived,
+The live column is 2026-12-27, when ten rows arrived, each with a printed figure. Five are on
+the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
+on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
+Working Americans' Tax Cut Act, with Tax Foundation's. The last two are the American Family Act's
+child credit, with the Tax Policy Center's, and the Keep Your Pay Act, with Tax Foundation's. The
+day before, two rows on drug prices arrived,
 each with a figure that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
 rows on IRS money moved onto figures that documents print, and a third IRS row and the row
 for repealing the SALT cap on today's law arrived with one. The day before that, the
@@ -787,7 +790,7 @@ for repealing the SALT cap on today's law arrived with one. The day before that,
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 109 / 9 / 5 / 2 / 0.
+labels read 111 / 9 / 5 / 2 / 0.
 
 The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
 because every row counted unless its figure was the calculator's own. A row now counts only when its
@@ -1363,6 +1366,8 @@ A row that belongs to a page reads its target from the page's entry in `CBO_SCOR
 | International | Foreign profits at the full rate, today's law | **-$467.6B** | -$299B | **36.1%** | Poor | line_item (CBO, December 2026, Option 52). New on 2026-12-23, from `foreign_income.py` |
 | International | End the FDII export deduction, today's law | **-$166.6B** | -$223B | **33.6%** | Poor | line_item (Tax Foundation, Options 3.0, Option 64). New on 2026-12-23, from `foreign_income.py` |
 | Surtaxes | 10 points above $1 million, $2 million on a joint return, from 2026 | **-$1,500B** | -$782B | **47.9%** | Poor | line_item, new on 2026-12-27 (The Budget Lab at Yale, May 2025, rounded to a tenth of a trillion). With the response in the Budget Lab's public code in place of its own, the calculator gives -$1,450B |
+| Surtaxes | 5 points above $1 million, 10 above $2 million and 12 above $5 million, more on a joint return, from 2026 | **-$1,476.7B** | -$771B | **47.8%** | Poor | line_item, new on 2026-12-27 (Tax Foundation, March 2026, one part of the Working Americans' Tax Cut Act). Penn Wharton has -$1,630.4B for it. With the Budget Lab's response and none of other income, the calculator gives -$1,487B |
+| Tax Limits | No income tax on the first $46,000, and at most 25.5% above it for incomes up to $80,500, twice that on a joint return, from 2026 | **+$1,563.0B** | +$1,470B | **6.0%** | Good | line_item, new on 2026-12-27 (Tax Foundation, March 2026, the other part of the act). The first score, written down before the figure was opened, was +$1,506B. It left out some deductions and credits of today's law. Penn Wharton has +$1,366.5B |
 | Trade | 10% tariff on all imports | **-$2,171.1B** | -$2,377B | **9.5%** | Good | line_item (Tax Foundation FF861). All ten tariff rows use CBO's published method since 2026-12-27, and each runs on its document's years |
 | Trade | 60% tariff on China | **-$650B** | -$677B | **4.1%** | Excellent | line_item (CRFB, December 2024). Above the range written down before the first run |
 | Trade | 25% tariff on cars and parts, as announced | **-$404.7B** | -$413B | **2.0%** | Excellent | line_item (**target revised** on 2026-12-27 from -$386.2B, which prices the tariff after the agreements with other countries). Read from a copy of Tax Foundation's list of March 2025 |
@@ -1466,7 +1471,7 @@ The 8.2% above is a bookkeeping number, because every row in it repeats a publis
 | Aggregate — derivable cases only | Value |
 |---|---|
 | Cases in aggregate | 19 |
-| Not cross-validatable | 9 (reported alongside, never folded in) |
+| Not cross-validatable | 10 (reported alongside, never folded in) |
 | Mean absolute error | **28.6%** |
 | Median absolute error | 17.1% |
 | Within 15% of official | 8/19 (42%) |
@@ -1784,7 +1789,9 @@ publish it, and the manifest is append-only.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed |
+| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed. 5.0% until 2026-12-27, with the survey's number of children in every year |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | **Good** | Tax Policy Center, December 2026, FY2026–2035. The survey has too little of today's credit, which the bill replaces |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,118B** | **8.9%** | **Good** | Tax Foundation, March 2026, 2026–2035. Most of the gap is the child credit, where Tax Foundation is 30% over the calculator and 42% over Penn Wharton |
 | 2021 child credit, on 2021 law | $1,600B | $1,600B | 0.0% | Excellent | CBO and JCT, 2021 (tuned to this figure; no page uses it) |
 | 2017 child credit, extended | $693B | $800B | 15.4% | Acceptable | Tax Policy Center, May 2025, FY2025–2034 (worked out family by family since 2026-12-24, on FY2026–2035) |
 | **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | **Excellent** | Tax Foundation, December 2026, 2027–2036 |
@@ -2102,7 +2109,7 @@ because of how they were made. The 2017-law extension (0.2%), repeal of the corp
 | JCT | Revenue estimates, the yearly cost of tax breaks, three of the four "Who pays" tables | [jct.gov/publications](https://www.jct.gov/publications/) |
 | Treasury | The President's budget proposals | [treasury.gov](https://home.treasury.gov/) |
 | Tax Foundation | Corporate rates, tariffs, deductions, credits and the carbon tax | [taxfoundation.org](https://taxfoundation.org/) |
-| Tax Policy Center | The 2017 child credit, counts of taxable estates, one "Who pays" table | [taxpolicycenter.org](https://www.taxpolicycenter.org/) |
+| Tax Policy Center | The 2017 child credit, the American Family Act's child credit, counts of taxable estates, one "Who pays" table | [taxpolicycenter.org](https://www.taxpolicycenter.org/) |
 | Penn Wharton Budget Model | Capital gains, the SALT cap, corporate rates | [budgetmodel.wharton.upenn.edu](https://budgetmodel.wharton.upenn.edu/) |
 | Committee for a Responsible Federal Budget | The 2017 law without its SALT cap, tariffs, money for the IRS | [crfb.org](https://www.crfb.org/) |
 | Social Security actuaries | Taxable payroll and four Social Security designs | [ssa.gov/oact/tr](https://www.ssa.gov/oact/tr/) |
@@ -2208,7 +2215,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 97 of the 101 tested rows are within a factor of two of the published figure |
+| Rough size | High | 101 of the 105 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

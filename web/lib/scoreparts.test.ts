@@ -416,6 +416,14 @@ test("jumpLinks lists rendered sections in reading order and omits absent ones",
     ],
   );
   assert.deepEqual(
+    jumpLinks({ parts: true, working: true, otherEstimates: false, views: false, limitations: false }).slice(0, 3),
+    [
+      { label: "Year by year", href: "#year-by-year" },
+      { label: "Part by part", href: "#parts" },
+      { label: "Working", href: "#working" },
+    ],
+  );
+  assert.deepEqual(
     jumpLinks({ working: false, otherEstimates: false, views: false, limitations: false }),
     [
       { label: "Year by year", href: "#year-by-year" },

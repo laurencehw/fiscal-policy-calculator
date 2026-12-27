@@ -525,9 +525,11 @@ contract said nothing about any reform that class could express — and
 `test_no_whole_class_is_exempt_from_the_contract` fails if any class ever has
 all its cases exempted again. At that merge the audit read **14 correct, 1 convention, 1
 zero**, against 13/1/1 at the branch point and 6 correct against 7 defects at
-PR #119's. It now covers 18 cases and reads 14 correct, 1 convention and 3 zero
-(`python scripts/audit_offset_signs.py`). The three zeros are money for the IRS, the
-employer health limit and the 2017-law extension, which add no response of their own.
+PR #119's. It now covers 22 cases and reads 15 correct, 1 convention and 6 zero
+(`python scripts/audit_offset_signs.py`). The six zeros add no response of their own: money
+for the IRS, the employer health limit, the monthly child credit, the limit on what people
+owe, the SALT cap and the 2017-law extension. A bill that cuts one tax and raises another, such as
+the Keep Your Pay Act, is judged by the part that people respond to.
 
 **The magnitudes were unsourced on all five entries when this was written, and
 Wave D's PR #157 sourced two of them.** The paragraph is corrected here rather
@@ -733,6 +735,132 @@ in place of its own, and none of other income, the calculator gives $1,450B.
 interest on money borrowed to invest. The tax on sales brought forward, which would be paid
 in the year before the surtax starts. And the timing of payments: a whole year's tax is
 counted in the fiscal year of the same number.
+
+### A Limit on the Tax People Owe
+
+The Working Americans' Tax Cut Act (S. 4083) keeps today's rates and deductions and adds a
+limit. The income tax before credits may not exceed 25.5% of the income above $46,000, for
+people whose income is below 1.75 times that amount. The amount is $92,000 on a joint return
+and $64,400 for a head of household, and it rises with the consumer price index (CPI-U). The
+bill pays for this with a surtax on high incomes, which has a page of its own and is
+[scored as above](#surtaxes-on-all-income). `fiscal_model/tax_exemption.py` works out what
+the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
+
+- **The returns** are those that price the [SALT cap](#salt-cap): the IRS's of 2023 in 15
+  income classes and four filing statuses, with who itemizes, carried to each year with
+  CBO's projections. Each group of returns owes today's tax or the limit, whichever is
+  smaller.
+- **Today's tax** has CBO's brackets and standard deduction for the year, and the five
+  deductions that the 2025 law put beside it (`fiscal_model/additional_deductions.py`). The
+  one for people of 65 and over follows the law's own amounts. Those for tips, overtime and
+  car loans end after 2028 and are what people claimed for 2025, by income band, in
+  Treasury's data. The one for gifts of people who do not itemize is a share of income, set
+  so that it costs what the Joint Committee on Taxation expects for fiscal 2027, $7.8B
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)).
+- **Income** under the limit counts the Social Security benefits that are not taxed. The IRS
+  tables say which returns belong to someone of 65 or over, and the Census Bureau's survey
+  says what they receive. The number of returns with benefits is set so that the taxed part
+  comes to CBO's projection of it.
+- **The child credit** comes after the limit. A family that owes less than its credit is paid
+  only a part of the rest, so a lower tax also takes some of the credit away. How many
+  children there are, by filing status and income class, comes from the survey.
+- **Other credits** take the same share of the tax that is left as they do today. A part of
+  them is paid out when the tax falls. The IRS's Table 3.3 gives that part for each income
+  class.
+- **No response is added.** The Joint Committee puts the elasticity of taxable income at
+  these incomes between 0 and 0.06
+  ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
+  p. 18).
+
+**Checks.** Today's tax before credits comes within 0.7% of CBO's projection in every year.
+The child credit of 2026 comes to $123.0B, of which $24.5B is paid as a refund. The Joint
+Committee has $127.6B and $46.6B for fiscal 2026
+([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
+The survey counts too few children in families with one parent and a low income. With half as
+many children again on those returns, the limit costs $0.8B a year less.
+
+**The score.** The limit costs $1,469.6B over FY2026–2035. In 2026 it lowers the tax of 66.8
+million returns. Tax Foundation has
+[$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+and Penn Wharton
+[$1,366.5B](https://budgetmodel.wharton.upenn.edu/p/2026-03-16-working-americans-tax-cut-act-revenue-and-distributional-effects/).
+The first score was $1,505.7B, written down before either figure was opened. It left out the
+credits that are paid out and four of the five deductions. The correction was planned in
+writing before it was made, and it takes the score further from Tax Foundation's, from 3.7%
+under it to 6.0%.
+
+**The bill's surtax** raises $771.1B here, $1,476.7B by Tax Foundation's estimate and
+$1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
+the section above. So the whole bill adds $698.5B to the deficit by these scores and $86.4B
+by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
+
+**What is left out.** Returns with less than $15,000 of income in 2023, which owe almost
+nothing. Income earned abroad that is not taxed, which the bill counts. And the timing of
+payments, as for surtaxes. A family's whole income stands in for its earnings in the refund
+of the child credit.
+
+### A Larger Standard Deduction
+
+The Keep Your Pay Act (S. 4042) would raise the standard deduction to $37,500 for one person,
+$56,250 for a head of household and $75,000 for a couple. In 2026 it is $16,100, $24,150 and
+$32,200. The bill also has the monthly child credit of the
+[American Family Act](#the-american-family-acts-monthly-credit-against-todays), a larger
+earned income credit for workers without children, and rates of 41% and 43% in place of 35%
+and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
+`fiscal_model/standard_deduction.py` prices the deduction and the rates
+([lane record](../planning/lanes/REVIEW_congress_keep_your_pay.md)).
+
+- **The returns** and today's tax are those of the section above, with the same deductions
+  beside the standard one. Each group of returns takes the standard deduction or itemizes,
+  whichever leaves the lower tax, under today's law and under the bill. Of the returns with
+  at least $15,000 of income in 2023, 24.1 million itemize in 2026 under today's law and 4.4
+  million under the bill.
+- **The alternative minimum tax** allows no standard deduction, so it takes part of a larger
+  one back from the people who owe it.
+- **The order.** Today's child credit ends first. The deduction is priced on the tax before
+  that credit, and the higher rates on the income that is left after the deduction. Penn
+  Wharton starts with the deduction. In its order $94.0B moves from the deduction to the child
+  credit, and the total stays the same.
+- **Other credits** take the same share of the tax that is left as they do today, and part of
+  them is paid out, as in the section above. If nobody lost any of them, the deduction would
+  cost 3.9% more, and the limit in the section above 11.6% more.
+- **The two credits** are worked out for each family in the Census Bureau's survey, like
+  [the credit of 2021](#the-2021-credit-for-workers-without-children-against-todays). The
+  monthly child credit has the bill's later base years, so $300 is the amount for 2026. A
+  worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in 2026
+  against $664 today, from age 19 and with no upper age limit.
+- **The response.** People respond to the higher rates as on the pages about tax rates, which
+  takes back 24.3% of what they raise. No response to the larger deduction is added. The Joint
+  Committee puts the elasticity of taxable income at the incomes it reaches between 0 and 0.06.
+
+**Checks.** Today's tax before credits is between 0.8% under and 0.2% over CBO's projection
+in every year. The same code gives $1,153.7B for the larger deduction in the 2025 law, over tax
+years 2025 to 2034, where the Joint Committee has $1,424.7B
+([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). That is 19.0% under, and the plan
+had allowed 15%. Two things explain it. The committee's amounts fit an order in which the
+relief from the alternative minimum tax comes before the deduction, which would give
+$1,327.0B. And if nobody lost any other credit, the result would be $1,434.0B.
+
+**The score.** The bill costs $6,118.3B over FY2026–2035: $5,707.9B for the deduction, $1,381.9B
+for the child credit and $86.6B for workers without children, less $1,058.1B from the higher
+rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
+about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
+$4,985.0B. The calculator's score was written down before any of the three was opened, and it
+has not changed since. It is 8.9% under Tax Foundation's, mostly because of the child credit,
+where Tax Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 2.9%
+under Tax Foundation's and the higher rates 1.1% under. Most of the distance to Penn Wharton is
+timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
+timing the calculator's three tax cuts come to $6,461.1B, and Penn Wharton has $6,430.8B.
+
+**The table of who pays** adds up the survey's families, before people respond. The survey does
+not say who itemizes and has too little income at the top. So what the deduction gives and the
+rates take is scaled to the amount from the returns, in each of the 15 income classes.
+
+**What is left out.** Returns with less than $15,000 of income in 2023, and estates and trusts,
+which also pay the two highest rates. The bill's payments to Puerto Rico and the other
+territories, and its choice of an earlier year's income for the two credits. And the timing of
+payments, as for surtaxes.
 
 ### Step-Up Basis at Death
 
@@ -1138,7 +1266,10 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
    carried to the table's year with CBO's projections. Income cutoffs stay in the
    dollars of the income year. A threshold that a bill fixes in dollars is divided by
    the growth of income per return, so the $1 million of the Millionaires Surtax Act
-   is about $816,000 in the household file's 2023 incomes.
+   is about $816,000 in the household file's 2023 incomes. For the
+   [limit on what people owe](#a-limit-on-the-tax-people-owe), the brackets, the standard
+   deduction, the child credit and the limit itself are divided in the same way, because it
+   matters how close each family is to all of them.
 6. **Counts** of who pays more or less appear only where returns are counted one
    by one. They never appear for the SALT cap, because the household file has far
    too many itemizers.
@@ -1708,12 +1839,26 @@ The 2021 law raised the credit to \$3,000 a child, \$3,600 under six, for one ye
 
 - **Today's credit** comes from CBO's February 2026 tax parameters: \$2,200 a child in 2026 rising to \$2,700 in 2035, the refundable part, the 15% phase-in above \$2,500, and phase-outs from \$200,000 for a single parent and \$400,000 for a couple.
 - **The 2021 credit** is fully refundable and covers 17-year-olds, and the extra amount phases out from \$112,500 for a single parent and \$150,000 for a couple. Its amounts are not indexed, as in the 2021 law. Where today's credit is larger, the family keeps today's.
-- **The families** are those in the Census Bureau's survey (CPS ASEC 2024) at its own weights, with incomes grown by CBO's wages per return. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
+- **The families** are those in the Census Bureau's survey (CPS ASEC 2024), with incomes grown by CBO's wages per return. Their weights are the survey's own, adjusted for families with children so that each age band (under 6, 6 to 16, and 17) has as many children as CBO projects for the year. CBO expects 71.5 million children under 18 in 2026 and 65.7 million in 2035. Until December 27, 2026 the page kept the survey's 69.0 million in every year. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
 - **Left out**: any change in work, families who do not claim, and self-employment, farm, rental and pension income, which the file lacks. Adding that income back would lower the score by about 8%.
 
-It scores **+\$700.4B** over FY2026–2035, falling from \$83.1B in 2026 to \$58.4B in 2035, because today's credit rises with prices and the 2021 amounts do not. Without 17-year-olds it comes to \$580.8B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **5.0% over**.
+It scores **+\$705.0B** over FY2026–2035, falling from \$86.9B in 2026 to \$56.6B in 2035, because today's credit rises with prices and the 2021 amounts do not, and because the number of children falls. Without 17-year-olds it comes to \$576.5B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **4.2% over**.
 
 An older row, `biden_ctc_2021`, still repeats the \$1,600B estimate from 2021, when the credit was due to fall to \$1,000. No page uses it.
+
+### The American Family Act's monthly credit, against today's
+
+H.R. 2763 and S. 1393 of the 119th Congress would end today's child credit and pay one every month. `fiscal_model/monthly_child_credit.py` holds the terms of the [bill](https://www.govinfo.gov/content/pkg/BILLS-119hr2763ih/html/BILLS-119hr2763ih.htm), and the household calculator (`microsim/engine.py`) works out what each family gets.
+
+- **The amount.** \$300 a month for a child aged 6 to 17, a fifth more for a child under 6, and eight times as much for the month of birth. The \$300 is set for 2025 and rises with the CPI-U, with the increase rounded to \$10. CBO's prices make it \$310 in 2026 and \$380 in 2035. All of it is paid out, whatever the parents earn.
+- **Two steps down.** Above \$170,000 for a couple and \$127,500 for a single parent in 2026, a month's credit falls by a twelfth of 5% of the income above the line, until \$166.67 a child is left. Above \$400,000 and \$300,000 it falls at the same rate to nothing. The first pair of lines rises with prices. The second pair and the \$166.67 do not.
+- **What it replaces.** Today's child credit ends. The \$500 for every other dependent stays, and 17-year-olds move from that one to the new credit. Nobody keeps today's amount where it is larger, so about 2.9 million families would get less in 2026, by \$279 on average.
+- **The families** are the ones that price the 2021 credit, with CBO's number of children. The share of the children under 6 who are born in the year is CBO's too.
+- **Left out**: any change in work, families who do not claim, families in Puerto Rico (who would qualify), and the rule that lets a family use its income of one of the two years before. The survey does not say who has a Social Security number. Today's credit needs one and the new one would not, and everybody is taken to have one, which makes the cost too low.
+
+It scores **+\$1,474.8B** over FY2026–2035. The [Tax Policy Center](https://www.urban.org/research/publication/making-life-more-affordable) has \$1,353.5B, so the calculator reads **9.0% over**. Most of the gap is today's credit, which the new one replaces. The survey has \$1,260.6B of it over the ten years and CBO projects \$1,345.2B. With CBO's amount the score would be \$1,390.2B, 2.7% over. That shortfall was measured before the center's figure was opened, and the method was not changed afterwards. It comes from the incomes in the survey: families with low incomes have too little of today's credit there, and families above \$100,000 too much.
+
+The table of who pays ranks families by adjusted gross income and gives the top fifth 22% of the money. The center ranks people by a wider measure of income that allows for the size of the family, and gives the top fifth 1%. The same families, ranked by income with Social Security over the square root of the family's size and with equal numbers of people in each fifth, give 32%, 23%, 20%, 20% and 4% from the lowest fifth to the highest, beside the center's 33%, 27%, 22%, 16% and 1%.
 
 ### The 2021 credit for workers without children, against today's
 
@@ -3248,7 +3393,9 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Corporate rate to 28%, on today's law** | **−$1,410B** | **−$959B** | **32.0%** | reconstruction from CBO's receipts |
 | **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
-| **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | reconstruction, family by family |
+| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | reconstruction, family by family |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | reconstruction, family by family |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,118B** | **8.9%** | reconstruction, tax returns and families |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
 | **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
@@ -3291,11 +3438,16 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**56 policies, mean absolute error 25.7%, median 21.7%; 21 of 56 within 15%, 31 of
-56 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
-carried, 58 at 38.5%). Two of the 56 rows have a figure no document prints, and the other 54
-read 25.8%. It read 25.3% over 55 until the Budget Lab at Yale's surtax joined, 47.9% under
-its figure. It read 28.7% over 50 until the tariffs were scored with CBO's method. On the same
+**60 policies, mean absolute error 25.2%, median 20.3%; 24 of 60 within 15%, 34 of
+60 within 25%** (2026-12-27; with the two withdrawn targets held in at the error they
+carried, 62 at 37.2%). Two of the 60 rows have a figure no document prints, and the other 58
+read 25.3%. Five rows on bills before Congress joined that day. The Budget Lab at Yale's
+surtax, 47.9% under its figure, took the tier from 25.3% over 55 to 25.7%. The two parts of the
+Working Americans' Tax Cut Act came next: its limit on what people owe, 6.0% under Tax
+Foundation's figure, and its surtax, 47.8% under. The American Family Act's child credit, 9.0%
+over the Tax Policy Center's, was the fourth, and the Keep Your Pay Act, 8.9% under Tax
+Foundation's, the fifth. The tier read 28.7% over 50 until the tariffs were
+scored with CBO's method. On the same
 50 rows that took it to 26.0%, and five new rows on the tariffs in force did the rest. The April
 2025 tariffs moved the other way, from 10.3% to 54.0% over their published figure. The tier had
 read 29.9% over 50 until December 26, when the four SALT rows were worked out from who would
@@ -3315,7 +3467,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 69 at 25.6%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 73 at 25.1%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when

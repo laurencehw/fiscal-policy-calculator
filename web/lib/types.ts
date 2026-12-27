@@ -613,7 +613,14 @@ export type TariffPart = { name: string; ten_year: number };
 /** A live tariff score split two ways. `by_tariff` is empty when the proposal is one tariff. */
 export type TariffSplit = { by_tariff: TariffPart[]; by_country: TariffPart[] };
 
-export type ResultViews = Views & { id: string; tariffs?: TariffSplit };
+/** A whole bill's score by part. `published` has one amount for each of `sources`, in the same order. */
+export type BillPartsView = {
+  rows: { name: string; ten_year: number; published: number[] }[];
+  sources: { name: string; date: string; years: string; url: string }[];
+  note: string;
+};
+
+export type ResultViews = Views & { id: string; tariffs?: TariffSplit; parts?: BillPartsView };
 
 /** site_data/states.json: the ten modelled states. */
 export type StateProfile = {

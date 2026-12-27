@@ -142,6 +142,13 @@ fiscal_model/
 ├── policies_core.py      # Core policy dataclasses and behaviors
 ├── policies_factory.py   # Policy construction helpers
 ├── surtax.py             # Surtaxes on all income: what gains and other income lose to people's response
+├── tax_exemption.py      # A limit on what people owe, on the returns that price the SALT cap
+├── additional_deductions.py  # The 2025 law's deductions beside the standard one, return by return
+├── standard_deduction.py  # A larger standard deduction and other rates, on the same returns
+├── keep_your_pay.py      # The Keep Your Pay Act, which adds up four parts
+├── credits_current_law.py  # Credits for families against today's, family by family
+├── monthly_child_credit.py  # A child credit paid by the month, in place of today's
+├── cbo_population.py     # CBO's number of children by age and year
 ├── scoring.py            # Public scoring facade
 ├── scoring_engine.py     # Main scoring engine implementation
 ├── scoring_result.py     # Result containers and helpers
@@ -702,6 +709,7 @@ class ModelComparison:
 | IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData` | The income above a threshold, for rate changes and surtaxes |
 | CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` | Deficits, debt and GDP, the growth of incomes and receipts, and tax brackets |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()` | "Who pays" tables, Build's overlaps, and the child credit and childless-worker credit pages |
+| CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages |
 | Published inputs by policy area (`fiscal_model/data_files/`) | The policy modules | For example Social Security wages, the Joint Committee on Taxation's tax expenditures and Census trade data |
 | FRED | `FREDData` | Budget's table of who holds the debt, and Ask's `query_fred` tool. No score uses it |
 
@@ -746,8 +754,11 @@ class ModelComparison:
 3. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
    laws. The difference is the change that a table shows.
 
-The pages on the 2021 child credit and on the credit for childless workers use the file from
-step 1, because a refundable credit also reaches families that file no return.
+The pages on the 2021 child credit, on the American Family Act's monthly credit and on the credit
+for childless workers use the file from step 1, and so do the two credits in the Keep Your Pay Act,
+because a refundable credit also reaches families that file no return. For the child credits, the
+weights of families with children are then set so that each age band has as many children as CBO
+projects for the year.
 
 ---
 
@@ -1054,8 +1065,8 @@ Rough times on a machine with four cores, December 2026:
 | Operation | Time | Notes |
 |-----------|------|-------|
 | One score | about 0.2 seconds | The dynamic view adds almost nothing |
-| First request after the engine has been idle | 6 to 9 seconds | The data files are loaded once |
-| All comparisons with published figures | 6 to 25 seconds | The longer time is for a fresh process |
+| First request after the engine has been idle | about 3 seconds | The data files are loaded, and the comparisons that belong to the answer are worked out, once |
+| All comparisons with published figures | 10 to 25 seconds | In a fresh process. An answer asks only for the categories it shows (`rows_in` in `validation/scorecard.py`) |
 
 ### Future Optimization
 
