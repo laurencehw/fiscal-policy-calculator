@@ -159,3 +159,31 @@ here, like the growth of incomes. Benefits that are not taxed go from $232 billi
 These $341 billion are not all of the untaxed benefits. CBO projects $1,666 billion of benefits in fiscal
 2026, so about $950 billion are not taxed. Most of that goes to people with less than $15,000 of other
 income, who are not in the model and owe no income tax.
+
+## 9. December 27, 2026: the first score
+
+Computed from the code of `b858c1e2`, before any outside score of the bill was opened. $B; plus adds to
+the deficit.
+
+| | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | Ten years |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Tax cut | 124.0 | 130.0 | 135.7 | 145.2 | 151.2 | 155.0 | 160.9 | 163.6 | 168.7 | 171.4 | **1,505.7** |
+| Surtax, before people respond | −192.3 | −199.4 | −204.8 | −212.7 | −220.8 | −228.6 | −237.9 | −247.7 | −258.2 | −269.3 | −2,271.8 |
+| Lost when they do | 191.6 | 120.7 | 125.5 | 131.4 | 137.6 | 143.9 | 150.9 | 158.3 | 166.2 | 174.6 | 1,500.7 |
+| Surtax | −0.7 | −78.7 | −79.2 | −81.3 | −83.2 | −84.7 | −87.1 | −89.4 | −92.0 | −94.7 | **−771.1** |
+| **The bill** | 123.3 | 51.3 | 56.5 | 63.9 | 68.0 | 70.3 | 73.9 | 74.3 | 76.7 | 76.7 | **+734.6** |
+
+Against what I expected: the tax cut over ten years (1,450 to 2,050), the surtax (−650 to −1,100) and the
+bill (+500 to +1,300) are inside. The tax cut in 2026 is $124 billion and outside (140 to 195). By hand I
+had put too much tax on people below the exemption.
+
+- **By filing status in 2026:** $52.7 billion for couples, $50.4 billion for single people, $18.4 billion
+  for heads of household and $2.5 billion for separate returns.
+- **Who pays less:** 73.3 million returns in 2026 and 81.6 million in 2035.
+- **A second way to the same amount.** The IRS table alone, class average by class average, gives
+  $106 billion for the tax after credits that the limit takes away in 2026. The child credit that comes
+  back as a refund adds to that, and untaxed benefits take off $10 billion.
+- **Children** (the test promised in section 8): with half as many children again on the returns of heads
+  of household, the tax cut costs $0.7 billion a year less.
+- **Older people on a joint return:** with 1.5 or 2.0 of them in place of 1.7, nothing moves by more than
+  $0.1 billion a year.
