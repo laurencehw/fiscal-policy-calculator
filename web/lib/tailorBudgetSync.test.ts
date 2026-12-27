@@ -44,7 +44,7 @@ test("+7 to +5 reads as a $262.5B smaller deficit reduction", () => {
   const text = runDelta({ input: corp(7), tenYear: -968.8 }, { input: corp(5), tenYear: -706.3 }, money);
   assert.equal(
     text,
-    "This run leaves deficits $262.5B higher over ten years than your last run (Corporate rate +7 points, -$968.8B) (a smaller deficit reduction).",
+    "This run leaves deficits $262.5B higher over ten years than your last run (Corporate rate +7 points, -$968.8B), so it is a smaller deficit reduction.",
   );
 });
 

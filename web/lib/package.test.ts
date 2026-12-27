@@ -120,7 +120,7 @@ test("a philosophy's line carries its list-price share and what it rules out", (
   }
   const one = { ...valuesArchetypes()[0], off_limits: [], off_the_table: "", gap_billions: 1000, total_billions: -500, target_pct_gdp: 3 };
   assert.equal(philosophyResult({ ...one, picks: one.picks.slice(0, 1) }), "1 policy, 50% of the target at list prices.");
-  assert.equal(philosophyTotal(one), "The package adds up to -$500.0B against a gap of $1,000.0B to a deficit of 3.0% of GDP.");
+  assert.equal(philosophyTotal(one), "At list prices, the package adds up to -$500.0B. Bringing the deficit to 3.0% of GDP takes a reduction of $1,000.0B over ten years.");
 });
 
 test("the Small government package raises no taxes", () => {

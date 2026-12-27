@@ -147,8 +147,8 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
             {target && progress ? (
               <p className="note summarytarget">
                 <span className="sheetonly">
-                  {target.name} target (a deficit of {target.pctGdp.toFixed(1)}% of GDP) needs{" "}
-                  {money(target.gapBillions).replace("+", "")}, measured on the{" "}
+                  &ldquo;{target.name}&rdquo; aims for a deficit of {target.pctGdp.toFixed(1)}% of GDP, which takes a
+                  reduction of {money(target.gapBillions).replace("+", "")} over ten years. I measure progress on the{" "}
                   {e.basis === "calculator" ? "calculator's total" : "list prices"}.{" "}
                 </span>
                 {progress.remaining > 0
@@ -206,7 +206,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
                   ) : null}
                   {e.interactions.length ? (
                     <p className="summary-budget-note">
-                      The budget adds standalone paths, so it leaves out the measured overlap of{" "}
+                      The budget adds up each policy&apos;s own yearly scores, so it leaves out the measured overlap of{" "}
                       {money(e.interactions.reduce((s, o) => s + o.billions, 0))}.
                     </p>
                   ) : null}
