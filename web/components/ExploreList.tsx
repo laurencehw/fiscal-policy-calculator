@@ -26,7 +26,7 @@ import { FIGURE_TIERS } from "@/lib/tiers";
 import { LawChip } from "@/components/LawStatus";
 
 const GAP_NOTE =
-  "This is the audited gap from the benchmark record, where the calculator is run on the published score's terms where it can be. Some checks cover other years than the published score, or a slightly different policy, and each proposal's page says which. The gap can differ from the distance between the two figures on a row. A row I tuned to match shows no gap, because its number is set from an existing figure.";
+  "The gap is from the check behind each proposal, which runs the calculator on the published score's own terms where it can, so it can differ from the distance between the two figures on a row. Some checks cover other years than the published score, or a slightly different policy, and each proposal's page says which. A row I tuned to match shows no gap, because its number is set from an existing figure.";
 
 const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
   published: "Only those with a published score.",

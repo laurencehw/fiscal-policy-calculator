@@ -79,7 +79,7 @@ test("the score panel shows both ends and no percentage", () => {
     checkedSentence(inside, -103.7, "FY2026-2035"),
     "Published range -$100.0B to -$200.0B; this estimate is inside it (real-policy check). A range is a weaker test than a single figure.",
   );
-  assert.match(checkedSentence(inside, -84.8, "FY2026-2035"), /; the model run behind the check, -\$103\.7B, is inside it /);
+  assert.match(checkedSentence(inside, -84.8, "FY2026-2035"), /; in its check, the calculator gives -\$103\.7B, which is inside it /);
   // The caption's own words about the range would repeat it.
   assert.equal(checkedExtraNote(inside), "No constant is fitted to this figure.");
 });
@@ -90,7 +90,7 @@ test("the opening sentence says where the figure sits", () => {
   assert.equal(checkClause(cred(-90), true, { ...page, point: -90 }), "This calculator's figure is 10.0% outside the published range of -$100.0B to -$200.0B.");
   assert.equal(
     checkClause(cred(-120), true, page),
-    "In its check the calculator's figure, -$120.0B, is inside the published range of -$100.0B to -$200.0B.",
+    "In its check, the calculator gives -$120.0B, which is inside the published range of -$100.0B to -$200.0B.",
   );
 });
 
@@ -125,7 +125,7 @@ test("Explore's bars and Build's price note cover the whole range", () => {
   assert.equal(scaleOf([row]), 200);
   assert.match(
     buildPriceNote({ score: -100, source: "Example House", cbo_published: true, cbo_range: RANGE }, -103.7, money),
-    /counts at -\$100\.0B, the smaller end of Example House's published range \(-\$100\.0B to -\$200\.0B\), not the calculator's -\$103\.7B\./,
+    /counts this policy at -\$100\.0B, the smaller end of Example House's published range \(-\$100\.0B to -\$200\.0B\), not the calculator's -\$103\.7B\./,
   );
 });
 

@@ -36,8 +36,8 @@ export function HomeView({ pair }: { pair: [string, string] }) {
         <h1>{HOME_HEADLINE}</h1>
         <p className="lede">
           Pick one of {proposalCount} U.S. tax and spending proposals and see what it would add to or cut from the
-          federal deficit over ten years. Each page shows the year-by-year working. Where a published score exists,
-          it sits beside this calculator&apos;s figure so you can see how close they are.
+          federal deficit over ten years, worked out year by year. Where a published score exists, it sits beside this
+          calculator&apos;s figure.
         </p>
         <nav className="actions homehero" aria-label="Start here">
           <Link href="/explore" className="button primary">

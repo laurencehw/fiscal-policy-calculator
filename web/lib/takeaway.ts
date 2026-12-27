@@ -2,7 +2,7 @@
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
 import { comparisonYears, otherProjection, sameYears, scopeSentence } from "./comparisonYears";
-import { money, withArticle } from "./format";
+import { capitalized, money, plainDescription, possessive, spokenSource, wholeSentences, withArticle } from "./format";
 import { againstTariffs, alreadyPhrase, scoredAgainst } from "./lawStatus";
 import { publishedText, rangePlace } from "./publishedRange";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
@@ -29,6 +29,19 @@ export function sizeClause(c: Pick<ScoreResult, "ten_year_deficit_impact" | "yea
   if (!Number.isFinite(total) || Math.abs(total) < 0.05) return "Leaves the deficit about where it is";
   const each = roughMoney(total / years);
   return total < 0 ? `Cuts the deficit by about ${each} a year` : `Adds about ${each} a year to the deficit`;
+}
+
+/** "Reduces the deficit by $899.6B over FY2026-2035.": how a page's search description opens. `against` is lawStatus.againstPhrase. */
+export function effectLine(billions: number, window: string | null, against = ""): string {
+  const size = money(billions).replace(/^[+-]/, "");
+  const when = `${window ? ` over ${window}` : ""}${against}`;
+  if (Math.abs(billions) < 0.05) return `Leaves the deficit about where it is${when}.`;
+  return `${billions < 0 ? `Reduces the deficit by ${size}` : `Adds ${size} to the deficit`}${when}.`;
+}
+
+/** A proposal page's search description: the effect, then as much of the policy's description as fits in 199 characters. */
+export function searchDescription(effect: string, description: string): string {
+  return `${effect} ${wholeSentences(plainDescription(description), 198 - effect.length)}`;
 }
 
 /** "tax filers", "families" or "households": who the "Who pays" table groups. */
@@ -109,12 +122,12 @@ export function leadClause(
   const window = c.budget_window.trim().replace(/[\u2013\u2014]/g, "-");
   const against = measured ? `, measured against ${measured}` : "";
   if (!Number.isFinite(total) || Math.abs(total) < 0.05) {
-    return `The calculator estimates that it leaves federal deficits about where they are over ${window}${against}.`;
+    return `The calculator estimates that this would leave federal deficits about where they are over ${window}${against}.`;
   }
   const size = money(total).replace(/^[+-]/, "");
   return total < 0
     ? `The calculator estimates ${withArticle(size)} reduction in federal deficits over ${window}${against}.`
-    : `The calculator estimates that it adds ${size} to federal deficits over ${window}${against}.`;
+    : `The calculator estimates that this would add ${size} to federal deficits over ${window}${against}.`;
 }
 
 /** How well this calculator does on policies like this one, in words. */
@@ -123,20 +136,23 @@ export function checkClause(
   isPublished = true,
   /** `baseline` is the CBO projection behind the page's figure, null when it is measured against something else. */
   page?: { point: number; window: string; baseline?: string | null },
+  /** Who published the score, as the index names them. */
+  source?: string | null,
 ): string {
   if (!cred) return "There is no published score on file to check it against.";
+  const whose = source ? possessive(spokenSource(source)) : "the";
   const err = cred.own_row_abs_pct_error;
   // A gap against a figure nobody published says nothing, so an unpublished one counts as no score.
   const published = isPublished ? cred.own_row_official_billions : null;
   if (cred.own_row_tier === "fitted" && published !== null) {
-    return `The calculator's amount here was set from an existing figure, so how close it comes to the published score of ${money(published)} says nothing about accuracy.`;
+    return `The calculator's amount here was set from an existing figure, so how close it comes to ${whose} published score of ${money(published)} says nothing about accuracy.`;
   }
   if (published !== null && cred.own_row_range_billions) {
     const range = cred.own_row_range_billions;
     const run = cred.own_row_model_billions ?? page?.point ?? published;
     const apart = page !== undefined && Math.abs(page.point - run) > 0.005 * Math.abs(run);
-    const which = apart ? `In its check the calculator's figure, ${money(run)},` : "This calculator's figure";
-    return `${which} is ${rangePlace(run, range, `the published range of ${publishedText(published, range)}`)}.`;
+    const place = rangePlace(run, range, `${whose} published range of ${publishedText(published, range)}`);
+    return apart ? `In its check, the calculator gives ${money(run)}, which is ${place}.` : `This calculator's figure is ${place}.`;
   }
   if (err !== null && published !== null && cred.own_row_tier) {
     const off = Math.round(err);
@@ -152,26 +168,24 @@ export function checkClause(
       const elsewhere = [years.published, years.run].some((w) => w !== "" && !sameYears(w, page.window));
       const older = otherProjection(cred, page.baseline);
       if ((elsewhere || older) && pageOff !== off) {
-        const own = off < 1 ? "within 1% of" : `about ${off}% from`;
+        const lead = `${capitalized(whose)} published score is ${money(published)}.`;
+        const own = off < 1 ? "within 1% of it" : `about ${off}% from it`;
         const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
         // The same ten years, so what differs is the projection each figure starts from.
         if (!elsewhere) {
-          return `Run on CBO's ${older} projection, the calculator is ${own} the published ${money(published)}; the figure below, on the ${page.baseline} one, is ${below}.`;
+          return `${lead} Run on CBO's ${older} projection, the calculator is ${own}; the figure below, on the ${page.baseline} one, is ${below}.`;
         }
         const here = years.same === false && sameYears(years.run, page.window) ? "on this page's own terms" : `on ${page.window}`;
         const terms = scope
-          ? `Run for ${years.same ? `the published estimate's years (${years.published})` : `${years.run} rather than the published estimate's ${years.published}`}`
-          : `Run on the published estimate's terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}`;
-        const check =
-          years.same === null
-            ? `In its check the calculator is ${own} the published ${money(published)}`
-            : `${terms}, the calculator is ${own} its ${money(published)}`;
-        return `${check}; the figure below, ${here}, is ${below}.${apart}`;
+          ? `Run for ${years.same ? `its years (${years.published})` : `${years.run} rather than its ${years.published}`}`
+          : `Run on its terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}`;
+        const check = `${years.same === null ? "In its check" : terms}, the calculator is ${own}`;
+        return `${lead} ${check}; the figure below, ${here}, is ${below}.${apart}`;
       }
     }
-    if (off < 1) return `This calculator's figure is within 1% of the published score of ${money(published)}.${apart}`;
+    if (off < 1) return `This calculator's figure is within 1% of ${whose} published score of ${money(published)}.${apart}`;
     const tail = off > 50 ? ", a large miss, so read it as illustrative" : "";
-    return `This calculator's figure is about ${off}% off the published score of ${money(published)}${tail}.${apart}`;
+    return `This calculator's figure is about ${off}% off ${whose} published score of ${money(published)}${tail}.${apart}`;
   }
   if (cred.mean_abs_pct_error !== null && cred.n_tier1_rows > 0 && cred.class_label) {
     return (
@@ -217,7 +231,8 @@ export function currentLawClause(status: LawStatus | null | undefined, figure: n
       ? "The calculator does not score this against today's law."
       : "Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline.";
   }
-  return `Against today's baseline, which includes P.L. 119-21, it ${figure < 0 ? "cuts the deficit by" : "adds"} about ${roughMoney(figure)} over ten years${figure < 0 ? "" : " to the deficit"}.`;
+  const size = `about ${roughMoney(figure)}`;
+  return `Against today's baseline, which includes P.L. 119-21, it ${figure < 0 ? `cuts the deficit by ${size}` : `adds ${size} to the deficit`} over ten years.`;
 }
 
 /** The sentence an Explore page opens with. */
@@ -227,10 +242,13 @@ export function takeaway({
   status,
   currentLaw,
   isPublished = true,
+  source,
 }: {
   c: ScoreResult;
   /** False when no document prints the preset's comparison figure (index cbo_published). */
   isPublished?: boolean;
+  /** Who published that figure (index cbo_source). */
+  source?: string | null;
   dist?: Distribution;
   status?: LawStatus | null;
   currentLaw?: number | null;
@@ -245,6 +263,6 @@ export function takeaway({
     window: c.budget_window,
     baseline: scoredAgainst(status) ? null : c.baseline_vintage,
   };
-  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, page)];
+  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, page, source)];
   return parts.filter(Boolean).join(" ");
 }

@@ -66,6 +66,35 @@ export function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** The same words with a small first letter, to continue a sentence. */
+export function uncapitalized(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** Where each sentence of a text ends. The stops in "sec.", "vs." and "U.S." are not ends. */
+export function sentenceEnds(text: string): number[] {
+  const ends: number[] = [];
+  const re = /[.!?]\s+(?=[A-Z])/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const end = m.index + 1;
+    if (!/\b(sec|vs|no|U\.S|e\.g|i\.e)\.$/i.test(text.slice(0, end))) ends.push(end);
+  }
+  return [...ends, text.length];
+}
+
+/**
+ * The whole sentences that fit in `max` characters. A first sentence that is too
+ * long ends at a word, and not at a figure, whose unit may be the next word.
+ */
+export function wholeSentences(text: string, max: number): string {
+  const fits = sentenceEnds(text).filter((end) => end <= max);
+  if (fits.length) return text.slice(0, fits[fits.length - 1]);
+  const words = text.slice(0, text.lastIndexOf(" ", max - 1)).split(" ");
+  while (words.length > 1 && /\d/.test(words[words.length - 1])) words.pop();
+  return `${words.join(" ").replace(/[,;:]$/, "")}\u2026`;
+}
+
 /** What a deficit-convention figure means, in words. */
 export function direction(billions: number): string {
   if (billions > 0) return "adds to the deficit";

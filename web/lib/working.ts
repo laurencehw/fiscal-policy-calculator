@@ -37,7 +37,7 @@ export function workingIntro(steps: readonly WorkingStep[]): string {
 }
 
 const STATIC_NOTE =
-  "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet. Methods covers most kinds of proposal.";
+  "The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.";
 
 const TARIFF_STATIC_NOTE =
   "The duty at the tariff's rates if nobody changed what they buy, worked out for each kind of good from each country.";
@@ -53,7 +53,7 @@ function tariffBehaviorNote(ends: boolean, switching: number, otherTaxes: number
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
 
 const UNBROKEN_BEHAVIOR_NOTE =
-  "This kind of proposal has its own behavioral response, which is not broken out here yet.";
+  "This kind of proposal has its own behavioral response, and this page does not yet show how it is worked out.";
 
 const SPENDING_NOTE = "This policy changes spending, so there is no revenue or behavioral step.";
 
@@ -255,7 +255,7 @@ export function workingSteps(
     const netRevenue = totals.static_revenue - totals.behavioral_offset;
     const behaviorTerms = [
       makeTerm("Static revenue", totals.static_revenue, true),
-      makeTerm("Behavioral offset", -totals.behavioral_offset, false),
+      makeTerm("Behavioral response", -totals.behavioral_offset, false),
     ];
     steps.push({
       id: "behavior",
@@ -315,7 +315,7 @@ export function workingSteps(
     if (hasRevenueSide) {
       convTerms.push(makeTerm("Static revenue (deficit effect)", -totals.static_revenue, true));
       if (Math.abs(totals.behavioral_offset) > ZERO_TOL) {
-        convTerms.push(makeTerm("Behavioral offset", totals.behavioral_offset, false));
+        convTerms.push(makeTerm("Behavioral response", totals.behavioral_offset, false));
       }
     }
     if (totals.outlays !== null) {

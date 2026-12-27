@@ -3,6 +3,7 @@
 // block as "Show the working" (outside review, 12 Dec 2026, task 05). At 28%:
 // -$1,159.2B + $259.7B = -$899.6B, then +$230.7B of feedback and -$183.6B of
 // debt service give -$852.5B.
+import { sentenceEnds } from "./format";
 import type { Derivation } from "./types";
 
 export type MathRow = {
@@ -76,7 +77,7 @@ export function scoreMathRows(derivation: Derivation | null | undefined): MathRo
   ) {
     const feedback = -t.revenue_feedback;
     rows.push({
-      label: "Economic feedback",
+      label: "Revenue feedback",
       value: feedback,
       note: feedback > 0 ? "Lower activity reduces receipts." : "Higher activity raises receipts.",
       kind: "term",
@@ -100,13 +101,5 @@ export function scoreMathRows(derivation: Derivation | null | undefined): MathRo
 /** The first sentence of a preset description: what the policy does, before any sponsor or estimate. */
 export function parametersLine(description: string): string {
   const text = description.trim();
-  // Split on a sentence end followed by a capital, but not after "sec." or "vs." style abbreviations.
-  const re = /([.!?])\s+(?=[A-Z])/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    const before = text.slice(0, m.index + 1);
-    if (/\b(sec|vs|no|U\.S|e\.g|i\.e)\.$/i.test(before)) continue;
-    return before;
-  }
-  return text;
+  return text.slice(0, sentenceEnds(text)[0]);
 }

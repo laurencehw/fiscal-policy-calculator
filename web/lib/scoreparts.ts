@@ -130,8 +130,8 @@ export function checkedSentence(
   const range = cred.own_row_range_billions;
   if (range) {
     const run = cred.own_row_model_billions ?? point;
-    const which = displayedGapPct(point, run) <= 0.5 ? "this estimate" : `the model run behind the check, ${money(run)},`;
-    return `Published range ${publishedText(published, range)}; ${which} is ${rangePlace(run, range, "it")}${tier}. A range is a weaker test than a single figure.`;
+    const which = displayedGapPct(point, run) <= 0.5 ? "this estimate is" : `in its check, the calculator gives ${money(run)}, which is`;
+    return `Published range ${publishedText(published, range)}; ${which} ${rangePlace(run, range, "it")}${tier}. A range is a weaker test than a single figure.`;
   }
   const err = cred.own_row_abs_pct_error;
   if (err === null) return `Published score ${money(published)}${tier}.`;
@@ -141,13 +141,14 @@ export function checkedSentence(
   if (Math.abs(shown - err) <= 0.5) {
     return `Published score ${money(published)}; this estimate is ${pct(err)} away${tier}.${apart}`;
   }
-  const figure = cred.own_row_model_billions == null ? "" : `, ${money(cred.own_row_model_billions)},`;
+  const run = cred.own_row_model_billions;
+  const found = `the calculator ${run == null ? "is" : `gives ${money(run)},`} ${pct(err)} away from it.`;
   const years = comparisonYears(cred);
-  let check = `The model run behind the check${figure} is ${pct(err)} away from it.`;
+  let check = `In its check, ${found}`;
   if (years.same) {
-    check = `The model run on the published estimate's own window (${publishedWindow(cred)})${scope ? "" : " and terms"}${figure} is ${pct(err)} away from it.`;
+    check = `Run on the published estimate's own window (${publishedWindow(cred)})${scope ? "" : " and terms"}, ${found}`;
   } else if (years.same === false) {
-    check = `It covers ${publishedWindow(cred)}. The model run ${scope ? "" : "on its other terms "}for ${years.run}${figure} is ${pct(err)} away from it.`;
+    check = `It covers ${publishedWindow(cred)}. Run ${scope ? "" : "on its other terms but "}for ${years.run}, ${found}`;
   }
   check += apart;
   const older = measured ? "" : otherProjection(cred, baseline);
