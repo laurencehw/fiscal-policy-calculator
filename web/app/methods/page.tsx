@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BaselineTariffNote } from "@/components/BaselineTariffNote";
 import { MethodsHashRedirect } from "@/components/audit/MethodsHashRedirect";
 import { ModuleReference } from "@/components/ModuleReference";
+import { SectionNav } from "@/components/SectionNav";
 import { gapPct, tierCards } from "@/lib/audit";
 import { evidence, manifest, methodsModules, parameters, preset, sealedBattery } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -101,71 +102,91 @@ export default function Methods() {
         </p>
       </header>
 
-      <section>
+      <SectionNav
+        side
+        links={[
+          { label: "Three steps to a score", href: "#steps" },
+          { label: "Key parameters", href: "#key-parameters" },
+          { label: "Module reference", href: "#module-reference" },
+          ...moduleRef.modules.map((mod) => ({ label: mod.title, href: `#ref-${mod.id}`, sub: true })),
+          { label: "How close are the numbers?", href: "#how-close" },
+          ...(splits.length > 0 ? [{ label: "Who-pays tables", href: "#who-pays-checks" }] : []),
+          { label: "Data", href: "#data" },
+          { label: "How much to trust each part", href: "#trust" },
+        ]}
+      />
+
+      <section id="steps">
         <h2>Three steps to a score</h2>
-        <div className="cycle three">
-          <div className="stage">
-            <span className="q">1. Static</span>
-            <p>
-              The first step is the direct change in revenue, with behavior held fixed. For a rate change, it is the
-              change in the rate times the number of filers it reaches times the average income each has above the
-              threshold. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it rise with
-              incomes, so the change reaches about the same share of people every year.
-            </p>
-          </div>
-          <div className="stage">
-            <span className="q">2. Behavior</span>
-            <p>
-              People respond to a tax change by earning, reporting or timing income differently. For a change in an
-              income tax rate, this response takes back a share of the static amount, whether the rate rises or falls.
-              The share is the elasticity of taxable income (0.25) times a weight. The weight is the old marginal rate
-              over one minus that rate, times how thick the income tail is above the threshold (the Pareto parameter,
-              read from IRS data). This is equation 3 of Saez, Slemrod and Giertz (2012).
-            </p>
-            <p>
-              The response is therefore larger for a change at the top, where rates are high and incomes are spread out,
-              and smaller for one across all brackets. It takes back {pct(topOffset)} of the static gain on{" "}
-              <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link> and {pct(cutOffset)} of the static loss on the{" "}
-              <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>. Other income tax
-              changes use half the elasticity, and the capital gains, corporate, trade and other modules each have their
-              own response.
-            </p>
-          </div>
-          <div className="stage">
-            <span className="q">3. Economy (optional)</span>
-            <p>
-              The view &ldquo;with economic feedback&rdquo; runs the change through multipliers calibrated to the
-              Federal Reserve&apos;s FRB/US model. It then counts the revenue from higher or lower output and the
-              interest on the extra or saved debt. For most policies, it models only a short-run demand effect. Added
-              borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The size of that effect
-              is my assumption.
-            </p>
-            <p>
-              A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, measured
-              with CBO&apos;s effective marginal tax rates on corporate investment. Capital and output then move toward
-              a lower level at the speed of convergence in the Solow growth model.
-            </p>
-            {corp ? (
+        <div className="tiercards steps">
+          <article className="tiercard">
+            <h3>1. Static</h3>
+            <div className="tierbody">
               <p>
-                The 28% corporate rate therefore raises less once the economy responds. Lower output costs{" "}
-                {money(corp.feedback).replace("+", "")} of revenue and a smaller debt saves{" "}
-                {money(corp.interest).replace("+", "")} of interest, so its score moves from {money(corp.conventional)}{" "}
-                conventional to {money(corp.dynamic)} with feedback. Tax Foundation finds the
-                same sign, losing about 29% of its conventional score to feedback against{" "}
-                {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
+                The first step is the direct change in revenue, with behavior held fixed. For a rate change, it is the
+                change in the rate times the number of filers it reaches times the average income each has above the
+                threshold. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it rise with
+                incomes, so the change reaches about the same share of people every year.
               </p>
-            ) : null}
-            <p>
-              Penn Wharton finds the opposite. In its model, the extra revenue pays down debt, which draws private
-              capital back in and raises output. I don&apos;t model what lower debt does to private capital, so here
-              less borrowing only makes the loss of output a little smaller. There is no labor-supply channel for any
-              policy.
-            </p>
-          </div>
+            </div>
+          </article>
+          <article className="tiercard">
+            <h3>2. Behavior</h3>
+            <div className="tierbody">
+              <p>
+                People respond to a tax change by earning, reporting or timing income differently. For a change in an
+                income tax rate, this response takes back a share of the static amount, whether the rate rises or falls.
+                The share is the elasticity of taxable income (0.25) times a weight. The weight is the old marginal rate
+                over one minus that rate, times how thick the income tail is above the threshold (the Pareto parameter,
+                read from IRS data). This is equation 3 of Saez, Slemrod and Giertz (2012).
+              </p>
+              <p>
+                The response is therefore larger for a change at the top, where rates are high and incomes are spread
+                out, and smaller for one across all brackets. It takes back {pct(topOffset)} of the static gain on{" "}
+                <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link> and {pct(cutOffset)} of the static loss on
+                the <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>. Other
+                income tax changes use half the elasticity, and the capital gains, corporate, trade and other modules
+                each have their own response.
+              </p>
+            </div>
+          </article>
+          <article className="tiercard">
+            <h3>3. Economy (optional)</h3>
+            <div className="tierbody">
+              <p>
+                The view &ldquo;with economic feedback&rdquo; runs the change through multipliers calibrated to the
+                Federal Reserve&apos;s FRB/US model. It then counts the revenue from higher or lower output and the
+                interest on the extra or saved debt. For most policies, it models only a short-run demand effect. Added
+                borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The size of that
+                effect is my assumption.
+              </p>
+              <p>
+                A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, measured
+                with CBO&apos;s effective marginal tax rates on corporate investment. Capital and output then move toward
+                a lower level at the speed of convergence in the Solow growth model.
+              </p>
+              {corp ? (
+                <p>
+                  The 28% corporate rate therefore raises less once the economy responds. Lower output costs{" "}
+                  {money(corp.feedback).replace("+", "")} of revenue and a smaller debt saves{" "}
+                  {money(corp.interest).replace("+", "")} of interest, so its score moves from{" "}
+                  {money(corp.conventional)} conventional to {money(corp.dynamic)} with feedback. Tax Foundation finds the
+                  same sign, losing about 29% of its conventional score to feedback against{" "}
+                  {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
+                </p>
+              ) : null}
+              <p>
+                Penn Wharton finds the opposite. In its model, the extra revenue pays down debt, which draws private
+                capital back in and raises output. I don&apos;t model what lower debt does to private capital, so here
+                less borrowing only makes the loss of output a little smaller. There is no labor-supply channel for any
+                policy.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section>
+      <section id="key-parameters">
         <h2>Key parameters</h2>
         <div className="tablescroll">
           <table className="sheet words stack">
@@ -196,7 +217,7 @@ export default function Methods() {
 
       <ModuleReference modules={moduleRef.modules} sourceCommit={refCommit} />
 
-      <section>
+      <section id="how-close">
         <h2>How close are the numbers?</h2>
         <p>
           I compare the model with published scores in separate groups. Each group answers a different question, so I
@@ -285,7 +306,7 @@ export default function Methods() {
         </section>
       ) : null}
 
-      <section>
+      <section id="data">
         <h2>Data</h2>
         <ul>
           <li>
@@ -315,7 +336,7 @@ export default function Methods() {
         </ul>
       </section>
 
-      <section>
+      <section id="trust">
         <h2>How much to trust each part</h2>
         <ul>
           <li>

@@ -45,7 +45,7 @@ export default function EstimatesPage() {
   if (entries.length === 0) {
     return (
       <>
-        <header>
+        <header className="wide">
           <span className="eyebrow">Audit &amp; Data</span>
           <h1>What other organizations scored</h1>
           <p className="sentence">I hold no published figures yet.</p>
@@ -63,7 +63,7 @@ export default function EstimatesPage() {
 
   return (
     <>
-      <header>
+      <header className="wide">
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>What other organizations scored</h1>
         <p className="sentence">

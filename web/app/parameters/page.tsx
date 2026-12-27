@@ -32,7 +32,7 @@ export default function ParametersPage() {
   const all = parameters();
   return (
     <>
-      <header>
+      <header className="wide">
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>The numbers the calculator runs on</h1>
         <p className="sentence">

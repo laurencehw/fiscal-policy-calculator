@@ -3,6 +3,7 @@
 import { comparisonYears, otherProjection, publishedWindow, sameYears, scopeSentence, yearsSentence } from "./comparisonYears";
 import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
+import type { JumpLink } from "./sectionNav";
 import { monthYear } from "./share";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
@@ -146,7 +147,7 @@ export function checkedSentence(
   const years = comparisonYears(cred);
   let check = `In its check, ${found}`;
   if (years.same) {
-    check = `Run on the published estimate's own window (${publishedWindow(cred)})${scope ? "" : " and terms"}, ${found}`;
+    check = `Run on the published estimate's own years (${publishedWindow(cred)})${scope ? "" : " and terms"}, ${found}`;
   } else if (years.same === false) {
     check = `It covers ${publishedWindow(cred)}. Run ${scope ? "" : "on its other terms but "}for ${years.run}, ${found}`;
   }
@@ -425,8 +426,6 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
     benchHref: policyId ? benchHref(policyId) : null,
   };
 }
-
-export type JumpLink = { label: string; href: string };
 
 /** In-page links for a preset page, omitting sections not rendered on that preset. */
 export function jumpLinks({

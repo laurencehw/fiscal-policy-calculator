@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BaselineTariffNote } from "@/components/BaselineTariffNote";
+import { SectionNav } from "@/components/SectionNav";
 import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
 import { BudgetSankey } from "@/components/budget/BudgetSankey";
 import { CompositionRibbons } from "@/components/budget/CompositionRibbons";
@@ -104,6 +105,16 @@ export default function BudgetPage() {
           <BaselineTariffNote vintage={data.source.vintage_label} />
         </p>
       </header>
+
+      <SectionNav
+        links={[
+          { label: "One year", href: "#sankey" },
+          { label: "Ten years of debt", href: "#debt" },
+          ...(defaultDebtHolders ? [{ label: "Who holds the debt", href: "#holders" }] : []),
+          { label: "The budget over time", href: "#over-time" },
+          ...(defaultTaxExpenditures ? [{ label: "Spending through the tax code", href: "#tax-expenditures" }] : []),
+        ]}
+      />
 
       <Suspense
         fallback={

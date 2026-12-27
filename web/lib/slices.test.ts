@@ -261,39 +261,32 @@ test("sliceTables builds three ordered tables and formats cells without averagin
   const sizeRows = new Map(bySize.rows.map((r) => [r.key, r]));
   const sourceRows = new Map(bySource.rows.map((r) => [r.key, r]));
 
-  assert.equal(sliceCellText(dirRows.get("reduces_deficit")!.reconstruction), "None");
-  assert.equal(sliceCellText(dirRows.get("adds_to_deficit")!.out_of_sample), "1 row: 5.0%");
-  assert.equal(
-    sliceCellText(dirRows.get("reduces_deficit")!.out_of_sample),
-    "4 rows, 2 designs: mean 11.2%, by design 9.8%, median 8.5%, worst 20.1%",
-  );
-  assert.equal(
-    sliceCellText(sizeRows.get("under_200")!.out_of_sample),
-    "2 rows, 1 design: mean 10.0%, by design 10.0%, worst 12.0%",
-  );
+  assert.equal(sliceCellText(dirRows.get("reduces_deficit")!.reconstruction), null);
+  assert.deepEqual(sliceCellText(dirRows.get("adds_to_deficit")!.out_of_sample), { gap: "5.0%", detail: "1 row" });
+  assert.deepEqual(sliceCellText(dirRows.get("reduces_deficit")!.out_of_sample), {
+    gap: "11.2%",
+    detail: "4 rows, 2 designs: by design 9.8%, median 8.5%, worst 20.1%",
+  });
+  assert.deepEqual(sliceCellText(sizeRows.get("under_200")!.out_of_sample), {
+    gap: "10.0%",
+    detail: "2 rows, 1 design: by design 10.0%, worst 12.0%",
+  });
   // Every row its own design: the design-weighted mean is the same number and is printed once.
-  assert.equal(
+  assert.deepEqual(
     sliceCellText({
       ...sizeRows.get("under_200")!.out_of_sample,
       n: 3,
       designs: 3,
       median_abs_error: 9.0,
     }),
-    "3 rows, 3 designs: mean 10.0%, median 9.0%, worst 12.0%",
+    { gap: "10.0%", detail: "3 rows, 3 designs: median 9.0%, worst 12.0%" },
   );
 
-  const sealedCutText = sealedCellText(dirRows.get("adds_to_deficit")!.sealed);
-  const sealedRiseText = sealedCellText(dirRows.get("reduces_deficit")!.sealed);
-  const sealedOtherText = sealedCellText(sourceRows.get("other")!.sealed);
-  const sealedEmptyText = sealedCellText(sourceRows.get("cbo")!.sealed);
-
-  assert.equal(sealedCutText, "1 row: 63.2%");
-  assert.equal(sealedRiseText, "2 rows: 6.7%, 93.2%");
-  assert.equal(sealedOtherText, "3 rows: 63.2%, 6.7%, 93.2%");
-  assert.equal(sealedEmptyText, "None");
-  assert.doesNotMatch(sealedCutText, /mean/i);
-  assert.doesNotMatch(sealedRiseText, /mean/i);
-  assert.doesNotMatch(sealedOtherText, /mean/i);
+  // Blind tests: each row's gap, and no average.
+  assert.deepEqual(sealedCellText(dirRows.get("adds_to_deficit")!.sealed), { gap: "63.2%", detail: "1 row" });
+  assert.deepEqual(sealedCellText(dirRows.get("reduces_deficit")!.sealed), { gap: "6.7%, 93.2%", detail: "2 rows" });
+  assert.deepEqual(sealedCellText(sourceRows.get("other")!.sealed), { gap: "63.2%, 6.7%, 93.2%", detail: "3 rows" });
+  assert.equal(sealedCellText(sourceRows.get("cbo")!.sealed), null);
 
   assert.deepEqual(sizeRows.get("200_to_1000")!.sealed.gaps, [63.2, 93.2]);
   assert.deepEqual(sizeRows.get("over_1000")!.sealed.gaps, [6.7]);
@@ -350,12 +343,12 @@ test("sliceCellText and sealedCellText never emit forbidden copy or em-dashes", 
   const forbidden = /confidence|out-of-sample|\u2014/i;
   for (const table of tables) {
     for (const row of table.rows) {
-      for (const text of [
+      for (const cell of [
         sliceCellText(row.out_of_sample),
         sliceCellText(row.reconstruction),
         sealedCellText(row.sealed),
       ]) {
-        assert.doesNotMatch(text, forbidden, text);
+        if (cell) assert.doesNotMatch(`${cell.gap} ${cell.detail}`, forbidden);
       }
     }
   }

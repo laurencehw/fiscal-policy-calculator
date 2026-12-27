@@ -18,7 +18,7 @@ const METHODS_URL =
 export default function GenerationsPage() {
   return (
     <>
-      <header>
+      <header className="wide">
         <span className="eyebrow">Overlapping-generations model · long run</span>
         <h1>Who carries a reform across generations</h1>
         <p className="sentence">

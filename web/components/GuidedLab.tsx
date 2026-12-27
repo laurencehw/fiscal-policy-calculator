@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFlash } from "@/components/ChartActions";
 import { yearsText } from "@/lib/comparisonYears";
-import { direction, money, pct } from "@/lib/format";
+import { capitalized, direction, money, pct } from "@/lib/format";
 import {
   checkOffsetShare,
   defaultQuoteDraft,
@@ -389,7 +389,7 @@ export function GuidedLab({
               <div className="stage">
                 <span className="q">Dynamic score</span>
                 <span className="v">{money(active.dynamic.total)}</span>
-                <span className="q">{direction(active.dynamic.total)}</span>
+                <span className="q">{capitalized(direction(active.dynamic.total))}</span>
               </div>
             </div>
             <p className="note">{DYNAMIC_CAVEAT}</p>

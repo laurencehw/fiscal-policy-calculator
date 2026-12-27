@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EstimateTag } from "@/components/EstimateTag";
 import { YearRowsTable } from "@/components/ScoreParts";
-import { direction, money } from "@/lib/format";
+import { capitalized, direction, money } from "@/lib/format";
 import { frozenBanner, type FrozenView } from "@/lib/frozenPreset";
 import { longDate } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
@@ -68,7 +68,7 @@ export function FrozenPreset({
             <span className={`v ${view.conventional > 0 ? "adds" : "reduces"}`}>{money(view.conventional)}</span>
           )}
           <EstimateTag identity={view.modelIdentity} link={false} />
-          {view.conventional === null ? null : <span className="q">{direction(view.conventional)}</span>}
+          {view.conventional === null ? null : <span className="q">{capitalized(direction(view.conventional))}</span>}
           <div className="stagedyn">
             <span className="q">
               With economic feedback and debt service:{" "}

@@ -86,11 +86,11 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
   const text = workedExport(w, d, { link, snapshot: ref, history, site, presetId: id });
   const order: Source[] = ["modeling", "values", "data"];
   return (
-    <article className="reading worked">
+    <>
       <header>
         <span className="eyebrow">Worked comparison · figures of {longDate(m.scores_date ?? "")}</span>
         <h1>{name}: why two estimates differ</h1>
-        <p className="sentence">
+        <p className="lede">
           The calculator and {who} have both estimated this reform, and their figures are{" "}
           {w.visiblePct === null ? "" : `${pct(w.visiblePct)} `}apart. This page takes the gap apart one step at a time,
           from the same figures the <Link href={`/explore/${id}`}>proposal page</Link>{" "}
@@ -98,7 +98,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </p>
       </header>
 
-      <section aria-labelledby="worked-two">
+      <section className="reading worked" aria-labelledby="worked-two">
         <h2 id="worked-two">1. Two figures</h2>
         <div className="headline">
           <div className="stage">
@@ -112,7 +112,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </div>
       </section>
 
-      <section aria-labelledby="worked-predict">
+      <section className="reading worked" aria-labelledby="worked-predict">
         <h2 id="worked-predict">2. Predict the gap</h2>
         <p>{w.question}</p>
         <ul>
@@ -124,7 +124,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </ul>
         <details className="workedreveal">
           <summary>Show the answer</summary>
-          <p className="sentence">{w.reveal}</p>
+          <p>{w.reveal}</p>
           <WhyDiffer id="worked-steps" d={d} producer={pub.source} />
           {limitations.length ? (
             <>
@@ -139,7 +139,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </details>
       </section>
 
-      <section aria-labelledby="worked-quote">
+      <section className="reading worked" aria-labelledby="worked-quote">
         <h2 id="worked-quote">3. Quote it</h2>
         <p className="quotetext">{w.reporterSentence}</p>
         <p className="foot">
@@ -152,7 +152,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         </p>
       </section>
 
-      <section aria-labelledby="worked-changed">
+      <section className="reading worked" aria-labelledby="worked-changed">
         <h2 id="worked-changed">4. What changed for this proposal</h2>
         {history.length === 1 ? (
           <p>
@@ -172,13 +172,12 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
           Each date opens the proposal page as it stood. <Link href="/changes">Everything that changed</Link> lists the
           reasons, and the <Link href={`/audit#bench-${spec.row}`}>audit row</Link> holds the published source.
         </p>
+        <p className="note">
+          For a class: <Link href="/classroom">Classroom</Link> lists this comparison with the problem sets. Ask students
+          to commit to a prediction in step 2 before anyone opens the answer. {spec.forClass} Source:{" "}
+          <a href={spec.forClassSource.href}>{spec.forClassSource.label}</a>.
+        </p>
       </section>
-
-      <p className="note">
-        For a class: <Link href="/classroom">Classroom</Link> lists this comparison with the problem sets. Ask students to
-        commit to a prediction in step 2 before anyone opens the answer. {spec.forClass} Source:{" "}
-        <a href={spec.forClassSource.href}>{spec.forClassSource.label}</a>.
-      </p>
-    </article>
+    </>
   );
 }

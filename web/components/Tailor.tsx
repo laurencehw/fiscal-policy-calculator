@@ -6,7 +6,7 @@ import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { ResultSections } from "@/components/ResultSections";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { YearChart } from "@/components/YearChart";
-import { direction, money } from "@/lib/format";
+import { capitalized, direction, money } from "@/lib/format";
 import { estimateIdentity, type EstimateIdentity } from "@/lib/identity";
 import { matchingPreset } from "@/lib/adjust";
 import { withVersion } from "@/lib/share";
@@ -503,7 +503,7 @@ function Result({
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
           <EstimateTag identity={modelIdentity} />
           <span className="q">
-            {direction(headline)}
+            {capitalized(direction(headline))}
             {yearlySize(result)}
           </span>
         </div>
