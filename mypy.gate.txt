@@ -39,3 +39,4 @@ fiscal_model/social_security/trust_fund.py
 fiscal_model/social_security/crfb_benchmark.py
 fiscal_model/tariff_model.py
 fiscal_model/surtax.py
+fiscal_model/tax_exemption.py
