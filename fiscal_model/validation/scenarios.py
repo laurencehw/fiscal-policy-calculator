@@ -574,7 +574,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "lapsed. In FY2026 the calculator has $35.8B and the published table "
             "$38.8B. In the eight years after that the calculator has $76.1B a "
             "year and the table $81.8B on average. Until December 2026 the row "
-            "ran on FY2026-2035, where it came out 1.1% over.",
+            "ran on FY2026-2035, where it came out 4.1% over.",
             "On returns with less than $25,000 of income the survey file has "
             "$12.8B of the credit of 2023, where the IRS has $13.6B.",
             "Everyone who qualifies is counted as claiming the credit, and "

@@ -24,10 +24,10 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.4T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.41T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.74T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.75T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
-| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$639B), 2021 credit for workers without children (+\$122B) | 4 |
+| Tax Credits | The American Family Act's monthly child credit (+\$1.46T), 2021 child credit restored (+\$639B), 2021 credit for workers without children (+\$122B) | 4 |
 | Estate Tax | TCJA extension, \$3.5M exemption and 45% rate, full repeal | 3 |
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |

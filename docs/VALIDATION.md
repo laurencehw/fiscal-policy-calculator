@@ -1199,7 +1199,7 @@ made **29** in the ledger. The child credit extension, the steel tariff and the 
 
 *The table records each row on the day its target moved. The calculator carried
 CRS's figure for the 2017 law's tax rates from 2026-12-23 to 2026-12-28. It works them out
-on tax returns now, at +$1,943.6B, 10.0% under. Eliminating the estate tax has been priced from CBO's
+on tax returns now, at +$1,942.3B, 10.0% under. Eliminating the estate tax has been priced from CBO's
 receipts since 2026-12-23 and reads +$402.7B, 1.1% under. Six rows have been worked out
 since 2026-12-24 instead of resting on a typed-in amount: the SALT cap +$806.4B (31.0%
 under), the SALT deduction -$1,077.9B (33.5% under), the mortgage deduction -$245.0B (33.4%
@@ -1209,8 +1209,10 @@ under), the childless credit +$176.8B (8.7% over), the child credit extension +$
 moved with the timing of income-tax money: the SALT cap to +$1,147.9B (1.8% under), the SALT
 deduction to -$1,641.4B (1.3% over), the childless credit to +$160.9B (1.1% under), the child
 credit extension to +$757.2B (9.3% over) and the AMT relief to +$776.2B (42.8% under). With the
-household file of 2026-12-28 the childless credit reads +$143.3B (11.8% under) and the child credit
-extension +$700.6B (1.1% over).*
+household file of 2026-12-28 the childless credit read +$143.3B (11.8% under) and the child credit
+extension +$700.6B (1.1% over). Since that file was matched to the returns that have children, later the
+same day, the childless credit reads +$133.4B (17.9% under) and the child credit extension, on the years
+of its published figure, +$644.9B (6.9% under).*
 
 **A range revision asserts something a point revision does not, and Wave 3 added
 the machinery to say so — Wave 4 used it a second time.** -$80B is a round figure

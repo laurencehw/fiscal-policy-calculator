@@ -227,7 +227,19 @@ def test_a_pages_parts_add_up_to_its_tax_years_and_its_score(preset_id):
         assert sum(part.response for part in parts) == pytest.approx(years.response[index])
     static, response = years.fiscal_years()
     assert result.final_deficit_effect == pytest.approx(response - static)
-    assert abs(static.sum()) < abs(years.static.sum()) or years.in_force_before
+    if years.in_force_before:
+        return
+    # What a part brings after the tenth fiscal year is missing from its sum. The total can hide
+    # that: the American Family Act ends today's credit and pays a new one, and the two late
+    # shares are about as large.
+    for which in range(max(len(parts) for parts in years.parts)):
+        alone = [parts[which : which + 1] for parts in years.parts]
+        whole = sum(part.static for parts in alone for part in parts)
+        arrived = timing.into_fiscal_years(alone)[0].sum()
+        if whole == 0 or all(part.arrival.share == 1 for parts in alone for part in parts):
+            assert arrived == pytest.approx(whole)
+        else:
+            assert abs(arrived) < abs(whole)
 
 
 @pytest.mark.parametrize("preset_id", IN_FISCAL_YEARS)
