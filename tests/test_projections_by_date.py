@@ -54,7 +54,7 @@ def test_the_table_holds_the_figures_typed_from_the_reports(script):
 
 
 def test_the_table_is_what_the_pinned_files_give(script):
-    """Set CBO_PROJECTIONS_SOURCES_DIR to a folder with the six files to run this."""
+    """Set CBO_PROJECTIONS_SOURCES_DIR to a folder with the nine files to run this."""
     folder = os.environ.get("CBO_PROJECTIONS_SOURCES_DIR")
     if not folder:
         pytest.skip("the source files are not in the repository")
@@ -72,6 +72,21 @@ def test_the_wages_of_february_2024_match_an_earlier_transcription():
     typed = {int(r["fiscal_year"]): float(r["wages_and_salaries_billions"]) for r in rows}
     assert len(typed) == 10
     assert {year: by_date.wages("cbo_feb_2024")[year] for year in typed} == typed
+
+
+def test_every_edition_has_its_share_of_earnings_below_the_maximum(script):
+    """CBO's long-term projections print it, about 83% in the winter of each edition."""
+    assert set(script.SHARE_BELOW_MAXIMUM) == set(EDITIONS)
+    for edition, expected in (
+        ("cbo_feb_2024", {2024: 0.8303, 2034: 0.8226}),
+        ("cbo_jan_2025", {2025: 0.8332, 2035: 0.8247}),
+        ("cbo_feb_2026", {2026: 0.8326, 2036: 0.8224}),
+    ):
+        shares = by_date.share_below_maximum(edition)
+        assert {year: round(shares[year], 4) for year in expected} == expected
+        # Thirty years, so a run that starts late still has its share.
+        assert min(shares) == 2017
+        assert max(shares) >= 2054
 
 
 def test_growth_after_the_printed_years_meets_the_averages_the_reports_print():

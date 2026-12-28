@@ -44,8 +44,8 @@ Derivation kinds
     A shared mechanism can produce the case from base data plus the other
     cases' calibration: the exemption/rate machinery and CBO's receipts
     (estate), the AMT taxpayer-count x average-liability identity, the CTC/EITC
-    per-unit credit formula, and SSA's wage distribution (the Social Security
-    cap rows).
+    per-unit credit formula, and the pay above the Social Security maximum in
+    CBO's projection (the Social Security cap rows).
 
 ``bottom_up`` (kind b)
     No mechanism links one tax expenditure to another, so there is nothing to
@@ -555,7 +555,7 @@ def _restates_target(derived_annual: float, official_10yr: float) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Payroll — kind (a): SSA's wage distribution, nothing fitted
+# Payroll — kind (a): the pay above the maximum in CBO's projection, nothing fitted
 # ---------------------------------------------------------------------------
 
 
@@ -565,9 +565,9 @@ def run_payroll_loo() -> LOOReport:
     Report the four payroll benchmarks.
 
     The three Social Security cap rows carry no fitted constant since lane
-    REVIEW-SS-cap: each is priced from SSA's wage distribution against CBO's
-    taxable maximum, so there is no annual to delete and re-derive and the
-    held-out score is the scored one. They used to be refitted from one
+    REVIEW-SS-cap: each is priced from the pay above CBO's taxable maximum, so
+    there is no annual to delete and re-derive and the held-out score is the
+    scored one. They used to be refitted from one
     another through a three-point wage table whose points had been anchored to
     these same three targets. The NIIT row repeats the CBO estimate it is
     compared with, so it stays excluded.
@@ -575,9 +575,9 @@ def run_payroll_loo() -> LOOReport:
     report = LOOReport(
         module="Payroll",
         mechanism=(
-            "SSA's 2025 distribution of net compensation, scaled on CBO's wage "
-            "path and read against CBO's taxable maximum for each year, x the "
-            "12.4% OASDI rate, net of the module's income-and-payroll offset "
+            "The pay above the taxable maximum in CBO's projection for each year, "
+            "spread over higher levels by SSA's 2025 table of net compensation, x "
+            "the 12.4% OASDI rate, net of the module's income-and-payroll offset "
             "rule. No constant is fitted to any payroll target, so nothing is "
             "held out: the held-out score is the scored one."
         ),
@@ -608,8 +608,9 @@ def run_payroll_loo() -> LOOReport:
                 runner=validate_payroll_policy,
                 derivation=DERIVATION_STRUCTURAL,
                 notes=(
-                    "Newly taxed wages come from SSA's 2025 wage distribution and "
-                    "CBO's cap path; no payroll target enters the calculation."
+                    "The newly taxed pay comes from CBO's projection of the pay above "
+                    "the maximum and SSA's 2025 wage table; no payroll target enters "
+                    "the calculation."
                 ),
             )
         )

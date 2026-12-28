@@ -164,7 +164,7 @@ def test_the_tier_composition_is_what_the_lane_registered():
     and lane BL2 two Social Security options.
 
     Lane REVIEW-SS-cap took the constants off ``ss-cap-90pct`` and
-    ``ss-cap-eliminate``. Both are priced from SSA's wage distribution now, so
+    ``ss-cap-eliminate``. Both are priced from the pay above the maximum now, so
     both moved from fitted to reconstruction: 14 / 33 became 12 / 35.
 
     Lane REVIEW-TCJA-scope put the amounts CBO and JCT published into the 2017
@@ -371,7 +371,8 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     # Fitted when H6 wrote this test; H9 moved its target onto CBO Option 62
     # alternative 2 (a reconstruction 89.2% off), lane B3 priced it from SSA's wage
     # distribution (17.1% off), REVIEW_payroll_offset.md worked out what the tax costs in
-    # other taxes, and REVIEW_payroll_arrival.md when it is paid.
+    # other taxes, REVIEW_payroll_arrival.md when it is paid, and
+    # REVIEW_pay_above_maximum.md took the pay from CBO's projection.
     revised_out = _context("ss-donut-250k")
 
     assert "Calibrated" in fitted
@@ -379,7 +380,7 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     assert "Unfitted reconstruction" in reconstruction
     assert "512.9%" in reconstruction
     assert "Unfitted reconstruction" in revised_out
-    assert " 5.9%" in revised_out
+    assert " 9.5%" in revised_out
     assert "Out-of-sample prediction" in out_of_sample
     assert "Exploratory" in no_row
 

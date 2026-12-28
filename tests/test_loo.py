@@ -18,6 +18,8 @@ The guarantees these lock down:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from fiscal_model.policies import PolicyType
@@ -83,6 +85,39 @@ ROWS_WITH_A_TYPED_IN_AMOUNT = {
 @pytest.fixture(scope="module")
 def suite() -> LOOSuite:
     return run_leave_one_out()
+
+
+def _table_after(document: str, header: str) -> list[list[str]]:
+    """The cells of one table of a document in ``docs/``, found by its header row."""
+    text = (Path(__file__).resolve().parents[1] / "docs" / document).read_text(encoding="utf-8")
+    table = text.split(header, 1)[1].split("\n\n", 1)[0]
+    lines = [line for line in table.splitlines() if line.startswith("| ")]
+    return [[cell.strip().strip("*") for cell in line.strip("|").split("|")] for line in lines]
+
+
+def test_the_documents_print_todays_average_for_each_module(suite):
+    """Both tables are kept by hand. One of them had an average that was a day old."""
+    average = {
+        report.module: f"{report.mean_abs_percent_error:.1f}%"
+        for report in suite.reports
+        if report.included_cases
+    }
+    taken = {r.module: str(len(r.included_cases)) for r in suite.reports if r.included_cases}
+    left_out = {r.module: str(len(r.excluded_cases)) for r in suite.reports if r.included_cases}
+
+    methods = _table_after(
+        "METHODOLOGY.md", "| Module | Kind | n | Not x-val | LOO mean abs error |"
+    )
+    assert {row[0]: row[4] for row in methods} == average
+    assert {row[0]: row[2] for row in methods} == taken
+    assert {row[0]: row[3] for row in methods} == left_out
+
+    names = {"Capital gains": "CapitalGains"}
+    validation = _table_after(
+        "VALIDATION.md", "| Module | Kind | n derivable | Mean abs error | Cases (LOO error) |"
+    )
+    assert {names.get(row[0], row[0]): row[3] for row in validation} == average
+    assert {names.get(row[0], row[0]): row[2] for row in validation} == taken
 
 
 # ---------------------------------------------------------------------------
@@ -216,7 +251,7 @@ def test_leakage_guard_excludes_target_restating_constants(suite):
 
 
 def test_the_social_security_cap_rows_have_nothing_to_hold_out(suite):
-    """The three cap rows are scored from SSA's wages with no fitted constant.
+    """The three cap rows are scored from the pay above the maximum, with no fitted constant.
 
     They were refitted from one another until lane REVIEW-SS-cap, through a
     wage table whose points had been anchored to these same three targets. The

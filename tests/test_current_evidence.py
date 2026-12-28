@@ -763,6 +763,51 @@ def _billions(text: str) -> float:
     return float(re.sub(r"[$,B+]", "", text).replace("−", "-"))
 
 
+#: The table of comparisons in docs/METHODOLOGY.md, row by row.
+METHODOLOGY_COMPARISONS = {
+    "2017 law, full extension": "tcja_full_extension",
+    "Corporate rate to 28%, on today's law": "corporate_28_current_law",
+    "Corporate rate to 15%, on today's law": "corporate_15_current_law",
+    "The 2025 law's write-off of equipment": "pl119_21_full_expensing",
+    "2021 child credit, on 2021 law": "biden_ctc_2021",
+    "2021 child credit, on today's law": "ctc_2021_current_law",
+    "The American Family Act's monthly child credit": "tpc2026_american_family_act",
+    "The Keep Your Pay Act": "tf2026_keep_your_pay_act",
+    "Estate: the 2021 bill": "biden_estate_reform",
+    "Repeal individual AMT, on today's law": "amt_repeal_current_law",
+    "SS Donut Hole $250K": "ss_donut_250k",
+    "Eliminate SS Cap": "ss_eliminate_cap",
+    "SS Cap to 90%": "ss_cap_90_pct",
+    "Repeal Corporate AMT": "repeal_corporate_amt",
+    "Limit the employer health exclusion": "employer_health_limit_median",
+    "Tax gains at death, no exemption": "gains_at_death_no_exemption",
+    "2021 credit for workers without children, on today's law": "eitc_childless_2021_indexed",
+    "Investment tax on active owners' profits": "expand_niit",
+    "Carbon tax, $50 a ton": "carbon_tax_50",
+    "Cap employer health at $50,000": "cap_employer_health",
+    "Repeal the SALT cap, on today's law": "salt_cap_repeal_current_law",
+    "Repeal the SALT cap, on a permanent $10,000 cap": "repeal_salt_cap",
+    "2017 child credit, extended": "ctc_extension",
+    "Extend the 2017 law's AMT relief": "extend_tcja_amt",
+    "Eliminate mortgage deduction": "eliminate_mortgage",
+    "2017 law, extended without the SALT cap": "tcja_no_salt_cap",
+    "2017 law, tax rates only": "tcja_rates_only",
+}
+
+
+def test_the_methodologys_table_of_comparisons_is_todays(scorecard_rows) -> None:
+    """The table is kept by hand. Four of its rows had figures of an earlier method."""
+    rows = _methodology_rows("| Policy | Official Score | Model Score | Error | Status |")
+    printed = {row[0].strip("*"): [cell.strip("*") for cell in row[1:4]] for row in rows}
+    assert list(printed) == list(METHODOLOGY_COMPARISONS)
+    for name, policy_id in METHODOLOGY_COMPARISONS.items():
+        row = scorecard_rows[policy_id]
+        official, model, gap = printed[name]
+        assert _billions(official) == pytest.approx(row["official_10yr_billions"], abs=0.51), name
+        assert _billions(model) == pytest.approx(row["model_10yr_billions"], abs=0.51), name
+        assert gap == f"{row['abs_percent_difference']:.1f}%", name
+
+
 def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
     """Each verdict quotes the calculator's figure. They had gone stale by December 2026."""
     text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")

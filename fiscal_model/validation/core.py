@@ -509,16 +509,16 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo2021_opt1_top2_brackets_1pp": [_on_the_incomes_of("September 2020")],
     "ss_cap_90_pct": [
-        "Wages come from SSA's published distribution by earnings band, not from "
-        "worker-level earnings records.",
+        "How much pay is above the maximum comes from CBO's projection, as one amount "
+        "for each year. The calculator has no earnings records of single workers.",
     ],
     "ss_donut_250k": [
-        "Wages come from SSA's published distribution by earnings band, not from "
-        "worker-level earnings records.",
+        "How much pay is above the maximum comes from CBO's projection, as one amount "
+        "for each year. The calculator has no earnings records of single workers.",
     ],
     "ss_eliminate_cap": [
-        "Wages come from SSA's published distribution by earnings band, not from "
-        "worker-level earnings records.",
+        "How much pay is above the maximum comes from CBO's projection, as one amount "
+        "for each year. The calculator has no earnings records of single workers.",
     ],
     "biden_corporate_28": [
         "Corporate base-shifting, pass-through spillovers, and international interactions are simplified relative to Treasury and JCT models.",

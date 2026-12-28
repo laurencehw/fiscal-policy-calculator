@@ -9,7 +9,7 @@ import pytest
 from fiscal_model.payroll import (
     SOCIAL_SECURITY_PARAMS,
     PayrollTaxPolicy,
-    covered_wages_above_level,
+    covered_pay_above,
     create_biden_payroll_proposal,
     create_expand_niit,
     create_medicare_rate_increase,
@@ -17,6 +17,7 @@ from fiscal_model.payroll import (
     create_ss_donut_hole,
     create_ss_eliminate_cap,
     create_ss_rate_increase,
+    earnings_above_maximum,
     estimate_payroll_revenue,
     ssa_wages_above,
     taxable_maximum,
@@ -63,18 +64,20 @@ def test_get_effective_ss_cap_branches():
     assert create_ss_donut_hole().get_effective_ss_cap(2026) == taxable_maximum(2026) == 184_500
 
 
-def test_covered_wages_above_a_level():
-    # The anchor year is SSA's own table, unscaled.
-    assert covered_wages_above_level(2025, 250_000) == pytest.approx(ssa_wages_above(250_000))
+def test_covered_pay_above_a_level():
+    # In the table's own year its levels are not moved, and CBO sets the amount.
+    assert covered_pay_above(2025, 250_000) == pytest.approx(
+        earnings_above_maximum(2025) * ssa_wages_above(250_000) / ssa_wages_above(176_100)
+    )
     # Higher levels leave strictly less above them.
     above = [
-        covered_wages_above_level(2030, level)
+        covered_pay_above(2030, level)
         for level in (176_100, 250_000, 305_000, 375_000, 400_000, 500_000, 2_000_000)
     ]
     assert above == sorted(above, reverse=True)
     assert min(above) > 0
     # And a fixed level holds more wages every year.
-    path = [covered_wages_above_level(year, 250_000) for year in range(2025, 2037)]
+    path = [covered_pay_above(year, 250_000) for year in range(2025, 2037)]
     assert path == sorted(path)
 
 
@@ -91,7 +94,7 @@ def test_a_donut_in_a_combined_policy_reads_the_wage_distribution():
 
     effect = policy.estimate_static_revenue_effect(0)
     expected_donut = (
-        covered_wages_above_level(policy.start_year, 500_000)
+        covered_pay_above(policy.start_year, 500_000)
         * SOCIAL_SECURITY_PARAMS["rate_combined"]
     )
     expected_total = expected_donut + 90.0 + 70.0 + 34.22
@@ -145,8 +148,8 @@ def test_estimate_behavioral_offset_sign_and_avoidance_branches():
 
 def test_factory_helpers_use_window_average_annuals():
     # Lanes B3, REVIEW-SS-cap and REVIEW-typed-in-pages: the donuts, the cap
-    # changes and the NIIT carry no annual. The first two are priced from SSA's
-    # wage distribution year by year, and the NIIT repeats CBO's path.
+    # changes and the NIIT carry no annual. The first two are priced from the pay
+    # above the maximum year by year, and the NIIT repeats CBO's path.
     for policy in (
         create_ss_cap_90_percent(),
         create_ss_donut_hole(),
@@ -172,8 +175,8 @@ def test_factory_helpers_use_window_average_annuals():
 def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
     """FY2025-2034 totals for the donut and the 90 percent cap.
 
-    Both are the wage-distribution figures on CBO Option 62's own baseline, where
-    the targets are -1,426.8 and -727.6. CBO's window for elimination and for the
+    Both are figures on CBO Option 62's own baseline, where the targets are -1,426.8
+    and -727.6. CBO's window for elimination and for the
     NIIT is FY2027-2036, so those rows are pinned in tests/test_ss_cap_mechanism.py
     and tests/test_niit_active_owners.py.
 
@@ -181,12 +184,13 @@ def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
     every payroll page lost to other taxes gave way to the rates of the people who owe the
     tax (planning/lanes/REVIEW_payroll_offset.md). Then they were -1,397.4473 and
     -847.4710, until the tax was counted when it is paid
-    (planning/lanes/REVIEW_payroll_arrival.md).
+    (planning/lanes/REVIEW_payroll_arrival.md), and -1,342.8535 and -821.8422, until the
+    pay above the maximum came from CBO (planning/lanes/REVIEW_pay_above_maximum.md).
     """
     scorer = FiscalPolicyScorer(use_real_data=False)
     cases = [
-        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1342.8535),
-        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -821.8422),
+        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1562.8609),
+        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -955.2546),
     ]
     for policy, expected in cases:
         result = scorer.score_policy(policy)

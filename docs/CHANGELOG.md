@@ -3,6 +3,23 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — Pay above the Social Security maximum, from CBO's own projection
+
+Plan and outcome: [`planning/lanes/REVIEW_pay_above_maximum.md`](../planning/lanes/REVIEW_pay_above_maximum.md). Four pages and three comparisons move, and nothing else does. ERR-2026-044 is the correction notice.
+
+- **What was wrong.** Three proposals tax pay above the Social Security maximum ($184,500 in 2026), and the calculator had too little of it. It used Social Security's 2025 table of workers by wages alone. The table leaves out what self-employed people earn, which was $304B above the maximum in 2023. The calculator also kept that year's spread of pay in every later year, while CBO expects high pay to grow faster than the rest.
+- **What it does now.** CBO prints the share of covered earnings below the maximum for every year of its long-term projections. That share sets the pay above the maximum: $2,273B in 2026 and $3,529B in 2036, where the calculator had $2,023B and $2,947B. Social Security's table only says how that pay is spread over higher levels. The self-employed are taken to be spread like wage earners, which is an assumption.
+- **The pages**, over 2026 to 2035. Ending the maximum raises $2,003.8B ($1,714.8B before), a tax above $250,000 $1,745.1B ($1,491.4B) and a maximum at 90% of earnings $1,022.5B ($875.1B). A rate of 13.4%, which falls on pay below the maximum, goes from $394.0B to $394.5B. All are inside the ranges I had written down before, and so are the comparisons.
+- **All three comparisons moved away from CBO**, as the plan had said they would. Ending the maximum goes from 6.1% under to 10.4% over, a tax above $250,000 from 5.9% under to 9.5% over, and the maximum at 90% of earnings from 13.0% to 31.3% over.
+- **Why I made the change anyway.** How much pay is taxed is the part that can be checked. The tax on the pay below the maximum now gives CBO's own Social Security receipts back to within about 1% in every year. The older amount was too small, and the smaller gaps came from two errors that offset each other: too little pay to tax, and too little taken off the tax.
+- **What is left to explain.** On the pay that CBO itself projects, its amounts for ending the maximum leave 59.5% of the new tax in the second year and 52.4% in the tenth. For the maximum at 90% of earnings they leave 62.6% and 51.1%. The calculator keeps 60% and 72% to 74%. CBO does not print what it takes off or say why that would grow, and I did not set the response to match. Its first years are also about half as large as the calculator's. The three pages say both.
+- **The averages.** Real-policy checks go from 30.6% to 31.0%, with 24 of 61 within 15% (was 25) and 32 within 25% (was 33). The amounts left out one at a time go from 40.1% to 41.5% over 18. No option check moves, because every payroll tax among them falls on all wages, and no accuracy limit changes.
+- **The cross-check with two open-source models.** For ending the maximum the calculator is 16.6% below Tax-Simulator after responses (28.6% before) and 22.8% above Tax-Calculator before any response (5.0% before). It has 19% to 21% more pay to tax than the two models. Accuracy says so.
+- **Build.** Three of the five starting packages end the maximum, so their totals in the calculator's own scores move with it.
+- **The reasons for the gaps.** The maximum at 90% of earnings is past 15% again. The new note on it is a draft until the owner approves it.
+- **The methods document.** Four rows of its table of comparisons still had figures of earlier methods: the three for the Social Security maximum and the Keep Your Pay Act. They are today's now. Two new tests hold that table and the one with an amount left out at a time.
+- **CBO's next projection** needs its own share. The long-term file came out some weeks after the projection in 2024 and 2025, so [the steps](BASELINE_ROLLOVER.md) say to name the last one until the new one is there.
+
 ## 2026-12-28 — The income above a threshold, from CBO's own tax brackets
 
 Plan and outcome: [`planning/lanes/REVIEW_income_above_threshold.md`](../planning/lanes/REVIEW_income_above_threshold.md). Five pages and twelve comparisons move, and so does any change of the income tax rates in Tailor and Ask. Nothing else does. ERR-2026-043 is the correction notice.

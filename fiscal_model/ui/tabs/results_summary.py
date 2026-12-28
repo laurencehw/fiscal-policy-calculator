@@ -2108,7 +2108,7 @@ class _SSCapRecord:
     cbo_baseline: str
 
 
-#: The three shipped designs priced from SSA's wage distribution, keyed by
+#: The three shipped designs priced from the pay above a level, keyed by
 #: scorecard id. ``battery_10yr`` is the row's score on CBO's own window and
 #: baseline, pinned so a page render does not re-score the scorecard;
 #: ``tests/test_payroll_target_caption.py`` re-scores each through
@@ -2118,7 +2118,7 @@ _SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
         moved="2026-11-19",
         superseded_10yr=-2_700.0,
         superseded_origin="an unpublished figure",
-        battery_10yr=-1_342.854,
+        battery_10yr=-1_562.861,
         cbo_10yr=-1_426.8,
         cbo_window="FY2025-2034",
         cbo_option="Options for Reducing the Deficit, Option 62 alternative 2",
@@ -2128,7 +2128,7 @@ _SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
         moved="2026-12-23",
         superseded_10yr=-800.0,
         superseded_origin="CBO's estimate from 2018",
-        battery_10yr=-821.842,
+        battery_10yr=-955.255,
         cbo_10yr=-727.6,
         cbo_window="FY2025-2034",
         cbo_option="Options for Reducing the Deficit, Option 62 alternative 1",
@@ -2138,7 +2138,7 @@ _SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
         moved="2026-12-23",
         superseded_10yr=-3_200.0,
         superseded_origin="an unpublished figure",
-        battery_10yr=-1_778.614,
+        battery_10yr=-2_091.021,
         cbo_10yr=-1_893.3,
         cbo_window="FY2027-2036",
         cbo_option="Options for Reducing the Deficit: 2027 to 2036, Option 49",
@@ -2165,8 +2165,8 @@ def ss_wage_distribution_caption(policy: Any, result: Any) -> str:
     """Decision 6 caption for the Social Security cap designs.
 
     Each of the three printed a flat annual, its target over ten, until the
-    date in its record. They are priced now from SSA's 2025 wage distribution
-    against each year's taxable maximum, net of the module's
+    date in its record. They are priced now from the pay above each year's
+    taxable maximum in CBO's projection, net of the module's
     income-and-payroll offset, so the caption says why the number moved.
     Everything outside the record is computed from the scored result. Returns
     ``""`` for any other policy.
@@ -2193,19 +2193,19 @@ def ss_wage_distribution_caption(policy: Any, result: Any) -> str:
     closing = ""
     if policy.ss_donut_hole_start is not None:
         threshold = float(policy.ss_donut_hole_start)
-        taxed = rf"wages above \${threshold:,.0f}"
+        taxed = rf"pay above \${threshold:,.0f}"
         closes = next((y for y in scored_years if cap(y) >= threshold), None)
         if closes is not None:
             closing = (
                 f" In {closes} CBO's projected taxable maximum passes "
-                rf"\${threshold:,.0f}, the donut closes and the tax reaches wages "
+                rf"\${threshold:,.0f}, the donut closes and the tax reaches pay "
                 f"above the cap."
             )
     elif policy.ss_eliminate_cap:
-        taxed = rf"wages above the taxable maximum (\${cap(full):,.0f} that year)"
+        taxed = rf"pay above the taxable maximum (\${cap(full):,.0f} that year)"
     else:
         taxed = (
-            rf"wages between the taxable maximum (\${cap(full):,.0f} that year) and the "
+            rf"pay between the taxable maximum (\${cap(full):,.0f} that year) and the "
             rf"new one (\${policy.get_effective_ss_cap(full):,.0f})"
         )
 
@@ -2214,10 +2214,10 @@ def ss_wage_distribution_caption(policy: Any, result: Any) -> str:
         rf"Why this moved: until {record.moved} this preset printed "
         rf"{format_money(record.superseded_10yr, escape=True)}, a flat "
         rf"\${abs(record.superseded_10yr) / 10:,.0f}B a year traced to "
-        f"{record.superseded_origin}. It is now priced from the Social Security "
-        f"Administration's 2025 wage statistics: 12.4% of {taxed} raises "
+        f"{record.superseded_origin}. It is now priced from CBO's projection of the "
+        f"pay above the taxable maximum: 12.4% of {taxed} raises "
         rf"\${by_year[full]:,.0f}B in FY{full}, its first full year, growing to "
-        rf"\${by_year[last]:,.0f}B by FY{last} as wages grow.{closing} Of the "
+        rf"\${by_year[last]:,.0f}B by FY{last} as pay grows.{closing} Of the "
         rf"\${gross:,.0f}B gross, {offset / gross:.1%} is netted out for lower "
         f"income and payroll taxes on the wages employers shift or cut (CBO "
         rf"applies such an offset too), leaving \${net:,.0f}B. CBO scores the "

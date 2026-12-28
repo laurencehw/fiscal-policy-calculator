@@ -1189,7 +1189,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Raise the cap on wages subject to the Social Security payroll tax until it covers 90% of all earnings: about \\$334K in 2026, up from \\$184,500. Published estimate: \\$728B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 1). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 13% higher."
+            "Raise the cap on wages subject to the Social Security payroll tax until it covers 90% of all earnings: about \\$334K in 2026, up from \\$184,500. Published estimate: \\$728B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 1). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 31% higher."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1200,7 +1200,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 6% lower."
+            "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 10% higher."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1211,7 +1211,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Apply the Social Security payroll tax to all wages by removing the cap, with no added benefits for the newly taxed pay. Published estimate: \\$1,893B over FY2027-2036 (CBO, Options for Reducing the Deficit: 2027 to 2036, Option 49). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 6% lower."
+            "Apply the Social Security payroll tax to all wages by removing the cap, with no added benefits for the newly taxed pay. Published estimate: \\$1,893B over FY2027-2036 (CBO, Options for Reducing the Deficit: 2027 to 2036, Option 49). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 10% higher."
         ),
         "is_tcja": False,
         "is_corporate": False,

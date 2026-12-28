@@ -68,12 +68,13 @@ export function gainsNotes(data: CrossCheck, rows: ScorecardEntry[]): string[] {
   ];
 }
 
-/** Why the totals differ for ending the Social Security cap. */
+/** Why the figures differ for ending the Social Security cap: the pay that is taxed, and what is lost again. */
 export function payrollNote(data: CrossCheck): string {
   const { payroll_tax_billions: tax, lost_pct: lost } = data.social_security;
-  const apart = Math.max(...MODELS.map((m) => Math.abs(tax[m].calculator / tax[m].model - 1) * 100));
+  const gaps = MODELS.map((m) => (tax[m].calculator / tax[m].model - 1) * 100).sort((a, b) => Math.abs(a) - Math.abs(b));
+  const sizes = gaps.map((gap) => `${Math.round(Math.abs(gap))}%`).join(" to ");
   const share = (key: CrossCheckModel | "calculator") => `${Math.round(lost[key])}%`;
-  return `On the Social Security option the payroll tax alone is within ${Math.ceil(apart)}% of both models. The totals differ because each counts a different loss as taxed pay falls: ${share("calculator")} of the new tax in the calculator, ${share("tax_simulator")} in ${data.models.tax_simulator.name} and ${share("tax_calculator")} in ${data.models.tax_calculator.name}. CBO counts such a loss too and does not print its size.`;
+  return `On the Social Security option the calculator has ${sizes} ${gaps[1] > 0 ? "more" : "less"} new payroll tax than the two models. It takes the pay above the cap from CBO's projection, and they work it out from their own data. Each then counts a different loss as taxed pay falls: ${share("calculator")} of the new tax in the calculator, ${share("tax_simulator")} in ${data.models.tax_simulator.name} and ${share("tax_calculator")} in ${data.models.tax_calculator.name}. CBO counts such a loss too and does not print its size.`;
 }
 
 /** The plan's own count. It is a record of the first reading and does not move with the calculator. */
