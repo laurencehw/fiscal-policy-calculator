@@ -907,6 +907,12 @@
           "name": "Tariff income and payroll offset, 2035",
           "display": "0.241",
           "source": "JCT, via CBO's tariff model"
+        },
+        {
+          "id": "tariff_economy",
+          "name": "What a tariff does to the economy",
+          "display": "CBO's own estimate, in proportion to the money raised",
+          "source": "CBO on the tariffs of 2025"
         }
       ],
       "validation": []
@@ -1025,89 +1031,224 @@
     },
     {
       "id": "macro_feedback",
-      "title": "Macroeconomic feedback",
-      "summary": "I compute the optional view with economic feedback by passing a policy's annual outlays and receipts paths through FRB/US-Lite, a reduced-form adapter calibrated to Federal Reserve fiscal multipliers. The adapter decays fiscal impulses over time, lets added borrowing lower output and less borrowing raise it, applies an annual monetary offset, books revenue feedback on the resulting output change, and adds interest cost on cumulative debt. For the corporate rate and the write-off of equipment only, a capital-stock supply channel moves potential output toward a new Solow steady state. For the corporate rate it uses CBO's effective marginal tax rates.",
+      "title": "Economic feedback",
+      "summary": "Beside every conventional score I show an optional view of what the proposal does to the economy, and what that does to the budget. It works through five steps by quarter: demand, work, interest rates, capital and the budget. The numbers in them are ones that the Congressional Budget Office has printed, or that come out of its data files. Debt moves interest rates and interest rates move the debt, so the steps are repeated until the rates stand still. A tariff page takes CBO's own estimate of what tariffs do to the economy instead, in proportion to the money it raises. The result is a chain of published responses. It is not CBO's model, and CBO has not looked at it.",
       "equations": [
         {
-          "text": "fiscal_impulse = outlays_change * spending_multiplier + receipts_change * tax_multiplier",
-          "where": "outlays_change and receipts_change are the annual conventional budget paths, and spending_multiplier and tax_multiplier are FRB/US-calibrated first-year demand multipliers.",
-          "source_symbol": "FRBUSAdapterLite"
+          "text": "output_from_demand(q) = demand_weight(year) * sum_{s<=q}(dollars_spent(s) * output_by_quarter(q - s))",
+          "where": "dollars_spent is the part of each quarter's budget effect that is spent on goods and services, by whose money it is. output_by_quarter is what one dollar does in the quarter it is spent and in the seven after it, and demand_weight falls from one to nothing after the fifth year.",
+          "source_symbol": "_demand_effect"
         },
         {
-          "text": "effect(t) = sum_{s<=t}(fiscal_impulse(s) * multiplier_decay^(t - s))",
-          "where": "multiplier_decay retains each prior impulse across years.",
-          "source_symbol": "FRBUSAdapterLite"
+          "text": "hours(t) = (lasting(t) + lasting(t - 1) + lasting(t - 2)) / 3",
+          "where": "lasting is the percent change in hours that people settle on. For each group of earners it is CBO's response times the percent change in what they keep of one more dollar of pay after income tax, less a small response to more income. One percent more hours is 0.6% more output.",
+          "source_symbol": "in_steps"
         },
         {
-          "text": "borrowing_share(t) = clip(cumulative_deficit * crowding_out / 1000, -1, 1)",
-          "where": "cumulative_deficit is the sum of the deficits a proposal has added so far, in billions, and is negative when it lowers them. crowding_out is the share that each trillion takes away or gives back.",
-          "source_symbol": "borrowing_share"
+          "text": "asked_for(q) = normal_rate_from_debt * added_debt(q) + rate_from_hours * hours(q) - unemployment(q)",
+          "where": "added_debt is in percent of output. In each quarter the federal funds rate moves a fifth of the way toward asked_for. The 10-year rate is the average of the short-term rates of the next ten years, plus a premium for the added debt.",
+          "source_symbol": "_interest_rates"
         },
         {
-          "text": "gdp_demand(t) = (effect(t) - |effect(t)| * borrowing_share(t)) * monetary_offset^t",
-          "where": "Added borrowing always lowers output here and less borrowing always raises it, and monetary_offset fades demand effects as the Federal Reserve leans against the output gap.",
-          "source_symbol": "FRBUSAdapterLite"
+          "text": "capital(t) = capital(t - 1) + (growth + wear) * (investment(t) - capital(t - 1))",
+          "where": "investment is the percent change in private investment, which falls by 4.6% when the 10-year rate is one point higher. A change in the corporate rate or in the write-off of equipment also changes what capital costs its owners. That is worked out apart and added to output.",
+          "source_symbol": "_capital_stock"
         },
         {
-          "text": "revenue_feedback = (gdp_demand + supply_dollars) * marginal_tax_rate",
-          "where": "gdp_demand is the short-run demand output change, supply_dollars is the persistent corporate capital-stock output path when applicable, and marginal_tax_rate is federal revenue collected per dollar of extra output.",
-          "source_symbol": "FRBUSAdapterLite"
+          "text": "interest_on_existing_debt(t) = debt(t) * sum_{s<=t}(change_in_rates(s) * refinanced_since(t - s))",
+          "where": "debt is what CBO projects without the proposal, and refinanced_since the share of it that pays a new rate so many years after the rate has changed.",
+          "source_symbol": "_cost_of_new_rates"
+        },
+        {
+          "text": "total = conventional - revenue_feedback + interest_on_existing_debt + interest_on_added_debt",
+          "where": "revenue_feedback is the change in output times what a dollar of output brings the budget. The added debt pays interest at the rate in CBO's own scenarios, with interest on the interest.",
+          "source_symbol": "work_through"
         }
       ],
-      "source_file": "fiscal_model/models/macro_adapter_frbus.py",
+      "source_file": "fiscal_model/economic_feedback.py",
       "parameter_modules": [
         "demand_feedback",
+        "work_feedback",
+        "rates_feedback",
+        "budget_feedback",
         "supply_feedback"
       ],
       "validation_classes": [],
       "worked_example": "corporate-28pct",
       "shortcuts": [
-        "The dynamic view is not checked against published dynamic benchmarks and models only short-run demand feedback for every policy except a change in the corporate rate or in the write-off of equipment.",
-        "There is no labor-supply channel for any policy, and no channel from lower federal debt to higher private capital investment.",
-        "The size of the borrowing effect is my assumption, with no source. It is a share of the demand effect, so borrowing does nothing here when demand does not change."
+        "People work more or less only on the pages where I can work out what each household keeps, and on the ones that extend a whole tax law that CBO has studied. On every other page I leave work unchanged, because I don't know the answer. That does not mean that nobody would work more or less.",
+        "On those pages I also choose whose money moves: the richest third of households for taxes on companies, estates and gains, and everybody for a change that reaches people of every income.",
+        "Prices stay on CBO's projection. State taxes and benefits that shrink with income are left out of what a worker keeps, and public investment adds nothing to later growth."
       ],
       "drawn_from": [
-        "web/app/methods/page.tsx",
-        "fiscal_model/models/macro_adapter_frbus.py",
+        "docs/METHODOLOGY.md",
+        "fiscal_model/economic_feedback.py",
+        "fiscal_model/household_response.py",
         "fiscal_model/supply_channel.py",
         "fiscal_model/dynamic_view.py"
       ],
       "parameters": [
         {
-          "id": "spending_multiplier_y1",
-          "name": "Spending multiplier, year 1",
-          "display": "1.4",
-          "source": "FRB/US calibration"
+          "id": "output_quarter_1",
+          "name": "Output from a dollar of demand, in the quarter it is spent",
+          "display": "0.97",
+          "source": "CBO working paper 2026-01"
         },
         {
-          "id": "multiplier_decay",
-          "name": "Annual multiplier retention",
-          "display": "0.75 (fading 25% a year)",
-          "source": "FRB/US calibration"
+          "id": "output_in_two_years",
+          "name": "Output from a dollar of demand, over two years",
+          "display": "0.50",
+          "source": "CBO working paper 2026-01"
         },
         {
-          "id": "tax_multiplier_y1",
-          "name": "Tax multiplier, year 1",
-          "display": "-0.7",
-          "source": "FRB/US calibration"
+          "id": "spent_purchases",
+          "name": "Share spent: the government's own purchases",
+          "display": "100%",
+          "source": "CBO working paper 2026-01"
         },
         {
-          "id": "demand_retention",
-          "name": "Demand effect kept each year",
-          "display": "65%",
-          "source": "FRB/US calibration (monetary offset)"
+          "id": "spent_lowest_third",
+          "name": "Share spent: the lowest third of households",
+          "display": "85%",
+          "source": "CBO working paper 2026-01"
         },
         {
-          "id": "crowding_out",
-          "name": "Crowding out",
-          "display": "15% per $1T of deficits added or avoided",
-          "source": ""
+          "id": "spent_middle_third",
+          "name": "Share spent: the middle third",
+          "display": "40%",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "spent_top_third",
+          "name": "Share spent: the top third",
+          "display": "29%",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "spent_broad",
+          "name": "Share spent: a broad change",
+          "display": "42%",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "spent_benefits",
+          "name": "Share spent: benefits and grants",
+          "display": "70%",
+          "source": "CBO on the spending caps of 2023"
+        },
+        {
+          "id": "spent_premium_help",
+          "name": "Share spent: help with health premiums",
+          "display": "87%",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "spent_providers",
+          "name": "Share spent: payments to health providers",
+          "display": "30%",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "work_tenth_1",
+          "name": "Response of hours, lowest tenth of earners",
+          "display": "0.31",
+          "source": "CBO working paper 2026-06"
+        },
+        {
+          "id": "work_tenth_10",
+          "name": "Response of hours, highest tenth",
+          "display": "0.22",
+          "source": "CBO working paper 2026-06"
+        },
+        {
+          "id": "work_second_earner",
+          "name": "Response of hours, second earners",
+          "display": "0.32",
+          "source": "CBO working paper 2026-06"
+        },
+        {
+          "id": "work_income",
+          "name": "Response of hours to income",
+          "display": "-0.05",
+          "source": "CBO working paper 2026-06"
+        },
+        {
+          "id": "work_years",
+          "name": "Years until work has changed in full",
+          "display": "3 years",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "output_from_hours",
+          "name": "Output from more hours",
+          "display": "0.6% for 1% more hours",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "jobs_from_hours",
+          "name": "Hours that come from more people at work",
+          "display": "75%",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "normal_rate_from_debt",
+          "name": "Interest rates and government debt",
+          "display": "1.5 basis points per point of GDP",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "long_rate_from_debt",
+          "name": "The premium on 10-year rates",
+          "display": "0.5 basis points per point of GDP",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "rate_from_hours",
+          "name": "Interest rates and the workforce",
+          "display": "7 basis points for 1% more hours",
+          "source": "CBO's rules of thumb, April 2026"
+        },
+        {
+          "id": "funds_rate_step",
+          "name": "How fast the Federal Reserve moves",
+          "display": "20% of the way each quarter",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "unemployment_from_output",
+          "name": "Unemployment and output",
+          "display": "-0.66 point for 1% more output",
+          "source": "CBO's output gap and unemployment gap, 1965 to 2019"
+        },
+        {
+          "id": "investment_from_long_rate",
+          "name": "Investment and the 10-year rate",
+          "display": "-4.6% for one point",
+          "source": "CBO working paper 2026-01"
+        },
+        {
+          "id": "output_from_capital",
+          "name": "Output from more capital",
+          "display": "0.4% for 1% more capital",
+          "source": "CBO working paper 2026-01"
         },
         {
           "id": "revenue_per_dollar_output",
           "name": "Revenue from extra output",
-          "display": "25 cents per dollar",
-          "source": "CBO"
+          "display": "17 cents per dollar",
+          "source": "CBO's rules of thumb, April 2026"
+        },
+        {
+          "id": "refinanced_since",
+          "name": "Debt that pays the new rate",
+          "display": "19% in the first year, 69% in the fifth, 87% in the tenth",
+          "source": "CBO's rules of thumb, April 2026"
+        },
+        {
+          "id": "interest_on_added_debt",
+          "name": "Interest on added debt",
+          "display": "3.8% a year",
+          "source": "CBO's budget file of February 2026"
         },
         {
           "id": "labor_share",

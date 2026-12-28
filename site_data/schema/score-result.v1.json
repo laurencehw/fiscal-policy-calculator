@@ -24,6 +24,49 @@
       "title": "ClosestFigureModel",
       "type": "object"
     },
+    "DynamicAssumptionsModel": {
+      "description": "What the view with economic feedback takes for spending and for work.\n\n``whose_money`` is ``households`` where the calculator works out each household's tax, or\nthe kind of money: ``top_third``, ``middle_third``, ``broad``, ``benefits``, ``premiums``,\n``providers``, ``purchases``, ``staff_and_top_third`` or ``tariffs``. ``work_from`` is\n``households``, ``law_of_2017``, ``same_pay``, ``tariffs`` or ``not_counted``.",
+      "properties": {
+        "whose_money": {
+          "title": "Whose Money",
+          "type": "string"
+        },
+        "share_spent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Share Spent"
+        },
+        "work_from": {
+          "title": "Work From",
+          "type": "string"
+        },
+        "hours_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hours Pct"
+        }
+      },
+      "required": [
+        "whose_money",
+        "work_from"
+      ],
+      "title": "DynamicAssumptionsModel",
+      "type": "object"
+    },
     "ResultCredibilityModel": {
       "description": "Accuracy context attached to one score.\n\nSince Wave C's H4 the accuracy figures are the observed error distribution\nof the policy's own **out-of-sample class** — the 44 pre-registered Tier 1\nrows, bucketed by the same routing the CI per-class gate uses — and not a\nmean over a scorecard category that blended fitted bookkeeping with unfitted\nreconstructions. Every band field is optional, because two thirds of the\nshipped catalog prices a reform the pre-registered battery does not score;\n``no_band_reason`` says which, and the ``own_row_*`` fields carry this\npolicy's own scorecard row and the tier it sits in. The two are separate on\npurpose: collapsing them is the \"validated within X%\" claim this repository\ndoes not make.",
       "properties": {
@@ -408,7 +451,7 @@
       "type": "object"
     },
     "YearlyEffect": {
-      "description": "Year-by-year effects, in billions.\n\n``final_effect`` is the conventional deficit effect (static + behavioral,\npositive = increases the deficit) in every mode. With dynamic scoring on,\n``dynamic_feedback`` is that year's revenue feedback from the app's macro\nadapter (positive = extra revenue), ``debt_service`` its interest cost\n(positive = adds to the deficit), and ``dynamic_effect`` is\n``final_effect - dynamic_feedback + debt_service``. The years sum to the\nresponse's ten-year fields.",
+      "description": "Year-by-year effects, in billions.\n\n``final_effect`` is the conventional deficit effect (static + behavioral,\npositive = increases the deficit) in every mode. With dynamic scoring on,\n``dynamic_feedback`` is that year's revenue feedback (positive = extra\nrevenue), ``interest_on_existing_debt`` what a change in interest rates costs\non the debt that is there anyway, ``debt_service`` the interest on the debt\nthat the proposal adds (both positive = adds to the deficit), and\n``dynamic_effect`` is ``final_effect - dynamic_feedback +\ninterest_on_existing_debt + debt_service``. The years sum to the response's\nten-year fields.",
       "properties": {
         "year": {
           "title": "Year",
@@ -429,6 +472,18 @@
         "final_effect": {
           "title": "Final Effect",
           "type": "number"
+        },
+        "interest_on_existing_debt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interest On Existing Debt"
         },
         "debt_service": {
           "anyOf": [
@@ -536,6 +591,18 @@
       "default": null,
       "title": "Revenue Feedback"
     },
+    "interest_on_existing_debt": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Interest On Existing Debt"
+    },
     "debt_service": {
       "anyOf": [
         {
@@ -571,6 +638,17 @@
       ],
       "default": null,
       "title": "Dynamic Model"
+    },
+    "dynamic_assumptions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DynamicAssumptionsModel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "year_by_year": {
       "items": {

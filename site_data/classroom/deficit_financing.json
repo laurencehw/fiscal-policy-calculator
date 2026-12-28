@@ -29,7 +29,7 @@
       "title": "Spending Multiplier: $100B Infrastructure Package",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The government proposes a $100 billion per year infrastructure investment package, deficit-financed (no offsetting tax increases).\nThe spending multiplier measures the total GDP boost per dollar of spending:\n  ΔGDP = Multiplier × ΔSpending\n\nStandard estimates:\n\n  - CBO: spending multiplier ~1.0 in normal times\n  - FRB/US calibrated: ~1.4 in year 1, decaying over time\n  - At zero lower bound (recession): 1.5-2.0\n\nUsing the spending and multiplier sliders below, estimate how growth feedback offsets part of the cost.\nEnter the package's 10-year net deficit cost after growth-driven revenue feedback (conventional spending cost minus revenue feedback from the multiplier, excluding debt service), in billions of dollars (a positive number, since the deficit rises).",
+      "prompt": "The government proposes a $100 billion per year infrastructure investment package, deficit-financed (no offsetting tax increases).\nThe spending multiplier is the extra GDP from each dollar of spending:\n  ΔGDP = Multiplier × ΔSpending\n\nCBO's published estimates (working paper 2026-01, table 1):\n\n  - A dollar of extra demand adds about 97 cents to output in the quarter\n    it is spent. The range is 50 cents to $1.43.\n  - Over two years the sum is only about 50 cents, because the Federal\n    Reserve raises interest rates in response.\n\nIn this exercise the multiplier applies to the year the money is spent. A year later 70% of an effect is left, and the total shrinks by another 35% with every year that passes. Each extra dollar of GDP brings in 17 cents of revenue.\nUsing the spending and multiplier sliders below, estimate how much of the cost that extra revenue covers.\nEnter the package's 10-year cost after the extra revenue (conventional spending cost minus revenue from the larger economy, without interest on the debt), in billions of dollars (a positive number, since the deficit rises).",
       "parameters": [
         {
           "name": "annual_change_billions",
@@ -47,7 +47,7 @@
           "min": 0.5,
           "max": 2.0,
           "step": 0.1,
-          "default": 1.4,
+          "default": 1.0,
           "unit": "x",
           "description": ""
         }
@@ -55,17 +55,17 @@
       "hints": [
         {
           "level": 1,
-          "text": "Conventional 10-year cost of $100B/year growing 2%/yr is about $1,095B. With a 1.4× year-1 spending multiplier (decaying with crowding out and Fed offset), FRB/US-Lite estimates roughly $740B of cumulative GDP expansion over 10 years."
+          "text": "The conventional 10-year cost of $100B a year, growing 2% a year, is about $1,095B. With a multiplier of 1.0 the extra GDP adds up to about $530B over the ten years."
         },
         {
           "level": 2,
-          "text": "At a 25% marginal revenue rate, ~$740B of extra GDP generates roughly $185B of revenue feedback. Subtracting that from the ~$1,095B conventional cost brings the net 10-year cost (before interest) to roughly $910B. Adjust proportionally if you moved either slider."
+          "text": "At 17 cents per dollar, $530B of extra GDP brings in about $90B. $1,095B minus $90B leaves about $1,005B. If you moved the sliders, the cost changes in proportion to spending, and the extra GDP in proportion to spending times the multiplier."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "A spending multiplier above 1.0 means each dollar of government spending initially generates more than a dollar of GDP. That boost fades over time as borrowing crowds out private investment and monetary policy normalizes. CBO uses a range of 0.5-2.5 depending on the state of the economy and the type of spending."
+      "insight": "Even a multiplier of 1.0 is far from paying for the spending. The extra revenue covers about 8% of the cost here, because the gain in output fades and only part of it reaches the Treasury. The proposal pages on this site go one step further. They follow the numbers that CBO has published, where added debt also raises interest rates and makes the debt that is already there more expensive."
     },
     {
       "id": "deficit_ug_ex2",
