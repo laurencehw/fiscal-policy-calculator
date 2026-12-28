@@ -256,8 +256,32 @@ def test_a_run_reports_the_projection_whose_incomes_it_follows():
 # ---------------------------------------------------------------------------
 
 
-def test_the_registered_rows_are_the_wage_and_income_rows_of_the_older_volumes():
+def test_the_rows_follow_the_projection_they_were_registered_with():
     assert len(OLDER_PROJECTIONS) == 17
     assert set(OLDER_PROJECTIONS.values()) == set(OLDER)
-    for policy_id in OLDER_PROJECTIONS:
-        assert KNOWN_SCORES[policy_id].corporate_receipts_vintage is None
+    named = {
+        policy_id: score.incomes_vintage
+        for policy_id, score in KNOWN_SCORES.items()
+        if score.incomes_vintage
+    }
+    assert named == OLDER_PROJECTIONS
+
+
+#: The rows of CBO's older volumes whose base is something else, and what it is.
+NOT_WAGES_OR_INCOMES = {
+    "cbo2019_opt2_ltcg_qdiv_2pp": "gains",
+    "cbo2021_opt2_ltcg_qdiv_2pp": "gains",
+    "cbo2023_opt37_ltcg_qdiv_2pp": "gains",
+    "cbo2019_opt24_corporate_rate_1pp": "corporate receipts, on that projection since September",
+    "cbo2021_opt19_corporate_rate_1pp": "corporate receipts, on that projection since September",
+    "cbo2023_opt50_corporate_rate_1pp": "corporate receipts, on that projection since September",
+    "cbo2023_opt6_employer_health_income_only": "health insurance premiums",
+}
+
+
+def test_every_row_of_the_older_volumes_is_accounted_for():
+    """A new row from one of them has to say which projection it follows, or why none."""
+    rows = {pid for pid in KNOWN_SCORES if pid.startswith(("cbo2019_", "cbo2021_", "cbo2023_"))}
+    assert rows == {
+        pid for pid in (*OLDER_PROJECTIONS, *NOT_WAGES_OR_INCOMES) if pid.startswith("cbo20")
+    }
