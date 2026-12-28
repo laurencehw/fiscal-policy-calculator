@@ -204,3 +204,85 @@ with $15,000 to $20,000 more than all of them would need a child. This is a find
 6. *Part of the law.* A policy that extends some parts stacks only those, in the same order.
 7. *CBO's other $31.5B.* No row stands for it any more. The comparison with CBO's total will say that CBO's figure covers
    more.
+
+## 8. The first run, and one change for the 2025 law's lines (December 28, 2026)
+
+**The parts beside CRS's table.** Billions of dollars over fiscal 2025 to 2034, on CBO's 2024 projection. Plus is a cost.
+
+| | here | CRS R48286 | gap | range of section 5 |
+|---|--:|--:|--:|---|
+| rates | 1,945 | 2,159 | −10% | 2,050 to 2,480: missed |
+| child credit | 652 | 735 | −11% | 620 to 800 |
+| minimum tax | 1,326 | 1,357 | −2% | 950 to 1,400 |
+| standard deduction | 1,011 | 1,251 | −19% | 1,100 to 1,350: missed |
+| limits on itemized deductions | −1,024 | −1,244 | −18% | −900 to −1,250 |
+| end of the exemptions | −1,857 | −1,718 | 8% larger | −1,550 to −1,850: missed by 7 |
+| business income | 700 | 684 | +2% | 620 to 760 |
+| **the seven together** | **2,753** | **3,225** | **−15%** | |
+
+With 110 to 150 for the estate tax the whole law comes to about 2,880, some 16% under CBO's 3,423. The plan's range ended
+at 12% under. The page's ten years (2026 to 2035, on the 2025 projection) come to about 3,330 with the estate tax, below
+the 3,500 to 4,250 I expected. Without the cap on state and local taxes they come to about 4,670, and the rates alone to
+2,297. Those two were expected at 4,600 to 5,550 and at 2,350 to 2,900.
+
+**Why the whole law comes out lower.** I looked for an error and found none.
+
+- *CBO's own tables of the two laws point to the smaller figure.* Its tax less all credits, refunds included, is $2,333B
+  in 2025 and $2,717B in 2026 (June 2024 file). Take out a year of growth, 4% to 4.5%, and the end of the law is worth
+  $280B to $290B for 2026. The method gives $313B. The path that CBO published with the Joint Committee's estimate has
+  $355B for fiscal 2028, where the method has $306B. This is my own subtraction, and CBO does not print it.
+- *Yale's Budget Lab gets the same total.* It counts the parts in the same order on its own returns. For fiscal 2028 to
+  2032 its seven parts add up to $1,585B and mine to $1,615B, 2% more, and every single year is within 3%. By part the
+  differences are −6% (rates), −13% (child credit), +5% (minimum tax), −12% (standard deduction), −12% (itemized
+  deductions), −5% (exemptions) and +18% (business income).
+
+So two calculations on returns agree with each other and with CBO's tables of both laws, and the Joint Committee's
+estimate is about 15% above them. I found no document that explains the difference.
+
+**Why the standard deduction comes out lower still.** Two reasons can be measured, and neither changes the method.
+
+- CBO counts 5% more returns for 2023 than the IRS did (168.4 against 160.6 million). With as many here, and the same
+  income, this part would be 6% larger. The seven parts together would not move ($312.9B against $312.8B for 2026).
+- Returns below $15,000 are left out. In the household file the larger deduction saves them $1.4B in 2026 and $2.8B in
+  2034, about 2% of this part. Most of it goes to people who are on somebody else's return.
+
+**The 2025 law's lines.** On the 2025 projection, fiscal 2025 to 2034, in the order of the Joint Committee's table:
+
+| | here | JCX-35-25 | gap | range of section 5 |
+|---|--:|--:|--:|---|
+| rates | 2,098 | 2,193 | −4% | 5% under to 15% over |
+| standard deduction | 900 | 1,425 | −37% | 15% under to 10% over: missed |
+| end of the exemptions | −1,352 | −1,807 | 25% smaller | 12% smaller to 12% larger: missed |
+| child credit | 827 | 817 | +1% | 15% under to 8% over |
+| business income | 743 | 737 | +1% | 12% under to 10% over |
+
+The table lists the larger exemption from the minimum tax seventh, after these five. I took the list for the order of the
+estimates. With the older minimum tax still in place, a larger deduction saves many families nothing, and the end of
+the exemptions costs them nothing: at this point the minimum tax takes a fifth off the first line and a quarter off the
+second.
+
+**The Joint Committee's own figures say that its lines were not estimated that way.** Two of its estimates have the same
+parts. In the one of May 2024 the minimum tax comes first: CRS writes that it was scored before these provisions, while
+in the 2017 table it was scored after them. Over fiscal 2030 to 2034, when both laws are fully in place:
+
+| billions of dollars | May 2024 (CRS R48286) | JCX-35-25 | ratio |
+|---|--:|--:|--:|
+| standard deduction | 779 | 875 | 1.12 |
+| end of the exemptions | 1,049 | 1,156 | 1.10 |
+| minimum tax | 891 | 861 | 0.97 |
+
+The 2025 law raises the standard deduction 1.13 times as far above the older one as the 2017 law did. So its line is what
+the 2024 estimate would be with the larger amounts, and an older minimum tax in the way would have made it smaller than
+the 2024 one. The line for the minimum tax is as large as when it was scored first, a little less because the 2025 law
+takes the exemption away faster.
+
+**The change.** For the 2025 law's lines the larger exemption from the minimum tax now comes second, right after the
+rates, as in the estimate of 2024. The other parts keep the table's order. This is an inference from the published
+figures, because the table does not say how its lines were stacked, and the pages will say so. I looked for it because of
+the gaps, and I had already seen one year both ways (for 2026 the deduction is worth $93B with the older minimum tax in
+place and $119B without it, and the exemptions $131B and $170B). So the second run is no blind test. The minimum tax's
+own line stays on the calculator's page for it, as section 4 says.
+
+I expect the standard deduction 15% to 22% under the Joint Committee's figure and the exemptions from 6% smaller to 2%
+larger. The other three lines should move by less than 2%. Nothing else in this section changes the method, and the
+misses above stand.
