@@ -302,13 +302,14 @@ their scores do: the credit for workers without children (−6.7%), the archived
 moved, seven of them toward their figure. The real-policy checks go from 28.3% to 28.4% over 71, with 29 within 15%
 (30 before).
 
-**Why the misses.** Two calculations count the file's own children in every year and do not correct them to CBO's
-number: the archived page on the child credit, and the two tax laws. The file has 3.1 million more children than
-before and 6.3 million more on returns, which I had not thought of when I wrote section 6. So the credit's extension
-costs more and the 2025 law's credit line rises. The credit for workers without children falls by more than I
-expected. In each class of income the number of single filers is the IRS's, so a single filer with a child takes the
-place of one without. The file had too few returns with this credit before, 5.5 million where the IRS counts 6.8
-million, and it has 5.1 million now. I changed nothing because of these misses.
+**Why the misses.** Two calculations start from the children on the file's tax returns and do not set them to CBO's
+number: the archived page on the child credit, which keeps them the same in every year, and the two tax laws, where
+they fall as fast as CBO projects. The file has 3.1 million more children than before and 6.3 million more on returns,
+which I had not thought of when I wrote section 6. So the credit's extension costs more and the 2025 law's credit line
+rises. The credit for workers without children falls by more than I expected. In each class of income the number of
+single filers is the IRS's, so a single filer with a child takes the place of one without. The file had too few
+returns with this credit before, 5.5 million where the IRS counts 6.8 million, and it has 5.1 million now. I changed
+nothing because of these misses.
 
 **"Who pays".** The four checks read 0.2, 1.4, 2.8 and 3.6 share points, all inside their ranges. 16 of the site's
 tables move, and five of them by two points or more in one group: the credits of 2021, of the American Family Act, of

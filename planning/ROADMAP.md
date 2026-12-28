@@ -83,9 +83,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Large families and older children in the household file.** Families with three or more children get
   20% more of the earned income credit than the IRS paid them. The file has 3.8 million children of 17,
   and CBO counts 4.4 million. The credit pages give those families more weight and the file does not.
-- **Children in the 2017 law's calculation.** The pages on that law, and the archived one on its child
-  credit, keep the file's number of children in every year. CBO projects 8% fewer children in 2035 than
-  in 2026.
+- **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
+  child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
+  children in 2035 than in 2026. With that the second would cost about 1% less.
 - **Deductions of the 2025 law in the tax returns.** The returns behind a change of the income tax rates
   leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
   by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
@@ -128,8 +128,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so the surtax
   pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
-- **Children in the Working Americans' Tax Cut Act.** Its page keeps the survey's number of children per
-  return in every year. With CBO's falling number the cost would be about 1% lower.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
 - **The American Family Act's page.** It is 8.1% over the Tax Policy Center. The same steps come within

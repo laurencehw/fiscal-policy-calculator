@@ -144,8 +144,8 @@ _LIMITATIONS: dict[str, list[str]] = {
     ],
     "pl119_21_child_tax_credit": [
         "The calculator takes a family's income for its earnings in the rule on refunds. The "
-        "number of children on the returns is the survey's for 2023, and it stays the same in "
-        "every year. CBO projects fewer children each year.",
+        "number of children on the returns is the survey's for 2023, and after that it falls as "
+        "fast as CBO projects.",
     ],
     "pl119_21_qbi_199a": [
         "The July 2025 law also lets the deduction phase out over a wider income range and "
