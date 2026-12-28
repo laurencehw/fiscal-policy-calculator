@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-Lane BT5: the ordinary-rate rows on today's SOI base and on CBO's bracket income.
+Lane BT5's rows today, beside the gaps that the lane registered for them.
 
-``planning/lanes/BT5_bracket_income_base.md``. Reports; the path it reads is
-opt-in (``TaxPolicy.static_base_source="cbo_bracket_income"``) and nothing
-shipped sets it, so no published score moves.
+``planning/lanes/BT5_bracket_income_base.md`` priced a change of the ordinary rates on
+CBO's income by tax bracket, behind a switch that no page used. Since
+``planning/lanes/REVIEW_income_above_threshold.md`` that income is what every such change
+is priced on, and the switch is gone. This prints the eleven option checks on ordinary
+rates and the three options of CBO's 2027 volume that BT5 read. Reports; changes no score.
 
-For each of the eleven out-of-sample ordinary-rate rows it prints the published
-figure, today's score and the score with the static base read from CBO's
-*Revenue Projections, by Category* bracket series. A row the series cannot
-price (a dollar threshold, or a window the edition only partly covers) keeps
-today's number and says so.
+The registered gaps are the lane's record. Today's differ from them because of what has
+changed since: how strongly people below the top bracket respond, the minimum tax, the
+fiscal year in which the money arrives, and the incomes behind the older options.
 
 USAGE
 -----
@@ -30,7 +30,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from fiscal_model.policies import TaxPolicy  # noqa: E402
 from fiscal_model.validation.cbo_scores import get_score  # noqa: E402
 from fiscal_model.validation.core import (  # noqa: E402
     create_policy_from_score,
@@ -41,7 +40,7 @@ from scripts.ordinary_base_decomposition import ORDINARY_ROWS  # noqa: E402
 
 #: The gaps registered before any module file was opened (percent, signed:
 #: positive = calculator above the published figure). ``None`` = registered as
-#: unchanged. Band on each moved row: +/- 3 points.
+#: unchanged, because no bracket series could price the row then.
 REGISTERED_GAP_PCT: dict[str, float | None] = {
     "biden_high_income_tax": None,
     "cbo2019_opt1_all_rates_1pp": None,
@@ -54,13 +53,13 @@ REGISTERED_GAP_PCT: dict[str, float | None] = {
     "cbo_opt45_all_rates_1pp": 4.3,
     "cbo_opt45_top4_brackets_2pp": 3.3,
     "illustrative_1pp_all": 23.9,
+    "cbo2027_opt37_top2_brackets_2pp": 19.0,
+    "cbo2027_opt37_top4_brackets_2pp": -1.0,
+    "cbo2027_opt37_all_rates_2pp": -0.5,
 }
-REGISTERED_BAND_POINTS = 3.0
-
 
 #: The three option-37 rows of the 2027 volume, retired from the blind battery
-#: by lane BT3, so these readings are NOT blind. Registered: top two near 19%
-#: high, top four near 1% low, all rates near 0.5% low.
+#: by lane BT3, so these readings are NOT blind.
 NOT_BLIND_2027 = (
     "cbo2027_opt37_top2_brackets_2pp",
     "cbo2027_opt37_top4_brackets_2pp",
@@ -72,38 +71,15 @@ def reading(policy_id: str, score=None) -> dict:
     score = score or get_score(policy_id)
     if score is None:
         raise SystemExit(f"{policy_id}: no score record")
-    scorer = scorer_for(score)
-    policy = create_policy_from_score(score)
-    today = -float(score_built_policy(scorer, policy).total_10_year_cost)
+    result = score_built_policy(scorer_for(score), create_policy_from_score(score))
+    today = -float(result.total_10_year_cost)
     published = -float(score.ten_year_cost)
-
-    priced = False
-    opt_in = today
-    # A row that sets a rate level is a package of one-year changes above the
-    # source's own dollar amounts, so the bracket series cannot price it.
-    eligible = isinstance(policy, TaxPolicy) and (
-        policy.threshold_bracket_index is not None or not policy.affected_income_threshold
-    )
-    if eligible:
-        # A fresh build, not ``dataclasses.replace``: scoring fills caches on
-        # the policy that its own constructor then refuses.
-        alt = create_policy_from_score(score)
-        alt.static_base_source = "cbo_bracket_income"
-        priced = scorer._cbo_bracket_income_by_year(alt) is not None
-        opt_in = -float(scorer.score_policy(alt, dynamic=False).total_10_year_cost)
-
-    def gap(value: float) -> float:
-        return 100.0 * (value - published) / published
-
     return {
         "policy_id": policy_id,
         "published": round(published, 1),
         "today": round(today, 1),
-        "today_gap_pct": round(gap(today), 1),
-        "priced_on_bracket_income": priced,
-        "bracket_income": round(opt_in, 1),
-        "bracket_income_gap_pct": round(gap(opt_in), 1),
-        "registered_gap_pct": REGISTERED_GAP_PCT.get(policy_id),
+        "today_gap_pct": round(100.0 * (today - published) / published, 1),
+        "registered_gap_pct": REGISTERED_GAP_PCT[policy_id],
     }
 
 
@@ -118,12 +94,8 @@ def not_blind_2027() -> list[dict]:
     return [reading(case_id, scores[case_id]) for case_id in NOT_BLIND_2027]
 
 
-def class_means(rows: list[dict]) -> tuple[float, float]:
-    n = len(rows)
-    return (
-        sum(abs(r["today_gap_pct"]) for r in rows) / n,
-        sum(abs(r["bracket_income_gap_pct"]) for r in rows) / n,
-    )
+def class_mean(rows: list[dict]) -> float:
+    return sum(abs(r["today_gap_pct"]) for r in rows) / len(rows)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -131,27 +103,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     logging.disable(logging.WARNING)
-    rows = readings()
+    rows, later = readings(), not_blind_2027()
     if args.json:
-        print(json.dumps(rows, indent=2))
+        print(json.dumps(rows + later, indent=2))
         return 0
-    print(f"{'row':34s} {'published':>9s} {'today':>8s} {'gap':>7s} "
-          f"{'bracket':>8s} {'gap':>7s} {'registered':>10s}")
-    for r in rows:
-        registered = (
-            "unchanged" if r["registered_gap_pct"] is None else f"{r['registered_gap_pct']:+.1f}%"
+
+    def show(r: dict) -> None:
+        registered = r["registered_gap_pct"]
+        then = "unchanged" if registered is None else f"{registered:+.1f}%"
+        print(
+            f"{r['policy_id']:34s} {r['published']:9,.1f} {r['today']:8,.1f} "
+            f"{r['today_gap_pct']:+6.1f}% {then:>10s}"
         )
-        mark = "" if r["priced_on_bracket_income"] else "  (kept on SOI base)"
-        print(f"{r['policy_id']:34s} {r['published']:9,.1f} {r['today']:8,.1f} "
-              f"{r['today_gap_pct']:+6.1f}% {r['bracket_income']:8,.1f} "
-              f"{r['bracket_income_gap_pct']:+6.1f}% {registered:>10s}{mark}")
-    before, after = class_means(rows)
-    print(f"\nclass mean absolute gap: today {before:.1f}%, on bracket income {after:.1f}%")
+
+    print(f"{'row':34s} {'published':>9s} {'today':>8s} {'gap':>7s} {'registered':>10s}")
+    for r in rows:
+        show(r)
+    print(f"\naverage gap of the {len(rows)}: {class_mean(rows):.1f}%")
     print("\n2027 volume, option 37 (not blind: retired by lane BT3)")
-    for r in not_blind_2027():
-        print(f"{r['policy_id']:34s} {r['published']:9,.1f} {r['today']:8,.1f} "
-              f"{r['today_gap_pct']:+6.1f}% {r['bracket_income']:8,.1f} "
-              f"{r['bracket_income_gap_pct']:+6.1f}%")
+    for r in later:
+        show(r)
     return 0
 
 

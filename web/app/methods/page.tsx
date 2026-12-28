@@ -125,10 +125,11 @@ export default function Methods() {
             <h3>1. Static</h3>
             <div className="tierbody">
               <p>
-                The first step is the direct change in revenue, with behavior held fixed. For a rate change, it is the
-                change in the rate times the number of filers it reaches times the average income each has above the
-                threshold. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it rise with
-                incomes, so the change reaches about the same share of people every year.
+                The first step is the direct change in revenue, with behavior held fixed. For a change in the income tax
+                rates, it is the change in the rate times all the income above the threshold. CBO projects how much
+                income each tax bracket holds, and IRS returns say how it is spread inside a bracket. I read a threshold
+                in {v.irs_soi_latest_tax_year} dollars and let it rise with incomes, so the change reaches about the same
+                share of people every year.
               </p>
               <p>
                 A return pays the higher of two taxes, the regular one and the alternative minimum tax. After a large cut
@@ -338,7 +339,8 @@ export default function Methods() {
           </li>
           <li>
             <b>IRS Statistics of Income, tax years {v.irs_soi_tax_years.join(", ")}.</b> Filer counts, income and tax by
-            income class and filing status. The latest year, {v.irs_soi_latest_tax_year}, sets the income-tax bases.
+            income class and filing status. The latest year, {v.irs_soi_latest_tax_year}, says how income is spread
+            inside a tax bracket and sets the base of a surtax.
           </li>
           <li>
             <b>Census CPS household survey.</b> Families for the who-pays tables and the credits. I sort the people in

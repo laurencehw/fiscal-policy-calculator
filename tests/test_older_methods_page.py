@@ -23,6 +23,7 @@ from fiscal_model.models import FRBUSAdapterLite, SimpleMultiplierAdapter
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.receipts_timing import RATES
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures_core import salt_cap_schedule
 from fiscal_model.trade import (
     CONSUMER_SHARE,
@@ -91,6 +92,14 @@ def _rate_change(threshold: float) -> TaxPolicy:
     )
 
 
+def _ten_year_weight(threshold: float) -> float:
+    """The weight over 2026 to 2035, from what a run loses of one more point."""
+    policy = _rate_change(threshold)
+    policy.start_year = 2026
+    years = FiscalPolicyScorer(start_year=2026).score_policy(policy, dynamic=False).tax_years
+    return float(years.response.sum() / years.static.sum() / policy.taxable_income_elasticity)
+
+
 def _gains(**kwargs) -> CapitalGainsPolicy:
     return CapitalGainsPolicy(
         name="gains",
@@ -119,7 +128,7 @@ def page() -> _Page:
 
 def test_the_response_to_a_rate_change(page) -> None:
     policy = _rate_change(400_000)
-    weight = policy.behavioral_erosion_weight()
+    weight = _ten_year_weight(400_000)
 
     (elasticity,) = _figures(page.text, r"\(ETI\) is \*\*([\d.]+)\*\*")
     assert elasticity == policy.taxable_income_elasticity
@@ -130,7 +139,7 @@ def test_the_response_to_a_rate_change(page) -> None:
     everywhere, above = _figures(
         page.text, r"about ([\d.]+) for a change at every income, and ([\d.]+) above \$400,000"
     )
-    assert everywhere == pytest.approx(_rate_change(0).behavioral_erosion_weight(), abs=0.01)
+    assert everywhere == pytest.approx(_ten_year_weight(0), abs=0.01)
     assert above == pytest.approx(weight, abs=0.01)
     assert _figures(page.text, r"Above \$400,000 the weight \*w\* is about (\d\.\d+)") == (above,)
     assert "takes back a little under a fifth of the direct effect" in page.text

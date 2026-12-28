@@ -1,6 +1,6 @@
 // Pure helpers for the "Show the working" panel on preset pages (no React, no fs).
 import { direction, money, pct } from "./format";
-import type { Derivation, DerivationModule, Parameter } from "./types";
+import type { Derivation, DerivationModule, Parameter, RateBase } from "./types";
 
 export type WorkingTerm = {
   label: string;
@@ -39,14 +39,36 @@ export function workingIntro(steps: readonly WorkingStep[]): string {
 const STATIC_NOTE =
   "The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.";
 
+/** The income a change of the income tax rates falls on in its first year, and what it is worth. */
+export function rateBaseNote(base: RateBase): string {
+  const kind = "taxable income besides long-term gains and most dividends";
+  const income = unsignedMoney(base.income_billions);
+  let reached = `have ${kind}, ${income} in all.`;
+  if (base.threshold === null) {
+    reached = `have ${kind} above the threshold for their filing status, and ${income} of it lies above.`;
+  } else if (base.threshold > 0) {
+    const threshold = (Math.round(base.threshold / 1000) * 1000).toLocaleString("en-US");
+    reached = `have more than $${threshold} of ${kind}, and ${income} of it lies above. That is the threshold after incomes have grown since 2023.`;
+  }
+  const size = Math.abs(base.points);
+  const points = size === 1 ? "One point" : `${Number(size.toFixed(2))} points`;
+  return (
+    `In ${base.year}, ${base.returns_millions.toFixed(1)} million tax returns ${reached} ` +
+    `${points} of the income is ${unsignedMoney(base.amount_billions)}. ` +
+    "CBO projects how much income each tax bracket holds, and tax returns say how it is spread inside a bracket."
+  );
+}
+
 /** What a change comes to by tax year, and why the ten fiscal years hold less of it. */
-function taxYearNote(lastYear: number, minimumTax: boolean): string {
+function taxYearNote(lastYear: number, minimumTax: boolean, base: RateBase | null): string {
   return (
     `The direct change in what people owe, with behavior held fixed. What is paid or refunded for ${lastYear} after that September falls outside the ten fiscal years. ` +
     (minimumTax
       ? "People who owe the alternative minimum tax (AMT) pay the higher of two taxes, so they feel only part of a change in the ordinary rates. "
       : "") +
-    "This page does not yet show how the amount for the tax years is built up from its inputs; Methods covers that for most kinds of proposal."
+    (base
+      ? rateBaseNote(base)
+      : "This page does not yet show how the amount for the tax years is built up from its inputs; Methods covers that for most kinds of proposal.")
   );
 }
 
@@ -345,7 +367,7 @@ export function workingSteps(
     ? STATIC_NOTE
     : derivation.module === "payroll"
       ? payrollYearNote(lastYear)
-      : taxYearNote(lastYear, shows(taxYears.minimum_tax));
+      : taxYearNote(lastYear, shows(taxYears.minimum_tax), derivation.base ?? null);
   steps.push({
     id: "static",
     title: "Static",

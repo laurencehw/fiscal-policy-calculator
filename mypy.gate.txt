@@ -51,3 +51,4 @@ fiscal_model/keep_your_pay.py
 fiscal_model/validation/bill_parts.py
 fiscal_model/payroll.py
 fiscal_model/payroll_offset.py
+fiscal_model/rate_base.py

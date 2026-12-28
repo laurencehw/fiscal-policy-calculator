@@ -30,7 +30,7 @@ export function optionsLeftOut(data: CrossCheck): { label: string; why: string }
   return data.options.flatMap((o) => (o.left_out ? [{ label: o.label, why: o.left_out }] : []));
 }
 
-/** "mine -$419.4B, 8.7% smaller": the calculator's figure on a model's years, and how it differs. */
+/** "mine -$489.0B, 6.4% larger": the calculator's figure on a model's years, and how it differs. */
 export function ownFigure(option: ScoredOption, model: CrossCheckModel): string {
   const { gap_pct: gap, faces } = option.models[model];
   if (gap === null || faces === null) return "";

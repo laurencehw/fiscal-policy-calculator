@@ -128,6 +128,9 @@
 # 2026-12-28, lane REVIEW-payroll-arrival: the tax above the Social Security maximum is
 # counted when it is paid. The gap on ss_cap_90_pct fell to 13 percent, so its draft came
 # out before the owner had approved it.
+# 2026-12-28, lane REVIEW-income-above-threshold: the income that a change of the ordinary
+# rates falls on comes from CBO's own tax brackets. The note on biden_high_income_tax keeps
+# its three reasons, and its amounts are corrected in place, with the old ones in a comment.
 
 schema_version: 1
 entries:
@@ -255,20 +258,22 @@ entries:
     # other two: "In FY2027-2034 I raise $137.1B before any taxpayer response, close to
     # Treasury's $139.3B, and $100.4B after it. The gap in those years is the size of the
     # response I take off." Since the lane named in the header the minimum tax takes most of it.
+    # Until lane REVIEW-income-above-threshold the notes had $51.5B in the first cause, $96.1B
+    # and $32.9B in the second and $6.1B in the third.
     needs: null
     causes:
       - code: timing_or_phase_in
-        summary: "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $51.5B in those two years."
+        summary: "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $60.0B in those two years."
         share_note: null
         drawn_from:
           - known_limitations
       - code: base_definition_gap
-        summary: "In FY2027-2034 I have $96.1B where Treasury has $139.3B. The alternative minimum tax takes back $32.9B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it."
+        summary: "In FY2027-2034 I have $111.1B where Treasury has $139.3B. The alternative minimum tax takes back $30.0B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it."
         share_note: null
         drawn_from:
           - known_limitations
       - code: behavioral_response
-        summary: "People's response to the higher rates takes another $6.1B off in those years. Treasury does not print its own."
+        summary: "People's response to the higher rates takes another $3.3B off in those years. Treasury does not print its own."
         share_note: null
         drawn_from:
           - known_limitations

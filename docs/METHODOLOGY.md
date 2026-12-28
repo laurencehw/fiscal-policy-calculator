@@ -132,47 +132,84 @@ can read.**
 
 ### Tax Rate Changes
 
-For income tax rate changes, the static revenue effect is:
+A change of the ordinary income tax rates is worth its points times the income above the threshold:
 
 ```
-ΔRevenue = ΔRate × Marginal_Income × Num_Taxpayers
+ΔRevenue = ΔRate × Income_Above_Threshold
 ```
 
-Where:
-- **ΔRate**: Change in tax rate (e.g., +0.026 for a 2.6 pp increase)
-- **Marginal_Income**: Average income *above the threshold* for affected filers
-- **Num_Taxpayers**: Number of taxpayers above the threshold
-
-**Example**: Biden's $400K+ rate increase (37% → 39.6%)
+**Example**: 2.6 more points on income above $400,000 (37% → 39.6%), in tax year 2026
 ```python
-rate_change = 0.026  # 2.6 percentage points
-threshold = 400_000
-affected_filers = 3.82M  # IRS SOI, tax year 2023
-avg_income = 1.009M      # Their average taxable income
-marginal_income = 1.009M - 0.4M = 609K  # Income ABOVE threshold
+rate_change = 0.026
+threshold = 476_373          # $400,000 of 2023, which rises with incomes
+returns_above = 2.91M        # have more ordinary taxable income than that
+income_above = 2_013.3B      # only the part ABOVE the threshold
 
-static_revenue = 0.026 × 609,000 × 3,820,000 = $60.5B/year
+static_revenue = 0.026 × 2,013.3B = $52.3B
 ```
 
-About 36% of that income is long-term capital gains and qualified dividends, which have their own rates, so an ordinary-rate change raises about $38.5B a year on 2023 incomes. The app's score for fiscal 2026 to 2035 then grows the base with CBO's projections, takes off the behavioral response, and counts the money in the fiscal years it arrives in.
+The score for fiscal 2026 to 2035 adds up the tax years, takes off the behavioral response, and counts the money in the fiscal years it arrives in.
 
 Only income *above* the threshold is subject to the rate change. A filer earning $500K with a $400K threshold has only $100K of marginal income affected.
 
-**When the threshold falls inside an SOI income class.** SOI prints one row for everyone with income between $200,000 and $500,000: a count of returns and a total of income. To score a $400,000 threshold the model has to say how many of those returns, and how much of that income, sit above it. It fits a Pareto curve to each class, bounded by the class's own floor and ceiling and chosen so that it reproduces the class's count and total, and reads both shares off the curve (`fiscal_model/data/class_density.py`). No constant is typed in. In the $200,000 to $500,000 class for 2023, 11.3% of returns lie above $400,000 and they hold 17.5% of the income, which puts their average at about $445,000.
+### The Income Above a Threshold
 
-Until December 2026 the model gave the part above the threshold the same share of returns and of income, a third of each, so people above $400,000 were scored at the whole class's average income of about $288,000. The result was that a rate rise starting at $400,000 raised *less* than the same rise starting at $500,000. A threshold that is itself a class boundary, such as $200,000, $500,000 or $1 million, was never affected.
+CBO publishes how much ordinary income each of the seven tax brackets holds in each year (*Revenue
+Projections, by Category*, "Taxable Ordinary Income by Bracket"). Long-term capital gains and
+qualified dividends have rates of their own and are not in it. One more point on a whole bracket is
+therefore worth one percent of an amount that CBO prints. `fiscal_model/rate_base.py` reads the
+amounts of the projection that a run is scored on.
 
-### The generic income-tax base, in three parts
+A threshold inside a bracket also needs to know how the income of that bracket is spread. That comes
+from the IRS's returns of 2023, sorted by taxable income and taken to each year with CBO's incomes and
+its number of returns. They are the returns behind the
+[minimum tax](#what-the-alternative-minimum-tax-takes-back). The income they have in each bracket is
+multiplied by one factor, so that it adds up to CBO's:
 
-Every generic income tax score is one base times one rate change. Three separate
-questions settle the base: which kind of income the IRS data should supply, whether
-gains and dividends are in it, and which year it stands for.
+```
+income above L = Σ over the brackets k of  factor_k × Σ over the returns of
+                 max(0, min(income, top of k) − max(L, floor of k))
+```
+
+| Bracket | 10% | 12% | 22% | 24% | 32% | 35% | 37% | All |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| CBO's income in 2026, billions | 2,108 | 4,142 | 2,337 | 1,357 | 352 | 563 | 1,542 | 12,400 |
+| Its growth from 2023 to 2035 | 52% | 57% | 67% | 93% | 104% | 112% | 91% | 69% |
+| Factor for 2023 | 1.00 | 0.99 | 0.97 | 0.96 | 0.96 | 0.96 | 1.08 | 0.99 |
+| Factor for 2026 | 0.97 | 0.92 | 0.87 | 0.92 | 0.93 | 0.96 | 1.04 | 0.93 |
+| Factor for 2035 | 0.99 | 0.95 | 0.90 | 0.97 | 0.99 | 1.06 | 1.11 | 0.98 |
+
+The returns are of 2023, and for that year they come close to CBO without any factor. The factors of
+2025 to 2028 are lower mostly because these returns leave out what the 2025 law lets older people and
+people with tips, overtime or a new car deduct in those years. In 2026 the returns have $889 billion
+more income than CBO and in 2029 $310 billion more, and CBO counts $432 billion of these deductions in
+2026 and none in 2029.
+
+**A typed threshold** is in 2023 dollars and rises with CBO's adjusted gross income per return, as the
+incomes of the returns do, so about the same people stay above it. $400,000 is $476,373 in 2026 and
+$616,725 in 2035. Held at $400,000, the 39.6% rate would raise about a quarter more over the ten years.
+**A bracket of the law** starts where CBO's tax parameters (publication 53724) put it in each year. A
+year that CBO's table does not have takes the nearest one, moved by the growth of incomes.
+
+**What this replaced.** Until December 2026 the calculator chose returns by their adjusted gross
+income, set their taxable income against the threshold, took out a fixed share for gains and dividends,
+and let the rest grow at the one rate of all taxable income. The IRS's returns of 2023 have $1,605B of
+ordinary income above $400,000 where that way counted $1,479B, and the income of the top brackets grows
+faster than the total. The score of a 39.6% rate went from −$432.8B to −$513.5B
+([plan and outcome](../planning/lanes/REVIEW_income_above_threshold.md)).
+
+### The Base of a Surtax, in Three Parts
+
+A surtax falls on all income, gains and dividends included, and CBO's amounts by bracket leave those
+out. Its base is still read from the IRS's tables by class of income, and three separate questions
+settle it: which kind of income the tables should supply, whether gains and dividends are in it, and
+which year it stands for. The older app's payroll tax above a typed amount uses the same path.
 
 **(1) Adjusted gross income or taxable income? (`income_measure`)**
 
 SOI Table 1.1 sorts returns into classes of adjusted gross income (AGI) and prints
-both total AGI and total taxable income for each class. The generic path selects
-returns by class and prices a change as
+both total AGI and total taxable income for each class. A surtax selects
+returns by class and is priced as
 `Σ max(0, average income above the floor − T) × N`, so the average has to be the same
 kind of income as the threshold `T`. `TaxPolicy.income_measure` says which:
 `"taxable_income"`, the default, or `"agi"`.
@@ -199,9 +236,9 @@ income.
 **(2) With or without gains and dividends? (`ordinary_income_base`)**
 
 Long-term capital gains and qualified dividends have tax rates of their own. A change
-in the ordinary rates does not reach them, so their share comes out of the base
-(`CapitalGainsBaseline`, from SOI Table 3.5). A surtax on all income does reach them,
-and the share stays in.
+in the ordinary rates does not reach them, and it is priced on CBO's brackets, which leave
+them out ([above](#the-income-above-a-threshold)). A surtax on all income does reach them,
+and they are in its base. This switch says which of the two a change is.
 
 The default is shared. `DEFAULT_ORDINARY_INCOME_BASE` in
 `fiscal_model/policies_core.py` is `True`, and the `TaxPolicy` class, the older app's
@@ -223,7 +260,7 @@ to include it. The constructor therefore refuses `income_measure="agi"` together
 
 **(3) Which year is the base? (CBO's own projection of it)**
 
-SOI publishes a tax year and the app scores ten fiscal years, so the 2023 base is
+SOI publishes a tax year and the app scores ten fiscal years, so a surtax's 2023 base is
 carried to each scored year. It grows with CBO's own projection of the same quantity,
 on the CBO edition the run is scored on: taxable income for a change stated on taxable
 income, and AGI for one stated on AGI (`fiscal_model/cbo_income_detail.py`, read
@@ -254,6 +291,10 @@ second went from 37.4% under to 17.9% under, and then to 2.9% over. Later change
 growth path, to the behavioral response and to the timing have moved the two rows to 6.7% and
 7.7% under.
 
+**When the threshold falls inside an SOI income class.** SOI prints one row for everyone with income between $200,000 and $500,000: a count of returns and a total of income. To score a surtax above $400,000 the model has to say how many of those returns, and how much of that income, sit above it. It fits a Pareto curve to each class, bounded by the class's own floor and ceiling and chosen so that it reproduces the class's count and total, and reads both shares off the curve (`fiscal_model/data/class_density.py`). No constant is typed in. In the $200,000 to $500,000 class for 2023, 11.3% of returns lie above $400,000 and they hold 17.5% of the income, which puts their average at about $445,000.
+
+Until December 2026 the model gave the part above the threshold the same share of returns and of income, a third of each, so people above $400,000 were scored at the whole class's average income of about $288,000. The result was that a tax starting at $400,000 raised *less* than the same tax starting at $500,000. A threshold that is itself a class boundary, such as $200,000, $500,000 or $1 million, was never affected.
+
 #### Filing-status thresholds (`threshold_by_filing_status`)
 
 Statutory income-tax boundaries are stated **per filing status**. CBO's Option
@@ -269,8 +310,9 @@ JCT starts them at $40,000: **$839.8B of base, 9.2% of the whole**.
 `TaxPolicy.threshold_by_filing_status` is an optional **partial** mapping over
 the four SOI statuses; anything it does not name falls back to
 `affected_income_threshold`, so `{"joint": 40_000}` against a $20,000 threshold
-*is* the option's wording, and `None` keeps the pooled path byte for byte. The
-split base comes from `IRSSOIData.get_bracket_distribution_by_status`, which
+*is* the option's wording. Each return behind a change of the ordinary rates has a
+filing status and is measured against its own amount. A surtax's split
+base comes from `IRSSOIData.get_bracket_distribution_by_status`, which
 takes only the **composition** from **SOI Table 1.2** (`scripts/build_filing_status_data.py`
 transcribes it): each Table 1.1 AGI-class total times that status's share of the
 class in Table 1.2. **Reading Table 1.2 wholesale would have been simpler and
@@ -287,18 +329,12 @@ Where a source names only two statuses, `FILING_STATUS_THRESHOLD_RULE` (in
 returns take the single amount.** The rule was fixed in the lane doc before any
 row was scored on a split base.
 
-**Two cautions.** First, the single-threshold approximation was **not uniformly
+**Two cautions.** The single-threshold approximation was **not uniformly
 generous**, though every note in this repository used to say so: the FY2025
 Green Book's married-filing-separately floor of $225,000 is $175,000 *below* the
 unmarried $400,000 the model applied, so that base had been **under**-counted.
-Second, **splitting a base double-counts a correction unless the correction is
-held still.** Recomputing `preferential_income_share` against the split
-denominator raises it from 21.6% to 29.1% on the bracket row — joint returns
-between the two floors are removed from the base once and their preferential
-income removed from the remainder again — which is worth eight points of pure
-bookkeeping. The shipped code holds the share at the pooled threshold.
 
-**A third caution, from the AGI column.** A ratio measured on the *pooled*
+The second is from the AGI column. A ratio measured on the *pooled*
 base is not the ratio that applies to a split one. Marginal AGI over marginal
 taxable income is **1.3820** at $20,000 and **1.3094** at $100,000 pooled, but
 **1.4052** and **1.2535** inside the filing-status split — one higher and one
@@ -336,12 +372,12 @@ assumption:
 
 | value | meaning | who gets it |
 |---|---|---|
-| `"income"` | the threshold rises with the same projection of incomes as the base | **the default**: every proposal on the website except the Millionaires Surtax Act, every Tailor run, and every comparison on ordinary rates whose source states a dollar amount of its own |
+| `"income"` | the threshold rises with incomes, as the base does | **the default**: every proposal on the website except the Millionaires Surtax Act, every Tailor run, and every comparison on ordinary rates whose source states a dollar amount of its own |
 | `"statutory"` | the boundary is read from CBO's schedule per year per filing status. For a surtax on AGI, that year's standard deduction and personal exemptions are added to it | the rows whose own sources describe a statutory ordinary-income bracket, and CBO's two surtaxes above the standard deduction (2022 volume, Option 13) |
 | `"prices"` | the amount rises with CBO's chained consumer price index from the first year of the tax | CBO's two surtaxes above dollar amounts (2024 volume, Option 46) and the Budget Lab at Yale's |
 | `"nominal"` | the amount stays the same in dollars | the Millionaires Surtax Act and the House's 2021 surcharge. The bill has no inflation adjustment, and no description of the surcharge that could be opened mentions one |
 
-**The unit conversion is not a choice.** The base projection already scales
+**For a surtax the unit conversion is not a choice.** The base projection already scales
 aggregate marginal income above a fixed nominal threshold by an index `g(t)`,
 which is arithmetically identical to indexing the threshold by `g(t)` too. So to
 apply a **statutory** threshold `T(t)`, stated in year-`t` dollars, against a base
@@ -357,16 +393,18 @@ where `g(t)` is the growth of the base from the SOI year to year `t`, described 
 **A surtax divides its threshold by income per return.** The growth `g(t)` has two parts,
 more returns and more income on each, and only the second moves anybody across a threshold.
 So a surtax's amount is divided by `g(t)` without CBO's growth in the number of returns
-(`income_per_return_ratio`). Statutory brackets of ordinary rates are still divided by the
-whole of it, which puts them 9% too low by 2035. That correction moves other pages and is on
-the [roadmap](../planning/ROADMAP.md).
+(`income_per_return_ratio`).
+
+**A change of the ordinary rates needs no conversion.** Its returns are taken to the year being
+scored, and the floors are compared with them in that year's dollars
+([above](#the-income-above-a-threshold)).
 
 **The arithmetically wrong variant scored four times better and was not taken.** When
 the schedule was added, applying `T(t)` directly to SOI-year incomes, a 2031 threshold
 against a 2023 income, would have put CBO Option 45's top-four-brackets row at 3.61%.
 The correct conversion put it at 17.86%, worse than the 14.31% a fixed threshold gave.
-Later changes to the growth path, to the behavioral response and to the timing have moved the
-row to 8.6%.
+Later changes to the response, to the timing and to the income in each bracket have moved the row
+to 4.4%.
 
 **Which rows get a schedule is fixed by rule, not by proximity.**
 `STATUTORY_BRACKET_SCHEDULE_RULE` (`fiscal_model/validation/core.py`): a record's
@@ -402,8 +440,8 @@ the threshold, and the higher of the two taxes is taken again. The share of the 
 multiplies the static effect of the year.
 
 The 2025 tax law leaves almost nobody on the AMT, so on today's law it takes nothing from a rate
-increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,037.5B over
-ten tax years, out of $7,525.7B, and $25.5B of the two-point cut above $50,000, out of $1,683.7B.
+increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,055.3B over
+ten tax years, out of $7,656.9B, and $27.0B of the two-point cut above $50,000, out of $1,791.5B.
 
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
 it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
@@ -436,10 +474,11 @@ bracket_info = irs.get_filers_by_bracket(year=2023, threshold=400_000)
 (calendar-year) basis, while every score in this document is reported over a
 **fiscal-year** budget window. The repository ships Table 1.1 and Table 3.3 for
 tax years **2021, 2022 and 2023** (`fiscal_model/data_files/irs_soi/`), and
-auto-population takes the **latest available year** unless a policy sets
+a surtax takes the **latest available year** unless it sets
 `data_year` — so production scoring runs on **tax year 2023**
 (`policies_core._estimate_from_irs_data`; confirmed by the `irs_soi` row of
 `python scripts/run_validation_dashboard.py`, which reports `latest 2023`).
+The returns behind a change of the ordinary rates are of 2023 too.
 SOI runs roughly two years behind the current tax year.
 
 ### Credits and Deductions
@@ -482,19 +521,19 @@ ETI × w = Σ over the two groups of  e × τ/(1−τ) × Z  ÷  income above th
   part IV). For people in the 24% to 35% brackets that is an assumption, because the measurement is from
   the middle of the income range. A typed elasticity moves this one in proportion.
 
-`τ` is CBO's statutory ordinary rate (publication 53724, via `cbo_tax_parameters`) at each SOI class's mean
-taxable income per return, in its own filing status's schedule, averaged over the group's income. `Z` is
-all the income of the group's people above the floor, from SOI Table 1.1, apportioned across filing
-statuses as the static base is and measured in the policy's own `income_measure`. The rates are federal
-only; state and payroll rates are not in them.
+`τ` is CBO's statutory ordinary rate (publication 53724, via `cbo_tax_parameters`) on the last dollar of
+a return, in its own filing status's schedule and under the law of the year, averaged over the group's
+income. `Z` is all the ordinary income of the group's people above the floor. Both are read for each year
+from the returns behind [the income above a threshold](#the-income-above-a-threshold). A surtax reads them
+from the IRS's classes of 2023. The rates are federal only; state and payroll rates are not in them.
 
-| One more point on income above (2023 dollars) | The response takes |
+| One more point on income above (2023 dollars) | The response takes, tax years 2026 to 2035 |
 |---|--:|
-| $0 | 4.2% |
-| $50,000 | 6.7% |
-| $200,000 | 13.3% |
-| $400,000 | 18.5% |
-| $1,000,000 | 22.6% |
+| $0 | 3.7% |
+| $50,000 | 6.2% |
+| $200,000 | 12.6% |
+| $400,000 | 18.6% |
+| $1,000,000 | 23.0% |
 
 Until December 2026 everybody responded like people at the top, and one more point on every rate lost 8.6%.
 Tax Foundation gives 0.25 to income in the top bracket and none to the rest
@@ -503,6 +542,12 @@ the Tax Policy Center's elasticity rises with income to 0.25 for the top 0.1%
 ([description](https://taxpolicycenter.org/projects/resources/tax-model-resources/brief-description-tax-model)).
 The formula itself replaced a flat `w = 0.5` in an earlier lane
 ([SSG](../planning/lanes/SSG_bracket_behavioural_offset.md)).
+
+**The top is the least certain part.** CBO has priced more points on the two highest brackets in three
+volumes. Its figure is 79% of what the calculator has before anyone responds in the volume of 2018, 78%
+in that of 2020 and 65% in that of December 2026. The calculator keeps 81%, 79% and 82%, so on the
+newest one it is 27% over CBO ($449.2B against $353.3B). CBO prints no size for the response, and its
+page on the option ([62984](https://www.cbo.gov/budget-options/62984)) does not say what changed.
 
 A change in ordinary rates uses this formula for all of its income. A surtax uses it, with the same two groups and in the form for larger changes, for the income that is not gains or dividends ([Surtaxes on All Income](#surtaxes-on-all-income)). Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
 
@@ -908,8 +953,11 @@ and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
   monthly child credit has the bill's later base years, so $300 is the amount for 2026. A
   worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in 2026
   against $664 today, from age 19 and with no upper age limit.
-- **The response.** People respond to the higher rates as on the pages about tax rates, which
-  takes back 18.5% of what they raise. No response to the larger deduction is added. The Joint
+- **The higher rates** start from CBO's income in the two brackets, as
+  [on the pages about tax rates](#the-income-above-a-threshold). They raise 6% to 7% less here than
+  they would alone, mostly because the larger deduction leaves less income in the two brackets.
+- **The response.** People respond to the higher rates as on those pages, which in 2026
+  takes back 17.7% of what they raise. No response to the larger deduction is added. The Joint
   Committee measured an elasticity of taxable income of 0.00 to 0.06 at incomes it reaches.
 - **When the money arrives.** Of a year's deduction 70% counts in the same fiscal year, of the
   monthly child credit nine months, and of the credit for workers without children a tenth
@@ -923,20 +971,21 @@ had allowed 15%. Two things explain it. The committee's amounts fit an order in 
 relief from the alternative minimum tax comes before the deduction, which would give
 $1,319.8B. If nobody lost any other credit either, the result would be $1,434.1B.
 
-**The score.** The bill costs $5,837.4B over FY2026–2035: $5,484.8B for the deduction, $1,377.8B
-for the child credit and $72.0B for workers without children, less $1,097.1B from the higher
+**The score.** The bill costs $5,736.2B over FY2026–2035: $5,484.8B for the deduction, $1,377.8B
+for the child credit and $72.0B for workers without children, less $1,198.3B from the higher
 rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
 has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
 about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
 $4,985.0B. The calculator's first score, $6,118.3B, was written down before any of the three was
 opened. It moved with the change in [when the money arrives](#when-the-money-arrives) and in how
-much people below the top bracket respond, and again with the
-[new household file](#the-household-file).
+much people below the top bracket respond, again with the
+[new household file](#the-household-file), and once more with
+[the income above a threshold](#the-income-above-a-threshold).
 
 Tax Foundation's estimate has whole calendar years. Over calendar years 2026 to 2035 it costs
-$6,003.3B here. That is 10.6% under Tax Foundation's, mostly because of the child credit, where Tax
+$5,897.6B here. That is 12.1% under Tax Foundation's, mostly because of the child credit, where Tax
 Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 3.2% under Tax
-Foundation's, and the higher rates raise 6.4% more. More than half of the distance to Penn Wharton
+Foundation's, and the higher rates raise 16.2% more. More than half of the distance to Penn Wharton
 is timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
 timing the calculator's three tax cuts come to $6,429.3B, and Penn Wharton has $6,430.8B.
 
@@ -1252,7 +1301,7 @@ The repository ships **two** dynamic engines, and they give different answers fo
 - **`FRBUSAdapterLite` (reduced-form FRB/US) is what the website, the API and the Ask assistant report.** They all run `fiscal_model/dynamic_view.py` with the default model. The older Streamlit app runs the model its ⚙ setting names: this one by default, or a simple multiplier. It is a small set of formulas calibrated to the Federal Reserve's FRB/US model, with first-year effects of **1.4** per dollar of spending and **0.7** per dollar of tax change, and it nets interest on the added debt against revenue feedback. The headline stays the conventional score: dynamic total = conventional − revenue feedback + debt service, reported beside it.
 - **`EconomicModel` (state-dependent) is what the library's `score_policy(dynamic=True)` runs.** Only library callers read it: `ScoringResult.dynamic_effects`, `quick_score(dynamic=True)` and the `fiscal_model.reporting` tables. It starts from multipliers of **1.0** for spending and **0.5** for taxes, adds labor and capital effects, and raises the multipliers in recessions and at the zero lower bound (see [Spending Multipliers](#spending-multipliers)).
 
-**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$432.8B**. The dynamic view gives **-\$487.2B**: lower output costs \$33.0B of revenue, and the smaller debt saves \$87.4B of interest. `EconomicModel` gives **-\$326.9B**, because its revenue loss is \$105.9B and it counts no interest. Quote the view.
+**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$578.4B**: lower output costs \$38.6B of revenue, and the smaller debt saves \$103.5B of interest. `EconomicModel` gives **-\$397.3B**, because its revenue loss is \$116.2B and it counts no interest. Quote the view.
 
 `EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect also reaches output whole, without labor's 0.65 share, which makes it about half as large again. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
 
@@ -3620,7 +3669,7 @@ No fitting to the official target — the genuine test of predictive accuracy.
 Every case is pre-registered in `fiscal_model/validation/preregistered.py`, in a
 commit that lands *before* the commit that first scores it.
 
-**45 pre-registered cases, mean absolute error 8.3% (median 5.9%); 40 of 45
+**45 pre-registered cases, mean absolute error 7.9% (median 5.6%); 40 of 45
 within 15%, 42 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
 option checks. They are 38 options from four of CBO's *Options for Reducing the Deficit*
 volumes (2018, 2020, 2022 and 2024), three Treasury proposals, a surcharge that the House
@@ -3633,8 +3682,8 @@ every gap of 15% or more. [VALIDATION.md](VALIDATION.md) has the full record.
 | Spending laws | 3 | 4.2% | 9.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
+| Income tax rate changes | 11 | 6.0% | 30.5% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
-| Income tax rate changes | 11 | 7.8% | 40.0% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Income surtaxes | 5 | 12.9% | 47.9% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
@@ -3642,14 +3691,14 @@ every gap of 15% or more. [VALIDATION.md](VALIDATION.md) has the full record.
 What to know before quoting the average:
 
 - **The 45 cases are 23 different designs**, because CBO prices the same option again in later
-  volumes. Averaged by design the error is 10.7%. The four corporate cases are one reform, a
+  volumes. Averaged by design the error is 10.2%. The four corporate cases are one reform, a
   one-point rise, from four volumes.
 - **None of the 45 is a tax cut.**
 - **The corporate cases use a factor set from Tax Foundation's and Penn Wharton's estimates**
-  ([Corporate Tax](#corporate-tax)). Without it the average is 11.1%, with 36 of 45 within 15%
+  ([Corporate Tax](#corporate-tax)). Without it the average is 10.7%, with 36 of 45 within 15%
   and 39 of 45 within 25%.
 - **The largest gaps** are the House's 2021 surcharge above $10 million (47.9%), CBO's option to
-  tax gains at death (43.9%) and Treasury's 39.6% top rate (40.0%). The next one is 16.8%.
+  tax gains at death (43.9%) and Treasury's 39.6% top rate (30.5%). The next one is 16.8%.
 - **The base follows the source's own words.** Changes to ordinary brackets are scored on
   ordinary taxable income, without long-term gains and dividends. Surtaxes are scored on the
   income their source names. The choice is never made to fit.
@@ -3710,8 +3759,9 @@ rule, and `scripts/build_projections_by_date.py` makes its table from CBO's file
 
 Before that, these 17 cases ran on wages and incomes from 2024, after the inflation of 2021 to 2023.
 Fourteen of them came closer and three moved away: the House's surcharge (40.9% to 47.9% under), one
-more point on every rate in 2022 (5.6% to 7.6% under) and one of CBO's two surtaxes of 2022 (0.6% to
-2.0% under). Their average gap went from 15.3% to 8.6%. It is 6.1% today. Six of the
+more point on every rate in 2022 (5.6% to 7.6% under, and 3.5% since the income comes from [CBO's
+brackets](#the-income-above-a-threshold)) and one of CBO's two surtaxes of 2022 (0.6% to 2.0%
+under). Their average gap went from 15.3% to 8.6%. It is 6.0% today. Six of the
 17 are payroll taxes, and [the rule for what those cost in other
 taxes](#what-a-payroll-tax-costs-in-other-taxes) has changed since.
 
@@ -3756,6 +3806,7 @@ still run on 2024's amounts, because CBO's older projections of gains and premiu
 | Dec 28 | Two cases move to the years of their own figure, and the budget caps start from CBO's amount for each year (#454) | 45 | 11.8% |
 | Dec 28 | 16 options from CBO's 2018, 2020 and 2022 volumes and the House's 2021 surcharge take the wages and incomes CBO projected at the time (#455) | 45 | 9.3% |
 | Dec 28 | What a payroll tax costs in other taxes comes from the tax rates of the people who pay it, and employers owe half of four Medicare options (#456) | 45 | 8.3% |
+| Dec 28 | The income that a change of rates falls on comes from CBO's own tax brackets (#458) | 45 | 7.9% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the step to 44 raised the average because the new cases were harder. Several steps
@@ -3880,12 +3931,12 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**61 policies, mean absolute error 30.5%, median 23.5%; 25 of 61 within 15%, 33 of
+**61 policies, mean absolute error 30.6%, median 23.5%; 25 of 61 within 15%, 33 of
 61 within 25%** (2026-12-28; with the three withdrawn comparisons held in at the error they
 carried, 64 at 41.8%). Two of the 61 rows have a figure no document prints, and the other 59
 read 30.8%.
 
-**Three rows miss by more than their whole figure**, and without them the average is 24.7%: Penn
+**Three rows miss by more than their whole figure**, and without them the average is 24.8%: Penn
 Wharton's two scores of a 39.6% rate on capital gains (167.5% and 144.2%) and a 4% tax on stock
 buybacks (115.6%).
 
@@ -3895,7 +3946,9 @@ the Social Security maximum went from 10.9% over to 3.3% under, the tax above \$
 over to 2.1% under, and new state and local workers from 16.5% to 0.9% under. The maximum at 90% of
 earnings went the other way, from 10.5% to 16.5% over. Then the tax above the maximum was counted when
 it is paid ([plan](../planning/lanes/REVIEW_payroll_arrival.md)), which took the three to 6.1% under,
-5.9% under and 13.0% over and left the average where it was.
+5.9% under and 13.0% over and left the average where it was. Last, [the income above a
+threshold](#the-income-above-a-threshold) came from CBO's own tax brackets. That moved one of these
+rows, the Keep Your Pay Act, from 10.6% to 12.1% under, and the average to 30.6%.
 
 Earlier that day the rows moved to the ten years of their published figure
 ([plan](../planning/lanes/REVIEW_comparison_years.md)), which took the average from 27.1% over 62 to
@@ -4185,9 +4238,9 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 45 | **8.3%** | 5.9% |
+| 1 — out-of-sample, pre-registered | prediction | 45 | **7.9%** | 5.6% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.5%** | 4.3% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **30.5%** | 23.5% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **30.6%** | 23.5% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **40.1%** | 20.4% |
 
 *The table has today's figures, and a test compares them with the report. The rest of this

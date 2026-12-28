@@ -372,9 +372,11 @@ def test_the_methods_document_has_the_gaps_of_the_rows_that_moved_away():
     assert f"Their average gap went from 15.3% to 8.6%. It is {average:.1f}% today." in METHODS
     for policy_id, before in {
         "jct2021_bbba_high_income_surcharge": 40.9,
-        "illustrative_1pp_all": 5.6,
         "cbo2023_opt13_agi_surtax_2pp_bracket4": 0.6,
     }.items():
         gap = rows[policy_id].abs_percent_difference
         assert gap > before, policy_id
         assert f"({before}% to {gap:.1f}% under)" in METHODS, policy_id
+    # The third moved away as well and came back with the income by tax bracket.
+    gap = rows["illustrative_1pp_all"].abs_percent_difference
+    assert f"(5.6% to 7.6% under, and {gap:.1f}% since the income comes from" in METHODS

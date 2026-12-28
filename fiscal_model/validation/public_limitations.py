@@ -121,11 +121,20 @@ _CREDITS_AND_A_LOWER_TAX = (
     "falls. The score leaves that out, which makes the cost too high."
 )
 _THRESHOLD = (
-    "The model sets thresholds on taxable income and applies them to IRS "
-    "income classes, which use adjusted gross income. It reads the threshold in "
+    "The threshold is on taxable income without capital gains and dividends. CBO "
+    "projects how much of that income each tax bracket holds, and IRS returns of "
+    "2023 say how it is spread inside a bracket. The model reads the threshold in "
     "2023 dollars and lets it rise with incomes, so the change reaches about the "
     "same share of people every year. A threshold fixed in dollars would reach "
     "more people each year, and the estimate would be larger."
+)
+#: ``tests/test_bt5_bracket_income_base.py`` scores the option again and checks the amounts.
+_TOP_BRACKETS_IN_2026 = (
+    "CBO's volume of December 2026 has two more points on the two highest brackets "
+    "raising $353B over 2027 to 2036. The calculator has $449B for the same change, 27% "
+    "more. For one more point in CBO's volumes of 2018 and 2020 the two are within 2% of "
+    "each other. CBO's page on the option does not say what changed. Estimates for the "
+    "top brackets may be too high."
 )
 _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
@@ -286,24 +295,25 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "filing separately.",
         "The model reads the $400,000 threshold in 2023 dollars and lets it rise "
         "with incomes. Holding it at $400,000 every year would raise the estimate "
-        "by about a fifth.",
+        "by about a quarter.",
+        _TOP_BRACKETS_IN_2026,
         _ETI,
     ),
-    "top-rate-45": (_NO_ROW, _THRESHOLD, _ETI),
+    "top-rate-45": (_NO_ROW, _TOP_BRACKETS_IN_2026, _THRESHOLD, _ETI),
     "across-the-board-rate-cut-5pp": (
         _NO_ROW,
         "A rate cut tests the model in the direction CBO's Options volumes never "
         "do. The one tax cut among the blind tests on the Audit page is a cut in "
         "the top rate to 35%, and there the calculator gives 58% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
-        _MINIMUM_TAX.format(billions="1,037"),
+        _MINIMUM_TAX.format(billions="1,055"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (
         _NO_ROW,
         _THRESHOLD,
-        _MINIMUM_TAX.format(billions="25"),
+        _MINIMUM_TAX.format(billions="27"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),
@@ -358,7 +368,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "year, because people would have less tax taken out of their pay, and nine months of "
         "the monthly credit. That makes $457B and $615B. On Penn Wharton's timing my three tax "
         "cuts would come to $6.43 trillion over the ten years, the same as Penn Wharton's.",
-        "People respond to the higher rates as on the pages about tax rates, which takes $250B "
+        "People respond to the higher rates as on the pages about tax rates, which takes $256B "
         "off what the rates would raise. Penn Wharton names no response and has more. I count no "
         "response to the larger deduction. The Joint Committee on Taxation puts it close to zero "
         "at the incomes it reaches.",
@@ -366,8 +376,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
         "them, the larger deduction would cost 4.3% more.",
         "The returns behind the deduction and the rates are the IRS's of 2023, with incomes that "
-        "grow as CBO projects. They leave out returns with less than $15,000 of income. Estates "
-        "and trusts, which also pay the two highest rates, are left out too.",
+        "grow as CBO projects. The two highest brackets hold the income that CBO projects for "
+        "them. Returns with less than $15,000 of income are left out, and so are estates and "
+        "trusts, which also pay the two highest rates.",
         "The credits are worked out for each family in the Census Bureau's survey. Over the ten "
         "years it has nearly as much of today's child credit as CBO projects, but too little of "
         "it in families with less than $25,000 of income.",

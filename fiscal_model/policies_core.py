@@ -14,6 +14,7 @@ from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
 if TYPE_CHECKING:
+    from .rate_base import RateBase
     from .surtax import SurtaxResponse
 
 logger = logging.getLogger(__name__)
@@ -394,16 +395,9 @@ class TaxPolicy(Policy):
     # to the 10/15/25/28/33/35/39.6 schedule in CY2026; February 2026 is
     # post-P.L. 119-21 and does not.
     threshold_schedule_vintage: str | None = None
-    # Lane BT5 (``planning/lanes/BT5_bracket_income_base.md``). ``"soi"`` is
-    # today's path to the cent and the default on every surface. The opt-in
-    # ``"cbo_bracket_income"`` prices a rate change on a set of statutory
-    # ordinary brackets as ``rate_change x CBO's projected ordinary taxable
-    # income in those brackets`` (*Revenue Projections, by Category*,
-    # ``rev_iit_bracket_k``), year by year on the scored vintage, and applies it
-    # only when that series covers every active year of the window. NOT the
-    # default: it was pre-registered as a net regression on the out-of-sample
-    # tier, because the base it corrects had been partly cancelling a response
-    # that is too small at the top. Nothing shipped sets it.
+    # Has no effect. Until December 2026 it chose, for a test, the base that every change
+    # of the ordinary rates has now (:mod:`fiscal_model.rate_base`). The field stays because
+    # the hash in every shared link is taken over it.
     static_base_source: str = "soi"
     # Cache for the per-status path only. The pooled path re-derives its
     # marginal income on years 2-10 from ``avg_taxable_income_in_bracket``
@@ -438,13 +432,6 @@ class TaxPolicy(Policy):
     _split_marginal_income_dollars: float | None = field(
         default=None, init=False, repr=False, compare=False
     )
-    # The base ``_ordinary_income_share`` was last measured on, in dollars.
-    # The per-status path measures the preferential share on the **pooled**
-    # base rather than the split one, so this is not always the quantity above.
-    # See :meth:`preferential_share_of_base`.
-    _preferential_base_dollars: float | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
     # The IRS SOI **tax year** the base was actually read from, set only where
     # it was read. It is the anchor a ten-year score projects the base off:
     # SOI reports a dated year and the window prices ten later ones, so the
@@ -467,19 +454,6 @@ class TaxPolicy(Policy):
             raise ValueError(f"rate_change must be between -1.0 and 1.0, got {self.rate_change}")
         if self.new_rate is not None and not (0.0 <= self.new_rate <= 1.0):
             raise ValueError(f"new_rate must be between 0.0 and 1.0, got {self.new_rate}")
-        if self.static_base_source not in ("soi", "cbo_bracket_income"):
-            raise ValueError(
-                "static_base_source must be 'soi' or 'cbo_bracket_income', "
-                f"got {self.static_base_source!r}"
-            )
-        if self.static_base_source == "cbo_bracket_income" and not (
-            self.threshold_bracket_index is not None or not self.affected_income_threshold
-        ):
-            raise ValueError(
-                "static_base_source='cbo_bracket_income' needs a statutory bracket "
-                "(threshold_bracket_index) or an all-bracket change (no threshold): "
-                "CBO publishes income by bracket, not above a dollar amount"
-            )
         if self.affected_income_threshold < 0:
             raise ValueError(
                 f"affected_income_threshold must be >= 0, got {self.affected_income_threshold}"
@@ -671,6 +645,9 @@ class TaxPolicy(Policy):
         if self.annual_revenue_change_billions is not None:
             return self.annual_revenue_change_billions
 
+        if use_real_data and self.changes_ordinary_rates():
+            return self.rate_change * self._base_in_table_year().income
+
         if use_real_data and self._should_use_irs_data():
             try:
                 annual = self._estimate_from_irs_data(
@@ -778,7 +755,8 @@ class TaxPolicy(Policy):
         one annual times that index answers every year and the engine takes the
         cheaper path. Under ``"statutory"`` or ``"nominal"`` the floor moves
         against the base, so the SOI read has to be repeated at a new threshold
-        in each year being scored.
+        in each year being scored. A change of the ordinary rates reads CBO's
+        brackets of every year whatever this says (:mod:`fiscal_model.rate_base`).
         """
         return self.reindexes_threshold()
 
@@ -963,10 +941,12 @@ class TaxPolicy(Policy):
         )
 
     def changes_ordinary_rates(self) -> bool:
-        """Whether this is a change of the ordinary rates, priced on the IRS tables.
+        """Whether this is a change of the ordinary rates, priced on CBO's brackets.
 
-        Some people pay the alternative minimum tax instead of the regular one, and it
-        takes back part of such a change (:mod:`fiscal_model.amt_on_rate_changes`).
+        :mod:`fiscal_model.rate_base` has the income it falls on. Some people pay the
+        alternative minimum tax instead of the regular one, and it takes back part of such a
+        change (:mod:`fiscal_model.amt_on_rate_changes`). A policy that was given its number
+        of taxpayers is priced on that number instead.
         """
         return (
             type(self) is TaxPolicy
@@ -983,16 +963,18 @@ class TaxPolicy(Policy):
 
         ``None`` says that the yearly amounts are for fiscal years already, that the
         policy times them itself, or that somebody typed them in. A class with amounts
-        for tax years answers for itself. Here that is a change of rates priced on the
-        IRS tables: gains under a surtax arrive as gains do, the rest as withheld tax.
+        for tax years answers for itself. Here that is a change of rates: gains under a
+        surtax arrive as gains do, the rest as withheld tax.
         """
+        if self.changes_ordinary_rates():
+            return (TimedPart(RATES, static, response),)
         if (
             type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
             or self.policy_type != PolicyType.INCOME_TAX
             or self._soi_base_tax_year is None
         ):
             return None
-        kept = self._kept_surtax_year(year) if self.is_surtax() else None
+        kept = self._kept_surtax_year(year)
         surtax = self.surtax_response(static, year)
         if kept is None or surtax is None:
             return (TimedPart(RATES, static, response),)
@@ -1159,17 +1141,7 @@ class TaxPolicy(Policy):
             f"  Marginal income above ${self.affected_income_threshold:,.0f}: ${marginal_income:,.0f}"
         )
 
-        ordinary_share = self._ordinary_income_share(
-            marginal_income * bracket_info["num_filers"], year=year
-        )
-        if ordinary_share < 1.0:
-            logger.info(
-                f"  Ordinary-income share (excl. preferential cap gains): {ordinary_share:.2f}"
-            )
-
-        revenue_change = (
-            self.rate_change * marginal_income * ordinary_share * bracket_info["num_filers"]
-        ) / 1e9
+        revenue_change = self.rate_change * marginal_income * bracket_info["num_filers"] / 1e9
 
         if self.income_measure == INCOME_MEASURE_AGI:
             self._agi_annual_revenue_billions = revenue_change
@@ -1226,28 +1198,7 @@ class TaxPolicy(Policy):
         )
         marginal_income = split["marginal_income_dollars"]
 
-        # The preferential-income correction is measured on the POOLED base at
-        # this policy's own ``affected_income_threshold`` and then applied to
-        # the split base. The capital-gains series behind
-        # ``preferential_income_share`` has no filing-status dimension, so
-        # re-deriving the ratio against a split denominator would remove the
-        # same joint returns twice - once from the base, and again as their
-        # gains. See planning/lanes/W7_filing_status_split.md section 2.3.
-        pooled = irs_data.get_filers_by_bracket(
-            year=year,
-            threshold=self.affected_income_threshold,
-        )
-        pooled_avg = pooled["avg_taxable_income"]
-        pooled_marginal_per_return = (
-            pooled_avg
-            if self.affected_income_threshold == 0
-            else max(0.0, pooled_avg - self.affected_income_threshold)
-        )
-        ordinary_share = self._ordinary_income_share(
-            pooled_marginal_per_return * pooled["num_filers"], year=year
-        )
-
-        revenue_change = self.rate_change * marginal_income * ordinary_share / 1e9
+        revenue_change = self.rate_change * marginal_income / 1e9
 
         if record:
             self.affected_taxpayers_millions = split["num_filers"] / 1e6
@@ -1296,62 +1247,33 @@ class TaxPolicy(Policy):
         per_return = avg if threshold == 0 else max(0.0, avg - threshold)
         return per_return * float(self.affected_taxpayers_millions) * 1e6
 
-    def preferential_share_of_base(
-        self, *, year: int | None = None, base_dollars: float | None = None
-    ) -> float:
-        """Preferentially taxed share of this policy's marginal income.
+    def _base_in_table_year(self) -> "RateBase":
+        """The income a change of the ordinary rates applies to, in the year of the IRS tables.
 
-        The question :meth:`_ordinary_income_share` answers *for scoring*, asked
-        without the ``ordinary_income_base`` flag in the way. That distinction
-        matters to any caller that wants to **compare** the two bases rather
-        than apply one: the scoring helper short-circuits to 1.0 on an
-        AGI-inclusive policy, which is the right answer there and reports "no
-        difference" here.
-
-        Measured on the base the scoring run actually used, which for the
-        per-status path is the **pooled** base at this policy's own threshold —
-        the capital-gains series has no filing-status dimension, so re-deriving
-        the ratio against a split denominator would remove the same joint
-        returns twice. Falls back to :meth:`marginal_income_dollars` for a
-        policy that has not been scored.
-
-        ``base_dollars`` overrides the recorded base. A policy scored on SOI's
-        **AGI** column records that base, but a caption reporting the
-        base-flag move *on the taxable column it was made on* needs the share
-        of the taxable-column base — :meth:`marginal_income_dollars`, which
-        keeps meaning taxable income on every path — and passes it here.
-
-        Returns 0.0 when there is no preferential income to remove: a
-        non-income-tax policy, or a base of zero.
+        For a question asked outside a run. The engine asks for every year that it scores
+        (:meth:`fiscal_model.scoring_engine.FiscalPolicyScorer.base_of_rate_change`).
         """
-        if self.policy_type != PolicyType.INCOME_TAX:
-            return 0.0
-        base = base_dollars if base_dollars is not None else self._preferential_base_dollars
-        if base is None:
-            base = self.marginal_income_dollars()
-        if base <= 0:
-            return 0.0
-        return preferential_income_share(
-            self.affected_income_threshold,
-            base / 1e9,
-            year=year if year is not None else self.data_year,
+        from fiscal_model.edition import current_edition
+        from fiscal_model.rate_base import base_above, by_status, nearest_year
+
+        edition = current_edition()
+        year = nearest_year(edition, self.resolve_soi_base_tax_year() or 0)
+        floors = (
+            self.statutory_thresholds_for_year(year)
+            if self.reindexes_threshold()
+            else self.resolved_filing_status_thresholds()
         )
+        return base_above(edition, year, by_status(floors))
 
     def _ordinary_income_share(
         self, total_marginal_income_dollars: float, *, year: int | None = None
     ) -> float:
-        """Fraction of marginal income subject to an *ordinary* rate change.
+        """The part of a hand-entered base that an *ordinary* rate change reaches.
 
-        Returns 1.0 (legacy whole-base behavior) unless ``ordinary_income_base``
-        is set and this is an income-tax policy, in which case the preferentially
-        taxed (long-term capital gains) share is removed.
-
-        Records the base it was asked about so :meth:`preferential_share_of_base`
-        can answer the same question afterwards without re-deriving it — which
-        is what a fourth hand-written copy of the identity would have to do, and
-        the per-status path cannot be re-derived that way at all.
+        Only a policy that was given its number of taxpayers and their average income asks.
+        Gains and dividends taxed at their own rates are taken off. 1.0 when the change is on
+        all income.
         """
-        self._preferential_base_dollars = float(total_marginal_income_dollars)
         if not self.ordinary_income_base:
             return 1.0
         if self.policy_type != PolicyType.INCOME_TAX:
@@ -1366,34 +1288,17 @@ class TaxPolicy(Policy):
     def behavioral_erosion_weight(self) -> float:
         """The weight on ``ETI x static`` in the behavioural offset.
 
-        For a plain ``TaxPolicy`` that changes an income-tax rate, this is
-        Saez-Slemrod-Giertz's ``tau / (1 - tau) * a`` measured from IRS SOI and
-        CBO's statutory schedule (:mod:`fiscal_model.behavioral_weight`). Every
-        other policy, and any case where the data cannot be read, keeps the
-        legacy 0.5. ``type(self) is TaxPolicy`` is deliberate: subclasses price
-        their own behaviour. Lane: planning/lanes/SSG_bracket_behavioural_offset.md.
+        For a change of the ordinary rates it is Saez, Slemrod and Giertz's
+        ``tau / (1 - tau) * a``, worked out on the returns behind the base
+        (:mod:`fiscal_model.rate_base`), here for the year of the IRS tables. A run takes the
+        weight of each year it scores. A surtax has a response of its own, and every other
+        policy keeps 0.5.
         """
-        from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
+        from fiscal_model.behavioral_weight import LEGACY_WEIGHT
 
-        if (
-            type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
-            or self.policy_type != PolicyType.INCOME_TAX
-            or not self.rate_change
-        ):
-            return LEGACY_WEIGHT
-        cached = getattr(self, "_ssg_weight_cache", None)
-        if cached is not None:
-            return cached
-        try:
-            year = self.resolve_soi_base_tax_year() or 0
-            weight = ssg_weight(
-                self.resolved_filing_status_thresholds(), self.income_measure, int(year)
-            )
-        except Exception:  # pragma: no cover - data missing or malformed
-            weight = None
-        result = LEGACY_WEIGHT if weight is None else float(weight)
-        object.__setattr__(self, "_ssg_weight_cache", result)
-        return result
+        if self.changes_ordinary_rates():
+            return self._base_in_table_year().weight
+        return LEGACY_WEIGHT
 
     def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
         """The behavioral offset in ``year``.

@@ -446,8 +446,10 @@ def _score(policy_id: str) -> float:
         # was -1334.67 until lane REVIEW_comparison_years put it on its figure's
         # own ten years and on the law of their day, and -1021.18 until lane
         # REVIEW_older_projections gave it the incomes CBO projected at the time.
-        ("cbo_opt45_all_rates_1pp", -1054.86),
-        ("illustrative_1pp_all", -999.49),
+        # Re-pinned by lane REVIEW_income_above_threshold (CBO's income by bracket):
+        # -1054.86 -> -1103.24 and -999.49 -> -1042.94.
+        ("cbo_opt45_all_rates_1pp", -1103.24),
+        ("illustrative_1pp_all", -1042.94),
     ],
 )
 def test_bracket_one_scores_to_the_cent(policy_id, expected):
@@ -462,9 +464,10 @@ def test_the_top_four_brackets_row_landed_on_its_pre_registration():
     (planning/lanes/SSG_bracket_behavioural_offset.md section 3.1, w = 1.033),
     and to -565.6 when a class divided by its floor started giving the filers
     above it incomes above it (planning/lanes/REVIEW_income_class_split.md
-    section 5.3). It is -520.7 since planning/lanes/REVIEW_income_tax_timing.md.
+    section 5.3). It was -520.7 after planning/lanes/REVIEW_income_tax_timing.md and
+    is -544.2 since planning/lanes/REVIEW_income_above_threshold.md.
     """
-    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-520.73, abs=0.05)
+    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-544.25, abs=0.05)
 
 
 def test_the_unmoved_generic_rows_are_unmoved():
@@ -542,16 +545,32 @@ def test_the_deflation_is_not_optional():
             assert deflated[status] < nominal[status]
 
 
-def test_the_threshold_deflator_is_the_base_projection_factor():
-    """Two halves of one unit conversion, so they may not drift apart."""
-    score = KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"]
-    policy = create_policy_from_score(score)
+def test_the_base_grows_by_more_returns_and_by_more_income_on_each():
+    """Two halves of one unit conversion, so they may not drift apart.
+
+    Only the second half moves a return across a threshold, so the threshold is divided
+    by that one alone. Until planning/lanes/REVIEW_income_above_threshold.md it was
+    divided by both for a statutory bracket.
+    """
+    from fiscal_model.scoring_engine import income_base_ratio, income_per_return_ratio
+
+    score = KNOWN_SCORES["cbo_opt46_agi_surtax_1pp_20k"]
     scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
+    policy = create_policy_from_score(score)
     scorer.score_policy(policy, dynamic=False)
+    returns = []
     for year in scorer.baseline.years:
         year = int(year)
-        assert scorer._threshold_deflator(policy, year) == pytest.approx(
-            scorer._income_base_projection_factor(policy, year)
+        whole = scorer._income_base_projection_factor(policy, year)
+        assert whole == pytest.approx(income_base_ratio(scorer.baseline, 2023, year, "agi"))
+        returns.append(whole / income_per_return_ratio(scorer.baseline, 2023, year, "agi"))
+    assert returns == sorted(returns)
+    assert 1.0 < returns[0] < returns[-1] < 1.15
+
+    statutory = create_policy_from_score(KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"])
+    for year in (2026, 2034):
+        assert scorer._threshold_deflator(statutory, year) == pytest.approx(
+            income_per_return_ratio(scorer.baseline, 2023, year, statutory.income_measure)
         )
 
 
@@ -565,16 +584,16 @@ def test_an_income_indexed_policy_gets_no_deflator():
     assert scorer._threshold_deflator(policy, 2030) == 1.0
 
 
-def test_a_scheduled_policy_reports_its_first_scored_year_base():
-    """Ten reads, one recorded base — the policy's, not its tenth year's."""
-    score = KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"]
-    policy = create_policy_from_score(score)
+def test_scoring_a_change_of_the_rates_leaves_the_policy_as_it_was():
+    """The engine has the income of each year, so nothing is written on the policy."""
+    policy = create_policy_from_score(KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"])
+    before = str(policy)
     scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
     scorer.score_policy(policy, dynamic=False)
-    first_year_filers = policy.affected_taxpayers_millions
-    scorer.score_policy(policy, dynamic=False)
-    assert policy.affected_taxpayers_millions == pytest.approx(first_year_filers)
-    assert policy.soi_base_tax_year == 2023
+    assert str(policy) == before
+    assert policy.soi_base_tax_year is None
+    first, last = (scorer.base_of_rate_change(policy, year) for year in (2025, 2034))
+    assert 0.0 < first.returns < last.returns
 
 
 def test_scoring_a_scheduled_policy_twice_is_idempotent():

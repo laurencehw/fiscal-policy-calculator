@@ -7,9 +7,7 @@ revenue lost to the response of taxable income is::
     e * tau / (1 - tau) * Z / (Z - z* N)
 
 ``e`` is the elasticity of taxable income, ``tau`` the marginal rate that the people
-above the floor already pay, ``Z`` all their income and ``N`` their number. This
-module computes everything after ``e``. The engine multiplies it by the policy's
-elasticity and by the amount before anybody responds.
+above the floor already pay, ``Z`` all their income and ``N`` their number.
 
 **Two groups.** The formula is applied to each and the results are added up.
 
@@ -22,15 +20,19 @@ elasticity and by the amount before anybody responds.
 
 Until December 2026 everybody responded like the first group.
 
-**The data.** The people come from IRS table 1.1, divided by filing status and split at
-a threshold exactly as the base of a rate change is
+**Where the people come from.** For a change of the ordinary rates,
+:func:`fiscal_model.rate_base.base_above` reads them from the returns behind its base, for
+every year of the score. A surtax on all income has its base from the IRS's classes of
+income, and :func:`income_above` here finds the two groups in them: table 1.1, divided by
+filing status and split at a threshold as that base is
 (``IRSSOIData.get_bracket_distribution_by_status`` and ``_shares_above_threshold``), in
 the policy's own ``income_measure``. The rates and brackets come from CBO's schedule of
 tax parameters for the same year. The average income of a class gives the bracket of
 the people in it, and the rates are averaged over their income.
 
-Plans: ``planning/lanes/SSG_bracket_behavioural_offset.md`` and
-``planning/lanes/REVIEW_income_tax_timing.md``. No published score is read.
+Plans: ``planning/lanes/SSG_bracket_behavioural_offset.md``,
+``planning/lanes/REVIEW_income_tax_timing.md`` and
+``planning/lanes/REVIEW_income_above_threshold.md``. No published score is read.
 """
 
 from __future__ import annotations
@@ -61,12 +63,6 @@ class IncomeAbove(NamedTuple):
     above: float
     #: The marginal rate they pay, averaged over their income.
     marginal_rate: float
-
-    def lost(self, elasticity: float) -> float:
-        """What a rate change of one gives back, for a small change."""
-        if self.marginal_rate >= 1.0:
-            return 0.0
-        return elasticity * self.marginal_rate / (1.0 - self.marginal_rate) * self.income
 
 
 def _schedule_vintage(year: int) -> str | None:
@@ -167,17 +163,3 @@ def income_above(
         for income, above, rated, counted in groups
     )
     return in_top, below
-
-
-def ssg_weight(
-    thresholds: dict[str, float],
-    income_measure: str,
-    soi_year: int,
-) -> float | None:
-    """What the policy's elasticity is multiplied by, or ``None`` without the data."""
-    key = tuple(sorted((status, float(value)) for status, value in thresholds.items()))
-    groups = income_above(key, income_measure, int(soi_year))
-    if groups is None:
-        return None
-    in_top, below = groups
-    return (in_top.lost(1.0) + below.lost(BELOW_THE_TOP)) / (in_top.above + below.above)

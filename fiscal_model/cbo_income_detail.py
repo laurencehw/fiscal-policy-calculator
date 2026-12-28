@@ -7,8 +7,8 @@ Projections, by Category*). Read-only and cached.
 
 **What is wired.** Mostly growth, so the level cancels:
 
-* ``rev_iit_taxable_income`` and ``rev_iit_agi`` move the SOI income base of rate
-  changes, through
+* ``rev_iit_taxable_income`` and ``rev_iit_agi`` move the SOI income base of
+  surtaxes, through
   :meth:`fiscal_model.baseline.BaselineProjection.income_base_index`
   (``planning/lanes/B2a_cbo_income_path.md``).
 * ``rev_iit_wages`` and ``rev_iit_returns_total`` move the families of the credits
@@ -16,13 +16,11 @@ Projections, by Category*). Read-only and cached.
 * ``rev_iit_agi`` and ``rev_iit_returns_total`` move the returns that might itemize
   (:mod:`fiscal_model.salt_itemizers`).
 
-One series is used as a level: ``rev_iit_tax_amt``, the AMT that a repeal on
-today's law gives up (:mod:`fiscal_model.amt`).
-
-The per-bracket series (``rev_iit_bracket_k``) are transcribed but are never a
-growth index: their numbering changes meaning in CY2026 in the 2024-06 and
-2025-01 editions. ``scripts/ordinary_base_decomposition.py`` reads them as
-levels.
+Two are used as levels: ``rev_iit_tax_amt``, the AMT that a repeal on today's law
+gives up (:mod:`fiscal_model.amt`), and the income in each tax bracket
+(``rev_iit_bracket_k``), which a change of the ordinary rates falls on
+(:mod:`fiscal_model.rate_base`). The brackets are never a growth index: their
+numbering changes meaning in CY2026 in the 2024-06 and 2025-01 editions.
 
 **What it may be used for.** Like the tax-parameter schedule, this is CBO's own
 projection, transcribed; it must never be used to re-fit a constant.

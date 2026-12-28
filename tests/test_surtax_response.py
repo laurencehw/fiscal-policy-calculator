@@ -7,12 +7,13 @@ put together, and how a threshold moves from year to year.
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy
 from fiscal_model import cbo_tax_parameters as ctp
 from fiscal_model.baseline import BaselineVintage, CBOBaseline
-from fiscal_model.behavioral_weight import ssg_weight
+from fiscal_model.behavioral_weight import income_above
 from fiscal_model.data.capital_gains import CapitalGainsBaseline
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
 from fiscal_model.policies import CapitalGainsPolicy, IncomeSurtaxPolicy, SurtaxStep
@@ -156,8 +157,11 @@ def test_other_income_keeps_the_response_it_had_on_its_own_part():
     assert response is not None
     floors = _floors(1_000_000.0)
     gains = share_from_gains([(floors, points)], "agi", YEAR)
-    weight = ssg_weight(dict(floors), "agi", YEAR)
-    assert weight is not None
+    # Everybody up there is in the top bracket, so the paper's formula is enough.
+    in_top, below = income_above(floors, "agi", YEAR)
+    assert below.income == 0.0
+    kept = in_top.marginal_rate / (1 - in_top.marginal_rate)
+    weight = kept * in_top.income / in_top.above
     assert 0.25 < gains < 0.45
     assert response.other_income / static == pytest.approx(0.25 * weight * (1 - gains), rel=2e-3)
 
@@ -235,7 +239,7 @@ def test_every_year_of_irs_data_can_be_scored(year):
 
 
 def test_a_change_to_ordinary_rates_is_untouched():
-    """Gains are not in its base, so one share still answers every year."""
+    """Gains are not in its base, and everybody above $1 million is in the top bracket."""
     policy = TaxPolicy(
         name="ordinary",
         description="two points on ordinary income",
@@ -248,8 +252,14 @@ def test_a_change_to_ordinary_rates_is_untouched():
     result = _score(policy)
     assert not policy.is_surtax()
     assert policy.surtax_response(1.0, 2026) is None
-    share = policy.taxable_income_elasticity * policy.behavioral_erosion_weight()
-    assert result.behavioral_offset == pytest.approx(result.static_revenue_effect * share)
+    years = result.tax_years
+    scorer = FiscalPolicyScorer(baseline=result.baseline)
+    shares = [
+        policy.taxable_income_elasticity * scorer.base_of_rate_change(policy, int(year)).weight
+        for year in result.years
+    ]
+    assert years.response == pytest.approx(years.static * np.array(shares))
+    assert 0.22 < min(shares) and max(shares) < 0.24
 
 
 # ---------------------------------------------------------------------------

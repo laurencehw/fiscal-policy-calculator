@@ -12,6 +12,11 @@ responds. Printed beside the model's own static figure, its behavioural offset
 and the published total, that separates "the model's base is wrong" from "the
 model's response is wrong" before anyone touches the ETI.
 
+Since December 2026 the model prices these rows on the same amounts
+(``fiscal_model/rate_base.py``). What is left between the two static columns is the
+share of a tax year's money that arrives by September, what the minimum tax takes
+back and the years an edition does not publish.
+
 Columns, ten-year sums in $B, revenue-raising shown positive:
 
 * ``model_static``   - the scorer's ``static_revenue_effect``

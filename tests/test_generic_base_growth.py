@@ -6,6 +6,11 @@ annual on all ten scored years, so ``yr1 == yr10`` to the cent on every shape.
 These tests pin the replacement and, more importantly, pin the three things it
 must **not** do: read anything fitted, reach a base the caller supplied, or
 disturb the filing-status split PR #127 built.
+
+Since ``planning/lanes/REVIEW_income_above_threshold.md`` a change of the ordinary rates
+takes its income from CBO's brackets (``tests/test_rate_base.py``). What is left on this
+path is a surtax on all income and the older app's payroll tax on a typed threshold, so
+the policies here are of those two kinds.
 """
 
 from __future__ import annotations
@@ -20,7 +25,6 @@ from fiscal_model.baseline import (
     CBOBaseline,
 )
 from fiscal_model.policies import PolicyType, TaxPolicy
-from fiscal_model.receipts_timing import RATES
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.formatting import format_money
 
@@ -46,8 +50,9 @@ def _scorer(start_year: int = 2025, vintage: BaselineVintage | None = None):
 def _policy(**kwargs) -> TaxPolicy:
     params = dict(
         name="generic",
-        description="generic rate change",
+        description="generic rate change on all income",
         policy_type=PolicyType.INCOME_TAX,
+        ordinary_income_base=False,
         rate_change=0.01,
         affected_income_threshold=0.0,
         start_year=2025,
@@ -162,12 +167,9 @@ def test_each_year_carries_its_own_factor_off_the_scored_baseline():
             for year in result.years
         ]
     )
-    # What the minimum tax leaves of each year's change. Under the law of this edition it
-    # takes back more from 2026 on.
-    left = np.array([scorer.share_after_amt(policy, int(year)) for year in result.years])
     # Dividing each tax year's factor back out leaves ten identical annuals - the
     # flat path the lane replaced, reconstructed from the run itself.
-    unprojected = (result.tax_years.response - result.tax_years.static) / factors / left
+    unprojected = result.tax_years.static / factors
     assert unprojected == pytest.approx(np.full(len(unprojected), unprojected[0]))
 
 
@@ -304,20 +306,22 @@ def test_the_split_path_grows_year_by_year_too():
 # --------------------------------------------------------------------------
 
 
-def _with_a_flat_base(result, factors) -> float:
-    """The ten fiscal years with every tax year at the size of the base's own year.
+def _payroll(**kwargs) -> TaxPolicy:
+    """The older app's payroll tax on a typed threshold, which this caption is for."""
+    return _policy(policy_type=PolicyType.PAYROLL_TAX, start_year=FIRST_YEAR, **kwargs)
 
-    All of it arrives inside the window but the last tax year's late part.
-    """
-    flat = (result.tax_years.response - result.tax_years.static) / factors
-    return float(flat.sum() - (1.0 - RATES.share) * flat[-1])
+
+def _with_a_flat_base(result, factors) -> float:
+    """The ten years with every year at the size of the base's own year."""
+    conventional = result.static_deficit_effect + result.behavioral_offset
+    return float((conventional / factors).sum())
 
 
 def test_the_caption_reconstructs_the_figure_the_app_used_to_print():
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
     scorer = _scorer(start_year=FIRST_YEAR)
-    policy = _policy(start_year=FIRST_YEAR)
+    policy = _payroll()
     result = scorer.score_policy(policy, dynamic=False)
     caption = income_base_projection_caption(policy, result)
 
@@ -342,6 +346,21 @@ def test_the_caption_is_silent_where_no_number_moved():
     assert income_base_projection_caption(policy, result) == ""
 
 
+def test_the_caption_is_silent_for_a_change_of_the_ordinary_rates():
+    """Its income is not projected from the IRS tables, and another line says where it is from."""
+    from fiscal_model.ui.tabs.results_summary import (
+        cbo_income_path_caption,
+        income_base_projection_caption,
+        rate_base_caption,
+    )
+
+    policy = _policy(start_year=FIRST_YEAR, ordinary_income_base=True)
+    result = _scorer(start_year=FIRST_YEAR).score_policy(policy, dynamic=False)
+    assert income_base_projection_caption(policy, result) == ""
+    assert cbo_income_path_caption(policy, result) == ""
+    assert "CBO projects how much income each tax bracket holds" in rate_base_caption(policy, result)
+
+
 def test_the_caption_quotes_the_conventional_score_on_a_dynamic_run():
     """Both halves are ``static + behavioural``, never ``final``.
 
@@ -354,7 +373,7 @@ def test_the_caption_quotes_the_conventional_score_on_a_dynamic_run():
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
     scorer = _scorer(start_year=FIRST_YEAR)
-    policy = _policy(start_year=FIRST_YEAR)
+    policy = _payroll()
     dynamic = scorer.score_policy(policy, dynamic=True)
 
     conventional = np.asarray(dynamic.static_deficit_effect, dtype=float) + np.asarray(
@@ -388,11 +407,11 @@ def test_the_caption_says_the_same_thing_static_and_dynamic():
 
     scorer = _scorer(start_year=FIRST_YEAR)
     static_caption = income_base_projection_caption(
-        (p := _policy(start_year=FIRST_YEAR)),
+        (p := _payroll()),
         scorer.score_policy(p, dynamic=False),
     )
     dynamic_caption = income_base_projection_caption(
-        (q := _policy(start_year=FIRST_YEAR)),
+        (q := _payroll()),
         scorer.score_policy(q, dynamic=True),
     )
     assert static_caption == dynamic_caption != ""
@@ -403,7 +422,7 @@ def test_the_static_caption_is_unchanged_by_the_conventional_path():
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
     scorer = _scorer(start_year=FIRST_YEAR)
-    policy = _policy(start_year=FIRST_YEAR)
+    policy = _payroll()
     result = scorer.score_policy(policy, dynamic=False)
     conventional = np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
         result.behavioral_offset, dtype=float

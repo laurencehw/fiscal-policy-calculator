@@ -141,6 +141,7 @@ fiscal_model/
 ├── policies.py           # Public policy facade
 ├── policies_core.py      # Core policy dataclasses and behaviors
 ├── policies_factory.py   # Policy construction helpers
+├── rate_base.py          # The income above a threshold, for changes of the ordinary rates
 ├── surtax.py             # Surtaxes on all income: what gains and other income lose to people's response
 ├── tax_exemption.py      # A limit on what people owe, on the returns that price the SALT cap
 ├── additional_deductions.py  # The 2025 law's deductions beside the standard one, return by return
@@ -712,8 +713,8 @@ class ModelComparison:
 
 | Source | Read by | Used for |
 |--------|---------|----------|
-| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData` | The income above a threshold, for rate changes and surtaxes |
-| CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, and tax brackets |
+| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `salt_itemizers.py` | The income above a surtax's threshold, and how ordinary income is spread inside a tax bracket |
+| CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, tax brackets and the income in each of them |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()` | "Who pays" tables, Build's overlaps, and the child credit and childless-worker credit pages |
 | CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages |
 | Published inputs by policy area (`fiscal_model/data_files/`) | The policy modules | For example Social Security wages, the Joint Committee on Taxation's tax expenditures and Census trade data |
@@ -808,10 +809,10 @@ POST /score
 200 OK (abridged)
 {
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -432.8,
-    "static_revenue_effect": 530.8,
-    "behavioral_offset": 98.1,
-    "year_by_year": [{"year": 2026, "final_effect": -26.1, ...}, ...],
+    "ten_year_deficit_impact": -513.5,
+    "static_revenue_effect": 630.9,
+    "behavioral_offset": 117.4,
+    "year_by_year": [{"year": 2026, "final_effect": -29.9, ...}, ...],
     "credibility": {"class_label": "ordinary rate change", "n_tier1_rows": 11, ...}
 }
 ```
@@ -829,14 +830,14 @@ POST /score
 
 200 OK (abridged)
 {
-    "ten_year_deficit_impact": -432.8,
-    "revenue_feedback": -33.0,
-    "debt_service": -87.4,
-    "dynamic_adjusted_impact": -487.2,
+    "ten_year_deficit_impact": -513.5,
+    "revenue_feedback": -38.6,
+    "debt_service": -103.5,
+    "dynamic_adjusted_impact": -578.4,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "gdp_effect": -0.47,
-    "year_by_year": [{"year": 2026, "final_effect": -26.1, "dynamic_feedback": -4.6,
-                      "debt_service": -1.0, "dynamic_effect": -22.6}, ...]
+    "gdp_effect": -0.55,
+    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -5.2,
+                      "debt_service": -1.2, "dynamic_effect": -25.9}, ...]
 }
 ```
 

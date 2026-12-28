@@ -43,9 +43,9 @@ mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 npm ci && npm test && npm run typecheck && npm run build
 
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
-python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 41
+python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 41
 python scripts/cold_holdout.py --max-class-mean-error \
-  agi_inclusive_surtax=15 ordinary_rate_change=10 capital_gains=18 corporate=11 \
+  agi_inclusive_surtax=15 ordinary_rate_change=8 capital_gains=18 corporate=11 \
   enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
@@ -117,12 +117,12 @@ These are today's figures. A script writes them here, in the README and in `docs
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 8.3% | 5.9% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 30.5% | 23.5% | 25 | 33 |
+| Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 61 | 30.6% | 23.5% | 25 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.8% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.7%.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.8%.
 - **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.8% (59 of them) and the tuned ones 9.2% (18).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.1% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
@@ -132,8 +132,8 @@ These are today's figures. A script writes them here, in the README and in `docs
 | Capital gains changes | 7 | 14.1% | 43.9% |
 | Income surtaxes | 5 | 12.9% | 47.9% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
+| Income tax rate changes | 11 | 6.0% | 30.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
@@ -171,8 +171,11 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A design with no rate change gets no error band until three such designs in its class are tested.
 
 **Taxes on people**
-- An income class is split by people and by dollars above a threshold (`data/class_density.py`). A
-  typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_class_split.md`).
+- A change of the ordinary rates rests on the income that CBO projects for each tax bracket
+  (`rate_base.py`). Returns only say how a bracket's income is spread and who is in the top one. A
+  typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_above_threshold.md`).
+- For a surtax, an income class is split by people and by dollars above the threshold
+  (`data/class_density.py`, `REVIEW_income_class_split.md`).
 - A surtax on all income is priced in `surtax.py`. Gains inside it respond as on the capital gains
   pages, other income as on the rate pages, and its threshold moves the way its own source says
   (`REVIEW_congress_surtax.md`).
@@ -278,7 +281,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
 | CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
-| Income taxes | `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
+| Income taxes | `rate_base.py`, `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |

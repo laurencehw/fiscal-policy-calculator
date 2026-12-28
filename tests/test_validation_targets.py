@@ -11,6 +11,7 @@ import pytest
 
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.policies import CapitalGainsPolicy, SpendingPolicy, TaxPolicy
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import (
     KNOWN_SCORES,
     MIN_GENERIC_BASELINE_YEAR,
@@ -289,12 +290,18 @@ def test_model_parameters_report_each_shapes_real_drivers():
     )
 
     ordinary = create_policy_from_score(_score(policy_type="income_tax", rate_change=0.02))
-    assert set(_model_parameters_for(ordinary)) == {
+    scorer = FiscalPolicyScorer(start_year=2026)
+    reported = _model_parameters_for(ordinary, scorer)
+    assert set(reported) == {
         "rate_change",
         "threshold",
         "taxpayers_millions",
-        "avg_income",
+        "income_above_threshold_billions",
     }
+    # They have to be the ones that made the score. The minimum tax takes almost nothing off
+    # a rise of every rate.
+    first = scorer.score_policy(ordinary, dynamic=False).tax_years.static[0]
+    assert 0.02 * reported["income_above_threshold_billions"] == pytest.approx(first, rel=1e-4)
 
 
 def test_create_policy_returns_none_without_a_shape():

@@ -42,7 +42,7 @@ from .salt_itemizers import (
 from .tax_expenditures_core import SaltCapBaseline, salt_cap_in_year
 
 
-class _Compact(NamedTuple):
+class Returns(NamedTuple):
     """The returns of one year that have ordinary income, in one row each."""
 
     #: Position in ``STATUSES``.
@@ -63,7 +63,8 @@ def law_behind(edition: str) -> tuple[RestOfLaw, SaltCapBaseline]:
 
 
 @lru_cache(maxsize=40)
-def _returns_in(edition: str, year: int) -> _Compact:
+def returns_in(edition: str, year: int) -> Returns:
+    """The returns of a tax year under its own law, on one projection."""
     rest, cap = law_behind(edition)
     who = returns_of_2023()
     law = law_in(year, edition, rest).of(who.status)
@@ -94,7 +95,7 @@ def _returns_in(edition: str, year: int) -> _Compact:
             )
         )
     status, count, ordinary, above = (np.concatenate(parts) for parts in zip(*columns, strict=True))
-    return _Compact(
+    return Returns(
         status.astype(np.int8),
         count.astype(np.float32),
         ordinary.astype(np.float32),
@@ -102,7 +103,8 @@ def _returns_in(edition: str, year: int) -> _Compact:
     )
 
 
-def _years(edition: str) -> tuple[int, int]:
+def years_with_returns(edition: str) -> tuple[int, int]:
+    """The first and the last tax year for which a projection has its number of returns."""
     years = cbo_income_detail.series(edition, "rev_iit_returns_total")
     return min(years), max(years)
 
@@ -116,8 +118,8 @@ def share_after_amt(
     one proposal. The floors are amounts of ordinary taxable income, one for each filing
     status, in the dollars of ``year``. A year outside the projection takes its nearest one.
     """
-    first, last = _years(edition)
-    returns = _returns_in(edition, min(max(int(year), first), last))
+    first, last = years_with_returns(edition)
+    returns = returns_in(edition, min(max(int(year), first), last))
     added = np.zeros_like(returns.ordinary)
     for points, floors in changes:
         floor = np.array([float(floors[status]) for status in STATUSES], dtype=np.float32)
@@ -128,4 +130,4 @@ def share_after_amt(
     return 1.0 + float(returns.count @ (after - before)) / whole if whole else 1.0
 
 
-__all__ = ["law_behind", "share_after_amt"]
+__all__ = ["Returns", "law_behind", "returns_in", "share_after_amt", "years_with_returns"]

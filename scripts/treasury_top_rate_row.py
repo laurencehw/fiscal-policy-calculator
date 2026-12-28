@@ -40,15 +40,14 @@ from fiscal_model.validation.core import (  # noqa: E402
     score_built_policy,
 )
 from fiscal_model.validation.source_law import (  # noqa: E402
+    ANCHOR_STATUS,
     build_rate_level_package,
     points_added_by_bracket,
-    taxable_income_growth,
 )
 
 ROW = "biden_high_income_tax"
 FIRST_YEAR = 2025
 TODAY = "cbo_feb_2026"
-SOI_YEAR = 2023
 
 #: Treasury's estimate by fiscal year, $ millions raised. *Budget of the U.S.
 #: Government, Fiscal Year 2025*, Table S-6, "Increase the top marginal income
@@ -139,9 +138,9 @@ def earlier_readings() -> dict[str, float]:
 def todays_law() -> dict[str, float]:
     """The preset's 2.6 points, and a literal 39.6 percent, above the same floor.
 
-    The preset's floor is $400,000 in the dollars of the IRS year the base is
-    read from, growing with incomes. The literal reading uses the same floor, so
-    the two differ only in the points they add below the top bracket.
+    The preset's floor is $400,000 in 2023 dollars and rises with incomes. The literal
+    reading uses the same floor, so the two differ only in the points they add below the
+    top bracket.
     """
     start = APP_DEFAULT_START_YEAR
     scorer = build_scorer_for_vintage(BaselineVintage(TODAY), start_year=start)
@@ -159,7 +158,7 @@ def todays_law() -> dict[str, float]:
         record = replace(
             _record(),
             scoring_vintage=TODAY,
-            income_threshold=400_000.0 * taxable_income_growth(TODAY, SOI_YEAR, year),
+            income_threshold=scorer.floors_in_year(preset, year)[ANCHOR_STATUS],
             income_threshold_by_filing_status=None,
             income_threshold_year=None,
         )

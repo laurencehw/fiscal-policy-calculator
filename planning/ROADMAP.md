@@ -14,33 +14,25 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
-   taken from taxable income. That is worth 3% to 5% of a score up to $1 million, and 15% at $5
-   million. A statutory bracket is also divided by the growth of the country's income where the growth
-   of income per return is what counts, which puts it 9% too low by 2035. Surtaxes have that right. A
-   base built from CBO's own income by bracket is in the code and switched off
-   ([plan](lanes/BT5_bracket_income_base.md)). On average the option checks are about as far off on it
-   (8.1%) as on today's base (7.8%). It brings one more point on every rate closer in each of CBO's
-   volumes that it can price, and moves most rises for the upper brackets further away.
-3. **Pay above the Social Security maximum.** Three proposals tax it, and all start from Social
+2. **Pay above the Social Security maximum.** Three proposals tax it, and all start from Social
    Security's table of wages for 2025. The table leaves out self-employment, and its shape is held as it
    was. For ending the maximum the calculator has 8% less to tax in 2027 than the actuaries' own table,
    and 15% less in 2036 ([plan](lanes/REVIEW_payroll_offset.md)). For two of the three designs its
    later years are 8% below CBO's. CBO's first years are at least 40% below the calculator's,
    and nothing found so far says why ([plan](lanes/REVIEW_payroll_arrival.md)).
-4. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
+3. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
    33 cents of private investment is a start
    ([CBO, 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9).
-5. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
+4. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
    `policy_to_scenario`, which books a spending change as receipts. No page uses them.
-6. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
+5. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
    them. The household file could price them now that it has the right returns, itemizers and income in
    each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
    pensions and 34% of the business income that CBO counts, with wages in their place, and the
    household calculator has no deduction for business income.
-7. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+6. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 
@@ -74,7 +66,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Outside figures.** 46 entries in `data_files/published_estimates/` wait for a check
   (`pending_check`) and stay off the site until then.
 - **Smaller questions.**
-  - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now?
+  - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now? Fixed at
+    $400,000, the 39.6% page would read $648 billion where it reads $514 billion.
   - Is Senate bill S. 4298 the right successor for the page on doubling the IRS's enforcement money?
   - Should comparisons without a published figure stay in the averages?
   - Should the Generations page get a payroll tax control whose money goes somewhere?
@@ -87,6 +80,20 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
   (0.25 in `payroll.py`). That one is the same for everybody, while an income tax moves people below the
   top bracket much less (0.03).
+- **People in the top brackets.** For two more points on the two highest brackets the calculator is 27%
+  above CBO's volume of December 2026 and within 2% of those of 2018 and 2020 for one point. CBO's
+  figure keeps 65% of the amount before anyone responds, where the two older ones kept 78% and 79%. Its
+  page on the option does not say what changed
+  ([plan](lanes/REVIEW_income_above_threshold.md)).
+- **Deductions of the 2025 law in the tax returns.** The returns behind a change of the income tax rates
+  leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
+  by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
+  without them.
+- **Older people in two bills.** On the pages for S. 4083 and S. 4042, 20 million returns take the 2025
+  law's deduction for people of 65 and over, $151 billion of it in 2025. Treasury counted 35 million
+  claims worth $262 billion (`data_files/deductions/claims_ty2025.csv`). The number comes from the
+  average standard deduction in each class of income, and why it is so low has not been worked out. With
+  Treasury's amount the two pages would cost 0.5% and 0.2% less.
 - **Wages above the Social Security maximum.** Social Security's table leaves out self-employment. Before
   anything comes off, ending the maximum raises 8% less here in 2027 than in the actuaries' table, and
   15% less in 2036 ([plan](lanes/REVIEW_payroll_offset.md)).

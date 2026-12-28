@@ -126,8 +126,8 @@ def test_the_threshold_sentences_describe_what_the_model_does():
         fixed = _ten_year(rate, threshold, "nominal", ordinary)
         assert abs(fixed) > abs(rising), preset_id
         if preset_id == "top-rate-39-6":
-            # "by about a fifth" on that page.
-            assert 0.15 <= abs(fixed) / abs(rising) - 1.0 <= 0.25
+            # "by about a quarter" on that page.
+            assert 0.22 <= abs(fixed) / abs(rising) - 1.0 <= 0.30
 
 
 def test_the_surtax_sentences_name_the_income_column_the_model_reads():

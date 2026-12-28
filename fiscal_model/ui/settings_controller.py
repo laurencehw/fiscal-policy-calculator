@@ -159,7 +159,8 @@ def render_settings_tab(
                 key=KEY_SETTING_USE_REAL_DATA,
                 help=(
                     "When on, the app reads how many taxpayers a change reaches, "
-                    "and their incomes, from IRS Statistics of Income tables. When "
+                    "and their incomes, from CBO's projection of the income in each "
+                    "tax bracket and from IRS Statistics of Income tables. When "
                     "off, it uses a rough rule based on CBO's projection of income "
                     "tax receipts."
                 ),
@@ -180,8 +181,9 @@ def render_settings_tab(
                 available_years,
                 key=KEY_SETTING_DATA_YEAR,
                 help=(
-                    "Which year of IRS Statistics of Income data to use for "
-                    "taxpayer counts and income distributions. Options are "
+                    "The year whose dollars an income threshold is in. For a surtax "
+                    "on all income it is also the year of the IRS Statistics of "
+                    "Income tables that the income comes from. Options are "
                     "discovered from fiscal_model/data_files/irs_soi/, so "
                     "dropping in a new table_1_1_<year>.csv makes it available "
                     "here without a code change."

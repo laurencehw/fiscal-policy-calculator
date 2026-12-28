@@ -17,7 +17,7 @@ from fiscal_model.baseline import BaselineVintage
 from fiscal_model.data.irs_soi import FILING_STATUSES
 from fiscal_model.policies import PolicyPackage, PolicyType, TaxPolicy
 from fiscal_model.receipts_timing import RATES
-from fiscal_model.scoring_engine import FiscalPolicyScorer, income_base_ratio
+from fiscal_model.scoring_engine import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import (
     KNOWN_SCORES,
     CBOScore,
@@ -36,7 +36,6 @@ from fiscal_model.validation.source_law import (
     points_added_by_bracket,
     rate_level_legs,
     source_amounts,
-    taxable_income_growth,
 )
 
 VINTAGE = "cbo_feb_2024"
@@ -139,11 +138,17 @@ def test_the_changes_add_up_to_the_level_for_every_filer(tax_year):
 # -- the package ----------------------------------------------------------------
 
 
-def test_floors_are_divided_by_the_growth_the_engine_multiplies_by(scorer):
-    for year in range(2025, 2035):
-        assert taxable_income_growth(VINTAGE, 2023, year) == pytest.approx(
-            income_base_ratio(scorer.baseline, 2023, year, "taxable_income"), rel=1e-12
-        )
+def test_the_engine_reads_each_floor_in_its_own_years_dollars(scorer):
+    """The law's amounts are already those of the year, so nothing may move them again."""
+    record = _record()
+    legs = {
+        year: [(leg.rate_change, dict(leg.floors)) for leg in rate_level_legs(record, VINTAGE, year)]
+        for year in range(2025, 2035)
+    }
+    package = create_policy_from_score(record)
+    for year, expected in legs.items():
+        changes = [p for p in package.policies if p.start_year == year]
+        assert [(p.rate_change, scorer.floors_in_year(p, year)) for p in changes] == expected
 
 
 def test_each_change_is_scored_in_its_own_year_only(scorer):
@@ -169,15 +174,14 @@ def test_a_level_above_a_bracket_floor_is_a_plain_bracket_change(scorer):
     first = [p for p in package.policies if p.start_year == 2025]
     assert [round(p.rate_change, 6) for p in first] == [0.05]
 
-    growth = taxable_income_growth(VINTAGE, 2023, 2025)
-    floors = {status: floor / growth for status, floor in top.items()}
     plain = TaxPolicy(
         name="plain",
         description="5 points above the top bracket's floor",
         policy_type=PolicyType.INCOME_TAX,
         rate_change=0.05,
-        affected_income_threshold=floors["single"],
-        threshold_by_filing_status=floors,
+        affected_income_threshold=top["single"],
+        threshold_by_filing_status=top,
+        threshold_indexation="nominal",
         start_year=2025,
         duration_years=10,
     )
@@ -244,8 +248,8 @@ def test_a_level_the_law_already_charges_is_refused():
 
 
 def test_a_year_the_edition_does_not_publish_is_refused():
-    with pytest.raises(ValueError, match="publishes no taxable income"):
-        taxable_income_growth(VINTAGE, 2023, 2040)
+    with pytest.raises(schedule.TaxParameterError, match="CY2040"):
+        rate_level_legs(_record(), VINTAGE, 2040)
 
 
 def test_a_record_without_a_level_keeps_its_shape():
@@ -276,27 +280,29 @@ def test_the_treasury_rows_score(scorer):
 
     The first run, on 22 December 2026, gave $150.6B against a registered band of
     $150B to $225B and Treasury's $245.9B (planning/lanes/REVIEW_income_class_split.md
-    section 4). It is $147.6B since the money counts when it arrives, the minimum tax
-    takes its part back and people below the top bracket respond less
-    (planning/lanes/REVIEW_income_tax_timing.md). The pin is not a claim that the
-    figure is right. It makes a change to the base, the response or the law show up
-    here.
+    section 4). It fell to $147.6B when the money began to count as it arrives, the
+    minimum tax to take its part back and people below the top bracket to respond less
+    (planning/lanes/REVIEW_income_tax_timing.md). It is $171.0B since the income comes
+    from CBO's brackets (planning/lanes/REVIEW_income_above_threshold.md). The pin is not
+    a claim that the figure is right. It makes a change to the base, the response or the
+    law show up here.
     """
     result = score_built_policy(
         scorer, create_policy_from_score(KNOWN_SCORES["biden_high_income_tax"])
     )
-    assert result.total_10_year_cost == pytest.approx(-147.61, abs=0.05)
-    assert result.static_revenue_effect.sum() == pytest.approx(162.61, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-171.02, abs=0.05)
+    assert result.static_revenue_effect.sum() == pytest.approx(183.81, abs=0.05)
 
 
 def test_the_treasury_row_has_treasurys_profile(monkeypatch):
-    """The revenue drops when the 2017 law ends, and from then on it matches
-    Treasury's path year by year, before the response and before the minimum tax.
+    """The revenue drops when the 2017 law ends, as Treasury's does. From then on it is
+    near Treasury's, before the response and before the minimum tax.
 
-    Treasury's figures were read after the first run and set nothing. A shape
-    that adds 2.6 points in all ten years cannot pass this: it never drops.
-    Treasury's proposal does not say what the minimum tax takes back, and the
-    calculator takes off about a quarter for it.
+    It starts 12% above Treasury's amount in 2027 and ends 1% below it in 2034. Before the
+    income came from CBO's brackets every one of these years was within 6%. Treasury's
+    figures were read after the first run and set nothing. A shape that adds 2.6 points in
+    all ten years cannot pass this: it never drops. Treasury's proposal does not say what
+    the minimum tax takes back, and the calculator takes off about a fifth for it.
     """
     from scripts.treasury_top_rate_row import TREASURY_BY_YEAR, row_as_scored
 
@@ -306,6 +312,10 @@ def test_the_treasury_row_has_treasurys_profile(monkeypatch):
     before = {y["fiscal_year"]: y["static"] for y in row_as_scored()["years"]}
     for static in (before, after):
         assert static[2027] < 0.4 * static[2025]
-    for year in range(2027, 2035):
-        assert before[year] == pytest.approx(TREASURY_BY_YEAR[year] / 1000.0, rel=0.06)
-        assert after[year] / before[year] == pytest.approx(0.76, abs=0.03)
+    later = range(2027, 2035)
+    beside_treasury = [before[year] * 1000.0 / TREASURY_BY_YEAR[year] for year in later]
+    assert beside_treasury[0] == pytest.approx(1.12, abs=0.01)
+    assert beside_treasury[-1] == pytest.approx(0.99, abs=0.01)
+    assert beside_treasury == sorted(beside_treasury, reverse=True)
+    for year in later:
+        assert after[year] / before[year] == pytest.approx(0.79, abs=0.01)

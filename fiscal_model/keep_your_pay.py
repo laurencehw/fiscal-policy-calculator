@@ -41,6 +41,7 @@ from .credits_current_law import (
 from .edition import current_edition
 from .monthly_child_credit import AMERICAN_FAMILY_ACT, MonthlyChildCreditPolicy
 from .policies_core import THRESHOLD_INDEXATION_STATUTORY, PolicyType, TaxPolicy
+from .rate_base import base_above, by_status
 from .receipts_timing import RATES, REFUNDED_CREDIT, TimedPart, into_fiscal_years
 from .salt_itemizers import FIT_YEAR, STATUSES
 from .standard_deduction import DeductionAndRates, over_families, priced
@@ -133,8 +134,7 @@ def higher_rates_page() -> TaxPolicy:
         description="Six points on the two highest income tax brackets",
         policy_type=PolicyType.INCOME_TAX,
         rate_change=0.06,
-        # The law gives the floors of each year. These, of the year of the IRS tables, say
-        # whose response it is.
+        # The law gives the floors of each year. These are of the year of the IRS tables.
         affected_income_threshold=floors["single"],
         threshold_by_filing_status=floors,
         threshold_indexation=THRESHOLD_INDEXATION_STATUTORY,
@@ -145,8 +145,11 @@ def higher_rates_page() -> TaxPolicy:
 
 
 @cache
-def _response_share(edition: str) -> float:
-    return higher_rates_page().estimate_behavioral_offset(1.0)
+def _response_share(year: int, edition: str) -> float:
+    """What people's response takes of the higher rates in one year."""
+    page = higher_rates_page()
+    floors = by_status(page.statutory_thresholds_for_year(year))
+    return page.taxable_income_elasticity * base_above(edition, year, floors).weight
 
 
 def parts_in(year: int) -> Parts:
@@ -157,7 +160,7 @@ def parts_in(year: int) -> Parts:
         child_credit=-CHILD_CREDIT.annual_effect(year),
         childless_credit=-annual_effect(childless_credit(), year),
         rates=-returns.raised_by_rates,
-        response=returns.raised_by_rates * _response_share(current_edition()),
+        response=returns.raised_by_rates * _response_share(int(year), current_edition()),
     )
 
 

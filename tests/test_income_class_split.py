@@ -5,6 +5,10 @@ class kept one share for both, so the filers above $400,000 were given the
 $287,872 average of the whole $200,000 to $500,000 class. The checks here need
 no published score: the class's own average, a numerical integral, and the fact
 that a higher threshold cannot raise more money from a flat rate increase.
+
+A surtax on all income is what is priced on these classes. A change of the ordinary
+rates left them with ``planning/lanes/REVIEW_income_above_threshold.md``, and
+``tests/test_rate_base.py`` has the same check for it.
 """
 
 from __future__ import annotations
@@ -14,7 +18,6 @@ import logging
 import numpy as np
 import pytest
 
-from fiscal_model.behavioral_weight import ssg_weight
 from fiscal_model.data.class_density import class_index, shares_above
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData, TaxBracketData
 from fiscal_model.edition import on_edition
@@ -232,24 +235,6 @@ def test_a_higher_threshold_never_raises_more_before_the_response(irs):
     assert [GRID[i] for i in rises] == []
 
 
-def test_a_higher_threshold_never_raises_more_after_the_response(irs):
-    """The same check on what is left after the taxable-income response, whose
-    size depends on the average income above the line. It was off by more: a rise
-    at 88 steps, and 36% at $500,000."""
-
-    def net(threshold: float) -> float:
-        above = irs.get_filers_by_bracket(YEAR, threshold)
-        excess = max(0.0, above["avg_taxable_income"] - threshold)
-        weight = ssg_weight(dict.fromkeys(FILING_STATUSES, threshold), "taxable_income", YEAR)
-        return excess * above["num_filers_millions"] * (1.0 - 0.25 * weight)
-
-    # Every fifth point keeps the class boundaries, where the old jumps were.
-    grid = sorted({*GRID[::5], *range(150_000, 1_100_000, 10_000)})
-    values = np.array([net(threshold) for threshold in grid])
-    rises = np.flatnonzero(np.diff(values) > 1e-9 * values[:-1])
-    assert [grid[i] for i in rises] == []
-
-
 @pytest.fixture(scope="module")
 def sweep() -> dict[int, tuple[float, float, float]]:
     with on_edition("cbo_feb_2026"):
@@ -274,7 +259,7 @@ def _sweep() -> dict[int, tuple[float, float, float]]:
                 affected_income_threshold=threshold * 1_000.0,
                 start_year=2026,
                 duration_years=10,
-                ordinary_income_base=True,
+                ordinary_income_base=False,
             )
             result = scorer.score_policy(policy, dynamic=False)
             out[threshold] = (
@@ -294,27 +279,19 @@ def test_the_engine_itself_falls_as_the_threshold_rises(sweep):
     assert net == sorted(net, reverse=True)
 
 
-def test_the_sweep_lands_on_the_registered_figures(sweep):
-    """The amounts by tax year are those of section 5.2 of the lane document, written
-    before its code. The other two came with ``REVIEW_income_tax_timing.md``: what
-    arrives in the ten fiscal years, before and after the response."""
-    registered = {
-        250: (769.2, 741.8, 631.7),
-        300: (671.3, 647.4, 542.5),
-        350: (601.8, 580.4, 479.3),
-        400: (550.4, 530.8, 432.8),
-        450: (511.3, 493.1, 397.6),
-        500: (480.8, 463.7, 369.2),
-        700: (377.0, 363.6, 279.5),
-        900: (320.5, 309.1, 239.1),
-        1000: (301.6, 290.9, 225.1),
+def test_the_sweep_lands_on_todays_figures(sweep):
+    """2.6 points on all income above the threshold, by tax year, then what arrives in the
+    ten fiscal years, before and after the response."""
+    today = {
+        250: (1115.8, 1070.3, 677.0),
+        300: (1007.3, 965.9, 583.0),
+        350: (927.3, 888.8, 513.6),
+        400: (865.4, 829.1, 459.3),
+        450: (815.7, 781.2, 416.6),
+        500: (774.7, 741.7, 381.3),
+        700: (653.2, 624.8, 287.4),
+        900: (579.0, 553.5, 244.0),
+        1000: (551.2, 526.7, 227.5),
     }
-    for threshold, expected in registered.items():
+    for threshold, expected in today.items():
         assert sweep[threshold] == pytest.approx(expected, abs=0.1), threshold
-
-
-def test_thresholds_on_a_class_boundary_did_not_move(sweep):
-    """$500,000 and $1 million are class boundaries, so there was nothing to
-    divide and the amounts by tax year published for them stand."""
-    assert sweep[500][0] == pytest.approx(480.8, abs=0.05)
-    assert sweep[1000][0] == pytest.approx(301.6, abs=0.05)
