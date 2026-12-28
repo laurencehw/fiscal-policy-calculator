@@ -17,6 +17,7 @@ from fiscal_model.distribution_laws import (
     MicrosimLaw,
     policy_to_microsim_law,
 )
+from fiscal_model.dynamic_view import build_macro_scenario, policy_is_spending
 from fiscal_model.feasibility import DEFAULT_MICRODATA_RELATIVE_PATH
 from fiscal_model.keep_your_pay import KeepYourPayPolicy
 from fiscal_model.microsim.engine import MicroTaxCalculator
@@ -32,7 +33,6 @@ from .base import (
     policy_start_year,
 )
 from .capabilities import missing_from_the_data, tpc_support
-from .macro_adapter import policy_to_scenario
 
 
 class UnsupportedModelPolicyError(ValueError):
@@ -349,9 +349,11 @@ class PWBMScoringModel(BaseScoringModel):
             use_real_data=self.use_real_data,
             cache=self._scorers,
         )
-        scored_policy = scorer.score_policy(policy, dynamic=False)
+        scored_policy = scorer.score_policy(policy)
         base_deficit = np.asarray(getattr(scored_policy, "final_deficit_effect", []), dtype=float)
-        scenario = policy_to_scenario(policy, scored_policy, scenario_name=f"{policy.name} — PWBM Pilot")
+        scenario = build_macro_scenario(
+            policy, scored_policy, is_spending_policy=policy_is_spending(policy)
+        )
         macro_result = self.macro_model.run(scenario)
         revenue_feedback = _pad_or_trim(macro_result.revenue_feedback_billions, len(base_deficit))
         interest_cost = _pad_or_trim(macro_result.interest_cost_billions, len(base_deficit))

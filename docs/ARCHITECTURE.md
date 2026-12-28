@@ -158,7 +158,7 @@ fiscal_model/
 ├── dynamic_view.py       # The view with economic feedback that every page, the API and Ask report
 ├── economic_feedback.py  # Its steps: demand, work, interest rates, capital and the budget
 ├── household_response.py # What each household would spend and work, for that view
-├── economics.py          # The library's older engine for economic feedback, which no page uses
+├── economics.py          # A message for imports of an older engine, which is gone
 ├── uncertainty.py        # Uncertainty analysis
 ├── reporting.py          # Output formatting
 ├── distribution.py       # Public distribution facade
@@ -209,7 +209,7 @@ fiscal_model/
 │   ├── macro_adapter_core.py
 │   ├── macro_adapter_simple.py
 │   ├── macro_adapter_frbus.py
-│   ├── macro_adapter_conversion.py
+│   ├── macro_adapter_conversion.py   # A message for imports of an older step, which is gone
 │   ├── base.py  comparison.py        # Model interface and the three pilot models
 │   ├── olg/                          # Generational model
 │   └── state/
@@ -261,8 +261,9 @@ class TaxPolicy(Policy):
 class SpendingPolicy(Policy):
     """Discretionary and mandatory spending"""
     annual_spending_change_billions: float
-    gdp_multiplier: float = 1.0
-    employment_per_billion: float = 10000
+    annual_growth_rate: float = 0.02
+    category: str = "nondefense"             # or "defense", "mandatory"
+    outlay_account_class: str = "immediate"  # how fast the money is spent
 
 class TransferPolicy(Policy):
     """Social Security, Medicare, etc."""
@@ -273,29 +274,22 @@ class TransferPolicy(Policy):
 #### 2. Scoring Engine
 
 ```python
-# scoring.py
+# scoring_engine.py
 
 class FiscalPolicyScorer:
-    """Main scoring orchestrator"""
-    
-    def __init__(self, baseline, start_year=2025, use_real_data=True):
-        self.baseline = baseline or CBOBaseline().generate()
-        self.economic_model = EconomicModel(self.baseline)
-    
-    def score_policy(self, policy: Policy, 
-                     dynamic: bool = False) -> ScoringResult:
-        """Score a single policy"""
+    """Gives the conventional score"""
+
+    def __init__(self, baseline=None, start_year=2025, use_real_data=True):
+        self.baseline = baseline or CBOBaseline(start_year, use_real_data).generate()
+
+    def score_policy(self, policy: Policy, dynamic: bool = False) -> ScoringResult:
+        """Score a single policy. dynamic=True is refused, with the name of the view below"""
         # 1. Static effects
         static_revenue, behavioral = self._score_tax_policy(policy)
-        
+
         # 2. Behavioral offset
-        deficit_after_behavioral = static_deficit + behavioral
-        
-        # 3. Dynamic effects (optional)
-        if dynamic:
-            dynamic_effects = self.economic_model.calculate_effects(...)
-            final_deficit -= dynamic_effects.revenue_feedback
-        
+        final_deficit = static_deficit + behavioral
+
         return ScoringResult(...)
 
 class ScoringResult:
@@ -306,42 +300,30 @@ class ScoringResult:
     static_revenue_effect: np.ndarray
     static_spending_effect: np.ndarray
     behavioral_offset: np.ndarray
-    dynamic_effects: Optional[DynamicEffects]
     final_deficit_effect: np.ndarray
     low_estimate: np.ndarray
     high_estimate: np.ndarray
 ```
 
-#### 3. Economic Model
+#### 3. The View with Economic Feedback
 
 ```python
-# economics.py
+# dynamic_view.py
 
-class EconomicConditions:
-    """State of economy affecting multipliers"""
-    output_gap: float
-    at_zero_lower_bound: bool
-    debt_to_gdp: float
-    unemployment_rate: float
-    
-    @classmethod
-    def normal_times(cls) -> 'EconomicConditions'
-    @classmethod
-    def recession(cls) -> 'EconomicConditions'
+def run_dynamic_view(policy, result) -> tuple[DynamicView, MacroResult]:
+    """What the economy's answer adds to a score, the same on every surface"""
 
-class EconomicModel:
-    """Dynamic effects calculator"""
-    
-    def calculate_effects(self, policy, budget_effect) -> DynamicEffects:
-        """GDP, employment, revenue feedback"""
-        
-class DynamicEffects:
-    """Container for macro effects"""
-    gdp_level_change: np.ndarray
-    gdp_percent_change: np.ndarray
-    employment_change: np.ndarray
-    revenue_feedback: np.ndarray
+class DynamicView:
+    """Ten-year totals, in billions"""
+    conventional: float               # the score
+    feedback: float                   # revenue that the changed economy brings in
+    interest_on_existing_debt: float  # what a change in interest rates costs on it
+    debt_service: float               # interest on the debt that is added
+    dynamic_total: float
 ```
+
+`MacroResult` has the same by year, with output, jobs, hours worked and interest rates. The numbers
+behind it are ones that CBO has published ([METHODOLOGY.md](METHODOLOGY.md#dynamic-scoring)).
 
 #### 4. Data Layer
 
@@ -602,25 +584,23 @@ This section maps Yale Budget Lab’s published methodology documentation to con
 # models/cbo/__init__.py
 
 class CBOModel(BaseScoringModel):
-    """CBO-style conventional + dynamic scoring"""
+    """CBO-style conventional scoring"""
     
     name = "CBO"
-    methodology = "Static + ETI behavioral + optional macro feedback"
+    methodology = "Static + ETI behavioral"
     
-    def __init__(self, eti: float = 0.25, dynamic: bool = False):
+    def __init__(self, eti: float = 0.25):
         self.eti = eti
-        self.dynamic = dynamic
     
     def score(self, policy: Policy) -> ModelResult:
         scorer = FiscalPolicyScorer(use_real_data=True)
-        result = scorer.score_policy(policy, dynamic=self.dynamic)
+        result = scorer.score_policy(policy)
         return ModelResult(
             model_name=self.name,
             policy=policy,
             ten_year_cost=result.total_10_year_cost,
             annual_effects=result.final_deficit_effect,
-            uncertainty_range=(sum(result.low_estimate), sum(result.high_estimate)),
-            extras={'dynamic_effects': result.dynamic_effects}
+            uncertainty_range=(sum(result.low_estimate), sum(result.high_estimate))
         )
 ```
 
@@ -794,7 +774,7 @@ policy = TaxPolicy(
     policy_type=PolicyType.INCOME_TAX,
 )
 
-result = quick_score(policy, dynamic=True)
+result = quick_score(policy)
 print(f"10-year cost: ${result.total_10_year_cost:.1f}B")
 ```
 
@@ -854,9 +834,9 @@ POST /score
 debt_service`, and the per-year fields sum to the ten-year ones. `debt_service` is the interest on
 the debt that the proposal adds, and `gdp_effect` the sum of the ten years' changes in percent. For
 a tariff `interest_on_existing_debt` is zero, because CBO's estimate holds it in the feedback.
-Until 2026-09-29 these fields were the library `EconomicModel`'s, which then put the same request at
--$86.1B. The engine is now asked only for a conventional run. `tests/test_architecture_doc.py`
-compares the two examples with the API's answers.
+Until 2026-09-29 these fields came from a second engine, which then put the same request at -$86.1B
+and which was removed in December 2026. `tests/test_architecture_doc.py` compares the two examples
+with the API's answers.
 
 ---
 

@@ -173,7 +173,7 @@ def _score_on_path(
 
 
 def _live_row(policy_id: str) -> dict:
-    result = validate_policy(KNOWN_SCORES[policy_id], dynamic=False)
+    result = validate_policy(KNOWN_SCORES[policy_id])
     if result is None:
         raise RuntimeError(f"{policy_id} did not score")
     return {

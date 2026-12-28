@@ -183,15 +183,14 @@ def test_the_low_and_high_estimates(page) -> None:
     assert _figures(
         page.text,
         r"starts at (\d+)% of the year's effect and grows by (\d+) points a year\. A tax "
-        r"change gets ([\d.]+) times that share, a spending change ([\d.]+) times, and a "
-        r"dynamic run ([\d.]+) times\. The side where the deficit is higher then gets "
-        r"([\d.]+) times the result, and the other side ([\d.]+) times",
+        r"change gets ([\d.]+) times that share and a spending change ([\d.]+) times\. The "
+        r"side where the deficit is higher then gets ([\d.]+) times the result, and the "
+        r"other side ([\d.]+) times",
     ) == (
         100 * constants.BASE_UNCERTAINTY,
         100 * constants.UNCERTAINTY_GROWTH_PER_YEAR,
         constants.TAX_UNCERTAINTY_FACTOR,
         constants.SPENDING_UNCERTAINTY_FACTOR,
-        constants.DYNAMIC_UNCERTAINTY_FACTOR,
         constants.ASYMMETRY_HIGH,
         constants.ASYMMETRY_LOW,
     )

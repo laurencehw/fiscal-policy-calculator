@@ -1616,10 +1616,8 @@ def _score_and_serialize(
     The engine always runs conventionally. A dynamic request then runs the view with
     economic feedback (:func:`fiscal_model.dynamic_view.run_dynamic_view`) on that
     conventional path, so the API returns the figures that the site and the older app
-    display for the same policy.
-    ``EconomicModel``, which ``score_policy(dynamic=True)`` would run, is not
-    consulted. A macro-model failure degrades the dynamic fields to null with
-    an ``error_message``; it never fails the conventional score.
+    display for the same policy. A macro-model failure degrades the dynamic fields to
+    null with an ``error_message``; it never fails the conventional score.
     """
     result = scorer.score_policy(policy, dynamic=False)
     dynamic_view = macro_result = None

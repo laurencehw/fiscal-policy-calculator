@@ -308,37 +308,13 @@ def test_the_caption_carries_the_scored_figures_and_its_document():
     result = scorer.score_policy(policy, dynamic=False)
     note = expenditure_offset_magnitude_caption(policy, result)
 
+    # The headline is the score, so that is the figure the caption has to give.
+    assert f"instead of -\\${-result.total_10_year_cost:.1f}B" in note
     assert "22.1%" in note  # the share the module now applies
     assert "40%" in note  # what it applied before
     assert "28%" in note  # the ceiling the share is derived at
     assert "R40518" in note
     assert "0.5" in note
-
-
-def test_the_caption_agrees_with_itself_in_both_engine_modes():
-    """The headline is the conventional score, so the caption must not move.
-
-    PR #144's review found a caption reading ``final_deficit_effect``, which on
-    a dynamic run also carries revenue feedback and so disagreed with the
-    headline directly above it. This one is computed from static plus
-    behavioural, which is the headline in both modes.
-    """
-    from fiscal_model.scoring import FiscalPolicyScorer
-    from fiscal_model.ui.tabs.results_summary import (
-        expenditure_offset_magnitude_caption,
-    )
-
-    scorer = FiscalPolicyScorer(use_real_data=False)
-    policy = create_cap_charitable_deduction()
-    static_note = expenditure_offset_magnitude_caption(
-        policy, scorer.score_policy(policy, dynamic=False)
-    )
-    dynamic_note = expenditure_offset_magnitude_caption(
-        policy, scorer.score_policy(policy, dynamic=True)
-    )
-
-    assert static_note == dynamic_note
-    assert static_note
 
 
 def test_the_caption_stays_silent_on_every_other_preset():

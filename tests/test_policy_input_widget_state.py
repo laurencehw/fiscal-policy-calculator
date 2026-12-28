@@ -18,7 +18,6 @@ the id-based restoration has regressed.
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -262,9 +261,9 @@ def test_manual_spending_override_survives_a_rerender_of_the_same_preset():
     st.session_state["sidebar_spending_preset"] = "Infrastructure Investment ($100B/yr)"
     render_spending_policy_inputs(st, default_preset=None)
 
-    st.session_state["tailor_spend_multiplier"] = 0.5
+    st.session_state["tailor_spend_growth_rate"] = 5.0
     out = render_spending_policy_inputs(st, default_preset=None)
-    assert out["multiplier"] == 0.5
+    assert out["growth_rate"] == pytest.approx(0.05)
     assert out["selected_preset"] == "Infrastructure Investment ($100B/yr)"
 
 
@@ -284,7 +283,7 @@ def test_tcja_share_link_still_restores_and_selects_the_preset():
     share_url = build_share_url(
         result_data={
             "policy_name": full_label,
-            "result": SimpleNamespace(dynamic_effects=None),
+            "dynamic": False,
             "is_spending": False,
         },
         public_app_url="https://example.com",

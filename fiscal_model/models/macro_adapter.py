@@ -4,7 +4,6 @@ Macro Model Adapter Interface
 Stable import facade for macroeconomic model adapters.
 """
 
-from .macro_adapter_conversion import policy_to_scenario
 from .macro_adapter_core import (
     FiscalClosureType,
     MacroModelAdapter,
@@ -25,5 +24,4 @@ __all__ = [
     "MonetaryPolicyRule",
     "PublishedResponsesAdapter",
     "SimpleMultiplierAdapter",
-    "policy_to_scenario",
 ]

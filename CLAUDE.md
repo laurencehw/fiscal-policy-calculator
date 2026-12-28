@@ -230,8 +230,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A split has a published table with its address in `data_files/distribution/`, or comes from the
   household calculation. One without a source is not shown. The table adds up to the page's score in
   one year (`REVIEW_distribution_sources.md`, `REVIEW_who_pays_tables.md`).
-- Every surface takes the view with economic feedback from `dynamic_view.run_dynamic_view`.
-  `EconomicModel` and `score_policy(dynamic=True)` are an older library path that no page uses.
+- Every surface takes the view with economic feedback from `dynamic_view.run_dynamic_view`. There is
+  no second one, and `score_policy(dynamic=True)` stops with a message that names it.
 - The responses in that view are ones CBO printed, each with its page in `data_files/economic_feedback/`.
   CBO's own estimates for three laws stand beside it (`validation/feedback_checks.py`) and set no number
   in it. A page that can't work out how much people would work counts no change and says so

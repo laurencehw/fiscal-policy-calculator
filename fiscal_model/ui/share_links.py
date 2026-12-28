@@ -248,7 +248,7 @@ def build_share_url(
     if result_data.get("is_microsim"):
         return None
 
-    dynamic_enabled = bool(getattr(result_data.get("result"), "dynamic_effects", None))
+    dynamic_enabled = bool(result_data.get("dynamic"))
 
     def _provenance() -> dict[str, str]:
         stamps: dict[str, str] = {}

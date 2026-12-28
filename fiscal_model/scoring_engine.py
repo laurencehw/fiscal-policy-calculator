@@ -15,14 +15,12 @@ from .constants import (
     ASYMMETRY_HIGH,
     ASYMMETRY_LOW,
     BASE_UNCERTAINTY,
-    DYNAMIC_UNCERTAINTY_FACTOR,
     SPENDING_UNCERTAINTY_FACTOR,
     TAX_UNCERTAINTY_FACTOR,
     UNCERTAINTY_GROWTH_PER_YEAR,
 )
 from .corporate import CorporateTaxPolicy
 from .credits import TaxCreditPolicy
-from .economics import DynamicEffects, EconomicModel
 from .edition import current_edition
 from .estate import EstateTaxPolicy
 from .payroll import PayrollTaxPolicy
@@ -135,9 +133,27 @@ def income_per_return_ratio(
     return float(total * before / after)
 
 
+#: What a call written for the older engine is told.
+NO_DYNAMIC_RUN = (
+    "score_policy(dynamic=True) was removed in December 2026, together with the older engine "
+    "that it ran. Score the policy without it, then call "
+    "fiscal_model.dynamic_view.run_dynamic_view(policy, result) for the view with economic "
+    "feedback that the website shows."
+)
+
+
+def _refuse_a_dynamic_run(dynamic: bool) -> None:
+    """Stop a call that asks for the older engine, rather than answer it with another score."""
+    if dynamic:
+        raise ValueError(NO_DYNAMIC_RUN)
+
+
 class FiscalPolicyScorer:
     """
     Main scoring engine for fiscal policy analysis.
+
+    It gives the conventional score. ``dynamic=True`` raises a ``ValueError`` that names the
+    function for the view with economic feedback.
     """
 
     def __init__(
@@ -155,7 +171,6 @@ class FiscalPolicyScorer:
         else:
             self.baseline = baseline
 
-        self.economic_model = EconomicModel(self.baseline)
         self._policy_handlers: tuple[
             tuple[type[Policy], Callable[[Policy, int], tuple[np.ndarray, np.ndarray, np.ndarray]]],
             ...,
@@ -249,7 +264,8 @@ class FiscalPolicyScorer:
         include_uncertainty: bool = True,
     ) -> ScoringResult:
         """Score a fiscal policy proposal."""
-        logger.info("Scoring policy '%s' (dynamic=%s)", policy.name, dynamic)
+        _refuse_a_dynamic_run(dynamic)
+        logger.info("Scoring policy '%s'", policy.name)
 
         years = self.baseline.years
         n_years = len(years)
@@ -279,20 +295,10 @@ class FiscalPolicyScorer:
             static_revenue, behavioral = tax_years.fiscal_years()
 
         static_deficit = static_spending - static_revenue
-        deficit_after_behavioral = static_deficit + behavioral
-
-        dynamic_effects = None
-        if dynamic:
-            dynamic_effects = self.economic_model.calculate_effects(
-                policy,
-                deficit_after_behavioral,
-            )
-            final_deficit = deficit_after_behavioral - dynamic_effects.revenue_feedback
-        else:
-            final_deficit = deficit_after_behavioral
+        final_deficit = static_deficit + behavioral
 
         if include_uncertainty:
-            low, high = self._calculate_uncertainty(policy, final_deficit, dynamic_effects)
+            low, high = uncertainty_bounds(policy, final_deficit)
         else:
             low = final_deficit.copy()
             high = final_deficit.copy()
@@ -311,7 +317,6 @@ class FiscalPolicyScorer:
             static_deficit_effect=static_deficit,
             behavioral_offset=behavioral,
             budget_authority_effect=budget_authority,
-            dynamic_effects=dynamic_effects,
             final_deficit_effect=final_deficit,
             low_estimate=low,
             high_estimate=high,
@@ -338,10 +343,11 @@ class FiscalPolicyScorer:
         score plus a full-size offset (-$49.8B against the expected -$58.1B for
         a single 1pp-above-$400K policy).
         """
+        _refuse_a_dynamic_run(dynamic)
         if not package.policies:
             raise ValueError("empty package: score_package needs at least one policy")
         logger.info("Scoring package with %d policies", len(package.policies))
-        results = [self.score_policy(policy, dynamic=dynamic) for policy in package.policies]
+        results = [self.score_policy(policy) for policy in package.policies]
         n_years = len(self.baseline.years)
         total_static_revenue = np.zeros(n_years)
         total_static_spending = np.zeros(n_years)
@@ -359,16 +365,7 @@ class FiscalPolicyScorer:
         total_budget_authority *= package.interaction_factor
         total_behavioral *= package.interaction_factor
         static_deficit = total_static_spending - total_static_revenue
-        deficit_after_behavioral = static_deficit + total_behavioral
-
-        if dynamic:
-            combined_dynamic = self._aggregate_dynamic_effects(
-                results, interaction_factor=package.interaction_factor
-            )
-            final_deficit = deficit_after_behavioral - combined_dynamic.revenue_feedback
-        else:
-            combined_dynamic = None
-            final_deficit = deficit_after_behavioral
+        final_deficit = static_deficit + total_behavioral
 
         low_spread, high_spread = self._package_uncertainty_spread(package, results)
         low = final_deficit - low_spread
@@ -390,7 +387,6 @@ class FiscalPolicyScorer:
             static_deficit_effect=static_deficit,
             behavioral_offset=total_behavioral,
             budget_authority_effect=total_budget_authority,
-            dynamic_effects=combined_dynamic,
             final_deficit_effect=final_deficit,
             low_estimate=low,
             high_estimate=high,
@@ -871,49 +867,6 @@ class FiscalPolicyScorer:
 
         return cost
 
-    def _aggregate_dynamic_effects(
-        self,
-        results: list[ScoringResult],
-        interaction_factor: float = 1.0,
-    ) -> DynamicEffects:
-        """Sum the components' dynamic effects into the package's.
-
-        Every path is summed, and every path is scaled by the package's
-        ``interaction_factor``. The feedback is a response to the conventional
-        effect, which the factor already scales; leaving it unscaled gave a
-        package at a factor of 0.5 half the conventional score with the whole
-        of the feedback. The labour, capital, investment and interest-rate
-        paths used to be returned as zeros whatever the components carried
-        (outside review, 23 Nov 2026). Summing treats the components' effects
-        as additive, which is the same first-order assumption the conventional
-        total makes.
-        """
-        n_years = len(self.baseline.years)
-        fields = (
-            "gdp_level_change",
-            "gdp_percent_change",
-            "employment_change",
-            "hours_worked_change",
-            "labor_force_change",
-            "capital_stock_change",
-            "investment_change",
-            "interest_rate_change",
-            "revenue_feedback",
-        )
-        totals = {name: np.zeros(n_years) for name in fields}
-
-        for result in results:
-            effects = result.dynamic_effects
-            if not effects:
-                continue
-            for name in fields:
-                totals[name] += np.asarray(getattr(effects, name), dtype=float)
-
-        return DynamicEffects(
-            years=self.baseline.years.copy(),
-            **{name: path * interaction_factor for name, path in totals.items()},
-        )
-
     def _package_uncertainty_spread(
         self,
         package: PolicyPackage,
@@ -946,44 +899,22 @@ class FiscalPolicyScorer:
             central = package.interaction_factor * (
                 result.static_deficit_effect + result.behavioral_offset
             )
-            if result.dynamic_effects is not None:
-                central = central - result.dynamic_effects.revenue_feedback
-            low, high = self._calculate_uncertainty(policy, central, result.dynamic_effects)
+            low, high = uncertainty_bounds(policy, central)
             low_spread += central - low
             high_spread += high - central
         return low_spread, high_spread
 
-    def _calculate_uncertainty(
-        self,
-        policy: Policy,
-        central: np.ndarray,
-        dynamic: DynamicEffects | None,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Uncertainty bounds around a deficit-effect path, ``low <= high`` every year.
 
-        The spread is a fraction of the estimate's **magnitude**, so a
-        deficit-reducing estimate gets correctly ordered bounds too. It used to
-        multiply the signed estimate, which for a negative (revenue-raising)
-        path put ``low`` *above* ``high`` and gave the wider side to the
-        favourable outcome. ``ASYMMETRY_HIGH`` now always widens the side where
-        the deficit comes in higher than estimated, which is what the constant
-        documents ("costs tend higher") and what it did for positive estimates.
-        """
-        return uncertainty_bounds(policy, central, dynamic=dynamic is not None)
+def uncertainty_bounds(policy: Policy, central: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Uncertainty bounds around a deficit-effect path, ``low <= high`` every year.
 
-
-def uncertainty_bounds(
-    policy: Policy,
-    central: np.ndarray,
-    *,
-    dynamic: bool = False,
-) -> tuple[np.ndarray, np.ndarray]:
-    """The engine's uncertainty rule, applied to any deficit-effect path.
-
-    ``FiscalPolicyScorer`` applies it to ``final_deficit_effect``, which on a
-    ``dynamic=True`` run carries ``EconomicModel`` feedback. The app draws its
-    band around the conventional path instead, the headline in every mode, so
-    it calls this on that path directly.
+    The spread is a fraction of the estimate's **magnitude**, so a
+    deficit-reducing estimate gets correctly ordered bounds too. It used to
+    multiply the signed estimate, which for a negative (revenue-raising)
+    path put ``low`` *above* ``high`` and gave the wider side to the
+    favourable outcome. ``ASYMMETRY_HIGH`` now always widens the side where
+    the deficit comes in higher than estimated, which is what the constant
+    documents ("costs tend higher") and what it did for positive estimates.
     """
     central = np.asarray(central, dtype=float)
     n_years = len(central)
@@ -998,8 +929,7 @@ def uncertainty_bounds(
     else:
         policy_factor = 1.0
 
-    dynamic_factor = DYNAMIC_UNCERTAINTY_FACTOR if dynamic else 1.0
-    total_uncertainty = base_uncertainty * policy_factor * dynamic_factor
+    total_uncertainty = base_uncertainty * policy_factor
     spread = np.abs(central) * total_uncertainty
     low = central - spread * ASYMMETRY_LOW
     high = central + spread * ASYMMETRY_HIGH

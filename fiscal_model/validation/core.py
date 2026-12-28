@@ -1817,15 +1817,12 @@ create_capital_gains_example_from_score = create_capital_gains_policy_from_score
 
 @on_edition(COMPARISON_EDITION)
 def score_built_policy(
-    scorer: FiscalPolicyScorer,
-    built: Policy | PolicyPackage,
-    *,
-    dynamic: bool = False,
+    scorer: FiscalPolicyScorer, built: Policy | PolicyPackage
 ) -> ScoringResult:
     """Score whatever :func:`create_policy_from_score` returned."""
     if isinstance(built, PolicyPackage):
-        return scorer.score_package(built, dynamic=dynamic)
-    return scorer.score_policy(built, dynamic=dynamic)
+        return scorer.score_package(built)
+    return scorer.score_policy(built)
 
 
 def _income_reached(policy: TaxPolicy, scorer: FiscalPolicyScorer | None) -> dict:
@@ -1920,7 +1917,6 @@ def _model_parameters_for(
 def validate_policy(
     score: CBOScore,
     scorer: FiscalPolicyScorer | None = None,
-    dynamic: bool = False,
 ) -> ValidationResult | None:
     """
     Validate model output against a known CBO score.
@@ -1928,7 +1924,6 @@ def validate_policy(
     Args:
         score: The official score to validate against
         scorer: Pre-initialized scorer (creates new one if None)
-        dynamic: Whether to use dynamic scoring
 
     Returns:
         ValidationResult or None if policy can't be replicated
@@ -1944,7 +1939,7 @@ def validate_policy(
         scorer = scorer_for(score)
 
     try:
-        result = score_built_policy(scorer, policy, dynamic=dynamic)
+        result = score_built_policy(scorer, policy)
     except Exception as exc:
         return ValidationResult(
             policy_id=score.policy_id,
@@ -1983,7 +1978,7 @@ def validate_policy(
 
 
 @on_edition(COMPARISON_EDITION)
-def validate_all(dynamic: bool = False, verbose: bool = True) -> list[ValidationResult]:
+def validate_all(verbose: bool = True) -> list[ValidationResult]:
     """
     Run validation against all suitable policies in the database.
     """
@@ -2012,7 +2007,7 @@ def validate_all(dynamic: bool = False, verbose: bool = True) -> list[Validation
         if key not in scorers:
             scorers[key] = scorer_for(score)
 
-        result = validate_policy(score, scorer=scorers[key], dynamic=dynamic)
+        result = validate_policy(score, scorer=scorers[key])
         if result:
             results.append(result)
             if verbose:
@@ -2025,7 +2020,7 @@ def run_validation_suite(verbose: bool = True) -> dict:
     """
     Run complete validation suite and return summary statistics.
     """
-    results = validate_all(dynamic=False, verbose=verbose)
+    results = validate_all(verbose=verbose)
 
     if not results:
         return {"error": "No policies could be validated"}

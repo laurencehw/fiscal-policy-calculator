@@ -1,56 +1,24 @@
 """
 Constants read by more than one part of the library.
 
-Most of them fall into three groups, and none of the groups comes from one
-published table:
+Most of them fall into two groups, and neither group comes from one published
+table:
 
-- the parameters of ``EconomicModel`` (``economics.py``), the library's older
-  dynamic engine. It runs only under ``score_policy(dynamic=True)``. The website,
-  the API and the Ask assistant report ``dynamic_view.py`` instead, whose
-  parameters are in ``models/macro_adapter_frbus.py``;
 - the growth rates and ratios that rebuild the budget lines of CBO's February
   2024 projection, the one edition with no transcribed budget table;
 - the library's low and high estimates (``scoring_engine.uncertainty_bounds``).
 
-Each policy module keeps its own parameters. ``parameter_registry.py`` lists the
-ones behind the website's scores with their sources, and the website's
+Each policy module keeps its own parameters. The view with economic feedback reads
+its numbers from ``data_files/economic_feedback/``. ``parameter_registry.py`` lists
+the ones behind the website's scores with their sources, and the website's
 Parameters page prints that list.
 """
 
 # =============================================================================
-# EconomicModel: multipliers
-# =============================================================================
-# The module's own round figures for an economy close to its potential.
-# EconomicModel raises them in a recession or when interest rates are at zero, and
-# lowers them when debt is high or the economy is above potential. The papers it
-# cites support the direction of those changes, not their size.
-SPENDING_MULTIPLIER_BASE = 1.0       # Output per dollar of spending, first year
-TAX_MULTIPLIER_BASE = 0.5            # Output per dollar of a tax cut, first year
-TRANSFER_MULTIPLIER_BASE = 0.8       # Output per dollar of transfers, first year
-SPENDING_MULTIPLIER_DECAY = 0.7      # Share of the effect left after each year
-
-# =============================================================================
-# EconomicModel: labor, capital and interest rates
-# =============================================================================
-# The module's own figures again. No document is cited for any of the four.
-LABOR_SUPPLY_ELASTICITY = 0.15       # Percent of labor supply per point of the tax rate
-CAPITAL_ELASTICITY = 0.25            # Capital stock per unit of after-tax return, after five years
-CROWDING_OUT_BASE = 0.03             # Points of interest rates per $100 billion of added debt
-# Investment, as a fraction, per point of interest rates. One point halves it, which
-# is so strong that a lasting rise in spending ends up lowering output.
-INVESTMENT_ELASTICITY = -0.5
-
-# Employment, in thousands of jobs, that moves one for one with output: 1% of
-# output is 1% of 150 million jobs. Ball, Leigh & Loungani (2017) find about half
-# as much for the United States (0.54% of employment per 1% of output).
-JOBS_PER_GDP_PERCENT = 150_000
-
-# =============================================================================
-# Shares of output, and revenue from extra output
+# Shares of output
 # =============================================================================
 LABOR_SHARE = 0.65                   # Labor's share of output (BLS); shown on the Parameters page
 CAPITAL_SHARE = 0.35                 # Capital's share; also read by supply_channel.py
-MARGINAL_REVENUE_RATE = 0.25         # Federal revenue per extra dollar of output; also trade.py
 
 # =============================================================================
 # CBO's February 2024 projection, rebuilt (baseline.py)
@@ -95,7 +63,6 @@ BASE_UNCERTAINTY = 0.10              # Share of the score in the first year
 UNCERTAINTY_GROWTH_PER_YEAR = 0.02   # Added to the share each year after
 TAX_UNCERTAINTY_FACTOR = 1.2         # A tax policy
 SPENDING_UNCERTAINTY_FACTOR = 0.8    # A spending policy
-DYNAMIC_UNCERTAINTY_FACTOR = 1.5     # A dynamic run
 # Both apply to the estimate's magnitude, so low <= high for costs and savings
 # alike. The wider side is always the one where the deficit comes in higher.
 ASYMMETRY_LOW = 0.9                  # Spread below the estimate (smaller deficit)

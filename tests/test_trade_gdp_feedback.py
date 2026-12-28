@@ -10,7 +10,6 @@ import numpy as np
 import pytest
 
 from fiscal_model.dynamic_view import build_macro_scenario, run_dynamic_view
-from fiscal_model.models.macro_adapter import policy_to_scenario
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.trade import create_all_imports_2_points, create_end_tariffs_since_2025
@@ -39,12 +38,9 @@ def _scored(policy):
 )
 def test_the_model_gets_the_net_receipts(policy):
     policy, result = _scored(policy)
-    for scenario in (
-        build_macro_scenario(policy, result, False),
-        policy_to_scenario(policy, result),
-    ):
-        np.testing.assert_allclose(scenario.receipts_change, -result.final_deficit_effect)
-        assert not scenario.outlays_change.any()
+    scenario = build_macro_scenario(policy, result, False)
+    np.testing.assert_allclose(scenario.receipts_change, -result.final_deficit_effect)
+    assert not scenario.outlays_change.any()
 
 
 def test_a_tariff_and_its_end_push_the_economy_in_opposite_directions():

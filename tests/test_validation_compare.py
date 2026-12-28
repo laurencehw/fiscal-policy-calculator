@@ -21,12 +21,7 @@ from fiscal_model.constants import (
     BASELINE_GROWTH,
     CAPITAL_SHARE,
     GDP_RATIOS,
-    JOBS_PER_GDP_PERCENT,
     LABOR_SHARE,
-    MARGINAL_REVENUE_RATE,
-    SPENDING_MULTIPLIER_BASE,
-    TAX_MULTIPLIER_BASE,
-    TRANSFER_MULTIPLIER_BASE,
 )
 from fiscal_model.data.validation import DataValidator, ValidationResult
 from fiscal_model.policies import TaxPolicy
@@ -55,7 +50,7 @@ class TestConstants:
             if path != Path(constants.__file__)
         )
         names = [name for name in vars(constants) if name.isupper()]
-        assert len(names) > 20
+        assert len(names) > 8
         unread = [name for name in names if not re.search(rf"\b{name}\b", readers)]
         assert unread == []
 
@@ -73,22 +68,10 @@ class TestConstants:
             assert isinstance(value, (int, float))
             assert 0 <= value <= 0.10  # Growth rates should be reasonable
 
-    def test_multiplier_constants(self):
-        """Verify fiscal multiplier constants."""
-        assert SPENDING_MULTIPLIER_BASE > 0
-        assert TAX_MULTIPLIER_BASE > 0
-        assert TRANSFER_MULTIPLIER_BASE > 0
-        assert MARGINAL_REVENUE_RATE > 0
-
     def test_labor_capital_shares(self):
         """Labor and capital share all of output between them."""
         assert 0 < LABOR_SHARE < 1
         assert LABOR_SHARE + CAPITAL_SHARE == pytest.approx(1.0)
-
-    def test_jobs_per_gdp_percent(self):
-        """Verify JOBS_PER_GDP_PERCENT is positive."""
-        assert JOBS_PER_GDP_PERCENT > 0
-        assert isinstance(JOBS_PER_GDP_PERCENT, int)
 
     def test_gdp_ratios_dict(self):
         """Verify GDP_RATIOS has valid structure."""

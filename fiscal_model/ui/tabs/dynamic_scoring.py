@@ -16,10 +16,7 @@ disagreement documented in ``planning/redesign/NOTES.md`` §4.4 with one rule:
   feedback (Results Key Metrics, the Economic Effects tab, Copy Summary, CSV,
   and since 2026-09-29 the API and Ask) reads :func:`compute_dynamic_view`,
   which is driven by the macro adapter the model setting names (CBO's published
-  responses or Simple Multiplier). The engine's *internal* ``EconomicModel`` feedback
-  (``ScoringResult.dynamic_effects.revenue_feedback``) is not displayed or
-  returned anywhere; it stays on the result object for the validation suites
-  and for library callers of ``score_policy(dynamic=True)``.
+  responses or Simple Multiplier).
 * **Interest is included in both places or neither** — here, in both. A "dynamic
   total" that leaves it out overstates what growth pays for. The old headline had
   no interest term, which is exactly how the same policy ended up with two

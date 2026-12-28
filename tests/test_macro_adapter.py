@@ -5,7 +5,7 @@ Tests cover:
 - SimpleMultiplierAdapter and PublishedResponsesAdapter
 - MacroScenario creation
 - MacroResult properties
-- Policy to scenario conversion
+- The step from a score to a scenario
 """
 
 import sys
@@ -16,6 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from fiscal_model.dynamic_view import build_macro_scenario, policy_is_spending
 from fiscal_model.economic_feedback import published
 from fiscal_model.models import (
     FiscalClosureType,
@@ -25,9 +26,9 @@ from fiscal_model.models import (
     MonetaryPolicyRule,
     PublishedResponsesAdapter,
     SimpleMultiplierAdapter,
-    policy_to_scenario,
 )
-from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.policies import PolicyType, SpendingPolicy, TaxPolicy
+from fiscal_model.scoring import FiscalPolicyScorer
 
 #: The series of a run that a page, the API or Ask can show.
 RESULT_SERIES = (
@@ -365,59 +366,50 @@ class TestPublishedResponsesAdapter:
         assert (baseline["Employment (M)"] < baseline["Labor force (M)"]).all()
 
 
-class TestPolicyToScenario:
-    """Test policy to scenario conversion."""
+def _scenario(policy):
+    """What a macro model gets for ``policy``, as on every page."""
+    result = FiscalPolicyScorer(start_year=policy.start_year).score_policy(policy)
+    return build_macro_scenario(policy, result, is_spending_policy=policy_is_spending(policy))
 
-    def test_tax_policy_conversion(self):
-        """Test converting tax policy to scenario."""
+
+class TestFromAScoreToAScenario:
+    """Receipts and outlays reach the model as what they are."""
+
+    def test_a_tax_change_is_receipts(self):
         policy = TaxPolicy(
-            name="Test Tax",
+            name="Two points on every rate",
             description="Test",
             policy_type=PolicyType.INCOME_TAX,
             rate_change=0.02,
+            start_year=2026,
         )
-
-        # Mock scoring result
-        class MockResult:
-            final_deficit_effect = np.array([50.0] * 10)
-
-        scenario = policy_to_scenario(policy, MockResult())
-
+        scenario = _scenario(policy)
         assert scenario.name == policy.name
-        assert len(scenario.receipts_change) == 10
-        # Tax policy affects receipts
-        assert not np.all(scenario.receipts_change == 0)
+        assert scenario.horizon_years == len(scenario.receipts_change) == 10
+        assert (scenario.receipts_change > 0).all()
+        assert not scenario.outlays_change.any()
 
-    def test_custom_scenario_name(self):
-        """Test custom scenario name."""
-        policy = TaxPolicy(
-            name="Original Name",
+    @pytest.mark.parametrize(
+        "policy_type",
+        [
+            PolicyType.DISCRETIONARY_DEFENSE,
+            PolicyType.DISCRETIONARY_NONDEFENSE,
+            PolicyType.MANDATORY_SPENDING,
+        ],
+    )
+    def test_a_spending_change_is_outlays(self, policy_type):
+        """The older step asked for the word "spending" in the type, so that a change in the
+        defense budget reached the model as a tax."""
+        policy = SpendingPolicy(
+            name="Ten billion a year",
             description="Test",
-            policy_type=PolicyType.INCOME_TAX,
+            policy_type=policy_type,
+            annual_spending_change_billions=10.0,
+            start_year=2026,
         )
-
-        class MockResult:
-            final_deficit_effect = np.array([0.0] * 10)
-
-        scenario = policy_to_scenario(policy, MockResult(), scenario_name="Custom Name")
-
-        assert scenario.name == "Custom Name"
-
-    def test_scenario_horizon_matches_result(self):
-        """Test that scenario horizon matches scoring result."""
-        policy = TaxPolicy(
-            name="Test",
-            description="Test",
-            policy_type=PolicyType.INCOME_TAX,
-        )
-
-        class MockResult:
-            final_deficit_effect = np.array([10.0] * 5)  # 5 years
-
-        scenario = policy_to_scenario(policy, MockResult())
-
-        assert scenario.horizon_years == 5
-        assert len(scenario.receipts_change) == 5
+        scenario = _scenario(policy)
+        assert (scenario.outlays_change > 0).all()
+        assert not scenario.receipts_change.any()
 
 
 class TestMacroResultProperties:
@@ -466,20 +458,13 @@ class TestIntegration:
 
     def test_full_pipeline(self):
         """Test full pipeline from policy to macro result."""
-        # Create policy
         policy = TaxPolicy(
             name="Integration Test",
             description="Test full pipeline",
             policy_type=PolicyType.INCOME_TAX,
             rate_change=-0.02,
         )
-
-        # Mock scoring result (tax cut = deficit increase)
-        class MockScoringResult:
-            final_deficit_effect = np.array([100.0] * 10)  # $100B/yr deficit increase
-
-        # Convert to scenario
-        scenario = policy_to_scenario(policy, MockScoringResult())
+        scenario = _scenario(policy)
 
         # Run through adapter
         adapter = SimpleMultiplierAdapter()

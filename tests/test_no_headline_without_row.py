@@ -346,7 +346,6 @@ class _Policy:
 
 
 class _Result:
-    is_dynamic = False
     # The old implementation preferred this field over everything else, which is
     # how a fitted 0.0% became "High confidence".
     error_pct = 0.0

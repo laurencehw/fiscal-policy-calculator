@@ -137,7 +137,7 @@ class CBOStyleModel(BaseScoringModel):
             cache=self._scorers,
         )
 
-    def score(self, policy: Any, dynamic: bool = False, **kwargs: Any) -> ModelResult:
+    def score(self, policy: Any, **kwargs: Any) -> ModelResult:
         del kwargs
         scorer = build_scorer_for_start_year(
             self._scorer_cls,
@@ -145,7 +145,7 @@ class CBOStyleModel(BaseScoringModel):
             use_real_data=self.use_real_data,
             cache=self._scorers,
         )
-        result = scorer.score_policy(policy, dynamic=dynamic)
+        result = scorer.score_policy(policy)
 
         # Use final_deficit_effect if available, otherwise static_revenue_effect
         if hasattr(result, "final_deficit_effect") and result.final_deficit_effect is not None:
@@ -191,9 +191,7 @@ class CBOStyleModel(BaseScoringModel):
             ten_year_cost=total,
             annual_effects=annual,
             uncertainty_range=uncertainty_range,
-            dynamic_effects=getattr(result, "dynamic_effects", None),
             metadata={
-                "dynamic_enabled": dynamic,
                 "methodology": self.methodology,
                 "use_real_data": self.use_real_data,
             },

@@ -128,7 +128,6 @@ KEY_TAILOR_SPEND_ANNUAL = "tailor_spend_annual"
 KEY_TAILOR_SPEND_CATEGORY = "tailor_spend_category"
 KEY_TAILOR_SPEND_DURATION = "tailor_spend_duration"
 KEY_TAILOR_SPEND_GROWTH_RATE = "tailor_spend_growth_rate"
-KEY_TAILOR_SPEND_MULTIPLIER = "tailor_spend_multiplier"
 KEY_TAILOR_SPEND_ONE_TIME = "tailor_spend_one_time"
 KEY_TAILOR_SPEND_OUTLAY_CLASS = "tailor_spend_outlay_class"
 # Code key (not a widget): which spending preset last seeded the fields above.
@@ -422,7 +421,6 @@ _SESSION_KEYS: tuple[_KeySpec, ...] = (
     _KeySpec(KEY_TAILOR_SPEND_CATEGORY, "Infrastructure", str),
     _KeySpec(KEY_TAILOR_SPEND_DURATION, 10, int),
     _KeySpec(KEY_TAILOR_SPEND_GROWTH_RATE, 2.0, float),
-    _KeySpec(KEY_TAILOR_SPEND_MULTIPLIER, 1.0, float),
     _KeySpec(KEY_TAILOR_SPEND_ONE_TIME, False, bool),
     _KeySpec(KEY_TAILOR_SPEND_OUTLAY_CLASS, "construction_and_capital", str),
     _KeySpec(KEY_TAILOR_SPEND_PRESET_APPLIED, None, (str, type(None))),
@@ -591,7 +589,6 @@ __all__ = [
     "KEY_TAILOR_SPEND_CATEGORY",
     "KEY_TAILOR_SPEND_DURATION",
     "KEY_TAILOR_SPEND_GROWTH_RATE",
-    "KEY_TAILOR_SPEND_MULTIPLIER",
     "KEY_TAILOR_SPEND_ONE_TIME",
     "KEY_TAILOR_SPEND_OUTLAY_CLASS",
     "KEY_TAILOR_SPEND_OUTLAY_SEEDED_FROM",

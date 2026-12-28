@@ -86,7 +86,8 @@ def create_spending_increase(
     ``outlay_account_class`` says how fast the authority becomes an outlay
     (:mod:`fiscal_model.spending_outlays`). It defaults to the identity so an
     existing caller is unmoved; callers that know the account type - the
-    composer's per-goal builds do - pass their classification.
+    composer's per-goal builds do - pass their classification. ``multiplier`` is kept on
+    the policy and changes nothing (see :class:`SpendingPolicy`).
     """
     policy_type = (
         PolicyType.DISCRETIONARY_NONDEFENSE

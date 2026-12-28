@@ -5,7 +5,7 @@ arrays (``ScoringResult.low_estimate`` / ``high_estimate``), which reach the
 ``/score/tariff`` API, the model-comparison table, the CSV export and the
 cumulative chart:
 
-1. ``score_package`` passed ``package.policies[0]`` to ``_calculate_uncertainty``
+1. ``score_package`` passed ``package.policies[0]`` to the function for the bounds
    and applied that one policy's factor to the net total. A 1pp income-tax
    increase listed before a $50B/yr spending increase scored -$1,038.83B either
    way, with a band **1.5x wider** in one order than the other.
@@ -28,6 +28,7 @@ from fiscal_model import FiscalPolicyScorer, PolicyType, SpendingPolicy, TaxPoli
 from fiscal_model.constants import ASYMMETRY_HIGH, ASYMMETRY_LOW
 from fiscal_model.edition import on_edition
 from fiscal_model.policies import PolicyPackage
+from fiscal_model.scoring_engine import uncertainty_bounds
 
 #: The figures below were worked out on CBO's February 2026 projection.
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -69,13 +70,12 @@ def _assert_same_band(a, b, rtol: float = 1e-7) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("dynamic", [False, True], ids=["conventional", "dynamic"])
-def test_reversing_a_package_changes_neither_its_total_nor_its_band(scorer, dynamic) -> None:
+def test_reversing_a_package_changes_neither_its_total_nor_its_band(scorer) -> None:
     tax_first = scorer.score_package(
-        PolicyPackage("tax first", "", [_income_tax(), _discretionary()]), dynamic=dynamic
+        PolicyPackage("tax first", "", [_income_tax(), _discretionary()])
     )
     spending_first = scorer.score_package(
-        PolicyPackage("spending first", "", [_discretionary(), _income_tax()]), dynamic=dynamic
+        PolicyPackage("spending first", "", [_discretionary(), _income_tax()])
     )
 
     np.testing.assert_allclose(
@@ -146,7 +146,7 @@ def test_the_band_is_taken_around_the_interaction_adjusted_total(scorer) -> None
     package = scorer.score_package(
         PolicyPackage("damped", "", [policy], interaction_factor=0.5)
     )
-    low, high = scorer._calculate_uncertainty(policy, package.final_deficit_effect, None)
+    low, high = uncertainty_bounds(policy, package.final_deficit_effect)
     np.testing.assert_allclose(package.low_estimate, low)
     np.testing.assert_allclose(package.high_estimate, high)
 

@@ -23,7 +23,6 @@ class _DummyScoringResult:
         self.behavioral_offset = np.full(10, -1.0)
         self.final_deficit_effect = np.full(10, -4.0)
         self.baseline = SimpleNamespace(baseline_vintage_date="Feb 2026")
-        self.dynamic_effects = None
 
 
 class _DummyScorer:

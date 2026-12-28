@@ -65,8 +65,7 @@ def _score(
 
     The totals are the conventional score, the headline in every mode. With
     dynamic scoring on, the app's dynamic view is added beside them rather than
-    folded in. Until 2026-09-29 a dynamic run replaced the totals with
-    ``EconomicModel``'s, which no other surface of the app displays.
+    folded in.
     """
     result = scorer.score_policy(policy, dynamic=False)
 

@@ -1,59 +1,21 @@
 """
-Helpers for mapping fiscal policy scores into macro model scenarios.
+What is left of the older step from a score to a macro model.
+
+``policy_to_scenario`` booked every change as receipts unless the policy's type had the word
+"spending" in its name, so a change in the defense budget reached the model as a tax. The
+step that every page uses is :func:`fiscal_model.dynamic_view.build_macro_scenario`.
+
+The module stays so that an import of the old name says where to look.
 """
 
-import numpy as np
-
-from .macro_adapter_core import MacroScenario
+from typing import NoReturn
 
 
-def policy_to_scenario(
-    policy,
-    scoring_result,
-    scenario_name: str | None = None,
-) -> MacroScenario:
-    """
-    Convert a scored fiscal policy to a MacroScenario.
-
-    Args:
-        policy: Policy object (TaxPolicy, SpendingPolicy, etc.)
-        scoring_result: ScoringResult from FiscalPolicyScorer
-        scenario_name: Optional name for the scenario
-
-    Returns:
-        MacroScenario ready for macro model simulation
-    """
-    if scenario_name is None:
-        scenario_name = policy.name
-
-    # Extract fiscal paths from scoring result
-    # Revenue changes (negative = tax cut = less revenue)
-    if hasattr(scoring_result, "final_deficit_effect"):
-        # Deficit effect includes behavioral adjustments
-        deficit_effect = scoring_result.final_deficit_effect
-    else:
-        deficit_effect = np.zeros(10)
-
-    # Split into receipts and outlays based on policy type
-    policy_type = getattr(policy, "policy_type", None)
-
-    if policy_type and "SPENDING" in str(policy_type.name):
-        # Spending policy - affects outlays
-        outlays_change = deficit_effect  # Higher deficit = more spending
-        receipts_change = np.zeros_like(deficit_effect)
-    else:
-        # Tax policy - affects receipts
-        receipts_change = -deficit_effect  # Deficit increase = revenue loss
-        outlays_change = np.zeros_like(deficit_effect)
-
-    return MacroScenario(
-        name=scenario_name,
-        description=f"Dynamic scoring scenario for {policy.name}",
-        start_year=getattr(policy, "start_year", 2025),
-        horizon_years=len(deficit_effect),
-        receipts_change=receipts_change,
-        outlays_change=outlays_change,
-    )
-
-
-__all__ = ["policy_to_scenario"]
+def __getattr__(name: str) -> NoReturn:
+    if name == "policy_to_scenario":
+        # An AttributeError would lose its message in ``from ... import``.
+        raise ImportError(
+            "policy_to_scenario was removed in December 2026. Use "
+            "fiscal_model.dynamic_view.build_macro_scenario(policy, result, is_spending_policy)."
+        )
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

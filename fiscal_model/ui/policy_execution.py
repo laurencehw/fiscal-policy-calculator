@@ -169,12 +169,13 @@ def calculate_tax_policy_result(
             APP_DEFAULT_START_YEAR,
         )
         scorer = fiscal_policy_scorer_cls(start_year=start_year, use_real_data=False)
-        result = scorer.score_policy(policy, dynamic=dynamic_scoring)
+        result = scorer.score_policy(policy)
 
         return {
             "policy": policy,
             "result": result,
             "scorer": scorer,
+            "dynamic": bool(dynamic_scoring),
             "is_spending": False,
             "policy_name": preset_choice,
             **preset_data,
@@ -263,12 +264,13 @@ def calculate_tax_policy_result(
     scorer = fiscal_policy_scorer_cls(
         baseline=None, start_year=APP_DEFAULT_START_YEAR, use_real_data=use_real_data
     )
-    result = scorer.score_policy(policy, dynamic=dynamic_scoring)
+    result = scorer.score_policy(policy)
 
     return {
         "policy": policy,
         "result": result,
         "scorer": scorer,
+        "dynamic": bool(dynamic_scoring),
         "is_spending": False,
         "is_tcja": False,
         "policy_name": preset_choice,

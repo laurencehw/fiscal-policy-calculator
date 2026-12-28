@@ -177,7 +177,6 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
       the policy: fitted (calibrated, bookkeeping), unfitted reconstruction,
       pre-registered out-of-sample, or no row at all.
     - The ETI used and the range of the best long-run estimates
-    - Whether dynamic scoring was enabled
     - The baseline vintage
     - The badge's own one-line validation note, with the figures
 
@@ -194,13 +193,11 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
         confidence = _CONFIDENCE_BY_TIER.get(tier, _CONFIDENCE_BY_TIER["no_row"])
 
         eti = getattr(policy, "taxable_income_elasticity", 0.25)
-        dynamic_scoring = getattr(result, "is_dynamic", False)
 
         context = f"""
 **Confidence:** {confidence}
 
 - **Elasticity (ETI):** {eti:.2f} (best long-run estimates: 0.12–0.40)
-- **Dynamic scoring:** {'Enabled' if dynamic_scoring else 'Static only'}
 - **Baseline:** CBO {edition_label(short=True)} economic assumptions
 """
 

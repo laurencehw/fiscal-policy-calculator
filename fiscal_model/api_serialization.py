@@ -2,8 +2,7 @@
 Helpers for turning scoring results into API response payloads.
 
 The dynamic fields are the app's dynamic view (:mod:`fiscal_model.dynamic_view`),
-which the caller runs and passes in. They are never read off the scoring
-engine's ``ScoringResult.dynamic_effects``.
+which the caller runs and passes in.
 """
 
 from __future__ import annotations
@@ -60,12 +59,9 @@ DYNAMIC_VIEW_UNAVAILABLE_MESSAGE = (
 def _conventional_series(result: Any) -> np.ndarray | None:
     """Year-by-year conventional deficit effect: static + behavioral.
 
-    This is the engine's own ``deficit_after_behavioral`` for every policy
-    class, whichever sign convention its behavioral offset uses, and it does
-    not move when the engine is run with ``dynamic=True``. A hand-built result
-    without the decomposition is read at ``final_deficit_effect``, which is the
-    same path for any run scored with ``dynamic=False`` (the only kind the API
-    scores).
+    This is the engine's own ``final_deficit_effect`` for every policy class,
+    whichever sign convention its behavioral offset uses. A hand-built result
+    without the decomposition is read at that field.
     """
     static_deficit = _as_float_array(getattr(result, "static_deficit_effect", None))
     behavioral = _as_float_array(getattr(result, "behavioral_offset", None))
@@ -97,10 +93,7 @@ def serialize_scoring_result(
     With ``dynamic_scoring_enabled`` the dynamic fields come from
     ``dynamic_view`` and ``macro_result``, the pair
     :func:`fiscal_model.dynamic_view.run_dynamic_view` returns. That is the
-    macro adapter that every surface runs. The engine's ``EconomicModel`` output
-    on ``result.dynamic_effects`` is never read. Until 2026-09-29 it was, and for
-    +2.6pp above $400,000 the API returned a dynamic score of -$86.1B where the
-    app showed -$338.9B.
+    macro adapter that every surface runs.
     """
     years = np.asarray(getattr(result, "years", []), dtype=int)
     static_revenue = _as_float_array(getattr(result, "static_revenue_effect", None))

@@ -27,7 +27,7 @@
 19. [Drug Pricing and Pharmaceutical Policy](#drug-pricing-and-pharmaceutical-policy)
 20. [State-Level Modeling](#state-level-modeling)
 21. [Overlapping Generations Model](#overlapping-generations-model)
-22. [Spending Multipliers](#spending-multipliers)
+22. [Spending Proposals](#spending-proposals)
 23. [Uncertainty Analysis](#uncertainty-analysis)
 24. [Comparison to Official Methods](#comparison-to-official-methods)
 25. [Validation Results](#validation-results)
@@ -1294,16 +1294,25 @@ Otherwise the official score of a bill is the conventional one. The calculator k
 conventional score as the headline everywhere and offers a view with economic feedback beside
 it. The code calls it the dynamic view.
 
-### Two dynamic engines, and which surface reads which
+### One Calculation on Every Surface
 
-The repository has **two** calculations of economic feedback, and they give different answers for the same policy:
+The website, the API and the Ask assistant all run `fiscal_model/dynamic_view.py`, which works
+through responses that CBO has published, as described below. It is not CBO's model, and CBO has
+not looked at it. The older Streamlit app runs the model its ⚙ setting names: this one by default,
+or a simple multiplier. The headline stays the conventional score. The total beside it is the
+conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
-- **`PublishedResponsesAdapter` is what the website, the API and the Ask assistant report.** They all run `fiscal_model/dynamic_view.py`. The older Streamlit app runs the model its ⚙ setting names: this one by default, or a simple multiplier. It works through responses that CBO has published, as described below. It is not CBO's model, and CBO has not looked at it. The headline stays the conventional score. The total beside it is the conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
-- **`EconomicModel` (state-dependent) is what the library's `score_policy(dynamic=True)` runs.** Only library callers read it: `ScoringResult.dynamic_effects`, `quick_score(dynamic=True)` and the `fiscal_model.reporting` tables. It starts from multipliers of **1.0** for spending and **0.5** for taxes, adds labor and capital effects, and raises the multipliers in recessions and at the zero lower bound (see [Spending Multipliers](#spending-multipliers)).
+**An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
+window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$624.9B**: lower output
+costs \$54.1B of revenue, lower interest rates save \$67.3B on the debt that is there anyway, and
+the smaller debt saves \$98.2B of interest.
 
-**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$624.9B**: lower output costs \$54.1B of revenue, lower interest rates save \$67.3B on the debt that is there anyway, and the smaller debt saves \$98.2B of interest. `EconomicModel` gives **-\$397.3B**, because its revenue loss is \$116.2B and it counts no interest. Quote the view.
-
-`EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect also reaches output whole, without labor's 0.65 share, which makes it about half as large again. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
+In the Python library, score the policy and then call `run_dynamic_view(policy, result)`. Until
+December 2026 the library had a second engine for this, `EconomicModel`, behind
+`score_policy(dynamic=True)`. Its multipliers and elasticities were round figures of its own, it
+counted no interest, and it gave other answers than the site, which stopped using it in
+September 2026. That call now stops with a message that names the view.
+[`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what the two engines returned.
 
 Until December 2026 the dynamic view was a small set of formulas set to resemble the Federal
 Reserve's FRB/US model (`FRBUSAdapterLite`). Most of its numbers had no source, nobody worked
@@ -1493,8 +1502,8 @@ them. They are not part of the averages in [VALIDATION.md](VALIDATION.md).
 # labor_share = 0.65, capital_share = 0.35 (BLS)
 ```
 
-The channel for companies' own capital and `EconomicModel`'s capital effect use the 0.35 capital
-share from this function. The step on capital above uses CBO's 0.4.
+The channel for companies' own capital uses the 0.35 capital share from this function. The step on
+capital above uses CBO's 0.4.
 
 ### Fields of the Answer
 
@@ -3544,7 +3553,7 @@ Auerbach, Gokhale and Kotlikoff (1991).
 
 ---
 
-## Spending Multipliers
+## Spending Proposals
 
 ### Budget authority → outlays (spend-out)
 
@@ -3585,39 +3594,17 @@ embed — while a policy that began before the window still spends its earlier
 authority into it. `immediate` (the identity, `s₀ = 1`) remains available as an
 explicit choice and is the default for nothing.
 
-### State-Dependent Multipliers
+### What a Dollar of Spending Does to Output
 
-These belong to `EconomicModel`, which runs only when the Python library is called with
-`dynamic=True`. The site, the API and the Ask assistant use the calculation described
-under [Dynamic Scoring](#dynamic-scoring). `EconomicModel` starts from 1.0 for spending, 0.5
-for taxes and 0.8 for transfers, and adjusts them for the state of the economy:
+The score of a spending proposal leaves the economy as CBO projects it. The view with economic
+feedback counts a dollar of purchases as a dollar of demand and a dollar of benefits as 70 cents,
+and it takes CBO's response of output to demand, whatever the money buys
+([Dynamic Scoring](#dynamic-scoring)). It does not raise the response in a recession.
 
-| Condition | Spending | Taxes | Transfers |
-|---|--:|--:|--:|
-| Normal times | 0.92 | 0.46 | 0.74 |
-| Recession: output 3% below potential, interest rates at zero | 2.07 | 1.04 | 1.66 |
-| Deep recession: output 6% below potential, interest rates at zero | 2.16 | 1.08 | 1.73 |
-| Overheating: output 2% above potential | 0.64 | 0.32 | 0.52 |
-
-The table assumes debt at 100% of GDP, which lowers every multiplier by 8%. The deep
-recession assumes 80%, which lowers it by 4%. A `SpendingPolicy` uses its own
-`gdp_multiplier` without these adjustments.
-
-Higher interest rates on the added debt also lower investment when spending rises. The
-figure behind that is the module's own and very strong: for a program that lasts all ten
-years, output falls below the baseline from the sixth year.
-
-**Sources**: Auerbach & Gorodnichenko (2012) find larger multipliers in recessions,
-Christiano, Eichenbaum & Rebelo (2011) larger ones when interest rates are at zero, and
-Blanchard & Leigh (2013) larger ones than forecasters assumed for budget cuts after 2009.
-The size of each adjustment is the module's own.
-
-### Multiplier Decay
-
-```python
-year_effect = spending × multiplier × (decay_rate ** years_since_start)
-# decay_rate = 0.7 a year in EconomicModel
-```
+A `SpendingPolicy` still has the fields `gdp_multiplier` and `employment_per_billion`, and a
+`TransferPolicy` has `labor_force_participation_effect`. Only the engine that was removed in
+December 2026 read them, so they change nothing. They stay because the fingerprint of a shared
+link is made from every field.
 
 ---
 
@@ -3631,7 +3618,7 @@ year_effect = spending × multiplier × (decay_rate ** years_since_start)
    ([Saez, Slemrod and Giertz 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)).
    The calculator uses 0.25 for people in the top tax bracket and 0.03 for everybody else.
 3. **The economy.** Models disagree widely about how far a tax or spending change moves
-   output (see [Spending Multipliers](#spending-multipliers)).
+   output (see [Dynamic Scoring](#dynamic-scoring)).
 4. **The data.** IRS statistics come out about two years late. The newest here are for tax
    year 2023.
 
@@ -3655,7 +3642,6 @@ of each year's score, and the share grows with time:
 ```python
 share = 0.10 + 0.02 * years_out
 share *= policy_factor   # 1.2 for a TaxPolicy, 0.8 for a SpendingPolicy, 1.0 for the rest
-share *= dynamic_factor  # 1.5 for a dynamic run, 1.0 otherwise
 
 low = score - 0.9 * abs(score) * share
 high = score + 1.1 * abs(score) * share
@@ -4415,55 +4401,47 @@ These are the general sources. A source for one number is linked beside that num
 
 1. **Saez, E., Slemrod, J., & Giertz, S.H. (2012)**. "The Elasticity of Taxable Income with Respect to Marginal Tax Rates: A Critical Review." *Journal of Economic Literature*, 50(1), 3–50.
 
-2. **Auerbach, A.J., & Gorodnichenko, Y. (2012)**. "Measuring the Output Responses to Fiscal Policy." *American Economic Journal: Economic Policy*, 4(2), 1–27.
+2. **Gruber, J., & Saez, E. (2002)**. "The Elasticity of Taxable Income: Evidence and Implications." *Journal of Public Economics*, 84(1), 1–32.
 
-3. **Christiano, L., Eichenbaum, M., & Rebelo, S. (2011)**. "When Is the Government Spending Multiplier Large?" *Journal of Political Economy*, 119(1), 78–121.
+3. **Dowd, T., McClelland, R., & Muthitacharoen, A. (2015)**. "New Evidence on the Tax Elasticity of Capital Gains." *National Tax Journal*, 68(3), 511–544.
 
-4. **Gruber, J., & Saez, E. (2002)**. "The Elasticity of Taxable Income: Evidence and Implications." *Journal of Public Economics*, 84(1), 1–32.
+4. **Amiti, M., Redding, S.J., & Weinstein, D.E. (2019)**. "The Impact of the 2018 Tariffs on Prices and Welfare." *Journal of Economic Perspectives*, 33(4), 187–210.
 
-5. **Dowd, T., McClelland, R., & Muthitacharoen, A. (2015)**. "New Evidence on the Tax Elasticity of Capital Gains." *National Tax Journal*, 68(3), 511–544.
+5. **Heckemeyer, J.H., & Overesch, M. (2017)**. "Multinationals' Profit Response to Tax Differentials: Effect Size and Shifting Channels." *Canadian Journal of Economics*, 50(4), 965–994.
 
-6. **Blanchard, O., & Leigh, D. (2013)**. "Growth Forecast Errors and Fiscal Multipliers." *American Economic Review*, 103(3), 117–120.
+6. **Diamond, P.A. (1965)**. "National Debt in a Neoclassical Growth Model." *American Economic Review*, 55(5), 1126–1150.
 
-7. **Amiti, M., Redding, S.J., & Weinstein, D.E. (2019)**. "The Impact of the 2018 Tariffs on Prices and Welfare." *Journal of Economic Perspectives*, 33(4), 187–210.
+7. **Auerbach, A.J., Gokhale, J., & Kotlikoff, L.J. (1991)**. "Generational Accounts: A Meaningful Alternative to Deficit Accounting." In D. Bradford (ed.), *Tax Policy and the Economy*, vol. 5, 55–110. MIT Press for the National Bureau of Economic Research.
 
-8. **Heckemeyer, J.H., & Overesch, M. (2017)**. "Multinationals' Profit Response to Tax Differentials: Effect Size and Shifting Channels." *Canadian Journal of Economics*, 50(4), 965–994.
-
-9. **Diamond, P.A. (1965)**. "National Debt in a Neoclassical Growth Model." *American Economic Review*, 55(5), 1126–1150.
-
-10. **Auerbach, A.J., Gokhale, J., & Kotlikoff, L.J. (1991)**. "Generational Accounts: A Meaningful Alternative to Deficit Accounting." In D. Bradford (ed.), *Tax Policy and the Economy*, vol. 5, 55–110. MIT Press for the National Bureau of Economic Research.
-
-11. **Auerbach, A.J., & Kotlikoff, L.J. (1987)**. *Dynamic Fiscal Policy*. Cambridge University Press.
-
-12. **Ball, L., Leigh, D., & Loungani, P. (2017)**. "Okun's Law: Fit at 50?" *Journal of Money, Credit and Banking*, 49(7), 1413–1441.
+8. **Auerbach, A.J., & Kotlikoff, L.J. (1987)**. *Dynamic Fiscal Policy*. Cambridge University Press.
 
 ### Official Methodology Documents
 
-13. **CBO (2014)**. "How CBO Analyzes the Effects of Changes in Federal Fiscal Policies on the Economy." Congressional Budget Office. https://www.cbo.gov/publication/49494
+9. **CBO (2014)**. "How CBO Analyzes the Effects of Changes in Federal Fiscal Policies on the Economy." Congressional Budget Office. https://www.cbo.gov/publication/49494
 
-14. **CBO (2022)**. "Estimated Budgetary Effects of Public Law 117-169," September 7, 2022. Congressional Budget Office. https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf
+10. **CBO (2022)**. "Estimated Budgetary Effects of Public Law 117-169," September 7, 2022. Congressional Budget Office. https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf
 
-15. **JCT staff (2017)**. "Estimating Changes in the Federal Individual Income Tax: Exploring Elasticities of Taxable Income." JCX-2-17, January 23, 2017. Joint Committee on Taxation. https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf
+11. **JCT staff (2017)**. "Estimating Changes in the Federal Individual Income Tax: Exploring Elasticities of Taxable Income." JCX-2-17, January 23, 2017. Joint Committee on Taxation. https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf
 
-16. **CBO (2026)**. "The Budget and Economic Outlook: 2026 to 2036." Congressional Budget Office. https://www.cbo.gov/publication/62105
+12. **CBO (2026)**. "The Budget and Economic Outlook: 2026 to 2036." Congressional Budget Office. https://www.cbo.gov/publication/62105
 
-17. **JCT staff (2017)**. "The Joint Committee on Taxation Revenue Estimating Process." January 2017. Joint Committee on Taxation. https://www.jct.gov/getattachment/be0f945b-9749-45f7-b858-7b42f5674152/Revenue-Estimating-Process-January-2017-4969.pdf
+13. **JCT staff (2017)**. "The Joint Committee on Taxation Revenue Estimating Process." January 2017. Joint Committee on Taxation. https://www.jct.gov/getattachment/be0f945b-9749-45f7-b858-7b42f5674152/Revenue-Estimating-Process-January-2017-4969.pdf
 
-18. **Treasury (2024)**. "General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)." U.S. Department of the Treasury.
+14. **Treasury (2024)**. "General Explanations of the Administration's FY2025 Revenue Proposals (Green Book)." U.S. Department of the Treasury.
 
-19. **TPC**. "Tax Model Resources." Tax Policy Center. https://taxpolicycenter.org/resources/tax-model-resources
+15. **TPC**. "Tax Model Resources." Tax Policy Center. https://taxpolicycenter.org/resources/tax-model-resources
 
-20. **Yale Budget Lab**. "Methodology and Documentation." https://budgetlab.yale.edu/research
+16. **Yale Budget Lab**. "Methodology and Documentation." https://budgetlab.yale.edu/research
 
 ### Data Sources
 
-21. **IRS Statistics of Income**. Individual Income Tax Statistics. Tables 1.1, 1.2, 2.1, 3.3 and 3.5, and Historic Table 2 by state. https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics
+17. **IRS Statistics of Income**. Individual Income Tax Statistics. Tables 1.1, 1.2, 2.1, 3.3 and 3.5, and Historic Table 2 by state. https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics
 
-22. **FRED**. Federal Reserve Economic Data. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org
+18. **FRED**. Federal Reserve Economic Data. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org
 
-23. **Mulcahy, A.W., Schwam, D., & Lovejoy, S.L. (2024)**. "International Prescription Drug Price Comparisons: Estimates Using 2022 Data." RAND, RR-A788-3. https://www.rand.org/pubs/research_reports/RRA788-3.html
+19. **Mulcahy, A.W., Schwam, D., & Lovejoy, S.L. (2024)**. "International Prescription Drug Price Comparisons: Estimates Using 2022 Data." RAND, RR-A788-3. https://www.rand.org/pubs/research_reports/RRA788-3.html
 
-24. **Cubanski, J., Neuman, T., & Freed, M. (2023)**. "Explaining the Prescription Drug Provisions in the Inflation Reduction Act." KFF. https://www.kff.org/medicare/explaining-the-prescription-drug-provisions-in-the-inflation-reduction-act/
+20. **Cubanski, J., Neuman, T., & Freed, M. (2023)**. "Explaining the Prescription Drug Provisions in the Inflation Reduction Act." KFF. https://www.kff.org/medicare/explaining-the-prescription-drug-provisions-in-the-inflation-reduction-act/
 
 ---
 
@@ -4499,6 +4477,4 @@ parameter with its source, from `fiscal_model/parameter_registry.py`. These are 
 | Interest on the added debt | 3.8% a year | CBO's scenarios of discretionary spending, February 2026 |
 
 `fiscal_model/data_files/economic_feedback/published_responses.csv` has all of them, and the site's
-Parameters page lists them. `score_policy(dynamic=True)` runs a different and older
-engine, `EconomicModel`, with multipliers and elasticities of its own. The website, the API and
-Ask do not use it (see [Dynamic Scoring](#dynamic-scoring)).
+Parameters page lists them ([Dynamic Scoring](#dynamic-scoring)).

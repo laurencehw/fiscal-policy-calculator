@@ -35,7 +35,7 @@ def test_sum_float_and_value_at_handle_empty_inputs():
     assert _value_at(np.array([1.5]), 3) == 1.5
 
 
-def _score_simple_tax_increase(*, dynamic: bool, rate_change: float = 0.05):
+def _score_simple_tax_increase(*, rate_change: float = 0.05):
     policy = TaxPolicy(
         name="QA top rate",
         description=f"+{rate_change * 100:g}pp at $400K",
@@ -45,7 +45,7 @@ def _score_simple_tax_increase(*, dynamic: bool, rate_change: float = 0.05):
         taxable_income_elasticity=0.25,
     )
     scorer = FiscalPolicyScorer(use_real_data=False)
-    return policy, scorer.score_policy(policy, dynamic=dynamic)
+    return policy, scorer.score_policy(policy)
 
 
 def test_final_static_effect_is_revenue_net_of_behavior_static():
@@ -57,7 +57,7 @@ def test_final_static_effect_is_revenue_net_of_behavior_static():
     formulation is static - behavioral (equivalently: -ten_year_deficit_impact
     when dynamic scoring is off).
     """
-    policy, result = _score_simple_tax_increase(dynamic=False)
+    policy, result = _score_simple_tax_increase()
     payload = serialize_scoring_result(
         result,
         policy_name=policy.name,
@@ -90,13 +90,8 @@ def _serialize_dynamic(policy, result):
 
 
 def test_dynamic_headline_stays_conventional():
-    """The headline is static + behavioral in every mode, as in the app.
-
-    Before 2026-09-29 a dynamic request moved ``ten_year_deficit_impact`` by
-    the engine's EconomicModel feedback and repeated it as
-    ``dynamic_adjusted_impact``.
-    """
-    policy, static_result = _score_simple_tax_increase(dynamic=False)
+    """The headline is static + behavioral in every mode, as in the app."""
+    policy, static_result = _score_simple_tax_increase()
     static_payload = serialize_scoring_result(
         static_result,
         policy_name=policy.name,
@@ -123,33 +118,8 @@ def test_dynamic_headline_stays_conventional():
     assert dynamic_payload["dynamic_model"] == PUBLISHED_RESPONSES_MODEL_LABEL
 
 
-def test_an_economic_model_run_is_never_reported():
-    """Serializing a ``dynamic=True`` engine run reports the app's view.
-
-    The engine subtracts EconomicModel feedback from ``final_deficit_effect``
-    on such a run; the serializer reads the conventional path instead, and the
-    dynamic fields come only from the view it is handed.
-    """
-    policy, engine_dynamic = _score_simple_tax_increase(dynamic=True)
-    _, engine_static = _score_simple_tax_increase(dynamic=False)
-    assert engine_dynamic.dynamic_effects is not None
-    economic_model_feedback = float(np.sum(engine_dynamic.dynamic_effects.revenue_feedback))
-
-    payload, view, _macro = _serialize_dynamic(policy, engine_dynamic)
-    static_view, _ = run_dynamic_view(policy, engine_static)
-
-    assert np.isclose(payload["ten_year_deficit_impact"], float(np.sum(engine_static.final_deficit_effect)))
-    assert not np.isclose(payload["ten_year_deficit_impact"], engine_dynamic.total_10_year_cost)
-    assert not np.isclose(payload["revenue_feedback"], economic_model_feedback)
-    # The view needs only the conventional path, so how the engine was run
-    # does not move it.
-    assert static_view is not None
-    assert np.isclose(view.dynamic_total, static_view.dynamic_total)
-    assert np.isclose(payload["dynamic_adjusted_impact"], static_view.dynamic_total)
-
-
 def test_display_flag_hides_a_view_and_a_missing_view_is_reported():
-    policy, result = _score_simple_tax_increase(dynamic=False)
+    policy, result = _score_simple_tax_increase()
     view, macro = run_dynamic_view(policy, result)
 
     hidden = serialize_scoring_result(
@@ -178,7 +148,7 @@ def test_display_flag_hides_a_view_and_a_missing_view_is_reported():
 
 
 def test_dynamic_year_by_year_reconciles_with_the_ten_year_fields():
-    policy, result = _score_simple_tax_increase(dynamic=False)
+    policy, result = _score_simple_tax_increase()
     payload, view, macro = _serialize_dynamic(policy, result)
     years = payload["year_by_year"]
 
@@ -195,7 +165,7 @@ def test_dynamic_year_by_year_reconciles_with_the_ten_year_fields():
 
 def test_final_static_effect_matches_year_by_year_sum():
     """Summary scalar must agree with year_by_year aggregation."""
-    policy, result = _score_simple_tax_increase(dynamic=False)
+    policy, result = _score_simple_tax_increase()
     payload = serialize_scoring_result(
         result,
         policy_name=policy.name,
@@ -215,7 +185,7 @@ def test_final_static_effect_matches_year_by_year_sum():
 def test_serialized_result_includes_credibility_metadata():
     # +2pp, inside the rate changes the ordinary-rate rows test (up to 2.6pp).
     # The helper's default +5pp is outside them and carries no band.
-    policy, result = _score_simple_tax_increase(dynamic=False, rate_change=0.02)
+    policy, result = _score_simple_tax_increase(rate_change=0.02)
     payload = serialize_scoring_result(
         result,
         policy_name=policy.name,
@@ -245,7 +215,7 @@ def test_serialized_result_includes_credibility_metadata():
 
 
 def test_a_rate_change_larger_than_any_tested_row_carries_no_band():
-    policy, result = _score_simple_tax_increase(dynamic=False)
+    policy, result = _score_simple_tax_increase()
     payload = serialize_scoring_result(
         result,
         policy_name=policy.name,
