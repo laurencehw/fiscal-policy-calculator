@@ -160,3 +160,86 @@ and the three spending laws from 9.2% to 4.1%.
 
 **What the comparison says afterwards.** The law's own amounts go in, so it tests only how fast the
 calculator lets the money be spent. Its text will say that.
+
+## 7. Outcome, December 28, 2026
+
+**Every comparison with a published figure now runs on the ten years of that figure, except the carbon
+tax.** No score on a proposal page moved.
+
+| comparison (kind of check) | published | expected | result | gap before | gap now | in the range? |
+|---|--:|--:|--:|--:|--:|---|
+| `ctc_extension` (real policy) | +692.8 | +626.6 (known) | +626.6 | 1.1% over | 9.6% under | yes |
+| `extend_tcja_amt` (real policy) | +1,357.1 | +669.0 (known) | +669.1 | 42.8% under | 50.7% under | yes |
+| `eliminate_mortgage` (real policy) | −367.9 | −244 to −257 | −245.0 | 33.4% under | 33.4% under | yes |
+| `biden_corporate_28_fy2022` (real policy) | −857.8 | −630 to −690 | −653.9 | 11.4% over | 23.8% under | yes |
+| `universal_insulin_cap` (real policy) | +11.4 | +5.5 to +7.0 | +6.1 | 39.0% under | 46.6% under | yes |
+| `pwbm_39_with_stepup` (real policy) | +33.0 | +60 to +220 | +88.3 | 43.4% under | 167.5% over | yes |
+| `pwbm_39_no_stepup` (real policy) | −113.0 | −180 to −280 | −275.9 | 74.6% under | 144.2% over | yes |
+| `fra_2023_discretionary_caps.v2` (option check) | −1,331.8 | −1,080 to −1,120 | −1,098.3 | 12.2% under | 17.5% under | yes |
+| `fra_2023_discretionary_caps.v3` (option check) | −1,331.8 | −1,303, by hand | −1,299.0 | 17.5% under | 2.5% under | close, see below |
+| `illustrative_1pp_all` (option check) | −1,081.3 | −925 to −985 | −1,021.2 | 23.4% over | 5.6% under | **no** |
+| `repeal_corporate_amt` (tuned) | +220.0 | no change | +226.6 | 0.2% under | 3.0% over | **no** |
+| `biden_ctc_2021` (tuned) | +1,600.0 | no change | +1,600.0 | 0.0% | 0.0% | yes |
+
+`cbo_2pp_all_brackets` is withdrawn, with its gap of 16.9% on the record.
+
+**The two misses.**
+
+- One more point on every rate raises $36 billion more than the top of my range. I took the range from
+  the same option two years later, which gives −$1,054.9 billion on 2025 to 2034, and carried it back.
+  That left out the minimum tax. The 2017 law keeps most people clear of it until 2026, so on the
+  earlier years less of the money is taken back.
+- The amount for repealing the corporate minimum tax had been set to give $220 billion on 2025 to 2034,
+  and it grows with the economy. The economy grew faster after 2022 than CBO expects it to grow after
+  2025, so on the figure's own years the same first amount gives more. I had not looked at that.
+
+**The budget caps by hand.** The run gives $4 billion less than my arithmetic, because I had rounded the
+yearly shares to whole percents. With the calculator's own shares the arithmetic gives the run's figure.
+
+**The averages.**
+
+| kind of check | before | expected | result |
+|---|--:|--:|--:|
+| Option checks, 45 | 12.5%, 33 within 15%, 39 within 25% | 12.1% to 12.7%, or 11.9% with the caps' third version | 11.8%, 34 and 39 |
+| Real-policy checks, 61 | 27.1% over 62 | 28% to 38% | 31.0% |
+| Tuned to match, 22 | 8.3% | the same | 8.5% |
+| Spending laws, 3 option checks | 7.4% | 8.7% to 9.7%, or 4.1% with the third version | 4.2% |
+| Income tax rates, 11 option checks | 14.6% | 13.3% to 13.9% | 13.0% |
+| One amount left out at a time | 28.0% over 19 | under the limit of 75% | 40.8% over 18 |
+
+Income tax rates came out better than expected for the same reason as the one-point option. Three
+real-policy checks now miss by more than their whole figure: the two of Penn Wharton and the 4% tax on
+stock buybacks (115.6%). Without them the average is 25.2%, and Accuracy, the README and
+`docs/VALIDATION.md` say so beside the average.
+
+**What the two Penn Wharton rows show.** They agree with Penn Wharton on the direction, and the amounts are
+larger. In the first two years people here hold back more of the sales that they can time. After that, with
+gains taxed at death, the calculator raises between $27.7 billion and $48.2 billion a year, where Penn Wharton
+has between $11 billion and $16 billion. The response is the one that the option checks on gains use, and
+nothing was changed for these rows.
+
+**The corporate rate on another projection.** On the receipts that CBO expected in July 2021 the 28% rate
+would be 15.6% under Treasury's figure. The plan named the February projection before the run, because it
+is the last one before Treasury's book of May 2021, so it stays.
+
+**The limits.** None was reached. The one for spending laws goes from 10% to 6%, by the rule that sets
+them all. None was loosened.
+
+**What I had not planned.**
+
+- The third version of the budget caps (section 6).
+- A test that works out again every amount that the reasons for these gaps quote. It found one wrong
+  rounding of mine, $18.9 billion for $19.0 billion.
+- A test on the error ranges recorded that one class of option checks, the spending laws, had fewer than
+  half of its rows inside its own average. With the new results none has, so the test now names the
+  three classes with exactly half.
+- The site called a withdrawn row one whose figure is not a score of the policy. This one is withdrawn
+  because it repeats another, so those texts name both reasons now.
+- Three of the figures are now copied out with the page, table and row of their document.
+
+**Still open.**
+
+- The carbon tax (`carbon_tax_50`), which is next on the roadmap.
+- The documents behind the tariffs on cars and steel and behind the IRS's money do not say which ten years
+  they cover, so nobody can tell whether those three match.
+- Penn Wharton's page does not give the elasticity behind its two figures.

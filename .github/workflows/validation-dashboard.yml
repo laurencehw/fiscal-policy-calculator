@@ -276,7 +276,7 @@ jobs:
       #   ceiling  ceil(12.5 x 1.25) = 16 -> nearest 5 = 20. Kept at 15.
       #   floor    39 - 1 = 38. Lowered 40 -> 38.
       # Lane REVIEW_comparison_years put two of the 45 rows on the ten years of
-      # their own figure and took the battery 12.5% -> 11.9%. As many rows are
+      # their own figure and took the battery 12.5% -> 11.8%. As many rows are
       # within 25% as before, 39, so both limits stay.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |

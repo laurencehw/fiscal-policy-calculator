@@ -599,19 +599,20 @@ def test_the_history_of_the_option_checks_average_ends_at_todays_figure(report) 
 
 def test_methodologys_count_of_the_years_the_cases_run_on(report) -> None:
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES
-    from tests.test_comparison_years import RUN_ON_OTHER_YEARS
+    from tests.test_comparison_years import OTHER_YEARS_IN_NAME_ONLY, RUN_ON_OTHER_YEARS
 
     cases = {row["policy_id"] for row in report["out_of_sample_rows"]}
     moved = {case for case in cases if KNOWN_SCORES[case].scoring_window_first_year}
-    other = cases & RUN_ON_OTHER_YEARS
-    assert not moved & other
+    in_name_only = cases & set(OTHER_YEARS_IN_NAME_ONLY)
+    assert not cases & RUN_ON_OTHER_YEARS
+    assert not moved & in_name_only
     text = _plain("docs/METHODOLOGY.md")
-    assert f"which is also the window of {len(cases - moved - other)} of the sources." in text
+    same_years = len(cases - moved - in_name_only)
+    assert f"which is also the window of {same_years} of the sources." in text
     assert f"and {len(moved)} cases use it to match their source." in text
-    assert (
-        "Three still run on years their source does not cover: "
-        + "{}, {} and {}.".format(*(f"`{case}`" for case in sorted(other)))
-    ) in text
+    (last,) = in_name_only
+    assert "The last one differs in name only:" in text
+    assert f"has nothing in that year (`{last}`)." in text
 
 
 def test_methodologys_income_base_quotes_todays_growth() -> None:

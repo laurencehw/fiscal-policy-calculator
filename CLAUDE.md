@@ -117,25 +117,26 @@ These are today's figures. A script writes them here, in the README and in `docs
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 12.5% | 10.0% | 33 | 39 |
-| Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
-| Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
+| Option checks (`out_of_sample`) | 45 | 11.8% | 8.6% | 34 | 39 |
+| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
+| Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.6% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
-- **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.4%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.3% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.8% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Payroll tax changes | 8 | 18.6% | 34.6% |
-| Income tax rate changes | 11 | 14.6% | 40.0% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
+| Income tax rate changes | 11 | 13.0% | 40.0% |
 | Income surtaxes | 5 | 11.6% | 40.9% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Spending laws | 3 | 7.4% | 12.2% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
+| Spending laws | 3 | 4.2% | 9.8% |
 <!-- end of the accuracy figures -->
 
 ## Rules that came out of past errors
@@ -151,7 +152,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - On the day CBO publishes, follow `docs/BASELINE_ROLLOVER.md`. The tables come from
   `US-CBO/cbo-data` on GitHub, pinned by commit and SHA-256, because cbo.gov refuses scripts.
 
-**Comparisons** (`REVIEW_older_figures.md`, `REVIEW_source_labels.md`)
+**Comparisons** (`REVIEW_older_figures.md`, `REVIEW_source_labels.md`, `REVIEW_comparison_years.md`)
 - A row is a test only when its amount is worked out from data or published inputs. A copied amount
   sets `carried_from_published`. An amount chosen to reach a figure makes the row fitted, and a new
   target does not undo that.
@@ -159,12 +160,12 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   entry in `validation/closest_published.py`. Write "I found no score of this". This repository has
   twice said that nobody had scored something, and was wrong both times.
 - A target moves through `validation/target_revisions.py`: registered in one commit, first scored in
-  the next. A row is withdrawn for want of a document and never for its error. The ids in
-  `validation/holdout.py` keep their targets.
-- Each row records the years and the projection of its run. Some run on other years than their figure
-  (`tests/test_comparison_years.py` lists them), so check before you write that two are on the same
-  terms. If a figure covers a slightly different policy, fill in `scope_differs`. Every place that
-  shows the gap then says so.
+  the next. A row is withdrawn for want of a document, or because another row makes the same check,
+  and never for its error. The ids in `validation/holdout.py` keep their targets.
+- A row runs on the ten years of its figure, and its record names them. The carbon tax is the one
+  exception (`tests/test_comparison_years.py`). The projection can still differ, so check before you
+  write that two are on the same terms. If a figure covers a slightly different policy, fill in
+  `scope_differs`. Every place that shows the gap then says so.
 - A design with no rate change gets no error band until three such designs in its class are tested.
 
 **Taxes on people**

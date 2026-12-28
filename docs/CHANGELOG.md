@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — Comparisons on the years of their published figure
+
+Plan and outcome: [`planning/lanes/REVIEW_comparison_years.md`](../planning/lanes/REVIEW_comparison_years.md). No score on a proposal page moves. Eleven comparisons change their years, and one is withdrawn. ERR-2026-039 is the correction notice.
+
+- **What was wrong.** A comparison sets the calculator's ten-year score beside a published one. For twelve of them the published figure covers another ten years, so part of each gap was the years. Three of the twelve did not record the years of their figure, and no test could see them.
+- **What they run on now.** The ten years of the figure. One more point on every rate also takes the projection that the two other alternatives of the same CBO option have here. Treasury's 28% corporate rate takes the receipts that CBO expected in February 2021, its last projection before Treasury's budget book.
+- **Penn Wharton's two scores of a 39.6% rate on capital gains** had a typed-in $100 billion of gains a year, without a source. They read the IRS's amounts now, $638.6 billion in 2023, and they fit worse. With today's step-up the calculator is 167.5% over (it was 43.4% under), and with gains taxed at death 144.2% over (74.6% under). On those amounts it has people hold back more sales in the first two years than Penn Wharton does, and raises more after that where gains are taxed at death.
+- **The budget caps of 2023** went from 12.2% to 17.5% under on their own years, because the law sets a larger cut for 2025 than the first year's cut with 2% growth. CBO prints the budget authority for each year. The comparison starts from that now, as the one for the infrastructure law has since September, and is 2.5% under. I made this change after a result had got worse, so it was registered in a commit of its own before it was run, and the 17.5% stays on the record.
+- **One comparison is withdrawn.** Two more points on capital gains, from CBO's volume of 2018, is an option check as well. On the same gains and the same years the two would be one calculation counted twice. Its gap was 16.9%.
+- **The averages.** Option checks go from 12.5% to 11.8%, with 34 of 45 within 15% (was 33) and 39 within 25%, as before. Real-policy checks go from 27.1% over 62 to 31.0% over 61. Three of those miss by more than their whole figure, and without the three the average is 25.2%. Accuracy names them now. The tuned ones go from 8.3% to 8.5%.
+- **One amount left out at a time.** The average goes from 28.0% over 19 to 40.8% over 18. Without Penn Wharton's two it is 26.4%.
+- **Two results are outside the range** that the plan gave before the first run. One more point on every rate is 5.6% under CBO's figure (23.4% over before), where I expected 9% to 15% under. Repeal of the corporate minimum tax, a tuned row, is 3.0% over, where I expected no change from 0.2%.
+- **The others.** Treasury's 28% corporate rate goes from 11.4% over to 23.8% under, the 2017 law's AMT relief from 42.8% to 50.7% under, the insulin cap for everybody from 39.0% to 46.6% under, and the 2017 child credit from 1.1% over to 9.6% under. The end of the mortgage deduction stays at 33.4%, and the 2021 child credit on 2021 law at 0.0%.
+- **The pages.** Three show another gap in their check: the 2017 child credit, the AMT relief and the repeal of the corporate minimum tax. The error range on pages that raise income tax rates narrows from 14.6% to 13.0%.
+- **The accuracy limits.** The one for spending laws gets tighter, from 10% to 6%. None was loosened.
+- **What guards it.** A test fails on a row whose published figure has no years on record and on a row that runs on others. A second test works out again every amount that the reasons for these gaps quote.
+- **One is left.** The $50 carbon tax still runs on other years than its figure. Its amount has to come from emissions first, which is next on the roadmap.
+
 ## 2026-12-28 — The household file, made anew by CBO's rules
 
 Plan and outcome: [`planning/lanes/REVIEW_household_file.md`](../planning/lanes/REVIEW_household_file.md). 10 proposal pages and 11 comparisons move, and the "Who pays" tables of 22 pages. ERR-2026-037 and ERR-2026-038 are the correction notices.
