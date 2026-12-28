@@ -550,7 +550,7 @@ fiscal-policy-calculator/
 │   │   └── tabs/             # Page bodies + result sub-views
 │   ├── composer/             # Values vector, archetypes, deterministic selector
 │   ├── preset_ids.py         # Stable preset ids, exclusive groups, values tags
-│   ├── models/               # Dynamic models (FRB/US), OLG model, state taxes
+│   ├── models/               # The view with economic feedback, OLG model, state taxes
 │   ├── microsim/             # Household tax calculator and household file
 │   ├── long_run/             # Solow growth model
 │   ├── data/                 # IRS SOI, FRED, capital gains loaders
