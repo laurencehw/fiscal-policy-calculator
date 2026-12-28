@@ -89,9 +89,9 @@ archive/
 *~
 requirements-lock.local-prepull.txt
 
-data/
-# The site's /data page (data and citation), not a data directory.
-!web/app/data/
+# Raw data at the top of the repository. The folders of that name further down are code
+# (fiscal_model/data/, web/app/data/), and a rule without the slash hid them from Git and ruff.
+/data/
 
 # Generated API docs
 docs/api/

@@ -405,22 +405,22 @@ def _vendored(module, key: str):
     return module._local_path(repo, path, module.SOURCE_CACHE)
 
 
-def test_no_vendored_copy_sits_under_a_directory_gitignore_excludes():
+def test_no_vendored_copy_sits_under_a_directory_named_data():
     """The cache is flattened for a reason, and the reason is load-bearing.
 
-    ``.gitignore`` carries a bare ``data/``, which matches a directory of that
-    name at any depth. The first draft of this cache mirrored the upstream
-    layout -- ``cbo-data/data/economic/...`` -- and git committed **one of six
-    files**, leaving five untracked: every check green locally, where the files
-    are on disk, and red in CI, where they are not.
+    ``.gitignore`` had a bare ``data/`` until December 2026, which matched a
+    directory of that name at any depth. The first draft of this cache mirrored
+    the upstream layout -- ``cbo-data/data/economic/...`` -- and git committed
+    **one of six files**, leaving five untracked: every check green locally,
+    where the files are on disk, and red in CI, where they are not.
     """
     module = fetch_script()
     for key in module.DIGESTS:
         cached = _vendored(module, key)
         relative = cached.relative_to(module.SOURCE_CACHE)
         assert "data" not in relative.parts[:-1], (
-            f"{key} is cached under a directory named 'data', which "
-            ".gitignore excludes at any depth"
+            f"{key} is cached under a directory named 'data', a name that "
+            "ignore rules often exclude at any depth"
         )
 
 

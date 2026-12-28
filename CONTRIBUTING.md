@@ -55,8 +55,8 @@ gaps that are known and smaller. An item that can move a score starts with a pla
    # tests/ make live API calls, so a green run with the key present is not CI's run.
    ANTHROPIC_API_KEY= python -m pytest tests/ --cov=fiscal_model
 
-   # Lint scope matches CI, including the Streamlit surface outside fiscal_model/
-   ruff check fiscal_model/ tests/ app.py api.py app_pages/ components/ classroom_app.py
+   # Lint, on the same folders as CI
+   ruff check bill_tracker classroom engine fiscal_model scripts tests app.py api.py app_pages components classroom_app.py
 
    # The blocking type-check gate, exactly as CI runs it
    mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')

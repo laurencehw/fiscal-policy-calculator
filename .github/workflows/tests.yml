@@ -103,11 +103,9 @@ jobs:
           # Pin ruff: an unpinned linter silently drifts as new rules ship and
           # turns CI red on untouched code. Bump deliberately, not by surprise.
           pip install 'ruff==0.15.8'
-          # Scope covers the whole app, not just the model package: the
-          # ask-first redesign moved the Streamlit surface into app.py, the
-          # st.navigation router pages (app_pages/) and the shared widgets
-          # (components/), which the old fiscal_model/ tests/ scope never linted.
-          ruff check fiscal_model/ tests/ app.py api.py app_pages/ components/ classroom_app.py --output-format=github
+          # Every folder with Python in it but the notebooks. tests/test_ci_workflow.py
+          # holds the documents to this list and checks that no ignore rule hides a file.
+          ruff check bill_tracker classroom engine fiscal_model scripts tests app.py api.py app_pages components classroom_app.py --output-format=github
 
       - name: Type-check gate (blocking) — green-core allowlist
         run: |

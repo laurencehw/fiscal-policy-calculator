@@ -6,7 +6,6 @@ Provides validation checks to ensure data quality before use in fiscal modeling.
 
 import logging
 from dataclasses import dataclass
-from typing import List, Optional
 
 import pandas as pd
 
@@ -18,7 +17,7 @@ class ValidationResult:
     """Result of a validation check."""
     passed: bool
     message: str
-    details: Optional[dict] = None
+    details: dict | None = None
 
     def __str__(self) -> str:
         status = "✓ PASS" if self.passed else "✗ FAIL"
@@ -257,7 +256,7 @@ class DataValidator:
         )
 
     @staticmethod
-    def _find_column(df: pd.DataFrame, keywords: List[str]) -> Optional[str]:
+    def _find_column(df: pd.DataFrame, keywords: list[str]) -> str | None:
         """
         Find column in DataFrame matching any of the keywords (case-insensitive).
 
@@ -278,7 +277,7 @@ class DataValidator:
         return None
 
     @staticmethod
-    def validate_all_irs_data(irs_data, year: int) -> List[ValidationResult]:
+    def validate_all_irs_data(irs_data, year: int) -> list[ValidationResult]:
         """
         Run all IRS data validations for a year.
 
@@ -316,7 +315,7 @@ class DataValidator:
         return results
 
     @staticmethod
-    def validate_all_fred_data(fred_data) -> List[ValidationResult]:
+    def validate_all_fred_data(fred_data) -> list[ValidationResult]:
         """
         Run all FRED data validations for common series.
 
@@ -344,7 +343,7 @@ class DataValidator:
         return results
 
     @staticmethod
-    def print_validation_report(results: List[ValidationResult]):
+    def print_validation_report(results: list[ValidationResult]):
         """
         Print formatted validation report.
 

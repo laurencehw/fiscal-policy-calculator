@@ -35,7 +35,7 @@ ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q      # the older app in 
 
 # Lint, and the blocking type check. CI also runs it on Python 3.10, where NumPy's types are
 # narrower: annotate an array variable that is assigned twice.
-ruff check bill_tracker fiscal_model/ tests/ scripts/ app.py api.py app_pages/ components/ classroom_app.py
+ruff check bill_tracker classroom engine fiscal_model scripts tests app.py api.py app_pages components classroom_app.py
 mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 
 # The website, from web/. `npm run layout` needs the built site running (npm start) and opens every
@@ -273,8 +273,6 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   `assistant/knowledge/README.md`.
 
 **Traps**
-- `.gitignore` has a bare `data/` that matches at any depth. A new file in `fiscal_model/data/`
-  needs `git add -f`.
 - A new field on the `Policy` base class changes the hash in every shared link. A method does not.
 - A FastAPI response model drops a field it does not list. Add a field to `api.py` and to
   `web/lib/types.ts` as well.

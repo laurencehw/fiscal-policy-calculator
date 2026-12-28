@@ -2,6 +2,7 @@
 Contract tests for GitHub Actions workflow gates.
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,28 +32,35 @@ def test_smoke_job_runs_local_streamlit_boot_flow():
     assert "python scripts/check_streamlit_boot.py --timeout 45" in workflow
 
 
-def test_ruff_lint_step_covers_the_streamlit_app_surface():
-    """The redesign moved the UI into ``app.py`` / ``app_pages/`` /
-    ``components/``. Linting only ``fiscal_model/ tests/`` left the entire
-    router and every page module unchecked in CI.
-    """
-    workflow = TESTS_WORKFLOW_PATH.read_text(encoding="utf-8")
+def _lint_scope(path: Path) -> list[str]:
+    """The folders and files that a text's one ``ruff check`` line names."""
+    lines = [line.split() for line in path.read_text(encoding="utf-8").splitlines()]
+    (words,) = [words for words in lines if words[:2] == ["ruff", "check"]]
+    return [word for word in words[2:] if not word.startswith("--")]
 
-    lint_lines = [line for line in workflow.splitlines() if "ruff check" in line]
-    assert len(lint_lines) == 1, "expected exactly one ruff check invocation"
-    lint = lint_lines[0]
-    for target in (
-        "fiscal_model/",
-        "tests/",
-        "app.py",
-        "app_pages/",
-        "components/",
-        "classroom_app.py",
-    ):
-        assert target in lint, f"ruff scope is missing {target}"
+
+def _python_files(*options: str) -> list[str]:
+    command = ["git", "ls-files", *options, "--", "*.py"]
+    listed = subprocess.run(command, cwd=PROJECT_ROOT, capture_output=True, text=True, check=True)
+    return listed.stdout.splitlines()
+
+
+def test_the_lint_reads_every_python_file():
+    """It left out the pages once, and then ``fiscal_model/data/`` until December 2026.
+
+    Ruff passes over a file that an ignore rule names, tracked or not, and a rule for raw
+    data named that folder.
+    """
+    assert set(_lint_scope(TESTS_WORKFLOW_PATH)) == {path.split("/")[0] for path in _python_files()}
+    assert _python_files("--cached", "--ignored", "--exclude-standard") == []
 
     # Pinned, not floating: an unpinned linter turns CI red on untouched code.
-    assert "pip install 'ruff==0.15.8'" in workflow
+    assert "pip install 'ruff==0.15.8'" in TESTS_WORKFLOW_PATH.read_text(encoding="utf-8")
+
+
+def test_the_documents_give_the_lint_that_ci_runs():
+    for name in ("CLAUDE.md", "CONTRIBUTING.md", "README.md"):
+        assert _lint_scope(PROJECT_ROOT / name) == _lint_scope(TESTS_WORKFLOW_PATH), name
 
 
 def test_type_check_gate_is_blocking_and_full_pass_is_advisory():

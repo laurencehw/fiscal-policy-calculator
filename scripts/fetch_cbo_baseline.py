@@ -306,8 +306,8 @@ def _local_path(repo: str, path: str, source_dir: Path) -> Path:
     A ``--source-dir`` is a tree of clones and mirrors the upstream layout.
     ``SOURCE_CACHE`` deliberately does not: it stores each file under a single
     flattened name, because the upstream path contains a directory literally
-    called ``data`` and this repository's ``.gitignore`` excludes ``data/`` at
-    any depth. A mirrored cache committed **one of six files** and left the
+    called ``data`` and this repository's ``.gitignore`` excluded ``data/`` at
+    any depth until December 2026. A mirrored cache committed **one of six files** and left the
     other five untracked -- every check passing locally, where the files are on
     disk, and failing in CI, where they are not. The offline pin test is what
     catches that now, and the flattening is what stops it happening.
