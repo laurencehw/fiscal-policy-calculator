@@ -33,7 +33,7 @@ from fiscal_model.ui.preset_validation import (
     HEADLINE_ROW_TOLERANCE_PCT,
     PRESET_ID_TO_SCORECARD_ID,
     TIER_LABELS,
-    TIER_NOTES,
+    WITHDRAWN_LABEL,
     badge_tier,
     get_validation_badge,
     presets_without_a_row,
@@ -130,8 +130,10 @@ def test_every_badge_names_its_tier():
         badge = get_validation_badge(preset_id)
         assert badge is not None, preset_id
         assert badge["tier"] in {"fitted", "reconstruction", "out_of_sample"}, preset_id
-        assert badge["tier_label"] == TIER_LABELS[badge["tier"]]
-        assert badge["tier_note"] == TIER_NOTES[badge["tier"]]
+        if preset_id in {"drug-negotiation-expand", "drug-reference-pricing"}:
+            assert badge["tier_label"] == WITHDRAWN_LABEL
+        else:
+            assert badge["tier_label"] == TIER_LABELS[badge["tier"]], preset_id
         assert badge["caption"], preset_id
 
 
@@ -208,7 +210,6 @@ def test_the_tier_composition_is_what_the_lane_registered():
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
     """CLAUDE.md: never one "validated within X%" number across the tiers."""
     assert len({TIER_LABELS[t] for t in TIER_LABELS}) == len(TIER_LABELS)
-    assert len({TIER_NOTES[t] for t in TIER_NOTES}) == len(TIER_NOTES)
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         caption = get_validation_badge(preset_id)["caption"].lower()
         assert "validated within" not in caption, preset_id
@@ -363,7 +364,7 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     # Cap elimination until lane REVIEW-SS-cap took its constant away, and the estate
     # exemption until lane REVIEW-law-of-2017-from-returns worked it out.
     fitted = _context("amt-repeal-corporate")
-    reconstruction = _context("drug-reference-pricing")
+    reconstruction = _context("stock-buyback-tax-4pct")
     # Lane R2 retired medicare-surcharge-2pp's row, so the out-of-sample
     # exemplar is now the one Tier 1 preset whose target is a printed document
     # row -- Treasury's FY2025 Green Book line for the 39.6% top rate.
@@ -376,14 +377,14 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     # REVIEW_pay_above_maximum.md took the pay from CBO's projection.
     revised_out = _context("ss-donut-250k")
 
-    assert "Calibrated" in fitted
+    assert "**Tuned to match.**" in fitted
     assert "is not a test of the calculator" in fitted
-    assert "Unfitted reconstruction" in reconstruction
-    assert "512.9%" in reconstruction
-    assert "Unfitted reconstruction" in revised_out
+    assert "**Real-policy check.**" in reconstruction
+    assert "115.6%" in reconstruction
+    assert "**Real-policy check.**" in revised_out
     assert " 9.5%" in revised_out
-    assert "Out-of-sample prediction" in out_of_sample
-    assert "Exploratory" in no_row
+    assert "**Option check.**" in out_of_sample
+    assert "**No published benchmark.**" in no_row
 
     # All four are distinct headlines, and none of them is the old one.
     headlines = {
@@ -396,18 +397,18 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
 
 def test_confidence_no_longer_quotes_a_single_out_of_sample_number():
     """The old text promised "mean out-of-sample error on such policies is ~8%".
-    The tier is eight populations with a tight core and a long tail, not one
-    number."""
+    The option checks come in eight kinds of policy with a gap of their own, and one
+    number would stand for none of them."""
     for preset_id in ("ss-donut-250k", "across-the-board-rate-cut-5pp"):
         assert "~8%" not in _context(preset_id)
         assert "\\~8%" not in _context(preset_id)
 
 
-def _validation_line(preset_id: str) -> str:
+def _comparison_line(preset_id: str) -> str:
     for line in _context(preset_id).splitlines():
-        if line.startswith("- **Validation:**"):
+        if line.startswith("- **Comparison:**"):
             return line
-    raise AssertionError(f"no validation line for {preset_id}")
+    raise AssertionError(f"no line on the comparison for {preset_id}")
 
 
 def test_the_unvalidated_fallback_carries_no_hard_coded_error_figure():
@@ -415,19 +416,19 @@ def test_the_unvalidated_fallback_carries_no_hard_coded_error_figure():
     that go stale the moment the battery moves, and two of them the kind of
     collapsed claim the tiers exist to prevent. A percentage here is the defect,
     whatever its value."""
-    line = _validation_line("across-the-board-rate-cut-5pp")
+    line = _comparison_line("across-the-board-rate-cut-5pp")
     assert not re.search(r"\d+(\.\d+)?\s*%", line), line
     assert "1.5%" not in line and "49.8%" not in line
 
 
-def test_the_fallback_tier_size_is_derived_and_not_typed():
-    """The one number it does carry is the tier's *size*, read from the
+def test_the_number_of_option_checks_is_derived_and_not_typed():
+    """The one number it does carry is how many there are, read from the
     generated artifact, so a lane that registers a case moves this text too."""
     from fiscal_model.ui.validation_headline import pinned_out_of_sample_entries
 
     count = pinned_out_of_sample_entries()
     assert isinstance(count, int) and count > 0
-    assert f"({count} cases)" in _validation_line("across-the-board-rate-cut-5pp")
+    assert f"the {count} option checks" in _comparison_line("across-the-board-rate-cut-5pp")
 
 
 def test_the_pinned_tier_size_is_the_scorecard_tier_size():
@@ -448,19 +449,19 @@ def test_the_pinned_tier_size_is_the_scorecard_tier_size():
 
 
 def test_the_fallback_survives_a_missing_artifact(monkeypatch):
-    """A missing count drops the parenthetical rather than printing "(0 cases)"
-    or raising: the sentence has to stay true when the file cannot be read."""
+    """A missing count is left out, and "0 option checks" is never printed: the
+    sentence has to stay true when the file cannot be read."""
     from fiscal_model.ui import validation_headline as vh
 
     monkeypatch.setattr(vh, "pinned_out_of_sample_entries", lambda: None)
-    line = _validation_line("across-the-board-rate-cut-5pp")
-    assert "cases)" not in line
-    assert "out-of-sample tier" in line
+    line = _comparison_line("across-the-board-rate-cut-5pp")
+    assert "how far off the option checks are" in line
+    assert not re.search(r"\d", line), line
 
 
 def test_confidence_survives_an_unknown_policy_name():
     from fiscal_model.ui.controller_utils import get_confidence_context
 
     text = get_confidence_context(None, _Policy("Some custom thing"), _Result())
-    assert "Exploratory" in text
+    assert "**No published benchmark.**" in text
     assert "Elasticity (ETI)" in text

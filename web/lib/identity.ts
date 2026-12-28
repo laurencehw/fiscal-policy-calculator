@@ -217,8 +217,8 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
   }
   if (kind === "published") {
     // The tier describes this calculator's figure against the published one, not
-    // the published figure itself: "Treasury · published · Calibrated reference"
-    // would read as Treasury's number being calibrated. The tier stays on the
+    // the published figure itself: "Treasury · published · Tuned to match"
+    // would read as Treasury's number being tuned. The tier stays on the
     // record for code; the tag names only the producer.
     return {
       producer: result.cbo_source?.trim() || "Published",

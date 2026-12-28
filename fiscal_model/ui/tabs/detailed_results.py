@@ -63,7 +63,7 @@ def render_detailed_results_tab(
         "Policy Name": policy.name,
         "Description": policy.description,
         "Policy Type": policy.policy_type.value,
-        "Tier": scored.tier_label,
+        "Kind of check": scored.tier_label,
         "Baseline": f"{scored.baseline_vintage}, {scored.window}",
         "Policy status": scored.policy_status,
     }
@@ -108,7 +108,7 @@ def render_detailed_results_tab(
         f"# Policy status: {scored.policy_status}\n"
         f"# Baseline vintage: {scored.baseline_vintage}\n"
         f"# Window: {scored.window}\n"
-        f"# Tier: {scored.tier} ({scored.tier_label})\n"
+        f"# Kind of check: {scored.tier_label}\n"
         f"# Mode: {scored.mode}\n"
         "# Sign convention: positive = increases the deficit\n"
         "#\n"

@@ -112,7 +112,7 @@ test("a tuned row's gap sentence does not put parentheses inside parentheses", (
 test("checkedExtraNote keeps only the non-redundant qualifier after the em-dash", () => {
   const cred = {
     own_row_official_billions: -2171.1,
-    own_row_caption: "Unfitted reconstruction, 36.4% from -$2.17T (Tax Foundation (Fiscal Fact 861)) — no constant is fitted to this figure.",
+    own_row_caption: "Real-policy check, 36.4% from -$2.17T (Tax Foundation (Fiscal Fact 861)) — no constant is fitted to this figure.",
   } as Credibility;
   assert.equal(checkedExtraNote(cred), "No constant is fitted to this figure.");
   assert.equal(checkedExtraNote({ own_row_official_billions: null, own_row_caption: "x — y" } as Credibility), "");

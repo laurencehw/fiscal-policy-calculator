@@ -41,7 +41,7 @@ from fiscal_model.ui.tabs_controller import render_footer
 APP_TITLE = "Fiscal Policy Impact Calculator"
 APP_SUBTITLE = (
     "Estimate the 10-year budgetary and economic effects of U.S. tax and "
-    "spending proposals. Powered by IRS data, FRED, and CBO methodology. "
+    "spending proposals, from IRS data, FRED and CBO's projections. "
     f"Companion to the [Public Economics textbook]({TEXTBOOK_HOME})."
 )
 

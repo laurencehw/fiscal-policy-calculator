@@ -23,7 +23,7 @@ _logger = logging.getLogger(__name__)
 
 
 def _benchmark_count_clause() -> str:
-    """"N policies benchmarked against ..." — or the count-free wording.
+    """How many comparisons there are and with whom, or the same without the count.
 
     The publisher list is deliberately not "CBO/JCT/Treasury". The count is
     ``published_entries``, which spans TPC, PWBM, the Tax Foundation, the
@@ -31,7 +31,7 @@ def _benchmark_count_clause() -> str:
     only those three described a narrower set than the number counts.
 
     ``validated_policy_count()`` returns 0 when the scorecard could not be
-    built. Printing "0 policies benchmarked" would be worse than saying
+    built. Printing "0 comparisons" would be worse than saying
     nothing, and printing a hard-coded fallback — which is what this used to
     do — would be worse still: it asserted coverage at exactly the moment the
     thing that measures coverage had failed.
@@ -39,12 +39,12 @@ def _benchmark_count_clause() -> str:
     n = validated_policy_count()
     if not n:
         return (
-            "Policies are benchmarked against published scores from CBO, JCT, "
-            "Treasury, SSA and independent scorekeepers — "
+            "The Methodology page compares them with published scores from CBO, JCT, "
+            "Treasury, SSA and independent scorekeepers. "
         )
     return (
-        f"{n} policies benchmarked against published scores from CBO, JCT, "
-        "Treasury, SSA and independent scorekeepers — "
+        f"The Methodology page has {n} comparisons with published scores from CBO, "
+        "JCT, Treasury, SSA and independent scorekeepers. "
     )
 
 
@@ -67,7 +67,7 @@ def _footer_validation_clause() -> str:
     n = validated_policy_count()
     if not n:
         return ""
-    return f"{n} policies benchmarked against published scores · "
+    return f"{n} comparisons with published scores · "
 
 # Nested Calculator tab labels (order matters for build_main_tabs).
 CALCULATOR_TAB_LABELS: tuple[str, ...] = (
@@ -288,10 +288,10 @@ def render_result_tabs(
                 )
             st_module.markdown("---")
             st_module.caption(
-                "This calculator uses CBO methodology with IRS Statistics of Income data. "
-                f"{_benchmark_count_clause()}some presets were set from an existing "
-                "score, so their agreement with it is not a test, and every result "
-                "says which kind it is."
+                "Scores start from the IRS's Statistics of Income and CBO's projections. "
+                f"{_benchmark_count_clause()}Some listed proposals were set from an "
+                "existing score, so how close they come to it is not a test, and every "
+                "result says which kind it is."
             )
         with tabs["tab_distribution"]:
             st_module.info(
@@ -441,9 +441,9 @@ def render_result_tabs(
             st_module.markdown("---")
             st_module.subheader("Multi-model comparison (pilot)")
             st_module.caption(
-                "Same policy through CBO-style and TPC-microsim backends. "
-                "Disagreement is informative — not an official range. "
-                "Exploratory tier: useful for robustness, not a validated estimate."
+                "The same policy by the calculator's own method and by the tax on each "
+                "household in the Census Bureau's survey. How far apart they come shows "
+                "how much rests on the method. It is no official range."
             )
             deps.render_multi_model_tab(
                 st_module=st_module,

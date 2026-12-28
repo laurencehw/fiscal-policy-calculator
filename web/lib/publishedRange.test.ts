@@ -36,7 +36,7 @@ const cred = (model: number, over: Partial<Credibility> = {}) =>
     own_row_window: null,
     own_row_scored_window: "FY2026-2035",
     own_row_caption:
-      "Unfitted reconstruction, 3.7% from -$100B (Example House) \u2014 no constant is fitted to this figure. Published range [-$200B, -$100B]: the model's -$104B is inside it, so the % is a distance from an anchor, not a measure of accuracy.",
+      "Real-policy check, 3.7% from -$100B (Example House) \u2014 no constant is fitted to this figure. Published range [-$200B, -$100B]: the model's -$104B is inside it, so the % is a distance from an anchor, not a measure of accuracy.",
     limitations: [],
     ...over,
   }) as unknown as Credibility;

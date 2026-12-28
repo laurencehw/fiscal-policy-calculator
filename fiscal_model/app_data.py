@@ -956,18 +956,17 @@ ILLUSTRATIVE_GROUP_LABEL = "Illustrative - unfitted reconstructions"
 
 #: The one-sentence note a surface prints above the group.
 ILLUSTRATIVE_GROUP_NOTE = (
-    "**Illustrative - unfitted reconstructions, not validated scores.** No "
-    "constant in the model is fitted to a published score of these policies. "
-    "Only two have one: the calculator misses the insulin cap's by a wide "
-    "margin, and the one for IRS funding is a rough range. They are here to "
-    "show the shape of a policy, not to be quoted as an estimate of it."
+    "**Illustrative figures.** These are rough sketches. Only two of the "
+    "policies have a published score: the calculator misses the insulin cap's "
+    "by a wide margin, and the one for IRS funding is a rough range. Read them "
+    "for direction, and don't quote them as estimates."
 )
 
 #: Line for a flagged preset that has no scorecard row of any tier, so no
 #: distance can be printed.
 ILLUSTRATIVE_NO_ROW_NOTE = (
-    "No published benchmark scores this policy, so there is no error to "
-    "report - the model's own estimate is the only number shown."
+    "No published score of this policy is on file, so the calculator's own "
+    "estimate is the only number shown."
 )
 
 #: Stable preset ids in the illustrative group. Kept beside the flag so a

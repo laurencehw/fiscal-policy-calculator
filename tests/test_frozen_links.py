@@ -831,7 +831,7 @@ def test_a_frozen_build_link_says_it_is_frozen(frozen_build):
     provenance = [text for text in texts if "frozen by your instructor" in text]
     assert provenance, "no provenance line under the scoreboard"
     assert provenance[0].startswith("Scored against CBO ")
-    assert "official list prices" in provenance[0]
+    assert "published list prices" in provenance[0]
 
     assert any(
         FROZEN_LABEL in text and "cannot be changed here" in text for text in texts

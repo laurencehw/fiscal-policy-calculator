@@ -28,28 +28,22 @@ _HOW_SCORED_MARKDOWN = (
     "[Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))\n"
     "3. **Economic feedback** *(optional)* — what demand, work, interest rates and "
     "capital do to GDP, jobs and the budget, from responses that CBO has published\n\n"
-    "**How to read the numbers (model maturity):**\n\n"
-    # No two figures here, and that is the point of the sentence four lines
-    # below. This used to read "(\~5% mean error)" and "\~8% mean error" — two
-    # collapsed numbers, both stale, immediately above a line forbidding exactly
-    # that. The out-of-sample tier is eight policy classes with different
-    # measured errors (live figures: data_files/validation/current_evidence.json),
-    # and every result now prints the band for the class it scored.
-    "- **Core (green)** — revenue, distribution, and dynamic scoring. Calibrated "
-    "reference models take their amounts from an existing score, so their "
-    "agreement is bookkeeping; the out-of-sample tier is the only skill claim, "
-    "and it is eight policy classes with different measured errors, not one "
-    "number.\n"
-    "- **Specialized (yellow)** — TCJA, corporate, credits, payroll, etc. Most "
-    "are worked out from data and then compared with a published score. Some "
-    "were set from one or repeat it, and each result says which.\n"
-    "- **Exploratory (blue)** — Ask, Bill Tracker, multi-model pilot. Useful UX; "
-    "not validated estimates.\n\n"
-    "Data: IRS Statistics of Income, FRED, CBO Baseline Projections. "
-    "Every result shows an accuracy-evidence card — the measured error of its "
-    "own policy class, beside its own scorecard row and the tier that row sits "
-    "in. Never collapse calibrated and out-of-sample accuracy into one "
-    "\"validated within X%\" claim.\n\n"
+    "**How to read the numbers:**\n\n"
+    # No figure here. The gaps differ from one kind of policy to the next
+    # (data_files/validation/current_evidence.json), and every result prints the
+    # ones for its own kind.
+    "- **Real-policy checks.** Most of the listed proposals are worked out from data "
+    "and then compared with a published score.\n"
+    "- **Tuned to match.** The amount was set from an existing figure or repeats a "
+    "published one, so how close it comes is not a test.\n"
+    "- **Option checks.** Standard options and parts of laws, written down with their "
+    "source before they were first scored. Their misses were studied to improve the "
+    "calculator, so they are a practice set and no blind test.\n\n"
+    "Every result says which of these it is and shows how far off the calculator was "
+    "on options of the same kind, where there are enough of them. Ask's answers, the "
+    "scores that the Bill tracker makes from a bill's text and the comparison of several "
+    "models are for exploring, and nothing compares them with published scores.\n\n"
+    "Data: IRS Statistics of Income, FRED, CBO's projections.\n\n"
     "For background, see "
     f"[Optimal Taxation (Ch 16)]({TEXTBOOK_LINKS['optimal_taxation']}) and "
     f"[The Federal Budget (Ch 22)]({TEXTBOOK_LINKS['federal_budget']}) in the textbook."

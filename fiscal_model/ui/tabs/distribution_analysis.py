@@ -142,9 +142,8 @@ def _render_table_source(
     else:
         st_module.caption(
             "🟡 Approximate bracket-heuristic path (policy not "
-            "microsim-representable, or microsim disabled) — read the "
-            "shape as directional, not a validated distributional "
-            "estimate."
+            "microsim-representable, or microsim disabled). Read it for its "
+            "shape. Nothing compares it with a published table."
         )
     st_module.caption(
         "Income concept: adjusted gross income (AGI) per return; "
@@ -171,8 +170,7 @@ def render_distribution_tab(
     st_module.markdown(
         """
         <div class="info-box">
-        💡 <strong>Who pays?</strong> This tab shows how the tax change affects different income groups,
-        following Tax Policy Center (TPC) and Joint Committee on Taxation (JCT) methodology.
+        💡 <strong>Who pays?</strong> This tab shows how the tax change affects different income groups.
         </div>
         """,
         unsafe_allow_html=True,

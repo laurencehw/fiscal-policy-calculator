@@ -999,22 +999,15 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         return None
     if not badge or not badge["target_is_published"]:
         return None
-    tier = str(badge.get("tier", ""))
-    tier_label = str(badge.get("tier_label", ""))
-    caption = str(badge.get("caption", ""))
-    if tier == "out_of_sample":
-        tier_label = "Pre-registered prediction"
-        if caption.startswith("Out-of-sample prediction"):
-            caption = "Pre-registered prediction" + caption[len("Out-of-sample prediction"):]
     policy_id = str(badge.get("policy_id", ""))
     window, range_billions, scope_differs = _published_terms(policy_id)
     return OwnRow(
         policy_id=policy_id,
-        tier=tier,
-        tier_label=tier_label,
+        tier=str(badge.get("tier", "")),
+        tier_label=str(badge.get("tier_label", "")),
         abs_pct_error=float(badge.get("abs_pct", 0.0) or 0.0),
         official_billions=float(badge.get("official", 0.0) or 0.0),
-        caption=caption,
+        caption=str(badge.get("caption", "")),
         model_billions=None if badge.get("model") is None else float(badge["model"]),
         window=window,
         scored_window=badge.get("scored_window"),

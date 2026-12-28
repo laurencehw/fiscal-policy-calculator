@@ -12,8 +12,8 @@ Three rules, implemented here and in
 1. **One sign convention app-wide: + increases the deficit**, stated once in
    the panel caption (``results_summary.SIGN_CONVENTION_CAPTION``).
 2. **The headline is always the conventional score** (static + behavioral).
-   Flipping dynamic scoring never moves it, so a calibrated preset keeps
-   matching its official benchmark. Dynamic scoring adds a labeled
+   Flipping dynamic scoring never moves it, so the comparison with a published
+   score stays the same. Dynamic scoring adds a labeled
    "Dynamic view" (revenue feedback, both kinds of interest, a total) computed by
    one function — ``dynamic_scoring.compute_dynamic_view`` — from the same
    macro adapter the Economic Effects tab runs.
@@ -71,7 +71,7 @@ _DYNAMIC_SCORING_KEY = "sidebar_setting_dynamic_scoring"
 
 @dataclass(frozen=True)
 class Benchmark:
-    """An official score this result is measured against."""
+    """The published score of the policy that was run."""
 
     name: str
     official_billions: float
@@ -79,9 +79,6 @@ class Benchmark:
     source_date: str
     source_url: str | None = None
     notes: str = ""
-    #: True when the benchmark scores *this* policy; False when it is only the
-    #: nearest same-signed validated anchor for an uncalibrated run.
-    is_exact: bool = True
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -91,7 +88,6 @@ class Benchmark:
             "source_date": self.source_date,
             "source_url": self.source_url,
             "notes": self.notes,
-            "is_exact": self.is_exact,
         }
 
 
@@ -607,19 +603,18 @@ def _render_empty_state(st_module: Any, score_label: str) -> None:
     st_module.markdown("### Your result appears here")
     st_module.markdown(
         f"Choose or define a policy, then click **{score_label}** to see the "
-        "10-year budgetary effect, its validation tier, and an accuracy band."
+        "10-year budgetary effect, what it was compared with, and how far off the "
+        "calculator was on similar options."
     )
-    # No figure here, deliberately. The out-of-sample tier is eight policy
-    # classes running 4.6% to 44.5%, so any single number typed into an empty
-    # state is either stale or a "validated within X%" claim — this line used to
-    # say "\~8% mean error", which was both. The result's own card computes the
-    # band for the class actually scored (`validation/credibility.py`).
+    # No figure here, deliberately. The gaps differ from one kind of policy to the
+    # next, so a number typed into an empty state would be stale or a "validated
+    # within X%" claim. The result's own card works out the range for the kind that
+    # was scored (`validation/credibility.py`).
     st_module.caption(
-        "Scores use CBO methodology with IRS Statistics of Income data. "
-        "Some presets were set from an existing score, so their agreement with "
-        "it is not a test. Custom policies are genuine out-of-sample "
-        "predictions, and each result carries the measured accuracy of its own "
-        "policy class."
+        "Scores start from the IRS's Statistics of Income and CBO's projections. "
+        "Some listed proposals were set from an existing score, so how close they "
+        "come to it is not a test. No published score stands behind a policy of your "
+        "own."
     )
 
 

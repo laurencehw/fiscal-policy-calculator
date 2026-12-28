@@ -138,8 +138,8 @@ def test_the_footer_clause_never_computes_the_scorecard_on_a_cold_process() -> N
         "the footer clause computed the validation scorecard on a cold "
         "process — the cold-start regression COLD_START.md §3 is back"
     )
-    assert result["clause"].endswith("policies benchmarked against published scores · ")
-    assert result["banner"].startswith(result["clause"].split(" policies")[0])
+    assert result["clause"].endswith("comparisons with published scores · ")
+    assert result["clause"].removesuffix(" · ") in result["banner"]
 
 
 def test_a_cold_process_prints_the_same_clause_a_warm_one_does() -> None:
@@ -147,23 +147,23 @@ def test_a_cold_process_prints_the_same_clause_a_warm_one_does() -> None:
     different on the first run would be a different claim, not a faster one."""
     from fiscal_model.validation.scorecard import cached_default_scorecard
 
-    warm = f"{cached_default_scorecard().published_entries} policies benchmarked against published scores · "
+    warm = f"{cached_default_scorecard().published_entries} comparisons with published scores · "
     cold = _probe_fresh_process()["clause"]
     assert cold == warm
 
 
-def test_the_clause_text_is_exactly_what_it_was() -> None:
-    """Pin the footer's wording as well as its number. This lane moved *when*
-    the count is obtained and nothing about what the footer says."""
+def test_the_clause_counts_comparisons() -> None:
+    """The footer said "122 policies benchmarked". The number counts comparisons,
+    and one policy can have several."""
     from fiscal_model.ui import tabs_controller
 
     n = vh.pinned_published_entries()
     assert tabs_controller._footer_validation_clause() == (
-        f"{n} policies benchmarked against published scores · "
+        f"{n} comparisons with published scores · "
     )
     assert tabs_controller._benchmark_count_clause() == (
-        f"{n} policies benchmarked against published scores from CBO, JCT, "
-        "Treasury, SSA and independent scorekeepers — "
+        f"The Methodology page has {n} comparisons with published scores from CBO, "
+        "JCT, Treasury, SSA and independent scorekeepers. "
     )
 
 

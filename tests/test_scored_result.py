@@ -212,7 +212,7 @@ def test_window_is_a_fiscal_year_range_drawn_from_the_baseline():
 def test_a_preset_with_its_own_figure_gets_its_exact_benchmark_and_tier():
     scored = _build(_preset_result_data())
     assert scored.tier == "benchmarked"
-    assert scored.benchmark["is_exact"] is True
+    assert scored.tier_label == "Real-policy check"
     assert scored.benchmark["name"] == TCJA_PRESET
     assert scored.benchmark["official_billions"] == CBO_SCORE_MAP[TCJA_PRESET][
         "official_score"
@@ -220,15 +220,13 @@ def test_a_preset_with_its_own_figure_gets_its_exact_benchmark_and_tier():
     assert scored.policy_status  # curated status, not the hypothetical fallback
 
 
-def test_generic_run_gets_the_nearest_same_signed_benchmark():
-    """The wireframe's 'no official score exists ... nearest validated' line."""
+def test_a_policy_without_a_published_score_is_set_beside_none():
+    """It used to get the published score closest to it in size, which could be of
+    anything: a defense program was compared with ending the SALT cap."""
     scored = _build(_generic_result_data(rate_change=0.02))
     assert scored.tier == "generic"
-    assert scored.benchmark is not None
-    assert scored.benchmark["is_exact"] is False
-    # A deficit-reducing policy must be anchored to a deficit-reducing score.
-    assert scored.headline < 0
-    assert scored.benchmark["official_billions"] < 0
+    assert scored.tier_label == "No published benchmark"
+    assert scored.benchmark is None
     assert "Hypothetical" in scored.policy_status
 
 

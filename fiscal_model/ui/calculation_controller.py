@@ -83,7 +83,7 @@ def render_policy_inputs(
             key=_ANALYSIS_MODE_KEY,
             help=(
                 f"**Tax proposal** — pick from {n_presets} real-world policies, "
-                "benchmarked against CBO/JCT estimates where official scores exist.  \n"
+                "compared with a published score where one is on file.  \n"
                 "**Custom tax policy** — set your own rate change, threshold, and parameters.  \n"
                 "**Spending program** — infrastructure, defense, transfers, etc."
             ),
@@ -359,7 +359,7 @@ def execute_calculation_if_requested(
 
     ok = run_with_spinner_feedback(
         st_module=st_module,
-        spinner_message="Scoring policy using IRS data and CBO methodology...",
+        spinner_message="Scoring the policy from IRS data and CBO's projections...",
         success_message="Calculation complete!",
         error_prefix="Error calculating policy impact",
         action_fn=_run_tax,

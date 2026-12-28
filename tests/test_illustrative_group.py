@@ -256,12 +256,12 @@ def test_every_other_preset_keeps_its_area(catalog):
 # ---------------------------------------------------------------------------
 
 
-def test_the_group_note_names_the_tier_and_says_it_is_not_a_score():
+def test_the_group_note_says_what_the_figures_are_good_for():
     lowered = ILLUSTRATIVE_GROUP_NOTE.lower()
     assert "illustrative" in lowered
-    assert "unfitted reconstruction" in lowered
-    assert "not validated scores" in lowered
-    assert "no constant in the model is fitted" in lowered
+    assert "rough sketches" in lowered
+    assert "only two of the policies have a published score" in lowered
+    assert "don't quote them as estimates" in lowered
 
 
 def test_the_live_error_comes_from_the_badge_caption_not_a_constant():
@@ -277,7 +277,7 @@ def test_the_live_error_comes_from_the_badge_caption_not_a_constant():
     for preset_id in sorted(THE_FIVE - {NO_ROW_ID}):
         badge = get_validation_badge(preset_id)
         assert f"{badge['abs_pct']:.1f}%" in badge["caption"]
-        assert "unfitted reconstruction" in badge["caption"].lower()
+        assert badge["caption"].startswith(badge["tier_label"])
 
     # …and none of the strings *this lane* renders carries a percentage, so a
     # target revision underneath one of these rows cannot leave a stale figure
@@ -302,7 +302,7 @@ def test_the_member_with_no_row_says_so_rather_than_printing_nothing():
     assert ILLUSTRATIVE_NO_ROW_NOTE in note
 
 
-def test_the_row_note_names_the_tier_and_touches_no_scorecard():
+def test_the_row_note_says_illustrative_and_touches_no_scorecard():
     """Build's row note must not force a 6-second scorecard materialisation.
 
     Both branches are asserted cold, including the "has it a row" test, which
@@ -314,8 +314,7 @@ def test_the_row_note_names_the_tier_and_touches_no_scorecard():
     note = illustrative_note("drug-reference-pricing")
     assert note == ILLUSTRATIVE_ROW_NOTE_NO_FIGURE
     assert "illustrative" in note.lower()
-    assert "unfitted reconstruction" in note.lower()
-    assert "not a validated score" in note.lower()
+    assert "rough sketch" in note.lower()
     assert "illustrative" in illustrative_note(NO_ROW_ID).lower()
     # nothing was computed: the cache is still empty
     assert preset_validation._scorecard_row.cache_info().currsize == 0

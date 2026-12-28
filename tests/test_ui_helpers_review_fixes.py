@@ -71,12 +71,12 @@ class TestValidatedPolicyCount:
         monkeypatch.setattr(tabs_controller, "validated_policy_count", lambda: 0)
         assert tabs_controller._footer_validation_clause() == ""
         clause = tabs_controller._benchmark_count_clause()
-        assert "0 policies" not in clause
-        assert clause.startswith("Policies are benchmarked")
+        assert "0 comparisons" not in clause
+        assert clause.startswith("The Methodology page compares them")
 
         monkeypatch.setattr(tabs_controller, "validated_policy_count", lambda: 61)
-        assert "61 policies" in tabs_controller._footer_validation_clause()
-        assert "61 policies" in tabs_controller._benchmark_count_clause()
+        assert "61 comparisons" in tabs_controller._footer_validation_clause()
+        assert "61 comparisons" in tabs_controller._benchmark_count_clause()
 
 
     def test_the_clauses_do_not_name_a_narrower_publisher_set_than_they_count(

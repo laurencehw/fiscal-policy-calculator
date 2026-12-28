@@ -3,6 +3,18 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — What the older app says about its accuracy
+
+No plan, because no score, no comparison and no table moves. The site's list of corrections covers the site's own pages, and these errors were in the first version of the app, so this entry is their record.
+
+- **What was wrong.** The Streamlit app still runs behind a "moved" banner. Its title said "CBO-Validated Budget Scoring" and its pages said that the scores use CBO's methodology. CBO has checked neither. It called the option checks the genuine test of prediction, where the site says that they are a practice set, because their misses were studied. It pooled all 122 comparisons in one median, the ones tuned to match included. It called a reader's own policy a genuine prediction and set it beside the published score closest to it in size, whatever that was of: a 10% larger defense budget was compared with ending the SALT cap.
+- **What it says now.** The kinds of check have the names they have on the site: option checks, real-policy checks, tuned to match, withdrawn. The Methodology page gives an average for each kind and none over all of them, and lists every comparison with its kind. A policy without a published score is compared with none. The words "Excellent" and "Poor" are gone.
+- **Two gaps for one proposal.** A result page gave a second gap beside the one in its accuracy card, worked out from the page's ten years and a published figure for other years. The tax on stock buybacks read 83.1% in one place and 115.6% in the other. The second one compares the same years and is the one that stays.
+- **Two withdrawn comparisons.** The older app, the API and Ask called the comparisons of two drug proposals reconstructions, although no document prints their figures. They are called withdrawn.
+- **Smaller places.** Build called its list prices official. Of its 78 figures 29 come from outside the government and 5 from no document. The PDF of the classroom mode said that the model is calibrated against official scores. `docs/METHODOLOGY.md` and `docs/VALIDATION.md` had the genuine test in the heading of the option checks.
+- **What keeps it so.** `tests/test_older_app_wording.py` reads every sentence of the older app and fails when one of the old claims comes back. Another test compares its names for the kinds of check with the site's.
+- **The lint skipped a folder.** The rule `data/` in `.gitignore` also covered `fiscal_model/data/`, and ruff leaves out what git ignores, so nothing had checked the four modules there. The rule names the folder at the top of the repository now, the 20 small findings are fixed, and a test compares the folders that CI lints with the Python files there are.
+
 ## 2026-12-28 — "Who pays" on the payroll tax pages
 
 Plan and outcome: [`planning/lanes/REVIEW_who_pays_payroll.md`](../planning/lanes/REVIEW_who_pays_payroll.md). No score and no comparison moves. The "Who pays" tables of five pages do. ERR-2026-048 is the correction notice.

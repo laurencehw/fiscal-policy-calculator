@@ -134,9 +134,9 @@ def test_a_surface_never_quotes_a_row_the_report_lacks() -> None:
     quoted = {
         policy_id
         for rows in (
-            methodology._OUT_OF_SAMPLE_SAMPLE_ROWS,
-            methodology._CALIBRATED_SAMPLE_ROWS,
-            methodology._RECONSTRUCTION_SAMPLE_ROWS,
+            methodology._OPTION_CHECK_ROWS,
+            methodology._TUNED_ROWS,
+            methodology._REAL_POLICY_ROWS,
         )
         for policy_id, _label, _source in rows
     }
@@ -148,31 +148,30 @@ def test_a_surface_never_quotes_a_row_the_report_lacks() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _headline_fragment(report: dict) -> str:
-    oos = report["out_of_sample"]
-    return f"{oos['mean_abs_error']}% mean / {oos['median_abs_error']}% median"
-
-
 def test_about_prints_the_reports_figures(report) -> None:
     from app_pages import about
 
     text = about._how_to_read()
-    oos = report["out_of_sample"]
-    fitted = report["calibrated"]["fitted"]
-    assert _headline_fragment(report) in text
-    assert f"{oos['within_25pct']}/{oos['n']} within 25%" in text
-    assert f"{fitted['mean_abs_error']}% mean over {fitted['n']} fitted" in text
+    options = report["out_of_sample"]
+    assert (
+        f"({options['mean_abs_error']}% off on average and "
+        f"{options['median_abs_error']}% in the middle case over {options['n']}; "
+    ) in text
+    assert f"{options['within_25pct']}/{options['n']} within 25%" in text
+    for kind in ("reconstruction", "fitted"):
+        block = report["calibrated"][kind]
+        assert f"({block['mean_abs_error']}% off on average over {block['n']})" in text
     assert text == about._HOW_TO_READ
 
 
 def test_methodology_prints_the_reports_figures(report) -> None:
     from fiscal_model.ui.tabs import methodology
 
-    note = methodology._out_of_sample_note()
-    oos = report["out_of_sample"]
-    assert f"mean abs error {oos['mean_abs_error']}%" in note
-    assert f"{oos['within_25pct']}/{oos['n']} within 25%" in note
-    table = methodology._evidence_table("x", methodology._OUT_OF_SAMPLE_SAMPLE_ROWS)
+    note = methodology._option_check_note()
+    options = report["out_of_sample"]
+    assert f"All {options['n']} miss their published scores by {options['mean_abs_error']}%" in note
+    assert f"{options['within_25pct']} within 25%" in note
+    table = methodology._evidence_table("x", methodology._OPTION_CHECK_ROWS)
     row = report["quoted_rows"]["cbo_opt64_corporate_rate_1pp"]
     assert f"{row['abs_percent_error']:.1f}%" in table
 
@@ -219,8 +218,8 @@ def test_every_surface_says_less_rather_than_guess_when_the_report_is_missing(
         )
         texts = [
             about._how_to_read(),
-            methodology._out_of_sample_note(),
-            methodology._evidence_table("x", methodology._CALIBRATED_SAMPLE_ROWS),
+            methodology._option_check_note(),
+            methodology._evidence_table("x", methodology._TUNED_ROWS),
             tools._generic_path_note(policy),
             tools._corporate_path_note(),
             tools._tier_contrast(),

@@ -22,7 +22,7 @@ from .scorecard import (
 
 #: The four kinds of check in the order the report prints them: the scorecard's
 #: tier, the name the website uses, and what a small error in that kind means.
-_KINDS_OF_CHECK: tuple[tuple[str, str, str], ...] = (
+KINDS_OF_CHECK: tuple[tuple[str, str, str], ...] = (
     (
         TIER_OUT_OF_SAMPLE,
         "Option checks",
@@ -45,11 +45,12 @@ _KINDS_OF_CHECK: tuple[tuple[str, str, str], ...] = (
     (
         TIER_RETIRED,
         "Withdrawn",
-        "The outside figure was withdrawn because no document prints it for the policy.",
+        "No document prints the figure for the policy, or another row makes the same "
+        "comparison. No average counts these rows.",
     ),
 )
 
-_KIND_NAMES = {tier: name for tier, name, _ in _KINDS_OF_CHECK}
+_KIND_NAMES = {tier: name for tier, name, _ in KINDS_OF_CHECK}
 
 _MANUSCRIPT_EVIDENCE_BOUNDARIES = [
     "The averages belong to separate kinds of check and should not be combined. The rows tuned to match test nothing.",
@@ -137,7 +138,7 @@ def generate_validation_report(results: list[ValidationResult]) -> str:
         ]
     )
     explanations = []
-    for tier, name, meaning in _KINDS_OF_CHECK:
+    for tier, name, meaning in KINDS_OF_CHECK:
         rows = [result for result in results if kinds[result.policy_id] == tier]
         if not rows:
             continue

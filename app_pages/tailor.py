@@ -244,9 +244,9 @@ def _render_form_header(st_module: Any, deps: Any) -> None:
             mirror_widget_value(st_module, KEY_TAILOR_SEED_PRESET)
             _seed_form_from_preset(st_module, chosen, deps.PRESET_POLICIES[chosen])
             st_module.caption(
-                "Seeded from the preset's published parameters. The score below "
-                "is the generic (uncalibrated) path, so it will not reproduce "
-                "the preset's calibrated benchmark exactly — Explore does that."
+                "Seeded from the proposal's own parameters. The score below uses "
+                "the general method for this kind of policy, so it can differ from "
+                "the proposal's own page in Explore."
             )
     else:
         st_module.session_state.pop(KEY_TAILOR_SEED_APPLIED, None)
@@ -373,8 +373,8 @@ def render(st_module: Any, deps: Any, app_root: Any = None) -> None:
 
     st_module.markdown("## Tailor a policy")
     st_module.caption(
-        "Set the parameters yourself; the score carries its confidence tier "
-        "and a sensitivity band."
+        "Set the parameters yourself. The result says how far off the calculator "
+        "was on similar options, where there are any."
     )
 
     kind = _resolve_kind(st_module)

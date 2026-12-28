@@ -364,7 +364,8 @@ def test_tcja_headline_stays_the_calculators_score(runs, case):
     assert scored.headline == pytest.approx(TCJA_ON_APP_WINDOW, abs=0.1), case
     # Worked out from tax returns, so CBO's figure is what it is compared with and not its source.
     assert scored.tier == "benchmarked"
-    assert scored.benchmark is not None and scored.benchmark["is_exact"] is True
+    assert scored.tier_label == "Real-policy check"
+    assert scored.benchmark is not None
     assert scored.benchmark["official_billions"] == TCJA_OFFICIAL
 
 
@@ -392,7 +393,7 @@ def test_every_export_carries_name_status_vintage_window_tier_and_mode(runs, cas
         assert scored.policy_status in artifact
         assert scored.baseline_vintage in artifact
         assert scored.window in artifact
-        assert scored.tier in artifact
+        assert scored.tier_label in artifact
         assert scored.mode in artifact
         assert "https://example.com/share" in artifact
 

@@ -3904,15 +3904,15 @@ via `python scripts/cold_holdout.py`, `python scripts/run_loo.py` and
 `python scripts/run_validation_dashboard.py`; see [`docs/VALIDATION.md`](VALIDATION.md)
 for the full matrix.
 
-### Tier 1 — Out-of-sample predictions (uncalibrated, bottom-up from IRS SOI)
+### Tier 1 — Option checks (no amount set to reach the published figure)
 
-No fitting to the official target — the genuine test of predictive accuracy.
 Every case is pre-registered in `fiscal_model/validation/preregistered.py`, in a
-commit that lands *before* the commit that first scores it.
+commit that lands *before* the commit that first scores it. The misses were studied
+afterward to improve the calculator, so this is a practice set and no blind test.
 
 **45 pre-registered cases, mean absolute error 7.9% (median 5.6%); 40 of 45
-within 15%, 42 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
-option checks. They are 38 options from four of CBO's *Options for Reducing the Deficit*
+within 15%, 42 of 45 within 25%** (`python scripts/cold_holdout.py`).
+They are 38 options from four of CBO's *Options for Reducing the Deficit*
 volumes (2018, 2020, 2022 and 2024), three Treasury proposals, a surcharge that the House
 passed in 2021 and parts of three enacted laws.
 The [Audit page](https://fiscal.lwilsesamson.com/audit) lists every case and gives a reason for
@@ -4053,7 +4053,7 @@ Part of this is which cases are counted. The step from 26 cases to 22 changed ta
 score, and the step to 44 raised the average because the new cases were harder. Several steps
 made single cases worse. [VALIDATION.md](VALIDATION.md) tells each step in full, those included.
 
-### Tier 2a — Calibrated reference models (fitted; no test of the calculator)
+### Tier 2a — Tuned to match (no test of the calculator)
 
 Rows whose amount is one a document prints for the policy, or one that was typed in or set
 by hand to reach an existing figure for it. Useful as auditable, source-linked
@@ -4173,7 +4173,7 @@ target at all. Since 2026-12-24 a moved target takes no row out, and `extend_enh
 and the GILTI reform are back. `scripts/cold_holdout.py` prints the live
 membership of both tiers and is the only place it should be read from.
 
-### Tier 2b — Unfitted module reconstructions (target never fitted to)
+### Tier 2b — Real-policy checks (target never fitted to)
 
 **71 policies, mean absolute error 28.4%, median 20.6%; 29 of 71 within 15%, 41 of
 71 within 25%** (2026-12-28; with the three withdrawn comparisons held in at the error they
@@ -4499,9 +4499,9 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 45 | **7.9%** | 5.6% |
-| 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 12 | **10.5%** | 4.3% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 71 | **28.4%** | 20.6% |
+| 1 — option checks | prediction, on a practice set | 45 | **7.9%** | 5.6% |
+| 2a — tuned to match | bookkeeping: published amounts, or amounts set from an existing figure | 12 | **10.5%** | 4.3% |
+| 2b — real-policy checks | scores worked out from data and published inputs | 71 | **28.4%** | 20.6% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **41.7%** | 22.6% |
 
 *The table has today's figures, and a test compares them with the report. The rest of this

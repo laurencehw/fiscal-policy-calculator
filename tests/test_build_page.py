@@ -477,7 +477,7 @@ def test_csv_header_carries_the_package_classification(catalog):
         target_label="3.0% of GDP",
     )
     assert "interaction effects are not modeled" not in csv_text
-    assert "# Scores are official list prices summed; interactions between" in csv_text
+    assert "# Scores are published list prices summed; interactions between" in csv_text
 
 
 def test_sign_convention_is_stated_once(plain_build):

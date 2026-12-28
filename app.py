@@ -59,10 +59,13 @@ import streamlit as st
 _DEPS_SESSION_KEY = "_app_dependencies"
 
 
+_PAGE_TITLE = "Fiscal Policy Impact Calculator: tax and spending proposals, scored"
+
+
 def _render_head_metadata(st_module: Any) -> None:
     """Set the page config (exactly once per run) and emit social metadata."""
     st_module.set_page_config(
-        page_title="Fiscal Policy Impact Calculator — CBO-Validated Budget Scoring",
+        page_title=_PAGE_TITLE,
         page_icon="📊",
         layout="wide",
         # "auto": expanded on desktop, collapsed on small screens. The app no
@@ -70,9 +73,9 @@ def _render_head_metadata(st_module: Any) -> None:
         initial_sidebar_state="auto",
     )
     _blurb = (
-        "Estimate the budgetary impact of tax and spending proposals. "
-        "Policies benchmarked against published CBO, JCT, Treasury and "
-        "think-tank scores."
+        "Estimate the budgetary impact of tax and spending proposals, and see "
+        "how the estimates compare with published ones from CBO, JCT, Treasury and "
+        "think tanks."
     )
     try:
         # ``allow_compute=False`` answers only from the scorecard's ``lru_cache``,
@@ -94,19 +97,19 @@ def _render_head_metadata(st_module: Any) -> None:
             if (_n := validated_policy_count(allow_compute=False)) > 0:
                 _blurb = (
                     "Estimate the budgetary impact of tax and spending proposals. "
-                    f"{_n} policies benchmarked against published CBO, JCT, "
-                    "Treasury and think-tank scores."
+                    f"{_n} comparisons with published scores from CBO, JCT, "
+                    "Treasury and think tanks."
                 )
     except Exception:
         pass
     st_module.markdown(
         f"""
         <meta name="description" content="{_blurb}">
-        <meta property="og:title" content="Fiscal Policy Impact Calculator — CBO-Validated Budget Scoring">
+        <meta property="og:title" content="{_PAGE_TITLE}">
         <meta property="og:description" content="{_blurb}">
         <meta property="og:type" content="website">
         <meta name="twitter:card" content="summary">
-        <meta name="twitter:title" content="Fiscal Policy Impact Calculator — CBO-Validated Budget Scoring">
+        <meta name="twitter:title" content="{_PAGE_TITLE}">
         <meta name="twitter:description" content="{_blurb}">
         """,
         unsafe_allow_html=True,
