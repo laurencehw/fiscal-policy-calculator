@@ -501,12 +501,13 @@ modules:
       and new flat taxes on covered earnings. For a change to the maximum, or a
       tax above a threshold, I project the wages that become taxable in each
       year from the Social Security Administration's distribution of wages and
-      CBO's path for the taxable maximum. I then take off the revenue lost
-      because employers cover their half of the tax with lower wages and
-      because some pay moves into benefits that are not taxed. I have no data
-      by size of income on the profits that business owners would pay the net
-      investment income tax on, so for that proposal I repeat CBO's yearly
-      estimate.
+      CBO's path for the taxable maximum. I then take off the income and payroll
+      taxes that are lost because employers cover their half of the tax with
+      lower wages and because some pay moves into benefits that are not taxed.
+      How much that is depends on the tax rates of the people who would pay. I
+      have no data by size of income on the profits that business owners would
+      pay the net investment income tax on, so for that proposal I repeat CBO's
+      yearly estimate.
     equations:
       - text: "revenue = new_payroll_tax_rate * covered_earnings(year) * first_year_share"
         where: >-
@@ -529,12 +530,16 @@ modules:
           For a tax above an earnings threshold, newly_taxed is wages above the
           higher of the threshold and cap(year).
         source_symbol: newly_taxed_wages
-      - text: "offset_share = (rate + tau) * eti / (1 - tau) + tau * employer_share"
+      - text: "lost = s * f * (m + n * rate) + n * eti * ((1 - s) / (1 - m + e) + s / (1 + e)) * (m + rate)"
         where: >-
-          rate is the payroll tax rate being priced, tau is the marginal tax rate
-          on labor income, eti is the elasticity of taxable income, and
-          employer_share is the employer statutory share of the tax.
-        source_symbol: new_earnings_tax_offset_share
+          lost is what other taxes lose for each dollar of the new tax, averaged
+          over the people who pay it. rate is the new tax rate, s is the
+          employers' share of it, and f is how much of what employers pay comes
+          out of taxed wages. m is the income and payroll tax on a person's last
+          dollar of wages, and e is the employers' half of that payroll tax. n is
+          one if the new tax reaches the last dollar and zero if it does not, and
+          eti is how strongly pay moves into forms that are not taxed.
+        source_symbol: lost_share
     source_file: fiscal_model/payroll.py
     parameter_modules: []
     validation_classes:
@@ -545,10 +550,18 @@ modules:
         The hours-worked response belongs to economic effects, not to the
         conventional score, so it is left out here.
       - >-
+        How strongly pay moves into untaxed benefits is an assumption, and it is
+        the same at every level of pay.
+      - >-
+        The first fiscal year takes nine months of a year's tax. Pay passes the
+        taxable maximum late in the calendar year, so for a tax above the maximum
+        that is too much.
+      - >-
         The score of the net investment income tax on business owners is CBO's
         own, so agreement with CBO there is not a test.
     drawn_from:
       - fiscal_model/payroll.py
+      - fiscal_model/payroll_offset.py
       - web/app/methods/page.tsx
 
   - id: credits

@@ -10,8 +10,9 @@ cost and income rates by calendar year, in percent of taxable payroll
     fiscal(y)   = 0.75 x calendar(y) + 0.25 x calendar(y - 1)
 
 Payroll-tax options are a :class:`~fiscal_model.payroll.PayrollTaxPolicy` that
-names its OCACT provision, so they take that module's income-and-payroll
-offset. Benefit options are a :class:`SocialSecurityBenefitPolicy`. Scheduled
+names its OCACT provision. That module takes off what income tax and Medicare
+tax lose on lower pay. The Social Security tax lost on it is in the paths
+already. Benefit options are a :class:`SocialSecurityBenefitPolicy`. Scheduled
 benefits are assumed to be paid in full after the trust funds run out, as in
 CBO's baseline.
 """

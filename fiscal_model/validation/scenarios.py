@@ -810,10 +810,11 @@ _SSA_BASE_LIMITATION = (
     "forward with the shape of the wage distribution held at 2025."
 )
 _SS_OFFSET_LIMITATION = (
-    "Offset: the module's payroll rule (compensation shifting at ETI 0.25 plus "
-    "incidence at the 50% employer share, tau = 0.31), 0.3122 of gross. CBO's "
-    "table note says an income-and-payroll offset was applied; its size is not "
-    "printed."
+    "Offset: employers take their half of the tax out of wages, and pay moves "
+    "into untaxed benefits at an elasticity of 0.25. What other taxes lose on "
+    "both comes from the tax rates of the people who pay "
+    "(planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an "
+    "income-and-payroll offset was applied; its size is not printed."
 )
 
 PAYROLL_TAX_VALIDATION_SCENARIOS = {
@@ -848,9 +849,13 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "compensation, which understates the base.",
             "The first fiscal year takes 0.75 of a year (effective January). "
             "Wages above the maximum arrive late in the calendar year, so this "
-            "overstates FY2025: $51.9B against CBO's $22.5B. From the second "
-            "year the path grows 4.0% a year against CBO's 1.8%.",
+            "overstates FY2025: $56.7B against CBO's $22.5B. From the second "
+            "year the path grows 3.9% a year against CBO's 1.8%.",
             _SS_OFFSET_LIMITATION,
+            "On the record: until 2026-12-28 the offset had everybody move pay "
+            "into benefits, and this row was 10.5% over. It leaves out the "
+            "people above the new maximum now. They owe more than half of the "
+            "tax, and their next dollar owes none of it.",
             "CBO nets out the benefits that go with higher taxed earnings, "
             "which were $19.8B of $804.9B in its 2018 volume. The module "
             "leaves them out.",
@@ -901,12 +906,9 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "absent from net compensation, which understates the base.",
             "The first fiscal year takes 0.75 of a year (effective January). "
             "Wages above $250K arrive late in the calendar year, so this "
-            "overstates FY2025 against CBO's $35.7B.",
-            "Offset: the module's payroll rule (compensation shifting at ETI "
-            "0.25 plus incidence at the 50% employer share, tau = 0.31), "
-            "0.3122 of gross. CBO's table note says an income-and-payroll "
-            "offset was applied; its size is not printed. tau is the "
-            "economy-wide marginal rate, below top earners' own.",
+            "overstates FY2025: $78.4B against CBO's $35.7B. Each later year is "
+            "below CBO's, so the two totals are closer than the years are.",
+            _SS_OFFSET_LIMITATION,
             "The base grows about 7% a year against CBO's own path "
             "($122.0B in 2026 to $192.0B in 2034, about 5.8%).",
         ],
@@ -945,8 +947,9 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "compensation, which understates the base.",
             "The first fiscal year takes 0.75 of a year (effective January). "
             "Wages above the maximum arrive late in the calendar year, so this "
-            "overstates FY2027: $135.3B against CBO's $54.4B. From the second "
-            "year the path grows 3.8% a year against CBO's 2.6%.",
+            "overstates FY2027: $118.6B against CBO's $54.4B. Each later year is "
+            "below CBO's, so the two totals are closer than the years are. From "
+            "the second year the path grows 3.6% a year against CBO's 2.6%.",
             _SS_OFFSET_LIMITATION,
             "Published scores of this design differ by far more than this "
             "row's gap: the Tax Policy Center puts it at about $2.5 trillion "
@@ -2620,8 +2623,9 @@ SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE = {
             "BL2_social_security_options.md."
         ),
         "limitations": [
-            "The income-and-payroll offset is the calculator's own rule, 31% of the "
-            "new tax. CBO applies one and does not print its size.",
+            "What other taxes lose on lower pay is worked out here, as if the new "
+            "workers earned what others below the maximum earn. CBO takes such an "
+            "amount off and does not print its size.",
             _SS_OPTION_LIMITATION,
         ],
     },

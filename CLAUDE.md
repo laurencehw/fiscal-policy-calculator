@@ -46,7 +46,7 @@ npm ci && npm test && npm run typecheck && npm run build
 python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 41
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=10 capital_gains=18 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=14 tax_expenditure=9
+  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
@@ -197,7 +197,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
 
-**Taxes on companies, tariffs, drugs, the IRS**
+**Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
   because the pages are compared with it (`REVIEW_corporate_receipts.md`).
 - `data_files/trade/tariffs_in_force.csv` is kept by hand, with a source for every line. A tariff
@@ -212,6 +212,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - What is already law is not a saving. This is how the drug pages went wrong
   (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
+- What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).
+  A comparison is owed by whoever its page names, employers or employees. That pay moves into untaxed
+  benefits at 0.25 is an assumption. Two of the totals agree with CBO's better than their years do
+  (`REVIEW_payroll_offset.md`).
 
 **"Who pays" and the economy**
 - A split has a published table with its address in `data_files/distribution/`, or comes from the
@@ -275,7 +279,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Income taxes | `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
-| Payroll, estates, the IRS | `payroll.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
+| Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/`, `data/cps_asec.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `models/macro_adapter.py`, `supply_channel.py`, `models/olg/` |

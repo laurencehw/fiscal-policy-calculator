@@ -120,6 +120,11 @@
 # approved notes are corrected in place, with the old words kept in a comment
 # (cbo2021_opt15_hi_payroll_2pp, jct2021_bbba_high_income_surcharge and
 # cbo2023_opt37_ltcg_qdiv_2pp).
+# 2026-12-28, lane REVIEW-payroll-offset: what a payroll tax costs in other taxes is worked
+# out from the tax rates of the people who pay it, and employers owe half of the four older
+# Medicare options. Three approved notes came out because their gaps fell below 15 percent
+# (cbo2021_opt15_hi_payroll_2pp, ss_cover_state_local and ss_donut_250k). ss_cap_90_pct
+# passes 15 percent for the first time and arrives as a draft.
 
 schema_version: 1
 entries:
@@ -279,22 +284,6 @@ entries:
       - code: timing_or_phase_in
         summary: "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years."
         share_note: "The $200B figure has no document behind it that I could find."
-        drawn_from:
-          - known_limitations
-
-  cbo2021_opt15_hi_payroll_2pp:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Approved on 2026-12-07 with another cause, baseline_vintage: "CBO scored this 2020
-    # option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018
-    # volume, while this calculator uses CBO's steadily rising February 2024 wage path." The
-    # row runs on CBO's wages of September 2020 since the lane named in the header.
-    needs: null
-    causes:
-      - code: behavioral_response
-        summary: "CBO splits the increase evenly between employers and employees. An employer who pays more tax pays lower wages, which lowers income taxes. The calculator prices the option as a tax that employees pay in full, so it leaves that loss out."
-        share_note: null
         drawn_from:
           - known_limitations
 
@@ -801,6 +790,28 @@ entries:
         drawn_from:
           - known_limitations
 
+  ss_cap_90_pct:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "After the first year my amounts grow 3.9% a year and CBO's 1.8%. I let the wages between today's maximum and the new one rise as fast as all wages, and I found no reason for CBO's slower growth."
+        share_note: "The nine years after the first hold more than two thirds of the gap."
+        drawn_from:
+          - known_limitations
+      - code: timing_or_phase_in
+        summary: "I count nine months of the tax in the first fiscal year, $56.7B, where CBO has $22.5B. Wages pass the maximum late in the calendar year, so less arrives at first."
+        share_note: "That is more than a quarter of the gap."
+        drawn_from:
+          - known_limitations
+      - code: scope_mismatch
+        summary: "Workers who pay on more earnings would later collect higher benefits. CBO takes that cost off its figure, and I leave it out."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   ss_chained_cpi_cola:
     tier: reconstruction
     status: approved
@@ -812,42 +823,6 @@ entries:
         share_note: null
         drawn_from:
           - known_limitations
-
-  ss_cover_state_local:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-21"
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "I take a fixed share off the new tax for lost income and payroll taxes, and CBO does not print the share it used."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  ss_donut_250k:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's notes list base growth, the income-and-payroll offset rate, and FY2025 timing without saying which explains most of the gap; confirm ordering.
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "I price the base from aggregate 2025 SSA net compensation scaled forward at about 7 percent a year and omitting self-employment earnings, whereas CBO's published revenue path grows at about 5.8 percent a year."
-        share_note: "CBO's path rises from $122.0 billion in 2026 to $192.0 billion in 2034."
-        drawn_from:
-          - known_limitations
-      - code: behavioral_response
-        summary: "CBO applies an income-and-payroll tax offset without printing its size, while this calculator uses a 0.31 economy-wide marginal tax rate below top earners' own rate."
-        share_note: null
-        drawn_from:
-          - known_limitations
-      - code: timing_or_phase_in
-        summary: "For the first fiscal year I book 0.75 of a full year starting in January, which overstates FY2025 against CBO's $35.7 billion because wages above $250,000 arrive late in the calendar year."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - source_note
 
   steel_tariff_25:
     tier: reconstruction

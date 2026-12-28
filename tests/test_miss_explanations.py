@@ -91,11 +91,12 @@ STILL_DRAFT: frozenset[str] = frozenset(
         "biden_corporate_28_fy2022",
         "cap_charitable",
         "cbo_2pp_all_brackets",
+        "ss_cap_90_pct",
     }
 )
 
-#: Everything else was approved on 2026-12-07. The first six are lane BL1's four
-#: rows and lane BL2's two. The next passed 15% when the income-class fix
+#: Everything else was approved on 2026-12-07. The first five are lane BL1's four
+#: rows and one of lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The other
 #: twenty-two were quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418,
 #: 421, 426, 434, 440, 448 and 450, and the owner's merge approved them.
@@ -107,7 +108,6 @@ APPROVED_LATER = {
     "keep_senior_deduction": "2026-12-21",
     "keep_tips_deduction": "2026-12-21",
     "ss_chained_cpi_cola": "2026-12-21",
-    "ss_cover_state_local": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
     "amt_repeal_current_law": "2026-12-23",
     "biden_estate_reform": "2026-12-23",

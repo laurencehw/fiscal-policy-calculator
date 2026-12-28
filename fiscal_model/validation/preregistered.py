@@ -353,13 +353,13 @@ OLDER_PROJECTIONS: dict[str, str] = {
 #: Commit that entered :data:`EMPLOYER_SHARE_RULE` and :data:`EMPLOYER_SHARES`. No target
 #: and no window moves, so no row gets a new version. The two-commit protocol of the inputs
 #: above: the rule and the list are added here, and ``employer_share`` goes onto the records
-#: in :data:`EMPLOYER_SHARE_FIRST_SCORED_COMMIT`, a *later* commit. Zeros mean "not stamped
-#: yet". ``planning/lanes/REVIEW_payroll_offset.md``.
+#: in :data:`EMPLOYER_SHARE_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_payroll_offset.md``.
 EMPLOYER_SHARE_ENTERED_COMMIT = "c4ee948fb6d0332cd6d99c1ee0f06ef034597366"
 EMPLOYER_SHARE_ENTERED_DATE = "2026-12-28"
 
 #: Commit in which those rows were first scored with the share their source states.
-EMPLOYER_SHARE_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+EMPLOYER_SHARE_FIRST_SCORED_COMMIT = "d044d1c6a9aba3660c988557504b1601d0d35120"
 
 #: Who owes the tax in an option check of a payroll tax, fixed before any of them was scored
 #: that way.

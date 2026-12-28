@@ -219,11 +219,16 @@ def _july_2026_tariffs_stay_off(billions: str) -> str:
 
 _PAYROLL_BASE = (
     "Covered earnings come from Social Security Administration wage tables by "
-    "earnings band, not from worker-level earnings records."
+    "earnings band, not from worker-level earnings records. The tables leave "
+    "out self-employment."
 )
 _PAYROLL_FIRST_YEAR = (
     "The first year is too high. Pay above the cap comes late in the calendar "
     "year, and I count nine months of it in the first fiscal year."
+)
+_PAYROLL_YEARS_CANCEL = (
+    "On CBO's own ten years, each year after the first is below CBO's, so the "
+    "two totals are closer than the single years are."
 )
 _SS_OPTION_BASE = (
     "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
@@ -575,23 +580,26 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _PAYROLL_FIRST_YEAR,
         "Workers who pay on more earnings would later collect somewhat higher "
         "benefits. CBO subtracts that cost, and I leave it out.",
+        "After the first year my amounts grow about 4% a year and CBO's about "
+        "2%. That is most of the gap between the two totals.",
     ),
     "ss-cap-eliminate": (
         _PAYROLL_BASE,
         _PAYROLL_FIRST_YEAR,
+        _PAYROLL_YEARS_CANCEL,
         "Published estimates of this change run from CBO's $1.9 trillion to the "
         "Tax Foundation's $3.2 trillion. One thing that can separate them is the "
-        "offset for lower income and payroll taxes. It takes 31% off my estimate, "
-        "CBO applies one too, and the Tax Foundation does not say whether it does.",
+        "offset for lower income and payroll taxes. It takes about 40% off my "
+        "estimate, CBO applies one too, and the Tax Foundation does not say "
+        "whether it does.",
     ),
     "ss-donut-250k": (
         _PAYROLL_BASE,
-        "Self-employment earnings above $250,000 are missing from the wage "
-        "base, and the base grows about 7% a year where CBO's path grows about "
-        "6%.",
-        "CBO applies an income-and-payroll offset whose size it does not print. "
-        "The calculator's offset uses the economy-wide marginal rate, which is "
-        "below the marginal rate for top earners.",
+        _PAYROLL_FIRST_YEAR,
+        _PAYROLL_YEARS_CANCEL,
+        "CBO takes something off for lower income and payroll taxes and does not "
+        "print how much. I take off about 40%, from the tax rates of the people "
+        "who would pay.",
     ),
     "ss-chained-cpi-cola": (
         _SS_OPTION_BASE,
@@ -601,7 +609,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "ss-cover-state-local": (
         _SS_OPTION_BASE,
         "CBO reduces its figure for lost income and payroll taxes and does not "
-        "print by how much. The calculator uses its own rule, 31% of the new tax.",
+        "print by how much. The calculator works out its own amount, as if the "
+        "new workers earned what others below the maximum earn.",
     ),
     "ss-payroll-rate-13-4": (
         _SS_OPTION_BASE,

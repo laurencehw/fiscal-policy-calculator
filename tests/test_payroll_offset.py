@@ -23,7 +23,9 @@ from fiscal_model.payroll_offset import (
 )
 
 TODAY, OLDER_LAW = "cbo_feb_2026", "cbo_feb_2024"
-OPTIONS = Path(__file__).resolve().parents[1] / "fiscal_model" / "data_files" / "social_security"
+ROOT = Path(__file__).resolve().parents[1]
+OPTIONS = ROOT / "fiscal_model" / "data_files" / "social_security"
+METHODS = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
 
 
 def _one_group(next_dollar: bool = True, above_maximum: bool = False) -> Payers:
@@ -175,3 +177,71 @@ def test_the_registered_rows_have_their_employers_half():
     named = {pid: score.employer_share for pid, score in KNOWN_SCORES.items() if score.employer_share}
     assert named == EMPLOYER_SHARES == dict.fromkeys(EMPLOYER_SHARES, 0.5)
     assert not [problem for problem in manifest_problems(None) if "employers" in problem]
+
+
+# ------------------------------------------------------------------- what the texts say
+
+
+@pytest.fixture(scope="module")
+def pages() -> dict[str, tuple[float, float]]:
+    """The five payroll pages: how much each raises, and the share other taxes lose on it."""
+    import api
+    from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
+
+    labels = {preset_id: label for label, preset_id in PRESET_ID_BY_LABEL.items()}
+    found = {}
+    for preset_id in (
+        "ss-cap-eliminate",
+        "ss-cap-90pct",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "ss-cover-state-local",
+    ):
+        policy, real_data = api._build_preset_policy(labels[preset_id], start_year=2026)
+        result = api.FiscalPolicyScorer(start_year=2026, use_real_data=real_data).score_policy(
+            policy, dynamic=False
+        )
+        gross = float(result.static_revenue_effect.sum())
+        found[preset_id] = (-result.total_10_year_cost, float(np.sum(result.behavioral_offset)) / gross)
+    return found
+
+
+def test_the_methods_document_has_the_pages_scores_and_shares(pages):
+    raises = {preset_id: rf"−\${amount:,.1f}B" for preset_id, (amount, _) in pages.items()}
+    assert (
+        f"they score {raises['ss-cap-eliminate']}, {raises['ss-cap-90pct']} and "
+        f"{raises['ss-donut-250k']}."
+    ) in METHODS
+    for name, preset_id in (
+        (r"Tax above \$250,000", "ss-donut-250k"),
+        ("Remove the maximum", "ss-cap-eliminate"),
+        ("90% maximum", "ss-cap-90pct"),
+        ("Rate to 13.4%", "ss-payroll-rate-13-4"),
+        ("New state and local workers", "ss-cover-state-local"),
+    ):
+        assert f"| {name} | {pages[preset_id][1]:.1%} |" in METHODS, name
+
+
+@pytest.mark.parametrize(
+    "row_id, preset_id, row_in_table",
+    [
+        ("ss_eliminate_cap", "ss-cap-eliminate", "Remove the maximum, FY2027–2036"),
+        ("ss_cap_90_pct", "ss-cap-90pct", "90% maximum, FY2025–2034"),
+        ("ss_donut_250k", "ss-donut-250k", r"Tax above \$250,000, FY2025–2034"),
+    ],
+)
+def test_the_page_and_the_methods_document_say_how_far_cbo_is(row_id, preset_id, row_in_table):
+    from fiscal_model.app_data import PRESET_POLICIES
+    from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
+    from fiscal_model.validation.scorecard import row_for
+
+    row = row_for(row_id)
+    larger = abs(row.model_10yr_billions) > abs(row.official_10yr_billions)
+    line = next(text for text in METHODS.split("\n") if text.startswith(f"| {row_in_table} |"))
+    assert rf"| −\${abs(row.model_10yr_billions):,.1f}B |" in line
+    assert line.endswith(f"| {row.abs_percent_difference:.1f}% {'over' if larger else 'under'} |")
+
+    label = next(name for name, found in PRESET_ID_BY_LABEL.items() if found == preset_id)
+    assert (
+        f"it comes out about {row.abs_percent_difference:.0f}% {'higher' if larger else 'lower'}."
+    ) in PRESET_POLICIES[label]["description"]

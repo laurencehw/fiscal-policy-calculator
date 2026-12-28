@@ -282,7 +282,8 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         notes=(
             "For people whose income reaches the top bracket, when an individual income tax "
             "rate changes. api.py passes the same default for generic presets and custom "
-            "requests."
+            "requests. A payroll tax uses the same number for how strongly everybody's pay "
+            "moves into untaxed benefits, which is an assumption."
         ),
         source_file="fiscal_model/policies_core.py",
         source_symbol="TaxPolicy.taxable_income_elasticity",
