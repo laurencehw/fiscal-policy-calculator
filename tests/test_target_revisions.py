@@ -152,7 +152,7 @@ _RANGE_REVISIONS = sorted(
 
 #: Revised onto the figure the document prints, although the document scores a
 #: broader reform than the calculator builds. The source record says how.
-_REVISED_WITH_A_SCOPE_VERDICT = frozenset({"biden_estate_reform"})
+_REVISED_WITH_A_SCOPE_VERDICT = frozenset({"biden_estate_reform", "extend_tcja_amt"})
 
 
 @pytest.mark.parametrize("policy_id", _POINT_REVISIONS)

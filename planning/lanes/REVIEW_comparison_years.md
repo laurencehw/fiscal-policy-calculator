@@ -236,6 +236,11 @@ them all. None was loosened.
 - The site called a withdrawn row one whose figure is not a score of the policy. This one is withdrawn
   because it repeats another, so those texts name both reasons now.
 - Three of the figures are now copied out with the page, table and row of their document.
+- Once the years matched, the page on the 2017 law's AMT relief said that the two figures answer the same
+  question. They do not. CBO counts the relief inside a full extension of the law, whose lower rates push
+  more people into the AMT, and the calculator scores it alone. The record of the figure says so now, and
+  the page, Compare and Accuracy take it from there. The Joint Committee's row for the 2025 law has the
+  same note.
 
 **Still open.**
 

@@ -891,23 +891,25 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (84) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (86) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
 | `line_item` | 4 | **9** | 19 | 30 | 36 | **68** | The row was found and it says what the target says (within 1.5%). |
-| `line_item_differs` | — | **15** | 13 | 7 | 8 | **9** | The row was found and it says something **else** — or names a **broader reform**. |
+| `line_item_differs` | — | **15** | 13 | 7 | 8 | **11** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-27, when twelve rows arrived, each with a printed figure. Five are on
+The live column is 2026-12-28, when two rows on the 2017 law's higher AMT exemption took the label
+`line_item_differs`, because their figures count it together with the law's lower tax rates and the
+calculator scores it alone. The day before, twelve rows had arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
 on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
 Working Americans' Tax Cut Act, with Tax Foundation's. Two more are the American Family Act's
 child credit, with the Tax Policy Center's, and the Keep Your Pay Act, with Tax Foundation's. The
 last two have figures from the Joint Committee on Taxation: the 2025 law's write-off of equipment,
 and the 4% tax on stock buybacks in the President's 2025 budget. That one is `line_item_differs`,
-because the budget's proposal also taxed more of the buybacks of foreign companies. The
-day before, two rows on drug prices arrived,
+because the budget's proposal also taxed more of the buybacks of foreign companies. On
+2026-12-26 two rows on drug prices arrived,
 each with a figure that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
 rows on IRS money moved onto figures that documents print, and a third IRS row and the row
 for repealing the SALT cap on today's law arrived with one. The day before that, the
@@ -915,7 +917,7 @@ for repealing the SALT cap on today's law arrived with one. The day before that,
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 112 / 10 / 5 / 2 / 0.
+labels read 112 / 12 / 5 / 2 / 0.
 
 The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
 because every row counted unless its figure was the calculator's own. A row now counts only when its
@@ -973,6 +975,8 @@ Those disagreements have since been resolved by moving the *target* rather than 
 | `trump_corporate_15` | +$673.1B | +$595.0B | PR #122 **range revision**, [+$595.0B, +$673.1B]; in-range anchor (Tax Foundation). Model +$928.6B sits **$255.5B outside** the nearer bound |
 | `biden_corporate_28` | −$1,347.0B | −$1,349.9B | PR #122 **scope verdict**, the first: the **figures agree to 0.2%** and the *reforms* do not, so the row carries `scope_differs` instead of a figure gap |
 | `insulin_private_2022` | +$7.3B | +$7.287B | New on 2026-12-26, a **scope verdict**: the figure is CBO's own, rounded. The Senate's 2022 bill also certified insulins and barred rebates on them, and the calculator scores the $35 cap alone. Model +$1.5B, 80.1% under |
+| `extend_tcja_amt` | +$1,357.1B | +$1,357.1B | A **scope verdict** since 2026-12-28: CBO counts the relief inside a full extension of the 2017 law, whose lower rates push more people into the AMT, and the calculator scores it alone. Model +$669.1B, 50.7% under |
+| `pl119_21_amt_exemption` | +$1,362.8B | +$1,362.8B | A **scope verdict** since 2026-12-28, for the same reason: JCT's figure is one line in its total for the 2025 law. Model +$626.4B, 54.0% under |
 
 The four range rows keep the `line_item_differs` label deliberately, because the anchor is one point of a wider range, and hiding the spread would make that point look more settled than it is. `EXAMINED_NOT_REVISED` holds **five** verdicts today: `cap_charitable`, `cap_employer_health`, `eliminate_step_up`, `repeal_individual_amt` and `repeal_ptc`. `ctc_extension` and `steel_tariff_25` were in it until 2026-12-24. Both verdicts said that nobody had scored the policy, and both were wrong. `double_enforcement` left it the same day, when the row began scoring the plan in the President's 2025 budget. A benchmark may not be both revised and examined-and-left; `target_revision_problems()` fails if one ever is. Without that state a benchmark nobody has examined looks identical to one that was, and the question gets re-opened every pass.
 

@@ -164,6 +164,7 @@ def test_a_proposal_page_carries_how_the_published_policy_differs():
     # A page added here has to say so wherever it shows its gap, which
     # web/lib/comparisonYears.test.ts checks on every exported page.
     assert set(differ) == {
+        "amt-extend-tcja-relief",
         "estate-exemption-3-5m",
         "insulin-cap-universal",
         "stock-buyback-tax-4pct",

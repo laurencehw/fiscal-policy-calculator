@@ -136,6 +136,13 @@ test("a few rows far off are named as such beside the average they raise, and st
     note,
     "3 of the 61 miss by more than their whole published figure and raise the average a lot. Without them it is 24.9%.",
   );
+  const names = new Map([["row-0", "One rate"], ["row-1", "Another rate"], ["row-2", "A tax on buybacks"]]);
+  assert.equal(
+    farOffNote(at([167.5, 144.2, 115.6]), names),
+    `${note} They are One rate, Another rate and A tax on buybacks.`,
+  );
+  assert.match(farOffNote(at([167.5]), names)!, / Without that row it is 24\.9%\. It is One rate\.$/);
+  assert.equal(farOffNote(at([167.5, 144.2, 115.6, 101.0]), names)!.includes("They are"), false, "one has no name");
   const card = tierCards(at([167.5, 144.2, 115.6]), null).find((c) => c.id === "reconstruction");
   assert.ok(card?.notes.includes(note!), "the card carries the note");
 });
@@ -223,7 +230,9 @@ test("a group with rows nobody has scored prints its average over the others bes
     );
     const card = cards.find((c) => c.id === id)!;
     assert.equal(card.mean_abs_error, all.mean_abs_error, "the headline stays the average over every row");
-    assert.equal(card.notes[0], note, `${id}: said first`);
+    // Only what a few very large gaps do to the average comes before it.
+    const far = id === "reconstruction" ? farOffNote(ev) : null;
+    assert.deepEqual(card.notes.slice(0, far ? 2 : 1), far ? [far, note] : [note], `${id}: said first`);
   }
   // Nothing to say when every row has a published score, or when an older export does not tell.
   assert.equal(publishedOnlyNote(reconstruction, reconstruction), null);

@@ -791,7 +791,7 @@ def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
             assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
             smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
             assert (gap.group(2) == "under") is smaller
-    assert len(checked) == 8, checked
+    assert len(checked) == 10, checked
 
 
 def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
@@ -810,6 +810,24 @@ def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
         assert [float(value) for value in outside.groups()] == pytest.approx(
             [row["distance_to_published_range_billions"], row["abs_percent_difference"]], abs=0.051
         ), policy_id
+
+
+def test_the_source_labels_are_counted_as_they_stand(scorecard_rows) -> None:
+    """The table that says how many published figures were found in their documents."""
+    from collections import Counter
+
+    text = _plain("docs/VALIDATION.md")
+    labels = ("line_item", "line_item_differs", "secondhand", "model_estimate", "unclassified")
+    everywhere = Counter(row["provenance"] for row in scorecard_rows.values())
+    beside = Counter(
+        row["provenance"] for row in scorecard_rows.values() if row["category"] != "Generic"
+    )
+    assert f"| Live ({sum(beside.values())}) |" in text
+    for label in labels:
+        printed = re.search(rf"\| `{label}` \|(?: [^|]+\|){{5}} (\d+) \|", text)
+        assert printed, label
+        assert int(printed.group(1)) == beside[label], label
+    assert f"labels read {' / '.join(str(everywhere[label]) for label in labels)}." in text
 
 
 def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:

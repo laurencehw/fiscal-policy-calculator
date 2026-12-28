@@ -813,7 +813,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="extend_tcja_amt",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=_CRS_TCJA_EXTENSION,
         publisher="Congressional Research Service (transcribing CBO)",
         url=_CRS_TCJA_EXTENSION_URL,
@@ -823,6 +823,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="Table 1 (FY2025-FY2034 column)",
         window="FY2025-2034",
         published_10yr_billions=1_357.1,
+        scope_differs=(
+            "The published figure is one part of a full extension of the 2017 law, "
+            "with that law's lower tax rates in place, which push more people into "
+            "the AMT. The calculator scores the AMT relief alone."
+        ),
         note=(
             "The largest disagreement the sourcing pass found, and the owner "
             "decision it left open is now taken: the target was **moved** to "
@@ -3263,8 +3268,27 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "the table on 31 May 2023 with a corrected title."
         ),
     ),
-    # Penn Wharton's two scores of one rate. Until December 2026 neither had a
-    # record here, so no test saw that they ran on other years than their figures.
+    # An option of CBO's and Penn Wharton's two scores of one rate. Until December
+    # 2026 none of the three had a record here, so no test saw that they ran on
+    # other years than their figures.
+    BenchmarkSource(
+        policy_id="cbo_2pp_all_brackets",
+        provenance=LINE_ITEM,
+        document="Options for Reducing the Deficit: 2019 to 2028",
+        publisher="Congressional Budget Office, with estimates by the Joint Committee on Taxation",
+        url="https://www.cbo.gov/publication/54667",
+        date="2018-12",
+        table="Revenues, Option 2",
+        row="Raise rates on long-term capital gains and dividends by 2 percentage points",
+        page="report p. 207",
+        window="FY2019-2028",
+        published_10yr_billions=-69.6,
+        note=(
+            "The first of the option's three alternatives, carried here as $70B. It is "
+            "also the option check ``cbo2019_opt2_ltcg_qdiv_2pp``, so this row was "
+            "withdrawn on 28 December 2026 and keeps the years that it ran on."
+        ),
+    ),
     BenchmarkSource(
         policy_id="pwbm_39_with_stepup",
         provenance=LINE_ITEM,
@@ -3860,7 +3884,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="pl119_21_amt_exemption",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=_JCX_35_25,
         publisher=_JCT,
         url=_JCX_35_25_URL,
@@ -3873,6 +3897,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="PDF p. 1",
         window=_JCX_35_25_WINDOW,
         published_10yr_billions=1362.81,
+        scope_differs=(
+            "The Joint Committee's figure is one line in its total for the whole 2025 "
+            "law, so it probably has that law's lower tax rates in place, which push "
+            "more people into the AMT. The calculator scores the AMT relief alone, as "
+            "if all of the 2017 law had ended."
+        ),
         note=(
             "JCT prints -1,362,810M of revenue over FY2025-2034, which is "
             "$+1,362.810B of deficit effect in this repository's sign "

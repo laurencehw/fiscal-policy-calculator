@@ -151,10 +151,15 @@ test("a card's gap drivers come only from approved explanations", async () => {
   // The figure behind the insulin page is for a bill that did more than cap private plans' prices.
   const [insulin] = compareCards(["insulin-cap-universal"]);
   assert.match(insulin.gap!.check, /^On the published figure's own years \(FY2023-2032\).+ The two do not cover exactly the same policy\.$/);
-  // This check ran on the card's years, and the published figure covers others.
+  // CBO counts this relief inside a full extension of the 2017 law, and the check scores it alone.
   assert.match(
     compareCards(["amt-extend-tcja-relief"])[0].gap!.check,
-    /^The published figure covers FY2025-2034\. In its check, run on FY2026-2035, the calculator scores \+\$[\d,.]+B, \d+\.\d% from it\.$/,
+    /^On the published figure's own years \(FY2025-2034\), the calculator scores \+\$[\d,.]+B, \d+\.\d% from it\. The two do not cover exactly the same policy\.$/,
+  );
+  // The Joint Committee's table for the estate bill opens a year before the check does.
+  assert.match(
+    compareCards(["estate-exemption-3-5m"])[0].gap!.check,
+    /^The published figure covers FY2021-2031\. In its check, run on FY2022-2031 .*the calculator scores -\$[\d,.]+B, \d+\.\d% from it\. The two do not cover exactly the same policy\.$/,
   );
   // Every card with drivers maps to an approved row and only approved labels.
   for (const card of compareCards(Object.keys(approved!.rows).length ? ["corporate-15pct", "amt-extend-tcja-relief", "salt-cap-repeal"] : [])) {

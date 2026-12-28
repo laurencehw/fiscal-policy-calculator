@@ -38,6 +38,30 @@ const OTHER_YEARS = explainDisagreement({
   miss: null,
 })!;
 
+/** A check that ran on the page's own years, which are not the published figure's, so its run is the page's figure. */
+const onPageYears = (summary: string | null) =>
+  explainDisagreement({
+    pageValue: -900,
+    pageWindow: "FY2026-2035",
+    pageBaseline: "CBO February 2026 baseline",
+    cred: {
+      own_row_tier: "reconstruction",
+      own_row_official_billions: -1100,
+      own_row_model_billions: -900,
+      own_row_window: "FY2025-2034",
+      own_row_scored_window: "FY2026-2035",
+    } as never,
+    producer: "CBO",
+    miss: summary
+      ? ({
+          tier: "reconstruction",
+          approved_at: "2026-12-07",
+          gap_kinds: ["data"],
+          causes: [{ code: "baseline_vintage", label: "Older or newer baseline data", gap_kind: "data", summary, share_note: null }],
+        } as never)
+      : null,
+  })!;
+
 test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 39.5% bound to the matched pair", () => {
   const d = forPreset("salt-cap-repeal")!;
   assert.ok(d);
@@ -110,8 +134,14 @@ test("every preset with a matched run produces steps that reconcile", () => {
 });
 
 test("a matched run that lands on the page figure adds no step, and mixed causes keep every source", () => {
+  assert.equal(forPreset("tariff-china-60pct")!.steps.length, 2);
+  // CBO counts the AMT relief inside a full extension of the 2017 law. The note says so, once, and
+  // comparing with such a figure is a judgment as well as a limit of the calculator.
   const amt = forPreset("amt-extend-tcja-relief")!;
-  assert.equal(amt.steps.length, 2);
+  assert.equal(amt.kind, "Related estimate");
+  assert.equal(amt.steps.length, 3);
+  assert.deepEqual(amt.steps[2].sources, ["modeling", "values"]);
+  assert.equal(amt.steps[2].why, missExplanations()!.rows["extend_tcja_amt"].causes[0].summary);
   // The export deduction: taxes left out (modeling) and a judgment about how much profit moves (values).
   const fdii = forPreset("fdii-repeal")!;
   const last = fdii.steps[fdii.steps.length - 1];
@@ -136,9 +166,13 @@ test("the opening sentence claims matched years only where the check ran on them
     disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation (Options 3.0, Option 48)"),
     /^As printed, this page's figure is \d+\.\d% from Tax Foundation's, but the two answer different questions\. Asked the same question, the calculator is \d+\.\d% from it\.$/,
   );
+  assert.equal(
+    disagreementLead(onPageYears(null), "CBO"),
+    "The calculator is 18.2% from CBO's figure. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035.",
+  );
   assert.match(
     disagreementLead(forPreset("amt-extend-tcja-relief")!, "CRS"),
-    /^The calculator is \d+\.\d% from CRS's figure\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
+    /^CRS's figure is a related estimate, not a check: even on its own years the two cover different policies, and the calculator is \d+\.\d% from it\./,
   );
   assert.match(
     disagreementLead(forPreset("estate-exemption-3-5m")!, "JCT"),
@@ -152,25 +186,14 @@ test("the last row does not repeat the years a note or the row above already gav
   assert.doesNotMatch(last.why, /the calculator was run on/);
   assert.ok(last.sources.includes("values"));
   // A note about something else that names both windows in passing has said it too.
-  const cred = { own_row_tier: "reconstruction", own_row_official_billions: -1100, own_row_model_billions: -900, own_row_window: "FY2025-2034", own_row_scored_window: "FY2026-2035" };
-  const why = (summary: string) =>
-    explainDisagreement({
-      pageValue: -900,
-      pageWindow: "FY2026-2035",
-      pageBaseline: "CBO February 2026 baseline",
-      cred: cred as never,
-      producer: "CBO",
-      miss: { tier: "reconstruction", approved_at: "2026-12-07", gap_kinds: ["data"], causes: [{ code: "baseline_vintage", label: "Older or newer baseline data", gap_kind: "data", summary, share_note: null }] } as never,
-    })!.steps.at(-1)!.why;
+  const why = (summary: string) => onPageYears(summary).steps.at(-1)!.why;
   assert.doesNotMatch(why("I start from CBO's cost for FY2026-2035, and the published one was for FY2025-2034."), /the calculator was run on/);
   assert.match(why("I start from a newer projection."), /^I start from a newer projection\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/);
-  // Nothing else on this page's table says it.
-  assert.match(forPreset("amt-extend-tcja-relief")!.steps.at(-1)!.why, /The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/);
 });
 
 test("a check whose run lands on the page's figure is not called a different question", () => {
-  // The same amount to the decimal, whether or not the years match.
-  for (const id of ["tariff-china-60pct", "ctc-extension", "amt-extend-tcja-relief", "ev-credit-repeal"]) {
+  // The same amount to the decimal.
+  for (const id of ["tariff-china-60pct", "ev-credit-repeal"]) {
     const d = forPreset(id)!;
     assert.equal(d.steps.length, 2, id);
     assert.doesNotMatch(disagreementLead(d, "the publisher"), /different questions/, id);

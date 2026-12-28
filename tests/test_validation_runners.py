@@ -618,7 +618,6 @@ def test_no_calibrated_entry_is_unclassified(scorecard):
 #: PDF page numbers recorded in the CSV and the pre-registration manifest.)
 CITED_BUT_NOT_TRANSCRIBED = {
     "tcja_full_extension",  # CBO pub 60271; cbo.gov blocks non-browser clients
-    "cbo_2pp_all_brackets",  # CBO budget-options 54788
     # Two of Phase D's three enacted-law components. Their targets are unrounded to
     # three decimals and their manifest notes quote the estimates' own outlay
     # paths, so the Phase D lane plainly read the tables — but the sourcing pass
@@ -653,7 +652,8 @@ def test_pl119_21_sources_match_the_transcribed_csv():
     for policy_id in mapped:
         item = by_id[policy_id]
         source = source_for(policy_id)
-        assert source.provenance == LINE_ITEM
+        # The AMT row says that JCT probably scored it with the law's lower rates in place.
+        assert source.provenance == (LINE_ITEM_DIFFERS if source.scope_differs else LINE_ITEM)
         assert source.published_10yr_billions == item.deficit_effect_10yr_billions
         assert source.page == f"PDF p. {item.pdf_page}"
         assert item.provision in source.row
@@ -772,6 +772,7 @@ def test_confirmed_line_items_agree_with_their_source(scorecard):
 ADDED_ON_THE_PRINTED_FIGURE = {
     "jct2021_bbba_high_income_surcharge",
     "jct2024_buyback_tax_4pct",
+    "pl119_21_amt_exemption",
     "tariffs_in_force",
 }
 
