@@ -113,17 +113,27 @@ def test_a_fitted_badge_says_calibrated_rather_than_excellent():
 
     The example was the SS donut until H9 moved its target onto CBO Option 62
     alternative 2, cap elimination until lane REVIEW-SS-cap priced it from SSA's
-    wage distribution, and corporate AMT repeal until its row moved to its figure's
-    own years, 3.0% from it. The estate exemption still carries an annual set to its
-    target."""
-    badge = get_validation_badge("estate-extend-tcja")
+    wage distribution, corporate AMT repeal until its row moved to its figure's
+    own years, 3.0% from it, and the estate exemption until lane
+    REVIEW-law-of-2017-from-returns worked it out. The larger tax on investment
+    income still repeats CBO's amounts."""
+    badge = get_validation_badge("niit-expand")
     assert badge is not None
     assert badge["tier"] == TIER_FITTED
     assert badge["rating"] == "Excellent"  # the underlying figure is unchanged
     assert badge["rating_label"] == "Calibrated"
     assert "Excellent" not in badge["caption"]
-    assert "by construction" in badge["caption"]
-    assert is_calibrated_reference("estate-extend-tcja")
+    assert "is not a test of the calculator" in badge["caption"]
+    assert is_calibrated_reference("niit-expand")
+
+
+def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_construction():
+    """No page is in this case today. One that is has to say so."""
+    from fiscal_model.ui import preset_validation
+
+    entry = preset_validation._scorecard_row("repeal_corporate_amt")
+    caption = preset_validation._caption({**entry, "abs_pct": 0.4}, TIER_FITTED)
+    assert "Calibrated to reproduce" in caption and "by construction" in caption
 
 
 @pytest.mark.parametrize(
@@ -157,8 +167,8 @@ def test_the_result_page_calls_only_set_amounts_calibrated():
     def tier(preset_id: str) -> str:
         return _resolve_tier(label_for_preset_id(preset_id), CBO_SCORE_MAP)[0]
 
-    assert tier("tcja-full-extension") == "calibrated"
     assert tier("carbon-tax-50") == "calibrated"
+    assert tier("tcja-full-extension") == "benchmarked"
     assert tier("corporate-28pct") == "benchmarked"
     assert tier("salt-cap-repeal") == "benchmarked"
     assert tier("middle-class-rate-cut-2pp") == "generic"

@@ -546,7 +546,8 @@ def build_cases() -> list[Case]:
             "tcja.py",
             create_tcja_extension,
             None,
-            note="returns 0.0: the published amounts already embed behaviour",
+            note="ignores static_effect; only the lower rates have a response, worked out by year",
+            classify_from="score",
         ),
         Case(
             "TariffPolicy",

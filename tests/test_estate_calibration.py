@@ -17,10 +17,9 @@ from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 
 
-def test_tcja_estate_extension_matches_cbo_window_average():
-    scorer = FiscalPolicyScorer(use_real_data=False)
-    result = scorer.score_policy(create_tcja_estate_extension())
-    assert result.total_10_year_cost == pytest.approx(167.0, rel=1e-6)
+def test_the_2017_laws_extension_has_no_typed_in_amount():
+    """Until December 2026 it was CBO's $167 billion, spread evenly over ten years."""
+    assert create_tcja_estate_extension().annual_revenue_change_billions is None
 
 
 def test_warren_uses_a_flat_window_average():

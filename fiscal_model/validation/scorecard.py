@@ -81,20 +81,13 @@ GENERIC_CATEGORY = "Generic"
 #: The reports print the real-policy tier a second time with these rows put back at
 #: these errors, so a reader can see how much of a change is rows leaving the tier.
 #:
-#: * 23 December 2026: seven rows on the 2017 tax law, when their module began to
-#:   repeat published amounts (``planning/lanes/REVIEW_tcja_extension_scope.md``
-#:   section 3.3).
-#: * 24 December 2026: six rows whose amount had been set by hand to reach an
-#:   existing figure for the policy, five of them a figure since replaced
-#:   (``planning/lanes/REVIEW_older_figures.md``).
+#: The six are from 24 December 2026. Their amounts had been set by hand to reach an
+#: existing figure for the policy, five of them a figure since replaced
+#: (``planning/lanes/REVIEW_older_figures.md``). Seven rows on the 2017 tax law were here
+#: too, from the day before, because their module repeated published amounts. It works
+#: the law out on tax returns since 28 December, so they are tests again
+#: (``planning/lanes/REVIEW_law_of_2017_from_returns.md``).
 ERROR_WHEN_LAST_TESTED: dict[str, float] = {
-    "tcja_rates_only": 44.285,
-    "pl119_21_rate_extension": 25.507,
-    "pl119_21_standard_deduction": 24.271,
-    "pl119_21_personal_exemption_termination": 45.271,
-    "pl119_21_child_tax_credit": 5.685,
-    "pl119_21_qbi_199a": 52.591,
-    "pl119_21_estate_gift_exemption": 7.819,
     "extend_enhanced_ptc": 4.498,
     "carbon_tax_50": 8.643,
     "repeal_ira_credits": 7.991,

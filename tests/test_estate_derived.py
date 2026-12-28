@@ -20,6 +20,7 @@ from fiscal_model.estate import (
     ESTATE_APP_MODE,
     ESTATE_BASE_GROWTH_RATE,
     ESTATE_MODE_DERIVED,
+    ESTATE_MODE_RECEIPTS,
     ESTATE_MODE_REPORTED,
     ESTATE_RECEIPTS_LAG_YEARS,
     ESTATE_SCORECARD_MODE,
@@ -215,7 +216,8 @@ def test_extension_is_a_no_op_until_the_sunset_reaches_receipts():
     exemption is current law for both, so extending it changes nothing there.
     """
     assert ESTATE_RECEIPTS_LAG_YEARS == 1
-    path = dict(create_tcja_estate_extension(mode=ESTATE_MODE_DERIVED).derived_revenue_path())
+    extension = create_tcja_estate_extension(start_year=2025, mode=ESTATE_MODE_DERIVED)
+    path = dict(extension.derived_revenue_path())
     assert path[2025] == 0.0
     assert path[2026] == 0.0
     assert path[2027] < 0.0
@@ -251,18 +253,11 @@ def test_a_lower_exemption_is_a_no_op_only_in_its_first_fiscal_year():
 # ---------------------------------------------------------------------------
 
 
-def test_app_and_scorecard_stay_on_reported():
+def test_the_older_proposals_stay_on_reported_and_the_extension_does_not():
     """Decision 1's rule: derived does not beat fitted on the carried targets."""
     assert ESTATE_APP_MODE == ESTATE_MODE_REPORTED
     assert ESTATE_SCORECARD_MODE == ESTATE_MODE_REPORTED
-    assert create_tcja_estate_extension().mode == ESTATE_MODE_REPORTED
-
-
-def test_reported_mode_still_scores_the_fitted_annual():
-    scorer = FiscalPolicyScorer(use_real_data=False)
-    assert scorer.score_policy(
-        create_tcja_estate_extension()
-    ).total_10_year_cost == pytest.approx(167.0, rel=1e-6)
+    assert create_tcja_estate_extension().mode == ESTATE_MODE_RECEIPTS
 
 
 @pytest.mark.parametrize("factory", [create_tcja_estate_extension, _lower_exemption])

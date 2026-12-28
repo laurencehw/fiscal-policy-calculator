@@ -6,8 +6,8 @@ Why this exists
 A row whose amount was typed in to reach a figure for the policy agrees with
 that figure because the module was told the answer. Its error measures
 bookkeeping, not skill. The typed-in amounts are the
-``annual_revenue_change_billions`` some factories still set (``estate.py``,
-``amt.py``, ``credits_factory.py``, ``tax_expenditures_factory.py``).
+``annual_revenue_change_billions`` some factories still set (``amt.py``,
+``credits_factory.py``, ``tax_expenditures_factory.py``).
 
 Leave-one-out asks the question such an error cannot:
 
@@ -42,7 +42,7 @@ Derivation kinds
 ----------------
 ``structural`` (kind a)
     A shared mechanism can produce the case from base data plus the other
-    cases' calibration: the exemption/rate machinery and CBO's receipts
+    cases' calibration: CBO's receipts and the counts of taxable estates
     (estate), the AMT taxpayer-count x average-liability identity, the CTC/EITC
     per-unit credit formula, and the pay above the Social Security maximum in
     CBO's projection (the Social Security cap rows).
@@ -95,13 +95,6 @@ from ..amt import AMT_HELD_OUT_MODE, AMT_MODE_REPORTED
 from ..credits_core import CREDIT_HELD_OUT_MODE
 from ..credits_microdata import CreditMicrodataUnavailable
 from ..edition import COMPARISON_EDITION, on_edition
-from ..estate import (
-    ESTATE_HELD_OUT_MODE,
-    ESTATE_MODE_RECEIPTS,
-    ESTATE_MODE_REPORTED,
-    soi_estate_anchor,
-    soi_tax_base_pareto_alpha,
-)
 from ..tax_expenditures_core import (
     EXPENDITURE_HELD_OUT_MODE,
     ExpenditureDistributionMissing,
@@ -621,131 +614,36 @@ def run_payroll_loo() -> LOOReport:
 # Estate — kind (a): exemption / rate machinery
 # ---------------------------------------------------------------------------
 
-#: Estate benchmarks whose target is a model estimate rather than a published
-#: score, which the module never folds into the aggregate however well they
-#: derive. Empty since lane REVIEW-6: ``eliminate_estate_tax`` was the one
-#: member until its target became Tax Foundation's published +$407.2B
-#: (``target_revisions.eliminate_estate_tax.v2``).
-ESTATE_UNPUBLISHED_TARGET_CASES: tuple[str, ...] = ()
 
-
-def _estate_derived_runner(case_id: str, verbose: bool = False) -> ValidationResult:
-    """Score an estate case through the SOI-fitted size distribution."""
-    return validate_estate_policy(case_id, verbose=verbose, mode=ESTATE_HELD_OUT_MODE)
-
-
-def _estate_reported_runner(case_id: str, verbose: bool = False) -> ValidationResult:
-    """Score an estate case through the fitted annual constant."""
-    return validate_estate_policy(case_id, verbose=verbose, mode=ESTATE_MODE_REPORTED)
-
-
-@on_edition(COMPARISON_EDITION)
-def derive_estate_annual(case_id: str) -> float | None:
-    """
-    Re-derive an estate benchmark's annual from the size distribution.
-
-    Builds the scenario's own policy in ``derived`` mode and returns the
-    window average of its structural path, which reads no fitted constant:
-    ``annual_revenue_change_billions`` is ignored in that mode. The
-    ``extend_tcja_exemption`` short-circuit that used to return
-    ``CBO_ESTATE_ESTIMATES["extend_tcja_annual"]`` — the published $167B target
-    divided by ten, i.e. the answer key — is gone from
-    ``estimate_static_revenue_effect`` outright, so there is nothing left to
-    bypass. Nothing here touches :func:`official_target`.
-
-    ``None`` for a row scored from CBO's receipts: it has no fitted annual.
-    """
-    scenario = ESTATE_TAX_VALIDATION_SCENARIOS.get(case_id)
-    if scenario is None or scenario.get("mode") == ESTATE_MODE_RECEIPTS:
-        return None
-    if case_id in ESTATE_UNPUBLISHED_TARGET_CASES:
-        return None
-    policy = scenario["policy_factory"]()
-    policy.mode = ESTATE_HELD_OUT_MODE
-    return policy.derived_window_average()
-
-
-@on_edition(COMPARISON_EDITION)
 def run_estate_loo() -> LOOReport:
     """
     Report the three estate benchmarks.
 
-    Only the exemption extension still carries a fitted annual, and it is held
-    out here through the SOI size distribution. Since lane REVIEW-todays-law
-    the other two are priced from CBO's receipts and the Tax Policy Center's
-    counts of taxable estates, so, as with the Social Security cap rows, the
-    held-out score is the scored one.
+    None of them has a fitted annual any more. All are priced from CBO's receipts and
+    the Tax Policy Center's counts of taxable estates, so, as with the Social Security
+    cap rows, the held-out score is the scored one.
     """
-    alpha = soi_tax_base_pareto_alpha()
-    anchor = soi_estate_anchor()
     report = LOOReport(
         module="Estate",
         mechanism=(
-            "Pareto size distribution of the estate tax base (taxable estate + adjusted "
-            f"taxable gifts), shape alpha={alpha:.3f} pooled from IRS SOI Estate Tax "
-            "Statistics Table 1 across filing years 2010, 2013 and 2024, level anchored "
-            f"on SOI's own {anchor.filing_year} taxable-return panel "
-            f"({anchor.taxable_returns:,} returns, "
-            f"${anchor.net_estate_tax_billions:.1f}B of net estate tax at a "
-            f"${anchor.exemption/1e6:.2f}M exemption). Evaluated on the baseline and "
-            "reform exemption paths year by year, one year behind the fiscal year "
-            "because Form 706 is filed the year after death. Shared base data, not "
-            "per-benchmark constants. That prices the exemption extension. The 2021 "
-            "bill and repeal are priced from CBO's receipts and Tax Policy Center "
-            "counts of taxable estates; no constant is fitted there, so nothing is "
-            "held out."
+            "CBO's estate and gift receipts under the law a proposal starts from, times "
+            "the change in what is taxed. Above the exemption in force that change follows "
+            "from the receipts. Below it, it comes from the Tax Policy Center's counts of "
+            "taxable estates at several exemptions. No constant is fitted to an estate "
+            "score, so nothing is held out."
         ),
     )
     for case_id in ESTATE_TAX_VALIDATION_SCENARIOS:
-        if _calibrated_annual(ESTATE_TAX_VALIDATION_SCENARIOS, case_id) is None:
-            report.cases.append(
-                _scored_case(
-                    module="Estate",
-                    case_id=case_id,
-                    runner=validate_estate_policy,
-                    derivation=DERIVATION_STRUCTURAL,
-                    notes=(
-                        "CBO's receipts above the exemption in force and Tax Policy "
-                        "Center counts of taxable estates below it; no estate target "
-                        "enters the calculation."
-                    ),
-                )
-            )
-            continue
-        derived = derive_estate_annual(case_id)
-        if derived is None:
-            report.cases.append(
-                _build_case(
-                    module="Estate",
-                    case_id=case_id,
-                    registry=ESTATE_TAX_VALIDATION_SCENARIOS,
-                    runner=_estate_derived_runner,
-                    calibrated_runner=_estate_reported_runner,
-                    derived_annual=None,
-                    derivation=DERIVATION_NONE,
-                    calibration_set=(),
-                    notes=(
-                        "Out of the aggregate because the target is this "
-                        "repository's own estimate, not a published score."
-                    ),
-                    exclusion_reason="target is not a published official score",
-                )
-            )
-            continue
         report.cases.append(
-            _build_case(
+            _scored_case(
                 module="Estate",
                 case_id=case_id,
-                registry=ESTATE_TAX_VALIDATION_SCENARIOS,
-                runner=_estate_derived_runner,
-                calibrated_runner=_estate_reported_runner,
-                derived_annual=derived,
+                runner=validate_estate_policy,
                 derivation=DERIVATION_STRUCTURAL,
-                calibration_set=_other_fitted_cases("Estate", case_id),
                 notes=(
-                    "Derived from the SOI-fitted tax-base distribution; the fitted annual "
-                    "is ignored in derived mode and the extend_tcja_annual short-circuit "
-                    "(= target / 10) no longer exists in the module at all."
+                    "CBO's receipts above the exemption in force and Tax Policy "
+                    "Center counts of taxable estates below it; no estate target "
+                    "enters the calculation."
                 ),
             )
         )

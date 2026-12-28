@@ -83,7 +83,7 @@ BRACKET_PAGES = {
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
     "corporate-28pct": 68.0,
-    "tcja-extension-no-salt-cap": -488.8,
+    "tcja-extension-no-salt-cap": -518.1,
     "tcja-full-extension": -382.1,
 }
 PAGES = sorted({*HOUSEHOLD_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})

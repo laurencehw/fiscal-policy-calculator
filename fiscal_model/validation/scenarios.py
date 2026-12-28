@@ -237,13 +237,15 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
 }
 
 
-#: The module repeats what CBO and JCT published, so these rows are comparisons
-#: and not tests. Each is scored on the ten fiscal years its figure covers, from
-#: ``window_first_year``. Targets: ``target_revisions.tcja_*``.
+#: Each is scored on the ten fiscal years its figure covers, from
+#: ``window_first_year``, and on ``projection``: the one that CBO's figures of May 2024
+#: were made on, or the next one where the ten years go past its last year, 2034.
+#: Targets: ``target_revisions.tcja_*``.
 TCJA_VALIDATION_SCENARIOS = {
     "tcja_full_extension": {
         "description": "Full TCJA extension (individual and estate provisions)",
         "score_id": "tcja_extension_full",
+        "projection": "cbo_feb_2024",
         "window_first_year": 2025,
         "extend_all": True,
         "keep_salt_cap": True,
@@ -257,6 +259,7 @@ TCJA_VALIDATION_SCENARIOS = {
     "tcja_no_salt_cap": {
         "description": "TCJA extension without SALT cap",
         "score_id": None,
+        "projection": "cbo_jan_2025",
         "window_first_year": 2026,
         "extend_all": True,
         "keep_salt_cap": False,
@@ -273,6 +276,7 @@ TCJA_VALIDATION_SCENARIOS = {
     "tcja_rates_only": {
         "description": "Extend rate cuts only (no other provisions)",
         "score_id": None,
+        "projection": "cbo_feb_2024",
         "window_first_year": 2025,
         "extend_all": False,
         "extend_rates": True,
@@ -707,9 +711,25 @@ ESTATE_TAX_VALIDATION_SCENARIOS = {
     "extend_tcja_exemption": {
         "description": "Extend TCJA estate exemption (~$14M)",
         "policy_factory": create_tcja_estate_extension,
+        "mode": ESTATE_MODE_RECEIPTS,
+        "projection": "cbo_feb_2024",
+        # The exemption falls with deaths in 2026, and the published figure opens in 2025.
+        "window_start": 2025,
         "expected_10yr": 167.0,
         "source": "CBO",
-        "notes": "Keep $14M+ exemption instead of reversion to $6.4M in 2026",
+        # Nothing in this path is set from the published figure.
+        "calibrated_to_target": False,
+        "notes": (
+            "Keeps the 2017 law's exemption, $13.99 million in 2025, instead of half of it "
+            "from 2026 on."
+        ),
+        "limitations": [
+            "How much wealth lies between the two exemptions comes from the Tax Policy Center's "
+            "counts of taxable estates. They probably have too little between $7 million and "
+            "$15 million.",
+            "Trusts, gifts made before the change and the exemption that a spouse passes on are "
+            "left out.",
+        ],
     },
     "biden_estate_reform": {
         "description": "2021 estate tax bill ($3.5M exemption, rates of 45% to 65%)",

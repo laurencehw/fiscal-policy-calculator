@@ -384,6 +384,7 @@ def both_taxes(
         width = _EXEMPTION_PHASEOUT_WIDTH * np.where(who.is_separate, 0.5, 1.0)
         phased_out = np.clip((income - law.exemption_phaseout_floor) / width, 0.0, 1.0)
         before_deductions = before_deductions - law.exemption * who.people * (1.0 - phased_out)
+    if np.isfinite(law.itemized_limit_floor).any():
         excess = np.maximum(income - law.itemized_limit_floor, 0.0)
         itemized = itemized - np.minimum(
             _ITEMIZED_LIMIT_RATE * excess, _ITEMIZED_LIMIT_MOST * itemized

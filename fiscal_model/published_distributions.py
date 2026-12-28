@@ -37,8 +37,9 @@ from .corporate import CorporateTaxPolicy
 from .distribution_core import IncomeGroupType
 from .distribution_grouping import get_group_thresholds
 from .employer_health_limit import EmployerHealthLimitPolicy
+from .law_of_2017 import SALT_CAP_LIFTED
 from .policies import CapitalGainsPolicy
-from .tcja import TCJA_PARTS, TCJAExtensionPolicy, salt_cap_lift_cost
+from .tcja import TCJA_PARTS, TCJAExtensionPolicy
 
 DATA_DIR = Path(__file__).parent / "data_files" / "distribution"
 
@@ -449,15 +450,17 @@ def _corporate_split(rate_change: float) -> PublishedSplit:
 def published_split_for(policy: Any, year: int) -> PublishedSplit | None:
     """The published table for ``policy``, or ``None`` when it has none.
 
-    ``year`` is the fiscal year the page shows. It matters only for the 2017 law
-    without its SALT cap, where dropping the cap costs a different share of the
-    whole in each year.
+    ``year`` is the year the page shows. It matters only for the 2017 law without its
+    SALT cap, where dropping the cap costs a different share of the whole in each year.
+    Both published tables are about the taxes on one year's incomes, so the two are
+    weighed by what they cost for that year, and not by the money that arrives in it.
     """
     if isinstance(policy, TCJAExtensionPolicy) and policy.extended_parts() == TCJA_PARTS:
         if not policy.lifts_salt_cap:
             return _extension_split()
-        cap = salt_cap_lift_cost(year)
-        rest = policy.fiscal_year_cost(year) - cap
+        parts = policy.costs_of_a_tax_year(year)
+        cap = parts.pop(SALT_CAP_LIFTED)
+        rest = sum(parts.values())
         return _extension_split(cap / rest) if rest > 0 else None
     if isinstance(policy, CorporateTaxPolicy) and policy.rate_change:
         return _corporate_split(float(policy.rate_change))

@@ -1,10 +1,10 @@
-import { partsIntro, partsNote, partsTotals } from "@/lib/billParts";
+import { partsColumns, partsIntro, partsNote } from "@/lib/billParts";
 import { money } from "@/lib/format";
 import type { BillPartsView } from "@/lib/types";
 
-/** A whole bill's score by part, beside the organizations that print theirs. */
+/** A whole bill's or law's score by part, beside the organizations that print theirs. */
 export function BillParts({ parts, id }: { parts: BillPartsView; id: string }) {
-  const totals = partsTotals(parts);
+  const columns = partsColumns(parts);
   return (
     <section className="chart" id={id}>
       <h2>Part by part</h2>
@@ -13,23 +13,22 @@ export function BillParts({ parts, id }: { parts: BillPartsView; id: string }) {
         <table className="sheet billparts">
           <thead>
             <tr>
-              <th scope="col">Part of the bill</th>
-              <th scope="col">Calculator</th>
-              {parts.sources.map((source) => (
-                <th scope="col" key={source.url}>
-                  <a href={source.url}>{source.name}</a>
+              <th scope="col">Part of the {parts.whole}</th>
+              {columns.map(({ name, years, href }) => (
+                <th scope="col" key={`${name} ${years}`}>
+                  {href ? <a href={href}>{name}</a> : name}
+                  {years ? `, ${years}` : null}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {parts.rows.map((row) => (
+            {parts.rows.map((row, i) => (
               <tr key={row.name}>
                 <td>{row.name}</td>
-                <td className="num">{money(row.ten_year)}</td>
-                {row.published.map((amount, i) => (
-                  <td className="num" key={parts.sources[i].url}>
-                    {money(amount)}
+                {columns.map(({ name, years, amounts }) => (
+                  <td className="num" key={`${name} ${years}`}>
+                    {money(amounts[i])}
                   </td>
                 ))}
               </tr>
@@ -37,11 +36,10 @@ export function BillParts({ parts, id }: { parts: BillPartsView; id: string }) {
           </tbody>
           <tfoot>
             <tr>
-              <td>The whole bill</td>
-              <td className="num">{money(totals.mine)}</td>
-              {totals.published.map((amount, i) => (
-                <td className="num" key={parts.sources[i].url}>
-                  {money(amount)}
+              <td>The whole {parts.whole}</td>
+              {columns.map(({ name, years, total }) => (
+                <td className="num" key={`${name} ${years}`}>
+                  {money(total)}
                 </td>
               ))}
             </tr>

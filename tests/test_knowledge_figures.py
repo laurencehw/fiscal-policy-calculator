@@ -52,6 +52,7 @@ from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.feedback_checks import feedback_checks
 from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_sectoral import validate_sectoral_policy
+from fiscal_model.validation.specialized_tcja import validate_tcja_extension
 
 KNOWLEDGE = Path(fiscal_model.__file__).parent / "assistant" / "knowledge"
 
@@ -133,6 +134,15 @@ def test_the_2017_law_note_quotes_the_three_live_scores(scorer: FiscalPolicyScor
         policy = create_policy_from_preset(PRESET_POLICIES[label_for_preset_id(preset_id)])
         score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
         assert figure == pytest.approx(score, abs=0.5), preset_id
+
+    below_cbo, below_committee = _figures(
+        note,
+        r"the full extension is (\d+)% below CBO's figure\. "
+        r"Without the SALT cap it is (\d+)% below the Committee's",
+    )
+    for row, stated in (("tcja_full_extension", below_cbo), ("tcja_no_salt_cap", below_committee)):
+        gap = validate_tcja_extension(row, verbose=False).percent_difference
+        assert stated == pytest.approx(-gap, abs=0.5), row
 
 
 def test_the_foreign_income_note_quotes_the_two_live_scores(scorer: FiscalPolicyScorer):

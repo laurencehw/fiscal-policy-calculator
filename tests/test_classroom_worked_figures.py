@@ -35,7 +35,6 @@ from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.rate_base import base_above, bracket_factors
 from fiscal_model.salt_itemizers import STATUSES
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.tcja import part_cost
 
 SOI_YEAR = 2023
 #: The first of the ten years, which the response exercise works through.
@@ -319,33 +318,29 @@ def _trillions(billions: float) -> str:
 
 def test_the_extension_exercise_aims_at_the_cost_the_page_shows(extension):
     scored, _ = extension
-    policy, cost, _ = scored[True]
+    _, cost, _ = scored[True]
     text = _text(TCJA["tcja_ug_ex1"])
     assert f"For 2026-2035 it shows about {_trillions(cost)}" in text
 
     # CBO's three parts add to the $4.6 trillion the prompt starts from.
     assert "$3,423 billion" in text and "$550 billion" in text and "$605 billion" in text
     assert _trillions(3423 + 550 + 605) == "$4.6 trillion"
-    assert sum(policy.fiscal_year_cost(year) for year in range(2025, 2035)) == pytest.approx(3423)
 
     first_point = _rate_cut_cost(-0.01)
     assert first_point == pytest.approx(1421, abs=1)
     assert "The first point off every rate costs about $1,421 billion over 2026-2035" in text
     # The minimum tax takes back more of each further point, so a division falls short.
     assert _rate_cut_cost(-0.02) < 1.98 * first_point
-    assert cost / first_point < 2.9
-    assert "A cut of about 2.9 points" in text
-    assert _rate_cut_cost(-0.0285) < cost < _rate_cut_cost(-0.0295)
+    assert cost / first_point < 2.4
+    assert "A cut of about 2.4 points" in text
+    assert _rate_cut_cost(-0.0235) < cost < _rate_cut_cost(-0.0245)
 
 
 def test_the_extension_exercise_names_the_parts_at_their_cost(extension):
     scored, _ = extension
     policy, cost, _ = scored[True]
     text = _text(TCJA["tcja_ug_ex1"])
-    parts = {
-        part.key: sum(part_cost(part.key, year) for year in range(2026, 2036))
-        for part in policy.extended_parts()
-    }
+    parts = policy.parts_over(range(2026, 2036))
     assert sum(parts.values()) == pytest.approx(cost, abs=0.5)
     printed = [_trillions(abs(value)) for value in sorted(parts.values(), key=abs, reverse=True)[:5]]
     for figure in printed:
@@ -369,8 +364,8 @@ def test_the_growth_exercise_prints_what_the_dynamic_view_shows(extension):
     text = _text(TCJA["tcja_grad_ex1"])
     assert f"about {view.feedback / view.conventional:.0%} of the conventional cost" in text
     interest = view.interest_on_existing_debt + view.debt_service
-    assert 7 < interest / view.feedback < 8
-    assert "more than seven times as large" in text
+    assert 6 < interest / view.feedback < 7
+    assert "more than six times as large" in text
 
     share = feedback_per_dollar()
     assert f"returns {100 * share:.0f} cents of each added dollar" in text
@@ -381,19 +376,19 @@ def test_the_growth_exercise_prints_what_the_dynamic_view_shows(extension):
             for i, gdp in enumerate(float(x) for x in baseline.nominal_gdp)
         )
 
-    assert added_revenue(0.0095) < cost < added_revenue(0.0105)
-    assert "about 1 percentage point higher in every one of the ten years" in text
+    assert added_revenue(0.0075) < cost < added_revenue(0.0085)
+    assert "about 0.8 percentage points higher in every one of the ten years" in text
 
 
 def test_the_comparison_exercise_sizes_the_window(extension):
-    """Two thirds of the distance from CBO's figure to Treasury's is one year."""
+    """A little over half of the distance from CBO's figure to Treasury's is one year."""
     scored, _ = extension
     policy, cost, _ = scored[True]
     text = _text(TCJA["tcja_adv_ex1"])
     earlier = sum(policy.fiscal_year_cost(year) for year in range(2025, 2035))
     share = (cost - earlier) / (4154.0 - 3423.0)
-    assert share == pytest.approx(2 / 3, abs=0.05)
-    assert "about two thirds of the gap between CBO and Treasury" in text
+    assert 0.5 < share < 0.6
+    assert "a little over half of the gap between CBO and Treasury" in text
 
 
 def test_the_comparison_exercise_quotes_the_ledger():

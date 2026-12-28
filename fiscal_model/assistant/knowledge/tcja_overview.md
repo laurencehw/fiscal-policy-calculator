@@ -31,13 +31,13 @@ the law before July 2025, when the provisions were still due to end.
   \$3.9 trillion, or \$5.1 trillion if the \$10,000 cap on the state and
   local tax (SALT) deduction ends
   (<https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake>).
-- **This calculator (FY2026-2035)**: \$3,893 billion for the full
-  extension, \$5,119 billion without the SALT cap, and \$2,454 billion for
-  the rate cuts alone. The calculator repeats the amounts CBO and the Joint
-  Committee on Taxation (JCT) published for each part, and the cost of ending
-  the cap that the Penn Wharton Budget Model published
-  (<https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect>).
-  A close match with them is therefore not a test of it.
+- **This calculator (FY2026-2035)**: \$3,350 billion for the full
+  extension, \$4,692 billion without the SALT cap, and \$2,295 billion for
+  the rate cuts alone. It works out the income tax twice on tax returns,
+  once with the law from before 2018 and once with the 2017 law's rules, and
+  adds the estate and gift tax from CBO's projection. On the same years, the
+  full extension is 16% below CBO's figure. Without the SALT cap it is 8%
+  below the Committee's.
 
 ## What the 2017 law (TCJA) changed
 

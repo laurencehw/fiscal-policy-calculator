@@ -720,7 +720,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     # ------------------------------------------------------------------
     BenchmarkSource(
         policy_id="tcja_full_extension",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=(
             "CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and "
             "Revenues (8 May 2024, publication 60114)"
@@ -739,8 +739,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="report p. 5",
         window="FY2025-2034",
         published_10yr_billions=3423.0,
+        scope_differs=(
+            "CBO's figure also covers a few smaller provisions for individuals that the "
+            "calculator leaves out. The Congressional Research Service's table of the major "
+            "parts leaves them out too, and its parts add up to $32B less."
+        ),
         note=(
-            "The sum of two printed rows, which together are exactly what the module covers. "
+            "The sum of two printed rows, the individual provisions and the estate tax exemption. "
             "CBO's $4,578B for the whole table adds business provisions ($550B) and interest on "
             "the added debt ($605B), and the $4,600B carried until 2026-12-23 was that total."
         ),
@@ -3401,9 +3406,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "credit, QBI and AMT are separate rows, which is the scenario's "
             "own design. CRS's table note travels with the figure: 'The "
             "revenue cost depends on the order of estimation due to "
-            "interactions between the provisions.' The module has repeated "
-            "this row since 2026-12-23, so the comparison is no longer a "
-            "test."
+            "interactions between the provisions.' The module repeated this "
+            "row from 2026-12-23 to 2026-12-28, and the comparison was no "
+            "test then."
         ),
         alternatives=(
             "JCT JCX-35-25 p. 1 row 1, 'Extension and limited enhancement of "
@@ -3765,7 +3770,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT prints -2,193,378M of revenue over FY2025-2034, which is "
             "$+2,193.378B of deficit effect in this repository's sign "
             "convention. CRS R48286 has $2,158.7B for extending the 2017 rates "
-            "alone, which is what the calculator repeats."
+            "alone."
         ),
     ),
     BenchmarkSource(
@@ -3787,7 +3792,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT prints -1,424,682M of revenue over FY2025-2034, which is "
             "$+1,424.682B of deficit effect in this repository's sign "
             "convention. CRS R48286 has $1,251.0B for extending the 2017 "
-            "deduction, which is what the calculator repeats."
+            "deduction."
         ),
     ),
     BenchmarkSource(
@@ -3810,8 +3815,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$-1,807.074B of deficit effect in this repository's sign "
             "convention. A revenue raiser. JCT nets the new temporary senior "
             "deduction inside this row rather than giving it a line of its "
-            "own. CRS R48286 has -$1,717.5B for ending the exemptions alone, "
-            "which is what the calculator repeats."
+            "own. CRS R48286 has -$1,717.5B for ending the exemptions alone."
         ),
     ),
     BenchmarkSource(
@@ -3833,13 +3837,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT prints -816,846M of revenue over FY2025-2034, which is "
             "$+816.846B of deficit effect in this repository's sign "
             "convention. P.L. 119-21 sets a $2,200 indexed credit. CRS R48286 "
-            "has $735.3B for extending the 2017 credit, which is what the "
-            "calculator repeats."
+            "has $735.3B for extending the 2017 credit."
         ),
     ),
     BenchmarkSource(
         policy_id="pl119_21_qbi_199a",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=_JCX_35_25,
         publisher=_JCT,
         url=_JCX_35_25_URL,
@@ -3852,11 +3855,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="PDF p. 1",
         window=_JCX_35_25_WINDOW,
         published_10yr_billions=736.539,
+        scope_differs=(
+            "The law also lets the deduction phase out over a wider range of income and sets a "
+            "minimum of $400. The calculator leaves both out."
+        ),
         note=(
             "JCT prints -736,539M of revenue over FY2025-2034, which is "
             "$+736.539B of deficit effect in this repository's sign "
-            "convention. Section 199A. CRS R48286 has $684.3B for extending the "
-            "2017 deduction, which is what the calculator repeats."
+            "convention. Section 199A. CRS R48286 has $684.2B for extending the "
+            "2017 deduction."
         ),
     ),
     BenchmarkSource(
@@ -3878,8 +3885,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT prints -211,725M of revenue over FY2025-2034, which is "
             "$+211.725B of deficit effect in this repository's sign "
             "convention. $15M per decedent from 2026, indexed. CBO publication "
-            "60114 has $167B for extending the 2017 exemption, which is what "
-            "the calculator repeats."
+            "60114 has $167B for extending the 2017 exemption."
         ),
     ),
     BenchmarkSource(

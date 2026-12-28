@@ -296,10 +296,8 @@ def test_validate_tcja_extension_selects_partial_and_salt_paths(monkeypatch, cap
         salt_calls.append(True)
         return SimpleNamespace(
             start_year=2026,
-            get_component_breakdown=lambda: {
-                "rate_cuts": {"name": "Rates", "ten_year_cost": 2400.0, "is_offset": False},
-                "exemption": {"name": "Exemptions", "ten_year_cost": -1900.0, "is_offset": True},
-            },
+            own_edition=lambda: "cbo_jan_2025",
+            parts_over=lambda years: {"rate_cuts": 2400.0, "exemption_elimination": -1900.0},
         )
 
     monkeypatch.setattr(tcja, "create_tcja_extension", partial_factory)
@@ -321,6 +319,7 @@ def test_validate_tcja_extension_selects_partial_and_salt_paths(monkeypatch, cap
                 "extend_amt": False,
                 "keep_salt_cap": False,
                 "window_first_year": 2025,
+                "projection": "cbo_feb_2024",
                 "expected_10yr": 3185.0,
                 "notes": "note",
             },
@@ -329,6 +328,7 @@ def test_validate_tcja_extension_selects_partial_and_salt_paths(monkeypatch, cap
                 "extend_all": True,
                 "keep_salt_cap": False,
                 "window_first_year": 2026,
+                "projection": "cbo_jan_2025",
                 "expected_10yr": 5700.0,
                 "notes": "note",
             },
@@ -346,7 +346,7 @@ def test_validate_tcja_extension_selects_partial_and_salt_paths(monkeypatch, cap
     assert salt_result.model_parameters["keep_salt_cap"] is False
     assert salt_calls == [True]
     assert "By part, FY2026-2035:" in output
-    assert "Exemptions: $-1,900B (raises revenue)" in output
+    assert "exemption elimination: $-1,900B (raises revenue)" in output
 
 
 def test_validate_all_tcja_summary(monkeypatch, capsys):
@@ -358,4 +358,4 @@ def test_validate_all_tcja_summary(monkeypatch, capsys):
 
     assert len(results) == 1
     assert "2017 TAX LAW EXTENSION BESIDE THE PUBLISHED ESTIMATES" in output
-    assert "is not evidence that it is accurate" in output
+    assert "Scenarios: 1" in output

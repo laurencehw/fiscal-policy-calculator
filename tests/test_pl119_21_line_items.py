@@ -8,11 +8,9 @@ headline figure: the transcription stays internally consistent with the totals
 JCT printed, and every transcribed row is either scored or recorded out of scope
 with a reason - never silently dropped.
 
-They also pin which rows are tests. The calculator prices the AMT and SALT rows
-as enacted, so their gaps mean something. The other six repeat what CBO and JCT
-published in 2024 for the same part of the 2017 law, so they report
-``carried_from_published`` and count with the tuned rows. If a row moves from one
-group to the other, somebody has to say why.
+They also pin that every row is a test. The calculator prices each one with the law's
+own amounts, so its gap means something. Until December 2026 six of them repeated what
+CBO and JCT had published in 2024 for the same part of the 2017 law.
 
 The scoring window is pinned too. JCT's totals cover FY2025-2034; the scorer's
 baseline window is what the model sums over, so building it at 2026 would
@@ -21,14 +19,16 @@ silently trade JCT's zero-effect 2025 column for a tenth year of effect in 2035.
 
 import pytest
 
-from fiscal_model.tcja import TCJAExtensionPolicy
+from fiscal_model.validation.law_of_2025_lines import (
+    EnactedEstateExemption,
+    EnactedIncomeTaxPart,
+)
 from fiscal_model.validation.provenance import LINE_ITEM, LINE_ITEM_DIFFERS
 from fiscal_model.validation.specialized_pl119_21 import (
     PL119_21_LINE_ITEMS,
     PL119_21_VINTAGE,
     build_provision_policy,
     describe_line_item_coverage,
-    is_carried,
     mapped_line_items,
     out_of_scope_line_items,
     reference_line_items,
@@ -128,29 +128,24 @@ def test_all_mapped_provisions_score():
 
 
 def test_entries_declare_line_item_provenance():
-    """Every target is a printed row. The AMT row was scored inside the whole law."""
+    """Every target is a printed row, and two of them cover something a little different.
+
+    The AMT row was scored inside the whole law. The one for business income also has a
+    smallest deduction of $400 and a wider range in which the deduction phases out.
+    """
     labels = {r.policy_id: r.model_parameters["provenance"] for r in validate_all_pl119_21(verbose=False)}
     assert labels.pop("pl119_21_amt_exemption") == LINE_ITEM_DIFFERS
+    assert labels.pop("pl119_21_qbi_199a") == LINE_ITEM_DIFFERS
     assert set(labels.values()) == {LINE_ITEM}
 
 
-def test_only_the_rows_a_module_prices_are_still_tests():
-    """Six rows repeat published amounts and three are priced by a module.
-
-    Neither group is fitted to a JCT row. A carried row still counts with the
-    tuned ones, because agreeing with a figure you copied proves nothing.
-    """
-    results = {r.policy_id: r for r in validate_all_pl119_21(verbose=False)}
-    tested = {"pl119_21_amt_exemption", "pl119_21_salt_cap_40k", "pl119_21_full_expensing"}
-    carried = {
-        policy_id
-        for policy_id, result in results.items()
-        if result.model_parameters["carried_from_published"]
-    }
-    assert tested <= set(results)
-    assert carried == set(results) - tested
-    for policy_id in tested:
-        assert results[policy_id].model_parameters["calibrated_to_target"] is False
+def test_every_row_is_priced_and_none_repeats_a_published_amount():
+    """Agreeing with a figure you copied proves nothing, so no row may go back to that."""
+    results = validate_all_pl119_21(verbose=False)
+    assert len(results) == 9
+    for result in results:
+        assert not result.model_parameters.get("carried_from_published"), result.policy_id
+        assert result.model_parameters["calibrated_to_target"] is False, result.policy_id
 
 
 def test_entries_are_scored_on_the_january_2025_vintage():
@@ -168,7 +163,8 @@ def test_entries_are_scored_over_jcts_own_window():
     scorer at 2026 would silently trade JCT's zero-effect 2025 column for a
     tenth year of effect in 2035 and inflate every row in the block.
 
-    The SALT cap and the write-off of equipment apply from tax year 2025.
+    The estate tax exemption and the AMT exemption change in 2026. The other parts are
+    measured from tax year 2025, when some of the law's amounts start.
     """
     from fiscal_model.validation.specialized_pl119_21 import (
         _POLICY_EFFECTIVE_YEAR,
@@ -177,19 +173,38 @@ def test_entries_are_scored_over_jcts_own_window():
 
     assert _SCORER_START_YEAR == 2025
     assert _POLICY_EFFECTIVE_YEAR == 2026
-    first_years = {"pl119_21_salt_cap_40k": 2025, "pl119_21_full_expensing": 2025}
+    start_in_2026 = {"pl119_21_amt_exemption", "pl119_21_estate_gift_exemption"}
     for result in validate_all_pl119_21(verbose=False):
         assert result.model_parameters["scoring_window"] == "FY2025-2034"
-        assert result.model_parameters["policy_effective_year"] == first_years.get(
-            result.policy_id, 2026
+        assert result.model_parameters["policy_effective_year"] == (
+            2026 if result.policy_id in start_in_2026 else 2025
         )
-    # FY2025 is outside every other provision's active window, so the first year of
-    # the model path must be exactly zero - the column JCT prints as "---".
+    # For those two FY2025 is outside the active window, so the first year of the model
+    # path must be exactly zero - the column JCT prints as "---".
     for item in mapped_line_items():
         policy = build_provision_policy(item.provision_id)
-        starts_in_2025 = item.provision_id in first_years
+        starts_in_2025 = item.provision_id not in start_in_2026
         assert policy.is_active(2025) is starts_in_2025, item.provision_id
         assert policy.is_active(2026), item.provision_id
+
+
+def test_what_the_law_changed_for_2025_and_what_it_only_kept():
+    """Its deduction, its child credit and its deduction for older people start with 2025.
+
+    The rates, the end of the exemptions and the deduction for business income were in force
+    anyway. The money for 2025 comes back with the returns that are filed in 2026.
+    """
+    changed = {
+        "pl119_21_standard_deduction",
+        "pl119_21_personal_exemption_termination",
+        "pl119_21_child_tax_credit",
+    }
+    for item in mapped_line_items():
+        policy = build_provision_policy(item.provision_id)
+        if isinstance(policy, EnactedIncomeTaxPart):
+            (part,) = policy.timed_parts(2025, 0.0, 0.0)
+            assert (part.static < 0) is (item.provision_id in changed), item.provision_id
+            assert part.static == 0.0 or part.arrival.share == 0.0, item.provision_id
 
 
 def test_entries_carry_a_jct_page_reference():
@@ -214,17 +229,11 @@ def test_directions_match_jct():
 
 
 def test_each_row_is_one_part_of_the_law():
-    """A carried row extends exactly one part, and no two rows share one."""
-    parts = {}
-    for item in mapped_line_items():
-        policy = build_provision_policy(item.provision_id)
-        if not is_carried(item.provision_id):
-            assert not isinstance(policy, TCJAExtensionPolicy), item.provision_id
-            continue
-        extended = [part.key for part in policy.extended_parts()]
-        assert len(extended) == 1, f"{item.provision_id} extends {extended}"
-        parts[item.provision_id] = extended[0]
-    assert len(set(parts.values())) == len(parts) == 6
+    """No two rows price the same part, and the estate tax has a row of its own."""
+    policies = [build_provision_policy(item.provision_id) for item in mapped_line_items()]
+    parts = [policy.part for policy in policies if isinstance(policy, EnactedIncomeTaxPart)]
+    assert len(set(parts)) == len(parts) == 5
+    assert sum(isinstance(policy, EnactedEstateExemption) for policy in policies) == 1
 
 
 def test_scoring_an_unmapped_provision_is_refused():

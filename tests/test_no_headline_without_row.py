@@ -194,13 +194,15 @@ def test_the_tier_composition_is_what_the_lane_registered():
     REVIEW-congress-surtax added one more: 11 / 42. Lane REVIEW-congress-exemption
     added two: 11 / 44. Lane REVIEW-congress-child-credit added one: 11 / 45, and
     lane REVIEW-congress-keep-your-pay one more: 11 / 46. Lane REVIEW-congress-buyback-tax
-    added the tax on stock buybacks: 11 / 47.
+    added the tax on stock buybacks: 11 / 47. Lane REVIEW-law-of-2017-from-returns
+    works out the four pages on the 2017 law, which had repeated published amounts:
+    7 / 51.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 11, "reconstruction": 47, "out_of_sample": 1}
+    assert counts == {"fitted": 7, "reconstruction": 51, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -358,9 +360,9 @@ def _context(preset_id: str) -> str:
 
 
 def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
-    # Cap elimination until lane REVIEW-SS-cap took its constant away, and corporate AMT
-    # repeal until its row moved to its figure's own years (REVIEW_comparison_years).
-    fitted = _context("estate-extend-tcja")
+    # Cap elimination until lane REVIEW-SS-cap took its constant away, and the estate
+    # exemption until lane REVIEW-law-of-2017-from-returns worked it out.
+    fitted = _context("amt-repeal-corporate")
     reconstruction = _context("drug-reference-pricing")
     # Lane R2 retired medicare-surcharge-2pp's row, so the out-of-sample
     # exemplar is now the one Tier 1 preset whose target is a printed document
@@ -375,7 +377,7 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     revised_out = _context("ss-donut-250k")
 
     assert "Calibrated" in fitted
-    assert "by construction" in fitted
+    assert "is not a test of the calculator" in fitted
     assert "Unfitted reconstruction" in reconstruction
     assert "512.9%" in reconstruction
     assert "Unfitted reconstruction" in revised_out

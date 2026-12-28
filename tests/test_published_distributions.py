@@ -17,6 +17,7 @@ from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_core import JCT_DOLLAR_BRACKETS
 from fiscal_model.employer_health_limit import create_employer_health_limit
+from fiscal_model.law_of_2017 import SALT_CAP_LIFTED
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, create_gains_at_death_tax
 from fiscal_model.published_distributions import (
     CBO_TAX_BREAKS_2019,
@@ -197,12 +198,11 @@ class TestExtendingThe2017Law:
 
     def test_dropping_the_salt_cap_adds_the_joint_committees_table(self):
         law = create_tcja_extension(extend_all=True, keep_salt_cap=False)
-        cap = law.fiscal_year_cost(2027) - create_tcja_extension(extend_all=True).fiscal_year_cost(
-            2027
-        )
+        costs = law.costs_of_a_tax_year(2027)
+        cap = costs.pop(SALT_CAP_LIFTED)
         kept = published_split_for(create_tcja_extension(extend_all=True), 2027)
         dropped = published_split_for(law, 2027)
-        ratio = cap / (law.fiscal_year_cost(2027) - cap)
+        ratio = cap / sum(costs.values())
         assert dropped.sources == (TREASURY_2025, JCT_SALT_CAP_2019, JCT_LAW_PARTS_2019)
         assert dropped.total_billions == pytest.approx(-382.1 * (1 + ratio))
         # The whole cost of dropping the cap lands in the tenths, most of it in the highest one.
@@ -215,8 +215,12 @@ class TestExtendingThe2017Law:
         assert sum(added) == pytest.approx(-382.1 * ratio)
         assert added == sorted(added, reverse=True)
         assert added[-1] / sum(added) == pytest.approx(0.955, abs=5e-4)
-        assert _shares(law, QUINTILE) == [1.0, 3.3, 5.1, 12.4, 78.1]
-        assert _shares(law, DECILE)[-1] == 67.4
+        assert _shares(law, QUINTILE) == [0.9, 3.1, 4.8, 11.8, 79.4]
+        assert _shares(law, DECILE)[-1] == 69.1
+        # The share of the cap is about a year's incomes, so the first year, when little of
+        # the money has arrived, has almost the same one.
+        first = published_split_for(law, 2026)
+        assert first.total_billions == pytest.approx(dropped.total_billions, rel=0.01)
 
     def test_a_group_whose_change_grows_has_every_figure_grow_with_it(self):
         kept = published_split_for(create_tcja_extension(extend_all=True), 2027)

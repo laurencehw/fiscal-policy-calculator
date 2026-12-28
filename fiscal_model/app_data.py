@@ -1020,8 +1020,8 @@ PRESET_POLICIES = {
         "threshold": 0,
         "description": (
             "Keep the 2017 tax law's individual and estate provisions after 2025, but without its "
-            "\\$10,000 cap on the deduction for state and local taxes. Dropping the cap adds about "
-            "\\$1.2T."
+            "\\$10,000 cap on the deduction for state and local taxes. That costs more, because "
+            "people in states with high taxes could deduct all of them again."
         ),
         "is_tcja": True,
         "tcja_type": "no_salt",

@@ -646,18 +646,18 @@ def test_a_bill_reading_never_gets_a_band():
         assert band_for_bill_reading(policy_type) is None
 
 
-def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band():
+def test_credibility_for_the_2017_law_prints_its_own_row_beside_the_absent_band():
     """TCJA: the most-quoted number in the app, and the tier it sits in.
 
-    The row repeats published amounts, so it tests nothing, and the band does
-    not exist. The object has to carry both facts without letting either stand
-    in for the other.
+    The calculator works the law out, so the row is a test. No option check is on a
+    package like it, so there is no band. The object has to carry both facts without
+    letting either stand in for the other.
     """
     from fiscal_model.tcja import create_tcja_extension
 
     name = "🏛️ TCJA Full Extension (CBO: $3.42T)"
     credibility = get_credibility_for_result(
-        point_estimate=3893.4,
+        point_estimate=3350.4,
         policy_name=name,
         policy=create_tcja_extension(extend_all=True),
     )
@@ -668,6 +668,23 @@ def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band()
     assert credibility.evidence_type == "no_out_of_sample_benchmark"
     assert credibility.no_band_reason
     assert credibility.own_row_policy_id == "tcja_full_extension"
+    assert credibility.own_row_tier == "reconstruction"
+    assert "no constant is fitted to this figure" in credibility.own_row_caption
+
+
+def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band():
+    """The yearly amount of this one was set to reach its figure, so the row tests nothing."""
+    from fiscal_model.amt import create_repeal_corporate_amt
+
+    credibility = get_credibility_for_result(
+        point_estimate=220.0,
+        policy_name="⚖️ Repeal Corporate AMT (+$220B)",
+        policy=create_repeal_corporate_amt(),
+    )
+    assert credibility is not None
+    assert credibility.mean_abs_pct_error is None
+    assert credibility.evidence_type == "no_out_of_sample_benchmark"
+    assert credibility.own_row_policy_id == "repeal_corporate_amt"
     assert credibility.own_row_tier == "fitted"
     assert "is not a test of the calculator" in credibility.own_row_caption
 

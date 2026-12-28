@@ -467,7 +467,7 @@ def test_print_calibrated_tiers_prints_every_reading(dashboard_module, capsys):
     assert f"mean {tiers['reconstruction']['mean_abs_error']}%" in out
     for key in ("fitted", "reconstruction"):
         block = tiers[f"{key}_published_targets"]
-        assert f"... published only:  n={block['n']}  mean {block['mean_abs_error']}%" in out
+        assert f"... published only:  n={block['n']:<3} mean {block['mean_abs_error']}%" in out
         for policy_id in tiers["unpublished_target_ids"][key]:
             assert policy_id in out
     assert f"revised targets:     {tiers['revised_target_entries']}" in out

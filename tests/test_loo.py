@@ -39,7 +39,6 @@ from fiscal_model.validation.loo import (
     capital_gains_donor_matrix,
     derive_amt_annual,
     derive_credit_annual,
-    derive_estate_annual,
     derive_expenditure_annual,
     run_leave_one_out,
 )
@@ -77,7 +76,6 @@ ROWS_WITH_A_TYPED_IN_AMOUNT = {
     "biden_ctc_2021",
     "cap_charitable",
     "cap_employer_health",
-    "extend_tcja_exemption",
     "repeal_individual_amt",
 }
 
@@ -180,8 +178,6 @@ def test_derivations_never_read_the_held_out_target(monkeypatch):
     monkeypatch.setattr(loo, "official_target", _boom)
 
     derived = []
-    for case_id in ESTATE_TAX_VALIDATION_SCENARIOS:
-        derived.append(derive_estate_annual(case_id))
     for case_id in AMT_VALIDATION_SCENARIOS_COMPARE:
         derived.append(derive_amt_annual(case_id))
     for case_id in TAX_CREDIT_VALIDATION_SCENARIOS:
@@ -190,9 +186,9 @@ def test_derivations_never_read_the_held_out_target(monkeypatch):
         derived.append(derive_expenditure_annual(case_id))
 
     # At least one real derivation came out of each module, so the test is
-    # not vacuously passing on a wall of Nones. It was 13 until lane
-    # REVIEW-todays-law took the constant off two estate rows.
-    assert sum(1 for d in derived if d is not None) >= 11
+    # not vacuously passing on a wall of Nones. The estate rows have no derivation of
+    # their own: none has a fitted constant any more.
+    assert sum(1 for d in derived if d is not None) >= 10
 
 
 def test_derived_annuals_are_independent_of_the_target(monkeypatch):
@@ -275,15 +271,16 @@ def test_the_social_security_cap_rows_have_nothing_to_hold_out(suite):
 
 
 def test_the_receipts_estate_rows_have_nothing_to_hold_out(suite):
-    """The 2021 bill and the repeal are scored from receipts and published counts.
+    """All three are scored from receipts and published counts.
 
-    Both had an annual amount fitted to their target until lane
-    REVIEW-todays-law. The held-out score is now the scored one.
+    The 2021 bill and the repeal had an annual amount fitted to their target until lane
+    REVIEW-todays-law, and the 2017 law's exemption until REVIEW-law-of-2017-from-returns.
+    The held-out score is now the scored one.
     """
     report = next(r for r in suite.reports if r.module == "Estate")
     cases = {c.case_id: c for c in report.included_cases}
-    for case_id in ("biden_estate_reform", "eliminate_estate_tax"):
-        case = cases[case_id]
+    assert set(cases) == set(ESTATE_TAX_VALIDATION_SCENARIOS)
+    for case_id, case in cases.items():
         assert case.derivation == DERIVATION_STRUCTURAL, case_id
         assert case.calibration_set == (), case_id
         assert case.derived_annual is None, case_id
@@ -455,7 +452,7 @@ def test_loo_is_materially_worse_than_by_construction(suite):
         for c in suite.held_out_cases
         if not target_was_revised(c.case_id) and c.case_id != "cap_charitable"
     ]
-    assert len(fitted) == 4, [c.case_id for c in suite.held_out_cases]
+    assert len(fitted) == 3, [c.case_id for c in suite.held_out_cases]
     assert sum(fitted) / len(fitted) < 1.0
 
     # Undo two later changes and `cap_charitable`'s constant reproduces its target to

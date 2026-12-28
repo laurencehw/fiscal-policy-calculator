@@ -195,16 +195,22 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     "tcja-full-extension": (
         "runner_shape",
-        "app 3,893.4 vs row 3,416.0 (14.0%), measured 2026-12-23 when lane "
-        "REVIEW-TCJA-scope put CBO's yearly amounts in the module: the row "
-        "scores CBO's own FY2025-2034 window, where the first year costs almost "
-        "nothing because the provisions last through 2025. The app scores "
-        "FY2026-2035, which drops that year and adds a full one.",
+        "app 3,350.4 vs row 2,879.7 (16.3%), measured 2026-12-28 when lane "
+        "REVIEW-law-of-2017-from-returns worked the law out on tax returns: the "
+        "row scores CBO's own FY2025-2034 window on CBO's projection of February "
+        "2024, and its first year costs nothing because the provisions last "
+        "through 2025. The app scores FY2026-2035 on the projection of January "
+        "2025, which drops that year and adds a full one.",
     ),
     "tcja-rates-only": (
         "runner_shape",
-        "app 2,453.6 vs row 2,154.7 (13.9%), measured 2026-12-23: the same "
-        "window difference as tcja-full-extension.",
+        "app 2,294.8 vs row 1,943.6 (18.1%), measured 2026-12-28: the same "
+        "difference in years and projection as tcja-full-extension.",
+    ),
+    "estate-extend-tcja": (
+        "runner_shape",
+        "app 158.3 vs row 129.7 (22.1%), measured 2026-12-28: the same "
+        "difference in years and projection as tcja-full-extension.",
     ),
     "millionaires-surtax-act": (
         "runner_shape",

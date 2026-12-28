@@ -119,6 +119,7 @@ def share_of_gains() -> float:
 #: the standard deduction and the personal exemptions all give 70%.
 RATES = Arrival(share_in_own_year("A.1"))
 ITEMIZED_DEDUCTIONS = Arrival(share_in_own_year("D.1"))
+BUSINESS_DEDUCTION = Arrival(share_in_own_year("B.1"))
 CHILD_CREDIT = Arrival(share_in_own_year("C.1"))
 MINIMUM_TAX = Arrival(share_in_own_year("G"), first=share_in_first_year("G"))
 GAINS = Arrival(share_of_gains())
@@ -244,6 +245,7 @@ def is_at_death(part: TimedPart) -> bool:
 
 
 __all__ = [
+    "BUSINESS_DEDUCTION",
     "CHILD_CREDIT",
     "GAINS",
     "GAINS_AT_DEATH",

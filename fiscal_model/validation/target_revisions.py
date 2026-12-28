@@ -2198,10 +2198,11 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
         note=(
             "Conventional, relative to CBO's February 2024 baseline, enactment "
-            "assumed in October 2024, refundable-credit outlays included. The "
-            "module repeats these published amounts year by year since the "
-            "same lane, so the row reports as Tuned and says nothing about "
-            "accuracy (`carried_from_published`)."
+            "assumed in October 2024, refundable-credit outlays included. From "
+            "23 to 28 December 2026 the module repeated these published "
+            "amounts year by year, and the row reported as Tuned. It works the "
+            "law out on tax returns since then "
+            "(planning/lanes/REVIEW_law_of_2017_from_returns.md)."
         ),
     ),
     CalibratedTarget(

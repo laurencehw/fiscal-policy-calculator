@@ -170,7 +170,7 @@ def test_years_cbo_does_not_project_are_refused():
 def test_options_that_need_another_mode_are_refused():
     with pytest.raises(ValueError, match="receipts mode only"):
         _policy(mode="reported", rate_schedule=((3.5e6, 0.45),))
-    with pytest.raises(ValueError, match="not priced in receipts mode"):
+    with pytest.raises(ValueError, match="today's law keeps the larger exemption already"):
         _policy(extend_tcja_exemption=True)
     with pytest.raises(ValueError, match="starting_law must be one of"):
         _policy(starting_law="last_year")

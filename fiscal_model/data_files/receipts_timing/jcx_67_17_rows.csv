@@ -3,7 +3,7 @@
 #   https://www.jct.gov/getattachment/2f1d880c-ca26-429d-9044-63ac084d07cd/x-67-17-5053.pdf
 # Billions of dollars by fiscal year. A minus lowers revenue. Read on 2026-12-27.
 #
-# These six parts of the law begin with tax year 2018 and end after tax year 2025. So the
+# These seven parts of the law begin with tax year 2018 and end after tax year 2025. So the
 # amount in fiscal 2026 is only what tax year 2025 still brings, and that shows how much of
 # a tax year arrives in the next fiscal year. `fiscal_model/receipts_timing.py` works the
 # shares out. The table prints "[3]" for a loss under $50 million, which is 0.0 here.
@@ -12,6 +12,7 @@ row,provision,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,total
 A.1,Rates and brackets,-94.1,-135.3,-140.9,-146.4,-152.0,-158.1,-164.3,-171.1,-52.0,0.0,-1214.2
 A.2,Larger standard deduction,-57.2,-82.6,-84.7,-87.5,-90.7,-92.9,-95.7,-99.1,-30.0,0.0,-720.4
 A.3,End of personal exemptions,93.3,137.1,141.6,146.4,151.8,157.6,163.3,169.2,51.3,0.0,1211.5
+B.1,Deduction for business income,-27.7,-47.1,-49.9,-51.8,-52.8,-52.2,-53.6,-53.2,-24.2,-1.9,-414.5
 C.1,Larger child credit,-29.3,-67.7,-69.2,-70.4,-71.4,-73.8,-74.9,-76.0,-40.7,0.0,-573.4
 D.1,Limits on itemized deductions,43.5,70.4,72.0,77.1,82.3,87.9,94.0,100.2,41.1,0.0,668.4
 G,Larger exemption from the individual AMT,-6.9,-82.5,-69.9,-74.9,-80.5,-81.6,-85.6,-90.1,-65.2,0.0,-637.1

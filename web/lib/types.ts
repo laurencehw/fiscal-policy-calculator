@@ -699,9 +699,15 @@ export type TariffPart = { name: string; ten_year: number };
 /** A live tariff score split two ways. `by_tariff` is empty when the proposal is one tariff. */
 export type TariffSplit = { by_tariff: TariffPart[]; by_country: TariffPart[] };
 
-/** A whole bill's score by part. `published` has one amount for each of `sources`, in the same order. */
+/**
+ * A whole bill's or law's score by part. `published` has one amount for each of `sources`, in the
+ * same order. `same_years` has the calculator's own amount on a source's years where those differ
+ * from the page's, and null where they agree. `whole` says what the parts add up to, as in "bill".
+ */
 export type BillPartsView = {
-  rows: { name: string; ten_year: number; published: number[] }[];
+  whole: string;
+  years: string;
+  rows: { name: string; ten_year: number; published: number[]; same_years: (number | null)[] }[];
   sources: { name: string; date: string; years: string; url: string }[];
   note: string;
 };
