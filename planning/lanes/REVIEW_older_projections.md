@@ -197,3 +197,26 @@ Four expected figures change, and no average does by more than half a point:
 | House surcharge of 2021 | **47% under** | 52% to 44% under |
 
 Wages are counted between fiscal years and do not change. Nothing has been run.
+
+## 7. After the first run: the gains inside a surtax (December 28, 2026)
+
+The first run is commit `08d2a645`. Sixteen of the 17 rows land inside their range, the three pages
+move by 0.01%, and nothing else moves. The House's surcharge does not land inside: it comes out 55.6%
+under its published figure. The plan expected 47% under, and 52% at most.
+
+**Why.** Section 4 multiplied the whole of each year's amount by the ratio. The run did that with what
+the surcharge raises before anybody responds, and with the response on wages and business income. It
+did not do it with the response on gains. A surtax taxes gains as part of adjusted gross income, but
+the response on them comes from the capital gains pages, which carry gains forward on a projection of
+their own. So within one year the income above $10 million was 5% to 7% lower than in 2024's
+projection, and the gains inside that income were not. For the surcharge the response on gains is 64%
+of what it raises before a response, so the result falls by much more than the incomes do.
+
+**The correction.** The rule in section 2 moves adjusted gross income. The gains inside a surtax are
+part of it, so the response on them takes the same factor. The rows on a change in the rates on gains
+alone are not touched, for the reason in section 2.
+
+**What I expect from the second run**, worked out from the parts of the first: the surcharge 47.4%
+under, the surtax of 1% above the standard deduction 0.1% under (0.2% in the first run), and the
+surtax of 2% above the fourth bracket 1.9% under (2.4%). The ranges of sections 4 and 6 stand, and no
+other row moves.
