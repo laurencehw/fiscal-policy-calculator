@@ -400,3 +400,44 @@ The other 14 are above them, none by more than half of its range's width.
 *A correction to section 2.* CBO's interest on added debt, worked out from its budget file, lies between 3.72% and
 3.87% from 2027 on, once the first years with less than $1 billion of interest are left out. Section 2 says 3.78% to
 3.96%. The rate that the calculation uses, 3.8%, is the average and does not change.
+
+## 16. Outcome, December 28, 2026
+
+**What moved.** The total with economic feedback on all 73 pages. It is now 1.08 to 1.44 times the score, 1.24 on
+the middle page. It was 0.95 to 1.21 times, and 1.13 on the middle page. No score moved, in any year, and none of
+the 131 comparisons with published scores did.
+
+**The ranges.** 59 of the 73 totals are inside them and 14 are above, as sections 13 and 15 say. Section 13 has the
+two reasons that I found. What I had underestimated most is the interest on existing debt.
+
+**Beside CBO.** What the economy adds to the deficit or takes off it, in billions over the years of CBO's estimate:
+
+| CBO's estimate | CBO | Before | Now | Now, away from CBO |
+|---|--:|--:|--:|--:|
+| The 2025 law as the House passed it, 2025 to 2034 | +356 | −195 | +216 | 39% |
+| The 2017 law, 2018 to 2028 | −461 | −201 | −143 | 69% |
+| The spending caps of 2023, 2024 to 2033 | −242 | +343 | −420 | 74% |
+
+For the 2017 law the older version was closer in dollars, 56% away. It returned $201B where CBO has $571B, and it
+left out the interest that CBO counts, so two misses offset each other. The changes in output and interest rates
+come out closer to CBO's than most of the dollar amounts do, and the site prints every line of the comparison.
+
+**What I got wrong on the way.** The range for work on the page about the 2017 law's rates was too narrow (0.2% to
+0.6%, and it is 0.82%). I found CBO's paper of June 2026 on work only after the second run, and it changed two
+definitions. The interest CBO pays on added debt was misread by a tenth of a point in section 2, which changed no
+number that is used.
+
+**What the site says.** Each page has the four lines, and two sentences on what it takes for spending and for work.
+Methods has the table above in full, says that no step was changed because of it, and calls the view a scenario
+and not a score. Tax Foundation's own answer for the 28% corporate rate (29% of the revenue lost to a smaller
+economy) and Penn Wharton's (a larger economy) stand beside the 13% here, so a reader sees how far apart three
+methods are.
+
+**What stays open.** These are in the roadmap or on the pages.
+
+* Interest is about twice CBO's for the two older laws, and the revenue that comes back is 2.7 times CBO's for the
+  2025 law. I found no reason for either.
+* 38 pages count no change in work. CBO has published responses for some benefits, and nothing here uses them yet.
+* What a worker keeps is worked out from the federal income tax alone. State taxes and the payroll tax that everybody
+  pays already are left out, as in CBO's own measure.
+* The tariff pages have no number for jobs or interest rates, because CBO printed none.
