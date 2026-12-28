@@ -148,7 +148,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         # because the same option is an option check on the IRS's amounts. It keeps
         # the amount and the years it had, so that its gap stays on record.
         "score_id": "cbo_capgains_2pp_all",
-        "description": "CBO +2pp rate increase across all brackets",
+        "description": "Two more points on capital gains and dividends (CBO, 2018)",
         "baseline_realizations_billions": 955.0,
         "baseline_capital_gains_rate": 0.15,
         "step_up_at_death": True,
@@ -169,7 +169,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
     },
     "pwbm_39_with_stepup": {
         "score_id": "pwbm_capgains_39_with_stepup",
-        "description": "PWBM 39.6% rate (with step-up basis at death)",
+        "description": "39.6% capital gains rate with step-up at death (Penn Wharton)",
         "window_first_year": 2022,
         "step_up_at_death": True,
         "eliminate_step_up": False,
@@ -201,7 +201,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
     },
     "pwbm_39_no_stepup": {
         "score_id": "pwbm_capgains_39_no_stepup",
-        "description": "PWBM 39.6% rate (without step-up basis)",
+        "description": "39.6% capital gains rate without step-up (Penn Wharton)",
         "window_first_year": 2022,
         "step_up_at_death": True,
         "eliminate_step_up": True,

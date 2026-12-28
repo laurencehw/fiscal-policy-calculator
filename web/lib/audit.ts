@@ -166,7 +166,7 @@ export function farOffNote(ev: Evidence, names: RowNames = new Map()): string | 
   if (!block || !block.rows.length) return null;
   const n = block.rows.length;
   const named = block.rows.flatMap((row) => names.get(row.policy_id) ?? []);
-  const which = named.length === n ? ` ${n === 1 ? "It is" : "They are"} ${listOf(named)}.` : "";
+  const which = named.length === n ? ` ${n === 1 ? "It is" : "They are"}: ${named.join("; ")}.` : "";
   return `${n} of the ${ev.calibrated.reconstruction.n} ${n === 1 ? "misses by more than its" : "miss by more than their"} whole published figure and ${n === 1 ? "raises" : "raise"} the average a lot. Without ${n === 1 ? "that row" : "them"} it is ${gapPct(block.without_them.mean_abs_error)}.${which}`;
 }
 

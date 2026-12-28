@@ -139,9 +139,9 @@ test("a few rows far off are named as such beside the average they raise, and st
   const names = new Map([["row-0", "One rate"], ["row-1", "Another rate"], ["row-2", "A tax on buybacks"]]);
   assert.equal(
     farOffNote(at([167.5, 144.2, 115.6]), names),
-    `${note} They are One rate, Another rate and A tax on buybacks.`,
+    `${note} They are: One rate; Another rate; A tax on buybacks.`,
   );
-  assert.match(farOffNote(at([167.5]), names)!, / Without that row it is 24\.9%\. It is One rate\.$/);
+  assert.match(farOffNote(at([167.5]), names)!, / Without that row it is 24\.9%\. It is: One rate\.$/);
   assert.equal(farOffNote(at([167.5, 144.2, 115.6, 101.0]), names)!.includes("They are"), false, "one has no name");
   const card = tierCards(at([167.5, 144.2, 115.6]), null).find((c) => c.id === "reconstruction");
   assert.ok(card?.notes.includes(note!), "the card carries the note");
