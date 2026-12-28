@@ -193,3 +193,25 @@ The payroll comparisons move by less than half a point. Nothing else should move
 - A page outside section 6 that moves by more than half a percent.
 
 If one of these happens, I look for the reason first and say here what I did.
+
+## 8. After the first run: the income limits of single filers with children (December 28)
+
+The first run is done, and its results go into the outcome at the end. Looking up the 2021 credit for a table I found one
+thing that the new rule for heads of household changes and that section 3 left out.
+
+**What is wrong.** The file now has single filers with a child, because somebody with more income in their household is the
+one who may file as head of household. The 2021 law shrinks its larger amounts from $150,000 for a couple, $112,500 for a
+head of household and $75,000 for anybody else (26 U.S.C. 24(i)(4)(B)). The calculator has one limit for everybody without a
+spouse. On the page for the 2021 credit it is $112,500, which is too high for a single filer. In the check of who gets the
+payments and credits of 2021 it is $75,000, which is too low for a head of household, and that was wrong before this lane too.
+
+**What I change.** Both get the three limits of the law.
+
+**What stays.** The American Family Act has one limit for every return that is neither joint nor separate, $112,500 and then
+$300,000 (S. 1393, new section 24A(b)(2)(D)), and S. 4042 copies it. The recovery payments of 2021 already have their three
+limits in the calculator, and today's child credit has $200,000 for everybody without a spouse.
+
+**What I expect.** Next to nothing, because few single filers with a child have more than $75,000. I tried it on the page
+before I wrote this section: the ten years go from $639.7 billion to $638.9 billion, and the comparison with Tax Foundation
+from 3.0% to 3.2% under. The check of who gets the 2021 payments and credits, which I have not run, should move by less than
+a tenth of a share point. Nothing else reads these limits.
