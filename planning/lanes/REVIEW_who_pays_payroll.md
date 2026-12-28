@@ -156,3 +156,35 @@ of returns, and the new ones have the families that file nothing.
 
 **What doesn't move**: the 73 scores, the 131 comparisons, the four published tables compared today, and the
 labels that pick Build's packages.
+
+## 6. The first run, and a change for the two lowest classes (December 28, 2026, later)
+
+**The first run.** The weights could be found in every class. With them the file has 11.0 million people paid
+more than $160,200 and $1,889 billion above it, and both are in the ranges of section 5. Three tables were made
+with the method above:
+
+| Share of the tax, percent | below $200,000 | $200,000 to $500,000 | $500,000 to $1 million | $1 million and more |
+|---|--:|--:|--:|--:|
+| End the maximum | 1.3 | 29.1 | 25.5 | 44.1 |
+| Pay above $250,000 | 0.0 | 18.3 | 26.5 | 55.2 |
+| Maximum at 90% of earnings | 3.3 | 59.5 | 26.7 | 10.5 |
+
+Three of the twelve shares are just outside their range: 55.2 (up to 55), 59.5 (from 60) and 26.7 (up to 26).
+Nothing is changed because of them. Then the program stopped at the page on the investment income tax. It
+divided by the file's returns without any income, and there are none. The table for the rate of 13.4% has not
+been made yet.
+
+**What is wrong.** In the two classes below $10,000 of income a few records got far too much weight. A person
+with wages of $11,000 and a business loss of $9,000 went from standing for 294 returns to 348,000, and one with
+wages of $10,000 and a loss of $9,999 from 451 to 403,000. Up from $10,000 no weight grows more than 11 times.
+The reason is that the IRS counts wages of $4,853 for each return with wages in the class from $1 to $5,000,
+nearly the top of the class. Much of that belongs to people whose business lost money. The survey has ten such
+returns below $10,000.
+
+**The change.** In those two classes the amount of wages is no longer matched. The couples, the other returns,
+the income, the number of returns with wages and the self-employment tax still are. The pay on these returns
+will then be too low by about $12 billion, a tenth of a percent of all pay. None of it is above any limit, so the
+three tables above can't move. The fifths of the 13.4% page can, and the ranges for them stay as they are.
+
+**What would change this again.** If a weight below $10,000 still grows more than the 11 times that happen above,
+the match starts at $10,000 and the two classes keep the weights they had.
