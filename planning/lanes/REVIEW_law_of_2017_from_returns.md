@@ -146,3 +146,61 @@ levels of a tax, not scores of a proposal, and I check them first:
   not bring it within a quarter, the page says that the part for the minimum tax is weak.
 
 A miss is reported. Nothing is scaled to these figures unless a section below says so before the first score.
+
+## 7. Details settled before the first score (December 28, 2026)
+
+I wrote the calculation of the two laws and ran only the checks of section 6. No part of the law and no page has been
+scored yet.
+
+**The levels.** Billions of dollars for calendar years, and millions of returns. The method leaves out returns below
+$15,000. The rows for the exemptions and the child credit add what the household file has for them ($131B and $2B).
+
+| | here | CBO, February 2024 | gap | here | CBO, January 2025 | gap |
+|---|--:|--:|--:|--:|--:|--:|
+| 2025, on the 2017 law: taxable income | 13,611 | 13,507 | +0.8% | 13,929 | 13,866 | +0.5% |
+| tax before credits | 2,578 | 2,589 | −0.4% | 2,650 | 2,656 | −0.2% |
+| child credit | 115 | 127 | −9% | 116 | 119 | −3% |
+| minimum tax | 0.0 | 6.7 | | 0.0 | 5.5 | |
+| 2026, on the older law: taxable income | 13,436 | 13,247 | +1.4% | 13,839 | 13,797 | +0.3% |
+| tax before credits | 2,897 | 2,892 | +0.2% | 3,005 | 3,016 | −0.4% |
+| personal exemptions | 1,495 | 1,606 | −6.9% | 1,494 | 1,565 | −4.5% |
+| returns that itemize | 59.2 | 57.8 | +2% | 61.1 | 56.2 | +9% |
+| child credit | 36 | 45 | −20% | 36 | 41 | −14% |
+| minimum tax | 59 | 83 | −29% | 62 | 76 | −18% |
+
+**Three of them miss the limits of section 6,** which name the February 2024 figures.
+
+- *Exemptions, 6.9% against a limit of 5%.* CBO's 2024 projection had 168.4 million returns for 2023, and the IRS
+  counted 160.6 million. Its January 2025 projection had 164.6 million, and against that one the gap is 4.5%. I also set
+  the people on a return beside the IRS's own count, which the plan did not name: the IRS's
+  [state table for 2022](https://www.irs.gov/pub/irs-soi/22in55cmcsv.csv) has the number of individuals by income class
+  (column N2). From $25,000 up, every class here is within 2.3% of it.
+- *The older child credit, 20% against a limit of a tenth.* The IRS's table 3.3 for 2023 has $115.1B of child credits on
+  returns above $15,000, and the method gives $114.6B for that year. So the number of children is about right. Where they
+  are is not: below $25,000 the method has $6.8B where the IRS has $9.7B, and between $75,000 and $200,000 it has $48.9B
+  where the IRS has $44.4B. The older credit is worth nothing on most returns above $110,000, so it feels this most. With
+  the IRS's amounts by class the older credit would be $2.3B larger, and the gap 9% on the newer projection. What a part
+  costs is the difference between two credits, and that is $80B here against $78B in CBO's newer tables.
+- *The minimum tax, 29% against a limit of a quarter.* The method has only the state and local taxes, the work costs and
+  the exemptions that the minimum tax adds back, and no other item. The page will say that this part is weak.
+
+**I scale nothing.** Children could be moved between classes to give the IRS's credits, but among heads of household
+with $15,000 to $20,000 more than all of them would need a child. This is a finding for the household file.
+
+**Details of the method that the plan left open:**
+
+1. *Who responds to the rates.* Only returns that pay the regular tax both before and after the rates change. The older
+   minimum tax is still in place at that step, and its own rate does not change.
+2. *The child credit.* A return's income stands in for its earnings in the rule on refunds. Couples who file separately
+   have no children here.
+3. *When the business deduction arrives.* The Joint Committee's table of 2017
+   ([JCX-67-17](https://www.jct.gov/getattachment/2f1d880c-ca26-429d-9044-63ac084d07cd/x-67-17-5053.pdf), row B.1) gives
+   54% in the year itself, worked out like the other rows.
+4. *The 2025 law's first year.* Its standard deduction, child credit and deduction for older people start with 2025. It
+   passed in July and the withholding tables for 2025 stayed as they were, so all of that year's money arrives in fiscal
+   2026.
+5. *Older people.* For the 2025 law's lines the returns are split by age, as on the pages about the standard deduction,
+   and their deduction is part of the line for the exemptions, as in the Joint Committee's table.
+6. *Part of the law.* A policy that extends some parts stacks only those, in the same order.
+7. *CBO's other $31.5B.* No row stands for it any more. The comparison with CBO's total will say that CBO's figure covers
+   more.
