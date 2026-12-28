@@ -112,6 +112,13 @@
 # the new note on cbo_2pp_all_brackets, which was withdrawn because an option check makes
 # the same comparison. Three approved notes are corrected in place, with the old words kept
 # in a comment (extend_tcja_amt, pwbm_39_no_stepup and pwbm_39_with_stepup).
+# 2026-12-28, lane REVIEW-older-projections: CBO's options of 2018, 2020 and 2022 run on the
+# wages and incomes CBO projected when it priced them. Four approved notes and one draft came
+# out because their gaps fell below 15 percent, and the reason they gave is gone
+# (cbo2019_opt18_hi_payroll_1pp, cbo2019_opt18_hi_payroll_2pp, cbo2021_opt15_hi_payroll_1pp,
+# cbo2021_opt1_top4_brackets_1pp and the draft on cbo2021_opt1_top2_brackets_1pp). Two
+# approved notes are corrected in place, with the old words kept in a comment
+# (cbo2021_opt15_hi_payroll_2pp and jct2021_bbba_high_income_surcharge).
 
 schema_version: 1
 entries:
@@ -274,90 +281,18 @@ entries:
         drawn_from:
           - known_limitations
 
-  cbo2019_opt18_hi_payroll_1pp:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's notes list both the 2024-vintage wage path projected back to FY2019-2028 and the employee-only incidence assumption without sizing either; confirm their order and cause labels.
-    needs: null
-    causes:
-      - code: baseline_vintage
-        summary: "CBO's 2018 option covers FY2019-2028, while this calculator prices that decade on CBO's February 2024 covered-earnings path projected backward."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - notes
-      - code: behavioral_response
-        summary: "CBO splits the rate increase evenly between employers and employees, while I book it entirely on employees and apply the compensation-shifting offset only to the employee side."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  cbo2019_opt18_hi_payroll_2pp:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm ordering and cause labels for the backward-projected 2024 wage path and the employee-only incidence assumption.
-    needs: null
-    causes:
-      - code: baseline_vintage
-        summary: "CBO scores this option over FY2019-2028, while this calculator projects its covered-earnings base backward from a February 2024 vintage to cover that earlier window."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - notes
-      - code: behavioral_response
-        summary: "CBO splits the rate increase evenly between employers and employees, while this calculator books the entire increase on employees."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  cbo2021_opt15_hi_payroll_1pp:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    needs: null
-    causes:
-      - code: baseline_vintage
-        summary: "CBO scored this option on its pandemic-depressed September 2020 baseline over FY2021-2030, while this calculator projects covered earnings from CBO's February 2024 wage path, which rises steadily."
-        share_note: "CBO priced this 2020 edition at $877.5 billion, below its own 2018 edition at $898.3 billion even though the window is two years later."
-        drawn_from:
-          - known_limitations
-          - notes
-
   cbo2021_opt15_hi_payroll_2pp:
     tier: out_of_sample
     status: approved
     approved_at: "2026-12-07"
+    # Approved on 2026-12-07 with another cause, baseline_vintage: "CBO scored this 2020
+    # option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018
+    # volume, while this calculator uses CBO's steadily rising February 2024 wage path." The
+    # row runs on CBO's wages of September 2020 since the lane named in the header.
     needs: null
     causes:
-      - code: baseline_vintage
-        summary: "CBO scored this 2020 option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018 volume, while this calculator uses CBO's steadily rising February 2024 wage path."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - notes
-
-  cbo2021_opt1_top2_brackets_1pp:
-    tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: null
-    causes:
-      - code: baseline_vintage
-        summary: "CBO priced this option on its September 2020 baseline, which the pandemic had lowered and which this calculator does not carry. The row uses CBO's June 2024 income projection, the nearest edition on hand."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  cbo2021_opt1_top4_brackets_1pp:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-22"
-    needs: null
-    causes:
-      - code: baseline_vintage
-        summary: "CBO priced this option on its pandemic-depressed September 2020 baseline, which this calculator does not carry. The row uses CBO's June 2024 income projection, the nearest edition on hand."
+      - code: behavioral_response
+        summary: "CBO splits the increase evenly between employers and employees. An employer who pays more tax pays lower wages, which lowers income taxes. The calculator prices the option as a tax that employees pay in full, so it leaves that loss out."
         share_note: null
         drawn_from:
           - known_limitations
@@ -627,15 +562,17 @@ entries:
     # "The published figure counts the tax on gains that people would have sold in 2021, before
     # the surcharge began. The calculator leaves those sales out of 2022 and does not count the
     # tax paid on them a year early." It counts that tax since the lane named in the header.
+    # The figures moved again with the incomes of July 2021, from 73 percent, $8.7B and $1.2B
+    # (REVIEW-older-projections, December 28).
     needs: null
     causes:
       - code: behavioral_response
-        summary: "Most of the gap is the response, which takes 73 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
+        summary: "Most of the gap is the response, which takes 74 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
         share_note: null
         drawn_from:
           - known_limitations
       - code: timing_or_phase_in
-        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.7B more and $1.2B less."
+        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.4B more and $1.5B less."
         share_note: null
         drawn_from:
           - known_limitations

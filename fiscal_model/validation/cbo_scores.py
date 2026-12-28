@@ -1538,6 +1538,10 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     # February 2024 is the oldest it has, hence the nearest to all three. The
     # mismatch is recorded on each manifest row exactly as it is for
     # ``biden_corporate_28_fy2022`` and for the Options-2024 spending rows.
+    # ``incomes_vintage`` takes most of it out for a tax on wages or incomes:
+    # the run follows the wages, incomes and prices of the volume's own
+    # projection (``fiscal_model/projections_by_date.py``). The corporate rows
+    # have ``corporate_receipts_vintage`` for the same purpose.
     #
     # A WINDOW IS NOT A VINTAGE. No shape here reads a budget level off the
     # baseline object, which is what makes scoring an FY2019 decade on a

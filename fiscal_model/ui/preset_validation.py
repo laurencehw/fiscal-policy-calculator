@@ -389,7 +389,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-cap-eliminate": (
         "runner_shape",
-        "app -2,023.2 vs row -2,100.1 (3.7%), measured 2026-12-23: the row "
+        "app -2,023.4 vs row -2,100.1 (3.7%), measured 2026-12-28: the row "
         "scores CBO Option 49's own FY2027-2036 window and the app scores "
         "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
         "of it is one year of a growing path. See "

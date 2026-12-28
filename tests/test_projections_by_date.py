@@ -322,3 +322,52 @@ def test_every_row_of_the_older_volumes_is_accounted_for():
     assert rows == {
         pid for pid in (*OLDER_PROJECTIONS, *NOT_WAGES_OR_INCOMES) if pid.startswith("cbo20")
     }
+
+
+# ---------------------------------------------------------------------------
+# What the documents say about it
+# ---------------------------------------------------------------------------
+
+METHODS = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+
+
+def test_cbo_takes_the_same_share_off_one_more_point_in_three_volumes():
+    """A check on the rule that uses CBO's tables and CBO's scores, and no response of ours.
+
+    One more point on every rate raises 1% of ordinary taxable income before anybody
+    responds. CBO's scores in its volumes of 2020, 2022 and 2024 are nearly the same share
+    below that amount once each takes the incomes of its own projection.
+    """
+    from scripts.ordinary_base_decomposition import _bracket_income, decompose
+
+    brackets = _bracket_income()
+    below = {
+        volume: decompose(policy_id, brackets)["implied_offset"]
+        for volume, policy_id in {
+            "2020": "cbo2021_opt1_all_rates_1pp",
+            "2022": "illustrative_1pp_all",
+            "2024": "cbo_opt45_all_rates_1pp",
+        }.items()
+    }
+    assert max(below.values()) - min(below.values()) < 0.01
+    assert f"score of its 2024 option is {below['2024']:.1%} below that amount" in METHODS
+    assert (
+        f"On the incomes of their own projections they are {below['2022']:.1%} and "
+        f"{below['2020']:.1%} below"
+    ) in METHODS
+
+
+def test_the_methods_document_has_the_gaps_of_the_rows_that_moved_away():
+    from fiscal_model.validation.scorecard import row_for
+
+    rows = {policy_id: row_for(policy_id) for policy_id in OLDER_PROJECTIONS}
+    average = np.mean([abs(row.percent_difference) for row in rows.values()])
+    assert f"Their average gap went from 15.3% to {average:.1f}%." in METHODS
+    for policy_id, before in {
+        "jct2021_bbba_high_income_surcharge": 40.9,
+        "illustrative_1pp_all": 5.6,
+        "cbo2023_opt13_agi_surtax_2pp_bracket4": 0.6,
+    }.items():
+        gap = rows[policy_id].abs_percent_difference
+        assert gap > before, policy_id
+        assert f"({before}% to {gap:.1f}% under)" in METHODS, policy_id

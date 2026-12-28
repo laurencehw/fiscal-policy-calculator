@@ -10,30 +10,36 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
+1. **Who pays more Medicare tax.** CBO's options of 2018 and 2020 split the increase between employers
+   and employees. Four option checks price it as a tax that employees pay in full, and leave out that
+   employers would pass their half on as lower wages, on which less income tax is paid. The payroll
+   module has that loss already, and CBO's words settle the split. The four are 12% to 15% over
+   ([plan](lanes/REVIEW_older_projections.md)).
+2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
+3. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
    taken from taxable income. That is worth 3% to 5% of a score up to $1 million, and 15% at $5
    million. A statutory bracket is also divided by the growth of the country's income where the growth
    of income per return is what counts, which puts it 9% too low by 2035. Surtaxes have that right. A
    base built from CBO's own income by bracket is in the code and switched off
-   ([plan](lanes/BT5_bracket_income_base.md)). It brings the three option checks closer that are under
-   CBO's figure, among them one more point on every rate, and moves the others further away.
-3. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
+   ([plan](lanes/BT5_bracket_income_base.md)). On average the option checks are about as far off on it
+   (8.1%) as on today's base (7.8%). It brings one more point on every rate closer in each of CBO's
+   volumes that it can price, and moves most rises for the upper brackets further away.
+4. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
    33 cents of private investment is a start
    ([CBO, 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9).
-4. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
+5. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
    `policy_to_scenario`, which books a spending change as receipts. No page uses them.
-5. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
+6. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
    them. The household file could price them now that it has the right returns, itemizers and income in
    each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
    pensions and 34% of the business income that CBO counts, with wages in their place, and the
    household calculator has no deduction for business income.
-6. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+7. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 
@@ -86,6 +92,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The lasting response of capital gains.** It is 0.72 at a 22% rate, which the Congressional Research
   Service gives as the Treasury's. It gives 0.68 for the Joint Committee. The owner froze the choice in
   September 2026.
+- **Older projections of gains and premiums.** Three option checks on capital gains and one on employer
+  health coverage come from CBO's volumes of 2018, 2020 and 2022 and still run on 2024's amounts. CBO's
+  projections of those two at the time are not on file ([plan](lanes/REVIEW_older_projections.md)).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Children in the Working Americans' Tax Cut Act.** Its page keeps the survey's number of children per
   return in every year. With CBO's falling number the cost would be about 1% lower.

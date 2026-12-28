@@ -278,9 +278,16 @@ jobs:
       # Lane REVIEW_comparison_years put two of the 45 rows on the ten years of
       # their own figure and took the battery 12.5% -> 11.8%. As many rows are
       # within 25% as before, 39, so both limits stay.
+      #
+      # FLOOR RAISED, 38 -> 41. Lane REVIEW_older_projections ran 17 rows of 2018,
+      # 2020, 2021 and 2022 on the wages and incomes that CBO projected at the time,
+      # instead of 2024's, and took the battery 11.8% -> 9.3%.
+      #   ceiling  ceil(9.3 x 1.25) = 12 -> nearest 5 = 15. Unchanged.
+      #   floor    42 - 1 = 41. Raised 38 -> 41.
+      # Forced by test_no_gate_is_looser_than_the_workflow_rule_derives.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
-          python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 38 --max-design-mean-error 15
+          python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 41 --max-design-mean-error 15
 
       # The sealed battery (fiscal_model/validation/sealed.py): published scores
       # the model had never been run against when they were entered, tax cuts
@@ -499,13 +506,21 @@ jobs:
       # Forced by the two one-sided tests named above, and not chosen. The same lane
       # took ordinary_rate_change 14.6% -> 13.0%. Its limit of 16 is already tighter
       # than ceil(13.0 x 1.25) = 17.
+      #
+      # Lane REVIEW_older_projections ran the rows of CBO's older volumes on the wages
+      # and incomes CBO projected at the time:
+      #   ordinary_rate_change  ceil(7.8 x 1.25)  = 10, lowered 16 -> 10.
+      #   payroll               ceil(10.7 x 1.25) = 14, lowered 24 -> 14.
+      # Forced by the same two tests. agi_inclusive_surtax went 11.6% -> 12.9%, because
+      # the House's 2021 surcharge is further off on the incomes of July 2021. It passes
+      # at 15, tighter than ceil(12.9 x 1.25) = 17.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
-            agi_inclusive_surtax=15 ordinary_rate_change=16 \
+            agi_inclusive_surtax=15 ordinary_rate_change=10 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
-            payroll=24 tax_expenditure=9
+            payroll=14 tax_expenditure=9
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and
       # asks whether the module's structural machinery — calibrated on the others

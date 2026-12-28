@@ -412,6 +412,37 @@ _REPEATS_PUBLISHED_TCJA_AMOUNTS = (
     "for each part of the 2017 law."
 )
 
+
+
+def _on_the_incomes_of(when: str) -> str:
+    return (
+        f"CBO priced this option on its projection of {when}. That projection's tables of "
+        "incomes are not on file, so the row takes the incomes of CBO's 2024 projection and "
+        "moves each year by the growth that the two have for the economy. Its totals then "
+        f"follow {when}, and the way income is spread over the classes does not."
+    )
+
+
+def _on_the_wages_of(when: str) -> str:
+    return (
+        f"Wages are the ones CBO projected in {when}, the projection it priced this option "
+        "on. The share of them that the tax covers is the one of 2023."
+    )
+
+
+_SPLIT_WITH_EMPLOYERS = (
+    "CBO's option raises the basic Medicare tax, and the increase is split evenly between "
+    "employers and employees. The calculator prices it as a new tax that employees pay in "
+    "full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are "
+    "the same. An employer who pays more tax pays lower wages, which lowers income taxes, "
+    "and the calculator leaves that out here."
+)
+
+_FLOORS_BEFORE_2021 = (
+    "CBO's schedule of the amounts in the law (publication 53724) starts in 2021 here. The "
+    "bracket floors of 2019 and 2020 are the ones of 2021, taken back with consumer prices."
+)
+
 _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # ---- Lane R3: the 2018, 2020 and 2022 Options volumes ----------------
     "cbo2019_opt24_corporate_rate_1pp": [
@@ -427,69 +458,54 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         *_CORPORATE_MULTI_VOLUME_LIMITATIONS,
         *_CORPORATE_MARGINAL_SHARE_LEVEL,
     ],
-    "cbo2019_opt1_top4_brackets_1pp": [
-        "CBO's parameter schedule on file (publication 53724) starts in CY2021, "
-        "so the row applies CBO's CY2021 bracket floors in 2019 and 2020. From "
-        "2021 on, each year and filing status has its own floor.",
-    ],
-    "cbo2019_opt1_top2_brackets_1pp": [
-        "As the four-bracket alternative: the floors for 2019 and 2020 are "
-        "CBO's CY2021 ones, the first year the schedule on file covers.",
-    ],
+    "cbo2019_opt1_all_rates_1pp": [_on_the_incomes_of("April 2018")],
+    "cbo2019_opt1_top4_brackets_1pp": [_on_the_incomes_of("April 2018"), _FLOORS_BEFORE_2021],
+    "cbo2019_opt1_top2_brackets_1pp": [_on_the_incomes_of("April 2018"), _FLOORS_BEFORE_2021],
     "cbo2019_opt18_hi_payroll_1pp": [
-        "CBO's 2018 option raises the *basic HI rate* and says the increase "
-        "'would be evenly split between employers and employees'; the runnable "
-        "payroll shape sets employer_share=0.0, which is CBO Option 61's own "
-        "words for a different design ('the new tax would be paid entirely by "
-        "employees'). The base and the rate are identical; the statutory "
-        "incidence is not, and the compensation-shifting offset is applied to "
-        "the employee side only.",
-        "The model's base is CBO's February 2024 covered-earnings path, so an "
-        "FY2019-2028 window is priced on a wage path projected back past its "
-        "own vintage - the residual grows the further the target's decade is "
-        "from the model's anchor (20.1% here, 33.7% on the 2020 volume, 12.1% "
-        "on the 2022 volume, 7.5% on the 2024 volume).",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("April 2018"),
+        "Until December 2026 this row and the ones of 2020 and 2022 ran on the wages CBO "
+        "projected in February 2024, after the inflation of 2021 to 2023. They were 20.1%, "
+        "33.7% and 12.1% over. On the wages of their own time they are 12.2%, 14.5% and "
+        "7.8% over, and the row of 2024 is 7.5% over.",
     ],
     "cbo2019_opt18_hi_payroll_2pp": [
-        "As the 1pp alternative: CBO splits the rate increase evenly between "
-        "employers and employees while the runnable shape books it entirely on "
-        "employees, and the covered-earnings base is projected back past its "
-        "February 2024 vintage.",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("April 2018"),
     ],
+    "cbo2023_opt15_new_payroll_1pct": [_on_the_wages_of("May 2022")],
+    "cbo2023_opt15_new_payroll_2pct": [_on_the_wages_of("May 2022")],
+    "cbo2023_opt13_agi_surtax_1pp_stdded": [_on_the_incomes_of("May 2022")],
+    "cbo2023_opt13_agi_surtax_2pp_bracket4": [_on_the_incomes_of("May 2022")],
     "cbo2023_opt13_top4_brackets_2pp": [
         "The same reform as cbo_opt45_top4_brackets_2pp, priced two years "
         "earlier, so the two rows are not independent predictions. The bracket "
         "floors are CBO's own for each year, including the change that the 2017 "
         "law's expiry would have made in 2026.",
+        _on_the_incomes_of("May 2022"),
     ],
     "cbo2021_opt15_hi_payroll_1pp": [
-        "The 2020 volume is scored on CBO's September 2020 baseline, whose "
-        "wage path is depressed by the pandemic: CBO prices this reform "
-        "*below* its own 2018 edition ($877.5B against $898.3B) though the "
-        "decade is two years later, and five of the six options this battery "
-        "repeats across those two volumes fall the same way. The model's base "
-        "is CBO's February 2024 wage path times the Trustees' covered-earnings "
-        "ratio and grows monotonically, so it cannot reproduce a baseline that "
-        "went backwards.",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("September 2020"),
+        "The pandemic had lowered that projection. CBO prices this option below its own "
+        "2018 edition ($877.5B against $898.3B), though the decade is two years later. On "
+        "the wages of each projection the calculator falls as well, from $1,007.6B to "
+        "$1,004.4B. On the wages of February 2024 it rose, and this row was 33.7% over.",
     ],
     "cbo2021_opt15_hi_payroll_2pp": [
-        "As the 1pp alternative: the 2020 volume's pandemic-depressed wage "
-        "path is below the 2018 volume's for the same reform two years later, "
-        "and the model's monotonic February 2024 wage path cannot reproduce "
-        "that.",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("September 2020"),
     ],
+    "cbo2021_opt1_all_rates_1pp": [_on_the_incomes_of("September 2020")],
     "cbo2021_opt1_top4_brackets_1pp": [
-        "CBO's 2020 edition prices this reform below its 2018 edition ($203.3B "
-        "against $222.9B), on the pandemic-depressed September 2020 baseline. "
-        "The row's incomes follow CBO's June 2024 income projection, the nearest "
-        "edition on file to the February 2024 baseline it is scored on, and "
-        "cannot reproduce that.",
+        _on_the_incomes_of("September 2020"),
+        "The pandemic had lowered that projection. CBO prices this option below its 2018 "
+        "edition ($203.3B against $222.9B), though the decade is two years later. The "
+        "calculator falls as well, from $236.1B to $214.1B. On the incomes of 2024 alone it "
+        "rose, and this row was 25.4% over.",
     ],
     "cbo2021_opt1_top2_brackets_1pp": [
-        "CBO priced this option on its September 2020 baseline, which the "
-        "pandemic had lowered and which is not on file here. The row uses the "
-        "February 2024 baseline, and its incomes follow CBO's June 2024 "
-        "projection, the nearest edition on file.",
+        _on_the_incomes_of("September 2020"),
         "The window opens in FY2021, two years before the tax year of the IRS "
         "returns the base is read from (2023), so for those years the base is "
         "carried backwards.",
@@ -579,12 +595,11 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "Taxation'. In September 2026 it replaced a rule of thumb of -$960.0B "
         "that is in no JCT publication.",
         "Since December 2026 the row runs on its figure's own years, FY2023-2032, "
-        "and on CBO's projection of February 2024, like the option's two other "
-        "alternatives. That is the oldest projection here with incomes by class. CBO "
-        "priced the option on its projection of May 2022. Until then the row ran on "
-        "FY2025-2034 and on the projection of February 2026, and it was 23.4% over.",
-        "In the first four years the calculator is within 3% of CBO. After that "
-        "CBO's amount grows faster. In 2032 the calculator has $114.7B and CBO "
+        "like the option's other alternatives. Until then it ran on FY2025-2034 and "
+        "on the projection of February 2026, and it was 23.4% over.",
+        _on_the_incomes_of("May 2022"),
+        "In the first four years the calculator is within 5% of CBO. After that "
+        "CBO's amount grows faster. In 2032 the calculator has $112.3B and CBO "
         "$127.9B.",
         "The same reform is in four Options volumes, each with a row of its own "
         "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
@@ -892,9 +907,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
         "$18.7B less in 2023, show gains that people sell in 2021, before the "
         "surcharge begins. The model has such sales too, and far fewer of them: "
-        "$8.7B more and $1.2B less.",
-        "The rest is mostly the response, which takes 73% of the amount in the "
+        "$8.4B more and $1.5B less.",
+        "The rest is mostly the response, which takes 74% of the amount in the "
         "model. The Joint Committee does not print its own.",
+        "The estimate names no projection. The committee's analysis of what the same bill "
+        "does to the economy counts from CBO's projection of July 2021, so since December "
+        "2026 the row takes the incomes of 2024's projection and moves each year by the "
+        "growth that the two have for the economy. That made the gap larger. On 2024's "
+        "incomes alone the row was 40.9% under.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The realizations base is projected across the window from its IRS SOI "

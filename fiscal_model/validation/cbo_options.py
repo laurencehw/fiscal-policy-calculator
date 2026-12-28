@@ -613,8 +613,12 @@ MULTI_VOLUME_ALTERNATIVES_CSV = DATA_DIR / "cbo_options_multi_volume_alternative
 
 #: Publication metadata per volume, repeated here so callers need not re-read
 #: the CSV header. Each volume's *stated* revenue baseline is a vintage this
-#: repository does not carry, which is why every row scores on
-#: ``CBO_FEB_2024`` with the mismatch recorded on its manifest row.
+#: repository does not carry, so every row scores on ``CBO_FEB_2024``. What the
+#: stated one projected for its base comes from two smaller tables: corporate
+#: receipts (``corporate_receipts_vintage``), and wages, incomes and prices
+#: (``incomes_vintage``). The rows on capital gains and on employer health
+#: coverage have neither, because CBO's older projections of those two are not
+#: on file.
 MULTI_VOLUME_SOURCES: dict[str, dict[str, str]] = {
     "2018": {
         "publication": "54667",
