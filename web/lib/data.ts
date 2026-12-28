@@ -226,7 +226,7 @@ export type Tier = "out_of_sample" | "fitted" | "reconstruction" | "retired";
 /**
  * The tier each benchmark reports in, as the validation scripts split them:
  * pre-registered predictions, calibrated references, unfitted reconstructions, and
- * targets withdrawn for want of a document. Never pooled.
+ * comparisons that were withdrawn. Never pooled.
  */
 export function tierOf(entry: ScorecardEntry): Tier {
   if (entry.holdout_status === "generic_reference") return "out_of_sample";

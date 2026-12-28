@@ -4,7 +4,8 @@ Each scorecard row records the ten fiscal years its run covered, and a
 proposal's page carries them beside the years of the published figure. Until
 December 2026 the site said every comparison was made "on that score's own
 terms", which was wrong wherever the published estimate is older than the ten
-years the row runs on.
+years the row runs on. Seventeen rows ran on other years until December 28, 2026,
+and one does now (``planning/lanes/REVIEW_comparison_years.md``).
 """
 
 from __future__ import annotations
@@ -24,26 +25,27 @@ from fiscal_model.validation.scorecard import cached_default_scorecard
 
 #: Rows still run on ten years other than the ones their published figure
 #: covers. A row added to the scorecard should run on its target's own years, and
-#: a row that starts to do so should leave this list.
-RUN_ON_OTHER_YEARS = {
-    "biden_corporate_28_fy2022",
-    "biden_ctc_2021",
-    "biden_estate_reform",
-    "cap_charitable",
-    "cap_employer_health",
-    "carbon_tax_50",
-    "ctc_extension",
-    "eliminate_mortgage",
-    "eliminate_step_up",
-    "extend_tcja_amt",
-    "fra_2023_discretionary_caps",
-    "illustrative_1pp_all",
-    "pillar_two_adoption",
-    "repeal_corporate_amt",
-    "repeal_ptc",
-    "ssfa_wep_gpo_repeal_outlays",
-    "universal_insulin_cap",
+#: a row that starts to do so should leave this list. The carbon tax waits for its
+#: own piece of work, because its amount has to come from emissions first
+#: (``planning/ROADMAP.md``).
+RUN_ON_OTHER_YEARS = {"carbon_tax_50"}
+
+#: Rows whose published table opens a year or more before anything happens, so that
+#: the years differ and the amounts in them do not. Each has the reason beside it.
+OTHER_YEARS_IN_NAME_ONLY = {
+    "biden_estate_reform": (
+        "The Joint Committee's table covers 2021 to 2031 and prints $0.2 billion for "
+        "2021."
+    ),
+    "ssfa_wep_gpo_repeal_outlays": (
+        "CBO's table begins in 2024 and has nothing in that year."
+    ),
 }
+
+#: Rows whose document gives a ten-year figure without saying which ten years.
+#: Every other published figure has to record its years. Five rows recorded none
+#: until December 28, 2026, and two of them ran on other years than their figure.
+YEARS_NOT_PRINTED = {"auto_tariff_25", "irs_money_restored", "steel_tariff_25"}
 
 
 @pytest.fixture(scope="module")
@@ -74,14 +76,57 @@ def test_a_tariff_row_runs_on_calendar_years_where_its_published_score_does(rows
     assert rows["tariff_all_imports_2_points"].scored_window == "FY2027-2036"
 
 
+def test_every_published_figure_records_its_years_or_says_that_none_are_printed(rows):
+    """Two rows hid from the test below by recording no years at all."""
+    without = {
+        policy_id
+        for policy_id, entry in rows.items()
+        if entry.counts_as_published and not _benchmark_window(policy_id)
+    }
+    assert without == YEARS_NOT_PRINTED
+    for policy_id in YEARS_NOT_PRINTED:
+        assert "No ``window`` is recorded" in source_for(policy_id).note, policy_id
+
+
 def test_the_rows_run_on_other_years_are_the_ones_listed(rows):
-    published = {policy_id: _benchmark_window(policy_id) for policy_id in rows}
+    """A figure that no document prints has no years to run on, and a withdrawn row
+    keeps the years it had."""
+    published = {
+        policy_id: _benchmark_window(policy_id)
+        for policy_id, entry in rows.items()
+        if entry.counts_as_published
+    }
     other = {
         policy_id
         for policy_id, window in published.items()
         if window and _years(window) != _years(rows[policy_id].scored_window)
     }
-    assert other == RUN_ON_OTHER_YEARS
+    assert other == RUN_ON_OTHER_YEARS | set(OTHER_YEARS_IN_NAME_ONLY)
+
+
+#: The rows that moved to their figure's own years on December 28, 2026.
+MOVED_TO_THEIR_OWN_YEARS = {
+    "biden_corporate_28_fy2022": "FY2022-2031",
+    "biden_ctc_2021": "FY2022-2031",
+    "ctc_extension": "FY2025-2034",
+    "eliminate_mortgage": "CY2027-2036",
+    "extend_tcja_amt": "FY2025-2034",
+    "fra_2023_discretionary_caps": "FY2024-2033",
+    "illustrative_1pp_all": "FY2023-2032",
+    "pwbm_39_no_stepup": "FY2022-2031",
+    "pwbm_39_with_stepup": "FY2022-2031",
+    "repeal_corporate_amt": "FY2022-2031",
+    "universal_insulin_cap": "FY2022-2031",
+}
+
+
+def test_the_rows_that_moved_run_on_the_years_of_their_figure(rows):
+    for policy_id, window in MOVED_TO_THEIR_OWN_YEARS.items():
+        assert rows[policy_id].scored_window == window, policy_id
+        assert _years(_benchmark_window(policy_id)) == _years(window), policy_id
+    # Two of them needed another projection for those years, and say which.
+    assert rows["biden_corporate_28_fy2022"].scored_baseline == "February 2021"
+    assert rows["illustrative_1pp_all"].scored_baseline == "February 2024"
 
 
 def test_a_proposal_page_carries_both_sets_of_years(rows):
@@ -92,8 +137,13 @@ def test_a_proposal_page_carries_both_sets_of_years(rows):
             continue
         assert own is not None, preset_id
         assert own.scored_window == rows[policy_id].scored_window, preset_id
-    other_years = own_row_for(label_for_preset_id("amt-repeal-corporate"))
-    assert (other_years.window or "").startswith("FY2022-2031")
+    # The page on repealing the corporate minimum tax showed FY2025-2034 beside its
+    # figure's FY2022-2031 until 2026-12-28.
+    moved = own_row_for(label_for_preset_id("amt-repeal-corporate"))
+    assert (moved.window or "").startswith("FY2022-2031")
+    assert moved.scored_window == "FY2022-2031"
+    other_years = own_row_for(label_for_preset_id("carbon-tax-50"))
+    assert (other_years.window or "").startswith("2020-2029")
     assert other_years.scored_window == "FY2025-2034"
     # The SALT page's comparison was on other years until 2026-12-24.
     same_years = own_row_for(label_for_preset_id("salt-cap-repeal"))

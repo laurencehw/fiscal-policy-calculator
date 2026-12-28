@@ -301,11 +301,28 @@ def test_the_written_figures_are_the_reports(report, counts) -> None:
             f"(`{key}`) | {block['n']} | {block['mean_abs_error']}% | {block['median_abs_error']}% "
             f"| {block['within_15pct']} | {block['within_25pct']} |"
         ) in text
-    assert f"{counts['published_entries']} of {counts['total_entries']} comparisons" in text
+    counted = counts["total_entries"] - report["calibrated"]["retired_targets"]["n"]
+    assert f"Of the {counted} comparisons that count, {counts['published_entries']} use" in text
     # Every kind of policy has a row, and the rows add up to the option checks.
     rows = re.findall(r"^\| [^|]+ \| (\d+) \| [\d.]+% \| [\d.]+% \|$", text, flags=re.M)
     assert len(rows) == len(report["out_of_sample_classes"])
     assert sum(map(int, rows)) == report["out_of_sample"]["n"]
+
+
+def test_the_figures_name_the_rows_that_miss_by_more_than_their_whole_figure(report, counts) -> None:
+    """They stay in the average, which is printed with them and beside the one without."""
+    block = report["calibrated"]["reconstruction_over_100pct"]
+    tier = report["calibrated"]["reconstruction"]
+    gaps = [row["abs_percent_error"] for row in block["rows"]]
+    assert gaps == sorted(gaps, reverse=True) and min(gaps) > 100
+    assert block["without_them"]["n"] == tier["n"] - len(gaps)
+    # The average of all of them follows from the two parts.
+    whole = (sum(gaps) + block["without_them"]["mean_abs_error"] * block["without_them"]["n"]) / tier["n"]
+    assert whole == pytest.approx(tier["mean_abs_error"], abs=0.11)
+    text = render_figures(report, counts)
+    assert f"{len(gaps)} of the {tier['n']} real-policy checks miss by more than" in text
+    for row in block["rows"]:
+        assert f"`{row['policy_id']}` ({row['abs_percent_error']}%)" in text
 
 
 def _matches(relative: str, pattern: str) -> list[re.Match]:

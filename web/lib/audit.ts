@@ -119,7 +119,7 @@ export type TierCard = {
   corporate_credit_factor?: number;
   without_corporate_credit_factor_mean?: number;
   without_corporate_credit_factor_within_25pct?: number;
-  // Withdrawn targets held in place among the reconstructions
+  // Withdrawn comparisons held in place among the reconstructions
   held_in_place_n?: number;
   held_in_place_mean_abs_error?: number;
   retired_targets_n?: number;
@@ -151,6 +151,17 @@ export function publishedOnlyNote(all: EvidenceSummary, published: EvidenceSumma
   if (!published || published.n >= all.n || published.n === 0) return null;
   const without = all.n - published.n;
   return `${without} of the ${all.n} ${without === 1 ? "has" : "have"} no published score, only an older reference figure. Over the other ${published.n}, the average gap is ${gapPct(published.mean_abs_error)}.`;
+}
+
+/**
+ * The rows that miss by more than their whole published figure, and the average without them.
+ * They count like every other row, so this stands beside the average and never replaces it.
+ */
+export function farOffNote(ev: Evidence): string | null {
+  const block = ev.calibrated.reconstruction_over_100pct;
+  if (!block || !block.rows.length) return null;
+  const n = block.rows.length;
+  return `${n} of the ${ev.calibrated.reconstruction.n} ${n === 1 ? "misses by more than its" : "miss by more than their"} whole published figure and ${n === 1 ? "raises" : "raise"} the average a lot. Without ${n === 1 ? "that row" : "them"} it is ${gapPct(block.without_them.mean_abs_error)}.`;
 }
 
 /**
@@ -250,6 +261,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
 
   const rec = ev.calibrated.reconstruction;
   const recPublished = publishedOnlyNote(rec, ev.calibrated.reconstruction_published_targets);
+  const recFarOff = farOffNote(ev);
   const recHeld = ev.calibrated.reconstruction_retired_held_in_place;
   const retired = ev.calibrated.retired_targets;
   cards.push({
@@ -263,8 +275,9 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     reading:
       "No number is tuned to the figures these rows are compared with, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.",
     notes: [
+      ...(recFarOff ? [recFarOff] : []),
       ...(recPublished ? [recPublished] : []),
-      `With the ${retired.n} withdrawn ${retired.n === 1 ? "target put back at the gap it" : "targets put back at the gaps they"} had when I withdrew ${retired.n === 1 ? "it" : "them"}, the average is ${gapPct(recHeld.mean_abs_error)} over ${recHeld.n}.`,
+      `With the ${retired.n} withdrawn ${retired.n === 1 ? "comparison put back at the gap it" : "comparisons put back at the gaps they"} had when I withdrew ${retired.n === 1 ? "it" : "them"}, the average is ${gapPct(recHeld.mean_abs_error)} over ${recHeld.n}.`,
       ...putBackNote(ev),
     ],
     held_in_place_n: recHeld.n,
@@ -372,7 +385,7 @@ export function comparisonHeading(
 /**
  * How the ledger's rows divide, so a reader can add up the counts the page gives elsewhere:
  * "The 116 rows are 44 option checks, 48 real-policy checks, 22 rows tuned to match and
- * 2 withdrawn targets." `tiers` holds each row's group.
+ * 2 withdrawn comparisons." `tiers` holds each row's group.
  */
 export function ledgerDivision(tiers: readonly Tier[], blindTests: number): string {
   const counted = (tier: Tier, one: string, many: string): string[] => {
@@ -383,7 +396,7 @@ export function ledgerDivision(tiers: readonly Tier[], blindTests: number): stri
     ...counted("out_of_sample", "option check", "option checks"),
     ...counted("reconstruction", "real-policy check", "real-policy checks"),
     ...counted("fitted", "row tuned to match", "rows tuned to match"),
-    ...counted("retired", "withdrawn target", "withdrawn targets"),
+    ...counted("retired", "withdrawn comparison", "withdrawn comparisons"),
   ];
   const blind = blindTests
     ? ` The ${blindTests === 1 ? "blind test has its" : `${blindTests} blind tests have their`} own section above.`

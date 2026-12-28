@@ -544,6 +544,7 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
         "reconstruction_published_targets": report[
             "uncalibrated_reconstruction_published_targets"
         ]["summary"],
+        "reconstruction_over_100pct": report["uncalibrated_reconstruction_over_100pct"],
         "unpublished_target_ids": {
             "fitted": report["calibrated_reference_published_targets"]["left_out"],
             "reconstruction": report["uncalibrated_reconstruction_published_targets"][

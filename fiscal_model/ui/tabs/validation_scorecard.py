@@ -84,17 +84,18 @@ def published_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
 
     Must stay row-for-row consistent with
     :attr:`ScorecardSummary.published_entries`, which is the number the footer
-    and the README quote. Both read ``target_is_published``.
+    and the README quote. Both read ``counts_as_published``.
     """
-    return [e for e in summary.entries if e.target_is_published]
+    return [e for e in summary.entries if e.counts_as_published]
 
 
 def illustration_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
-    """Entries compared with a figure that nobody published for the policy."""
+    """Entries compared with a figure that nobody published for the policy, and
+    withdrawn ones."""
     return [
         e
         for e in summary.entries
-        if not e.target_is_published and e.provenance != UNCLASSIFIED
+        if not e.counts_as_published and e.provenance != UNCLASSIFIED
     ]
 
 
@@ -151,9 +152,9 @@ def _render_summary(st_module: Any, summary: ScorecardSummary) -> None:
         f"{summary.line_item_differs_entries} of those disagreeing with the "
         f"target this app carries, {revised} where the target has since been "
         "moved to the published figure and the module was deliberately not "
-        f"retuned) · {unpublished} rows compared with a figure nobody "
-        "published are listed separately below and are excluded from "
-        "every number above."
+        f"retuned) · {unpublished} rows are listed separately below and are "
+        "excluded from every number above, because nobody published their "
+        "figure or because the comparison was withdrawn."
     )
 
 
@@ -202,7 +203,7 @@ def _render_entry_table(st_module: Any, summary: ScorecardSummary) -> None:
 
 
 def _render_illustrations_table(st_module: Any, summary: ScorecardSummary) -> None:
-    """Rows whose figure nobody published, kept visible but never counted.
+    """Rows whose figure nobody published and withdrawn rows, visible but never counted.
 
     Plan §5.2. Deleting them would hide model behaviour a user can still
     trigger from the app; counting them as "validated" would claim agreement
@@ -212,12 +213,19 @@ def _render_illustrations_table(st_module: Any, summary: ScorecardSummary) -> No
     rows = illustration_entries(summary)
     if not rows:
         return
-    st_module.subheader("No published score")
+    st_module.subheader("Not counted")
+    repeats = sum(1 for e in rows if e.target_is_published)
     st_module.caption(
-        "No published score of these policies was found. The reference figure "
-        "is an estimate or a secondhand number, and the Δ% is the distance "
-        "from it. They are excluded from every count and every accuracy "
-        "statistic on this page."
+        "These rows are excluded from every count and every accuracy statistic "
+        "on this page. No published score of the policy was found, so the "
+        "reference figure is an estimate or a secondhand number, and the Δ% is "
+        "the distance from it."
+        + (
+            f" The exception is {repeats} with a published figure, withdrawn "
+            "because another row makes the same comparison."
+            if repeats
+            else ""
+        )
     )
     st_module.dataframe(
         [

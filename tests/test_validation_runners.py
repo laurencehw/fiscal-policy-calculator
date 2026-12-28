@@ -55,7 +55,10 @@ from fiscal_model.validation.specialized_sectoral import (  # noqa: E402
     official_target_for,
     validate_sectoral_policy,
 )
-from fiscal_model.validation.target_revisions import target_was_revised  # noqa: E402
+from fiscal_model.validation.target_revisions import (  # noqa: E402
+    retired_target_for,
+    target_was_revised,
+)
 
 SECTORAL_CATEGORIES = tuple(SECTORAL_SCENARIO_REGISTRIES)
 
@@ -443,7 +446,7 @@ def test_provenance_counts_sum_to_the_calibrated_total(scorecard):
 def test_the_tier_counts_published_figures_and_model_estimates_apart(scorecard):
     calibrated = [e for e in scorecard.entries if e.category != GENERIC_CATEGORY]
     assert scorecard.calibrated_published_entries == sum(
-        1 for e in calibrated if e.target_is_published
+        1 for e in calibrated if e.counts_as_published
     )
     assert (
         scorecard.calibrated_model_estimate_entries
@@ -616,17 +619,15 @@ def test_no_calibrated_entry_is_unclassified(scorecard):
 CITED_BUT_NOT_TRANSCRIBED = {
     "tcja_full_extension",  # CBO pub 60271; cbo.gov blocks non-browser clients
     "cbo_2pp_all_brackets",  # CBO budget-options 54788
-    "pwbm_39_with_stepup",  # PWBM April 2021 brief
-    "pwbm_39_no_stepup",  # PWBM April 2021 brief
-    # Phase D's three enacted-law components. Their targets are unrounded to
+    # Two of Phase D's three enacted-law components. Their targets are unrounded to
     # three decimals and their manifest notes quote the estimates' own outlay
     # paths, so the Phase D lane plainly read the tables — but the sourcing pass
-    # could not re-read them to record a row (all three deep links return HTTP
-    # 403 to every non-browser client, checked again on 2026-09-01), and this
-    # registry only records what was actually opened. They stay `line_item` on
-    # the strength of the deep link and join the backlog.
+    # could not re-read them to record a row (both deep links return HTTP 403 to
+    # every non-browser client, checked again on 2026-09-01), and this registry
+    # only records what was actually opened. They stay `line_item` on the
+    # strength of the deep link and join the backlog. The third, the budget caps
+    # of 2023, was read and recorded on 2026-12-28, and so were Penn Wharton's two.
     "ssfa_wep_gpo_repeal_outlays",  # CBO, H.R. 82 (2024-09)
-    "fra_2023_discretionary_caps",  # CBO, H.R. 3746 letter to Speaker McCarthy
     "iija_2021_discretionary",  # CBO, H.R. 3684 / S.Amdt. 2137
 }
 
@@ -845,7 +846,8 @@ def test_headline_counts_exclude_the_figures_nobody_published(scorecard):
 
     A figure known only secondhand is one of those, and so is a row nobody has
     looked into: if a future benchmark lands ``unclassified``, the headline
-    shrinks until someone sources it.
+    shrinks until someone sources it. A withdrawn comparison is not in the headline
+    either, although the figure of one withdrawn as a repeat is published.
     """
     assert (
         scorecard.published_entries + scorecard.unpublished_entries
@@ -853,12 +855,14 @@ def test_headline_counts_exclude_the_figures_nobody_published(scorecard):
     )
     assert scorecard.unpublished_entries > 0
     assert scorecard.published_entries == sum(
-        1 for e in scorecard.entries if e.target_is_published
+        1 for e in scorecard.entries if e.counts_as_published
     )
     for entry in scorecard.entries:
         if entry.target_is_published:
             assert entry.provenance in (LINE_ITEM, LINE_ITEM_DIFFERS), entry.policy_id
-            assert not entry.target_retired, entry.policy_id
+            withdrawn = retired_target_for(entry.policy_id)
+            assert withdrawn is None or withdrawn.repeats, entry.policy_id
+            assert entry.counts_as_published is (withdrawn is None), entry.policy_id
     for policy_id in NON_PUBLISHED_BENCHMARK_IDS:
         entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
         assert entry.provenance == MODEL_ESTIMATE
@@ -902,7 +906,7 @@ def test_ui_tables_partition_the_scorecard_the_same_way_the_counts_do(scorecard)
         ]
         assert hits == [
             "published"
-            if entry.target_is_published
+            if entry.counts_as_published
             else "unsourced"
             if entry.provenance == UNCLASSIFIED
             else "illustrations"

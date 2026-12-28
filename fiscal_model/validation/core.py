@@ -578,16 +578,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "(report p. 72), 'Data source: Staff of the Joint Committee on "
         "Taxation'. In September 2026 it replaced a rule of thumb of -$960.0B "
         "that is in no JCT publication.",
-        "Two things account for nearly all of the gap. One is the decade: the "
-        "target covers FY2023-2032 and the runner opens its window in FY2025. "
-        "CBO's own 2022 and 2024 editions price the identical reform at "
-        "-$1,081.3B and -$1,185.3B, $104.0B apart (9.6%).",
-        "The other is the CBO edition. This record names none, so its incomes "
-        "grow on the February 2026 projection, while cbo_opt45_all_rates_1pp "
-        "scores the same reform over the same ten years on the June 2024 one. "
-        "Incomes are lower in that older projection, and most of the 2017 law "
-        "ends after 2025 in it, which lowers taxable income from 2026 on. Both "
-        "make that row's score smaller.",
+        "Since December 2026 the row runs on its figure's own years, FY2023-2032, "
+        "and on CBO's projection of February 2024, like the option's two other "
+        "alternatives. That is the oldest projection here with incomes by class. CBO "
+        "priced the option on its projection of May 2022. Until then the row ran on "
+        "FY2025-2034 and on the projection of February 2026, and it was 23.4% over.",
+        "In the first four years the calculator is within 3% of CBO. After that "
+        "CBO's amount grows faster. In 2032 the calculator has $114.7B and CBO "
+        "$127.9B.",
         "The same reform is in four Options volumes, each with a row of its own "
         "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
         "over FY2023-2032 and -$1,185.3B over FY2025-2034. They are not four "
@@ -784,16 +782,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "reproduces the spike nor is credited with it.",
     ],
     "fra_2023_discretionary_caps": [
-        "What remains is the level shape, not the spend-out. CBO's caps compound "
-        "against a falling funding base and reach -$159.7B by 2033, while a level "
-        "grown at 2%/yr reaches only about -$134B, so the model under-predicts for "
-        "that reason alone.",
-        "This case got WORSE when spend-out was added, and that is the correct "
-        "outcome. Its old ~6% total was a cancellation: the model over-predicted the "
-        "early years (CBO's 2024 outlay saving is -$64.1B against -$112.3B of budget "
-        "authority) and under-predicted the late ones. Spend-out removes the first "
-        "error and leaves the second, so a truer path shows a larger total error. "
-        "The old number measured the cancellation, not the fit.",
+        "The run starts from the budget authority that CBO prints for each year, so "
+        "the row tests only how fast the money is spent. The calculator lets 54% of a "
+        "year's money go out in the same year and 80% by the next. CBO's figures for "
+        "2024 imply 57% in the same year.",
+        "Until December 2026 the row took the cut of FY2024, $112.3B, and let it grow "
+        "by 2% a year, while the law sets a larger cut for FY2025, $135.9B. That left "
+        "the row 17.5% under CBO's figure on its own ten years, and 12.2% under on "
+        "FY2025-2034, the years it ran on before.",
         "Only the caps component is scored. The bill's -$1.5T headline also bundles "
         "the $45B Toxic Exposures Fund appropriation, student-loan payment "
         "resumption, an IRS rescission and debt service.",

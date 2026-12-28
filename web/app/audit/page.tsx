@@ -240,9 +240,9 @@ export default function AuditPage() {
           {gapKindSentence(kindCounts) ? <p>{gapKindSentence(kindCounts)}</p> : null}
           <p className="note">
             A fixed rule decides which rows get a note: every row whose gap is 15% or more, every blind test and every
-            withdrawn target.
+            withdrawn comparison.
             {kindCounts.withdrawn
-              ? ` The ${kindCounts.withdrawn} withdrawn ${kindCounts.withdrawn === 1 ? "target is" : "targets are"} counted apart, because a wrong target is not a gap in the calculator.`
+              ? ` The ${kindCounts.withdrawn} withdrawn ${kindCounts.withdrawn === 1 ? "comparison is" : "comparisons are"} counted apart, because they no longer test the calculator.`
               : ""}
           </p>
         </section>

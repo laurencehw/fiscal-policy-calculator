@@ -284,6 +284,15 @@ class ScorecardEntry:
     transcribed: bool = False
 
     @property
+    def counts_as_published(self) -> bool:
+        """Whether the row is one of the comparisons with a published figure.
+
+        A comparison withdrawn because another one makes the same check has a
+        published figure and is not counted a second time.
+        """
+        return self.target_is_published and not self.target_retired
+
+    @property
     def set_from_older_figure(self) -> bool:
         """Whether the amount was set by hand to reach a target since replaced.
 
@@ -443,14 +452,14 @@ class ScorecardSummary:
     #: Calibrated entries scored against a model estimate rather than a
     #: published score. Kept as labelled illustrations, reported separately.
     calibrated_model_estimate_entries: int = 0
-    #: **The headline count.** Entries across both tiers whose target a document
-    #: prints for the policy (:mod:`.published_figures`). This is what the footer
-    #: and the README quote. ``total_entries`` also includes the rows below, which
-    #: must never be counted as "policies validated against CBO/JCT".
+    #: **The headline count.** Entries across both tiers that count and whose target
+    #: a document prints for the policy (:mod:`.published_figures`). This is what the
+    #: footer and the README quote. ``total_entries`` also includes the rows below,
+    #: which must never be counted as "policies validated against CBO/JCT".
     published_entries: int = 0
-    #: Entries across both tiers whose target nobody published for the policy: a
-    #: figure known only secondhand, one its source does not print, a withdrawn
-    #: one, or this repository's own estimate. The rest of ``total_entries``.
+    #: The rest of ``total_entries``. Nobody published the figure for the policy (one
+    #: known only secondhand, one its source does not print, or this repository's own
+    #: estimate), or the comparison was withdrawn.
     unpublished_entries: int = 0
     #: Entries across both tiers scored against a model estimate, which are some
     #: of :attr:`unpublished_entries`.
@@ -658,10 +667,10 @@ def _summarize(rows: Mapping[str, Sequence[ScorecardEntry]]) -> ScorecardSummary
         provenance_breakdown=provenance_breakdown,
         calibrated_provenance_breakdown=calibrated_provenance,
         calibrated_entries=len(calibrated),
-        calibrated_published_entries=sum(1 for e in calibrated if e.target_is_published),
+        calibrated_published_entries=sum(1 for e in calibrated if e.counts_as_published),
         calibrated_model_estimate_entries=calibrated_provenance[MODEL_ESTIMATE],
-        published_entries=sum(1 for e in entries if e.target_is_published),
-        unpublished_entries=sum(1 for e in entries if not e.target_is_published),
+        published_entries=sum(1 for e in entries if e.counts_as_published),
+        unpublished_entries=sum(1 for e in entries if not e.counts_as_published),
         model_estimate_entries=provenance_breakdown[MODEL_ESTIMATE],
         transcribed_entries=sum(1 for e in entries if e.transcribed),
         line_item_differs_entries=provenance_breakdown[LINE_ITEM_DIFFERS],

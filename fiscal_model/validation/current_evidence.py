@@ -294,6 +294,16 @@ def build_payload(
             "reconstruction_published_targets": _summary(
                 calibrated_tiers["reconstruction_published_targets"]
             ),
+            # The rows that miss by more than their whole figure, and the average
+            # without them.
+            "reconstruction_over_100pct": {
+                "rows": [
+                    dict(row) for row in calibrated_tiers["reconstruction_over_100pct"]["rows"]
+                ],
+                "without_them": _summary(
+                    calibrated_tiers["reconstruction_over_100pct"]["without_them"]
+                ),
+            },
             "unpublished_target_ids": {
                 key: list(ids)
                 for key, ids in calibrated_tiers["unpublished_target_ids"].items()

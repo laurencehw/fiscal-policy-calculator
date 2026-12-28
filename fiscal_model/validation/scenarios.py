@@ -206,15 +206,15 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "step_up_at_death": True,
         "eliminate_step_up": True,
         "step_up_exemption": 0.0,
-        # PWBM's $113B is the rate change only; they score step-up elimination
-        # separately. A scope statement about the published figure, not a
-        # behavioural parameter.
+        # The rate alone. Penn Wharton scores it under a rule that taxes gains at
+        # death, and its page doesn't say whether the $113B also counts that tax.
+        # A statement about scope, not a behavioural parameter.
         "score_gains_at_death": False,
         "notes": (
-            "Without step-up nothing escapes by being held, so the lock-in "
-            "wedge between the two worlds shrinks the response. PWBM's $113B "
-            "is for the rate change only; the gains-at-death channel is scored "
-            "separately and is switched off here."
+            "Without step-up nothing escapes by being held, so people respond "
+            "less to the rate. Penn Wharton scores the rate under a rule that "
+            "taxes gains at death. Its page doesn't say whether the $113B also "
+            "counts that tax, and this row leaves the tax out."
         ),
         "limitations": [
             "Taxing gains at death makes waiting less attractive, and the "
@@ -2205,7 +2205,9 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
             "2022 bill"
         ),
         # CBO's table has its first amounts in fiscal year 2023.
-        "policy_factory": functools.partial(create_insulin_cap_all, first_year=2023),
+        "policy_factory": _starting_in(
+            2022, functools.partial(create_insulin_cap_all, first_year=2023)
+        ),
         "window_first_year": 2022,
         "expected_10yr": 11.4,
         "official_source": "CBO, estimate of H.R. 6833 (March 2022)",

@@ -428,6 +428,11 @@ export type Evidence = {
     /** The two groups over the rows whose comparison figure a document prints. Absent in exports before 24 Dec 2026. */
     fitted_published_targets?: EvidenceSummary;
     reconstruction_published_targets?: EvidenceSummary;
+    /** Rows of `reconstruction` more than 100% off, and that group without them. Absent in exports before 28 Dec 2026. */
+    reconstruction_over_100pct?: {
+      rows: { policy_id: string; abs_percent_error: number }[];
+      without_them: EvidenceSummary;
+    };
     /** The rows those two leave out: nobody published the figure they are compared with. */
     unpublished_target_ids?: { fitted: string[]; reconstruction: string[] };
   };

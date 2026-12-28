@@ -75,6 +75,8 @@ def render_figures(payload: dict[str, Any], counts: dict[str, Any]) -> str:
     put_back = calibrated["reconstruction_carried_put_back"]
     published = calibrated["reconstruction_published_targets"]
     published_tuned = calibrated["fitted_published_targets"]
+    far_off = calibrated["reconstruction_over_100pct"]
+    counted = counts["total_entries"] - calibrated["retired_targets"]["n"]
     suite = payload["leave_one_out"]
     gaps = {test["policy_id"]: test["average_gap_pp"] for test in payload["distribution_tests"]}
     largest: dict[str, float] = {}
@@ -97,8 +99,22 @@ def render_figures(payload: dict[str, Any], counts: dict[str, Any]) -> str:
         f"{len(calibrated['no_longer_tested_ids'])} stopped being tests, because their amount "
         "turned out to be a published one or one set from an existing figure. With those put back "
         f"instead, it is {put_back['mean_abs_error']}% over {put_back['n']}.",
-        f"- **Published figures.** {counts['published_entries']} of {counts['total_entries']} "
-        "comparisons use a figure that a document prints for the policy. Over those alone, the "
+        *(
+            [
+                f"- **Gaps above 100%.** {len(far_off['rows'])} of the "
+                f"{blocks['reconstruction']['n']} real-policy checks miss by more than their "
+                "whole figure: "
+                + ", ".join(
+                    f"`{row['policy_id']}` ({row['abs_percent_error']}%)" for row in far_off["rows"]
+                )
+                + f". Without them the average is {far_off['without_them']['mean_abs_error']}%."
+            ]
+            if far_off["rows"]
+            else []
+        ),
+        f"- **Published figures.** Of the {counted} comparisons that count, "
+        f"{counts['published_entries']} use a figure that a document prints for the policy. "
+        "Over those alone, the "
         f"real-policy checks average {published['mean_abs_error']}% ({published['n']} of them) and "
         f"the tuned ones {published_tuned['mean_abs_error']}% ({published_tuned['n']}).",
         "- **One amount left out at a time.** Worked out again without their own figure, "

@@ -77,7 +77,7 @@ test("every approved cause code has a source, and every source is defined", () =
   const m = missExplanations();
   assert.ok(m);
   for (const code of Object.keys(m!.cause_labels)) {
-    if (code === "target_withdrawn") continue;
+    if (code === "target_withdrawn" || code === "repeats_another_row") continue;
     assert.ok(code in CAUSE_SOURCE, `${code} has no source`);
   }
   for (const s of Object.values(CAUSE_SOURCE)) assert.ok(SOURCES[s]);

@@ -88,7 +88,7 @@ test("the tuned line counts the rows that use published amounts, and says nothin
   assert.match(tunedLine(withCount), /is not a test/);
 });
 
-test("gap kinds are counted by row, never by cause code, with withdrawn targets apart", () => {
+test("gap kinds are counted by row, never by cause code, with withdrawn comparisons apart", () => {
   const sample: MissExplanations = {
     schema_version: 1,
     cause_labels: {},
