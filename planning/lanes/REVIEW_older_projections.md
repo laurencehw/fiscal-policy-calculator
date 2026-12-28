@@ -167,3 +167,33 @@ three on the Social Security cap can move, by less than 0.5%.
 - An all-rates row whose amounts by tax year, from 2021 on, are not today's times the ratios in
   section 3.
 - Wages in 2019 to 2024 that differ from CBO's history, for a projection that has them as history.
+
+## 6. Before the run: calendar years (December 28, 2026)
+
+Section 3 takes a calendar year as three quarters of its own fiscal year and one quarter of the next.
+That goes wrong for the last completed year of the two projections from the pandemic, and every later
+year is counted from that one. Fiscal year 2020 holds the collapse of that spring, so the rule puts
+GDP in 2019 1.6% too low. Fiscal year 2021 holds the recovery, so it puts GDP in 2020 2% too high.
+
+Both projections therefore take the growth of calendar-year GDP as CBO prints it, for every year that
+its table prints alone: 2020 to 2022 in July 2020 (-5.1%, 4.8%, 4.6%, table 1, p. 3) and 2021 to 2023
+in [July 2021](https://www.cbo.gov/system/files/2021-07/57218-Outlook.pdf) (9.7%, 7.2%, 3.8%, table 2,
+p. 4). A later year grows with GDP in the budget table, three quarters of the growth in its own
+fiscal year and one quarter of the growth in the next. That meets the averages which the two tables
+print for the later years (4.2% and 4.2%, and 3.4% and 3.7%).
+
+| Growth against 2024's projection | First year of the window | Fifth | Last |
+|---|--:|--:|--:|
+| September 2020, GDP (2021, 2025, 2030) | 0.907 | 0.846 | 0.866 |
+| July 2021, GDP (2022, 2026, 2031) | 0.974 | 0.926 | 0.926 |
+
+Four expected figures change, and no average does by more than half a point:
+
+| Row | Expected | Range |
+|---|--:|--:|
+| 2020, one point on all rates | 4% under | 7% under to 0% |
+| 2020, one point on the top two brackets | 2% under | 8% under to 4% over |
+| 2020, one point on the top four brackets | 4% over | 2% under to 10% over |
+| House surcharge of 2021 | **47% under** | 52% to 44% under |
+
+Wages are counted between fiscal years and do not change. Nothing has been run.
