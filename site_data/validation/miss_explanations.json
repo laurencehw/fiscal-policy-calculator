@@ -9,21 +9,22 @@
     "behavioral_response": "Different behavioral response",
     "timing_or_phase_in": "Timing or phase-in",
     "interaction_omitted": "Interaction left out",
-    "target_withdrawn": "Published target withdrawn"
+    "target_withdrawn": "Published target withdrawn",
+    "repeats_another_row": "Same check as another comparison"
   },
   "gap_kind_labels": {
     "calculator_limit": "Calculator limit",
     "scoring_rules": "Different scoring rules",
     "economics": "Different economics",
     "data": "Different data",
-    "withdrawn": "Target withdrawn"
+    "withdrawn": "Comparison withdrawn"
   },
   "gap_kind_definitions": {
     "calculator_limit": "Something this calculator simplifies or leaves out. These are the gaps a better model could close.",
     "scoring_rules": "The two estimates answer slightly different questions: a different window, starting law, scope or effective date. Neither is wrong.",
     "economics": "The two estimates assume different responses by taxpayers or markets. Experts disagree here too.",
     "data": "The two estimates rest on different numbers going in, such as an older or newer baseline projection. Newer data would move the published figure too.",
-    "withdrawn": "The published figure turned out not to score this policy, so the row no longer counts."
+    "withdrawn": "The row no longer counts, because its published figure turned out not to score this policy or because another comparison makes the same check."
   },
   "rows": {
     "amt_repeal_current_law": {
@@ -442,7 +443,7 @@
           "label": "Interaction left out",
           "gap_kind": "calculator_limit",
           "summary": "CBO scores the higher exemptions inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. This calculator scores the exemptions on their own.",
-          "share_note": "On the Tax Policy Center's projection the AMT collects $948.9B over these ten years without the extension, so extending the relief alone cannot cost $1,357.1B."
+          "share_note": "On the Tax Policy Center's projection the AMT collects $824.7B from 2026 to 2034 without the extension, so extending the relief alone cannot cost $1,357.1B."
         }
       ],
       "gap_kinds": [
@@ -511,30 +512,6 @@
       "gap_kinds": [
         "calculator_limit",
         "economics"
-      ]
-    },
-    "illustrative_1pp_all": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "window_shift",
-          "label": "Different budget window",
-          "gap_kind": "scoring_rules",
-          "summary": "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base.",
-          "share_note": "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart."
-        },
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO's option rests on its 2022 projection, in which most of the 2017 tax law ended after 2025 and taxable income was lower from 2026 on. This calculator grows incomes on CBO's February 2026 projection, in which most of that law continues.",
-          "share_note": "CBO's own yearly figures show the step down: $111.3 billion in 2025, then $102.1 billion in 2026."
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules",
-        "data"
       ]
     },
     "insulin_private_2022": {
@@ -765,22 +742,14 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little.",
-          "share_note": null
-        },
-        {
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
           "summary": "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge.",
-          "share_note": null
+          "share_note": "From fiscal 2024 on this calculator raises between $27.7B and $48.2B a year, and Penn Wharton between $11B and $16B."
         }
       ],
       "gap_kinds": [
-        "calculator_limit",
         "economics"
       ]
     },
@@ -789,22 +758,14 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little.",
-          "share_note": null
-        },
-        {
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates.",
-          "share_note": null
+          "summary": "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $69.3B, and Penn Wharton $22B. In the eight years after that it loses $19.0B, and Penn Wharton about $12B.",
+          "share_note": "The published $33B is a small difference between two large amounts, so the gap is large in percent and $55.3B in dollars."
         }
       ],
       "gap_kinds": [
-        "calculator_limit",
         "economics"
       ]
     },

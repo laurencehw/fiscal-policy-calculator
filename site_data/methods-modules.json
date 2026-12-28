@@ -75,8 +75,8 @@
           "key": "ordinary_rate_change",
           "label": "ordinary rate change",
           "n": 11,
-          "mean_abs_error": 14.6,
-          "within_15pct": 7
+          "mean_abs_error": 13.0,
+          "within_15pct": 8
         }
       ]
     },

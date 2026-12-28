@@ -1,7 +1,7 @@
 {
   "total_entries": 131,
   "within_5pct": 37,
-  "within_10pct": 57,
+  "within_10pct": 59,
   "within_15pct": 75,
   "within_20pct": 84,
   "direction_match": 131,
@@ -9,26 +9,26 @@
   "by_tier": {
     "out_of_sample": {
       "n": 45,
-      "mean_abs_percent_difference": 12.45124282,
-      "median_abs_percent_difference": 10.0189934,
-      "within_15pct": 33
+      "mean_abs_percent_difference": 11.83799144,
+      "median_abs_percent_difference": 8.564082128,
+      "within_15pct": 34
     },
     "fitted": {
       "n": 22,
-      "mean_abs_percent_difference": 8.330163851,
+      "mean_abs_percent_difference": 8.457792541,
       "median_abs_percent_difference": 4.262169929,
       "within_15pct": 18
     },
     "reconstruction": {
-      "n": 62,
-      "mean_abs_percent_difference": 27.06924074,
-      "median_abs_percent_difference": 21.74969916,
-      "within_15pct": 24
+      "n": 61,
+      "mean_abs_percent_difference": 31.00688394,
+      "median_abs_percent_difference": 23.5,
+      "within_15pct": 23
     },
     "retired": {
-      "n": 2,
-      "mean_abs_percent_difference": 300.3474033,
-      "median_abs_percent_difference": 300.3474033,
+      "n": 3,
+      "mean_abs_percent_difference": 205.8505115,
+      "median_abs_percent_difference": 87.84341764,
       "within_15pct": 0
     }
   },
@@ -39,32 +39,32 @@
   "ratings_breakdown": {
     "Excellent": 37,
     "Poor": 47,
-    "Acceptable": 27,
-    "Good": 20
+    "Acceptable": 25,
+    "Good": 22
   },
   "provenance_breakdown": {
-    "line_item": 114,
-    "line_item_differs": 10,
+    "line_item": 112,
+    "line_item_differs": 12,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 70,
-    "line_item_differs": 9,
+    "line_item": 68,
+    "line_item_differs": 11,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 78,
+  "calibrated_published_entries": 77,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 123,
-  "unpublished_entries": 8,
+  "published_entries": 122,
+  "unpublished_entries": 9,
   "model_estimate_entries": 2,
-  "transcribed_entries": 81,
-  "line_item_differs_entries": 10,
+  "transcribed_entries": 85,
+  "line_item_differs_entries": 12,
   "revised_target_entries": 32,
-  "retired_target_entries": 2,
+  "retired_target_entries": 3,
   "by_category": {
     "TCJA": {
       "n": 3,
@@ -76,21 +76,21 @@
     },
     "Corporate": {
       "n": 5,
-      "mean_abs_percent_difference": 25.19132283,
-      "within_15pct": 1,
+      "mean_abs_percent_difference": 27.67277581,
+      "within_15pct": 0,
       "ratings": {
-        "Poor": 3,
-        "Acceptable": 2
+        "Poor": 4,
+        "Acceptable": 1
       }
     },
     "Credits": {
       "n": 6,
-      "mean_abs_percent_difference": 3.97993393,
+      "mean_abs_percent_difference": 5.386174651,
       "within_15pct": 6,
       "ratings": {
-        "Excellent": 4,
-        "Acceptable": 1,
-        "Good": 1
+        "Excellent": 3,
+        "Good": 2,
+        "Acceptable": 1
       }
     },
     "Estate": {
@@ -113,7 +113,7 @@
     },
     "AMT": {
       "n": 4,
-      "mean_abs_percent_difference": 28.9233998,
+      "mean_abs_percent_difference": 31.59949667,
       "within_15pct": 2,
       "ratings": {
         "Poor": 2,
@@ -131,7 +131,7 @@
     },
     "CapitalGains": {
       "n": 3,
-      "mean_abs_percent_difference": 44.96415475,
+      "mean_abs_percent_difference": 109.5015217,
       "within_15pct": 0,
       "ratings": {
         "Acceptable": 1,
@@ -169,7 +169,7 @@
     },
     "Pharma": {
       "n": 5,
-      "mean_abs_percent_difference": 144.6874078,
+      "mean_abs_percent_difference": 146.213479,
       "within_15pct": 1,
       "ratings": {
         "Excellent": 1,
@@ -257,13 +257,13 @@
     },
     "Generic": {
       "n": 45,
-      "mean_abs_percent_difference": 12.45124282,
-      "within_15pct": 33,
+      "mean_abs_percent_difference": 11.83799144,
+      "within_15pct": 34,
       "ratings": {
-        "Poor": 9,
-        "Acceptable": 14,
-        "Good": 9,
-        "Excellent": 13
+        "Poor": 8,
+        "Acceptable": 13,
+        "Good": 10,
+        "Excellent": 14
       }
     }
   },
@@ -459,20 +459,22 @@
       "benchmark_kind": "Published administration estimate",
       "benchmark_date": "2021-05",
       "benchmark_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2022.pdf",
-      "model_10yr_billions": -955.2899843,
-      "difference_billions": -97.48998426,
-      "percent_difference": -11.36511824,
-      "abs_percent_difference": 11.36511824,
-      "rating": "Acceptable",
+      "model_10yr_billions": -653.8804974,
+      "difference_billions": 203.9195026,
+      "percent_difference": 23.77238314,
+      "abs_percent_difference": 23.77238314,
+      "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "The target covers FY2022-2031 and comes from a 2021 baseline, which is not on file here. The row is scored on FY2025-2034, on CBO's February 2024 projection of corporate receipts, so part of the gap is the decade and the forecast.",
-        "No constant in the corporate module is fitted to this figure. Treasury's two rows for one proposal imply very different amounts of taxed profit behind a point of rate: $1,225.5B a year in the FY2022 volume and $1,928.5B in the FY2025 one. The calculator gives both rows the same score, so it cannot match both. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4 and 7.",
-        "Treasury's estimate and the calculator's cover the same change, the rate alone. Treasury started from profits as forecast in 2021, before taxable corporate income in IRS data rose from $1,780.3B (tax year 2020) to $2,422.1B (tax year 2021). Part of the gap is that rise, and the memo does not separate it from the calculator's own error."
+        "Treasury prints the rate alone here, as the calculator scores it. No constant in the corporate module is fitted to this figure.",
+        "The calculator starts from what CBO expected the tax to collect in February 2021, $3,491B over FY2022-2031. That was CBO's last projection before Treasury's book of May 2021, and Treasury used the administration's own, which the book doesn't print. CBO's next one, of July 2021, is a tenth higher. On it the row would be 15.6% under instead of 23.8%.",
+        "Seven more points on all the profit behind those receipts would bring in $1,164B. The calculator keeps 56% of it, after tax credits and the profit that companies would move, a share set from two 2024 estimates of a 28% rate. Treasury's figure is 74% of it.",
+        "Treasury's two figures for this rate imply $1,225.5B a year of taxed profit behind a point of rate in the book for fiscal 2022 and $1,928.5B in the one for fiscal 2025, which also raises a tax on foreign profits. Reading the forecast of the day accounts for most of that difference: Treasury's second figure is 57% above its first, and the calculator's 46%. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4 and 7.",
+        "Until December 2026 the row ran on FY2025-2034 and on CBO's projection of February 2024, and it was 11.4% over."
       ],
       "notes": "Treasury FY2022 Green Book, 'Raise the corporate income tax rate to 28 percent', $857,817M over FY2022-2031 (report p. 104; PDF p. 110). The only rate-only corporate row any Green Book prints - the word GILTI does not appear in its two-sentence Proposal section, and the global minimum tax is a separate $533,503M row - which makes it the one published corporate target whose scope matches what this factory builds.",
-      "scored_window": "FY2025-2034",
-      "scored_baseline": "February 2024",
+      "scored_window": "FY2022-2031",
+      "scored_baseline": "February 2021",
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
@@ -657,7 +659,7 @@
         "The $1,600B is CBO's $1,597B (publication 57673, Table 1), rounded. It measures the credit on the law before P.L. 119-21, in which the 2017 credit lapsed after 2025, so it is no longer the figure beside the preset: ctc_2021_current_law is."
       ],
       "notes": "ARP CTC was 1-year ($110B). Permanent would be ~$1.6T over 10 years.",
-      "scored_window": "FY2025-2034",
+      "scored_window": "FY2022-2031",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -691,20 +693,20 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf",
-      "model_10yr_billions": 700.5611373,
-      "difference_billions": 7.761137267,
-      "percent_difference": 1.120256534,
-      "abs_percent_difference": 1.120256534,
-      "rating": "Excellent",
+      "model_10yr_billions": 626.5842484,
+      "difference_billions": -66.21575157,
+      "percent_difference": -9.557700861,
+      "abs_percent_difference": 9.557700861,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "THE YEARS DIFFER. The row covers FY2026-2035, with $34.8B in the first year and $74.0B in each of the others. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second. Its other eight years average $81.8B. On those ten years the calculator has $626.6B, which is 9.6% under it.",
+        "Both figures have nothing in FY2025, before the credit would have lapsed. In FY2026 the calculator has $34.8B and the published table $38.8B. In the eight years after that the calculator has $74.0B a year and the table $81.8B on average. Until December 2026 the row ran on FY2026-2035, where it came out 1.1% over.",
         "On returns with less than $25,000 of income the survey file has $8.2B of the credit of 2023, where the IRS has $13.6B.",
         "Everyone who qualifies is counted as claiming the credit, and nobody changes how much they work because of it.",
         "The $500 credit for other dependents is in neither figure. The published estimates that include it are higher, such as CBO's $735.3B (CRS R48286, Table 1)."
       ],
       "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
-      "scored_window": "FY2026-2035",
+      "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -722,7 +724,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table 1, Additional Budgetary Costs of Different Options to Modify the Child Tax Credit in the Context of Extending the TCJA, FY2025-34 (billions) — TCJA CTC changes only (p. 5)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "The $2,000 credit extended on its own, with the rule that a child needs a Social Security number. The $500 credit for other dependents is a separate item in the table's notes and is not in this row, which is what the module scores too. The table credits a Joint Committee on Taxation letter of 3 April 2025 and Tax Policy Center Table T25-0134 together, and does not say which of them this row comes from. Adopted on 24 December 2026 (``ctc_extension.v1`` -> ``.v2``) in place of a $600B credited to CBO, which published no such figure.",
+      "sourcing_note": "The $2,000 credit extended on its own, with the rule that a child needs a Social Security number. The $500 credit for other dependents is a separate item in the table's notes and is not in this row, which is what the module scores too. The table credits a Joint Committee on Taxation letter of 3 April 2025 and Tax Policy Center Table T25-0134 together, and does not say which of them this row comes from. By fiscal year from 2025, in billions: 0.0, 38.8, 81.0, 81.6, 81.6, 82.1, 82.0, 81.9, 82.0 and 81.8. Adopted on 24 December 2026 (``ctc_extension.v1`` -> ``.v2``) in place of a $600B credited to CBO, which published no such figure.",
       "scope_differs": "",
       "budget_window": "FY2025-2034",
       "transcribed": true,
@@ -1253,20 +1255,20 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-11",
       "benchmark_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
-      "model_10yr_billions": 776.2227426,
-      "difference_billions": -580.8772574,
-      "percent_difference": -42.80283379,
-      "abs_percent_difference": 42.80283379,
+      "model_10yr_billions": 669.0585774,
+      "difference_billions": -688.0414226,
+      "percent_difference": -50.69939007,
+      "abs_percent_difference": 50.69939007,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $948.9B over these ten years, so extending the relief on its own cannot cost the published $1,357.1B.",
+        "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $824.7B from 2026 to 2034, so extending the relief on its own cannot cost the published $1,357.1B.",
         "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. The two answer different questions, and the row does not split the gap between them."
       ],
       "notes": "Keep higher exemptions instead of sunset to pre-TCJA levels",
-      "scored_window": "FY2026-2035",
+      "scored_window": "FY2025-2034",
       "scored_baseline": "February 2026",
-      "provenance": "line_item",
+      "provenance": "line_item_differs",
       "target_is_published": true,
       "calibrated_to_target": false,
       "declared_calibrated_to_target": false,
@@ -1281,9 +1283,9 @@
       "within_published_range": null,
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table 1, 'Revenue Costs of Extending the TCJA: Major Provisions (Billions of Dollars)', transcribing CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (8 May 2024, publication 60114/60271) — Increased Alternative Minimum Tax Exemption (Table 1 (FY2025-FY2034 column))",
-      "official_10yr_billions_line_item": null,
+      "official_10yr_billions_line_item": 1357.1,
       "sourcing_note": "The largest disagreement the sourcing pass found, and the owner decision it left open is now taken: the target was **moved** to this figure through ``validation/target_revisions.py`` (extend_tcja_amt.v1 -> .v2), so the row is a confirmation rather than a disagreement. What the pass established: the published 10-year cost is $1,357.1B and the *five*-year cost in the adjacent column is $466.2B, against a carried target of $450B — 3.5% from the five-year figure and 66.8% from the ten-year one, i.e. a five-year cost sitting in a ten-year column. CRS R47846 states the same 10-year figure as '-$1.4 trillion (FY2025-FY2034)'. The AMT module's annual amount had been set to the superseded $450B. Since 2026-12-24 the row is worked out from TPC's projection of who would have paid the tax and how much (planning/lanes/REVIEW_older_figures.md).",
-      "scope_differs": "",
+      "scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -1340,15 +1342,15 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-08",
       "benchmark_url": "https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf",
-      "model_10yr_billions": 219.5326868,
-      "difference_billions": -0.4673132148,
-      "percent_difference": -0.2124150977,
-      "abs_percent_difference": 0.2124150977,
+      "model_10yr_billions": 226.6445418,
+      "difference_billions": 6.644541843,
+      "percent_difference": 3.020246292,
+      "abs_percent_difference": 3.020246292,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [],
       "notes": "Repeal 15% book minimum tax from IRA 2022",
-      "scored_window": "FY2025-2034",
+      "scored_window": "FY2022-2031",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -1513,12 +1515,12 @@
     {
       "category": "CapitalGains",
       "policy_id": "cbo_2pp_all_brackets",
-      "policy_name": "CBO +2pp rate increase across all brackets",
+      "policy_name": "Two more points on capital gains and dividends (CBO, 2018)",
       "official_10yr_billions": -70.0,
       "official_source": "Joint Committee on Taxation",
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2018-12",
-      "benchmark_url": "https://www.cbo.gov/budget-options/54788",
+      "benchmark_url": "https://www.cbo.gov/publication/54667",
       "model_10yr_billions": -81.7997096,
       "difference_billions": -11.7997096,
       "percent_difference": -16.85672799,
@@ -1526,7 +1528,8 @@
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "The row takes one typed-in amount of gains, $955B a year, taxed at one rate of 15%. On the IRS's gains by tax rate the calculator gives $67.8B for the same option, 3% under CBO's figure (row `cbo2019_opt2_ltcg_qdiv_2pp`)."
+        "Withdrawn on December 28, 2026, because the option check `cbo2019_opt2_ltcg_qdiv_2pp` is the same option. That row reads the IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where CBO has $69.6B.",
+        "This row takes one typed-in amount of gains, $955B a year, taxed at one rate of 15%, and runs on FY2025-2034. It is 16.9% over CBO's figure."
       ],
       "notes": "CBO's option of December 2018, which is also the option check `cbo2019_opt2_ltcg_qdiv_2pp`. The response is the one used for every row on gains.",
       "scored_window": "FY2025-2034",
@@ -1539,43 +1542,45 @@
       "target_revision_id": null,
       "superseded_10yr_billions": null,
       "target_revision_reason": "",
-      "target_retired": false,
-      "target_retirement_reason": "",
+      "target_retired": true,
+      "target_retirement_reason": "The first alternative of CBO's revenue option 2 of December 2018 ($69.6B, carried here as $70B) is also the option check cbo2019_opt2_ltcg_qdiv_2pp. That row reads the IRS's gains by tax rate on CBO's own ten years and gives $67.8B. This one took a typed-in $955B of gains a year at one rate of 15% on FY2025-2034 and gave $81.8B, 16.9% over. On the same gains and years the two are one calculation, so keeping both would count one result twice, in two kinds of check. The option check stays, because it was written down with its source before it was first scored.",
       "published_range_low_billions": null,
       "published_range_high_billions": null,
       "within_published_range": null,
       "distance_to_published_range_billions": null,
-      "benchmark_table": null,
+      "benchmark_table": "Revenues, Option 2 — Raise rates on long-term capital gains and dividends by 2 percentage points (report p. 207)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "",
+      "sourcing_note": "The first of the option's three alternatives, carried here as $70B. It is also the option check ``cbo2019_opt2_ltcg_qdiv_2pp``, so this row was withdrawn on 28 December 2026 and keeps the years that it ran on.",
       "scope_differs": "",
-      "budget_window": null,
-      "transcribed": false,
+      "budget_window": "FY2019-2028",
+      "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"
     },
     {
       "category": "CapitalGains",
       "policy_id": "pwbm_39_with_stepup",
-      "policy_name": "PWBM 39.6% rate (with step-up basis at death)",
+      "policy_name": "39.6% capital gains rate with step-up at death (Penn Wharton)",
       "official_10yr_billions": 33.0,
       "official_source": "Penn Wharton Budget Model",
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2021-04",
       "benchmark_url": "https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase",
-      "model_10yr_billions": 18.6703855,
-      "difference_billions": -14.3296145,
-      "percent_difference": -43.42307425,
-      "abs_percent_difference": 43.42307425,
+      "model_10yr_billions": 88.25905352,
+      "difference_billions": 55.25905352,
+      "percent_difference": 167.4516773,
+      "abs_percent_difference": 167.4516773,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "Capital-gains timing responses are highly sensitive to step-up basis and lock-in assumptions.",
-        "Scored on the one elasticity set used for every row (Dowd, McClelland & Muthitacharoen 2015). The calculator agrees with Penn Wharton that a 43.4% rate loses revenue while gains escape tax at death, and it shows a smaller loss. Until September 2026 the row carried a 5.3x lock-in multiplier that had been chosen after seeing this target.",
-        "The amount of gains above $1 million is typed in at $100B a year and held there for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6B in 2022 and $670.8B in 2023, so the size of this row's figure says little."
+        "Scored on the one elasticity set used for every row (Dowd, McClelland & Muthitacharoen 2015). The calculator agrees with Penn Wharton that a 43.4% rate loses revenue while gains escape tax at death, and it shows a larger loss. Until September 2026 the row carried a 5.3x lock-in multiplier that had been chosen after seeing this target.",
+        "Most of the gap is in the first two years, when people hold back sales that they can time. In FY2022 and FY2023 the calculator loses $69.3B and Penn Wharton $22B. In the eight years after that the calculator loses $19.0B and Penn Wharton about $12B.",
+        "The published figure is a small difference between two large amounts. Over the ten years the higher rate would bring in $1,437B on unchanged sales, and people's response takes $1,525B away. So a gap of $55.3B is large in percent of Penn Wharton's $33B.",
+        "Gains and dividends above $1 million in the 20% bracket are the IRS's, $638.6B in 2023, carried to the other years at 5.8% a year as in the option checks. Until December 2026 the row had a typed-in $100B a year and ran on FY2025-2034. It was 43.4% under Penn Wharton's figure then."
       ],
       "notes": "With step-up, holding until death escapes tax entirely. The semi-log form puts the revenue-maximizing rate at 1/b = 30.6%, so 43.4% is past the peak and the rate change loses revenue - which is PWBM's own result, reached here without a lock-in multiplier.",
-      "scored_window": "FY2025-2034",
+      "scored_window": "FY2022-2031",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -1591,38 +1596,39 @@
       "published_range_high_billions": null,
       "within_published_range": null,
       "distance_to_published_range_billions": null,
-      "benchmark_table": null,
+      "benchmark_table": "Table 1. Conventional Revenue Estimates — 39.6% with stepped-up basis @ death (web page)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "",
+      "sourcing_note": "Revenue by fiscal year from 2022, in billions: -15, -7, -3, 0, -2, -2, -2, -1, -1 and -1. They add up to -34 and the table prints -33. Its title says 2022 to 2032, while its columns and the text stop at 2031. The rate applies to people with more than $1 million of income, on top of the 3.8% tax on net investment income. The page gives no elasticity.",
       "scope_differs": "",
-      "budget_window": null,
-      "transcribed": false,
+      "budget_window": "FY2022-2031",
+      "transcribed": true,
       "evidence_type": "locked_holdout_benchmark",
       "holdout_status": "post_lock_holdout"
     },
     {
       "category": "CapitalGains",
       "policy_id": "pwbm_39_no_stepup",
-      "policy_name": "PWBM 39.6% rate (without step-up basis)",
+      "policy_name": "39.6% capital gains rate without step-up (Penn Wharton)",
       "official_10yr_billions": -113.0,
       "official_source": "Penn Wharton Budget Model",
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2021-04",
       "benchmark_url": "https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase",
-      "model_10yr_billions": -28.68769192,
-      "difference_billions": 84.31230808,
-      "percent_difference": 74.61266201,
-      "abs_percent_difference": 74.61266201,
+      "model_10yr_billions": -275.9416606,
+      "difference_billions": -162.9416606,
+      "percent_difference": -144.1961598,
+      "abs_percent_difference": 144.1961598,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "Capital-gains timing responses remain sensitive to realization elasticities and gains-at-death assumptions.",
         "Taxing gains at death makes waiting less attractive, and the calculator divides the elasticity by 1.44 for it. That factor is worked out from how often gains are realized and how many holders die each year. Until September 2026 the row carried a 1.5x multiplier that had been chosen after seeing this target.",
         "PWBM's own estimate embeds threshold timing and business-form shifting that survive step-up elimination; neither is modeled.",
-        "The amount of gains above $1 million is typed in at $100B a year and held there for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6B in 2022 and $670.8B in 2023, so the size of this row's figure says little."
+        "From FY2024 on the calculator raises between $27.7B and $48.2B a year, and Penn Wharton between $11B and $16B. In the first two years, when people hold back sales, the calculator loses $22.7B, and Penn Wharton has a gain of $3B.",
+        "Gains and dividends above $1 million in the 20% bracket are the IRS's, $638.6B in 2023, carried to the other years at 5.8% a year as in the option checks. Until December 2026 the row had a typed-in $100B a year and ran on FY2025-2034. It was 74.6% under Penn Wharton's figure then."
       ],
-      "notes": "Without step-up nothing escapes by being held, so the lock-in wedge between the two worlds shrinks the response. PWBM's $113B is for the rate change only; the gains-at-death channel is scored separately and is switched off here.",
-      "scored_window": "FY2025-2034",
+      "notes": "Without step-up nothing escapes by being held, so people respond less to the rate. Penn Wharton scores the rate under a rule that taxes gains at death. Its page doesn't say whether the $113B also counts that tax, and this row leaves the tax out.",
+      "scored_window": "FY2022-2031",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -1638,12 +1644,12 @@
       "published_range_high_billions": null,
       "within_published_range": null,
       "distance_to_published_range_billions": null,
-      "benchmark_table": null,
+      "benchmark_table": "Table 1. Conventional Revenue Estimates — 39.6%, no stepped-up basis (web page)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "",
+      "sourcing_note": "Revenue by fiscal year from 2022, in billions: -4, 7, 11, 14, 13, 13, 14, 14, 15 and 16. The same rate as in the row above it, under a rule that taxes gains at death. The page does not say whether the amount also counts that tax.",
       "scope_differs": "",
-      "budget_window": null,
-      "transcribed": false,
+      "budget_window": "FY2022-2031",
+      "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"
     },
@@ -1710,7 +1716,7 @@
         "The $25.0B a year the row starts from is a pre-P.L.119-21 level. JCT's JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising to $54.9B in FY2029, because raising the SALT cap to $40,000 took itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 edition gives $23.9B falling to $14.1B on the same statute. Choosing between them is an owner decision with a visible consequence for this row, not a provenance lane's."
       ],
       "notes": "From JCT's cost of the deduction before July 2025, $25.0B a year",
-      "scored_window": "CY2026-2035",
+      "scored_window": "CY2027-2036",
       "scored_baseline": "February 2026",
       "provenance": "line_item_differs",
       "target_is_published": true,
@@ -2935,10 +2941,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-03",
       "benchmark_url": "https://www.cbo.gov/publication/57957",
-      "model_10yr_billions": 6.958884615,
-      "difference_billions": -4.441115385,
-      "percent_difference": -38.9571525,
-      "abs_percent_difference": 38.9571525,
+      "model_10yr_billions": 6.089024038,
+      "difference_billions": -5.310975962,
+      "percent_difference": -46.58750843,
+      "abs_percent_difference": 46.58750843,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -2947,7 +2953,7 @@
         "A cap on what patients pay moves cost to their plan rather than lowering the price of the drug. The federal share is Medicare's 74.5% subsidy of basic benefits for Part D plans, plus the tax lost when private premiums rise, at CBO's 32% income-and-payroll offset."
       ],
       "notes": "$35/month cap extended from Medicare to private insurance. No page has scored this design since December 2026, because Medicare's part is law.",
-      "scored_window": "FY2025-2034",
+      "scored_window": "FY2022-2031",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -4085,7 +4091,7 @@
       "notes": "Priced as enacted by the AMT module: the exemption, phase-outs that start at $500,000 and $1,000,000, and a 50 percent phase-out rate.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "January 2025",
-      "provenance": "line_item",
+      "provenance": "line_item_differs",
       "target_is_published": true,
       "calibrated_to_target": false,
       "declared_calibrated_to_target": false,
@@ -4100,9 +4106,9 @@
       "within_published_range": null,
       "distance_to_published_range_billions": null,
       "benchmark_table": "Estimated revenue effects table (the document's single table), Ch.1: Providing Permanent Tax Relief for Middle-Class Families and Workers — Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate (item 7) (PDF p. 1)",
-      "official_10yr_billions_line_item": null,
+      "official_10yr_billions_line_item": 1362.81,
       "sourcing_note": "JCT prints -1,362,810M of revenue over FY2025-2034, which is $+1,362.810B of deficit effect in this repository's sign convention. Scored by ``amt.create_pl119_21_amt``, which holds the enacted exemption, phaseout thresholds and phaseout rate.",
-      "scope_differs": "",
+      "scope_differs": "The Joint Committee's figure is one line in its total for the whole 2025 law, so it probably has that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone, as if all of the 2017 law had ended.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -4346,21 +4352,21 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/publication/58164",
-      "model_10yr_billions": -1334.669238,
-      "difference_billions": -253.3692385,
-      "percent_difference": -23.4319096,
-      "abs_percent_difference": 23.4319096,
-      "rating": "Poor",
+      "model_10yr_billions": -1021.178307,
+      "difference_billions": 60.12169258,
+      "percent_difference": 5.560130637,
+      "abs_percent_difference": 5.560130637,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
         "The target is CBO publication 58164, Options for Reducing the Deficit: 2023 to 2032, Volume I, Option 13 alternative 1, 'Raise all tax rates on ordinary income by 1 percentage point', -$1,081.3B over FY2023-2032 (report p. 72), 'Data source: Staff of the Joint Committee on Taxation'. In September 2026 it replaced a rule of thumb of -$960.0B that is in no JCT publication.",
-        "Two things account for nearly all of the gap. One is the decade: the target covers FY2023-2032 and the runner opens its window in FY2025. CBO's own 2022 and 2024 editions price the identical reform at -$1,081.3B and -$1,185.3B, $104.0B apart (9.6%).",
-        "The other is the CBO edition. This record names none, so its incomes grow on the February 2026 projection, while cbo_opt45_all_rates_1pp scores the same reform over the same ten years on the June 2024 one. Incomes are lower in that older projection, and most of the 2017 law ends after 2025 in it, which lowers taxable income from 2026 on. Both make that row's score smaller.",
+        "Since December 2026 the row runs on its figure's own years, FY2023-2032, and on CBO's projection of February 2024, like the option's two other alternatives. That is the oldest projection here with incomes by class. CBO priced the option on its projection of May 2022. Until then the row ran on FY2025-2034 and on the projection of February 2026, and it was 23.4% over.",
+        "In the first four years the calculator is within 3% of CBO. After that CBO's amount grows faster. In 2032 the calculator has $114.7B and CBO $127.9B.",
         "The same reform is in four Options volumes, each with a row of its own here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B over FY2023-2032 and -$1,185.3B over FY2025-2034. They are not four independent predictions."
       ],
       "notes": "CBO, Options for Reducing the Deficit: 2023 to 2032, Volume I: Larger Reductions (December 2022, publication 58164), Option 13 - Revenues, 'Increase Individual Income Tax Rates', first alternative: 'Raise all tax rates on ordinary income by 1 percentage point', -$1,081.3B over FY2023-2032 (report p. 72; PDF p. 76). 'Data source: Staff of the Joint Committee on Taxation', which is why the source stays JCT. Ordinary-income base, in CBO's own words for the alternative: 'in 2023, the top rate of 37 percent would increase to 38 percent, and in 2026, the top rate of 39.6 percent would increase to 40.6 percent'.",
-      "scored_window": "FY2025-2034",
-      "scored_baseline": "February 2026",
+      "scored_window": "FY2023-2032",
+      "scored_baseline": "February 2024",
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": true,
@@ -4377,7 +4383,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Option 13 — Revenues, Increase Individual Income Tax Rates — Raise all tax rates on ordinary income by 1 percentage point (report p. 72; PDF p. 76)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Lane R2 moved this row off a rule of thumb and onto the option its own record already pointed at. Published -$1,081.3B over FY2023-2032 with the annual path -72.4 / -106.6 / -111.3 / -102.1 / -102.2 / -107.4 / -112.0 / -117.0 / -122.3 / -127.9 and a five-year subtotal of -494.6; 'Data source: Staff of the Joint Committee on Taxation', which is why the record keeps JCT as its source_name. Everything the manifest claimed for -$960B is true of this figure instead: the same reform, the same estimator, the same FY2023-2032 window, the same vintage. **The row is not a duplicate of cbo_opt45_all_rates_1pp and it is not scored on its own decade either.** That row is the identical option in the 2025-2034 volume at -$1,185.3B, and CBO's two editions differ by $104.0B (9.6%) for one unchanged reform. The runner opens its window in FY2025, so part of this row's gap is that difference. FY2022_TARGET_WINDOW_RULE would close that part and would move a model output, so R2 published the number and left the .v3 to the owner. Most of the rest is the CBO edition. This record names none, so its incomes grow on the February 2026 projection, in which most of the 2017 law continues. CBO's own path for the option shows what the older law did: 111.3 in 2025 and 102.1 in 2026.",
+      "sourcing_note": "Lane R2 moved this row off a rule of thumb and onto the option its own record already pointed at. Published -$1,081.3B over FY2023-2032 with the annual path -72.4 / -106.6 / -111.3 / -102.1 / -102.2 / -107.4 / -112.0 / -117.0 / -122.3 / -127.9 and a five-year subtotal of -494.6; 'Data source: Staff of the Joint Committee on Taxation', which is why the record keeps JCT as its source_name. Everything the manifest claimed for -$960B is true of this figure instead: the same reform, the same estimator, the same FY2023-2032 window, the same vintage. **The row is not a duplicate of cbo_opt45_all_rates_1pp.** That row is the identical option in the 2025-2034 volume at -$1,185.3B, and CBO's two editions differ by $104.0B (9.6%) for one unchanged reform. Until December 2026 this row ran on FY2025-2034 and on the projection of February 2026, in which most of the 2017 law continues. Lane R2 left the move to its own years, the .v3, to the owner. illustrative_1pp_all.v3 in preregistered.py makes it.",
       "scope_differs": "",
       "budget_window": "FY2023-2032",
       "transcribed": true,
@@ -6126,19 +6132,19 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2023-05",
       "benchmark_url": "https://www.cbo.gov/system/files/2023-05/hr3746_Letter_McCarthy.pdf",
-      "model_10yr_billions": -1169.470668,
-      "difference_billions": 162.3293323,
-      "percent_difference": 12.18871695,
-      "abs_percent_difference": 12.18871695,
-      "rating": "Acceptable",
+      "model_10yr_billions": -1298.982,
+      "difference_billions": 32.818,
+      "percent_difference": 2.464183811,
+      "abs_percent_difference": 2.464183811,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "What remains is the level shape, not the spend-out. CBO's caps compound against a falling funding base and reach -$159.7B by 2033, while a level grown at 2%/yr reaches only about -$134B, so the model under-predicts for that reason alone.",
-        "This case got WORSE when spend-out was added, and that is the correct outcome. Its old ~6% total was a cancellation: the model over-predicted the early years (CBO's 2024 outlay saving is -$64.1B against -$112.3B of budget authority) and under-predicted the late ones. Spend-out removes the first error and leaves the second, so a truer path shows a larger total error. The old number measured the cancellation, not the fit.",
+        "The run starts from the budget authority that CBO prints for each year, so the row tests only how fast the money is spent. The calculator lets 54% of a year's money go out in the same year and 80% by the next. CBO's figures for 2024 imply 57% in the same year.",
+        "Until December 2026 the row took the cut of FY2024, $112.3B, and let it grow by 2% a year, while the law sets a larger cut for FY2025, $135.9B. That left the row 17.5% under CBO's figure on its own ten years, and 12.2% under on FY2025-2034, the years it ran on before.",
         "Only the caps component is scored. The bill's -$1.5T headline also bundles the $45B Toxic Exposures Fund appropriation, student-loan payment resumption, an IRS rescission and debt service."
       ],
-      "notes": "CBO, 'CBO's Estimate of the Budgetary Effects of H.R. 3746, the Fiscal Responsibility Act of 2023' (30 May 2023), discretionary table (PDF p. 14): total discretionary outlay change under the caps = -$1,331.8B over FY2024-2033. Annual level = the FY2024 budget authority reduction CBO states for section 101(a) (-$112.3B); FY2025 is -$135.9B. This is the caps component only - the bill's -$1.5T total also bundles the $45B Toxic Exposures Fund appropriation, student-loan payment resumption, an IRS rescission, administrative PAYGO and debt service, none of which this shape can express.",
-      "scored_window": "FY2025-2034",
+      "notes": "CBO, 'CBO's Estimate of the Budgetary Effects of H.R. 3746, the Fiscal Responsibility Act of 2023' (30 May 2023), Table 3 (PDF p. 14): total discretionary outlay change under the caps = -$1,331.8B over FY2024-2033. The run spends out the budget authority that the same table prints for each year, -$112.3B in FY2024 and -$135.9B in FY2025, the two years the law caps, up to -$164.2B in FY2033. This is the caps component only - the bill's -$1.5T total also bundles the $45B Toxic Exposures Fund appropriation, student-loan payment resumption, an IRS rescission, administrative PAYGO and debt service, none of which this shape can express.",
+      "scored_window": "FY2024-2033",
       "scored_baseline": "February 2026",
       "provenance": "line_item",
       "target_is_published": true,
@@ -6154,12 +6160,12 @@
       "published_range_high_billions": null,
       "within_published_range": null,
       "distance_to_published_range_billions": null,
-      "benchmark_table": null,
+      "benchmark_table": "Table 3. CBO's Projections of Discretionary Spending Under the Caps Specified in Section 101 of H.R. 3746 — Changes Under H.R. 3746, Total Changes, Outlays (PDF p. 14)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "",
+      "sourcing_note": "Outlays by fiscal year from 2024, in billions: -64.1, -106.7, -124.7, -133.7, -141.1, -145.1, -148.6, -152.2, -155.9 and -159.7. The run starts from the budget authority in the same table, -112.3, -135.9, -139.1, -142.4, -145.6, -149.2, -152.8, -156.5, -160.2 and -164.2, so the two sets of numbers are the question and the answer. CBO reposted the table on 31 May 2023 with a corrected title.",
       "scope_differs": "",
       "budget_window": "FY2024-2033",
-      "transcribed": false,
+      "transcribed": true,
       "evidence_type": "generic_parameterized_estimate",
       "holdout_status": "generic_reference"
     },
@@ -6238,6 +6244,27 @@
     {
       "surface": "revenue_scorecard",
       "severity": "warn",
+      "policy_id": "biden_corporate_28_fy2022",
+      "category": "Corporate",
+      "rating": "Poor",
+      "message": "biden_corporate_28_fy2022 has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 23.77238314,
+        "known_limitations": [
+          "Treasury prints the rate alone here, as the calculator scores it. No constant in the corporate module is fitted to this figure.",
+          "The calculator starts from what CBO expected the tax to collect in February 2021, $3,491B over FY2022-2031. That was CBO's last projection before Treasury's book of May 2021, and Treasury used the administration's own, which the book doesn't print. CBO's next one, of July 2021, is a tenth higher. On it the row would be 15.6% under instead of 23.8%.",
+          "Seven more points on all the profit behind those receipts would bring in $1,164B. The calculator keeps 56% of it, after tax credits and the profit that companies would move, a share set from two 2024 estimates of a 28% rate. Treasury's figure is 74% of it.",
+          "Treasury's two figures for this rate imply $1,225.5B a year of taxed profit behind a point of rate in the book for fiscal 2022 and $1,928.5B in the one for fiscal 2025, which also raises a tax on foreign profits. Reading the forecast of the day accounts for most of that difference: Treasury's second figure is 57% above its first, and the calculator's 46%. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4 and 7.",
+          "Until December 2026 the row ran on FY2025-2034 and on CBO's projection of February 2024, and it was 11.4% over."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
       "policy_id": "trump_corporate_15",
       "category": "Corporate",
       "rating": "Poor",
@@ -6306,9 +6333,9 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 42.80283379,
+        "abs_percent_difference": 50.69939007,
         "known_limitations": [
-          "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $948.9B over these ten years, so extending the relief on its own cannot cost the published $1,357.1B.",
+          "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $824.7B from 2026 to 2034, so extending the relief on its own cannot cost the published $1,357.1B.",
           "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. The two answer different questions, and the row does not split the gap between them."
         ],
         "holdout_status": "calibration_reference"
@@ -6363,11 +6390,13 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 43.42307425,
+        "abs_percent_difference": 167.4516773,
         "known_limitations": [
           "Capital-gains timing responses are highly sensitive to step-up basis and lock-in assumptions.",
-          "Scored on the one elasticity set used for every row (Dowd, McClelland & Muthitacharoen 2015). The calculator agrees with Penn Wharton that a 43.4% rate loses revenue while gains escape tax at death, and it shows a smaller loss. Until September 2026 the row carried a 5.3x lock-in multiplier that had been chosen after seeing this target.",
-          "The amount of gains above $1 million is typed in at $100B a year and held there for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6B in 2022 and $670.8B in 2023, so the size of this row's figure says little."
+          "Scored on the one elasticity set used for every row (Dowd, McClelland & Muthitacharoen 2015). The calculator agrees with Penn Wharton that a 43.4% rate loses revenue while gains escape tax at death, and it shows a larger loss. Until September 2026 the row carried a 5.3x lock-in multiplier that had been chosen after seeing this target.",
+          "Most of the gap is in the first two years, when people hold back sales that they can time. In FY2022 and FY2023 the calculator loses $69.3B and Penn Wharton $22B. In the eight years after that the calculator loses $19.0B and Penn Wharton about $12B.",
+          "The published figure is a small difference between two large amounts. Over the ten years the higher rate would bring in $1,437B on unchanged sales, and people's response takes $1,525B away. So a gap of $55.3B is large in percent of Penn Wharton's $33B.",
+          "Gains and dividends above $1 million in the 20% bracket are the IRS's, $638.6B in 2023, carried to the other years at 5.8% a year as in the option checks. Until December 2026 the row had a typed-in $100B a year and ran on FY2025-2034. It was 43.4% under Penn Wharton's figure then."
         ],
         "holdout_status": "post_lock_holdout"
       }
@@ -6382,12 +6411,13 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 74.61266201,
+        "abs_percent_difference": 144.1961598,
         "known_limitations": [
           "Capital-gains timing responses remain sensitive to realization elasticities and gains-at-death assumptions.",
           "Taxing gains at death makes waiting less attractive, and the calculator divides the elasticity by 1.44 for it. That factor is worked out from how often gains are realized and how many holders die each year. Until September 2026 the row carried a 1.5x multiplier that had been chosen after seeing this target.",
           "PWBM's own estimate embeds threshold timing and business-form shifting that survive step-up elimination; neither is modeled.",
-          "The amount of gains above $1 million is typed in at $100B a year and held there for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6B in 2022 and $670.8B in 2023, so the size of this row's figure says little."
+          "From FY2024 on the calculator raises between $27.7B and $48.2B a year, and Penn Wharton between $11B and $16B. In the first two years, when people hold back sales, the calculator loses $22.7B, and Penn Wharton has a gain of $3B.",
+          "Gains and dividends above $1 million in the 20% bracket are the IRS's, $638.6B in 2023, carried to the other years at 5.8% a year as in the option checks. Until December 2026 the row had a typed-in $100B a year and ran on FY2025-2034. It was 74.6% under Penn Wharton's figure then."
         ],
         "holdout_status": "calibration_reference"
       }
@@ -6672,7 +6702,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 38.9571525,
+        "abs_percent_difference": 46.58750843,
         "known_limitations": [
           "CBO scores a $35 cap extended to private plans at +$6.566B of outlays and -$4.793B of revenues over FY2022-2031, about $11.4B added to the deficit (publication 57957). That estimate came before the August 2022 law, which capped what Medicare patients pay, so CBO's figure and the calculator's both count a part that is law today.",
           "The calculator leaves out two things that would raise its figure: induced utilization, which is people using more insulin when it costs them less, and growth in insulin costs and enrollment. ASPE's $734M of Part D out-of-pocket relief is a single 2020 figure held flat.",
@@ -6956,26 +6986,6 @@
           "Treasury scored a rate level, 39.6 percent on taxable income above $450,000 joint, $425,000 head of household, $400,000 single and $225,000 separate, on the law of early 2024. Under that law the 39.6 percent bracket came back by itself in 2026, so from then on the proposal reaches only the income between its own floors and that bracket. The row is priced that way: 2.6 points in the top bracket in 2025 and none there afterwards, and 4.6 to 7.6 points in the brackets below it (planning/lanes/REVIEW_income_class_split.md section 4).",
           "It raises $147.6B against Treasury's $245.9B. Treasury's yearly figures (Budget FY2025, Table S-6) show where the gap is. In FY2025-2026 Treasury books $106.6B, because the proposal reached back to the start of tax year 2024, and the row books $51.5B, because its first tax year is 2025. In FY2027-2034 Treasury books $139.3B and the row $96.1B. The row would have $135.1B there without two things: the alternative minimum tax of that law takes back $32.9B and people's response $6.1B. Treasury prints neither.",
           "Until December 2026 the row read 1.3% from its target. A base that was too small above $400,000 was offsetting a rate change applied in all ten years."
-        ],
-        "holdout_status": "generic_reference"
-      }
-    },
-    {
-      "surface": "revenue_scorecard",
-      "severity": "warn",
-      "policy_id": "illustrative_1pp_all",
-      "category": "Generic",
-      "rating": "Poor",
-      "message": "illustrative_1pp_all has a Poor revenue scorecard rating.",
-      "details": {
-        "reason": "documented_or_generic_poor",
-        "direction_match": true,
-        "abs_percent_difference": 23.4319096,
-        "known_limitations": [
-          "The target is CBO publication 58164, Options for Reducing the Deficit: 2023 to 2032, Volume I, Option 13 alternative 1, 'Raise all tax rates on ordinary income by 1 percentage point', -$1,081.3B over FY2023-2032 (report p. 72), 'Data source: Staff of the Joint Committee on Taxation'. In September 2026 it replaced a rule of thumb of -$960.0B that is in no JCT publication.",
-          "Two things account for nearly all of the gap. One is the decade: the target covers FY2023-2032 and the runner opens its window in FY2025. CBO's own 2022 and 2024 editions price the identical reform at -$1,081.3B and -$1,185.3B, $104.0B apart (9.6%).",
-          "The other is the CBO edition. This record names none, so its incomes grow on the February 2026 projection, while cbo_opt45_all_rates_1pp scores the same reform over the same ten years on the June 2024 one. Incomes are lower in that older projection, and most of the 2017 law ends after 2025 in it, which lowers taxable income from 2026 on. Both make that row's score smaller.",
-          "The same reform is in four Options volumes, each with a row of its own here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B over FY2023-2032 and -$1,185.3B over FY2025-2034. They are not four independent predictions."
         ],
         "holdout_status": "generic_reference"
       }
