@@ -602,27 +602,19 @@
       ]
     },
     "pl119_21_estate_gift_exemption": {
-      "tier": "fitted",
+      "tier": "reconstruction",
       "approved_at": "2026-12-23",
       "causes": [
         {
-          "code": "scope_mismatch",
-          "label": "Different policy scope",
-          "gap_kind": "scoring_rules",
-          "summary": "The July 2025 law sets the estate and gift exemption at $15 million per person in 2026. This calculator repeats what CBO and JCT published in 2024 for extending the 2017 law's exemption, which was $13.99 million in 2025.",
-          "share_note": null
-        },
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline.",
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator starts from the estate tax that CBO projects and takes off what the $15 million exemption loses, from counts of taxable estates by size. Those counts probably have too little wealth between $7 million and $15 million, so the exemption costs less here than in JCT's table.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "scoring_rules",
-        "data"
+        "calculator_limit"
       ]
     },
     "pl119_21_full_expensing": {
