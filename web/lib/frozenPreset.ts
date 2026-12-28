@@ -122,6 +122,8 @@ function toYearlyEffect(row: Record<string, number | null>): YearlyEffect | null
     behavioral_offset: numOrZero(row.behavioral_offset),
     dynamic_feedback: numOrZero(row.dynamic_feedback),
     final_effect: numOrZero(row.final_effect),
+    // Missing in the versions from before 28 December 2026, which did not count it.
+    interest_on_existing_debt: numOrNull(row.interest_on_existing_debt),
     debt_service: numOrNull(row.debt_service),
     dynamic_effect: numOrNull(row.dynamic_effect),
   };

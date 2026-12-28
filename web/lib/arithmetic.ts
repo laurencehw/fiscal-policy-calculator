@@ -1,5 +1,6 @@
 // Pure helpers for the collapsed "show the arithmetic" drawers in
 // EconomicEffects.tsx and SocialSecurity.tsx (no React, no fs).
+import { feedbackLines, interestIsJoined, type FeedbackLine } from "./economy";
 import { money, pct } from "./format";
 import { project, yearEndFactors, type SSData } from "./socialSecurity";
 import type { Derivation, DerivationYear } from "./types";
@@ -8,29 +9,18 @@ import type { Derivation, DerivationYear } from "./types";
 export const MACRO_IDENTITY_TOLERANCE = 0.005;
 
 /**
- * Sign convention in fiscal_model/derivation.py and fiscal_model/dynamic_view.py:
- * - conventional_deficit, debt_service and dynamic_deficit are in the deficit
- *   convention (positive adds to the deficit, negative reduces it).
- * - revenue_feedback is in the revenue convention (positive is more tax
- *   revenue, negative is less tax revenue), so its deficit effect is
- *   -revenue_feedback.
- * Under this convention, every year satisfies:
- *   conventional_deficit + (-revenue_feedback) + debt_service = dynamic_deficit
- * within MACRO_IDENTITY_TOLERANCE.
+ * One year of the view with economic feedback. Every amount is an effect on the deficit in
+ * billions (positive adds to it), and each year satisfies, within MACRO_IDENTITY_TOLERANCE:
+ *   conventionalDeficit + the lines = dynamicDeficit
+ * The derivation gives revenue feedback as revenue, so feedbackLines() turns its sign.
  */
 export type MacroStepRow = {
   year: number;
-  /** Conventional deficit effect, billions (deficit convention). */
   conventionalDeficit: number;
-  /** Raw revenue feedback from derivation.years, billions (revenue convention). */
-  revenueFeedback: number;
-  /** Deficit effect of revenue feedback (-revenueFeedback), billions (deficit convention). */
-  revenueFeedbackDeficit: number;
-  /** Debt service, billions (deficit convention). */
-  debtService: number;
-  /** Dynamic deficit effect, billions (deficit convention). */
+  /** Revenue feedback, interest on existing debt and interest on added debt (lib/economy.ts). */
+  lines: FeedbackLine[];
   dynamicDeficit: number;
-  /** Sum conventionalDeficit + revenueFeedbackDeficit + debtService, billions. */
+  /** The sum of conventionalDeficit and the lines. */
   computedDynamicDeficit: number;
   /** True when |computedDynamicDeficit - dynamicDeficit| <= MACRO_IDENTITY_TOLERANCE. */
   identityHolds: boolean;
@@ -51,15 +41,15 @@ export type MacroSteps = {
 function capitalNote(parameters: string[] | undefined): string | null {
   if (!parameters?.includes("corp_capital_output_ratio")) return null;
   return parameters.includes("c_corp_capital_share")
-    ? "A corporate rate change also moves the capital stock."
-    : "Slower deductions make equipment cost more to use, so the stock of it shrinks too.";
+    ? "A change in the corporate rate also changes what capital costs companies, and that moves output on its own."
+    : "Slower deductions make equipment cost more to use, so the stock of it shrinks, and that moves output on its own.";
 }
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-function buildMacroRow(row: DerivationYear): MacroStepRow | null {
+function buildMacroRow(row: DerivationYear, joined: boolean): MacroStepRow | null {
   if (
     !isFiniteNumber(row.year) ||
     !isFiniteNumber(row.conventional_deficit) ||
@@ -69,18 +59,22 @@ function buildMacroRow(row: DerivationYear): MacroStepRow | null {
   ) {
     return null;
   }
-  const revenueFeedbackDeficit = row.revenue_feedback === 0 ? 0 : -row.revenue_feedback;
-  const computedDynamicDeficit = row.conventional_deficit + revenueFeedbackDeficit + row.debt_service;
+  const { revenue_feedback, interest_on_existing_debt, debt_service } = row;
+  const lines = feedbackLines({ revenue_feedback, interest_on_existing_debt, debt_service }, joined);
+  const computedDynamicDeficit = lines.reduce((sum, line) => sum + line.value, row.conventional_deficit);
   return {
     year: row.year,
     conventionalDeficit: row.conventional_deficit,
-    revenueFeedback: row.revenue_feedback,
-    revenueFeedbackDeficit,
-    debtService: row.debt_service,
+    lines,
     dynamicDeficit: row.dynamic_deficit,
     computedDynamicDeficit,
     identityHolds: Math.abs(computedDynamicDeficit - row.dynamic_deficit) <= MACRO_IDENTITY_TOLERANCE,
   };
+}
+
+/** Whether a derivation's ten-year totals give revenue feedback and interest on existing debt as one amount. */
+function joinedInTotals({ revenue_feedback, interest_on_existing_debt }: Derivation["totals"]): boolean {
+  return revenue_feedback !== null && interestIsJoined({ revenue_feedback, interest_on_existing_debt });
 }
 
 /**
@@ -91,8 +85,9 @@ export function macroSteps(derivation: Derivation | null | undefined): MacroStep
   if (!derivation || !Array.isArray(derivation.years) || derivation.years.length === 0) {
     return null;
   }
-  const first = buildMacroRow(derivation.years[0]);
-  const last = buildMacroRow(derivation.years[derivation.years.length - 1]);
+  const joined = joinedInTotals(derivation.totals);
+  const first = buildMacroRow(derivation.years[0], joined);
+  const last = buildMacroRow(derivation.years[derivation.years.length - 1], joined);
   if (!first || !last) return null;
   const rows = first.year === last.year ? [first] : [first, last];
   return {
@@ -113,9 +108,14 @@ export function formatSignedTerm(billions: number): string {
   return `+ ${formatted}`;
 }
 
+/** The conventional score, each line with its sign, and the total, as one sum in dollars. */
+export function formatSum(conventional: number, lines: readonly Pick<FeedbackLine, "value">[], total: number): string {
+  return [money(conventional), ...lines.map((line) => formatSignedTerm(line.value)), "=", money(total)].join(" ");
+}
+
 /** Format one year's deficit identity with plugged-in values. */
 export function formatMacroIdentity(row: MacroStepRow): string {
-  return `FY${row.year}: ${money(row.conventionalDeficit)} ${formatSignedTerm(row.revenueFeedbackDeficit)} ${formatSignedTerm(row.debtService)} = ${money(row.dynamicDeficit)}`;
+  return `FY${row.year}: ${formatSum(row.conventionalDeficit, row.lines, row.dynamicDeficit)}`;
 }
 
 export type LedgerStep = {

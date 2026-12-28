@@ -521,8 +521,9 @@ export default function AuditPage() {
             agencies and research groups. I would treat each one as an estimate with a stated source.
           </li>
           <li>
-            <b>Conventional ten-year scores only.</b> Every check here is of the conventional ten-year estimate. The
-            view with economic feedback is not checked against published dynamic scores.
+            <b>Conventional ten-year scores only.</b> Every check here is of the conventional ten-year estimate. For the
+            view with economic feedback, <Link href="/methods#economy-checks">Methods</Link> sets the calculation beside
+            CBO&apos;s own estimates for three laws. It is off by large amounts there, and those gaps enter no average.
           </li>
           <li>
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger

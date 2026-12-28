@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFlash } from "@/components/ChartActions";
 import { yearsText } from "@/lib/comparisonYears";
-import { capitalized, direction, money, pct } from "@/lib/format";
-import { SUPPLY_SIDE_FOR } from "@/lib/identity";
+import { capitalized, direction, money, pct, uncapitalized } from "@/lib/format";
 import {
   checkOffsetShare,
   defaultQuoteDraft,
+  dynamicCaveat,
   EMPTY_LAB_PROGRESS,
   isCloseMatchATest,
   labPresetIdFrom,
@@ -42,8 +42,6 @@ function saveProgress(key: string, progress: LabProgress) {
     // Private windows or full storage: the lab still works, it forgets on reload.
   }
 }
-
-const DYNAMIC_CAVEAT = `The dynamic score adds economic feedback from demand, and debt service, to the conventional score. It has a supply side for ${SUPPLY_SIDE_FOR}, and it is not checked against published dynamic estimates.`;
 
 export function GuidedLab({
   presets,
@@ -373,26 +371,24 @@ export function GuidedLab({
 
         {active.dynamic ? (
           <>
-            <div className="cycle four">
+            <div className={active.dynamic.lines.length === 3 ? "cycle" : "cycle four"}>
               <div className="stage">
                 <span className="q">Conventional ({active.budgetWindow})</span>
                 <span className="v">{money(active.dynamic.conventional)}</span>
               </div>
-              <div className="stage">
-                <span className="q">Revenue feedback (effect on the deficit)</span>
-                <span className="v">{money(active.dynamic.revenueFeedbackDeficit)}</span>
-              </div>
-              <div className="stage">
-                <span className="q">Debt service</span>
-                <span className="v">{money(active.dynamic.debtService)}</span>
-              </div>
+              {active.dynamic.lines.map((line) => (
+                <div className="stage" key={line.key}>
+                  <span className="q">{line.label} (effect on the deficit)</span>
+                  <span className="v">{money(line.value)}</span>
+                </div>
+              ))}
               <div className="stage">
                 <span className="q">Dynamic score</span>
                 <span className="v">{money(active.dynamic.total)}</span>
                 <span className="q">{capitalized(direction(active.dynamic.total))}</span>
               </div>
             </div>
-            <p className="note">{DYNAMIC_CAVEAT}</p>
+            <p className="note">{dynamicCaveat(active.dynamic)}</p>
           </>
         ) : (
           <p className="note">There is no dynamic score for this policy.</p>
@@ -510,7 +506,7 @@ export function GuidedLab({
               ? `${active.whoPays.groupName} (FY${active.whoPays.year}): ${pct(active.whoPays.topSharePct)} of that year's tax change`
               : whoPaysMissing}
             {active.dynamic
-              ? ` · Dynamic score: ${money(active.dynamic.total)} (conventional ${money(active.dynamic.conventional)}, revenue feedback ${money(active.dynamic.revenueFeedbackDeficit)}, debt service ${money(active.dynamic.debtService)})`
+              ? ` · Dynamic score: ${money(active.dynamic.total)} (conventional ${money(active.dynamic.conventional)}, ${active.dynamic.lines.map((line) => `${uncapitalized(line.label)} ${money(line.value)}`).join(", ")})`
               : ""}
           </p>
           {progress.takeaway.trim() ? <p className="writeup">{progress.takeaway.trim()}</p> : null}

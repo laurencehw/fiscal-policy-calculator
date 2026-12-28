@@ -71,7 +71,7 @@ export function FrozenPreset({
           {view.conventional === null ? null : <span className="q">{capitalized(direction(view.conventional))}</span>}
           <div className="stagedyn">
             <span className="q">
-              With economic feedback and debt service:{" "}
+              With economic feedback and interest on the debt:{" "}
               <strong className="dynv">{view.dynamic === null ? "Not available" : money(view.dynamic)}</strong>
               {view.dynamicModel ? ` · ${view.dynamicModel}` : ""}
             </span>

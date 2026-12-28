@@ -24,11 +24,13 @@ const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-
 
 test("year table columns add across in the deficit convention", () => {
   for (const row of yearRows(corp.conventional, corp.dynamic)) {
-    assert.ok(row.dynamic !== null && row.debtService !== null);
-    assert.ok(Math.abs(row.conventional + row.macro + row.debtService - row.dynamic) < 1e-6, `FY${row.year}`);
+    assert.ok(row.dynamic !== null);
+    assert.deepEqual(row.lines.map((line) => line.key), ["feedback", "existing", "added"], `FY${row.year}`);
+    const sum = row.lines.reduce((total, line) => total + line.value, row.conventional);
+    assert.ok(Math.abs(sum - row.dynamic) < 1e-6, `FY${row.year}`);
   }
-  // A tax rise lowers output, so macro feedback adds to the deficit: positive.
-  assert.ok(yearRows(corp.conventional, corp.dynamic)[0].macro > 0);
+  // A tax rise lowers output, so revenue feedback adds to the deficit: positive.
+  assert.ok(yearRows(corp.conventional, corp.dynamic)[0].lines[0].value > 0);
 });
 
 test("the gap sentence names which figure the scorecard error belongs to", () => {

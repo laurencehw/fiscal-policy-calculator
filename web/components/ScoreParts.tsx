@@ -112,7 +112,7 @@ export function Checked({
 
 /**
  * One row per fiscal year from prepared rows.
- * Every column after Revenue is in the deficit convention, so conventional + macro + debt service = dynamic.
+ * Every column after Revenue is in the deficit convention, so the last one is the sum of those from Conventional on.
  * A proposal scored with one figure a year has no revenue columns, which would all read $0.0B.
  */
 export function YearRowsTable({ rows }: { rows: YearRow[] }) {
@@ -127,7 +127,8 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
 function YearRowsGrid({ rows }: { rows: YearRow[] }) {
   const single = singleFigure(rows);
   const spending = !single && hasOther(rows);
-  const deficitCols = spending ? 5 : 4;
+  const lines = rows[0]?.lines ?? [];
+  const deficitCols = (spending ? 3 : 2) + lines.length;
   return (
     <div className="tablewrap">
       <table className="sheet">
@@ -164,9 +165,12 @@ function YearRowsGrid({ rows }: { rows: YearRow[] }) {
             <th scope="col" className={single || spending ? undefined : "groupstart"}>
               Conventional
             </th>
-            <th scope="col">Revenue feedback</th>
-            <th scope="col">Debt service</th>
-            <th scope="col">Dynamic</th>
+            {lines.map((line) => (
+              <th scope="col" key={line.key}>
+                {line.label}
+              </th>
+            ))}
+            <th scope="col">With economic feedback</th>
           </tr>
         </thead>
         <tbody>
@@ -181,8 +185,10 @@ function YearRowsGrid({ rows }: { rows: YearRow[] }) {
               )}
               {spending ? <td className="groupstart">{money(row.other)}</td> : null}
               <td className={single || spending ? undefined : "groupstart"}>{money(row.conventional)}</td>
-              <td>{money(row.macro)}</td>
-              <td>{row.debtService === null ? "" : money(row.debtService)}</td>
+              {lines.map(({ key }) => {
+                const line = row.lines.find((item) => item.key === key);
+                return <td key={key}>{line ? money(line.value) : ""}</td>;
+              })}
               <td>{row.dynamic === null ? "" : money(row.dynamic)}</td>
             </tr>
           ))}
@@ -201,15 +207,12 @@ function YearRowsNote({ rows }: { rows: YearRow[] }) {
       {single
         ? "The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns."
         : `The conventional deficit is minus the sum of the two revenue columns${spending ? ", plus spending" : ""}.`}{" "}
-      The dynamic deficit adds revenue feedback and debt service.
+      The last column adds revenue feedback and interest to the conventional deficit.
     </p>
   );
 }
 
-/**
- * One row per fiscal year: the conventional path from ``c``, the dynamic columns from ``d``.
- * Every column after Revenue is in the deficit convention, so conventional + macro + debt service = dynamic.
- */
+/** One row per fiscal year: the conventional path from ``c``, the columns with economic feedback from ``d``. */
 export function YearTable({ c, d }: { c: ScoreResult; d: ScoreResult }) {
   return <YearRowsTable rows={yearRows(c, d)} />;
 }

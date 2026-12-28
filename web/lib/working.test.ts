@@ -16,8 +16,9 @@ const TOP_RATE_DERIVATION: Derivation = {
     outlays: null,
     conventional_deficit: -231.44466269573832,
     revenue_feedback: -19.760010617303315,
+    interest_on_existing_debt: -12.5,
     debt_service: -47.87500828644654,
-    dynamic_deficit: -259.55966036488155,
+    dynamic_deficit: -272.05966036488155,
   },
   checks: {
     conventional_identity: true,
@@ -34,11 +35,12 @@ const TOP_RATE_DERIVATION: Derivation = {
   parameters: [
     "eti",
     "eti_weight",
-    "tax_multiplier_y1",
-    "multiplier_decay",
-    "demand_retention",
-    "crowding_out",
+    "spent_top_third",
+    "work_tenth_10",
+    "normal_rate_from_debt",
+    "investment_from_long_rate",
     "revenue_per_dollar_output",
+    "interest_on_added_debt",
   ],
 };
 
@@ -82,9 +84,9 @@ test("top-rate-39-6 shape yields four steps whose terms sum to their results wit
   assert.equal(convStep.resultDirection, "reduces the deficit");
 
   assert.equal(dynStep.broken_down, true);
-  assert.match(dynStep.equation!, /-\$231\.4B.*\$19\.8B.*\$47\.9B.*= -\$259\.6B/);
+  assert.match(dynStep.equation!, /-\$231\.4B.*\$19\.8B.*\$12\.5B.*\$47\.9B.*= -\$272\.1B/);
   assert.equal(dynStep.resultDirection, "reduces the deficit");
-  assert.ok(dynStep.parameterIds.includes("tax_multiplier_y1"));
+  assert.deepEqual(dynStep.parameterIds, TOP_RATE_DERIVATION.parameters.slice(2));
   assert.ok(dynStep.parameters.length === dynStep.parameterIds.length);
 });
 
@@ -175,21 +177,16 @@ test("a policy with no revenue side shows its deficit figure, never a zero stati
       outlays: 6.958884615384616,
       conventional_deficit: 6.958884615384616,
       revenue_feedback: 0.6604734649414572,
+      interest_on_existing_debt: 0.25,
       debt_service: 1.5309546153846156,
-      dynamic_deficit: 7.829365765827774,
+      dynamic_deficit: 8.079365765827774,
     },
     checks: {
       conventional_identity: true,
       dynamic_identity: true,
     },
     behavior: null,
-    parameters: [
-      "tax_multiplier_y1",
-      "multiplier_decay",
-      "demand_retention",
-      "crowding_out",
-      "revenue_per_dollar_output",
-    ],
+    parameters: ["output_in_two_years", "normal_rate_from_debt", "revenue_per_dollar_output"],
   };
 
   const steps = workingSteps(spending, paramsById);
@@ -238,8 +235,9 @@ test("module with its own non-zero behavioral offset marks step as not broken ou
       outlays: null,
       conventional_deficit: -968.81,
       revenue_feedback: -248.77,
+      interest_on_existing_debt: -71.4,
       debt_service: -203.66,
-      dynamic_deficit: -923.70,
+      dynamic_deficit: -995.1,
     },
     checks: {
       conventional_identity: true,
@@ -251,7 +249,7 @@ test("module with its own non-zero behavioral offset marks step as not broken ou
       "corporate_credit_factor",
       "corp_profit_shifting_semi_elasticity",
       "corp_estimated_payment_same_fy",
-      "tax_multiplier_y1",
+      "output_in_two_years",
       "capital_share",
     ],
   };

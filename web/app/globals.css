@@ -101,6 +101,7 @@ a.tierbadge:hover { border-color: var(--accent); color: var(--ink); }
 .identitynote { display: flex; flex-wrap: wrap; gap: 2px 16px; }
 .identitynote .estimatetag { display: inline; font-size: 14px; }
 .units { margin: -8px 0 0; font-size: 15px; color: var(--muted); }
+.note + .units { margin-top: 8px; }
 @media (max-width: 720px) { .head:has(> .seg) + .units { margin-top: 0; } }
 .big { font-family: var(--data); font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .big b { font-size: 28px; color: var(--ink); font-weight: 500; }

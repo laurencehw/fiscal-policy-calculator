@@ -342,7 +342,7 @@ test("body, social description and copyable sentence state the same ten-year fig
   }
 });
 
-test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -899.6; +230.7 - 183.6 = -852.5)", () => {
+test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -899.6; +114.2 - 71.4 - 169.6 = -1,026.4)", () => {
   const rows = scoreMathRows(preset("corporate-28pct")!.derivation);
   const r1 = (x: number) => Math.round(x * 10) / 10;
   assert.deepEqual(
@@ -351,16 +351,17 @@ test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -
       ["Direct change in receipts", -1159.2],
       ["Behavioral response", 259.7],
       ["Conventional estimate", -899.6],
-      ["Revenue feedback", 230.7],
-      ["Debt service", -183.6],
-      ["With economic feedback", -852.5],
+      ["Revenue feedback", 114.2],
+      ["Interest on existing debt", -71.4],
+      ["Interest on added debt", -169.6],
+      ["With economic feedback", -1026.4],
     ],
   );
   // A proposal scored with one figure starts from that figure.
   const carbon = scoreMathRows(preset("carbon-tax-50")!.derivation);
   assert.equal(carbon[0].label, "Conventional estimate");
   assert.equal(carbon[0].note, "The main result. The calculator reports it as one figure.");
-  assert.equal(carbon.length, 4);
+  assert.equal(carbon.length, 5);
   // Every preset has rows, and they add up: terms before a total sum to it.
   for (const info of presets()) {
     const math = scoreMathRows(preset(info.id)?.derivation);

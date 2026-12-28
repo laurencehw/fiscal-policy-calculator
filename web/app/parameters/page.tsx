@@ -19,8 +19,11 @@ const MODULES: { id: ParameterModule; title: string }[] = [
   { id: "corporate", title: "Corporate tax" },
   { id: "buyback_tax", title: "Tax on stock buybacks" },
   { id: "tariffs", title: "Tariffs" },
-  { id: "demand_feedback", title: "Demand-side feedback" },
-  { id: "supply_feedback", title: "Supply-side feedback" },
+  { id: "demand_feedback", title: "Economic feedback: demand" },
+  { id: "work_feedback", title: "Economic feedback: work" },
+  { id: "rates_feedback", title: "Economic feedback: interest rates and capital" },
+  { id: "budget_feedback", title: "Economic feedback: the budget" },
+  { id: "supply_feedback", title: "Economic feedback: the capital of companies" },
 ];
 
 const KIND_LABELS: Record<ParameterProvenance, string> = {

@@ -1,4 +1,5 @@
 // Pure helpers for the guided 15-minute lab at /classroom/lab (no React, no fs).
+import { feedbackLines, type FeedbackLine } from "./economy";
 import { plainDescription, presetDisplayName, shortLabel } from "./format";
 import { credibilityFromBand, frozenView } from "./frozenPreset";
 import { estimateIdentity, onItsBaseline } from "./identity";
@@ -54,12 +55,17 @@ export type LabPublished = {
 export type LabDynamic = {
   total: number;
   conventional: number;
-  /** Deficit effect of economic feedback in billions (positive adds to the deficit). */
-  revenueFeedbackDeficit: number;
-  /** Deficit effect of debt service in billions (positive adds to the deficit). */
-  debtService: number;
+  /** Revenue feedback and interest, as effects on the deficit (lib/economy.ts). With `conventional` they make `total`. */
+  lines: FeedbackLine[];
   model: string | null;
 };
+
+/** What to know about the dynamic score. A lab pinned to an older version gets what was true of that one. */
+export function dynamicCaveat({ lines }: LabDynamic): string {
+  return lines.some((line) => line.key === "existing")
+    ? "The dynamic score adds what a changed economy brings in or costs, and interest on the federal debt, to the conventional score. Most of the responses it uses are ones that CBO has published. My comparisons with published scores leave this view out."
+    : "The dynamic score in this older version adds economic feedback from demand, and interest on the added debt, to the conventional score. My comparisons with published scores leave this view out.";
+}
 
 export type LabWhoPays = {
   year: number;
@@ -166,7 +172,6 @@ export function buildLabPreset(args: {
     unbrokenNote = direct?.note ?? DIRECT_NOTE;
   }
 
-  // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).
   let dynamic: LabDynamic | null = null;
   if (
     d.dynamic_adjusted_impact !== null &&
@@ -176,8 +181,11 @@ export function buildLabPreset(args: {
     dynamic = {
       total: d.dynamic_adjusted_impact,
       conventional: c.ten_year_deficit_impact,
-      revenueFeedbackDeficit: -d.revenue_feedback,
-      debtService: d.debt_service,
+      lines: feedbackLines({
+        revenue_feedback: d.revenue_feedback,
+        interest_on_existing_debt: d.interest_on_existing_debt,
+        debt_service: d.debt_service,
+      }),
       model: d.dynamic_model,
     };
   } else if (args.views?.economic.available) {
@@ -185,8 +193,11 @@ export function buildLabPreset(args: {
     dynamic = {
       total: econ.dynamic_total_billions,
       conventional: econ.conventional_billions,
-      revenueFeedbackDeficit: -econ.revenue_feedback_billions,
-      debtService: econ.debt_service_billions,
+      lines: feedbackLines({
+        revenue_feedback: econ.revenue_feedback_billions,
+        interest_on_existing_debt: econ.interest_on_existing_debt_billions,
+        debt_service: econ.debt_service_billions,
+      }),
       model: econ.model,
     };
   }
@@ -346,7 +357,6 @@ export function buildLabPresetFromSnapshot(
     unbrokenNote = DIRECT_NOTE;
   }
 
-  // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).
   const dynTotal = view.dynamic;
   const dynFeedback = finiteNum(record.dynamic.revenue_feedback);
   const dynDebt = finiteNum(record.dynamic.debt_service);
@@ -355,8 +365,11 @@ export function buildLabPresetFromSnapshot(
       ? {
           total: dynTotal,
           conventional: view.conventional,
-          revenueFeedbackDeficit: -dynFeedback,
-          debtService: dynDebt,
+          lines: feedbackLines({
+            revenue_feedback: dynFeedback,
+            interest_on_existing_debt: finiteNum(record.dynamic.interest_on_existing_debt),
+            debt_service: dynDebt,
+          }),
           model: view.dynamicModel,
         }
       : null;

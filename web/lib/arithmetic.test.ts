@@ -25,18 +25,15 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
   assert.equal(corpSteps.last.year, 2035);
   assert.equal(corpSteps.rows.length, 2);
   assert.equal(corpSteps.identityHolds, true);
-  assert.match(corpSteps.capitalNote ?? "", /^A corporate rate change/);
+  assert.match(corpSteps.capitalNote ?? "", /^A change in the corporate rate/);
   for (const row of corpSteps.rows) {
     assert.equal(row.identityHolds, true, `FY${row.year}`);
-    assert.equal(row.revenueFeedbackDeficit, -row.revenueFeedback, `FY${row.year}`);
-    assert.ok(
-      Math.abs(row.conventionalDeficit + row.revenueFeedbackDeficit + row.debtService - row.dynamicDeficit) <=
-        MACRO_IDENTITY_TOLERANCE,
-      `FY${row.year}`,
-    );
+    assert.deepEqual(row.lines.map((line) => line.key), ["feedback", "existing", "added"], `FY${row.year}`);
+    const sum = row.lines.reduce((total, line) => total + line.value, row.conventionalDeficit);
+    assert.ok(Math.abs(sum - row.dynamicDeficit) <= MACRO_IDENTITY_TOLERANCE, `FY${row.year}`);
   }
-  assert.equal(formatMacroIdentity(corpSteps.first), "FY2026: -$58.4B + $12.3B - $2.3B = -$48.4B");
-  assert.equal(formatMacroIdentity(corpSteps.last), "FY2035: -$105.8B + $33.5B - $36.0B = -$108.2B");
+  assert.equal(formatMacroIdentity(corpSteps.first), "FY2026: -$58.4B + $4.8B - $1.1B - $0.8B = -$55.5B");
+  assert.equal(formatMacroIdentity(corpSteps.last), "FY2035: -$105.8B + $20.5B - $12.2B - $36.3B = -$133.8B");
 
   const top = preset("top-rate-39-6");
   assert.ok(top && top.derivation, "expected top-rate-39-6 derivation");
@@ -49,14 +46,17 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
   assert.equal(topSteps.capitalNote, null);
   for (const row of topSteps.rows) {
     assert.equal(row.identityHolds, true, `FY${row.year}`);
-    assert.ok(
-      Math.abs(row.conventionalDeficit + row.revenueFeedbackDeficit + row.debtService - row.dynamicDeficit) <=
-        MACRO_IDENTITY_TOLERANCE,
-      `FY${row.year}`,
-    );
+    const sum = row.lines.reduce((total, line) => total + line.value, row.conventionalDeficit);
+    assert.ok(Math.abs(sum - row.dynamicDeficit) <= MACRO_IDENTITY_TOLERANCE, `FY${row.year}`);
   }
-  assert.equal(formatMacroIdentity(topSteps.first), "FY2026: -$29.9B + $5.2B - $1.2B = -$25.9B");
-  assert.equal(formatMacroIdentity(topSteps.last), "FY2035: -$62.4B + $0.7B - $20.5B = -$82.3B");
+  assert.equal(formatMacroIdentity(topSteps.first), "FY2026: -$29.9B + $3.0B - $0.9B - $0.4B = -$28.2B");
+  assert.equal(formatMacroIdentity(topSteps.last), "FY2035: -$62.4B + $5.6B - $12.2B - $21.9B = -$91.0B");
+
+  // CBO's estimate for tariffs gives revenue feedback and interest on existing debt as one amount.
+  const tariff = macroSteps(preset("tariff-universal-10pct")!.derivation);
+  assert.ok(tariff);
+  assert.deepEqual(tariff.last.lines.map((line) => line.key), ["feedback", "added"]);
+  assert.equal(formatMacroIdentity(tariff.last), "FY2035: -$260.6B + $55.0B - $91.6B = -$297.1B");
 });
 
 test("macroSteps returns null when derivation or dynamic fields are missing", () => {
@@ -97,6 +97,7 @@ test("macroSteps returns null when derivation or dynamic fields are missing", ()
         outlays: null,
         conventional_deficit: -8,
         revenue_feedback: null,
+        interest_on_existing_debt: null,
         debt_service: null,
         dynamic_deficit: null,
       },
@@ -107,6 +108,7 @@ test("macroSteps returns null when derivation or dynamic fields are missing", ()
       outlays: null,
       conventional_deficit: -8,
       revenue_feedback: null,
+      interest_on_existing_debt: null,
       debt_service: null,
       dynamic_deficit: null,
     },

@@ -33,9 +33,7 @@ const EXPECTED_MODULE_ORDER = [
 // Pre-existing percentage literals in untouched prose on web/app/methods/page.tsx.
 const PREEXISTING_METHODS_PCT_LINES: readonly string[] = [
   "Top Rate to 39.6%",
-  "The 28% corporate rate therefore raises less once the economy responds.",
-  "same sign, losing about 29% of its conventional score to feedback against",
-  "the 28% corporate rate, its feedback within the ten years is close to Tax Foundation",
+  "With the 28% corporate rate, for example, lower output costs",
 ];
 
 test("methods-modules.json ships every engine module in the required order", () => {

@@ -5,9 +5,15 @@ import { MethodsHashRedirect } from "@/components/audit/MethodsHashRedirect";
 import { ModuleReference } from "@/components/ModuleReference";
 import { SectionNav } from "@/components/SectionNav";
 import { gapPct, tierCards } from "@/lib/audit";
-import { evidence, manifest, methodsModules, parameters, preset, sealedBattery } from "@/lib/data";
+import { evidence, feedbackChecks, manifest, methodsModules, parameters, preset, sealedBattery } from "@/lib/data";
 import { money } from "@/lib/format";
-import { SUPPLY_SIDE_FOR } from "@/lib/identity";
+import {
+  checkFigure,
+  checksSentence,
+  feedbackLines,
+  lostToFeedback,
+  OTHERS_ON_THE_28_PERCENT_RATE as others,
+} from "@/lib/economy";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -32,19 +38,26 @@ function pct(share: number | null): string {
   return share === null ? "a share" : `${Math.round(share * 100)}%`;
 }
 
-/** A preset's conventional and dynamic ten-year figures, the revenue lost to feedback and the interest saved on debt. */
-function feedbackOf(id: string): { conventional: number; dynamic: number; feedback: number; interest: number } | null {
+/** A preset's two ten-year figures and the lines between them, as effects on the deficit. */
+function feedbackOf(id: string) {
   const file = preset(id);
-  const dyn = file?.dynamic.dynamic_adjusted_impact;
-  const fb = file?.dynamic.revenue_feedback;
-  const interest = file?.dynamic.debt_service;
-  if (!file || typeof dyn !== "number" || typeof fb !== "number" || typeof interest !== "number") return null;
+  const dyn = file?.dynamic;
+  if (!dyn || dyn.dynamic_adjusted_impact === null || dyn.revenue_feedback === null || dyn.debt_service === null) return null;
+  const { revenue_feedback, interest_on_existing_debt, debt_service } = dyn;
+  const lines = feedbackLines({ revenue_feedback, interest_on_existing_debt, debt_service });
+  const value = (key: string) => lines.find((line) => line.key === key)?.value ?? 0;
   return {
     conventional: file.conventional.ten_year_deficit_impact,
-    dynamic: dyn,
-    feedback: Math.abs(fb),
-    interest: Math.abs(interest),
+    dynamic: dyn.dynamic_adjusted_impact,
+    feedback: value("feedback"),
+    existing: value("existing"),
+    added: value("added"),
   };
+}
+
+/** An amount without its sign, where the sentence gives the direction. */
+function amount(billions: number): string {
+  return money(Math.abs(billions)).replace("+", "");
 }
 
 const METHODS_PARAMETER_ORDER = [
@@ -54,16 +67,23 @@ const METHODS_PARAMETER_ORDER = [
   "cg_elasticity_persistent",
   "cg_elasticity_transitory",
   "cg_reference_rate",
-  "spending_multiplier_y1",
-  "multiplier_decay",
-  "tax_multiplier_y1",
-  "demand_retention",
-  "crowding_out",
+  "output_in_two_years",
+  "spent_lowest_third",
+  "spent_middle_third",
+  "spent_top_third",
+  "work_tenth_1",
+  "work_tenth_10",
+  "output_from_hours",
+  "normal_rate_from_debt",
+  "investment_from_long_rate",
+  "output_from_capital",
   "revenue_per_dollar_output",
-  "labor_share",
-  "capital_share",
+  "refinanced_since",
+  "interest_on_added_debt",
   "tariff_offset_2025",
   "tariff_offset_2035",
+  "labor_share",
+  "capital_share",
   "corp_depreciation",
   "corp_capital_output_ratio",
   "c_corp_capital_share",
@@ -82,6 +102,7 @@ export default function Methods() {
   // The highest-income group of the SALT table, where the calculation misses by the most.
   const saltTop = splits.find((test) => test.policy_id === "jct_salt_cap_2019")?.groups.at(-1);
   const corp = feedbackOf("corporate-28pct");
+  const checks = feedbackChecks();
   const topOffset = offsetShare("top-rate-39-6");
   const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
   const orderIndex = new Map(METHODS_PARAMETER_ORDER.map((id, index) => [id, index]));
@@ -113,6 +134,7 @@ export default function Methods() {
           ...moduleRef.modules.map((mod) => ({ label: mod.title, href: `#ref-${mod.id}`, sub: true })),
           { label: "How close are the numbers?", href: "#how-close" },
           ...(splits.length > 0 ? [{ label: "Who-pays tables", href: "#who-pays-checks" }] : []),
+          ...(checks ? [{ label: "Economic feedback beside CBO", href: "#economy-checks" }] : []),
           { label: "Data", href: "#data" },
           { label: "How much to trust each part", href: "#trust" },
         ]}
@@ -162,32 +184,35 @@ export default function Methods() {
             <h3>3. Economy (optional)</h3>
             <div className="tierbody">
               <p>
-                The view &ldquo;with economic feedback&rdquo; runs the change through multipliers calibrated to the
-                Federal Reserve&apos;s FRB/US model. It then counts the revenue from higher or lower output and the
-                interest on the extra or saved debt. For most policies, it models only a short-run demand effect. Added
-                borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The size of that
-                effect is my assumption.
+                The view &ldquo;with economic feedback&rdquo; asks what a proposal does to the economy, and what that
+                does to the budget. People spend part of the money they gain or lose. They work more or less when they
+                keep more or less of another dollar of pay. Interest rates move with the federal debt and with the
+                number of people at work, and higher rates lower investment.
               </p>
               <p>
-                A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, measured
-                with CBO&apos;s effective marginal tax rates on corporate investment. Capital and output then move toward
-                a lower level at the speed of convergence in the Solow growth model.
+                The change in output then brings in money or costs it. The debt that is there anyway costs more or less
+                interest at the new rates. The debt that a proposal adds costs interest as well, and the debt that it
+                avoids saves some. The size of each of these responses is one that CBO has published. A change in the
+                corporate rate or in the write-off of equipment also changes what capital costs companies. I work out
+                what that does myself and count it on top.
               </p>
               {corp ? (
                 <p>
-                  The 28% corporate rate therefore raises less once the economy responds. Lower output costs{" "}
-                  {money(corp.feedback).replace("+", "")} of revenue and a smaller debt saves{" "}
-                  {money(corp.interest).replace("+", "")} of interest, so its score moves from{" "}
-                  {money(corp.conventional)} conventional to {money(corp.dynamic)} with feedback. Tax Foundation finds the
-                  same sign, losing about 29% of its conventional score to feedback against{" "}
-                  {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
+                  With the 28% corporate rate, for example, lower output costs {amount(corp.feedback)}, lower interest
+                  rates save {amount(corp.existing)}, and a smaller debt saves another {amount(corp.added)} of interest.
+                  The score moves from {money(corp.conventional)} to {money(corp.dynamic)}. Lower output takes{" "}
+                  {pct(lostToFeedback(corp.conventional, corp.conventional + corp.feedback))} off the score here and{" "}
+                  {pct(lostToFeedback(others.taxFoundation.conventional, others.taxFoundation.withFeedback))} in{" "}
+                  <a href={others.taxFoundation.url}>Tax Foundation&apos;s estimate</a>.{" "}
+                  <a href={others.pennWharton.url}>Penn Wharton&apos;s estimate of 2021</a> has the opposite sign:
+                  federal debt is lower after ten years, and output is higher. Less debt raises investment here too, but
+                  by much less than the higher tax rate lowers it.
                 </p>
               ) : null}
               <p>
-                Penn Wharton finds the opposite. In its model, the extra revenue pays down debt, which draws private
-                capital back in and raises output. I don&apos;t model what lower debt does to private capital, so here
-                less borrowing only makes the loss of output a little smaller. There is no labor-supply channel for any
-                policy.
+                On many pages I can&apos;t work out how much more or less people would work, so I count no change there.
+                Tariff pages use CBO&apos;s own estimate of what the tariffs of 2025 do to the economy. Under
+                &ldquo;Economic effects&rdquo;, every page says what it assumes.
               </p>
             </div>
           </article>
@@ -325,6 +350,59 @@ export default function Methods() {
         </section>
       ) : null}
 
+      {checks ? (
+        <section id="economy-checks">
+          <h2>How close is the view with economic feedback?</h2>
+          <p>
+            CBO has published what three laws do to the economy, and what that does to the budget. I put CBO&apos;s own
+            score of each law through my steps, and for the two tax laws CBO&apos;s change in hours worked as well. So
+            the table is about the steps that come after those, and it says nothing about my scores.
+          </p>
+          <p>
+            In the first line of each law, a plus is money that comes back to the budget. In the two lines after it, a
+            plus adds to the deficit.
+          </p>
+          <div className="tablescroll">
+            <table className="sheet named">
+              <thead>
+                <tr>
+                  <th scope="col">What changes</th>
+                  <th scope="col">CBO</th>
+                  <th scope="col">This calculator</th>
+                </tr>
+              </thead>
+              {checks.laws.map((check) => (
+                <tbody key={check.id}>
+                  <tr className="sankey-table-section">
+                    <th scope="rowgroup" colSpan={3}>
+                      <a href={check.url}>{check.law}</a>, {check.years}
+                    </th>
+                  </tr>
+                  {check.lines.map((line) => (
+                    <tr key={line.what}>
+                      <td>{line.what}</td>
+                      <td>{checkFigure(line.cbo, line.unit)}</td>
+                      <td>{checkFigure(line.here, line.unit)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+          <p>
+            {checksSentence(checks)} For the two older laws it makes interest about twice as large as CBO did. I found no
+            error behind these gaps, and I changed no step because of them. I had read all three estimates before I fixed
+            the method, so this is not a blind test, and the gaps enter none of my averages.
+          </p>
+          <p>
+            The step on work has a check of its own. I put CBO&apos;s change in tax rates under the 2025 law through it
+            and get {checkFigure(checks.work.lines[0].here, "%").replace("+", "")} more hours on average from{" "}
+            {checks.work.years}. <a href={checks.work.url}>CBO</a> has{" "}
+            {checkFigure(checks.work.lines[0].cbo, "%").replace("+", "")}.
+          </p>
+        </section>
+      ) : null}
+
       <section id="data">
         <h2>Data</h2>
         <ul>
@@ -368,10 +446,10 @@ export default function Methods() {
             <Link href="#who-pays-checks">The comparison</Link> shows where the split is weak.
           </li>
           <li>
-            <b>Not checked against published dynamic scores:</b> the view with economic feedback. It is a short-run
-            demand calculation with interest costs, plus the capital-stock channel for {SUPPLY_SIDE_FOR}. For
-            the 28% corporate rate, its feedback within the ten years is close to Tax Foundation&apos;s, but that is a
-            single comparison and not a benchmark.
+            <b>A scenario, and not one to quote as a score:</b> the view with economic feedback. Its responses are
+            CBO&apos;s, but{" "}
+            <Link href="#economy-checks">beside CBO&apos;s own estimates</Link> for three laws the amounts are far off,
+            and on many pages it leaves work unchanged because I can&apos;t work it out.
           </li>
           <li>
             <b>Specialized, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the

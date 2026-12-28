@@ -526,7 +526,7 @@ function Result({
           </span>
         </div>
         <div className="stage">
-          <span className="q">With economic feedback and debt service</span>
+          <span className="q">With economic feedback and interest on the debt</span>
           <span className="v">{dyn === null ? "Not available" : money(dyn)}</span>
           <EstimateTag identity={estimateIdentity(result, "model-dynamic")} />
           <span className="q">{result.dynamic_model ?? result.error_message ?? ""}</span>

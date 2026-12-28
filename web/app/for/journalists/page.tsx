@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ABOUT_WHAT_IT_IS_NOT } from "../../../lib/about";
 import { manifest } from "../../../lib/data";
-import { baselinePhrase, SUPPLY_SIDE_FOR } from "../../../lib/identity";
+import { baselinePhrase } from "../../../lib/identity";
 import { journalistExamples, journalistTierRows, journalistWhereLinks } from "../../../lib/journalists";
 import { ARCHIVED_NOTE, listChipText } from "../../../lib/lawStatus";
 import { pageMeta } from "../../../lib/meta";
@@ -78,9 +78,10 @@ export default function ForJournalistsPage() {
           <h3>3. Conventional versus dynamic</h3>
           <p>
             The headline figure is the conventional ten-year estimate, which counts how people respond to a change but
-            leaves out effects on the size of the economy. The optional view with economic feedback adds short-run demand
-            effects, interest costs and, for {SUPPLY_SIDE_FOR}, a supply side. It is not checked against published
-            dynamic scores (see <Link href="/methods">Methods</Link>).
+            leaves out effects on the size of the economy. The optional view with economic feedback adds what a changed
+            economy brings in or costs, and interest on the debt. My comparisons leave that view out, and beside
+            CBO&apos;s own estimates for three laws it is off by large amounts (see{" "}
+            <Link href="/methods#economy-checks">Methods</Link>), so I would not quote it as a score.
           </p>
         </div>
 

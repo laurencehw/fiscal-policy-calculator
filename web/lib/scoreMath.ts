@@ -1,8 +1,9 @@
 // "Show the math": the ten-year arithmetic beside the answer, every row in
 // deficit signs (negative reduces the deficit), read from the same derivation
 // block as "Show the working" (outside review, 12 Dec 2026, task 05). At 28%:
-// -$1,159.2B + $259.7B = -$899.6B, then +$230.7B of feedback and -$183.6B of
-// debt service give -$852.5B.
+// -$1,159.2B + $259.7B = -$899.6B, and then +$114.2B of feedback, -$71.4B of
+// interest on existing debt and -$169.6B on added debt give -$1,026.4B.
+import { feedbackLines } from "./economy";
 import { sentenceEnds } from "./format";
 import type { Derivation } from "./types";
 
@@ -75,23 +76,14 @@ export function scoreMathRows(derivation: Derivation | null | undefined): MathRo
     t.revenue_feedback !== null &&
     t.debt_service !== null
   ) {
-    const feedback = -t.revenue_feedback;
-    rows.push({
-      label: "Revenue feedback",
-      value: feedback,
-      note: feedback > 0 ? "Lower activity reduces receipts." : "Higher activity raises receipts.",
-      kind: "term",
-    });
-    rows.push({
-      label: "Debt service",
-      value: t.debt_service,
-      note: t.debt_service < 0 ? "Less borrowing saves interest." : "More borrowing adds interest.",
-      kind: "term",
-    });
+    const { revenue_feedback, interest_on_existing_debt, debt_service } = t;
+    for (const { label, value, note } of feedbackLines({ revenue_feedback, interest_on_existing_debt, debt_service })) {
+      rows.push({ label, value, note, kind: "term" });
+    }
     rows.push({
       label: "With economic feedback",
       value: t.dynamic_deficit,
-      note: "A separate scenario, not benchmarked.",
+      note: "A separate scenario, outside my comparisons.",
       kind: "total",
     });
   }
