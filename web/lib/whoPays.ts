@@ -2,7 +2,7 @@
 // made, and how to read the columns. The engine sends the figures and the notes
 // (fiscal_model/distribution_table.py). Nothing here is scored.
 import { money, pct } from "./format";
-import type { DistGrouping, Distribution, DistSource } from "./types";
+import type { DistGrouping, Distribution, DistributionTest, DistSource } from "./types";
 
 export type GroupingKey = "quintile" | "decile" | "jct_dollar";
 
@@ -121,6 +121,19 @@ export function cutoffs(g: Pick<DistGrouping, "groups">): string {
     return floor >= 1000 ? `$${Math.round(floor / 1000)}K` : `$${Math.round(floor)}`;
   });
   return cuts.length < 2 ? cuts.join("") : `${cuts.slice(0, -1).join(", ")} and ${cuts[cuts.length - 1]}`;
+}
+
+/** What a published table and my own split put on some of its groups together, in percent of the tax. */
+export function groupsTogether(
+  test: Pick<DistributionTest, "groups"> | undefined,
+  names: readonly string[],
+): { published: number; calculated: number } | null {
+  const rows = (test?.groups ?? []).filter((row) => names.includes(row.group));
+  if (rows.length !== names.length) return null;
+  return {
+    published: rows.reduce((sum, row) => sum + row.published_pct, 0),
+    calculated: rows.reduce((sum, row) => sum + row.calculated_pct, 0),
+  };
 }
 
 /** A percentage, or "n/a" for a group that has none because its combined income is below zero. */

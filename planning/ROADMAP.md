@@ -110,8 +110,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   file can run both laws, or where CBO has studied the whole law. The other pages say that they count
   none. CBO has published responses for some benefits as well (working paper 2026-06, table 3), and no
   page uses them yet.
-- **"Who pays" for payroll taxes.** The tables take wages as 70% of income in every class. The household
-  file has each person's own wages now.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in
   November 2026 to keep it.
 - **The first money of a tax change.** For one step from a deduction to a cap, CBO's own yearly amounts

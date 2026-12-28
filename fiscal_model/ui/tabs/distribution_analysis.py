@@ -15,6 +15,7 @@ from fiscal_model.distribution_reporting import (
     distribution_not_representable as _distribution_not_representable,
 )
 from fiscal_model.distribution_table import table_notes
+from fiscal_model.payroll import PayrollTaxPolicy
 from fiscal_model.published_distributions import whole_tax_break_for
 from fiscal_model.trade import CONSUMER_SHARE, RETALIATION
 from fiscal_model.ui.a11y import ChartDescription, render_accessible_chart
@@ -122,11 +123,21 @@ def _render_table_source(
         )
         st_module.caption("Groups are ranked by adjusted gross income (AGI) per family.")
         return
+    if isinstance(policy, PayrollTaxPolicy):
+        st_module.info(
+            escape_markdown_dollars(
+                "This table is worked out family by family on the Census Bureau's survey of "
+                "2023 incomes.\n\n"
+                + "\n\n".join(table_notes(policy, dist_analysis))
+            )
+        )
+        st_module.caption("Groups are ranked by adjusted gross income (AGI) per family.")
+        return
     if str(engine_label).lower().startswith("micro"):
         st_module.info(
             "🟢 Return-level microsimulation "
             "(ordinary/preferential rates, SALT, refundable credits). It is "
-            "compared with four published tables on the Methodology page."
+            "compared with six published tables on the Methodology page."
         )
     else:
         st_module.caption(

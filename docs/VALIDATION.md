@@ -27,7 +27,7 @@ checks Tier 1 and the other two Tier 2.
 - **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.4%.
 - **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 28.6% (69 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.
-- **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
+- **"Who pays".** Against six published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -1730,7 +1730,7 @@ workbook). PR #159 closed it on 2026-09-11 for the January 2025 and February 202
 editions, with the tables CBO publishes in its own GitHub repositories. The February 2024
 edition's budget lines are still reconstructed.
 
-**Scope note**: The "Who pays" calculation is compared with four published tables, three from the Joint Committee on Taxation and one from the Tax Policy Center (see [Distributional Validation](#distributional-validation)).
+**Scope note**: The "Who pays" calculation is compared with six published tables, three from the Joint Committee on Taxation and one each from the Tax Policy Center, the Treasury and the Penn Wharton Budget Model (see [Distributional Validation](#distributional-validation)).
 
 **Calibration / holdout note**: The live scorecard and API credibility blocks distinguish specialized calibrated benchmark paths, generic parameterized paths, and the locked post-change holdout protocol (`revenue-scorecard-post-lock-2026-05-02`). Holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.
 
@@ -2269,15 +2269,17 @@ Per-family diagnosis is in
 
 ## Distributional Validation
 
-### Four published tables
+### Six published tables
 
-`fiscal_model/validation/cbo_distributions.py` holds four published tables. Each
+`fiscal_model/validation/cbo_distributions.py` holds six published tables. Each
 splits a tax change that the household calculation can run by itself, so
 `benchmark_runners.py` runs the two laws the table compares and sets the two splits
 side by side. Nothing in the calculator is set to match them, and it had not been
-compared with any of them before 2026-12-23. The laws, the matching rule and the
-gaps I expected were written down before the first run, in
-[`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md).
+compared with any of them before it was run on them here: the first four on 2026-12-23
+and the two on payroll taxes on 2026-12-28. The laws, the matching rule and the gaps
+expected were written down before the first run, in
+[`REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md) and
+[`REVIEW_who_pays_payroll.md`](../planning/lanes/REVIEW_who_pays_payroll.md).
 
 | Tax change | Published table | Average gap | Largest gap | In a different group |
 |---|---|--:|---|--:|
@@ -2285,6 +2287,8 @@ gaps I expected were written down before the first run, in
 | The 2017 law's tax rates | JCT, [JCX-10-19](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8) Tables 3 and 4, 2019 | **0.2** | +0.8, $75,000 to $100,000 | 1.3% |
 | The 2017 law's child tax credit | JCT, JCX-10-19 Tables 3 and 4, 2019 | **1.4** | −6.2, $200,000 to $500,000 | 7.5% |
 | The American Rescue Plan's payments and credits | Tax Policy Center, [T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | **2.8** | −5.7, highest fifth | 7.1% |
+| Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model, [Table 3](https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html), 2021 | **3.4** | +7.5, 95th to 99th percentile | 11.9% |
+| Today's payroll taxes | Treasury, [Current Law 2025](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | **0.8** | −1.7, second tenth | 3.9% |
 
 Gaps are the calculated share less the published one, in percentage points of the
 whole change. An average gap falls as a table is cut into more groups. The last
@@ -2294,13 +2298,14 @@ group for the two splits to match. Live figures:
 `python scripts/distribution_tests.py`.
 
 **Groups are matched by counting down from the highest incomes.** The published
-tables are for 2019 and 2021 and the file is for 2023, so one dollar cutoff would
+tables are for 2019 to 2025 and the file is for 2023, so one dollar cutoff would
 hold different people in each. JCT's 2019 table has 572,000 returns above $1
 million, so the test takes the 572,000 highest incomes in the file, and so on
 down. The file has 174.5 million families, with those that file no return. The Joint
 Committee's tables have 177.0 million and the center's 172.4 million, and the lowest
 group takes up the difference. Matching groups by their share of units instead gives
-3.77, 0.25, 1.37 and 2.61, where the table above has 3.63, 0.23, 1.36 and 2.82.
+3.77, 0.25, 1.37 and 2.61, where the table above has 3.63, 0.23, 1.36 and 2.82. The two
+tables on payroll taxes name their groups by such shares, so they are matched that way.
 
 **The SALT cap is the weak one.**
 
@@ -2320,12 +2325,35 @@ for 2019 and the file's deductions are for 2023. In between,
 began to let owners of a business pay their state tax through the business, where the
 cap does not apply. The two SALT pages on the site warn about the gap beside their tables.
 
+**The higher Social Security maximum is the other weak one.**
+
+| Part of all families, by income | Penn Wharton | Calculated |
+|---|--:|--:|
+| Lowest four fifths | 1% | 0.0% |
+| 80th to 90th percentile | 6% | 1.7% |
+| 90th to 95th percentile | 20% | 13.4% |
+| 95th to 99th percentile | 53% | 60.5% |
+| 99th to 99.9th percentile | 18% | 22.1% |
+| Highest 0.1% | 2% | 2.3% |
+
+The calculation sees the tax higher up. Penn Wharton does not say what it counts as income or
+how it ranks people. The household file ranks families by adjusted gross income, and its
+fourth fifth ends at $112,000 in 2023. Nobody there is paid as much as the $155,000 where the
+new tax begins in dollars of that year.
+
+**The Treasury's table of today's payroll taxes** is close in every tenth. The calculation gives
+the lowest three tenths 3.1% of the tax and the Treasury 6.6%. Part of that is the ranking. The
+Treasury ranks families by cash income, adjusted for the size of the family, and cash income
+counts Social Security benefits. Adjusted gross income leaves most of them out, so about half
+of the families in the file's lowest two tenths are headed by somebody of 65 or older.
+
 **What these tables do not test.** Four pages show a published split and not a
 calculated one: the 2017-law extension with and without the SALT cap, and the
-corporate rate at 28% and at 15%. The tables for payroll taxes, the investment tax
-on business income and single deductions share the total out by IRS income class,
-and have not been compared with a published table. A credit, rate or capital gains
-change that looks like none of the four tests is untested too.
+corporate rate at 28% and at 15%. The tables for single deductions share the total out
+by IRS income class, and the one for the investment tax on active owners goes by the
+IRS's count of S corporation profits. Neither kind has been compared with a published
+table. A credit, rate or capital gains change that looks like none of the six tests is
+untested too.
 
 ### Withdrawn on 2026-12-23
 
@@ -2342,7 +2370,7 @@ opened, and six of the seven are not what the repository said they were.
 | CBO 60007 | a cost estimate for S. 3045, a land exchange | 0.74 |
 | CBO 61367 | CBO's table for the July 2025 tax law, correctly transcribed | 3.96 |
 
-Those gaps measured nothing real and are not comparable with the four above. Five
+Those gaps measured nothing real and are not comparable with the six above. Five
 of the seven also tested shares typed into the code, not the household
 calculation, and two of the five read back the shares they were compared with. CBO
 61367 left because the 2017-law pages now show the Treasury's split, so nothing of
@@ -2524,7 +2552,7 @@ runs on the projection CBO used for it and comes much closer.
 | Direction | High | Every row on the scorecard has the published sign |
 | Rough size | High | 107 of the 116 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
-| Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
+| Who pays | Medium | Compared with six published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |
 
 ---

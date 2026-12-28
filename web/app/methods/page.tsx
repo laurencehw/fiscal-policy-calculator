@@ -25,6 +25,7 @@ import {
   OTHERS_ON_THE_28_PERCENT_RATE as others,
 } from "@/lib/economy";
 import { pageMeta } from "@/lib/meta";
+import { groupsTogether } from "@/lib/whoPays";
 
 export const metadata: Metadata = pageMeta({
   title: "Methods",
@@ -111,6 +112,11 @@ export default function Methods() {
   const splits = ev.distribution_tests ?? [];
   // The highest-income group of the SALT table, where the calculation misses by the most.
   const saltTop = splits.find((test) => test.policy_id === "jct_salt_cap_2019")?.groups.at(-1);
+  // The groups just above the maximum, where the calculation has too little of a higher one.
+  const maximum = groupsTogether(
+    splits.find((test) => test.policy_id === "pwbm_social_security_maximum_2021"),
+    ["80th to 90th percentile", "90th to 95th percentile"],
+  );
   const corp = feedbackOf("corporate-28pct");
   const checks = feedbackChecks();
   const families = householdChecks();
@@ -310,7 +316,8 @@ export default function Methods() {
           <p>
             I compare my split of a tax change by income with {splits.length} published tables. For each row I run the
             two laws that the published table compares through my household file. A gap is in points of the whole change,
-            and a minus sign means that my split gives the group too little of it.
+            and a minus sign means that my split gives the group too little of it. For the rows on payroll taxes the
+            file is weighted as it is on the pages about those taxes.
           </p>
           <div className="tablescroll">
             <table className="sheet words named">
@@ -353,11 +360,20 @@ export default function Methods() {
               , where the cap does not apply.
             </p>
           ) : null}
+          {maximum ? (
+            <p>
+              A higher Social Security maximum is the other weak spot. The Penn Wharton Budget Model puts{" "}
+              {Math.round(maximum.published)}% of the tax on families between the 80th and the 95th percentile of income,
+              and my calculation puts {Math.round(maximum.calculated)}% there and more on the families above them. Penn
+              Wharton does not say how it ranks families, so I cannot tell why.
+            </p>
+          ) : null}
           <p>
             Two kinds of proposal show a published split and not mine, so there is nothing in them to compare.
             Extending the whole 2017 tax law uses the Treasury&apos;s, and a corporate rate change uses the Joint
-            Committee&apos;s. The tables for payroll taxes, the tax on investment income and single deductions share
-            out the total by IRS income class, and I have not compared those with published tables.
+            Committee&apos;s. The tables for single deductions share out the total by IRS income class, and the one for
+            taxing the investment income of active owners goes by the business profits that the IRS counts. I have not
+            compared those two kinds with published tables.
           </p>
         </section>
       ) : null}

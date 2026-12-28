@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { preset, presets, views } from "./data";
+import { evidence, preset, presets, views } from "./data";
 import type { DistGrouping } from "./types";
 import {
   countsShown,
   cutoffs,
+  groupsTogether,
   hasTable,
   methodText,
   noTableReason,
@@ -224,6 +225,34 @@ test("a group with no rate reads n/a, and the reading text says why", () => {
   );
   // A published table has no rates for anyone, which is not the same thing.
   assert.doesNotMatch(readingText({ ...g, groups: [first, first] }, "decile"), /has no rate/);
+});
+
+test("a payroll tax table counts families and says whose pay it goes by", () => {
+  for (const id of ["ss-cap-eliminate", "ss-donut-250k", "ss-cap-90pct", "ss-payroll-rate-13-4"]) {
+    const { g, notes } = table(id);
+    assert.equal(g.engine, "microsim", id);
+    assert.ok(countsShown(g), id);
+    assert.equal(unitWords(g).many, "Families", id);
+    const text = methodText(g, notes);
+    assert.match(text, /weight its families again, until each class of income above \$10,000 has the wages/, id);
+    assert.match(text, /workers bear both halves of the payroll tax/, id);
+  }
+  // The rate rises in steps, so its table is for the last year, when it has gone furthest.
+  assert.match(totalCaption(table("ss-payroll-rate-13-4").g), /when the phase-in has gone furthest/);
+  const owners = table("niit-expand");
+  assert.match(methodText(owners.g, owners.notes), /The IRS counts profits from S corporations by class of income/);
+});
+
+test("the Methods page adds up the two groups just above the Social Security maximum", () => {
+  const maximum = evidence().distribution_tests!.find(
+    (row) => row.policy_id === "pwbm_social_security_maximum_2021",
+  );
+  const together = groupsTogether(maximum, ["80th to 90th percentile", "90th to 95th percentile"])!;
+  assert.equal(Math.round(together.published), 26);
+  assert.equal(Math.round(together.calculated), 15);
+  // A group that the table doesn't have gives no sentence at all.
+  assert.equal(groupsTogether(maximum, ["80th to 95th percentile"]), null);
+  assert.equal(groupsTogether(undefined, ["Highest 0.1%"]), null);
 });
 
 test("a page with no table says why", () => {

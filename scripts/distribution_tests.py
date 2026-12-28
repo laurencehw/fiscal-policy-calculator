@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Print the "Who pays" calculation beside four published distribution tables.
+Print the "Who pays" calculation beside six published distribution tables.
 
     python scripts/distribution_tests.py
 
-Each table is followed by the readings that depend on a choice in the matching:
-groups sized by their share of all tax units instead of by their number, and,
-for the SALT cap, 10% more units in each class above $200,000. The choices and
-the reasons for them are in ``planning/lanes/REVIEW_distribution_sources.md``.
+A table that prints the number of units in each group is followed by the readings
+that depend on a choice in the matching: groups sized by their share of all tax
+units instead of by their number, and, for the SALT cap, 10% more units in each
+class above $200,000. The choices and the reasons for them are in
+``planning/lanes/REVIEW_distribution_sources.md``. The two tables on payroll taxes
+name their groups by shares of all families, so there is nothing to choose.
 """
 
 from __future__ import annotations
@@ -45,6 +47,8 @@ def _line(label: str, comparison: BenchmarkComparison) -> str:
 
 
 def _other_readings(benchmark: DistributionalBenchmark) -> list[str]:
+    if benchmark.units_are_percent:
+        return []
     units = [row.units for row in benchmark.rows]
     in_file = float(without_dependents(load_default_population())["weight"].sum())
     by_share = [count * in_file / sum(units) for count in units]
@@ -62,8 +66,7 @@ def _other_readings(benchmark: DistributionalBenchmark) -> list[str]:
 def main() -> int:
     for benchmark in DISTRIBUTIONAL_BENCHMARKS:
         comparison = compare_distribution(default_model_runner(benchmark), benchmark)
-        print(format_comparison(comparison))
-        print("\n".join(_other_readings(benchmark)))
+        print("\n".join([format_comparison(comparison), *_other_readings(benchmark)]))
         print()
     return 0
 

@@ -150,7 +150,7 @@ A score is set beside a published one wherever a document prints one for the pol
 - **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.4%.
 - **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 28.6% (69 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.
-- **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
+- **"Who pays".** Against six published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -202,7 +202,7 @@ Key routes:
 - `POST /ask/stream` streams the same response as Server-Sent Events: `event: token` frames carry the answer chunks and a terminal `event: done` frame carries the metadata payload.
 - Score responses include a `credibility` block: the published figure the policy is compared with and the gap, how far the calculator has missed on policies of the same kind, an error range where there are enough tests to give one, the known limitations, and a `holdout_status` from the locked holdout list.
 - `GET /validation/scorecard` exposes the consolidated revenue benchmark table, calibrated/generic/holdout counts, and a flattened `issues` list for material revenue benchmark problems.
-- `GET /benchmarks` lists the four published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
+- `GET /benchmarks` lists the six published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
 - `GET /summary` combines health, distributional benchmarks, microdata coverage, auth status, and a flattened `issues` list for dashboards.
 - `GET /readiness` (cached for 60 seconds; public output carries repo-relative paths only, never the server's absolute paths or interpreter) combines runtime, health, distribution benchmark, and revenue scorecard checks into one machine-readable verdict: `ready`, `ready_with_warnings`, or `not_ready`.
 - `GET /health` exposes Python runtime compatibility, baseline vintage, IRS/FRED freshness, microdata coverage, fallback status, and a flattened health `issues` list.
@@ -431,7 +431,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 73 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
+6. **Distributional tests are still narrow** — Six published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. Single deductions are shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table
 
 ### Data freshness
 

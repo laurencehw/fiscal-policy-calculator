@@ -1,15 +1,18 @@
 """
-The calculator's own split of a tax change, beside four published tables.
+The calculator's own split of a tax change, beside six published tables.
 
 The readings pinned here are the ones the site reports. They are records and not
 targets: nothing in the calculator is set to match a table. If one moves, then the
 household file, the tax calculator or the two laws being compared changed. Record
 the new figure and the reason in ``docs/CHANGELOG.md``, and never change the
-calculator to get an old one back. Today's are from the third run in
-``planning/lanes/REVIEW_household_file.md``.
+calculator to get an old one back. The first four are from the third run in
+``planning/lanes/REVIEW_household_file.md``, and the two on payroll taxes from
+``planning/lanes/REVIEW_who_pays_payroll.md``.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 import pandas as pd
 import pytest
@@ -20,11 +23,16 @@ from fiscal_model.distribution_laws import (
     first_year_in_force,
     policy_to_microsim_law,
 )
-from fiscal_model.distribution_table import SALT_TEST_NOTE
+from fiscal_model.distribution_table import (
+    MAXIMUM_TEST_NOTE,
+    PAYROLL_TEST_NOTE,
+    SALT_TEST_NOTE,
+)
 from fiscal_model.microsim.population import without_dependents
 from fiscal_model.published_distributions import TREASURY_2025, read_table
 from fiscal_model.validation import benchmark_runners
 from fiscal_model.validation.benchmark_runners import (
+    BENCHMARK_PAYROLL_TAXES,
     BENCHMARK_POLICIES,
     default_model_runner,
     shares_by_count,
@@ -51,6 +59,15 @@ class TestReadings:
             ("jct_2017_rates_2019", 0.23, 0.8, "$75,000 to $100,000", 1.3, "excellent"),
             ("jct_2017_child_credit_2019", 1.36, -6.2, "$200,000 to $500,000", 7.5, "excellent"),
             ("tpc_rescue_plan_2021", 2.82, -5.7, "Highest fifth", 7.1, "good"),
+            (
+                "pwbm_social_security_maximum_2021",
+                3.40,
+                7.5,
+                "95th to 99th percentile",
+                11.9,
+                "good",
+            ),
+            ("treasury_payroll_taxes_2025", 0.77, -1.7, "Second tenth", 3.9, "excellent"),
         ],
     )
     def test_the_gap_to_each_published_table(
@@ -64,7 +81,7 @@ class TestReadings:
         assert comparison.overall_rating == rating
 
     def test_the_salt_split_gives_too_little_to_the_highest_incomes(self, comparisons):
-        """The largest miss of the four, and the one the site states in words."""
+        """The largest miss of the six, and one that the site states in words."""
         highest = comparisons["jct_salt_cap_2019"].per_group[-1]
         assert highest.published_share == pytest.approx(0.522, abs=5e-4)
         assert highest.model_share == pytest.approx(0.411, abs=5e-4)
@@ -84,9 +101,29 @@ class TestReadings:
         assert f"It has {gain:.0f} million families paying less" in SALT_TEST_NOTE
         assert f"Committee has {float(total['returns_millions']):.0f} million" in SALT_TEST_NOTE
 
+    def test_the_payroll_pages_quote_their_tests_as_they_stand(self, comparisons):
+        maximum = {row.group: row for row in comparisons["pwbm_social_security_maximum_2021"].per_group}
+        between = [maximum["80th to 90th percentile"], maximum["90th to 95th percentile"]]
+        calculated = round(100 * sum(row.model_share for row in between))
+        published = round(100 * sum(row.published_share for row in between))
+        assert f"It puts {calculated}% of that tax on families between" in MAXIMUM_TEST_NOTE
+        assert f"Penn Wharton puts {published}% on them" in MAXIMUM_TEST_NOTE
+        # The incomes between those two percentiles, which the note names.
+        file = without_dependents(BENCHMARK_PAYROLL_TAXES["treasury_payroll_taxes_2025"]())
+        ranked = file.sort_values("agi")
+        part = ranked["weight"].cumsum() / ranked["weight"].sum()
+        low, high = (float(ranked["agi"][part >= level].iloc[0]) for level in (0.80, 0.95))
+        assert (round(low, -4), round(high, -4)) == (110_000, 250_000)
+        assert "from about $110,000 to $250,000" in MAXIMUM_TEST_NOTE
+        # Every tenth of the Treasury's.
+        tenths = comparisons["treasury_payroll_taxes_2025"].per_group
+        assert len(tenths) == 10
+        assert max(abs(row.gap_pp) for row in tenths) < 2
+        assert "within 2 points" in PAYROLL_TEST_NOTE
+
     def test_every_table_is_compared(self, comparisons):
         assert list(comparisons) == [b.policy_id for b in DISTRIBUTIONAL_BENCHMARKS]
-        assert set(BENCHMARK_POLICIES) == set(comparisons)
+        assert {*BENCHMARK_POLICIES, *BENCHMARK_PAYROLL_TAXES} == set(comparisons)
 
 
 class TestTheTwoLaws:
@@ -158,6 +195,12 @@ class TestSharesByCount:
         benchmark = self._benchmark(99, 2, 2)
         few, many = (shares_by_count(benchmark, [size, 2, 2]) for size in (1, 1_000))
         assert few == many
+
+    def test_tenths_and_percentiles_are_parts_of_the_file(self, three_records):
+        # Two thirds of all six units are the highest four: all of the first two records and
+        # a third of the last.
+        tenths = replace(self._benchmark(100 / 3, 200 / 3), units_are_percent=True)
+        assert default_model_runner(tenths) == pytest.approx((2 / 18, 16 / 18))
 
     def test_several_proposals_are_added_up_return_by_return(self, three_records, monkeypatch):
         monkeypatch.setitem(BENCHMARK_POLICIES, "by_hand", (object, object))

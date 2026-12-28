@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 
 import api
 from fiscal_model import FiscalPolicyScorer
-from fiscal_model.distribution_effects import _payroll_exposure_per_return
+from fiscal_model.pay_by_income import rates_changed, tax_on_pay
 from fiscal_model.payroll import (
     OASDI_EMPLOYER_SHARE,
     PayrollTaxPolicy,
@@ -223,29 +224,30 @@ def test_the_three_designs_are_ordered():
 # ── "Who pays" reads the same maximum as the score ───────────────────────
 
 
-def test_the_tax_on_one_return_is_the_band_it_earns_in():
+def _tax_on(policy, year, *pay):
+    return tax_on_pay(np.array(pay), rates_changed(policy, year)).tolist()
+
+
+def test_the_tax_on_one_person_is_the_band_they_earn_in():
     year = 2027
     law = taxable_maximum(year)
     raised = create_ss_cap_90_percent()
     new = raised.get_effective_ss_cap(year)
-    top = _payroll_exposure_per_return(raised, 5_000_000.0, year)
-    assert _payroll_exposure_per_return(raised, law, year) == 0.0
-    assert _payroll_exposure_per_return(raised, law + 10_000.0, year) == pytest.approx(1_240.0)
-    assert top == pytest.approx(0.124 * (new - law))
-    assert _payroll_exposure_per_return(create_ss_eliminate_cap(), 1_000_000.0, year) == (
-        pytest.approx(0.124 * (1_000_000.0 - law))
+    assert _tax_on(raised, year, law, law + 10_000.0, 5_000_000.0) == pytest.approx(
+        [0.0, 1_240.0, 0.124 * (new - law)]
+    )
+    assert _tax_on(create_ss_eliminate_cap(), year, 1_000_000.0) == pytest.approx(
+        [0.124 * (1_000_000.0 - law)]
     )
 
 
 def test_a_lower_maximum_shows_up_as_a_tax_cut():
-    """The table's own path read any lower cap as no change until this lane."""
     year = 2027
     lowered = _policy(ss_cap_change=-50_000.0)
     law, new = taxable_maximum(year), lowered.get_effective_ss_cap(year)
     assert new < law
-    assert _payroll_exposure_per_return(lowered, 60_000.0, year) == 0.0
-    assert _payroll_exposure_per_return(lowered, 1_000_000.0, year) == pytest.approx(
-        -0.124 * (law - new)
+    assert _tax_on(lowered, year, 60_000.0, 1_000_000.0) == pytest.approx(
+        [0.0, -0.124 * (law - new)]
     )
 
 
@@ -254,9 +256,8 @@ def test_a_donut_above_a_raised_maximum_leaves_the_gap_untaxed():
     both = _policy(ss_cover_90_pct=True, ss_donut_hole_start=1_000_000.0)
     law, new = taxable_maximum(year), both.get_effective_ss_cap(year)
     band = 0.124 * (new - law)
-    assert _payroll_exposure_per_return(both, 900_000.0, year) == pytest.approx(band)
-    assert _payroll_exposure_per_return(both, 1_100_000.0, year) == pytest.approx(
-        band + 0.124 * 100_000.0
+    assert _tax_on(both, year, 900_000.0, 1_100_000.0) == pytest.approx(
+        [band, band + 0.124 * 100_000.0]
     )
 
 

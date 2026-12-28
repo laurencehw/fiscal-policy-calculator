@@ -188,3 +188,72 @@ three tables above can't move. The fifths of the 13.4% page can, and the ranges 
 
 **What would change this again.** If a weight below $10,000 still grows more than the 11 times that happen above,
 the match starts at $10,000 and the two classes keep the weights they had.
+
+## 7. Outcome (December 28, 2026)
+
+**The weights.** Every class of income has the counts of section 3, with the change of section 6 below $10,000.
+There the largest growth of a weight is now 10.7 times, and it is 11.2 times in the classes above, so the match
+stays as section 6 has it. All pay comes to $11,371 billion. The couples, the other returns, the income of each
+class and the families that file nothing are as they were.
+
+**The tables**, in percent of the tax:
+
+| Page | | below $200,000 | $200,000 to $500,000 | $500,000 to $1 million | $1 million and more | families that pay more |
+|---|---|--:|--:|--:|--:|--:|
+| End the maximum | before | 0 | 7.3 | 19.8 | 72.9 | not counted |
+| | now | **1.3** | **29.1** | **25.5** | **44.1** | 5.2% |
+| Pay above $250,000 | before | 0 | 0 | 17.8 | 82.2 | not counted |
+| | now | **0.0** | **18.3** | **26.5** | **55.2** | 2.8% |
+| Maximum at 90% of earnings | before | 0 | 32.2 | 45.8 | 22.0 | not counted |
+| | now | **3.3** | **59.5** | **26.7** | **10.5** | 5.2% |
+| Investment income tax on owners | before | 0 | 10.7 | 19.5 | 69.8 | not counted |
+| | now | **0.1** | **11.4** | **17.9** | **70.5** | 1.0% |
+
+| The rate of 13.4%, by fifth of families | lowest | second | third | fourth | highest | families that pay more |
+|---|--:|--:|--:|--:|--:|--:|
+| before | 2.2 | 7.4 | 13.9 | 24.6 | 52.0 | not counted |
+| now | **0.6** | **7.1** | **15.1** | **25.2** | **52.0** | 76.0% |
+
+**The ranges.** Of these 21 shares six are outside the range of section 5, none by more than a point: 55.2
+(up to 55), 59.5 (from 60), 26.7 (up to 26), 0.6 (from 0.7), 25.2 (up to 25), and 0.1 where I expected nothing.
+The last one comes from single owners with incomes just below $200,000, because the limit in dollars of 2023 is
+lower than that. I had overlooked it. Nothing was changed because of any of them.
+
+**The checks**, all in their ranges:
+
+| Check | Expected | Found |
+|---|---|--:|
+| Pay above $160,200 in 2023, against $2,002 billion | $1,850 to $2,150 billion | $1,889 billion |
+| People paid more than that (10.9 million wage earners) | 10.5 to 12.5 million | 11.0 million |
+| Penn Wharton, average gap over seven groups | 1 to 4 share points | 3.4 |
+| Treasury, average gap over tenths | 0.5 to 1.5 share points | 0.8 |
+
+| Raising the maximum to $300,000, percent of the tax | Penn Wharton | calculated |
+|---|--:|--:|
+| lowest four fifths | 1 | 0.0 |
+| 80th to 90th percentile | 6 | 1.7 |
+| 90th to 95th | 20 | 13.4 |
+| 95th to 99th | 53 | 60.5 |
+| 99th to 99.9th | 18 | 22.1 |
+| highest 0.1% | 2 | 2.3 |
+
+The calculation sees this tax higher up than Penn Wharton does. Its paper doesn't say what it counts as income.
+In the household file, ranked by adjusted gross income, the fourth fifth of families ends at $112,000, and nobody
+in it is paid the $155,000 where this tax begins. So 1% of the tax can't fall there. The three pages on the
+maximum say that their shares from about $110,000 to $250,000 may be too low.
+
+In the Treasury's table every tenth is within 2 points. The lowest three tenths get 3.1% of the tax here and 6.6%
+there. Part of that is the ranking, as section 4 said.
+
+**What did not move.** The 73 scores, with economic feedback too, the 131 comparisons, the gaps to the four tables
+compared before (3.6, 0.2, 1.4 and 2.8), and the labels that pick Build's packages.
+
+**What I learned about the old table.** Its text said that it put too much of the tax on the highest incomes. For
+ending the maximum that was 29 points of the tax. Its own total was close to the score all the same, $299 billion
+for a score of $282 billion, so a total that fits the score says nothing about the split.
+
+**What is still open.** The file doesn't say who works for a state or a city outside Social Security, so that page
+has no table. Partners are taken to be spread like the owners of S corporations. Workers over 50 can put more into
+a retirement plan than the limit used here. And the household file itself still has too much pay and too little
+business income at high incomes. The pages on credits rest on it, and bringing its kinds of income to the IRS's
+amounts is a piece of work of its own.

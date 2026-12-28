@@ -1554,10 +1554,10 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
      `fiscal_model/published_distributions.py`.
    - *Calculated return by return* on the household file (Census CPS records
      adjusted to IRS totals for 2023): income tax rates, surtaxes, capital gains
-     rates, the child credit, the EITC and SALT.
-   - *Shared out by IRS income class* for 2022: payroll taxes, the investment tax
-     on business income, the four temporary deductions and the 28 percent limit on
-     charitable deductions.
+     rates, the child credit, the EITC, SALT, and
+     [payroll taxes and the investment tax on active owners](#pay-by-income-class).
+   - *Shared out by IRS income class* for 2022: the four temporary deductions and
+     the 28 percent limit on charitable deductions.
 3. **The score's dollars.** One factor multiplies every group so that the table
    adds up to the score's effect in one fiscal year, before any behavioral
    response. Shares do not change. No factor is applied when some groups gain
@@ -1577,7 +1577,7 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
 6. **Counts** of who pays more or less appear only where families are counted one
    by one.
 
-Four published tables test the calculated split
+Six published tables test the calculated split
 ([VALIDATION.md](VALIDATION.md#distributional-validation)). The dollars are the
 score's, and the revenue comparisons test those.
 
@@ -1609,7 +1609,59 @@ For each income group:
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
 | `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
-| `PayrollTaxPolicy` | Wages by income class, taken as 70% of AGI. For the investment tax on active owners' profits, the other 30%, above $250,000 |
+| `PayrollTaxPolicy` | Household file: the change of the rate on each person's pay, with the file weighted to the [IRS's counts of pay](#pay-by-income-class). For the investment tax on active owners, the profits of S corporations. No table for covering state and local workers |
+
+### Pay by Income Class
+
+A payroll tax is owed on one person's pay, and a table groups families by income. The
+household file has both, but it has too much pay at high incomes, because business income
+and pensions are missing there. Above $1.5 million its wages are 1.6 to 2.7 times the
+IRS's. So for these tables alone `fiscal_model/pay_by_income.py` weights the file's returns
+again. In every class of income up to $1.5 million the weights change as little as they can
+until the class has
+
+- the couples, the other returns and the total income it had before,
+- the returns with wages and their wages that the IRS counted for 2023 (Publication 1304,
+  [table 1.4](https://www.irs.gov/pub/irs-soi/23in14ar.xls), read from
+  [PolicyEngine's public copy](https://github.com/PolicyEngine/policyengine-us-data)),
+- the IRS's self-employment tax (table 3.3 of the same report), and
+- from $200,000 up, the returns that owe the extra 0.9% for Medicare and the pay it is taken
+  from (the same table).
+
+Above $1.5 million the file's records are made up from IRS counts. There the pay itself is
+set, by one factor for each class. In the two classes below $10,000 the wages are left out.
+Many of them belong to people whose business lost money, and the survey has ten such returns.
+
+**Pay** is wages, plus what a worker puts into a retirement plan before tax
+([CRS IF13363](https://www.everycrsreport.com/reports/IF13363.html), table 2, up to the
+limit of $22,500), plus 92.35% of self-employment earnings. Each person owes the change of
+the rate on the pay between the limits that the score uses for the table's year. The limits
+are carried back to 2023 with the average wage.
+
+**The investment tax on active owners.** In each class as many returns have profits from an S
+corporation as the IRS counts, all of the class's average amount. The tax is owed as far as
+income is above $200,000, or $250,000 for a couple.
+
+These are assumptions:
+
+- Workers bear both halves of the payroll tax.
+- In a couple, the partner with lower wages is the one who is self-employed. In the Census
+  survey behind the file that partner has 51% of couples' self-employment earnings, and 35%
+  belong to couples with equal wages.
+- The workers of a class put in the same share of their wages.
+- Partners are spread like the owners of S corporations. The Treasury found that those owners
+  had 81% of the income in question in 2013
+  ([table A](https://home.treasury.gov/system/files/131/NIIT-SECA-Coverage.pdf)).
+
+With these weights 11.0 million people are paid more than the $160,200 maximum of 2023, and
+$1,889 billion of pay is above it. Social Security counts 10.9 million wage earners and $2,002
+billion, with $304 billion that self-employed people earned. No part of that sets a weight.
+[Two published tables](VALIDATION.md#distributional-validation) are compared with the result.
+
+Until December 28, 2026 the tables took wages to be 70% of income in every class and an average
+return to be one earner. That put 73% of the tax from ending the maximum on returns above $1
+million, where this puts 44%
+([plan and outcome](../planning/lanes/REVIEW_who_pays_payroll.md), `ERR-2026-048`).
 
 ### Corporate Tax Incidence
 
@@ -3778,12 +3830,14 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 | TCJA component breakdown | ✅ | ✅ |
 | Public methodology | ✅ | ✅ |
 
-**The household calculation is tested against four published tables**, three from
-the Joint Committee on Taxation and one from the Tax Policy Center. The average
-gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8
-for the 2021 payments and credits, and **3.6 for ending the SALT cap**. In the last
-one the calculator gives returns of $1 million and over 41.1% of the tax cut, and
-the Joint Committee gives them 52.2%. The full tables are in
+**The household calculation is tested against six published tables**, three from
+the Joint Committee on Taxation and one each from the Tax Policy Center, the
+Treasury and the Penn Wharton Budget Model. The average gap is 0.2 share points for
+the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits,
+**3.6 for ending the SALT cap**, 0.8 for today's payroll taxes, and **3.4 for a higher
+Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
+and over 41.1% of the tax cut, and the Joint Committee gives them 52.2%. The full
+tables are in
 [VALIDATION.md](VALIDATION.md#distributional-validation), and
 `python scripts/distribution_tests.py` prints them.
 
@@ -4486,8 +4540,8 @@ suite exists to catch, and `not cross-validatable` is the honest outcome.
 module now has two published benchmarks and one fitted constant and still nothing
 cross-validating either — a smaller hole, honestly stated, not a closed one.
 
-Distributional accuracy is separate from all of these: **four published tables,
-with average gaps of 0.9 to 6.9 share points** (see
+Distributional accuracy is separate from all of these: **six published tables,
+with average gaps of 0.2 to 3.6 share points** (see
 [above](#vs-tpc-tax-policy-center)). There is no single “validated within X%”
 figure for this model, and any document that states one is wrong.
 

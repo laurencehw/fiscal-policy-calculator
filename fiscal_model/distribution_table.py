@@ -19,6 +19,7 @@ from typing import Any
 
 from .distribution_core import DistributionalAnalysis
 from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
+from .pay_by_income import rates_changed
 from .payroll import PayrollTaxPolicy
 from .tax_expenditure_distributions import SOI_BASE_YEAR, statutory_marginal_rate
 from .tax_expenditures import TaxExpenditurePolicy
@@ -47,6 +48,18 @@ SALT_TEST_NOTE = (
     "Committee has 13 million for 2019."
 )
 
+
+#: The same for two published tables that split a payroll tax.
+MAXIMUM_TEST_NOTE = (
+    "I checked this calculation against the Penn Wharton Budget Model's table for raising the cap "
+    "to $300,000. It puts 15% of that tax on families between the 80th and the 95th percentile of "
+    "income, and Penn Wharton puts 26% on them. So the shares here for incomes from about $110,000 "
+    "to $250,000 may be too low."
+)
+PAYROLL_TEST_NOTE = (
+    "I checked this calculation against the Treasury's table of who pays today's payroll taxes. "
+    "In every tenth of families its share of the tax is within 2 points of the Treasury's."
+)
 
 #: The count of families is checked in ``tests/test_who_pays_tables.py``.
 SCORED_FAMILIES_NOTE = (
@@ -194,21 +207,25 @@ def _bracket_split_note(policy: Any) -> str:
     return ""
 
 
-def _payroll_notes(policy: PayrollTaxPolicy) -> list[str]:
-    """Whose pay a payroll tax table counts, and who is taken to bear the tax."""
+def _payroll_notes(policy: PayrollTaxPolicy, year: int) -> list[str]:
+    """Whose pay a payroll tax table counts, who is taken to bear the tax, and the check on it."""
     if policy.expand_niit_to_passthrough:
         return [
             "The IRS counts profits from S corporations by class of income. I spread this tax "
             "like those profits, as far as a family's income is above the tax's limit, and I "
             "take the partners it would reach to be spread the same way."
         ]
-    return [
+    notes = [
         "The survey has too much pay at high incomes. For this table I therefore weight its "
-        "families again, until each class of income has the wages, the self-employment tax and "
-        "the high pay taxed by Medicare that the IRS counted for 2023.",
+        "families again, until each class of income above $10,000 has the wages, the "
+        "self-employment tax and the high pay taxed by Medicare that the IRS counted for 2023.",
         "I assume workers bear both halves of the payroll tax, including the half their "
         "employers send in, as published tables usually do.",
     ]
+    starts = [low for low, _, _ in rates_changed(policy, year)]
+    if starts:
+        notes.append(MAXIMUM_TEST_NOTE if min(starts) > 0 else PAYROLL_TEST_NOTE)
+    return notes
 
 
 def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
@@ -216,7 +233,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
     if analysis.published is not None:
         return list(analysis.published.notes)
     if isinstance(policy, PayrollTaxPolicy):
-        return _payroll_notes(policy)
+        return _payroll_notes(policy, analysis.year)
     notes: list[str] = []
     if analysis.engine in ("microsim", "score"):
         year = analysis.year if analysis.engine == "score" else first_year_in_force(policy)
@@ -237,6 +254,8 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
 
 __all__ = [
     "FULL_YEAR_SHARE",
+    "MAXIMUM_TEST_NOTE",
+    "PAYROLL_TEST_NOTE",
     "ScoreYear",
     "TableScale",
     "counts_measured",

@@ -2,6 +2,32 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-048",
+      "date_logged": "2026-12-28",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/methods",
+        "/audit"
+      ],
+      "affected_presets": [
+        "niit-expand",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The \"Who pays\" tables of five payroll tax pages put too much of the tax on the highest incomes. They took wages to be 70% of income at every level and an average return to be one earner. That counted about $1.8 trillion of wages above $1 million of income, where the IRS counted $0.8 trillion for 2023, and it missed people paid just above the Social Security cap. The tables now go by each person's pay in the household file, weighted to the wages, the self-employment tax and the extra Medicare tax that the IRS counts in each class of income. If the cap ended, returns above $1 million would pay 44% of the tax (the page had 73%) and incomes from $200,000 to $500,000 29% (it had 7%). For a tax on pay above $250,000 the share above $1 million is 55% (it was 82%), and for a cap that covers 90% of earnings 11% (22%). If the rate rose to 13.4%, the lowest-income fifth of families would pay 0.6% of the increase (it had 2.2%). The table for the investment income tax on active owners hardly moves. No score changes. The new calculation is compared with two more published tables, by the Penn Wharton Budget Model and the Treasury.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_who_pays_payroll.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_who_pays_payroll.md",
+        "quote": "The table takes wages to be 70% of income at every level."
+      }
+    },
+    {
       "id": "ERR-2026-047",
       "date_logged": "2026-12-28",
       "severity": "methodological",

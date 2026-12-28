@@ -2,9 +2,10 @@
 
 Both were open findings from the 2026-08-31 review:
 
-* ``calculate_payroll_effect`` read ``current_ss_cap`` / ``new_ss_cap``, which
-  ``PayrollTaxPolicy`` does not define, so every cap preset produced an
-  all-zero table and the tab said "not available".
+* The table read two fields that ``PayrollTaxPolicy`` does not define, so every
+  cap preset produced an all-zero table and the tab said "not available". The
+  tables are worked out in ``fiscal_model/pay_by_income.py`` now
+  (``tests/test_pay_by_income.py``).
 * ``IRSSOIData`` prorated the open-ended top bracket linearly to its mean, so a
   threshold above about $30M scored exactly nothing.
 """
@@ -24,9 +25,7 @@ def engine():
 
 
 def _table(engine, policy):
-    return engine.analyze_policy(
-        policy, group_type=IncomeGroupType.QUINTILE, prefer_microsim=False
-    )
+    return engine.analyze_policy(policy, group_type=IncomeGroupType.QUINTILE)
 
 
 @pytest.mark.parametrize(
@@ -42,9 +41,11 @@ def _table(engine, policy):
 def test_cap_and_high_income_payroll_presets_land_on_the_top_quintile(engine, factory):
     table = _table(engine, factory())
     assert table.total_tax_change > 0
-    top = table.results[-1]
-    assert top.tax_change_total == pytest.approx(table.total_tax_change)
-    assert all(r.tax_change_total == 0 for r in table.results[:-1])
+    *lower, below_top, top = table.results
+    assert top.tax_change_total > 0.99 * table.total_tax_change
+    # A few people just above the cap have a family income a little below $170,000.
+    assert below_top.tax_change_total >= 0
+    assert all(r.tax_change_total == 0 for r in lower)
 
 
 def test_payroll_cap_designs_order_as_their_scores_do(engine):

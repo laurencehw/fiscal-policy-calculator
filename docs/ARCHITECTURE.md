@@ -161,6 +161,7 @@ fiscal_model/
 ├── economics.py          # A message for imports of an older engine, which is gone
 ├── uncertainty.py        # Uncertainty analysis
 ├── reporting.py          # Output formatting
+├── pay_by_income.py      # People's pay by the income of their family, for "Who pays"
 ├── distribution.py       # Public distribution facade
 ├── distribution_core.py
 ├── distribution_grouping.py
