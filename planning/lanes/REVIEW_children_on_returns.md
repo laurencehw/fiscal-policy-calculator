@@ -114,7 +114,7 @@ are 3.67 million, where Treasury has 3.8 million.
 | earned income credit with children, $ billions | 63.8 | 52.6 | 65.9 |
 | its returns, millions | 17.7 | 15.6 | 18.5 |
 | with one child / two / three or more | 8.7 / 5.8 / 3.2 | 7.9 / 4.7 / 3.0 | 8.6 / 6.0 / 3.9 |
-| earned income credit without children, $ billions | 2.5 | 1.9 | 1.8 |
+| earned income credit without children, $ billions | 2.5 | 1.9 | 1.7 |
 
 In every class from $10,000 to $40,000 the earned income credit comes within 6% of the IRS's dollars, where today's
 file is up to 36% short. The credit without children gets a little worse, because single filers with children take the place of some
@@ -186,7 +186,8 @@ The payroll comparisons move by less than half a point. Nothing else should move
 
 ## 7. What would show that the method is wrong
 
-- A class of income below $500,000 without a solution, or a weight more than 15 times the survey's.
+- A class of income below $500,000 without a solution, or a weight more than 15 times the survey's. In the trial the
+  largest was 12.2 times the survey's, and it is 6.4 times in today's file.
 - The tax before credits, or the income, of any class off by more than it is now.
 - The earned income credit further from the IRS than today in the classes from $5,000 to $50,000 taken together.
 - A page outside section 6 that moves by more than half a percent.
