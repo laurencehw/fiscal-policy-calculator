@@ -1,0 +1,11 @@
+# Earned income credit for tax year 2023 by the number of qualifying children.
+# IRS, Statistics of Income, table 2.5, as printed by the Congressional Research Service in R43805 (September 14, 2026),
+# table A-2. The classes of income are added up here, because the line for all of them there leaves out the two that the
+# IRS combines with a neighbor. The sums are the IRS's totals: 24,439,936 returns and $66,269,998 thousand.
+# Opened December 28, 2026.
+# https://www.everycrsreport.com/files/2026-09-14_R43805_98db5efec04e335c27966dc3c98d56cdc45fc1ee.html
+children,returns,credit_thousands
+0,6777374,2459375
+1,8683942,23426707
+2,5785582,24902552
+3,3193038,15481364

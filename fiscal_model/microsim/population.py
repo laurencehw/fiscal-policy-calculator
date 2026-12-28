@@ -7,8 +7,9 @@ Every surface that runs the household calculator on the bundled file reads it th
    Census survey could file.
 2. :func:`fiscal_model.microsim.top_tail.augment_top_tail` adds the high incomes that the survey
    misses, from the IRS's own classes.
-3. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income,
-   by class of income and filing status, and keeps the people who file nothing.
+3. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income
+   by class of income and filing status, and to its returns with a child credit by class of
+   income. The people who file nothing stay in.
 
 Each row has two weights. ``filing_weight`` counts the returns that are filed and adds up to
 the IRS's number. ``weight`` counts all such families, filing or not. A comparison with IRS
@@ -22,12 +23,19 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from .soi_calibration import CellCalibrationDiagnostics, ReturnsToCount
+
 #: The year of the IRS tables, which is the year of the survey's incomes.
 DEFAULT_CALIBRATION_YEAR = 2023
+#: The projection that the tax amounts of that year are read from. They are law, so they do not
+#: follow the projection that the site runs on.
+_KNOWS_2023 = "cbo_feb_2026"
 
 
 def survey_weight_that_files(
@@ -63,23 +71,101 @@ def survey_weight_that_files(
     return filing
 
 
-def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) -> pd.DataFrame:
-    """``units`` with the weights of those who file set to the IRS's returns and income.
+def returns_with_child_credits(
+    units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
+) -> list[ReturnsToCount]:
+    """The returns that take a child credit off their tax and those that are paid one.
 
-    The weights of :func:`survey_weight_that_files` are tilted to meet the IRS's count and
-    income in each class and status. What this leaves of a unit's survey weight stays in
-    ``weight`` as people who file nothing, unless the law asks for their return.
+    Who gets which is worked out on each return with the law of ``year``. The first credit has
+    the $500 for other dependents in it, as in the IRS's table. The numbers of returns are the
+    IRS's. Its dollars and the earned income credit are left to check the file with
+    (``planning/lanes/REVIEW_children_on_returns.md``).
     """
-    from .filing_threshold import must_file
+    from fiscal_model import credits_current_law as credits
+    from fiscal_model.data.irs_soi import IRSSOIData
+    from fiscal_model.edition import on_edition
+
+    from .soi_calibration import ReturnsToCount
+
+    with on_edition(_KNOWS_2023):
+        law = credits.child_credit_today(year)
+        before = credits.calculator_for(year).apply_reform(units, law)
+        others = before["dependent_count"] - before["children"]
+        against_tax, paid_out = credits.credits_by_part(before, law, year, others)
+    published = IRSSOIData().get_family_credits(year)
+    return [
+        ReturnsToCount(
+            "child credit against tax",
+            against_tax.to_numpy(dtype=float) >= 1,
+            np.array([income_class.against_tax_returns for income_class in published]),
+        ),
+        ReturnsToCount(
+            "child credit paid out",
+            paid_out.to_numpy(dtype=float) >= 1,
+            np.array([income_class.refunded_returns for income_class in published]),
+        ),
+    ]
+
+
+def match_filers(
+    units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
+) -> tuple[np.ndarray, CellCalibrationDiagnostics]:
+    """How many returns each unit stands for, and how the IRS's numbers were met.
+
+    The weights of :func:`survey_weight_that_files` move as little as they can to meet the
+    IRS's count and income in each class and status, and its returns with a child credit in
+    each class.
+    """
     from .soi_calibration import calibrate_cells_to_soi
 
-    survey = units["weight"].to_numpy(dtype=float)
     filing = survey_weight_that_files(units, year)
-    filers = filing > 0
-    matched, _ = calibrate_cells_to_soi(units[filers].assign(weight=filing[filers]), year=year)
-    filing[filers] = matched["weight"].to_numpy(dtype=float)
+    files = filing > 0
+    counts = [
+        count._replace(rows=count.rows[files]) for count in returns_with_child_credits(units, year)
+    ]
+    matched, diagnostics = calibrate_cells_to_soi(
+        units[files].assign(weight=filing[files]), year=year, counts=counts
+    )
+    filing[files] = matched["weight"].to_numpy(dtype=float)
+    return filing, diagnostics
+
+
+def _share_of_children_left(
+    units: pd.DataFrame, filing: np.ndarray, left_over: np.ndarray, year: int
+) -> float:
+    """What part of the families with children that the returns leave over are really there.
+
+    The returns have their children first. With the rest, the children under 18 are as many as
+    CBO counts in ``year``.
+    """
+    from fiscal_model import cbo_population
+    from fiscal_model.credits_current_law import CHILD_BANDS
+
+    counted = cbo_population.children(year)
+    everywhere = counted.under_6 + counted.age_6_to_16 + counted.age_17
+    children = units[CHILD_BANDS].sum(axis=1).to_numpy(dtype=float)
+    on_returns, on_none = float(children @ filing), float(children @ left_over)
+    return max(everywhere - on_returns, 0.0) / on_none if on_none > 0 else 1.0
+
+
+def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) -> pd.DataFrame:
+    """``units`` with the weights of those who file set to the IRS's returns.
+
+    What :func:`match_filers` leaves of a unit's survey weight stays in ``weight`` as people
+    who file nothing, unless the law asks for their return. Families with children stay in
+    only as far as CBO's number of children goes.
+    """
+    from fiscal_model.credits_current_law import CHILD_BANDS
+
+    from .filing_threshold import must_file
+
+    survey = units["weight"].to_numpy(dtype=float)
+    filing, _ = match_filers(units, year)
     due = must_file(units) & (units["agi"].to_numpy(dtype=float) >= 1)
-    everybody = np.where(due, filing, np.maximum(filing, survey))
+    left_over = np.where(due, 0.0, np.maximum(survey - filing, 0.0))
+    with_children = units[CHILD_BANDS].sum(axis=1).to_numpy(dtype=float) > 0
+    kept = _share_of_children_left(units, filing, left_over, year)
+    everybody = filing + left_over * np.where(with_children, kept, 1.0)
     return units.assign(weight=everybody, filing_weight=filing)
 
 
@@ -133,7 +219,9 @@ __all__ = [
     "DEFAULT_CALIBRATION_YEAR",
     "load_default_population",
     "load_filed_returns",
+    "match_filers",
     "match_to_returns",
+    "returns_with_child_credits",
     "survey_weight_that_files",
     "without_dependents",
 ]

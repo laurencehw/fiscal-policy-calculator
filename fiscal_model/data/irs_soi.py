@@ -80,6 +80,23 @@ class TaxBracketData:
     total_tax: float
 
 
+@dataclass(frozen=True)
+class FamilyCreditsData:
+    """The credits for families in one income class of Table 3.3 (amounts in billions).
+
+    The child credit has two parts. One is taken off the tax, together with the $500 for other
+    dependents, and the other is paid out. A return can have both.
+    """
+
+    agi_floor: float
+    against_tax_returns: float
+    against_tax: float
+    refunded_returns: float
+    refunded: float
+    earned_income_returns: float
+    earned_income: float
+
+
 class _Read:
     """What one folder's tables hold, by year, as they were read."""
 
@@ -88,6 +105,7 @@ class _Read:
         self.brackets: dict[int, list[TaxBracketData]] = {}
         self.status_table: dict[int, pd.DataFrame] = {}
         self.status_brackets: dict[int, dict[str, list[TaxBracketData]]] = {}
+        self.family_credits: dict[int, list[FamilyCreditsData]] = {}
 
 
 #: The shipped tables are read once. Every score makes a loader of its own, and the files do not
@@ -100,13 +118,20 @@ class IRSSOIData:
 
     Table 1.2 - the same AGI size classes split by filing status - is read too,
     but only for its *composition*: see
-    :meth:`get_bracket_distribution_by_status`.
+    :meth:`get_bracket_distribution_by_status`. The credits for families come from
+    Table 3.3, by the same classes: see :meth:`get_family_credits`.
     """
 
     _NO_AGI_LABEL = "No adjusted gross income"
     _ALL_RETURNS_LABEL = "All returns"
     _TABLE_1_2_START_LABEL = "All returns, total"
     _TABLE_1_2_END_LABEL = "Taxable returns, total"
+    #: Headings of Table 3.3. Under each are the number of returns and the amount.
+    _FAMILY_CREDIT_HEADINGS = {
+        "against_tax": "Nonrefundable child and other dependent tax credit",
+        "refunded": "Refundable child tax credit or additional child tax credit",
+        "earned_income": "Earned income credit",
+    }
 
     def __init__(self, data_dir: Optional[Path] = None):
         default_dir = Path(__file__).resolve().parent.parent / "data_files" / "irs_soi"
@@ -176,6 +201,43 @@ class IRSSOIData:
         brackets.sort(key=lambda b: b.agi_floor)
         self._read.brackets[year] = brackets
         return list(brackets)
+
+    def get_family_credits(self, year: int) -> list[FamilyCreditsData]:
+        """The child and earned income credits of ``year``, by the classes of Table 1.1."""
+        if year not in self._read.family_credits:
+            self._read.family_credits[year] = self._read_family_credits(year)
+        return list(self._read.family_credits[year])
+
+    def _read_family_credits(self, year: int) -> list[FamilyCreditsData]:
+        path = self.data_dir / f"table_3_3_{year}.csv"
+        if not path.exists():
+            raise FileNotFoundError(f"IRS SOI Table 3.3 not found: {path}")
+        table = pd.read_csv(path, header=None, dtype=str, na_filter=False)
+        headings = [[" ".join(cell.split()) for cell in table.iloc[row]] for row in range(5)]
+        columns: dict[str, int] = {}
+        for name, heading in self._FAMILY_CREDIT_HEADINGS.items():
+            found = [row.index(heading) for row in headings if heading in row]
+            if len(found) != 1:
+                raise ValueError(f"IRS SOI Table 3.3 for {year} has no one column '{heading}'")
+            columns[name] = found[0]
+
+        def number(row: int, column: int) -> float:
+            # An asterisk marks an estimate that rests on few returns.
+            return self._to_float(str(table.iloc[row, column]).replace("*", ""))
+
+        classes: list[FamilyCreditsData] = []
+        for row in range(len(headings), len(table)):
+            parsed = self._parse_bracket_label(str(table.iloc[row, 0]).strip())
+            if parsed is None:
+                if classes:
+                    break  # The table starts over with the taxable returns alone.
+                continue
+            values: dict[str, float] = {}
+            for name, column in columns.items():
+                values[f"{name}_returns"] = number(row, column)
+                values[name] = number(row, column + 1) / 1_000_000.0
+            classes.append(FamilyCreditsData(agi_floor=parsed[0], **values))
+        return classes
 
     def get_filers_by_bracket(self, year: int, threshold: float) -> dict:
         """

@@ -53,9 +53,9 @@ SALT_TEST_NOTE = (
 SCORED_FAMILIES_NOTE = (
     "The families come from the Census Bureau's survey of 2023 incomes, which I raise to {year} "
     "with the Congressional Budget Office's wage forecast. They include people who do not file a "
-    "tax return today, because a credit that is paid out can reach them too. About 16 million of "
+    "tax return today, because a credit that is paid out can reach them too. About 14 million of "
     "the families have no income that counts for tax, many of them living on Social Security, "
-    "and they fill almost half of the lowest fifth."
+    "and they make up about 40% of the lowest fifth."
 )
 
 

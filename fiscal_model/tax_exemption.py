@@ -152,14 +152,20 @@ def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     couples and of other older filers that get Social Security, and ``benefits`` the average
     of each third of them.
     """
+    from .microsim import engine
     from .microsim.population import load_filed_returns
 
     families = load_filed_returns()
     weight = families["weight"].to_numpy(float)
     income = families["agi"].to_numpy(float)
     count = (families["dependents_under_6"] + families["dependents_6_to_16"]).to_numpy(int)
-    couple = families["married"].to_numpy(float) > 0
-    parent = ~couple & (families["dependent_count"].to_numpy(float) > 0)
+    status_on_file = engine.filing_status(families)
+    couple = status_on_file == engine.MARRIED
+    with_status = {
+        _JOINT: couple,
+        _HEAD: status_on_file == engine.HEAD_OF_HOUSEHOLD,
+        _SINGLE: status_on_file == engine.SINGLE,
+    }
 
     who = returns_of_2023()
     floors = class_floors()
@@ -168,15 +174,16 @@ def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     children = np.tile(np.array([0.0, 1.0, 2.0, 3.0]), (len(who.status), 1))
     ceilings = {floor: ceiling for floor, ceiling in pairwise(floors) if ceiling > floor}
     for group, status in enumerate(who.status):
-        if status not in (_JOINT, _HEAD):
+        if status not in with_status:
             continue
         floor = floors[group]
-        here = couple if status == _JOINT else parent
-        here = here & (income >= floor) & (income < ceilings.get(floor, np.inf))
+        here = with_status[status] & (income >= floor) & (income < ceilings.get(floor, np.inf))
         total = weight[here].sum()
         if total <= 0.0:
-            # The survey has nobody in the highest classes. They are like the one below.
-            shares[group], children[group] = shares[group - 1], children[group - 1]
+            # The survey has nobody in the highest classes. They are like the one below, which
+            # is a full set of filing statuses back.
+            below = group - len(STATUSES)
+            shares[group], children[group] = shares[below], children[below]
             continue
         for column in range(4):
             these = here & ((count == column) if column < 3 else (count >= 3))

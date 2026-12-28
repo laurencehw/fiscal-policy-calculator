@@ -6,7 +6,7 @@ bracket-level aggregates from a tax-unit microdata file, compares them
 against IRS SOI Table 1.1 for the same year, and reports the deltas
 that will surface in downstream scoring.
 
-Two flows are supported:
+Three flows are supported:
 
 1. **Read-only comparison** — ``calibrate_to_soi`` returns a structured
    report showing, for each AGI bracket, how many returns and how much
@@ -20,20 +20,23 @@ Two flows are supported:
    the rough correction is better than nothing, but it does not match
    the precision of a full calibration suite like taxdata's.
 
-3. **Cell calibration (opt-in)** — ``calibrate_cells_to_soi`` calibrates
-   weights within every (AGI class x filing status) cell of IRS SOI
-   Table 1.2 so that *both* the cell's return count and its AGI are hit,
-   by an entropy-minimising exponential tilt. Nothing calls it by default;
-   it exists so the dashboard's ``--calibrate-cells`` flag and a future
-   owner decision have a measured, diagnosable alternative to the shipped
-   (uncalibrated) weights. See ``planning/lanes/R6_microdata_cell_calibration.md``.
+3. **Cell calibration** — ``calibrate_cells_to_soi`` calibrates weights
+   within every (AGI class x filing status) cell of IRS SOI Table 1.2 so
+   that *both* the cell's return count and its AGI are hit, by an
+   entropy-minimising exponential tilt. A class can also be asked for other
+   numbers of returns, such as those with a child credit. The household file
+   that every page reads is matched this way
+   (:func:`fiscal_model.microsim.population.match_to_returns`). See
+   ``planning/lanes/R6_microdata_cell_calibration.md`` and
+   ``planning/lanes/REVIEW_children_on_returns.md``.
 """
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -327,6 +330,10 @@ _TILT_TOLERANCE = 1e-9
 _TILT_ACCEPT = 1e-6
 _TILT_MAX_ITER = 200
 _MIN_ROWS_FOR_TILT = 5
+#: A number of returns is met only where at least this many rows can meet it.
+_MIN_ROWS_FOR_COUNT = 20
+#: The largest exponent of a tilt, so that a search without an answer does not overflow.
+_LARGEST_EXPONENT = 60.0
 
 
 @dataclass(frozen=True)
@@ -367,6 +374,32 @@ class CellResult:
         return self.agi_billions_after / self.target_agi_billions
 
 
+class ReturnsToCount(NamedTuple):
+    """A number of returns to meet in each income class, besides the ones by filing status."""
+
+    name: str
+    #: Which rows of the file count.
+    rows: np.ndarray
+    #: The IRS's number in each of its classes.
+    published: np.ndarray
+
+
+@dataclass(frozen=True)
+class CountResult:
+    """What became of one :class:`ReturnsToCount` in one income class."""
+
+    name: str
+    agi_class: int
+    agi_floor: float
+    rows: int
+    target_returns: float
+    #: By status and income alone.
+    returns_before: float
+    returns_after: float
+    #: ``False`` where the class has no weights that meet it with everything else.
+    met: bool
+
+
 @dataclass
 class CellCalibrationDiagnostics:
     """What a cell calibration did, cell by cell and in aggregate.
@@ -379,6 +412,7 @@ class CellCalibrationDiagnostics:
 
     year: int
     cells: list[CellResult] = field(default_factory=list)
+    counts: list[CountResult] = field(default_factory=list)
     collapse_unmarried_from_class: int | None = None
     returns_coverage_before_pct: float = 0.0
     returns_coverage_after_pct: float = 0.0
@@ -414,6 +448,11 @@ class CellCalibrationDiagnostics:
         return [c for c in self.cells if c.mode == CELL_MODE_COUNT_ONLY]
 
     @property
+    def missed_counts(self) -> list[CountResult]:
+        """Numbers of returns that a class could not meet beside its statuses and income."""
+        return [c for c in self.counts if not c.met]
+
+    @property
     def unrepresented_returns(self) -> float:
         """SOI returns sitting in cells with no microdata record at all."""
         return sum(c.target_returns for c in self.empty_cells)
@@ -426,6 +465,8 @@ class CellCalibrationDiagnostics:
             "cells_count_only": self.cells_count_only,
             "cells_empty": self.cells_empty,
             "cells_no_target": self.cells_no_target,
+            "counts_met": len(self.counts) - len(self.missed_counts),
+            "counts_missed": len(self.missed_counts),
             "returns_coverage_before_pct": self.returns_coverage_before_pct,
             "returns_coverage_after_pct": self.returns_coverage_after_pct,
             "agi_coverage_before_pct": self.agi_coverage_before_pct,
@@ -444,25 +485,25 @@ class CellCalibrationDiagnostics:
             {**asdict(c), "returns_ratio_after": c.returns_ratio_after, "agi_ratio_after": c.agi_ratio_after}
             for c in self.cells
         ]
+        out["count_detail"] = [asdict(c) for c in self.counts]
         return out
 
 
 def filing_status_cells(microdata: pd.DataFrame) -> np.ndarray:
     """Assign each tax unit to one of SOI's three calibration statuses.
 
-    ``married`` (joint returns) when ``married > 0``; otherwise ``hoh``
-    when the unit carries a dependent (``dependent_count``, falling back to
-    ``children``); otherwise ``single``. This is the same rule the credits and
-    distribution engines use to split a unit's filing status.
+    ``married`` (joint returns) when ``married > 0``; otherwise ``hoh`` when the
+    file marks the unit's filer as a head of household; otherwise ``single``. A
+    file without that mark counts every unmarried filer with a dependent
+    (``dependent_count``, or ``children``) as one.
     """
     married = microdata["married"].to_numpy() > 0
-    if "dependent_count" in microdata.columns:
-        has_dep = microdata["dependent_count"].to_numpy() > 0
-    elif "children" in microdata.columns:
-        has_dep = microdata["children"].to_numpy() > 0
-    else:
-        has_dep = np.zeros(len(microdata), dtype=bool)
-    return np.where(married, STATUS_MARRIED, np.where(has_dep, STATUS_HOH, STATUS_SINGLE))
+    head = np.zeros(len(microdata), dtype=bool)
+    for column in ("head_of_household", "dependent_count", "children"):
+        if column in microdata.columns:
+            head = microdata[column].to_numpy() > 0
+            break
+    return np.where(married, STATUS_MARRIED, np.where(head, STATUS_HOH, STATUS_SINGLE))
 
 
 #: The IRS's filing statuses in each of the three. A married person who files separately has a
@@ -535,6 +576,38 @@ def _tilt_cell(
     return w
 
 
+def _meet_totals(w0: np.ndarray, columns: np.ndarray, totals: np.ndarray) -> np.ndarray | None:
+    """The weights nearest to ``w0``, in entropy, whose sums over ``columns`` are ``totals``.
+
+    They are ``w0 * exp(columns @ m)`` with one number ``m`` for each column, which Newton's
+    method finds. ``None`` where there are no such weights.
+    """
+    size = len(totals)
+    close = _TILT_TOLERANCE * max(float(np.abs(totals).max()), 1.0)
+
+    def weights(m: np.ndarray) -> np.ndarray:
+        exponent = np.clip(columns @ m, -_LARGEST_EXPONENT, _LARGEST_EXPONENT)
+        return np.asarray(w0 * np.exp(exponent), dtype=float)
+
+    def distance(m: np.ndarray) -> float:
+        return float(weights(m).sum() - m @ totals)
+
+    m = np.zeros(size)
+    for _ in range(_TILT_MAX_ITER):
+        w = weights(m)
+        gap = columns.T @ w - totals
+        if float(np.abs(gap).max()) <= close:
+            return w
+        curvature = (columns * w[:, None]).T @ columns
+        steady = 1e-10 * float(np.trace(curvature)) / size * np.eye(size)
+        step = np.linalg.solve(curvature + steady, gap)
+        part, before = 1.0, distance(m)
+        while part > 1e-8 and not distance(m - part * step) <= before + 1e-12 * abs(before):
+            part /= 2.0
+        m = m - part * step
+    return None
+
+
 def _class_index(agi: np.ndarray, floors: np.ndarray) -> np.ndarray:
     """SOI class index of each AGI. Values below the first floor (negative AGI)
     belong to SOI's first, "no adjusted gross income" class."""
@@ -547,6 +620,102 @@ def _effective_sample_size(w: np.ndarray) -> float:
     return float(w.sum() ** 2 / denom) if denom > 0 else 0.0
 
 
+class _Cell(NamedTuple):
+    """One status in one income class, once its own two targets have been tried."""
+
+    status: str
+    rows: np.ndarray
+    returns: float
+    agi: float
+    mode: str
+
+
+def _cell_result(
+    agi_class: int,
+    floor: float,
+    cell: _Cell,
+    agi: np.ndarray,
+    w_before: np.ndarray,
+    w_after: np.ndarray,
+) -> CellResult:
+    before, after, income = w_before[cell.rows], w_after[cell.rows], agi[cell.rows]
+    positive = before > 0
+    ratio = {CELL_MODE_NO_TARGET: 1.0, CELL_MODE_EMPTY: 0.0}.get(cell.mode)
+    if ratio is None:
+        ratio = float((after[positive] / before[positive]).max()) if positive.any() else 0.0
+    return CellResult(
+        agi_class=agi_class,
+        agi_floor=floor,
+        status=cell.status,
+        rows=int(cell.rows.sum()),
+        target_returns=cell.returns,
+        target_agi_billions=cell.agi / 1e9,
+        returns_before=float(before.sum()),
+        returns_after=float(after.sum()),
+        agi_billions_before=float((before * income).sum() / 1e9),
+        agi_billions_after=float((after * income).sum() / 1e9),
+        mode=cell.mode,
+        max_weight_ratio=ratio,
+    )
+
+
+def _meet_counts(
+    agi_class: int,
+    floor: float,
+    cells: Sequence[_Cell],
+    counts: Sequence[ReturnsToCount],
+    agi: np.ndarray,
+    weights: np.ndarray,
+) -> list[CountResult]:
+    """Set the ``weights`` of one income class to ``counts`` too, in place.
+
+    What each status of the class already meets is kept.
+    """
+    met = [cell for cell in cells if cell.mode in (CELL_MODE_HIT, CELL_MODE_COUNT_ONLY)]
+    if not counts or not met:
+        return []
+    inside = np.logical_or.reduce([cell.rows for cell in met])
+    here = np.flatnonzero(inside & (weights > 0))
+    asked = [
+        count
+        for count in counts
+        if count.published[agi_class] > 0 and count.rows[here].sum() >= _MIN_ROWS_FOR_COUNT
+    ]
+    if not asked:
+        return []
+
+    columns, totals = [], []
+    for cell in met:
+        of_status = cell.rows[here].astype(float)
+        columns.append(of_status)
+        totals.append(cell.returns)
+        if cell.mode == CELL_MODE_HIT:
+            spread = max(float(agi[cell.rows].std()), 1.0)
+            columns.append(of_status * (agi[here] - cell.agi / cell.returns) / spread)
+            totals.append(0.0)
+    for count in asked:
+        columns.append(count.rows[here].astype(float))
+        totals.append(float(count.published[agi_class]))
+
+    before = weights[here]
+    after = _meet_totals(before, np.column_stack(columns), np.array(totals))
+    if after is not None:
+        weights[here] = after
+    return [
+        CountResult(
+            name=count.name,
+            agi_class=agi_class,
+            agi_floor=floor,
+            rows=int(count.rows[here].sum()),
+            target_returns=float(count.published[agi_class]),
+            returns_before=float(before[count.rows[here]].sum()),
+            returns_after=float(weights[here][count.rows[here]].sum()),
+            met=after is not None,
+        )
+        for count in asked
+    ]
+
+
 def calibrate_cells_to_soi(
     microdata: pd.DataFrame,
     year: int = 2023,
@@ -554,6 +723,7 @@ def calibrate_cells_to_soi(
     soi_loader: IRSSOIData | None = None,
     collapse_unmarried_from: float | None = None,
     use_agi: bool = True,
+    counts: Sequence[ReturnsToCount] = (),
 ) -> tuple[pd.DataFrame, CellCalibrationDiagnostics]:
     """Calibrate weights to IRS SOI Table 1.2 by AGI class x filing status.
 
@@ -565,7 +735,13 @@ def calibrate_cells_to_soi(
     observed AGI range (or there are fewer than five rows) the cell falls back
     to a count-only rescale and is flagged ``count-only``; a cell with SOI
     returns but no microdata rows is flagged ``empty`` and left unrepresented.
-    Targets are Table 1.2 only; nothing is fitted to any benchmark.
+    Nothing is fitted to any benchmark.
+
+    ``counts`` asks each class for more numbers of returns, whatever their status.
+    The class is then solved once more as a whole: the tilt gets one more term for
+    each number, and every status keeps the returns and the income it has. A number
+    is asked for only where at least 20 rows can meet it. A class without an answer
+    stays as it was, and the diagnostics say so.
 
     Pure and deterministic: no network, no randomness, input not mutated.
 
@@ -580,6 +756,7 @@ def calibrate_cells_to_soi(
             holding any ``soi_pareto_augmented`` row; ``None`` with no
             synthetic rows means no collapse.
         use_agi: ``False`` rescales to counts only (post-stratification).
+        counts: numbers of returns to meet besides the ones by status.
 
     Returns:
         ``(calibrated_df, diagnostics)``. ``household_weight`` is untouched.
@@ -633,39 +810,33 @@ def calibrate_cells_to_soi(
         ]
 
     cells: list[CellResult] = []
+    met_counts: list[CountResult] = []
     for i in range(n_classes):
+        solved: list[_Cell] = []
         for st, n_target, a_target in _cell_targets(i):
             mask = (cls == i) & (status == st)
-            rows = int(mask.sum())
             w0 = w_before[mask]
-            x = agi[mask]
             r_before = float(w0.sum())
-            a_before = float((w0 * x).sum() / 1e9)
             if n_target <= 0:
-                cells.append(
-                    CellResult(i, float(floors[i]), st, rows, float(n_target), a_target / 1e9,
-                               r_before, r_before, a_before, a_before, CELL_MODE_NO_TARGET, 1.0)
+                mode = CELL_MODE_NO_TARGET
+            elif not mask.any() or r_before <= 0:
+                mode = CELL_MODE_EMPTY
+            else:
+                tilted = (
+                    _tilt_cell(w0, agi[mask], n_target, a_target)
+                    if (use_agi and a_target > 0)
+                    else None
                 )
-                continue
-            if rows == 0 or r_before <= 0:
-                cells.append(
-                    CellResult(i, float(floors[i]), st, rows, float(n_target), a_target / 1e9,
-                               r_before, r_before, a_before, a_before, CELL_MODE_EMPTY, 0.0)
-                )
-                continue
-            tilted = _tilt_cell(w0, x, n_target, a_target) if (use_agi and a_target > 0) else None
-            mode = CELL_MODE_HIT
-            if tilted is None:
-                tilted = w0 * (n_target / r_before)
-                mode = CELL_MODE_COUNT_ONLY
-            w_after[mask] = tilted
-            positive = w0 > 0
-            ratio = float((tilted[positive] / w0[positive]).max()) if positive.any() else 0.0
-            cells.append(
-                CellResult(i, float(floors[i]), st, rows, float(n_target), a_target / 1e9,
-                           r_before, float(tilted.sum()), a_before,
-                           float((tilted * x).sum() / 1e9), mode, ratio)
-            )
+                mode = CELL_MODE_HIT
+                if tilted is None:
+                    tilted = w0 * (n_target / r_before)
+                    mode = CELL_MODE_COUNT_ONLY
+                w_after[mask] = tilted
+            solved.append(_Cell(st, mask, float(n_target), float(a_target), mode))
+        met_counts.extend(_meet_counts(i, float(floors[i]), solved, counts, agi, w_after))
+        cells.extend(
+            _cell_result(i, float(floors[i]), cell, agi, w_before, w_after) for cell in solved
+        )
 
     out["weight"] = w_after
 
@@ -676,6 +847,7 @@ def calibrate_cells_to_soi(
     diagnostics = CellCalibrationDiagnostics(
         year=year,
         cells=cells,
+        counts=met_counts,
         collapse_unmarried_from_class=collapse_cls,
         returns_coverage_before_pct=100.0 * float(w_before.sum()) / soi_returns,
         returns_coverage_after_pct=100.0 * float(w_after.sum()) / soi_returns,
@@ -699,6 +871,8 @@ __all__ = [
     "CalibrationReport",
     "CellCalibrationDiagnostics",
     "CellResult",
+    "CountResult",
+    "ReturnsToCount",
     "calibrate_cells_to_soi",
     "calibrate_to_soi",
     "filing_status_cells",

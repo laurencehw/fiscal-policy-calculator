@@ -5,7 +5,17 @@ import { MethodsHashRedirect } from "@/components/audit/MethodsHashRedirect";
 import { ModuleReference } from "@/components/ModuleReference";
 import { SectionNav } from "@/components/SectionNav";
 import { gapPct, tierCards } from "@/lib/audit";
-import { evidence, feedbackChecks, manifest, methodsModules, parameters, preset, sealedBattery } from "@/lib/data";
+import {
+  evidence,
+  feedbackChecks,
+  householdChecks,
+  manifest,
+  methodsModules,
+  parameters,
+  preset,
+  sealedBattery,
+} from "@/lib/data";
+import { familySentences, paid } from "@/lib/familyChecks";
 import { money } from "@/lib/format";
 import {
   checkFigure,
@@ -103,6 +113,7 @@ export default function Methods() {
   const saltTop = splits.find((test) => test.policy_id === "jct_salt_cap_2019")?.groups.at(-1);
   const corp = feedbackOf("corporate-28pct");
   const checks = feedbackChecks();
+  const families = householdChecks();
   const topOffset = offsetShare("top-rate-39-6");
   const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
   const orderIndex = new Map(METHODS_PARAMETER_ORDER.map((id, index) => [id, index]));
@@ -134,6 +145,7 @@ export default function Methods() {
           ...moduleRef.modules.map((mod) => ({ label: mod.title, href: `#ref-${mod.id}`, sub: true })),
           { label: "How close are the numbers?", href: "#how-close" },
           ...(splits.length > 0 ? [{ label: "Who-pays tables", href: "#who-pays-checks" }] : []),
+          ...(families ? [{ label: "Credits beside the IRS", href: "#family-checks" }] : []),
           ...(checks ? [{ label: "Economic feedback beside CBO", href: "#economy-checks" }] : []),
           { label: "Data", href: "#data" },
           { label: "How much to trust each part", href: "#trust" },
@@ -350,6 +362,62 @@ export default function Methods() {
         </section>
       ) : null}
 
+      {families ? (
+        <section id="family-checks">
+          <h2>How close are the credits for families?</h2>
+          <p>
+            I work out credits for families with my household file, which holds the families of a Census Bureau survey.
+            The IRS has published what two such credits paid in 2021 and 2023. I put the law of those years through the
+            same steps, and the table sets the result beside the IRS&apos;s amounts.
+          </p>
+          <div className="tablescroll">
+            <table className="sheet named">
+              <thead>
+                <tr>
+                  <th scope="col">Families</th>
+                  <th scope="col">IRS</th>
+                  <th scope="col">This calculator</th>
+                </tr>
+              </thead>
+              {families.checks.map((check) => (
+                <tbody key={check.id}>
+                  <tr className="sankey-table-section">
+                    <th scope="rowgroup" colSpan={3}>
+                      <a href={check.url}>{check.credit}</a>, {check.groups}
+                    </th>
+                  </tr>
+                  {check.rows.map((row) => (
+                    <tr key={row.group}>
+                      <td>{row.group}</td>
+                      <td>{paid(row.irs)}</td>
+                      <td>{paid(row.here)}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td>In all</td>
+                    <td>{paid(check.irs)}</td>
+                    <td>{paid(check.here)}</td>
+                  </tr>
+                </tbody>
+              ))}
+            </table>
+          </div>
+          <p>{familySentences(families).join(" ")}</p>
+          <p>
+            I count every family that qualifies, whether or not it would claim. The file is matched to the number of
+            returns with a child credit in each group of incomes, and the dollars play no part in that. I had read the
+            IRS&apos;s amounts before I settled on the method, so this is not a blind test, and the gaps enter none of my
+            averages.
+          </p>
+          <p>
+            The proposals that rest on these steps most are the{" "}
+            <Link href="/explore/american-family-act-child-credit">American Family Act&apos;s child credit</Link>, the{" "}
+            <Link href="/explore/ctc-expansion-2021">2021 child credit made permanent</Link> and the{" "}
+            <Link href="/explore/eitc-childless-expansion">larger credit for workers without children</Link>.
+          </p>
+        </section>
+      ) : null}
+
       {checks ? (
         <section id="economy-checks">
           <h2>How close is the view with economic feedback?</h2>
@@ -425,7 +493,8 @@ export default function Methods() {
             the survey into tax returns by CBO&apos;s{" "}
             <a href="https://github.com/US-CBO/CPS-tax-filing-units">published rules</a> and match the returns
             that are filed to IRS totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of
-            returns, {v.microdata_agi_coverage_pct}% of income). Families that file no return stay in.
+            returns, {v.microdata_agi_coverage_pct}% of income) and to the number of returns with a child credit.
+            Families that file no return stay in.
           </li>
           <li>
             <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own

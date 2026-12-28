@@ -111,7 +111,7 @@ def test_the_description_gives_the_amounts_of_the_bill_and_of_todays_law():
         assert f"${amount:,}" in said
         assert f"${parameter(EDITION, f'tp_std_deduction_{status}', 2026):,.0f}" in said
     assert f"${childless_credit().max_credit_per_unit:,.0f}" in said
-    assert f"${parameter(EDITION, 'tp_eitc_max_credit_0', 2026):,.0f} today" in said
+    assert f"${parameter(EDITION, 'tp_eitc_max_credit_0', 2026):,.0f} under today's law" in said
     month = CHILD_CREDIT.terms.in_year(2026).amount
     assert f"${month:.0f} a month" in said
     assert f"${1.2 * month:.0f} for a child under 6" in said
@@ -131,7 +131,8 @@ def _whole_bill_over_tax_years() -> float:
 
 def test_the_page_scores_what_the_plan_says(result):
     """The tax cuts by tax year moved a little from the bill's own plan with the household
-    file of ``planning/lanes/REVIEW_household_file.md``. What arrives in the ten fiscal
+    file of ``planning/lanes/REVIEW_household_file.md``, and again with its children
+    (``planning/lanes/REVIEW_children_on_returns.md``). What arrives in the ten fiscal
     years, and a weaker response to the 41% rate, came with
     ``planning/lanes/REVIEW_income_tax_timing.md``. The higher rates raised 1,097.1 until
     they took CBO's income in the two brackets
@@ -140,14 +141,14 @@ def test_the_page_scores_what_the_plan_says(result):
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([79.2, 1_376.3, 5_686.2], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_736.2, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([74.8, 1_371.5, 5_704.7], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_746.2, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_484.8,
-            "child_credit": 1_377.8,
-            "childless_credit": 72.0,
+            "standard_deduction": 5_502.7,
+            "child_credit": 1_373.9,
+            "childless_credit": 67.9,
             "higher_rates": -1_198.3,
         },
         abs=0.1,
@@ -349,10 +350,9 @@ def test_what_the_page_says_about_timing(text):
     moved = sum(_on_penn_whartons_timing(part) for part in TAX_CUTS)
     penn = next(p for p in published_parts(PRESET_ID) if p.source.startswith("Penn"))
     cuts = sum(penn.billions[part] for part in TAX_CUTS)
-    assert f"{moved / 1e3:.2f}" == f"{cuts / 1e3:.2f}"
     assert (
         f"my three tax cuts would come to ${moved / 1e3:.2f} trillion over the ten years, "
-        "the same as Penn Wharton's"
+        f"and Penn Wharton has ${cuts / 1e3:.2f} trillion"
     ) in text
     said = " ".join(STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE[ROW_ID]["limitations"])
     assert f"${moved:,.0f}B, against its ${cuts:,.0f}B" in said

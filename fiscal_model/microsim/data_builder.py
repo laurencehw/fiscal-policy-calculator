@@ -16,9 +16,14 @@ before that line on the tax form, about 1% of income, are left out.
 
 A dependent with income of their own has a row too. There ``claimed`` is 1, ``member_count`` is
 0 because the person already counts on the family's return, and the standard deduction is
-smaller. ``head_of_household`` marks an unmarried filer with a dependent, as in CBO's programs.
-``student_head`` and ``student_spouse`` mark those who were enrolled full time at a school or
-college in the month of the survey.
+smaller. ``student_head`` and ``student_spouse`` mark those who were enrolled full time at a
+school or college in the month of the survey.
+
+``head_of_household`` marks an unmarried filer with a dependent, unless somebody else in the
+home has more income. The law gives that status to a person who pays more than half of what
+the home costs (26 U.S.C. 2(b)). The survey does not ask who pays, so income stands in for it,
+with all of Social Security in it. CBO's programs give the status to every unmarried filer with
+a dependent. The parents that this leaves out are single filers with children.
 
 Dependents
 ----------
@@ -216,8 +221,10 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
     counts["wages_spouse"] = people["wage"].where(spouse, 0).groupby(by_unit).sum()
     family = _reported(people[filer], unit).join(pd.DataFrame(counts))
     family["claimed"] = 0
+    money = family[list(INCOME_CATEGORIES)].sum(axis=1) + family["social_security"]
+    has_the_most = money >= money.groupby(level="h_seq").transform("max")
     family["head_of_household"] = (
-        (family["married"] == 0) & (family["dependent_count"] > 0)
+        (family["married"] == 0) & (family["dependent_count"] > 0) & has_the_most
     ).astype(int)
 
     # A dependent with income of their own can file as well, on a row without members.

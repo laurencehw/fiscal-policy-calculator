@@ -1,0 +1,13 @@
+# Child credits for tax year 2021 by adjusted gross income: the payments in advance and the credit on the return.
+# IRS, Statistics of Income, preliminary data for tax year 2021, table 1, PDF pages 11 and 12: the lines "Aggregate
+# advance child tax credit amount received" and "Total additional child tax credit including reconciliation for excess
+# payments". Returns are numbers and amounts are thousands of dollars. Opened December 28, 2026.
+# https://www.irs.gov/pub/irs-soi/soi-a-inpre-id2303.pdf
+agi_floor,advance_returns,advance_thousands,credit_returns,credit_thousands
+0,3875264,9567644,5020247,16579271
+15000,6049868,15076972,7064268,22622058
+30000,6943897,17742107,7718217,23975796
+50000,8920198,23229687,9582016,30385311
+100000,7244155,18184625,7616736,22788964
+200000,1260142,2388686,1308981,2390588
+250000,2009473,3472560,1771147,3382358

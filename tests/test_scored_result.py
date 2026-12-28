@@ -324,7 +324,7 @@ def test_a_class_with_no_pre_registered_row_draws_no_band():
     band, note = _sensitivity_band(
         _Result(),
         policy,
-        static_total=3350.4,
+        static_total=3358.5,
         behavioral_total=0.0,
         is_spending=False,
     )

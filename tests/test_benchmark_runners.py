@@ -47,10 +47,10 @@ class TestReadings:
     @pytest.mark.parametrize(
         ("policy_id", "average", "largest", "group", "in_another_group", "rating"),
         [
-            ("jct_salt_cap_2019", 3.64, -11.1, "$1,000,000 and over", 12.7, "good"),
-            ("jct_2017_rates_2019", 0.24, 0.8, "$75,000 to $100,000", 1.3, "excellent"),
-            ("jct_2017_child_credit_2019", 1.52, 6.5, "$100,000 to $200,000", 8.4, "excellent"),
-            ("tpc_rescue_plan_2021", 2.78, 5.7, "Lowest fifth", 7.0, "good"),
+            ("jct_salt_cap_2019", 3.63, -11.1, "$1,000,000 and over", 12.7, "good"),
+            ("jct_2017_rates_2019", 0.23, 0.8, "$75,000 to $100,000", 1.3, "excellent"),
+            ("jct_2017_child_credit_2019", 1.36, -6.2, "$200,000 to $500,000", 7.5, "excellent"),
+            ("tpc_rescue_plan_2021", 2.82, -5.7, "Highest fifth", 7.1, "good"),
         ],
     )
     def test_the_gap_to_each_published_table(

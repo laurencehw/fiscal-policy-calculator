@@ -143,8 +143,9 @@ _LIMITATIONS: dict[str, list[str]] = {
         "so does the calculator's.",
     ],
     "pl119_21_child_tax_credit": [
-        "The calculator takes a family's income for its earnings in the rule on refunds. It has "
-        "too few children on returns below $25,000, and too many between $75,000 and $200,000.",
+        "The calculator takes a family's income for its earnings in the rule on refunds. The "
+        "number of children on the returns is the survey's for 2023, and it stays the same in "
+        "every year. CBO projects fewer children each year.",
     ],
     "pl119_21_qbi_199a": [
         "The July 2025 law also lets the deduction phase out over a wider income range and "

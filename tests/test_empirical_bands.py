@@ -657,7 +657,7 @@ def test_credibility_for_the_2017_law_prints_its_own_row_beside_the_absent_band(
 
     name = "🏛️ TCJA Full Extension (CBO: $3.42T)"
     credibility = get_credibility_for_result(
-        point_estimate=3350.4,
+        point_estimate=3358.5,
         policy_name=name,
         policy=create_tcja_extension(extend_all=True),
     )

@@ -19,10 +19,10 @@ parameters, so they rise with prices.
 **Who is counted.** Every family of the household file behind the "Who pays" tables,
 with its 2023 income grown by CBO's wages per return. The file sorts the people of the
 Census Bureau's survey (CPS ASEC 2024) into returns by CBO's published rules and weights
-the returns that are filed to the IRS's totals. Families that file no return stay in,
-because a refundable credit reaches them. Published estimates put 28% of children in
-families that earn too little for the full credit. This file has 28% too, and its filed
-returns alone have 22.5% (``planning/lanes/REVIEW_household_file.md``).
+the returns that are filed to the IRS's totals, its number of returns with a child credit
+among them. Families that file no return stay in, because a refundable credit reaches them.
+Published estimates put 28% of children in families that earn too little for the full
+credit. This file has 29% (``planning/lanes/REVIEW_children_on_returns.md``).
 
 **How many children.** For a child credit, families with children are reweighted so
 that the children under 6, from 6 to 16 and aged 17 are as many as CBO projects for
@@ -195,10 +195,10 @@ def calculator_for(year: int) -> MicroTaxCalculator:
     return calculator
 
 
-def credits_today(
+def credits_by_part(
     before: pd.DataFrame, law: Settings, year: int, others: pd.Series | float
-) -> pd.Series:
-    """What today's credits for children and for ``others`` are worth to each family.
+) -> tuple[pd.Series, pd.Series]:
+    """Today's credits for children and for ``others``: what comes off the tax, and what is paid out.
 
     ``others`` counts the dependents who bring a $500 credit. The tax form adds it to
     the child credit, phases the two out together, and refunds an unused part up to
@@ -219,7 +219,15 @@ def credits_today(
         * (calculator_for(year).earned_income(before) - law["actc_earned_threshold"]).clip(min=0),
     )
     against_tax = np.minimum(credit, tax_owed(before))
-    return against_tax + np.minimum(credit - against_tax, refund_limit)
+    return against_tax, np.minimum(credit - against_tax, refund_limit)
+
+
+def credits_today(
+    before: pd.DataFrame, law: Settings, year: int, others: pd.Series | float
+) -> pd.Series:
+    """What today's credits for children and for ``others`` are worth to each family."""
+    against_tax, paid_out = credits_by_part(before, law, year, others)
+    return against_tax + paid_out
 
 
 def tax_owed(before: pd.DataFrame) -> pd.Series:
@@ -286,6 +294,7 @@ __all__ = [
     "calculator_for",
     "changes_by_family",
     "child_credit_today",
+    "credits_by_part",
     "credits_today",
     "families_in",
     "schedules",

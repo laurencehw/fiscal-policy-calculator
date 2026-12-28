@@ -153,6 +153,20 @@ def test_a_parent_alone_is_a_head_of_household(tmp_path):
     assert returns.iloc[0]["dependents_under_6"] == returns.iloc[0]["children"] == 1
 
 
+@pytest.mark.parametrize(("others_wages", "head"), [(20_000, 1), (60_000, 0)])
+def test_a_household_has_one_head(tmp_path, others_wages, head):
+    """The law asks who pays for more than half of the home. Here that is who has the most income."""
+    returns = _returns(
+        tmp_path,
+        _person(HOUSEHOLDER, 30, ws_val=35_000),
+        _person(CHILD, 4, pepar1=1),
+        _person(RELATIVE, 34, perrp=51, ws_val=others_wages),
+    )
+    parent = returns[returns["dependent_count"] > 0].iloc[0]
+    assert (parent["wages"], parent["children"], parent["head_of_household"]) == (35_000, 1, head)
+    assert returns["head_of_household"].sum() == head
+
+
 def test_people_who_share_a_flat_file_for_themselves(tmp_path):
     returns = _returns(
         tmp_path,

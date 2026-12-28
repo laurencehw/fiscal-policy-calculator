@@ -49,6 +49,8 @@ once a night, and written as JSON under ``site_data/``:
   options CRS chose. It is no kind of check and enters no average.
 - ``validation/feedback_checks.json``: the view with economic feedback beside CBO's own
   estimates of three laws. It is no kind of check either and enters no average.
+- ``validation/household_checks.json``: what the IRS paid to families in 2021 and 2023 beside
+  the same credits on the household file. It enters no average either.
 - ``validation/sealed.json``: the sealed battery, scored, never pooled with the
   out-of-sample tier.
 - ``validation/evidence.json``: the generated validation figures the app's About
@@ -556,6 +558,23 @@ def feedback_checks_payload() -> dict[str, Any]:
     return {
         "laws": [as_dict(check) for check in feedback_checks()],
         "work": as_dict(check_on_work()),
+    }
+
+
+def household_checks_payload() -> dict[str, Any]:
+    """What the IRS paid to families, beside the same credits on the household file."""
+    from fiscal_model.validation.household_checks import household_checks
+
+    return {
+        "checks": [
+            {
+                **check._asdict(),
+                "rows": [row._asdict() for row in check.rows],
+                "irs": check.irs,
+                "here": check.here,
+            }
+            for check in household_checks()
+        ]
     }
 
 
@@ -1114,6 +1133,7 @@ def export(
     _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
     _write(out / "validation" / "cross_check.json", cross_check_payload())
     _write(out / "validation" / "feedback_checks.json", feedback_checks_payload())
+    _write(out / "validation" / "household_checks.json", household_checks_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
     tracker_index = tracker_payload(today=dt.date.fromisoformat(day))
     _write(out / "tracker" / "index.json", tracker_index)

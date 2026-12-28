@@ -743,9 +743,11 @@ rules for who files with whom. From there:
    return that the people in the survey could file, 184.6 million with those of dependents.
 2. `load_default_population()` in `fiscal_model/microsim/population.py` adds the top of the income
    distribution, which a survey misses, and adjusts the weights of the returns that are filed until
-   they match the IRS's returns and income for 2023 by income class and filing status. Families that
-   file nothing keep their place. `load_filed_returns()` leaves them out, for a comparison with IRS
-   tables.
+   they match the IRS's returns and income for 2023 by income class and filing status, and its
+   returns with a child credit by income class. Families that file nothing keep their place, those
+   with children up to CBO's number of children. `load_filed_returns()` leaves them out, for a
+   comparison with IRS tables. `validation/household_checks.py` sets the credits of the file beside
+   what the IRS paid.
 3. `impute_salt_and_itemized()` in `fiscal_model/microsim/salt_imputation.py` draws state and local
    taxes and other deductions, which the survey does not ask about.
 4. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
@@ -816,14 +818,14 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.5,
-    "revenue_feedback": -54.1,
-    "interest_on_existing_debt": -67.3,
-    "debt_service": -98.2,
-    "dynamic_adjusted_impact": -624.9,
+    "revenue_feedback": -54.2,
+    "interest_on_existing_debt": -67.4,
+    "debt_service": -98.1,
+    "dynamic_adjusted_impact": -624.8,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
                             "work_from": "households", "hours_pct": -0.16},
-    "gdp_effect": -0.81,
+    "gdp_effect": -0.82,
     "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -3.0,
                       "interest_on_existing_debt": -0.9, "debt_service": -0.4,
                       "dynamic_effect": -28.2}, ...]

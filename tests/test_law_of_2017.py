@@ -305,9 +305,9 @@ def test_a_tax_years_costs_are_the_parts_before_they_are_timed():
 @pytest.mark.parametrize(
     ("preset_id", "score"),
     [
-        ("tcja-full-extension", 3350.4),
-        ("tcja-extension-no-salt-cap", 4692.4),
-        ("tcja-rates-only", 2294.8),
+        ("tcja-full-extension", 3358.5),
+        ("tcja-extension-no-salt-cap", 4700.4),
+        ("tcja-rates-only", 2293.2),
         ("estate-extend-tcja", 158.3),
     ],
 )
@@ -336,12 +336,12 @@ def test_the_parts_beside_a_score_add_up_to_it_every_year(february_2026, build):
 #: The Congressional Research Service's order and years, on the projection its table used.
 #: Billions of dollars for 2025-2034: the calculator, then the Service.
 BESIDE_THE_SERVICE = {
-    "rate_cuts": (1943.6, 2158.7),
-    "ctc_expansion": (651.8, 735.3),
-    "amt_relief": (1325.4, 1357.1),
-    "standard_deduction": (1009.3, 1251.0),
-    "itemized_limits": (-1023.5, -1244.3),
-    "exemption_elimination": (-1856.4, -1717.5),
+    "rate_cuts": (1942.3, 2158.7),
+    "ctc_expansion": (665.2, 735.3),
+    "amt_relief": (1325.8, 1357.1),
+    "standard_deduction": (1006.0, 1251.0),
+    "itemized_limits": (-1023.4, -1244.3),
+    "exemption_elimination": (-1858.9, -1717.5),
     "passthrough_deduction": (699.9, 684.2),
     ESTATE_PART: (129.7, 166.9),
 }
@@ -373,7 +373,7 @@ def test_the_column_on_the_services_years_stays_when_the_page_moves_a_year():
     assert [view["sources"][0]["starts"] for view in views] == [2026, 2026]
     now, later = ({row["name"]: row["same_years"] for row in view["rows"]} for view in views)
     assert now == later
-    assert sum(amount for (amount,) in now.values()) == pytest.approx(2879.7, abs=0.1)
+    assert sum(amount for (amount,) in now.values()) == pytest.approx(2886.7, abs=0.1)
 
 
 def _bill_parts() -> list[dict[str, str]]:
@@ -402,7 +402,8 @@ def test_yales_budget_lab_gets_the_same_income_tax_from_its_own_returns():
         for i, year in enumerate(range(2028, 2033)):
             parts = policy.parts_over((year,))
             here = sum(cost for key, cost in parts.items() if key != ESTATE_PART)
-            assert here == pytest.approx(sum(row[i] for row in yale.values()), rel=0.03), year
+            # The pages say that every year is within 4%.
+            assert here == pytest.approx(sum(row[i] for row in yale.values()), rel=0.04), year
 
 
 # ---------------------------------------------------------------------------

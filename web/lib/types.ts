@@ -1093,6 +1093,25 @@ export type FeedbackCheck = {
 /** site_data/validation/feedback_checks.json: economic feedback beside CBO's estimates. Not a kind of check. */
 export type FeedbackChecks = { laws: FeedbackCheck[]; work: FeedbackCheck };
 
+/** One credit in one year, in billions of dollars: what the IRS paid and what the household file gives. */
+export type HouseholdCheck = {
+  id: string;
+  credit: string;
+  year: number;
+  /** How the rows split the credit: "by income". */
+  groups: string;
+  document: string;
+  url: string;
+  rows: { group: string; irs: number; here: number }[];
+  irs: number;
+  here: number;
+  /** The part of `here` that goes to families that file no return. */
+  to_families_that_file_nothing: number;
+};
+
+/** site_data/validation/household_checks.json: credits the IRS paid to families beside the household file. Not a kind of check. */
+export type HouseholdChecks = { checks: HouseholdCheck[] };
+
 /** site_data/validation/cross_check.json: the calculator beside two open-source models. Not a kind of check. */
 export type CrossCheck = {
   report: { number: string; title: string; publisher: string; date: string; url: string };
