@@ -3,6 +3,28 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — Ending the mortgage interest deduction, worked out on tax returns
+
+One comparison is worked out another way. No proposal's score moves, because the site has no page on this
+deduction.
+
+- **What was wrong.** The comparison with Tax Foundation started from $25.0B a year, what the deduction cost in
+  2024, and let it grow 3% a year. The law of July 2025 raised the cap on state and local taxes to $40,000 until
+  2029. More people itemize under it, and more of them deduct their mortgage interest. The comparison read
+  −$245.0B beside −$367.9B, 33% under.
+- **What it is now.** Each year is worked out on the tax returns behind the pages on state and local taxes
+  (`fiscal_model/mortgage_interest.py`). The IRS says how many itemizers in each class of income have a mortgage
+  and what they deduct, and the Census Bureau's housing survey says how unequal their interest is. The
+  comparison reads −$369.8B, 0.5% over.
+- **The method is not that close.** It is 10% to 16% under the Joint Committee's yearly cost of the deduction for
+  fiscal 2026 to 2029 and 5% over it for 2030. Over ten years the two partly cancel. If the 2017 law had
+  ended, the cost would come out 30% under the Committee's. No document was found that says why.
+- **What the plan got wrong.** Four of its seven checks came out below the range written down before the first run.
+  Nothing was changed because of it (`planning/lanes/REVIEW_mortgage_deduction.md`).
+- **The averages.** The real-policy checks go from 27.8% to 27.3% on average, over the same 71 comparisons. 31 of
+  them are within 15% and 43 within 25%, one more each. The policies worked out without their own figure go from
+  41.7% to 39.9%. No proposal is estimated any better for it.
+
 ## 2026-12-28 — The relief from the minimum tax, compared inside its law
 
 One comparison is worked out another way. No proposal's score moves.

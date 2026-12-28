@@ -82,6 +82,11 @@ names the CBO projection those returns grow with, and ``salt_rest_of_law`` the t
 rates, standard deduction and AMT they face, because every published score was
 measured on its own.
 
+Ending the deduction for mortgage interest, and capping the interest a return may
+deduct, are worked out on the same returns by ``mortgage_interest``. The cap on state
+and local taxes in ``salt_baseline`` matters there too, because it decides who
+itemizes.
+
 Which way the behavioural offset points
 ---------------------------------------
 The engine books ``deficit = -revenue + behavioural``, so an offset carrying
@@ -126,6 +131,7 @@ from typing import Any, Literal
 import numpy as np
 
 from .edition import current_edition
+from .mortgage_interest import interest_deduction_in
 from .policies import PolicyType, TaxPolicy
 from .receipts_timing import GAINS_AT_DEATH, ITEMIZED_DEDUCTIONS, TimedPart
 from .salt_itemizers import RestOfLaw, deduction_in
@@ -449,9 +455,10 @@ def salt_cap_at(
 # table or a page, and most are not in it (JCX-48-24, Table 1; docs/METHODOLOGY.md
 # sets the two side by side under Tax Expenditures). ``employer_health`` is behind
 # CBO's two option checks, where it is applied in the option's own first year
-# although it has no year (planning/lanes/BT6_employer_health_level_dating.md),
-# and ``mortgage_interest`` is behind ``eliminate_mortgage``. Changing either
-# moves a score, so it needs a plan written first.
+# although it has no year (planning/lanes/BT6_employer_health_level_dating.md).
+# Changing it moves a score, so it needs a plan written first. The amounts for
+# ``salt`` and ``mortgage_interest`` are read by no reform that ends the deduction
+# or changes its cap: those are worked out on tax returns, year by year.
 #
 # Annotated because the records are now heterogeneous — floats alongside the
 # ``base_distribution`` objects — so an inferred value type of ``object`` would
@@ -915,10 +922,10 @@ class TaxExpenditurePolicy(TaxPolicy):
     convert_to_credit: bool = False
     credit_rate: float = 0.15
     expand_limit: float | None = None
-    #: Which SALT cap path this reform is priced **against**. Read only by the
-    #: SALT ``eliminate`` and ``expand`` rules; inert on every other
-    #: expenditure. Defaults to current law, so a caller that does not know
-    #: about baselines gets the law rather than a lapsed or a hypothetical one.
+    #: Which SALT cap path this reform is priced **against**. Read by the reforms
+    #: that are worked out on tax returns (:meth:`worked_out_on_returns`) and
+    #: inert on every other. Defaults to current law, so a caller that does not
+    #: know about baselines gets the law rather than a lapsed or a hypothetical one.
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW
     #: The cap path a SALT ``expand`` reform moves **to**. ``None`` -- the
     #: default -- is no cap at all, which is cap repeal and what every SALT
@@ -926,10 +933,10 @@ class TaxExpenditurePolicy(TaxPolicy):
     #: reform, e.g. ``RAISED_CAP_PERMANENT`` for keeping the $40K cap after
     #: 2029, as the difference between that path and ``salt_baseline``.
     salt_reform_path: SaltCapBaseline | None = None
-    #: CBO edition whose projected incomes and numbers of returns the two SALT
-    #: rules grow 2023's tax returns with.
+    #: CBO edition whose projected incomes and numbers of returns those reforms
+    #: grow 2023's tax returns with.
     salt_incomes: str = field(default_factory=current_edition)
-    #: The rates, standard deduction and AMT those rules use. The cap is named by
+    #: The rates, standard deduction and AMT they use. The cap is named by
     #: ``salt_baseline`` and ``salt_reform_path``.
     salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY
     behavioral_elasticity: float = 0.2
@@ -1054,13 +1061,13 @@ class TaxExpenditurePolicy(TaxPolicy):
         the quantity the reform's parameter is denominated in.
 
         ``year`` is the year being scored, and reaches the ``cap`` rule and the
-        two SALT rules. It defaults to ``start_year``, which is where the answer
-        is *stated*: the cap dollars are start-year dollars and the index factor
-        there is exactly 1.0. The scoring engine passes each year of the window
-        so the excess share moves across it; a caller that wants the stated
-        annual omits it. Every other action is a level and does not depend on it.
-        The SALT rules answer with that year's own amount, so nothing is grown
-        afterwards (:meth:`scores_by_year`).
+        rules that are worked out on tax returns. It defaults to ``start_year``,
+        which is where the answer is *stated*: the cap dollars are start-year
+        dollars and the index factor there is exactly 1.0. The scoring engine
+        passes each year of the window so the excess share moves across it; a
+        caller that wants the stated annual omits it. Every other action is a
+        level and does not depend on it. The rules on tax returns answer with that
+        year's own amount, so nothing is grown afterwards (:meth:`scores_by_year`).
 
         Raises :class:`ExpenditureDistributionMissing` for a cap on an
         expenditure whose base has no transcribed distribution.
@@ -1073,6 +1080,8 @@ class TaxExpenditurePolicy(TaxPolicy):
 
         if self.uses_salt_cap_path():
             return self._salt_static_revenue_effect(year)
+        if self.takes_away_mortgage_interest():
+            return self._mortgage_static_revenue_effect(year)
 
         data = self.get_expenditure_data()
         baseline_cost = data.get("annual_cost", 50.0)
@@ -1135,13 +1144,46 @@ class TaxExpenditurePolicy(TaxPolicy):
             return before - cost(None)
         return before - cost(salt_cap_in_year(self.salt_reform_path, tax_year))
 
+    def takes_away_mortgage_interest(self) -> bool:
+        """Whether this reform ends the deduction for mortgage interest or caps the interest.
+
+        The cap is in dollars of interest a year on one return. A limit on the tax rate at
+        which interest is deducted is another reform and reads the yearly amount on file.
+        """
+        if self.expenditure_type is not TaxExpenditureType.MORTGAGE_INTEREST:
+            return False
+        if self.action == "eliminate":
+            return True
+        return (
+            self.action == "cap"
+            and self.cap_unit is CapUnit.BASE_DOLLARS
+            and self.cap_amount is not None
+            and self.cap_rate is None
+        )
+
+    def _mortgage_static_revenue_effect(self, year: int | None) -> float:
+        """What ending the deduction, or capping the interest, raises in one tax year."""
+        tax_year = self.start_year if year is None else int(year)
+        limit = self.cap_amount if self.action == "cap" else None
+        return interest_deduction_in(
+            tax_year,
+            salt_cap_in_year(self.salt_baseline, tax_year),
+            limit=float(limit or 0.0),
+            incomes=self.salt_incomes,
+            law=self.salt_rest_of_law,
+        ).cost
+
+    def worked_out_on_returns(self) -> bool:
+        """Whether the score comes from the tax returns of ``salt_itemizers``."""
+        return self.uses_salt_cap_path() or self.takes_away_mortgage_interest()
+
     def own_edition(self) -> str | None:
-        """The incomes a SALT reform is worked out on. Other reforms name none."""
-        return self.salt_incomes if self.uses_salt_cap_path() else None
+        """The incomes such a reform is worked out on. Other reforms name none."""
+        return self.salt_incomes if self.worked_out_on_returns() else None
 
     def scores_by_year(self) -> bool:
-        """A SALT reform answers for each tax year, since the cap and incomes both move."""
-        if self.uses_salt_cap_path() and self._typed_in_amount() is None:
+        """Such a reform answers for each tax year, since the cap and incomes both move."""
+        if self.worked_out_on_returns() and self._typed_in_amount() is None:
             return True
         return super().scores_by_year()
 
@@ -1153,7 +1195,7 @@ class TaxExpenditurePolicy(TaxPolicy):
         year: int | None = None,
         threshold_deflator: float = 1.0,
     ) -> float:
-        if self.uses_salt_cap_path():
+        if self.worked_out_on_returns():
             return self.estimate_static_revenue_effect(
                 baseline_revenue, use_real_data, year=year
             )
@@ -1169,11 +1211,12 @@ class TaxExpenditurePolicy(TaxPolicy):
     ) -> tuple[TimedPart, ...] | None:
         """How a year's cost of a tax break reaches the budget.
 
-        The deduction for state and local taxes is worked out for tax years. The other
-        amounts are like those in the Joint Committee's yearly list, which is for fiscal
-        years, so a change that begins in January only misses part of the first one.
+        The deductions for state and local taxes and for mortgage interest are worked out
+        for tax years. The other amounts are like those in the Joint Committee's yearly
+        list, which is for fiscal years, so a change that begins in January only misses
+        part of the first one.
         """
-        if self.uses_salt_cap_path():
+        if self.worked_out_on_returns():
             if self._typed_in_amount() is not None:
                 return None
             return (TimedPart(ITEMIZED_DEDUCTIONS, static, response),)

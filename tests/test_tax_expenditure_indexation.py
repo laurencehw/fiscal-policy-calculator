@@ -202,10 +202,10 @@ def test_a_deduction_cap_is_not_year_indexed():
     shrink one side of a comparison whose other side cannot move.
     """
     dollar_cap = TaxExpenditurePolicy(
-        name="Cap the mortgage interest deduction at $10,000",
+        name="Cap the deduction for gifts at $10,000",
         description="A per-return dollar cap on a deduction",
         policy_type=PolicyType.TAX_DEDUCTION,
-        expenditure_type=TaxExpenditureType.MORTGAGE_INTEREST,
+        expenditure_type=TaxExpenditureType.CHARITABLE,
         action="cap",
         cap_amount=10_000,
         mode=EXPENDITURE_MODE_DERIVED,

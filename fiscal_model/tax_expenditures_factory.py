@@ -2,8 +2,8 @@
 Factory functions for tax expenditure reform policies.
 
 There are two kinds. The SALT and mortgage factories carry no typed-in amount,
-whichever ``mode`` is asked for. ``salt_itemizers`` works the SALT scores out from
-who would itemize, and the mortgage score comes from ``JCT_TAX_EXPENDITURES``.
+whichever ``mode`` is asked for. ``salt_itemizers`` and ``mortgage_interest`` work
+their scores out from who would itemize.
 
 The others carry an ``annual_revenue_change_billions`` that was set by hand to
 reach an outside figure. They default to
@@ -65,10 +65,10 @@ def create_eliminate_mortgage_deduction(
     """
     Create policy to eliminate the mortgage interest deduction.
 
-    Worth what the deduction costs, which ``JCT_TAX_EXPENDITURES`` puts at $25.0
-    billion a year before the July 2025 tax law, less 14.5 percent for the
-    homeowners who would sell other assets to pay down their mortgages
-    (Poterba and Sinai; see ``OFFSET_MAGNITUDES``).
+    Worth what the deduction costs on today's law, worked out on tax returns for each
+    year (``mortgage_interest``), less 14.5 percent for the homeowners who would sell
+    other assets to pay down their mortgages (Poterba and Sinai; see
+    ``OFFSET_MAGNITUDES``).
     """
     return TaxExpenditurePolicy(
         name="Eliminate Mortgage Interest Deduction",

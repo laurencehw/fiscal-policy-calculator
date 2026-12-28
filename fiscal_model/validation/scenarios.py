@@ -1411,11 +1411,12 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # not official.
         "expected_10yr": -367.9,
         "source": "Tax Foundation, Options 3.0, Option 25 (range anchor)",
-        # Lane REVIEW-older-figures: JCT's cost of the deduction less Poterba
-        # and Sinai's 14.5%. Until 2026-12-24 the factory carried $26.2B a year,
-        # set to reach the $300B this row was first compared with.
+        # Lane REVIEW-mortgage-deduction: worked out on tax returns for each year,
+        # less Poterba and Sinai's 14.5%. Before that the row started from $25.0B a
+        # year, the deduction's cost in 2024, and until 2026-12-24 the factory carried
+        # $26.2B a year, set to reach the $300B this row was first compared with.
         "calibrated_to_target": False,
-        "notes": "From JCT's cost of the deduction before July 2025, $25.0B a year",
+        "notes": "From tax returns: what the deduction costs on today's law, year by year",
         "limitations": [
             "Target revised (target_revisions.eliminate_mortgage.v2) to a "
             "published RANGE [-$495.0B, -$367.9B] with Tax Foundation's "
@@ -1430,13 +1431,12 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The $25.0B a year the row starts from is a pre-P.L.119-21 level. JCT's "
-            "JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising "
-            "to $54.9B in FY2029, because raising the SALT cap to $40,000 took "
-            "itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 "
-            "edition gives $23.9B falling to $14.1B on the same statute. "
-            "Choosing between them is an owner decision with a visible "
-            "consequence for this row, not a provenance lane's.",
+            "The small gap says less about the method than it seems to. The "
+            "calculator's yearly cost of the deduction is 10% to 16% under JCT's "
+            "(JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local "
+            "taxes is above $40,000, and 5% over it for fiscal 2030, when the cap is "
+            "$10,000 again. Over ten years the two partly cancel. Treasury's FY2027 "
+            "edition has costs of half of JCT's and less on the same law.",
         ],
     },
     "repeal_salt_cap": {

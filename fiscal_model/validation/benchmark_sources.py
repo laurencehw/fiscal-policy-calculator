@@ -125,6 +125,8 @@ class BenchmarkSource:
             the reform, not the number, and without this field such a row
             would be indistinguishable from a confirmation. One sentence,
             naming the mechanism.
+        offsetting_gaps: Set where a small gap is known to be the sum of larger
+            ones of both signs. Whole sentences for a reader, shown beside the gap.
     """
 
     policy_id: str
@@ -143,6 +145,7 @@ class BenchmarkSource:
     note: str = ""
     searched: str = ""
     scope_differs: str = ""
+    offsetting_gaps: str = ""
     #: Other published figures for the same policy, kept so a reader can see
     #: the spread rather than only the one this repository happened to pick.
     alternatives: tuple[str, ...] = field(default_factory=tuple)
@@ -2923,6 +2926,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "and Treasury published no FY2027 Green Book."
         ),
         window="CY2027-2036 (anchor); FY2026-2035 (the other bound)",
+        offsetting_gaps=(
+            "The small gap says less than it seems to. Beside the Joint Committee's "
+            "yearly cost of the deduction, the calculator is 10% to 16% lower for "
+            "fiscal 2026 to 2029 and 5% higher for fiscal 2030, so errors of both "
+            "signs cancel over the ten years."
+        ),
         searched=(
             "No CBO budget option scores outright repeal of the mortgage "
             "interest deduction post-TCJA; the 2016 volume's nearest option "
@@ -2943,15 +2952,16 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "against current law at 'close to $1.2 trillion' where CRS's "
             "IF13190 run of the same simulator gives $495B, 2.4x apart, which "
             "is itself the argument against adopting either. Two things this "
-            "search did settle, both of them handed off as modeling "
-            "decisions: the record's `annual_cost = 25.0` is a pre-P.L.119-21 "
-            "level (JCT's JCX-45-25, December 2025, puts the capped "
-            "expenditure at $45.5B in FY2025 rising to $54.9B in FY2029, "
-            "because raising the SALT cap to $40,000 took itemizing claimants "
-            "from 11.8M to 17.8M returns), and Treasury's FY2027 edition gives "
-            "$23.9B falling to $14.1B on the *same* statute — a 2-4x "
-            "disagreement driven by Treasury's comprehensive-income baseline "
-            "against JCT's normal-tax one. Separately, the record's unsourced "
+            "search did settle. The row started from `annual_cost = 25.0`, a "
+            "pre-P.L.119-21 level (JCT's JCX-45-25, December 2025, puts the "
+            "capped expenditure at $45.5B in FY2025 rising to $54.9B in "
+            "FY2029, because raising the SALT cap to $40,000 took itemizing "
+            "claimants from 11.8M to 17.8M returns). Since 2026-12-28 the "
+            "cost is worked out on tax returns for each year instead "
+            "(planning/lanes/REVIEW_mortgage_deduction.md). Treasury's FY2027 "
+            "edition gives $23.9B falling to $14.1B on the *same* statute, "
+            "and why it is so far below JCT's was not settled. Separately, "
+            "the record's unsourced "
             "`annual_cost_no_limit = 100.0` is now sourced: it is Treasury "
             "OTA's last pre-TCJA projection of the deduction "
             "($1,003,230M over FY2018-2027 = $100.3B/yr, Tax Expenditures "

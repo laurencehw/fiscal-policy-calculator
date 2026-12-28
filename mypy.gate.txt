@@ -22,6 +22,7 @@ fiscal_model/bonus_depreciation.py
 fiscal_model/buyback_tax.py
 fiscal_model/enforcement.py
 fiscal_model/ptc.py
+fiscal_model/mortgage_interest.py
 fiscal_model/salt_itemizers.py
 fiscal_model/tax_expenditure_distributions.py
 fiscal_model/tax_expenditures.py

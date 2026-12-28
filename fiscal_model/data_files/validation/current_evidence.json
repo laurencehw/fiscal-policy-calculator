@@ -25,18 +25,18 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 27.8,
-      "median_abs_error": 20.1,
+      "mean_abs_error": 27.3,
+      "median_abs_error": 17.9,
       "n": 71,
-      "within_15pct": 30,
-      "within_25pct": 42
+      "within_15pct": 31,
+      "within_25pct": 43
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 27.1,
+      "mean_abs_error": 26.7,
       "median_abs_error": 17.9,
       "n": 77,
-      "within_15pct": 34,
-      "within_25pct": 46
+      "within_15pct": 35,
+      "within_25pct": 47
     },
     "reconstruction_over_100pct": {
       "rows": [
@@ -54,26 +54,26 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 22.7,
-        "median_abs_error": 17.9,
+        "mean_abs_error": 22.2,
+        "median_abs_error": 17.4,
         "n": 68,
-        "within_15pct": 30,
-        "within_25pct": 42
+        "within_15pct": 31,
+        "within_25pct": 43
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 27.9,
+      "mean_abs_error": 27.4,
       "median_abs_error": 17.9,
       "n": 69,
-      "within_15pct": 30,
-      "within_25pct": 40
+      "within_15pct": 31,
+      "within_25pct": 41
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 37.6,
-      "median_abs_error": 20.3,
+      "mean_abs_error": 37.2,
+      "median_abs_error": 19.0,
       "n": 74,
-      "within_15pct": 30,
-      "within_25pct": 43
+      "within_15pct": 31,
+      "within_25pct": 44
     },
     "retired_targets": {
       "n": 3,
@@ -454,11 +454,11 @@
   "leave_one_out": {
     "held_out_mean_abs_error": 57.5,
     "held_out_n": 4,
-    "mean_abs_error": 41.7,
-    "median_abs_error": 22.6,
+    "mean_abs_error": 39.9,
+    "median_abs_error": 20.3,
     "n": 18,
     "not_cross_validatable": 11,
-    "within_15pct": 6
+    "within_15pct": 7
   },
   "out_of_sample": {
     "by_design": {
@@ -1121,14 +1121,14 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 27.4,
+            "design_weighted_mean_abs_error": 26.4,
             "designs": 35,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 27.4,
-            "median_abs_error": 23.5,
+            "mean_abs_error": 26.4,
+            "median_abs_error": 22.9,
             "n": 35,
-            "within_15pct": 13,
+            "within_15pct": 14,
             "worst_abs_error": 144.2,
             "worst_policy_id": "pwbm_39_no_stepup"
           },
@@ -1159,14 +1159,14 @@
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 23.1,
+            "design_weighted_mean_abs_error": 21.8,
             "designs": 26,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 23.1,
-            "median_abs_error": 21.8,
+            "mean_abs_error": 21.8,
+            "median_abs_error": 20.4,
             "n": 26,
-            "within_15pct": 11,
+            "within_15pct": 12,
             "worst_abs_error": 72.5,
             "worst_policy_id": "amt_repeal_current_law"
           },
@@ -1221,14 +1221,14 @@
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 30.1,
+            "design_weighted_mean_abs_error": 29.0,
             "designs": 31,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 30.1,
-            "median_abs_error": 12.0,
+            "mean_abs_error": 29.0,
+            "median_abs_error": 9.5,
             "n": 31,
-            "within_15pct": 16,
+            "within_15pct": 17,
             "worst_abs_error": 167.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           },

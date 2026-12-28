@@ -895,6 +895,8 @@ class ScorecardEntryModel(BaseModel):
     # How the policy behind the published figure differs from the one scored.
     # Empty when the two cover the same policy.
     scope_differs: str = ""
+    # What a small gap hides, where larger ones of both signs cancel in it.
+    offsetting_gaps: str = ""
     # The budget window the published figure covers, where a record states one.
     budget_window: str | None = None
     # True when somebody opened the primary document and read the row, as

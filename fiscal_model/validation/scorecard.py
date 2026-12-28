@@ -232,6 +232,9 @@ class ScorecardEntry:
     #: How the policy behind the published figure differs from the one scored,
     #: in the record's words. Empty when the two cover the same policy.
     scope_differs: str = ""
+    #: What a small gap hides, where larger ones of both signs are known to cancel
+    #: in it. In the record's words, and empty for almost every row.
+    offsetting_gaps: str = ""
     #: ``revision_id`` of the live row in :mod:`.target_revisions` when this
     #: benchmark's target has been **moved** to a published figure, e.g.
     #: ``"extend_tcja_amt.v2"``. ``None`` for a target nobody has revised —
@@ -411,6 +414,7 @@ class ScorecardEntry:
             ),
             sourcing_note=(source.note or source.searched) if source else "",
             scope_differs=source.scope_differs if source else "",
+            offsetting_gaps=source.offsetting_gaps if source else "",
             transcribed=(
                 source is not None and source.published_10yr_billions is not None
             ),

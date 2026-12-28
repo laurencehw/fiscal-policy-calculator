@@ -136,3 +136,67 @@ They test the assumptions and choose nothing.
   ten years than it does today, and interest that keeps its share of income misses that.
 * Home prices, building and moves. The score is without economic feedback, like Tax Foundation's
   −$367.9 billion.
+
+## 7. Outcome (28 December 2026)
+
+The method ran once and was not changed afterwards.
+
+**The score.** `eliminate_mortgage` reads **−$369.8 billion** over calendar 2027 to 2036, inside the range,
+0.5% over Tax Foundation's −$367.9 billion. Before homeowners respond it is $432.5 billion. No page and no
+other comparison moves.
+
+**The small gap flatters the method.** Four of the seven checks came out below the range I had written
+down:
+
+| Check | Published | Expected | Came out | |
+|---|---:|---:|---:|---|
+| Cost, fiscal 2026–2030 | $252.6B | $235B to $300B | $227.8B | outside |
+| Returns with the deduction, 2026 | 17.8 million | 18.5 to 21 million | 19.7 million | inside |
+| Share of the cost at incomes above $200,000, 2026 | 80% | 70% to 88% | 69% | outside |
+| Cost, fiscal 2024, on CBO's incomes of June 2024 | $24.8B | $20B to $32B | $27.5B | inside |
+| Cost, fiscal 2026–2028, if the 2017 law had ended | $331.7B | $240B to $330B | $231.6B | outside |
+| A $20,000 limit, share of ending it, fiscal 2026–2035 | 48% | 35% to 50% | 33% | outside |
+| A $10,000 limit, the same | 74% | 60% to 78% | 62% | inside |
+
+By fiscal year the calculator has 44.5, 46.5, 47.7, 49.5 and 39.5 for 2026 to 2030, where the Joint Committee
+has 52.9, 53.4, 54.0, 54.8 and 37.5. In tax years that is 11% under for 2027 to 2029, while the cap on state and
+local taxes is above $40,000, and 14% over for 2030, when it is $10,000 again. Tax Foundation's ten years
+have three of the first kind and seven of the second, so the two gaps partly cancel. A score of a law
+with a high cap in all ten years would come out too low.
+
+**What I found about the reason.** Not much of it.
+
+* In 2026 the calculator has 19.7 million returns that save $2,296 each. The Joint Committee has 17.8 million
+  that save $2,982.
+* The shares above $200,000 are not on the same terms. The Committee's income adds nine things to adjusted
+  gross income, among them what employers pay for health insurance (JCX-56-26, p. 42). It has 22.2 million
+  returns between $200,000 and $500,000, and the calculator 15.5 million.
+* Interest has grown faster than incomes since 2023. Counting that adds 1% to the score (run 3 below).
+* The method treats interest and state and local taxes as unrelated inside a class of income. In the
+  [IRS's table by state for 2017](https://www.irs.gov/pub/irs-soi/17in54cmcsv.csv), the last year
+  without a cap, that holds from $50,000 to $200,000 of income. From $200,000 to $500,000 the half of
+  itemizers in the states with the higher taxes deducted 12% more interest than the other half, and above
+  $1 million 22% more. A higher cap reaches those people first. This points the right way and is too
+  small to close the gap.
+
+**The runs of section 5.** In billions of dollars; the last column is after the response.
+
+| Run | Cost in 2026 | Cost in 2030 | 2027 to 2036 | Score |
+|---|---:|---:|---:|---:|
+| The method | 45.2 | 36.0 | 432.5 | 369.8 |
+| 1. A fixed share of other deductions | 46.7 | 41.8 | 483.2 | 413.1 |
+| 2. A spread of 0.5 | 45.2 | 34.8 | 422.8 | 361.5 |
+| 2. A spread of 1.0 | 45.2 | 36.8 | 438.6 | 375.0 |
+| 3. Interest with the Bureau of Economic Analysis's figures to 2025 | 45.6 | 36.3 | 436.3 | 373.0 |
+| 4. Twelve steps in place of six | 45.2 | 36.0 | 432.5 | 369.8 |
+
+How interest is spread over the itemizers matters more than how unequal it is.
+
+**Averages.** The 71 real-policy checks go from 27.8% to 27.3%, with 31 within 15% and 43 within 25%, one more
+each. The 18 policies worked out without their own figure go from 41.7% to 39.9%. Both are inside their ranges. The
+approved note on the gap of `eliminate_mortgage` came out, because the gap is under 15% and the reason it
+gave is gone.
+
+**What is new in the repository.** `fiscal_model/mortgage_interest.py`, two columns in
+`salt_itemizer_fit_2023.csv` (the older ones are unchanged), and `homeowner_interest_2023.csv`, seven lines that
+`scripts/build_homeowner_interest.py` makes from the survey's public file (129 MB, not kept here).

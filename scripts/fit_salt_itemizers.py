@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Fit who itemizes in 2023, for ``fiscal_model/salt_itemizers.py``.
+Fit who itemizes in 2023, for ``fiscal_model/salt_itemizers.py``, and how much mortgage
+interest they deduct, for ``fiscal_model/mortgage_interest.py``.
 
 The IRS tables say how many returns of each income class itemize and what they
 deduct. They say nothing about the lists that people kept to themselves because
@@ -26,6 +27,10 @@ and were allowed to deduct (Table 2.1). Two groups of classes are exceptions:
   little about the spread. Those four classes keep the spread of the $1 million
   to $1.5 million class and leave that figure out.
 
+Mortgage interest is a part of the other deductions. The share of itemizers who deduct it
+comes from Table 2.1, class by class. The script then finds the middle of the interest that
+gives the class's published amount, with the spread in ``fiscal_model/mortgage_interest.py``.
+
     python scripts/fit_salt_itemizers.py           # write the file
     python scripts/fit_salt_itemizers.py --check   # compare it with a new fit
 
@@ -42,9 +47,10 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import brentq, least_squares
 from scipy.special import ndtr, ndtri
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +61,7 @@ from fiscal_model.cbo_tax_parameters import (  # noqa: E402
     parameter,
 )
 from fiscal_model.edition import current_edition  # noqa: E402
+from fiscal_model.mortgage_interest import average_interest  # noqa: E402
 from fiscal_model.salt_itemizers import (  # noqa: E402
     FIT_PATH,
     FIT_YEAR,
@@ -88,6 +95,8 @@ FIRST_SPREAD = 1.5
 #: Groups of equal size for income, and for state and local taxes.
 SLICES, CELLS = 8, 24
 _EDGES = ndtri(np.linspace(0.0, 1.0, CELLS + 1))
+#: Points at which the other deductions of itemizers are read to add up their interest.
+_RANKS, _RANK_WEIGHTS = np.polynomial.legendre.leggauss(24)
 
 #: How Table 1.2 heads the columns of each filing status, and what the first eight hold.
 _HEADINGS = {
@@ -106,13 +115,16 @@ _AMOUNTS = {"agi", "itemized", "standard", "taxable"}
 COLUMNS = (
     "agi_lower", "agi_upper", "status", "returns", "mean_agi", "age_amount", "gains_share",
     "business_share", "taxes_center", "taxes_spread", "others_center", "others_spread",
+    "interest_chance", "interest_middle",
 )
 HEADER = """\
 # Who itemizes in 2023: distributions fitted to IRS tables, by income class and filing status.
 # Written by scripts/fit_salt_itemizers.py, which says how. Do not edit by hand.
-# Read by fiscal_model/salt_itemizers.py. Tables for tax year 2023, in this repository:
+# Read by fiscal_model/salt_itemizers.py and fiscal_model/mortgage_interest.py.
+# Tables for tax year 2023, in this repository:
 #   Table 1.2 (irs_soi/table_1_2_2023.csv), returns, income and deductions by filing status
-#   Table 2.1 (tax_expenditures/soi_2023_itemized_deductions_by_agi.csv), taxes paid and allowed
+#   Table 2.1 (tax_expenditures/soi_2023_itemized_deductions_by_agi.csv), taxes paid and allowed,
+#     and home mortgage interest
 #   Table 3.5 (capital_gains/soi_capital_gains_by_rate_bracket.csv), gains and dividends
 # mean_agi: dollars. age_amount: what the average standard deduction claimed is above the basic
 #   amount, in dollars. Age and blindness raise it. Dependents with little income lower it.
@@ -120,6 +132,9 @@ HEADER = """\
 # business_share: the deduction for business income, over adjusted gross income.
 # taxes_*, others_*: center and spread of the logarithm of state and local taxes, and of other
 #   itemized deductions, over adjusted gross income.
+# interest_chance: the share of itemizers who deduct mortgage interest.
+# interest_middle: dollars, the middle of the interest of those who do, before it is cut off at
+#   the return's own other deductions.
 """
 
 
@@ -134,6 +149,9 @@ class IncomeClass:
     taxes_paid: float
     taxes_allowed: float
     gains: float
+    #: The share of itemizers who deduct mortgage interest, and what they deduct.
+    interest_chance: float
+    interest: float
 
 
 @dataclass(frozen=True)
@@ -196,6 +214,9 @@ def read_classes() -> list[IncomeClass]:
                 taxes_paid=_within(itemizers, "salt_amount", floor, ceiling),
                 taxes_allowed=_within(itemizers, "salt_limited_amount", floor, ceiling),
                 gains=_within(gains, "income_taxed_at_rate_thousands", floor, ceiling),
+                interest_chance=_within(itemizers, "mortgage_interest_returns", floor, ceiling)
+                / _within(itemizers, "returns", floor, ceiling),
+                interest=_within(itemizers, "mortgage_interest_amount", floor, ceiling),
             )
         )
     return classes
@@ -205,10 +226,21 @@ def average_standard_deduction(figures: dict[str, float]) -> float:
     return figures["standard"] / figures["standard_returns"]
 
 
-def itemizers_of(
-    income_class: IncomeClass, status: str, fit: Fit
-) -> tuple[float, float, float, float]:
-    """``(returns that itemize, taxes paid, taxes allowed, other deductions)`` under a fit."""
+class Cells(NamedTuple):
+    """The returns of one class and status, cut by income and by state and local taxes."""
+
+    #: Returns in each cell, the same number in all of them.
+    each: float
+    paid: np.ndarray
+    allowed: np.ndarray
+    #: The center and spread of the logarithm of other deductions, in dollars.
+    log_others: np.ndarray
+    spread: float
+    #: Where a cell starts to itemize, in standard deviations from that center.
+    line: np.ndarray
+
+
+def cells_of(income_class: IncomeClass, status: str, fit: Fit) -> Cells:
     figures = income_class.table_1_2[status]
     mean = figures["agi"] / figures["returns"]
     income = income_slices(income_class.floor, income_class.ceiling, mean, SLICES)[:, None]
@@ -226,15 +258,42 @@ def itemizers_of(
     line = np.maximum(average_standard_deduction(figures) - allowed, 0.0)
     with np.errstate(divide="ignore"):
         distance = (np.log(line) - log_others) / spread
-    itemizes = ndtr(-distance)
-    others = np.exp(log_others + spread**2 / 2.0) * ndtr(spread - distance)
-    each = figures["returns"] / itemizes.size
+    return Cells(
+        figures["returns"] / distance.size, paid, allowed, log_others, spread, distance
+    )
+
+
+def itemizers_of(
+    income_class: IncomeClass, status: str, fit: Fit
+) -> tuple[float, float, float, float]:
+    """``(returns that itemize, taxes paid, taxes allowed, other deductions)`` under a fit."""
+    each, paid, allowed, log_others, spread, line = cells_of(income_class, status, fit)
+    itemizes = ndtr(-line)
+    others = np.exp(log_others + spread**2 / 2.0) * ndtr(spread - line)
     return (
         each * float(itemizes.sum()),
         each * float((itemizes * paid).sum()),
         each * float((itemizes * allowed).sum()),
         each * float(others.sum()),
     )
+
+
+def interest_middle(income_class: IncomeClass, fit: Fit) -> float:
+    """The middle of the interest with which a class deducts what the IRS says, in dollars."""
+    lists, returns = [], []
+    for status in STATUSES:
+        cells = cells_of(income_class, status, fit)
+        first = ndtr(cells.line)[..., None]
+        rank = first + (1.0 - first) * (_RANKS + 1.0) / 2.0
+        lists.append(np.exp(cells.log_others[..., None] + cells.spread * ndtri(rank)).ravel())
+        returns.append((cells.each * (1.0 - first) * _RANK_WEIGHTS / 2.0).ravel())
+    others, itemizers = np.concatenate(lists), np.concatenate(returns)
+
+    def gap(log_middle: float) -> float:
+        interest = average_interest(others, math.exp(log_middle))
+        return income_class.interest_chance * float(itemizers @ interest) - income_class.interest
+
+    return math.exp(brentq(gap, math.log(1e3), math.log(1e6), xtol=1e-12))
 
 
 def fit_class(income_class: IncomeClass, taxes_spread: float | None = None) -> Fit:
@@ -302,6 +361,7 @@ def table(classes: list[IncomeClass], fits: list[Fit]) -> list[dict[str, str | f
             everyone["agi"] - everyone["itemized"] - everyone["standard"] - everyone["taxable"]
         )
         has_business = income_class.floor >= BUSINESS_FROM
+        middle = interest_middle(income_class, fit)
         for status in STATUSES:
             figures = income_class.table_1_2[status]
             basic = parameter(
@@ -327,6 +387,8 @@ def table(classes: list[IncomeClass], fits: list[Fit]) -> list[dict[str, str | f
                     "taxes_spread": fit.taxes_spread,
                     "others_center": center,
                     "others_spread": spread,
+                    "interest_chance": income_class.interest_chance,
+                    "interest_middle": middle,
                 }
             )
     return rows
@@ -357,6 +419,9 @@ def differences(rows: list[dict[str, str | float]], path: Path) -> list[str]:
                 # Below $30,000 several fits are almost equally good, and the solver
                 # stops at slightly different ones on different machines.
                 same = abs(value - float(kept)) < 2e-3
+            elif column == "interest_middle":
+                # It follows from the fit of the other deductions.
+                same = math.isclose(value, float(kept), rel_tol=2e-3)
             else:
                 same = math.isclose(value, float(kept), rel_tol=1e-6, abs_tol=1e-6)
             if not same:

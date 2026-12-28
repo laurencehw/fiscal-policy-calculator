@@ -439,3 +439,15 @@ test("the ledger's division handles one row of a kind, no blind tests and an abs
     "The 3 rows are 1 real-policy check and 2 withdrawn comparisons. The blind test has its own section above.",
   );
 });
+
+test("a small gap that hides larger ones says so in its row", () => {
+  const named = scorecardEntries().filter((row) => row.offsetting_gaps);
+  assert.deepEqual(named.map((row) => row.policy_id), ["eliminate_mortgage"]);
+  for (const row of named) {
+    assert.ok(row.abs_percent_difference < 15, row.policy_id);
+    assert.match(row.offsetting_gaps ?? "", /^The small gap says less than it seems to\. .+\.$/);
+  }
+  const webDir = fileURLToPath(new URL("..", import.meta.url));
+  const table = fs.readFileSync(path.join(webDir, "components", "audit", "Benchmarks.tsx"), "utf8");
+  assert.match(table, /<Offsetting row=\{e\} \/>/);
+});

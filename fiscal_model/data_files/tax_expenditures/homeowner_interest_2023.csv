@@ -1,0 +1,15 @@
+# What homeowners with a mortgage pay in interest a year, by household income, 2023.
+# Source: American Housing Survey 2023, national public use file, version 1.1.
+#   https://www2.census.gov/programs-surveys/ahs/2023/AHS%202023%20National%20PUF%20v1.1%20CSV.zip
+#   SHA-256 720aaa18198f23f1d25b19630ba97105394f653f32acf6e3f907235bd2d73ac0
+# Written by scripts/build_homeowner_interest.py, which says how. Do not edit by hand.
+# homes: homes in the nation, by the survey's weights. The quartiles are dollars a year.
+# spread: of the logarithm, from the middle half of the homes in the class.
+income_lower,income_upper,homes_in_sample,homes,lower_quartile,median,upper_quartile,spread
+15000,30000,385,1211020,1606,2763,4687,0.794
+30000,50000,887,2959087,1821,3297,5663,0.841
+50000,75000,1483,4886436,2451,4218,6760,0.752
+75000,100000,1432,4673164,2761,4896,7837,0.773
+100000,200000,4353,13779442,3397,5924,9658,0.775
+200000,500000,2437,6391200,5462,9090,14878,0.743
+500000,,501,1423458,5127,10522,18279,0.942

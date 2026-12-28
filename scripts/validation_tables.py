@@ -89,11 +89,6 @@ DIRECTIONS: tuple[tuple[str, tuple[str, ...], str], ...] = (
         "adds nothing for assets that people would sell earlier.",
     ),
     (
-        "Ending the mortgage interest deduction",
-        ("eliminate_mortgage",),
-        "The calculator starts from a yearly cost from before the July 2025 law.",
-    ),
-    (
         "The estate tax with another exemption",
         ("extend_tcja_exemption", "biden_estate_reform", "pl119_21_estate_gift_exemption"),
         "The counts of estates by size probably have too little wealth between $7 million and "
@@ -185,6 +180,12 @@ def comparison_table(entries: Sequence[ScorecardEntry]) -> str:
         lines += ["", "Published for a slightly different policy:", ""]
         lines += [
             f"- **{_cell(entry.policy_name)}.** {_cell(entry.scope_differs)}" for entry in differ
+        ]
+    cancel = [entry for entry in entries if entry.offsetting_gaps]
+    if cancel:
+        lines += ["", "Close because larger gaps cancel:", ""]
+        lines += [
+            f"- **{_cell(entry.policy_name)}.** {_cell(entry.offsetting_gaps)}" for entry in cancel
         ]
     return "\n".join(lines)
 

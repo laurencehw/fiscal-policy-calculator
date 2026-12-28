@@ -699,7 +699,8 @@ class ModelComparison:
 
 | Source | Read by | Used for |
 |--------|---------|----------|
-| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `salt_itemizers.py` | The income above a surtax's threshold, and how ordinary income is spread inside a tax bracket |
+| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `salt_itemizers.py`, `mortgage_interest.py` | The income above a surtax's threshold, how ordinary income is spread inside a tax bracket, and who itemizes |
+| American Housing Survey 2023 (pinned by SHA-256) | `mortgage_interest.py` | How unequal homeowners' mortgage interest is |
 | CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, tax brackets and the income in each of them |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()` | "Who pays" tables, Build's overlaps, and the child credit and childless-worker credit pages |
 | CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages |

@@ -51,6 +51,11 @@ function Scope({ row }: { row: ScorecardEntry }) {
   return scope ? <span className="cite">{scope}</span> : null;
 }
 
+/** A small gap can be the sum of larger ones of both signs. Where that is known, the row says so. */
+function Offsetting({ row }: { row: ScorecardEntry }) {
+  return row.offsetting_gaps ? <span className="cite">{row.offsetting_gaps}</span> : null;
+}
+
 export function Benchmarks({
   tier,
   rows,
@@ -90,6 +95,7 @@ export function Benchmarks({
                   {e.policy_name}
                   <Source row={e} />
                   <Scope row={e} />
+                  <Offsetting row={e} />
                   <MissDisclosure miss={missFor(misses, e.policy_id)} />
                   {workedHrefForRow(e.policy_id) ? (
                     <span className="cite">

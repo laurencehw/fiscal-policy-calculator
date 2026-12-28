@@ -994,10 +994,11 @@ def run_tax_expenditure_loo() -> LOOReport:
     """
     Leave-one-out over the tax-expenditure benchmarks.
 
-    Three still carry a fitted annual and are rebuilt from the yearly costs.
+    Three still carry a typed-in annual. Two are rebuilt from the yearly costs, and
+    the leakage guard leaves out the third, the older row on gains at death.
     The mortgage row and the two older SALT rows have none since theirs went, so
-    their held-out score is the scored one. The mortgage score comes from the
-    yearly costs and the SALT scores from ``salt_itemizers``. The employer health limit
+    their held-out score is the scored one, worked out on tax returns
+    (``mortgage_interest`` and ``salt_itemizers``). The employer health limit
     and the tax on gains at death that CBO scored in December 2026 never had one,
     and are listed with that reason.
     """
@@ -1006,8 +1007,9 @@ def run_tax_expenditure_loo() -> LOOReport:
         mechanism=(
             "Bottom-up from JCT_TAX_EXPENDITURES, the module's yearly costs (typed in, "
             "credited to JCT's 2024 list), through its own eliminate/cap/expand action "
-            "rules, and for the SALT rows from who would itemize on 2023 tax returns "
-            "(salt_itemizers). The annuals that are still typed in are independent constants, so "
+            "rules, and for the mortgage and SALT rows from who would itemize on 2023 tax "
+            "returns (mortgage_interest and salt_itemizers). The annuals that are still typed in "
+            "are independent constants, so "
             "nothing is 'held out' from a shared fit — the test is whether the yearly "
             "cost plus the reform rule reaches the score."
         ),
