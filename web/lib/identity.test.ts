@@ -14,14 +14,14 @@ import { publishedWindow } from "./comparisonYears";
 import type { Credibility, PresetFile } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
-const tcja = JSON.parse(readFileSync(new URL("../../site_data/presets/tcja-full-extension.json", import.meta.url), "utf8")) as PresetFile;
+const niit = JSON.parse(readFileSync(new URL("../../site_data/presets/niit-expand.json", import.meta.url), "utf8")) as PresetFile;
 const top396 = JSON.parse(readFileSync(new URL("../../site_data/presets/top-rate-39-6.json", import.meta.url), "utf8")) as PresetFile;
 const noRow = JSON.parse(
   readFileSync(new URL("../../site_data/presets/medicare-surcharge-2pp.json", import.meta.url), "utf8"),
 ) as PresetFile;
 
 test("a fitted row's tag says tuned, not a test, and never out of sample", () => {
-  const line = identityLine(estimateIdentity(tcja.conventional, "model"));
+  const line = identityLine(estimateIdentity(niit.conventional, "model"));
   assert.match(line, /Tuned to match \(not a test\)/);
   assert.doesNotMatch(line, /out of sample/i);
   assert.match(line, /This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline/);
@@ -228,11 +228,11 @@ test("an out-of-sample row renders as an Option check even when site_data still 
 });
 
 test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card, and distinguishes class-band vs unbenchmarked", () => {
-  const fitBadge = tierBadge(estimateIdentity(tcja.conventional, "model"));
+  const fitBadge = tierBadge(estimateIdentity(niit.conventional, "model"));
   assert.ok(fitBadge);
   assert.equal(fitBadge.key, "fitted");
   assert.equal(fitBadge.label, "Tuned (not a test)");
-  assert.equal(fitBadge.href, "/audit#bench-tcja_full_extension");
+  assert.equal(fitBadge.href, "/audit#bench-expand_niit");
   assert.match(fitBadge.title, /says nothing about accuracy/i);
 
   const recBadge = tierBadge(estimateIdentity(corp.conventional, "model"));

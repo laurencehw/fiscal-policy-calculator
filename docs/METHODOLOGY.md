@@ -2843,7 +2843,7 @@ the last one on January 2025. The published amounts are from the Congressional R
 CBO's own total of $3,423B covers $32B of smaller provisions that the Service does not list. Parts
 may not add to the totals because of rounding.
 
-**Why the total is lower than CBO's.** I looked for an error and found none. Two other sources
+**Why the total is lower than CBO's.** A search for an error found none, and two other sources
 point to the smaller figure. The Budget Lab at Yale also works from tax returns, and its income-tax
 parts for fiscal 2028 to 2032 add up to $1,585B
 ([April 2024](https://budgetlab.yale.edu/research/full-extension-conventional-revenue-score)), where

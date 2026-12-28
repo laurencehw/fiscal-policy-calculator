@@ -10,14 +10,14 @@ export function BillParts({ parts, id }: { parts: BillPartsView; id: string }) {
       <h2>Part by part</h2>
       <p className="sentence">{partsIntro(parts)}</p>
       <div className="tablewrap">
-        <table className="sheet billparts">
+        <table className="sheet named billparts">
           <thead>
             <tr>
               <th scope="col">Part of the {parts.whole}</th>
               {columns.map(({ name, years, href }) => (
                 <th scope="col" key={`${name} ${years}`}>
                   {href ? <a href={href}>{name}</a> : name}
-                  {years ? `, ${years}` : null}
+                  {years ? <>, <span className="yearspan">{years}</span></> : null}
                 </th>
               ))}
             </tr>

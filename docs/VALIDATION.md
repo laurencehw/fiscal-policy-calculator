@@ -988,15 +988,17 @@ Phase E's first pass labelled every calibrated target by *inspecting the record*
 
 | Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (86) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **68** | The row was found and it says what the target says (within 1.5%). |
-| `line_item_differs` | — | **15** | 13 | 7 | 8 | **11** | The row was found and it says something **else** — or names a **broader reform**. |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **66** | The row was found and it says what the target says (within 1.5%). |
+| `line_item_differs` | — | **15** | 13 | 7 | 8 | **13** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-28, when two rows on the 2017 law's higher AMT exemption took the label
-`line_item_differs`, because their figures count it together with the law's lower tax rates and the
-calculator scores it alone. The day before, twelve rows had arrived, each with a printed figure. Five are on
+The live column is 2026-12-28, when four rows took the label `line_item_differs`. Two are on the
+2017 law's higher AMT exemption: their figures count it together with the law's lower tax rates, and
+the calculator scores it alone. The other two came with the work on tax returns. CBO's figure for the
+2017 law also covers a few smaller provisions, and the 2025 law also lets its business deduction
+phase out over a wider range of income and sets a minimum of $400. The day before, twelve rows had arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
 on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
 Working Americans' Tax Cut Act, with Tax Foundation's. Two more are the American Family Act's
@@ -1012,7 +1014,7 @@ for repealing the SALT cap on today's law arrived with one. The day before that,
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 112 / 12 / 5 / 2 / 0.
+labels read 110 / 14 / 5 / 2 / 0.
 
 The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
 because every row counted unless its figure was the calculator's own. A row now counts only when its
@@ -2347,7 +2349,7 @@ These are the directions the tested rows show on 2026-12-28. A rise in revenue o
 counts as an overestimate when the calculator's figure is the larger one.
 
 ### Underestimates
-1. **AMT** (51% to 73% in all three rows)
+1. **AMT** (51% to 72% in all three rows)
 2. **Surtaxes on the highest incomes** (47% to 48% in all three rows above $1 million): with the
    Budget Lab at Yale's response of capital gains, two of the three come within 7%
 3. **Gains at death** (44% to 55% in the two rows without a new rate): mostly the amount of gain
@@ -2486,7 +2488,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 97 of the 106 tested rows are within a factor of two of the published figure |
+| Rough size | High | 107 of the 116 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

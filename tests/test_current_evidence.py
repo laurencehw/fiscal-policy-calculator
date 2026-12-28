@@ -457,7 +457,7 @@ def test_the_docs_leave_one_out_figures_match_the_report(report) -> None:
         f"{suite['n']} derivable cases, mean absolute error {suite['mean_abs_error']}%, "
         f"median {suite['median_abs_error']}%, {suite['within_15pct']} of {suite['n']} within 15%"
     ) in methods
-    in_words = {5: "five"}
+    in_words = {4: "four"}
     assert (
         f"Only {in_words[suite['held_out_n']]} of the {suite['n']} still have an amount to take "
         f"away, and they average {suite['held_out_mean_abs_error']}%"
@@ -846,7 +846,8 @@ KNOWN_BIASES = {
 def test_the_known_biases_are_todays(scorecard_rows) -> None:
     """The list is kept by hand. Two of its entries described an older method for a day."""
     section = _plain("docs/VALIDATION.md").split("## Known Systematic Biases", 1)[1]
-    under, over = section.split("### Close, and no evidence", 1)[0].split("### Overestimates", 1)
+    lists = section.split("### Close, and no evidence", 1)[0].split("### Underestimates", 1)[1]
+    under, over = lists.split("### Overestimates", 1)
     printed = {
         name: (sign, int(low), int(high or low))
         for sign, part in ((-1, under), (1, over))
