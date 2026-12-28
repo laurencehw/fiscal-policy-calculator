@@ -290,3 +290,90 @@ own cost, in CBO's estimates, in the engine that is live today, and here:
 | The 2023 caps | −$242B | +$343B | −$420B |
 
 The engine that is live has the wrong sign in two of the three.
+
+## 13. The second run: every page, December 28, 2026
+
+The households' part and the calculation ran on all 73 pages, before any page or text was changed. 58 pages are
+inside the ranges of section 7. These 15 are above them, none by more than half of its range's width:
+
+| Page | Expected | Came out |
+|---|--:|--:|
+| `eitc-childless-expansion` | 1.15 to 1.38 | 1.45 |
+| `ctc-expansion-2021` | 1.15 to 1.38 | 1.42 |
+| `american-family-act-child-credit` | 1.15 to 1.38 | 1.381 |
+| `working-americans-tax-cut` | 1.08 to 1.30 | 1.36 |
+| `keep-your-pay-act` | 1.08 to 1.30 | 1.31 |
+| `ira-clean-energy-repeal`, `ira-clean-energy-extend`, `ev-credit-repeal` | 1.15 to 1.32 | 1.36 |
+| `aca-ptc-extend-enhanced`, `aca-ptc-repeal` | 1.15 to 1.32 | 1.35 |
+| `carbon-tax-50`, `carbon-tax-25` | 1.15 to 1.32 | 1.34 |
+| `estate-extend-tcja`, `pillar-two-adoption`, `international-package` | 1.15 to 1.32 | 1.33 |
+
+Two things explain them, and neither is an error that I could find.
+
+* Interest on existing debt comes to 9% to 15% of the score on these pages (7% for the credit for workers without
+  children). My rough sums had put it lower.
+* Four of the five household pages pay more to people who earn less. The credit shrinks as pay rises, or the
+  family simply has more income, so hours fall by 0.06% to 0.26%. A smaller economy returns less, where I had
+  counted on demand returning something.
+
+**The four amounts in dollars.** Ending the Social Security maximum comes to −2,315 (about −2,300 expected), the
+39.6% rate to −622 (−620), a 28% corporate rate to −1,026 (−1,010), and the whole 2017 law to 4,965 (4,740).
+Ending the maximum lowers output in 2035 by 0.52% (0.4% to 0.9% expected).
+
+**The 2017 law's rates move work by more than I expected**: 0.87% of hours beside 0.2% to 0.6%, outside by more
+than half of the width. So I looked for an error.
+
+* CBO's worked example comes out at −0.57%, as it has to. The responses weighted by pay average 0.24, CBO's own
+  number.
+* The rate on the last dollar of wages is 22.8% on the calculator's returns for 2026, and CBO has 21.8%.
+* The rates alone lower it by 2.85 points. CBO's own series for the whole law moves by 2.0 to 2.2 points between
+  2025 and 2026 in the projection that let it expire. The whole law contains parts that raise the rate, the limit
+  on state and local taxes above all, and the page leaves those out.
+* CBO's own marginal rates put through its own responses of 2012 give about 0.65% for the whole law. CBO printed
+  0.45% in December 2024 and 0.8% for the first years in April 2018.
+
+My range was too narrow for a page that has the cuts without the parts that pay for them. Nothing changes.
+
+**The whole 2017 law beside CBO.** In December 2024 CBO wrote that the end of the law would lower primary deficits
+by $3.3 trillion over 2025 to 2034, and that the economy's answer hardly changes that
+([slides](https://cbo.gov/system/files/2024-12/60986-Expiring-Provisions-2017-Tax-Act.pdf), 5 and 17). Its chart of
+the 10-year rate runs from −9 to +1 basis points (16). Here the economy's answer adds about $300B to the page on
+keeping the law ($464B of interest on existing debt less $165B that the economy returns), and the 10-year rate is
+0.19 point higher on average. That is the same difference as in section
+12: this calculation makes interest dearer than CBO did in the estimates it published before 2025. The method for
+the normal rate comes from the paper on CBO's 2025 estimate, and in that estimate the rate stays up as it does
+here.
+
+Nothing in the method changes, and the site says where the calculation differs from CBO.
+
+## 14. A newer paper on work, December 28, 2026, before the third run
+
+While writing the site's text I found a CBO paper that I had not opened:
+[How CBO Estimated the Effects of the 2025 Reconciliation Act on the Labor Supply](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)
+(working paper 2026-06, June 18, 2026). It describes the step that section 2 calls work, as CBO takes it today.
+
+*What it confirms.* The responses are the ones of October 2012 (its table 1, p. 19), with 0.32 for second earners
+and −0.05 for income. The person of a couple who earns more is the main earner (p. 6). The answers of all taxpayers
+are weighted by their pay, and the effect of a year is an average over three years (p. 7).
+
+*What it defines otherwise.*
+
+1. The marginal rate is the change in federal individual income tax from $1,000 more of labor income, and the
+   average rate is that tax divided by total income (p. 6). Payroll taxes are in neither. I had taken them off what
+   a worker keeps, which makes what is left smaller and every change of the income tax about a tenth larger in
+   percent.
+2. The change in percent is the change in the rate divided by one minus the rate before it (the example on p. 7).
+   I had taken the difference of the logarithms, which is a little larger for a tax increase and a little smaller
+   for a cut.
+
+*What I change.* Both follow the paper now. What a worker keeps is one minus the income tax rate, and the change is
+taken from the level before. CBO does not describe how it treats a payroll tax. It goes on the same base here, so
+that a point of either tax counts the same, and the employer's part still lowers the pay itself.
+
+*What I expect.* The change in hours gets 3% to 12% smaller on the 22 pages that have one from households. The
+total with feedback moves by less than 1.5% on each of them, and nothing else moves. `tcja-rates-only` goes from
+0.87% of hours to about 0.78%.
+
+*A check that this step did not have.* CBO prints that the act lowers the average rate by about 2 points and the
+marginal rate by 2.7 points in 2026 (p. 6), and that the tax provisions add 0.56% to labor supply on average from
+2025 to 2034 (p. 7). Put through this step, CBO's two changes in rates should give that number within 0.05.
