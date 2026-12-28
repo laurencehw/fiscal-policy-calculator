@@ -1192,6 +1192,8 @@ arrives in (`fiscal_model/receipts_timing.py`).
 | Credits that are mostly refunded | 10% | Tax Policy Center, [methodology](https://taxpolicycenter.org/resources/tpcs-methodology-model-revenue-estimates) |
 | Gains taxed at death | 0% | the last return is due on April 15 of the next year: IRS [Publication 559](https://www.irs.gov/pub/irs-prior/p559--2025.pdf), p. 5 |
 | A credit paid every month from January | 75% | nine of the calendar year's twelve months are in the fiscal year |
+| Social Security tax on pay above the maximum | 57.6% | pay taken to be even over the year, and the Social Security Administration's [table of workers by pay](https://www.ssa.gov/cgi-bin/netcomp.cgi?year=2025) ([how](#changes-to-the-taxable-maximum-and-a-tax-above-a-threshold)) |
+| Social Security tax on pay below the maximum | 78.3% | the same, since three quarters of all pay is paid by the end of September |
 
 **The first five shares are computed and not typed.** JCX-67-17 is the Joint Committee's estimate
 of the 2017 tax law, year by year. Most of that law ended after 2025, so fiscal 2026 holds only what
@@ -1216,7 +1218,8 @@ after people respond. What people do a year early is described with
 - The Joint Committee's yearly cost of a tax break, which is for a fiscal year too. A change to it
   that begins in January loses part of the first year only.
 - Methods with a timing of their own: the four deductions of the 2025 law, the employer health limit,
-  estates, payroll taxes, the taxes on companies, tariffs, drugs and IRS money. Their chapters say how.
+  estates, a new payroll tax on all wages, the taxes on companies, tariffs, drugs and IRS money. Their
+  chapters say how.
 - An amount that somebody types in. It keeps its years.
 
 **A comparison uses the years of its document.** CBO, the Joint Committee, the Treasury and Penn
@@ -1300,8 +1303,8 @@ year's demand effect. The step takes away or gives back at most the whole effect
 reaches at \$6.7 trillion. Two examples, over FY2026–2035:
 
 - **Ending the Social Security cap**, the largest tax increase among the pages on today's law:
-  lower output would cost \$140.9B of revenue over ten years without this step and costs
-  \$128.3B with it.
+  lower output would cost \$130.3B of revenue over ten years without this step and costs
+  \$118.9B with it.
 - **Extending the whole 2017 law**: higher output would bring in \$287.0B without the step and
   brings in \$229.0B with it.
 
@@ -2002,8 +2005,8 @@ The 12.4% Social Security tax applies to wages up to a yearly maximum ($184,500 
 
 ```
 wages_above(level, y) = other_growth(y) × awi_growth(y) × W_2025(level / awi_growth(y))
-receipts(y)           = 12.4% × newly_taxed_wages(y) × (0.75 in the first fiscal year)
-score(y)              = receipts(y) × (1 − lost(y))
+tax(y)                = 12.4% × newly_taxed_wages(y) × (1 − lost(y))
+score(fiscal year y)  = share(y) × tax(y) + (1 − share(y − 1)) × tax(y − 1)
 ```
 
 - **The wage distribution.** `W_2025` is the Social Security Administration's 2025 table of workers by net compensation (netcomp.cgi, the latest year published).
@@ -2011,19 +2014,24 @@ score(y)              = receipts(y) × (1 − lost(y))
 - **The 90% level.** CBO's option states it: \$305,100 in 2024, by the Joint Committee on Taxation's estimate, against a maximum of \$168,600, and indexed as the maximum is. That fixes the ratio of 1.80961.
 - **The threshold is not indexed.** The donut closes once the maximum passes \$250,000, in 2035 on CBO's February 2026 path.
 - **The offset.** `lost(y)` is what income and payroll taxes lose for each dollar of the new tax ([next section](#what-a-payroll-tax-costs-in-other-taxes)). CBO applies an offset too and does not print its size.
+- **When it arrives.** Pay is taken to be even over the year. Employers send the tax in within days of payday ([IRS](https://www.irs.gov/node/68486)). By the end of September three quarters of the year's pay has been paid, so a worker has passed the maximum only if the whole year's pay is more than four thirds of it. That makes `share(y)` 57.6% for the tax above the maximum, 56.1% between the maximum and the 90% level, and 58.2% above \$250,000 in 2026. The rest arrives in the next fiscal year ([all shares](#when-the-money-arrives)). Before seasonal adjustment, 73.8% to 74.0% of a year's wages were paid by September in 2022 to 2024 ([BEA](https://fred.stlouisfed.org/series/NA000275Q)). If the missing point all belonged to workers above the maximum, 52% to 53% would arrive instead of 57.6%, and removing the maximum would raise less than 1% less.
 - **Benefits.** None of the three counts the higher benefits that would go with higher taxed earnings. CBO's figures for the donut and for elimination have none to count. Its figure for the 90% maximum does net them out.
 
 Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 
 | Proposal | Calculator | CBO | Gap |
 |---|--:|--:|--:|
-| Remove the maximum, FY2027–2036 | −\$1,831.6B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 3.3% under |
-| 90% maximum, FY2025–2034 | −\$847.5B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 16.5% over |
-| Tax above \$250,000, FY2025–2034 | −\$1,397.4B | −\$1,426.8B (Option 62) | 2.1% under |
+| Remove the maximum, FY2027–2036 | −\$1,778.6B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 6.1% under |
+| 90% maximum, FY2025–2034 | −\$821.8B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 13.0% over |
+| Tax above \$250,000, FY2025–2034 | −\$1,342.9B | −\$1,426.8B (Option 62) | 5.9% under |
 
-On the app's window, FY2026–2035, they score −\$1,766.2B, −\$902.8B and −\$1,552.5B.
+On the app's window, FY2026–2035, they score −\$1,714.8B, −\$875.1B and −\$1,491.4B.
 
-**Two of these totals agree better than their years do.** The first fiscal year here takes nine months of a year's tax. Pay passes the maximum late in the calendar year, so less arrives. (CBO's tax of 1% on all wages, which has no maximum, starts more slowly than the calculator's as well.) For removing the maximum CBO has \$54.4B in the first year and the calculator \$118.6B, and for the tax above \$250,000 they have \$35.7B and \$78.4B. Over the nine years after that the calculator is 6.9% and 5.2% below CBO, and the two differences nearly cancel. For the 90% maximum both go the same way. The first year is \$56.7B against \$22.5B, and the later years are 12.2% above, because the calculator's amounts grow 3.9% a year and CBO's 1.8%. CBO also takes later benefits off there.
+**CBO's first years are lower still.** For removing the maximum CBO has \$54.4B in the first year and the calculator \$91.2B, for the tax above \$250,000 \$35.7B and \$60.9B, and for the 90% maximum \$22.5B and \$42.4B. CBO gives no reason. Its tax of 1% on all wages, which has no maximum, starts more slowly than the calculator's too. A delay of about a quarter would fit all four. No document was found that describes one, and CBO's estimates for one more point of the payroll taxes that exist already come close to nine months, so the calculator has none.
+
+**Over the later nine years** the calculator is 8.2% below CBO for removing the maximum and 7.9% below for the tax above \$250,000. The higher first year makes up for some of that in the totals. For the 90% maximum both differences go the same way: the later years are 10.5% above CBO's, because the calculator's amounts grow 3.6% a year and CBO's 1.8%. CBO also takes later benefits off there.
+
+Until December 28, 2026 the first fiscal year took nine months of the tax, and each later one took the calendar year of its own number whole. That made the three scores 3% to 4% larger. The plan, with the ranges written down before the first run, is `planning/lanes/REVIEW_payroll_arrival.md`.
 
 **What these replaced.** Until 2026-11-19 (the donut) and 2026-12-23 (the other two), each score was a typed annual equal to its target divided by ten: \$270B, \$320B and \$80B a year. They reproduced the targets exactly, and two of the targets were credited to the Social Security Trustees, who publish no ten-year dollar figure for either design. The actuaries score them in percent of taxable payroll. The search is in [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud), and the lanes are `planning/lanes/B3_ss_donut_mechanism.md` and `planning/lanes/REVIEW_social_security_cap.md`.
 
@@ -2067,7 +2075,7 @@ What this takes off, over FY2026–2035:
 | Proposal | Share of the new tax |
 |---|--:|
 | Tax above \$250,000 | 40.5% |
-| Remove the maximum | 40.0% |
+| Remove the maximum | 39.9% |
 | 90% maximum | 25.7% |
 | Rate to 13.4% | 18.6% |
 | New state and local workers | 18.5% |
@@ -2075,7 +2083,7 @@ What this takes off, over FY2026–2035:
 
 The 90% maximum loses less than the other two because fewer people respond. Without a maximum, and with the tax above \$250,000, everybody who pays owes the new tax on another dollar too. People above the 90% level do not. They owe 55% of that proposal's tax, a fixed amount each, and a dollar moved into benefits saves them none of it.
 
-The rate to 13.4% and the new state and local workers follow the Social Security actuaries' yearly amounts, which already count the Social Security tax that is lost on lower pay. Only income tax and Medicare tax come off those.
+The rate to 13.4% and the new state and local workers follow the Social Security actuaries' yearly amounts, which already count the Social Security tax that is lost on lower pay. Only income tax and Medicare tax come off those. The actuaries count calendar years. Of the higher rate's tax 78.3% arrives in the same fiscal year, and of the new workers' 75%, because few of them earn more than the maximum.
 
 Until December 28, 2026 one rate, 31%, stood for everybody and every year, and people responded to a tax that their next dollar does not owe. That took 31.2% off every change to the maximum. The plan, with the ranges written down before the first run, is `planning/lanes/REVIEW_payroll_offset.md`.
 
@@ -3872,10 +3880,10 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**61 policies, mean absolute error 30.5%, median 23.5%; 24 of 61 within 15%, 33 of
+**61 policies, mean absolute error 30.5%, median 23.5%; 25 of 61 within 15%, 33 of
 61 within 25%** (2026-12-28; with the three withdrawn comparisons held in at the error they
-carried, 64 at 41.7%). Two of the 61 rows have a figure no document prints, and the other 59
-read 30.7%.
+carried, 64 at 41.8%). Two of the 61 rows have a figure no document prints, and the other 59
+read 30.8%.
 
 **Three rows miss by more than their whole figure**, and without them the average is 24.7%: Penn
 Wharton's two scores of a 39.6% rate on capital gains (167.5% and 144.2%) and a 4% tax on stock
@@ -3885,7 +3893,9 @@ On December 28, 2026, four rows moved with the rule for [what a payroll tax cost
 taxes](#what-a-payroll-tax-costs-in-other-taxes), and the average went from 31.0% to 30.5%. Ending
 the Social Security maximum went from 10.9% over to 3.3% under, the tax above \$250,000 from 17.1%
 over to 2.1% under, and new state and local workers from 16.5% to 0.9% under. The maximum at 90% of
-earnings went the other way, from 10.5% to 16.5% over.
+earnings went the other way, from 10.5% to 16.5% over. Then the tax above the maximum was counted when
+it is paid ([plan](../planning/lanes/REVIEW_payroll_arrival.md)), which took the three to 6.1% under,
+5.9% under and 13.0% over and left the average where it was.
 
 Earlier that day the rows moved to the ten years of their published figure
 ([plan](../planning/lanes/REVIEW_comparison_years.md)), which took the average from 27.1% over 62 to
@@ -4065,12 +4075,12 @@ the three corporate/PTC arrivals was either, and every row carries a
 ### Tier 2c — Calibrated modules, held out (leave-one-out)
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
-method to rebuild the score. **18 derivable cases, mean absolute error 39.9%, median 20.4%,
-7 of 18 within 15%** (2026-12-28), plus **11 cases declared not cross-validatable**. In three
+method to rebuild the score. **18 derivable cases, mean absolute error 40.1%, median 20.4%,
+8 of 18 within 15%** (2026-12-28), plus **11 cases declared not cross-validatable**. In three
 of the eleven the score restates a published figure. In seven nothing was ever fitted, so there
 is nothing to hold out. The last one was withdrawn, because an option check makes the same
 comparison. All eleven are reported and never folded into the aggregate. Penn Wharton's two
-capital gains cases are most of the average. Without them it is 25.4% over 16.
+capital gains cases are most of the average. Without them it is 25.6% over 16.
 
 **Only five of the 18 still have an amount to take away**, and they average **50.5%**: the
 2017 estate exemption, repeal of the individual AMT, the 2021 child credit on 2021 law, the
@@ -4178,7 +4188,7 @@ is one model change and one provenance fix pulling against each other, and Wave
 | 1 — out-of-sample, pre-registered | prediction | 45 | **8.3%** | 5.9% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.5%** | 4.3% |
 | 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **30.5%** | 23.5% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **39.9%** | 20.4% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **40.1%** | 20.4% |
 
 *The table has today's figures, and a test compares them with the report. The rest of this
 section describes the tiers as they stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the

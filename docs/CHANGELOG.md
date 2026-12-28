@@ -3,6 +3,22 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — When the tax above the Social Security maximum is paid
+
+Plan and outcome: [`planning/lanes/REVIEW_payroll_arrival.md`](../planning/lanes/REVIEW_payroll_arrival.md). Five pages and four comparisons move, and nothing else does. ERR-2026-042 is the correction notice.
+
+- **What was wrong.** The Social Security maximum ($184,500 in 2026) counts pay from January on. Somebody who earns $300,000 passes it in August, and somebody who earns $240,000 in October, after the fiscal year has ended. The calculator counted nine months of a year's tax in the first fiscal year, as for a tax on every paycheck, and the whole calendar year in every later one.
+- **What it does now.** Pay is taken to be even over the year. By the end of September a worker has been paid three quarters of it, and Social Security's table of wages says how much of that lies above the maximum. 58% of a year's tax above the maximum falls in its own fiscal year, 56% of the tax between the maximum and the level that covers 90% of wages, and 78% of the tax below the maximum. The rest falls in the next fiscal year, as for the income tax. A tax on all wages keeps its nine months.
+- **The pages**, over 2026 to 2035. Ending the maximum raises $1,714.8B ($1,766.2B before), a tax above $250,000 $1,491.4B ($1,552.5B), a maximum at 90% of wages $875.1B ($902.8B), and a rate of 13.4%, which falls on pay below the maximum, $394.0B ($390.6B). New state and local workers stay at $130.6B. All five are inside the ranges I had written down before.
+- **Two comparisons moved away and one came closer.** Ending the maximum is 6.1% under CBO (3.3% before) and a tax above $250,000 5.9% under (2.1%). They had been close partly because the first year was too high. The maximum at 90% of wages is 13.0% over (16.5%). New state and local workers stay at 0.9% under.
+- **The averages.** Real-policy checks stay at 30.5%, with 25 of 61 within 15% (was 24). No option check moves, because every payroll tax among them falls on all wages. No accuracy limit changes.
+- **What is still open.** CBO's first years are lower still, by at least 40%. Its options for a tax on all wages start slowly too, so the maximum is not the whole reason. A delay of a quarter would fit CBO's figures, but I found no document that describes one, and the calculator has none.
+- **What the later years show.** For ending the maximum and for a tax above $250,000, the nine years after the first come to 8% less than CBO's. The table of wages leaves out self-employment and keeps the shape it had in 2025. The roadmap has both.
+- **The cross-check with two open-source models.** The figure beside Tax-Calculator, which counts calendar years, had nine months of the first one. With all twelve the calculator is 5.0% larger before any response (2.8% before). After responses it is 28.6% smaller than Tax-Simulator (26.5% before). The payroll tax alone is 1.5% above Tax-Simulator's and 3.6% above Tax-Calculator's, each on that model's own years. Accuracy set one figure beside both.
+- **The reasons for the gaps.** The draft note on the maximum at 90% of wages comes out, because the comparison is within 15% now.
+- **"Who pays"** on the three pages above the maximum describes 2026 now, where it had fiscal 2027. The calculator works out the tax for each calendar year, so the first one is whole. The shares are the same.
+- **Show the working** on the five pages has words of its own: the tax for each calendar year, what arrives after the last September, and what other taxes lose. It lists the assumption that pay is even over the year.
+
 ## 2026-12-28 — What a payroll tax costs in other taxes
 
 Plan and outcome: [`planning/lanes/REVIEW_payroll_offset.md`](../planning/lanes/REVIEW_payroll_offset.md). Five pages and twelve comparisons move, and nothing else does. ERR-2026-041 is the correction notice.

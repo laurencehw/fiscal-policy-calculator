@@ -281,9 +281,10 @@ class TestSiteTables:
             ("top-rate-39-6", 2026, "first_year"),
             ("eitc-childless-expansion", 2026, "first_year"),
             ("niit-expand", 2028, "first_full_year"),
-            ("ss-donut-250k", 2027, "first_full_year"),
-            ("ss-cap-90pct", 2027, "first_full_year"),
-            ("ss-cap-eliminate", 2027, "first_full_year"),
+            # The tax for the whole of 2026, though a part of it is paid in the next fiscal year.
+            ("ss-donut-250k", 2026, "first_year"),
+            ("ss-cap-90pct", 2026, "first_year"),
+            ("ss-cap-eliminate", 2026, "first_year"),
             ("corporate-28pct", 2027, "first_full_year"),
             ("salt-cap-40k-permanent", 2030, "first_year"),
             ("tips-deduction-permanent", 2030, "first_full_year"),

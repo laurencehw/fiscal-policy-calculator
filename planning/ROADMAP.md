@@ -10,18 +10,11 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **When the tax above the Social Security maximum arrives.** The first fiscal year takes nine months
-   of a year's tax. Pay passes the maximum late in the calendar year, so that is more than twice what
-   CBO has for the first year. On two of the three proposals it hides that the later years are 5% to 7%
-   below CBO. Social Security's table of wages can say how much has arrived by the end of September. That
-   will not explain all of it, because CBO's tax of 1% on all wages, which has no maximum, starts slowly
-   too: its first year is 48% of its second, and the calculator's 73%
-   ([plan](lanes/REVIEW_payroll_offset.md)).
-2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
+1. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-3. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
+2. **Income above a threshold.** Returns are chosen by adjusted gross income, and the threshold is then
    taken from taxable income. That is worth 3% to 5% of a score up to $1 million, and 15% at $5
    million. A statutory bracket is also divided by the growth of the country's income where the growth
    of income per return is what counts, which puts it 9% too low by 2035. Surtaxes have that right. A
@@ -29,6 +22,12 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    ([plan](lanes/BT5_bracket_income_base.md)). On average the option checks are about as far off on it
    (8.1%) as on today's base (7.8%). It brings one more point on every rate closer in each of CBO's
    volumes that it can price, and moves most rises for the upper brackets further away.
+3. **Pay above the Social Security maximum.** Three proposals tax it, and all start from Social
+   Security's table of wages for 2025. The table leaves out self-employment, and its shape is held as it
+   was. For ending the maximum the calculator has 8% less to tax in 2027 than the actuaries' own table,
+   and 15% less in 2036 ([plan](lanes/REVIEW_payroll_offset.md)). For two of the three designs its
+   later years are 8% below CBO's. CBO's first years are at least 40% below the calculator's,
+   and nothing found so far says why ([plan](lanes/REVIEW_payroll_arrival.md)).
 4. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes

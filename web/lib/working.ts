@@ -50,6 +50,15 @@ function taxYearNote(lastYear: number, minimumTax: boolean): string {
   );
 }
 
+/** The same for a payroll tax, which employers send in as they pay wages. */
+function payrollYearNote(lastYear: number): string {
+  return (
+    "The new tax for each calendar year, with pay held fixed. Employers send it in as they pay wages, so the tax on pay from October to December counts in the next fiscal year. " +
+    `For ${lastYear} that part falls outside the ten fiscal years. ` +
+    "This page does not yet show how the amount for the calendar years is built up from its inputs; Methods covers that."
+  );
+}
+
 const TARIFF_STATIC_NOTE =
   "The duty at the tariff's rates if nobody changed what they buy, worked out for each kind of good from each country.";
 
@@ -90,6 +99,9 @@ function surtaxBehaviorNote(
     : `People sell less when a sale is taxed more, which loses ${gains}. They also report less of other income, which loses ${other}. Some sell in the year before the surtax starts, and the tax they pay then brings ${early} back.`;
 }
 
+const PAYROLL_BEHAVIOR_NOTE =
+  "Employers cover their half of the new tax with lower pay, and some pay moves into benefits that are not taxed. Income tax and other payroll taxes then bring in less.";
+
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
 
 const UNBROKEN_BEHAVIOR_NOTE =
@@ -115,6 +127,7 @@ const STATIC_PARAM_IDS = new Set([
   "arrival_minimum_tax",
   "arrival_gains",
   "arrival_gains_at_death",
+  "arrival_wages",
 ]);
 
 const BEHAVIOR_PARAM_IDS = new Set([
@@ -271,11 +284,12 @@ function dynamicStep(derivation: Derivation, parametersById: Record<string, Para
 }
 
 /** The static total: one figure, or the tax years behind it and what falls outside the ten years. */
-function staticTermsOf({ tax_years: taxYears, totals, years }: Derivation): WorkingTerm[] {
+function staticTermsOf({ module, tax_years: taxYears, totals, years }: Derivation): WorkingTerm[] {
   if (!taxYears) return [makeTerm("Static revenue", totals.static_revenue, true)];
   const first = years[0].year;
   const last = years[years.length - 1].year;
-  const terms = [makeTerm(`Tax years ${first} to ${last}`, taxYears.total, true)];
+  const kind = module === "payroll" ? "Calendar years" : "Tax years";
+  const terms = [makeTerm(`${kind} ${first} to ${last}`, taxYears.total, true)];
   if (shows(taxYears.minimum_tax)) terms.push(makeTerm("Offset by the minimum tax", -taxYears.minimum_tax, false));
   if (shows(taxYears.after_window)) terms.push(makeTerm(`Arrives after September ${last}`, -taxYears.after_window, false));
   return terms;
@@ -326,9 +340,12 @@ export function workingSteps(
   const staticIds = filterStepIds(allIds, STATIC_PARAM_IDS);
   const staticTerms = staticTermsOf(derivation);
   const taxYears = derivation.tax_years;
-  const staticNote = taxYears
-    ? taxYearNote(derivation.years[derivation.years.length - 1].year, shows(taxYears.minimum_tax))
-    : STATIC_NOTE;
+  const lastYear = derivation.years[derivation.years.length - 1]?.year;
+  const staticNote = !taxYears
+    ? STATIC_NOTE
+    : derivation.module === "payroll"
+      ? payrollYearNote(lastYear)
+      : taxYearNote(lastYear, shows(taxYears.minimum_tax));
   steps.push({
     id: "static",
     title: "Static",
@@ -388,7 +405,7 @@ export function workingSteps(
     steps.push({
       id: "behavior",
       title: "Behavior",
-      note: inParts ?? UNBROKEN_BEHAVIOR_NOTE,
+      note: inParts ?? (derivation.module === "payroll" ? PAYROLL_BEHAVIOR_NOTE : UNBROKEN_BEHAVIOR_NOTE),
       formula: null,
       terms: behaviorTerms,
       result: revResponse,

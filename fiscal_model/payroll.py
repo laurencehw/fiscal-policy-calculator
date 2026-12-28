@@ -587,9 +587,8 @@ class PayrollTaxPolicy(TaxPolicy):
             use_real_data: Whether to use detailed calculations
             year: Year being scored. Read by the branches whose base is a
                 year-indexed path rather than one annual grown by the engine.
-                It is a calendar year for the designs that :meth:`timed_parts`
-                moves to fiscal years, and a fiscal year for the others.
-                Defaults to ``start_year``.
+                It is a calendar year where :meth:`counts_calendar_years` says
+                so, and a fiscal year otherwise. Defaults to ``start_year``.
 
         Returns:
             Revenue change in billions (negative = revenue loss)
@@ -707,16 +706,24 @@ class PayrollTaxPolicy(TaxPolicy):
         """
         return SOCIAL_SECURITY_PARAMS["rate_combined"] * self.newly_taxed_wages(year)
 
+    def counts_calendar_years(self) -> bool:
+        """True when the yearly amounts are for calendar years.
+
+        That is so for a change of the maximum, a donut and the options of the Social
+        Security actuaries. A new tax on all wages takes CBO's wages by fiscal year, and the
+        other designs repeat a published or typed-in amount.
+        """
+        return self.uses_wage_distribution() or self.ocact_provision is not None
+
     def timed_parts(
         self, year: int, static: float, response: float
     ) -> tuple[TimedPart, ...] | None:
         """A calendar year's tax by when it is paid, or ``None`` for a fiscal year's amount.
 
-        A change of the maximum, a donut and the options of the Social Security actuaries
-        are worked out by calendar year. What other taxes lose comes out of the same pay, so
-        it moves with the tax. A new tax on all wages takes CBO's wages by fiscal year, and
-        the other designs repeat a published or typed-in amount.
+        What other taxes lose comes out of the same pay, so it moves with the tax.
         """
+        if not self.counts_calendar_years():
+            return None
         vintage = self.cap_schedule_vintage
         if self.ocact_provision is not None:
             # A higher rate is paid on the wages up to the maximum. Few of the newly covered
@@ -727,8 +734,6 @@ class PayrollTaxPolicy(TaxPolicy):
                 else Arrival(PAID_BY_SEPTEMBER)
             )
             return (TimedPart(arrival, static, response),)
-        if not self.uses_wage_distribution():
-            return None
         bands = [
             (
                 arrival_between(year, low, high, vintage),

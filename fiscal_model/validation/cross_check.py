@@ -292,20 +292,21 @@ def cross_check() -> dict[str, Any]:
             },
             "models_apart_pct": (high / low - 1.0) * 100.0,
         })
-    # Payroll taxes have their own timing in the calculator, the same beside both models.
-    no_cap = mine[SOCIAL_SECURITY_OPTION][TAX_SIMULATOR]
-    payroll = {**PAYROLL_PART, "calculator": -no_cap[BEFORE]}
-    totals = {
-        **{model: -theirs[SOCIAL_SECURITY_OPTION, model] for model in MODELS},
-        "calculator": -no_cap[AFTER],
-    }
+    no_cap = mine[SOCIAL_SECURITY_OPTION]
+    kept = {model: -theirs[SOCIAL_SECURITY_OPTION, model] / PAYROLL_PART[model] for model in MODELS}
+    # On calendar years the calculator's part is the same to a tenth of a point.
+    kept["calculator"] = no_cap[TAX_SIMULATOR][AFTER] / no_cap[TAX_SIMULATOR][BEFORE]
     return {
         "report": REPORT,
         "models": MODELS,
         "options": options,
         "social_security": {
-            "payroll_tax_billions": payroll,
+            #: The new payroll tax alone, on each model's own years.
+            "payroll_tax_billions": {
+                model: {"model": PAYROLL_PART[model], "calculator": -no_cap[model][BEFORE]}
+                for model in MODELS
+            },
             #: The part of that tax which is lost again as taxed pay falls.
-            "lost_pct": {key: (1.0 - totals[key] / payroll[key]) * 100.0 for key in payroll},
+            "lost_pct": {key: (1.0 - share) * 100.0 for key, share in kept.items()},
         },
     }

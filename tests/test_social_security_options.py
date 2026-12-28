@@ -15,6 +15,7 @@ from fiscal_model.social_security.options import (
     BUILD_ID_TO_PROVISION,
     UNMAPPED_BUILD_IDS,
     SocialSecurityBenefitPolicy,
+    calendar_year_change,
     create_ss_chained_cpi_cola,
     create_ss_cover_state_local,
     create_ss_payroll_rate_13_4,
@@ -38,11 +39,12 @@ def _score(policy, start_year=2026):
 
 
 #: FY2026-2035, $ billions. The two that raise payroll taxes take off what other taxes lose
-#: (planning/lanes/REVIEW_payroll_offset.md).
+#: (planning/lanes/REVIEW_payroll_offset.md) and are counted when employers pay the tax
+#: (planning/lanes/REVIEW_payroll_arrival.md).
 PRESET_SCORES = [
     (create_ss_chained_cpi_cola, -209.7),
     (create_ss_cover_state_local, -130.6),
-    (create_ss_payroll_rate_13_4, -390.6),
+    (create_ss_payroll_rate_13_4, -394.0),
     (create_ss_retirement_age_68, -128.0),
 ]
 
@@ -60,7 +62,7 @@ def test_scores_on_the_app_window(factory, expected):
     ("factory", "model", "cbo", "gap"),
     [
         (create_ss_chained_cpi_cola, -245.3, -204.2, 0.201),
-        (create_ss_cover_state_local, -147.4, -148.8, -0.009),
+        (create_ss_cover_state_local, -147.5, -148.8, -0.009),
     ],
 )
 def test_benchmark_rows_start_when_cbos_options_do(factory, model, cbo, gap):
@@ -69,13 +71,23 @@ def test_benchmark_rows_start_when_cbos_options_do(factory, model, cbo, gap):
     assert total / cbo - 1.0 == pytest.approx(gap, abs=0.001)
 
 
-def test_fiscal_years_blend_two_calendar_years():
+def test_a_benefit_options_fiscal_years_blend_two_calendar_years():
+    path = load_provision_paths()["A3"].change_cost_rate
+    payroll = {row.year: row.taxable_payroll for row in load_baseline()}
+    _, cost = fiscal_year_change("A3", 2030)
+    expected = (0.75 * path[2030] * payroll[2030] + 0.25 * path[2029] * payroll[2029]) / 100.0
+    assert cost == pytest.approx(expected)
+
+
+def test_a_payroll_options_first_step_is_the_actuaries_calendar_year():
     path = load_provision_paths()["E1.10"].change_income_rate
     payroll = {row.year: row.taxable_payroll for row in load_baseline()}
-    income, cost = fiscal_year_change("E1.10", 2030)
-    expected = (0.75 * path[2030] * payroll[2030] + 0.25 * path[2029] * payroll[2029]) / 100.0
-    assert income == pytest.approx(expected)
+    income, cost = calendar_year_change("E1.10", 2030)
+    assert income == pytest.approx(path[2030] * payroll[2030] / 100.0)
     assert cost == pytest.approx(0.0, abs=2.0)
+    policy = create_ss_payroll_rate_13_4()
+    assert policy.estimate_static_revenue_effect(0.0, year=2030) == pytest.approx(income)
+    assert calendar_year_change("E1.10", 2026) == (0.0, 0.0)
 
 
 def test_payroll_options_take_the_offset_and_benefit_options_do_not():

@@ -847,10 +847,10 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             _SSA_BASE_LIMITATION,
             "Self-employment earnings (taxable under SECA) are absent from net "
             "compensation, which understates the base.",
-            "The first fiscal year takes 0.75 of a year (effective January). "
-            "Wages above the maximum arrive late in the calendar year, so this "
-            "overstates FY2025: $56.7B against CBO's $22.5B. From the second "
-            "year the path grows 3.9% a year against CBO's 1.8%.",
+            "The tax is counted when the wages above the maximum are paid, with "
+            "pay even over the year: 56% of a year's tax falls in its own fiscal "
+            "year. FY2025 is $42.4B against CBO's $22.5B. From the second year "
+            "the path grows 3.6% a year against CBO's 1.8%.",
             _SS_OFFSET_LIMITATION,
             "On the record: until 2026-12-28 the offset had everybody move pay "
             "into benefits, and this row was 10.5% over. It leaves out the "
@@ -904,9 +904,9 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "$250K by 8.0%, because the top grew faster than the average.",
             "Self-employment earnings above $250K (taxable under SECA) are "
             "absent from net compensation, which understates the base.",
-            "The first fiscal year takes 0.75 of a year (effective January). "
-            "Wages above $250K arrive late in the calendar year, so this "
-            "overstates FY2025: $78.4B against CBO's $35.7B. Each later year is "
+            "The tax is counted when the wages above $250K are paid, with pay "
+            "even over the year: 58% of a year's tax falls in its own fiscal "
+            "year. FY2025 is $60.9B against CBO's $35.7B. Each later year is "
             "below CBO's, so the two totals are closer than the years are.",
             _SS_OFFSET_LIMITATION,
             "The base grows about 7% a year against CBO's own path "
@@ -945,9 +945,9 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             _SSA_BASE_LIMITATION,
             "Self-employment earnings (taxable under SECA) are absent from net "
             "compensation, which understates the base.",
-            "The first fiscal year takes 0.75 of a year (effective January). "
-            "Wages above the maximum arrive late in the calendar year, so this "
-            "overstates FY2027: $118.6B against CBO's $54.4B. Each later year is "
+            "The tax is counted when the wages above the maximum are paid, with "
+            "pay even over the year: 58% of a year's tax falls in its own fiscal "
+            "year. FY2027 is $91.2B against CBO's $54.4B. Each later year is "
             "below CBO's, so the two totals are closer than the years are. From "
             "the second year the path grows 3.6% a year against CBO's 2.6%.",
             _SS_OFFSET_LIMITATION,

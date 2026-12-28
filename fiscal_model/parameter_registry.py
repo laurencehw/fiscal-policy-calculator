@@ -92,6 +92,12 @@ def _read_arrival(name: str) -> Callable[[], float]:
     return _read
 
 
+def _read_paid_by_september() -> float:
+    from fiscal_model import payroll
+
+    return float(payroll.PAID_BY_SEPTEMBER)
+
+
 def _read_legacy_weight() -> float:
     from fiscal_model import behavioral_weight
 
@@ -481,6 +487,24 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         source_symbol="GAINS_AT_DEATH",
         in_methods_table=False,
         reader=_read_arrival("GAINS_AT_DEATH"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_wages",
+        name="Part of a year's pay that is paid by the end of September",
+        module="receipts_timing",
+        unit="share",
+        provenance="assumption",
+        source="",
+        notes=(
+            "Pay is taken to be even over the year. The Social Security maximum counts a worker's "
+            "pay from January on. So 58% of a year's tax above it is paid by the end of September, "
+            "and 78% of the tax below it."
+        ),
+        source_file="fiscal_model/payroll.py",
+        source_symbol="PAID_BY_SEPTEMBER",
+        in_methods_table=False,
+        reader=_read_paid_by_september,
         formatter=_fmt_pct(0),
     ),
     # Capital gains

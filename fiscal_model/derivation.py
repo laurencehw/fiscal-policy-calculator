@@ -128,6 +128,7 @@ def _module_for_policy(policy: Any) -> str:
     try:
         from fiscal_model.buyback_tax import BuybackTaxPolicy
         from fiscal_model.corporate import CorporateTaxPolicy
+        from fiscal_model.payroll import PayrollTaxPolicy
         from fiscal_model.policies_core import (
             CapitalGainsPolicy,
             IncomeSurtaxPolicy,
@@ -144,6 +145,8 @@ def _module_for_policy(policy: Any) -> str:
             return "tariffs"
         if isinstance(policy, BuybackTaxPolicy):
             return "buyback_tax"
+        if isinstance(policy, PayrollTaxPolicy) and policy.counts_calendar_years():
+            return "payroll"
         if (
             type(policy) in (TaxPolicy, IncomeSurtaxPolicy)
             and getattr(policy, "policy_type", None) == PolicyType.INCOME_TAX
@@ -358,10 +361,15 @@ _ARRIVAL_IDS = {
 }
 
 
-def _arrival_ids(run: _Run | None) -> list[str]:
+def _arrival_ids(policy: Any, run: _Run | None) -> list[str]:
     """The registry's shares that say when this proposal's money arrives."""
+    from fiscal_model.payroll import PayrollTaxPolicy
+
     if run is None:
         return []
+    if isinstance(policy, PayrollTaxPolicy):
+        # Its shares follow from this one and from the wages that each design reaches.
+        return ["arrival_wages"]
     used = {
         part.arrival
         for year in run.tax_years.parts
@@ -380,7 +388,7 @@ def _parameters_for_policy(
     run: _Run | None,
 ) -> list[str]:
     """Registry parameter ids that this preset's scoring path actually reads."""
-    ids: list[str] = _arrival_ids(run)
+    ids: list[str] = _arrival_ids(policy, run)
     try:
         if module == "individual_income":
             if behavior is not None and behavior["kind"] == "surtax":

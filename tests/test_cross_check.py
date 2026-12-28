@@ -96,3 +96,17 @@ def test_the_document_prints_the_table_the_script_writes(data) -> None:
         "docs/VALIDATION.md: the table of the two other models is not today's. "
         "Run: python scripts/build_current_evidence.py"
     )
+
+
+def test_the_payroll_tax_alone_stands_beside_each_model_on_its_own_years(data, scored) -> None:
+    """One model counts fiscal years and the other calendar years, so each needs a figure."""
+    social_security = data["social_security"]
+    mine = scored[cc.SOCIAL_SECURITY_OPTION]["calculator"]
+    tax = {model: part["calculator"] for model, part in social_security["payroll_tax_billions"].items()}
+    assert tax == {model: -figures[cc.BEFORE] for model, figures in mine.items()}
+    # Part of the tax for 2035 is paid in the next fiscal year.
+    assert tax == pytest.approx({cc.TAX_SIMULATOR: 2_855.6, cc.TAX_CALCULATOR: 3_004.8}, abs=0.05)
+    # One figure stands for what the calculator loses again, because the years hardly change it.
+    for figures in mine.values():
+        lost = 100.0 * (1.0 - figures[cc.AFTER] / figures[cc.BEFORE])
+        assert social_security["lost_pct"]["calculator"] == pytest.approx(lost, abs=0.05)

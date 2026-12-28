@@ -223,12 +223,14 @@ _PAYROLL_BASE = (
     "out self-employment."
 )
 _PAYROLL_FIRST_YEAR = (
-    "The first year is too high. Pay above the cap comes late in the calendar "
-    "year, and I count nine months of it in the first fiscal year."
+    "Pay passes the cap late in the calendar year. I take pay to be even over the "
+    "year, so a little over half of a year's tax arrives by the end of September. "
+    "CBO's first year is still at least 40% lower than mine, and I found no reason "
+    "for that."
 )
 _PAYROLL_YEARS_CANCEL = (
-    "On CBO's own ten years, each year after the first is below CBO's, so the "
-    "two totals are closer than the single years are."
+    "On CBO's own ten years, the nine years after the first come to about 8% less "
+    "than CBO's. The higher first year makes up for some of that."
 )
 _SS_OPTION_BASE = (
     "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "

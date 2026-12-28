@@ -144,3 +144,63 @@ The pages of the four proposals say where the first year stands beside CBO's. Th
 documentation, the note on the gap of the 90% maximum (a draft in pull request 456) and the correction
 notice get the new figures after the run. A gap below 15% needs no note, so that draft comes out
 again if the comparison ends where I expect it.
+
+## 6. Outcome (added on December 28, 2026)
+
+One run, `8aa62f69`. All five pages, all four comparisons and both figures of the cross-check are inside
+the ranges of section 3. The other 69 pages and 127 comparisons are the same to the last digit.
+
+**Pages**, in billions for 2026 to 2035:
+
+| Page | Before | After | First year |
+|---|--:|--:|--:|
+| End the maximum | -1,766.2 | -1,714.8 | 113.5 to 87.2 |
+| Tax above $250,000 | -1,552.5 | -1,491.4 | 84.2 to 65.3 |
+| Maximum at 90% of earnings | -902.8 | -875.1 | 58.1 to 43.5 |
+| Rate to 13.4% | -390.6 | -394.0 | nothing before 2028 |
+| New state and local workers | -130.59 | -130.62 | nothing before 2027 |
+
+**Comparisons:**
+
+| Comparison | CBO | Before | After |
+|---|--:|--:|--:|
+| `ss_eliminate_cap` | -1,893.3 | 3.3% under | 6.1% under |
+| `ss_donut_250k` | -1,426.8 | 2.1% under | 5.9% under |
+| `ss_cap_90_pct` | -727.6 | 16.5% over | 13.0% over |
+| `ss_cover_state_local` | -148.8 | 0.9% under | 0.9% under |
+
+Two got worse and one got better, as expected. The real-policy checks stay at 30.5% on average over 61.
+One more of them is within 15% (25 now), because the 90% maximum is. No option check moved, and no limit
+changes. The draft note on the 90% maximum comes out, because its gap is below 15% now.
+
+**The cross-check.** For ending the maximum the calculator is 28.6% smaller than Tax-Simulator after
+responses (26.5% before) and 5.0% larger than Tax-Calculator before responses (2.8% before). The last
+one compares twelve months with twelve months now.
+
+**The checks of section 4.**
+
+- What arrives in the ten fiscal years and the one after them is the ten calendar years, to within
+  rounding of the last digit.
+- The shares come to 75% around all nine levels that I tried, from $20,000 to $40 million, in every
+  year from 2025 to 2036. In the table's open class the share is ¾ to the class's power.
+- The tax above $250,000 meets the maximum in 2035. Its share is the one of ending the maximum from
+  then on.
+- CBO's first years are closer and still lower:
+
+| | CBO | Before | After |
+|---|--:|--:|--:|
+| End the maximum, 2027 | 54.4 | 118.6 | 91.2 |
+| Tax above $250,000, 2025 | 35.7 | 78.4 | 60.9 |
+| Maximum at 90% of earnings, 2025 | 22.5 | 56.7 | 42.4 |
+
+**What the later years show now.** The high first year used to hide part of the difference in the other
+nine. For ending the maximum those nine are 8.2% below CBO's, and for the tax above $250,000 7.9%
+below. For the 90% maximum they are 10.5% above, and they grow 3.6% a year where CBO's grow 1.8%. Two
+things that this change does not touch point the same way for the first two: the table has no
+self-employment income, and it keeps the shape that pay had in 2025. The roadmap has both.
+
+**One thing the plan did not name.** The "Who pays" tables of the three pages above the maximum describe
+2026 now, where they had fiscal 2027. They show the first year that has the whole change, and the
+calculator works out whole calendar years for these designs now.
+
+**What is still open.** Why CBO's first years are lower still. Section 2 says what I looked for.

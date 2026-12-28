@@ -20,8 +20,11 @@ moves the amounts to the fiscal years they arrive in. How much moves depends on 
 * **Credits that are mostly refunded:** 10%, the Tax Policy Center's rule.
 * **Gains taxed at death:** nothing, because the last return is due the next April.
 * **A credit paid by the month:** nine months of twelve.
+* **A tax on wages above or below the Social Security maximum:** 58% and 78%. Workers pass
+  the maximum late in the year (:func:`fiscal_model.payroll.arrival_between`).
 
-``planning/lanes/REVIEW_income_tax_timing.md`` has the sources and the checks.
+``planning/lanes/REVIEW_income_tax_timing.md`` has the sources and the checks, and
+``planning/lanes/REVIEW_payroll_arrival.md`` those for the tax on wages.
 """
 
 from __future__ import annotations
