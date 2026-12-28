@@ -145,3 +145,71 @@ response to match would be tuning, so it stays as it is.
 - **The tax above $250,000** becomes the one of ending the maximum once the maximum passes $250,000.
 - **What other taxes lose, as a share of the new tax, does not change** for the three designs.
 - **A page outside its range** is a miss and gets reported as one.
+
+## 5. Outcome (added on December 28, 2026)
+
+One run, `fdcec21d`. All five pages, all four comparisons and both figures of the cross-check are inside
+the ranges of section 3. The other 69 pages and 127 comparisons are the same to the last digit.
+
+**Pages**, in billions for 2026 to 2035:
+
+| Page | Before | After | First year | Last year |
+|---|--:|--:|--:|--:|
+| End the maximum | -1,714.8 | -2,003.8 | 87.2 to 98.0 | 207.6 to 247.0 |
+| Tax above $250,000 | -1,491.4 | -1,745.1 | 65.3 to 73.4 | 204.8 to 243.7 |
+| Maximum at 90% of earnings | -875.1 | -1,022.5 | 43.5 to 48.8 | 105.9 to 126.0 |
+| Rate to 13.4% | -394.0 | -394.5 | nothing before 2028 | 98.4 to 98.5 |
+| New state and local workers | -130.6 | -130.6 | nothing before 2027 | the same |
+
+**Comparisons:**
+
+| Comparison | CBO | Before | After |
+|---|--:|--:|--:|
+| `ss_eliminate_cap` | -1,893.3 | 6.1% under | 10.4% over |
+| `ss_donut_250k` | -1,426.8 | 5.9% under | 9.5% over |
+| `ss_cap_90_pct` | -727.6 | 13.0% over | 31.3% over |
+| `ss_cover_state_local` | -148.8 | 0.9% under | 0.9% under |
+
+**All three got worse**, as expected. The real-policy checks go from 30.6% to 31.0% on average over 61. 24
+of them are within 15% (25 before) and 32 within 25% (33 before), because the 90% maximum leaves both
+groups. The amounts left out one at a time go from 40.1% to 41.5% over 18. No option check moved, and no
+limit changes. The 90% maximum has a note on its gap again, as a draft.
+
+**The cross-check.** For ending the maximum the calculator is 16.6% smaller than Tax-Simulator after
+responses (28.6% before) and 22.8% larger than Tax-Calculator before responses (5.0% before).
+
+**The checks of section 4.**
+
+- The parts add up in every year and on all three projections.
+- The tax below the maximum is 0.9% to 1.2% above CBO's receipts in every year from 2026 to 2036. Section
+  2 has 0.8% to 1.1%, because I used 78% there for the part of a year's tax that arrives in its own fiscal
+  year. The calculator works it out from the table and has 78.5% now, where it had 78.3%.
+- $305,100 covers 90.1%, 90.3% and 90.4% of earnings on the three projections.
+- The tax above $250,000 becomes the one of ending the maximum in 2035, when the maximum passes it.
+- What other taxes lose is the same share of the new tax in every year, to a hundredth of a point.
+
+**Year by year beside CBO.** The comparisons on CBO's own years:
+
+| | First year | Second year | Tenth year | The later nine |
+|---|--:|--:|--:|--:|
+| End the maximum, from 2027 | 104.0 against 54.4 | 1.3% over | 14.0% over | 8.0% over |
+| Tax above $250,000, from 2025 | 68.0 against 35.7 | 1.0% under | 13.8% over | 7.5% over |
+| Maximum at 90% of earnings, from 2025 | 47.4 against 22.5 | 17.6% over | 41.0% over | 28.8% over |
+
+The first two agree with CBO in the second year and grow away from it after that. On the pay that CBO
+projects, its amounts for ending the maximum keep 59.5% of the new tax in the second year and 52.4% in the
+tenth. For the tax above $250,000 they keep 58.6% and 50.6%, and for the 90% maximum 62.6% and 51.1%. The
+calculator keeps 60% and 58% of the first two in both years, and 74% and 72% of the third. Section 3 says
+74% to 75% for the third, which is right for the page. Its comparison runs on the older projection.
+
+**Two things the plan did not say right.** The totals of three starting packages in Build move with the
+page only in the calculator's own scores, which Build leads with. The sum of list prices beside them holds
+CBO's figure and stays. And the texts to correct were more than the four pages: the table of comparisons in
+`docs/METHODOLOGY.md` had four rows with figures of earlier methods, three of them on the maximum. Two
+tests hold that table and the one with an amount left out at a time from now on.
+
+**CBO's next projection.** The rehearsal with a made-up edition runs through, and all four pages follow it.
+
+**What is still open.** Why CBO takes off a share that grows over the ten years, why it takes more off the
+90% maximum than the tax rates of the people who would pay explain, and why its first years are about half
+of the calculator's. CBO's pages do not say, and I set nothing to match them.
