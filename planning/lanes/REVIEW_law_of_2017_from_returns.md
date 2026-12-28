@@ -340,6 +340,11 @@ in the new order leave it less income that is taxed.
   by what each costs for one year of incomes now, which gives 36%. A test of the table's total found this.
 - The share for the deduction for business income, 54% in the first fiscal year, leaves out $1.9B that the Joint
   Committee's table has two years later.
+- The rehearsal of CBO's next projection stopped at the new table of parts. The two documents on the Keep Your Pay Act
+  name no projection, because their years are the page's today, and in the rehearsal the page had moved on a year. A
+  document names its projection and the year in which the policy begins now, or it gets no column of the calculator's
+  own. The rehearsal showed an older fault too: the page on ending 100% bonus depreciation would have lost its view with
+  economic feedback, because the next tables begin in 2024 and that view reads the GDP of 2023. Both are fixed.
 
 **The averages.** The real-policy checks read 28.3% over 71, where they read 31.0% over 61, and none of the 61 moved. The
 tuned ones read 10.5% over 12, where they read 8.5% over 22. Of the 18 policies with an amount left out, the estate
