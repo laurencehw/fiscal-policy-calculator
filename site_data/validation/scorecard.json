@@ -1,7 +1,7 @@
 {
   "total_entries": 131,
   "within_5pct": 37,
-  "within_10pct": 58,
+  "within_10pct": 57,
   "within_15pct": 75,
   "within_20pct": 84,
   "direction_match": 131,
@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 62,
-      "mean_abs_percent_difference": 27.09820766,
+      "mean_abs_percent_difference": 27.06924074,
       "median_abs_percent_difference": 21.74969916,
       "within_15pct": 24
     },
@@ -39,8 +39,8 @@
   "ratings_breakdown": {
     "Excellent": 37,
     "Poor": 47,
-    "Acceptable": 26,
-    "Good": 21
+    "Acceptable": 27,
+    "Good": 20
   },
   "provenance_breakdown": {
     "line_item": 114,
@@ -85,11 +85,12 @@
     },
     "Credits": {
       "n": 6,
-      "mean_abs_percent_difference": 4.35401685,
+      "mean_abs_percent_difference": 3.97993393,
       "within_15pct": 6,
       "ratings": {
         "Excellent": 4,
-        "Good": 2
+        "Acceptable": 1,
+        "Good": 1
       }
     },
     "Estate": {
@@ -196,7 +197,7 @@
     },
     "Deductions": {
       "n": 4,
-      "mean_abs_percent_difference": 48.34747425,
+      "mean_abs_percent_difference": 48.18939762,
       "within_15pct": 0,
       "ratings": {
         "Poor": 4
@@ -221,7 +222,7 @@
     },
     "Tax Limits": {
       "n": 1,
-      "mean_abs_percent_difference": 5.976216909,
+      "mean_abs_percent_difference": 6.538464653,
       "within_15pct": 1,
       "ratings": {
         "Good": 1
@@ -229,7 +230,7 @@
     },
     "Standard Deduction": {
       "n": 1,
-      "mean_abs_percent_difference": 10.04632007,
+      "mean_abs_percent_difference": 10.56492748,
       "within_15pct": 1,
       "ratings": {
         "Acceptable": 1
@@ -690,15 +691,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf",
-      "model_10yr_billions": 757.2283783,
-      "difference_billions": 64.42837834,
-      "percent_difference": 9.29970819,
-      "abs_percent_difference": 9.29970819,
-      "rating": "Good",
+      "model_10yr_billions": 700.5611373,
+      "difference_billions": 7.761137267,
+      "percent_difference": 1.120256534,
+      "abs_percent_difference": 1.120256534,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "THE YEARS DIFFER. The row covers FY2026-2035, with $37.6B in the first year and $80.0B in each of the others. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second. Its other eight years average $81.8B. On those ten years the calculator has $677.3B, which is 2.2% under it.",
-        "The survey file is matched to tax returns, and that choice moves the row more than the gap does. On the file as the Census Bureau publishes it the same method gives $676.4B.",
+        "THE YEARS DIFFER. The row covers FY2026-2035, with $34.8B in the first year and $74.0B in each of the others. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second. Its other eight years average $81.8B. On those ten years the calculator has $626.6B, which is 9.6% under it.",
+        "On returns with less than $25,000 of income the survey file has $8.2B of the credit of 2023, where the IRS has $13.6B.",
         "Everyone who qualifies is counted as claiming the credit, and nobody changes how much they work because of it.",
         "The $500 credit for other dependents is in neither figure. The published estimates that include it are higher, such as CBO's $735.3B (CRS R48286, Table 1)."
       ],
@@ -737,15 +738,14 @@
       "benchmark_kind": "Published administration estimate",
       "benchmark_date": "2024-03",
       "benchmark_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-      "model_10yr_billions": 160.877486,
-      "difference_billions": -1.722514029,
-      "percent_difference": -1.059356721,
-      "abs_percent_difference": 1.059356721,
-      "rating": "Excellent",
+      "model_10yr_billions": 143.3342337,
+      "difference_billions": -19.26576627,
+      "percent_difference": -11.84856474,
+      "abs_percent_difference": 11.84856474,
+      "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "The survey file is matched to tax returns, and that choice moves the row far more than the gap does. On the file as the Census Bureau publishes it the same method gives $100.5B, 38% under.",
-        "Two groups the credit would reach are mostly missing, which makes the figure smaller. The file counts only wages as earnings, so it leaves out the self-employed. It also puts 19-to-23-year-olds who live with a parent on the parent's return, and lowering the minimum age from 25 to 19 is largely about them.",
+        "Full-time students under 24 are left out, as most students were in 2021. The budget does not say how it treats them.",
         "Everyone who qualifies is counted as claiming the credit, which makes the figure larger, and nobody changes how much they work because of it."
       ],
       "notes": "Triple max credit to ~$1,500, expand age range 19-65+.",
@@ -783,16 +783,16 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
-      "model_10yr_billions": 576.5381714,
-      "difference_billions": 23.33817145,
-      "percent_difference": 4.218758396,
-      "abs_percent_difference": 4.218758396,
+      "model_10yr_billions": 547.2156227,
+      "difference_billions": -5.984377345,
+      "percent_difference": -1.081774647,
+      "abs_percent_difference": 1.081774647,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The survey file counts only wages as earnings. Adding back the self-employment, farm, rental and pension income it leaves out lowered this row by 9.6% when it was tried in December 2026.",
+        "In 2026 about 18% of the cost goes to families that file no tax return today.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-        "Four smaller options in the same table agree less well: $271.2B against $205.5B for paying today's credit in full to every family, $8.9B against $14.8B for paying it from the first dollar of earnings, $7.4B against $22.7B for removing the limit on the refundable part, and $17.9B against $42.7B for the last two together."
+        "Four smaller options in the same table agree less well: $229.6B against $205.5B for paying today's credit in full to every family, $11.4B against $14.8B for paying it from the first dollar of earnings, $11.7B against $22.7B for removing the limit on the refundable part, and $25.5B against $42.7B for the last two together."
       ],
       "notes": "$3,000 a child and $3,600 under six, paid in full and not indexed, against today's credit, which is $2,300 in 2027 and rises with prices. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
@@ -829,17 +829,16 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
-      "model_10yr_billions": 146.8452938,
-      "difference_billions": 3.645293808,
-      "percent_difference": 2.545596234,
-      "abs_percent_difference": 2.545596234,
+      "model_10yr_billions": 145.0099107,
+      "difference_billions": 1.809910677,
+      "percent_difference": 1.263904104,
+      "abs_percent_difference": 1.263904104,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The survey file has wages but no self-employment income, which the credit also counts.",
-        "In 2021 most students under 24 did not qualify. The file does not say who is a student, so those who live on their own are counted, which raises the cost. The published page does not say how it treats them.",
+        "The law of 2021 left out students under 24 who study at least half time. The file says who studies full time, and they are left out. With them the calculator would give $172.2B. The published page does not say how it treats them.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-        "The same method gives $81.6B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B."
+        "The same method gives $73.3B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B."
       ],
       "notes": "The 2021 earned income credit for workers without children, with its amounts raised for prices since 2021. In 2027 the most a worker can get is $1,883, against $681 today. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
@@ -876,15 +875,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf",
-      "model_10yr_billions": 1475.324225,
-      "difference_billions": 121.8242249,
-      "percent_difference": 9.000681561,
-      "abs_percent_difference": 9.000681561,
+      "model_10yr_billions": 1469.428677,
+      "difference_billions": 115.9286766,
+      "percent_difference": 8.565103552,
+      "abs_percent_difference": 8.565103552,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The survey file has $1,260.6B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,387.9B, 2.5% over the estimate.",
-        "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
+        "The survey file has $1,336.7B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,459.2B, 7.8% over the estimate.",
+        "Nobody changes how much they work because of the credit, and everyone who qualifies claims it. In 2026 about 14% of the cost goes to families that file no tax return today, and the brief does not say how many of them the center counts.",
         "The center used its model of March 2025, so its incomes and prices come from an older projection. The brief does not say how it raises the $300 with prices."
       ],
       "notes": "$300 a month for a child aged 6 to 17, a fifth more under 6 and eight times as much for the month of birth, raised with prices and paid in full, in place of today's credit. Worked out family by family and year by year; nothing fitted.",
@@ -3305,10 +3304,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 36.35728787,
-      "difference_billions": -15.64271213,
-      "percent_difference": -30.0821387,
-      "abs_percent_difference": 30.0821387,
+      "model_10yr_billions": 37.34699755,
+      "difference_billions": -14.65300245,
+      "percent_difference": -28.17885086,
+      "abs_percent_difference": 28.17885086,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3350,10 +3349,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 80.04514995,
-      "difference_billions": -56.95485005,
-      "percent_difference": -41.57288325,
-      "abs_percent_difference": 41.57288325,
+      "model_10yr_billions": 81.57898361,
+      "difference_billions": -55.42101639,
+      "percent_difference": -40.45329663,
+      "abs_percent_difference": 40.45329663,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3395,14 +3394,14 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 181.7535046,
-      "difference_billions": 52.75350462,
-      "percent_difference": 40.89418963,
-      "abs_percent_difference": 40.89418963,
+      "model_10yr_billions": 185.1993537,
+      "difference_billions": 56.19935365,
+      "percent_difference": 43.56539043,
+      "abs_percent_difference": 43.56539043,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "The census survey behind the tax value leaves out pension income, so older people's tax rates are uncertain.",
+        "The census survey behind the tax value has about 60% of the pension income that CBO counts, so older people's tax rates are uncertain.",
         "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
         "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
       ],
@@ -3441,10 +3440,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 12.64514763,
-      "difference_billions": -53.35485237,
-      "percent_difference": -80.84068541,
-      "abs_percent_difference": 80.84068541,
+      "model_10yr_billions": 12.8303653,
+      "difference_billions": -53.1696347,
+      "percent_difference": -80.56005257,
+      "abs_percent_difference": 80.56005257,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3667,14 +3666,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 1469.59173,
-      "difference_billions": -93.40827028,
-      "percent_difference": -5.976216909,
-      "abs_percent_difference": 5.976216909,
+      "model_10yr_billions": 1460.803797,
+      "difference_billions": -102.1962025,
+      "percent_difference": -6.538464653,
+      "abs_percent_difference": 6.538464653,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,418.3B. The Budget Lab at Yale has about $1.6T."
+        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,409.8B. The Budget Lab at Yale has about $1.6T."
       ],
       "notes": "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of income above $46,000 for one person, $92,000 for couples and $64,400 for heads of household, for incomes up to 175% of those amounts, from 2026.",
       "scored_window": "CY2026-2035",
@@ -3711,15 +3710,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 6038.140765,
-      "difference_billions": -674.3592349,
-      "percent_difference": -10.04632007,
-      "abs_percent_difference": 10.04632007,
+      "model_10yr_billions": 6003.329243,
+      "difference_billions": -709.1707569,
+      "percent_difference": -10.56492748,
+      "abs_percent_difference": 10.56492748,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,382B and Penn Wharton Budget Model $1,262B.",
-        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,461B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
+        "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,376B and Penn Wharton Budget Model $1,262B.",
+        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,429B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
       ],
       "notes": "S. 4042 from 2026: a standard deduction of $37,500 for one person and $75,000 for a couple, a monthly child credit that is paid out in full, a credit of 15.3% for workers without children, and rates of 41% and 43% in place of 35% and 37%.",
       "scored_window": "CY2026-2035",
@@ -6750,7 +6749,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 30.0821387,
+        "abs_percent_difference": 28.17885086,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
@@ -6768,7 +6767,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 41.57288325,
+        "abs_percent_difference": 40.45329663,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
@@ -6786,9 +6785,9 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 40.89418963,
+        "abs_percent_difference": 43.56539043,
         "known_limitations": [
-          "The census survey behind the tax value leaves out pension income, so older people's tax rates are uncertain.",
+          "The census survey behind the tax value has about 60% of the pension income that CBO counts, so older people's tax rates are uncertain.",
           "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
         ],
@@ -6805,7 +6804,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 80.84068541,
+        "abs_percent_difference": 80.56005257,
         "known_limitations": [
           "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."

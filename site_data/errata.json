@@ -2,6 +2,75 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-038",
+      "date_logged": "2026-12-28",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/explore",
+        "/audit"
+      ],
+      "affected_presets": [
+        "american-family-act-child-credit"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on the American Family Act gave a reason for its gap to the Tax Policy Center that was half of the story. It said that the survey has too little of today's child credit, $1,261B over ten years where CBO projects $1,345B, and that with CBO's amount the cost would be 3% above the center's. The new household file has $1,337B, and the cost is still 8.6% above. The old file also had too many children in families with high incomes, who get less under the bill, and the two errors nearly canceled. The page now says so, and names what may be left: it pays everybody who qualifies, and the center does not say how many of them it counts.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_household_file.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_congress_child_credit.md",
+        "quote": "Today's credit does, for the most part."
+      }
+    },
+    {
+      "id": "ERR-2026-037",
+      "date_logged": "2026-12-28",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/tailor",
+        "/classroom",
+        "/audit",
+        "/methods",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "american-family-act-child-credit",
+        "car-loan-interest-deduction-permanent",
+        "ctc-expansion-2021",
+        "ctc-extension",
+        "eitc-childless-expansion",
+        "keep-your-pay-act",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "overtime-deduction-permanent",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "senior-deduction-permanent",
+        "tcja-rates-only",
+        "tips-deduction-permanent",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The file of families behind the household credits, four deductions and most of the \"Who pays\" tables was put together wrongly. Every return had the deductions of people who itemize, so 77.7 million returns itemized where CBO counts 15.3 million. Pensions, business income and other kinds of income were missing, nobody was a head of household, and the copy behind the tables had lost most families that file no return. The file was made anew by CBO's published rules for who files with whom. Ten scores move, most of all the 2021 child credit (+$675.1B to +$649.6B) and the archived extension of the 2017 child credit (+$757.2B to +$700.6B). The tables of 22 pages move. Returns above $1 million get 17% of the tax cut from the 2017 law's rates, where the page had 13%. Set beside the Joint Committee's table for ending the SALT cap, the average gap goes from 6.9 to 3.6 share points. The survey still has too little pension and business income.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_household_file.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_household_file.md",
+        "quote": "Everybody has the deductions of an itemizer."
+      }
+    },
+    {
       "id": "ERR-2026-036",
       "date_logged": "2026-12-27",
       "severity": "provenance",
