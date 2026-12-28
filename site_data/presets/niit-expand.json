@@ -2,7 +2,7 @@
   "id": "niit-expand",
   "conventional": {
     "policy_name": "💰 Expand NIIT (-$342B)",
-    "policy_description": "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator has no data on these profits, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56).",
+    "policy_description": "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator cannot tell which owners work in their business, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -300.3,
@@ -148,7 +148,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The calculator has no data on these profits by size of income, so this page repeats CBO's yearly estimate and cannot check it.",
+        "The calculator cannot tell which owners work in their business, so this page repeats CBO's yearly estimate and cannot check it.",
         "The tax starts in January 2027, so this page's ten years, fiscal 2026 to 2035, hold nine years of it. CBO's figure counts ten.",
         "Published estimates differ. Tax Foundation has about $470 billion over 2027 to 2036, for all the pass-through income that owners earn from businesses they work in."
       ],
@@ -167,7 +167,7 @@
   },
   "dynamic": {
     "policy_name": "💰 Expand NIIT (-$342B)",
-    "policy_description": "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator has no data on these profits, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56).",
+    "policy_description": "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator cannot tell which owners work in their business, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -300.3,
@@ -318,7 +318,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The calculator has no data on these profits by size of income, so this page repeats CBO's yearly estimate and cannot check it.",
+        "The calculator cannot tell which owners work in their business, so this page repeats CBO's yearly estimate and cannot check it.",
         "The tax starts in January 2027, so this page's ten years, fiscal 2026 to 2035, hold nine years of it. CBO's figure counts ten.",
         "Published estimates differ. Tax Foundation has about $470 billion over 2027 to 2036, for all the pass-through income that owners earn from businesses they work in."
       ],
