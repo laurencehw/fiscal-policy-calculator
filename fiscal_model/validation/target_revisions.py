@@ -268,7 +268,7 @@ RETIREMENT_DECISION_DATE = "2026-09-11"
 #: Commit that withdrew the comparison an option check already makes
 #: (``planning/lanes/REVIEW_comparison_years.md``, rule 5). Stamped in the commit
 #: that follows it.
-REPEATED_ROW_COMMIT = "0" * 40
+REPEATED_ROW_COMMIT = "a2c903e6222fef38a471035c28460a4338a275e4"
 REPEATED_ROW_DATE = "2026-12-28"
 
 

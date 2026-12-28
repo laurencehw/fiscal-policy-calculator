@@ -123,3 +123,40 @@ rows. If a limit is broken, it stays as it is and the question goes to the owner
 4. The gap notes, the limitations and every text that names these comparisons or their years.
 5. The outcome in this file, the changelog, and a correction for the figures that were live.
 6. The export, as its own commit.
+
+## 6. December 28, 2026: the budget caps, with the amount that CBO prints for each year
+
+Written after the runs of section 3 and before the one that it describes.
+
+**What the runs showed.** On its own ten years the comparison with the budget caps of 2023 is 17.5% under
+CBO's figure, where it was 12.2% under on later ones. The range here was 16% to 19%, so that is what the
+plan expected. The years were right to change, and they uncovered what is left. The calculator takes
+CBO's cut in budget authority for 2024, $112.3 billion, and lets it grow by 2% a year. The law sets a
+second cap, for 2025, which makes the cut $135.9 billion, a fifth larger.
+
+**CBO prints the amount for every year.** Table 3 of its letter of May 30, 2023 has the change in
+discretionary budget authority under the caps, in billions of dollars from 2024 to 2033: 112.3, 135.9,
+139.1, 142.4, 145.6, 149.2, 152.8, 156.5, 160.2 and 164.2 less, 1,458.2 together. The published figure of
+the comparison is the change in outlays in the same table, 1,331.8 less. The first set goes into a
+calculation of how fast money is spent, and the second is its answer.
+
+**The rule exists already.** Since September 2026 the infrastructure law of 2021 has run on the budget
+authority that CBO's estimate prints for each year (`IIJA_AUTHORIZATION_PATH_RULE` in
+`validation/preregistered.py`), because one amount with 2% growth misstated what that law provides. The
+budget caps are the other law here with such a table. The third spending law, the repeal of two Social
+Security rules, pays benefits, and CBO prints only the outlays, which are the figure it is compared with.
+The five options for smaller budgets keep one amount and 2% growth. That is how the calculator takes an
+amount that somebody types in, so those five test the growth as well.
+
+**This is a change made after a result got worse, and it will make it better.** So it is a third version
+of the comparison (`fra_2023_discretionary_caps.v3`), registered in this commit and first scored in a later
+one. The second version stays in the file with its 17.5%.
+
+**Expected.** I can work it out by hand from the shares that the calculator uses for this kind of money:
+54% is spent in the first year, 80% by the second, 86%, 94% and then 98%. That gives 1,303 billion dollars
+less, 2.2% under CBO's figure. It is arithmetic and no prediction. If the run gives another amount than
+that, something is wrong with one of the two. With it the option checks go from 12.2% to 11.9% on average
+and the three spending laws from 9.2% to 4.1%.
+
+**What the comparison says afterwards.** The law's own amounts go in, so it tests only how fast the
+calculator lets the money be spent. Its text will say that.

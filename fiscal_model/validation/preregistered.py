@@ -281,6 +281,30 @@ OWN_YEARS_ENTERED_DATE = "2026-12-27"
 #: commit that writes ``scoring_window_first_year`` onto their records).
 OWN_YEARS_FIRST_SCORED_COMMIT = "c1b9e33fce4d6ec1432e8667c0b6265cc13977d8"
 
+#: Commit that entered the budget caps on the amounts CBO prints for each year
+#: (``fra_2023_discretionary_caps.v3``). The two-commit protocol of the
+#: infrastructure law's schedule: the row is added here, and
+#: ``annual_authority_path_billions`` goes onto the record in
+#: :data:`FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_comparison_years.md`` section 6.
+FRA_AUTHORITY_PATH_ENTERED_COMMIT = "0" * 40
+FRA_AUTHORITY_PATH_ENTERED_DATE = "2026-12-28"
+
+#: Commit in which the caps were first scored on those amounts.
+FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT = "0" * 40
+
+#: The rule that sets every year of the caps' budget authority, fixed before the
+#: model was allowed to read it, as for the infrastructure law.
+FRA_AUTHORITY_PATH_RULE = (
+    "budget_authority_path = the change in discretionary budget authority that "
+    "Table 3 of CBO's letter prints for each fiscal year from 2024 to 2033, "
+    "-$112.3B, -$135.9B, -$139.1B, -$142.4B, -$145.6B, -$149.2B, -$152.8B, "
+    "-$156.5B, -$160.2B and -$164.2B, -$1,458.2B in total. No year is grown, "
+    "discounted or otherwise adjusted. The target is the change in outlays in "
+    "the same table, so the row tests how fast the money is spent and nothing "
+    "else."
+)
+
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
 #: notes because a per-case choice of law, year or bracket would be a knob.
@@ -1314,6 +1338,7 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
         entered_commit=OWN_YEARS_ENTERED_COMMIT,
         entered_date=OWN_YEARS_ENTERED_DATE,
         first_scoring_run_commit=OWN_YEARS_FIRST_SCORED_COMMIT,
+        superseded_by="fra_2023_discretionary_caps.v3",
         note=(
             "**The target does not change**, and neither does the shape: CBO's "
             "$112.3B less budget authority in 2024, growing by 2% a year. What "
@@ -1323,6 +1348,35 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
             "this row was written down before the run, and it is further from "
             "CBO's figure: -$1,080B to -$1,120B. "
             + PHASE_D_SPENDING_LEVEL_RULE
+            + " "
+            + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
+    PreregisteredCase(
+        case_id="fra_2023_discretionary_caps.v3",
+        policy_id="fra_2023_discretionary_caps",
+        official_10yr_billions=-1331.8,
+        source_name="Congressional Budget Office",
+        source_url=(
+            "https://www.cbo.gov/system/files/2023-05/hr3746_Letter_McCarthy.pdf"
+        ),
+        source_date="2023-05",
+        source_baseline_vintage=(
+            "CBO May 2023 baseline (stated in the letter). A change in "
+            "discretionary funding reads no projected level, so no projection "
+            "from 2023 is needed."
+        ),
+        entered_commit=FRA_AUTHORITY_PATH_ENTERED_COMMIT,
+        entered_date=FRA_AUTHORITY_PATH_ENTERED_DATE,
+        first_scoring_run_commit=FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
+        note=(
+            "**The target does not change.** What changes is the amount for each "
+            "year. The law sets caps for 2024 and 2025, and v2 took the first of "
+            "them and let it grow by 2% a year, which makes the cut of 2025 "
+            "16% too small. v2 stays in this file with its -$1,098.3B, 17.5% "
+            "under. The amount this rule gives was worked out by hand before the "
+            "run, -$1,303B, 2.2% under. "
+            + FRA_AUTHORITY_PATH_RULE
             + " "
             + FY2022_TARGET_WINDOW_RULE
         ),
@@ -2214,6 +2268,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "rate_level_first_scored_commit": RATE_LEVEL_FIRST_SCORED_COMMIT,
         "own_years_entered_commit": OWN_YEARS_ENTERED_COMMIT,
         "own_years_first_scored_commit": OWN_YEARS_FIRST_SCORED_COMMIT,
+        "fra_authority_path_entered_commit": FRA_AUTHORITY_PATH_ENTERED_COMMIT,
+        "fra_authority_path_first_scored_commit": FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,
@@ -2236,6 +2292,9 @@ def summarize_preregistration() -> dict[str, Any]:
 __all__ = [
     "CBO_OPTIONS_REVENUE_BASELINE",
     "CBO_OPTIONS_SPENDING_BASELINE",
+    "FRA_AUTHORITY_PATH_ENTERED_COMMIT",
+    "FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT",
+    "FRA_AUTHORITY_PATH_RULE",
     "FY2022_TARGET_WINDOW_RULE",
     "FY2022_WINDOW_ENTERED_COMMIT",
     "FY2022_WINDOW_FIRST_SCORED_COMMIT",
