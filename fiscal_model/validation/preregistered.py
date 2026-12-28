@@ -287,11 +287,11 @@ OWN_YEARS_FIRST_SCORED_COMMIT = "c1b9e33fce4d6ec1432e8667c0b6265cc13977d8"
 #: ``annual_authority_path_billions`` goes onto the record in
 #: :data:`FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT`, a *later* commit.
 #: ``planning/lanes/REVIEW_comparison_years.md`` section 6.
-FRA_AUTHORITY_PATH_ENTERED_COMMIT = "0" * 40
+FRA_AUTHORITY_PATH_ENTERED_COMMIT = "972fa6d938af3eb2517f08011e0424bc51cdb78d"
 FRA_AUTHORITY_PATH_ENTERED_DATE = "2026-12-28"
 
 #: Commit in which the caps were first scored on those amounts.
-FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT = "0" * 40
+FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT = "58b893f47df6ea55aedbd3806dddcc3554fd358c"
 
 #: The rule that sets every year of the caps' budget authority, fixed before the
 #: model was allowed to read it, as for the infrastructure law.
