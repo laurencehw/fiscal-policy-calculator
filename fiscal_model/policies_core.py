@@ -892,6 +892,11 @@ class TaxPolicy(Policy):
             )
         return vintage, read_year
 
+    #: The older CBO projection whose incomes the current run follows, or "". The engine
+    #: sets it from its baseline before each run. Not a dataclass field: it belongs to a
+    #: run, and a field would change the hash in every shared link.
+    incomes_vintage = ""
+
     def threshold_factor(self, older_projection: str, year: int) -> float:
         """This threshold in ``year`` under an older CBO projection, over the one on file.
 
@@ -1055,12 +1060,14 @@ class TaxPolicy(Policy):
         from fiscal_model.surtax import as_floors, response_in_year
 
         steps, annual = kept
+        older = self.incomes_vintage
         return response_in_year(
             self,
             steps=[(as_floors(floors), rate) for floors, rate in steps],
             growth=static_effect / annual if annual else 0.0,
             soi_year=int(self._soi_base_tax_year),
             year=int(year),
+            gains_factor=projections_by_date.income_factor(older, int(year)) if older else 1.0,
         )
 
     def _estimate_from_irs_data(

@@ -432,6 +432,7 @@ class FiscalPolicyScorer:
         behavioral = np.zeros(n_years)
 
         bracket_income = self._cbo_bracket_income_by_year(policy)
+        policy.incomes_vintage = getattr(self.baseline, "incomes_vintage", "")
 
         for idx, year in enumerate(self.baseline.years):
             if not policy.is_active(year):

@@ -232,6 +232,43 @@ def test_a_floor_that_rises_with_prices_from_a_later_year_has_no_older_path():
         _scorer(OLDER_2022)._threshold_deflator(policy, 2025)
 
 
+def _surtax_responses(incomes_vintage: str | None, policy: TaxPolicy) -> dict:
+    before_response, _ = _scorer(incomes_vintage)._score_tax_policy(policy)
+    return {
+        year: policy.surtax_response(before_response[year - 2023], year) for year in (2023, 2028)
+    }
+
+
+def test_the_response_to_a_surtax_follows_the_incomes_on_gains_as_well():
+    """The gains inside a surtax are part of the income it taxes.
+
+    The first run of the older rows left the response on gains where today's projection
+    puts it, and one of them landed outside its registered range for that reason.
+    """
+    surtax = _one_point(ordinary_income_base=False, affected_income_threshold=1_000_000)
+    now, then = _surtax_responses(None, surtax), _surtax_responses(OLDER_2022, surtax)
+    assert now[2023].tax_on_early_sales > 0
+    for year in now:
+        incomes = pytest.approx(by_date.income_factor(OLDER_2022, year))
+        assert then[year].gains / now[year].gains == incomes
+        assert then[year].other_income / now[year].other_income == incomes
+    early = then[2023].tax_on_early_sales / now[2023].tax_on_early_sales
+    assert early == pytest.approx(by_date.income_factor(OLDER_2022, 2023))
+    # The same policy scored afterwards on the projection in use is back where it was.
+    assert _surtax_responses(None, surtax) == now
+
+
+def test_fewer_gains_lie_above_a_fixed_threshold_when_incomes_are_lower():
+    surtax = _one_point(
+        ordinary_income_base=False,
+        affected_income_threshold=10_000_000,
+        threshold_indexation="nominal",
+    )
+    now, then = _surtax_responses(None, surtax), _surtax_responses(OLDER_2022, surtax)
+    for year in now:
+        assert then[year].gains < now[year].gains * by_date.income_factor(OLDER_2022, year)
+
+
 def test_a_new_payroll_tax_is_levied_on_the_wages_of_the_projection_it_names():
     def receipts(projection: str) -> np.ndarray:
         policy = create_new_payroll_tax(0.01, start_year=2023)
