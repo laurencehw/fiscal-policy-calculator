@@ -65,16 +65,17 @@ def test_rows_registered_as_unchanged_do_not_move(rows):
 #: dollars (planning/lanes/REVIEW_income_class_split.md). Since
 #: planning/lanes/REVIEW_income_tax_timing.md only income in the top bracket responds
 #: with 0.25, the money is counted in the fiscal years it arrives in, and the alternative
-#: minimum tax takes part of it back. The registered gaps stay in the script and in the
-#: lane document as the record.
+#: minimum tax takes part of it back. Since planning/lanes/REVIEW_older_projections.md the
+#: rows of 2020 and 2022 take the incomes that CBO projected then. The registered gaps stay
+#: in the script and in the lane document as the record.
 GAPS_TODAY = {
-    "cbo2021_opt1_all_rates_1pp": 19.0,
-    "cbo2021_opt1_top2_brackets_1pp": 30.0,
-    "cbo2021_opt1_top4_brackets_1pp": 32.1,
-    "cbo2023_opt13_top4_brackets_2pp": 10.8,
+    "cbo2021_opt1_all_rates_1pp": 2.5,
+    "cbo2021_opt1_top2_brackets_1pp": 12.1,
+    "cbo2021_opt1_top4_brackets_1pp": 13.8,
+    "cbo2023_opt13_top4_brackets_2pp": 8.5,
     "cbo_opt45_all_rates_1pp": -3.6,
     "cbo_opt45_top4_brackets_2pp": -0.4,
-    "illustrative_1pp_all": 1.7,
+    "illustrative_1pp_all": -0.4,
 }
 
 
@@ -83,24 +84,29 @@ def test_every_row_priced_on_bracket_income_reads_what_it_should(rows):
     assert priced == GAPS_TODAY
 
 
-def test_cbos_own_base_brings_the_three_rows_closer_that_are_under(rows):
-    """On average the rows are further off on CBO's own base.
+def test_cbos_own_base_brings_the_rows_on_every_rate_closer(rows):
+    """On average the two bases are equally far off.
 
-    CBO's base is the larger one, so it helps where this calculator is under: CBO's two
-    options of December 2024, and since December 2026, on its own years, the one of
-    December 2022 for one more point on every rate. The calculator is over the others.
+    CBO's base is the larger one, so it helps where this calculator is under: one more
+    point on every rate, in all three volumes that it can price, and CBO's option on the
+    top four brackets of December 2024. The calculator is over the others.
     The Treasury row is left out of the means: no bracket series prices it on either base.
     """
     statutory = [r for r in rows.values() if r["policy_id"] != "biden_high_income_tax"]
     before, after = bt5.class_means(statutory)
-    assert before == pytest.approx(10.3, abs=0.1)
-    assert after == pytest.approx(11.7, abs=0.1)
+    assert before == pytest.approx(4.6, abs=0.1)
+    assert after == pytest.approx(4.9, abs=0.1)
     assert [
         r["policy_id"]
         for r in statutory
         if r["priced_on_bracket_income"]
         and abs(r["bracket_income_gap_pct"]) < abs(r["today_gap_pct"])
-    ] == ["cbo_opt45_all_rates_1pp", "cbo_opt45_top4_brackets_2pp", "illustrative_1pp_all"]
+    ] == [
+        "cbo2021_opt1_all_rates_1pp",
+        "cbo_opt45_all_rates_1pp",
+        "cbo_opt45_top4_brackets_2pp",
+        "illustrative_1pp_all",
+    ]
 
 
 def test_the_2027_readings_are_not_blind():

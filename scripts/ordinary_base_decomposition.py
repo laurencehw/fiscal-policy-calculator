@@ -16,7 +16,8 @@ Columns, ten-year sums in $B, revenue-raising shown positive:
 
 * ``model_static``   - the scorer's ``static_revenue_effect``
 * ``cbo_static``     - ``rate_change x sum of rev_iit_bracket_k..7`` over the
-  row's window, on the edition its vintage reads; ``n/a`` for a row whose
+  row's window, on the edition its vintage reads, moved to the incomes of the
+  older projection where the row names one; ``n/a`` for a row whose
   threshold is not a statutory bracket floor (no bracket series matches it),
   which includes the one row that sets a rate level instead of a change
 * ``model_behav``    - the scorer's ``behavioral_offset`` (a reduction)
@@ -52,13 +53,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from fiscal_model.projections_by_date import income_factor  # noqa: E402
 from fiscal_model.validation.cbo_scores import get_score  # noqa: E402
 from fiscal_model.validation.core import (  # noqa: E402
     _resolve_vintage,
-    _resolve_window_start,
-    build_scorer_for_vintage,
     create_policy_from_score,
     score_built_policy,
+    scorer_for,
 )
 
 DATA_DIR = PROJECT_ROOT / "fiscal_model" / "data_files" / "cbo_income_detail"
@@ -107,8 +108,7 @@ def decompose(policy_id: str, brackets: dict) -> dict:
     if score is None:
         raise SystemExit(f"{policy_id}: no score record")
     vintage = _resolve_vintage(score)
-    start = _resolve_window_start(score)
-    scorer = build_scorer_for_vintage(vintage, start_year=start)
+    scorer = scorer_for(score)
     policy = create_policy_from_score(score)
     result = score_built_policy(scorer, policy)
 
@@ -127,7 +127,9 @@ def decompose(policy_id: str, brackets: dict) -> dict:
             if any(level is None for level in levels):
                 continue
             covered += 1
-            total += sum(level for level in levels if level is not None)
+            older = score.incomes_vintage
+            factor = income_factor(older, year) if older else 1.0
+            total += factor * sum(level for level in levels if level is not None)
         cbo_static = float(score.rate_change) * total
 
     published = -float(score.ten_year_cost)

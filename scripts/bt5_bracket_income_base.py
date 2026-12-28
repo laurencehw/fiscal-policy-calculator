@@ -33,11 +33,9 @@ if str(PROJECT_ROOT) not in sys.path:
 from fiscal_model.policies import TaxPolicy  # noqa: E402
 from fiscal_model.validation.cbo_scores import get_score  # noqa: E402
 from fiscal_model.validation.core import (  # noqa: E402
-    _resolve_vintage,
-    _resolve_window_start,
-    build_scorer_for_vintage,
     create_policy_from_score,
     score_built_policy,
+    scorer_for,
 )
 from scripts.ordinary_base_decomposition import ORDINARY_ROWS  # noqa: E402
 
@@ -74,9 +72,7 @@ def reading(policy_id: str, score=None) -> dict:
     score = score or get_score(policy_id)
     if score is None:
         raise SystemExit(f"{policy_id}: no score record")
-    scorer = build_scorer_for_vintage(
-        _resolve_vintage(score), start_year=_resolve_window_start(score)
-    )
+    scorer = scorer_for(score)
     policy = create_policy_from_score(score)
     today = -float(score_built_policy(scorer, policy).total_10_year_cost)
     published = -float(score.ten_year_cost)

@@ -552,7 +552,8 @@ class FiscalPolicyScorer:
         ``static_base_source="cbo_bracket_income"`` AND the scored vintage's
         edition publishes all of the brackets for every active year of the
         window. A window the series only partly covers is not patched year by
-        year: the row keeps the SOI base whole (lane BT5, scope rule 2).
+        year: the row keeps the SOI base whole (lane BT5, scope rule 2). A run on an
+        older projection takes the same factor here as on the IRS tables.
         """
         if getattr(policy, "static_base_source", "soi") != "cbo_bracket_income":
             return None
@@ -564,13 +565,16 @@ class FiscalPolicyScorer:
             cbo_income_detail.series(vintage_key, f"rev_iit_bracket_{k}")
             for k in range(first, 8)
         ]
+        older = getattr(self.baseline, "incomes_vintage", "")
         out: dict[int, float] = {}
         for year in self.baseline.years:
             if not policy.is_active(year):
                 continue
             if any(int(year) not in level for level in levels):
                 return None
-            out[int(year)] = sum(level[int(year)] for level in levels)
+            total = sum(level[int(year)] for level in levels)
+            factor = projections_by_date.income_factor(older, int(year)) if older else 1.0
+            out[int(year)] = total * factor
         return out
 
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
