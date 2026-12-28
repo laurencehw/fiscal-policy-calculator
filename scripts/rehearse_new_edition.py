@@ -61,6 +61,7 @@ TABLES = {
     "cbo_income_detail/cbo_income_detail.csv": "calendar_year",
     "cbo_revenue_detail/cbo_revenue_detail.csv": "fiscal_year",
     "cbo_tax_parameters/cbo_tax_parameters.csv": "calendar_year",
+    "economic_feedback/from_cbo_data.csv": "year",
 }
 PROVENANCE = (
     "cbo_baseline/PROVENANCE.csv",

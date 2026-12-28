@@ -59,7 +59,8 @@ def test_the_printed_answers_are_todays(client, index):
     head, _, rest = printed.partition('"year_by_year": [{')
     first_year, _, tail = rest.partition("}, ...]")
     checked = 0
-    for text, source in ((head, answer), (first_year, answer["year_by_year"][0]), (tail, answer["credibility"])):
+    top = {**answer, **(answer["dynamic_assumptions"] or {})}
+    for text, source in ((head, top), (first_year, answer["year_by_year"][0]), (tail, answer["credibility"])):
         for name, value in _FIELD.findall(text):
             places = len(value.partition(".")[2])
             assert round(source[name], places) == float(value), f"{name}: the API answers {source[name]}"

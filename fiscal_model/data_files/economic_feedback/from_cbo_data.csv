@@ -13,7 +13,7 @@
 #   interest_on_added_debt       percent a year: CBO's debt service in its scenarios of
 #                                discretionary spending, over the debt they add at the start of
 #                                the year and half of the change in the year, average of 2027 to 2036
-projection,variable,year,value
+vintage,variable,year,value
 cbo_feb_2024,labor_force,2024,168.782
 cbo_feb_2024,labor_force,2025,170.739
 cbo_feb_2024,labor_force,2026,172.58

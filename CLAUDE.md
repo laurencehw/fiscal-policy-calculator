@@ -232,6 +232,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   one year (`REVIEW_distribution_sources.md`, `REVIEW_who_pays_tables.md`).
 - Every surface takes the view with economic feedback from `dynamic_view.run_dynamic_view`.
   `EconomicModel` and `score_policy(dynamic=True)` are an older library path that no page uses.
+- The responses in that view are ones CBO printed, each with its page in `data_files/economic_feedback/`.
+  CBO's own estimates for three laws stand beside it (`validation/feedback_checks.py`) and set no number
+  in it. A page that can't work out how much people would work counts no change and says so
+  (`REVIEW_economic_feedback.md`).
 - In the generational model a payroll tax rate changes nothing by itself, so the page has no control
   for it (`REVIEW_generational_model.md`).
 
@@ -291,7 +295,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/`, `data/cps_asec.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
-| Economy | `dynamic_view.py`, `models/macro_adapter.py`, `supply_channel.py`, `models/olg/` |
+| Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
 | Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py` there |
 | Packages | `composer/`, `package_interactions.py` |
 | Ask | `assistant/` |

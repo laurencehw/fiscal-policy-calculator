@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -14,7 +15,8 @@ from fiscal_model.scoring_engine import FiscalPolicyScorer
 from fiscal_model.supply_channel import yearly_wear
 from fiscal_model.validation.feedback_checks import feedback_checks
 
-METHODOLOGY = Path(__file__).parents[1] / "docs" / "METHODOLOGY.md"
+ROOT = Path(__file__).parents[1]
+METHODOLOGY = ROOT / "docs" / "METHODOLOGY.md"
 
 
 @pytest.fixture(scope="module")
@@ -172,3 +174,25 @@ def test_the_table_of_parameters(document):
     assert f"| {share[0]:.0f}% in the first year, {share[9]:.0f}% in the tenth |" in document
     assert f"| Federal budget per dollar of output | {100 * feedback.feedback_per_dollar():.1f} cents |" in document
     assert f"| Interest on the added debt | {worked_out('interest_on_added_debt'):.1f}% a year |" in document
+
+
+def test_the_readme_has_the_same_figures():
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").replace("\\$", "$").split())
+    path = feedback.output_by_quarter()
+    assert f"| ${path[0]:.2f} in the quarter it is spent, ${path.sum():.2f} over two years |" in readme
+    lowest, highest = (published(f"work_tenth_{tenth}") for tenth in (1, 10))
+    assert f"| {lowest:.2f}% to {highest:.2f}% more for 1% more of what a worker keeps" in readme
+    assert f"| {100 * published('normal_rate_from_debt'):.1f} basis points for each point of GDP" in readme
+    assert f"| {100 * feedback.feedback_per_dollar():.0f} cents |" in readme
+
+    gaps = [f"{100 * abs(check.lines[2].here / check.lines[2].cbo - 1):.0f}%" for check in feedback_checks()]
+    assert f"every line has the right sign, but what the economy does to the deficit is {gaps[0]}, {gaps[1]} and {gaps[2]} away" in readme
+    assert all(np.sign(line.cbo) == np.sign(line.here) for check in feedback_checks() for line in check.lines)
+
+    index = json.loads((ROOT / "site_data" / "presets" / "index.json").read_text(encoding="utf-8"))
+    pages = [
+        json.loads((ROOT / "site_data" / "presets" / f"{row['id']}.json").read_text(encoding="utf-8"))
+        for row in index["presets"]
+    ]
+    unknown = sum(page["dynamic"]["dynamic_assumptions"]["work_from"] == "not_counted" for page in pages)
+    assert f"On {unknown} of the {len(pages)} pages the calculator can't work out" in readme

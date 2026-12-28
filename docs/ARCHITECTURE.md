@@ -155,7 +155,10 @@ fiscal_model/
 ├── scoring.py            # Public scoring facade
 ├── scoring_engine.py     # Main scoring engine implementation
 ├── scoring_result.py     # Result containers and helpers
-├── economics.py          # Dynamic effects & multipliers
+├── dynamic_view.py       # The view with economic feedback that every page, the API and Ask report
+├── economic_feedback.py  # Its steps: demand, work, interest rates, capital and the budget
+├── household_response.py # What each household would spend and work, for that view
+├── economics.py          # The library's older engine for economic feedback, which no page uses
 ├── uncertainty.py        # Uncertainty analysis
 ├── reporting.py          # Output formatting
 ├── distribution.py       # Public distribution facade
@@ -462,6 +465,8 @@ class ModelResult:
 ---
 
 ## Macro-Model Adapters (FRB/US & USMM-Style)
+
+The site runs one adapter, `PublishedResponsesAdapter` in `fiscal_model/models/macro_adapter_published.py`. It works through responses that CBO has published, and [METHODOLOGY](METHODOLOGY.md#the-five-steps) has its steps. The older app also offers a simple multiplier. `FRBUSAdapter` can hand a scenario to a copy of the Federal Reserve's FRB/US model that somebody has installed. No surface uses it.
 
 Yale Budget Lab’s dynamic scoring work relies on large-scale macro models (e.g., FRB/US and USMM). In our architecture, we treat those as **external macro engines** behind a stable adapter interface:
 
@@ -820,9 +825,9 @@ POST /score
 The `credibility` block is the observed out-of-sample error of the policy's own class, not a
 confidence interval; see `ResultCredibilityModel` in `api.py`.
 
-With `"dynamic": true` the headline does not move. The response adds the app's dynamic view,
-computed by `fiscal_model/dynamic_view.py` with the default macro model (FRB/US-Lite). The site's
-dynamic figures, Ask and the older app come from the same function:
+With `"dynamic": true` the headline does not move. The response adds the view with economic
+feedback, computed by `fiscal_model/dynamic_view.py` with responses that CBO has published. The
+site's figures, Ask and the older app come from the same function:
 
 ```
 POST /score
@@ -831,20 +836,27 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.5,
-    "revenue_feedback": -38.6,
-    "debt_service": -103.5,
-    "dynamic_adjusted_impact": -578.4,
-    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "gdp_effect": -0.55,
-    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -5.2,
-                      "debt_service": -1.2, "dynamic_effect": -25.9}, ...]
+    "revenue_feedback": -54.1,
+    "interest_on_existing_debt": -67.3,
+    "debt_service": -98.2,
+    "dynamic_adjusted_impact": -624.9,
+    "dynamic_model": "CBO's published responses",
+    "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
+                            "work_from": "households", "hours_pct": -0.16},
+    "gdp_effect": -0.81,
+    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -3.0,
+                      "interest_on_existing_debt": -0.9, "debt_service": -0.4,
+                      "dynamic_effect": -28.2}, ...]
 }
 ```
 
-`dynamic_adjusted_impact = ten_year_deficit_impact - revenue_feedback + debt_service`, and the
-per-year fields sum to the ten-year ones. Until 2026-09-29 these fields were the library
-`EconomicModel`'s, which then put the same request at -$86.1B. The engine is now asked only for a
-conventional run. `tests/test_architecture_doc.py` compares the two examples with the API's answers.
+`dynamic_adjusted_impact = ten_year_deficit_impact - revenue_feedback + interest_on_existing_debt +
+debt_service`, and the per-year fields sum to the ten-year ones. `debt_service` is the interest on
+the debt that the proposal adds, and `gdp_effect` the sum of the ten years' changes in percent. For
+a tariff `interest_on_existing_debt` is zero, because CBO's estimate holds it in the feedback.
+Until 2026-09-29 these fields were the library `EconomicModel`'s, which then put the same request at
+-$86.1B. The engine is now asked only for a conventional run. `tests/test_architecture_doc.py`
+compares the two examples with the API's answers.
 
 ---
 

@@ -71,7 +71,7 @@ def _worked_out() -> dict[tuple[str, str], dict[str, float]]:
     with WORKED_OUT_FILE.open(encoding="utf-8", newline="") as handle:
         rows = csv.DictReader(line for line in handle if not line.startswith("#"))
         for row in rows:
-            series = found.setdefault((row["projection"], row["variable"]), {})
+            series = found.setdefault((row["vintage"], row["variable"]), {})
             series[row["year"]] = float(row["value"])
     return found
 

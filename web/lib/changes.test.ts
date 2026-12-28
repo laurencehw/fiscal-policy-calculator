@@ -73,6 +73,24 @@ test("every preset move in the last export window carries a reason", () => {
   assert.deepEqual(missing, []);
 });
 
+test("on the day of the new view with economic feedback, a score that moved still needs its own reason", () => {
+  const moved = (id: string, extra: Partial<ChangeItem> = {}) =>
+    item("2026-12-28", id, { old: -100, new: -100, old_dynamic: -110, new_dynamic: -120, ...extra });
+  assert.match(changeReason(moved("corporate-28pct"))!.text, /^The view with economic feedback is worked out anew/);
+  for (const id of ["tariff-universal-10pct", "tariffs-end-metals"]) {
+    assert.match(changeReason(moved(id))!.text, /CBO's own estimate of what tariffs do/, id);
+  }
+  // A page that had moved earlier that day says that first, and links to it.
+  const twice = changeReason(moved("top-rate-39-6", { old: -80 }))!;
+  assert.match(twice.text, /^The income that a rate change falls on.*The total with economic feedback moved for a second reason\./);
+  assert.match(twice.href, /pull\/458$/);
+  assert.equal(changeReason(moved("corporate-28pct", { old: -80 })), null);
+  assert.equal(changeReason({ ...moved("corporate-28pct"), date: "2026-12-29" }), null);
+  // Every page has one, and only pages whose score moved before have the second sentence.
+  const day = collapseSameDay(changes().items).filter((i) => i.kind === "preset" && i.date === "2026-12-28");
+  for (const i of day) assert.equal(/second reason/.test(changeReason(i)!.text), i.old !== i.new, i.id);
+});
+
 test("a score that moves on the day of a new CBO projection has that as its reason, unless one is written for it", () => {
   const move = item("2027-02-20", "baseline", { category: "data", kind: "baseline", old: "February 2026", new: "February 2027", href: "/methods" });
   const score = item("2027-02-20", "corporate-28pct");

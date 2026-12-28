@@ -163,7 +163,7 @@ def render(rows: list[tuple[str, str, str, float]]) -> str:
     out = io.StringIO()
     out.write(HEADER)
     writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(["projection", "variable", "year", "value"])
+    writer.writerow(["vintage", "variable", "year", "value"])
     writer.writerows(rows)
     return out.getvalue()
 
