@@ -3,16 +3,16 @@ Tests of the "Who pays" calculation against published distribution tables.
 
 Most "Who pays" tables come from running two laws over the household file. Each
 table here splits a tax change that the same calculation can run, so the two can
-be set side by side. They are from the Joint Committee on Taxation and the Tax
-Policy Center. Nothing in the calculator is set to match them, and it had not
-been compared with any of them before this module held them.
+be set side by side. They are from the Joint Committee on Taxation, the Tax
+Policy Center, the Treasury and the Penn Wharton Budget Model. Nothing in the
+calculator is set to match them, and it had not been compared with any of them
+before this module held them.
 
 Groups are matched by counting down from the highest incomes. The published
-tables are for 2019 and 2021 and the file is for 2023, so one dollar cutoff
-would hold different people in each. The published tables also include people
-who do not file, who are nearly all at the bottom, and the file has only filers.
-Counting from the top leaves the lowest group short, which is where the missing
-people belong.
+tables are for 2019 to 2025 and the file is for 2023, so one dollar cutoff
+would hold different people in each. The lowest group takes whoever is left, so
+a difference in the number of people falls there. The groups of a table of
+tenths or percentiles are the same parts of the file.
 
 :data:`WITHDRAWN_BENCHMARKS` is the record of the seven tables this module held
 until December 2026. See ``planning/lanes/REVIEW_distribution_sources.md``.
@@ -27,7 +27,9 @@ from typing import Any
 from fiscal_model.published_distributions import (
     JCT_LAW_PARTS_2019,
     JCT_SALT_CAP_2019,
+    PWBM_MAXIMUM_2019,
     TPC_RESCUE_PLAN_2021,
+    TREASURY_PAYROLL_2025,
     IncomeClass,
     Source,
     jct_law_part,
@@ -42,7 +44,8 @@ class DistributionalBenchmarkRow:
     """One income group of a published table."""
 
     group_label: str
-    #: Every tax unit in the group, whether or not its tax changes.
+    #: Every tax unit in the group, whether or not its tax changes. A percentage of all of
+    #: them where the table has ``units_are_percent``.
     units: float
     #: The group's part of the whole change. A table's shares add up to 1.
     share_of_total: float
@@ -61,6 +64,8 @@ class DistributionalBenchmark:
     rows: tuple[DistributionalBenchmarkRow, ...]
     #: What is ranked and counted. The calculation ranks the same.
     ranking_universe: str = "tax_unit"
+    #: Whether the table names its groups by their part of all units, as tenths do.
+    units_are_percent: bool = False
 
 
 def _class_label(income_class: IncomeClass) -> str:
@@ -92,6 +97,38 @@ def _by_fifth() -> tuple[DistributionalBenchmarkRow, ...]:
             group_label=f"{row['fifth'].capitalize()} fifth",
             units=number(row["units_thousands"]) * 1e3,
             share_of_total=number(row["share_pct"]) / whole,
+        )
+        for row in rows
+    )
+
+
+def _by_percentile() -> tuple[DistributionalBenchmarkRow, ...]:
+    """Penn Wharton's groups. The lowest three fifths pay nothing and are one group here."""
+    printed = [
+        DistributionalBenchmarkRow(
+            group_label=row["group"][0].upper() + row["group"][1:],
+            units=number(row["percent_of_units"]),
+            share_of_total=number(row["share_pct"]) / 100,
+        )
+        for row in read_table("pwbm_2019_social_security_maximum.csv")
+    ]
+    lowest = DistributionalBenchmarkRow(
+        group_label="Lowest three fifths",
+        units=sum(row.units for row in printed[:3]),
+        share_of_total=sum(row.share_of_total for row in printed[:3]),
+    )
+    return (lowest, *printed[3:])
+
+
+def _by_tenth() -> tuple[DistributionalBenchmarkRow, ...]:
+    """The Treasury's tenths, without the families whose income is negative."""
+    rows = read_table("treasury_2025_payroll_taxes.csv")
+    whole = sum(number(row["payroll_taxes_billions"]) for row in rows)
+    return tuple(
+        DistributionalBenchmarkRow(
+            group_label=f"{row['tenth'].capitalize()} tenth",
+            units=100 / len(rows),
+            share_of_total=number(row["payroll_taxes_billions"]) / whole,
         )
         for row in rows
     )
@@ -132,6 +169,24 @@ DISTRIBUTIONAL_BENCHMARKS: tuple[DistributionalBenchmark, ...] = (
             "before them"
         ),
         rows=_by_fifth(),
+    ),
+    DistributionalBenchmark(
+        policy_id="pwbm_social_security_maximum_2021",
+        policy_name="Raise the Social Security maximum to $300,000",
+        source=PWBM_MAXIMUM_2019,
+        analysis_year=2021,
+        laws="a maximum of $300,000, against $140,900",
+        rows=_by_percentile(),
+        units_are_percent=True,
+    ),
+    DistributionalBenchmark(
+        policy_id="treasury_payroll_taxes_2025",
+        policy_name="Today's payroll taxes",
+        source=TREASURY_PAYROLL_2025,
+        analysis_year=2025,
+        laws="the payroll taxes of 2025, against none",
+        rows=_by_tenth(),
+        units_are_percent=True,
     ),
 )
 

@@ -79,9 +79,6 @@ MEDICARE_PARAMS = {
     "rate_employee": 0.0145,
     "rate_employer": 0.0145,
 
-    # No wage cap for Medicare
-    "wage_cap": None,
-
     # Additional Medicare Tax (ACA)
     "additional_rate": 0.009,  # 0.9% on high earners
     "threshold_single": 200_000,

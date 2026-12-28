@@ -41,6 +41,8 @@ from .distribution_laws import (
     scored_by_family,
 )
 from .microsim.population import without_dependents
+from .pay_by_income import changes_by_return
+from .payroll import PayrollTaxPolicy
 from .policies import Policy
 from .published_distributions import PublishedSplit, published_split_for
 
@@ -55,6 +57,10 @@ def tax_changes_by_record(
     The household file with ``final_tax`` under the law the policy's score
     starts from, ``reform_tax`` under the proposal, and ``tax_change`` between
     them. The starting law is not always the calculator's own default law.
+
+    A payroll tax is no part of a tax unit's income tax. Its ``reform_tax`` is
+    the income tax under today's law with the payroll tax change of ``year``
+    added (:mod:`fiscal_model.pay_by_income`), and ``microdata`` is not read.
     """
     from fiscal_model.microsim.engine import MicroTaxCalculator
 
@@ -64,6 +70,11 @@ def tax_changes_by_record(
 
     if year is None:
         year = first_year_in_force(policy)
+    if isinstance(policy, PayrollTaxPolicy):
+        returns = MicroTaxCalculator(year=first_year_in_force(policy)).calculate(
+            impute_salt_and_itemized(changes_by_return(policy, year))
+        )
+        return returns.assign(reform_tax=returns["final_tax"] + returns["tax_change"])
     if microdata is None:
         # The SOI-calibrated default population (R6c), the one every
         # microsim surface reads.
@@ -181,6 +192,9 @@ class DistributionalEngine:
         A proposal scored family by family gets the score's own families, again
         whatever the other arguments say.
 
+        A payroll tax change is split by people's pay on the household file, by
+        tax unit, whatever ``prefer_microsim`` and ``unit`` say.
+
         When ``prefer_microsim`` is True (default) and the policy can be
         represented as a microsimulation reform, the analysis runs through the
         return-level microsim engine (correct ordinary/preferential rate
@@ -205,6 +219,10 @@ class DistributionalEngine:
             return self._analyze_published(policy, split, group_type)
         if scored_by_family(policy):
             return self._analyze_scored_families(policy, group_type, year, equal_count)
+        if isinstance(policy, PayrollTaxPolicy):
+            return self.analyze_policy_microsim(
+                policy, group_type=group_type, year=year, unit=TAX_UNIT, equal_count=equal_count
+            )
 
         if prefer_microsim:
             try:

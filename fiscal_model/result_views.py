@@ -32,6 +32,7 @@ from fiscal_model.distribution_table import (
 )
 from fiscal_model.dynamic_view import run_dynamic_view, view_assumptions
 from fiscal_model.microsim.population import DEFAULT_CALIBRATION_YEAR
+from fiscal_model.payroll import PayrollTaxPolicy
 from fiscal_model.published_distributions import published_split_for, whole_tax_break_for
 
 GROUPINGS: dict[str, IncomeGroupType] = {
@@ -153,11 +154,14 @@ def distribution_view(
         }
     engine = engine or DistributionalEngine(data_year=2022)
     target = score_year(result)
-    # A published split and the score's own families depend on the year the page
-    # shows. The engine's own tables are for the first year the proposal applies.
+    # A published split, the score's own families and the limits on taxed pay depend on
+    # the year the page shows. The engine's other tables are for the first year the
+    # proposal applies.
     split_year = None
     if target is not None and (
-        scored_by_family(policy) or published_split_for(policy, target.year) is not None
+        scored_by_family(policy)
+        or isinstance(policy, PayrollTaxPolicy)
+        or published_split_for(policy, target.year) is not None
     ):
         split_year = target.year
     notes: list[str] = []

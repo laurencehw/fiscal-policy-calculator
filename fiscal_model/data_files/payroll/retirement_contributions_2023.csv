@@ -1,0 +1,17 @@
+# What employees put into retirement plans before tax in 2023, by the income of their return.
+#
+# Read by fiscal_model/pay_by_income.py. Plan: planning/lanes/REVIEW_who_pays_payroll.md.
+#
+# Source: Congressional Research Service, "Data on Elective Deferrals in Defined Contribution
+#   Plans", IF13363, December 1, 2026, table 2, from the IRS's statistics of Form W-2.
+#   https://www.everycrsreport.com/reports/IF13363.html
+#
+# income_floor is the lowest adjusted gross income of the class. The average is over those who
+# contribute, in dollars. The rows add up to the table's totals: 146,669,608 with wages,
+# 69,033,507 who contribute, $6,946 on average.
+income_floor,with_wages,who_contribute,average_contribution
+0,27269360,3775317,1071
+25000,30669708,11674471,2024
+50000,37642079,19650982,4250
+100000,33161170,20883136,7698
+200000,17927291,13049601,15907
