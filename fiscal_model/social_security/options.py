@@ -7,12 +7,11 @@ cost and income rates by calendar year, in percent of taxable payroll
 (``planning/lanes/BL2_social_security_options.md``) turns them into dollars::
 
     calendar(y) = change_rate(y) x taxable_payroll(y)
-    fiscal(y)   = 0.75 x calendar(y) + 0.25 x calendar(y - 1)
 
 Payroll-tax options are a :class:`~fiscal_model.payroll.PayrollTaxPolicy` that
 names its OCACT provision. That module takes off what income tax and Medicare
-tax lose on lower pay. The Social Security tax lost on it is in the paths
-already. Benefit options are a :class:`SocialSecurityBenefitPolicy`. Scheduled
+tax lose on lower pay, and says when the tax arrives. The Social Security tax lost
+on lower pay is in the paths already. Benefit options are a :class:`SocialSecurityBenefitPolicy`. Scheduled
 benefits are assumed to be paid in full after the trust funds run out, as in
 CBO's baseline.
 """
@@ -61,8 +60,15 @@ def _taxable_payroll() -> dict[int, float]:
     return {row.year: row.taxable_payroll for row in load_baseline()}
 
 
-def _calendar_change(provision_id: str, year: int, years_early: int) -> tuple[float, float]:
-    """``(income, cost)`` change in calendar ``year``, $ billions."""
+def calendar_year_change(
+    provision_id: str, year: int, years_early: int = 0
+) -> tuple[float, float]:
+    """``(income, cost)`` change in calendar ``year``, $ billions.
+
+    ``years_early`` starts OCACT's path that many years sooner. Only the
+    benchmark rows use it, to match the start date in the document they are
+    scored against.
+    """
     path_year = year + years_early
     if path_year < FIRST_YEAR:
         return 0.0, 0.0
@@ -77,18 +83,17 @@ def _calendar_change(provision_id: str, year: int, years_early: int) -> tuple[fl
 def fiscal_year_change(
     provision_id: str, year: int, years_early: int = 0
 ) -> tuple[float, float]:
-    """``(income, cost)`` change in fiscal ``year``, $ billions.
+    """``(income, cost)`` change of a benefit option in fiscal ``year``, $ billions.
 
-    ``years_early`` starts OCACT's path that many years sooner. Only the
-    benchmark rows use it, to match the start date in the document they are
-    scored against.
+    Benefits are paid every month, so a fiscal year holds nine months of its own
+    calendar year and three of the one before.
     """
     now = first_fiscal_year_share(1)
-    income, cost = _calendar_change(provision_id, year, years_early)
+    income, cost = calendar_year_change(provision_id, year, years_early)
     first_payroll_year = min(_taxable_payroll())
     if year - 1 < first_payroll_year:
         return now * income, now * cost
-    last_income, last_cost = _calendar_change(provision_id, year - 1, years_early)
+    last_income, last_cost = calendar_year_change(provision_id, year - 1, years_early)
     return (
         now * income + (1.0 - now) * last_income,
         now * cost + (1.0 - now) * last_cost,
@@ -210,6 +215,7 @@ __all__ = [
     "UNMAPPED_BUILD_IDS",
     "PackageSolvency",
     "SocialSecurityBenefitPolicy",
+    "calendar_year_change",
     "create_ss_chained_cpi_cola",
     "create_ss_cover_state_local",
     "create_ss_payroll_rate_13_4",
