@@ -159,10 +159,12 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "row on gains."
         ),
         "limitations": [
-            "The row takes one typed-in amount of gains, $955B a year, taxed at one "
-            "rate of 15%. On the IRS's gains by tax rate the calculator gives $67.8B "
-            "for the same option, 3% under CBO's figure (row "
-            "`cbo2019_opt2_ltcg_qdiv_2pp`).",
+            "Withdrawn on December 28, 2026, because the option check "
+            "`cbo2019_opt2_ltcg_qdiv_2pp` is the same option. That row reads the "
+            "IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where "
+            "CBO has $69.6B.",
+            "This row takes one typed-in amount of gains, $955B a year, taxed at one "
+            "rate of 15%, and runs on FY2025-2034. It is 16.9% over CBO's figure.",
         ],
     },
     "pwbm_39_with_stepup": {
@@ -181,12 +183,20 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "Scored on the one elasticity set used for every row (Dowd, McClelland "
             "& Muthitacharoen 2015). The calculator agrees with Penn Wharton that a "
             "43.4% rate loses revenue while gains escape tax at death, and it shows "
-            "a smaller loss. Until September 2026 the row carried a 5.3x lock-in "
+            "a larger loss. Until September 2026 the row carried a 5.3x lock-in "
             "multiplier that had been chosen after seeing this target.",
-            "The amount of gains above $1 million is typed in at $100B a year and "
-            "held there for all ten years. IRS data put gains and dividends taxed "
-            "at the lower rates above $1 million at $839.6B in 2022 and $670.8B in "
-            "2023, so the size of this row's figure says little.",
+            "Most of the gap is in the first two years, when people hold back sales "
+            "that they can time. In FY2022 and FY2023 the calculator loses $69.3B "
+            "and Penn Wharton $22B. In the eight years after that the calculator "
+            "loses $18.9B and Penn Wharton about $12B.",
+            "The published figure is a small difference between two large amounts. "
+            "Over the ten years the higher rate would bring in $1,437B on unchanged "
+            "sales, and people's response takes $1,525B away. So a gap of $55.3B is "
+            "large in percent of Penn Wharton's $33B.",
+            "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
+            "$638.6B in 2023, carried to the other years at 5.8% a year as in the "
+            "option checks. Until December 2026 the row had a typed-in $100B a year "
+            "and ran on FY2025-2034. It was 43.4% under Penn Wharton's figure then.",
         ],
     },
     "pwbm_39_no_stepup": {
@@ -214,10 +224,14 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "been chosen after seeing this target.",
             "PWBM's own estimate embeds threshold timing and business-form "
             "shifting that survive step-up elimination; neither is modeled.",
-            "The amount of gains above $1 million is typed in at $100B a year and "
-            "held there for all ten years. IRS data put gains and dividends taxed "
-            "at the lower rates above $1 million at $839.6B in 2022 and $670.8B in "
-            "2023, so the size of this row's figure says little.",
+            "From FY2024 on the calculator raises between $27.7B and $48.2B a year, "
+            "and Penn Wharton between $11B and $16B. In the first two years, when "
+            "people hold back sales, the calculator loses $22.7B, and Penn Wharton "
+            "has a gain of $3B.",
+            "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
+            "$638.6B in 2023, carried to the other years at 5.8% a year as in the "
+            "option checks. Until December 2026 the row had a typed-in $100B a year "
+            "and ran on FY2025-2034. It was 74.6% under Penn Wharton's figure then.",
         ],
     },
 }
@@ -361,17 +375,26 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "target whose scope matches what this factory builds."
         ),
         "limitations": [
-            "No constant in the corporate module is fitted to this figure. "
-            "Treasury's two rows for one proposal imply very different amounts of "
-            "taxed profit behind a point of rate: $1,225.5B a year in the FY2022 "
-            "volume and $1,928.5B in the FY2025 one. The calculator gives both rows "
-            "the same score, so it cannot match both. See "
-            "`planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4 and 7.",
-            "Treasury's estimate and the calculator's cover the same change, the "
-            "rate alone. Treasury started from profits as forecast in 2021, before "
-            "taxable corporate income in IRS data rose from $1,780.3B (tax year "
-            "2020) to $2,422.1B (tax year 2021). Part of the gap is that rise, and "
-            "the memo does not separate it from the calculator's own error.",
+            "Treasury prints the rate alone here, as the calculator scores it. No "
+            "constant in the corporate module is fitted to this figure.",
+            "The calculator starts from what CBO expected the tax to collect in "
+            "February 2021, $3,491B over FY2022-2031. That was CBO's last projection "
+            "before Treasury's book of May 2021, and Treasury used the "
+            "administration's own, which the book doesn't print. CBO's next one, of "
+            "July 2021, is a tenth higher. On it the row would be 15.6% under "
+            "instead of 23.8%.",
+            "Seven more points on all the profit behind those receipts would bring "
+            "in $1,164B. The calculator keeps 56% of it, after tax credits and the "
+            "profit that companies would move, a share set from two 2024 estimates "
+            "of a 28% rate. Treasury's figure is 74% of it.",
+            "Treasury's two figures for this rate imply $1,225.5B a year of taxed "
+            "profit behind a point of rate in the book for fiscal 2022 and $1,928.5B "
+            "in the one for fiscal 2025, which also raises a tax on foreign profits. "
+            "Reading the forecast of the day accounts for most of that difference: "
+            "Treasury's second figure is 57% above its first, and the calculator's "
+            "46%. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4 and 7.",
+            "Until December 2026 the row ran on FY2025-2034 and on CBO's projection "
+            "of February 2024, and it was 11.4% over.",
         ],
     },
     "trump_corporate_15": {

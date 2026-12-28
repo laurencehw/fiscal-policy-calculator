@@ -123,6 +123,7 @@ from .specialized_household import (
     validate_estate_policy,
     validate_payroll_policy,
 )
+from .target_revisions import target_was_retired
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -166,6 +167,10 @@ NEVER_FITTED_CASES: frozenset[str] = frozenset(
 _NEVER_FITTED_REASON = (
     "no constant was ever fitted to a target, so there is nothing to hold out"
 )
+
+#: A withdrawn row is in no average, and in this one it would be the option check
+#: it repeats (``target_revisions.cbo_2pp_all_brackets.v1``).
+_WITHDRAWN_REASON = "withdrawn: another comparison makes the same check"
 
 
 # ---------------------------------------------------------------------------
@@ -1199,15 +1204,16 @@ FROZEN_CAPITAL_GAINS_PARAMS: dict[str, float] = {
 @on_edition(COMPARISON_EDITION)
 def run_capital_gains_loo() -> LOOReport:
     """
-    Score all three capital-gains benchmarks with one frozen elasticity set.
+    Score the capital-gains benchmarks with one frozen elasticity set.
 
     The three scenarios used to carry three *different* hand-set
     elasticity/lock-in tuples (3.2/2.8 with lock-in 1.0; 0.8/0.4 with lock-in
     5.3; 0.8/0.4 with a 1.5x residual-avoidance multiplier). Each was the
     module's most-tuned parameter, and each was chosen after seeing its own
     target. Wave 2's L1 deleted them, so the scenarios now carry only
-    structural fields and this runner scores all three on the one frozen
-    literature set — which is what converted that parameter into a prediction.
+    structural fields and this runner scores them on the one frozen literature
+    set — which is what converted that parameter into a prediction. Since
+    2026-12-28 two of the three count, because the third repeats an option check.
     """
     report = LOOReport(
         module="CapitalGains",
@@ -1227,8 +1233,27 @@ def run_capital_gains_loo() -> LOOReport:
     # realizations literature and cannot be any target restated.
     for case_id in CAPITAL_GAINS_VALIDATION_SCENARIOS:
         calibrated = _calibrated_result(validate_capital_gains_policy, case_id)
+        if target_was_retired(case_id):
+            report.cases.append(
+                LOOCase(
+                    module="CapitalGains",
+                    case_id=case_id,
+                    policy_name=CAPITAL_GAINS_VALIDATION_SCENARIOS[case_id]["description"],
+                    official_10yr=official_target("CapitalGains", case_id),
+                    official_source=calibrated.official_source,
+                    derivation=DERIVATION_NONE,
+                    calibration_set=(),
+                    calibrated_10yr=calibrated.model_10yr,
+                    included=False,
+                    exclusion_reason=_WITHDRAWN_REASON,
+                    notes="Kept on the record with the amount and the years it had.",
+                )
+            )
+            continue
         retained = tuple(
-            cid for cid in CAPITAL_GAINS_VALIDATION_SCENARIOS if cid != case_id
+            cid
+            for cid in CAPITAL_GAINS_VALIDATION_SCENARIOS
+            if cid != case_id and not target_was_retired(cid)
         )
         with _patched_scenario(
             CAPITAL_GAINS_VALIDATION_SCENARIOS, case_id, FROZEN_CAPITAL_GAINS_PARAMS
@@ -1269,13 +1294,18 @@ def capital_gains_donor_matrix() -> dict[str, dict[str, float]]:
     own hand-set value, which would leak the answer key back in.
     """
     matrix: dict[str, dict[str, float]] = {}
-    for donor_id, donor in CAPITAL_GAINS_VALIDATION_SCENARIOS.items():
+    counted = {
+        case_id: scenario
+        for case_id, scenario in CAPITAL_GAINS_VALIDATION_SCENARIOS.items()
+        if not target_was_retired(case_id)
+    }
+    for donor_id, donor in counted.items():
         donor_params = {
             name: donor.get(name, default)
             for name, default in FROZEN_CAPITAL_GAINS_PARAMS.items()
         }
         row: dict[str, float] = {}
-        for case_id in CAPITAL_GAINS_VALIDATION_SCENARIOS:
+        for case_id in counted:
             with _patched_scenario(
                 CAPITAL_GAINS_VALIDATION_SCENARIOS, case_id, donor_params
             ):

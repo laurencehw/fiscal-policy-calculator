@@ -103,14 +103,17 @@ ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "biden_full_international": 44.051,
 }
 
-#: What each row missed by, in percent, on the day its target was withdrawn
-#: (11 September 2026, ``planning/lanes/LEDGER_decisions_3_4.md``). The reports
-#: put these back for the same reason. A withdrawn row is still scored, so its
-#: live gap moves whenever its module does, and only this one says how much of
-#: the tier's average left with it.
+#: What each row missed by, in percent, on the day it was withdrawn: the two drug
+#: rows on 11 September 2026 (``planning/lanes/LEDGER_decisions_3_4.md``), the one
+#: that repeats an option check on 28 December
+#: (``planning/lanes/REVIEW_comparison_years.md``). The reports put these back for
+#: the same reason. A withdrawn row is still scored, so its live gap moves whenever
+#: its module does, and only this one says how much of the tier's average left with
+#: it.
 ERROR_WHEN_WITHDRAWN: dict[str, float] = {
     "expand_drug_negotiation": 93.301,
     "international_reference_pricing": 701.047,
+    "cbo_2pp_all_brackets": 16.857,
 }
 
 # Order matters — specialized runners first (they produce calibrated results
@@ -248,7 +251,8 @@ class ScorecardEntry:
     #: Why the old target was retired, quoted from the ledger's superseded row.
     target_revision_reason: str = ""
     #: True when :mod:`.target_revisions` has **withdrawn** this benchmark's
-    #: target with nothing to replace it. Distinct from a revision: there is no
+    #: target with nothing to replace it, or the whole comparison because another
+    #: entry makes the same check. Distinct from a revision: there is no
     #: live figure, so :attr:`official_10yr_billions` is the *withdrawn* one,
     #: kept only so the row still prints. Its error measures nothing, which is
     #: why a retired row leaves the reconstruction tier's mean — and why the

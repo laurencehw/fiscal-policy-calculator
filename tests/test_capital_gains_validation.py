@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import pytest
 
+from fiscal_model.data.capital_gains import CapitalGainsBaseline
 from fiscal_model.validation.scenarios import CAPITAL_GAINS_VALIDATION_SCENARIOS
 from fiscal_model.validation.specialized_capital_gains import (
     validate_capital_gains_policy,
@@ -26,6 +27,7 @@ STRUCTURAL_SCENARIO_FIELDS = {
     "score_id",
     "description",
     "notes",
+    "window_first_year",
     "baseline_realizations_billions",
     "baseline_capital_gains_rate",
     "step_up_at_death",
@@ -49,6 +51,28 @@ def test_every_scenario_scores_on_the_one_frozen_literature_set(scenario_id):
     assert result.model_parameters["persistent_elasticity"] == pytest.approx(0.72)
     assert result.model_parameters["transitory_elasticity"] == pytest.approx(1.20)
     assert result.model_parameters["elasticity_reference_rate"] == pytest.approx(0.22)
+
+
+@pytest.mark.parametrize("scenario_id", ["pwbm_39_with_stepup", "pwbm_39_no_stepup"])
+def test_the_penn_wharton_rows_read_the_irs_and_the_years_of_their_figure(scenario_id):
+    """Until December 28, 2026 they had $100B a year typed in, on FY2025-2034.
+
+    The rate change reaches the 20% bracket, so the amount is what the IRS counts
+    there above $1 million.
+    """
+    scenario = CAPITAL_GAINS_VALIDATION_SCENARIOS[scenario_id]
+    assert "baseline_realizations_billions" not in scenario
+    assert scenario["window_first_year"] == 2022
+
+    irs = CapitalGainsBaseline()
+    in_the_top_bracket = sum(
+        bracket.realizations_billions
+        for bracket in irs.get_brackets_above_threshold(max(irs.available_years()), 1_000_000)
+        if bracket.statutory_rate == pytest.approx(0.20)
+    )
+    result = validate_capital_gains_policy(scenario_id, verbose=False)
+    assert result.model_parameters["baseline_realizations"] == pytest.approx(in_the_top_bracket)
+    assert in_the_top_bracket == pytest.approx(638.6, abs=0.05)
 
 
 @pytest.mark.parametrize("scenario_id", sorted(CAPITAL_GAINS_VALIDATION_SCENARIOS))

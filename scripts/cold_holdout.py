@@ -568,7 +568,7 @@ def _print_human(report: dict) -> None:
         ]
         print()
         print("-" * 72)
-        print("RETIRED TARGETS (withdrawn: not a score of anything, no replacement)")
+        print("RETIRED TARGETS (withdrawn: no published score behind it, or counted twice)")
         print("-" * 72)
         print(
             f"  {rt['n']} row(s), carrying mean abs error {rt['mean_abs_error']}%"
@@ -582,9 +582,9 @@ def _print_human(report: dict) -> None:
                 f"{e['abs_percent_error']:>7.0f}%"
             )
         print(
-            "  These rows keep their scorecard entry and their model figure; what"
-            " they no\n  longer have is a target, so their error is not in the"
-            " reconstruction mean\n  above. Read the two together:"
+            "  These rows keep their scorecard entry and their model figure, and"
+            " their error\n  is not in the reconstruction mean above."
+            " Read the two together:"
             f" reconstructions {recon_summary['n']}"
             f" @ {recon_summary['mean_abs_error']}%"
             f" vs {held['n']} @ {held['mean_abs_error']}%\n  with the retired rows"

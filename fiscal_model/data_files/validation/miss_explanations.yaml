@@ -106,6 +106,12 @@
 # 2026-12-28, lane REVIEW-household-file: the household file has pensions now, with too
 # little of them, so the note on keep_senior_deduction is corrected in place, with the old
 # words kept in a comment.
+# 2026-12-28, lane REVIEW-comparison-years: twelve comparisons run on the years of their
+# published figure. The note on illustrative_1pp_all came out because its gap fell below 15
+# percent. biden_corporate_28_fy2022 passes 15 percent and arrives as a draft, and so does
+# the new note on cbo_2pp_all_brackets, which was withdrawn because an option check makes
+# the same comparison. Three approved notes are corrected in place, with the old words kept
+# in a comment (extend_tcja_amt, pwbm_39_no_stepup and pwbm_39_with_stepup).
 
 schema_version: 1
 entries:
@@ -149,6 +155,23 @@ entries:
           - known_limitations
           - notes
           - source_note
+
+  biden_corporate_28_fy2022:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator has no model of individual companies. Of what seven more points would bring in on all taxed profit, it keeps 56%, after tax credits and the profit that companies would move, a share set from two 2024 estimates of the same rate. Treasury's figure is 74% of it."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: baseline_vintage
+        summary: "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%."
+        share_note: null
+        drawn_from:
+          - known_limitations
 
   biden_estate_reform:
     tier: reconstruction
@@ -353,16 +376,17 @@ entries:
           - notes
 
   cbo_2pp_all_brackets:
-    tier: reconstruction
+    tier: retired
     status: draft
     approved_at: null
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "This row takes one typed-in amount of gains, $955B a year, taxed at one rate of 15 percent. On the IRS's gains by tax rate the calculator gives $67.8B for the same option, 3 percent under CBO's figure."
-        share_note: null
+      - code: repeats_another_row
+        summary: "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it."
+        share_note: "It was 16.9% over CBO's figure."
         drawn_from:
           - known_limitations
+          - retired_reason
 
   cbo_opt51_gains_at_death:
     tier: out_of_sample
@@ -429,7 +453,7 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm whether the budget window difference (CY2027-2036 and FY2026-2035 versus my FY2025-2034 window) should also be stated explicitly.
+    # Open note when the owner approved this as drafted: Confirm whether the budget window difference (CY2027-2036 and FY2026-2035 versus my FY2025-2034 window) should also be stated explicitly. Since 2026-12-28 the row runs on Tax Foundation's 2027 to 2036, so there is none.
     needs: null
     causes:
       - code: baseline_law
@@ -496,11 +520,12 @@ entries:
     status: approved
     approved_at: "2026-12-25"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column..." and "CRS and CBO also score the AMT extension inside a full TCJA package, where extended rate cuts push more filers into the AMT than a standalone extension would." The first is no longer so.
+    # The share note said "$948.9B over these ten years" until 2026-12-28, when the row moved to fiscal years 2025 to 2034.
     needs: null
     causes:
       - code: interaction_omitted
         summary: "CBO scores the higher exemptions inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. This calculator scores the exemptions on their own."
-        share_note: "On the Tax Policy Center's projection the AMT collects $948.9B over these ten years without the extension, so extending the relief alone cannot cost $1,357.1B."
+        share_note: "On the Tax Policy Center's projection the AMT collects $824.7B from 2026 to 2034 without the extension, so extending the relief alone cannot cost $1,357.1B."
         drawn_from:
           - known_limitations
 
@@ -559,28 +584,6 @@ entries:
         share_note: null
         drawn_from:
           - known_limitations
-
-  illustrative_1pp_all:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Approved on 2026-12-07 and corrected on 2026-12-26: the note gave the window as the only cause, and its share note ended "$104.0 billion (9.6 percent) apart from two years of base growth alone."
-    # CBO's two editions differ in more than their years, and the $104.0 billion is under half of the gap. The rest is the CBO projection the incomes grow on: on the June 2024 one, over the same ten years, the calculator scores the same reform at -$1,182.1 billion (cbo_opt45_all_rates_1pp).
-    needs: null
-    causes:
-      - code: window_shift
-        summary: "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base."
-        share_note: "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart."
-        drawn_from:
-          - known_limitations
-          - notes
-          - source_note
-      - code: baseline_vintage
-        summary: "CBO's option rests on its 2022 projection, in which most of the 2017 tax law ended after 2025 and taxable income was lower from 2026 on. This calculator grows incomes on CBO's February 2026 projection, in which most of that law continues."
-        share_note: "CBO's own yearly figures show the step down: $111.3 billion in 2025, then $102.1 billion in 2026."
-        drawn_from:
-          - known_limitations
-          - source_note
 
   insulin_private_2022:
     tier: reconstruction
@@ -766,17 +769,12 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-07"
-    # Approved on 2026-12-07 with the second cause alone. The first was added on 2026-12-26: the note did not say that the amount of gains is typed in.
+    # Approved on 2026-12-07 with this cause alone. From 2026-12-26 to 2026-12-28 the note also said that the amount of gains was typed in at $100 billion a year, which it no longer is. The share note is new.
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little."
-        share_note: null
-        drawn_from:
-          - known_limitations
       - code: behavioral_response
         summary: "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge."
-        share_note: null
+        share_note: "From fiscal 2024 on this calculator raises between $27.7B and $48.2B a year, and Penn Wharton between $11B and $16B."
         drawn_from:
           - known_limitations
           - notes
@@ -787,20 +785,15 @@ entries:
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Confirm whether to keep both Different behavioral response and Tax base measured differently, or keep behavioral response alone.
     # Approved on 2026-12-07 and corrected on 2026-12-26: "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio."
-    # The row does not read the IRS data. It uses a typed-in $100 billion a year.
+    # Corrected again on 2026-12-28, when the row began to read the IRS's gains and the published figure's own years. Until then: "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates." and "The gains above $1 million are typed in at $100 billion a year for all ten years."
     needs: null
     causes:
       - code: behavioral_response
-        summary: "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates."
-        share_note: null
+        summary: "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $69.3B, and Penn Wharton $22B. In the eight years after that it loses $18.9B, and Penn Wharton about $12B."
+        share_note: "The published $33B is a small difference between two large amounts, so the gap is large in percent and $55.3B in dollars."
         drawn_from:
           - known_limitations
           - notes
-      - code: base_definition_gap
-        summary: "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little."
-        share_note: null
-        drawn_from:
-          - known_limitations
 
   reciprocal_tariffs:
     tier: reconstruction

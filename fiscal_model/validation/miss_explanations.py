@@ -51,6 +51,7 @@ MISS_CAUSES: dict[str, str] = {
     "timing_or_phase_in": "Timing or phase-in",
     "interaction_omitted": "Interaction left out",
     "target_withdrawn": "Published target withdrawn",
+    "repeats_another_row": "Same check as another comparison",
 }
 
 MISS_CAUSE_DEFINITIONS: dict[str, str] = {
@@ -93,6 +94,10 @@ MISS_CAUSE_DEFINITIONS: dict[str, str] = {
         "The published figure turned out not to score this policy, so the row "
         "was withdrawn."
     ),
+    "repeats_another_row": (
+        "Another comparison sets the calculator beside the same published "
+        "figure, so this one was withdrawn."
+    ),
 }
 
 #: The four plain-language kinds of gap a reader sees first, plus the
@@ -104,7 +109,7 @@ GAP_KINDS: dict[str, str] = {
     "scoring_rules": "Different scoring rules",
     "economics": "Different economics",
     "data": "Different data",
-    "withdrawn": "Target withdrawn",
+    "withdrawn": "Comparison withdrawn",
 }
 
 GAP_KIND_DEFINITIONS: dict[str, str] = {
@@ -126,8 +131,9 @@ GAP_KIND_DEFINITIONS: dict[str, str] = {
         "published figure too."
     ),
     "withdrawn": (
-        "The published figure turned out not to score this policy, so the "
-        "row no longer counts."
+        "The row no longer counts, because its published figure turned out not "
+        "to score this policy or because another comparison makes the same "
+        "check."
     ),
 }
 
@@ -141,6 +147,7 @@ CAUSE_GAP_KIND: dict[str, str] = {
     "timing_or_phase_in": "scoring_rules",
     "behavioral_response": "economics",
     "target_withdrawn": "withdrawn",
+    "repeats_another_row": "withdrawn",
 }
 
 

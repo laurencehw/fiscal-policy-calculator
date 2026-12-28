@@ -323,9 +323,13 @@ def test_calibration_set_excludes_the_held_out_case(suite):
 # ---------------------------------------------------------------------------
 
 
-def test_frozen_capital_gains_scores_all_three_cases(suite):
+def test_frozen_capital_gains_scores_every_case_that_counts(suite):
+    """Two of the three. The withdrawn one repeats an option check and is in no average."""
     report = next(r for r in suite.reports if r.module == "CapitalGains")
-    assert len(report.included_cases) == 3
+    assert len(report.included_cases) == 2
+    (withdrawn,) = report.excluded_cases
+    assert withdrawn.case_id == "cbo_2pp_all_brackets"
+    assert "withdrawn" in withdrawn.exclusion_reason
     for case in report.included_cases:
         assert case.loo_10yr is not None
         assert case.percent_error is not None
@@ -353,16 +357,17 @@ def test_frozen_run_matches_the_production_run_now_the_tuples_are_gone(suite):
     parameter has come back.
     """
     report = next(r for r in suite.reports if r.module == "CapitalGains")
-    assert report.cases
-    for case in report.cases:
+    assert report.included_cases
+    for case in report.included_cases:
         assert case.loo_10yr == pytest.approx(case.calibrated_10yr)
 
 
 def test_donor_matrix_is_square_and_complete():
     matrix = capital_gains_donor_matrix()
-    assert set(matrix) == set(CAPITAL_GAINS_VALIDATION_SCENARIOS)
+    counted = set(CAPITAL_GAINS_VALIDATION_SCENARIOS) - {"cbo_2pp_all_brackets"}
+    assert set(matrix) == counted
     for row in matrix.values():
-        assert set(row) == set(CAPITAL_GAINS_VALIDATION_SCENARIOS)
+        assert set(row) == counted
 
 
 # ---------------------------------------------------------------------------

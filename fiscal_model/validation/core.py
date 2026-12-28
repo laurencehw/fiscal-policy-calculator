@@ -517,12 +517,6 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "and cannot be differenced across editions, so the reported error "
         "measures a scope mismatch as well as a fit.",
     ],
-    "biden_corporate_28_fy2022": [
-        "The target covers FY2022-2031 and comes from a 2021 baseline, which is "
-        "not on file here. The row is scored on FY2025-2034, on CBO's February "
-        "2024 projection of corporate receipts, so part of the gap is the decade "
-        "and the forecast.",
-    ],
     "trump_corporate_15": [
         "The target is a published range rather than a point: PWBM's +$595B "
         "and Tax Foundation's +$673.1B for 21% to 15% across all "
