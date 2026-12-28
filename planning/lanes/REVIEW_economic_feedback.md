@@ -239,3 +239,54 @@ I opened the rules of thumb again to copy the page numbers.
   rates in table 3 on p. 9.
 
 Nothing else changes, and the ranges stay.
+
+## 12. The first run, December 28, 2026
+
+The calculation ran on the three laws of section 8 before anything else was built on it. This is what came out.
+
+| CBO's estimate | | CBO | Here | Expected in section 8 |
+|---|---|--:|--:|---|
+| The 2025 law, House version | the economy returns | $85B | $232B | $150B to $320B |
+| | interest on existing debt | $441B | $448B | $300B to $450B |
+| | together | +$356B | +$216B | +$50B to +$250B |
+| The 2017 law | the economy returns | $571B | $365B | $300B to $430B |
+| | interest | $110B | **$222B** | $40B to $200B |
+| | together | −$461B | −$143B | |
+| The 2023 spending caps | GDP in 2024 | −0.5% | −0.5% | −0.4% to −0.6% |
+| | GDP in 2033 | +0.2% | +0.15% | 0.0% to +0.3% |
+| | the economy returns | −$13B | −$52B | −$30B to −$120B |
+| | interest | −$255B | **−$472B** | −$160B to −$330B |
+| | together | −$242B | −$420B | |
+
+Every sign is right. Two amounts of interest are outside their range, the second one by more than half of the
+range's width, so I looked for an error, as section 10 says.
+
+* **The equations.** I read pp. 26 to 31 of the working paper again beside the code: a fifth of the way each
+  quarter, one point for each point of unemployment, 0.015 and 0.005 for the debt, 0.935 for the bill, 40 quarters
+  with the current one. They agree.
+* **The cost of a change in rates.** CBO prints a path of the 10-year rate for both laws. Put through step 5 it
+  costs $259B for the 2017 law and saves $160B for the caps, before rounding is allowed for (rates are printed to a
+  tenth of a point). So that step does not make the difference.
+* **What investors know.** The paper takes the average of the bill rates that are expected over ten years. It does
+  not say whether investors see later debt coming. I take it that they do. If they expected today's debt ratio to
+  stay, the caps would save $388B and the 2017 law would cost $205B. That is closer and still far away, and it is
+  not a reason to change the reading.
+
+What is left is the path itself. In both of the older estimates CBO's 10-year rate is back at about zero after four
+or five years, although debt goes on moving away from the projection: by 2031 the caps lower it by 8 points of
+GDP, which is worth 0.15 point by the paper's own rule, and CBO's table says less than 0.05. Neither document gives
+the reason. In the estimate for the 2025 law the rate stays up (0.14 point on average, 0.17 here).
+
+So I found no error, and nothing in the method changes. The Methods page has to say that the calculation makes
+interest about twice as large as CBO did for the two older laws.
+
+For comparison, this is what the economy adds to the deficit in the three cases, without the interest on the law's
+own cost, in CBO's estimates, in the engine that is live today, and here:
+
+| | CBO | Live today | Here |
+|---|--:|--:|--:|
+| The 2025 law | +$356B | −$195B | +$216B |
+| The 2017 law | −$461B | −$201B | −$143B |
+| The 2023 caps | −$242B | +$343B | −$420B |
+
+The engine that is live has the wrong sign in two of the three.

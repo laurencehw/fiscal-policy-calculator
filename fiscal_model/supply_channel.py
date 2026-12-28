@@ -191,6 +191,11 @@ def corporate_supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
     return path
 
 
+def yearly_wear() -> float:
+    """The share of all capital that wears out in a year."""
+    return _capital_calibration()[1]
+
+
 def required_return() -> float:
     """What capital has to earn in a year before tax and after wear, ``alpha / (K/Y) - delta``."""
     alpha, delta, ky = _capital_calibration()

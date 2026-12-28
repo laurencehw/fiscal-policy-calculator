@@ -1,0 +1,69 @@
+name,value,unit,publication,url,page,what_it_is
+output_quarter_1,0.97,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Output from one dollar of demand in the quarter it is spent
+output_quarter_2,0.23,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,The same dollar one quarter later
+output_quarter_3,0.03,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Two quarters later
+output_quarter_4,-0.08,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Three quarters later
+output_quarter_5,-0.18,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Four quarters later
+output_quarter_6,-0.17,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Five quarters later
+output_quarter_7,-0.15,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Six quarters later
+output_quarter_8,-0.15,dollars of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,table 1 on p. 7,Seven quarters later
+demand_weight_1,1,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 8,How much the model of demand counts in the first year
+demand_weight_2,1,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 8,In the second year
+demand_weight_3,0.75,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 8,In the third year
+demand_weight_4,0.5,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 8,In the fourth year
+demand_weight_5,0.25,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 8,In the fifth year and nothing after it
+spent_purchases,1,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,pp. 6 and 12,Goods and services the government buys
+spent_lowest_third,0.85,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 9,A dollar to households in the lowest third by income
+spent_middle_third,0.40,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 9,A dollar to households in the middle third
+spent_top_third,0.29,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 9,A dollar to households in the top third
+spent_broad,0.42,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 12,The middle of 0.32 to 0.51 for all tax changes and transfers of the 2025 law
+spent_premium_help,0.87,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 13,What households no longer pay for premiums and care
+spent_providers,0.30,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 13,Payments to health providers that no service depends on
+spent_benefits,0.70,share,CBO on the spending caps of 2023,https://www.cbo.gov/system/files/2023-07/59173-caps.pdf,p. 9,Transfers and subsidies
+work_tenth_1,0.31,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Response of main earners in the lowest tenth by earnings to 1% more pay kept
+work_tenth_2,0.28,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Second tenth
+work_tenth_3,0.27,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Third tenth
+work_tenth_4,0.27,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Fourth tenth
+work_tenth_5,0.25,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Fifth tenth
+work_tenth_6,0.25,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Sixth tenth
+work_tenth_7,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Seventh tenth
+work_tenth_8,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Eighth tenth
+work_tenth_9,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Ninth tenth
+work_tenth_10,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Highest tenth
+work_second_earner,0.32,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Response of second earners to 1% more pay kept
+work_income,-0.05,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Response of everybody to 1% more income after tax
+work_years,3,years,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 16,Years over which people change their hours
+output_from_hours,0.6,percent of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 15,Output from 1% more hours
+output_from_capital,0.4,percent of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 15,Output from 1% more capital
+jobs_from_hours,0.75,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 15,The part of added hours that comes from a larger labor force
+normal_rate_from_debt,0.015,points,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,pp. 26 and 27,Normal short-term rate for one more point of GDP of debt
+funds_rate_step,0.2,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,pp. 27 and 28,How far the federal funds rate moves in a quarter toward the rate the rule asks for
+funds_rate_from_unemployment,1,points,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,pp. 27 and 28,Rate the rule asks for with one point less unemployment
+bill_from_funds_rate,0.935,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 28,3-month bill for a change in the federal funds rate
+long_rate_from_debt,0.005,points,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 29,10-year rate beyond expected bills for one more point of GDP of debt
+investment_from_long_rate,-4.6,percent of investment,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 30,Private investment for a 10-year rate one point higher
+labor_force_rule_rate,-0.07,points,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 1 on p. 4,10-year rate in 2036 when the labor force grows 0.1 point a year more slowly from January 2026
+labor_force_rule_size,-1.0,percent,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 1 on p. 4,The labor force in 2036 in the same example
+labor_force_rule_output,-0.8,percent,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 1 on p. 4,GDP in 2036 in the same example
+labor_force_rule_revenue,-55,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 2 on p. 7,Revenue in 2036 in the same example
+labor_force_rule_benefits,7,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 2 on p. 7,Mandatory spending in 2036 in the same example
+productivity_rule_output,-1.3,percent,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 1 on p. 4,GDP in 2036 when productivity grows 0.1 point a year more slowly from January 2026
+productivity_rule_revenue,-122,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 2 on p. 7,Revenue in 2036 in the same example
+productivity_rule_benefits,-11,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 2 on p. 7,Mandatory spending in 2036 in the same example
+rule_gdp_2036,46712.1,$ billions,CBO's economic projections of February 2026,https://github.com/US-CBO/cbo-data,fiscal_2026-02.csv,GDP in fiscal year 2036
+rates_up_2026,6,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,Interest in 2026 on the debt CBO projects when all Treasury rates are 0.1 point higher from January 2026
+rates_up_2027,13,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2027
+rates_up_2028,19,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2028
+rates_up_2029,23,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2029
+rates_up_2030,27,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2030
+rates_up_2031,31,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2031
+rates_up_2032,35,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2032
+rates_up_2033,39,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2033
+rates_up_2034,42,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2034
+rates_up_2035,45,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2035
+rates_up_2036,49,$ billions,CBO on changes in economic conditions in April 2026,https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf,table 3 on p. 9,The same in 2036
+tariffs_primary_saving,2500,$ billions,CBO on the tariffs of 2025,https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf,pp. 1 and 3,Primary deficits from 2025 to 2035 before the economy responds
+tariffs_years,11,years,CBO on the tariffs of 2025,https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf,pp. 1 and 3,Fiscal years 2025 to 2035
+tariffs_output,-0.6,percent,CBO on the tariffs of 2025,https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf,p. 5,Real GDP in 2035
+tariffs_economy,300,$ billions,CBO on the tariffs of 2025,https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf,p. 5,What the economy adds to deficits from 2025 to 2035 with changes in interest rates
+law_of_2017_hours,0.45,percent of hours,CBO on the end of the 2017 law's provisions in December 2024,https://cbo.gov/system/files/2024-12/60986-Expiring-Provisions-2017-Tax-Act.pdf,slide 11,Hours lost when the provisions end

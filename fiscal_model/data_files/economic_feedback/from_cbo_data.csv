@@ -1,0 +1,90 @@
+# Inputs of the view with economic feedback that CBO does not print, worked out from its data.
+#
+# Written by scripts/build_feedback_inputs.py. Do not edit it by hand.
+# Read by fiscal_model/economic_feedback.py. Plan: planning/lanes/REVIEW_economic_feedback.md.
+#
+# Source: https://github.com/US-CBO/cbo-data at commit 284a95665f9f2f74ed1f482feb629b43fce323da, in the public domain.
+#
+# Variables:
+#   labor_force                  millions of people, fiscal year
+#   employment                   millions of people at work, aged 16 and over, fiscal year
+#   unemployment_from_output     points of unemployment for output 1% above potential: the line
+#                                through zero that fits CBO's two gaps best, 1965 to 2019
+#   interest_on_added_debt       percent a year: CBO's debt service in its scenarios of
+#                                discretionary spending, over the debt they add at the start of
+#                                the year and half of the change in the year, average of 2027 to 2036
+projection,variable,year,value
+cbo_feb_2024,labor_force,2024,168.782
+cbo_feb_2024,labor_force,2025,170.739
+cbo_feb_2024,labor_force,2026,172.58
+cbo_feb_2024,labor_force,2027,173.789
+cbo_feb_2024,labor_force,2028,174.633
+cbo_feb_2024,labor_force,2029,175.375
+cbo_feb_2024,labor_force,2030,176.088
+cbo_feb_2024,labor_force,2031,176.784
+cbo_feb_2024,labor_force,2032,177.47
+cbo_feb_2024,labor_force,2033,178.114
+cbo_feb_2024,labor_force,2034,178.711
+cbo_feb_2024,employment,2024,161.932
+cbo_feb_2024,employment,2025,163.244
+cbo_feb_2024,employment,2026,165.076
+cbo_feb_2024,employment,2027,166.195
+cbo_feb_2024,employment,2028,166.947
+cbo_feb_2024,employment,2029,167.567
+cbo_feb_2024,employment,2030,168.169
+cbo_feb_2024,employment,2031,168.807
+cbo_feb_2024,employment,2032,169.486
+cbo_feb_2024,employment,2033,170.134
+cbo_feb_2024,employment,2034,170.742
+cbo_jan_2025,labor_force,2024,167.941
+cbo_jan_2025,labor_force,2025,169.874
+cbo_jan_2025,labor_force,2026,173.0
+cbo_jan_2025,labor_force,2027,173.858
+cbo_jan_2025,labor_force,2028,174.456
+cbo_jan_2025,labor_force,2029,175.117
+cbo_jan_2025,labor_force,2030,175.841
+cbo_jan_2025,labor_force,2031,176.607
+cbo_jan_2025,labor_force,2032,177.379
+cbo_jan_2025,labor_force,2033,178.025
+cbo_jan_2025,labor_force,2034,178.644
+cbo_jan_2025,labor_force,2035,179.24
+cbo_jan_2025,employment,2024,161.354
+cbo_jan_2025,employment,2025,162.667
+cbo_jan_2025,employment,2026,165.472
+cbo_jan_2025,employment,2027,166.231
+cbo_jan_2025,employment,2028,166.771
+cbo_jan_2025,employment,2029,167.428
+cbo_jan_2025,employment,2030,168.143
+cbo_jan_2025,employment,2031,168.885
+cbo_jan_2025,employment,2032,169.635
+cbo_jan_2025,employment,2033,170.276
+cbo_jan_2025,employment,2034,170.894
+cbo_jan_2025,employment,2035,171.491
+cbo_feb_2026,labor_force,2024,167.942
+cbo_feb_2026,labor_force,2025,170.113
+cbo_feb_2026,labor_force,2026,171.962
+cbo_feb_2026,labor_force,2027,173.092
+cbo_feb_2026,labor_force,2028,173.924
+cbo_feb_2026,labor_force,2029,174.79
+cbo_feb_2026,labor_force,2030,175.677
+cbo_feb_2026,labor_force,2031,176.531
+cbo_feb_2026,labor_force,2032,177.324
+cbo_feb_2026,labor_force,2033,178.048
+cbo_feb_2026,labor_force,2034,178.704
+cbo_feb_2026,labor_force,2035,179.317
+cbo_feb_2026,labor_force,2036,179.905
+cbo_feb_2026,employment,2024,161.342
+cbo_feb_2026,employment,2025,162.98
+cbo_feb_2026,employment,2026,164.138
+cbo_feb_2026,employment,2027,165.225
+cbo_feb_2026,employment,2028,166.103
+cbo_feb_2026,employment,2029,167.081
+cbo_feb_2026,employment,2030,168.094
+cbo_feb_2026,employment,2031,168.969
+cbo_feb_2026,employment,2032,169.768
+cbo_feb_2026,employment,2033,170.498
+cbo_feb_2026,employment,2034,171.163
+cbo_feb_2026,employment,2035,171.788
+cbo_feb_2026,employment,2036,172.39
+,unemployment_from_output,,-0.66
+,interest_on_added_debt,,3.8
