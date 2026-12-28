@@ -90,7 +90,9 @@ def test_build_values_and_policies_links(desktop, base_url):
 
 def test_methodology(desktop, base_url):
     v = go(desktop, base_url, "/methodology", "methodology")
-    assert "calibrated" in v.text.lower()
+    # The three kinds of check, each under the name it has on the website.
+    for name in ("Option checks.", "Real-policy checks.", "Tuned to match."):
+        assert name in v.text
 
 
 @pytest.mark.parametrize(
