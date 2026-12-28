@@ -18,6 +18,7 @@ from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.cbo_tax_parameters import parameter
 from fiscal_model.composer.values_schema import PROTECTED_RULES
 from fiscal_model.credits_current_law import changes_by_family
+from fiscal_model.edition import on_edition
 from fiscal_model.keep_your_pay import (
     CHILD_CREDIT,
     DEDUCTION_AND_RATES,
@@ -69,7 +70,11 @@ TAX_CUTS = tuple(PENN_WHARTON_FIRST_YEARS)
 
 @pytest.fixture(scope="module")
 def result():
-    return FiscalPolicyScorer(start_year=2026).score_policy(create_keep_your_pay_act(), dynamic=False)
+    # A fixture of the whole module is made before the one that sets the projection for each test.
+    with on_edition(EDITION):
+        return FiscalPolicyScorer(start_year=2026).score_policy(
+            create_keep_your_pay_act(), dynamic=False
+        )
 
 
 @pytest.fixture(scope="module")

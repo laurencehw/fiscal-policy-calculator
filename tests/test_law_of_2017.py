@@ -312,7 +312,9 @@ def test_a_tax_years_costs_are_the_parts_before_they_are_timed():
     ],
 )
 def test_the_pages_show_what_the_plan_reports(february_2026, preset_id: str, score: float):
-    policy = create_policy_from_preset(PRESET_POLICIES[label_for_preset_id(preset_id)])
+    policy = create_policy_from_preset(
+        PRESET_POLICIES[label_for_preset_id(preset_id)], start_year=2026
+    )
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy, dynamic=False)
     assert result.total_10_year_cost == pytest.approx(score, abs=0.1)
 

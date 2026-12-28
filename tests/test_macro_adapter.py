@@ -359,7 +359,7 @@ class TestPublishedResponsesAdapter:
         with pytest.raises(ValueError, match="projection has 10 years"):
             adapter.run(MacroScenario("l", "l", horizon_years=12))
 
-    def test_baseline_projection(self, adapter):
+    def test_baseline_projection(self, february_2026, adapter):
         baseline = adapter.get_baseline()
         assert list(baseline["Year"]) == list(range(2026, 2036))
         assert baseline["GDP ($T)"].iloc[0] == pytest.approx(31.8, abs=0.8)

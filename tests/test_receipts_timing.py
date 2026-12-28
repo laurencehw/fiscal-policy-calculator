@@ -254,7 +254,7 @@ def test_the_response_of_ordinary_income_is_what_the_document_prints():
         assert float(row[1]) == pytest.approx(taken, abs=0.051), name
 
 
-def test_the_child_credit_row_quotes_its_years():
+def test_the_child_credit_row_quotes_its_years(february_2026):
     entry = next(
         row for row in cached_default_scorecard().entries if row.policy_id == "ctc_extension"
     )

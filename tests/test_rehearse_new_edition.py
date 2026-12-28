@@ -76,9 +76,23 @@ def test_the_made_up_tables(copy):
     now = _series(economy, "fiscal_year", NEW, "nominal_gdp")
     assert min(now) == min(was) + 1
     assert max(now) == max(was) + 1
-    assert all(now[year] > was[year] for year in was.keys() & now.keys())
+    first = EDITIONS[LIVE_EDITION].first_year
+    assert min(now) < first
+    for year in was.keys() & now.keys():
+        assert now[year] > was[year] if year >= first else now[year] == was[year]
     rates = [_series(economy, "fiscal_year", key, "unemployment") for key in (LIVE_EDITION, NEW)]
     assert all(rates[0][year] == rates[1][year] for year in rates[0].keys() & rates[1].keys())
+
+    # What the tax law says is not CBO's to project, and incomes that rise against it would not
+    # fit the made-up receipts.
+    law = data / "cbo_tax_parameters/cbo_tax_parameters.csv"
+    deductions = [
+        _series(law, "calendar_year", key, "tp_std_deduction_mfj") for key in (LIVE_EDITION, NEW)
+    ]
+    assert all(
+        deductions[0][year] == deductions[1][year]
+        for year in deductions[0].keys() & deductions[1].keys()
+    )
 
     # "corporate" has the word "rate" in it, and a corporate series is no rate.
     receipts = data / "cbo_revenue_detail/cbo_revenue_detail.csv"

@@ -50,7 +50,7 @@ PRESET_SCORES = [
 
 
 @pytest.mark.parametrize(("factory", "expected"), PRESET_SCORES)
-def test_scores_on_the_app_window(factory, expected):
+def test_scores_on_the_app_window(february_2026, factory, expected):
     result = _score(factory())
     assert result.total_10_year_cost == pytest.approx(expected, abs=0.06)
     # Every one of them phases in, so the deficit effect never shrinks.
@@ -65,7 +65,7 @@ def test_scores_on_the_app_window(factory, expected):
         (create_ss_cover_state_local, -147.5, -148.8, -0.009),
     ],
 )
-def test_benchmark_rows_start_when_cbos_options_do(factory, model, cbo, gap):
+def test_benchmark_rows_start_when_cbos_options_do(february_2026, factory, model, cbo, gap):
     total = _score(factory(years_early=2), 2025).total_10_year_cost
     assert total == pytest.approx(model, abs=0.06)
     assert total / cbo - 1.0 == pytest.approx(gap, abs=0.001)
@@ -90,7 +90,7 @@ def test_a_payroll_options_first_step_is_the_actuaries_calendar_year():
     assert calendar_year_change("E1.10", 2026) == (0.0, 0.0)
 
 
-def test_payroll_options_take_the_offset_and_benefit_options_do_not():
+def test_payroll_options_take_the_offset_and_benefit_options_do_not(february_2026):
     rate = _score(create_ss_payroll_rate_13_4())
     share = rate.behavioral_offset.sum() / rate.static_revenue_effect.sum()
     # Social Security tax on lower pay is in the actuaries' path already.
