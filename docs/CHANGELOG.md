@@ -14,6 +14,7 @@ No plan, because no score, no comparison and no table moves. The site's list of 
 - **Smaller places.** Build called its list prices official. Of its 78 figures 29 come from outside the government and 5 from no document. The PDF of the classroom mode said that the model is calibrated against official scores. `docs/METHODOLOGY.md` and `docs/VALIDATION.md` had the genuine test in the heading of the option checks.
 - **What keeps it so.** `tests/test_older_app_wording.py` reads every sentence of the older app and fails when one of the old claims comes back. Another test compares its names for the kinds of check with the site's.
 - **The lint skipped a folder.** The rule `data/` in `.gitignore` also covered `fiscal_model/data/`, and ruff leaves out what git ignores, so nothing had checked the four modules there. The rule names the folder at the top of the repository now, the 20 small findings are fixed, and a test compares the folders that CI lints with the Python files there are.
+- **Tests that hung on each other.** The API's limit of requests a minute is kept for the whole process, so tests of Ask were refused when enough other tests had asked the API for something in the minute before. Each test starts with an empty count now (`tests/conftest.py`).
 
 ## 2026-12-28 — "Who pays" on the payroll tax pages
 
