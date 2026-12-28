@@ -301,7 +301,7 @@ def test_the_capital_gains_ceiling_records_wave_cs_tightening():
 
 
 def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
-    """The one ceiling that has gone up without a new row, and why.
+    """A ceiling that went up once without a new row, why, and that it came down again.
 
     A ceiling is re-derived as ``ceil(class mean x 1.25)`` and goes down only.
     This one has been 15 (R2), 20 (R3, a larger battery), 19 (B2a) and 12 (SSG).
@@ -315,11 +315,14 @@ def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
     is that loosening "requires saying why in the PR", and the step comment is
     where a later reader will look, so the reason is checked for here.
 
-    16 is what the rule gives and no more, so the next change that worsens the
-    class is stopped again.
+    16 was what the rule gave and no more, so the next change that worsened the
+    class would have been stopped again. The class went to 7.8% on 2026-12-28, when
+    the rows of CBO's older volumes took the incomes CBO projected at the time, and
+    the rule brought the ceiling down to 10.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 16
+    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 10
+    assert "ordinary_rate_change  ceil(7.8 x 1.25)  = 10, lowered 16 -> 10" in workflow
     assert "ordinary_rate_change  ceil(12.6 x 1.25) = 16, raised 12 -> 16" in workflow
     assert "by the owner's decision of 2026-12-22" in workflow
     assert "biden_high_income_tax" in workflow
@@ -465,7 +468,10 @@ def test_the_pooled_gate_records_the_battery_that_shrank():
     # Lane REVIEW_income_tax_timing then took it 40 -> 39, and the owner chose to
     # lower the floor by the same rule (2026-12-27):
     #   floor    39 - 1 = 38. Lowered 40 -> 38.
-    assert "--max-mean-error 15 --min-within-25pct 38" in workflow
+    # Lane REVIEW_older_projections then took it 39 -> 42 on the same 45 rows:
+    #   floor    42 - 1 = 41. Raised 38 -> 41.
+    assert "--max-mean-error 15 --min-within-25pct 41" in workflow
+    assert "floor    42 - 1 = 41. Raised 38 -> 41" in workflow
     assert "floor    39 - 1 = 38. Lowered 40 -> 38" in workflow
     assert "FLOOR LOWERED, 40 -> 38, by the owner's decision of 2026-12-27" in workflow
     assert "cbo2021_opt1_top4_brackets_1pp" in workflow

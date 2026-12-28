@@ -19,7 +19,7 @@ checks Tier 1 and the other two Tier 2.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 11.8% | 8.6% | 34 | 39 |
+| Option checks (`out_of_sample`) | 45 | 9.3% | 7.7% | 39 | 42 |
 | Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
@@ -31,11 +31,11 @@ checks Tier 1 and the other two Tier 2.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Payroll tax changes | 8 | 18.6% | 34.6% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
-| Income tax rate changes | 11 | 13.0% | 40.0% |
-| Income surtaxes | 5 | 11.6% | 40.9% |
+| Income surtaxes | 5 | 12.9% | 47.9% |
+| Payroll tax changes | 8 | 10.7% | 15.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
+| Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
@@ -2424,7 +2424,7 @@ employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calcul
 | Lower all seven ordinary rates by 2 points | +2,893.7 | +2,853.0 (before) | -1.4% | +2,926.7 | +2,958.5 (before) | +1.1% | 1.1% |
 | Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +51.9 (after) | -76.4% | +122.3 | +210.0 (before) | +71.7% | 80.0% |
 | Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -158.6 (before) | +2.0% | -163.9 | -158.6 (before) | -3.2% | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,023.2 (after) | -15.8% | -2,862.0 | -2,941.8 (before) | +2.8% | 19.1% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,023.4 (after) | -15.8% | -2,862.0 | -2,942.0 (before) | +2.8% | 19.1% |
 
 Not scored:
 

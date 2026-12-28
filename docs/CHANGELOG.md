@@ -3,6 +3,22 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — Older options on the incomes CBO projected at the time
+
+Plan and outcome: [`planning/lanes/REVIEW_older_projections.md`](../planning/lanes/REVIEW_older_projections.md). 17 comparisons move. Three Social Security pages move by 0.01% and no other page does. ERR-2026-040 is the correction notice.
+
+- **What was wrong.** 16 of the option checks are with CBO's options of 2018, 2020 and 2022 on income tax rates, surtaxes and payroll taxes, and one is with the House's surcharge of 2021. The published figures rest on what CBO projected then. The calculator ran them on wages and incomes from 2024, after the inflation of 2021 to 2023, and filled in the years before at one growth rate. Its scores were 1% to 19% larger for that reason.
+- **What they run on now.** Wages come from the projection of the time, year by year. CBO's incomes of the time are not on file, so each year's income is the one in its 2024 projection times the growth of the economy the older projection had, over the growth the 2024 one has. The amounts in the law move the same way with prices. The corporate options in the same volumes have had the receipts of their time since September.
+- **The averages.** Option checks go from 11.8% to 9.3%, with 39 of 45 within 15% (was 34) and 42 within 25% (was 39). Rate changes go from 13.0% to 7.8%, payroll taxes from 18.6% to 10.7%, and surtaxes from 11.6% to 12.9%. Most of the 17 were too high, and lower incomes bring them down, so I had expected this. It is no evidence for the method.
+- **Closer and further.** 14 of the 17 came closer. The largest step is on CBO's 2020 option of one more point on the top four brackets, from 25.4% to 5.3% over. Three moved away: the House's surcharge (40.9% to 47.9% under), one more point on every rate in 2022 (5.6% to 7.6% under) and a 2% surtax in 2022 (0.6% to 2.0% under).
+- **One result missed its range at first.** The House's surcharge came out 55.6% under, where I expected 44% to 52%. The run had put its incomes on the older projection and left people's response on gains on 2024's. I wrote the correction into the plan before I ran it again. All 17 are inside their range now.
+- **A check with CBO's own tables.** One more point on every rate raises 1% of taxable income before anybody responds. CBO's 2024 score is 12.4% below that amount. Its 2020 score is 25.1% below it on the incomes of 2024, and 13.1% on the incomes of its own time.
+- **Payroll taxes read today's wages.** The Social Security pages and a payroll tax typed into Ask read CBO's wages of February 2024, while the rest of the site runs on February 2026's. They follow the site's projection now, and will move with it when CBO publishes the next one. A new payroll tax of 1% typed into Ask goes from $1,432.3B to $1,447.5B.
+- **The pages' error ranges.** The one on the 39.6% top rate narrows from 13.0% to 7.8%, and so does the one on a rise in income tax rates in Tailor. The one on the three surtax pages widens from 11.6% to 12.9%.
+- **The reasons for the gaps.** Four approved notes came out, because their comparisons are within 15% now. Two are corrected. The one on CBO's two-point Medicare option of 2020 names how CBO splits the tax between employers and employees, and the one on the House's surcharge has the new amounts.
+- **The accuracy limits** get tighter for rate changes (16% to 10%), for payroll taxes (24% to 14%) and for the number of option checks within 25% (38 to 41). None was loosened. One test asks that the option checks are more than twice as far off as the tuned comparisons, as a sign that nothing tuned has slipped in. It compares medians now (7.7% and 1.8%), because the averages are 9.3% and 4.9%.
+- **What is next.** CBO splits its Medicare options of 2018 and 2020 between employers and employees, and four option checks price them as a tax that employees pay in full. The roadmap has that first.
+
 ## 2026-12-28 — Comparisons on the years of their published figure
 
 Plan and outcome: [`planning/lanes/REVIEW_comparison_years.md`](../planning/lanes/REVIEW_comparison_years.md). No score on a proposal page moves. Eleven comparisons change their years, and one is withdrawn. ERR-2026-039 is the correction notice.

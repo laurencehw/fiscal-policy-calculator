@@ -2,6 +2,32 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-040",
+      "date_logged": "2026-12-28",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/audit",
+        "/explore",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "ss-cap-eliminate",
+        "ss-cap-90pct",
+        "ss-donut-250k"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Seventeen comparisons on the Accuracy page are with scores that CBO and the Joint Committee on Taxation published in 2018, 2020, 2021 and 2022. The calculator ran them on the wages and incomes that CBO projected in 2024, after the inflation of 2021 to 2023, and filled in the earlier years at one growth rate. That made its scores 1% to 19% larger than they are on what CBO projected at the time. They run on that now. Fourteen of the 17 came closer to their published figure and three moved away, and the option checks go from 11.8% to 9.3% on average. Three Social Security pages and a payroll tax typed into Ask also read CBO's wages of February 2024, while the site runs on its projection of February 2026. They read that one now. The pages move by 0.01%, and a payroll tax typed into Ask scores 1.1% higher.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_older_projections.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_older_projections.md",
+        "quote": "Wages before 2025 are carried back at one growth rate."
+      }
+    },
+    {
       "id": "ERR-2026-039",
       "date_logged": "2026-12-28",
       "severity": "methodological",

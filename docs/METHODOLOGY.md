@@ -803,9 +803,8 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
   [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
   outside the ten years.
 
-**How far from the published figures.** The five option checks on surtaxes are 11.6% off on
-average. One is 1.9% over its figure, and the other four are under theirs, by 0.6% to 40.9%.
-The largest gap is the surcharge the House passed in 2021, of 5% above $10 million and 8%
+**How far from the published figures.** The five option checks on surtaxes are 12.9% off on
+average. All five are under their figures, by 0.1% to 47.9%. The largest gap is the surcharge the House passed in 2021, of 5% above $10 million and 8%
 above $25 million, where the two responses take 74% of what the calculator says the tax would
 raise before them. The Joint Committee does not print its own response. The Budget Lab at Yale
 has $1.5 trillion for a surtax of 10 points above $1 million, and the calculator has $788.3B
@@ -1301,7 +1300,7 @@ year's demand effect. The step takes away or gives back at most the whole effect
 reaches at \$6.7 trillion. Two examples, over FY2026–2035:
 
 - **Ending the Social Security cap**, the largest tax increase on the site: lower output would
-  cost \$160.9B of revenue over ten years without this step and costs \$144.4B with it.
+  cost \$161.0B of revenue over ten years without this step and costs \$144.5B with it.
 - **Extending the whole 2017 law**: higher output would bring in \$287.0B without the step and
   brings in \$229.0B with it.
 
@@ -4110,7 +4109,7 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 45 | **11.8%** | 8.6% |
+| 1 — out-of-sample, pre-registered | prediction | 45 | **9.3%** | 7.7% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.5%** | 4.3% |
 | 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **31.0%** | 23.5% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **40.8%** | 20.4% |
