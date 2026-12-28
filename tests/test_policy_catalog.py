@@ -465,6 +465,10 @@ class TestValuesTags:
             "working-americans-tax-cut",
             "top-rate-45",
             "medicare-surcharge-2pp",
+            "niit-expand",
+            "ss-cap-90pct",
+            "ss-cap-eliminate",
+            "ss-donut-250k",
         }
 
     def test_provenance_values_are_from_the_documented_vocabulary(self) -> None:

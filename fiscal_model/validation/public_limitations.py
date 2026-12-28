@@ -425,7 +425,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _SURTAX_RESPONSE,
     ),
     "niit-expand": (
-        "The calculator has no data on these profits by size of income, so this "
+        "The calculator cannot tell which owners work in their business, so this "
         "page repeats CBO's yearly estimate and cannot check it.",
         *_fewer_years_than_cbo("The tax starts in January 2027", 2027, of="it"),
         "Published estimates differ. Tax Foundation has about $470 billion over "

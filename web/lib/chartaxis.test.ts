@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { axisMoney } from "@/lib/baseline";
-import { nameAxis, tickDigits, verticalAxis, zeroAxis } from "@/lib/chartaxis";
+import { labelRoom, nameAxis, tickDigits, verticalAxis, zeroAxis } from "@/lib/chartaxis";
+import { dollars } from "@/lib/format";
 
 test("the year chart's axis always reaches zero, on round steps", () => {
   const { ticks } = zeroAxis([-25.2, -26.3, -35.6]);
@@ -68,6 +69,16 @@ test("the names under the bars stay level while they fit, and are turned togethe
   const long = nameAxis(["Under $10K", "$10K-$20K", "$1M and over"], 30);
   const short = nameAxis(["<$10K", "$10K", ">$1M"], 30);
   assert.ok(long.turned && short.turned && long.height > short.height, "a turned axis is as tall as its longest name needs");
+});
+
+// The page on ending the Social Security cap showed "+$150,000" without its plus sign.
+test("an axis is as wide as its longest label, sign included", () => {
+  const usual = zeroAxis([336, 28_493]).ticks.map(dollars);
+  assert.equal(labelRoom(usual), 64);
+  const large = zeroAxis([131, 7_281, 39_229, 151_157]).ticks.map(dollars);
+  assert.ok(large.includes("+$150,000"));
+  assert.ok(labelRoom(large) > 64);
+  assert.equal(labelRoom(["-$200,000"]), labelRoom(large));
 });
 
 test("every chart sets its axis text in the same type", () => {

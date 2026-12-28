@@ -194,7 +194,9 @@ the match starts at $10,000 and the two classes keep the weights they had.
 **The weights.** Every class of income has the counts of section 3, with the change of section 6 below $10,000.
 There the largest growth of a weight is now 10.7 times, and it is 11.2 times in the classes above, so the match
 stays as section 6 has it. All pay comes to $11,371 billion. The couples, the other returns, the income of each
-class and the families that file nothing are as they were.
+class and the families that file nothing are as they were. Among the other returns, the ones of somebody's
+dependent weigh a little less than before. The tables leave those out, so they have 0.4% more families than the
+tables of the other pages (175.2 million in 2023 against 174.5 million).
 
 **The tables**, in percent of the tax:
 

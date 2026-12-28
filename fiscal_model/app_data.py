@@ -1266,7 +1266,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator has no data on these profits, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56)."
+            "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator cannot tell which owners work in their business, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56)."
         ),
         "is_tcja": False,
         "is_corporate": False,

@@ -402,7 +402,7 @@ CBO_PAYROLL_ESTIMATES = {
 #
 # Owners who work in an S corporation, and some limited partners, pay neither the
 # NIIT nor the Additional Medicare Tax on their share of its profits. The
-# calculator has no data on those profits by size of income, so it repeats CBO's
+# calculator cannot tell which owners work in their business, so it repeats CBO's
 # estimate of taxing them and cannot check it.
 
 NIIT_ACTIVE_OWNERS_FILE = (

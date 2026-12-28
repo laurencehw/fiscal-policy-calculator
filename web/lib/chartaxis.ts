@@ -6,16 +6,27 @@ export const AXIS_TEXT = { fill: "var(--muted)", fontSize: 13, fontFamily: "var(
 /** The room to the right of a line that ends in a labeled year. Half of that label stands beyond the last point. */
 export const LAST_YEAR = 18;
 
+/** The average width of a character of AXIS_TEXT, in pixels. */
+const CHARACTER = 7.4;
+
+const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length)) * CHARACTER;
+
+/**
+ * The width of a vertical axis with these labels. Eight characters fit in the usual 64 pixels. The start of a longer
+ * label would be cut off, and with it the sign that says whether people pay more or less.
+ */
+export function labelRoom(labels: string[]): number {
+  return Math.max(64, Math.ceil(longest(labels)) + 4);
+}
+
 /**
  * How the names under a chart's bars are set. They stay level while each fits in the space of its own bar, on more
  * than one line if the name has spaces. Where a word is too wide for that, on a phone or with many groups, all of
  * them are turned, and the axis is as tall as the longest needs.
  */
 export function nameAxis(names: string[], barSpace: number): { turned: boolean; height: number } {
-  const wide = 7.4; // the average width of a character of AXIS_TEXT, in pixels
-  const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length)) * wide;
   if (longest(names.flatMap((name) => name.split(" "))) + 6 <= barSpace) {
-    return { turned: false, height: names.some((name) => name.length * wide + 6 > barSpace) ? 40 : 26 };
+    return { turned: false, height: longest(names) + 6 > barSpace ? 40 : 26 };
   }
   return { turned: true, height: Math.ceil(longest(names) * Math.SQRT1_2) + 16 };
 }

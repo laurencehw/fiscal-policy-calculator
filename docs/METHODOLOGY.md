@@ -2357,7 +2357,10 @@ Medicare tax. The profits that owners take from an S corporation or limited part
 they work in can escape both. The site's proposal charges the 3.8% tax on those profits
 from January 2027.
 
-The calculator has no data on these profits by size of income, so the page repeats
+The calculator cannot tell which owners work in their business. It has the IRS's count of S
+corporation profits by class of income for 2023, which the
+["Who pays" table](#pay-by-income-class) goes by, and that count has every owner in it and no
+limited partner. So the page repeats
 [CBO's yearly estimate](https://www.cbo.gov/budget-options/63003) (Option 56, December
 2026), kept in `data_files/payroll/cbo_62259_option56.csv`. No behavioral offset is taken
 off, because the Joint Committee on Taxation made the estimate and its estimates already

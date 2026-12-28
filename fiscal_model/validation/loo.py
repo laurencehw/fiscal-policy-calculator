@@ -587,8 +587,8 @@ def run_payroll_loo() -> LOOReport:
                     derivation=DERIVATION_NONE,
                     calibration_set=(),
                     notes=(
-                        "The calculator has no data on active owners' profits, so this "
-                        "score is CBO's own estimate for each year."
+                        "The calculator cannot tell which owners work in their business, "
+                        "so this score is CBO's own estimate for each year."
                     ),
                     exclusion_reason="the score repeats the published estimate",
                 )
