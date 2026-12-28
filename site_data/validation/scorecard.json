@@ -1,11 +1,11 @@
 {
   "total_entries": 131,
   "within_5pct": 44,
-  "within_10pct": 70,
-  "within_15pct": 78,
-  "within_20pct": 87,
+  "within_10pct": 71,
+  "within_15pct": 79,
+  "within_20pct": 88,
   "direction_match": 131,
-  "poor": 44,
+  "poor": 43,
   "by_tier": {
     "out_of_sample": {
       "n": 45,
@@ -21,9 +21,9 @@
     },
     "reconstruction": {
       "n": 71,
-      "mean_abs_percent_difference": 28.44345341,
-      "median_abs_percent_difference": 20.55309958,
-      "within_15pct": 29
+      "mean_abs_percent_difference": 27.76977324,
+      "median_abs_percent_difference": 20.12229432,
+      "within_15pct": 30
     },
     "retired": {
       "n": 3,
@@ -38,20 +38,20 @@
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Acceptable": 17,
-    "Good": 26,
-    "Poor": 44,
+    "Good": 27,
+    "Poor": 43,
     "Excellent": 44
   },
   "provenance_breakdown": {
-    "line_item": 110,
-    "line_item_differs": 14,
+    "line_item": 111,
+    "line_item_differs": 13,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 66,
-    "line_item_differs": 13,
+    "line_item": 67,
+    "line_item_differs": 12,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
@@ -62,7 +62,7 @@
   "unpublished_entries": 9,
   "model_estimate_entries": 2,
   "transcribed_entries": 85,
-  "line_item_differs_entries": 14,
+  "line_item_differs_entries": 13,
   "revised_target_entries": 32,
   "retired_target_entries": 3,
   "by_category": {
@@ -249,13 +249,13 @@
     },
     "PL119_21": {
       "n": 9,
-      "mean_abs_percent_difference": 17.38559848,
-      "within_15pct": 5,
+      "mean_abs_percent_difference": 12.07101047,
+      "within_15pct": 6,
       "ratings": {
         "Excellent": 4,
         "Acceptable": 1,
-        "Poor": 3,
-        "Good": 1
+        "Poor": 2,
+        "Good": 2
       }
     },
     "Generic": {
@@ -1281,7 +1281,8 @@
       "direction_match": true,
       "known_limitations": [
         "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $824.7B from 2026 to 2034, so extending the relief on its own cannot cost the published $1,357.1B.",
-        "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. The two answer different questions, and the row does not split the gap between them."
+        "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. On one set of tax returns, over the same years, the relief comes to $455.7B on its own and to $1,325.8B inside the whole law. The difference is larger than this row's whole gap, because the Tax Policy Center's projection has more of this tax than those returns have.",
+        "The row stays on the relief alone because it is the only test of the archived page, which is scored that way."
       ],
       "notes": "Keep higher exemptions instead of sunset to pre-TCJA levels",
       "scored_window": "FY2025-2034",
@@ -1303,7 +1304,7 @@
       "benchmark_table": "Table 1, 'Revenue Costs of Extending the TCJA: Major Provisions (Billions of Dollars)', transcribing CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (8 May 2024, publication 60114/60271) — Increased Alternative Minimum Tax Exemption (Table 1 (FY2025-FY2034 column))",
       "official_10yr_billions_line_item": 1357.1,
       "sourcing_note": "The largest disagreement the sourcing pass found, and the owner decision it left open is now taken: the target was **moved** to this figure through ``validation/target_revisions.py`` (extend_tcja_amt.v1 -> .v2), so the row is a confirmation rather than a disagreement. What the pass established: the published 10-year cost is $1,357.1B and the *five*-year cost in the adjacent column is $466.2B, against a carried target of $450B — 3.5% from the five-year figure and 66.8% from the ten-year one, i.e. a five-year cost sitting in a ten-year column. CRS R47846 states the same 10-year figure as '-$1.4 trillion (FY2025-FY2034)'. The AMT module's annual amount had been set to the superseded $450B. Since 2026-12-24 the row is worked out from TPC's projection of who would have paid the tax and how much (planning/lanes/REVIEW_older_figures.md).",
-      "scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone.",
+      "scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone. On one set of tax returns, the relief comes to $456B alone and to $1,326B inside the law.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -4093,19 +4094,21 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": 626.3996933,
-      "difference_billions": -736.4103067,
-      "percent_difference": -54.03616841,
-      "abs_percent_difference": 54.03616841,
-      "rating": "Poor",
+      "model_10yr_billions": 1447.370674,
+      "difference_billions": 84.56067417,
+      "percent_difference": 6.204876261,
+      "abs_percent_difference": 6.204876261,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The calculator measures this change alone, starting from the Tax Policy Center's projection of the AMT if the whole 2017 law had ended. JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more."
+        "The parts are counted one on top of the other, and JCT's table does not say in which order. The calculator counts the larger AMT exemption right after the tax rates, because the sizes of JCT's lines in 2024 and in 2025 fit that order.",
+        "The lower rates come first and push more people into the AMT, so they make the relief worth about three times what it would be on its own.",
+        "Of what the AMT adds back to income, the calculator has the standard deduction, personal exemptions, state and local taxes and work costs, and nothing else. For 2026 it gets $62B for the older AMT, where CBO projected $76B."
       ],
-      "notes": "Priced as enacted by the AMT module: the exemption, phase-outs that start at $500,000 and $1,000,000, and a 50 percent phase-out rate.",
+      "notes": "Priced as enacted: the exemption, phase-outs that start at $500,000 and $1,000,000, and a 50 percent phase-out rate, on top of the tax rates.",
       "scored_window": "FY2025-2034",
       "scored_baseline": "January 2025",
-      "provenance": "line_item_differs",
+      "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
       "declared_calibrated_to_target": false,
@@ -4120,9 +4123,9 @@
       "within_published_range": null,
       "distance_to_published_range_billions": null,
       "benchmark_table": "Estimated revenue effects table (the document's single table), Ch.1: Providing Permanent Tax Relief for Middle-Class Families and Workers — Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate (item 7) (PDF p. 1)",
-      "official_10yr_billions_line_item": 1362.81,
-      "sourcing_note": "JCT prints -1,362,810M of revenue over FY2025-2034, which is $+1,362.810B of deficit effect in this repository's sign convention. Scored by ``amt.create_pl119_21_amt``, which holds the enacted exemption, phaseout thresholds and phaseout rate.",
-      "scope_differs": "The Joint Committee's figure is one line in its total for the whole 2025 law, so it probably has that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone, as if all of the 2017 law had ended.",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "JCT prints -1,362,810M of revenue over FY2025-2034, which is $+1,362.810B of deficit effect in this repository's sign convention. The figure is one line in the total for the whole law. From 23 to 28 December 2026 the calculator priced the relief alone here, so the record said that the two covered something different. Since then it is counted on top of the law's tax rates, like the other lines (planning/lanes/REVIEW_minimum_tax_inside_law.md).",
+      "scope_differs": "",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -6416,7 +6419,8 @@
         "abs_percent_difference": 50.69939007,
         "known_limitations": [
           "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $824.7B from 2026 to 2034, so extending the relief on its own cannot cost the published $1,357.1B.",
-          "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. The two answer different questions, and the row does not split the gap between them."
+          "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. On one set of tax returns, over the same years, the relief comes to $455.7B on its own and to $1,325.8B inside the whole law. The difference is larger than this row's whole gap, because the Tax Policy Center's projection has more of this tax than those returns have.",
+          "The row stays on the relief alone because it is the only test of the archived page, which is scored that way."
         ],
         "holdout_status": "calibration_reference"
       }
@@ -7011,23 +7015,6 @@
         "known_limitations": [
           "How much wealth lies between the two exemptions comes from the Tax Policy Center's counts of taxable estates. They probably have too little between $7 million and $15 million.",
           "Trusts, gifts made before the change and the exemption that a spouse passes on are left out."
-        ],
-        "holdout_status": "calibration_reference"
-      }
-    },
-    {
-      "surface": "revenue_scorecard",
-      "severity": "warn",
-      "policy_id": "pl119_21_amt_exemption",
-      "category": "PL119_21",
-      "rating": "Poor",
-      "message": "pl119_21_amt_exemption has a Poor revenue scorecard rating.",
-      "details": {
-        "reason": "documented_or_generic_poor",
-        "direction_match": true,
-        "abs_percent_difference": 54.03616841,
-        "known_limitations": [
-          "The calculator measures this change alone, starting from the Tax Policy Center's projection of the AMT if the whole 2017 law had ended. JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more."
         ],
         "holdout_status": "calibration_reference"
       }
