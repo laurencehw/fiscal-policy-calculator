@@ -263,7 +263,7 @@ def validate_all_expenditures(verbose: bool = True) -> list[ValidationResult]:
         print("  - Mortgage interest: ~$25B")
         print("  - SALT (with the $10,000 cap): ~$22B")
         print("The module's own yearly amounts were typed in, and most differ from")
-        print("these (docs/VALIDATION.md, section 9).")
+        print("these (docs/METHODOLOGY.md, Tax Expenditures).")
         print("")
         print("Base broadening options:")
         print("  - Limit the employer health exclusion (CBO, 2026): ~$826B revenue gain")

@@ -26,7 +26,7 @@ Four labels, plus an explicit "we do not know" bucket:
     figure agrees and the reform the document prices is not the one the module
     builds; :attr:`~.benchmark_sources.BenchmarkSource.scope_differs` names the
     mechanism in that case, and a row must carry one or the other. Each of
-    these is an open owner decision and is tabulated in ``docs/VALIDATION.md``.
+    these is an open owner decision, and ``docs/VALIDATION.md`` says it beside the row.
 ``secondhand``
     The target came from a summary, a press description, or a rounded
     headline figure. Usually a round hundred-scale number attributed to an

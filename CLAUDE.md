@@ -112,7 +112,8 @@ another target, say so beside it. No row is removed to go green. Blind tests (`s
 recorded and described and are never used to fix the model, and on a page "out-of-sample" means them
 alone.
 
-These are today's figures. A script writes them here, in the README and in `docs/VALIDATION.md`.
+These are today's figures. A script writes them here, in the README and in `docs/VALIDATION.md`,
+where it also writes every comparison (`scripts/validation_tables.py`).
 
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
@@ -309,4 +310,5 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Texts kept as data | `data_files/glossary.yaml`, `methods_modules.yaml`, `errata.json`, `validation/miss_explanations.yaml` there |
 
 `docs/ARCHITECTURE.md` has the design and `docs/METHODOLOGY.md` the methods, the parameters and
-their sources. `docs/VALIDATION.md` lists every comparison.
+their sources. `docs/VALIDATION.md` lists every comparison and its rules. How they got there is in
+`planning/VALIDATION_RECORD.md`, which is not updated.

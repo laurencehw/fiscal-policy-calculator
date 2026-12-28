@@ -1,5 +1,10 @@
 # Validation Notes: Diagnostic Analysis of High-Error Cases
 
+> **This is a record.** Each section says what was true on the day it was written, and nothing
+> below is updated. Every comparison as it stands today is in [VALIDATION.md](VALIDATION.md), and the
+> reasons for the larger gaps are on the site's
+> [Audit page](https://fiscal.lwilsesamson.com/audit).
+
 This document provides root-cause analysis for the validation cases where the
 calculator's score diverges from the official estimate by more than 8%.
 The summary table in the README is honest about these gaps; this file
@@ -93,7 +98,7 @@ double-counted. `FiscalPolicyScorer` and `estimate_credit_cost` now leave
 explicit annuals flat over the window; bottom-up unit×credit estimates
 still grow at 3%. Factory already sets `participation_rate=0.92`.
 
-> **Withdrawn on 2026-12-23; kept as the record.** Everything below about the American Rescue Plan's distribution compares the engine with a table credited to CBO publication 56952. That publication cannot be found, so the gaps measured nothing real. The test that replaced it uses the Tax Policy Center's table T21-0039 and reads 3.3 points. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
+> **Withdrawn on 2026-12-23; kept as the record.** Everything below about the American Rescue Plan's distribution compares the engine with a table credited to CBO publication 56952. That publication cannot be found, so the gaps measured nothing real. The test that replaced it uses the Tax Policy Center's table T21-0039 and reads 3.3 points. The live tests are in [`VALIDATION.md`](VALIDATION.md#who-pays), and the erratum is `ERR-2026-012`.
 
 **Related distributional gap** (9.30pp on the CBO_ARP_2021 quintile
 benchmark, **tightened to 7.54pp** after the ARP bundle fix) was a
@@ -310,7 +315,7 @@ deductions or state of residence. Augmented rows are tagged
 
 ## 3a. Tax-expenditure distributional dispatch — added, not a pre-existing gap
 
-> **Withdrawn on 2026-12-23; kept as the record.** The tier tables listed here had no document behind them (JCX-4-24 is an amendment to H.R. 7024) and are deleted. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
+> **Withdrawn on 2026-12-23; kept as the record.** The tier tables listed here had no document behind them (JCX-4-24 is an amendment to H.R. 7024) and are deleted. The live tests are in [`VALIDATION.md`](VALIDATION.md#who-pays), and the erratum is `ERR-2026-012`.
 
 Not a regression fix — a new path. The distributional engine had no
 dedicated handler for `TaxExpenditurePolicy` subclasses (SALT cap,
@@ -339,7 +344,7 @@ within rounding.
 
 ## 3b. TCJA distributional tier lookup — fixed: 6.65pp → ~4.8pp
 
-> **Withdrawn on 2026-12-23; kept as the record.** CBO 54796 and CBO 60007 are not about the 2017 law, and JCX-68-17's figures are not the ones used here. The 2017-law pages now show the Treasury's published split. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
+> **Withdrawn on 2026-12-23; kept as the record.** CBO 54796 and CBO 60007 are not about the 2017 law, and JCX-68-17's figures are not the ones used here. The 2017-law pages now show the Treasury's published split. The live tests are in [`VALIDATION.md`](VALIDATION.md#who-pays), and the erratum is `ERR-2026-012`.
 
 **Policies**: TCJA 2018 (CBO deciles), TCJA 2019 (JCT AGI class),
 TCJA extension 2026 (CBO deciles).
@@ -386,7 +391,7 @@ its AGI brackets overlap the IRS decile floors cleanly.
 
 ## 4. JCT Corporate 21% → 28% (2022) — fixed: 15.3pp → 2.5pp
 
-> **Withdrawn on 2026-12-23; kept as the record.** JCX-32-21 describes retirement-plan provisions. The Joint Committee's real corporate table is in its memorandum of August 3, 2021, and the corporate pages now show it. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
+> **Withdrawn on 2026-12-23; kept as the record.** JCX-32-21 describes retirement-plan provisions. The Joint Committee's real corporate table is in its memorandum of August 3, 2021, and the corporate pages now show it. The live tests are in [`VALIDATION.md`](VALIDATION.md#who-pays), and the erratum is `ERR-2026-012`.
 
 **Policy**: Raise the corporate income-tax rate from 21% to 28% (Biden
 FY2022 proposal).
@@ -1045,7 +1050,7 @@ reform-action rules against its base table.
 - **Tax expenditures (5 of 6, mean 37.5% since Wave 7's PR #128; 35.7% before it).** Base is `JCT_TAX_EXPENDITURES`,
   credited here to JCT's *Estimates of Federal Tax Expenditures* (JCX-48-24) until
   December 2026, when a check found that most of its amounts are not in that list
-  ([VALIDATION.md](VALIDATION.md#9-tax-expenditures) sets the two side by side), now
+  ([VALIDATION.md](../planning/VALIDATION_RECORD.md#9-tax-expenditures) sets the two side by side), now
   with a **benefit distribution by AGI class** per expenditure, transcribed from
   IRS SOI Table 2.1 TY2023 (`jct.gov` returns HTTP 403 to this environment on
   every URL, and SOI Table 2.1 is the administrative source JCT's own
@@ -1911,7 +1916,7 @@ Notes worth carrying:
 
 ### 8.2 Transcribed and different — the owner-decision list
 
-The full table with deltas is in [VALIDATION.md](VALIDATION.md#line_item_differs--the-transcription-disagrees-with-the-target-each-a-recorded-verdict).
+The full table with deltas is in [VALIDATION.md](../planning/VALIDATION_RECORD.md#line_item_differs--the-transcription-disagrees-with-the-target-each-a-recorded-verdict).
 
 **Wave 4 closed this list, and PR #122 opened it once more on purpose.** Wave 4's
 provenance pass (PR #107) moved twelve of the outstanding targets onto their

@@ -3,6 +3,27 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — One short document on accuracy
+
+`docs/VALIDATION.md` lists every comparison with a published estimate again, in 70 KB where it had 337.
+No score, comparison or limit moves.
+
+- **What was wrong.** The document mixed today's figures with every step that led to them. Its tables were
+  typed, so they fell behind: it had rows for 23 of the 45 option checks, gave 58.3% in one place and 57.5%
+  in another for the same average, and said that the view with economic feedback had never been compared
+  with a published estimate.
+- **What it is now.** A script writes its tables from the comparisons themselves: every option check and
+  real-policy check with its source, years, projection, both figures and gap, the kinds of policy that miss
+  in one direction, "Who pays" group by group, the blind tests, what the IRS paid to families, and CBO's
+  estimates of three laws' effect on the economy. A test fails when a table is not today's, or when a
+  comparison is missing or there twice.
+- **Where the rest went.** The old text is in `planning/VALIDATION_RECORD.md` word for word, with the long
+  chapter on validation from `docs/METHODOLOGY.md`. That document keeps two passages of the old one: the
+  yearly amounts of the module on tax breaks beside the Joint Committee's list, and points of CBO's
+  practice.
+- **One note in plain words.** The note on what Treasury's figure for a 28% corporate rate covers named
+  functions of the code. It now says that the figure also counts the tax on companies' foreign income.
+
 ## 2026-12-28 — What the older app says about its accuracy
 
 No plan, because no score, no comparison and no table moves. The site's list of corrections covers the site's own pages, and these errors were in the first version of the app, so this entry is their record.

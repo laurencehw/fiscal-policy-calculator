@@ -350,7 +350,7 @@ def test_no_note_says_that_one_of_the_rows_runs_on_the_projection_of_2024():
 # What the documents say about it
 # ---------------------------------------------------------------------------
 
-METHODS = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+RULES = " ".join((ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8").split())
 
 
 def test_cbo_takes_the_same_share_off_one_more_point_in_three_volumes():
@@ -372,26 +372,7 @@ def test_cbo_takes_the_same_share_off_one_more_point_in_three_volumes():
         }.items()
     }
     assert max(below.values()) - min(below.values()) < 0.01
-    assert f"score of its 2024 option is {below['2024']:.1%} below that amount" in METHODS
     assert (
-        f"On the incomes of their own projections they are {below['2022']:.1%} and "
-        f"{below['2020']:.1%} below"
-    ) in METHODS
-
-
-def test_the_methods_document_has_the_gaps_of_the_rows_that_moved_away():
-    from fiscal_model.validation.scorecard import row_for
-
-    rows = {policy_id: row_for(policy_id) for policy_id in OLDER_PROJECTIONS}
-    average = np.mean([abs(row.percent_difference) for row in rows.values()])
-    assert f"Their average gap went from 15.3% to 8.6%. It is {average:.1f}% today." in METHODS
-    for policy_id, before in {
-        "jct2021_bbba_high_income_surcharge": 40.9,
-        "cbo2023_opt13_agi_surtax_2pp_bracket4": 0.6,
-    }.items():
-        gap = rows[policy_id].abs_percent_difference
-        assert gap > before, policy_id
-        assert f"({before}% to {gap:.1f}% under)" in METHODS, policy_id
-    # The third moved away as well and came back with the income by tax bracket.
-    gap = rows["illustrative_1pp_all"].abs_percent_difference
-    assert f"(5.6% to 7.6% under, and {gap:.1f}% since the income comes from" in METHODS
+        f"The scores in the volumes of 2024, 2022 and 2020 are {below['2024']:.1%}, "
+        f"{below['2022']:.1%} and {below['2020']:.1%} below that amount"
+    ) in RULES

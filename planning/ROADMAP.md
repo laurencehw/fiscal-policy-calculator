@@ -14,9 +14,9 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
-   they mix today's method with the record of how it got there. The record can move out, as it did
-   from `CLAUDE.md` and the README.
+2. **A shorter `docs/METHODOLOGY.md`.** It has 268 KB, because its older chapters mix today's method with
+   the record of how it got there: the base of a surtax, the response to tax rates, gains at death, the
+   SALT cap and the premium credits. The record can move out, as it did from `docs/VALIDATION.md`.
 
 ## On a date
 
@@ -110,6 +110,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   file can run both laws, or where CBO has studied the whole law. The other pages say that they count
   none. CBO has published responses for some benefits as well (working paper 2026-06, table 3), and no
   page uses them yet.
+- **Ending the mortgage deduction.** The page starts from a yearly cost of $25 billion from before the
+  July 2025 law, and its comparison is 33% under. It could be worked out on tax returns like the SALT
+  pages, with the people who would stop itemizing.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in
   November 2026 to keep it.
 - **The first money of a tax change.** For one step from a deduction to a cap, CBO's own yearly amounts
@@ -157,6 +160,7 @@ They are kept because code, tests and the changelog point at them. Nothing in th
 | [`lanes/`](lanes/) | The plan and the outcome of each piece of work, one file each |
 | [`memos/`](memos/) | One file for each question that needed research |
 | [HISTORY.md](HISTORY.md) | The long record that used to sit in `CLAUDE.md` and the README |
+| [VALIDATION_RECORD.md](VALIDATION_RECORD.md), [VALIDATION_NOTES.md](../docs/VALIDATION_NOTES.md) | How the comparisons with published estimates got where they are, step by step, and an earlier analysis of the largest gaps |
 | [LAUNCH_READINESS.md](LAUNCH_READINESS.md) | April 2026: a review before launch |
 | [FEASIBILITY_CHECKLISTS.md](FEASIBILITY_CHECKLISTS.md), [MANUSCRIPT_95_PLUS.md](MANUSCRIPT_95_PLUS.md) | Spring 2026: what a citable research tool would take |
 | [NEXT_STEPS.md](NEXT_STEPS.md) | April to September 2026: next steps and the scores by kind of check |
