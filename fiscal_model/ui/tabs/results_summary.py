@@ -2095,7 +2095,7 @@ _SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
         moved="2026-11-19",
         superseded_10yr=-2_700.0,
         superseded_origin="an unpublished figure",
-        battery_10yr=-1_670.5,
+        battery_10yr=-1_397.4,
         cbo_10yr=-1_426.8,
         cbo_window="FY2025-2034",
         cbo_option="Options for Reducing the Deficit, Option 62 alternative 2",
@@ -2105,7 +2105,7 @@ _SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
         moved="2026-12-23",
         superseded_10yr=-800.0,
         superseded_origin="CBO's estimate from 2018",
-        battery_10yr=-804.1,
+        battery_10yr=-847.5,
         cbo_10yr=-727.6,
         cbo_window="FY2025-2034",
         cbo_option="Options for Reducing the Deficit, Option 62 alternative 1",
@@ -2115,7 +2115,7 @@ _SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
         moved="2026-12-23",
         superseded_10yr=-3_200.0,
         superseded_origin="an unpublished figure",
-        battery_10yr=-2_100.1,
+        battery_10yr=-1_831.6,
         cbo_10yr=-1_893.3,
         cbo_window="FY2027-2036",
         cbo_option="Options for Reducing the Deficit: 2027 to 2036, Option 49",
@@ -2201,7 +2201,7 @@ def ss_wage_distribution_caption(policy: Any, result: Any) -> str:
         rf"same design at \${abs(record.cbo_10yr):,.1f}B over {record.cbo_window} "
         f"({record.cbo_option}); on that window and CBO's {record.cbo_baseline} "
         rf"baseline this mechanism gives \${abs(record.battery_10yr):,.1f}B, "
-        f"{gap:.1f}% higher."
+        f"{abs(gap):.1f}% {'higher' if gap > 0 else 'lower'}."
     )
 
 

@@ -1676,8 +1676,7 @@ def create_policy_from_score(
             policy_type=PolicyType.PAYROLL_TAX,
             payroll_tax_type=PayrollTaxType.NEW_EARNINGS_TAX,
             new_payroll_tax_rate=score.rate_change,
-            # CBO: "The new tax would be paid entirely by employees."
-            employer_share=0.0,
+            employer_share=score.employer_share,
             # CBO: "This option would take effect in January 2025."
             effective_month=1,
             start_year=start_year,

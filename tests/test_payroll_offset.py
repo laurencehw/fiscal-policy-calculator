@@ -162,3 +162,16 @@ def test_years_that_cbo_does_not_print_take_the_nearest_one():
     """The older volumes begin years before the rates on file, under the same law."""
     assert everybody("cbo_apr_2018", 2019).income_tax == everybody(OLDER_LAW, 2024).income_tax
     assert everybody(TODAY, 2040).income_tax == everybody(TODAY, 2036).income_tax
+
+
+# ------------------------------------------------------------------- the options employers share
+
+
+def test_the_registered_rows_have_their_employers_half():
+    """A share on a record without a registered row, or the other way round, is a problem."""
+    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+    from fiscal_model.validation.preregistered import EMPLOYER_SHARES, manifest_problems
+
+    named = {pid: score.employer_share for pid, score in KNOWN_SCORES.items() if score.employer_share}
+    assert named == EMPLOYER_SHARES == dict.fromkeys(EMPLOYER_SHARES, 0.5)
+    assert not [problem for problem in manifest_problems(None) if "employers" in problem]

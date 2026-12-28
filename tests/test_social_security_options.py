@@ -37,11 +37,12 @@ def _score(policy, start_year=2026):
     )
 
 
-#: FY2026-2035, $ billions, as pre-registered in planning/lanes/BL2_*.md.
+#: FY2026-2035, $ billions. The two that raise payroll taxes take off what other taxes lose
+#: (planning/lanes/REVIEW_payroll_offset.md).
 PRESET_SCORES = [
     (create_ss_chained_cpi_cola, -209.7),
-    (create_ss_cover_state_local, -110.2),
-    (create_ss_payroll_rate_13_4, -349.8),
+    (create_ss_cover_state_local, -130.6),
+    (create_ss_payroll_rate_13_4, -390.6),
     (create_ss_retirement_age_68, -128.0),
 ]
 
@@ -56,13 +57,16 @@ def test_scores_on_the_app_window(factory, expected):
 
 
 @pytest.mark.parametrize(
-    ("factory", "model", "cbo"),
-    [(create_ss_chained_cpi_cola, -245.3, -204.2), (create_ss_cover_state_local, -124.3, -148.8)],
+    ("factory", "model", "cbo", "gap"),
+    [
+        (create_ss_chained_cpi_cola, -245.3, -204.2, 0.201),
+        (create_ss_cover_state_local, -147.4, -148.8, -0.009),
+    ],
 )
-def test_benchmark_rows_start_when_cbos_options_do(factory, model, cbo):
+def test_benchmark_rows_start_when_cbos_options_do(factory, model, cbo, gap):
     total = _score(factory(years_early=2), 2025).total_10_year_cost
     assert total == pytest.approx(model, abs=0.06)
-    assert 0.15 < abs(total - cbo) / abs(cbo) < 0.21
+    assert total / cbo - 1.0 == pytest.approx(gap, abs=0.001)
 
 
 def test_fiscal_years_blend_two_calendar_years():
@@ -77,7 +81,8 @@ def test_fiscal_years_blend_two_calendar_years():
 def test_payroll_options_take_the_offset_and_benefit_options_do_not():
     rate = _score(create_ss_payroll_rate_13_4())
     share = rate.behavioral_offset.sum() / rate.static_revenue_effect.sum()
-    assert 0.26 < abs(share) < 0.28
+    # Social Security tax on lower pay is in the actuaries' path already.
+    assert share == pytest.approx(0.186, abs=0.001)
     cola = _score(create_ss_chained_cpi_cola())
     assert cola.behavioral_offset.sum() == pytest.approx(0.0)
 

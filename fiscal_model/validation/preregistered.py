@@ -355,7 +355,7 @@ OLDER_PROJECTIONS: dict[str, str] = {
 #: above: the rule and the list are added here, and ``employer_share`` goes onto the records
 #: in :data:`EMPLOYER_SHARE_FIRST_SCORED_COMMIT`, a *later* commit. Zeros mean "not stamped
 #: yet". ``planning/lanes/REVIEW_payroll_offset.md``.
-EMPLOYER_SHARE_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+EMPLOYER_SHARE_ENTERED_COMMIT = "c4ee948fb6d0332cd6d99c1ee0f06ef034597366"
 EMPLOYER_SHARE_ENTERED_DATE = "2026-12-28"
 
 #: Commit in which those rows were first scored with the share their source states.
@@ -2236,6 +2236,8 @@ def manifest_problems(scorecard: Any) -> list[str]:
     * Every ``superseded_by`` points at an existing row.
     * Every record that follows an older CBO projection is in
       :data:`OLDER_PROJECTIONS` with that projection, and the other way round.
+    * Every record with a part for employers is in :data:`EMPLOYER_SHARES` with that
+      part, and the other way round.
     * Every Generic (out-of-sample) scorecard entry has a live row, and the
       entry's official value matches it.
     """
@@ -2301,6 +2303,17 @@ def manifest_problems(scorecard: Any) -> list[str]:
                 f"{policy_id}: runs on the incomes of {runs}, and was registered with {entered}"
             )
 
+    split = {
+        policy_id: score.employer_share
+        for policy_id, score in KNOWN_SCORES.items()
+        if score.employer_share
+    }
+    if split != EMPLOYER_SHARES:
+        problems.append(
+            f"employers pay a part in {sorted(split.items())}, and were registered with "
+            f"{sorted(EMPLOYER_SHARES.items())}"
+        )
+
     registered = live_cases()
     for entry in getattr(scorecard, "entries", []):
         if getattr(entry, "category", None) != "Generic":
@@ -2363,6 +2376,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "fra_authority_path_first_scored_commit": FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
         "older_projection_entered_commit": OLDER_PROJECTION_ENTERED_COMMIT,
         "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
+        "employer_share_entered_commit": EMPLOYER_SHARE_ENTERED_COMMIT,
+        "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,
