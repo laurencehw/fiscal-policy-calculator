@@ -30,10 +30,17 @@ def validate_capital_gains_policy(
     if score is None:
         raise ValueError(f"Score not found: {scenario['score_id']}")
 
+    # The published figure's own first year. 0.0 leaves the amount of gains and
+    # its rate to the IRS's figures above the policy's threshold, as in the
+    # option checks. Penn Wharton's two rows carried $100 billion a year until
+    # December 2026, and only the withdrawn row still has a typed-in amount.
+    first_year = int(scenario.get("window_first_year", 2025))
+    typed_amount = float(scenario.get("baseline_realizations_billions", 0.0))
     policy = create_capital_gains_policy_from_score(
         score,
-        baseline_capital_gains_rate=scenario["baseline_capital_gains_rate"],
-        baseline_realizations_billions=scenario["baseline_realizations_billions"],
+        baseline_capital_gains_rate=float(scenario.get("baseline_capital_gains_rate", 0.0)),
+        baseline_realizations_billions=typed_amount,
+        start_year=first_year,
     )
 
     # Only structural fields are read off the scenario: the behavioural
@@ -47,7 +54,7 @@ def validate_capital_gains_policy(
         if field_name in scenario:
             setattr(policy, field_name, scenario[field_name])
 
-    scorer = FiscalPolicyScorer(start_year=2025, use_real_data=False)
+    scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=not typed_amount)
     result = scorer.score_policy(policy, dynamic=False)
     validation_result = build_validation_result(
         policy_id=scenario_id,

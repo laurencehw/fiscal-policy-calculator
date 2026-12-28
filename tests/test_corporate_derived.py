@@ -606,13 +606,17 @@ def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
     """
     from fiscal_model.validation.scenarios import CORPORATE_VALIDATION_SCENARIOS
 
+    # Treasury's book for fiscal 2022 covers 2022 to 2031, the other two 2025 to 2034.
+    with on_edition("cbo_feb_2026"):
+        earlier = FiscalPolicyScorer(start_year=2022, use_real_data=False)
     means = {}
     for mode in (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED):
         errors = [
-            abs(_ten_year(scorer, scenario["policy_factory"](mode=mode)) - target)
+            abs(_ten_year(on_its_years, scenario["policy_factory"](mode=mode)) - target)
             / abs(target)
             for scenario in (CORPORATE_VALIDATION_SCENARIOS[key] for key in DECISION_ONE_ROWS)
             for target in (scenario["expected_10yr"],)
+            for on_its_years in (earlier if "window_first_year" in scenario else scorer,)
         ]
         means[mode] = sum(errors) / len(errors)
     assert means[CORPORATE_MODE_DERIVED] < means[CORPORATE_MODE_REPORTED]
@@ -620,7 +624,10 @@ def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
     # became rate-only and that row fell 121.6% -> 77.9% (reported) and
     # 80.9% -> 38.0% (derived).
     assert means[CORPORATE_MODE_REPORTED] == pytest.approx(0.4818, abs=0.0002)
-    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(0.2613, abs=0.0005)
+    # 26.13% until 2026-12-28, when Treasury's 28% rate moved to its own years
+    # and went from 11.4% over to 23.8% under. The older method reads no
+    # forecast, so it gives the same amount for any decade.
+    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(0.3027, abs=0.0005)
     assert CORPORATE_APP_MODE == CORPORATE_MODE_DERIVED
 
 
@@ -673,7 +680,7 @@ def test_the_corporate_runner_prints_both_modes():
     # 13.02% after it; both readings scored `trump_corporate_15` against this
     # model's own +$1,920B. These are the figures against published targets.
     assert means[CORPORATE_MODE_REPORTED] == pytest.approx(48.18, abs=0.01)
-    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(26.13, abs=0.05)
+    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(30.27, abs=0.05)
 
     # On Tax Foundation's two July 2026 figures the older method is the closer one,
     # because it reads no forecast: it gives the same amount for any decade. It is
@@ -682,7 +689,7 @@ def test_the_corporate_runner_prints_both_modes():
     assert newer[CORPORATE_MODE_REPORTED] == pytest.approx([0.91, 8.42], abs=0.01)
     assert newer[CORPORATE_MODE_DERIVED] == pytest.approx([31.97, 15.59], abs=0.01)
     over_five = {mode: (means[mode] * 3 + sum(newer[mode])) / 5 for mode in means}
-    assert over_five[CORPORATE_MODE_DERIVED] == pytest.approx(25.2, abs=0.05)
+    assert over_five[CORPORATE_MODE_DERIVED] == pytest.approx(27.7, abs=0.05)
     assert over_five[CORPORATE_MODE_REPORTED] == pytest.approx(30.8, abs=0.05)
 
     default = validate_all_corporate(verbose=False)
@@ -711,7 +718,8 @@ def test_every_transcribed_block_totals_what_cbo_publishes():
 
     Three reproduce it to the tenth and two differ by CBO's own rounding - the
     same artefact the alternatives CSV shows on Option 64 itself (Table 1-1 gives
-    136.0 where the alternatives file gives 135.7).
+    136.0 where the alternatives file gives 135.7). February 2021's table prints
+    whole billions, and its annuals add up to 3,490.7.
     """
     # The year the path opens, the first year of CBO's ten, CBO's printed
     # ten-year total, and the rounding difference the annuals carry against it.
@@ -723,6 +731,7 @@ def test_every_transcribed_block_totals_what_cbo_publishes():
     expected = {
         "cbo_apr_2018": (2019, 2019, 3846.6, 0.0),
         "cbo_sep_2020": (2021, 2021, 3152.4, +0.2),
+        "cbo_feb_2021": (2022, 2022, 3491, -0.3),
         "cbo_may_2022": (2023, 2023, 4754.9, 0.0),
         "cbo_feb_2024": (2025, 2025, 5094.0, -0.1),
         "cbo_feb_2026": (2025, 2027, 4976.7, 0.0),
@@ -735,9 +744,10 @@ def test_every_transcribed_block_totals_what_cbo_publishes():
         assert sum(path[year] for year in range(first_year, first_year + 10)) == pytest.approx(
             printed_total + rounding, abs=0.05
         )
-        # No block is more than a quarter of a billion from CBO's own total,
-        # which is the check that these are transcriptions and not estimates.
-        assert abs(rounding) <= 0.25
+        # No block is more than a quarter of a billion from CBO's own total, or
+        # half a billion where CBO printed whole billions, which is the check
+        # that these are transcriptions and not estimates.
+        assert abs(rounding) <= (0.5 if isinstance(printed_total, int) else 0.25)
 
 
 def test_every_block_a_score_may_read_is_graded_a_published_path():
@@ -766,7 +776,7 @@ def test_every_block_a_score_may_read_is_graded_a_published_path():
         corporate_receipts_document(v).split("publication ")[1]
         for v in CORPORATE_RECEIPTS_BLOCK_SOURCING
     }
-    assert len(publications) == 5
+    assert len(publications) == 6
 
     # An edition in CBO's revenue table is graded without an entry of its own.
     assert corporate_receipts_sourcing("cbo_jan_2025") == "published_path"
@@ -866,10 +876,16 @@ def test_an_older_comparison_does_not_move_with_the_current_edition():
         assert score.corporate_receipts_vintage is None
         assert create_policy_from_score(score).receipts_vintage == CALIBRATION_RECEIPTS_VINTAGE
 
-    for scenario_id in ("biden_corporate_28", "biden_corporate_28_fy2022", "trump_corporate_15"):
+    for scenario_id, edition, first_year in (
+        ("biden_corporate_28", CALIBRATION_RECEIPTS_VINTAGE, 2025),
+        # Treasury's book of May 2021 needs receipts from fiscal 2022 on
+        # (planning/lanes/REVIEW_comparison_years.md).
+        ("biden_corporate_28_fy2022", "cbo_feb_2021", 2022),
+        ("trump_corporate_15", CALIBRATION_RECEIPTS_VINTAGE, 2025),
+    ):
         policy = CORPORATE_VALIDATION_SCENARIOS[scenario_id]["policy_factory"]()
-        assert policy.receipts_vintage == CALIBRATION_RECEIPTS_VINTAGE == "cbo_feb_2024"
-        assert policy.start_year == 2025
+        assert policy.receipts_vintage == edition
+        assert policy.start_year == first_year
         assert policy.same_fiscal_year_share == ESTIMATED_PAYMENT_SAME_FY_SHARE
 
 

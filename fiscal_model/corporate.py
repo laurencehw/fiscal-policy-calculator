@@ -123,19 +123,20 @@ CORPORATE_MODES = (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED)
 #: lane ``planning/lanes/R5_h3b_corporate.md`` did, on the finished tree, and
 #: **``derived`` wins both of the two metrics this repository records**, so the
 #: default moved on 2026-09-11. Against the three estimates published before the
-#: July 2025 tax law, on the February 2024 receipts:
+#: July 2025 tax law, on the February 2024 receipts, and since 2026-12-28 on
+#: those of February 2021 for the book for fiscal 2022, on its own years:
 #:
 #: ================================  ==========  ==========  =========  ========
 #: Benchmark                         Target      Reported    Derived    Winner
 #: ================================  ==========  ==========  =========  ========
 #: ``biden_corporate_28``            -$1,347.0B  3.73%       29.08%     reported
-#: ``biden_corporate_28_fy2022``     -$857.8B    62.88%      11.37%     derived
+#: ``biden_corporate_28_fy2022``     -$857.8B    62.88%      23.77%     derived
 #: ``trump_corporate_15``            +$673.1B    77.92%      37.95%     derived
-#: **mean abs**                                  **48.18%**  **26.13%** derived
+#: **mean abs**                                  **48.18%**  **30.27%** derived
 #: ================================  ==========  ==========  =========  ========
 #:
 #: **Read that as the two-of-three-rows-won result it is.** ``derived`` wins
-#: the mean by 22 points and wins the two rate-only published rows; it loses
+#: the mean by 18 points and wins the two rate-only published rows; it loses
 #: ``biden_corporate_28``, whose target bundles GILTI and whose ``reported``
 #: constant is **fitted** to it. Neither mode was retuned to win this comparison
 #: and :data:`BASELINE_TAXABLE_PROFITS_BILLIONS` is untouched.
@@ -229,6 +230,7 @@ REVENUE_TABLE_SERIES = "rev_corporate_income"
 CORPORATE_RECEIPTS_BLOCK_SOURCING: dict[str, str] = {
     "cbo_apr_2018": "published_path",
     "cbo_sep_2020": "published_path",
+    "cbo_feb_2021": "published_path",
     "cbo_may_2022": "published_path",
     "cbo_feb_2024": "published_path",
     "cbo_feb_2026": "published_path",
@@ -246,6 +248,11 @@ CORPORATE_RECEIPTS_BLOCK_DOCUMENT: dict[str, str] = {
     "cbo_sep_2020": (
         "CBO, An Update to the Budget Outlook: 2020 to 2030 (September 2020), "
         "publication 56517, Table 1"
+    ),
+    "cbo_feb_2021": (
+        "CBO, The Budget and Economic Outlook: 2021 to 2031 (February 2021), "
+        "publication 56970, read from CBO's archive of its projections "
+        "(US-CBO/eval-projections)"
     ),
     "cbo_may_2022": (
         "CBO, The Budget and Economic Outlook: 2022 to 2032 (May 2022), "

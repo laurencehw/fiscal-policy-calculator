@@ -1688,20 +1688,23 @@ Treasury's March 2024 figure. It reads no forecast, so it gives the same answer 
 years.
 
 The change was made on a rule fixed in advance. Both of these had to favor `derived`, and
-both still do. The figures use the February 2024 projection:
+both still do. The figures use the February 2024 projection, except that the proposal in
+Treasury's book of May 2021 uses the projection of February 2021:
 
 | | `reported` | `derived` |
 |---|---:|---:|
-| Average gap over the three published estimates the scorecard then had | 48.2% | **26.1%** |
+| Average gap over the three published estimates the scorecard then had | 48.2% | **30.3%** |
 | Raising the rate to 28%, against four published estimates from −$1,349.9B to −$935.8B | −$1,397.2B, outside | **−$955.3B, inside** |
 
 On the day of the change the first line read 62.8% against 61.4%. The `derived` average
 fell when the share left after tax credits was added, and both fell when the 15% proposal
-stopped including a tax break for investment. Neither figure is small.
+stopped including a tax break for investment. The `derived` one rose from 26.1% on
+2026-12-28, when the comparison with the book of May 2021 moved to that book's own ten
+years. Neither figure is small.
 
 On the two rows above `reported` is closer, at 4.7% against 23.8%. On CBO's two-point
 option it is further away, 28.9% over against 9.7% under. Over all five published
-estimates in the scorecard the averages are 30.8% and 25.2%.
+estimates in the scorecard the averages are 30.8% and 27.7%.
 
 **CBO's published loss-firm haircut is transcribed and deliberately not applied.**
 `dmyrevnfc = 0.85` and `dmyrevx = 0.80`

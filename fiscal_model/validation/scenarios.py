@@ -121,6 +121,17 @@ def on_calendar_years(factory: Callable[..., Any]) -> Callable[..., Any]:
     return build
 
 
+def _starting_in(first_year: int, factory: Callable[..., Any]) -> Callable[..., Any]:
+    """The policy of a ``factory`` that takes no first year, begun in ``first_year``."""
+
+    def build(*args: Any, **kwargs: Any) -> Any:
+        policy = factory(*args, **kwargs)
+        policy.start_year = first_year
+        return policy
+
+    return build
+
+
 #: The three capital-gains benchmarks. Every behavioural field is gone: the
 #: three hand-set elasticity/lock-in tuples these scenarios used to carry
 #: (3.2/2.8 with lock-in 1.0; 0.8/0.4 with lock-in 5.3; 0.8/0.4 with a 1.5x
@@ -133,6 +144,9 @@ def on_calendar_years(factory: Callable[..., Any]) -> Callable[..., Any]:
 #: Muthitacharoen 2015; owner Decision 3 of planning/MODELING_IMPROVEMENT.md).
 CAPITAL_GAINS_VALIDATION_SCENARIOS = {
     "cbo_2pp_all_brackets": {
+        # Withdrawn on 2026-12-28 (cbo_2pp_all_brackets.v1 in target_revisions.py),
+        # because the same option is an option check on the IRS's amounts. It keeps
+        # the amount and the years it had, so that its gap stays on record.
         "score_id": "cbo_capgains_2pp_all",
         "description": "CBO +2pp rate increase across all brackets",
         "baseline_realizations_billions": 955.0,
@@ -154,8 +168,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
     "pwbm_39_with_stepup": {
         "score_id": "pwbm_capgains_39_with_stepup",
         "description": "PWBM 39.6% rate (with step-up basis at death)",
-        "baseline_realizations_billions": 100.0,
-        "baseline_capital_gains_rate": 0.238,
+        "window_first_year": 2022,
         "step_up_at_death": True,
         "eliminate_step_up": False,
         "notes": (
@@ -179,8 +192,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
     "pwbm_39_no_stepup": {
         "score_id": "pwbm_capgains_39_no_stepup",
         "description": "PWBM 39.6% rate (without step-up basis)",
-        "baseline_realizations_billions": 100.0,
-        "baseline_capital_gains_rate": 0.238,
+        "window_first_year": 2022,
         "step_up_at_death": True,
         "eliminate_step_up": True,
         "step_up_exemption": 0.0,
@@ -316,9 +328,15 @@ CORPORATE_VALIDATION_SCENARIOS = {
     "biden_corporate_28_fy2022": {
         "description": "Biden Corporate Rate to 28% (FY2022 Green Book)",
         "score_id": None,
+        # Treasury's ten years, a tax that rises for years after 2021, and the
+        # last projection CBO made before Treasury's book. Until December 2026
+        # the row ran on 2025-2034 and on the receipts of February 2024.
         "policy_factory": functools.partial(
-            create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
+            create_biden_corporate_rate_only,
+            start_year=2022,
+            receipts_vintage="cbo_feb_2021",
         ),
+        "window_first_year": 2022,
         "expected_10yr": -857.8,
         "official_source": "U.S. Treasury, Office of Tax Analysis",
         "benchmark_date": "2021-05",
@@ -490,7 +508,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
 TAX_CREDIT_VALIDATION_SCENARIOS = {
     "biden_ctc_2021": {
         "description": "Biden 2021 ARP-style CTC (permanent)",
-        "policy_factory": create_biden_ctc_2021,
+        "policy_factory": _starting_in(2022, create_biden_ctc_2021),
         "expected_10yr": 1600.0,
         "source": "CBO/JCT 2021",
         "notes": "ARP CTC was 1-year ($110B). Permanent would be ~$1.6T over 10 years.",
@@ -512,6 +530,8 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     "ctc_extension": {
         "description": "Extend current CTC beyond 2025",
         "policy_factory": create_ctc_permanent_extension,
+        # The extension starts in 2026, and the published figure opens in 2025.
+        "window_start": 2025,
         # Lane REVIEW-source-labels target revision (ctc_extension.v2). Tax
         # Policy Center, "Options to Reform the Child Tax Credit in the 2025
         # Tax Debate" (May 2025), Table 1, "TCJA CTC changes only", $692.8B
@@ -523,11 +543,11 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "calibrated_to_target": False,
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
-            "THE YEARS DIFFER. The row covers FY2026-2035, with $34.8B in the "
-            "first year and $74.0B in each of the others. The published figure "
-            "covers FY2025-2034, with nothing in the first year and $38.8B in "
-            "the second. Its other eight years average $81.8B. On those ten "
-            "years the calculator has $626.6B, which is 9.6% under it.",
+            "Both figures have nothing in FY2025, before the credit would have "
+            "lapsed. In FY2026 the calculator has $34.8B and the published table "
+            "$38.8B. In the eight years after that the calculator has $74.0B a "
+            "year and the table $81.8B on average. Until December 2026 the row "
+            "ran on FY2026-2035, where it came out 1.1% over.",
             "On returns with less than $25,000 of income the survey file has "
             "$8.2B of the credit of 2023, where the IRS has $13.6B.",
             "Everyone who qualifies is counted as claiming the credit, and "
@@ -949,6 +969,8 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         "expected_10yr": 1_357.1,
         "description": "Extend TCJA AMT relief",
         "policy_factory": create_extend_tcja_amt_relief,
+        # The extension starts in 2026, and the published figure opens in 2025.
+        "window_start": 2025,
         "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
         "benchmark_date": "2024-11",
         "benchmark_url": (
@@ -964,8 +986,8 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "Worked out from the Tax Policy Center's projection of who would "
             "have paid the AMT, and how much, without the extension (T25-0049). "
-            "On that projection the tax collects $948.9B over these ten years, "
-            "so extending the relief on its own cannot cost the published "
+            "On that projection the tax collects $824.7B from 2026 to 2034, so "
+            "extending the relief on its own cannot cost the published "
             "$1,357.1B.",
             "CBO scores the provision inside a full extension of the 2017 law, "
             "where lower regular tax rates push more filers into the AMT. The "
@@ -984,7 +1006,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     },
     "repeal_corporate_amt": {
         "description": "Repeal corporate AMT (CAMT)",
-        "policy_factory": create_repeal_corporate_amt,
+        "policy_factory": functools.partial(create_repeal_corporate_amt, start_year=2022),
         "expected_10yr": 220.0,
         "source": "Joint Committee on Taxation (JCX-18-22)",
         "notes": "Repeal 15% book minimum tax from IRA 2022",
@@ -1303,7 +1325,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     },
     "eliminate_mortgage": {
         "description": "Eliminate mortgage interest deduction",
-        "policy_factory": on_calendar_years(create_eliminate_mortgage_deduction),
+        "policy_factory": functools.partial(
+            on_calendar_years(create_eliminate_mortgage_deduction), start_year=2027
+        ),
         # H9 range revision (eliminate_mortgage.v1 -> .v2), which re-opened
         # Wave 4's verdict because a document contradicted its premise. That
         # verdict rested on the two known figures coming from one simulator
@@ -2157,7 +2181,9 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
             "A $35 insulin cap for Medicare and private insurance, as in the House's "
             "2022 bill"
         ),
-        "policy_factory": create_insulin_cap_all,
+        # CBO's table has its first amounts in fiscal year 2023.
+        "policy_factory": functools.partial(create_insulin_cap_all, first_year=2023),
+        "window_first_year": 2022,
         "expected_10yr": 11.4,
         "official_source": "CBO, estimate of H.R. 6833 (March 2022)",
         "benchmark_date": "2022-03",
