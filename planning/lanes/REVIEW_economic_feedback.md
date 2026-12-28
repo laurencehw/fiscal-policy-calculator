@@ -227,3 +227,15 @@ These three go on the Methods page as they come out. They are never averaged wit
 
 If a check has the wrong sign, or if a page falls outside its range by more than half the range's width, I look
 for an error first and write down what I find before anything goes to the site.
+
+## 11. Corrections to this plan, December 28, 2026, before the first run
+
+I opened the rules of thumb again to copy the page numbers.
+
+* The labor force in CBO's example is 1.0% smaller in 2036 (table 1, p. 4). I had worked out 1.1% from the growth
+  rate. The 10-year rate is 7 basis points lower. So 1% of hours moves rates by 7 basis points, and section 2 has
+  6.4.
+* The amounts for output are in table 1 on p. 4, those for the budget in table 2 on p. 7, and those for higher
+  rates in table 3 on p. 9.
+
+Nothing else changes, and the ranges stay.
