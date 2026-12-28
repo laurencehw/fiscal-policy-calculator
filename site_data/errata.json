@@ -2,6 +2,36 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-041",
+      "date_logged": "2026-12-28",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/compare",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-cap-90pct",
+        "ss-cover-state-local",
+        "ss-payroll-rate-13-4"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "A payroll tax lowers what other taxes collect, because employers pass their half on as lower pay and some pay moves into benefits that are not taxed. The calculator worked that loss out with one typed-in tax rate, 31%, for everybody and every year. People above the Social Security maximum have a higher rate on their last dollar. People above a new, higher maximum owe a fixed amount, and the rule had them move pay to avoid it all the same. On two pages that start from the Social Security actuaries' amounts it took off Social Security tax that those amounts already leave out. The loss now comes from the tax rates of the people who pay. Ending the maximum raises $1,766.2B over 2026 to 2035 (it was $2,023.4B), a tax above $250,000 $1,552.5B ($1,794.7B), a maximum at 90% of wages $902.8B ($835.8B), new state and local workers $130.6B ($110.2B) and a rate of 13.4% $390.6B ($349.8B). Four comparisons with CBO's Medicare options of 2018 and 2020 had employees pay all of a tax that CBO splits with employers, and follow CBO now. Eleven of the twelve comparisons with a payroll tax came closer to CBO. The one on the 90% maximum went from 10.5% over to 16.5% over.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_payroll_offset.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_payroll_offset.md",
+        "quote": "One tax rate is used for everybody and every year."
+      }
+    },
+    {
       "id": "ERR-2026-040",
       "date_logged": "2026-12-28",
       "severity": "methodological",
