@@ -66,3 +66,35 @@ again.
 The record of the figure (`benchmark_sources.py`), the row's limits (`specialized_pl119_21.py`), the list of the law's
 lines and its builder, the note on the gap, the limits on the archived page, the AMT section of
 `docs/METHODOLOGY.md`, the table of gaps that go one way (`scripts/validation_tables.py`), and the roadmap.
+
+## 6. Outcome (December 28, 2026)
+
+| | before | expected | now |
+|---|--:|--:|--:|
+| `pl119_21_amt_exemption` | $626.4B, 54.0% under | 10% under to 3% over | **$1,447.4B, 6.2% over** |
+| the 2017 law's relief alone, on tax returns, fiscal 2025 to 2034 | not worked out | $480B to $640B | **$455.7B** |
+| `extend_tcja_amt` | $669.1B, 50.7% under | the same | the same |
+| average of the 71 real-policy checks | 28.4% | 27.6% to 27.8% | 27.8% |
+| within 15% and within 25% | 29 and 41 | 30 and 42 | 30 and 42 |
+
+Nothing else moved: 130 of the 131 rows have the figures they had, and so has every page.
+
+**Two of the five missed.** Both results stand, and the order of the parts is the one the older plan fixed.
+
+- **The 2025 law's line** is above its range. I took the 2017 law's line as the guide, which is 2% under CBO,
+  and expected the faster phase-out to make the newer one smaller. I overlooked the newer projection. From
+  February 2024 to January 2025 CBO raised the income on tax returns by 3% to 4%, and on these returns the
+  2017 law's relief grows by 7.2% with that, to $1,420.7B. The two official estimates, one on each projection,
+  are 0.4% apart. The 2025 law's own amounts then work in both directions. Its lowest brackets reach a little
+  further, so regular tax is lower and the relief worth $43B more, and the faster phase-out takes back $17B.
+- **The relief alone** is below its range. I had not written down how I got that range, so I cannot say what
+  was wrong with it. On these returns the older tax collects $59.4B for 2026, and $11.7B of it stays when
+  only the relief is in place.
+
+**What splits the gap of `extend_tcja_amt`.** The published figure is $688.0B above the row. On the tax
+returns the rest of the law adds $870.1B to the relief, all of it through the lower rates. The Tax
+Policy Center's projection, from which the row starts, puts $213.4B more on the relief alone than those
+returns do, and the returns are $31.3B under CBO inside the law: 870.1 − 213.4 + 31.3 = 688.0.
+
+**Notes on gaps.** The approved note on `pl119_21_amt_exemption` came out, because the gap is under 15% and the
+reason it gave is gone. The note on `extend_tcja_amt` keeps its words.

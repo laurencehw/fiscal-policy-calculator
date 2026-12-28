@@ -161,7 +161,6 @@ test("the Audit table and the pages have the same record of a difference in poli
       "insulin_private_2022",
       "jct2021_bbba_high_income_surcharge",
       "jct2024_buyback_tax_4pct",
-      "pl119_21_amt_exemption",
       "pl119_21_qbi_199a",
       "tariffs_in_force",
       "tcja_full_extension",

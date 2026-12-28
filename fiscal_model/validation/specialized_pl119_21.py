@@ -25,14 +25,14 @@ Every mapped row is a test. The module that owns a provision prices it with the
 law's own amounts, against the law before, and nothing in it is set from the
 row it is compared with.
 
-* Five rows are parts of the income tax for individuals. ``law_of_2025_lines.py``
+* Six rows are parts of the income tax for individuals. ``law_of_2025_lines.py``
   works them out on tax returns, one on top of the other
-  (``planning/lanes/REVIEW_law_of_2017_from_returns.md``). From December 23 to 28,
-  2026 they repeated what CBO and JCT had published in 2024 for a plain extension
-  of the 2017 law, and were no tests.
+  (``planning/lanes/REVIEW_law_of_2017_from_returns.md``). The relief from the AMT
+  was the last to join them, because ``amt.py`` prices it alone, as if the rest of
+  the law had ended (``planning/lanes/REVIEW_minimum_tax_inside_law.md``).
 * The row for the estate tax comes from CBO's receipts, through the same file.
-* ``amt.py`` prices the AMT exemption, ``tax_expenditures.py`` the SALT cap and
-  ``bonus_depreciation.py`` the write-off of equipment.
+* ``tax_expenditures.py`` prices the SALT cap and ``bonus_depreciation.py`` the
+  write-off of equipment.
 
 Tips, overtime and car-loan interest stay ``out_of_scope``: lane BL1's module
 prices keeping them after 2028 but reads its fiscal-year timing off these same
@@ -88,14 +88,10 @@ PL119_21_VINTAGE = BaselineVintage.CBO_JAN_2025
 #: is what the model sums over, so it must be JCT's window - **FY2025-2034** -
 #: and not the year the provisions take effect. Getting this wrong silently
 #: replaces JCT's zero-effect 2025 column with a tenth year of effect in 2035.
+#: Every row knows its own first year. The write-off of equipment covers what was
+#: acquired after January 19, 2025. The SALT cap's first year, its cap and its
+#: incomes come from ``scenarios.SALT_SCORING_BASELINES``.
 _SCORER_START_YEAR = 2025
-
-#: The year the AMT exemption takes effect, so that FY2025 stays at zero inside
-#: the FY2025-2034 window, as in JCT's table. The other rows know their own first
-#: year. The write-off of equipment covers what was acquired after January 19,
-#: 2025. The SALT cap's first year, its cap and its incomes come from
-#: ``scenarios.SALT_SCORING_BASELINES``.
-_POLICY_EFFECTIVE_YEAR = 2026
 
 PL119_21_BENCHMARK_KIND = "Sourced line item (JCX-35-25)"
 
@@ -105,6 +101,7 @@ PL119_21_BENCHMARK_KIND = "Sourced line item (JCX-35-25)"
 #: :func:`_assert_mapping_matches_csv` fails if they differ.
 _ENACTED_PART: dict[str, str] = {
     "pl119_21_rate_extension": "rate_cuts",
+    "pl119_21_amt_exemption": "amt_relief",
     "pl119_21_standard_deduction": "standard_deduction",
     "pl119_21_personal_exemption_termination": "exemption_elimination",
     "pl119_21_child_tax_credit": "ctc_expansion",
@@ -114,7 +111,6 @@ _ENACTED_PART: dict[str, str] = {
 
 #: The rows of other modules: provision id -> its factory.
 _ENACTED_FACTORY: dict[str, str] = {
-    "pl119_21_amt_exemption": "fiscal_model.amt.create_pl119_21_amt",
     "pl119_21_salt_cap_40k": "fiscal_model.tax_expenditures.create_enacted_salt_cap",
     "pl119_21_full_expensing": "fiscal_model.bonus_depreciation.create_enacted_full_write_off",
 }
@@ -159,10 +155,12 @@ _LIMITATIONS: dict[str, list[str]] = {
         "out.",
     ],
     "pl119_21_amt_exemption": [
-        "The calculator measures this change alone, starting from the Tax Policy Center's "
-        "projection of the AMT if the whole 2017 law had ended. JCT's rows add up to its total "
-        "for the whole law, so its AMT row probably has the lower tax rates in place. Lower "
-        "regular tax puts more people in the AMT, and the relief then costs more.",
+        _ORDER,
+        "The lower rates come first and push more people into the AMT, so they make the relief "
+        "worth about three times what it would be on its own.",
+        "Of what the AMT adds back to income, the calculator has the standard deduction, personal "
+        "exemptions, state and local taxes and work costs, and nothing else. For 2026 it gets "
+        "$62B for the older AMT, where CBO projected $76B.",
     ],
     "pl119_21_salt_cap_40k": [
         "The calculator works out who would itemize with and without the cap, from 2023 "
@@ -311,11 +309,7 @@ def _assert_mapping_matches_csv() -> list[str]:
 @on_edition(COMPARISON_EDITION)
 def build_provision_policy(provision_id: str):
     """Build the policy a mapped line item describes."""
-    if provision_id == "pl119_21_amt_exemption":
-        from ..amt import create_pl119_21_amt
-
-        policy = create_pl119_21_amt(start_year=_POLICY_EFFECTIVE_YEAR)
-    elif provision_id == "pl119_21_salt_cap_40k":
+    if provision_id == "pl119_21_salt_cap_40k":
         from ..tax_expenditures import create_enacted_salt_cap
         from .scenarios import salt_scoring_inputs
 

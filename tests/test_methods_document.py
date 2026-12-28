@@ -211,6 +211,10 @@ def test_the_archived_page_on_the_minimum_tax(text, rows):
         f"FY2025–2034, it gives {signed(row['model_10yr_billions'])}, {row['abs_percent_difference']:.1f}% under "
         f"CBO's ${row['official_10yr_billions']:,.1f}B."
     ) in text
+    # ``tests/test_law_of_2017.py`` works out the two amounts in the row's own record.
+    limits = " ".join(row["known_limitations"])
+    alone, inside = re.search(r"comes to (\S+) on its own and to (\S+) inside the whole law", limits).groups()
+    assert f"the relief comes to {alone} alone and to {inside} once the lower rates are in place" in text
 
 
 def test_the_archived_page_on_the_child_credit(text, rows):

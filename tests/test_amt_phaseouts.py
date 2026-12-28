@@ -397,9 +397,10 @@ def test_pl119_21_lands_in_the_pre_registered_band_against_jct():
     """
     JCX-35-25 scores the provision at +$1,362.810B over FY2025-2034; the lane
     pre-registered $780B-$880B for the derived path, i.e. -35% to -43%. This is
-    **not** a benchmark — `pl119_21_amt_exemption` is scored by ``tcja.py`` and
-    nothing here touches it — it is the one published quantity in the repository
-    that prices the mechanism this lane adds, so the band is pinned.
+    **not** a benchmark — `pl119_21_amt_exemption` is counted inside the whole law
+    (``validation/law_of_2025_lines.py``) and nothing here touches it — it is the one
+    published quantity in the repository that prices the mechanism this lane adds, so
+    the band is pinned.
     """
     enacted = abs(
         estimate_amt_revenue(create_pl119_21_amt(start_year=2026))["ten_year_static"]

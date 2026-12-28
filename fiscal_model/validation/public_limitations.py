@@ -585,15 +585,20 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- AMT ---------------------------------------------------------------
     "amt-extend-tcja-relief": (
-        "The calculator comes out more than 40% below the published score. "
-        "CBO counted the relief as part of extending the whole 2017 law, and that "
-        "law's lower regular rates push more people into the AMT, so the relief is "
-        "worth more there than on its own.",
-        "The calculator starts from the Tax Policy Center's April 2025 projection "
-        "of how many people would have paid the AMT, and how much, once the relief "
-        "ended.",
+        "The calculator comes out at about half the published score. CBO counted "
+        "the relief as part of extending the whole 2017 law, and that law's lower "
+        "regular rates push more people into the AMT, so the relief is worth more "
+        "there than on its own.",
+        "The page on extending the whole law counts the relief as CBO did, on tax "
+        "returns. Over the years of CBO's figure that gives $1,326B, where CBO has "
+        "$1,357B. On the same returns the relief comes to $456B on its own.",
+        "This page starts from the Tax Policy Center's April 2025 projection of how "
+        "many people would have paid the AMT, and how much, once the relief ended. "
+        "That projection has more of this tax than those returns have, so the "
+        "relief costs more here than $456B.",
         "CBO's figure covers FY2025-2034, and the relief costs next to nothing in "
-        "the first of those years. Over them the calculator would give $669B.",
+        "the first of those years. Over them the calculator would give $669B the "
+        "way this page scores it.",
     ),
     "amt-repeal-individual": (
         "The cost is what CBO projects the AMT will collect in each year. Tax "

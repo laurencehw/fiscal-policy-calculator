@@ -293,9 +293,9 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-1_362_810,
         mapping_status=MAPPED,
-        module_path="fiscal_model.amt.create_pl119_21_amt()",
-        note="Priced as enacted by the AMT module: the exemption, phase-outs that "
-             "start at $500,000 and $1,000,000, and a 50 percent phase-out rate.",
+        module_path=f"{_PART}('amt_relief')",
+        note="Priced as enacted: the exemption, phase-outs that start at $500,000 "
+             "and $1,000,000, and a 50 percent phase-out rate, on top of the tax rates.",
     ),
     LineItem(
         provision_id="pl119_21_mortgage_interest_limitation",
