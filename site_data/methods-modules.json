@@ -202,7 +202,7 @@
     {
       "id": "receipts_timing",
       "title": "When the money arrives",
-      "summary": "People owe income tax for a calendar year, and the government's year ends in September. Part of a year's tax is withheld while the year runs, and the rest is settled the next spring. So I work out each tax year first and then count its money in the fiscal years it arrives in. Most of the tax on wages arrives in the same fiscal year. The tax on gains comes later, and a credit that is paid out as a refund comes almost all in the next one. The shares are from tables of the Joint Committee on Taxation and the budget office, from the Tax Policy Center, and from the dates in the law. A proposal that starts with the ten years therefore counts a little less than ten years of its tax.",
+      "summary": "People owe income tax for a calendar year, and the government's year ends in September. Part of a year's tax is withheld while the year runs, and the rest is settled the next spring. So I work out each tax year first and then count its money in the fiscal years it arrives in. Most of the income tax on wages arrives in the same fiscal year. The tax on gains comes later, and a credit that is paid out as a refund comes almost all in the next one. Workers pass the Social Security maximum late in the year, so much of a tax above it comes in the next fiscal year too. The shares are from tables of the Joint Committee on Taxation and CBO, from the Tax Policy Center, from Social Security's table of pay, and from the dates in the law. A proposal that starts with the ten years therefore counts a little less than ten years of its tax.",
       "equations": [
         {
           "text": "receipts(year) = share * tax(year) + (1 - share) * tax(year - 1)",
@@ -228,8 +228,8 @@
       "worked_example": "eitc-childless-expansion",
       "shortcuts": [
         "Each kind of tax has one share for every year. Only the first year of a change to the alternative minimum tax has a share of its own. People may be slower to change what is withheld when a proposal is new, and then its first money would come later than I say.",
-        "The share for gains is from a table that the budget office printed about twenty years ago. I found no newer one with both sides.",
-        "Proposals that repeat a published amount for each fiscal year keep its years. The taxes on companies, payroll, estates and imports have a timing of their own."
+        "The share for gains is from a table that CBO printed about twenty years ago. I found no newer one with both sides.",
+        "Proposals that repeat a published amount for each fiscal year keep its years. The taxes on companies, estates and imports have a timing of their own, and a new tax on all wages is figured on wages by fiscal year."
       ],
       "drawn_from": [
         "fiscal_model/receipts_timing.py",
@@ -283,6 +283,12 @@
           "name": "Paid in the same fiscal year: tax on gains at death",
           "display": "0%",
           "source": "IRS Publication 559 (2025)"
+        },
+        {
+          "id": "arrival_wages",
+          "name": "Part of a year's pay that is paid by the end of September",
+          "display": "75%",
+          "source": ""
         }
       ],
       "validation": []
@@ -561,6 +567,11 @@
           "source_symbol": "newly_taxed_wages"
         },
         {
+          "text": "share = part * newly_taxed(levels / part, year) / newly_taxed(levels, year)",
+          "where": "share is how much of a calendar year's tax arrives in the fiscal year of the same number. part is how much of the year's pay has been paid by the end of September. A worker has passed a level by then only if the whole year's pay is above the level divided by part.",
+          "source_symbol": "arrival_between"
+        },
+        {
           "text": "lost = s * f * (m + n * rate) + n * eti * ((1 - s) / (1 - m + e) + s / (1 + e)) * (m + rate)",
           "where": "lost is what other taxes lose for each dollar of the new tax, averaged over the people who pay it. rate is the new tax rate, s is the employers' share of it, and f is how much of what employers pay comes out of taxed wages. m is the income and payroll tax on a person's last dollar of wages, and e is the employers' half of that payroll tax. n is one if the new tax reaches the last dollar and zero if it does not, and eti is how strongly pay moves into forms that are not taxed.",
           "source_symbol": "lost_share"
@@ -575,7 +586,7 @@
       "shortcuts": [
         "The hours-worked response belongs to economic effects, not to the conventional score, so it is left out here.",
         "How strongly pay moves into untaxed benefits is an assumption, and it is the same at every level of pay.",
-        "The first fiscal year takes nine months of a year's tax. Pay passes the taxable maximum late in the calendar year, so for a tax above the maximum that is too much.",
+        "Pay is taken to be even over the year. A worker then passes the taxable maximum late in the calendar year, and a little over half of the tax above it arrives in the same fiscal year. CBO counts less than that in its first year, and I found no reason for it.",
         "The score of the net investment income tax on business owners is CBO's own, so agreement with CBO there is not a test."
       ],
       "drawn_from": [

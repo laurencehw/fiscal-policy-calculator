@@ -1,8 +1,8 @@
 {
   "total_entries": 131,
-  "within_5pct": 46,
+  "within_5pct": 44,
   "within_10pct": 72,
-  "within_15pct": 82,
+  "within_15pct": 83,
   "within_20pct": 89,
   "direction_match": 131,
   "poor": 42,
@@ -21,9 +21,9 @@
     },
     "reconstruction": {
       "n": 61,
-      "mean_abs_percent_difference": 30.47752643,
+      "mean_abs_percent_difference": 30.52802978,
       "median_abs_percent_difference": 23.5,
-      "within_15pct": 24
+      "within_15pct": 25
     },
     "retired": {
       "n": 3,
@@ -37,10 +37,10 @@
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Excellent": 46,
+    "Excellent": 44,
     "Poor": 42,
     "Acceptable": 17,
-    "Good": 26
+    "Good": 28
   },
   "provenance_breakdown": {
     "line_item": 112,
@@ -104,11 +104,12 @@
     },
     "Payroll": {
       "n": 4,
-      "mean_abs_percent_difference": 5.448332492,
-      "within_15pct": 3,
+      "mean_abs_percent_difference": 6.223376879,
+      "within_15pct": 4,
       "ratings": {
         "Acceptable": 1,
-        "Excellent": 3
+        "Good": 2,
+        "Excellent": 1
       }
     },
     "AMT": {
@@ -205,7 +206,7 @@
     },
     "Social Security": {
       "n": 2,
-      "mean_abs_percent_difference": 10.51654304,
+      "mean_abs_percent_difference": 10.50680661,
       "within_15pct": 1,
       "ratings": {
         "Poor": 1,
@@ -1060,10 +1061,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60955",
-      "model_10yr_billions": -847.4709897,
-      "difference_billions": -119.8709897,
-      "percent_difference": -16.4748474,
-      "abs_percent_difference": 16.4748474,
+      "model_10yr_billions": -821.842189,
+      "difference_billions": -94.24218897,
+      "percent_difference": -12.95247237,
+      "abs_percent_difference": 12.95247237,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -1071,7 +1072,7 @@
         "On the record: until 2026-12-23 this row scored -$800.0B against a -$800B target, because the module's annual (80.0) was that target over ten. Both went in one lane (planning/lanes/REVIEW_social_security_cap.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: SSA net compensation, 2025, the latest year published, scaled forward with the shape of the wage distribution held at 2025.",
         "Self-employment earnings (taxable under SECA) are absent from net compensation, which understates the base.",
-        "The first fiscal year takes 0.75 of a year (effective January). Wages above the maximum arrive late in the calendar year, so this overstates FY2025: $56.7B against CBO's $22.5B. From the second year the path grows 3.9% a year against CBO's 1.8%.",
+        "The tax is counted when the wages above the maximum are paid, with pay even over the year: 56% of a year's tax falls in its own fiscal year. FY2025 is $42.4B against CBO's $22.5B. From the second year the path grows 3.6% a year against CBO's 1.8%.",
         "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "On the record: until 2026-12-28 the offset had everybody move pay into benefits, and this row was 10.5% over. It leaves out the people above the new maximum now. They owe more than half of the tax, and their next dollar owes none of it.",
         "CBO nets out the benefits that go with higher taxed earnings, which were $19.8B of $804.9B in its 2018 volume. The module leaves them out."
@@ -1111,18 +1112,18 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -1397.447284,
-      "difference_billions": 29.35271602,
-      "percent_difference": 2.057241101,
-      "abs_percent_difference": 2.057241101,
-      "rating": "Excellent",
+      "model_10yr_billions": -1342.853521,
+      "difference_billions": 83.94647927,
+      "percent_difference": 5.88354915,
+      "abs_percent_difference": 5.88354915,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
         "Wages come from SSA's published distribution by earnings band, not from worker-level earnings records.",
         "On the record: from the target revision of 2026-09-11 until 2026-11-19 this row scored -$2,700.0B, 89.2% from CBO, because the module's annual (270.0) was the superseded untraceable -$2,700B over ten. That 89.2% was the size of the old target's error. Lane B3 replaced the annual with a mechanism (planning/lanes/B3_ss_donut_mechanism.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: SSA net compensation, 2025, the latest year published. Scaled forward uniformly (wage/AWI shape held at 2025); the same rule applied 2023 -> 2025 understates SSA's actual wages above $250K by 8.0%, because the top grew faster than the average.",
         "Self-employment earnings above $250K (taxable under SECA) are absent from net compensation, which understates the base.",
-        "The first fiscal year takes 0.75 of a year (effective January). Wages above $250K arrive late in the calendar year, so this overstates FY2025: $78.4B against CBO's $35.7B. Each later year is below CBO's, so the two totals are closer than the years are.",
+        "The tax is counted when the wages above $250K are paid, with pay even over the year: 58% of a year's tax falls in its own fiscal year. FY2025 is $60.9B against CBO's $35.7B. Each later year is below CBO's, so the two totals are closer than the years are.",
         "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "The base grows about 7% a year against CBO's own path ($122.0B in 2026 to $192.0B in 2034, about 5.8%)."
       ],
@@ -1161,18 +1162,18 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62996",
-      "model_10yr_billions": -1831.554915,
-      "difference_billions": 61.74508467,
-      "percent_difference": 3.261241466,
-      "abs_percent_difference": 3.261241466,
-      "rating": "Excellent",
+      "model_10yr_billions": -1778.613618,
+      "difference_billions": 114.6863824,
+      "percent_difference": 6.057485996,
+      "abs_percent_difference": 6.057485996,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
         "Wages come from SSA's published distribution by earnings band, not from worker-level earnings records.",
         "On the record: until 2026-12-23 this row scored -$3,200.0B against a -$3,200B target, because the module's annual (320.0) was that target over ten. Both went in one lane (planning/lanes/REVIEW_social_security_cap.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: SSA net compensation, 2025, the latest year published, scaled forward with the shape of the wage distribution held at 2025.",
         "Self-employment earnings (taxable under SECA) are absent from net compensation, which understates the base.",
-        "The first fiscal year takes 0.75 of a year (effective January). Wages above the maximum arrive late in the calendar year, so this overstates FY2027: $118.6B against CBO's $54.4B. Each later year is below CBO's, so the two totals are closer than the years are. From the second year the path grows 3.6% a year against CBO's 2.6%.",
+        "The tax is counted when the wages above the maximum are paid, with pay even over the year: 58% of a year's tax falls in its own fiscal year. FY2027 is $91.2B against CBO's $54.4B. Each later year is below CBO's, so the two totals are closer than the years are. From the second year the path grows 3.6% a year against CBO's 2.6%.",
         "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "Published scores of this design differ by far more than this row's gap: the Tax Policy Center puts it at about $2.5 trillion over 2026-2036 and the Tax Foundation at $3.2 trillion over 2027-2036, against CBO's $1.9 trillion."
       ],
@@ -3538,10 +3539,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60952",
-      "model_10yr_billions": -147.4447419,
-      "difference_billions": 1.355258137,
-      "percent_difference": 0.9107917584,
-      "abs_percent_difference": 0.9107917584,
+      "model_10yr_billions": -147.4737175,
+      "difference_billions": 1.326282537,
+      "percent_difference": 0.8913189095,
+      "abs_percent_difference": 0.8913189095,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [

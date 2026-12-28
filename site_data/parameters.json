@@ -170,6 +170,20 @@
       "in_methods_table": false
     },
     {
+      "id": "arrival_wages",
+      "name": "Part of a year's pay that is paid by the end of September",
+      "module": "receipts_timing",
+      "value": 0.75,
+      "unit": "share",
+      "display": "75%",
+      "provenance": "assumption",
+      "source": "",
+      "notes": "Pay is taken to be even over the year. The Social Security maximum counts a worker's pay from January on. So 58% of a year's tax above it is paid by the end of September, and 78% of the tax below it.",
+      "source_file": "fiscal_model/payroll.py",
+      "source_symbol": "PAID_BY_SEPTEMBER",
+      "in_methods_table": false
+    },
+    {
       "id": "cg_elasticity_persistent",
       "name": "Capital gains realization elasticity, persistent",
       "module": "capital_gains",
