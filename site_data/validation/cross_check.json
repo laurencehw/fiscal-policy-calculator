@@ -262,24 +262,24 @@
       "left_out": null,
       "calculator": {
         "tax_simulator": {
-          "before_response": -2941.795789,
-          "after_response": -2023.230713
+          "before_response": -2942.02904,
+          "after_response": -2023.391132
         },
         "tax_calculator": {
-          "before_response": -2941.795789,
-          "after_response": -2023.230713
+          "before_response": -2942.02904,
+          "after_response": -2023.391132
         }
       },
       "models": {
         "tax_simulator": {
           "ten_year_billions": -2402.4,
           "faces": "after_response",
-          "gap_pct": -15.78293736
+          "gap_pct": -15.77625991
         },
         "tax_calculator": {
           "ten_year_billions": -2862.0,
           "faces": "before_response",
-          "gap_pct": 2.788112841
+          "gap_pct": 2.796262762
         }
       },
       "models_apart_pct": 19.13086913
@@ -289,7 +289,7 @@
     "payroll_tax_billions": {
       "tax_simulator": 2814.0,
       "tax_calculator": 2899.5,
-      "calculator": 2941.795789
+      "calculator": 2942.02904
     },
     "lost_pct": {
       "tax_simulator": 14.62686567,
