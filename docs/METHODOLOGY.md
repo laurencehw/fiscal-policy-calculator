@@ -2022,7 +2022,7 @@ Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 
 On the app's window, FY2026–2035, they score −\$1,766.2B, −\$902.8B and −\$1,552.5B.
 
-**Two of these totals agree better than their years do.** The first fiscal year here takes nine months of a year's tax. Pay passes the maximum late in the calendar year, so less arrives. For removing the maximum CBO has \$54.4B in the first year and the calculator \$118.6B, and for the tax above \$250,000 they have \$35.7B and \$78.4B. Over the nine years after that the calculator is 6.9% and 5.2% below CBO, and the two differences nearly cancel. For the 90% maximum both go the same way. The first year is \$56.7B against \$22.5B, and the later years are 12.2% above, because the calculator's amounts grow 3.9% a year and CBO's 1.8%. CBO also takes later benefits off there.
+**Two of these totals agree better than their years do.** The first fiscal year here takes nine months of a year's tax. Pay passes the maximum late in the calendar year, so less arrives. (CBO's tax of 1% on all wages, which has no maximum, starts more slowly than the calculator's as well.) For removing the maximum CBO has \$54.4B in the first year and the calculator \$118.6B, and for the tax above \$250,000 they have \$35.7B and \$78.4B. Over the nine years after that the calculator is 6.9% and 5.2% below CBO, and the two differences nearly cancel. For the 90% maximum both go the same way. The first year is \$56.7B against \$22.5B, and the later years are 12.2% above, because the calculator's amounts grow 3.9% a year and CBO's 1.8%. CBO also takes later benefits off there.
 
 **What these replaced.** Until 2026-11-19 (the donut) and 2026-12-23 (the other two), each score was a typed annual equal to its target divided by ten: \$270B, \$320B and \$80B a year. They reproduced the targets exactly, and two of the targets were credited to the Social Security Trustees, who publish no ten-year dollar figure for either design. The actuaries score them in percent of taxable payroll. The search is in [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud), and the lanes are `planning/lanes/B3_ss_donut_mechanism.md` and `planning/lanes/REVIEW_social_security_cap.md`.
 
@@ -3871,17 +3871,24 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**61 policies, mean absolute error 31.0%, median 23.5%; 23 of 61 within 15%, 33 of
+**61 policies, mean absolute error 30.5%, median 23.5%; 24 of 61 within 15%, 33 of
 61 within 25%** (2026-12-28; with the three withdrawn comparisons held in at the error they
-carried, 64 at 42.2%). Two of the 61 rows have a figure no document prints, and the other 59
-read 31.3%.
+carried, 64 at 41.7%). Two of the 61 rows have a figure no document prints, and the other 59
+read 30.7%.
 
-**Three rows miss by more than their whole figure**, and without them the average is 25.2%: Penn
+**Three rows miss by more than their whole figure**, and without them the average is 24.7%: Penn
 Wharton's two scores of a 39.6% rate on capital gains (167.5% and 144.2%) and a 4% tax on stock
 buybacks (115.6%).
 
-On December 28, 2026, the rows moved to the ten years of their published figure
-([plan](../planning/lanes/REVIEW_comparison_years.md)). The average was 27.1% over 62 before.
+On December 28, 2026, four rows moved with the rule for [what a payroll tax costs in other
+taxes](#what-a-payroll-tax-costs-in-other-taxes), and the average went from 31.0% to 30.5%. Ending
+the Social Security maximum went from 10.9% over to 3.3% under, the tax above \$250,000 from 17.1%
+over to 2.1% under, and new state and local workers from 16.5% to 0.9% under. The maximum at 90% of
+earnings went the other way, from 10.5% to 16.5% over.
+
+Earlier that day the rows moved to the ten years of their published figure
+([plan](../planning/lanes/REVIEW_comparison_years.md)), which took the average from 27.1% over 62 to
+31.0% over 61.
 Penn Wharton's two rows, which had been 43.4% and 74.6% under, also gave up a typed-in $100 billion
 a year of gains for the IRS's amounts, and they are most of the rise. Treasury's 28% corporate rate
 of 2021 went from 11.4% over to 23.8% under, on the receipts CBO expected in February 2021. The 2017
@@ -3889,7 +3896,7 @@ child credit went from 1.1% over to 9.6% under, the 2017 law's AMT relief from 4
 and the insulin cap for everybody from 39.0% to 46.6% under. One row left, because it was the same
 option of CBO's as an option check.
 
-The [household file](#the-household-file) was made anew earlier that day. Eleven rows moved and
+The [household file](#the-household-file) was made anew before that. Eleven rows moved and
 the average did not. The childless EITC in the Treasury's 2024 design went from 1.1% to 11.8% under
 its figure and the 2017 child credit from 9.3% to 1.1% over. The other nine gaps changed by about
 three points or less.
@@ -3932,7 +3939,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 74 at 29.9%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 74 at 29.5%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -4057,12 +4064,12 @@ the three corporate/PTC arrivals was either, and every row carries a
 ### Tier 2c — Calibrated modules, held out (leave-one-out)
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
-method to rebuild the score. **18 derivable cases, mean absolute error 40.8%, median 20.4%,
+method to rebuild the score. **18 derivable cases, mean absolute error 39.9%, median 20.4%,
 7 of 18 within 15%** (2026-12-28), plus **11 cases declared not cross-validatable**. In three
 of the eleven the score restates a published figure. In seven nothing was ever fitted, so there
 is nothing to hold out. The last one was withdrawn, because an option check makes the same
 comparison. All eleven are reported and never folded into the aggregate. Penn Wharton's two
-capital gains cases are most of the average. Without them it is 26.4% over 16.
+capital gains cases are most of the average. Without them it is 25.4% over 16.
 
 **Only five of the 18 still have an amount to take away**, and they average **50.5%**: the
 2017 estate exemption, repeal of the individual AMT, the 2021 child credit on 2021 law, the
@@ -4071,7 +4078,7 @@ same way in Tier 2b, so their errors here repeat the ones there.
 
 | Module | Kind | n | Not x-val | LOO mean abs error |
 |---|---|--:|--:|--:|
-| Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
+| Payroll | structural (nothing fitted) | 3 | 1 | 7.3% |
 | Estate | structural | 3 | 0 | 14.4% |
 | Credits | structural (CPS ASEC per-unit) | 3 | 3 | 14.3% |
 | Expenditures | bottom-up | 5 | 4 | 31.3% |
@@ -4081,7 +4088,8 @@ same way in Tier 2b, so their errors here repeat the ones there.
 Credits read 17.3% until 2026-12-24, when the child credit extension's target moved, and 11.4%
 until 2026-12-27. That day income-tax money began to count in the fiscal year it arrives in, and
 the capital gains and AMT averages moved for the same reason (39.6% and 73.9% before). On
-December 28 the three moved to the years of their figures, from 8.0%, 45.0% and 67.2%.
+December 28 the three moved to the years of their figures, from 8.0%, 45.0% and 67.2%. Payroll
+read 12.8% until later that day, when its [offset](#what-a-payroll-tax-costs-in-other-taxes) changed.
 
 Compare against the 8.5% in Tier 2a: that number measures bookkeeping, this one
 measures whether the machinery predicts.
@@ -4166,10 +4174,10 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 45 | **9.3%** | 7.7% |
+| 1 — out-of-sample, pre-registered | prediction | 45 | **8.3%** | 5.9% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.5%** | 4.3% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **31.0%** | 23.5% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **40.8%** | 20.4% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **30.5%** | 23.5% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **39.9%** | 20.4% |
 
 *The table has today's figures, and a test compares them with the report. The rest of this
 section describes the tiers as they stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the

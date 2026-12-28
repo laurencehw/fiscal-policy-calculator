@@ -117,24 +117,24 @@ These are today's figures. A script writes them here, in the README and in `docs
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 9.3% | 7.7% | 39 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
+| Option checks (`out_of_sample`) | 45 | 8.3% | 5.9% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 61 | 30.5% | 23.5% | 24 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.3% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.8% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.7%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.7% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.9% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 14.1% | 43.9% |
 | Income surtaxes | 5 | 12.9% | 47.9% |
-| Payroll tax changes | 8 | 10.7% | 15.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
+| Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
 <!-- end of the accuracy figures -->

@@ -13,7 +13,9 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 1. **When the tax above the Social Security maximum arrives.** The first fiscal year takes nine months
    of a year's tax. Pay passes the maximum late in the calendar year, so that is more than twice what
    CBO has for the first year. On two of the three proposals it hides that the later years are 5% to 7%
-   below CBO. Social Security's table of wages can say how much has arrived by the end of September
+   below CBO. Social Security's table of wages can say how much has arrived by the end of September. That
+   will not explain all of it, because CBO's tax of 1% on all wages, which has no maximum, starts slowly
+   too: its first year is 48% of its second, and the calculator's 73%
    ([plan](lanes/REVIEW_payroll_offset.md)).
 2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
    to give a round total. The amount should come from emissions data instead, and the clean-energy

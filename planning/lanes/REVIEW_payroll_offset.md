@@ -169,3 +169,92 @@ have to be the same to the last digit.
   exactly these wages. I have not looked it up, and will after the first run. It is a check and changes
   nothing.
 - **A page outside its range** is a miss and gets reported as one.
+
+## 5. Outcome (added on December 28, 2026)
+
+Run once, at commit `d044d1c6`. Nothing in the method was changed after it. The five pages and the twelve
+comparisons are inside their ranges, and nothing else moved: the other 69 pages and 119 comparisons
+are the same to the last digit.
+
+**Pages**, in billions for 2026 to 2035:
+
+| Page | Before | Expected | Result |
+|---|--:|--:|--:|
+| End the maximum | -2,023.4 | -1,880 to -1,730 | **-1,766.2** |
+| Tax above $250,000 | -1,794.7 | -1,635 to -1,505 | **-1,552.5** |
+| Maximum at 90% of earnings | -835.8 | -945 to -885 | **-902.8** |
+| New state and local workers | -110.2 | -138 to -126 | **-130.6** |
+| Rate to 13.4% | -349.8 | -408 to -378 | **-390.6** |
+| A 1% tax on all wages typed into Ask | -1,447.5 | -1,443 to -1,435 | **-1,438.7** |
+
+**Comparisons:**
+
+| Comparison | Gap before | Expected | Result |
+|---|--:|--:|--:|
+| `cbo2019_opt18_hi_payroll_1pp` | 12.2% over | 3% to 6% under | **4.4%** under |
+| `cbo2019_opt18_hi_payroll_2pp` | 12.3% over | 3% to 6% under | **4.8%** under |
+| `cbo2021_opt15_hi_payroll_1pp` | 14.5% over | 2% to 5% under | **3.1%** under |
+| `cbo2021_opt15_hi_payroll_2pp` | 15.2% over | 2% to 5% under | **3.0%** under |
+| `cbo2023_opt15_new_payroll_1pct` | 7.8% over | 6% to 7% over | **6.2%** over |
+| `cbo2023_opt15_new_payroll_2pct` | 8.2% over | 6% to 7% over | **6.6%** over |
+| `cbo_opt61_new_payroll_tax_1pct` | 7.5% over | 5% to 6.5% over | **5.6%** over |
+| `cbo_opt61_new_payroll_tax_2pct` | 8.1% over | 5% to 6.5% over | **6.1%** over |
+| `ss_eliminate_cap` | 10.9% over | 3% over to 5% under | **3.3%** under |
+| `ss_donut_250k` | 17.1% over | 4% over to 5% under | **2.1%** under |
+| `ss_cap_90_pct` | 10.5% over | 15% to 22% over | **16.5%** over |
+| `ss_cover_state_local` | 16.5% under | 4% over to 4% under | **0.9%** under |
+
+The eight payroll checks average 5.0% (10.7% before) and all 45 option checks 8.3% (9.3%). The real-policy
+checks average 30.5% (31.0%).
+
+### The checks from section 4
+
+- **CBO's rate on all wages.** The income tax worked out here for everybody's wages is within 0.55 points
+  of CBO's rate on wages in every year of the February 2026 projection, 0.61 on January 2025's and 0.24 on
+  June 2024's. I had allowed two and a half.
+- **The statute.** Above $1 million the rate is 37.0% on today's law and 40.0% on the older one.
+- **My guesses at the rates** hold for today's law: 34% to 35% above the maximum, 35% to 36% above $250,000,
+  28% to 29% between the maximum and the 90% level, and 18% to 19% below the maximum. Under the older law I
+  had guessed one and a half to three points more. Between the maximum and the 90% level it is four.
+- **CBO's own offset could not be read.** The table in the appendix gives the change in revenue for
+  2056 and 2100 alone. What CBO takes off in these ten years is still unknown.
+
+### Two of the close totals are partly two differences that cancel
+
+I looked at the three proposals on the maximum year by year, because close totals need the most doubt.
+
+| | First year, here and CBO | The nine years after it | Growth from the second year, here and CBO |
+|---|--:|--:|--:|
+| End the maximum | 118.6 and 54.4 | 6.9% under | 3.6% and 2.6% |
+| Tax above $250,000 | 78.4 and 35.7 | 5.2% under | 7.3% and 5.8% |
+| Maximum at 90% of earnings | 56.7 and 22.5 | 12.2% over | 3.9% and 1.8% |
+
+The first fiscal year takes nine months of a year's tax. Pay passes the maximum late in the calendar year, so
+less than that arrives by the end of September. That is not all of it. CBO's tax of 1% on all wages, which has
+no maximum, starts slowly too: its first year is 48% of its second, and the calculator's 73%. With CBO's first
+year the first two would be 5% to 7% under and the third still 12% over. The calculator had this fault before,
+and this work does not mend it. It goes on the roadmap, and the pages say it.
+
+**Wages above the maximum may be too few.** The Social Security actuaries' own table for ending the maximum
+comes to $284 billion in 2027 and $428 billion in 2036 (E2.1, calendar years, with some lower pay taken off
+already). The calculator has $262 billion and $365 billion before it takes anything off, 8% and 15% less.
+Social Security's table of wages leaves out self-employment, and its shape is held as it was in 2025.
+
+### What this does not show
+
+That eleven rows came closer is weak evidence, as section 3 said it would be. What the change rests on is
+CBO's definitions and the arithmetic of who pays. How strongly pay moves into benefits (0.25) is an
+assumption for everybody, and the results lean on it: with 0.40, CBO's 1% tax of 2024 would be 4.0% under
+where it is 5.6% over.
+
+### Texts and limits
+
+- The pages on ending the maximum and on the tax above $250,000 say that their totals agree with CBO better
+  than their years do. The page on the 90% maximum says that its amounts grow about twice as fast as CBO's.
+- Three notes on gaps came out (`cbo2021_opt15_hi_payroll_2pp`, `ss_cover_state_local` and `ss_donut_250k`),
+  because the gaps are below 15% now. One on `ss_cap_90_pct` is new and waits for the owner.
+- The limit for payroll checks comes down from 14% to 7%. No limit was loosened.
+- The cross-check with two open-source models has the calculator 26.5% below Tax-Simulator for ending the
+  maximum, after responses (15.8% before). The three take different losses off: 40% of the new tax here,
+  15% there and 1% in Tax-Calculator. Before any response they are within 5% of each other.
+- ERR-2026-041 is the correction notice.

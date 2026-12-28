@@ -37,7 +37,7 @@ test("a cell names the calculator's figure on the model's years and the size of 
   assert.equal(ownFigure(byNumber.get(6)!, "tax_simulator"), "mine -$158.6B, 2.0% larger");
   assert.equal(ownFigure(byNumber.get(6)!, "tax_calculator"), "mine -$158.6B, 3.2% smaller");
   assert.equal(ownFigure(byNumber.get(2)!, "tax_calculator"), "mine +$2,958.5B, 1.1% larger");
-  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,023.4B after responses, 15.8% smaller");
+  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$1,766.2B after responses, 26.5% smaller");
 });
 
 test("the sentences say what the table shows", () => {
@@ -52,7 +52,7 @@ test("the sentences say what the table shows", () => {
   assert.match(gains[1], /7\.9% from CBO's figure/);
   assert.doesNotMatch(gainsNotes(data, [])[1], /CBO/);
   assert.match(payrollNote(data), /within 5% of both models/);
-  assert.match(payrollNote(data), /31% of the new tax in the calculator, 15% in Tax-Simulator and 1% in Tax-Calculator/);
+  assert.match(payrollNote(data), /40% of the new tax in the calculator, 15% in Tax-Simulator and 1% in Tax-Calculator/);
 });
 
 test("the count of gaps inside their ranges is the plan's", () => {
