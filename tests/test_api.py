@@ -18,6 +18,7 @@ from fiscal_model.readiness import (
     ReadinessReport,
     readiness_issues_from_checks,
 )
+from fiscal_model.scoring_engine import FiscalPolicyScorer
 
 
 class _DummyScoringResult:
@@ -35,9 +36,7 @@ class _DummyScoringResult:
         self.static_deficit_effect = np.full(10, -5.0)
         self.behavioral_offset = np.full(10, 1.0)
         self.final_deficit_effect = np.full(10, -4.0)
-        self.baseline = SimpleNamespace(
-            baseline_vintage_date="Feb 2026", years=np.arange(2026, 2036)
-        )
+        self.baseline = FiscalPolicyScorer(start_year=2026).baseline
         self.dynamic_effects = SimpleNamespace(
             revenue_feedback=np.full(10, 0.5),
             gdp_percent_change=np.full(10, 0.02),
@@ -308,11 +307,11 @@ def test_score_endpoint_success(monkeypatch):
     """A dynamic request returns the app's dynamic view, not EconomicModel's.
 
     The engine is asked for a conventional run only, and every dynamic field
-    is the FRB/US-Lite view the app computes on that run's conventional path.
+    is the view the app computes on that run's conventional path.
     The dummy result's ``dynamic_effects`` sentinels (feedback $5.0B, GDP
     0.2, employment 120) are what the API returned before 2026-09-29.
     """
-    from fiscal_model.dynamic_view import FRBUS_LITE_MODEL_LABEL, run_dynamic_view
+    from fiscal_model.dynamic_view import PUBLISHED_RESPONSES_MODEL_LABEL, run_dynamic_view
 
     monkeypatch.setattr(api_module, "FiscalPolicyScorer", _RecordingScorer)
 
@@ -342,9 +341,17 @@ def test_score_endpoint_success(monkeypatch):
     assert payload["ten_year_deficit_impact"] == pytest.approx(view.conventional)
     assert payload["final_static_effect"] == pytest.approx(40.0)
     assert payload["revenue_feedback"] == pytest.approx(view.feedback)
+    assert payload["interest_on_existing_debt"] == pytest.approx(view.interest_on_existing_debt)
     assert payload["debt_service"] == pytest.approx(view.debt_service)
     assert payload["dynamic_adjusted_impact"] == pytest.approx(view.dynamic_total)
-    assert payload["dynamic_model"] == FRBUS_LITE_MODEL_LABEL
+    assert payload["dynamic_adjusted_impact"] == pytest.approx(
+        payload["ten_year_deficit_impact"]
+        - payload["revenue_feedback"]
+        + payload["interest_on_existing_debt"]
+        + payload["debt_service"]
+    )
+    assert payload["dynamic_assumptions"]["whose_money"] == "households"
+    assert payload["dynamic_model"] == PUBLISHED_RESPONSES_MODEL_LABEL
     assert payload["gdp_effect"] == pytest.approx(macro.cumulative_gdp_effect)
     assert payload["employment_effect"] == pytest.approx(
         float(np.mean(macro.employment_change_millions)) * 1000.0
@@ -362,6 +369,9 @@ def test_score_endpoint_success(monkeypatch):
     assert years[0]["dynamic_feedback"] != pytest.approx(0.5)
     assert sum(y["final_effect"] for y in years) == pytest.approx(payload["ten_year_deficit_impact"])
     assert sum(y["dynamic_feedback"] for y in years) == pytest.approx(payload["revenue_feedback"])
+    assert sum(y["interest_on_existing_debt"] for y in years) == pytest.approx(
+        payload["interest_on_existing_debt"]
+    )
     assert sum(y["debt_service"] for y in years) == pytest.approx(payload["debt_service"])
     assert sum(y["dynamic_effect"] for y in years) == pytest.approx(
         payload["dynamic_adjusted_impact"]
@@ -381,11 +391,20 @@ def test_score_endpoint_static_request_carries_no_dynamic_view(monkeypatch):
     assert payload["dynamic_scoring_enabled"] is False
     assert payload["ten_year_deficit_impact"] == pytest.approx(-40.0)
     assert payload["revenue_feedback"] == 0.0
-    for field in ("gdp_effect", "employment_effect", "debt_service", "dynamic_adjusted_impact", "dynamic_model"):
+    for field in (
+        "gdp_effect",
+        "employment_effect",
+        "interest_on_existing_debt",
+        "debt_service",
+        "dynamic_adjusted_impact",
+        "dynamic_model",
+        "dynamic_assumptions",
+    ):
         assert payload[field] is None, field
     assert payload["error_message"] is None
     first_year = payload["year_by_year"][0]
     assert first_year["dynamic_feedback"] == 0.0
+    assert first_year["interest_on_existing_debt"] is None
     assert first_year["debt_service"] is None
     assert first_year["dynamic_effect"] is None
 
@@ -393,13 +412,13 @@ def test_score_endpoint_static_request_carries_no_dynamic_view(monkeypatch):
 def test_score_endpoint_degrades_when_the_macro_model_fails(monkeypatch):
     """A broken macro model nulls the dynamic fields; the score still returns."""
     from fiscal_model.api_serialization import DYNAMIC_VIEW_UNAVAILABLE_MESSAGE
-    from fiscal_model.models.macro_adapter import FRBUSAdapterLite
+    from fiscal_model.models.macro_adapter import PublishedResponsesAdapter
 
     def _boom(self, scenario):
         raise RuntimeError("macro model down")
 
     monkeypatch.setattr(api_module, "FiscalPolicyScorer", _DummyScorer)
-    monkeypatch.setattr(FRBUSAdapterLite, "run", _boom)
+    monkeypatch.setattr(PublishedResponsesAdapter, "run", _boom)
 
     response = _client().post(
         "/score",

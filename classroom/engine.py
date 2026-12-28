@@ -554,8 +554,8 @@ class RelativeValidator:
 
     def _run_spending(self, params: dict, target_field: str) -> float:
         from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-        from fiscal_model.dynamic_view import run_dynamic_view
-        from fiscal_model.models.macro_adapter_frbus import FRBUSAdapterLite
+        from fiscal_model.dynamic_view import SIMPLE_MULTIPLIER_SETTING, run_dynamic_view
+        from fiscal_model.models.macro_adapter import SimpleMultiplierAdapter
         from fiscal_model.policies import PolicyType, SpendingPolicy
         from fiscal_model.scoring import FiscalPolicyScorer
 
@@ -571,12 +571,16 @@ class RelativeValidator:
         )
         result = scorer.score_policy(policy, dynamic=False)
         if target_field in ("dynamic_10_year_cost_ex_interest", "dynamic_10_year_cost"):
-            mult = float(params.get("multiplier", 1.4))
+            # The one model whose parameter is a multiplier, the student's here.
+            mult = float(params.get("multiplier", 1.0))
             dv, _ = run_dynamic_view(
                 policy,
                 result,
                 is_spending=True,
-                frbus_adapter_lite_cls=lambda: FRBUSAdapterLite(spending_multiplier=mult),
+                macro_model_name=SIMPLE_MULTIPLIER_SETTING,
+                simple_multiplier_adapter_cls=lambda: SimpleMultiplierAdapter(
+                    spending_multiplier=mult
+                ),
             )
             if dv is None:
                 return float(result.total_10_year_cost)

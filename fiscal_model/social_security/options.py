@@ -80,6 +80,12 @@ def calendar_year_change(
     )
 
 
+def share_phased_in(provision_id: str, year: int) -> float:
+    """How much of an option is in force in ``year``, by its change in the income rate."""
+    changes = load_provision_paths()[provision_id].change_income_rate
+    return max(0.0, changes.get(year, 0.0)) / max(changes.values())
+
+
 def fiscal_year_change(
     provision_id: str, year: int, years_early: int = 0
 ) -> tuple[float, float]:

@@ -14,7 +14,7 @@ from fiscal_model.api_serialization import (
     _value_at,
     serialize_scoring_result,
 )
-from fiscal_model.dynamic_view import FRBUS_LITE_MODEL_LABEL, run_dynamic_view
+from fiscal_model.dynamic_view import PUBLISHED_RESPONSES_MODEL_LABEL, run_dynamic_view
 from fiscal_model.policies import PolicyType
 
 
@@ -117,9 +117,10 @@ def test_dynamic_headline_stays_conventional():
         dynamic_payload["dynamic_adjusted_impact"],
         dynamic_payload["ten_year_deficit_impact"]
         - dynamic_payload["revenue_feedback"]
+        + dynamic_payload["interest_on_existing_debt"]
         + dynamic_payload["debt_service"],
     )
-    assert dynamic_payload["dynamic_model"] == FRBUS_LITE_MODEL_LABEL
+    assert dynamic_payload["dynamic_model"] == PUBLISHED_RESPONSES_MODEL_LABEL
 
 
 def test_an_economic_model_run_is_never_reported():

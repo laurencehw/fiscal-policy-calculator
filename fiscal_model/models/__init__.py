@@ -5,9 +5,9 @@ Provides adapters for connecting fiscal policy scoring to macroeconomic models
 for dynamic scoring analysis.
 
 Available Models:
+- PublishedResponsesAdapter: the responses CBO has published, step by step. Every page uses it
 - SimpleMultiplierAdapter: Reduced-form fiscal multiplier model
 - FRBUSAdapter: Federal Reserve's FRB/US model (requires pyfrbus)
-- FRBUSAdapterLite: FRB/US-calibrated model (no pyfrbus required)
 - OLG sub-package: model of 55 generations (Auerbach-Kotlikoff)
 
 Example usage:
@@ -48,11 +48,11 @@ from .comparison import (
 from .macro_adapter import (
     FiscalClosureType,
     FRBUSAdapter,
-    FRBUSAdapterLite,
     MacroModelAdapter,
     MacroResult,
     MacroScenario,
     MonetaryPolicyRule,
+    PublishedResponsesAdapter,
     SimpleMultiplierAdapter,
     policy_to_scenario,
 )
@@ -67,7 +67,6 @@ __all__ = [
     "ComparisonBundle",
     "EngineSupport",
     "FRBUSAdapter",
-    "FRBUSAdapterLite",
     "FiscalClosureType",
     "MacroModelAdapter",
     "MacroResult",
@@ -78,6 +77,7 @@ __all__ = [
     "OLGParameters",
     "OLGPolicyResult",
     "PWBMScoringModel",
+    "PublishedResponsesAdapter",
     "SimpleMultiplierAdapter",
     "SimpleOLGModel",
     "TPCMicrosimModel",

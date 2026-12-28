@@ -23,7 +23,7 @@ def run_dynamic_view(
     is_spending: bool,
     macro_model_name: str | None,
     macro_scenario_cls: Any,
-    frbus_adapter_lite_cls: Any,
+    published_responses_adapter_cls: Any,
     simple_multiplier_adapter_cls: Any,
     build_macro_scenario_fn: Any,
 ) -> tuple[Any, Any]:
@@ -50,7 +50,7 @@ def run_dynamic_view(
         is_spending=is_spending,
         macro_model_name=macro_model_name,
         macro_scenario_cls=macro_scenario_cls,
-        frbus_adapter_lite_cls=frbus_adapter_lite_cls,
+        published_responses_adapter_cls=published_responses_adapter_cls,
         simple_multiplier_adapter_cls=simple_multiplier_adapter_cls,
         build_macro_scenario_fn=build_macro_scenario_fn,
     )

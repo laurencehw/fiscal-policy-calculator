@@ -26,8 +26,8 @@ _HOW_SCORED_MARKDOWN = (
     "2. **Behavioral response** — how taxpayers adjust based on the Elasticity of "
     "Taxable Income (ETI = 0.25, "
     "[Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))\n"
-    "3. **Dynamic feedback** *(optional)* — GDP and employment effects using "
-    "FRB/US-calibrated multipliers\n\n"
+    "3. **Economic feedback** *(optional)* — what demand, work, interest rates and "
+    "capital do to GDP, jobs and the budget, from responses that CBO has published\n\n"
     "**How to read the numbers (model maturity):**\n\n"
     # No two figures here, and that is the point of the sentence four lines
     # below. This used to read "(\~5% mean error)" and "\~8% mean error" — two

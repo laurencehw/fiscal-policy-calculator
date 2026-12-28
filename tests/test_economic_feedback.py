@@ -225,8 +225,11 @@ def test_a_tariff_takes_cbos_estimate_and_adds_nothing_to_it(economy):
     answer = feedback.work_through(economy, proposal(raised, own=own))
     assert answer.output == pytest.approx(own.output)
     assert answer.revenue == pytest.approx(own.feedback)
-    for name in ("output_from_demand", "output_from_work", "output_from_capital", "jobs"):
-        assert np.all(getattr(answer, name) == 0), name
+    # CBO's letter has no number for these, so there is none here.
+    for name in ("output_from_demand", "output_from_work", "output_from_capital", "jobs", "hours"):
+        assert np.isnan(getattr(answer, name)).all(), name
+    for name in ("unemployment", "funds_rate", "long_rate", "investment", "capital"):
+        assert np.isnan(getattr(answer, name)).all(), name
     assert np.all(answer.interest_on_existing_debt == 0)
     assert np.all(answer.interest_on_added_debt < 0)
 

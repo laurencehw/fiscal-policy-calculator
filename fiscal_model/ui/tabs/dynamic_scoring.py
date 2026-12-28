@@ -11,20 +11,19 @@ disagreement documented in ``planning/redesign/NOTES.md`` §4.4 with one rule:
   dynamic-scoring toggle is flipped, so a calibrated preset keeps matching its
   official benchmark either way.
 * **Dynamic scoring adds a clearly-labeled "Dynamic view"**, never a different
-  headline: revenue feedback, debt service, and the dynamic total.
+  headline: revenue feedback, interest on existing and on added debt, and the total.
 * **One feedback number, one model.** Every surface that prints revenue
   feedback (Results Key Metrics, the Economic Effects tab, Copy Summary, CSV,
   and since 2026-09-29 the API and Ask) reads :func:`compute_dynamic_view`,
-  which is driven by the macro adapter the model setting names (FRB/US-Lite or
-  Simple Multiplier). The engine's *internal* ``EconomicModel`` feedback
+  which is driven by the macro adapter the model setting names (CBO's published
+  responses or Simple Multiplier). The engine's *internal* ``EconomicModel`` feedback
   (``ScoringResult.dynamic_effects.revenue_feedback``) is not displayed or
   returned anywhere; it stays on the result object for the validation suites
   and for library callers of ``score_policy(dynamic=True)``.
-* **Debt service is included in both places or neither** — here, in both.
-  CBO's dynamic analyses net the interest cost of the added deficit against
-  growth feedback, and a "dynamic total" that ignores it overstates the offset.
-  The old headline had no interest term, which is exactly how the same policy
-  ended up with two different dynamic totals.
+* **Interest is included in both places or neither** — here, in both. A "dynamic
+  total" that leaves it out overstates what growth pays for. The old headline had
+  no interest term, which is exactly how the same policy ended up with two
+  different dynamic totals.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ import plotly.graph_objects as go
 # Ask assistant run the same code as this tab. Re-exported here because the
 # app's modules and tests have always imported it from this one.
 from fiscal_model.dynamic_view import (
-    FRBUS_LITE_MODEL_LABEL,
+    PUBLISHED_RESPONSES_MODEL_LABEL,
     SIMPLE_MULTIPLIER_MODEL_LABEL,
     SIMPLE_MULTIPLIER_SETTING,
     DynamicView,
@@ -57,33 +56,35 @@ from fiscal_model.ui.charts import apply_base_layout, horizontal_legend
 from fiscal_model.ui.formatting import format_money
 
 #: The notes under each model's results. ``tests/test_older_methods_page.py``
-#: compares every figure in them with the adapter's own defaults.
-FRBUS_LITE_NOTES = """
-**FRB/US-Lite**
+#: compares every figure in them with the numbers the adapter reads.
+PUBLISHED_RESPONSES_NOTES = """
+**CBO's published responses**
 
-A short set of equations whose multipliers are set to resemble the Federal
-Reserve's FRB/US model. It has not been checked against any published dynamic
-score.
+Five steps, each with numbers that the Congressional Budget Office has printed or
+that are worked out from its data. The main site's
+[Methods page](https://fiscal.lwilsesamson.com/methods) sets the result beside three
+of CBO's own estimates.
 
-| Parameter | Value | Source |
-|-----------|-------|--------|
-| Spending multiplier, first year | 1.4 | FRB/US calibration |
-| Tax multiplier, first year | -0.7 | FRB/US calibration |
-| Part of a multiplier left a year later | 0.75 | FRB/US calibration |
-| Part of the effect on output kept each year | 0.65 | FRB/US calibration |
-| Crowding out | 15% for each \\$1 trillion of debt added or saved | An assumption, with no source |
-| Revenue from extra output | 25 cents per dollar | CBO |
+| Step | Number | Value |
+|------|--------|-------|
+| Demand | Share of the money that is spent, by household income | 85%, 40% and 29% in the lowest, middle and top third |
+| Demand | Output from a dollar of demand, over two years | 0.50 |
+| Work | Hours for 1% more of the last dollar kept | 0.31% in the lowest tenth of earners, 0.22% in the highest |
+| Interest rates | Debt equal to 1% of GDP | 1.5 basis points on short-term rates |
+| Capital | Investment when the 10-year rate is one point higher | -4.6% |
+| Budget | Revenue from extra output | 17 cents per dollar |
+| Budget | Interest on added debt | 3.8% a year |
 
 **What it leaves out:**
-- Interest rates do not feed back into output, apart from the crowding-out term.
-- No policy changes how much people work.
-- Only a change in the corporate rate changes how much firms invest.
+- Inflation, and saving that responds to lower taxes on it.
+- Work under a policy whose effect on each household is not worked out.
 """
 
 SIMPLE_MULTIPLIER_NOTES = """
 **Simple Multiplier**
 
-Round multipliers of this calculator's own, without crowding out:
+Round multipliers of this calculator's own. Interest rates change nothing in output and
+cost nothing on existing debt. The last two numbers are CBO's:
 
 | Parameter | Value |
 |-----------|-------|
@@ -91,11 +92,12 @@ Round multipliers of this calculator's own, without crowding out:
 | Tax multiplier, first year | -0.5 |
 | Part of a multiplier left a year later | 0.7 |
 | Part of the effect on output kept each year | 0.65 |
-| Revenue from extra output | 25 cents per dollar |
+| Revenue from extra output | 17 cents per dollar |
+| Interest on added debt | 3.8% a year |
 """
 
 __all__ = [
-    "FRBUS_LITE_MODEL_LABEL",
+    "PUBLISHED_RESPONSES_MODEL_LABEL",
     "SIMPLE_MULTIPLIER_MODEL_LABEL",
     "SIMPLE_MULTIPLIER_SETTING",
     "DynamicView",
@@ -112,7 +114,7 @@ def render_dynamic_scoring_tab(
     result_data: Any,
     macro_model_name: str | None,
     macro_scenario_cls: Any,
-    frbus_adapter_lite_cls: Any,
+    published_responses_adapter_cls: Any,
     simple_multiplier_adapter_cls: Any,
     build_macro_scenario_fn: Any,
     run_id: str | None = None,
@@ -176,7 +178,7 @@ def render_dynamic_scoring_tab(
         )
 
         adapter, model_name = resolve_macro_adapter(
-            macro_model_name, frbus_adapter_lite_cls, simple_multiplier_adapter_cls
+            macro_model_name, published_responses_adapter_cls, simple_multiplier_adapter_cls
         )
 
         cache_key = f"macro:{run_id}:{macro_model_name}" if run_id else None
@@ -210,19 +212,27 @@ def render_dynamic_scoring_tab(
             )
 
         with col3:
-            avg_employment = np.mean(macro_result.employment_change_millions)
-            st_module.metric(
-                "Avg Employment Effect",
-                f"{avg_employment:+.2f}M jobs",
-                delta="Job creation" if avg_employment > 0 else "Job losses",
-            )
+            avg_employment = float(np.mean(macro_result.employment_change_millions))
+            jobs_known = bool(np.isfinite(avg_employment))
+            if jobs_known:
+                st_module.metric(
+                    "Avg Employment Effect",
+                    f"{avg_employment:+.2f}M jobs",
+                    delta="Job creation" if avg_employment > 0 else "Job losses",
+                )
+            else:
+                st_module.metric(
+                    "Avg Employment Effect",
+                    "Not given",
+                    help="CBO's estimate for the tariffs of 2025 has no number of jobs.",
+                )
 
         with col4:
             net_budget = macro_result.net_budget_effect
             st_module.metric(
                 "Net Budget Effect",
                 format_money(net_budget, decimals=0, signed=False, thousands=False),
-                help="Revenue feedback minus interest costs",
+                help="Revenue feedback minus interest on existing and on added debt",
             )
 
         st_module.markdown("---")
@@ -239,10 +249,11 @@ def render_dynamic_scoring_tab(
         view = compute_dynamic_view(result, macro_result, model_name)
         conventional_score = view.conventional
         feedback_total = view.feedback
+        existing_total = view.interest_on_existing_debt
         interest_total = view.debt_service
         dynamic_total = view.dynamic_total
 
-        col1, col2, col3, col4 = st_module.columns(4)
+        col1, col2, col3, col4, col5 = st_module.columns(5)
 
         with col1:
             st_module.metric(
@@ -260,23 +271,33 @@ def render_dynamic_scoring_tab(
                 "Revenue Feedback",
                 format_money(feedback_total, decimals=0, thousands=False),
                 help=(
-                    "Additional revenue from (temporary) demand-side GDP "
-                    "effects. Positive feedback reduces the deficit impact."
+                    "Additional revenue from a larger economy. "
+                    "Positive feedback reduces the deficit impact."
                 ),
             )
 
         with col3:
             st_module.metric(
-                "Debt Service",
-                format_money(interest_total, decimals=0, thousands=False),
+                "Interest on Existing Debt",
+                format_money(existing_total, decimals=0, thousands=False),
                 help=(
-                    "Interest cost of the added deficit (positive = adds to "
-                    "the deficit) — nets against feedback."
+                    "What a change in interest rates costs on the debt that is "
+                    "there anyway (positive = adds to the deficit)."
                 ),
             )
 
         with col4:
-            net_dynamic_delta = interest_total - feedback_total
+            st_module.metric(
+                "Interest on Added Debt",
+                format_money(interest_total, decimals=0, thousands=False),
+                help=(
+                    "Interest cost of the added deficit (positive = adds to "
+                    "the deficit)."
+                ),
+            )
+
+        with col5:
+            net_dynamic_delta = existing_total + interest_total - feedback_total
             st_module.metric(
                 "Dynamic Score",
                 format_money(dynamic_total, decimals=0, thousands=False),
@@ -291,17 +312,19 @@ def render_dynamic_scoring_tab(
             )
 
         sign_conv = "+" if conventional_score >= 0 else "-"
-        # Feedback is subtracted (it offsets the deficit) and debt service is
+        # Feedback is subtracted (it offsets the deficit) and interest is
         # added; sign each printed term so the arithmetic always matches the
         # Dynamic Score, including when a deficit-reducing policy earns
         # negative feedback or interest savings.
         sign_fb = "-" if feedback_total >= 0 else "+"
+        sign_existing = "+" if existing_total >= 0 else "-"
         sign_int = "+" if interest_total >= 0 else "-"
         sign_dyn = "+" if dynamic_total >= 0 else "-"
         st_module.markdown(
             f"**Calculation:** {sign_conv}\\${abs(conventional_score):.0f}B (conventional) "
             f"{sign_fb} \\${abs(feedback_total):.0f}B (feedback) "
-            f"{sign_int} \\${abs(interest_total):.0f}B (debt service) "
+            f"{sign_existing} \\${abs(existing_total):.0f}B (interest on existing debt) "
+            f"{sign_int} \\${abs(interest_total):.0f}B (interest on added debt) "
             f"= **{sign_dyn}\\${abs(dynamic_total):.0f}B (dynamic)** "
             f"— positive = increases the deficit"
         )
@@ -309,21 +332,28 @@ def render_dynamic_scoring_tab(
             f"ℹ️ The Results headline stays at the conventional "
             f"{sign_conv}\\${abs(conventional_score):.0f}B in every mode — dynamic "
             f"scoring adds this view, it does not move the headline. The "
-            f"feedback and debt-service figures above are the same numbers the "
+            f"feedback and interest figures above are the same numbers the "
             f"Results tab's Key Metrics, Copy Summary and CSV export print, "
             f"computed here from {model_name}."
         )
-        st_module.caption(
-            "⚠️ Mostly demand-side: GDP effects come from temporary "
-            "fiscal-impulse multipliers that fade as the Fed responds and "
-            "output returns to potential. The one supply-side channel is the "
-            "stock of capital, for a change in the corporate rate or in the "
-            "write-off of equipment only; there is no labor-supply channel and "
-            "none for any other tax, which is where CBO's dynamic analyses "
-            "locate most long-run "
-            "effects of permanent tax changes — treat the dynamic score as "
-            "illustrative, not a CBO-comparable dynamic estimate."
-        )
+        if macro_result.gdp_from_demand_pct is None:
+            st_module.caption(
+                "⚠️ Demand only: GDP effects come from round multipliers that fade "
+                "over the years. Nothing in this model changes work or investment, "
+                "so treat its dynamic score as an illustration."
+            )
+        elif not jobs_known:
+            st_module.caption(
+                "For a tariff this view follows CBO's own estimate for the tariffs of 2025, "
+                "in proportion to the money raised. Its number for the feedback already "
+                "holds interest on existing debt."
+            )
+        else:
+            st_module.caption(
+                "The effect on GDP adds up demand that fades within five years, work, "
+                "and capital that follows interest rates. A policy changes work here "
+                "only where the calculator can work out each household's tax."
+            )
         from fiscal_model.supply_channel import supply_feedback_caption
 
         supply_caption = supply_feedback_caption(macro_result, policy)
@@ -411,18 +441,21 @@ def render_dynamic_scoring_tab(
                     macro_result.years, macro_result.employment_change_millions
                 )
             ]
-            render_accessible_chart(
-                st_module,
-                fig_emp,
-                ChartDescription(
-                    title="Employment Effect",
-                    summary=(
-                        "Area chart showing the employment effect in millions "
-                        "of jobs across the budget window."
+            if jobs_known:
+                render_accessible_chart(
+                    st_module,
+                    fig_emp,
+                    ChartDescription(
+                        title="Employment Effect",
+                        summary=(
+                            "Area chart showing the employment effect in millions "
+                            "of jobs across the budget window."
+                        ),
+                        data_rows=emp_rows,
                     ),
-                    data_rows=emp_rows,
-                ),
-            )
+                )
+            else:
+                st_module.caption("The estimate behind this view gives no number of jobs.")
 
         with col2:
             fig_rev = go.Figure()
@@ -493,7 +526,6 @@ def render_dynamic_scoring_tab(
             f"# Export Date: {date.today().isoformat()}\n"
             f"# Model Version: 1.0.0\n"
             f"# Dynamic Model: {model_name}\n"
-            f"# Methodology: FRB/US-calibrated macroeconomic multipliers\n"
             f"#\n"
         )
         st_module.download_button(
@@ -507,10 +539,10 @@ def render_dynamic_scoring_tab(
 
         st_module.markdown("---")
         with st_module.expander("📖 Methodology Notes"):
-            if isinstance(adapter, frbus_adapter_lite_cls):
-                st_module.markdown(FRBUS_LITE_NOTES)
-            else:
+            if isinstance(adapter, simple_multiplier_adapter_cls):
                 st_module.markdown(SIMPLE_MULTIPLIER_NOTES)
+            else:
+                st_module.markdown(PUBLISHED_RESPONSES_NOTES)
 
     except Exception as e:
         st_module.error(f"Error running dynamic scoring: {e}")

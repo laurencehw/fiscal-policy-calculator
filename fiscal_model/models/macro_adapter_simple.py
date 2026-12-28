@@ -5,6 +5,8 @@ Reduced-form macro adapters used for testing and quick comparisons.
 import numpy as np
 import pandas as pd
 
+from fiscal_model.economic_feedback import feedback_per_dollar, worked_out
+
 from .macro_adapter_core import MacroModelAdapter, MacroResult, MacroScenario
 
 
@@ -28,7 +30,7 @@ class SimpleMultiplierAdapter(MacroModelAdapter):
         self,
         spending_multiplier: float = 1.0,
         tax_multiplier: float = -0.5,
-        marginal_tax_rate: float = 0.25,
+        marginal_tax_rate: float | None = None,
         multiplier_decay: float = 0.7,
         monetary_offset: float = 0.65,
     ):
@@ -38,7 +40,9 @@ class SimpleMultiplierAdapter(MacroModelAdapter):
         Args:
             spending_multiplier: First-year spending multiplier
             tax_multiplier: First-year tax multiplier (negative = cuts stimulate)
-            marginal_tax_rate: For revenue feedback calculation
+            marginal_tax_rate: What the budget gets back for a dollar of
+                output. By default the 17 cents worked out from CBO's rules of
+                thumb, as in the other adapter.
             multiplier_decay: Annual decay rate of multiplier effects
             monetary_offset: Annual retention of the demand effect as policy
                 offsets kick in and output returns to potential; demand-side
@@ -46,7 +50,9 @@ class SimpleMultiplierAdapter(MacroModelAdapter):
         """
         self.spending_multiplier = spending_multiplier
         self.tax_multiplier = tax_multiplier
-        self.marginal_tax_rate = marginal_tax_rate
+        self.marginal_tax_rate = (
+            feedback_per_dollar() if marginal_tax_rate is None else marginal_tax_rate
+        )
         self.multiplier_decay = multiplier_decay
         self.monetary_offset = monetary_offset
 
@@ -107,9 +113,8 @@ class SimpleMultiplierAdapter(MacroModelAdapter):
         # Revenue feedback (more GDP = more tax revenue)
         revenue_feedback = gdp_change * self.marginal_tax_rate
 
-        # Interest cost on additional debt
-        avg_rate = 0.04  # 4% average interest rate
-        interest_cost = cumulative_deficit * avg_rate
+        # Interest on the added debt, at the rate behind CBO's own scenarios
+        interest_cost = cumulative_deficit * worked_out("interest_on_added_debt") / 100.0
 
         return MacroResult(
             scenario_name=scenario.name,

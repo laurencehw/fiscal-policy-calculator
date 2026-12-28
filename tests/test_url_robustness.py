@@ -339,7 +339,7 @@ def test_md_literal_truncates_and_never_returns_an_empty_span():
 
 @pytest.mark.parametrize("field", ["baseline", "engine"])
 def test_the_frozen_refusal_never_contains_a_link(field):
-    params = {"frozen": "1", "baseline": "february2026", "engine": "frbus_lite"}
+    params = {"frozen": "1", "baseline": "february2026", "engine": "cbo_responses"}
     params[field] = INJECTIONS[field]
     problem = frozen_refusal(decode_frozen_assignment(params), live_vintage="CBO February 2026")
     assert problem is not None
@@ -382,7 +382,7 @@ def _assert_no_injected_link(at: AppTest) -> None:
 @pytest.mark.parametrize("page", ["_explore_page", "_tailor_page"])
 @pytest.mark.parametrize("field", ["baseline", "engine"])
 def test_frozen_pages_do_not_render_an_injected_link(page, field):
-    params = {"frozen": "1", "baseline": "february2026", "engine": "frbus_lite"}
+    params = {"frozen": "1", "baseline": "february2026", "engine": "cbo_responses"}
     params[field] = INJECTIONS[field]
     at = _run(globals()[page], params)
     assert not at.exception, [e.message for e in at.exception]

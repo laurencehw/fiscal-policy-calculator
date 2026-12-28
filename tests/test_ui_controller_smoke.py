@@ -330,7 +330,7 @@ def test_render_result_tabs_shows_stale_warnings():
         format_distribution_table=lambda *args, **kwargs: None,
         generate_winners_losers_summary=lambda *args, **kwargs: None,
         MacroScenario=object,
-        FRBUSAdapterLite=object,
+        PublishedResponsesAdapter=object,
         SimpleMultiplierAdapter=object,
         SolowGrowthModel=object,
         build_macro_scenario=lambda *args, **kwargs: None,
@@ -356,7 +356,7 @@ def test_render_result_tabs_shows_stale_warnings():
     }
     settings = {
         "dynamic_scoring": False,
-        "macro_model": "FRBUSAdapterLite",
+        "macro_model": "PublishedResponsesAdapter",
         "data_year": 2022,
         "use_real_data": True,
         "use_microsim_distribution": True,
@@ -402,7 +402,7 @@ def test_render_result_tabs_contains_tab_failures():
         format_distribution_table=lambda *args, **kwargs: None,
         generate_winners_losers_summary=lambda *args, **kwargs: None,
         MacroScenario=object,
-        FRBUSAdapterLite=object,
+        PublishedResponsesAdapter=object,
         SimpleMultiplierAdapter=object,
         SolowGrowthModel=object,
         build_macro_scenario=lambda *args, **kwargs: None,
@@ -427,7 +427,7 @@ def test_render_result_tabs_contains_tab_failures():
     }
     settings = {
         "dynamic_scoring": False,
-        "macro_model": "FRBUSAdapterLite",
+        "macro_model": "PublishedResponsesAdapter",
         "data_year": 2022,
         "use_real_data": True,
         "use_microsim_distribution": True,
@@ -729,7 +729,7 @@ def test_detailed_results_receives_the_scored_result():
         format_distribution_table=lambda *args, **kwargs: None,
         generate_winners_losers_summary=lambda *args, **kwargs: None,
         MacroScenario=object,
-        FRBUSAdapterLite=object,
+        PublishedResponsesAdapter=object,
         SimpleMultiplierAdapter=object,
         SolowGrowthModel=object,
         build_macro_scenario=lambda *args, **kwargs: None,
@@ -754,7 +754,7 @@ def test_detailed_results_receives_the_scored_result():
     }
     settings = {
         "dynamic_scoring": False,
-        "macro_model": "FRBUSAdapterLite",
+        "macro_model": "PublishedResponsesAdapter",
         "data_year": 2022,
         "use_real_data": True,
         "use_microsim_distribution": True,

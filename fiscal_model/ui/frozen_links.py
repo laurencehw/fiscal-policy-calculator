@@ -9,7 +9,7 @@ provenance triple a share link already stamps (``baseline`` / ``spec`` /
 stamps from a *record* of a run into a *lock* on the next one::
 
     /explore?preset=tcja-full-extension&dynamic=0&run=1
-            &baseline=february2026&engine=frbus_lite&spec=6f2a1c9d4b77
+            &baseline=february2026&engine=cbo_responses&spec=6f2a1c9d4b77
             &mode=conventional&frozen=1
 
 (``baseline=`` is ``share_links.baseline_vintage_token`` of the live vintage —
@@ -24,8 +24,10 @@ What a frozen link pins, and how each is enforced:
     (:func:`frozen_refusal`). Silently scoring against a different baseline is
     the one failure mode a frozen link exists to prevent.
 ``engine``
-    the macro model dynamic scoring runs through (``frbus_lite`` /
-    ``simple``). Applied to ``setting_macro_model`` and rendered disabled.
+    the macro model dynamic scoring runs through (``cbo_responses`` /
+    ``simple``). Applied to ``setting_macro_model`` and rendered disabled. A link
+    made before December 28, 2026 can name ``frbus_lite``, which is gone. It still
+    works for a conventional score, where the engine does not enter the number.
 ``dynamic``
     conventional vs dynamic. Applied to ``sidebar_setting_dynamic_scoring``
     and rendered disabled, both in the ⚙ popover and inline beside Score.
@@ -75,6 +77,8 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from fiscal_model.dynamic_view import DEFAULT_MACRO_MODEL_SETTING, SIMPLE_MULTIPLIER_SETTING
+
 from .session_state import (
     KEY_DYNAMIC_SCORING,
     KEY_SETTING_MACRO_MODEL,
@@ -113,15 +117,18 @@ FROZEN_LABEL = "🔒 Frozen for this assignment"
 
 #: ``engine=`` token -> the ``setting_macro_model`` option it selects.
 ENGINE_LABELS: dict[str, str] = {
-    "frbus_lite": "FRB/US-Lite (recommended)",
-    "simple": "Simple Multiplier",
+    "cbo_responses": DEFAULT_MACRO_MODEL_SETTING,
+    "simple": SIMPLE_MULTIPLIER_SETTING,
 }
+
+#: Tokens of engines that links from an older version of the app can name.
+RETIRED_ENGINES = frozenset({"frbus_lite"})
 
 
 def engine_token(label: Any) -> str | None:
     """Fold a macro-model name to its ``engine=`` token, or ``None``.
 
-    Deliberately tolerant of spelling: the setting reads "FRB/US-Lite
+    Deliberately tolerant of spelling: the setting reads "CBO's published responses
     (recommended)" while a completed run's ``ScoredResult.macro_model`` carries
     whatever the adapter calls itself. Both must land on the same token, or an
     emitted assignment link would pin an engine the reader never chose.
@@ -132,8 +139,8 @@ def engine_token(label: Any) -> str | None:
     lowered = text.lower()
     if lowered in ENGINE_LABELS:
         return lowered
-    if "frb" in lowered:
-        return "frbus_lite"
+    if "published responses" in lowered:
+        return "cbo_responses"
     if "simple" in lowered or "multiplier" in lowered:
         return "simple"
     return None
@@ -204,7 +211,9 @@ def frozen_refusal(
        under an assignment link that says otherwise.
 
     An ``engine=`` token this build does not know is the third: pinning a
-    scoring engine that does not exist here is the same silent substitution.
+    scoring engine that does not exist here is the same silent substitution. The
+    engine enters only a score with economic feedback, so a conventional link that
+    names a retired one is honoured.
     """
     if frozen is None:
         return None
@@ -224,6 +233,16 @@ def frozen_refusal(
             f"baseline; this deployment is running **{live_name}**. The numbers "
             "would not be the ones your instructor scored, so nothing is scored "
             "here. Ask for a link rebuilt on the current baseline."
+        )
+
+    if frozen.engine in RETIRED_ENGINES:
+        if not frozen.dynamic:
+            return None
+        return (
+            "This assignment was scored with an older calculation of economic feedback, "
+            "which the app replaced on December 28, 2026. The numbers would not be the ones "
+            "your instructor scored, so nothing is scored here. Ask for a link rebuilt on "
+            "this version of the app."
         )
 
     if frozen.engine and frozen.engine_label is None:
@@ -533,7 +552,7 @@ def render_assignment_link_block(
 # ---------------------------------------------------------------------------
 #
 #     /build?policies=ss-donut-250k,corporate-28pct&target=3.0&metric=pct_gdp
-#           &baseline=february2026&engine=frbus_lite&spec=6f2a1c9d4b77
+#           &baseline=february2026&engine=cbo_responses&spec=6f2a1c9d4b77
 #           &mode=conventional&frozen=1
 #
 # Everything from ``baseline=`` on is the lock the other two surfaces already

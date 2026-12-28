@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import dataclasses
+import importlib.util
 import inspect
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -14,11 +16,20 @@ from fiscal_model import (
     buyback_tax,
     constants,
     corporate,
+    economic_feedback,
     payroll,
     receipts_timing,
     tariff_model,
 )
-from fiscal_model.models.macro_adapter_frbus import FRBUSAdapterLite
+from fiscal_model.economic_feedback import (
+    demand_weights,
+    feedback_by_rule,
+    feedback_per_dollar,
+    output_by_quarter,
+    published,
+    rate_from_hours,
+    worked_out,
+)
 from fiscal_model.models.olg import calibration
 from fiscal_model.models.olg.parameters import OLGParameters
 from fiscal_model.parameter_registry import (
@@ -29,6 +40,9 @@ from fiscal_model.parameter_registry import (
     registry_payload,
 )
 from fiscal_model.policies_core import CapitalGainsPolicy, TaxPolicy
+
+ROOT = Path(__file__).resolve().parents[1]
+CBO_FILES = ROOT / "fiscal_model/data_files/cbo_baseline/sources/cbo-data"
 
 EXPECTED_FIELDS = {
     "id",
@@ -55,18 +69,51 @@ EXPECTED_METHODS_TABLE_IDS = [
     "corporate_base_per_receipt_dollar",
     "tariff_offset_2025",
     "tariff_offset_2035",
-    "spending_multiplier_y1",
-    "multiplier_decay",
-    "tax_multiplier_y1",
-    "demand_retention",
-    "crowding_out",
+    "output_in_two_years",
+    "spent_lowest_third",
+    "spent_middle_third",
+    "spent_top_third",
+    "work_tenth_1",
+    "work_tenth_10",
+    "output_from_hours",
+    "normal_rate_from_debt",
+    "investment_from_long_rate",
+    "output_from_capital",
     "revenue_per_dollar_output",
+    "refinanced_since",
+    "interest_on_added_debt",
     "labor_share",
     "capital_share",
     "corp_depreciation",
     "corp_capital_output_ratio",
     "c_corp_capital_share",
 ]
+
+
+#: Entries that print one of CBO's numbers under the name it has in ``published_responses.csv``.
+PUBLISHED = (
+    "output_quarter_1",
+    "spent_purchases",
+    "spent_lowest_third",
+    "spent_middle_third",
+    "spent_top_third",
+    "spent_broad",
+    "spent_benefits",
+    "spent_premium_help",
+    "spent_providers",
+    "work_tenth_1",
+    "work_tenth_10",
+    "work_second_earner",
+    "work_income",
+    "work_years",
+    "output_from_hours",
+    "jobs_from_hours",
+    "normal_rate_from_debt",
+    "long_rate_from_debt",
+    "funds_rate_step",
+    "investment_from_long_rate",
+    "output_from_capital",
+)
 
 
 def _field_default(cls: type, name: str) -> float:
@@ -123,7 +170,6 @@ def test_the_notes_say_when_the_response_to_a_tariff_is_complete():
 
 
 def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
-    frbus_params = inspect.signature(FRBUSAdapterLite.__init__).parameters
     expected = {
         "eti": _field_default(TaxPolicy, "taxable_income_elasticity"),
         "eti_below_top": behavioral_weight.OTHER_ELASTICITY,
@@ -157,12 +203,12 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
         "tariff_response_first_year": tariff_model.response_size(2026, 2026),
         "tariff_offset_2025": tariff_model.offset_rate(2025),
         "tariff_offset_2035": tariff_model.offset_rate(2035),
-        "spending_multiplier_y1": float(frbus_params["spending_multiplier"].default),
-        "multiplier_decay": float(frbus_params["multiplier_decay"].default),
-        "tax_multiplier_y1": float(frbus_params["tax_multiplier"].default),
-        "demand_retention": float(frbus_params["monetary_offset"].default),
-        "crowding_out": float(frbus_params["crowding_out"].default),
-        "revenue_per_dollar_output": float(frbus_params["marginal_tax_rate"].default),
+        **{name: published(name) for name in PUBLISHED},
+        "output_in_two_years": float(output_by_quarter().sum()),
+        "rate_from_hours": rate_from_hours(),
+        "unemployment_from_output": worked_out("unemployment_from_output"),
+        "revenue_per_dollar_output": feedback_per_dollar(),
+        "interest_on_added_debt": worked_out("interest_on_added_debt"),
         "labor_share": float(constants.LABOR_SHARE),
         "capital_share": float(constants.CAPITAL_SHARE),
         "corp_depreciation": _field_default(OLGParameters, "delta"),
@@ -178,30 +224,57 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
     }
     assert set(numeric) == set(expected)
     for entry_id, live_value in expected.items():
-        assert numeric[entry_id] == live_value, entry_id
+        assert numeric[entry_id] == pytest.approx(live_value, abs=1e-12), entry_id
+
+
+def test_the_notes_on_economic_feedback_print_the_numbers_it_uses():
+    notes = {row["id"]: row["notes"] for row in registry_payload()["parameters"]}
+    path, tenths = output_by_quarter(), [published(f"work_tenth_{n}") for n in range(1, 11)]
+    assert f"The next quarters add {path[1]} and {path[2]}. From the fourth on" in notes["output_quarter_1"]
+    assert (path[3:] < 0).all()
+    assert list(demand_weights()) == [1, 1, 0.75, 0.5, 0.25]
+    assert (
+        "counts in full for two years, then for 75%, 50% and 25%, and from the sixth year on not at all"
+    ) in notes["output_in_two_years"]
+    assert "0.32 to 0.51" in notes["spent_broad"]
+    assert published("spent_broad") == pytest.approx((0.32 + 0.51) / 2, abs=0.0051)
+    assert f"run from {tenths[1]} down to {tenths[-1]}" in notes["work_tenth_1"]
+    assert "four highest tenths" in notes["work_tenth_10"]
+    assert tenths[5] > tenths[6] == tenths[7] == tenths[8] == tenths[9]
+    assert "A third of the change comes in each year" in notes["work_years"]
+    first, second = (100 * feedback_by_rule(name) for name in ("labor_force_rule", "productivity_rule"))
+    assert f"They give {first:.1f} and {second:.1f} cents." in notes["revenue_per_dollar_output"]
+    tariffs = notes["tariff_economy"]
+    assert f"{-published('tariffs_output')}%" in tariffs
+    assert f"${published('tariffs_economy'):.0f} billion" in tariffs
+    assert f"${published('tariffs_primary_saving') / 1000} trillion" in tariffs
+
+
+def test_the_interest_on_added_debt_is_the_one_in_cbos_budget_file():
+    """CBO's own file is in the repository, so the script's step can be done again here."""
+    path = ROOT / "scripts" / "build_feedback_inputs.py"
+    spec = importlib.util.spec_from_file_location("build_feedback_inputs", path)
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    budget = CBO_FILES / "data__budget__ten_year_budget__annual_fy_2026-02.csv"
+    scenarios = script.interest_rates(script.by_year(budget.read_bytes()))
+    rates = [rate for years in scenarios.values() for year, rate in years.items() if year >= 2027]
+    row = next(row for row in registry_payload()["parameters"] if row["id"] == "interest_on_added_debt")
+    assert sum(1 for years in scenarios.values() if years) == 4 and "four scenarios" in row["notes"]
+    assert f"between {min(rates):.2f}% and {max(rates):.2f}%" in row["notes"]
+    assert row["value"] == pytest.approx(sum(rates) / len(rates), abs=0.05)
 
 
 def test_values_are_read_at_call_time(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(constants, "CAPITAL_SHARE", 0.42)
 
-    def _patched_init(
-        self,
-        spending_multiplier: float = 1.9,
-        tax_multiplier: float = -0.7,
-        multiplier_decay: float = 0.75,
-        crowding_out: float = 0.15,
-        marginal_tax_rate: float = 0.25,
-        monetary_offset: float = 0.65,
-    ) -> None:
-        pass
-
-    monkeypatch.setattr(FRBUSAdapterLite, "__init__", _patched_init)
+    monkeypatch.setitem(economic_feedback._published(), "spent_top_third", 0.5)
 
     by_id = {entry["id"]: entry for entry in registry_payload()["parameters"]}
     assert by_id["capital_share"]["value"] == 0.42
     assert by_id["capital_share"]["display"] == "0.42"
-    assert by_id["spending_multiplier_y1"]["value"] == 1.9
-    assert by_id["spending_multiplier_y1"]["display"] == "1.9"
+    assert by_id["spent_top_third"]["value"] == 0.5
+    assert by_id["spent_top_third"]["display"] == "50%"
 
 
 def test_methods_table_membership_is_exact():

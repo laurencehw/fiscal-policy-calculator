@@ -210,9 +210,11 @@ def test_the_methods_document_gives_todays_figures(monkeypatch):
     result = FiscalPolicyScorer(start_year=2026).score_policy(PAGE)
     view = next(part for part in run_dynamic_view(PAGE, result) if hasattr(part, "debt_service"))
     assert (
-        f"With economic feedback it raises ${-view.dynamic_total:.1f}B: ${-view.debt_service:.1f}B less interest on "
-        f"the debt, less ${-view.feedback:.1f}B of revenue from weaker demand"
+        f"With economic feedback it raises ${-view.dynamic_total:.1f}B: lower interest rates save "
+        f"${-view.interest_on_existing_debt:.1f}B on the debt that is there anyway, and the smaller debt "
+        f"saves ${-view.debt_service:.1f}B of interest. Output hardly changes."
     ) in said
+    assert abs(view.feedback) < 0.05
 
     row = row_for("jct2024_buyback_tax_4pct")
     assert f"The calculator gives ${-row.model_10yr_billions:.1f}B. The Joint Committee had $79B" in said

@@ -406,7 +406,7 @@ def render_result_tabs(
                 result_data=result_data,
                 macro_model_name=settings["macro_model"],
                 macro_scenario_cls=deps.MacroScenario,
-                frbus_adapter_lite_cls=deps.FRBUSAdapterLite,
+                published_responses_adapter_cls=deps.PublishedResponsesAdapter,
                 simple_multiplier_adapter_cls=deps.SimpleMultiplierAdapter,
                 build_macro_scenario_fn=deps.build_macro_scenario,
                 run_id=results_run_id,

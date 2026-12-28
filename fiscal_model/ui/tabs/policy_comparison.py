@@ -11,7 +11,11 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from fiscal_model.dynamic_view import SIMPLE_MULTIPLIER_SETTING, run_dynamic_view
+from fiscal_model.dynamic_view import (
+    SIMPLE_MULTIPLIER_SETTING,
+    path_with_feedback,
+    run_dynamic_view,
+)
 from fiscal_model.models.base import ScorerCache, build_scorer_for_start_year, policy_start_year
 from fiscal_model.policies import (
     income_measure_for_preset,
@@ -22,7 +26,7 @@ from fiscal_model.ui.charts import apply_base_layout, horizontal_legend
 from fiscal_model.ui.helpers import unescape_markdown_dollars
 
 STATIC_MODEL = "CBO-Style (Static + ETI)"
-DYNAMIC_MODEL = "FRB/US-Lite (Dynamic)"
+DYNAMIC_MODEL = "CBO's published responses (Dynamic)"
 SIMPLE_DYNAMIC_MODEL = "Simple Multiplier (Dynamic)"
 
 
@@ -93,9 +97,9 @@ def _score_model(
 
     The engine always runs conventionally. The dynamic column adds the app's
     dynamic view to that path, year by year (conventional - revenue feedback
-    + debt service), so its total is the dynamic total the result page shows.
-    Until 2026-09-29 this column ran ``score_policy(dynamic=True)``, which is
-    ``EconomicModel``, under an "FRB/US-Lite" label.
+    + both kinds of interest), so its total is the dynamic total the result page
+    shows. Until 2026-09-29 this column ran ``score_policy(dynamic=True)``, which is
+    ``EconomicModel``.
     """
     result = scorer.score_policy(policy, dynamic=False)
     annual_effects = _extract_annual_effects(result, policy)
@@ -103,11 +107,7 @@ def _score_model(
         _view, macro = run_dynamic_view(policy, result, macro_model_name=macro_model_name)
         if macro is None:
             raise RuntimeError(f"the macro model did not run on {policy_name}")
-        annual_effects = (
-            annual_effects
-            - np.asarray(macro.revenue_feedback_billions, dtype=float)
-            + np.asarray(macro.interest_cost_billions, dtype=float)
-        )
+        annual_effects = path_with_feedback(annual_effects, macro)
     years = _extract_years(result, policy, annual_effects)
 
     return {
@@ -175,7 +175,7 @@ def render_policy_comparison_tab(
         model_options.append(dynamic_label)
         default_models.append(dynamic_label)
     else:
-        st_module.caption("Enable dynamic scoring in Model settings to compare against FRB/US-Lite.")
+        st_module.caption("Enable dynamic scoring in Model settings to compare against the view with economic feedback.")
     selected_models = st_module.multiselect(
         "Models to compare",
         options=model_options,

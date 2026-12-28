@@ -63,6 +63,9 @@ class ScoringContext(BaseModel):
     revenue_feedback_10yr_billions: float | None = Field(
         None, ge=-_MAX_BILLIONS, le=_MAX_BILLIONS
     )
+    interest_on_existing_debt_10yr_billions: float | None = Field(
+        None, ge=-_MAX_BILLIONS, le=_MAX_BILLIONS
+    )
     debt_service_10yr_billions: float | None = Field(
         None, ge=-_MAX_BILLIONS, le=_MAX_BILLIONS
     )

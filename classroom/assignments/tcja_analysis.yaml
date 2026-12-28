@@ -181,8 +181,8 @@ exercises:
       economic growth. Test that claim for the extension.
 
         1. Open /explore/tcja-full-extension and write down the conventional 10-year cost.
-        2. In the economic effects section of the same page, write down the change in GDP, the change in jobs, the added revenue from growth and the added interest on the debt.
-        3. What share of the conventional cost does the added revenue pay back? How does that compare with the added interest?
+        2. In the economic effects section of the same page, write down the change in GDP, the change in jobs, the added revenue from growth, and the two amounts of added interest: on the debt that is already there and on the debt that the extension adds.
+        3. What share of the conventional cost does the added revenue pay back? How does that compare with the two amounts of interest together?
         4. How much faster would GDP have to grow each year for the extension to pay for itself? State the share of each added dollar of GDP that you assume goes to federal revenue.
         5. CBO (December 2024) and Penn Wharton (May 2024) both published estimates that count economic effects. Compare your answer to step 3 with theirs.
 
@@ -204,13 +204,13 @@ exercises:
     validation:
       method: none
     expected_insight: >
-      In the calculator, added growth pays back about 6% of the conventional cost,
-      and the added interest is more than three times as large as the added revenue,
-      so counting economic effects raises the total. If a quarter of each added
-      dollar of GDP went to federal revenue, GDP growth would have to be about 0.7
-      percentage points higher in every one of the ten years for the extension to
-      pay for itself. CBO found that letting the provisions expire would change GDP
-      by about 0.1% on average.
+      In the calculator, added growth pays back about 4% of the conventional cost,
+      and the added interest is more than seven times as large as the added revenue,
+      so counting economic effects raises the total. The calculator returns 17 cents
+      of each added dollar of GDP to the federal budget. At that rate, GDP growth
+      would have to be about 1 percentage point higher in every one of the ten years
+      for the extension to pay for itself. CBO found that letting the provisions
+      expire would change GDP by about 0.1% on average.
 
   - id: tcja_adv_ex1
     title: "Why Published Costs of the Same Extension Differ"

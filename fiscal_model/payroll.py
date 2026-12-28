@@ -742,6 +742,30 @@ class PayrollTaxPolicy(TaxPolicy):
 
         return [(low, high, sign, above(low) - above(high)) for low, high, sign in limits]
 
+    def rate_changes(self, year: int) -> list[tuple[float, float, float]] | None:
+        """What the policy does to the tax rate on a worker's wages in calendar ``year``.
+
+        Each entry is ``(from, to, change of the combined rate)``, with the limits in that
+        year's dollars. ``None`` for a design that is not a rate on wages, or one whose
+        amount was typed in.
+        """
+        if self.annual_revenue_change_billions is not None or self.expand_niit_to_passthrough:
+            return None
+        if self.ocact_provision is not None:
+            if not self.ss_rate_change:
+                # Jobs that enter Social Security. Nobody's rate changes in the job they have.
+                return []
+            from .social_security.options import share_phased_in
+
+            rate = self.ss_rate_change * share_phased_in(self.ocact_provision, year)
+            return [(0.0, taxable_maximum(year, self.cap_schedule_vintage), rate)]
+        if self.uses_wage_distribution():
+            whole = SOCIAL_SECURITY_PARAMS["rate_combined"]
+            return [(low, high, sign * whole) for low, high, sign, _ in self._changed_bands(year)]
+        if self.new_payroll_tax_rate:
+            return [(0.0, math.inf, self.new_payroll_tax_rate)]
+        return None
+
     def _wage_distribution_revenue(self, year: int) -> float:
         """Gross OASDI tax from a donut or a cap change for calendar ``year``.
 

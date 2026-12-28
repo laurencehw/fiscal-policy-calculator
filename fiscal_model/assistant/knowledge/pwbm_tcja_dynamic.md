@@ -42,9 +42,9 @@ law also changes spending programs, which the 2024 estimate does not.
 
 - The app's three 2017-law proposals leave out the business provisions, so
   compare them with \$3,388 billion and not with \$4,011 billion.
-- The app's dynamic view uses simplified multipliers drawn from the Federal
-  Reserve's FRB/US model and stops after ten years, so it can't say what
-  extending the 2017 law would do over 30 years or to different generations.
+- The app's view with economic feedback works through responses that CBO has
+  published and stops after ten years, so it can't say what extending the 2017
+  law would do over 30 years or to different generations.
 - The site's own overlapping-generations model, on the Generations page,
   covers two things only: taxes on capital and the size of Social Security.
 

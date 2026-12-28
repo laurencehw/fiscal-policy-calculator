@@ -20,18 +20,18 @@ spent_broad,0.42,share,CBO working paper 2026-01,https://www.cbo.gov/system/file
 spent_premium_help,0.87,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 13,What households no longer pay for premiums and care
 spent_providers,0.30,share,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 13,Payments to health providers that no service depends on
 spent_benefits,0.70,share,CBO on the spending caps of 2023,https://www.cbo.gov/system/files/2023-07/59173-caps.pdf,p. 9,Transfers and subsidies
-work_tenth_1,0.31,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Response of main earners in the lowest tenth by earnings to 1% more pay kept
-work_tenth_2,0.28,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Second tenth
-work_tenth_3,0.27,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Third tenth
-work_tenth_4,0.27,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Fourth tenth
-work_tenth_5,0.25,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Fifth tenth
-work_tenth_6,0.25,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Sixth tenth
-work_tenth_7,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Seventh tenth
-work_tenth_8,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Eighth tenth
-work_tenth_9,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Ninth tenth
-work_tenth_10,0.22,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Highest tenth
-work_second_earner,0.32,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Response of second earners to 1% more pay kept
-work_income,-0.05,percent of hours,CBO on the supply of labor in 2012,https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf,table 1 on p. 4,Response of everybody to 1% more income after tax
+work_tenth_1,0.31,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Response of main earners in the lowest tenth by earnings to 1% more pay kept
+work_tenth_2,0.28,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Second tenth
+work_tenth_3,0.27,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Third tenth
+work_tenth_4,0.27,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Fourth tenth
+work_tenth_5,0.25,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Fifth tenth
+work_tenth_6,0.25,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Sixth tenth
+work_tenth_7,0.22,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Seventh tenth
+work_tenth_8,0.22,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Eighth tenth
+work_tenth_9,0.22,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Ninth tenth
+work_tenth_10,0.22,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Highest tenth
+work_second_earner,0.32,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Response of second earners to 1% more pay kept
+work_income,-0.05,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,table 1 on p. 19,Response of everybody to 1% more income after tax
 work_years,3,years,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 16,Years over which people change their hours
 output_from_hours,0.6,percent of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 15,Output from 1% more hours
 output_from_capital,0.4,percent of output,CBO working paper 2026-01,https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf,p. 15,Output from 1% more capital
@@ -67,3 +67,6 @@ tariffs_years,11,years,CBO on the tariffs of 2025,https://www.cbo.gov/system/fil
 tariffs_output,-0.6,percent,CBO on the tariffs of 2025,https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf,p. 5,Real GDP in 2035
 tariffs_economy,300,$ billions,CBO on the tariffs of 2025,https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf,p. 5,What the economy adds to deficits from 2025 to 2035 with changes in interest rates
 law_of_2017_hours,0.45,percent of hours,CBO on the end of the 2017 law's provisions in December 2024,https://cbo.gov/system/files/2024-12/60986-Expiring-Provisions-2017-Tax-Act.pdf,slide 11,Hours lost when the provisions end
+law_of_2025_tax_on_last_dollar,-2.7,points,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,p. 6,Federal income tax on one more dollar of pay under the 2025 law in 2026
+law_of_2025_tax_on_average,-2.0,points,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,p. 6,The same tax over all income
+law_of_2025_work,0.56,percent of hours,CBO working paper 2026-06,https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf,p. 7,Labor supply from the law's tax provisions on average over 2025 to 2034

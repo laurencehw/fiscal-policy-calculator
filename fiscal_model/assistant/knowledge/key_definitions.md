@@ -34,9 +34,9 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
 - **Corporate profits**: each point added to the federal corporate rate lowers the
   profits companies report in the United States by 0.8%, from a review of 27 studies
   ([Heckemeyer and Overesch, 2017](https://ideas.repec.org/a/wly/canjec/v50y2017i4p965-994.html)).
-- **Output, in the optional scenario with economic effects**: \$1.40 for each dollar
-  of spending and \$0.70 for each dollar of tax cuts in the first year, fading after
-  that, and 25 cents of federal revenue for each extra dollar of output.
+- **Output, in the optional view with economic feedback**: \$0.97 for each dollar of
+  extra demand in the quarter it is spent and \$0.50 over two years, by numbers that
+  CBO has published, and 17 cents of federal revenue for each extra dollar of output.
 
 ## Budget terms
 

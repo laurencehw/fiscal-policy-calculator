@@ -272,13 +272,10 @@ def _income_level_note(policy: Any) -> str:
 def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dict[str, Any]:
     """The app's dynamic view of a conventional run, for a tool payload.
 
-    One run of the macro adapter the app's Dynamic view uses (FRB/US-Lite),
-    through the same function. Before 2026-09-29 this tool returned the
-    scoring engine's ``EconomicModel`` feedback instead, which for +2.6pp above
-    $400,000 cut the deficit reduction to $86.1B where the app's view showed
-    $338.9B.
+    One run of the macro adapter that the pages use, through the same function. Before
+    2026-09-29 this tool returned the scoring engine's ``EconomicModel`` feedback instead.
     """
-    from fiscal_model.dynamic_view import run_dynamic_view
+    from fiscal_model.dynamic_view import run_dynamic_view, view_assumptions
 
     view, macro = run_dynamic_view(policy, result, is_spending=is_spending)
     if view is None or macro is None:
@@ -293,20 +290,24 @@ def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dic
         "is_dynamic": True,
         "dynamic_model": view.model_name,
         "revenue_feedback_10yr_billions": view.feedback,
+        "interest_on_existing_debt_10yr_billions": view.interest_on_existing_debt,
         "debt_service_10yr_billions": view.debt_service,
         "dynamic_total_10yr_billions": view.dynamic_total,
         "gdp_effect_percent_years": float(macro.cumulative_gdp_effect),
+        "assumptions": view_assumptions(macro),
         "dynamic_note": (
-            f"Dynamic view from {view.model_name}, the model and arithmetic "
-            "the app's Dynamic view shows: dynamic_total_10yr_billions = "
-            "raw_engine_estimate_billions - revenue_feedback_10yr_billions + "
-            "debt_service_10yr_billions, positive = adds to the deficit. "
-            "Quote it as a labeled dynamic view beside the "
-            "conventional figure, never as the headline. Demand-side GDP "
-            "effects fade as the Fed responds. The one supply-side channel is "
-            "the stock of capital, for a change in the corporate rate (built "
-            "from CBO's effective marginal tax rates) or in the write-off of "
-            "equipment; every other policy is demand-side only."
+            f"The view with economic feedback, from {view.model_name}, the same numbers "
+            "as on the pages: dynamic_total_10yr_billions = raw_engine_estimate_billions "
+            "- revenue_feedback_10yr_billions + interest_on_existing_debt_10yr_billions "
+            "+ debt_service_10yr_billions, positive = adds to the deficit. "
+            "interest_on_existing_debt is what a change in interest rates costs on the "
+            "debt that is there anyway, and debt_service is interest on the debt this "
+            "proposal adds. Quote the view with its label beside the conventional figure, "
+            "never as the headline. Output adds up demand that fades within five years, "
+            "work, and capital that follows interest rates. In assumptions, whose_money "
+            "says whose money changes, share_spent how much of it is spent, and work_from "
+            "where the change in work comes from. work_from = not_counted means the "
+            "calculator cannot work out that change for this proposal: say so."
         ),
     }
 
@@ -477,12 +478,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "dynamic": {
                     "type": "boolean",
                     "description": (
-                        "If true, add the app's dynamic view: revenue "
-                        "feedback and debt service from FRB/US-Lite, the "
-                        "macro model the app's Dynamic view runs, and a "
-                        "dynamic total = conventional - feedback + debt "
-                        "service. The headline stays the conventional score. "
-                        "Default false."
+                        "If true, add the view with economic feedback, worked "
+                        "out from responses that CBO has published: revenue "
+                        "feedback, interest on existing debt, interest on added "
+                        "debt, and a total = conventional - feedback + both "
+                        "kinds of interest. The headline stays the conventional "
+                        "score. Default false."
                     ),
                 },
                 "ordinary_income_base": {

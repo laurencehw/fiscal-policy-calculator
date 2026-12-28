@@ -30,7 +30,7 @@ from fiscal_model.distribution_table import (
     table_notes,
     table_scale,
 )
-from fiscal_model.dynamic_view import run_dynamic_view
+from fiscal_model.dynamic_view import run_dynamic_view, view_assumptions
 from fiscal_model.microsim.population import DEFAULT_CALIBRATION_YEAR
 from fiscal_model.published_distributions import published_split_for, whole_tax_break_for
 
@@ -280,7 +280,7 @@ def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] 
 
 
 def economic_view(policy: Any, result: Any) -> dict[str, Any]:
-    """The macro paths behind the dynamic score (FRB/US-Lite, the app's default).
+    """The paths behind the score with economic feedback, year by year.
 
     ``result`` needs only its conventional path. Returns ``available: False``
     when the macro adapter fails, as the app does.
@@ -289,24 +289,31 @@ def economic_view(policy: Any, result: Any) -> dict[str, Any]:
     if view is None or macro is None:
         return {"available": False}
 
-    def series(values: Any) -> list[float]:
-        return [float(v) for v in values]
+    def series(values: Any) -> list[float | None]:
+        """Null where the estimate behind a tariff's view does not give the number."""
+        return [float(v) if math.isfinite(v) else None for v in values]
 
     return {
         "available": True,
         "model": view.model_name,
         "conventional_billions": view.conventional,
         "revenue_feedback_billions": view.feedback,
+        "interest_on_existing_debt_billions": view.interest_on_existing_debt,
         "debt_service_billions": view.debt_service,
         "dynamic_total_billions": view.dynamic_total,
         "gdp_percent_years": float(macro.cumulative_gdp_effect),
         "years": [int(y) for y in macro.years],
         "gdp_level_pct": series(macro.gdp_level_pct),
+        "gdp_from_demand_pct": series(macro.gdp_from_demand_pct),
+        "gdp_from_work_pct": series(macro.gdp_from_work_pct),
+        "gdp_from_capital_pct": series(macro.gdp_from_capital_pct),
         "employment_millions": series(macro.employment_change_millions),
         "unemployment_rate_ppts": series(macro.unemployment_rate_ppts),
         "long_rate_ppts": series(macro.long_rate_ppts),
         "revenue_feedback_by_year": series(macro.revenue_feedback_billions),
+        "interest_on_existing_debt_by_year": series(macro.interest_on_existing_debt_billions),
         "debt_service_by_year": series(macro.interest_cost_billions),
+        "assumptions": view_assumptions(macro),
     }
 
 

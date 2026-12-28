@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 
+from fiscal_model.dynamic_view import view_assumptions
 from fiscal_model.validation.credibility import (
     credibility_to_dict,
     get_credibility_for_result,
@@ -96,10 +97,10 @@ def serialize_scoring_result(
     With ``dynamic_scoring_enabled`` the dynamic fields come from
     ``dynamic_view`` and ``macro_result``, the pair
     :func:`fiscal_model.dynamic_view.run_dynamic_view` returns. That is the
-    macro adapter the app's dynamic view runs, FRB/US-Lite by default. The
-    engine's ``EconomicModel`` output on ``result.dynamic_effects`` is never
-    read. Until 2026-09-29 it was, and for +2.6pp above $400,000 the API
-    returned a dynamic score of -$86.1B where the app showed -$338.9B.
+    macro adapter that every surface runs. The engine's ``EconomicModel`` output
+    on ``result.dynamic_effects`` is never read. Until 2026-09-29 it was, and for
+    +2.6pp above $400,000 the API returned a dynamic score of -$86.1B where the
+    app showed -$338.9B.
     """
     years = np.asarray(getattr(result, "years", []), dtype=int)
     static_revenue = _as_float_array(getattr(result, "static_revenue_effect", None))
@@ -109,6 +110,9 @@ def serialize_scoring_result(
     view = dynamic_view if dynamic_scoring_enabled else None
     macro = macro_result if view is not None else None
     feedback_path = _as_float_array(getattr(macro, "revenue_feedback_billions", None))
+    existing_debt_path = _as_float_array(
+        getattr(macro, "interest_on_existing_debt_billions", None)
+    )
     debt_service_path = _as_float_array(getattr(macro, "interest_cost_billions", None))
 
     year_by_year = []
@@ -121,13 +125,18 @@ def serialize_scoring_result(
             "behavioral_offset": _value_at(behavioral, index),
             "dynamic_feedback": feedback,
             "final_effect": final_effect,
+            "interest_on_existing_debt": None,
             "debt_service": None,
             "dynamic_effect": None,
         }
         if macro is not None:
+            existing_debt_year = _value_at(existing_debt_path, index)
             debt_service_year = _value_at(debt_service_path, index)
+            entry["interest_on_existing_debt"] = existing_debt_year
             entry["debt_service"] = debt_service_year
-            entry["dynamic_effect"] = final_effect - feedback + debt_service_year
+            entry["dynamic_effect"] = (
+                final_effect - feedback + existing_debt_year + debt_service_year
+            )
         year_by_year.append(entry)
 
     baseline = getattr(result, "baseline", None)
@@ -148,6 +157,7 @@ def serialize_scoring_result(
     revenue_feedback: float | None = None
     gdp_effect: float | None = None
     employment_effect: float | None = None
+    interest_on_existing_debt: float | None = None
     debt_service: float | None = None
     dynamic_adjusted_impact: float | None = None
     dynamic_model: str | None = None
@@ -158,6 +168,7 @@ def serialize_scoring_result(
         error_message = DYNAMIC_VIEW_UNAVAILABLE_MESSAGE
     else:
         revenue_feedback = float(view.feedback)
+        interest_on_existing_debt = float(view.interest_on_existing_debt)
         debt_service = float(view.debt_service)
         dynamic_adjusted_impact = float(view.dynamic_total)
         dynamic_model = str(view.model_name)
@@ -167,9 +178,10 @@ def serialize_scoring_result(
             gdp_effect = float(macro.cumulative_gdp_effect)
             employment = _as_float_array(getattr(macro, "employment_change_millions", None))
             if employment is not None and employment.size:
-                # The adapters report millions; this field has always been
-                # thousands of jobs.
-                employment_effect = float(np.mean(employment)) * 1000.0
+                # The adapters report millions; this field has always been thousands
+                # of jobs. A tariff has none, because CBO's estimate gives none.
+                thousands = float(np.mean(employment)) * 1000.0
+                employment_effect = thousands if np.isfinite(thousands) else None
 
     credibility = get_credibility_for_result(
         point_estimate=ten_year_impact,
@@ -191,9 +203,11 @@ def serialize_scoring_result(
         "gdp_effect": gdp_effect,
         "employment_effect": employment_effect,
         "revenue_feedback": revenue_feedback,
+        "interest_on_existing_debt": interest_on_existing_debt,
         "debt_service": debt_service,
         "dynamic_adjusted_impact": dynamic_adjusted_impact,
         "dynamic_model": dynamic_model,
+        "dynamic_assumptions": None if macro is None else view_assumptions(macro),
         "year_by_year": year_by_year,
         "dynamic_scoring_enabled": dynamic_scoring_enabled,
         "credibility": credibility_to_dict(credibility),

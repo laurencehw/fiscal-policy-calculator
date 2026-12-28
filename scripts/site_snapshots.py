@@ -122,6 +122,7 @@ DYNAMIC_KEYS = (
     "dynamic_adjusted_impact",
     "ten_year_deficit_impact",
     "revenue_feedback",
+    "interest_on_existing_debt",
     "debt_service",
     "gdp_effect",
     "employment_effect",
@@ -187,7 +188,13 @@ def _preset(info: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
             **_pick(dynamic, DYNAMIC_KEYS),
             "year_by_year": _years(
                 dynamic.get("year_by_year"),
-                ("final_effect", "dynamic_feedback", "debt_service", "dynamic_effect"),
+                (
+                    "final_effect",
+                    "dynamic_feedback",
+                    "interest_on_existing_debt",
+                    "debt_service",
+                    "dynamic_effect",
+                ),
             ),
         },
         "error_band": _pick(credibility, CREDIBILITY_KEYS) if isinstance(credibility, dict) else {},

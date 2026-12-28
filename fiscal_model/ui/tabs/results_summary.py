@@ -11,7 +11,7 @@ Two rules this module enforces, stated once and applied everywhere:
 1. **Sign convention: positive increases the deficit, negative reduces it.**
 2. **The headline is the conventional score** (static + behavioral). Dynamic
    scoring never moves it; it adds a labeled "Dynamic view" showing revenue
-   feedback, debt service, and the dynamic total. See
+   feedback, both kinds of interest, and the dynamic total. See
    ``fiscal_model/ui/tabs/dynamic_scoring.py`` for the shared computation.
 """
 
@@ -38,6 +38,7 @@ from fiscal_model.dynamic_view import (
     conventional_path,
     conventional_total,
     macro_setting_for_label,
+    path_with_feedback,
     run_dynamic_view,
 )
 from fiscal_model.edition import LIVE_EDITION, edition_label
@@ -293,6 +294,7 @@ def summarize_result(
     is_dynamic = bool(dynamic_scoring) and dynamic_view is not None
 
     feedback = float(getattr(dynamic_view, "feedback", 0.0) or 0.0)
+    existing_debt = float(getattr(dynamic_view, "interest_on_existing_debt", 0.0) or 0.0)
     debt_service = float(getattr(dynamic_view, "debt_service", 0.0) or 0.0)
     dynamic_total = float(getattr(dynamic_view, "dynamic_total", headline) or headline)
     macro_model = getattr(dynamic_view, "model_name", None)
@@ -354,6 +356,7 @@ def summarize_result(
         "static": static_total,
         "behavioral": behavioral_total,
         "feedback": feedback,
+        "interest_on_existing_debt": existing_debt,
         "debt_service": debt_service,
         "dynamic_total": dynamic_total,
         "macro_model": macro_model,
@@ -2416,9 +2419,9 @@ def render_headline_block(st_module: Any, scored: Any, result_data: dict[str, An
 
 
 def render_dynamic_view_block(st_module: Any, scored: Any) -> None:
-    """The labeled Dynamic view — feedback, debt service, dynamic total.
+    """The labeled Dynamic view — feedback, both kinds of interest, dynamic total.
 
-    Rendered only when dynamic scoring is on. The three numbers are the ones
+    Rendered only when dynamic scoring is on. The four numbers are the ones
     :func:`~fiscal_model.ui.tabs.dynamic_scoring.compute_dynamic_view` produced
     for this run; the Economic Effects tab prints the identical set.
     """
@@ -2426,13 +2429,13 @@ def render_dynamic_view_block(st_module: Any, scored: Any) -> None:
         return
     st_module.subheader("🌍 Dynamic view")
     st_module.caption(
-        "The headline above stays conventional. This block shows what macro "
+        "The headline above stays conventional. This block shows what economic "
         f"feedback would add or subtract, from {scored.macro_model or 'the macro adapter'}. "
-        "Debt service is netted against feedback here and on the Economic "
-        "Effects tab — CBO's dynamic analyses charge the interest cost of the "
-        "added deficit against growth feedback."
+        "It counts interest here and on the Economic Effects tab: what a change in "
+        "interest rates costs on the debt that is there anyway, and the interest on "
+        "the debt that the policy adds."
     )
-    d1, d2, d3 = st_module.columns(3)
+    d1, d2, d3, d4 = st_module.columns(4)
     with d1:
         st_module.metric(
             "Revenue Feedback (10Y)",
@@ -2441,15 +2444,21 @@ def render_dynamic_view_block(st_module: Any, scored: Any) -> None:
         )
     with d2:
         st_module.metric(
-            "Debt Service (10Y)",
-            format_money(scored.debt_service),
-            help="Interest cost of the added deficit (positive = adds to the deficit).",
+            "Interest on Existing Debt (10Y)",
+            format_money(scored.interest_on_existing_debt),
+            help="What a change in interest rates costs on the debt that is there anyway.",
         )
     with d3:
         st_module.metric(
+            "Interest on Added Debt (10Y)",
+            format_money(scored.debt_service),
+            help="Interest cost of the added deficit (positive = adds to the deficit).",
+        )
+    with d4:
+        st_module.metric(
             "Dynamic Total (10Y)",
             format_money(scored.dynamic_total),
-            help="Conventional − feedback + debt service. Not the headline.",
+            help="Conventional − feedback + both kinds of interest. Not the headline.",
         )
 
 
@@ -2525,15 +2534,17 @@ def render_metrics_block(st_module: Any, scored: Any, result_data: dict[str, Any
             "Behavioral",
             "Conventional",
             "Feedback",
-            "Debt service",
+            "Interest, existing debt",
+            "Interest, added debt",
             "Dynamic total",
         ]
-        steps_measure = ["relative", "relative", "total", "relative", "relative", "total"]
+        steps_measure = ["relative", "relative", "total", *["relative"] * 3, "total"]
         steps_y = [
             static_total,
             behavioral_total,
             headline,
             -float(scored.feedback),
+            float(scored.interest_on_existing_debt),
             float(scored.debt_service),
             float(scored.dynamic_total),
         ]
@@ -2862,9 +2873,8 @@ def _dynamic_view_columns(scored: Any, result_data: dict[str, Any]) -> dict[str,
     """Per-year columns of this run's dynamic view, for the CSV export.
 
     Re-runs the adapter the run's own dynamic view used; the adapters are
-    deterministic, so the columns sum to the feedback, debt service and
-    dynamic total the header prints. They used to be ``EconomicModel``'s GDP
-    and employment paths, under a header naming FRB/US-Lite.
+    deterministic, so the columns sum to the feedback, the interest and the
+    dynamic total the header prints.
     """
     if str(scored.mode) != "dynamic":
         return {}
@@ -2876,13 +2886,14 @@ def _dynamic_view_columns(scored: Any, result_data: dict[str, Any]) -> dict[str,
     )
     if macro is None:
         return {}
-    conventional = np.asarray(scored.per_year, dtype=float)
-    feedback = np.asarray(macro.revenue_feedback_billions, dtype=float)
-    debt_service = np.asarray(macro.interest_cost_billions, dtype=float)
+    existing = macro.interest_on_existing_debt_billions
     return {
-        "Revenue Feedback ($B)": feedback,
-        "Debt Service ($B)": debt_service,
-        "Dynamic Deficit Effect ($B)": conventional - feedback + debt_service,
+        "Revenue Feedback ($B)": np.asarray(macro.revenue_feedback_billions, dtype=float),
+        "Interest on Existing Debt ($B)": (
+            np.zeros(len(macro.years)) if existing is None else np.asarray(existing, dtype=float)
+        ),
+        "Interest on Added Debt ($B)": np.asarray(macro.interest_cost_billions, dtype=float),
+        "Dynamic Deficit Effect ($B)": path_with_feedback(scored.per_year, macro),
         "GDP Effect (%)": np.asarray(macro.gdp_level_pct, dtype=float),
         "Employment (thousands)": np.asarray(macro.employment_change_millions, dtype=float)
         * 1000.0,
@@ -2915,11 +2926,12 @@ def build_csv_export(scored: Any, result_data: dict[str, Any], share_url: str | 
     )
     if str(scored.mode) == "dynamic":
         header += (
-            f"# Dynamic view: feedback {scored.feedback:+,.1f}B, "
-            f"debt service {scored.debt_service:+,.1f}B, "
+            f"# Dynamic view ({scored.macro_model}): feedback {scored.feedback:+,.1f}B, "
+            f"interest on existing debt {scored.interest_on_existing_debt:+,.1f}B, "
+            f"interest on added debt {scored.debt_service:+,.1f}B, "
             f"dynamic total {scored.dynamic_total:+,.1f}B\n"
         )
-    header += "# Methodology: Static + behavioral scoring with FRB/US-calibrated dynamic effects\n#\n"
+    header += "# Methodology: static + behavioral score, with economic feedback as a separate view\n#\n"
     return header + pd.DataFrame(export_data).to_csv(index=False)
 
 
@@ -2935,7 +2947,8 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
         feedback_lines = (
             f"\nDynamic view ({scored.macro_model}) — not the headline:\n"
             f"  Revenue Feedback: {format_money(scored.feedback)}\n"
-            f"  Debt Service: {format_money(scored.debt_service)}\n"
+            f"  Interest on Existing Debt: {format_money(scored.interest_on_existing_debt)}\n"
+            f"  Interest on Added Debt: {format_money(scored.debt_service)}\n"
             f"  Dynamic Total: {format_money(scored.dynamic_total)}\n"
         )
     else:
@@ -2993,8 +3006,8 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
     )
     text += (
         "\nMethodology: conventional (static + behavioral) headline; dynamic "
-        "scoring is reported as a separate view with FRB/US-calibrated "
-        "multipliers and netted debt service.\n"
+        "scoring is reported as a separate view that counts revenue feedback "
+        "and interest.\n"
     )
     # Plain text, downloaded and pasted: markdown escapes carried by policy
     # names have no business in it.

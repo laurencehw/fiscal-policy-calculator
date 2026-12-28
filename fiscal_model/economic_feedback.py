@@ -27,9 +27,12 @@ from __future__ import annotations
 import csv
 from functools import cache
 from pathlib import Path
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from .baseline import BaselineProjection
 
 _FOLDER = Path(__file__).parent / "data_files" / "economic_feedback"
 PUBLISHED_FILE = _FOLDER / "published_responses.csv"
@@ -96,19 +99,20 @@ def demand_weights() -> np.ndarray:
     return np.array([published(f"demand_weight_{year}") for year in range(1, 6)])
 
 
+def feedback_by_rule(rule: str) -> float:
+    """What one more dollar of output brings the budget by one of CBO's rules of thumb."""
+    budget = published(f"{rule}_revenue") - published(f"{rule}_benefits")
+    return budget / (published(f"{rule}_output") / 100 * published("rule_gdp_2036"))
+
+
 @cache
 def feedback_per_dollar() -> float:
-    """What one more dollar of output brings the budget, by CBO's two rules of thumb.
+    """The mean of CBO's two rules of thumb, about 17.4 cents.
 
     A smaller labor force and slower productivity each lower output, revenue and the benefits
-    that move with wages. The mean of the two is about 17.5 cents.
+    that move with wages.
     """
-
-    def returned(rule: str) -> float:
-        budget = published(f"{rule}_revenue") - published(f"{rule}_benefits")
-        return budget / (published(f"{rule}_output") / 100 * published("rule_gdp_2036"))
-
-    return (returned("labor_force_rule") + returned("productivity_rule")) / 2
+    return (feedback_by_rule("labor_force_rule") + feedback_by_rule("productivity_rule")) / 2
 
 
 @cache
@@ -149,6 +153,28 @@ class Economy(NamedTuple):
     employment: np.ndarray
     #: Real growth of GDP a year, as a share.
     growth: float
+
+
+def economy_of(baseline: BaselineProjection) -> Economy:
+    """The projection that a score runs on, for its own fiscal years."""
+    from .cbo_baseline_data import budget_tables
+    from .edition import EDITIONS, current_edition
+
+    years = [int(year) for year in baseline.years]
+    named = str(baseline.baseline_vintage_key)
+    edition = named if named in EDITIONS else current_edition()
+    debt = np.asarray(baseline.debt_held_by_public, dtype=float)
+    real = np.asarray(baseline.real_gdp, dtype=float)
+    # CBO's table of February 2024 is not on file. The deficit is the change in debt, almost.
+    on_file = budget_tables().get(edition, {}).get("debt_held_by_public", {})
+    return Economy(
+        gdp=np.asarray(baseline.nominal_gdp, dtype=float),
+        debt=debt,
+        opening_debt=on_file.get(years[0] - 1, float(debt[0] - baseline.deficit[0])),
+        labor_force=people("labor_force", edition, years),
+        employment=people("employment", edition, years),
+        growth=float(np.mean(real[1:] / real[:-1] - 1.0)),
+    )
 
 
 class OwnEstimate(NamedTuple):
@@ -310,8 +336,23 @@ def interest_on_yearly(deficit: np.ndarray) -> np.ndarray:
     return 4.0 * _yearly(_interest_on(_by_quarter(deficit, first))[0], len(deficit))
 
 
+#: What CBO's estimate for the tariffs does not break out. These come back as not a number.
+_NOT_IN_AN_OWN_ESTIMATE = (
+    "output_from_demand",
+    "output_from_work",
+    "output_from_capital",
+    "hours",
+    "capital",
+    "investment",
+    "unemployment",
+    "jobs",
+    "funds_rate",
+    "long_rate",
+)
+
+
 def work_through(economy: Economy, proposal: Proposal) -> Feedback:
-    """The five steps for one proposal."""
+    """The five steps for one proposal, or CBO's own estimate in its place where there is one."""
     years = len(economy.gdp)
     first = _first_year(proposal)
     nothing = np.zeros(years)
@@ -368,7 +409,7 @@ def work_through(economy: Economy, proposal: Proposal) -> Feedback:
     total_hours = _yearly(hours, years)
     without_work = _yearly(unemployment, years)
     from_channel = np.zeros(quarters) if own is not None else channel
-    return Feedback(
+    answer = Feedback(
         output=_yearly(output, years),
         output_from_demand=_yearly(demand, years),
         output_from_work=_yearly(from_work, years),
@@ -390,6 +431,9 @@ def work_through(economy: Economy, proposal: Proposal) -> Feedback:
         interest_on_existing_debt=existing,
         interest_on_added_debt=4.0 * _yearly(interest, years),
     )
+    if own is None:
+        return answer
+    return answer._replace(**dict.fromkeys(_NOT_IN_AN_OWN_ESTIMATE, np.full(years, np.nan)))
 
 
 @cache
@@ -426,6 +470,8 @@ __all__ = [
     "OwnEstimate",
     "Proposal",
     "demand_weights",
+    "economy_of",
+    "feedback_by_rule",
     "feedback_per_dollar",
     "in_steps",
     "interest_on_yearly",

@@ -38,7 +38,7 @@ class BaseScoringModel(ABC):
     @property
     @abstractmethod
     def name(self) -> str:
-        """Human-readable model name (e.g. 'CBO', 'FRB/US-Lite', 'TPC Microsim')."""
+        """Human-readable model name (e.g. 'CBO', 'TPC Microsim')."""
 
     @property
     @abstractmethod

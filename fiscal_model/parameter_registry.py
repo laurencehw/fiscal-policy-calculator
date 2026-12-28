@@ -18,6 +18,9 @@ from typing import Any
 REGISTRY_SCHEMA = "fiscal-policy-calculator/parameters/v1"
 
 _CBO_TARIFF_MODEL = "CBO, Conventional Tariff Analysis Model"
+_KEY_METHODS = "CBO working paper 2026-01"
+_LABOR_SUPPLY = "CBO working paper 2026-06"
+_RULES_OF_THUMB = "CBO's rules of thumb, April 2026"
 
 MODULE_ORDER: tuple[str, ...] = (
     "individual_income",
@@ -27,11 +30,14 @@ MODULE_ORDER: tuple[str, ...] = (
     "buyback_tax",
     "tariffs",
     "demand_feedback",
+    "work_feedback",
+    "rates_feedback",
+    "budget_feedback",
     "supply_feedback",
 )
 
 VALID_UNITS: frozenset[str] = frozenset(
-    {"elasticity", "multiplier", "share", "rate", "ratio", "formula"}
+    {"elasticity", "multiplier", "share", "rate", "ratio", "years", "formula"}
 )
 
 VALID_PROVENANCES: frozenset[str] = frozenset(
@@ -191,13 +197,37 @@ def _read_tariff_response_first_year() -> float:
     return tariff_model.response_size(tariff_model.TODAY.year, tariff_model.TODAY.year)
 
 
-def _read_frbus_default(param_name: str) -> Callable[[], float]:
+def _read_published(name: str) -> Callable[[], float]:
     def _reader() -> float:
-        from fiscal_model.models.macro_adapter_frbus import FRBUSAdapterLite
+        from fiscal_model import economic_feedback
 
-        return _signature_default(FRBUSAdapterLite.__init__, param_name)
+        return economic_feedback.published(name)
 
     return _reader
+
+
+def _read_worked_out(name: str) -> Callable[[], float]:
+    def _reader() -> float:
+        from fiscal_model import economic_feedback
+
+        return economic_feedback.worked_out(name)
+
+    return _reader
+
+
+def _read_feedback(function: str) -> Callable[[], float]:
+    def _reader() -> float:
+        from fiscal_model import economic_feedback
+
+        return float(getattr(economic_feedback, function)())
+
+    return _reader
+
+
+def _read_output_in_two_years() -> float:
+    from fiscal_model import economic_feedback
+
+    return float(economic_feedback.output_by_quarter().sum())
 
 
 def _read_labor_share() -> float:
@@ -255,13 +285,20 @@ def _fmt_text(text: str) -> Callable[[float | None], str]:
     return _format
 
 
-def _fmt_multiplier_decay(value: float | None) -> str:
-    num = _require_number(value)
-    return f"{num:.2f} (fading {1.0 - num:.0%} a year)"
+def _fmt_in(template: str, scale: float = 1.0) -> Callable[[float | None], str]:
+    """The value inside a few words, such as ``"{:.0f} years"``."""
+
+    def _format(value: float | None) -> str:
+        return template.format(scale * _require_number(value))
+
+    return _format
 
 
-def _fmt_crowding_out(value: float | None) -> str:
-    return f"{_require_number(value):.0%} per $1T of deficits added or avoided"
+def _fmt_refinanced(_value: float | None) -> str:
+    from fiscal_model.economic_feedback import refinanced_since
+
+    share = refinanced_since()
+    return f"{share[0]:.0%} in the first year, {share[4]:.0%} in the fifth, {share[9]:.0%} in the tenth"
 
 
 def _fmt_cents_per_dollar(value: float | None) -> str:
@@ -274,6 +311,33 @@ def _fmt_tenths_of_a_cent(value: float | None) -> str:
 
 def _fmt_corporate_base(value: float | None) -> str:
     return f"CBO's corporate receipts path \u00d7 {_require_number(value):.2f} base per dollar of receipts"
+
+
+def _published(
+    name: str,
+    title: str,
+    module: str,
+    unit: str,
+    source: str,
+    notes: str,
+    formatter: Callable[[float | None], str],
+    in_methods_table: bool = False,
+) -> ParameterSpec:
+    """A number that CBO printed: a row of ``published_responses.csv``."""
+    return ParameterSpec(
+        id=name,
+        name=title,
+        module=module,
+        unit=unit,
+        provenance="agency",
+        source=source,
+        notes=notes,
+        source_file="fiscal_model/data_files/economic_feedback/published_responses.csv",
+        source_symbol=name,
+        in_methods_table=in_methods_table,
+        reader=_read_published(name),
+        formatter=formatter,
+    )
 
 
 REGISTRY: tuple[ParameterSpec, ...] = (
@@ -836,109 +900,338 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         reader=_read_tariff_offset(2035),
         formatter=_fmt_fixed(3),
     ),
-    # Demand-side feedback
     ParameterSpec(
-        id="spending_multiplier_y1",
-        name="Spending multiplier, year 1",
+        id="tariff_economy",
+        name="What a tariff does to the economy",
+        module="tariffs",
+        unit="formula",
+        provenance="agency",
+        source="CBO on the tariffs of 2025",
+        notes=(
+            "In June 2025 CBO found output 0.6% lower in 2035, and $300 billion of the savings lost "
+            "with it, for tariffs that lower deficits by $2.5 trillion before interest over 11 years. "
+            "A tariff page takes the same part of that for each dollar it raises. The amount includes "
+            "changes in interest rates."
+        ),
+        source_file="fiscal_model/economic_feedback.py",
+        source_symbol="tariff_estimate",
+        in_methods_table=False,
+        reader=_read_formula,
+        formatter=_fmt_text("CBO's own estimate, in proportion to the money raised"),
+    ),
+    # The view with economic feedback: demand
+    _published(
+        "output_quarter_1",
+        "Output from a dollar of demand, in the quarter it is spent",
+        "demand_feedback",
+        "multiplier",
+        _KEY_METHODS,
+        "The next quarters add 0.23 and 0.03. From the fourth on output falls back, as the "
+        "Federal Reserve and prices adjust.",
+        _fmt_fixed(2),
+    ),
+    ParameterSpec(
+        id="output_in_two_years",
+        name="Output from a dollar of demand, over two years",
         module="demand_feedback",
         unit="multiplier",
-        provenance="calibrated",
-        source="FRB/US calibration",
+        provenance="agency",
+        source=_KEY_METHODS,
         notes=(
-            "First-year output effect per dollar of federal outlays in FRB/US-Lite, "
-            "the adapter the site's dynamic view instantiates with default arguments."
+            "The eight quarters together. A permanent change counts in full for two years, then "
+            "for 75%, 50% and 25%, and from the sixth year on not at all."
         ),
-        source_file="fiscal_model/models/macro_adapter_frbus.py",
-        source_symbol="FRBUSAdapterLite.__init__(spending_multiplier)",
+        source_file="fiscal_model/economic_feedback.py",
+        source_symbol="output_by_quarter()",
         in_methods_table=True,
-        reader=_read_frbus_default("spending_multiplier"),
-        formatter=_fmt_fixed(1),
+        reader=_read_output_in_two_years,
+        formatter=_fmt_fixed(2),
+    ),
+    _published(
+        "spent_purchases",
+        "Share spent: the government's own purchases",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "Every dollar the government spends on goods and services is demand.",
+        _fmt_pct(0),
+    ),
+    _published(
+        "spent_lowest_third",
+        "Share spent: the lowest third of households",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "Where the calculator can work out each household's tax, a proposal gets the three shares "
+        "by the households whose taxes change.",
+        _fmt_pct(0),
+        in_methods_table=True,
+    ),
+    _published(
+        "spent_middle_third",
+        "Share spent: the middle third",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "Also used for the 2025 law's deductions for tips, overtime, older people and car loans.",
+        _fmt_pct(0),
+        in_methods_table=True,
+    ),
+    _published(
+        "spent_top_third",
+        "Share spent: the top third",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "Also used for taxes on companies, estates and capital, because most of that money comes "
+        "from the top third.",
+        _fmt_pct(0),
+        in_methods_table=True,
+    ),
+    _published(
+        "spent_broad",
+        "Share spent: a broad change",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "For money whose households are not worked out. It is the middle of the range that CBO "
+        "gives for all tax changes and transfers of the 2025 law, 0.32 to 0.51.",
+        _fmt_pct(0),
+    ),
+    _published(
+        "spent_benefits",
+        "Share spent: benefits and grants",
+        "demand_feedback",
+        "share",
+        "CBO on the spending caps of 2023",
+        "For Social Security benefits and the credits for clean energy and electric cars.",
+        _fmt_pct(0),
+    ),
+    _published(
+        "spent_premium_help",
+        "Share spent: help with health premiums",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "For the credits that lower premiums.",
+        _fmt_pct(0),
+    ),
+    _published(
+        "spent_providers",
+        "Share spent: payments to health providers",
+        "demand_feedback",
+        "share",
+        _KEY_METHODS,
+        "For payments that no service depends on. The drug pages use it.",
+        _fmt_pct(0),
+    ),
+    # Work
+    _published(
+        "work_tenth_1",
+        "Response of hours, lowest tenth of earners",
+        "work_feedback",
+        "elasticity",
+        _LABOR_SUPPLY,
+        "Percent more hours when a worker keeps 1% more of the last dollar of pay after income "
+        "tax. The nine other tenths run from 0.28 down to 0.22.",
+        _fmt_fixed(2),
+        in_methods_table=True,
+    ),
+    _published(
+        "work_tenth_10",
+        "Response of hours, highest tenth",
+        "work_feedback",
+        "elasticity",
+        _LABOR_SUPPLY,
+        "The same for the four highest tenths.",
+        _fmt_fixed(2),
+        in_methods_table=True,
+    ),
+    _published(
+        "work_second_earner",
+        "Response of hours, second earners",
+        "work_feedback",
+        "elasticity",
+        _LABOR_SUPPLY,
+        "For the spouse who earns less.",
+        _fmt_fixed(2),
+    ),
+    _published(
+        "work_income",
+        "Response of hours to income",
+        "work_feedback",
+        "elasticity",
+        _LABOR_SUPPLY,
+        "Percent more hours for 1% more income after tax. People with more money work a little less.",
+        _fmt_fixed(2),
+    ),
+    _published(
+        "work_years",
+        "Years until work has changed in full",
+        "work_feedback",
+        "years",
+        _KEY_METHODS,
+        "A third of the change comes in each year.",
+        _fmt_in("{:.0f} years"),
+    ),
+    _published(
+        "output_from_hours",
+        "Output from more hours",
+        "work_feedback",
+        "share",
+        _KEY_METHODS,
+        "Percent of output for 1% more hours worked.",
+        _fmt_in("{:.1f}% for 1% more hours"),
+        in_methods_table=True,
+    ),
+    _published(
+        "jobs_from_hours",
+        "Hours that come from more people at work",
+        "work_feedback",
+        "share",
+        _KEY_METHODS,
+        "The rest comes from people who work longer. The number of jobs counts the first part.",
+        _fmt_pct(0),
+    ),
+    # Interest rates and capital
+    _published(
+        "normal_rate_from_debt",
+        "Interest rates and government debt",
+        "rates_feedback",
+        "ratio",
+        _KEY_METHODS,
+        "How much debt equal to 1% of GDP raises the short-term rate that the Federal Reserve "
+        "steers toward.",
+        _fmt_in("{:.1f} basis points per point of GDP", 100.0),
+        in_methods_table=True,
+    ),
+    _published(
+        "long_rate_from_debt",
+        "The premium on 10-year rates",
+        "rates_feedback",
+        "ratio",
+        _KEY_METHODS,
+        "What the same debt adds to the 10-year rate beside the average of the short-term rates "
+        "expected over ten years.",
+        _fmt_in("{:.1f} basis points per point of GDP", 100.0),
     ),
     ParameterSpec(
-        id="multiplier_decay",
-        name="Annual multiplier retention",
-        module="demand_feedback",
-        unit="share",
-        provenance="calibrated",
-        source="FRB/US calibration",
-        notes="Share of each year's fiscal impulse carried into the next year in FRB/US-Lite.",
-        source_file="fiscal_model/models/macro_adapter_frbus.py",
-        source_symbol="FRBUSAdapterLite.__init__(multiplier_decay)",
-        in_methods_table=True,
-        reader=_read_frbus_default("multiplier_decay"),
-        formatter=_fmt_multiplier_decay,
+        id="rate_from_hours",
+        name="Interest rates and the workforce",
+        module="rates_feedback",
+        unit="ratio",
+        provenance="agency",
+        source=_RULES_OF_THUMB,
+        notes="In CBO's example a labor force that is 1% smaller lowers most Treasury rates by this much.",
+        source_file="fiscal_model/economic_feedback.py",
+        source_symbol="rate_from_hours()",
+        in_methods_table=False,
+        reader=_read_feedback("rate_from_hours"),
+        formatter=_fmt_in("{:.0f} basis points for 1% more hours", 100.0),
+    ),
+    _published(
+        "funds_rate_step",
+        "How fast the Federal Reserve moves",
+        "rates_feedback",
+        "share",
+        _KEY_METHODS,
+        "The part of the way toward the normal rate that the federal funds rate goes in a quarter.",
+        _fmt_in("{:.0%} of the way each quarter"),
     ),
     ParameterSpec(
-        id="tax_multiplier_y1",
-        name="Tax multiplier, year 1",
-        module="demand_feedback",
-        unit="multiplier",
-        provenance="calibrated",
-        source="FRB/US calibration",
+        id="unemployment_from_output",
+        name="Unemployment and output",
+        module="rates_feedback",
+        unit="ratio",
+        provenance="agency",
+        source="CBO's output gap and unemployment gap, 1965 to 2019",
         notes=(
-            "First-year output effect per dollar of higher federal receipts in "
-            "FRB/US-Lite; negative because a tax increase lowers output and a cut raises it."
+            "Points of unemployment for output that is 1% higher because of demand. It is the line "
+            "that fits the two series best. The Federal Reserve answers it with one point of the "
+            "funds rate for each point."
         ),
-        source_file="fiscal_model/models/macro_adapter_frbus.py",
-        source_symbol="FRBUSAdapterLite.__init__(tax_multiplier)",
-        in_methods_table=True,
-        reader=_read_frbus_default("tax_multiplier"),
-        formatter=_fmt_fixed(1),
+        source_file="fiscal_model/data_files/economic_feedback/from_cbo_data.csv",
+        source_symbol="unemployment_from_output",
+        in_methods_table=False,
+        reader=_read_worked_out("unemployment_from_output"),
+        formatter=_fmt_in("{:.2f} point for 1% more output"),
     ),
-    ParameterSpec(
-        id="demand_retention",
-        name="Demand effect kept each year",
-        module="demand_feedback",
-        unit="share",
-        provenance="calibrated",
-        source="FRB/US calibration (monetary offset)",
-        notes=(
-            "Annual retention of the demand effect as the Federal Reserve leans "
-            "against the impulse and output returns to potential."
-        ),
-        source_file="fiscal_model/models/macro_adapter_frbus.py",
-        source_symbol="FRBUSAdapterLite.__init__(monetary_offset)",
+    _published(
+        "investment_from_long_rate",
+        "Investment and the 10-year rate",
+        "rates_feedback",
+        "ratio",
+        _KEY_METHODS,
+        "Private investment when the 10-year rate is one point higher. The capital stock follows "
+        "investment over many years.",
+        _fmt_in("{:.1f}% for one point"),
         in_methods_table=True,
-        reader=_read_frbus_default("monetary_offset"),
-        formatter=_fmt_pct(0),
     ),
-    ParameterSpec(
-        id="crowding_out",
-        name="Crowding out",
-        module="demand_feedback",
-        unit="rate",
-        provenance="assumption",
-        source="",
-        notes=(
-            "No study is behind this value. Each $1 trillion that a proposal adds to "
-            "deficits lowers output by this share of the demand effect, and each "
-            "$1 trillion of deficit reduction raises output by as much. The most it can "
-            "take away or give back is the whole effect."
-        ),
-        source_file="fiscal_model/models/macro_adapter_frbus.py",
-        source_symbol="FRBUSAdapterLite.__init__(crowding_out)",
+    _published(
+        "output_from_capital",
+        "Output from more capital",
+        "rates_feedback",
+        "share",
+        _KEY_METHODS,
+        "Percent of output for 1% more capital. The two pages on the corporate rate and the page on "
+        "equipment add a calculation of their own, listed at the end of this page.",
+        _fmt_in("{:.1f}% for 1% more capital"),
         in_methods_table=True,
-        reader=_read_frbus_default("crowding_out"),
-        formatter=_fmt_crowding_out,
     ),
+    # The budget
     ParameterSpec(
         id="revenue_per_dollar_output",
         name="Revenue from extra output",
-        module="demand_feedback",
+        module="budget_feedback",
         unit="rate",
         provenance="agency",
-        source="CBO",
+        source=_RULES_OF_THUMB,
         notes=(
-            "Combined federal revenue-to-GDP feedback ratio applied to both "
-            "demand-side and supply-side output changes in FRB/US-Lite."
+            "Worked out from two of CBO's examples, a smaller labor force and slower growth of "
+            "productivity: revenue and the benefits that move with pay, over the output lost. "
+            "They give 16.6 and 18.3 cents."
         ),
-        source_file="fiscal_model/models/macro_adapter_frbus.py",
-        source_symbol="FRBUSAdapterLite.__init__(marginal_tax_rate)",
+        source_file="fiscal_model/economic_feedback.py",
+        source_symbol="feedback_per_dollar()",
         in_methods_table=True,
-        reader=_read_frbus_default("marginal_tax_rate"),
+        reader=_read_feedback("feedback_per_dollar"),
         formatter=_fmt_cents_per_dollar,
     ),
-    # Supply-side feedback
+    ParameterSpec(
+        id="refinanced_since",
+        name="Debt that pays the new rate",
+        module="budget_feedback",
+        unit="formula",
+        provenance="agency",
+        source=_RULES_OF_THUMB,
+        notes=(
+            "A change in rates reaches the debt as it is refinanced. The shares are worked out from "
+            "what CBO says 0.1 point more on all Treasury rates costs in each year."
+        ),
+        source_file="fiscal_model/economic_feedback.py",
+        source_symbol="refinanced_since()",
+        in_methods_table=True,
+        reader=_read_formula,
+        formatter=_fmt_refinanced,
+    ),
+    ParameterSpec(
+        id="interest_on_added_debt",
+        name="Interest on added debt",
+        module="budget_feedback",
+        unit="rate",
+        provenance="agency",
+        source="CBO's budget file of February 2026",
+        notes=(
+            "The rate behind the interest that CBO adds to four scenarios for discretionary spending. "
+            "From 2027 on it is between 3.72% and 3.87% in every one of them."
+        ),
+        source_file="fiscal_model/data_files/economic_feedback/from_cbo_data.csv",
+        source_symbol="interest_on_added_debt",
+        in_methods_table=True,
+        reader=_read_worked_out("interest_on_added_debt"),
+        formatter=_fmt_in("{:.1f}% a year"),
+    ),
+    # The capital of companies
     ParameterSpec(
         id="labor_share",
         name="Labor share",
@@ -948,7 +1241,7 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         source="BLS",
         notes=(
             "Labor's share of output in the Cobb-Douglas production function, one minus "
-            "the capital share. The corporate capital channel reads the capital share."
+            "the capital share. The calculation for companies' capital reads the capital share."
         ),
         source_file="fiscal_model/constants.py",
         source_symbol="LABOR_SHARE",
@@ -964,8 +1257,8 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         provenance="agency",
         source="BLS",
         notes=(
-            "Read by the corporate capital channel in dynamic scoring. "
-            "The model behind the Generations page uses the same value."
+            "Read by the calculation for companies' capital, which only the pages on the corporate "
+            "rate and on equipment have. The model behind the Generations page uses the same value."
         ),
         source_file="fiscal_model/constants.py",
         source_symbol="CAPITAL_SHARE",
@@ -980,7 +1273,10 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         unit="rate",
         provenance="agency",
         source="BEA Fixed Asset Accounts",
-        notes="Annual capital depreciation rate read by the corporate capital channel in dynamic scoring.",
+        notes=(
+            "The part of the capital stock that wears out in a year. It sets how fast capital "
+            "follows a change in taxes or in interest rates."
+        ),
         source_file="fiscal_model/models/olg/parameters.py",
         source_symbol="OLGParameters.delta",
         in_methods_table=True,
@@ -994,7 +1290,10 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         unit="ratio",
         provenance="agency",
         source="BEA Fixed Asset Accounts",
-        notes="Target K/Y ratio read by the corporate capital channel to set the baseline user cost of capital.",
+        notes=(
+            "Capital over a year's output. It sets the baseline cost of using capital in the "
+            "calculation for companies."
+        ),
         source_file="fiscal_model/models/olg/calibration.py",
         source_symbol="calibrate_beta(target_ky_ratio)",
         in_methods_table=True,

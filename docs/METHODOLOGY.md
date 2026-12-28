@@ -63,7 +63,7 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five older tariff proposals, which are archived, are a change from the tariffs of 2024, and the other archived proposals start from the law they were written against
 2. **10-Year Budget Window**: the app scores **FY2026–FY2035**, the first ten years of the CBO February 2026 baseline — `fiscal_model.baseline.APP_DEFAULT_START_YEAR`, which every app surface and the public API route through. Which projection that is, and so which ten years, is one setting in `fiscal_model/edition.py` ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). The **validation suite keeps its own window**, `DEFAULT_VALIDATION_START_YEAR = 2025`, because most published estimates it is compared with cover FY2025–FY2034, JCT's window for the P.L. 119-21 line items among them (see [VALIDATION.md](VALIDATION.md), “Scoring window”). A row whose document covers other years should be run on those years, and most are. Seventeen still are not, so every row records the ten years it was run on (`ScorecardEntry.scored_window`) and the projection it started from (`scored_baseline`), and the pages name both where they differ. A row keeps its projection when CBO publishes a new one. The library defaults (`FiscalPolicyScorer`, `Policy.start_year`) stay at 2025 for the same reason. Inputs are **tax-year** (calendar-year) SOI aggregates and outputs are fiscal-year totals. The last step of a score counts the money in the fiscal years it arrives in ([When the Money Arrives](#when-the-money-arrives))
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
-4. **Dynamic Scoring**: Optional macroeconomic feedback via FRB/US-calibrated adapter
+4. **Dynamic Scoring**: Optional economic feedback, worked out from responses that CBO has published
 5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 45 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
@@ -1291,113 +1291,200 @@ House rules call for estimates of certain legislation to include the revenue eff
 changes in the economy
 ([Joint Committee on Taxation, January 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf)).
 Otherwise the official score of a bill is the conventional one. The calculator keeps the
-conventional score as the headline everywhere and offers a dynamic view beside it. That
-view has not been checked against any published dynamic score.
+conventional score as the headline everywhere and offers a view with economic feedback beside
+it. The code calls it the dynamic view.
 
 ### Two dynamic engines, and which surface reads which
 
-The repository ships **two** dynamic engines, and they give different answers for the same policy. Since 2026-09-29 every surface a user reads reports the first:
+The repository has **two** calculations of economic feedback, and they give different answers for the same policy:
 
-- **`FRBUSAdapterLite` (reduced-form FRB/US) is what the website, the API and the Ask assistant report.** They all run `fiscal_model/dynamic_view.py` with the default model. The older Streamlit app runs the model its ⚙ setting names: this one by default, or a simple multiplier. It is a small set of formulas calibrated to the Federal Reserve's FRB/US model, with first-year effects of **1.4** per dollar of spending and **0.7** per dollar of tax change, and it nets interest on the added debt against revenue feedback. The headline stays the conventional score: dynamic total = conventional − revenue feedback + debt service, reported beside it.
+- **`PublishedResponsesAdapter` is what the website, the API and the Ask assistant report.** They all run `fiscal_model/dynamic_view.py`. The older Streamlit app runs the model its ⚙ setting names: this one by default, or a simple multiplier. It works through responses that CBO has published, as described below. It is not CBO's model, and CBO has not looked at it. The headline stays the conventional score. The total beside it is the conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 - **`EconomicModel` (state-dependent) is what the library's `score_policy(dynamic=True)` runs.** Only library callers read it: `ScoringResult.dynamic_effects`, `quick_score(dynamic=True)` and the `fiscal_model.reporting` tables. It starts from multipliers of **1.0** for spending and **0.5** for taxes, adds labor and capital effects, and raises the multipliers in recessions and at the zero lower bound (see [Spending Multipliers](#spending-multipliers)).
 
-**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$578.4B**: lower output costs \$38.6B of revenue, and the smaller debt saves \$103.5B of interest. `EconomicModel` gives **-\$397.3B**, because its revenue loss is \$116.2B and it counts no interest. Quote the view.
+**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$624.9B**: lower output costs \$54.1B of revenue, lower interest rates save \$67.3B on the debt that is there anyway, and the smaller debt saves \$98.2B of interest. `EconomicModel` gives **-\$397.3B**, because its revenue loss is \$116.2B and it counts no interest. Quote the view.
 
 `EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect also reaches output whole, without labor's 0.65 share, which makes it about half as large again. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
 
-The remainder of this section describes the FRB/US-Lite engine; `EconomicModel`'s parameters are detailed under [Spending Multipliers](#spending-multipliers).
+Until December 2026 the dynamic view was a small set of formulas set to resemble the Federal
+Reserve's FRB/US model (`FRBUSAdapterLite`). Most of its numbers had no source, nobody worked
+more or less in it, and higher interest rates cost nothing on the debt that was there anyway
+(`ERR-2026-045`). The rest of this chapter describes the calculation that replaced it. The plan,
+with the ranges written down before the first run, is
+[`planning/lanes/REVIEW_economic_feedback.md`](../planning/lanes/REVIEW_economic_feedback.md).
+
+### The Five Steps
+
+The view takes the yearly score of a proposal and works through five steps by fiscal quarter, in
+`fiscal_model/economic_feedback.py`. Every number in the steps is one that CBO printed, or comes
+out of its data files. `data_files/economic_feedback/published_responses.csv` has each printed
+number with its document and page. The main documents are CBO's description of its methods
+([working paper 2026-01](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf)), its
+estimate of how the 2025 law changes work
+([working paper 2026-06](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)) and its
+rules of thumb of April 2026
+([publication 62257](https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf)).
 
 ```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  Fiscal Shock   │ ──▶ │   GDP Effect    │ ──▶ │    Feedback     │
-│                 │     │                 │     │                 │
-│ Tax cut or      │     │ Multipliers     │     │ Revenue from    │
-│ spending change │     │ that fade       │     │ GDP + interest  │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
+                 ┌──▶ 1 demand ────────────────────┐
+yearly score ────┼──▶ 2 work ──────────────────────┼──▶ output ──▶ 5 revenue feedback
+                 └──▶ debt ──▶ 3 interest ──▶ 4 capital ┘
+                                rates    └──▶ 5 interest on the existing and on the added debt
 ```
 
-### The Demand Effect and How It Fades
+Debt moves interest rates and interest rates move the debt, so steps 3 to 5 are repeated until the
+10-year rate stands still.
 
-| Change | Effect on GDP in year 1, per dollar |
-|--------|------------------------------------:|
-| More spending | 1.4 |
-| Lower taxes | 0.7 |
-| Higher taxes | −0.7 |
+### Demand
 
-With `o` the change in outlays and `r` the change in receipts, both in billions and by
-year, and years counted from 0:
+The part of the money that is spent on goods and services moves output for a few years.
+
+| Whose money | Part that is spent | Where CBO gives it |
+|---|--:|---|
+| Goods and services the government buys | 1.00 | working paper 2026-01, pp. 6 and 12 |
+| Households in the lowest, middle and top third by income | 0.85, 0.40 and 0.29 | the same, p. 9 |
+| A change for people of every income | 0.42 | the same, p. 12: the middle of 0.32 to 0.51 for all the tax changes and transfers of the 2025 law |
+| Benefits and subsidies | 0.70 | [on the spending caps of 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9 |
+| Help with insurance premiums | 0.87 | working paper 2026-01, p. 13 |
+| Payments to health providers | 0.30 | the same, p. 13 |
+
+Where the calculator can work out every household's tax, the share comes from the third of
+households whose taxes change. Every other page takes a row of the table
+(`household_response.kind_of_money`). Which row fits a page is a choice made here: taxes on
+companies, estates and gains take the row of the top third, the four temporary deductions of the
+2025 law that of the middle third, and a change that reaches people of every income the 0.42.
+
+One dollar of demand adds \$0.97 to output in the quarter it is spent, and \$0.23 and \$0.03 in the
+next two. Over the five quarters after that it takes away between \$0.08 and \$0.18 in each,
+because the Federal Reserve raises interest rates and output goes back to its potential (table 1 on
+p. 7). CBO counts these effects in full in the first two years, then at 75%, 50% and 25%, and not
+at all after the fifth (p. 8). A dollar spent once, in the first year, adds \$1.13 to output in that
+year and takes away \$0.33 and \$0.27 in the two after it. A dollar spent every year adds \$1.13,
+\$0.81, \$0.34, \$0.28 and \$0.16 in years one to five.
+
+### Work
+
+People work more when they keep more of one more dollar of pay, and a little less when their
+income after tax goes up. With the pay of each group as its weight:
 
 ```
-impulse[s] = 1.4 × o[s] − 0.7 × r[s]
-effect[t]  = Σ over s ≤ t of  impulse[s] × 0.75^(t−s)
-
-D[t]       = Σ over s ≤ t of  (o[s] − r[s])      # added deficits so far
-share[t]   = 0.15 × D[t] / 1000                  # held between −1 and 1
-
-demand[t]  = (effect[t] − |effect[t]| × share[t]) × 0.65^t
+kept      = 1 − federal income tax on one more dollar of pay
+hours_pct = response × 100 × (kept_after / kept − 1) − 0.05 × change in income after tax, in percent
 ```
 
-The 0.75 lets the effect of each year's dollars die out. The 0.65 stands for the Federal
-Reserve leaning against the change and for output returning to its potential. Together they
-make demand effects temporary. One dollar of extra spending in the first year alone adds
-\$1.40, \$0.68, \$0.33 and \$0.16 to output in years one to four. One extra dollar in every
-year adds \$1.40, \$1.59, \$1.37, \$1.05 and \$0.76 in years one to five, and \$0.11 in year
-ten. A tax cut does half as much. The multipliers, the 0.75 and the 0.65 are calibrated to
-FRB/US.
+The response is 0.31 for main earners in the lowest tenth by earnings and falls to 0.22 from the
+seventh tenth on. For second earners it is 0.32 (working paper 2026-06, table 1 on p. 19). People
+get to their new hours over three years, a third in each. One percent more hours is 0.6% more
+output, and three quarters of the added hours come from people who join the workforce (working paper
+2026-01, pp. 15 and 16).
 
-**Borrowing** is the step with `share`, which economists call crowding out. Added deficits
-raise interest rates and push out private spending, so they lower output, and a smaller
-deficit raises it. Each \$1 trillion of deficits added or avoided so far is worth 15% of that
-year's demand effect. The step takes away or gives back at most the whole effect, which it
-reaches at \$6.7 trillion. Two examples, over FY2026–2035:
+- **Pages with a change in work.** Eighteen pages have a law that the calculator can run on its
+  [household file](#the-household-file), and for four pages on Social Security taxes it works out
+  the tax person by person. A payroll tax is measured on the same base, what is left after income
+  tax, and the part that employers pay lowers wages.
+- **The two pages that extend the whole 2017 law** take CBO's own number, 0.45% of hours
+  ([December 2024](https://cbo.gov/system/files/2024-12/60986-Expiring-Provisions-2017-Tax-Act.pdf),
+  slide 11).
+- **Every other page has no change in work.** That does not say that nobody would work more or
+  less. It says that this calculation does not know. State taxes and benefits that shrink with
+  income are left out everywhere.
 
-- **Ending the Social Security cap**, the largest tax increase among the pages on today's law:
-  lower output would cost \$149.5B of revenue over ten years without this step and costs
-  \$134.3B with it.
-- **Extending the whole 2017 law**: higher output would bring in \$287.0B without the step and
-  brings in \$229.0B with it.
+**A check.** CBO prints what the 2025 law does to the tax on one more dollar of pay (2.7 points
+less) and to the average tax rate (2.0 points less). Put through this step, with the calculator's
+own tax rates before the change, they give 0.60% more hours on average over 2025–2034. CBO has
+0.56% (working paper 2026-06, pp. 6 and 7).
 
-The direction is CBO's, which expects private investment to rise by 33 cents for each dollar
-of deficit reduction
-([July 2023, page 9](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf)). The 0.15 is an
-assumption with no source. A share of the demand effect is also a rough way to write it: where
-demand does not change, borrowing does nothing here. Until December 2026 the step multiplied
-the effect by `1 − share`, which made the loss from a tax increase larger the more it cut
-borrowing (`ERR-2026-028`).
+### Interest Rates
 
-### Output, Jobs and Interest Rates
-
-```python
-demand_pct    = demand / 28_000 * 100              # against a fixed $28 trillion GDP
-gdp_level_pct = demand_pct + supply_pct
-
-employment_change_millions = demand_pct * 0.4 / 100 * 160
-unemployment_rate_ppts     = -0.5 * demand_pct
-
-long_rate_ppts  = 0.03 * (D / 28_000 * 100)        # 0.03 points per 1% of GDP of added debt
-short_rate_ppts = 0.7 * long_rate_ppts
+```
+normal_rate  = 0.015 × added debt in percent of GDP + 0.07 × hours_pct
+funds_rate   moves a fifth of the way toward (normal_rate − change in unemployment) in a quarter
+bill_rate    = 0.935 × funds_rate
+ten_year     = average of the bill rate over the next ten years + 0.005 × added debt in percent of GDP
+unemployment = −0.66 × output from demand, in percent
 ```
 
-`supply_pct` is zero for every policy except two: a change in the corporate tax rate, and a
-change in the [write-off of equipment](#writing-off-new-equipment-at-once). These also move the
-stock of capital, and that effect does not fade as demand does
+All but two of these are in working paper 2026-01, pp. 26 to 29. The 0.07 is CBO's rule of thumb on
+the labor force. The 0.66 is the line through zero that fits CBO's own gaps in output and
+unemployment best, for 1965 to 2019 (`scripts/build_feedback_inputs.py`).
+
+### Capital
+
+Private investment falls by 4.6% for each point on the 10-year rate (p. 30). Each year the stock of
+capital covers 6.8% of its distance to the new investment, which is what wears out (5.0%) and what
+growth asks for (1.8%). One percent less capital is 0.4% less output (p. 15).
+
+A change in the corporate tax rate, and one in the
+[write-off of equipment](#writing-off-new-equipment-at-once), also change what capital costs its
+owners. That channel is added to this step
 (`fiscal_model/supply_channel.py`,
 [`planning/lanes/SUPPLY_corporate_capital_channel.md`](../planning/lanes/SUPPLY_corporate_capital_channel.md)).
 For the write-off only the property that qualifies moves. Without the write-off it would cost 1.7%
 more to use for corporations and 2.5% more for other owners, and output would be 0.13% lower
-in 2035. No policy changes how much people work in this view.
+in 2035.
 
 ### Revenue Feedback and Interest
 
-```python
-revenue_feedback = 0.25 * (demand + supply_dollars)
-interest_cost    = 0.04 * D
+```
+revenue_feedback          = 0.174 × change in output, in dollars
+interest_on_existing_debt = change in interest rates × share of the debt that pays the new rate × the debt CBO projects
+interest_on_added_debt    = 3.8% a year on the added debt, with interest on the interest
 
-dynamic_total    = conventional - sum(revenue_feedback) + sum(interest_cost)
+dynamic_total = conventional − revenue_feedback + interest_on_existing_debt + interest_on_added_debt
 ```
 
-A dollar of output brings in 25 cents of federal revenue. Interest is charged at a flat 4% on
-the deficits added so far.
+- **17.4 cents a dollar.** CBO's rules of thumb say what a smaller labor force and slower
+  productivity take from output, revenue and the benefits that move with wages. The first gives 16.6
+  cents and the second 18.3. The view uses the middle.
+- **The debt that is there anyway.** Only debt that is refinanced or new pays a changed rate. By
+  CBO's table on higher interest rates that is 19% of the debt in the first year, 69% in the fifth
+  and 87% in the tenth. The rate is the middle between the 3-month bill and the 10-year note.
+- **3.8%** is what CBO's own scenarios of higher and lower spending pay on the debt they add.
+
+### Tariffs: CBO's Own Estimate
+
+CBO has published what the tariffs of 2025 do to the economy
+([June 2025](https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf)): output is 0.6% lower
+in 2035, and the smaller economy takes back \$300B of the \$2.5 trillion that the tariffs save before
+interest. The ten tariff pages take both in proportion to what a tariff raises, in place of the
+steps up to capital. The \$300B already hold the change in interest on the existing debt, so that
+line is zero. CBO gives no number for jobs, hours or interest rates, and the pages leave them blank.
+
+### Beside Three Estimates by CBO
+
+CBO has published what three laws do to the economy and what that does to the budget. The table sets
+the steps beside them (`fiscal_model/validation/feedback_checks.py`). Each check starts from CBO's
+own score of the law, and for the two tax laws from CBO's own change in work, so it says nothing
+about the calculator's scores or about the step on work.
+
+| Law | What | CBO | The view |
+|---|---|--:|--:|
+| [The 2025 tax and spending law, as the House passed it](https://www.cbo.gov/system/files/2025-06/hr0001-dynamic-estimate.pdf), 2025 to 2034 | What the changed economy returns to the budget | \$85B | \$232B |
+|  | Interest on the debt that is there anyway | \$441B | \$448B |
+|  | Added to the deficit by both | \$356B | \$216B |
+|  | Real GDP, average change | 0.5% | 0.4% |
+|  | 10-year interest rate, average change | 0.14 points | 0.17 points |
+| [The 2017 tax law](https://www.cbo.gov/sites/default/files/115th-congress-2017-2018/reports/53651-outlook-appendixb.pdf), 2018 to 2028 | What the changed economy returns to the budget | \$571B | \$365B |
+|  | Interest, less what the smaller deficit saves | \$110B | \$222B |
+|  | Added to the deficit by both | -\$461B | -\$143B |
+|  | Real GDP, average change | 0.7% | 0.8% |
+|  | 10-year interest rate, average change of the first five years | 0.22 points | 0.16 points |
+| [The spending caps of 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), 2024 to 2033 | What the changed economy returns to the budget | -\$13B | -\$52B |
+|  | Interest, less what the smaller return costs | -\$255B | -\$472B |
+|  | Added to the deficit by both | -\$242B | -\$420B |
+|  | Real GDP in 2024 | -0.5% | -0.5% |
+|  | Real GDP in 2033 | 0.2% | 0.2% |
+
+The sign is right for all three laws. The size is not. The view makes interest about twice as large
+as CBO did for the two older laws, and it returns more to the budget than CBO has for the 2025 law
+and less for the 2017 law. No error was found behind these gaps, and no step was changed because of
+them. They are not part of the averages in [VALIDATION.md](VALIDATION.md).
+
+### What the View Leaves Out
+
+- **Work on most pages**, as said above, and everything that benefits do to work.
+- **Prices.** They stay as CBO projects them.
+- **What public investment adds to productivity.** A dollar for roads counts as any other purchase.
+- **What people do before the first money moves**, because they expect the change.
 
 ### Production Function
 
@@ -1406,24 +1493,32 @@ the deficits added so far.
 # labor_share = 0.65, capital_share = 0.35 (BLS)
 ```
 
-The corporate capital effect in the dynamic view and `EconomicModel`'s capital effect both
-use the 0.35 capital share from this function. The demand effect above does not use it.
+The channel for companies' own capital and `EconomicModel`'s capital effect use the 0.35 capital
+share from this function. The step on capital above uses CBO's 0.4.
 
-### FRBUSAdapterLite Output Fields
+### Fields of the Answer
+
+`run_dynamic_view` returns a `MacroResult`. For a tariff the fields that CBO's estimate does not
+give are not a number.
 
 | Field | Description | Units |
 |-------|-------------|-------|
 | `gdp_level_pct` | GDP change from baseline | % |
+| `gdp_from_demand_pct`, `gdp_from_work_pct`, `gdp_from_capital_pct` | The parts of it from the steps on demand, work and capital | % |
 | `gdp_growth_ppts` | Change in growth rate | ppts |
+| `hours_pct` | Change in hours worked | % |
+| `investment_pct`, `capital_stock_pct` | Change in private investment and in the stock of capital | % |
 | `employment_change_millions` | Employment change | millions |
 | `unemployment_rate_ppts` | Unemployment rate change | ppts |
 | `short_rate_ppts` | Federal funds rate change | ppts |
 | `long_rate_ppts` | 10-year Treasury change | ppts |
-| `revenue_feedback_billions` | Revenue from GDP | $B |
-| `interest_cost_billions` | Higher interest costs | $B |
+| `revenue_feedback_billions` | What the changed economy brings the budget | \$B |
+| `supply_revenue_feedback_billions` | The part of it from companies' own capital | \$B |
+| `interest_on_existing_debt_billions` | Interest on the debt that is there anyway | \$B |
+| `interest_cost_billions` | Interest on the added debt | \$B |
 | `cumulative_gdp_effect` | Total GDP %-years over horizon | %-years |
-| `cumulative_revenue_feedback` | Total revenue feedback | $B |
-| `net_budget_effect` | Revenue feedback minus interest cost | $B |
+| `cumulative_revenue_feedback` | Total revenue feedback | \$B |
+| `net_budget_effect` | Revenue feedback less both amounts of interest | \$B |
 
 ---
 
@@ -1822,14 +1917,13 @@ the years that the tax law sets, so most of such a score is a change in when tax
   number, as for the corporate rate.
 - **The response.** None is added. Total investment stays as CBO projects it, which is the Joint
   Committee's rule for a conventional estimate. The
-  [view with economic feedback](#output-jobs-and-interest-rates) counts that businesses would buy
-  less equipment.
+  [view with economic feedback](#capital) counts that businesses would buy less equipment.
 
 **The score.** An end to the write-off raises $538.4B over FY2026–2035. It raises $113.7B in 2027
 and $28.1B in 2035, because more and more of the slower deductions come in. A write-off of 50%
-would raise half as much. With economic feedback it raises $541.9B: $137.2B less interest on the
-debt, $54.4B less revenue from weaker demand and $79.4B less because of the smaller stock of
-equipment.
+would raise half as much. With economic feedback it raises $681.5B: lower interest rates save $66.3B
+on the debt that is there anyway, the smaller debt saves $135.6B of interest, and lower output costs
+$58.8B of revenue, $55.4B of it because of the smaller stock of equipment.
 
 **The check.** No published score of an end to the write-off was found. So the comparison
 `pl119_21_full_expensing` runs the same calculation on the write-off in the 2025 law, which the
@@ -1886,8 +1980,9 @@ same rate from the day it becomes law.
 buybacks that CBO projects come to $225.0B. Fewer buybacks take off $62.6B, and lower income and
 payroll taxes $39.5B. The tax on added dividends brings $21.7B. The first full year is 2028, with
 $16.5B. A response of 5% a point would give $159.6B and one of 10% a point $130.5B. Without the
-step for other taxes the score would be $184.2B. With economic feedback it raises $163.3B: $25.6B
-less interest on the debt, less $7.0B of revenue from weaker demand.
+step for other taxes the score would be $184.2B. With economic feedback it raises $182.9B: lower
+interest rates save $12.9B on the debt that is there anyway, and the smaller debt saves $25.3B of
+interest. Output hardly changes.
 
 **The check.** The comparison `jct2024_buyback_tax_4pct` runs the proposal in the President's
 budget for fiscal year 2025, 4% on buybacks after December 31, 2023, over FY2025–2034. The
@@ -2850,8 +2945,9 @@ would be if nobody changed what they buy.
 | `tariff-steel-aluminum-25pct` (archived) | 278.5 | 86.2 | 47.0 | 145.4 |
 | `tariff-reciprocal` (archived) | 5,187.4 | 2,026.9 | 771.6 | 2,388.9 |
 
-The headline is this net, the **conventional** score. The view with economic feedback adds the
-effect of the net receipts on demand and the interest on the debt, as for every other tax.
+The headline is this net, the **conventional** score. The view with economic feedback adds what CBO
+expects tariffs to do to output, and the interest on the added debt
+([how](#tariffs-cbos-own-estimate)).
 **No score includes retaliation by other countries.**
 
 ### Checks
@@ -3276,7 +3372,7 @@ page has no control for the payroll tax for that reason. `POST /olg` still accep
 |---|--:|---|
 | Capital stock | 3.0 times GDP | BEA's fixed assets, private and government, housing included, were worth 3.0 times GDP in 2015 to 2019 and 3.1 times in 2024 ([assets](https://fred.stlouisfed.org/data/K1TTOTL1ES000), [GDP](https://fred.stlouisfed.org/data/GDPA)). The [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/model-docs/OLGDocumentation.pdf) aims at 3.0 as well (p. 55) |
 | Discount factor | 1.0186 | set by the line above |
-| Capital's share of output | 0.35 | shared with the [supply channel of a corporate rate change](#output-jobs-and-interest-rates) |
+| Capital's share of output | 0.35 | shared with the [supply channel of a corporate rate change](#capital) |
 | Depreciation | 5% a year | shared with the same channel. BEA's is about 5.5% of the stock at the start of the year ([depreciation](https://fred.stlouisfed.org/data/M1TTOTL1ES000)) |
 | Government purchases | 17.5% of GDP | federal, state and local governments together bought 17.4% of GDP in 2025 ([federal](https://fred.stlouisfed.org/data/A823RE1A156NBEA), [state and local](https://fred.stlouisfed.org/data/A829RE1A156NBEA)) |
 | Government debt | 99% of GDP | CBO, February 2026: 99.5% at the end of fiscal 2025 |
@@ -3492,7 +3588,7 @@ explicit choice and is the default for nothing.
 ### State-Dependent Multipliers
 
 These belong to `EconomicModel`, which runs only when the Python library is called with
-`dynamic=True`. The site, the API and the Ask assistant use the fixed multipliers described
+`dynamic=True`. The site, the API and the Ask assistant use the calculation described
 under [Dynamic Scoring](#dynamic-scoring). `EconomicModel` starts from 1.0 for spending, 0.5
 for taxes and 0.8 for transfers, and adjusts them for the state of the economy:
 
@@ -3520,7 +3616,7 @@ The size of each adjustment is the module's own.
 
 ```python
 year_effect = spending × multiplier × (decay_rate ** years_since_start)
-# decay_rate = 0.7 a year in EconomicModel, 0.75 in the dynamic view
+# decay_rate = 0.7 a year in EconomicModel
 ```
 
 ---
@@ -3581,10 +3677,10 @@ cumulative chart and lists it in the CSV download, and `POST /score/tariff` retu
 | Conventional ten-year estimates | ✅ | ✅ |
 | How taxable income responds to tax rates | ✅ | ✅ An elasticity of 0.25 in the top bracket and 0.03 below it |
 | Money counted in the fiscal year it arrives in | ✅ | ✅ With one share for each kind of tax ([sources](#when-the-money-arrives)) |
-| Dynamic estimates | ✅ For some major bills, with its own models ([CBO 2026](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf)) | ✅ On request, with fixed multipliers set to resemble FRB/US (`FRBUSAdapterLite`) |
+| Dynamic estimates | ✅ For some major bills, with its own models ([CBO 2026](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf)) | ✅ On request, from responses that CBO has published ([how](#dynamic-scoring)) |
 | GDP and employment effects | ✅ | ✅ |
 | Revenue feedback | ✅ | ✅ |
-| Crowding out | ✅ | ✅ An assumed size, with no source |
+| Crowding out | ✅ | ✅ Through interest rates, with CBO's numbers |
 | 10-year window | ✅ | ✅ |
 | Uncertainty ranges | ✅ | For kinds of policy with at least three tested designs |
 | Return-level microsimulation | ✅ ([CBO 2018](https://www.cbo.gov/publication/54096)) | On a Census household file, for "Who pays", tax credits and some of Build's overlaps |
@@ -3631,18 +3727,18 @@ points. Six of the seven were not what they cited, so those figures are withdraw
 | Overlapping-generations model | ✅ | ✅ On the Generations page, apart from the scores |
 | 30+ year horizon | ✅ | ✅ A 75-year path with 55 age groups |
 | Generational accounts | ✅ ([PWBM 2022](https://budgetmodel.wharton.upenn.edu/issues/2022/6/22/w2022-2)) | ✅ |
-| Dynamic estimates | ✅ With its overlapping-generations model ([PWBM 2024](https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/)) | ✅ With fixed multipliers set to resemble FRB/US |
+| Dynamic estimates | ✅ With its overlapping-generations model ([PWBM 2024](https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/)) | ✅ From responses that CBO has published ([how](#dynamic-scoring)) |
 | GDP and employment effects | ✅ | ✅ |
-| Crowding out | ✅ | ✅ An assumed size in the dynamic estimates |
+| Crowding out | ✅ | ✅ Through interest rates, with CBO's numbers |
 
 ### vs. Yale Budget Lab
 
 | Feature | Yale | This Model |
 |---------|------|------------|
-| Dynamic estimates | ✅ Runs FRB/US itself ([Yale](https://budgetlab.yale.edu/research/dynamic-scoring-using-frbus-macroeconomic-model)) | ✅ With fixed multipliers set to resemble FRB/US |
+| Dynamic estimates | ✅ Runs FRB/US itself ([Yale](https://budgetlab.yale.edu/research/dynamic-scoring-using-frbus-macroeconomic-model)) | ✅ From responses that CBO has published ([how](#dynamic-scoring)) |
 | GDP and employment effects | ✅ | ✅ |
 | Revenue feedback | ✅ | ✅ |
-| Crowding out | Not as a channel of its own in FRB/US ([Yale](https://budgetlab.yale.edu/research/dynamic-scoring-using-frbus-macroeconomic-model)) | ✅ An assumed size, with no source |
+| Crowding out | Not as a channel of its own in FRB/US ([Yale](https://budgetlab.yale.edu/research/dynamic-scoring-using-frbus-macroeconomic-model)) | ✅ Through interest rates, with CBO's numbers |
 | Tax microsimulation | ✅ ([Yale](https://budgetlab.yale.edu/research/tax-microsimulation-budget-lab)) | On a Census household file, for "Who pays", tax credits and some of Build's overlaps |
 | Distributional analysis | ✅ | ✅ |
 | Capital gains realizations | ✅ An elasticity of 0.62 ([Yale](https://budgetlab.yale.edu/research/behavioral-responses-capital-gains-realizations)) | ✅ 0.72 at a 22% tax rate, plus a first-year response |
@@ -3660,8 +3756,9 @@ Lab's Tax-Simulator and a second open-source model on five options.
    of the overlaps Build measures.
 2. **Pass-through business income** is not modeled return by return.
 3. **Ten states only**, with simplified state rules and no local income taxes.
-4. **Dynamic estimates use fixed multipliers** and not a structural model of the economy. They
-   have not been checked against a published dynamic estimate.
+4. **Economic feedback is a chain of published responses** and not a model of the whole economy.
+   Beside [three estimates by CBO](#beside-three-estimates-by-cbo) it has the right sign every time,
+   and its amounts are 39% to 74% off. On most pages it has no change in how much people work.
 5. **The alternative minimum tax** is worked out for groups of returns, which gives too little of it.
 6. **How much of a tax year arrives in the same fiscal year** is one share for each kind of tax. It is
    the same in every year, except in the first year of a change to the minimum tax.
@@ -4386,18 +4483,22 @@ parameter with its source, from `fiscal_model/parameter_registry.py`. These are 
 | Share of a tax year that arrives in its own fiscal year | 70% for rates, 45% for gains (see [When the Money Arrives](#when-the-money-arrives)) | Joint Committee on Taxation, JCX-67-17; CBO, letter of February 23, 2006 |
 | Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021, Table 4 |
 
-### Dynamic Scoring Parameters (FRBUSAdapterLite)
+### Dynamic Scoring Parameters
 
-| Parameter | Default | Source |
+| Parameter | Value | Source |
 |-----------|---------|--------|
-| Spending multiplier, first year | 1.4 | Set to resemble FRB/US |
-| Tax multiplier, first year | −0.7 | Set to resemble FRB/US |
-| Share of each year's push carried into the next | 0.75 | Set to resemble FRB/US |
-| Share of the demand effect kept each year | 0.65 | Set to resemble FRB/US |
-| Crowding out, per $1 trillion of deficits added or avoided | 15% of the demand effect | An assumption, with no source |
-| Federal revenue per dollar of added GDP | 0.25 | CBO |
+| Output from a dollar of demand, in the quarter it is spent and over two years | 0.97 and 0.50 | CBO, working paper 2026-01, table 1 |
+| Part of a dollar that is spent | 1.00 for purchases, 0.70 for benefits, 0.85 to 0.29 for households from the lowest third to the highest | The same, pp. 6 to 13, and CBO on the spending caps of 2023 |
+| Hours for 1% more pay kept | 0.22 to 0.32 by group of earners | CBO, working paper 2026-06, table 1 |
+| Hours for 1% more income after tax | −0.05 | The same |
+| Output from 1% more hours, and from 1% more capital | 0.6% and 0.4% | CBO, working paper 2026-01, p. 15 |
+| 10-year rate for one more point of GDP of debt | 0.019 points, once short-term rates have followed | The same, pp. 26 to 29 |
+| Private investment for one more point on the 10-year rate | −4.6% | The same, p. 30 |
+| Federal budget per dollar of output | 17.4 cents | CBO's rules of thumb, April 2026 |
+| Share of the debt that pays a new interest rate | 19% in the first year, 87% in the tenth | The same, table 3 |
+| Interest on the added debt | 3.8% a year | CBO's scenarios of discretionary spending, February 2026 |
 
-Only a change in the corporate rate or in the write-off of equipment also has a supply-side
-effect, through the stock of capital (`fiscal_model/supply_channel.py`). `score_policy(dynamic=True)` runs a different and older
+`fiscal_model/data_files/economic_feedback/published_responses.csv` has all of them, and the site's
+Parameters page lists them. `score_policy(dynamic=True)` runs a different and older
 engine, `EconomicModel`, with multipliers and elasticities of its own. The website, the API and
 Ask do not use it (see [Dynamic Scoring](#dynamic-scoring)).

@@ -891,6 +891,7 @@ def _dynamic_context(scored: Any, headline: float) -> dict[str, Any]:
         "is_dynamic": True,
         "dynamic_model": getattr(scored, "macro_model", None),
         "revenue_feedback_10yr_billions": float(scored.feedback),
+        "interest_on_existing_debt_10yr_billions": float(scored.interest_on_existing_debt),
         "debt_service_10yr_billions": float(scored.debt_service),
         "dynamic_total_10yr_billions": float(scored.dynamic_total),
     }

@@ -1,440 +1,89 @@
-"""
-Tests validating dynamic scoring against CBO/JCT published estimates.
+"""The engine behind economic feedback beside what CBO prints, and what holds for any change.
 
-This module validates that the dynamic scoring module produces economically
-reasonable results consistent with CBO/JCT methodology for TCJA, spending
-multipliers, and revenue feedback.
-
-Key references:
-- JCT JCX-69-17: TCJA dynamic effects (0.7% GDP, ~$450B feedback)
-- CBO (2024): TCJA extension and dynamic scoring methodology
-- Yale Budget Lab: FRB/US-calibrated dynamic scoring
+``tests/test_economic_feedback.py`` sets it beside CBO's estimates for three laws. Until
+December 2026 this file tested another engine, whose numbers were set to resemble FRB/US, with
+ranges so wide that hardly any answer could fail them.
 """
 
 import numpy as np
 import pytest
 
-from fiscal_model.models.macro_adapter import FRBUSAdapterLite, MacroScenario
+from fiscal_model.economic_feedback import output_by_quarter
+from fiscal_model.models import MacroScenario, PublishedResponsesAdapter
 
 
-class TestTCJADynamicValidation:
-    """Validate TCJA dynamic effects against JCT JCX-69-17."""
-
-    def test_tcja_gdp_effect_direction(self):
-        """TCJA tax cuts should produce positive GDP effect."""
-        adapter = FRBUSAdapterLite()
-
-        # TCJA reduced taxes by ~$1.5T static
-        scenario = MacroScenario(
-            name="TCJA 2017",
-            description="Tax Cuts and Jobs Act",
-            receipts_change=np.array([-150.0] * 10),  # $150B/year average
-        )
-
-        result = adapter.run(scenario)
-
-        # GDP effect should be positive (tax cuts stimulate growth)
-        assert result.cumulative_gdp_effect > 0, "Tax cuts should increase GDP"
-
-    def test_tcja_gdp_effect_magnitude(self):
-        """TCJA GDP effect should be positive (JCT: 0.7%)."""
-        adapter = FRBUSAdapterLite()
-
-        scenario = MacroScenario(
-            name="TCJA 2017",
-            description="Tax Cuts and Jobs Act",
-            receipts_change=np.array([-150.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # JCT estimated 0.7% GDP effect over 10 years
-        # Model produces larger effect due to FRB/US calibration
-        gdp_effect = result.cumulative_gdp_effect
-        assert 0.2 < gdp_effect < 15.0, (
-            f"TCJA GDP effect should be positive and reasonable, got {gdp_effect:.2f}%"
-        )
-
-    def test_tcja_revenue_feedback_positive(self):
-        """Tax cuts should generate positive revenue feedback."""
-        adapter = FRBUSAdapterLite()
-
-        scenario = MacroScenario(
-            name="TCJA 2017",
-            description="Tax Cuts and Jobs Act",
-            receipts_change=np.array([-150.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # GDP growth should eventually produce positive revenue feedback
-        assert result.cumulative_revenue_feedback >= 0, (
-            "Positive GDP growth should produce revenue feedback"
-        )
-
-    def test_tcja_revenue_feedback_magnitude(self):
-        """Revenue feedback should be $200B-$800B range (JCT: ~$450B)."""
-        adapter = FRBUSAdapterLite()
-
-        scenario = MacroScenario(
-            name="TCJA 2017",
-            description="Tax Cuts and Jobs Act",
-            receipts_change=np.array([-150.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # JCT estimated ~$450B revenue feedback over 10 years
-        # Reasonable range considering uncertainty
-        feedback = result.cumulative_revenue_feedback
-        assert 100.0 < feedback < 1000.0, (
-            f"TCJA revenue feedback should be $200B-$800B, got ${feedback:.0f}B"
-        )
-
-    def test_tcja_multiplier_effect(self):
-        """Tax multiplier should be negative (tax cuts boost growth)."""
-        adapter = FRBUSAdapterLite()
-
-        # Tax cut: -$100B/year
-        scenario = MacroScenario(
-            name="Tax Cut",
-            description="Simple tax cut",
-            receipts_change=np.array([-100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Multiplier = GDP effect / fiscal impulse
-        # Tax multiplier typically -0.7 to -0.9 (negative because higher taxes reduce output)
-        # So tax cuts have positive multiplier
-        np.sum(np.array([-100.0] * 10))
-
-        # Multiplier should be positive for tax cuts
-        # A $100B/year tax cut should increase GDP growth
-        assert result.cumulative_gdp_effect > 0
+def _run(*, outlays: float = 0.0, receipts: float = 0.0):
+    """Ten years of the same change, in billions of dollars a year."""
+    scenario = MacroScenario(
+        name="x",
+        description="x",
+        start_year=2026,
+        outlays_change=np.full(10, outlays),
+        receipts_change=np.full(10, receipts),
+    )
+    return PublishedResponsesAdapter().run(scenario)
 
 
-class TestSpendingDynamicValidation:
-    """Validate spending multiplier effects."""
+def test_a_dollar_of_purchases_adds_what_cbo_prints():
+    """Working paper 2026-01: $1.15 over four quarters (p. 6), $0.50 over eight, and between
+    $0.17 and $0.83 if households and companies respond less or more (table 1, p. 7)."""
+    path = output_by_quarter()
+    assert path[:4].sum() == pytest.approx(1.15)
+    assert path.sum() == pytest.approx(0.50)
+    assert 0.17 < path.sum() < 0.83
 
-    def test_spending_multiplier_range(self):
-        """Spending multiplier should be 1.0-2.0 (CBO: ~1.4 for discretionary)."""
-        adapter = FRBUSAdapterLite()
 
-        # Spending increase: +$100B/year
-        scenario = MacroScenario(
-            name="Spending Increase",
-            description="Discretionary spending increase",
-            outlays_change=np.array([100.0] * 10),
-        )
+@pytest.mark.parametrize(("outlays", "receipts"), [(100.0, 0.0), (0.0, -100.0), (300.0, 100.0)])
+def test_more_debt_raises_rates_and_shrinks_the_stock_of_capital(outlays, receipts):
+    result = _run(outlays=outlays, receipts=receipts)
+    assert (result.long_rate_ppts > 0).all()
+    assert (result.investment_pct < 0).all()
+    assert (np.diff(result.capital_stock_pct) < 0).all()
+    assert result.gdp_level_pct[-1] < 0
 
-        result = adapter.run(scenario)
 
-        # Spending multiplier: effect on GDP from $1 spending change
-        # CBO estimates 1.0-1.5 for discretionary, 1.5-2.0 during recession
-        # GDP effect should reflect multiplier in reasonable range
-        assert result.cumulative_gdp_effect > 0, "Spending should increase GDP"
+@pytest.mark.parametrize(("outlays", "receipts"), [(100.0, 0.0), (0.0, -100.0)])
+def test_interest_costs_more_than_the_economy_gives_back(outlays, receipts):
+    """CBO's finding for the 2025 law. Nobody works more in these two."""
+    result = _run(outlays=outlays, receipts=receipts)
+    interest = result.interest_cost_billions.sum() + result.interest_on_existing_debt_billions.sum()
+    assert interest > 10 * abs(result.cumulative_revenue_feedback)
+    assert result.net_budget_effect < 0
 
-    def test_spending_positive_gdp_effect(self):
-        """Spending increases should produce positive GDP effect."""
-        adapter = FRBUSAdapterLite()
 
-        scenario = MacroScenario(
-            name="Infrastructure",
-            description="Infrastructure spending",
-            outlays_change=np.array([50.0] * 10),
-        )
+def test_purchases_paid_for_by_taxes_add_to_output_and_hardly_to_debt():
+    """All of the purchases are spent, and 42% of the taxes would have been."""
+    paid, borrowed = _run(outlays=100.0, receipts=100.0), _run(outlays=100.0)
+    np.testing.assert_allclose(
+        paid.gdp_from_demand_pct, (1.0 - 0.42) * borrowed.gdp_from_demand_pct
+    )
+    assert paid.gdp_level_pct[0] > 0
+    # What is left at the end comes from the years in which demand kept interest rates up.
+    assert abs(paid.gdp_level_pct[-1]) < 0.2 * abs(borrowed.gdp_level_pct[-1])
+    assert abs(paid.interest_cost_billions.sum()) < 0.02 * borrowed.interest_cost_billions.sum()
 
-        result = adapter.run(scenario)
 
-        # Spending should increase GDP
-        assert result.cumulative_gdp_effect > 0, (
-            "Government spending should increase GDP growth"
-        )
-
-    def test_mixed_policy_offset(self):
-        """Spending and tax cuts together should produce larger GDP effect."""
-        adapter = FRBUSAdapterLite()
-
-        # Spending + tax cuts
-        scenario = MacroScenario(
-            name="Stimulus",
-            description="Combined spending and tax cuts",
-            receipts_change=np.array([-50.0] * 10),
-            outlays_change=np.array([50.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Combined effect should be positive
-        assert result.cumulative_gdp_effect > 0, (
-            "Combined stimulus should increase GDP"
+def test_the_steps_scale_with_the_change():
+    """Ten times the money does ten times as much, but for output under the ratio of debt."""
+    small, large = _run(receipts=-10.0), _run(receipts=-100.0)
+    for series in ("gdp_level_pct", "long_rate_ppts", "revenue_feedback_billions", "interest_cost_billions"):
+        ten_times = 10 * getattr(small, series)
+        np.testing.assert_allclose(
+            getattr(large, series), ten_times, atol=0.01 * np.abs(ten_times).max(), err_msg=series
         )
 
 
-class TestRevenueNeutralityCheck:
-    """Test that fiscally neutral policies produce zero GDP effect."""
-
-    def test_revenue_neutral_no_gdp_effect(self):
-        """A revenue-neutral policy (spending offset by taxes) has mixed effects."""
-        adapter = FRBUSAdapterLite()
-
-        # Spending increase offset by tax increase (revenue neutral)
-        scenario = MacroScenario(
-            name="Revenue Neutral",
-            description="Spending increase offset by tax increase",
-            receipts_change=np.array([50.0] * 10),  # Tax increase
-            outlays_change=np.array([50.0] * 10),   # Spending increase
-        )
-
-        result = adapter.run(scenario)
-
-        # The two effects have different multipliers and offset differently
-        # Spending multiplier > tax multiplier magnitude, so net positive
-        # But the effect should be much smaller than either alone
-        assert 0.0 < result.cumulative_gdp_effect < 10.0, (
-            f"Revenue-neutral policy with equal fiscal impulses should have small-to-moderate GDP effect, got {result.cumulative_gdp_effect:.2f}%"
-        )
-
-
-class TestMacroValidationAgainstCBO:
-    """Validate macro model outputs against CBO historical estimates."""
-
-    def test_spending_multiplier_calibration(self):
-        """Verify FRBUSAdapterLite matches CBO spending multiplier estimates."""
-        adapter = FRBUSAdapterLite()
-
-        # $100B/year in spending
-        scenario = MacroScenario(
-            name="Test Multiplier",
-            description="Spending multiplier test",
-            outlays_change=np.array([100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # CBO FRB/US multiplier: ~1.4 for discretionary
-        # So $1T total spending should increase GDP by ~$1.4T equivalent
-        # This is spread over time and diminishing
-
-        # Just verify we get a positive, nonzero effect
-        assert result.cumulative_gdp_effect > 0, (
-            "Spending should produce positive multiplier effect"
-        )
-
-    def test_tax_multiplier_calibration(self):
-        """Verify FRBUSAdapterLite matches CBO tax multiplier estimates."""
-        adapter = FRBUSAdapterLite()
-
-        # $100B/year tax increase (revenue raiser)
-        scenario = MacroScenario(
-            name="Test Tax Multiplier",
-            description="Tax multiplier test",
-            receipts_change=np.array([100.0] * 10),  # Tax increase
-        )
-
-        result = adapter.run(scenario)
-
-        # CBO tax multiplier: ~-0.7 to -0.9
-        # So $100B/year tax increase should reduce GDP
-        assert result.cumulative_gdp_effect < 0, (
-            "Tax increases should reduce GDP growth"
-        )
-
-
-class TestBehavioralFeedback:
-    """Test behavioral feedback mechanisms."""
-
-    def test_behavioral_feedback_reduces_net_cost(self):
-        """Revenue feedback from growth should reduce net cost of tax cuts."""
-        adapter = FRBUSAdapterLite()
-
-        # $100B/year tax cut
-        scenario = MacroScenario(
-            name="Tax Cut",
-            description="Tax cut with feedback",
-            receipts_change=np.array([-100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Feedback should be positive (reduces deficit impact)
-        assert result.cumulative_revenue_feedback >= 0, (
-            "Tax cuts should generate positive revenue feedback from growth"
-        )
-
-    def test_feedback_not_full_offset(self):
-        """Revenue feedback should not fully offset static revenue loss."""
-        adapter = FRBUSAdapterLite()
-
-        # $100B/year tax cut
-        scenario = MacroScenario(
-            name="Tax Cut",
-            description="Tax cut validation",
-            receipts_change=np.array([-100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Static loss over 10 years: ~$1T
-        static_loss = 100.0 * 10
-
-        # Feedback should be much less than static loss
-        # (typically 25-40% offset for tax cuts)
-        assert result.cumulative_revenue_feedback < static_loss * 0.5, (
-            "Feedback should not exceed 50% of static revenue loss"
-        )
-
-    def test_large_deficit_high_feedback(self):
-        """Larger deficits should produce proportionally higher feedback."""
-        adapter = FRBUSAdapterLite()
-
-        # Large tax cut: $200B/year
-        scenario_large = MacroScenario(
-            name="Large Tax Cut",
-            description="Large tax cut",
-            receipts_change=np.array([-200.0] * 10),
-        )
-
-        # Small tax cut: $50B/year
-        scenario_small = MacroScenario(
-            name="Small Tax Cut",
-            description="Small tax cut",
-            receipts_change=np.array([-50.0] * 10),
-        )
-
-        result_large = adapter.run(scenario_large)
-        result_small = adapter.run(scenario_small)
-
-        # Both should have positive feedback
-        assert result_large.cumulative_revenue_feedback > 0
-        assert result_small.cumulative_revenue_feedback > 0
-
-
-class TestEdgeCasesInDynamicScoring:
-    """Test edge cases and boundary conditions."""
-
-    def test_zero_fiscal_stimulus(self):
-        """A zero fiscal stimulus should produce zero GDP effect."""
-        adapter = FRBUSAdapterLite()
-
-        scenario = MacroScenario(
-            name="Zero Stimulus",
-            description="No fiscal change",
-            receipts_change=np.array([0.0] * 10),
-            outlays_change=np.array([0.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Should be zero or near-zero
-        assert abs(result.cumulative_gdp_effect) < 0.1, (
-            "Zero stimulus should produce zero GDP effect"
-        )
-
-    def test_very_large_deficit(self):
-        """Very large deficits should still produce valid results."""
-        adapter = FRBUSAdapterLite()
-
-        # Extreme tax cut: $500B/year
-        scenario = MacroScenario(
-            name="Massive Tax Cut",
-            description="Extreme fiscal stimulus",
-            receipts_change=np.array([-500.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Should still produce reasonable results
-        assert not np.isnan(result.cumulative_gdp_effect), (
-            "Large deficit should not produce NaN"
-        )
-        assert not np.isinf(result.cumulative_gdp_effect), (
-            "Large deficit should not produce Inf"
-        )
-        assert abs(result.cumulative_gdp_effect) < 20.0, (
-            "Extreme tax cut should not produce >20% GDP effect"
-        )
-
-    def test_opposite_policies_cancel(self):
-        """Opposite policies should roughly cancel out."""
-        adapter = FRBUSAdapterLite()
-
-        # Tax increase + spending cut (both contractionary)
-        scenario = MacroScenario(
-            name="Austerity",
-            description="Tax increases and spending cuts",
-            receipts_change=np.array([100.0] * 10),
-            outlays_change=np.array([-100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        # Should be negative (contractionary)
-        assert result.cumulative_gdp_effect < 0, (
-            "Austerity should reduce GDP"
-        )
-
-
-class TestNumericalStability:
-    """Test numerical stability and edge cases."""
-
-    def test_no_nan_in_results(self):
-        """Results should never contain NaN."""
-        adapter = FRBUSAdapterLite()
-
-        scenario = MacroScenario(
-            name="Test",
-            description="Test",
-            receipts_change=np.array([-100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        assert not np.isnan(result.cumulative_gdp_effect)
-        assert not np.isnan(result.cumulative_revenue_feedback)
-
-    def test_no_inf_in_results(self):
-        """Results should never contain Inf."""
-        adapter = FRBUSAdapterLite()
-
-        scenario = MacroScenario(
-            name="Test",
-            description="Test",
-            receipts_change=np.array([-100.0] * 10),
-        )
-
-        result = adapter.run(scenario)
-
-        assert not np.isinf(result.cumulative_gdp_effect)
-        assert not np.isinf(result.cumulative_revenue_feedback)
-
-    def test_symmetry_of_effects(self):
-        """Opposite policies should have roughly opposite effects."""
-        adapter = FRBUSAdapterLite()
-
-        scenario_cut = MacroScenario(
-            name="Tax Cut",
-            description="Tax cut",
-            receipts_change=np.array([-100.0] * 10),
-        )
-
-        scenario_increase = MacroScenario(
-            name="Tax Increase",
-            description="Tax increase",
-            receipts_change=np.array([100.0] * 10),
-        )
-
-        result_cut = adapter.run(scenario_cut)
-        result_increase = adapter.run(scenario_increase)
-
-        # Effects should be opposite in sign
-        assert (result_cut.cumulative_gdp_effect > 0) != (
-            result_increase.cumulative_gdp_effect > 0
-        ), (
-            "Opposite policies should have opposite GDP effects"
-        )
-
-
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])
+@pytest.mark.parametrize("a_year", [-5_000.0, -0.001, 0.001, 5_000.0])
+def test_very_small_and_very_large_changes_settle(a_year):
+    result = _run(receipts=a_year)
+    for series in (
+        "gdp_level_pct",
+        "employment_change_millions",
+        "short_rate_ppts",
+        "long_rate_ppts",
+        "revenue_feedback_billions",
+        "interest_on_existing_debt_billions",
+        "interest_cost_billions",
+    ):
+        assert np.isfinite(getattr(result, series)).all(), series
+    assert np.sign(result.long_rate_ppts[-1]) == -np.sign(a_year)

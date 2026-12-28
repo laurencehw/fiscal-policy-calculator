@@ -377,3 +377,26 @@ total with feedback moves by less than 1.5% on each of them, and nothing else mo
 *A check that this step did not have.* CBO prints that the act lowers the average rate by about 2 points and the
 marginal rate by 2.7 points in 2026 (p. 6), and that the tax provisions add 0.56% to labor supply on average from
 2025 to 2034 (p. 7). Put through this step, CBO's two changes in rates should give that number within 0.05.
+
+## 15. The third run, December 28, 2026
+
+All 73 pages again, with the two definitions of section 14. The change in hours is smaller by 3% to 12% on 19 of the
+22 pages. Three are outside: `ss-payroll-rate-13-4` (0.5% smaller, because a payroll tax takes the same points off
+either base), `working-americans-tax-cut` (17% smaller) and `keep-your-pay-act` (14% larger). On the last two, more
+hours for some and fewer for others nearly cancel, so a small change of each looks large in percent.
+`tcja-rates-only` has 0.82% of hours. I had expected 0.78%, because I forgot that the second definition makes the
+answer to a cut larger.
+
+No total with feedback moves by more than 1.3%, and the other 51 pages do not move. The four amounts of section 7
+are now −2,345 for ending the Social Security maximum (−2,315 before), −625 for the 39.6% rate (−622), and
+unchanged for the 28% corporate rate and for the whole 2017 law.
+
+**The check.** CBO's two changes in rates, put through this step from the calculator's own level of rates, give 0.75%
+more hours in full and 0.60% on average from 2025 to 2034. CBO prints 0.56%.
+
+*Ranges.* 59 pages are inside the ranges of section 7, because `american-family-act-child-credit` has come in at 1.378.
+The other 14 are above them, none by more than half of its range's width.
+
+*A correction to section 2.* CBO's interest on added debt, worked out from its budget file, lies between 3.72% and
+3.87% from 2027 on, once the first years with less than $1 billion of interest are left out. Section 2 says 3.78% to
+3.96%. The rate that the calculation uses, 3.8%, is the average and does not change.

@@ -6,9 +6,12 @@ a law that CBO has estimated. CBO's score of the law and its change in work go i
 out, the return from a changed economy and the cost of changed interest rates, stands beside
 what CBO printed.
 
+:func:`check_on_work` is about the step that those three skip. It puts CBO's change in tax rates
+under the 2025 law through the calculator's step on work.
+
 These are not tests of the calculator's scores and are never averaged with them. They are not
 blind either: every one of these estimates had been opened before the method was fixed
-(``planning/lanes/REVIEW_economic_feedback.md``, sections 6 and 8).
+(``planning/lanes/REVIEW_economic_feedback.md``, sections 6, 8 and 14).
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from fiscal_model.economic_feedback import (
     Economy,
     Feedback,
     Proposal,
+    in_steps,
     interest_on_yearly,
     people,
     published,
@@ -197,4 +201,42 @@ def feedback_checks() -> list[Check]:
     return [check() for check in CHECKS]
 
 
-__all__ = ["CHECKS", "Check", "Line", "feedback_checks"]
+def check_on_work() -> Check:
+    """The step on work beside CBO's paper of June 2026 on the 2025 law.
+
+    CBO's two changes in rates are for 2026, the first year they apply to. The tax rates that
+    they are taken from are the calculator's, for the households in its file.
+    """
+    from fiscal_model.household_response import change_in_hours, rates_on_pay
+
+    now = rates_on_pay(2026)
+    kept, one = 1.0 - now.on_the_last_dollar, np.ones(1)
+    last = published("law_of_2025_tax_on_last_dollar") / 100.0
+    average = published("law_of_2025_tax_on_average") / 100.0
+    in_full = change_in_hours(
+        pay=one,
+        kept=one * (kept + last),
+        kept_after=one * kept,
+        income_change=one * -100.0 * average / (1.0 - now.on_average + average),
+        responses=one * now.response,
+    )
+    by_year = np.concatenate([[0.0], in_steps(np.full(9, in_full))])
+    return Check(
+        id="work_under_the_law_of_2025",
+        law="Work under the 2025 law",
+        years="2025 to 2034",
+        document="CBO, working paper 2026-06, June 2026",
+        url="https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf",
+        goes_in=(
+            f"CBO's change in the federal income tax in 2026: {-100 * last:.1f} points less on one more "
+            f"dollar of pay and {-100 * average:.1f} points less on all income"
+        ),
+        lines=(
+            Line(
+                "Hours worked, average change", "%", published("law_of_2025_work"), float(by_year.mean())
+            ),
+        ),
+    )
+
+
+__all__ = ["CHECKS", "Check", "Line", "check_on_work", "feedback_checks"]
