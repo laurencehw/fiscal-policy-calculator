@@ -14,9 +14,14 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **A shorter `docs/METHODOLOGY.md`.** It has 268 KB, because its older chapters mix today's method with
-   the record of how it got there: the base of a surtax, the response to tax rates, gains at death, the
-   SALT cap and the premium credits. The record can move out, as it did from `docs/VALIDATION.md`.
+2. **Where the response of capital gains comes from.** The site names a study of 2015 for the elasticity
+   of 0.72 at a 22% tax rate. Read at that rate, the study's own is 0.98, and 0.72 is the Treasury's
+   ([the chapter](../docs/METHODOLOGY.md#capital-gains-realizations-elasticity)). The parameter notes, Ask's
+   note, the README and the older app need the right words. No score moves.
+3. **The minimum tax relief, inside its law.** Two comparisons set the relief from the minimum tax by
+   itself beside figures that CBO and the Joint Committee counted inside a whole law, and read about half
+   of them. The calculation on tax returns can price it inside the law. The archived page uses another
+   method, and its comparison has to keep testing that one.
 
 ## On a date
 
@@ -48,6 +53,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Outside figures.** 46 entries in `data_files/published_estimates/` wait for a check
   (`pending_check`) and stay off the site until then.
 - **Smaller questions.**
+  - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? The Joint Committee's is
+    0.68, a study of 2024 has 0.71, and the study it was taken from has 0.98.
   - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now? Fixed at
     $400,000, the 39.6% page would read $648 billion where it reads $514 billion.
   - Is Senate bill S. 4298 the right successor for the page on doubling the IRS's enforcement money?
@@ -161,6 +168,7 @@ They are kept because code, tests and the changelog point at them. Nothing in th
 | [`memos/`](memos/) | One file for each question that needed research |
 | [HISTORY.md](HISTORY.md) | The long record that used to sit in `CLAUDE.md` and the README |
 | [VALIDATION_RECORD.md](VALIDATION_RECORD.md), [VALIDATION_NOTES.md](../docs/VALIDATION_NOTES.md) | How the comparisons with published estimates got where they are, step by step, and an earlier analysis of the largest gaps |
+| [METHODOLOGY_RECORD.md](METHODOLOGY_RECORD.md) | The older chapters of the document on methods: what each method replaced, what was tried, and what each step did to the scores |
 | [LAUNCH_READINESS.md](LAUNCH_READINESS.md) | April 2026: a review before launch |
 | [FEASIBILITY_CHECKLISTS.md](FEASIBILITY_CHECKLISTS.md), [MANUSCRIPT_95_PLUS.md](MANUSCRIPT_95_PLUS.md) | Spring 2026: what a citable research tool would take |
 | [NEXT_STEPS.md](NEXT_STEPS.md) | April to September 2026: next steps and the scores by kind of check |

@@ -80,8 +80,8 @@ Aggregation
 -----------
 The suite reports mean / median / share-within-15% over the **derivable cases
 only**, and states the count of non-derivable cases alongside. The two are
-never combined into one number, exactly as Tier 1 and Tier 2 are never
-combined (see ``docs/VALIDATION.md``).
+never combined into one number, exactly as the kinds of check are never
+averaged together (see ``docs/VALIDATION.md``).
 """
 
 from __future__ import annotations
