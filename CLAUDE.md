@@ -195,6 +195,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - The household file has every family, and refundable credits and "Who pays" need the ones that file
   nothing (`load_default_population`). A comparison with IRS tables needs the filed returns alone
   (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
+- The file is matched to the IRS's number of returns with a child credit in each class of income. What the
+  IRS paid out sets no weight. `validation/household_checks.py` puts it beside the file, and it is
+  averaged with nothing (`REVIEW_children_on_returns.md`).
 - The 2017 law is worked out on tax returns under two laws, part by part in CBO's order, and comes out
   16% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
   Joint Committee counted them, which is not its table's (`REVIEW_law_of_2017_from_returns.md`).
@@ -297,7 +300,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/`, `data/cps_asec.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
-| Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py` there |
+| Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py`, `household_checks.py` there |
 | Packages | `composer/`, `package_interactions.py` |
 | Ask | `assistant/` |
 | Export | `scripts/export_static.py`, `scripts/site_snapshots.py`, `result_views.py`, `derivation.py` |
