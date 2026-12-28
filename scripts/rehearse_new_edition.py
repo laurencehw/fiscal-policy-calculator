@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Try the move to CBO's next projection before CBO publishes it.
 
-    python scripts/rehearse_new_edition.py            # about a minute
-    python scripts/rehearse_new_edition.py --tests    # and the test suite, about four
+    python scripts/rehearse_new_edition.py            # about two minutes
+    python scripts/rehearse_new_edition.py --tests    # and the test suite, about seven
     python scripts/rehearse_new_edition.py --keep FOLDER    # to build the site from
 
 Works on the last commit, in a copy of the repository: a temporary one that it
