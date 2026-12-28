@@ -64,7 +64,9 @@ def test_payloads_carry_baseline_mode_and_note():
     assert "P.L. 119-21" in tcja_payload["baseline_note"]
 
 
-def test_a_model_answer_is_checked_at_the_students_own_settings(february_2026):
+def test_a_model_answer_is_checked_at_the_students_own_settings(february_2026, monkeypatch):
+    # An exercise is scored from the site's first year, which moves with the projection.
+    monkeypatch.setattr("fiscal_model.baseline.APP_DEFAULT_START_YEAR", 2026)
     # The model answer moved -$272.3B -> -$423.4B when the income above $400,000
     # was corrected (planning/lanes/REVIEW_income_class_split.md), and to -$408.3B
     # when the money was counted in the fiscal year it arrives in

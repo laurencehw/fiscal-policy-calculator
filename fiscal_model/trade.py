@@ -33,8 +33,10 @@ from dataclasses import dataclass, field, replace
 from .policies import PolicyType, TaxPolicy
 from .tariff_model import (
     TARIFFS,
+    Breakdown,
     TariffChange,
     YearOfTariffs,
+    breakdown,
     duty_on_2024_imports,
     load_flows,
     yearly,
@@ -80,10 +82,17 @@ class TariffPolicy(TaxPolicy):
 
     # -- the score ----------------------------------------------------------
 
+    def _change_from_the_start(self) -> TariffChange:
+        """``change``, beginning in January of the policy's own first year."""
+        return replace(self.change, begins=self.start_year)
+
     def in_year(self, year: int) -> YearOfTariffs:
         """What the change brings in over ``year``, before the sign of an ended tariff."""
-        change = replace(self.change, begins=self.start_year)
-        return yearly(change, year, calendar=self.calendar_years)
+        return yearly(self._change_from_the_start(), year, calendar=self.calendar_years)
+
+    def split(self, first_year: int, last_year: int) -> Breakdown:
+        """The net revenue of those fiscal years, by tariff and by the country that sells."""
+        return breakdown(self._change_from_the_start(), first_year, last_year)
 
     def scores_by_year(self) -> bool:
         return True

@@ -78,11 +78,9 @@ IN_FISCAL_YEARS = ("senior-deduction-permanent", "corporate-28pct")
 
 @cache
 def _page(preset_id: str):
-    """The policy and the result of a page, on the page's ten years."""
-    policy, real_data = _build_preset_policy(label_for_preset_id(preset_id))
-    scorer = FiscalPolicyScorer(
-        start_year=max(policy.start_year, 2026), use_real_data=real_data
-    )
+    """The policy and the result of a page, on FY2026-2035."""
+    policy, real_data = _build_preset_policy(label_for_preset_id(preset_id), start_year=2026)
+    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=real_data)
     return policy, scorer, scorer.score_policy(policy, dynamic=False)
 
 

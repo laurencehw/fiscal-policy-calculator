@@ -180,6 +180,21 @@ def test_a_live_page_splits_its_score_by_country_and_by_tariff(scorer):
     assert several == {"tariffs-end-added-since-2025", "tariffs-end-vehicles"}
 
 
+@pytest.mark.parametrize("preset_id", ["tariffs-end-added-since-2025", "tariff-all-imports-2pt"])
+def test_the_split_begins_in_the_year_the_score_does(preset_id):
+    """The site's first year moves to 2027 with CBO's next projection.
+
+    The split once took the first year typed in the design, 2026. On a page that starts in
+    2027 it would have counted duties from the end of 2026, which the score leaves out.
+    """
+    policy = PAGES[preset_id]()
+    policy.start_year = 2027
+    result = FiscalPolicyScorer(start_year=2027, use_real_data=False).score_policy(policy)
+    score = float(result.final_deficit_effect.sum())
+    for rows in filter(None, tariff_view(policy, result).values()):
+        assert sum(row["ten_year"] for row in rows) == pytest.approx(score)
+
+
 def test_the_page_for_ending_them_all_ends_every_tariff_the_table_holds():
     assert trade.create_end_tariffs_since_2025().change.tariffs == TARIFFS
     single = {
