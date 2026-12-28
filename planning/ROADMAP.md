@@ -110,6 +110,10 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Older projections of gains and premiums.** Three option checks on capital gains and one on employer
   health coverage come from CBO's volumes of 2018, 2020 and 2022 and still run on 2024's amounts. CBO's
   projections of those two at the time are not on file ([plan](lanes/REVIEW_older_projections.md)).
+- **The income that a surtax reaches.** It comes from the IRS's income classes of 2023, and all of them grow
+  at the rate of total income. For the ordinary rates CBO's own table has 8% more in the top bracket than
+  the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so the surtax
+  pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Children in the Working Americans' Tax Cut Act.** Its page keeps the survey's number of children per
   return in every year. With CBO's falling number the cost would be about 1% lower.

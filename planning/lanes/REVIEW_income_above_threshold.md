@@ -145,3 +145,93 @@ rate goes from -328.3 to about -375 and the two-point cut from 2,732.3 to about 
 - What a page says about its working (the number of taxpayers, the income above the threshold) adds up
   to its score.
 - Tailor's first answer does not get slower by more than a tenth of a second.
+
+## 8. Outcome, December 28, 2026
+
+All five pages and all eleven comparisons ended inside their ranges. The expected values came from a
+trial by hand, so this says that the code does what the method says, and nothing about how good the
+method is.
+
+**Pages**, fiscal years 2026 to 2035:
+
+| Page | Before | Expected | After |
+|---|--:|--:|--:|
+| `top-rate-39-6` | -432.8 | -513.5 | -513.5 |
+| `top-rate-45` | -961.1 | -1,149.0 | -1,149.0 |
+| `middle-class-rate-cut-2pp` | 1,491.3 | 1,596.2 | 1,596.2 |
+| `across-the-board-rate-cut-5pp` | 5,992.5 | 6,131.4 | 6,131.4 |
+| `keep-your-pay-act` | 5,837.4 | about 5,748 | 5,736.2 |
+
+**Comparisons**, as the calculator's distance from the published amount:
+
+| Row | Before | After | |
+|---|--:|--:|---|
+| `biden_high_income_tax` | -40.0% | -30.5% | closer |
+| `illustrative_1pp_all` | -7.6% | -3.5% | closer |
+| `cbo_opt45_all_rates_1pp` | -11.0% | -6.9% | closer |
+| `cbo_opt45_top4_brackets_2pp` | -8.6% | -4.4% | closer |
+| `cbo2021_opt1_all_rates_1pp` | -3.7% | -0.3% | closer |
+| `cbo2019_opt1_all_rates_1pp` | -0.8% | +1.0% | further |
+| `cbo2019_opt1_top4_brackets_1pp` | +5.9% | +5.9% | further, by less than 0.1 |
+| `cbo2019_opt1_top2_brackets_1pp` | -1.4% | +1.6% | further |
+| `cbo2021_opt1_top4_brackets_1pp` | +5.3% | +5.7% | further |
+| `cbo2021_opt1_top2_brackets_1pp` | -0.2% | +1.4% | further |
+| `cbo2023_opt13_top4_brackets_2pp` | +1.4% | +4.9% | further |
+| `tf2026_keep_your_pay_act` | -10.6% | -12.1% | further |
+
+The eleven average 6.0% (7.8% before), and all 45 option checks 7.9% (8.3% before), with 40 within 15%
+and 42 within 25% as before. The 61 real-policy checks average 30.6% (30.5% before). Two accuracy limits
+get tighter: 15% to 10% for the average of the option checks, and 10% to 8% for income tax rates.
+
+**What the plan got wrong.**
+
+- It said that every other comparison stays the same. `tf2026_keep_your_pay_act` moves, because its page
+  does.
+- It said that four of the eleven would get worse. Six did. The largest step is 3.5 points, as it said.
+
+**The checks of section 7** are tests in `tests/test_rate_base.py`, except the last one, which I measured.
+The first rate change that Tailor scores takes 0.28 to 0.36 seconds (0.23 to 0.24 before) and each new
+threshold 0.02 seconds (0.013 before).
+
+**The cross-check with two open-source models.** After responses the top rate is at -375.4 and the
+two-point cut at 2,795.6, as expected. Before responses the top rate is 6.4% above Tax-Simulator and 9.2%
+above Tax-Calculator (8.7% and 6.3% below before). The two-point cut is 0.3% and 2.8% above them (1.4%
+below and 1.1% above before).
+
+**Treasury's 39.6% rate, by year.** For 2027 to 2034 the calculator has $144.3 billion before anyone
+responds and before the minimum tax, and Treasury has $139.3 billion. It is 12% above Treasury in 2027
+and 1% below in 2034. Before this change every one of those years was within 6%, so the better total does
+not come from those years. What is left of the gap is three things. $46.6 billion is in fiscal 2025 and
+2026, because Treasury's proposal reached back to the start of 2024. $30.0 billion is the minimum tax,
+worked out for groups of returns. $3.3 billion is the response. Together that is $5.0 billion more than
+the gap, the amount by which the calculator starts above Treasury in the later years.
+
+**The Keep Your Pay Act's two higher rates** raise $1,198.3 billion (1,097.1 before). Tax Foundation has
+$1,070.2 billion and Penn Wharton $1,445.8 billion.
+
+**What stays open at the top.** CBO's volume of December 2026 has two more points on the two highest
+brackets raising $353.3 billion over 2027 to 2036. The calculator has $449.2 billion, 27% more. With two
+points on the top four brackets it is 17% above CBO, and with a point on every rate 1% above. CBO keeps
+65% of the amount before anyone responds, where its volumes of 2018 and 2020 kept 79% and 78%. The
+calculator keeps 82%, 81% and 79%. CBO's page does not say what changed. These readings are not blind,
+because the amounts were in the repository when the method was chosen.
+
+**The blind tests.** They were scored once the code was final, and nothing was changed after that. The cut
+of the top rate to 35% is 49.8% under Tax Foundation (57.8% before), and the rise to 50% is 27.3% over
+(6.9% before). The rise in the gains rate stays 93.2% under. The average of the three goes from 52.6% to
+56.8%. A point of the top rate is worth $157.0 billion here, up or down. For Tax Foundation it is worth
+$312.7 billion in the cut and $123.4 billion in the rise, so no single base fits both.
+
+**Why the returns have too much income in 2025 to 2028.** They leave out what the 2025 law lets older people
+and people with tips, overtime or a new car deduct. CBO's own line for those deductions is $432 billion in
+2026. The factors correct the base for it. The part that the minimum tax takes back is still worked out on
+the returns alone.
+
+**Found on the way.** On the pages for S. 4083 and S. 4042, 20 million returns take the 2025 law's deduction
+for older people, where Treasury counted 35 million claims. With Treasury's amount the two pages would cost
+0.5% and 0.2% less. Why the count is so low has not been worked out. The roadmap has it.
+
+**What this does not touch.** A surtax on all income takes its base from the IRS's classes of 2023, and all
+of them grow at the rate of total income. CBO's table for the ordinary rates has 8% more in the top bracket
+than the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so the
+surtax pages have no such correction.

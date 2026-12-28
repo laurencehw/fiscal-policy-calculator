@@ -24,7 +24,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.41T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.84T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.41T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.74T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
 | Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$650B), 2021 credit for workers without children (+\$131B) | 4 |
@@ -402,7 +402,7 @@ How people respond is the least certain part of a score. Each row changes one as
 
 | Assumption | Proposal | Weaker response | Used | Stronger response |
 |---|---|---:|---:|---:|
-| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$484B | -\$433B | -\$374B |
+| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$575B | -\$514B | -\$443B |
 | Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$166B | -\$101B | -\$20B |
 | Profit shifting: 0.4, 0.8, 1.2 | Corporate rate raised to 28% | -\$1,029B | -\$900B | -\$770B |
 

@@ -88,14 +88,15 @@ def test_the_reproduction_total_is_the_one_route_to_9_reported(scorer) -> None:
     """Pins the configuration, so the test above is testing the defect it names.
 
     -1038.83 until lane SSG gave the income-tax leg a bracket-specific
-    behavioural weight (planning/lanes/SSG_bracket_behavioural_offset.md), and
+    behavioural weight (planning/lanes/SSG_bracket_behavioural_offset.md),
     -1109.10 until lane REVIEW_income_tax_timing counted its money when it arrives
-    and gave people below the top bracket a weaker response.
+    and gave people below the top bracket a weaker response, and -1188.72 until lane
+    REVIEW_income_above_threshold took the income from CBO's own tax brackets.
     """
     package = scorer.score_package(
         PolicyPackage("mixed", "", [_income_tax(), _discretionary()])
     )
-    assert float(np.sum(package.final_deficit_effect)) == pytest.approx(-1188.72, abs=0.01)
+    assert float(np.sum(package.final_deficit_effect)) == pytest.approx(-1204.52, abs=0.01)
 
 
 def test_the_package_band_is_the_sum_of_its_components_bands(scorer) -> None:

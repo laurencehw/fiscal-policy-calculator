@@ -11,7 +11,7 @@ keywords: [cbo, long term, outlook, 30 year, 75 year, debt sustainability, prima
 CBO's long-term outlook carries the ten-year baseline out 30 years. It is
 the main source for questions about whether the debt is sustainable.
 
-## Main projections under current law (February 2026)
+## Main projections under current law for the next 30 years (February 2026)
 
 - **Debt held by the public** rises from **101% of GDP** in 2026 to
   **175%** in 2056. The previous record was 106%, after World War II.

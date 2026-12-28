@@ -68,13 +68,14 @@ def test_a_model_answer_is_checked_at_the_students_own_settings():
     # The model answer moved -$272.3B -> -$423.4B when the income above $400,000
     # was corrected (planning/lanes/REVIEW_income_class_split.md), and to -$408.3B
     # when the money was counted in the fiscal year it arrives in
-    # (planning/lanes/REVIEW_income_tax_timing.md).
-    right = check_exercise("laffer_curve", "laffer_ug_ex1", {}, -408.0)
+    # (planning/lanes/REVIEW_income_tax_timing.md). It is -$485.3B since the income
+    # comes from CBO's own brackets (planning/lanes/REVIEW_income_above_threshold.md).
+    right = check_exercise("laffer_curve", "laffer_ug_ex1", {}, -485.0)
     assert right["correct"] and right["unit"] == "$B"
     assert "Key insight" not in right["feedback"]
     wrong = check_exercise("laffer_curve", "laffer_ug_ex1", {}, -100.0)
     assert not wrong["correct"]
-    assert "-$408.3B" in wrong["feedback"]
+    assert "-$485.3B" in wrong["feedback"]
 
 
 def test_sliders_are_held_to_their_range_and_unknown_names_are_dropped():
