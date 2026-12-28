@@ -22,7 +22,7 @@ export type TailorInput = {
   eti?: number;
   /**
    * Capital gains only: the persistent elasticity of realizations to the tax rate;
-   * defaults to the module's 0.72 (Dowd, McClelland and Muthitacharoen 2015).
+   * defaults to 0.72 at a 22% rate, the one the Treasury uses.
    */
   cge?: number;
 };

@@ -14,11 +14,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Where the response of capital gains comes from.** The site names a study of 2015 for the elasticity
-   of 0.72 at a 22% tax rate. Read at that rate, the study's own is 0.98, and 0.72 is the Treasury's
-   ([the chapter](../docs/METHODOLOGY.md#capital-gains-realizations-elasticity)). The parameter notes, Ask's
-   note, the README and the older app need the right words. No score moves.
-3. **The minimum tax relief, inside its law.** Two comparisons set the relief from the minimum tax by
+2. **The minimum tax relief, inside its law.** Two comparisons set the relief from the minimum tax by
    itself beside figures that CBO and the Joint Committee counted inside a whole law, and read about half
    of them. The calculation on tax returns can price it inside the law. The archived page uses another
    method, and its comparison has to keep testing that one.
@@ -53,8 +49,9 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Outside figures.** 46 entries in `data_files/published_estimates/` wait for a check
   (`pending_check`) and stay off the site until then.
 - **Smaller questions.**
-  - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? The Joint Committee's is
-    0.68, a study of 2024 has 0.71, and the study it was taken from has 0.98.
+  - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's.
+    The Joint Committee's is 0.68, and the eight studies that CRS compares run from 0.22 to 0.98
+    ([sources](lanes/REVIEW_gains_response_source.md)).
   - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now? Fixed at
     $400,000, the 39.6% page would read $648 billion where it reads $514 billion.
   - Is Senate bill S. 4298 the right successor for the page on doubling the IRS's enforcement money?
@@ -65,7 +62,8 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 
 Each is described where it was found, in [`lanes/`](lanes/) or in a comment beside the code.
 
-- **Responses without a source.** Employer health insurance (0.20) and retirement contributions (0.30)
+- **Responses without a source.** The extra response of capital gains in the first year (1.20 at a 22%
+  tax rate), employer health insurance (0.20) and retirement contributions (0.30)
   in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
   (0.25 in `payroll.py`). That one is the same for everybody, while an income tax moves people below the
   top bracket much less (0.03).

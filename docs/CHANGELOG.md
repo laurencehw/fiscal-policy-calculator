@@ -3,6 +3,23 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — Where the response of capital gains comes from
+
+Two numbers get the right names. Neither changes, and no score, comparison or limit moves.
+
+- **What was wrong.** When the tax on gains rises, people sell less. The calculator uses a lasting elasticity
+  of 0.72 at a 22% tax rate and adds another 1.20 in the first year. The site, the README, Ask's note and the
+  older app credited both to one study, Dowd, McClelland and Muthitacharoen (2015).
+- **The lasting one is the Treasury's.** The study prints 0.72 for the average tax rate in its own data, about
+  17%. At 22% its own is 0.98, by the conversion of the Congressional Research Service. The Joint Committee uses
+  0.68. The Parameters page now calls the number an agency's and names the report that prints it.
+- **The first-year one is an assumption.** The study's 1.2 is the whole response to a rate that changes for one
+  year. The calculator adds it to the lasting response in the first year of a change that lasts. The study's
+  equation supports about the same size for that case, 5.3% of gains for each point of tax against 5.5% here.
+- **Where it is written down.** The sources stand side by side in
+  `planning/lanes/REVIEW_gains_response_source.md`, and the correction is ERR-2026-049. A test fails if a text
+  credits 0.72 to the study again.
+
 ## 2026-12-28 — The document on methods says what the calculator does today
 
 `docs/METHODOLOGY.md` has 227 KB where it had 268. No score, comparison or limit moves.

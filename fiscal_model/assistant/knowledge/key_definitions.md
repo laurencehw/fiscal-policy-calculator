@@ -29,8 +29,9 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
 
 - **Ordinary income**: an elasticity of taxable income of 0.25 for people in the top
   bracket, and 0.03 for everybody else.
-- **Capital gains**: 0.72 for the lasting response and 1.20 in the first year, when
-  people can choose which year to sell in. Both are measured at a 22% tax rate.
+- **Capital gains**: 0.72 for the lasting response, the one the Treasury uses, and
+  1.20 more in the first year, when people can choose which year to sell in. Both are
+  read at a 22% tax rate.
 - **Corporate profits**: each point added to the federal corporate rate lowers the
   profits companies report in the United States by 0.8%, from a review of 27 studies
   ([Heckemeyer and Overesch, 2017](https://ideas.repec.org/a/wly/canjec/v50y2017i4p965-994.html)).

@@ -387,7 +387,8 @@ The website explains how each kind of proposal is scored ([Methods](https://fisc
 | Parameter | Default | Source |
 |-----------|---------|--------|
 | Elasticity of Taxable Income | 0.25 | Saez, Slemrod & Giertz (2012) |
-| Capital gains elasticity | 0.72 persistent / 1.20 transitory, semi-log on the tax rate at a 22% reference | Dowd, McClelland & Muthitacharoen (2015); CRS R48562 |
+| Capital gains elasticity, lasting | 0.72 at a 22% tax rate | U.S. Treasury, as reported in CRS R41364 (2026), Table 1 |
+| Capital gains elasticity, first year only | 1.20 more at a 22% tax rate | An assumption, with its size from Dowd, McClelland & Muthitacharoen (2015) |
 | Profit shifting: corporate profits lost per point of tax rate | 0.8% | Heckemeyer & Overesch (2017) |
 | Economic feedback: output from a dollar of demand | \$0.97 in the quarter it is spent, \$0.50 over two years | CBO working paper 2026-01 |
 | Economic feedback: hours worked | 0.31% to 0.22% more for 1% more of what a worker keeps, from the lowest tenth of earners to the highest | CBO working paper 2026-06 |

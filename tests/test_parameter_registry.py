@@ -277,6 +277,41 @@ def test_values_are_read_at_call_time(monkeypatch: pytest.MonkeyPatch):
     assert by_id["spent_top_third"]["display"] == "50%"
 
 
+def test_the_response_of_capital_gains_names_where_its_size_comes_from():
+    """0.72 at a 22% tax rate is the Treasury's. What comes on top of it in the first year is an assumption
+    (planning/lanes/REVIEW_gains_response_source.md)."""
+    rows = {row["id"]: row for row in registry_payload()["parameters"]}
+    assert rows["cg_elasticity_persistent"]["provenance"] == "agency"
+    assert "Treasury" in rows["cg_elasticity_persistent"]["source"]
+    assert rows["cg_elasticity_transitory"]["provenance"] == "assumption"
+
+
+@pytest.mark.parametrize("name", [
+    "README.md",
+    "docs/METHODOLOGY.md",
+    "api.py",
+    "fiscal_model/assistant/knowledge/capital_gains.md",
+    "fiscal_model/assistant/knowledge/key_definitions.md",
+    "fiscal_model/data_files/capital_gains/accrued_gains_parameters.csv",
+    "fiscal_model/policies_core.py",
+    "fiscal_model/ui/policy_input_tax.py",
+    "fiscal_model/ui/tabs/methodology.py",
+    "fiscal_model/validation/core.py",
+    "fiscal_model/validation/loo.py",
+    "fiscal_model/validation/scenarios.py",
+    "notebooks/example_usage.ipynb",
+    "web/lib/sealedLessons.ts",
+    "web/lib/tailor.ts",
+])
+def test_no_text_credits_the_lasting_response_of_gains_to_the_study_of_2015(name):
+    """Dowd, McClelland and Muthitacharoen print 0.72 too, for the lower average rate of their own data."""
+    text = (ROOT / name).read_text(encoding="utf-8")
+    assert "0.72" in text, "this text no longer gives the elasticity: take it off the list"
+    for paragraph in re.split(r"\n\s*\n|\n(?=\|)", text):
+        if "Muthitacharoen" in paragraph and "0.72" in paragraph:
+            assert "Treasury" in paragraph, paragraph[:300]
+
+
 def test_methods_table_membership_is_exact():
     methods_ids = [
         entry["id"] for entry in registry_payload()["parameters"] if entry["in_methods_table"]

@@ -21,13 +21,16 @@ than the rate times today's gains.
   grow with the rate, so a point added to a high rate raises less than a point
   added to a low one.
 - At a 22% tax rate, JCT's elasticity is about **0.68**, Treasury's **0.72**
-  and CBO's **0.46**. The recent studies that the Congressional Research
-  Service compares run from 0.22 to 0.98 (CRS R48562, June 2025, Table 4).
-- This calculator uses **0.72** for the lasting response and **1.20** for the
-  sales people move into or out of the first year (Dowd, McClelland and
-  Muthitacharoen, 2015). A rate 10 points higher then cuts the gains people
-  take by about 28% in the long run. Past a rate of about 31%, a further
-  increase would lose money.
+  and CBO's **0.46** (CRS R41364, March 2026, Table 1 and its notes). The recent
+  studies that the Congressional Research Service compares run from 0.22 to 0.98
+  (CRS R48562, June 2025, Table 4).
+- This calculator uses the Treasury's **0.72** for the lasting response. A rate
+  10 points higher then cuts the gains people take by about 28% in the long run.
+  Past a rate of about 31%, a further increase would lose money.
+- In the first year it adds **1.20** for the sales people move into or out of
+  that year. This part is an assumption. Its size is from Dowd, McClelland and
+  Muthitacharoen (2015), who measure the response to a rate that changes for one
+  year.
 - Sales that people make early to beat a higher rate are counted in the year
   before it starts, at the rate of that year.
 

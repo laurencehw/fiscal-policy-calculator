@@ -207,9 +207,8 @@ def test_the_capital_gains_note_states_the_calculators_own_response():
         policy_type=PolicyType.CAPITAL_GAINS_TAX,
         rate_change=0.10,
     )
-    lasting, first_year = _figures(
-        note, r"This calculator uses ([\d.]+) for the lasting response and ([\d.]+) for the"
-    )
+    (lasting,) = _figures(note, r"This calculator uses the Treasury's ([\d.]+) for the lasting response")
+    (first_year,) = _figures(note, r"In the first year it adds ([\d.]+) for the sales people move")
     assert lasting == policy.persistent_elasticity
     assert first_year == policy.transitory_elasticity
 
@@ -348,8 +347,8 @@ def test_the_definitions_note_states_the_responses_the_scores_use():
 
     lasting, first_year, rate = _figures(
         note,
-        r"Capital gains: ([\d.]+) for the lasting response and ([\d.]+) in the first year.*?"
-        r"measured at a (\d+)% tax rate",
+        r"Capital gains: ([\d.]+) for the lasting response, the one the Treasury uses, and "
+        r"([\d.]+) more in the first year.*?read at a (\d+)% tax rate",
     )
     assert (lasting, first_year) == (
         CapitalGainsPolicy.persistent_elasticity,

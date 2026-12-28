@@ -238,10 +238,11 @@ SOI_ESTATE_ROWS: tuple[tuple[float, float, int], ...] = (
 #: channel that already over-predicts.
 SOI_ESTATE_FLOOR_MILLIONS = 1.0
 
-#: Dowd, McClelland & Muthitacharoen (2015), National Tax Journal 68(3), and
-#: the reference rate CRS R48562 states its Table 4 estimates are adjusted to.
-DMM_PERSISTENT_ELASTICITY = 0.72
-DMM_TRANSITORY_ELASTICITY = 1.20
+#: The Treasury's lasting elasticity (CRS R41364, 2026, Table 1), an assumption for
+#: the first year, and the reference rate to which CRS R48562 converts the estimates in
+#: its Table 4 (``planning/lanes/REVIEW_gains_response_source.md``).
+PERSISTENT_ELASTICITY = 0.72
+TRANSITORY_ELASTICITY = 1.20
 ELASTICITY_REFERENCE_RATE = 0.22
 
 DFA_ANCHOR_QUARTER = "2024:Q4"
@@ -880,13 +881,16 @@ def build_stock_tables() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, floa
             },
             {
                 "key": "persistent_elasticity",
-                "value": DMM_PERSISTENT_ELASTICITY,
-                "source": "Dowd, McClelland & Muthitacharoen (2015), NTJ 68(3)",
+                "value": PERSISTENT_ELASTICITY,
+                "source": "U.S. Treasury, as reported in CRS R41364 (2026), Table 1",
             },
             {
                 "key": "transitory_elasticity",
-                "value": DMM_TRANSITORY_ELASTICITY,
-                "source": "Dowd, McClelland & Muthitacharoen (2015), NTJ 68(3)",
+                "value": TRANSITORY_ELASTICITY,
+                "source": (
+                    "Assumption: added to the persistent one in the first year. The size is the "
+                    "transitory elasticity of Dowd, McClelland & Muthitacharoen (2015), NTJ 68(3)"
+                ),
             },
             {
                 "key": "elasticity_reference_rate",
@@ -976,8 +980,8 @@ HEADERS = {
         "# level of gains at death comes from Poterba & Weisbenner (2001) Table 8",
         "# over 1998 household net worth, the mortality weighting from the NCHS",
         "# 2022 life table against Federal Reserve DFA net worth by age, and the",
-        "# realization elasticities from Dowd, McClelland & Muthitacharoen (2015)",
-        "# with the reference rate CRS R48562 states they are adjusted to.",
+        "# lasting realization elasticity from the Treasury (CRS R41364). The one for",
+        "# the first year is an assumption.",
         "#",
         "# mortality_weighted_net_worth_share prices three things: the stock's",
         "# death exit, the lock-in wedge, and -- since Wave C -- the decedent",

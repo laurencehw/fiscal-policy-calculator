@@ -580,11 +580,13 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         name="Capital gains realization elasticity, persistent",
         module="capital_gains",
         unit="elasticity",
-        provenance="literature",
-        source="Dowd, McClelland and Muthitacharoen (2015); CRS R48562",
+        provenance="agency",
+        source="U.S. Treasury, as reported in CRS R41364 (2026), Table 1",
         notes=(
-            "Lasting realizations response to the tax rate, defined at the 22% "
-            "reference rate, so revenue peaks at a combined top rate near 31%."
+            "Lasting realizations response to the tax rate, read at the 22% "
+            "reference rate, so revenue peaks at a combined top rate near 31%. "
+            "The Joint Committee on Taxation uses 0.68. The studies that CRS "
+            "R48562 compares run from 0.22 to 0.98 at the same rate."
         ),
         source_file="fiscal_model/policies_core.py",
         source_symbol="CapitalGainsPolicy.persistent_elasticity",
@@ -597,11 +599,13 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         name="Capital gains realization elasticity, first year",
         module="capital_gains",
         unit="elasticity",
-        provenance="literature",
-        source="Dowd, McClelland and Muthitacharoen (2015); CRS R48562",
+        provenance="assumption",
+        source="",
         notes=(
-            "First-year retiming response on realized long-term gains, "
-            "defined at the 22% reference rate."
+            "Added to the persistent response in the first year only, for long-term "
+            "gains, because people can choose when to sell. The size is from Dowd, "
+            "McClelland and Muthitacharoen (2015), who measure something slightly "
+            "different: the whole response to a tax rate that changes for one year."
         ),
         source_file="fiscal_model/policies_core.py",
         source_symbol="CapitalGainsPolicy.transitory_elasticity",
@@ -616,7 +620,10 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         unit="rate",
         provenance="agency",
         source="CRS R48562 Table 4",
-        notes="The tax rate the persistent and transitory realization elasticities are evaluated at.",
+        notes=(
+            "The tax rate at which both elasticities are read. CRS converts the "
+            "estimates that it compares to the same rate."
+        ),
         source_file="fiscal_model/policies_core.py",
         source_symbol="CapitalGainsPolicy.elasticity_reference_rate",
         in_methods_table=True,

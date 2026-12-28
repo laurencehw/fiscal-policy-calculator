@@ -177,6 +177,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_above_threshold.md`).
 - For a surtax, an income class is split by people and by dollars above the threshold
   (`data/class_density.py`, `REVIEW_income_class_split.md`).
+- The lasting response of capital gains is the Treasury's, and the extra one of the first year is an
+  assumption. The owner fixed both sizes (`REVIEW_gains_response_source.md`).
 - A surtax on all income is priced in `surtax.py`. Gains inside it respond as on the capital gains
   pages, other income as on the rate pages, and its threshold moves the way its own source says
   (`REVIEW_congress_surtax.md`).

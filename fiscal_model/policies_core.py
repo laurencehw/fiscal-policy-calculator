@@ -1492,19 +1492,30 @@ class CapitalGainsPolicy(TaxPolicy):
     percentage-point change; and there is a revenue-maximizing rate at
     ``tau* = 1/b``.
 
-    **Frozen elasticities.** Dowd, McClelland & Muthitacharoen (2015),
-    *New Evidence on the Tax Elasticity of Capital Gains*, National Tax Journal
-    68(3): persistent -0.72, transitory -1.2, both at the 22 percent reference
-    rate CRS states its Table 4 estimates are adjusted to.  They are stored
-    here as **magnitudes** - 0.72 and 1.20 - because the sign already lives in
-    ``exp(-b * delta_tau)``; a rate rise cuts realizations either way.  That
-    gives
-    ``b = 3.273`` and ``tau* = 30.6%``; JCT's own working coefficient is 3.1
-    (CRS R48562 p. 8) and Treasury's is 0.72 at 22 percent, the same as DMM's.
-    Agersnap & Zidar (2021) estimate a much lower -0.3 to -0.5 and imply a
-    higher revenue-maximizing rate; they are named here as the alternative and
-    are deliberately **not** used - one frozen set, per owner Decision 3 of
-    ``planning/MODELING_IMPROVEMENT.md``.
+    **Where the two elasticities come from.** One frozen set serves every
+    policy, per owner Decision 3 of ``planning/MODELING_IMPROVEMENT.md``.  Both
+    are read at a tax rate of 22 percent, the one to which CRS converts the
+    estimates in its Table 4.
+
+    * *Persistent*, 0.72: the Treasury's (CRS R41364, 2026, Table 1).  The
+      Joint Committee's is 0.68.  Dowd, McClelland & Muthitacharoen (2015),
+      *New Evidence on the Tax Elasticity of Capital Gains*, National Tax
+      Journal 68(3), print 0.72 as well, at the average rate of their own
+      data, about 17 percent.  At 22 percent theirs is 0.98, after a
+      correction by the authors (CRS R48562 Table 4).
+    * *Transitory*, 1.20 on top of it in the first year: an assumption.  The
+      size is that study's transitory elasticity, which is its whole response
+      to a rate that changes for one year.  What this term stands for is a
+      change since the year before, and the study's equation has a
+      coefficient for that: 5.3 percent of gains a point in the working paper
+      of 2012 (CBO 2012-09, Table 5), beside 5.45 percent here.
+
+    ``planning/lanes/REVIEW_gains_response_source.md`` has the sources.  The
+    two are stored as **magnitudes** because the sign already lives in
+    ``exp(-b * delta_tau)``; a rate rise cuts realizations either way.  They
+    give ``b = 3.273`` and ``tau* = 30.6%``.  Agersnap & Zidar (2021) estimate a
+    much lower -0.3 to -0.5 and imply a higher revenue-maximizing rate; they
+    are named here as the alternative and are deliberately **not** used.
 
     The transitory elasticity is a *retiming* response, so it applies in the
     enactment year only, and only to the share of the base that has a timing
@@ -1525,18 +1536,19 @@ class CapitalGainsPolicy(TaxPolicy):
     ``baseline_realizations_billions`` supplies an aggregate whose vintage this
     class has no field for, so that base is used exactly as given.
 
-    **Lock-in** is not a multiplier.  A share ``omega = m/(h+m)`` of the accrued
-    gains stock leaves it at death rather than by sale, where ``h`` is the
-    observed realization hazard and ``m`` the mortality-weighted exit rate.
+    **Lock-in** is not a multiplier.  A share ``omega = m/(h+m)`` of the
+    accrued gains stock leaves it at death rather than by sale, where ``h`` is
+    the observed realization hazard and ``m`` the mortality-weighted exit rate.
     While step-up is available those gains are never taxed, so the price of
     realizing now is ``tau*(1 - (1-omega)*d)`` against ``tau*(1 - d)`` once
     death is a realization event, with ``d`` discounting the deferral over the
-    expected holding horizon ``1/(h+m)``.  DMM estimated under current law, so
-    the literature ``b`` is the with-step-up value and the without-step-up
-    value is the smaller one that ratio implies.  Lower realizations also let
-    the stock accumulate, which feeds back into later realizations and into the
-    flow of gains transferred at death; that is tracked as a ratio to the
-    baseline stock so no growth rate is introduced into the realizations flow.
+    expected holding horizon ``1/(h+m)``.  Elasticities like these are measured
+    under a law with step-up, so ``b`` is the with-step-up value and the
+    without-step-up value is the smaller one that ratio implies.  Lower
+    realizations also let the stock accumulate, which feeds back into later
+    realizations and into the flow of gains transferred at death; that is
+    tracked as a ratio to the baseline stock so no growth rate is introduced
+    into the realizations flow.
 
     **The death channel is not the whole flow of gains at death.**  Every
     published realization-at-death proposal states reliefs, and
@@ -1566,7 +1578,8 @@ class CapitalGainsPolicy(TaxPolicy):
 
     baseline_capital_gains_rate: float = 0.20
     baseline_realizations_billions: float = 0.0
-    #: Dowd, McClelland & Muthitacharoen (2015), at ``elasticity_reference_rate``.
+    #: The Treasury's lasting elasticity, and what is assumed on top of it in the
+    #: first year, both at ``elasticity_reference_rate`` (see the class docstring).
     persistent_elasticity: float = 0.72
     transitory_elasticity: float = 1.20
     #: The tax rate the frozen elasticities are evaluated at (CRS R48562 Table 4).

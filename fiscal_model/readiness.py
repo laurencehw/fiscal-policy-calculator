@@ -658,7 +658,7 @@ def _is_documented_benchmark_warning(issue: ReadinessIssue) -> bool:
     if issue.name == "holdout_protocol":
         # A locked holdout entry can stop being a fitted benchmark: Wave 2's L1
         # deleted the capital-gains module's per-case tuples, so
-        # ``pwbm_39_with_stepup`` is now scored by one frozen literature set and
+        # ``pwbm_39_with_stepup`` is now scored by one frozen set and
         # rates Poor with the direction right. The rule above already says what
         # to do with that - a documented miss on a benchmark the module is *not*
         # fitted to is a finding, not a regression - and it applies here for the

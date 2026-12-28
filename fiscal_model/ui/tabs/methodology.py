@@ -397,11 +397,15 @@ def render_methodology_tab(st_module: Any) -> None:
             "- Under current law the tax on a gain disappears when the owner dies, which "
             "rewards waiting. When a proposal taxes gains at death, the calculator "
             "divides the elasticity by about 1.44.\n\n"
-            "**Sources:** [Dowd, McClelland and Muthitacharoen (2015)]"
-            "(https://ideas.repec.org/a/ntj/journl/v68y2015i3p511-544.html) for the two "
-            "elasticities, and [Congressional Research Service report R48562]"
-            "(https://www.everycrsreport.com/reports/R48562.html) for the form of the "
-            f"equation. The new site has [the full method]({_SITE}/methods#ref-capital_gains)."
+            "**Sources:** The lasting elasticity is the Treasury's, as reported in "
+            "[Congressional Research Service report R41364]"
+            "(https://www.everycrsreport.com/reports/R41364.html), Table 1. The one for the "
+            "first year is an assumption. Its size is from [Dowd, McClelland and "
+            "Muthitacharoen (2015)]"
+            "(https://ideas.repec.org/a/ntj/journl/v68y2015i3p511-544.html), who measure the "
+            "response to a tax rate that changes for one year. The form of the equation is "
+            "from [report R48562](https://www.everycrsreport.com/reports/R48562.html). The new "
+            f"site has [the full method]({_SITE}/methods#ref-capital_gains)."
         )
 
     # ── Dynamic scoring detail ───────────────────────────────────────────

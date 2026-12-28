@@ -44,7 +44,7 @@ def validate_capital_gains_policy(
     )
 
     # Only structural fields are read off the scenario: the behavioural
-    # parameters are the module's one frozen literature set.
+    # parameters are the module's one frozen set.
     for field_name in (
         "step_up_at_death",
         "eliminate_step_up",
@@ -76,7 +76,7 @@ def validate_capital_gains_policy(
             "eliminate_step_up": policy.eliminate_step_up,
             # Wave 2's L1 deleted the three per-case elasticity/lock-in tuples,
             # which were the only constants ever fitted to these three targets.
-            # What scores them now is one frozen literature set, so a miss here
+            # What scores them now is one frozen set, so a miss here
             # is a finding about the module rather than a calibration
             # regression - which is exactly what calibrated_to_target=False
             # means, and which moves these rows into the unfitted-
