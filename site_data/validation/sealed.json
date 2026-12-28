@@ -4,7 +4,7 @@
     "entered": 3,
     "scored": 3,
     "tax_cuts_entered": 1,
-    "mean_abs_error": 52.6
+    "mean_abs_error": 56.8
   },
   "rows": [
     {
@@ -18,10 +18,11 @@
       "direction": "cut",
       "limitations": [
         "Tax Foundation counts calendar years 2027 to 2036, and the model counts the tax years of the same numbers.",
-        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
+        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
+        "Before anyone responds, the model has $204.6B for each point of the top rate over the ten years, from the income CBO projects for that bracket. Tax Foundation has $312.7B for each point of this cut, after people respond."
       ],
-      "model_10yr_billions": 263.8,
-      "abs_percent_error": 57.8,
+      "model_10yr_billions": 314.0,
+      "abs_percent_error": 49.8,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/"
     },
@@ -37,10 +38,11 @@
       "limitations": [
         "Tax Foundation counts calendar years 2027 to 2036, and the model counts the tax years of the same numbers.",
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
-        "Tax Foundation measures the response of people in the top bracket against federal and state tax rates together, which takes more off a rise. The model uses the federal rate alone (taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf)."
+        "Tax Foundation measures the response of people in the top bracket against federal and state tax rates together, which takes more off a rise. The model uses the federal rate alone (taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf).",
+        "The model takes the same share off any rise in the rate, however large. Tax Foundation's page gives no amount before people respond, so the part of the gap that comes from the base is not known."
       ],
-      "model_10yr_billions": -1714.5,
-      "abs_percent_error": 6.9,
+      "model_10yr_billions": -2041.1,
+      "abs_percent_error": 27.3,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/"
     },

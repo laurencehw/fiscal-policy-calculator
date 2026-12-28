@@ -444,6 +444,7 @@
       "conventional_identity": true,
       "dynamic_identity": true
     },
+    "base": null,
     "tax_years": null,
     "behavior": null,
     "parameters": [
