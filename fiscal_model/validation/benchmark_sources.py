@@ -795,9 +795,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "this row, which is what the module scores too. The table credits a "
             "Joint Committee on Taxation letter of 3 April 2025 and Tax Policy "
             "Center Table T25-0134 together, and does not say which of them "
-            "this row comes from. Adopted on 24 December 2026 "
-            "(``ctc_extension.v1`` -> ``.v2``) in place of a $600B credited to "
-            "CBO, which published no such figure."
+            "this row comes from. By fiscal year from 2025, in billions: 0.0, "
+            "38.8, 81.0, 81.6, 81.6, 82.1, 82.0, 81.9, 82.0 and 81.8. Adopted on 24 "
+            "December 2026 (``ctc_extension.v1`` -> ``.v2``) in place of a $600B "
+            "credited to CBO, which published no such figure."
         ),
         alternatives=(
             "CBO, May 2024 (CRS R48286, Table 1): $735.3B over FY2025-2034, "

@@ -99,9 +99,9 @@ def test_declared_inner_coverage_is_the_measured_inner_coverage():
     """The band says how many of its rows fall inside; the count is checked.
 
     This is the half that can actually break. The inner half-width is the class
-    mean, which is **not** a majority for every class — ``ordinary rate change``
-    covers 1 of 4 — so the app may not imply it is one, and the only defence
-    against that is asserting the printed count against the distribution.
+    mean, which does **not** cover a majority in every class (payroll covers 4 of
+    8), so the app may not imply that it does, and the only defence against that is
+    asserting the printed count against the distribution.
     """
     bands = tier1_class_bands()
     rows = _tier1_rows()
@@ -116,22 +116,23 @@ def test_declared_inner_coverage_is_the_measured_inner_coverage():
         assert 0 <= band.rows_inside_mean_band <= band.n
 
 
-def test_at_least_one_class_covers_fewer_than_half_its_rows():
+def test_the_average_gap_does_not_cover_a_majority_in_every_class():
     """The honesty check on the check.
 
-    If every class happened to cover a majority, a reader could take the inner
-    band for a 50%-plus interval and no test here would catch the drift. One
-    class does not, by measurement rather than by design, and this records that
-    the copy must never promise coverage it has not computed.
+    If every class covered a majority, a reader could take the inner band for a
+    50%-plus interval and no test here would catch the drift. Some classes cover
+    exactly half, by measurement rather than by design, and this records that the
+    copy must never promise coverage it has not computed. Until December 28, 2026,
+    one class covered less than half, the spending laws with 1 of their 3.
     """
     bands = tier1_class_bands()
-    minority = {
+    no_majority = {
         slug: (band.rows_inside_mean_band, band.n)
         for slug, band in bands.items()
-        if band.n > 1 and band.rows_inside_mean_band * 2 < band.n
+        if band.n > 1 and band.rows_inside_mean_band * 2 <= band.n
     }
-    assert minority, (
-        "no class covers fewer than half its rows; if that is now true of the "
+    assert no_majority, (
+        "every class covers a majority of its rows; if that is now true of the "
         "live battery, delete this test and say so — do not relax the caption"
     )
 

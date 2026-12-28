@@ -38,6 +38,7 @@ from fiscal_model.receipts_timing import (
     is_on_gains,
 )
 from fiscal_model.validation import cached_default_scorecard, core
+from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.public_limitations import public_limitations_for
 from fiscal_model.validation.scenarios import on_calendar_years
@@ -254,13 +255,24 @@ def test_the_child_credit_row_quotes_its_years():
         row for row in cached_default_scorecard().entries if row.policy_id == "ctc_extension"
     )
     text = " ".join(entry.known_limitations)
-    first, *others = _page("ctc-extension")[2].final_deficit_effect
-    assert f"${first:.1f}B in the first year and ${np.mean(others):.1f}B in each" in text
+    page = _page("ctc-extension")[2].final_deficit_effect
+    first, *others = page
     assert np.ptp(others) == pytest.approx(0, abs=1e-6)
-    # The credit's change starts in 2026, so the published years drop the last one.
-    on_its_years = first + sum(others[:-1])
-    under = 1 - on_its_years / entry.official_10yr_billions
-    assert f"${on_its_years:.1f}B, which is {under:.1%} under it" in text
+    # The page has FY2026-2035 and the row its figure's FY2025-2034, where nothing
+    # changes in FY2025. So the row drops the page's last year.
+    assert entry.model_10yr_billions == pytest.approx(first + sum(others[:-1]))
+    note = source_for("ctc_extension").note
+    amounts = note.split("By fiscal year from 2025, in billions: ")[1]
+    none, start, *later = (float(x) for x in re.findall(r"\d+\.\d", amounts)[:10])
+    assert none == 0.0
+    assert start + sum(later) == pytest.approx(entry.official_10yr_billions)
+    assert (
+        f"In FY2026 the calculator has ${first:.1f}B and the published table ${start:.1f}B. "
+        f"In the eight years after that the calculator has ${others[0]:.1f}B a year and the "
+        f"table ${np.mean(later):.1f}B on average."
+    ) in text
+    over = page.sum() / entry.official_10yr_billions - 1
+    assert f"ran on FY2026-2035, where it came out {over:.1%} over" in text
 
 
 # --- sales made a year early -------------------------------------------------------------

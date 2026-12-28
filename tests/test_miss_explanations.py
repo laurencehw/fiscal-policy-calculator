@@ -668,7 +668,7 @@ def test_the_two_penn_wharton_gains_notes_no_longer_blame_a_typed_in_amount() ->
     """Both rows read the IRS's gains since 2026-12-28, so no cause may say otherwise.
 
     The amounts by year that the notes give come from the rows' own texts, which
-    tests/test_comparison_years.py holds against a run.
+    tests/test_comparison_reasons.py holds against a run.
     """
     for row_id in ("pwbm_39_with_stepup", "pwbm_39_no_stepup"):
         assert "baseline_realizations_billions" not in CAPITAL_GAINS_VALIDATION_SCENARIOS[row_id]

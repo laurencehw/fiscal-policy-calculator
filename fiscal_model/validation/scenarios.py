@@ -188,7 +188,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "Most of the gap is in the first two years, when people hold back sales "
             "that they can time. In FY2022 and FY2023 the calculator loses $69.3B "
             "and Penn Wharton $22B. In the eight years after that the calculator "
-            "loses $18.9B and Penn Wharton about $12B.",
+            "loses $19.0B and Penn Wharton about $12B.",
             "The published figure is a small difference between two large amounts. "
             "Over the ten years the higher rate would bring in $1,437B on unchanged "
             "sales, and people's response takes $1,525B away. So a gap of $55.3B is "

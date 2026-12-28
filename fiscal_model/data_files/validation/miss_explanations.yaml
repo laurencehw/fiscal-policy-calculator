@@ -789,7 +789,7 @@ entries:
     needs: null
     causes:
       - code: behavioral_response
-        summary: "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $69.3B, and Penn Wharton $22B. In the eight years after that it loses $18.9B, and Penn Wharton about $12B."
+        summary: "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $69.3B, and Penn Wharton $22B. In the eight years after that it loses $19.0B, and Penn Wharton about $12B."
         share_note: "The published $33B is a small difference between two large amounts, so the gap is large in percent and $55.3B in dollars."
         drawn_from:
           - known_limitations

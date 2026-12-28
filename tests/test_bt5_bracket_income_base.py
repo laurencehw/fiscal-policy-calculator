@@ -74,7 +74,7 @@ GAPS_TODAY = {
     "cbo2023_opt13_top4_brackets_2pp": 10.8,
     "cbo_opt45_all_rates_1pp": -3.6,
     "cbo_opt45_top4_brackets_2pp": -0.4,
-    "illustrative_1pp_all": 29.8,
+    "illustrative_1pp_all": 1.7,
 }
 
 
@@ -83,23 +83,24 @@ def test_every_row_priced_on_bracket_income_reads_what_it_should(rows):
     assert priced == GAPS_TODAY
 
 
-def test_cbos_own_base_brings_the_two_newest_rows_closer_and_no_other(rows):
+def test_cbos_own_base_brings_the_three_rows_closer_that_are_under(rows):
     """On average the rows are further off on CBO's own base.
 
-    The two that get closer are CBO's options of December 2024, which this calculator is
-    under. It is over the others, and CBO's base is the larger one. The Treasury row is
-    left out of the means: no bracket series prices it on either base.
+    CBO's base is the larger one, so it helps where this calculator is under: CBO's two
+    options of December 2024, and since December 2026, on its own years, the one of
+    December 2022 for one more point on every rate. The calculator is over the others.
+    The Treasury row is left out of the means: no bracket series prices it on either base.
     """
     statutory = [r for r in rows.values() if r["policy_id"] != "biden_high_income_tax"]
     before, after = bt5.class_means(statutory)
-    assert before == pytest.approx(12.1, abs=0.1)
-    assert after == pytest.approx(14.5, abs=0.1)
+    assert before == pytest.approx(10.3, abs=0.1)
+    assert after == pytest.approx(11.7, abs=0.1)
     assert [
         r["policy_id"]
         for r in statutory
         if r["priced_on_bracket_income"]
         and abs(r["bracket_income_gap_pct"]) < abs(r["today_gap_pct"])
-    ] == ["cbo_opt45_all_rates_1pp", "cbo_opt45_top4_brackets_2pp"]
+    ] == ["cbo_opt45_all_rates_1pp", "cbo_opt45_top4_brackets_2pp", "illustrative_1pp_all"]
 
 
 def test_the_2027_readings_are_not_blind():
