@@ -19,26 +19,42 @@ const GAINS = "tf3_opt8_cg_top_rate_30";
  */
 export const GAINS_WITH_ONE_ELASTICITY = -236.5;
 
+/**
+ * What one point of the top rate comes to in the calculator over the ten years before
+ * anybody responds, in billions. `tests/test_sealed_battery.py` works it out.
+ */
+export const POINT_BEFORE_RESPONSES = 204.6;
+
 export type Lesson = { title: string; text: string };
 
 const published = (battery: SealedBattery, id: string): number | null =>
   battery.rows.find((row) => row.case_id === id)?.published_10yr_billions ?? null;
 
+/** The published amount and the calculator's for one point of a rate change, without their signs. */
+function perPoint(battery: SealedBattery, option: { id: string; points: number }) {
+  const row = battery.rows.find((r) => r.case_id === option.id);
+  if (!row || row.model_10yr_billions === undefined) return null;
+  const theirs = Math.abs(row.published_10yr_billions) / option.points;
+  const mine = Math.abs(row.model_10yr_billions) / option.points;
+  return { theirs, mine, gap: `${Math.round(Math.abs(mine / theirs - 1) * 100)}% ${mine < theirs ? "under" : "over"}` };
+}
+
 /** Money without its sign. */
 const size = (billions: number): string => money(Math.abs(billions)).replace(/^[+-]/, "");
 
-/** The top-rate cut is the largest miss, and Tax Foundation's own two figures don't fit one base. */
+/** The calculator has one amount for a point of the top rate, up or down, and Tax Foundation has two. */
 export function cutLesson(battery: SealedBattery): Lesson | null {
-  const cut = published(battery, CUT.id);
-  const rise = published(battery, RISE.id);
+  const cut = perPoint(battery, CUT);
+  const rise = perPoint(battery, RISE);
   if (cut === null || rise === null) return null;
   return {
-    title: "The top-rate cut is understated by more than half.",
+    title: "The cut in the top rate comes out too small, and the rise too large.",
     text:
-      "Even with no behavioral response, the calculator's base of ordinary income above the top bracket yields a little over half of " +
-      "what Tax Foundation finds for each point of rate, so the gap comes from the base and not from the response. The rise to 50% on " +
-      `the same bracket lands within 7%. For each point of rate Tax Foundation has ${size(cut / CUT.points)} for the cut and ` +
-      `${size(rise / RISE.points)} for the rise, and its pages do not say why the two are so far apart. Read the calculator's rate cuts ` +
+      `Once people respond, the calculator has ${size(cut.mine)} for each point of the top rate, up or down. Tax Foundation has ` +
+      `${size(cut.theirs)} a point for the cut to 35% and ${size(rise.theirs)} a point for the rise to 50%, and its pages do not say why ` +
+      `the two are so far apart. So the calculator is ${cut.gap} on the cut and ${rise.gap} on the rise. The response is not the main ` +
+      `reason for the gap on the cut. Before anybody responds the calculator has ${size(POINT_BEFORE_RESPONSES)} a point, from the income ` +
+      "that CBO projects for the top bracket, and that is about two-thirds of Tax Foundation's amount. Read the calculator's rate cuts " +
       "with more caution than its rate rises.",
   };
 }

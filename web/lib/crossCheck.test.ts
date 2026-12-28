@@ -43,7 +43,7 @@ test("a cell names the calculator's figure on the model's years and the size of 
 test("the sentences say what the table shows", () => {
   assert.equal(
     closeSentence(data),
-    "On three of the five options the calculator, before its responses, is within 9% of both models.",
+    "On three of the five options the calculator, before its responses, is within 10% of both models.",
   );
   const gains = gainsNotes(data, scorecardEntries());
   assert.match(gains[0], /80% apart/);

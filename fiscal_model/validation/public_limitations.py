@@ -304,7 +304,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _NO_ROW,
         "A rate cut tests the model in the direction CBO's Options volumes never "
         "do. The one tax cut among the blind tests on the Audit page is a cut in "
-        "the top rate to 35%, and there the calculator gives 58% less than Tax "
+        "the top rate to 35%, and there the calculator gives 50% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
         _MINIMUM_TAX.format(billions="1,055"),
         _CREDITS_AND_A_LOWER_TAX,

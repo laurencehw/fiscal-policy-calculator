@@ -16,11 +16,13 @@ import type { Credibility, PresetInfo } from "./types";
  * All three were re-picked on 28 December 2026, when the checks from CBO's older
  * volumes took the wages and incomes that CBO projected at the time
  * (planning/lanes/REVIEW_older_projections.md). The largest miss is a surtax now, so
- * the first is a spending law, and the three show three kinds of policy.
+ * the first is a spending law, and the three show three kinds of policy. The second
+ * was picked once more that day, when the income of a rate change came from CBO's own
+ * brackets (planning/lanes/REVIEW_income_above_threshold.md).
  */
 export const WORKED_POLICY_IDS = [
   "fra_2023_discretionary_caps",
-  "illustrative_1pp_all",
+  "cbo2019_opt1_top4_brackets_1pp",
   "jct2021_bbba_high_income_surcharge",
 ] as const;
 

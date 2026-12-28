@@ -19,7 +19,8 @@ Plan and outcome: [`planning/lanes/REVIEW_income_above_threshold.md`](../plannin
 - **The cross-check with two open-source models.** For a 39.6% top rate the calculator had 8.7% less than Tax-Simulator and 6.3% less than Tax-Calculator, before any response. It has 6.4% and 9.2% more now. For two points off every rate it is 0.3% and 2.8% above them (1.4% below and 1.1% above before).
 - **Show the working** on the four pages about rates has the first year's numbers: how many tax returns are above the threshold, their income above it, and what the points come to. The older app shows the same.
 - **The accuracy limits** get tighter, from 15% to 10% for the average of all option checks and from 10% to 8% for income tax rates. None was loosened.
-- **The reasons for the gaps.** The approved note on Treasury's proposal keeps its three reasons, with new amounts.
+- **The blind tests** are recorded and never used to fix the model. Two of the three are about the top rate, so they moved with it. The cut to 35% is 49.8% under Tax Foundation (57.8% before) and the rise to 50% is 27.3% over (6.9% before), and the average of the three goes from 52.6% to 56.8%. The calculator has $157.0B for each point of the top rate, up or down. Tax Foundation has $312.7B a point for the cut and $123.4B a point for the rise, and its pages do not say why. The Accuracy page says so.
+- **The reasons for the gaps.** The approved note on Treasury's proposal keeps its three reasons, with new amounts. The approved notes on the two blind tests are corrected as well.
 
 ## 2026-12-28 — When the tax above the Social Security maximum is paid
 
