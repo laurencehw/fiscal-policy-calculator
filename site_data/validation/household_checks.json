@@ -1,0 +1,108 @@
+{
+  "checks": [
+    {
+      "id": "child_credit_of_2021",
+      "credit": "The child credit of 2021",
+      "year": 2021,
+      "groups": "by income",
+      "document": "IRS, Statistics of Income, preliminary data for 2021, table 1",
+      "url": "https://www.irs.gov/pub/irs-soi/soi-a-inpre-id2303.pdf",
+      "rows": [
+        {
+          "group": "Under $15,000",
+          "irs": 26.146915,
+          "here": 27.8911119
+        },
+        {
+          "group": "$15,000 to $30,000",
+          "irs": 37.69903,
+          "here": 39.63423285
+        },
+        {
+          "group": "$30,000 to $50,000",
+          "irs": 41.717903,
+          "here": 40.73040753
+        },
+        {
+          "group": "$50,000 to $100,000",
+          "irs": 53.614998,
+          "here": 56.61599917
+        },
+        {
+          "group": "$100,000 to $200,000",
+          "irs": 40.973589,
+          "here": 42.0943081
+        },
+        {
+          "group": "$200,000 to $250,000",
+          "irs": 4.779274,
+          "here": 4.910693817
+        },
+        {
+          "group": "$250,000 and more",
+          "irs": 6.854918,
+          "here": 6.812928755
+        }
+      ],
+      "to_families_that_file_nothing": 5.452729751,
+      "irs": 211.786627,
+      "here": 218.6896821
+    },
+    {
+      "id": "child_credit_of_2023",
+      "credit": "The child credit of 2023",
+      "year": 2023,
+      "groups": "by how it is paid",
+      "document": "IRS, Statistics of Income, table 3.3 for 2023",
+      "url": "https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-size-of-adjusted-gross-income",
+      "rows": [
+        {
+          "group": "Taken off the tax",
+          "irs": 84.418365,
+          "here": 90.1232806
+        },
+        {
+          "group": "Paid out",
+          "irs": 34.533253,
+          "here": 32.59086717
+        }
+      ],
+      "to_families_that_file_nothing": 0.01033306323,
+      "irs": 118.951618,
+      "here": 122.7141478
+    },
+    {
+      "id": "earned_income_credit_of_2023",
+      "credit": "The earned income credit of 2023",
+      "year": 2023,
+      "groups": "by number of children",
+      "document": "IRS, Statistics of Income, table 2.5 for 2023, as printed in CRS R43805",
+      "url": "https://www.everycrsreport.com/files/2026-09-14_R43805_98db5efec04e335c27966dc3c98d56cdc45fc1ee.html",
+      "rows": [
+        {
+          "group": "None",
+          "irs": 2.459375,
+          "here": 1.92634787
+        },
+        {
+          "group": "One",
+          "irs": 23.426707,
+          "here": 22.90191148
+        },
+        {
+          "group": "Two",
+          "irs": 24.902552,
+          "here": 24.82035335
+        },
+        {
+          "group": "Three or more",
+          "irs": 15.481364,
+          "here": 18.60957305
+        }
+      ],
+      "to_families_that_file_nothing": 0.4291213563,
+      "irs": 66.269998,
+      "here": 68.25818574
+    }
+  ]
+}
