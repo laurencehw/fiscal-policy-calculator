@@ -1741,7 +1741,7 @@ The 10.5% above is a bookkeeping number, because every row in it repeats a publi
 | **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **17.1%** | 90% maximum −31.3%; $250K donut −9.5%; eliminate the maximum −10.4% |
 | **Estate** | structural (nothing fitted since 2026-12-28) | 3 | **15.5%** | extend the 2017 exemption −22.3%; the 2021 bill +22.9%; repeal −1.1%. All three start from CBO's receipts and nothing is held out |
 | **AMT** | structural | 2 | **71.1%** | extend TCJA relief −50.7%; repeal individual AMT +91.5% |
-| **Credits** | structural (CPS ASEC per-unit) | 3 | **14.4%** | Biden CTC 2021 −18.2%; CTC extension −6.9%; childless EITC −18.0% |
+| **Credits** | structural (CPS ASEC per-unit) | 3 | **14.4%** | Biden CTC 2021 −18.2%; CTC extension −6.9%; childless EITC −17.9% |
 | **Expenditures** | bottom-up | 5 | **31.3%** | mortgage +33.4%; SALT-cap repeal −1.8%; SALT elimination −1.3%; charitable cap +26.9%; employer-health cap +93.2% |
 | **Capital gains** | structural (frozen elasticities) | 2 | **155.8%** | PWBM with step-up +167.5%; PWBM no step-up −144.2% |
 

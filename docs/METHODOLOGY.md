@@ -4129,7 +4129,7 @@ did not move. The ten are on the 2017 and 2025 tax laws, and they averaged 11.6%
 when the [household file](#the-household-file) was matched to the returns that have children.
 Eighteen comparisons moved. Seven came closer to their figures and eleven went further away. The
 one that moved most is Treasury's estimate of a larger credit for workers without children, from
-11.8% to 18.0% under it ([plan](../planning/lanes/REVIEW_children_on_returns.md)).
+11.8% to 17.9% under it ([plan](../planning/lanes/REVIEW_children_on_returns.md)).
 
 **Three rows miss by more than their whole figure**, and without them the average is 23.4%: Penn
 Wharton's two scores of a 39.6% rate on capital gains (167.5% and 144.2%) and a 4% tax on stock
