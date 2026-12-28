@@ -2,6 +2,35 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-044",
+      "date_logged": "2026-12-28",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/compare",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-cap-90pct",
+        "ss-payroll-rate-13-4"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Three proposals tax pay above the Social Security maximum, and the calculator had too little of it. It took that pay from Social Security's 2025 table of workers by wages alone. The table leaves out what self-employed people earn, and the calculator kept its spread of pay in every later year, while CBO expects high pay to grow faster than the rest. For 2026 it had $2,023B above the maximum where CBO's projection has $2,273B, and for 2036 $2,947B where it has $3,529B. The amount now comes from the share of covered earnings that CBO prints for each year, and the table only spreads it over higher levels. Ending the maximum raises $2,003.8B over 2026 to 2035 (it was $1,714.8B), a tax above $250,000 $1,745.1B ($1,491.4B) and a maximum at 90% of earnings $1,022.5B ($875.1B). A rate of 13.4% raises $394.5B ($394.0B). The amounts in brackets already have the corrections ERR-2026-041 and ERR-2026-042 of the same day. All three comparisons with CBO moved away: ending the maximum from 6.1% under to 10.4% over, the tax above $250,000 from 5.9% under to 9.5% over, and the 90% maximum from 13.0% to 31.3% over. Too little pay to tax had made up for part of what CBO takes off the new tax for lower income and payroll taxes. That part seems to grow over CBO's ten years, and its pages do not say why.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_pay_above_maximum.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_pay_above_maximum.md",
+        "quote": "The table leaves out what self-employed people earn."
+      }
+    },
+    {
       "id": "ERR-2026-043",
       "date_logged": "2026-12-28",
       "severity": "substantive",

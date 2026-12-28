@@ -19,7 +19,7 @@
         "scaled_to_score": true,
         "own_total_billions": 257.2595187,
         "counts_measured": false,
-        "total_tax_change_billions": 190.0360234,
+        "total_tax_change_billions": 213.4693822,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -80,13 +80,13 @@
             "floor": 123628.9893,
             "ceiling": null,
             "returns_millions": 33.90770474,
-            "avg_tax_change": 5604.508618,
-            "pct_of_income": 1.945751164,
+            "avg_tax_change": 6295.601069,
+            "pct_of_income": 2.185681912,
             "share_of_total": 1.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.1868890268,
-            "new_etr": 0.202710143
+            "new_etr": 0.2046610462
           }
         ]
       },
@@ -101,7 +101,7 @@
         "scaled_to_score": true,
         "own_total_billions": 257.2595187,
         "counts_measured": false,
-        "total_tax_change_billions": 190.0360234,
+        "total_tax_change_billions": 213.4693822,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -227,13 +227,13 @@
             "floor": 185952.0914,
             "ceiling": null,
             "returns_millions": 16.95385237,
-            "avg_tax_change": 11209.01724,
-            "pct_of_income": 2.617581462,
+            "avg_tax_change": 12591.20214,
+            "pct_of_income": 2.940355662,
             "share_of_total": 1.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.210030198,
-            "new_etr": 0.2307083011
+            "new_etr": 0.2332581198
           }
         ]
       },
@@ -248,7 +248,7 @@
         "scaled_to_score": true,
         "own_total_billions": 257.2595187,
         "counts_measured": false,
-        "total_tax_change_billions": 190.0360234,
+        "total_tax_change_billions": 213.4693822,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -374,26 +374,26 @@
             "floor": 500000.0,
             "ceiling": 1000000.0,
             "returns_millions": 1.759739963,
-            "avg_tax_change": 19173.76225,
-            "pct_of_income": 3.077062579,
+            "avg_tax_change": 21538.08055,
+            "pct_of_income": 3.456495437,
             "share_of_total": 0.1775496827,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.2315061113,
-            "new_etr": 0.2551531492
+            "new_etr": 0.2580690675
           },
           {
             "name": "$1M and over",
             "floor": 1000000.0,
             "ceiling": null,
             "returns_millions": 0.8457461531,
-            "avg_tax_change": 184801.5355,
-            "pct_of_income": 6.147503274,
+            "avg_tax_change": 207589.4291,
+            "pct_of_income": 6.905552443,
             "share_of_total": 0.8224503173,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.2648467822,
-            "new_etr": 0.3100403503
+            "new_etr": 0.3156131732
           }
         ]
       }
@@ -402,11 +402,11 @@
   "economic": {
     "available": true,
     "model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "conventional_billions": -1491.36077,
-    "revenue_feedback_billions": -95.56926107,
-    "debt_service_billions": -285.298604,
-    "dynamic_total_billions": -1681.090113,
-    "gdp_percent_years": -1.365275158,
+    "conventional_billions": -1745.106588,
+    "revenue_feedback_billions": -108.3339355,
+    "debt_service_billions": -331.1101429,
+    "dynamic_total_billions": -1967.882795,
+    "gdp_percent_years": -1.54762765,
     "years": [
       2026,
       2027,
@@ -420,94 +420,94 @@
       2035
     ],
     "gdp_level_pct": [
-      -0.1616799244,
-      -0.2630749486,
-      -0.2533854567,
-      -0.2081817597,
-      -0.1585010272,
-      -0.1155888743,
-      -0.08200135627,
-      -0.05707342332,
-      -0.03918206259,
-      -0.0266063251
+      -0.181395119,
+      -0.2964358088,
+      -0.2874932623,
+      -0.2373151127,
+      -0.1809992305,
+      -0.1318783622,
+      -0.09331434971,
+      -0.06471368203,
+      -0.04422446468,
+      -0.02985825796
     ],
     "employment_millions": [
-      -0.1034751516,
-      -0.1683679671,
-      -0.1621666923,
-      -0.1332363262,
-      -0.1014406574,
-      -0.07397687952,
-      -0.05248086801,
-      -0.03652699092,
-      -0.02507652006,
-      -0.01702804806
+      -0.1160928762,
+      -0.1897189176,
+      -0.1839956879,
+      -0.1518816721,
+      -0.1158395075,
+      -0.08440215181,
+      -0.05972118382,
+      -0.0414167565,
+      -0.02830365739,
+      -0.01910928509
     ],
     "unemployment_rate_ppts": [
-      0.08083996218,
-      0.1315374743,
-      0.1266927283,
-      0.1040908799,
-      0.07925051362,
-      0.05779443713,
-      0.04100067814,
-      0.02853671166,
-      0.0195910313,
-      0.01330316255
+      0.0906975595,
+      0.1482179044,
+      0.1437466312,
+      0.1186575564,
+      0.09049961523,
+      0.0659391811,
+      0.04665717486,
+      0.03235684101,
+      0.02211223234,
+      0.01492912898
     ],
     "long_rate_ppts": [
-      -0.006997694434,
-      -0.01958400623,
-      -0.03316213189,
-      -0.0477628967,
-      -0.06341227797,
-      -0.08018450753,
-      -0.09813362718,
-      -0.1173209564,
-      -0.1378459369,
-      -0.159788654
+      -0.00786058075,
+      -0.0221354326,
+      -0.0377996745,
+      -0.05481893143,
+      -0.07314755433,
+      -0.09282448923,
+      -0.1139225606,
+      -0.1365536242,
+      -0.1608636151,
+      -0.1869757059
     ],
     "revenue_feedback_by_year": [
-      -11.31759471,
-      -18.4152464,
-      -17.73698197,
-      -14.57272318,
-      -11.09507191,
-      -8.091221198,
-      -5.740094939,
-      -3.995139632,
-      -2.742744381,
-      -1.862442757
+      -12.69765833,
+      -20.75050662,
+      -20.12452836,
+      -16.61205789,
+      -12.66994613,
+      -9.231485355,
+      -6.53200448,
+      -4.529957742,
+      -3.095712527,
+      -2.090078057
     ],
     "debt_service_by_year": [
-      -2.612472589,
-      -7.311362324,
-      -12.38052924,
-      -17.83148143,
-      -23.67391711,
-      -29.93554948,
-      -36.63655415,
-      -43.79982373,
-      -51.46248311,
-      -59.65443082
+      -2.934616813,
+      -8.263894839,
+      -14.11187848,
+      -20.4657344,
+      -27.30842028,
+      -34.65447598,
+      -42.5310893,
+      -50.9800197,
+      -60.05574962,
+      -69.80426352
     ]
   },
   "models": {
     "results": [
       {
         "model": "CBO-Style",
-        "ten_year_billions": -1491.36077,
+        "ten_year_billions": -1745.106588,
         "annual_billions": [
-          -65.31181472,
-          -117.4722434,
-          -126.7291729,
-          -136.2738048,
-          -146.0608919,
-          -156.5408092,
-          -167.5251168,
-          -179.0817394,
-          -191.5664846,
-          -204.7986927
+          -73.36542033,
+          -133.2319506,
+          -146.199591,
+          -158.846398,
+          -171.0671471,
+          -183.6513924,
+          -196.915333,
+          -211.2232598,
+          -226.8932481,
+          -243.7128475
         ],
         "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
