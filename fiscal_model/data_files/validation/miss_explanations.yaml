@@ -116,9 +116,10 @@
 # wages and incomes CBO projected when it priced them. Four approved notes and one draft came
 # out because their gaps fell below 15 percent, and the reason they gave is gone
 # (cbo2019_opt18_hi_payroll_1pp, cbo2019_opt18_hi_payroll_2pp, cbo2021_opt15_hi_payroll_1pp,
-# cbo2021_opt1_top4_brackets_1pp and the draft on cbo2021_opt1_top2_brackets_1pp). Two
+# cbo2021_opt1_top4_brackets_1pp and the draft on cbo2021_opt1_top2_brackets_1pp). Three
 # approved notes are corrected in place, with the old words kept in a comment
-# (cbo2021_opt15_hi_payroll_2pp and jct2021_bbba_high_income_surcharge).
+# (cbo2021_opt15_hi_payroll_2pp, jct2021_bbba_high_income_surcharge and
+# cbo2023_opt37_ltcg_qdiv_2pp).
 
 schema_version: 1
 entries:
@@ -302,10 +303,11 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
+    # Corrected on 2026-12-28, when the calculator got the wages, the economy and the prices of May 2022 and other rows began to use them. Until then: "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window."
     needs: null
     causes:
       - code: baseline_vintage
-        summary: "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window."
+        summary: "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window."
         share_note: null
         drawn_from:
           - notes

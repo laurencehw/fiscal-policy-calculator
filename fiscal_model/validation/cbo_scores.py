@@ -1779,9 +1779,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, first "
               "alternative (report p. 204): +$884.0B over FY2021-2030, 'Data "
               "source: Staff of the Joint Committee on Taxation.' CBO priced it "
-              "on its September 2020 baseline; this repository carries no "
-              "September 2020 vintage, so the row is scored on the February "
-              "2024 baseline over the same FY2021-2030 window.",
+              "on its projection of September 2020, and the row follows that "
+              "projection's growth and prices over the same ten years.",
     ),
 
     "cbo2021_opt1_top4_brackets_1pp": CBOScore(
@@ -2202,9 +2201,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "(cbo_opt47_ltcg_qdiv_2pp) carries -$103.3B on the next decade: "
               "CBO's own two editions differ by 1.2% for one unchanged reform, "
               "where the individual-rate option's differ by 9.6%. CBO priced "
-              "it on its May 2022 baseline; this repository carries no May "
-              "2022 vintage, so the row is scored on the February 2024 "
-              "baseline over the same FY2023-2032 window.",
+              "it on its projection of May 2022. The gains in that projection "
+              "are not on file, so the row is scored on those of February 2024 "
+              "over the same FY2023-2032 window.",
     ),
 
     "cbo2023_opt50_corporate_rate_1pp": CBOScore(

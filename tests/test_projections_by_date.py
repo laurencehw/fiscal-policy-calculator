@@ -324,6 +324,13 @@ def test_every_row_of_the_older_volumes_is_accounted_for():
     }
 
 
+def test_no_note_says_that_one_of_the_rows_runs_on_the_projection_of_2024():
+    """One did, after the row had moved, with the reason that the older one was missing."""
+    for policy_id in OLDER_PROJECTIONS:
+        assert "February 2024" not in (KNOWN_SCORES[policy_id].notes or ""), policy_id
+    assert not [pid for pid, score in KNOWN_SCORES.items() if "carries no" in (score.notes or "")]
+
+
 # ---------------------------------------------------------------------------
 # What the documents say about it
 # ---------------------------------------------------------------------------
