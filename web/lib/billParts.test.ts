@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { otherPart, partsIntro, partsNote, partsTotals, SPLIT_BILLS } from "./billParts";
-import { buildCatalog, preset, presets, views } from "./data";
+import { otherPart, partsColumns, partsIntro, partsNote, SPLIT_BILLS } from "./billParts";
+import { buildCatalog, preset, presets, scorecardEntries, views } from "./data";
 import { money, presetDisplayName } from "./format";
 import { fromQuery } from "./package";
 
@@ -47,27 +47,55 @@ test("a page that stands alone has no other part", () => {
   assert.equal(otherPart("millionaires-surtax-act", buildCatalog(), score), null);
 });
 
-test("a page for a whole bill shows parts that add up to its score", () => {
+test("a page for a whole bill or law shows parts that add up to its score", () => {
   const withParts = presets()
     .map((row) => ({ id: row.id, parts: views(row.id)?.parts }))
     .filter((page) => page.parts);
-  assert.deepEqual(withParts.map((page) => page.id), ["keep-your-pay-act"]);
+  assert.deepEqual(
+    withParts.map((page) => page.id).sort(),
+    ["keep-your-pay-act", "tcja-extension-no-salt-cap", "tcja-full-extension"],
+  );
   for (const { id, parts } of withParts) {
     assert.ok(parts);
-    const totals = partsTotals(parts);
-    assert.ok(Math.abs(totals.mine - score(id)!) < 0.05, id);
-    assert.equal(totals.published.length, parts.sources.length);
-    for (const row of parts.rows) assert.equal(row.published.length, parts.sources.length, row.name);
-    const benchmark = buildCatalog().find((row) => row.build_id === id)!;
-    assert.ok(totals.published.some((amount) => Math.abs(amount - benchmark.score) < 0.05), id);
-    assert.ok(!partsNote(parts).includes("undefined"));
+    const columns = partsColumns(parts);
+    assert.ok(Math.abs(columns[0].total - score(id)!) < 0.05, id);
+    for (const { name, amounts } of columns) assert.equal(amounts.length, parts.rows.length, `${id} ${name}`);
+    for (const source of parts.sources) assert.ok(columns.some((column) => column.href === source.url), source.name);
+    assert.ok(!`${partsIntro(parts)} ${partsNote(parts)}`.includes("undefined"));
   }
+});
+
+test("one published total on the bill's page is the score that Build has beside it", () => {
+  const columns = partsColumns(views("keep-your-pay-act")!.parts!);
+  const benchmark = buildCatalog().find((row) => row.build_id === "keep-your-pay-act")!;
+  assert.ok(columns.slice(1).some(({ total }) => Math.abs(total - benchmark.score) < 0.05));
+  assert.ok(columns.every(({ years }) => years === null), "every column covers the page's own years");
+});
+
+test("a source on other years has the calculator's amounts for its years in front of it", () => {
+  const parts = views("tcja-full-extension")!.parts!;
+  const columns = partsColumns(parts);
+  assert.deepEqual(
+    columns.map(({ name, years, href }) => [name, years, href !== null]),
+    [
+      ["Calculator", "2026–2035", false],
+      ["Calculator", "2025–2034", false],
+      ["Congressional Research Service", "2025–2034", true],
+    ],
+  );
+  // The comparison on Accuracy runs on the same years and the same projection.
+  const row = scorecardEntries().find((entry) => entry.policy_id === "tcja_full_extension")!;
+  assert.ok(Math.abs(columns[1].total - row.model_10yr_billions) < 0.05);
+  const note = partsNote(parts);
+  assert.ok(note.includes("cover 2025 to 2034. The extension starts in 2026, so those years hold nine years of costs."), note);
 });
 
 test("the sentences beside the parts name each organization and the day of its figures", () => {
   const source = (name: string, date: string) => ({ name, date, years: "2026-2035", url: `https://example.test/${name}` });
   const parts = {
-    rows: [{ name: "One", ten_year: 3, published: [2, 4] }],
+    whole: "bill",
+    years: "2026-2035",
+    rows: [{ name: "One", ten_year: 3, published: [2, 4], same_years: [null, null] }],
     sources: [source("House A", "2026-03-16"), source("House B", "2026-03-11")],
     note: "The order matters.",
   };

@@ -30,6 +30,7 @@ from pathlib import Path
 import pytest
 
 from fiscal_model.validation import current_evidence as ce
+from fiscal_model.validation.target_revisions import REVISED_POLICY_IDS
 from scripts.build_current_evidence import COUNTS_PATH, DOCUMENTS, figures_in, render_figures
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -806,6 +807,93 @@ def test_the_methodologys_table_of_comparisons_is_todays(scorecard_rows) -> None
         assert _billions(official) == pytest.approx(row["official_10yr_billions"], abs=0.51), name
         assert _billions(model) == pytest.approx(row["model_10yr_billions"], abs=0.51), name
         assert gap == f"{row['abs_percent_difference']:.1f}%", name
+
+
+#: The entries of "Known Systematic Biases" in docs/VALIDATION.md, and the comparisons each counts.
+KNOWN_BIASES = {
+    "AMT": ("extend_tcja_amt", "amt_repeal_current_law", "pl119_21_amt_exemption"),
+    "Surtaxes on the highest incomes": (
+        "jct2021_bbba_high_income_surcharge",
+        "yale2025_agi_surtax_10pp",
+        "tf2026_agi_surtax_5_10_12",
+    ),
+    "Gains at death": ("cbo_opt51_gains_at_death", "gains_at_death_no_exemption"),
+    "Mortgage interest deduction": ("eliminate_mortgage",),
+    "Estate tax with another exemption": (
+        "extend_tcja_exemption",
+        "biden_estate_reform",
+        "pl119_21_estate_gift_exemption",
+    ),
+    "The 2017 tax law, worked out on tax returns": (
+        "tcja_full_extension",
+        "tcja_no_salt_cap",
+        "tcja_rates_only",
+    ),
+    "Social Security taxes above the maximum": (
+        "ss_cap_90_pct",
+        "ss_donut_250k",
+        "ss_eliminate_cap",
+    ),
+    "A new tax on all wages": (
+        "cbo2023_opt15_new_payroll_1pct",
+        "cbo2023_opt15_new_payroll_2pct",
+        "cbo_opt61_new_payroll_tax_1pct",
+        "cbo_opt61_new_payroll_tax_2pct",
+    ),
+}
+
+
+def test_the_known_biases_are_todays(scorecard_rows) -> None:
+    """The list is kept by hand. Two of its entries described an older method for a day."""
+    section = _plain("docs/VALIDATION.md").split("## Known Systematic Biases", 1)[1]
+    under, over = section.split("### Close, and no evidence", 1)[0].split("### Overestimates", 1)
+    printed = {
+        name: (sign, int(low), int(high or low))
+        for sign, part in ((-1, under), (1, over))
+        for name, low, high in re.findall(r"\d\. ([^()]+?) \((\d+)%(?: to (\d+)%)?", part)
+    }
+    assert list(printed) == list(KNOWN_BIASES)
+    for name, policy_ids in KNOWN_BIASES.items():
+        gaps = [
+            100
+            * (
+                scorecard_rows[row]["model_10yr_billions"]
+                / scorecard_rows[row]["official_10yr_billions"]
+                - 1
+            )
+            for row in policy_ids
+        ]
+        sign, low, high = printed[name]
+        assert all(gap * sign > 0 for gap in gaps), (name, gaps)
+        sizes = [round(abs(gap)) for gap in gaps]
+        assert (min(sizes), max(sizes)) == (low, high), (name, gaps)
+
+    close = section.split("### Close, and no evidence", 1)[1].split("---", 1)[0]
+    for name, policy_id in (
+        ("investment tax on active owners' profits", "expand_niit"),
+        ("repeal of the corporate AMT", "repeal_corporate_amt"),
+        ("the enhanced premium credits", "extend_enhanced_ptc"),
+    ):
+        row = scorecard_rows[policy_id]
+        assert row["calibrated_to_target"], policy_id
+        assert f"{name} ({row['abs_percent_difference']:.1f}%)" in close, policy_id
+
+
+def test_the_counts_of_corrected_and_differing_targets_are_todays(scorecard_rows) -> None:
+    """It read "6 of the 72" for months after rows had joined and records had changed."""
+    rows = [
+        row
+        for row in scorecard_rows.values()
+        if row["category"] != "Generic" and not row["target_retired"]
+    ]
+    differ = [row for row in rows if row["provenance"] == "line_item_differs"]
+    corrected = [row for row in rows if row["policy_id"] in REVISED_POLICY_IDS]
+    text = _plain("docs/VALIDATION.md")
+    assert (
+        f"{len(differ)} of the {len(rows)} rows of the specialized modules are set beside a "
+        "figure for a slightly different policy"
+    ) in text
+    assert f"{len(corrected)} of the {len(rows)} targets have been corrected" in text
 
 
 def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:

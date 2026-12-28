@@ -112,7 +112,8 @@ function realPolicyTaxCutSentence(ev: Evidence): string {
 /** How many tuned rows repeat a published estimate, when the export counts them. */
 function carriedSentence(ev: Evidence): string {
   const n = ev.calibrated.carried_from_published;
-  return n ? ` ${n} of them use published amounts, nearly all from CBO and JCT, with no calculation of mine.` : "";
+  if (!n) return "";
+  return ` ${n === 1 ? "One of them repeats" : `${n} of them repeat`} published amounts, with no calculation of mine.`;
 }
 
 /**

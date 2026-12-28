@@ -118,13 +118,13 @@ These are today's figures. A script writes them here, in the README and in `docs
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.6% | 24 | 32 |
-| Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
+| Real-policy checks (`reconstruction`) | 71 | 28.3% | 20.6% | 30 | 41 |
+| Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.2% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.5% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 38.1% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 27.6% over 77.
+- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 28.4% (69 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 58.3%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -195,8 +195,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - The household file has every family, and refundable credits and "Who pays" need the ones that file
   nothing (`load_default_population`). A comparison with IRS tables needs the filed returns alone
   (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
-- The 2017 law's parts carry CBO's and CRS's amounts, so its rows are not tests
-  (`REVIEW_tcja_extension_scope.md`).
+- The 2017 law is worked out on tax returns under two laws, part by part in CBO's order, and comes out
+  16% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
+  Joint Committee counted them, which is not its table's (`REVIEW_law_of_2017_from_returns.md`).
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
 
@@ -289,14 +290,14 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
 | CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
-| Income taxes | `rate_base.py`, `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
+| Income taxes | `rate_base.py`, `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/`, `data/cps_asec.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
-| Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py` there |
+| Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py` there |
 | Packages | `composer/`, `package_interactions.py` |
 | Ask | `assistant/` |
 | Export | `scripts/export_static.py`, `scripts/site_snapshots.py`, `result_views.py`, `derivation.py` |

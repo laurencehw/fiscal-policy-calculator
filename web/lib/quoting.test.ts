@@ -102,10 +102,10 @@ test("no published score", () => {
 test("pre-2025 law with a published score", () => {
   const guide = quoteGuide({
     name: "TCJA Full Extension",
-    modelBillions: 3893.4,
+    modelBillions: 3350.4,
     budgetWindow: "FY2026-2035",
     baseline: PRE_2025_BASELINE,
-    tierKey: "fitted",
+    tierKey: "reconstruction",
     published: { source: "CBO", billions: 3423, window: "FY2025-2034" },
     pre2025Law: true,
     url: SAMPLE_URL,
@@ -113,9 +113,22 @@ test("pre-2025 law with a published score", () => {
 
   assert.equal(
     guide.sentence,
-    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,893.4B to federal deficits over FY2026-2035. The calculator\'s number here was set from an existing figure, so quote CBO\'s published score of +$3,423.0B over FY2025-2034 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,350.4B to federal deficits over FY2026-2035. CBO\'s published score is +$3,423.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
-  assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, PRE_2025_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
+  assert.deepEqual(guide.donts, [OFFICIAL_DONT, PRE_2025_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
+
+  const tuned = quoteGuide({
+    name: "A tuned proposal",
+    modelBillions: 90,
+    budgetWindow: "FY2026-2035",
+    baseline: PRE_2025_BASELINE,
+    tierKey: "fitted",
+    published: { source: "CBO", billions: 100, window: "FY2025-2034" },
+    pre2025Law: true,
+    url: SAMPLE_URL,
+  });
+  assert.match(tuned.sentence, /was set from an existing figure, so quote CBO's published score of \+\$100\.0B over FY2025-2034/);
+  assert.deepEqual(tuned.donts, [OFFICIAL_DONT, CALIBRATED_DONT, PRE_2025_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });
 
 test("positive figure and zero figure openings, with and without a baseline", () => {

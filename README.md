@@ -23,7 +23,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 
 | Category | Examples | Count |
 |----------|----------|-------|
-| TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
+| TCJA / Individual | Full extension (+\$3.4T), rates only, no SALT cap | 4 |
 | Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.41T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.74T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
@@ -143,13 +143,13 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.6% | 24 | 32 |
-| Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
+| Real-policy checks (`reconstruction`) | 71 | 28.3% | 20.6% | 30 | 41 |
+| Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.2% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.5% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 38.1% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 27.6% over 77.
+- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 28.4% (69 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 58.3%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -292,7 +292,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Economic Fe
 | `enforcement.py` | Money for the IRS and the tax it brings in, with the method CBO published in February 2024 |
 | `pharma.py` | Drug pricing, Medicare negotiation |
 | `corporate.py` | Corporate rate, pass-through, book minimum |
-| `tcja.py` | TCJA extension with component breakdown |
+| `tcja.py`, `law_of_2017.py` | The 2017 tax law, part by part, from the tax under two laws on the same returns |
 | `surtax.py` | Surtaxes on all income, with one response for gains and another for other income |
 | `credits.py` | CTC, EITC with phase-in/out |
 | `estate.py` | Estate tax with exemption modeling |

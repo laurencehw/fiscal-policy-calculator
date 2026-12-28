@@ -286,3 +286,69 @@ own line stays on the calculator's page for it, as section 4 says.
 I expect the standard deduction 15% to 22% under the Joint Committee's figure and the exemptions from 6% smaller to 2%
 larger. The other three lines should move by less than 2%. Nothing else in this section changes the method, and the
 misses above stand.
+
+## 9. Outcome (December 28, 2026)
+
+**The pages**, fiscal 2026 to 2035:
+
+| page | before | expected | result | |
+|---|--:|--:|--:|---|
+| `tcja-full-extension` | +3,893.4 | +3,500 to +4,250 | **+3,350.4** | below the range |
+| `tcja-extension-no-salt-cap` | +5,119.3 | +4,600 to +5,550 | **+4,692.4** | inside |
+| `tcja-rates-only` | +2,453.6 | +2,350 to +2,900 | **+2,294.8** | below the range |
+| `estate-extend-tcja` | +167.0 | +110 to +150 | **+158.3** | above the range |
+
+With economic feedback they read 4,259.2, 6,005.3, 2,770.9 and 203.0. No other page moved.
+
+**The comparisons**, each on the years of its published figure:
+
+| comparison | published | expected | result | gap | |
+|---|--:|--:|--:|--:|---|
+| `tcja_full_extension` | 3,423.0 | 12% under to 5% over | 2,879.7 | 15.9% under | below the range |
+| `tcja_no_salt_cap` | 5,100.0 | 10% under to 9% over | 4,691.9 | 8.0% under | inside |
+| `tcja_rates_only` | 2,158.7 | 5% under to 15% over | 1,943.6 | 10.0% under | below the range |
+| `extend_tcja_exemption` | 167.0 | 35% to 12% under | 129.7 | 22.3% under | inside |
+| `pl119_21_rate_extension` | 2,193.4 | 5% under to 15% over | 2,096.8 | 4.4% under | inside |
+| `pl119_21_standard_deduction` | 1,424.7 | 15% under to 10% over | 1,173.1 | 17.7% under | below the range |
+| `pl119_21_personal_exemption_termination` | −1,807.1 | 12% smaller to 12% larger | −1,759.7 | 2.6% smaller | inside |
+| `pl119_21_child_tax_credit` | 816.8 | 15% under to 8% over | 827.2 | 1.3% over | inside |
+| `pl119_21_qbi_199a` | 736.5 | 12% under to 10% over | 715.5 | 2.9% under | inside |
+| `pl119_21_estate_gift_exemption` | 211.7 | 41% to 22% under | 146.2 | 30.9% under | inside |
+
+By part, beside CRS's figures for fiscal 2025 to 2034, four of the seven landed inside their ranges: the child credit
+(651.8), the minimum tax (1,325.4), the itemized deductions (−1,023.5) and business income (699.9). The rates (1,943.6)
+and the standard deduction (1,009.3) came out below theirs, and the end of the exemptions (−1,856.4) is $6B larger than
+its range.
+
+**Why the misses.** The whole law, its rates and the standard deduction are the lower amounts that section 8 looks into
+without finding an error. The estate page is above its range because I scaled the range of its comparison. The comparison
+ends in 2034 and has eight years of receipts, and the page has nine.
+
+**The second run**, for the 2025 law's lines. The standard deduction and the exemptions are inside the ranges of section
+8. The deduction for business income moved by 3.7%, where I had expected less than 2%, because the deductions before it
+in the new order leave it less income that is taxed.
+
+**What the plan did not have.**
+
+- Three of the Joint Committee's lines have money in fiscal 2025 (JCX-35-25, p. 1): $7.5B for the standard deduction,
+  $9.3B for the exemptions, where the new deduction for older people is, and $7.0B for business income. The method counts
+  none before October 2025, because withholding stayed as it was until January 2026.
+- Some windows reach past the last year of CBO's projection. Each part then keeps its average growth over the last three
+  years.
+- "Who pays" on the page without the SALT cap puts two published tables together. Weighed by the money of the first fiscal
+  year, the cap had 65% of the weight of the rest, because the parts of the law arrive at different speeds. It is weighed
+  by what each costs for one year of incomes now, which gives 36%. A test of the table's total found this.
+- The share for the deduction for business income, 54% in the first fiscal year, leaves out $1.9B that the Joint
+  Committee's table has two years later.
+
+**The averages.** The real-policy checks read 28.3% over 71, where they read 31.0% over 61, and none of the 61 moved. The
+tuned ones read 10.5% over 12, where they read 8.5% over 22. Of the 18 policies with an amount left out, the estate
+exemption went from 19.2% over to 22.3% under, and four typed-in amounts are left.
+
+**What is still open.**
+
+- Why the official estimate is a sixth higher than the tax of the two laws in CBO's own tables points to.
+- The older minimum tax comes to $62B for 2026 where CBO projects $76B.
+- The comparison `extend_tcja_amt` still prices the relief from the minimum tax alone, and CBO counted it inside the whole
+  law. This module could price it there. That is a change of its own.
+- The household file has too few children in returns below $25,000 of income and too many between $75,000 and $200,000.

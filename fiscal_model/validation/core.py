@@ -415,6 +415,11 @@ _THE_2017_LAW_ON_TAX_RETURNS = [
     "Only the lower tax rates change how much income people report. The other parts are scored "
     "without a response.",
 ]
+_WHY_CBO_IS_HIGHER = (
+    "No document found so far says why CBO's estimate is higher. The Budget Lab at Yale also works "
+    "from tax returns, and its yearly totals for the income-tax parts of the law are within 3% of "
+    "the calculator's from 2028 to 2032."
+)
 
 
 
@@ -542,8 +547,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "carried as the anchor. Until 2026-09-05 the target was this model's "
         "own +$1,920B.",
     ],
-    "tcja_full_extension": _THE_2017_LAW_ON_TAX_RETURNS,
-    "tcja_extension_full": _THE_2017_LAW_ON_TAX_RETURNS,
+    "tcja_full_extension": [_WHY_CBO_IS_HIGHER, *_THE_2017_LAW_ON_TAX_RETURNS],
+    "tcja_extension_full": [_WHY_CBO_IS_HIGHER, *_THE_2017_LAW_ON_TAX_RETURNS],
     "tcja_no_salt_cap": [
         *_THE_2017_LAW_ON_TAX_RETURNS,
         "What people would deduct without the SALT cap comes from the state and local taxes on "

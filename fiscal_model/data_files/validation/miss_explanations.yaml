@@ -136,6 +136,11 @@
 # 2026-12-28, lane REVIEW-pay-above-maximum: the pay above the Social Security maximum comes
 # from CBO's projection, and there is more of it. The gap on ss_cap_90_pct passes 15 percent
 # again, and it has a new draft.
+# 2026-12-28, lane REVIEW-law-of-2017-from-returns: the 2017 law is worked out on tax returns
+# instead of repeating published amounts. Three rows pass 15 percent for the first time and
+# arrive as drafts (extend_tcja_exemption, pl119_21_standard_deduction and
+# tcja_full_extension). The note on pl119_21_estate_gift_exemption said that the calculator
+# repeats a published amount, so it is corrected in place, with the old words kept in a comment.
 
 schema_version: 1
 entries:
@@ -468,6 +473,18 @@ entries:
         drawn_from:
           - known_limitations
 
+  extend_tcja_exemption:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator starts from the estate tax that CBO projects and takes off what the larger exemption loses, from counts of taxable estates by size. Those counts probably have too little wealth between $7 million and $15 million, so the exemption costs less here than in CBO's estimate."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   fdii_repeal:
     tier: reconstruction
     status: approved
@@ -678,18 +695,14 @@ entries:
           - known_limitations
 
   pl119_21_estate_gift_exemption:
-    tier: fitted
+    tier: reconstruction
     status: approved
     approved_at: "2026-12-23"
+    # Approved on 2026-12-23 and replaced on 2026-12-28: "The July 2025 law sets the estate and gift exemption at $15 million per person in 2026. This calculator repeats what CBO and JCT published in 2024 for extending the 2017 law's exemption, which was $13.99 million in 2025." and "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline." The calculator scores the $15 million exemption itself now, on the January 2025 baseline.
     needs: null
     causes:
-      - code: scope_mismatch
-        summary: "The July 2025 law sets the estate and gift exemption at $15 million per person in 2026. This calculator repeats what CBO and JCT published in 2024 for extending the 2017 law's exemption, which was $13.99 million in 2025."
-        share_note: null
-        drawn_from:
-          - known_limitations
-      - code: baseline_vintage
-        summary: "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline."
+      - code: base_definition_gap
+        summary: "This calculator starts from the estate tax that CBO projects and takes off what the $15 million exemption loses, from counts of taxable estates by size. Those counts probably have too little wealth between $7 million and $15 million, so the exemption costs less here than in JCT's table."
         share_note: null
         drawn_from:
           - known_limitations
@@ -702,6 +715,23 @@ entries:
     causes:
       - code: base_definition_gap
         summary: "This calculator has no company tax returns. It takes the tax that a dollar of deductions saves from JCT's yearly lists of tax breaks. For 2026 to 2028 those lists rise by $292.4 billion after the 2025 law, and JCT's own estimate of the write-off is $187.8 billion. I found no document that says why."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  pl119_21_standard_deduction:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator leaves out tax returns with less than $15,000 of income, and it has as many returns as the IRS counts, which is fewer than CBO counts. Both make a larger deduction a few percent cheaper than in JCT's table."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: interaction_omitted
+        summary: "JCT counts the parts of the law one on top of the other, and its table does not say in which order. How many people itemize or pay the AMT when the deduction's turn comes changes its cost. This calculator uses the order that fits the sizes of JCT's lines, and JCT's own may differ."
         share_note: null
         drawn_from:
           - known_limitations
@@ -864,6 +894,23 @@ entries:
         drawn_from:
           - known_limitations
           - source_note
+  tcja_full_extension:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator works out the tax under both laws on the same tax returns, with incomes that grow as CBO projects. The Budget Lab at Yale also works from tax returns and gets about the same total. I found no document that says why CBO's estimate is higher."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: scope_mismatch
+        summary: "CBO's figure also covers a few smaller provisions for individuals, which this calculator leaves out. The parts that the Congressional Research Service lists add up to $32B less without them."
+        share_note: null
+        drawn_from:
+          - scope_differs
+
   tf2026_agi_surtax_5_10_12:
     tier: reconstruction
     status: approved

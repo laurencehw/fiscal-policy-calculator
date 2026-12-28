@@ -433,6 +433,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         f"law, which CBO's {edition_label(LIVE_EDITION)} baseline already counts, its effect is "
         "zero.",
         _on_the_older_law(),
+        "I found no document that says why CBO's estimate is higher than mine. The "
+        "Budget Lab at Yale also works from tax returns, and from 2028 to 2032 its "
+        "yearly totals for the income-tax parts of the law are within 3% of mine.",
         _RETURNS_LEFT_OUT,
         _RESPONSE_TO_THE_RATES,
         "Business provisions and interest on the added debt are left out. CBO's "

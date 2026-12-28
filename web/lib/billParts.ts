@@ -129,7 +129,7 @@ export function partsNote({ sources, years, whole, note }: BillPartsView): strin
     return (
       `${said} and cover ${from} to ${to}. The ${whole} starts in ${first}, so those years hold ` +
       `${inWords(to - Math.max(from, first) + 1)} years of costs. The column in front of them has ` +
-      "mine for the same years, on the projection they were made on."
+      "my amounts for the same years, on the CBO projection they were measured against."
     );
   });
   return [...dated, "Plus adds to the deficit.", note].join(" ");

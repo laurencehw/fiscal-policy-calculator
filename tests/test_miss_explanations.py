@@ -91,7 +91,10 @@ STILL_DRAFT: frozenset[str] = frozenset(
         "biden_corporate_28_fy2022",
         "cap_charitable",
         "cbo_2pp_all_brackets",
+        "extend_tcja_exemption",
+        "pl119_21_standard_deduction",
         "ss_cap_90_pct",
+        "tcja_full_extension",
     }
 )
 
