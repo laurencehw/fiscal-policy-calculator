@@ -57,7 +57,7 @@ import numpy as np
 
 from .cbo_baseline_data import economic_tables, series
 from .corporate import ESTIMATED_PAYMENT_SAME_FY_SHARE
-from .edition import current_edition
+from .edition import EDITIONS, current_edition
 from .policies import PolicyType, TaxPolicy
 from .supply_channel import OwnCapital
 
@@ -428,13 +428,26 @@ def rise_in_cost(owner: str, life: float, declining_balance: float, lost: float)
     return float(np.log((1 - saved - (1 - lost) * CLAIMED_SHARE * at_once * (1 - later)) / (1 - saved - CLAIMED_SHARE * at_once * (1 - later))))
 
 
+def _gdp_of_2023() -> float:
+    """The calendar year's, from two of CBO's fiscal years.
+
+    Each projection's tables open three years before it does, so the one after February 2026 will
+    not have 2023. The newest one that has it stands in.
+    """
+    tables = economic_tables()
+    for edition in (current_edition(), *reversed(EDITIONS)):
+        gdp = tables[edition]["nominal_gdp"]
+        if 2023 in gdp:
+            return 0.75 * gdp[2023] + 0.25 * gdp[2024]
+    raise KeyError("no projection of CBO's on file has the GDP of 2023")
+
+
 def stock_by_rule(owner: str) -> list[tuple[float, float, float, float]]:
     """Tax life, schedule, stock over the GDP of 2023, and wear of the property that qualifies.
 
     CBO's division between owners is moved by the same factor as the purchases are.
     """
-    gdp = economic_tables()[current_edition()]["nominal_gdp"]
-    gdp_2023 = 0.75 * gdp[2023] + 0.25 * gdp[2024]  # the calendar year, from fiscal years
+    gdp_2023 = _gdp_of_2023()
     odds, out = odds_of_other_owners(), []
     for row in _rows("stock_by_rule.csv"):
         part = {name: float(row[name]) for name in OWNERS}

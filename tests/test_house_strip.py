@@ -163,7 +163,7 @@ def test_the_fitted_house_is_marked_and_one_house_draws_nothing():
         strip = house_strip(
             policy_id="tcja_full_extension",
             policy=object(),
-            model_billions=3893.4,
+            model_billions=3350.4,
             fitted_target_billions=target,
         )
         assert strip is not None and strip["window"] == "FY2025-2034"

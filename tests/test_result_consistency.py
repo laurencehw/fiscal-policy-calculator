@@ -51,9 +51,9 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 
 TCJA_PRESET = next(name for name in PRESET_POLICIES if "TCJA Full Extension" in name)
 TCJA_OFFICIAL = CBO_SCORE_MAP[TCJA_PRESET]["official_score"]
-#: CBO's published path for the parts the preset extends, on the app's fiscal
-#: years. ``TCJA_OFFICIAL`` is the same path on CBO's own years, 2025 to 2034.
-TCJA_ON_APP_WINDOW = 3_893.4
+#: The calculator's own score of the preset on the app's fiscal years
+#: (``fiscal_model/law_of_2017.py``). ``TCJA_OFFICIAL`` is CBO's, for 2025 to 2034.
+TCJA_ON_APP_WINDOW = 3_350.4
 
 
 # ---------------------------------------------------------------------------
@@ -347,7 +347,7 @@ def test_economic_effects_conventional_score_is_the_headline(runs, case):
 
 
 # ---------------------------------------------------------------------------
-# The calibrated preset must not drift off its benchmark when the toggle flips
+# The preset's score must not move when the toggle flips
 # ---------------------------------------------------------------------------
 
 
@@ -358,14 +358,14 @@ def test_tcja_headline_is_identical_with_dynamic_on_and_off(runs):
 
 
 @pytest.mark.parametrize("case", ["tcja_conventional", "tcja_dynamic"])
-def test_tcja_headline_still_matches_the_official_benchmark(runs, case):
+def test_tcja_headline_stays_the_calculators_score(runs, case):
     """The whole point of the rule: a toggle must not change the headline."""
     _, scored = runs[case]
     assert scored.headline == pytest.approx(TCJA_ON_APP_WINDOW, abs=0.1), case
-    # 2035 costs more than 2025, so the app's ten years add up to more than CBO's.
-    assert scored.headline > TCJA_OFFICIAL
-    assert scored.tier == "calibrated"
+    # Worked out from tax returns, so CBO's figure is what it is compared with and not its source.
+    assert scored.tier == "benchmarked"
     assert scored.benchmark is not None and scored.benchmark["is_exact"] is True
+    assert scored.benchmark["official_billions"] == TCJA_OFFICIAL
 
 
 def test_dynamic_view_is_reported_separately_not_folded_into_the_headline(runs):

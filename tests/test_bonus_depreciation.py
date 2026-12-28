@@ -305,6 +305,18 @@ def test_the_methods_document_gives_todays_figures(scored):
     ) in said
 
 
+def test_a_projection_that_opens_after_2023_takes_that_years_gdp_from_an_older_one(monkeypatch):
+    """Each projection's tables begin a year later than the last one's."""
+    with on_edition("cbo_jan_2025"):
+        older = bonus._gdp_of_2023()
+    assert older != bonus._gdp_of_2023() == pytest.approx(older, rel=0.02)
+    tables = dict(bonus.economic_tables())
+    gdp = tables["cbo_feb_2026"]["nominal_gdp"]
+    tables["cbo_feb_2026"] = {"nominal_gdp": {year: gdp[year] for year in gdp if year > 2023}}
+    monkeypatch.setattr(bonus, "economic_tables", lambda: tables)
+    assert bonus._gdp_of_2023() == older
+
+
 def _average_rise_in_cost(owner: str) -> float:
     """Percent, weighted by what each kind of property earns."""
     earned = rises = 0.0

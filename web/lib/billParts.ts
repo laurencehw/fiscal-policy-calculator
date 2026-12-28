@@ -121,14 +121,15 @@ export function partsColumns({ rows, sources, years }: BillPartsView): PartsColu
 
 /** The day of each source, its years if they are not the page's, and the calculator's own note. */
 export function partsNote({ sources, years, whole, note }: BillPartsView): string {
-  const [first] = years.split("-").map(Number);
   const dated = sources.map((source) => {
     const said = `${capitalized(possessive(spokenSource(source.name)))} figures are from ${longDate(source.date)}`;
     if (source.years === years) return `${said}.`;
     const [from, to] = source.years.split("-").map(Number);
+    const covers = `${said} and cover ${from} to ${to}.`;
+    if (source.starts === null) return covers;
     return (
-      `${said} and cover ${from} to ${to}. The ${whole} starts in ${first}, so those years hold ` +
-      `${inWords(to - Math.max(from, first) + 1)} years of costs. The column in front of them has ` +
+      `${covers} There the ${whole} starts in ${source.starts}, so those years hold ` +
+      `${inWords(to - source.starts + 1)} years of costs. The column in front of them has ` +
       "my amounts for the same years, on the CBO projection they were measured against."
     );
   });

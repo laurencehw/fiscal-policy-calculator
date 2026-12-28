@@ -11,7 +11,7 @@ Nothing here imports Streamlit or Plotly; the engine bundle can import it.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any
 
 from fiscal_model.distribution import TAX_UNIT, DistributionalEngine, IncomeGroupType
@@ -259,7 +259,8 @@ def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] 
 
     The parts add up to the ten-year score, and so do the published ones to their totals.
     Only a bill that has several parts and one page has them. Where a document covers other
-    years than the page, ``same_years`` has this calculator's parts over the document's own.
+    years than the page and the list says when the policy begins in it, ``same_years`` has this
+    calculator's parts over the document's own years.
     """
     from fiscal_model.edition import on_edition
     from fiscal_model.validation.bill_parts import published_parts
@@ -273,12 +274,13 @@ def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] 
     documents = published_parts(preset_id)
     same_years: list[dict[str, float] | None] = []
     for document in documents:
-        if (document.first_year, document.last_year) == (years[0], years[-1]):
+        window = (document.first_year, document.last_year)
+        if window == (years[0], years[-1]) or document.starts is None:
             same_years.append(None)
             continue
         with on_edition(document.projection):
-            theirs = policy.parts_over(range(document.first_year, document.last_year + 1))
-        same_years.append(theirs)
+            theirs = replace(policy, start_year=document.starts)
+            same_years.append(theirs.parts_over(range(window[0], window[1] + 1)))
     return {
         "whole": policy.parts_of,
         "years": f"{years[0]}-{years[-1]}",
@@ -296,9 +298,10 @@ def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] 
                 "name": document.source,
                 "date": document.published,
                 "years": f"{document.first_year}-{document.last_year}",
+                "starts": None if theirs is None else document.starts,
                 "url": document.url,
             }
-            for document in documents
+            for document, theirs in zip(documents, same_years, strict=True)
         ],
         "note": policy.parts_note,
     }

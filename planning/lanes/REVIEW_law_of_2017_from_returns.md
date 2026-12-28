@@ -347,7 +347,7 @@ exemption went from 19.2% over to 22.3% under, and four typed-in amounts are lef
 
 **What is still open.**
 
-- Why the official estimate is a sixth higher than the tax of the two laws in CBO's own tables points to.
+- Why the official estimate is 19% above this one, when CBO's own tables of both laws point to the smaller figure.
 - The older minimum tax comes to $62B for 2026 where CBO projects $76B.
 - The comparison `extend_tcja_amt` still prices the relief from the minimum tax alone, and CBO counted it inside the whole
   law. This module could price it there. That is a change of its own.

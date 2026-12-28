@@ -31,6 +31,7 @@ from fiscal_model.law_of_2017 import (
 )
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.result_views import bill_parts_view
 from fiscal_model.salt_itemizers import STATUSES, Returns, both_taxes, by_group
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tcja import (
@@ -357,6 +358,20 @@ def test_each_part_beside_the_congressional_research_service():
         if row["preset_id"] == "tcja-full-extension"
     }
     assert sorted(published.values()) == sorted(cost for _, cost in BESIDE_THE_SERVICE.values())
+
+
+def test_the_column_on_the_services_years_stays_when_the_page_moves_a_year():
+    """With CBO's next projection the page starts in 2027. The Service's figures start in 2026."""
+    views = []
+    for start in (2026, 2027):
+        policy = create_tcja_extension(start_year=start)
+        result = FiscalPolicyScorer(start_year=start).score_policy(policy)
+        views.append(bill_parts_view("tcja-full-extension", policy, result))
+    assert [view["years"] for view in views] == ["2026-2035", "2027-2036"]
+    assert [view["sources"][0]["starts"] for view in views] == [2026, 2026]
+    now, later = ({row["name"]: row["same_years"] for row in view["rows"]} for view in views)
+    assert now == later
+    assert sum(amount for (amount,) in now.values()) == pytest.approx(2879.7, abs=0.1)
 
 
 def _bill_parts() -> list[dict[str, str]]:

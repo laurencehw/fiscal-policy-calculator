@@ -708,7 +708,7 @@ export type BillPartsView = {
   whole: string;
   years: string;
   rows: { name: string; ten_year: number; published: number[]; same_years: (number | null)[] }[];
-  sources: { name: string; date: string; years: string; url: string }[];
+  sources: { name: string; date: string; years: string; starts: number | null; url: string }[];
   note: string;
 };
 

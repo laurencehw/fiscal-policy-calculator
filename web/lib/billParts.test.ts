@@ -87,11 +87,29 @@ test("a source on other years has the calculator's amounts for its years in fron
   const row = scorecardEntries().find((entry) => entry.policy_id === "tcja_full_extension")!;
   assert.ok(Math.abs(columns[1].total - row.model_10yr_billions) < 0.05);
   const note = partsNote(parts);
-  assert.ok(note.includes("cover 2025 to 2034. The extension starts in 2026, so those years hold nine years of costs."), note);
+  assert.ok(note.includes("cover 2025 to 2034. There the extension starts in 2026, so those years hold nine years of costs."), note);
+});
+
+test("a source on other years without amounts of mine for them says which years it covers", () => {
+  const parts = {
+    whole: "bill",
+    years: "2027-2036",
+    rows: [{ name: "One", ten_year: 3, published: [2], same_years: [null] }],
+    sources: [{ name: "House A", date: "2026-03-16", years: "2026-2035", starts: null, url: "https://example.test/a" }],
+    note: "The order matters.",
+  };
+  assert.deepEqual(
+    partsColumns(parts).map(({ name, years }) => [name, years]),
+    [["Calculator", "2027–2036"], ["House A", "2026–2035"]],
+  );
+  assert.equal(
+    partsNote(parts),
+    "House A's figures are from 16 March 2026 and cover 2026 to 2035. Plus adds to the deficit. The order matters.",
+  );
 });
 
 test("the sentences beside the parts name each organization and the day of its figures", () => {
-  const source = (name: string, date: string) => ({ name, date, years: "2026-2035", url: `https://example.test/${name}` });
+  const source = (name: string, date: string) => ({ name, date, years: "2026-2035", starts: null, url: `https://example.test/${name}` });
   const parts = {
     whole: "bill",
     years: "2026-2035",

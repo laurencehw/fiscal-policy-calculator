@@ -215,6 +215,15 @@ def test_the_page_sets_each_part_beside_the_published_one(result):
     assert by_name["Higher top rates"] == [-1070.2, -1445.8]
 
 
+def test_the_published_parts_stay_beside_a_page_that_has_moved_a_year():
+    """With CBO's next projection the page covers 2027 to 2036, and these documents do not."""
+    policy = create_keep_your_pay_act()
+    view = bill_parts_view(PRESET_ID, policy, FiscalPolicyScorer(start_year=2027).score_policy(policy))
+    assert view["years"] == "2027-2036"
+    assert [(source["years"], source["starts"]) for source in view["sources"]] == [("2026-2035", None)] * 2
+    assert all(row["same_years"] == [None, None] for row in view["rows"])
+
+
 def test_a_bill_without_published_parts_has_none():
     assert published_parts("top-rate-39-6") == ()
 

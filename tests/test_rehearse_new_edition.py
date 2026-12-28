@@ -168,6 +168,25 @@ def test_a_comparison_row_that_moves_is_an_error(tmp_path):
     assert rehearsal.main(["--compare", str(before), str(after)]) == 1
 
 
+def test_what_the_export_goes_on_without_is_listed():
+    """The export logs a view that it could not work out, leaves it off the page and ends well."""
+    log = (
+        "Dynamic view computation failed for 'End 100% Bonus Depreciation'\n"
+        "Traceback (most recent call last):\n"
+        '  File "bonus_depreciation.py", line 437, in stock_by_rule\n'
+        "KeyError: 2023\n"
+        "\n"
+        "During handling of the above exception, another exception occurred:\n"
+        "\n"
+        "Traceback (most recent call last):\n"
+        "RuntimeError: no stock\n"
+        "A warning without a traceback\n"
+    )
+    assert rehearsal.left_out(log) == [
+        "Dynamic view computation failed for 'End 100% Bonus Depreciation'"
+    ]
+
+
 def test_failures_are_counted_by_test():
     output = (
         "FAILED tests/test_a.py::TestOne::test_x[1 - 2] - no\n"
