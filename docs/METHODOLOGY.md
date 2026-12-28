@@ -2007,7 +2007,7 @@ score(y)              = receipts(y) × (1 − 0.3122)
 ```
 
 - **The wage distribution.** `W_2025` is the Social Security Administration's 2025 table of workers by net compensation (netcomp.cgi, the latest year published).
-- **The maximum.** `cap(y)` is CBO's projected maximum (publication 53724). Its growth also gives `awi_growth`, the growth in average wages since 2025. `other_growth` is the rest of the growth in the module's covered-earnings path.
+- **The maximum.** `cap(y)` is CBO's projected maximum (publication 53724). Its growth also gives `awi_growth`, the growth in average wages since 2025. `other_growth` is the rest of the growth in covered earnings, which follow CBO's wages and salaries on the projection in use (`projections_by_date.py`).
 - **The 90% level.** CBO's option states it: \$305,100 in 2024, by the Joint Committee on Taxation's estimate, against a maximum of \$168,600, and indexed as the maximum is. That fixes the ratio of 1.80961.
 - **The threshold is not indexed.** The donut closes once the maximum passes \$250,000, in 2035 on CBO's February 2026 path.
 - **The offset.** 31.2% of the receipts comes off for lower income and payroll taxes, from the module's rule for a tax half paid by employers. CBO applies an offset too and does not print its size.
@@ -2021,7 +2021,7 @@ Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 | 90% maximum, FY2025–2034 | −\$804.1B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 10.5% over |
 | Tax above \$250,000, FY2025–2034 | −\$1,670.5B | −\$1,426.8B (Option 62) | 17.1% over |
 
-On the app's window, FY2026–2035, they score −\$2,023.2B, −\$835.8B and −\$1,794.7B.
+On the app's window, FY2026–2035, they score −\$2,023.4B, −\$835.8B and −\$1,794.7B.
 
 **What these replaced.** Until 2026-11-19 (the donut) and 2026-12-23 (the other two), each score was a typed annual equal to its target divided by ten: \$270B, \$320B and \$80B a year. They reproduced the targets exactly, and two of the targets were credited to the Social Security Trustees, who publish no ten-year dollar figure for either design. The actuaries score them in percent of taxable payroll. The search is in [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud), and the lanes are `planning/lanes/B3_ss_donut_mechanism.md` and `planning/lanes/REVIEW_social_security_cap.md`.
 

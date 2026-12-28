@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from . import amt_on_rate_changes
+from . import amt_on_rate_changes, cbo_income_detail, projections_by_date
 from .amt import AMTPolicy
 from .baseline import BaselineProjection, CBOBaseline
 from .constants import (
@@ -68,8 +68,6 @@ def cbo_income_ratio(
     hand-built projection, or a vintage with no transcribed edition), which is
     the signal :func:`income_base_ratio` falls back to the GDP index on.
     """
-    from . import cbo_income_detail
-
     income_index = getattr(baseline, "income_base_index", None)
     if income_index is None:
         return 0.0
@@ -100,17 +98,19 @@ def income_base_ratio(
     One function, so the scorer and every caption that explains its number read
     the same ratio. CBO's own projection of the base where the vintage has one
     (lane B2a), else the vintage's nominal-GDP index exactly as before, logged.
+
+    A comparison with a score made on an older projection takes ``to_year`` as that
+    projection had it. ``from_year`` is the year of the IRS tables, which is history.
     """
     ratio = cbo_income_ratio(baseline, from_year, to_year, income_measure)
-    if ratio > 0:
-        return ratio
-    from . import cbo_income_detail
-
-    _log_income_index_fallback(
-        getattr(baseline, "baseline_vintage_key", ""),
-        cbo_income_detail.series_for_income_measure(income_measure),
-    )
-    return nominal_gdp_ratio(baseline, from_year, to_year)
+    if ratio <= 0:
+        _log_income_index_fallback(
+            getattr(baseline, "baseline_vintage_key", ""),
+            cbo_income_detail.series_for_income_measure(income_measure),
+        )
+        ratio = nominal_gdp_ratio(baseline, from_year, to_year)
+    older = getattr(baseline, "incomes_vintage", "")
+    return ratio * projections_by_date.income_factor(older, int(to_year)) if older else ratio
 
 
 def income_per_return_ratio(
@@ -126,8 +126,8 @@ def income_per_return_ratio(
     index = getattr(baseline, "income_base_index", None)
     if index is None:
         return total
-    before = index(int(from_year), "rev_iit_returns_total")
-    after = index(int(to_year), "rev_iit_returns_total")
+    before = index(int(from_year), cbo_income_detail.RETURNS)
+    after = index(int(to_year), cbo_income_detail.RETURNS)
     if before <= 0 or after <= 0:
         return total
     return float(total * before / after)
@@ -555,8 +555,6 @@ class FiscalPolicyScorer:
         """
         if getattr(policy, "static_base_source", "soi") != "cbo_bracket_income":
             return None
-        from . import cbo_income_detail
-
         vintage_key = getattr(self.baseline, "baseline_vintage_key", None)
         if not vintage_key:
             return None
@@ -638,6 +636,9 @@ class FiscalPolicyScorer:
         2035. That correction moves other pages and belongs to a lane of its own
         (``planning/ROADMAP.md``).
 
+        On an older projection the law's own amounts differ as well, because prices
+        rose more slowly in it, and the ratio is divided by that difference.
+
         Returns ``1.0`` - no deflation - for every policy whose threshold is not
         re-indexed, which is every policy by default, and for a baseline
         carrying no GDP path at all. Resolved **before** the first SOI read
@@ -650,8 +651,11 @@ class FiscalPolicyScorer:
             return 1.0
         measure = getattr(policy, "income_measure", None)
         if policy.is_surtax():
-            return income_per_return_ratio(self.baseline, int(soi_year), year, measure)
-        return self._nominal_income_ratio(int(soi_year), year, measure)
+            growth = income_per_return_ratio(self.baseline, int(soi_year), year, measure)
+        else:
+            growth = self._nominal_income_ratio(int(soi_year), year, measure)
+        older = getattr(self.baseline, "incomes_vintage", "")
+        return growth / policy.threshold_factor(older, year) if older else growth
 
     def _score_growth_tax_policy_year(
         self,

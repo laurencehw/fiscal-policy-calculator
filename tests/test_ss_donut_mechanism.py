@@ -208,7 +208,7 @@ def test_the_caption_is_computed_from_the_scored_result():
     text = ss_wage_distribution_caption(policy, result)
     assert "until 2026-11-19" in text and "2,700.0B" in text
     assert r"\$1,795B" in text  # the net computed from this run
-    assert r"\$2,609B gross" in text
+    assert r"\$2,610B gross" in text
     assert "31.2%" in text
     assert "In 2035" in text  # the donut closes inside the app's window
     assert "17.1% higher" in text

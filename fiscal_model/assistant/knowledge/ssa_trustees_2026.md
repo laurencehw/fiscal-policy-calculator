@@ -58,7 +58,7 @@ December 2026 beside them:
   Tax Foundation \$3.2 trillion over 2027 to 2036, or \$1.5 trillion after
   effects on the economy (June 2026,
   https://taxfoundation.org/blog/save-social-security-payroll-tax-cap-proposal/).
-  This calculator: \$2,023.2 billion over 2026 to 2035.
+  This calculator: \$2,023.4 billion over 2026 to 2035.
 - **Raise the cap to cover 90% of earnings**: CBO **\$727.6 billion** over 2025
   to 2034 (December 2024, https://www.cbo.gov/budget-options/60955). This
   calculator: \$835.8 billion over 2026 to 2035.

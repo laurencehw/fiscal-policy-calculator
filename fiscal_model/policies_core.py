@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Literal
 
+from . import projections_by_date
 from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
@@ -890,6 +891,22 @@ class TaxPolicy(Policy):
                 vintage, published[0], published[-1], int(year), read_year,
             )
         return vintage, read_year
+
+    def threshold_factor(self, older_projection: str, year: int) -> float:
+        """This threshold in ``year`` under an older CBO projection, over the one on file.
+
+        An amount in the law rises with prices, which rose more slowly in an older
+        projection. A fixed amount is the same in both.
+        """
+        if self.threshold_indexation == THRESHOLD_INDEXATION_NOMINAL:
+            return 1.0
+        if self.threshold_indexation != THRESHOLD_INDEXATION_STATUTORY:
+            raise ValueError(
+                f"{self.name!r}: a threshold that follows {self.threshold_indexation!r} "
+                "has no path in an older projection"
+            )
+        _, year_read = self._schedule_year(year)
+        return projections_by_date.law_factor(older_projection, int(year), year_read)
 
     def first_taxed_year(self) -> int:
         """The first tax year the change applies to."""

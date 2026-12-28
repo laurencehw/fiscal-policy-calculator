@@ -305,6 +305,51 @@ FRA_AUTHORITY_PATH_RULE = (
     "else."
 )
 
+#: Commit that entered :data:`OLDER_PROJECTION_RULE` and :data:`OLDER_PROJECTIONS`. No
+#: target and no window moves, so no row gets a new version. The two-commit protocol of
+#: the inputs above: the rule and the list are added here, and ``incomes_vintage`` goes
+#: onto the records in :data:`OLDER_PROJECTION_FIRST_SCORED_COMMIT`, a *later* commit.
+#: Zeros mean "not stamped yet". ``planning/lanes/REVIEW_older_projections.md``.
+OLDER_PROJECTION_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+OLDER_PROJECTION_ENTERED_DATE = "2026-12-28"
+
+#: Commit in which those rows were first scored on the projection of their source.
+OLDER_PROJECTION_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+
+#: What a row from an older volume takes from the projection its source rests on, fixed
+#: before any of them was scored that way.
+OLDER_PROJECTION_RULE = (
+    "An option check whose figure rests on a CBO projection that is not on file, and whose "
+    "base is wages, adjusted gross income or taxable income, takes that base as the older "
+    "projection had it: the amount on file, times the growth the older projection had from "
+    "its last completed year, over the growth CBO's projection of 2024 has from the same "
+    "year. Wages follow wages, incomes follow GDP, and the dollar amounts in the law follow "
+    "the consumer prices of the year before. The source names the projection. For the "
+    "surcharge of 2021 it is the one that the Joint Committee's analysis of the same bill "
+    "names. No rate, response or share changes."
+)
+
+#: The rows that rule covers, each with the projection its source rests on.
+OLDER_PROJECTIONS: dict[str, str] = {
+    "cbo2019_opt1_all_rates_1pp": "cbo_apr_2018",
+    "cbo2019_opt1_top4_brackets_1pp": "cbo_apr_2018",
+    "cbo2019_opt1_top2_brackets_1pp": "cbo_apr_2018",
+    "cbo2019_opt18_hi_payroll_1pp": "cbo_apr_2018",
+    "cbo2019_opt18_hi_payroll_2pp": "cbo_apr_2018",
+    "cbo2021_opt1_all_rates_1pp": "cbo_sep_2020",
+    "cbo2021_opt1_top4_brackets_1pp": "cbo_sep_2020",
+    "cbo2021_opt1_top2_brackets_1pp": "cbo_sep_2020",
+    "cbo2021_opt15_hi_payroll_1pp": "cbo_sep_2020",
+    "cbo2021_opt15_hi_payroll_2pp": "cbo_sep_2020",
+    "jct2021_bbba_high_income_surcharge": "cbo_jul_2021",
+    "illustrative_1pp_all": "cbo_may_2022",
+    "cbo2023_opt13_top4_brackets_2pp": "cbo_may_2022",
+    "cbo2023_opt13_agi_surtax_1pp_stdded": "cbo_may_2022",
+    "cbo2023_opt13_agi_surtax_2pp_bracket4": "cbo_may_2022",
+    "cbo2023_opt15_new_payroll_1pct": "cbo_may_2022",
+    "cbo2023_opt15_new_payroll_2pct": "cbo_may_2022",
+}
+
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
 #: notes because a per-case choice of law, year or bracket would be a knob.

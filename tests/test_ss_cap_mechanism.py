@@ -91,17 +91,21 @@ def test_each_row_is_scored_on_its_sources_own_decade(case, start_year, vintage)
     [
         (
             "ss-cap-eliminate",
-            -2_023.2,
-            [129.7, 180.4, 187.4, 194.3, 201.6, 209.7, 217.7, 225.7, 234.2, 242.6],
+            -2_023.4,
+            [129.4, 180.4, 187.8, 194.6, 201.9, 209.8, 217.6, 225.5, 233.9, 242.3],
         ),
         (
             "ss-cap-90pct",
             -835.8,
-            [53.6, 74.6, 77.5, 80.3, 83.3, 86.6, 89.9, 93.2, 96.7, 100.2],
+            [53.5, 74.6, 77.6, 80.4, 83.4, 86.7, 89.9, 93.1, 96.6, 100.1],
         ),
     ],
 )
-def test_each_proposal_lands_on_its_registered_path(preset_id, total, path):
+def test_each_proposal_lands_on_its_path(preset_id, total, path):
+    """The registered path, with the wages of the projection in use since December 28, 2026.
+
+    They grew as CBO projected in February 2024 before. No total moved by more than 0.2.
+    """
     policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id), start_year=2026)
     assert policy.start_year == 2026
     result = api.FiscalPolicyScorer(

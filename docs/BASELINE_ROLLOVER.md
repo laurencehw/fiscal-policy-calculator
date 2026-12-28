@@ -41,7 +41,6 @@ day, and update one only from its own new edition.
 | What businesses buy, by type of asset | `data_files/business_investment/`, by `scripts/build_business_investment.py` | CBO's investment model on GitHub, once a year. A projection that has no newer purchases grows from the last year on file |
 | CBO's budget options | `spending_options.py`, `data_files/validation/cbo_options_2027/`, the two lists in `assistant/benchmarks.py` | Every second December |
 | Wages by size, for the Social Security cap | `data_files/payroll/ssa_net_compensation.csv` | The Social Security Administration, each autumn |
-| All wages, for a payroll tax change typed into Ask | `data_files/payroll/covered_earnings_base.csv` | CBO's path of February 2024. Its February 2026 path is 0.4% higher over 2026–2034 |
 | Federal debt at the start | `initial_debt_gdp` in `models/olg/parameters.py` | With the projection, by hand: run the calibration again and reread `/generations` |
 | The budget page | `scripts/build_budget_anatomy.py` | With the projection, through its own pinned files |
 | Imports, their growth and the size of buyers' response | `scripts/build_tariff_tables.py`, from a pinned commit | CBO's tariff model on GitHub. Imports grow as CBO projected in January 2025 |
@@ -115,6 +114,7 @@ run it. The last one names its one file, and the table it writes, at the top.
 | `fetch_cbo_tax_parameters.py` | brackets, credits and other tax rules | `--check` |
 | `fetch_cbo_income_detail.py` | incomes and taxes by calendar year | `--offline-check` |
 | `fetch_cbo_revenue_detail.py` | receipts by source | `--offline-check` |
+| `build_projections_by_date.py` | wages, for the Social Security pages and a payroll tax typed into Ask | `--check` |
 | `fetch_irs_outlays.py` | the IRS's budget by account | `--check` |
 
 Compare the ten-year deficit with the one CBO prints before going on. In 2026 CBO posted

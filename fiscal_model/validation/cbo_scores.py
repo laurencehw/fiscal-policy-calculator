@@ -194,6 +194,12 @@ class CBOScore:
     # column. A pre-registered shape input, never a knob turned to close a gap.
     # See ``planning/lanes/CORP_outlook_vintages.md``.
     corporate_receipts_vintage: str | None = None
+    # The CBO projection the source's estimate rests on, where it is older than
+    # the ones on file ("cbo_apr_2018"; ``projections_by_date``). The wages of a
+    # payroll row, and the incomes and the law's dollar amounts of an income tax
+    # row, then follow that projection from its last completed year. The source
+    # names it. See ``planning/lanes/REVIEW_older_projections.md``.
+    incomes_vintage: str | None = None
     # Capital gains: whether the reform also eliminates step-up basis at death.
     eliminate_step_up: bool = False
     # Capital gains: per-decedent exclusion under a step-up-elimination reform.

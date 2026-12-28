@@ -82,13 +82,9 @@ def test_income_base_index_reads_cbo_levels(feb_2024):
 
 
 def test_years_before_the_edition_are_chain_linked_on_gdp(feb_2024):
-    """CY2019 is not in the 2024-06 edition (it starts at CY2021)."""
+    """CY2019 is not in the 2024-06 edition (it starts at CY2021), but its GDP is history."""
     series = "rev_iit_taxable_income"
-    expected = (
-        feb_2024.income_base_index(2021, series)
-        * feb_2024.nominal_income_index(2019)
-        / feb_2024.nominal_income_index(2021)
-    )
+    expected = feb_2024.income_base_index(2021, series) * 21_521.4 / 23_594.0
     assert feb_2024.income_base_index(2019, series) == pytest.approx(expected)
 
 

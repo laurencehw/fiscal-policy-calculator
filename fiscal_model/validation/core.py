@@ -1292,10 +1292,11 @@ def run_edition(result: ScoringResult) -> str:
     """Key of the CBO projection a run starts from.
 
     The policy's own where it names one: a corporate row from an older *Options*
-    volume reads the receipts that volume was priced on. Otherwise the
-    baseline's.
+    volume reads the receipts that volume was priced on. Otherwise the one whose
+    incomes the run follows, and otherwise the baseline's.
     """
-    return result.policy.own_edition() or result.baseline.baseline_vintage_key
+    baseline = result.baseline
+    return result.policy.own_edition() or baseline.incomes_vintage or baseline.baseline_vintage_key
 
 
 def build_validation_result(
@@ -1389,6 +1390,7 @@ def build_scorer_for_vintage(
     *,
     start_year: int = DEFAULT_VALIDATION_START_YEAR,
     use_real_data: bool = True,
+    incomes_vintage: str | None = None,
 ) -> FiscalPolicyScorer:
     """
     Build a scorer on a specific baseline vintage.
@@ -1398,14 +1400,38 @@ def build_scorer_for_vintage(
     site is on. A record that names one - the CBO Options battery names ``cbo_feb_2024``,
     the vintage its targets were published against - is scored against that
     baseline instead, which removes baseline drift from its error.
+
+    ``incomes_vintage`` is an older projection whose incomes and prices the run follows
+    (:mod:`fiscal_model.projections_by_date`). :func:`scorer_for` reads it from a record.
     """
     if vintage is None:
-        return FiscalPolicyScorer(start_year=start_year, use_real_data=use_real_data)
-    baseline = CBOBaseline(
-        start_year=start_year, use_real_data=use_real_data, vintage=vintage
-    ).generate()
-    return FiscalPolicyScorer(
-        baseline=baseline, start_year=start_year, use_real_data=use_real_data
+        scorer = FiscalPolicyScorer(start_year=start_year, use_real_data=use_real_data)
+    else:
+        baseline = CBOBaseline(
+            start_year=start_year, use_real_data=use_real_data, vintage=vintage
+        ).generate()
+        scorer = FiscalPolicyScorer(
+            baseline=baseline, start_year=start_year, use_real_data=use_real_data
+        )
+    if incomes_vintage:
+        scorer.baseline.incomes_vintage = incomes_vintage
+    return scorer
+
+
+#: What decides a record's scorer: its baseline, its first year and its incomes.
+ScorerKey = tuple[BaselineVintage | None, int, str | None]
+
+
+def scorer_key(score: CBOScore) -> ScorerKey:
+    """Records with the same key can share a scorer."""
+    return _resolve_vintage(score), _resolve_window_start(score), score.incomes_vintage
+
+
+def scorer_for(score: CBOScore) -> FiscalPolicyScorer:
+    """The scorer that a record asks for."""
+    vintage, start_year, incomes_vintage = scorer_key(score)
+    return build_scorer_for_vintage(
+        vintage, start_year=start_year, incomes_vintage=incomes_vintage
     )
 
 
@@ -1636,6 +1662,8 @@ def create_policy_from_score(
             effective_month=1,
             start_year=start_year,
             duration_years=10,
+            # The wages of the projection the estimate rests on.
+            cap_schedule_vintage=score.incomes_vintage or score.scoring_vintage,
         )
 
     if shape == "tariff":
@@ -1882,9 +1910,7 @@ def validate_policy(
         policy.calendar_years = True
 
     if scorer is None:
-        scorer = build_scorer_for_vintage(
-            _resolve_vintage(score), start_year=_resolve_window_start(score)
-        )
+        scorer = scorer_for(score)
 
     try:
         result = score_built_policy(scorer, policy, dynamic=dynamic)
@@ -1936,24 +1962,24 @@ def validate_all(dynamic: bool = False, verbose: bool = True) -> list[Validation
         print(f"\nRunning validation against {len(targets)} policies...")
         print("=" * 70)
 
-    # One scorer per (baseline vintage, window). Records that name no vintage
-    # keep the model's current default baseline (the historical behaviour);
-    # records that name one - the CBO Options battery names the Feb 2024
-    # baseline its targets were published against - are scored on it, so
+    # One scorer per (baseline vintage, window, older projection). Records that
+    # name no vintage keep the model's current default baseline (the historical
+    # behaviour); records that name one - the CBO Options battery names the Feb
+    # 2024 baseline its targets were published against - are scored on it, so
     # baseline drift is not folded into their error. The window is keyed
     # alongside it because a record may name the decade its own source
     # published (:func:`_resolve_window_start`), and a scorer carries its window
     # in the baseline it was built on.
-    scorers: dict[tuple[BaselineVintage | None, int], FiscalPolicyScorer] = {}
+    scorers: dict[ScorerKey, FiscalPolicyScorer] = {}
 
     results = []
     for score in targets:
         if verbose:
             print(f"\nValidating: {score.name}...")
 
-        key = (_resolve_vintage(score), _resolve_window_start(score))
+        key = scorer_key(score)
         if key not in scorers:
-            scorers[key] = build_scorer_for_vintage(key[0], start_year=key[1])
+            scorers[key] = scorer_for(score)
 
         result = validate_policy(score, scorer=scorers[key], dynamic=dynamic)
         if result:

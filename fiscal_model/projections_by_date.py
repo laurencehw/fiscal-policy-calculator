@@ -1,0 +1,167 @@
+"""
+GDP, wages and consumer prices as CBO projected them on different days.
+
+A published score rests on the projection its authors had. CBO's options of 2018, 2020 and
+2022 are older than the projections whose income detail and tax parameters are on file. A
+comparison with them takes the amount on file and moves it by what the older projection
+expected::
+
+    amount(P, y) = on_file(y) * [X_P(y) / X_P(h)] / [X(y) / X(h)]
+
+``P`` is the older projection, ``h`` the last year that was history when it was made, and
+``X`` is GDP for incomes, wages for a payroll tax and consumer prices for the dollar amounts
+in the law. Growth is counted from ``h``, so what was later corrected in the past does not
+enter.
+
+The table is written by ``scripts/build_projections_by_date.py``, which names every source.
+Plan: ``planning/lanes/REVIEW_older_projections.md``.
+"""
+
+from __future__ import annotations
+
+import csv
+from functools import cache
+from pathlib import Path
+
+DATA_FILE = Path(__file__).parent / "data_files" / "cbo_baseline" / "cbo_projections_by_date.csv"
+
+#: The projections that are older than the ones on file, each with the last year that was
+#: history when CBO made it.
+LAST_COMPLETED_YEAR = {
+    "cbo_apr_2018": 2017,
+    "cbo_sep_2020": 2019,
+    "cbo_jul_2021": 2020,
+    "cbo_may_2022": 2021,
+}
+
+#: What an older projection is measured against: CBO's income detail and tax parameters of
+#: June 2024, and its wages of February 2024.
+ON_FILE = "cbo_jun_2024"
+WAGES_ON_FILE = "cbo_feb_2024"
+
+
+class ProjectionError(KeyError):
+    """A projection or a year that is not on file."""
+
+
+@cache
+def _table() -> dict[tuple[str, str], dict[int, float]]:
+    table: dict[tuple[str, str], dict[int, float]] = {}
+    with DATA_FILE.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(line for line in handle if not line.startswith("#")):
+            path = table.setdefault((row["vintage"], row["variable"]), {})
+            path[int(row["year"])] = float(row["value"])
+    return table
+
+
+def _read(projection: str, variable: str) -> dict[int, float]:
+    try:
+        return _table()[projection, variable]
+    except KeyError:
+        raise ProjectionError(f"no {variable} on file for the projection {projection!r}") from None
+
+
+@cache
+def _gdp(projection: str) -> dict[int, float]:
+    """GDP by calendar year. Only the growth between two years has a meaning.
+
+    Two projections print it by fiscal year, with calendar-year growth for the first years.
+    A later year then grows with three quarters of the growth in its own fiscal year and one
+    quarter of the growth in the next.
+    """
+    if (projection, "gdp") in _table():
+        return _read(projection, "gdp")
+    fiscal = _read(projection, "gdp_fiscal")
+    printed = _read(projection, "gdp_growth")
+
+    def growth(year: int) -> float:
+        if year in printed:
+            return printed[year] / 100
+        own = fiscal[year] / fiscal[year - 1] - 1
+        return own if year + 1 not in fiscal else 0.75 * own + 0.25 * (fiscal[year + 1] / fiscal[year] - 1)
+
+    level = {min(printed) - 1: 1.0}
+    for year in range(min(printed), max(fiscal) + 1):
+        level[year] = level[year - 1] * (1 + growth(year))
+    return level
+
+
+@cache
+def _prices(projection: str) -> dict[int, float]:
+    """Consumer prices by calendar year. Only the growth between two years has a meaning."""
+    if (projection, "prices") in _table():
+        return _read(projection, "prices")
+    growth = _read(projection, "price_growth")
+    level = {min(growth) - 1: 1.0}
+    for year in sorted(growth):
+        level[year] = level[year - 1] * (1 + growth[year] / 100)
+    return level
+
+
+def _growth(path: dict[int, float], projection: str, year: int) -> float:
+    start = LAST_COMPLETED_YEAR[projection]
+    if year not in path or start not in path:
+        raise ProjectionError(f"{projection} has no growth from {start} to {year} on file")
+    return path[year] / path[start]
+
+
+def income_factor(projection: str, year: int) -> float:
+    """Incomes of ``year`` in an older projection, over the ones on file. Follows GDP."""
+    then = _growth(_gdp(projection), projection, year)
+    return then / _growth(_gdp(ON_FILE), projection, year)
+
+
+def law_factor(projection: str, year: int, year_read: int) -> float:
+    """A dollar amount in the law of ``year`` under an older projection, over the one on file.
+
+    The law raises such an amount with the prices of the year before. ``year_read`` is the year
+    whose amount was read, which is another one where ``year`` is not on file.
+    """
+    then = _growth(_prices(projection), projection, year - 1)
+    return then / _growth(_prices(ON_FILE), projection, year_read - 1)
+
+
+def gdp_history_ratio(from_year: int, to_year: int) -> float:
+    """GDP of one calendar year over another's, both as CBO's history has them."""
+    path = _gdp(ON_FILE)
+    return path[to_year] / path[from_year]
+
+
+@cache
+def wages(projection: str) -> dict[int, float]:
+    """Wages and salaries by fiscal year, in billions of dollars.
+
+    A projection on file has them itself. An older one gives the growth, and the level is
+    history's in the last year that was completed then.
+    """
+    if projection not in LAST_COMPLETED_YEAR:
+        return _read(projection, "wages_fiscal")
+    if (projection, "wages_fiscal") in _table():
+        path = _read(projection, "wages_fiscal")
+    else:
+        share = _read(projection, "wages_share_of_gdp")
+        gdp = _read(projection, "gdp_fiscal")
+        path = {year: gdp[year] * share[year] / 100 for year in gdp}
+    history = _read(WAGES_ON_FILE, "wages_fiscal")
+    start = LAST_COMPLETED_YEAR[projection]
+    return {
+        year: history[year] if year <= start else history[start] * path[year] / path[start]
+        for year in sorted({*path, *(y for y in history if y <= start)})
+    }
+
+
+def wages_in_2023(projection: str) -> float:
+    """Wages and salaries of calendar year 2023, in billions of dollars."""
+    source = WAGES_ON_FILE if projection in LAST_COMPLETED_YEAR else projection
+    return _read(source, "wages_calendar")[2023]
+
+
+__all__ = [
+    "LAST_COMPLETED_YEAR",
+    "ProjectionError",
+    "gdp_history_ratio",
+    "income_factor",
+    "law_factor",
+    "wages",
+    "wages_in_2023",
+]
