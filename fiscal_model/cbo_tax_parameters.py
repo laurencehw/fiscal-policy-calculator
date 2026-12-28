@@ -113,9 +113,21 @@ def is_available() -> bool:
     return bool(_table())
 
 
-def years_available(vintage: str) -> tuple[int, ...]:
-    """Calendar years this vintage's edition covers, ascending."""
-    return tuple(sorted({year for key_v, _var, year in _table() if key_v == vintage}))
+def years_available(vintage: str, variable: str | None = None) -> tuple[int, ...]:
+    """Calendar years this vintage's edition covers, ascending.
+
+    CBO prints some parameters for fewer years than others. With ``variable`` the years are
+    those of that one.
+    """
+    return tuple(
+        sorted(
+            {
+                year
+                for key_v, name, year in _table()
+                if key_v == vintage and variable in (None, name)
+            }
+        )
+    )
 
 
 def parameter(vintage: str, variable: str, year: int) -> float:

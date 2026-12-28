@@ -114,20 +114,6 @@ NIIT_PARAMS = {
 HI_TOTAL_EXPENDITURES_CY2023_BILLIONS = 403.1
 HI_COST_RATE_CY2023 = 0.0331
 
-#: Economywide marginal federal tax rate on labor income — individual income
-#: tax plus payroll tax, on the last dollar of *taxable* compensation. CBO,
-#: *Marginal Federal Tax Rates on Labor Income: 1962 to 2028* (January 2019,
-#: publication 54911), Summary: 27% in 2018, rising 2pp in 2026 when the 2017
-#: tax act's individual provisions expire and drifting to **31 percent** by the
-#: end of the projection period. Nine of the ten years of the FY2025-2034 window
-#: sit in that post-2025 regime under the February 2024 current-law baseline.
-#:
-#: CBO lists that publication under Option 61's own *Related Publications*, and
-#: defines the rate to "account for forms of labor compensation that are not
-#: subject to federal taxes — for instance, many fringe benefits", which is
-#: exactly the margin a new payroll tax pushes compensation along.
-LABOR_INCOME_MARGINAL_TAX_RATE = 0.31
-
 
 def covered_earnings_to_wages(projection: str | None = None) -> float:
     """Covered earnings as a multiple of all wages and salaries.
@@ -225,14 +211,14 @@ def ssa_net_compensation(year: int) -> tuple[tuple[float, float, float], ...]:
     return tuple(rows)
 
 
-def ssa_wages_above(threshold: float, year: int = SSA_DISTRIBUTION_ANCHOR_YEAR) -> float:
-    """Net compensation above ``threshold`` dollars in SSA's ``year`` table, $B.
+def ssa_earners_above(
+    threshold: float, year: int = SSA_DISTRIBUTION_ANCHOR_YEAR
+) -> tuple[float, float]:
+    """Earners at or above ``threshold`` dollars in SSA's ``year`` table, and their pay in $.
 
-    ``A(t) - t * N(t)``: the aggregate net compensation of earners at or above
-    ``t`` less ``t`` for each of them. Exact at a table boundary. Between
-    boundaries ``N`` and ``A`` are interpolated log-linearly in ``log t`` (a
-    locally constant Pareto slope); in the open top bracket the Pareto index is
-    the bracket's own mean, ``alpha = m / (m - lo)``.
+    Exact at a table boundary. Between boundaries both are interpolated
+    log-linearly in ``log t`` (a locally constant Pareto slope); in the open top
+    bracket the Pareto index is the bracket's own mean, ``alpha = m / (m - lo)``.
     """
     rows = ssa_net_compensation(year)
     lowers = [r[0] for r in rows]
@@ -240,23 +226,32 @@ def ssa_wages_above(threshold: float, year: int = SSA_DISTRIBUTION_ANCHOR_YEAR) 
     amounts_above = list(itertools.accumulate(r[2] for r in reversed(rows)))[::-1]
 
     if threshold <= lowers[0]:
-        return (amounts_above[0] - threshold * counts_above[0]) / 1e9
+        return counts_above[0], amounts_above[0]
 
     for i in range(len(lowers) - 1):
         lo, hi = lowers[i], lowers[i + 1]
         if lo <= threshold <= hi:
             if threshold == lo:
-                return (amounts_above[i] - threshold * counts_above[i]) / 1e9
+                return counts_above[i], amounts_above[i]
             w = (math.log(threshold) - math.log(lo)) / (math.log(hi) - math.log(lo))
             n = math.exp((1 - w) * math.log(counts_above[i]) + w * math.log(counts_above[i + 1]))
             a = math.exp((1 - w) * math.log(amounts_above[i]) + w * math.log(amounts_above[i + 1]))
-            return (a - threshold * n) / 1e9
+            return n, a
 
     lo, n_top, amount_top = rows[-1]
     mean = amount_top / n_top
     alpha = mean / (mean - lo)
     n = n_top * (lo / threshold) ** alpha
-    return (n * threshold * alpha / (alpha - 1.0) - threshold * n) / 1e9
+    return n, n * threshold * alpha / (alpha - 1.0)
+
+
+def ssa_wages_above(threshold: float, year: int = SSA_DISTRIBUTION_ANCHOR_YEAR) -> float:
+    """Net compensation above ``threshold`` dollars in SSA's ``year`` table, $B.
+
+    ``A(t) - t * N(t)``: the pay of earners at or above ``t`` less ``t`` for each of them.
+    """
+    earners, pay = ssa_earners_above(threshold, year)
+    return (pay - threshold * earners) / 1e9
 
 
 def taxable_maximum(year: int, vintage: str | None = None) -> float:
@@ -284,20 +279,27 @@ def taxable_maximum(year: int, vintage: str | None = None) -> float:
     return cap(year)
 
 
+def average_wage_growth(start: int, end: int, vintage: str | None = None) -> float:
+    """Growth of the average wage from ``start`` to ``end`` on CBO's schedule.
+
+    The statute sets a year's taxable maximum by the average wage index of two years before.
+    """
+    return taxable_maximum(end + 2, vintage) / taxable_maximum(start + 2, vintage)
+
+
 def covered_wages_above_level(
     year: int, level: float, vintage: str | None = None
 ) -> float:
     """Wages above ``level`` dollars in fiscal ``year``, $B.
 
     ``E * a * W_2025(level / a)``, where ``W_2025`` is :func:`ssa_wages_above`
-    on SSA's anchor year, ``a = cap(y + 2) / cap(2027)`` is CBO's projected
-    average-wage-index growth since 2025 (the statute indexes the year-``y``
-    maximum to the AWI of ``y - 2``) and ``E = G / a`` is the rest of the
-    growth in the module's covered-earnings path ``G``, read as more earners at
-    the same distribution of ``wage / AWI``.
+    on SSA's anchor year, ``a`` is CBO's projected growth of the average wage
+    since 2025 and ``E = G / a`` is the rest of the growth in the module's
+    covered-earnings path ``G``, read as more earners at the same distribution
+    of ``wage / AWI``.
     """
     anchor = SSA_DISTRIBUTION_ANCHOR_YEAR
-    awi_growth = taxable_maximum(year + 2, vintage) / taxable_maximum(anchor + 2, vintage)
+    awi_growth = average_wage_growth(anchor, year, vintage)
     earnings_growth = covered_earnings(year, vintage) / covered_earnings(anchor, vintage)
     other_growth = earnings_growth / awi_growth
     return other_growth * awi_growth * ssa_wages_above(level / awi_growth, anchor)
@@ -410,9 +412,9 @@ class PayrollTaxPolicy(TaxPolicy):
     new_payroll_tax_rate: float = 0.0
     #: Share of the new tax levied on employers. CBO's rule: employers reduce
     #: earnings to leave compensation cost unchanged, so the employer share
-    #: shrinks the income and payroll tax bases and is booked net of the
-    #: marginal rate on labour income. Option 61 states 0.0 — "The new tax
-    #: would be paid entirely by employees."
+    #: shrinks what income and payroll taxes are levied on
+    #: (:meth:`other_taxes_lost`). Option 61 states 0.0 — "The new tax would be
+    #: paid entirely by employees."
     employer_share: float = 0.0
     #: Calendar month the tax takes effect, used only for the first fiscal year.
     effective_month: int = 1
@@ -631,22 +633,33 @@ class PayrollTaxPolicy(TaxPolicy):
     def newly_taxed_wages(self, year: int) -> float:
         """Wages the policy adds to the OASDI base in fiscal ``year``, $B.
 
-        A new maximum adds the wages between the current one and itself, so a
-        lower maximum takes wages out and the result is negative. A donut adds
-        the wages above its threshold, which is not indexed, or above the
-        policy's own maximum once that is higher: the donut has closed by then.
+        Negative for a lower maximum, which takes wages out.
+        """
+        return sum(sign * wages for _, _, sign, wages in self._changed_bands(year))
+
+    def _changed_bands(self, year: int) -> list[tuple[float, float, int, float]]:
+        """The bands of wages whose Social Security tax changes in fiscal ``year``.
+
+        Each is ``(from, to, sign, wages in it, $B)``, with the limits in that
+        year's dollars. A new maximum taxes the wages between the current one
+        and itself, and a lower one stops taxing them, with a minus sign. A
+        donut taxes the wages above its threshold, which is not indexed, or
+        above the policy's own maximum once that is higher: the donut has
+        closed by then.
         """
         vintage = self.cap_schedule_vintage
-        new_cap = self.get_effective_ss_cap(year)
-        added = 0.0
-        if self.changes_taxable_maximum():
-            added = covered_wages_above_level(year, taxable_maximum(year, vintage), vintage)
-            if new_cap is not None:
-                added -= covered_wages_above_level(year, new_cap, vintage)
-        if self.ss_donut_hole_start is not None and new_cap is not None:
-            start = max(float(self.ss_donut_hole_start), new_cap)
-            added += covered_wages_above_level(year, start, vintage)
-        return added
+        current, new = taxable_maximum(year, vintage), self.get_effective_ss_cap(year)
+        top = math.inf if new is None else new
+        limits = []
+        if self.changes_taxable_maximum() and top != current:
+            limits.append((min(current, top), max(current, top), 1 if top > current else -1))
+        if self.ss_donut_hole_start is not None and new is not None:
+            limits.append((max(float(self.ss_donut_hole_start), new), math.inf, 1))
+
+        def above(level: float) -> float:
+            return 0.0 if math.isinf(level) else covered_wages_above_level(year, level, vintage)
+
+        return [(low, high, sign, above(low) - above(high)) for low, high, sign in limits]
 
     def _wage_distribution_revenue(self, year: int) -> float:
         """Gross OASDI receipts from a donut or a cap change in fiscal ``year``.
@@ -664,69 +677,70 @@ class PayrollTaxPolicy(TaxPolicy):
         )
         return SOCIAL_SECURITY_PARAMS["rate_combined"] * base * share
 
-    def _offset_rate(self) -> float:
-        """The rate the income-and-payroll offset rule is evaluated at."""
-        if self.ocact_provision is not None:
-            # A rate change is offset at the change; newly covered wages at 12.4%.
-            return abs(self.ss_rate_change) or SOCIAL_SECURITY_PARAMS["rate_combined"]
-        if self.new_payroll_tax_rate != 0.0:
-            return abs(self.new_payroll_tax_rate)
-        if self.uses_wage_distribution():
-            return SOCIAL_SECURITY_PARAMS["rate_combined"]
-        return 0.0
+    def other_taxes_lost(self, year: int) -> float:
+        """What income and payroll taxes lose in ``year`` for each dollar of the new tax.
 
-    def new_earnings_tax_offset_share(self) -> float:
-        """Fraction of a new flat tax's gross receipts lost to the two channels.
+        CBO takes two losses off a conventional estimate of a payroll tax. Employers and
+        employees move pay into untaxed forms such as health insurance. And what employers
+        owe comes out of pay, because the total cost of a worker stays the same, so less
+        income and payroll tax is owed on pay. A tax that employees owe alone has only the
+        first (pub. 58164, "Impose a New Payroll Tax", *Effects on the Budget* and *Other
+        Considerations*). CBO files people working less under *Economic Effects*, so that is
+        not in here.
 
-        CBO puts exactly one behavioural channel inside a *conventional*
-        estimate of a new payroll tax: "The higher payroll tax would create an
-        incentive for employers and employees to seek to change the composition
-        of compensation, shifting from taxable compensation, such as wages and
-        salary, to forms of nontaxable compensation, such as employment-based
-        health insurance. The estimates account for that behavioral response."
-        (pub. 58164, "Impose a New Payroll Tax", *Effects on the Budget*.) The
-        hours response is filed under *Economic Effects* — dynamic, not
-        conventional — so it is deliberately absent here.
-
-        The shift is the standard net-of-tax-share response,
-        ``s = eti x rate / (1 - tau)``, and it costs revenue twice: the new tax
-        is levied on a base that is ``s`` smaller, and the income and payroll
-        taxes already levied on that compensation are lost at ``tau``. So the
-        erosion, as a share of gross receipts, is ``(rate + tau) x s / rate``,
-        i.e. ``(rate + tau) x eti / (1 - tau)`` — 11.6% at a 1pp tax and 12.0%
-        at 2pp. Unlike the flat share below it, it rises with the rate.
-
-        The second term is statutory incidence. CBO: "employers would reduce
-        their employees' earnings over time to leave the cost of those
-        employees' compensation unchanged... the reduction in employees'
-        earnings would reduce the income base for individual income and payroll
-        taxes" (same option, *Other Considerations*). A tax paid entirely by
-        employees carries no such term, which is why that paragraph concludes a
-        split tax "would be estimated to result in less additional revenue than
-        a payroll tax paid entirely by employees" — and why this term is zero
-        for CBO's own alternatives.
-
-        The same rule prices a donut (lane B3) and a cap change, at the 12.4%
-        OASDI rate and the statutory 50% employer share: CBO's Option 62 table
-        note reads "An offset to reflect reduced income and payroll taxes has
-        been applied to the estimates in this table". Share 0.3122 at ETI 0.25.
+        Both losses depend on the taxes that the payers' last dollar owes.
+        :mod:`fiscal_model.payroll_offset` has them for the people each design reaches.
         """
-        rate = self._offset_rate()
-        tau = LABOR_INCOME_MARGINAL_TAX_RATE
-        shift = self.taxable_income_elasticity * rate / (1.0 - tau)
-        shifting_term = (rate + tau) * shift / rate if rate else 0.0
-        incidence_term = tau * self.employer_share
-        return shifting_term + incidence_term
+        from .payroll_offset import everybody, lost_share, people_who_owe
+
+        projection = self.cap_schedule_vintage or current_edition()
+        social_security = SOCIAL_SECURITY_PARAMS["rate_combined"]
+        if self.ocact_provision is not None:
+            # A higher rate reaches everybody in Social Security. The other option brings in
+            # jobs outside it, at the whole rate.
+            return lost_share(
+                people_who_owe(
+                    projection,
+                    year,
+                    0.0,
+                    taxable_maximum(year, projection),
+                    in_social_security=self.ss_rate_change != 0.0,
+                ),
+                self.ss_rate_change or social_security,
+                self.employer_share,
+                self.taxable_income_elasticity,
+                social_security_counted=True,
+            )
+        if self.new_payroll_tax_rate != 0.0:
+            return lost_share(
+                everybody(projection, year),
+                self.new_payroll_tax_rate,
+                self.employer_share,
+                self.taxable_income_elasticity,
+            )
+        changed = lost = 0.0
+        for low, high, sign, wages in self._changed_bands(year):
+            changed += sign * wages
+            lost += sign * wages * lost_share(
+                people_who_owe(projection, year, low, high),
+                sign * social_security,
+                self.employer_share,
+                self.taxable_income_elasticity,
+            )
+        return lost / changed if changed else 0.0
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
+        """The offset in the policy's first year (:meth:`estimate_behavioral_offset_for_year`)."""
+        return self.estimate_behavioral_offset_for_year(static_effect, self.start_year)
+
+    def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
         """
         Estimate behavioral response to payroll tax changes.
 
-        Behavioral responses include:
-        - Compensation shifting into nontaxable forms (the new-flat-tax branch)
-        - Labor supply effects (work less in response to higher taxes)
-        - Income shifting (convert wages to other income types)
-        - Tax avoidance (S-corps, etc.)
+        A new tax on wages, a change of the maximum and an option of the Social Security
+        actuaries lose :meth:`other_taxes_lost`. An amount that is typed in, and a policy
+        that combines changes, takes two elasticities instead: people work less, and they
+        shift income to avoid the tax.
 
         The returned offset carries the **same sign as** ``static_effect``,
         matching :meth:`TaxPolicy.estimate_behavioral_offset`. The engine
@@ -745,7 +759,7 @@ class PayrollTaxPolicy(TaxPolicy):
             or self.uses_wage_distribution()
             or self.ocact_provision is not None
         ):
-            return static_effect * self.new_earnings_tax_offset_share()
+            return static_effect * self.other_taxes_lost(year)
 
         if self.repeats_cbo_niit_estimate():
             # CBO's figure is the whole estimate. There is nothing to take off it.
@@ -1107,14 +1121,15 @@ def estimate_payroll_revenue(policy: PayrollTaxPolicy) -> dict:
         # The covered-earnings path carries CBO's own wage growth, and the
         # first year carries the effective-month share, so each year is asked
         # for rather than grown from one annual.
+        scored = [policy.start_year + int(t) for t in years]
         annual_effects = np.array(
-            [
-                policy.estimate_static_revenue_effect(0, year=policy.start_year + int(t))
-                for t in years
-            ]
+            [policy.estimate_static_revenue_effect(0, year=year) for year in scored]
         )
         behavioral_effects = np.array(
-            [policy.estimate_behavioral_offset(v) for v in annual_effects]
+            [
+                policy.estimate_behavioral_offset_for_year(effect, year)
+                for effect, year in zip(annual_effects, scored, strict=True)
+            ]
         )
         annual_static = float(annual_effects[0])
     else:

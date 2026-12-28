@@ -764,7 +764,7 @@ class FiscalPolicyScorer:
             else:
                 growth_factor = (1 + growth_rate) ** years_since_start
             annual_revenue = static_annual * growth_factor * phase
-            annual_behavioral = policy.estimate_behavioral_offset(annual_revenue)
+            annual_behavioral = policy.estimate_behavioral_offset_for_year(annual_revenue, year)
             return annual_revenue, annual_behavioral
 
         return None
