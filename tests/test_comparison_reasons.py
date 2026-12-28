@@ -119,12 +119,22 @@ def _over(policy_id: str, **changes) -> float:
 
 
 def test_the_payroll_rows_read_the_wages_of_their_own_time() -> None:
-    text = _text(PAYROLL_ROWS["2018"])
-    now = {volume: _over(policy_id) for volume, policy_id in PAYROLL_ROWS.items()}
+    """The text keeps the gaps of the day it describes, before the later rule for payroll taxes.
+
+    What has to hold in every version is the reason: on the wages of February 2024 the three
+    older options raise more than on the wages of their own time, and the pandemic one the most.
+    """
     assert (
-        f"On the wages of their own time they are {now['2018']:.1%}, {now['2020']:.1%} and "
-        f"{now['2022']:.1%} over, and the row of 2024 is {now['2024']:.1%} over."
-    ) in text
+        "They were 20.1%, 33.7% and 12.1% over, and on the wages of their own time "
+        "12.2%, 14.5% and 7.8%."
+    ) in _text(PAYROLL_ROWS["2018"])
+    more = {
+        volume: _over(policy_id, incomes_vintage=None) - _over(policy_id)
+        for volume, policy_id in PAYROLL_ROWS.items()
+    }
+    assert more.pop("2024") == 0
+    assert min(more.values()) > 0.03
+    assert max(more, key=more.__getitem__) == "2020"
 
 
 @pytest.mark.parametrize(

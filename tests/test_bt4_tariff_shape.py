@@ -72,5 +72,6 @@ def test_the_two_readings():
     assert tariff["model_10yr_billions"] == pytest.approx(457.1, abs=0.05)
     assert tariff["gap_percent"] == pytest.approx(-2.9, abs=0.05)
     # 3,602.8 and -33.2% until 28 December 2026, on the wages CBO projected in February 2024.
-    assert comp["model_48_2_10yr_billions"] == pytest.approx(3640.9, abs=0.1)
-    assert comp["difference_gap_percent"] == pytest.approx(-32.5, abs=0.1)
+    # 3,640.9 and -32.5% with one rate of 31% for what a payroll tax costs in other taxes.
+    assert comp["model_48_2_10yr_billions"] == pytest.approx(3615.7, abs=0.1)
+    assert comp["difference_gap_percent"] == pytest.approx(-33.0, abs=0.1)

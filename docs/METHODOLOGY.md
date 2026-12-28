@@ -1299,8 +1299,9 @@ deficit raises it. Each \$1 trillion of deficits added or avoided so far is wort
 year's demand effect. The step takes away or gives back at most the whole effect, which it
 reaches at \$6.7 trillion. Two examples, over FY2026–2035:
 
-- **Ending the Social Security cap**, the largest tax increase on the site: lower output would
-  cost \$161.0B of revenue over ten years without this step and costs \$144.5B with it.
+- **Ending the Social Security cap**, the largest tax increase among the pages on today's law:
+  lower output would cost \$140.9B of revenue over ten years without this step and costs
+  \$128.3B with it.
 - **Extending the whole 2017 law**: higher output would bring in \$287.0B without the step and
   brings in \$229.0B with it.
 
