@@ -1,0 +1,229 @@
+# The view with economic feedback, from CBO's published estimates
+
+*Registered on December 28, 2026, before any of it was run. Branch `claude/economic-feedback`, on top of
+`claude/pay-above-maximum` (pull request 459).*
+
+This is the second item on the [roadmap](../ROADMAP.md). The first one, the carbon tax, waits for data.
+
+## 1. What is wrong
+
+Every proposal page has a second figure beside its score, the total with economic feedback. It comes from
+`FRBUSAdapterLite` in `fiscal_model/models/macro_adapter_frbus.py`. Its label is "FRB/US-Lite (Federal
+Reserve calibrated)". I found no source for that claim, and these are its faults.
+
+1. **Three of its numbers have no source.** Every extra dollar of output returns 25 cents in tax. Added
+   debt costs 4% a year. The economy is $28 trillion in every year, and CBO has it at $31.9 trillion in
+   2026 and $45.0 trillion in 2035.
+2. **A dollar is a dollar.** A dollar of tax cut adds 70 cents to output whether it goes to a family in
+   the lowest third or to a company, and a benefit, a drug price and a tariff are treated like a tax.
+3. **Nobody works more or less.** Taxes on pay do not change work. That is the effect that estimates of
+   tax laws spend most of their words on.
+4. **Higher interest rates cost nothing.** The page shows that added borrowing raises interest rates. It
+   leaves out what that costs on the debt that is there anyway. In CBO's estimate for the 2025 law as the
+   House passed it, that is $441 billion, more than three times what the larger economy returned in
+   revenue ($124 billion).
+5. **Borrowing lowers output by a typed share.** Each $1 trillion of added deficits takes 15% off the
+   demand effect. The lane that corrected the direction of that term said it is an assumption and belongs
+   in one lane with the response of work ([plan](REVIEW_dynamic_borrowing_term.md), section 4).
+6. **The interest has no interest on it**, and a year's own deficit pays a full year's interest.
+
+## 2. Method
+
+The new calculation takes the yearly score and works through five steps. Each number is one that CBO
+printed, or is worked out from CBO's own data as described. It runs in quarters, ten fiscal years long,
+with ten more years ahead for the long-term interest rate.
+
+**Step 1, demand.** The dollars of the score that people, companies or governments spend add to output for
+two years, and then stop doing so as the Federal Reserve and prices adjust.
+
+| Input | Value | Source |
+|---|---|---|
+| Output from a dollar of demand, by quarter | 0.97, 0.23, 0.03, −0.08, −0.18, −0.17, −0.15, −0.15 | [CBO working paper 2026-01](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf), table 1, p. 7 |
+| Weight of demand in years 1 to 5, then none | 1, 1, 0.75, 0.50, 0.25 | same, p. 8 |
+| Share spent: purchases by the government | 1.00 | same, pp. 6 and 12 |
+| Share spent: a dollar to the lowest, middle and top third of households by income | 0.85, 0.40, 0.29 | same, p. 9 |
+| Share spent: a broad change whose spread is not known | 0.42, the middle of 0.32 to 0.51 for all tax changes and transfers of the 2025 law | same, p. 12 |
+| Share spent: help with health premiums | 0.87 | same, p. 13 |
+| Share spent: payments to health providers that no service depends on | 0.30 | same, p. 13 |
+| Share spent: grants, subsidies and benefits | 0.70 | [CBO on the 2023 spending caps](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9 |
+
+**Step 2, work.** Hours respond to what a worker keeps of one more dollar of pay, and to income after tax.
+CBO's responses are by tenth of earners ([CBO, October 2012](https://www.cbo.gov/sites/default/files/cbofiles/attachments/10-25-2012-Labor_Supply_and_Fiscal_Policy.pdf),
+table 1, p. 4): 0.31 in the lowest tenth, 0.28 in the second, 0.27 in the third and fourth, 0.25 in the fifth
+and sixth, 0.22 in the four highest, 0.32 for second earners, and −0.05 for income. They arrive in three
+yearly steps of a third each (working paper 2026-01, p. 16). Output changes by 0.6 of the change in hours
+(same, p. 15).
+
+**Step 3, interest rates.** Three effects, all from working paper 2026-01, pp. 26 to 30.
+
+* The normal short-term rate rises by 1.5 basis points for each point of GDP that is added to the debt.
+* The Federal Reserve moves the federal funds rate a fifth of the way each quarter toward that normal
+  rate, less one point for each point of unemployment. A 3-month bill moves by 0.935 of it.
+* The 10-year rate is the average of the bill rate over the next 40 quarters, plus half a basis point for
+  each point of GDP that is added to the debt.
+
+A larger or smaller workforce moves rates too, by 6.4 basis points for each 1% of hours. That comes from
+[CBO's rules of thumb](https://cbo.gov/system/files/2026-04/62257-Rules-of-Thumb.pdf) of April 2026: a labor
+force that is about 1.1% smaller by 2036 lowers most Treasury rates by about 7 basis points. The working
+paper prints a coefficient for the same effect (1.59 on the growth of hours), but not the number of years it
+is averaged over, so it can't be used.
+
+Unemployment falls by 0.66 point for each 1% that demand adds to output. That is the slope between the two
+gaps in CBO's [automatic stabilizers](https://github.com/US-CBO/cbo-data) from 1965 to 2019. In CBO's
+projections for 2024 to 2034 it is 0.53. The longer record is the one I use.
+
+**Step 4, capital.** A 10-year rate that is one point higher lowers private investment by 4.6% (working
+paper 2026-01, p. 30). The capital stock closes a part of the gap each year, which is wear plus growth, the
+same speed as in `supply_channel.py`. Output changes by 0.4 of the change in capital (p. 15). This replaces
+the typed 15%. The effect of corporate taxes and of write-offs for equipment on capital, which that module
+works out, stays as it is and is added.
+
+**Step 5, the budget.**
+
+* *Revenue feedback:* 17.5 cents for each dollar of output, on CBO's GDP of the year. CBO's rules of thumb
+  give 16.6 cents for a smaller labor force and 18.3 cents for slower productivity: revenue plus the
+  benefits that move with it, in 2036, over the GDP lost in 2036.
+* *Interest on the debt that is there anyway*, a new line: the change in rates (the average of the bill and
+  the 10-year rate) times the debt CBO projects times the share of it that has been refinanced since. The
+  share comes from the same document, which prints what a rise of 0.1 point in all Treasury rates costs in
+  every year from 2026 to 2036: 6, 13, 19, 23, 27, 31, 35, 39, 42, 45 and 49 billion dollars.
+* *Interest on the added debt:* 3.8% of the added debt at the start of a year and of half the change during
+  the year, with interest on the interest. It is the rate behind CBO's own four scenarios of discretionary
+  spending in its budget file of February 2026 (3.78% to 3.96% in every year). The added debt includes the
+  feedback and both kinds of interest.
+
+> total with economic feedback = score − revenue feedback + interest on existing debt + interest on added debt
+
+*Jobs:* the change in unemployment times CBO's labor force, plus three quarters of the change in hours,
+because about 75% of added hours come from a larger labor force (working paper 2026-01, p. 15).
+
+**Two dates.** A proposal starts in January of the first fiscal year in which it moves money, so that year's
+amount falls in its last three quarters. Its five years of demand count from there.
+
+## 3. Whose money, whose work
+
+**From the households file.** Where the calculator can work out every household's tax under a proposal, the
+share spent comes from the third of households in which the taxes change, and the change in work from each
+group of earners. Both laws are run on wages as they are and on wages 1% higher. What an earner keeps of
+another dollar is what is left after federal income tax and both halves of the payroll tax, over a dollar plus
+the employer's half. State taxes and benefits that shrink with income are left out, which makes the response a
+little too small. This covers 18 proposals: changes of the income tax rates, surtaxes, child credits, the
+credit for workers without children, SALT, S. 4083, S. 4042, and the 2017 law's rates. The file is run for the
+first year in which a proposal is in force, the year of its "Who pays" table.
+
+**Payroll taxes** work the same way, person by person: the three proposals on the Social Security maximum and
+the one on its rate, which is worked out for every year because the rate rises in steps. Covering state and
+local workers changes nobody's last dollar here.
+
+**Everything else** gets a share from the table and no change in work, and its page says so:
+
+| Share spent | Proposals |
+|---|---|
+| 0.29, top third | companies, buybacks, estates, gains at death, the investment income tax, the three minimum tax pages, the limit on gifts, the four pages on foreign income, IRS enforcement |
+| 0.40, middle third | the four deductions of the 2025 law (tips, overtime, older people, car loans) |
+| 0.42, broad | the limit on employer health benefits, the carbon tax, covering state and local workers |
+| 0.70, benefits and subsidies | Social Security benefits, clean energy and vehicle credits |
+| 0.87, premiums | the two premium credit pages |
+| 0.30, providers | the four drug price pages |
+| 1.00, purchases | the money for IRS staff, and a spending change typed into the older app |
+
+**The two pages on extending the whole 2017 law** are archived. They use what CBO found for that law: hours are
+0.45% lower if it expires ([CBO, December 2024](https://cbo.gov/system/files/2024-12/60986-Expiring-Provisions-2017-Tax-Act.pdf)),
+and the broad share of 0.42.
+
+**Tariffs.** CBO has published what tariffs do to output and through it to the budget, so the ten tariff
+pages use that and nothing of steps 1 to 4. For the tariffs in force in May 2025, which raise $2.5 trillion
+from 2025 to 2035, output is 0.6% lower in 2035 and the economy adds about $300 billion to deficits, changes in
+interest rates included ([CBO, June 2025](https://www.cbo.gov/system/files/2025-06/61389-Tariff-Effects.pdf),
+pp. 1 to 5). The loss grows evenly over the eleven years. A page gets it in proportion to its yearly amount, and
+the budget effect in proportion to the loss of output. CBO's number has the interest on existing debt in it, so
+that line is zero on these pages and the text says where it went.
+
+## 4. What stays
+
+The score itself, every comparison with a published score, the corporate and equipment capital channel, "Who
+pays", the generational model, and the older library path (`EconomicModel`), which is the next item on the
+roadmap. The older app's second setting, the simple multiplier, keeps its multiplier and takes the two sourced
+budget numbers.
+
+## 5. What this leaves out
+
+* Inflation. A stronger economy raises prices a little, and that moves taxes, benefits and interest.
+* Saving. Lower taxes on saving raise it, and CBO prints no size for that.
+* Work under proposals that the households file can't run, health coverage and Social Security benefits among
+  them.
+* Productivity, except for tariffs.
+* The response of high earners in the score itself is a response of taxable income, and part of that is work.
+  Where a page counts work as well, a small part is counted twice.
+
+## 6. What I had seen before writing this
+
+All the estimates in section 8. I had also made rough sums by hand for the 2025 law, and they shaped the ranges
+below. So these checks are not blind, and I will not call them tests. No input was chosen to reach one of them.
+Where CBO gives more than one number, this is what I took and why.
+
+* *Feedback for a dollar of output.* CBO's estimates of single laws imply about 7 cents (the 2025 law), 16
+  cents (the first three years of the spending caps), 21 cents (tariffs, with interest) and 29 cents (the 2017
+  law). Its automatic stabilizers have 42 cents for output that demand moves. The rules of thumb are the only
+  place where CBO isolates the effect, and they sit in the middle.
+* *Unemployment* and *the effect of hours on rates*: section 2, step 3.
+
+## 7. What I expect
+
+Total with economic feedback over score, for each page. Today most pages stand at 1.10 to 1.15, and the
+corporate ones at 0.95 to 1.01. I set the ranges by hand, from the interest each page has today and the rough
+sums mentioned above.
+
+| Pages | Expected |
+|---|--:|
+| Taxes on high incomes: `top-rate-39-6`, `top-rate-45`, `millionaire-surtax-5pp`, `ultra-millionaire-surtax-3pp`, `medicare-surcharge-2pp`, `millionaires-surtax-act`, `working-americans-surtax` | 1.08 to 1.28 |
+| Broad cuts of the income tax: `middle-class-rate-cut-2pp`, `across-the-board-rate-cut-5pp`, `working-americans-tax-cut`, `keep-your-pay-act`, `tcja-rates-only` | 1.08 to 1.30 |
+| `salt-cap-repeal` | 1.12 to 1.30 |
+| `salt-cap-40k-permanent` | 1.05 to 1.25 |
+| Credits for families and low pay: `ctc-extension`, `ctc-expansion-2021`, `american-family-act-child-credit`, `eitc-childless-expansion` | 1.15 to 1.38 |
+| The Social Security maximum: `ss-cap-eliminate`, `ss-donut-250k`, `ss-cap-90pct` | 1.00 to 1.22 |
+| `ss-payroll-rate-13-4` | 1.00 to 1.25 |
+| The corporate rate: `corporate-28pct`, `corporate-15pct` | 1.00 to 1.20 |
+| `bonus-depreciation-repeal`, whose money comes early | 1.05 to 1.30 |
+| The ten tariff pages | 1.02 to 1.18 |
+| The whole 2017 law: `tcja-full-extension`, `tcja-extension-no-salt-cap` | 1.10 to 1.30 |
+| Money that starts late or grows fast: tips, overtime, older people, car loans, `irs-enforcement-double`, `irs-enforcement-high-income`, `drug-negotiation-expand`, `drug-reform-comprehensive`, `ss-chained-cpi-cola`, `ss-retirement-age-68`, `ss-cover-state-local`, `cap-employer-health-exclusion` | 1.05 to 1.27 |
+| Money that comes early: `irs-enforcement-ira`, `drug-reference-pricing` | 1.18 to 1.38 |
+| Every other page | 1.15 to 1.32 |
+
+In dollars, for four pages: ending the Social Security maximum about −2,300 (−2,269 today), the 39.6% rate about
+−620 (−578), a 28% corporate rate about −1,010 (−853), the whole 2017 law about 4,740 (4,441). Output in 2035
+falls by more than today on the pages that tax pay (ending the maximum: by 0.4% to 0.9%, 0.2% today).
+
+No score and no comparison with a published score may move. If one does, something else is broken.
+
+## 8. Beside CBO's own estimates
+
+The calculation takes yearly amounts, so it can be run on the laws CBO has estimated, with CBO's scores and
+CBO's change in work as inputs. That leaves demand, interest rates, capital and the budget steps to compare.
+
+| CBO's estimate | What goes in | CBO found | I expect |
+|---|---|---|---|
+| **The 2025 law as the House passed it**, 2025 to 2034 ([June 2025](https://www.cbo.gov/system/files/2025-06/hr0001-dynamic-estimate.pdf)) | primary deficits of $1,756B to 2029 and $660B after, spread evenly from 2026; hours up 0.9% in 2026 and 0.6% later; share spent 0.42; CBO's January 2025 projection | the economy returns $85B; interest on existing debt $441B; together $356B more | returns $150B to $320B; interest $300B to $450B; together $50B to $250B more |
+| **The 2017 law**, 2018 to 2028 ([April 2018](https://www.cbo.gov/sites/default/files/115th-congress-2017-2018/reports/53651-outlook-appendixb.pdf), tables B-2 and B-3) | CBO's yearly primary deficits, $1,843B in all; its yearly change in potential output in place of steps 2 and 4; its hours for the rates; share spent 0.31, since almost all of it went to the top third and to companies (an assumption); its projection of April 2018 | the economy returns $571B; interest costs $110B more, what the smaller deficit saves included | returns $300B to $430B; interest $40B to $200B more |
+| **The 2023 spending caps**, 2024 to 2033 ([July 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), tables 1 and 2) | CBO's yearly primary deficits, $3,194B less in all; share spent 0.95 (defense and most other programs 1.00, transfers 0.70); its projection of May 2023 | output 0.5% lower in 2024 and 0.2% higher in 2033; primary deficits $13B worse; interest $255B lower | output 0.4% to 0.6% lower in 2024 and 0.0% to 0.3% higher in 2033; $30B to $120B worse; interest $160B to $330B lower |
+
+CBO's worked example of the response of work (October 2012, p. 5), two points on all income at a marginal rate of
+30% and an average rate of 20%, comes to −0.57% of hours. The formula has to give that. The page on the 2017 law's
+rates alone should give 0.2% to 0.6% of hours, beside CBO's 0.45% for the whole law.
+
+These three go on the Methods page as they come out. They are never averaged with the comparisons of scores.
+
+## 9. What changes on the site
+
+* A fourth line in the arithmetic of every page, and in the API, the export, Tailor, Ask and the classroom lab.
+* The label. No page says "Federal Reserve calibrated" any more.
+* What each page assumes, in two sentences: the share of the money that is spent, and how much people work.
+* The chapter on dynamic scoring in METHODOLOGY, the Methods section, the glossary, the Parameters page, Ask's note
+  on multipliers, the README, ARCHITECTURE, the older app's texts, the classroom exercise on multipliers.
+* An entry in the errata, because the label and the missing interest were live.
+
+## 10. When I would stop
+
+If a check has the wrong sign, or if a page falls outside its range by more than half the range's width, I look
+for an error first and write down what I find before anything goes to the site.
