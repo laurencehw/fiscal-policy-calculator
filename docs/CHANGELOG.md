@@ -29,7 +29,7 @@ the correction notice is ERR-2026-057.
   such sales the two are 0.1% and 3.0% under their figures. With them they would be 14.9% and 26.6% under. This rule was written
   after the first run had shown the results, and it helps both rows, so the owner decided on it, on December 29. What each
   document says is in the plan's section 8.
-- **The averages.** All 45 option checks are 8.2% off on average (7.8%), and 41 of them are within 25% (42). The five on surtaxes
+- **The averages.** All 47 option checks are 8.9% off on average (8.5%), and 42 of them are within 25% (43). The five on surtaxes
   are 12.7% off (12.6%), and the 73 real-policy checks 27.2% (27.0%). No limit was loosened.
 - **A blind test moved as well.** For Tax Foundation's top rate of 30% on gains and dividends the calculator now gives +$4.5B, where
   it gave -$24.8B. Tax Foundation has -$362.5B. Blind tests are recorded and change nothing. The reason for the gap is the same:
@@ -52,8 +52,8 @@ gains that are taxed. Five scores and seven comparisons moved, and no others. Th
   people's response takes off it rises by 1% to 6%. After 2030 gains grow more slowly by CBO's projection than on the old
   path. On the page for 2 points above $400,000 the response takes back a little more than the growth adds. In fiscal 2027
   the four pages that start in 2026 bring in $6B to $23B less than before, and what the scores gain comes after 2028.
-- **The comparisons.** The five option checks on surtaxes are 12.6% off on average (12.9% before), and all 45 option checks
-  7.8% (7.9%). Five of the seven comparisons came closer to their figures. Two moved away by less than one point, and one of
+- **The comparisons.** The five option checks on surtaxes are 12.6% off on average (12.9% before), and all 47 option checks
+  8.5% (8.6%). Five of the seven comparisons came closer to their figures. Two moved away by less than one point, and one of
   those, CBO's surtax of 1 point above the standard deduction, went from just under its figure to 0.7% over it. The surtax
   of the Budget Lab at Yale is 45.4% under (47.4%), and the one of S. 4083 is 45.6% under Tax Foundation's (47.8%).
 - **A test on years that are over.** From the IRS's tables for 2021 and 2022 the method misses the income above $1 million,
@@ -68,6 +68,27 @@ gains that are taxed. Five scores and seven comparisons moved, and no others. Th
   from the IRS's Table 1.4, and `cbo_projections_by_date.csv` has the consumer prices that CBO projected in July 2021.
 - **In the library** the old way of moving a threshold back to 2023 is gone, and with it the argument `threshold_deflator`
   of the tax policies. No score depended on it any more.
+
+## 2026-12-29 — Two of CBO's designs for itemized deductions join the option checks
+
+CBO's volume of December 2026 has an option that ends all itemized deductions and a version that limits what they are
+worth to 22% of their amount. The calculator had scored both before CBO's amounts were opened. Both now stand beside
+CBO's figures in the option checks, and no page's score moves. The plan with its expectations and the outcome is
+`planning/lanes/REVIEW_option_40_checks.md`.
+
+- **The two checks.** Over fiscal 2027 to 2036 an end to itemized deductions raises $1,183.1B here and $1,242.1B at CBO,
+  so the calculator is 4.8% under. The limit raises $397.0B here and $711.2B at CBO, 44.2% under. I found no document that
+  explains the second gap, and nothing in the calculation was changed because of it.
+- **The averages.** The 47 option checks average 8.6%, after 7.9% over 45. The 45 have not moved. The new pair brings the
+  average up, because one of them is a large miss. The four checks on changes to deductions and exclusions average 15.8%,
+  after 7.1% over two.
+- **Three pages show an error range for the first time.** The site shows one when a kind of policy has option checks of at
+  least three designs, and these are the second and the third. The page on a 28% limit for gifts now reads −$142B to
+  −$196B around its −$168.8B, the page on mortgage interest −$265B to −$364B around −$314.2B, and the page on state and
+  local taxes −$269B to −$370B around −$319.2B.
+- **The page on tax-free health insurance** still shows no range, and it now says which two checks use an older method.
+- **An accuracy limit.** The checks on GitHub allowed this kind of policy an average gap of 9%, and it is now 15.8%. The
+  owner raised the limit to 20% on December 29, a quarter above the average and rounded up, as for the other kinds.
 
 ## 2026-12-29 — Each kind of income grows as CBO projects it
 

@@ -171,6 +171,18 @@ def test_the_score_for_mortgage_interest(text, rows):
     ) in text
 
 
+def test_the_two_checks_on_all_itemized_deductions(document, rows):
+    for label, policy_id in (
+        ("End itemized deductions", "cbo2027_opt40_end_itemized_deductions"),
+        ("Limit what they are worth to 22%", "cbo2027_opt40_itemized_worth_22pct"),
+    ):
+        row = rows[policy_id]
+        assert (
+            f"| {label} | {signed(row['model_10yr_billions'])} | {signed(row['official_10yr_billions'])} "
+            f"| {_gap(row).replace('under', 'smaller')} |"
+        ) in document
+
+
 # --- Capital gains -----------------------------------------------------------
 
 

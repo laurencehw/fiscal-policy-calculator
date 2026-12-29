@@ -140,6 +140,7 @@ NAMES_AN_EDITION = {
     "fiscal_model/projections_by_date.py": "CBO's count of the gains of 2023, which are past",
     "fiscal_model/ptc.py": "CBO and JCT publish the table of health subsidies on its own schedule",
     "fiscal_model/validation/blind_cbo2027.py": "a finished test keeps its edition",
+    "fiscal_model/validation/cbo_scores.py": "the projection that CBO's options of December 2026 are priced on",
     "fiscal_model/validation/household_checks.py": "the law and the pay of 2023, which are past",
     "fiscal_model/validation/public_limitations.py": "sentences that are true of one edition only",
     "fiscal_model/validation/scenarios.py": "comparisons that name the edition they run on",

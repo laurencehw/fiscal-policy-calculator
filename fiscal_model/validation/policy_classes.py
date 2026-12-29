@@ -56,7 +56,7 @@ ordinary-rate band.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, NamedTuple
 
 __all__ = [
     "NO_TIER1_CLASS",
@@ -164,6 +164,7 @@ _CLASS_ROUTE: dict[str, str] = {
     "PayrollTaxPolicy": "payroll",
     "CapitalGainsPolicy": "capital_gains",
     "TaxExpenditurePolicy": "tax_expenditure",
+    "ItemizedDeductionsPolicy": "tax_expenditure",
     "IncomeSurtaxPolicy": "agi_inclusive_surtax",
 }
 
@@ -205,7 +206,6 @@ NO_TIER1_CLASS: dict[str, str] = {
     "IRSEnforcementPolicy": "none of the option checks is on money for the IRS",
     "IncomeTaxLimitPolicy": "none of the option checks is on a limit on the income tax",
     "InternationalTaxPolicy": "none of the option checks is on the tax on foreign income",
-    "ItemizedDeductionsPolicy": "none of the option checks is on all itemized deductions together",
     "KeepYourPayPolicy": "none of the option checks is on a larger standard deduction",
     "MonthlyChildCreditPolicy": "none of the option checks is on a refundable credit",
     "PremiumTaxCreditPolicy": "none of the option checks is on the ACA premium credits",
@@ -232,11 +232,24 @@ NO_TIER1_CLASS: dict[str, str] = {
     ),
 }
 
-#: Classes above whose kind of reform the rows do score, by an older method,
-#: with the Tier 1 class those rows are in. A page sends its reader to the rows
-#: and draws no range from them.
-ROWS_BY_OLDER_METHOD: dict[str, str] = {
-    "EmployerHealthLimitPolicy": "tax_expenditure",
+
+class RowsByOlderMethod(NamedTuple):
+    """The option checks that score one kind of reform by an older method."""
+
+    policy_class: str
+    policy_ids: tuple[str, ...]
+    #: What these rows do. It follows "the 2 option checks".
+    words: str
+
+
+#: Classes above whose kind of reform some rows do score, by an older method. A
+#: page sends its reader to the rows and draws no range from them.
+ROWS_BY_OLDER_METHOD: dict[str, RowsByOlderMethod] = {
+    "EmployerHealthLimitPolicy": RowsByOlderMethod(
+        "tax_expenditure",
+        ("cbo_opt56_employer_health_income_only", "cbo2023_opt6_employer_health_income_only"),
+        "that limit tax-free health insurance",
+    ),
 }
 
 

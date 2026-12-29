@@ -799,6 +799,32 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "applied in the option's first year. JCT's December 2024 list has $237.7 billion for "
         "2026.",
     ],
+    "cbo2027_opt40_end_itemized_deductions": [
+        "Both scores of this option were committed before CBO's amounts were opened.",
+        "In fiscal 2027 the calculator has 17% less than CBO, because less of a year's tax "
+        "arrives in the year in which the change starts. In every other year it is within 7%.",
+        "What people deduct grows with their incomes here. CBO projects that it grows faster. "
+        "With CBO's amounts of itemized deductions the calculator would have $1,711.4B, 38% "
+        "more than CBO's figure for this option.",
+        "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% "
+        "off the part on mortgage interest. No response is counted for state and local taxes "
+        "or for gifts.",
+    ],
+    "cbo2027_opt40_itemized_worth_22pct": [
+        "Both scores of this option were committed before CBO's amounts were opened. This one is "
+        "41% to 47% under CBO's in every year, and no document was found that explains it.",
+        "The limit takes most from people with the highest incomes. What they deduct comes from "
+        "the IRS's table for 2023 here and grows with average income.",
+        "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B "
+        "for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the "
+        "calculator has $67.5B and $297.6B. Tax Foundation has $169.0B for one of 28% over "
+        "calendar 2027 to 2036, where the calculator has $188.3B.",
+        "Beside Penn Wharton's table for the limit of 24% in 2027 the calculator takes 40% less from "
+        "the top tenth of a percent, 27% less from the rest of the top 5%, and as much or more from "
+        "everybody below.",
+        "What people deduct grows with their incomes here. CBO projects that it grows faster. "
+        "With CBO's amounts of itemized deductions the calculator would have $516.0B.",
+    ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing
     # budget-authority-to-outlay spend-out model (Phase B's finding), because
@@ -1578,7 +1604,10 @@ def create_policy_from_score(
         target. The cap is read in dollars of the excluded or deducted
         quantity, exactly as the source states it. Routing this shape through
         ``reported`` mode would be leakage, which is why the mode is pinned
-        here rather than left to the module's app default.
+        here rather than left to the module's app default. A change to all
+        itemized deductions together is
+        :class:`~fiscal_model.itemized_deductions.ItemizedDeductionsPolicy`,
+        worked out on tax returns.
 
     Every shape honours ``score.effective_start_year`` - the year the *source*
     says the policy takes effect - so an option that starts in FY2026 is not
@@ -1747,6 +1776,18 @@ def create_policy_from_score(
         )
         policy.start_year = start_year
         return policy
+
+    if shape == "tax_expenditure" and score.expenditure_key == "itemized_deductions":
+        from ..itemized_deductions import ItemizedDeductionsPolicy
+
+        return ItemizedDeductionsPolicy(
+            name=f"Validation: {score.name}",
+            description=score.description,
+            policy_type=PolicyType.TAX_DEDUCTION,
+            worth_at_most=score.expenditure_worth_at_most,
+            start_year=start_year,
+            duration_years=10,
+        )
 
     if shape == "tax_expenditure":
         from ..tax_expenditures_core import (
@@ -1923,6 +1964,10 @@ def _model_parameters_for(
     look auditable while describing nothing that moved the number.
     """
     from ..corporate import CorporateTaxPolicy
+    from ..itemized_deductions import ItemizedDeductionsPolicy
+
+    if isinstance(policy, ItemizedDeductionsPolicy):
+        return {"worth_at_most": policy.worth_at_most}
 
     if isinstance(policy, PolicyPackage):
         # A rate level is a list of one-year changes, and no one of them

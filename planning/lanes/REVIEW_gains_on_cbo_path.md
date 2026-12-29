@@ -267,3 +267,6 @@ Added on December 29, 2026, 20:40 UTC.
 The owner was asked whether the two comparisons of section 8 may leave out early sales, as their sources did. The choices were "Yes, match what the two sources assume" and "No, use one method for every
 check". The answer is yes. So `cbo2019_opt2_ltcg_qdiv_2pp` and `treasury_capgains_39_plus_stepup_elim` stay as section 9 reports them, and no accuracy limit moves. Every page and every other
 comparison keeps the one response with early sales.
+
+**After pull request #478 (21:08 UTC).** Two more option checks went in before this change, neither on gains. The option checks are now 47. They average 8.9% with this change and 8.5% without it, and 42 of
+them are within 25% (43 without it). The changes to deductions and exclusions average 15.8%, which this change does not touch.

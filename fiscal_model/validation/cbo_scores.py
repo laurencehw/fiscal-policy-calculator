@@ -240,6 +240,10 @@ class CBOScore:
     ] = "cap"
     expenditure_cap_amount: float | None = None
     expenditure_caps_by_tier: dict[str, float] | None = None
+    # All itemized deductions together (``expenditure_key="itemized_deductions"``):
+    # the most that a dollar of them may save, where the source sets such a limit.
+    # CBO's 22 percent of their value is 0.22. None with ``eliminate`` ends them.
+    expenditure_worth_at_most: float | None = None
     # Income tax: the per-filing-status thresholds the *source itself* prints,
     # keyed by ``fiscal_model.data.irs_soi.FILING_STATUSES``. A partial mapping
     # is the natural shape - any status left out takes ``income_threshold`` -
@@ -2399,6 +2403,60 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "estimate's own total covers, as 'iija_2021_discretionary.v3'; "
               "v2 scored the same schedule on the runner's FY2025-2034 decade "
               "and left $92.6B of its outlays outside the window.",
+    ),
+
+    # -- CBO, December 2026, option 40: all itemized deductions together ------
+    # The blind test of that volume (``blind_cbo2027.py``) left the option out,
+    # because the calculator had no method for it on December 11. Later both
+    # designs were written down from CBO's page and both scores committed before
+    # CBO's amounts were opened: planning/lanes/REVIEW_end_two_deductions.md,
+    # sections 9 to 11.
+    "cbo2027_opt40_end_itemized_deductions": CBOScore(
+        policy_id="cbo2027_opt40_end_itemized_deductions",
+        name="CBO 2026 Option 40: End All Itemized Deductions",
+        description="End itemized deductions, so that everybody takes the "
+                    "standard deduction, from January 2027",
+        ten_year_cost=-1242.1,
+        source=ScoreSource.JCT,
+        source_date="2026-12",
+        source_url="https://www.cbo.gov/budget-options/62987",
+        policy_type="tax_expenditure",
+        baseline_year=2026,
+        budget_window="FY2027-2036",
+        effective_start_year=2027,
+        scoring_window_first_year=2027,
+        scoring_vintage="cbo_feb_2026",
+        expenditure_key="itemized_deductions",
+        expenditure_action="eliminate",
+        notes="CBO Options 2027-2036 (pub. 62259), option 40, first alternative: "
+              "-$1,242.1B over FY2027-2036, estimated by the staff of the Joint "
+              "Committee on Taxation. The second alternative also ends the "
+              "deduction of state taxes that a business pays for its owners. The tax "
+              "returns behind this score don't show those, so it is not scored.",
+    ),
+
+    "cbo2027_opt40_itemized_worth_22pct": CBOScore(
+        policy_id="cbo2027_opt40_itemized_worth_22pct",
+        name="CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%",
+        description="Limit the tax benefit of itemized deductions to 22% of "
+                    "their total value, from January 2027",
+        ten_year_cost=-711.2,
+        source=ScoreSource.JCT,
+        source_date="2026-12",
+        source_url="https://www.cbo.gov/budget-options/62987",
+        policy_type="tax_expenditure",
+        baseline_year=2026,
+        budget_window="FY2027-2036",
+        effective_start_year=2027,
+        scoring_window_first_year=2027,
+        scoring_vintage="cbo_feb_2026",
+        expenditure_key="itemized_deductions",
+        expenditure_action="cap",
+        expenditure_worth_at_most=0.22,
+        notes="CBO Options 2027-2036 (pub. 62259), option 40, third alternative: "
+              "-$711.2B over FY2027-2036, estimated by the staff of the Joint "
+              "Committee on Taxation. The fourth alternative adds the same change "
+              "for businesses as the second and is not scored.",
     ),
 }
 

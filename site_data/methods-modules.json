@@ -89,7 +89,7 @@
     {
       "id": "capital_gains",
       "title": "Capital gains",
-      "summary": "I score capital gains rate changes bracket by bracket. The gains and dividends come from the IRS's tables by tax rate, and in each class of income they go to the years of the score as the Congressional Budget Office projects them. I apply a semi-log realizations response with separate first-year transitory and ongoing persistent elasticities. Realizations that do not occur stay in the accrued-gains stock, which affects later realizations and gains transferred at death. Before a higher rate some people sell early, and I count the tax on those sales in the year before. A proposal to tax gains at death is priced on the gains that people who die in a year leave to someone other than a spouse or a charity. When it also changes the rate, a lock-in wedge scales down the realizations response because holding until death no longer escapes the tax.",
+      "summary": "I score capital gains rate changes bracket by bracket against projected realizations from IRS Statistics of Income tables, applying a semi-log realizations response with separate first-year transitory and ongoing persistent elasticities. Realizations that do not occur stay in the accrued-gains stock, which affects later realizations and gains transferred at death. Before a higher rate some people sell early, and I count the tax on those sales in the year before. A proposal to tax gains at death is priced on the gains that people who die in a year leave to someone other than a spouse or a charity. When it also changes the rate, a lock-in wedge scales down the realizations response because holding until death no longer escapes the tax.",
       "equations": [
         {
           "text": "R1 = R0 * exp(-b * (tau1 - tau0)), b = elasticity / reference_rate",
@@ -126,7 +126,6 @@
       ],
       "worked_example": "step-up-basis-eliminate",
       "shortcuts": [
-        "Each class of income keeps the split by tax bracket that it had in the IRS's tables, and the people above a threshold are the ones who were above it then.",
         "A thresholded capital gains policy uses the slice's share of national realizations to stand in for its share of the accrued-gains stock, which IRS SOI does not report.",
         "A proposal that only taxes gains at death adds nothing for the assets people would sell sooner once waiting no longer avoids the tax.",
         "When accrued-gains baseline data are unavailable, the lock-in wedge and stock ratio degrade to unity rather than failing."
@@ -159,7 +158,7 @@
           "key": "capital_gains",
           "label": "capital gains",
           "n": 7,
-          "mean_abs_error": 16.6,
+          "mean_abs_error": 14.1,
           "within_15pct": 4
         }
       ]
@@ -204,7 +203,7 @@
           "key": "agi_inclusive_surtax",
           "label": "AGI-inclusive surtax",
           "n": 5,
-          "mean_abs_error": 12.7,
+          "mean_abs_error": 12.6,
           "within_15pct": 4
         }
       ]
