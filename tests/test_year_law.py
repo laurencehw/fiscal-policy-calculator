@@ -19,7 +19,6 @@ from fiscal_model.additional_deductions import claimed_by_band
 from fiscal_model.cbo_income_detail import income_per_return_growth, series
 from fiscal_model.data import IRSSOIData
 from fiscal_model.microsim.engine import MicroTaxCalculator
-from fiscal_model.microsim.population import load_default_population
 from fiscal_model.microsim.year_law import DEDUCTIONS, KINDS, calculator_in, households_in
 from fiscal_model.tax_expenditures_core import SaltCapYear
 

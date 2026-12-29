@@ -25,6 +25,8 @@ from fiscal_model.microsim.year_law import (
     KINDS,
     WEIGHTS,
     _grown,
+    _of_each_kind,
+    calculator_in,
     growth_by_kind,
     households_in,
 )
@@ -210,3 +212,49 @@ class TestTheWholeFile:
         same = [name for name in file if name not in {*dollars, "social_security", "agi"}]
         assert "children" in same
         pd.testing.assert_frame_equal(families[same], file[same])
+
+
+def test_the_methods_document_prints_the_growth_and_the_check_on_taxable_income():
+    """Its section "The Families and the Law of a Year" has a table of each."""
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    printed = path.read_text(encoding="utf-8")
+    lines = printed.splitlines()
+
+    years = (2026, 2030, 2035)
+    growth = [growth_by_kind(year) for year in years]
+    for name, kind in {
+        "Wages": "wages",
+        "Business income, rents, estates and trusts": "self_employment",
+        "Interest and other dividends": "interest_income",
+        "Qualified dividends": "dividend_income",
+        "Capital gains": "capital_gains",
+        "Pensions and withdrawals": "retirement_income",
+        "Social Security benefits": "social_security",
+    }.items():
+        cells = " | ".join(f"${100 * of[kind]:.0f}" for of in growth)
+        assert f"| {name} | {cells} |" in lines
+    everything = (income_per_return_growth(EDITION, 2023, year) for year in years)
+    cells = " | ".join(f"${100 * grown:.0f}" for grown in everything)
+    assert f"| All income on the return | {cells} |" in lines
+
+    factors = [
+        100 * (of["wages"] / _of_each_kind(EDITION, year)["wages"] - 1)
+        for of, year in zip(growth, years, strict=True)
+    ]
+    first, second, third = (f"{factor:.1f}%" for factor in factors)
+    sentence = f"but the benefits: {first} in 2026, {second} in 2030 and {third} in 2035."
+    assert sentence in " ".join(printed.split())
+
+    for year in (2023, *years):
+        calculator = calculator_in(year)
+        tax = calculator.calculate(households_in(year))
+        people = tax["filing_weight"] / 1e9
+        taxable = np.maximum(tax["taxable_income"], 0.0)
+        gains = np.minimum(calculator.preferential_income(tax), taxable)
+        amounts = (
+            float((gains * people).sum()),
+            series(EDITION, "rev_iit_taxable_capgains_divs")[year],
+            float(((taxable - gains) * people).sum()),
+            series(EDITION, "rev_iit_taxable_ordinary")[year],
+        )
+        assert f"| {year} | " + " | ".join(f"${amount:,.0f}B" for amount in amounts) + " |" in lines

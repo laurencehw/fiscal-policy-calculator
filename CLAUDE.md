@@ -126,7 +126,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 - **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.2%.
 - **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -250,9 +250,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   household calculation. One without a source is not shown. The table adds up to the page's score in
   one year (`REVIEW_distribution_sources.md`, `REVIEW_who_pays_tables.md`).
 - The household tables, the change in work, the second estimate and Build's overlaps take the families
-  and the law of one year from `microsim/year_law.py`, and nothing else sets either. A table older than
-  2023 is compared on the incomes of 2023. No input is set to come closer to a published table
-  (`REVIEW_who_pays_year.md`).
+  and the law of one year from `microsim/year_law.py`, and nothing else sets either. Each kind of income
+  grows as CBO projects it. A table older than 2023 is compared on the incomes of 2023. No input is set
+  to come closer to a published table (`REVIEW_who_pays_year.md`, `REVIEW_incomes_by_kind.md`).
 - A payroll tax table goes by each person's pay (`pay_by_income.py`). For these tables alone the household
   file is weighted to the IRS's wages, self-employment tax and extra Medicare tax by class of income. The
   tables of Penn Wharton and the Treasury are checks and set nothing (`REVIEW_who_pays_payroll.md`).

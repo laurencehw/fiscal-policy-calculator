@@ -347,7 +347,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "the top rate to 35%, and there the calculator gives 50% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
         _MINIMUM_TAX.format(billions="1,091"),
-        _CREDITS_AND_A_LOWER_TAX.format(lost="$1.6B that way in 2026, out of a cut of $553B"),
+        _CREDITS_AND_A_LOWER_TAX.format(lost="$1.7B that way in 2026, out of a cut of $539B"),
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (

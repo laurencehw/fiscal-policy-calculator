@@ -281,8 +281,8 @@ increase. A large cut brings it back. Of the five-point cut of every rate it tak
 ten tax years, out of $7,656.9B, and $29.7B of the two-point cut above $50,000, out of $1,791.6B.
 
 The [household file](#the-household-file) starts from a Census survey and works the same thing out
-family by family. For 2026 it gives about the same: the AMT takes 14.4% of the five-point cut there
-and 14.7% here, and 2.2% and 2.1% of the two-point cut.
+family by family. For 2026 it gives about the same: the AMT takes 14.1% of the five-point cut there
+and 14.7% here, and 2.4% and 2.1% of the two-point cut.
 
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
 it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
@@ -294,7 +294,7 @@ p. 41).
 single people on the AMT are not in the tables. On the older law they give $50B to $54B of AMT in
 2026, where CBO has $76B to $83B, and on today's law none, where CBO has $7B. So the calculator
 takes back too little rather than too much. The score also leaves out that a lower tax leaves less for
-the credits that only lower it. In the household file the child credit loses $1.6B that way to the
+the credits that only lower it. In the household file the child credit loses $1.7B that way to the
 five-point cut in 2026, and nothing to the two-point cut.
 
 ### Data Source: IRS SOI
@@ -904,16 +904,14 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$624.0B**: lower output
-costs \$55.1B of revenue, lower interest rates save \$67.6B on the debt that is there anyway, and
-the smaller debt saves \$98.0B of interest.
+window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$626.1B**: lower output
+costs \$52.4B of revenue, lower interest rates save \$66.7B on the debt that is there anyway, and
+the smaller debt saves \$98.4B of interest.
 
-In the Python library, score the policy and then call `run_dynamic_view(policy, result)`. Until
-December 2026 the library had a second engine for this, `EconomicModel`, behind
-`score_policy(dynamic=True)`. Its multipliers and elasticities were round figures of its own, it
-counted no interest, and it gave other answers than the site, which stopped using it in
-September 2026. That call now stops with a message that names the view.
-[`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what the two engines returned.
+In the Python library, score the policy and then call `run_dynamic_view(policy, result)`.
+`score_policy(dynamic=True)` stops with a message that names the view.
+[`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what an older engine of the library
+returned.
 
 The plan, with the ranges written down before the first run, is
 [`planning/lanes/REVIEW_economic_feedback.md`](../planning/lanes/REVIEW_economic_feedback.md).
@@ -1529,15 +1527,42 @@ are in
 ### The Families and the Law of a Year
 
 `fiscal_model/microsim/year_law.py` gives the file and the calculator for one year. "Who pays",
-the change in work, the second estimate and Build's overlaps all use both. The plan and its
-outcome are in [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays_year.md).
+the change in work, the second estimate and Build's overlaps all use both. The plans and their
+outcomes are in [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays_year.md)
+and [`planning/lanes/REVIEW_incomes_by_kind.md`](../planning/lanes/REVIEW_incomes_by_kind.md).
 
-**The families.** Deductions are drawn at the incomes of 2023, the year of the IRS's tables. Then
-every income and every deduction grows with CBO's income per return, and every family's weight
-with CBO's number of returns. The deduction for business income is the share of income that each
-class and filing status deducted in 2023. The ones for tips, overtime and car loans, which end
-after 2028, are what people claimed for 2025 in three bands of income. They are spread over the
-families with nobody of 65 or more, in proportion to income.
+**The incomes.** CBO projects each kind of income on tax returns
+([Revenue Projections by Category](https://www.cbo.gov/publication/51138), February 2026), and each
+kind grows here as CBO projects it. This is what $100 of 2023 becomes on the average return:
+
+| | 2026 | 2030 | 2035 |
+|---|--:|--:|--:|
+| Wages | $114 | $129 | $150 |
+| Business income, rents, estates and trusts | $112 | $129 | $153 |
+| Interest and other dividends | $123 | $154 | $170 |
+| Qualified dividends | $112 | $113 | $145 |
+| Capital gains | $172 | $150 | $168 |
+| Pensions and withdrawals | $142 | $147 | $164 |
+| Social Security benefits | $120 | $145 | $177 |
+| All income on the return | $119 | $133 | $154 |
+
+- **Social Security benefits** grow with what CBO expects them to cost. A calendar year has three
+  quarters of its fiscal year and one quarter of the next. The taxed part of a family's benefits is
+  worked out again from its new income, because the law's thresholds don't rise
+  ([26 U.S.C. 86](https://www.law.cornell.edu/uscode/text/26/86)).
+- **One more factor** is in the table for every kind but the benefits: 1.9% in 2026, 1.0% in 2030 and
+  0.6% in 2035. It keeps the average income on a return on CBO's path. The file needs it because
+  it has 116% of the wages that the IRS counts for 2023, but 71% of the net gains and 63% of the
+  pensions ([table 1.4](https://www.irs.gov/pub/irs-soi/23in14ar.xls)).
+- **Unemployment benefits** grow with wages. That is an assumption, and they are a thousandth of
+  all income.
+
+**The deductions** are drawn at the incomes of 2023, the year of the IRS's tables, and grow with the
+average income on a return, as in the scores. The deduction for business income is the share of
+income that each class and filing status deducted in 2023. The ones for tips, overtime and car
+loans, which end after 2028, are what people claimed for 2025 in three bands of income. They are
+spread over the families with nobody of 65 or more, in proportion to income. Every family's weight
+grows with CBO's number of returns.
 
 **The law** is today's income tax of the year. CBO's February 2026 projection gives its amounts,
 and the IRS's brackets for gains of 2023 rise with prices:
@@ -1567,16 +1592,28 @@ and the IRS's brackets for gains of 2023 rise with prices:
 | Year | Tax before credits | CBO | Returns that itemize | CBO |
 |---|--:|--:|--:|--:|
 | 2023 | $2,272B | $2,275B | 15.2 million | 15.1 million |
-| 2026 | $2,767B | $2,754B | 21.8 million | 21.9 million |
-| 2030 | $3,284B | $3,299B | 12.3 million | 22.6 million |
-| 2035 | $4,030B | $4,034B | 13.3 million | 28.0 million |
+| 2026 | $2,736B | $2,754B | 21.9 million | 21.9 million |
+| 2030 | $3,270B | $3,299B | 12.3 million | 22.6 million |
+| 2035 | $4,000B | $4,034B | 13.3 million | 28.0 million |
 
 CBO expects [itemized deductions to grow faster than incomes](#salt-cap) after 2029, and here they
 grow with incomes. For 2023 the tax is also set beside the IRS's, class by class. Above $50,000 of
 income it is between 0% and 6% higher in every class. The IRS's amounts are after the credits that
 the calculator leaves out.
 
-**What is off.** All incomes grow at one rate, though CBO expects gains to grow faster than wages.
+Taxable income is the other check:
+
+| Year | Gains and dividends in taxable income | CBO | Other taxable income | CBO |
+|---|--:|--:|--:|--:|
+| 2023 | $1,035B | $1,135B | $10,917B | $10,825B |
+| 2026 | $1,608B | $1,845B | $12,633B | $12,400B |
+| 2030 | $1,503B | $1,691B | $15,367B | $15,136B |
+| 2035 | $1,815B | $2,012B | $18,622B | $18,301B |
+
+**What is off.** In each class of income the file has the IRS's total for 2023, but not its mix. Wages also
+stand for business income, pensions and gains that people didn't report to the survey, so too little of the
+income after 2023 is gains. The gains of a family that had some in 2023 grow by the whole amount. In fact
+more families may have some.
 
 ### 2025 Parameters Built In
 
@@ -3490,7 +3527,7 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 the Joint Committee on Taxation and one each from the Tax Policy Center, the
 Treasury and the Penn Wharton Budget Model. The average gap is 0.5 share points for
 the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits,
-**4.3 for ending the SALT cap**, 0.7 for ending the SALT deduction, 0.4 for ending the one
+**4.3 for ending the SALT cap**, 0.7 for ending the SALT deduction, 0.5 for ending the one
 for mortgage interest, 0.8 for today's payroll taxes, and **3.5 for a higher
 Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
 and over 39.0% of the tax cut, and the Joint Committee gives them 52.2%. The full

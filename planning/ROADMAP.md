@@ -20,10 +20,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
    request of their own. With them the changes to deductions and exclusions average about 16% over four
    checks. Their limit is 9%, and only the owner can raise it.
-3. **Incomes on the household file after 2023.** All of them grow at one rate. For 2026 that gives $1.3
-   trillion of gains and dividends in taxable income, where CBO projects $1.8 trillion, and too much of
-   everything else ([plan](lanes/REVIEW_who_pays_year.md), section 7). CBO prints a path for each kind of
-   income, so each could follow its own. The "Who pays" tables, the second estimates, the change in work
+3. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
+   2023, but 116% of the wages, 71% of the net gains and 63% of the pensions. Each kind now grows as CBO
+   projects it, and still the file has $1.6 trillion of gains and dividends in taxable income for 2026,
+   where CBO projects $1.8 trillion ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). The IRS's table
+   1.4 has each kind by class of income. The "Who pays" tables, the second estimates, the change in work
    and Build's overlaps would move.
 
 ## On a date
@@ -58,7 +59,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **The first version.** The Streamlit app is about 26,000 lines, and about 100 test files read it. The
   site still takes some functions from `fiscal_model/ui/`, so they would have to move before the rest
   could go.
-- **Outside figures.** 46 entries in `data_files/published_estimates/` wait for a check
+- **Outside figures.** 51 entries in `data_files/published_estimates/` wait for a check
   (`pending_check`) and stay off the site until then.
 - **Smaller questions.**
   - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's.
@@ -157,6 +158,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Older projections of gains and premiums.** Three option checks on capital gains and one on employer
   health coverage come from CBO's volumes of 2018, 2020 and 2022 and still run on 2024's amounts. CBO's
   projections of those two at the time are not on file ([plan](lanes/REVIEW_older_projections.md)).
+- **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
+  a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
+  included. "Who pays" has a rate for each kind ([plan](lanes/REVIEW_incomes_by_kind.md)).
 - **The income that a surtax reaches.** It comes from the IRS's income classes of 2023, and all of them grow
   at the rate of total income. For the ordinary rates CBO's own table has 8% more in the top bracket than
   the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so the surtax
