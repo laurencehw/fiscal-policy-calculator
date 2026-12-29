@@ -188,6 +188,8 @@
 # jct2021_bbba_high_income_surcharge, pwbm_39_no_stepup, pwbm_39_with_stepup,
 # tf2026_agi_surtax_5_10_12, tf3_opt8_cg_top_rate_30 and yale2025_agi_surtax_10pp). The
 # reasons in them stay.
+# 2026-12-29: the owner approved the drafts on cbo2021_opt2_ltcg_qdiv_2pp and
+# cbo2023_opt37_ltcg_qdiv_2pp by merging pull request #483, which quotes both in full.
 # 2026-12-29, lane REVIEW-income-mix: the household file has the IRS's amount of each kind of
 # income in every class. The gap on biden_eitc_childless fell to 5.9 percent and the reason its
 # approved note gave is mostly gone, so the note came out. The approved note on
@@ -346,8 +348,8 @@ entries:
 
   cbo2021_opt2_ltcg_qdiv_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     needs: null
     causes:
       - code: behavioral_response
@@ -358,8 +360,8 @@ entries:
 
   cbo2023_opt37_ltcg_qdiv_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     # Approved on 2026-12-07 with another cause, CBO's projection of May 2022. The row runs on the gains of that projection since 2026-12-29. Until then: "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window."
     needs: null
     causes:

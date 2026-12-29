@@ -3678,11 +3678,11 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 **The household calculation is tested against eight published tables**, five from
 the Joint Committee on Taxation and one each from the Tax Policy Center, the
 Treasury and the Penn Wharton Budget Model. The average gap is 0.5 share points for
-the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits,
-**4.3 for ending the SALT cap**, 0.7 for ending the SALT deduction, 0.5 for ending the one
-for mortgage interest, 0.8 for today's payroll taxes, and **3.5 for a higher
+the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits,
+**3.9 for ending the SALT cap**, 0.8 for ending the SALT deduction, 0.4 for ending the one
+for mortgage interest, 0.8 for today's payroll taxes, and **3.4 for a higher
 Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
-and over 39.0% of the tax cut, and the Joint Committee gives them 52.2%. The full
+and over 39.5% of the tax cut, and the Joint Committee gives them 52.2%. The full
 tables are in
 [VALIDATION.md](VALIDATION.md#who-pays), and
 `python scripts/distribution_tests.py` prints them.

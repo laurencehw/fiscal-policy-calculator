@@ -395,3 +395,8 @@ Added on December 29, 2026, 21:10 UTC.
   survey's, 12.9 before. Three returns are above 15: a couple with $599,998, of which $200,000 is interest and $95,000 gains (19.1), one with $14,400 from a business of its own (17.0), and one with $19,438 of rents (15.7). 23 returns are above 10. All returns together count for as much as 35,600
   equal ones, 48,600 before. The cause is the same as for the family above: the survey has too few people with interest, gains and profits in some classes, so the ones it has stand for many. It makes single figures in small groups less certain, such as the state taxes above. No return makes
   up more than 0.6% of the income of a fifth of families, and I kept the match. A survey that is less short of such people, or a file that shares a heavy return out over several, would be better.
+
+**Added at 21:33 UTC, after pull requests #482 and #483 were merged.** This branch now contains both, and #478. I worked everything out again on top of them. The 18 scores, their comparisons, the tables, the second estimates, the overlaps and the checks
+beside the IRS came out as above, to the last digit shown. Of the totals with economic feedback only the five surtaxes differ, because #483 moved their scores. In $ billions, before this piece and now: 5 points above $1 million −485.5 and −504.5,
+3 points above $2 million −293.8 and −304.1, 2 points above $400,000 −422.7 and −432.7, the Millionaires Surtax Act −967.8 and −1,001.2, Working Americans' surtax −949.0 and −987.4. The real-policy checks are 27.2% off on average, as before this piece,
+and 33 of the 73 are within 15% (32 before). The option checks stay at 8.9%, because none of them reads the household file.

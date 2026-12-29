@@ -24,7 +24,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.4T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$818B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$803B), the Keep Your Pay Act (+\$5.81T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$818B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$803B), the Keep Your Pay Act (+\$5.80T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
 | Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$606B), 2021 credit for workers without children (+\$140B) | 4 |
@@ -143,14 +143,14 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 32 | 44 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 33 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.3%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.9% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -427,12 +427,12 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 
 ### Known limitations
 
-1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. In each class of income they also match the number of returns with a child credit, and of workers without children who get the earned income credit. Families that file nothing stay in. A table for a later year raises each kind of income with CBO's projection and uses that year's tax law. They match the IRS's amount of each kind of income too, because people tell the survey too little about their pensions, benefits, gains and profits. How many people have each kind is less good: the file has 12 million returns with a profit from the owner's own business, and the IRS has 21 million. The survey does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
+1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. In each class of income they also match the IRS's amount of each kind of income, its number of returns with a child credit, and its number of workers without children who get the earned income credit. The amounts have to be matched because people tell the survey too little about their pensions, benefits, gains and profits. How many people have each kind is less good: the file has 12 million returns with a profit from the owner's own business, and the IRS has 21 million. Families that file nothing stay in. A table for a later year raises each kind of income with CBO's projection and uses that year's tax law. The survey does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 75 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Eight published tables, with average gaps of 0.5 to 4.3 share points. The SALT cap is the weak one: returns above \$1 million get 39% of the tax cut here and 52% in the Joint Committee's table. The four temporary deductions and the limit on gifts are shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table
+6. **Distributional tests are still narrow** — Eight published tables, with average gaps of 0.4 to 3.9 share points. The SALT cap is the weak one: returns above \$1 million get 40% of the tax cut here and 52% in the Joint Committee's table. The four temporary deductions and the limit on gifts are shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table
 
 ### Data freshness
 

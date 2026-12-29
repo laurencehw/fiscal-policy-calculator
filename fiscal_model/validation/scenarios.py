@@ -2498,7 +2498,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,419.6B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,418.8B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },

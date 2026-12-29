@@ -21,7 +21,7 @@ to households and to the economy, and shows how its estimates compare with publi
 - **The first version**, a Streamlit app (`app.py`, `app_pages/`, `components/`,
   `fiscal_model/ui/`, `classroom_app.py`), still runs behind a "moved" banner. It gets no new
   features, but what it says has to stay true and its tests have to pass. Running it rewrites
-  `fiscal_model/data_files/bills.db`. Restore that file afterwards.
+  `fiscal_model/data_files/bills.db`. Restore that file.
 - **What comes next** is in `planning/ROADMAP.md`, and only there.
 
 ## Commands
@@ -119,14 +119,14 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 32 | 44 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 33 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.3%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.9% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -200,10 +200,12 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - The household file has every family, and refundable credits and "Who pays" need the ones that file
   nothing (`load_default_population`). A comparison with IRS tables needs the filed returns alone
   (`load_filed_returns`). `microsim/data_builder.py` makes the file (`REVIEW_household_file.md`).
-- In each class of income the file has the IRS's number of returns with a child credit, and of workers
-  without children who get the earned income credit. What the IRS paid out sets no weight.
-  `validation/household_checks.py` puts it beside the file, and it is averaged with nothing
-  (`REVIEW_children_on_returns.md`, `REVIEW_workers_without_children.md`).
+- In each class of income the file has the IRS's amount of each kind of income, and its numbers of returns
+  with a child credit and of workers without children who get the earned income credit. From $1 million
+  up its records are made up. What the IRS paid out sets no weight. `validation/household_checks.py` puts
+  it beside the file, and it is averaged with nothing. After a change of the file run
+  `scripts/build_deduction_inputs.py --offline`: four scores rest on it (`REVIEW_income_mix.md`,
+  `REVIEW_children_on_returns.md`, `REVIEW_workers_without_children.md`).
 - Who has a Social Security number comes from `microsim/work_numbers.py`, where a share of 64% is an
   assumption. Each law and bill has its own rule on it for the child credit, so read the bill. The
   Treasury's rule of December 23, 2026 on refunds stays out until the courts have ruled. The Tax Policy
@@ -211,14 +213,14 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - The 2017 law is worked out on tax returns under two laws, part by part in CBO's order, and comes out
   16% under CBO's estimate. No input closes that gap. The 2025 law's lines use the order in which the
   Joint Committee counted them, which is not its table's (`REVIEW_law_of_2017_from_returns.md`). The
-  archived page on the minimum tax relief prices it alone, and its comparison stays at half of CBO's
-  figure (`REVIEW_minimum_tax_inside_law.md`).
+  archived minimum tax page prices the relief alone and stays at half of CBO's figure
+  (`REVIEW_minimum_tax_inside_law.md`).
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
-- Two rules on gifts began in 2026: people who itemize deduct only what is above 0.5% of income, and
-  people who don't may deduct up to $1,000. How unequal gifts are is an assumption. With them the yearly
-  costs of the SALT and mortgage deductions are a sixth to a fifth under the official lists. No document
-  found says why, so set no input because of it (`REVIEW_gift_rules.md`, `REVIEW_mortgage_deduction.md`).
+- Two rules on gifts began in 2026: a floor of 0.5% of income for people who itemize, and up to $1,000
+  for those who don't. How unequal gifts are is an assumption. With them the yearly costs of the SALT and
+  mortgage deductions are a sixth to a fifth under the official lists. No document found says why, so set
+  no input because of it (`REVIEW_gift_rules.md`, `REVIEW_mortgage_deduction.md`).
 
 **Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
@@ -229,19 +231,16 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A deduction for equipment is worth what the Joint Committee's lists of tax breaks say. The result
   for the 2025 law is a third above that committee's score, and no factor closes the gap
   (`REVIEW_congress_bonus_depreciation.md`).
-- The published scores of a 4% buyback tax are a factor of three apart. Its method was fixed before
-  any was opened, and its comparison stays on the Joint Committee's figure, the one furthest from it
-  (`REVIEW_congress_buyback_tax.md`).
-- What is already law is not a saving. This is how the drug pages went wrong
-  (`REVIEW_drug_pages_todays_law.md`).
+- The published scores of a 4% buyback tax are a factor of three apart. The method was fixed before any
+  was opened, and is compared with the one furthest from it (`REVIEW_congress_buyback_tax.md`).
+- What is already law is not a saving (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
 - What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).
-  A comparison is owed by whoever its page names, employers or employees. That pay moves into untaxed
-  benefits at 0.25 is an assumption (`REVIEW_payroll_offset.md`).
+  A comparison takes the side its page names. That pay moves into untaxed benefits at 0.25 is an
+  assumption (`REVIEW_payroll_offset.md`).
 - The pay above the Social Security maximum is CBO's share of covered earnings. Social Security's wage
-  table only spreads it over higher levels. That moved three comparisons away from CBO, which takes a
-  growing part off the tax and does not say why, so do not close the gap with the response
-  (`REVIEW_pay_above_maximum.md`).
+  table only spreads it over higher levels. CBO takes a growing part off the tax and does not say why, so
+  do not close the gap with the response (`REVIEW_pay_above_maximum.md`).
 - Tax above the Social Security maximum is paid late in the year and tax below it early
   (`payroll.arrival_between`). CBO's first years are lower still. No document found says why, so no delay
   is added (`REVIEW_payroll_arrival.md`).
@@ -319,7 +318,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
-| Households | `microsim/` (above all `microsim/population.py`, `microsim/year_law.py` and `microsim/work_numbers.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
+| Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
 | Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py`, `household_checks.py` there |
 | Packages | `composer/`, `package_interactions.py` |
