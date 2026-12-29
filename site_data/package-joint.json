@@ -298,6 +298,7 @@
   "measurable": [
     "charitable-deduction-cap",
     "mortgage-deduction-eliminate",
+    "salt-cap-40k-permanent",
     "salt-cap-repeal",
     "salt-deduction-eliminate",
     "top-rate-39-6"
@@ -371,15 +372,23 @@
       "a": "charitable-deduction-cap",
       "b": "mortgage-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.01750310383,
+      "share": -0.01226440768,
       "reference": "mortgage-deduction-eliminate",
+      "method": "microsim"
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "salt-cap-40k-permanent",
+      "kind": "interacting",
+      "share": 0.0005805431331,
+      "reference": "salt-cap-40k-permanent",
       "method": "microsim"
     },
     {
       "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.007194148545,
+      "share": -0.0069473903,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },
@@ -387,7 +396,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.01499261694,
+      "share": -0.006052385683,
       "reference": "salt-deduction-eliminate",
       "method": "microsim"
     },
@@ -395,7 +404,7 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.05300739085,
+      "share": 0.04567732765,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -611,7 +620,7 @@
       "a": "mortgage-deduction-eliminate",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.01157666711,
+      "share": 0.01025620852,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -633,6 +642,14 @@
     },
     {
       "a": "salt-cap-40k-permanent",
+      "b": "top-rate-39-6",
+      "kind": "interacting",
+      "share": -0.000125344609,
+      "reference": "top-rate-39-6",
+      "method": "microsim"
+    },
+    {
+      "a": "salt-cap-40k-permanent",
       "b": "working-americans-surtax",
       "kind": "no_overlap",
       "share": null,
@@ -643,7 +660,7 @@
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -0.1042454164,
+      "share": -0.104217181,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -659,7 +676,7 @@
       "a": "salt-deduction-eliminate",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.006852614373,
+      "share": 0.004874024128,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
