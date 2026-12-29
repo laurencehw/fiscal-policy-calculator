@@ -11,7 +11,7 @@ already. The rates now come first, as in the law. No score has moved, and none o
 and the outcome is `planning/lanes/REVIEW_rates_before_credits.md`, and the correction notice is ERR-2026-054.
 
 - **The cut of 5 points in every bracket.** Its table is worked out from $553.0B for 2026 ($647.9B before), where the score
-  has $528.8B. The highest fifth gets 67.5% of the gain (72.0% before), the fourth 21.7% (18.6%) and the middle one 9.2%
+  has $528.8B. The highest fifth gets 67.5% of the gain (72.0% before), the fourth 21.7% (18.5%) and the middle one 9.1%
   (7.9%).
 - **The other pages on rates.** For the cut of 2 points above $50,000 and the top rates of 39.6% and 45%, no fifth moves by
   more than 0.2 points.

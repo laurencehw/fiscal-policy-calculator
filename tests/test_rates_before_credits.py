@@ -204,7 +204,7 @@ def test_the_child_credit_loses_little_to_a_lower_tax():
     lost = f"${final - before_credits:.1f}B"
     assert lost == "$1.6B"
     assert f"the child credit loses {lost} that way to the five-point cut in 2026" in METHODS
-    on_the_page = f"the child credit loses {lost}, where the whole cut is ${-final:.0f}B, that way"
+    on_the_page = f"the child credit loses {lost} that way in 2026, out of a cut of ${-final:.0f}B."
     assert any(on_the_page in line for line in public_limitations_for("across-the-board-rate-cut-5pp"))
     _, before_credits, final, _ = _parts_of(-0.02, 59_547.0)
     assert final == pytest.approx(before_credits, abs=0.005)

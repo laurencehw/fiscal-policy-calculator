@@ -40,12 +40,14 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // overlap is 10.4% of what the rate raises there (16.3% before), and the total was +$721.8B.
   // The 39.6% rate raises $513.5B since its income comes from CBO's brackets, the same day,
   // which made it +$649.5B. The two rules on gifts to charity of 29 December 2026 took
-  // $58.9B off the SALT score.
+  // $58.9B off the SALT score. The same day the rate came before the minimum tax. Without the
+  // cap more people owe that tax, and the higher rate collects less from them: the overlap is
+  // 14.1% of what the rate raises.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 590.7);
+  assert.equal(Math.round(t.value * 10) / 10, 609.7);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /about 10% of the standalone effect of Top Rate/);
+  assert.match(notes[0], /about 14% of the standalone effect of Top Rate/);
   assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
@@ -55,7 +57,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 716.2);
+  assert.equal(Math.round(t.value * 10) / 10, 735.1);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

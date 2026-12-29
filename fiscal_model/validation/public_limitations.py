@@ -124,8 +124,8 @@ _MINIMUM_TAX = (
 _CREDITS_AND_A_LOWER_TAX = (
     "Some credits only lower the income tax, so a family can lose part of them when its tax "
     "falls. The score leaves that out, which makes the cost too high. In the file of families "
-    "behind \"Who pays\", the child credit loses {lost} that way in 2026. Other credits of this "
-    "kind are not in the file."
+    "behind \"Who pays\", the child credit loses {lost}. Other credits of this kind are not in "
+    "the file."
 )
 _THRESHOLD = (
     "The threshold is on taxable income without capital gains and dividends. CBO "
@@ -347,14 +347,14 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "the top rate to 35%, and there the calculator gives 50% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
         _MINIMUM_TAX.format(billions="1,091"),
-        _CREDITS_AND_A_LOWER_TAX.format(lost="$1.6B, where the whole cut is $553B,"),
+        _CREDITS_AND_A_LOWER_TAX.format(lost="$1.6B that way in 2026, out of a cut of $553B"),
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (
         _NO_ROW,
         _THRESHOLD,
         _MINIMUM_TAX.format(billions="30"),
-        _CREDITS_AND_A_LOWER_TAX.format(lost="nothing"),
+        _CREDITS_AND_A_LOWER_TAX.format(lost="nothing that way in 2026"),
         _ETI,
     ),
     "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _SURTAX_RESPONSE),
