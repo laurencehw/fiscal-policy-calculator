@@ -372,27 +372,27 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-donut-250k": (
         "runner_shape",
-        "app -1,552.5 vs row -1,397.4 (11.1%), measured 2026-12-28: the row "
+        "app -1,491.4 vs row -1,342.9 (11.1%), measured 2026-12-28: the row "
         "scores CBO Option 62's own FY2025-2034 window on February 2024's "
         "projection and the app scores FY2026-2035 on February 2026's. The "
-        "window is -98.9 of it (a ramping path one year later) and the "
-        "projection -56.1. Income tax rates on high wages are lower in today's "
-        "law, so less is lost on them. See planning/lanes/REVIEW_payroll_offset.md.",
+        "window is -94.0 of it (a ramping path one year later) and the "
+        "projection -54.5. Income tax rates on high wages are lower in today's "
+        "law, so less is lost on them. See planning/lanes/REVIEW_payroll_arrival.md.",
     ),
     "ss-cap-90pct": (
         "runner_shape",
-        "app -902.8 vs row -847.5 (6.5%), measured 2026-12-28: the row scores "
+        "app -875.1 vs row -821.8 (6.5%), measured 2026-12-28: the row scores "
         "CBO Option 62's own FY2025-2034 window on February 2024's projection "
         "and the app scores FY2026-2035 on February 2026's. See "
-        "planning/lanes/REVIEW_payroll_offset.md.",
+        "planning/lanes/REVIEW_payroll_arrival.md.",
     ),
     "ss-cap-eliminate": (
         "runner_shape",
-        "app -1,766.2 vs row -1,831.6 (3.6%), measured 2026-12-28: the row "
+        "app -1,714.8 vs row -1,778.6 (3.6%), measured 2026-12-28: the row "
         "scores CBO Option 49's own FY2027-2036 window and the app scores "
         "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
         "of it is one year of a growing path. See "
-        "planning/lanes/REVIEW_social_security_cap.md.",
+        "planning/lanes/REVIEW_payroll_arrival.md.",
     ),
     "salt-cap-repeal": (
         "runner_shape",

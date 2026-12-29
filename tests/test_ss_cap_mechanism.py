@@ -54,12 +54,12 @@ def _score(policy) -> float:
 @pytest.mark.parametrize(
     ("case", "official", "registered", "gap_pct"),
     [
-        ("ss_eliminate_cap", -1_893.3, -1_831.6, -3.3),
-        ("ss_cap_90_pct", -727.6, -847.5, 16.5),
+        ("ss_eliminate_cap", -1_893.3, -1_778.6, -6.1),
+        ("ss_cap_90_pct", -727.6, -821.8, 13.0),
     ],
 )
 def test_each_row_lands_on_its_registered_figure(case, official, registered, gap_pct):
-    """The first run with the tax rates of the people who pay (REVIEW_payroll_offset.md)."""
+    """The first run that counts the tax when it is paid (REVIEW_payroll_arrival.md)."""
     result = validate_payroll_policy(case, verbose=False)
     assert result.official_10yr == official
     assert result.model_10yr == pytest.approx(registered, abs=0.05)
@@ -92,20 +92,22 @@ def test_each_row_is_scored_on_its_sources_own_decade(case, start_year, vintage)
     [
         (
             "ss-cap-eliminate",
-            -1_766.2,
-            [113.5, 158.2, 164.6, 170.4, 176.4, 183.2, 189.7, 196.2, 203.4, 210.6],
+            -1_714.8,
+            [87.2, 155.2, 161.9, 168.0, 173.9, 180.3, 187.0, 193.5, 200.3, 207.6],
         ),
         (
             "ss-cap-90pct",
-            -902.8,
-            [58.1, 81.0, 84.3, 87.2, 90.2, 93.7, 96.9, 100.2, 103.8, 107.5],
+            -875.1,
+            [43.5, 79.4, 82.8, 85.9, 88.9, 92.1, 95.5, 98.8, 102.2, 105.9],
         ),
     ],
 )
 def test_each_proposal_lands_on_its_path(preset_id, total, path):
-    """What each year brings in, with the tax rates of the people who pay.
+    """What each year brings in, counted when it is paid.
 
-    The scores were -2,023.4 and -835.8 while one rate stood for everybody
+    The scores were -1,766.2 and -902.8 while the first fiscal year took nine months of a
+    year's tax (``planning/lanes/REVIEW_payroll_arrival.md``), and -2,023.4 and -835.8
+    while one rate stood for what everybody loses in other taxes
     (``planning/lanes/REVIEW_payroll_offset.md``).
     """
     policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id), start_year=2026)

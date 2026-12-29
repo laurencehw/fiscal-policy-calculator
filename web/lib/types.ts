@@ -91,6 +91,7 @@ export type DerivationModule =
   | "corporate"
   | "buyback_tax"
   | "tariffs"
+  | "payroll"
   | "other";
 
 export type DerivationTotals = {
@@ -1021,6 +1022,12 @@ export type CrossCheck = {
   report: { number: string; title: string; publisher: string; date: string; url: string };
   models: Record<CrossCheckModel, { name: string; owner: string; years: string }>;
   options: CrossCheckOption[];
-  /** The Social Security option in parts: the payroll tax alone, and the share of it lost as taxed pay falls. */
-  social_security: Record<"payroll_tax_billions" | "lost_pct", Record<CrossCheckModel | "calculator", number>>;
+  /**
+   * The Social Security option in parts: the payroll tax alone, on each model's own years, and the
+   * share of it that is lost again as taxed pay falls.
+   */
+  social_security: {
+    payroll_tax_billions: Record<CrossCheckModel, { model: number; calculator: number }>;
+    lost_pct: Record<CrossCheckModel | "calculator", number>;
+  };
 };

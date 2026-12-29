@@ -82,7 +82,7 @@ test("the caption says which year the total is for, and why that one", () => {
       "Shares are of that one year, not of the ten-year figure.",
   );
   assert.match(totalCaption(table("corporate-28pct").g), /for FY2027, the proposal's first full year,/);
-  assert.match(totalCaption(table("ss-payroll-rate-13-4").g), /for FY2035, when the phase-in has gone furthest,/);
+  assert.match(totalCaption(table("ss-payroll-rate-13-4").g), /for tax year 2035, when the phase-in has gone furthest,/);
 });
 
 test("a table that could not be scaled says why and claims nothing about the score", () => {

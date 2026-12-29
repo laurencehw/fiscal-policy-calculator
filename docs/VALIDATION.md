@@ -20,13 +20,13 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 8.3% | 5.9% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 30.5% | 23.5% | 24 | 33 |
+| Real-policy checks (`reconstruction`) | 61 | 30.5% | 23.5% | 25 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.8% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
 - **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.7%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.7% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.9% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.8% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.1% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -313,6 +313,22 @@ The specialized modules score named policies, and their rows are of two kinds. I
 The averages of the first two are in the summary at the top. The three withdrawn rows sat 270.4% from
 their targets on average on the day they were withdrawn. The dated notes below call the three the
 left, the middle and the right column.
+
+**What moved with the timing of the tax above the maximum, 2026-12-28.** Pay passes the Social
+Security maximum late in the calendar year, so 58% of a year's tax above it arrives by the end of
+September, where the calculator had counted 75% in the first fiscal year. Later fiscal years hold part
+of the calendar year before (`planning/lanes/REVIEW_payroll_arrival.md`). Four real-policy checks
+moved, each inside the range written down before the first run. No option check did:
+
+| Row | Compared with | Range written down before | Result | Gap before | Gap now |
+|---|---:|---:|---:|---:|---:|
+| End the Social Security maximum | -$1,893.3B | 5.5% to 6.7% under | -$1,778.6B | 3.3% under | **6.1%** under |
+| Tax above $250,000 | -$1,426.8B | 5.3% to 6.5% under | -$1,342.9B | 2.1% under | **5.9%** under |
+| Maximum at 90% of earnings | -$727.6B | 12.3% to 13.6% over | -$821.8B | 16.5% over | **13.0%** over |
+| New state and local workers | -$148.8B | within 0.1 point | -$147.5B | 0.9% under | **0.9%** under |
+
+The first two were closer for a wrong reason: a first year far above CBO's made up for part of nine
+later years below it.
 
 **What moved with the rule for payroll taxes, 2026-12-28.** What a payroll tax costs in other taxes
 comes from the tax rates of the people who pay it, and no longer from one typed-in rate
@@ -1636,7 +1652,7 @@ The 8.5% above is a bookkeeping number, because every row in it repeats a publis
 
 | Module | Kind | n derivable | Mean abs error | Cases (LOO error) |
 |---|---|---|---|---|
-| **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **7.3%** | 90% maximum −16.5%; $250K donut +2.1%; eliminate the maximum +3.3% |
+| **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **8.3%** | 90% maximum −13.0%; $250K donut +5.9%; eliminate the maximum +6.1% |
 | **Estate** | structural | 3 | **14.4%** | extend the 2017 exemption +19.2%; the 2021 bill +22.9%; repeal −1.1%. The last two start from CBO's receipts and nothing is held out |
 | **AMT** | structural | 2 | **71.1%** | extend TCJA relief −50.7%; repeal individual AMT +91.5% |
 | **Credits** | structural (CPS ASEC per-unit) | 3 | **14.3%** | Biden CTC 2021 −21.6%; CTC extension −9.6%; childless EITC −11.8% |
@@ -1647,9 +1663,9 @@ The 8.5% above is a bookkeeping number, because every row in it repeats a publis
 |---|---|
 | Cases in aggregate | 18 |
 | Not cross-validatable | 11 (reported alongside, never folded in) |
-| Mean absolute error | **39.9%** |
+| Mean absolute error | **40.1%** |
 | Median absolute error | 20.4% |
-| Within 15% of official | 7/18 (39%) |
+| Within 15% of official | 8/18 (44%) |
 | Mean over the five cases that still have an amount to take away | **50.5%** |
 | CI ceiling (`--max-loo-mean-error`) | 75% |
 
@@ -2016,17 +2032,17 @@ publish it, and the manifest is append-only.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **SS cap to 90%** | **-$728B** | **-$847B** | **16.5%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
-| **SS donut hole $250K** | **-$1,427B** | **-$1,397B** | **2.1%** | **Excellent** | CBO, December 2024, FY2025–2034 |
-| **Eliminate SS cap** | **-$1,893B** | **-$1,832B** | **3.3%** | **Excellent** | CBO, December 2026, FY2027–2036 |
+| **SS cap to 90%** | **-$728B** | **-$822B** | **13.0%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
+| **SS donut hole $250K** | **-$1,427B** | **-$1,343B** | **5.9%** | **Good** | CBO, December 2024, FY2025–2034 |
+| **Eliminate SS cap** | **-$1,893B** | **-$1,779B** | **6.1%** | **Good** | CBO, December 2026, FY2027–2036 |
 | **Expand NIIT** | **-$342B** | **-$342B** | **0.0%** | **Excellent** | CBO, December 2026, FY2027–2036 (the calculator repeats this estimate) |
 
 **Methodology Notes**:
 - Current law: 12.4% on wages up to $184,500 (2026).
 - The first three rows read the wages that become taxable off SSA's 2025 distribution of net compensation, scaled forward on CBO's path for the taxable maximum and the module's covered-earnings path. Nothing is fitted to a target.
-- What other taxes lose comes from the tax rates of the people who pay (since December 28, 2026). It is 27.5% of the gross for the 90% maximum, 42.5% for the donut and 40.0% for elimination. CBO takes such an amount off and does not print its size.
+- What other taxes lose comes from the tax rates of the people who pay (since December 28, 2026). It is 27.4% of the gross for the 90% maximum, 42.4% for the donut and 40.0% for elimination. CBO takes such an amount off and does not print its size.
 
-**Two of the totals agree better than their years do.** The calculator counts nine months of the tax in the first fiscal year, and pay above the maximum comes late in the calendar year: for elimination it books $119B in FY2027 where CBO books $54B. In each later year it is below CBO for elimination and for the donut, and the two differences nearly cancel. For the 90% maximum it is above CBO in every year, because its amounts grow 3.9% a year where CBO's grow 1.8%. `planning/lanes/REVIEW_payroll_offset.md` has the comparison year by year.
+**The first year is above CBO's in all three.** Pay above the maximum comes late in the calendar year, and since December 28, 2026 the calculator counts what is paid by the end of September. For elimination that is $91B in FY2027 ($119B before), where CBO books $54B. In each later year it is below CBO for elimination and for the donut, by 8% altogether. For the 90% maximum it is above CBO in every year, because its amounts grow 3.6% a year where CBO's grow 1.8%. `planning/lanes/REVIEW_payroll_arrival.md` has the comparison year by year.
 
 ---
 
@@ -2452,7 +2468,7 @@ employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calcul
 | Lower all seven ordinary rates by 2 points | +2,893.7 | +2,853.0 (before) | -1.4% | +2,926.7 | +2,958.5 (before) | +1.1% | 1.1% |
 | Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +51.9 (after) | -76.4% | +122.3 | +210.0 (before) | +71.7% | 80.0% |
 | Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -158.6 (before) | +2.0% | -163.9 | -158.6 (before) | -3.2% | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -1,766.2 (after) | -26.5% | -2,862.0 | -2,942.0 (before) | +2.8% | 19.1% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -1,714.8 (after) | -28.6% | -2,862.0 | -3,004.8 (before) | +5.0% | 19.1% |
 
 Not scored:
 

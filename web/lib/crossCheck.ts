@@ -71,7 +71,7 @@ export function gainsNotes(data: CrossCheck, rows: ScorecardEntry[]): string[] {
 /** Why the totals differ for ending the Social Security cap. */
 export function payrollNote(data: CrossCheck): string {
   const { payroll_tax_billions: tax, lost_pct: lost } = data.social_security;
-  const apart = Math.max(...MODELS.map((m) => Math.abs(tax.calculator / tax[m] - 1) * 100));
+  const apart = Math.max(...MODELS.map((m) => Math.abs(tax[m].calculator / tax[m].model - 1) * 100));
   const share = (key: CrossCheckModel | "calculator") => `${Math.round(lost[key])}%`;
   return `On the Social Security option the payroll tax alone is within ${Math.ceil(apart)}% of both models. The totals differ because each counts a different loss as taxed pay falls: ${share("calculator")} of the new tax in the calculator, ${share("tax_simulator")} in ${data.models.tax_simulator.name} and ${share("tax_calculator")} in ${data.models.tax_calculator.name}. CBO counts such a loss too and does not print its size.`;
 }

@@ -34,6 +34,7 @@ import numpy as np
 from . import projections_by_date
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
+from .receipts_timing import Arrival, TimedPart
 
 
 class PayrollTaxType(Enum):
@@ -290,7 +291,7 @@ def average_wage_growth(start: int, end: int, vintage: str | None = None) -> flo
 def covered_wages_above_level(
     year: int, level: float, vintage: str | None = None
 ) -> float:
-    """Wages above ``level`` dollars in fiscal ``year``, $B.
+    """Wages above ``level`` dollars in calendar ``year``, $B.
 
     ``E * a * W_2025(level / a)``, where ``W_2025`` is :func:`ssa_wages_above`
     on SSA's anchor year, ``a`` is CBO's projected growth of the average wage
@@ -303,6 +304,35 @@ def covered_wages_above_level(
     earnings_growth = covered_earnings(year, vintage) / covered_earnings(anchor, vintage)
     other_growth = earnings_growth / awi_growth
     return other_growth * awi_growth * ssa_wages_above(level / awi_growth, anchor)
+
+
+#: How much of a year's pay a worker has been paid by the end of September. Pay is taken to
+#: be even over the year. The Bureau of Economic Analysis has 73.8% to 74.0% of all wages paid
+#: by then in 2022 to 2024 (series NA000275Q, before seasonal adjustment).
+PAID_BY_SEPTEMBER = first_fiscal_year_share(effective_month=1)
+
+
+def arrival_between(
+    year: int, low: float, high: float = math.inf, vintage: str | None = None
+) -> Arrival:
+    """How much of a year's tax on the wages between two levels is paid by the end of September.
+
+    The Social Security maximum counts a worker's pay from January on. When three quarters of
+    the year's pay has been paid, a worker has passed a level only if the whole year's pay is
+    more than four thirds of it. So the tax above a maximum is paid late in the year and the
+    tax below it early. The shares come from the table of workers by pay that prices these
+    wages. ``planning/lanes/REVIEW_payroll_arrival.md`` has the sources and the checks.
+    """
+
+    def paid(part: float) -> float:
+        """Wages between the levels once ``part`` of every worker's pay has been paid, $B."""
+        above_low = covered_wages_above_level(year, low / part, vintage)
+        above_high = (
+            0.0 if math.isinf(high) else covered_wages_above_level(year, high / part, vintage)
+        )
+        return part * (above_low - above_high)
+
+    return Arrival(paid(PAID_BY_SEPTEMBER) / paid(1.0))
 
 
 #: The maximum that covers 90 percent of earnings, over the current-law one.
@@ -416,7 +446,8 @@ class PayrollTaxPolicy(TaxPolicy):
     #: (:meth:`other_taxes_lost`). Option 61 states 0.0 — "The new tax would be
     #: paid entirely by employees."
     employer_share: float = 0.0
-    #: Calendar month the tax takes effect, used only for the first fiscal year.
+    #: Calendar month a new tax on all wages takes effect, used only for the first fiscal
+    #: year. A change of the maximum begins in January, as the maximum itself does.
     effective_month: int = 1
     #: Which CBO projection the wages come from, and the path of the taxable
     #: maximum that a donut or a cap change reads (``"cbo_feb_2024"``,
@@ -447,6 +478,10 @@ class PayrollTaxPolicy(TaxPolicy):
         if self.policy_type == PolicyType.INCOME_TAX:
             self.policy_type = PolicyType.PAYROLL_TAX
         super().__post_init__()
+        if self.uses_wage_distribution() and self.effective_month != 1:
+            raise ValueError(
+                "the taxable maximum holds for a calendar year, so a change of it begins in January"
+            )
 
     def get_effective_ss_cap(self, year: int) -> float | None:
         """The taxable maximum this policy sets for ``year``; ``None`` if removed.
@@ -550,9 +585,10 @@ class PayrollTaxPolicy(TaxPolicy):
         Args:
             baseline_revenue: Baseline payroll tax revenue (billions)
             use_real_data: Whether to use detailed calculations
-            year: Fiscal year being scored. Read by the branches whose base
-                is a year-indexed path rather than one annual grown by the
-                engine. Defaults to ``start_year``.
+            year: Year being scored. Read by the branches whose base is a
+                year-indexed path rather than one annual grown by the engine.
+                It is a calendar year where :meth:`counts_calendar_years` says
+                so, and a fiscal year otherwise. Defaults to ``start_year``.
 
         Returns:
             Revenue change in billions (negative = revenue loss)
@@ -561,9 +597,9 @@ class PayrollTaxPolicy(TaxPolicy):
             return self.annual_revenue_change_billions
 
         if self.ocact_provision is not None:
-            from .social_security.options import fiscal_year_change
+            from .social_security.options import calendar_year_change
 
-            income, cost = fiscal_year_change(
+            income, cost = calendar_year_change(
                 self.ocact_provision,
                 year if year is not None else self.start_year + self.duration_years - 1,
                 self.ocact_years_early,
@@ -631,14 +667,14 @@ class PayrollTaxPolicy(TaxPolicy):
         return self.new_payroll_tax_rate * base * share
 
     def newly_taxed_wages(self, year: int) -> float:
-        """Wages the policy adds to the OASDI base in fiscal ``year``, $B.
+        """Wages the policy adds to the OASDI base in calendar ``year``, $B.
 
         Negative for a lower maximum, which takes wages out.
         """
         return sum(sign * wages for _, _, sign, wages in self._changed_bands(year))
 
     def _changed_bands(self, year: int) -> list[tuple[float, float, int, float]]:
-        """The bands of wages whose Social Security tax changes in fiscal ``year``.
+        """The bands of wages whose Social Security tax changes in calendar ``year``.
 
         Each is ``(from, to, sign, wages in it, $B)``, with the limits in that
         year's dollars. A new maximum taxes the wages between the current one
@@ -662,20 +698,60 @@ class PayrollTaxPolicy(TaxPolicy):
         return [(low, high, sign, above(low) - above(high)) for low, high, sign in limits]
 
     def _wage_distribution_revenue(self, year: int) -> float:
-        """Gross OASDI receipts from a donut or a cap change in fiscal ``year``.
+        """Gross OASDI tax from a donut or a cap change for calendar ``year``.
 
-        ``12.4% x newly_taxed_wages``, scaled in the first fiscal year by the
-        share of it the stated effective month covers, as the new-tax branch
-        is. Gross of the offset, which :meth:`estimate_behavioral_offset`
-        takes off.
+        ``12.4% x newly_taxed_wages``. :meth:`timed_parts` says how much of it arrives in
+        the fiscal year of the same number. Gross of the offset, which
+        :meth:`estimate_behavioral_offset` takes off.
         """
-        base = self.newly_taxed_wages(year)
-        share = (
-            first_fiscal_year_share(self.effective_month)
-            if year == self.start_year
-            else 1.0
+        return SOCIAL_SECURITY_PARAMS["rate_combined"] * self.newly_taxed_wages(year)
+
+    def counts_calendar_years(self) -> bool:
+        """True when the yearly amounts are for calendar years.
+
+        That is so for a change of the maximum, a donut and the options of the Social
+        Security actuaries. A new tax on all wages takes CBO's wages by fiscal year, and the
+        other designs repeat a published or typed-in amount.
+        """
+        return self.uses_wage_distribution() or self.ocact_provision is not None
+
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """A calendar year's tax by when it is paid, or ``None`` for a fiscal year's amount.
+
+        What other taxes lose comes out of the same pay, so it moves with the tax.
+        """
+        if not self.counts_calendar_years():
+            return None
+        vintage = self.cap_schedule_vintage
+        if self.ocact_provision is not None:
+            # A higher rate is paid on the wages up to the maximum. Few of the newly covered
+            # state and local workers earn more than it, so their tax is paid evenly.
+            arrival = (
+                arrival_between(year, 0.0, taxable_maximum(year, vintage), vintage)
+                if self.ss_rate_change
+                else Arrival(PAID_BY_SEPTEMBER)
+            )
+            return (TimedPart(arrival, static, response),)
+        bands = [
+            (
+                arrival_between(year, low, high, vintage),
+                sign * wages,
+                sign * wages * self._lost_on_band(year, low, high, sign),
+            )
+            for low, high, sign, wages in self._changed_bands(year)
+        ]
+        taxed = sum(wages for _, wages, _ in bands)
+        lost = sum(loss for _, _, loss in bands)
+        return tuple(
+            TimedPart(
+                arrival,
+                static * wages / taxed if taxed else 0.0,
+                response * loss / lost if lost else 0.0,
+            )
+            for arrival, wages, loss in bands
         )
-        return SOCIAL_SECURITY_PARAMS["rate_combined"] * base * share
 
     def other_taxes_lost(self, year: int) -> float:
         """What income and payroll taxes lose in ``year`` for each dollar of the new tax.
@@ -721,13 +797,19 @@ class PayrollTaxPolicy(TaxPolicy):
         changed = lost = 0.0
         for low, high, sign, wages in self._changed_bands(year):
             changed += sign * wages
-            lost += sign * wages * lost_share(
-                people_who_owe(projection, year, low, high),
-                sign * social_security,
-                self.employer_share,
-                self.taxable_income_elasticity,
-            )
+            lost += sign * wages * self._lost_on_band(year, low, high, sign)
         return lost / changed if changed else 0.0
+
+    def _lost_on_band(self, year: int, low: float, high: float, sign: int) -> float:
+        """The same loss for the tax on the wages between two levels, new or taken away."""
+        from .payroll_offset import lost_share, people_who_owe
+
+        return lost_share(
+            people_who_owe(self.cap_schedule_vintage or current_edition(), year, low, high),
+            sign * SOCIAL_SECURITY_PARAMS["rate_combined"],
+            self.employer_share,
+            self.taxable_income_elasticity,
+        )
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         """The offset in the policy's first year (:meth:`estimate_behavioral_offset_for_year`)."""

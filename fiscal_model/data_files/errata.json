@@ -2,6 +2,36 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-042",
+      "date_logged": "2026-12-28",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/compare",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-cap-90pct",
+        "ss-cover-state-local",
+        "ss-payroll-rate-13-4"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Social Security maximum counts pay from January on, so a worker with high pay passes it late in the year, and much of the tax above it is paid after the fiscal year ends on September 30. Three proposals that tax pay above the maximum counted nine months of a calendar year's tax in the first fiscal year and the whole calendar year in every later one. About 58% of a year's tax above the maximum is paid by the end of September if pay is even over the year, and the rest now counts in the next fiscal year. The tax below the maximum has 78%, which the 13.4% rate follows. Ending the maximum raises $1,714.8B over 2026 to 2035 (it was $1,766.2B), a tax above $250,000 $1,491.4B ($1,552.5B), a maximum at 90% of wages $875.1B ($902.8B), a rate of 13.4% $394.0B ($390.6B) and new state and local workers $130.6B, as before. The amounts in brackets already have the correction ERR-2026-041 of the same day. The comparison of the 90% maximum with CBO came closer (16.5% to 13.0% over). Two moved away: ending the maximum from 3.3% to 6.1% under, and the tax above $250,000 from 2.1% to 5.9% under. They had been close partly because the first year was too high. In the cross-check with two open-source models, the amount beside Tax-Calculator had nine months of the first calendar year. With twelve it is 5.0% larger than that model's, where Accuracy said 2.8%.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_payroll_arrival.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_payroll_arrival.md",
+        "quote": "The first fiscal year takes nine months of a year's tax."
+      }
+    },
+    {
       "id": "ERR-2026-041",
       "date_logged": "2026-12-28",
       "severity": "substantive",

@@ -700,7 +700,9 @@ class FiscalPolicyScorer:
                 # baseline wage path, which already grows, and its first year
                 # carries the share of the fiscal year the stated effective
                 # month covers. So the year is asked for and the module-default
-                # 4%/yr is switched off rather than compounded on top.
+                # 4%/yr is switched off rather than compounded on top. A change
+                # of the taxable maximum answers for a calendar year, and
+                # timed_parts() says when that money arrives.
                 static_annual = policy.estimate_static_revenue_effect(
                     base_rev,
                     use_real_data=self.use_real_data,

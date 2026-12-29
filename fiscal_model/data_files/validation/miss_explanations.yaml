@@ -125,6 +125,9 @@
 # Medicare options. Three approved notes came out because their gaps fell below 15 percent
 # (cbo2021_opt15_hi_payroll_2pp, ss_cover_state_local and ss_donut_250k). ss_cap_90_pct
 # passes 15 percent for the first time and arrives as a draft.
+# 2026-12-28, lane REVIEW-payroll-arrival: the tax above the Social Security maximum is
+# counted when it is paid. The gap on ss_cap_90_pct fell to 13 percent, so its draft came
+# out before the owner had approved it.
 
 schema_version: 1
 entries:
@@ -787,28 +790,6 @@ entries:
       - code: interaction_omitted
         summary: "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower."
         share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 6% of two other published estimates of this cap."
-        drawn_from:
-          - known_limitations
-
-  ss_cap_90_pct:
-    tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "After the first year my amounts grow 3.9% a year and CBO's 1.8%. I let the wages between today's maximum and the new one rise as fast as all wages, and I found no reason for CBO's slower growth."
-        share_note: "The nine years after the first hold more than two thirds of the gap."
-        drawn_from:
-          - known_limitations
-      - code: timing_or_phase_in
-        summary: "I count nine months of the tax in the first fiscal year, $56.7B, where CBO has $22.5B. Wages pass the maximum late in the calendar year, so less arrives at first."
-        share_note: "That is more than a quarter of the gap."
-        drawn_from:
-          - known_limitations
-      - code: scope_mismatch
-        summary: "Workers who pay on more earnings would later collect higher benefits. CBO takes that cost off its figure, and I leave it out."
-        share_note: null
         drawn_from:
           - known_limitations
 
