@@ -81,7 +81,7 @@ def test_distribution_tier_caption_survives_a_cached_rerun(monkeypatch):
     from fiscal_model.ui.tabs import distribution_analysis as tab
 
     monkeypatch.setattr(tab, "_render_calibration_warning", lambda *a, **k: None)
-    analysis = SimpleNamespace(engine="microsim", results=[], total_tax_change=0.0)
+    analysis = SimpleNamespace(engine="microsim", results=[], total_tax_change=0.0, year=2026)
     engine = MagicMock()
     engine.return_value.analyze_policy.return_value = analysis
 

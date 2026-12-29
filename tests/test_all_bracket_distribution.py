@@ -79,7 +79,9 @@ def test_threshold_policies_are_byte_identical_to_before(engine):
     the household file of planning/lanes/REVIEW_household_file.md, whose added
     high incomes have the IRS's share of gains (63.99 -> 105.37). The survey's returns with
     and without a Social Security number stand apart since
-    planning/lanes/REVIEW_who_can_claim.md (105.37 -> 105.41)."""
+    planning/lanes/REVIEW_who_can_claim.md (105.37 -> 105.41), and the table has the
+    incomes and the law of its own year since planning/lanes/REVIEW_who_pays_year.md
+    (105.41 -> 121.46)."""
     top_45 = _policy(0.08, 609_350.0)
     assert policy_to_microsim_reforms(top_45) == {
         "income_rate_change": 0.08,
@@ -87,5 +89,5 @@ def test_threshold_policies_are_byte_identical_to_before(engine):
     }
     analysis = engine.analyze_policy(top_45, group_type=IncomeGroupType.QUINTILE)
     assert [r.tax_change_total for r in analysis.results] == pytest.approx(
-        [0.0, 0.0, 0.0, 0.0, 105.40770229205337], rel=1e-12, abs=0.0
+        [0.0, 0.0, 0.0, 0.0, 121.45582773629098], rel=1e-12, abs=0.0
     )

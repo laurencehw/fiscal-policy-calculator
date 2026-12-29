@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from fiscal_model.cbo_income_detail import income_per_return_growth
+from fiscal_model.edition import current_edition
 from fiscal_model.models.comparison import (
     PWBMScoringModel,
     TPCMicrosimModel,
@@ -74,9 +76,13 @@ def test_tpc_microsim_model_scores_supported_policy():
     assert result.distributional is not None
     assert result.metadata["annualization_assumption"] == "flat_by_year"
     assert result.metadata["reforms"]["income_rate_change"] == pytest.approx(0.02)
-    assert result.metadata["reforms"]["income_rate_change_threshold"] == pytest.approx(500_000)
+    # A typed threshold is in the dollars of 2023 and rises with incomes, as in the score.
+    threshold = 500_000 * income_per_return_growth(current_edition(), 2023, 2025)
+    assert 550_000 < threshold < 590_000
+    assert result.metadata["reforms"]["income_rate_change_threshold"] == pytest.approx(threshold)
     assert result.metadata["notes"] == [
-        "The rate change applies to ordinary taxable income above $500,000."
+        "The rate change applies to ordinary taxable income above about "
+        f"${round(threshold, -3):,.0f} in 2025."
     ]
 
 
@@ -379,8 +385,8 @@ def _investor() -> pd.DataFrame:
 @pytest.mark.parametrize(
     ("ordinary_only", "taxed", "words"),
     [
-        (True, 1_500_000, "ordinary taxable income above $1,000,000."),
-        (False, 3_000_000, "including capital gains and dividends, above $1,000,000."),
+        (True, 1_500_000, "ordinary taxable income above about ${:,.0f} in 2025."),
+        (False, 3_000_000, "including capital gains and dividends, above about ${:,.0f} in 2025."),
     ],
 )
 def test_tpc_adds_a_rate_to_the_income_the_score_uses(ordinary_only, taxed, words):
@@ -397,9 +403,11 @@ def test_tpc_adds_a_rate_to_the_income_the_score_uses(ordinary_only, taxed, word
 
     result = TPCMicrosimModel(population=_investor()).score(policy)
 
-    deduction = -result.ten_year_cost * 1e9 / 0.05 - (taxed - 1_000_000)
+    threshold = 1_000_000 * income_per_return_growth(current_edition(), 2023, 2025)
+    deduction = -result.ten_year_cost * 1e9 / 0.05 - (taxed - threshold)
     assert -40_000 < deduction < -25_000  # one married couple's standard deduction
-    assert any(words in note for note in result.metadata["notes"])
+    said = words.format(round(threshold, -3))
+    assert any(said in note for note in result.metadata["notes"])
 
 
 def test_tpc_runs_a_credit_from_the_law_its_score_starts_from():

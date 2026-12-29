@@ -20,8 +20,8 @@ import api
 from fiscal_model import FiscalPolicyScorer, surtax, tax_exemption
 from fiscal_model import cbo_tax_parameters as cbo
 from fiscal_model.app_data import CBO_SCORE_MAP
-from fiscal_model.cbo_income_detail import income_per_return_growth, series
-from fiscal_model.distribution_laws import first_year_in_force, todays_law_on_file_incomes
+from fiscal_model.cbo_income_detail import series
+from fiscal_model.distribution_laws import first_year_in_force
 from fiscal_model.microsim.engine import IncomeTaxLimit, MicroTaxCalculator
 from fiscal_model.package_interactions import KIND_NO_OVERLAP, pair_kind
 from fiscal_model.policies import IncomeSurtaxPolicy
@@ -317,24 +317,6 @@ def test_untaxed_benefits_count_as_income_for_the_limit():
     most = MicroTaxCalculator(year=2026)._most_owed(families, limit)
     assert most[0] == pytest.approx(0.255 * 2_000)
     assert most[1] > most[0]
-
-
-def test_todays_law_moves_to_the_files_incomes():
-    """The file holds incomes of 2023, so every amount of 2026 is lowered by their growth."""
-    law = todays_law_on_file_incomes(2026)
-    growth = income_per_return_growth("cbo_feb_2026", 2023, 2026)
-    assert growth > 1.1
-    single, joint, head = law["std_deductions"]
-    assert single * growth == pytest.approx(
-        cbo.parameter("cbo_feb_2026", "tp_std_deduction_single", 2026)
-    )
-    assert joint == pytest.approx(2 * single, rel=0.01)
-    assert head == pytest.approx(1.5 * single, rel=0.01)
-    schedule = law["ordinary_schedule"]
-    assert schedule["rates"] == sorted(schedule["rates"])
-    assert len(schedule["single"]) == len(schedule["married"]) == len(schedule["rates"])
-    assert schedule["single"][0] == 0.0
-    assert law["ctc_amount"] * growth == pytest.approx(2_200)
 
 
 @pytest.mark.parametrize("preset_id", [TAX_CUT, SURTAX])
