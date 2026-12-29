@@ -136,3 +136,71 @@ score of their first year. The totals with economic feedback move with the score
 The capital gains pages take the IRS's gains of 2023 ($1,121B at the preferential rates) and let them grow by 5.8% a year with household wealth. That gives $1,328B for 2026, where CBO
 projects $1,845B. Over 2026 to 2035 the two paths add up to nearly the same, 2.7% apart, so the ten-year scores are close while the first years are too low and the last ones too high. On the
 projection of June 2024 the difference is larger. It moves pages and comparisons of its own and goes on the roadmap.
+
+## 8. Outcome (December 29, 2026)
+
+Every range is met: the five pages, their first tax years, the seven comparisons and the average of the option checks. The other 126 comparisons, the other pages and every table of
+shares stayed as they were.
+
+| Page | Before | Now | Tax before the response | Response | First tax year |
+|---|--:|--:|--:|--:|--:|
+| 5 points above $1 million of taxable income | -402.6 | **-420.3** | 1,056.7 | 636.4 | 100.0 |
+| 3 points above $2 million | -235.6 | **-246.3** | 553.6 | 307.3 | 53.3 |
+| 2 points above $400,000 of taxable income | -358.0 | **-356.4** | 652.1 | 295.7 | 60.0 |
+| Millionaires Surtax Act, 10 points, from 2027 | -779.0 | **-827.7** | 2,021.9 | 1,194.2 | 205.1 |
+| Working Americans' Tax Cut Act, the surtax | -781.3 | **-816.1** | 2,268.3 | 1,452.2 | 216.5 |
+
+| Comparison | Published | Before | Now |
+|---|--:|--:|--:|
+| CBO 2024, 1 point above $20,000 and $40,000 | -1,440.1 | -1,343.6 (6.7% under) | -1,361.0 (5.5% under) |
+| CBO 2024, 2 points above $100,000 and $200,000 | -1,051.0 | -970.5 (7.7% under) | -975.5 (7.2% under) |
+| CBO 2022, 1 point above the standard deduction | -1,329.1 | -1,327.6 (0.1% under) | -1,338.8 (0.7% over) |
+| CBO 2022, 2 points from the fourth bracket | -773.8 | -758.5 (2.0% under) | -755.9 (2.3% under) |
+| House bill of 2021 | -227.8 | -118.7 (47.9% under) | -120.5 (47.1% under) |
+| Budget Lab at Yale, 10 points above $1 million | -1,500.0 | -788.3 (47.4% under) | -819.7 (45.4% under) |
+| Tax Foundation, the surtax of S. 4083 | -1,476.7 | -771.1 (47.8% under) | -802.9 (45.6% under) |
+
+The five option checks on surtaxes average 12.6% (12.9% before), so the limit of 15% stays. Two comparisons moved away from their figures, both by less than a point.
+
+**When the money comes.** The tax of the first years was too low, as the household file had shown. But the response of the first year now falls on more gains and takes that money back: in fiscal 2027 the four
+pages that start in 2026 bring in $6B to $23B less than before. What the scores gain comes after 2028, when gains and dividends grow by 2.6% a year on CBO's path and by 5.8% on the old one, so that people's
+response takes less. In 2035 the page for 5 points above $1 million brings in $57.1B, where it had $50.2B.
+
+**Two pages differ from the rest.** For 2 points above $400,000 the tax rose by $14.3B and the response by $15.9B, because gains are only a quarter of that tax, where they are about a third of the others. Its total
+with economic feedback fell by 1.2%, its score by 0.4%. The Millionaires Surtax Act rose most, by 6.2%. It starts in 2027, when gains and dividends are $1,700B where the old path had $1,388B. In 2026 the two
+are $1,750B and $1,312B, so a surtax that starts then loses more to the response of its first year. The Budget Lab's design, with the same rate and threshold from 2026 on, rose by 4.0%.
+
+**The method on years that are over.** It is nearer in all nine cells, and its average miss is 6.9% where one rate for all income misses by 38.4%. So it is adopted.
+
+| Income above | 2021 to 2022: one rate, by kind | 2022 to 2023 | 2021 to 2023 |
+|---|--:|--:|--:|
+| $1 million | 28.4%, 5.3% | 15.1%, 4.6% | 47.4%, 10.9% |
+| $2 million | 33.7%, 5.3% | 17.8%, 5.1% | 57.3%, 11.6% |
+| $10 million | 45.5%, 4.2% | 22.4%, 4.6% | 77.7%, 11.0% |
+
+Every miss is too high. Section 2 expected trouble from people whose income is mostly gains, but most of it comes from pay. Returns with $1 million or more had 11.7% less in wages in 2022 than in 2021, while all wages rose
+by 5.8%. Either their pay moves with the stock market, or people whose gains fell left the group and took their pay along; the tables can't tell. The method lets a kind of income grow alike in every class, so it
+misses both. From 2022 to 2023 wages are the largest part again, then business income.
+
+**CBO's own view of the top**, opened after the method's own shares were worked out:
+
+| Share of the top 1% of returns | 2023 | 2026 | 2030 | 2035 |
+|---|--:|--:|--:|--:|
+| This method | 20.8% | 22.0% | 21.1% | 21.0% |
+| CBO, February 2026 | 22.1% | 23.5% | 22.8% | 23.0% |
+
+The method does what I expected of it: 1.1 points more in 2026 and within 0.4 points of 2023 from 2030 on. CBO has the share rise by 1.4 points to 2026 and stay 0.7 to 0.9 points above 2023. So the
+method covers most of the rise to 2026 and a fifth to a third of the one that lasts, and the surtax pages are probably still somewhat low. The pages say this. CBO's level is higher in 2023 already, and its file gives
+no reason. No input was changed because of any of it. Whether CBO's path of these shares should be one is a question for the roadmap.
+
+**What the plan left out or had wrong.**
+
+- Step 6 needs the consumer prices of each projection. Those that CBO published in July 2021 were not on file, so the first run of the House bill stopped there and the report showed a zero. They come from table 2 of
+  [CBO's own report](https://www.cbo.gov/system/files/2021-07/57218-Outlook.pdf) and are a source that section 3 doesn't name.
+- Step 2 calls the total CBO's. It is the IRS's total of 2023 raised by CBO's growth, which is 0.4% below CBO's amount.
+- The $1,121B in section 7 holds gains taxed at 25% and 28% as well. The base of the capital gains pages is $1,107.7B, and only that grows.
+- Step 5 says that a dollar of gains responds as on the capital gains pages. From the second year on it does, within 1%. In the first year it loses 6.6% more, because gains grow faster than
+  dividends to 2026 and only long-term gains can be sold early.
+
+**What followed.** The Act's page and its comparison are now less than 1% apart, so the note that explained their difference is gone. The code that moved a threshold back to 2023 had no use left and went out, with every
+score the same to the last digit. Three gap notes got new figures. CBO's next projection was rehearsed with nothing missing, and the first score of a surtax takes 57 milliseconds, where it took 34.

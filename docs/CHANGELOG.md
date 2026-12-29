@@ -16,13 +16,15 @@ gains that are taxed. Five scores and seven comparisons moved, and no others. Th
   ($235.6B), and 2 points above $400,000 $356.4B ($358.0B).
 - **Why they rise by so little.** The tax rises by 2% to 5% before anybody responds, most of it in the first years, and what
   people's response takes off it rises by 1% to 6%. After 2030 gains grow more slowly by CBO's projection than on the old
-  path. On the page for 2 points above $400,000 the response takes back a little more than the growth adds.
+  path. On the page for 2 points above $400,000 the response takes back a little more than the growth adds. In fiscal 2027
+  the four pages that start in 2026 bring in $6B to $23B less than before, and what the scores gain comes after 2028.
 - **The comparisons.** The five option checks on surtaxes are 12.6% off on average (12.9% before), and all 45 option checks
   7.8% (7.9%). Five of the seven comparisons came closer to their figures. Two moved away by less than one point, and one of
   those, CBO's surtax of 1 point above the standard deduction, went from just under its figure to 0.7% over it. The surtax
   of the Budget Lab at Yale is 45.4% under (47.4%), and the one of S. 4083 is 45.6% under Tax Foundation's (47.8%).
 - **A test on years that are over.** From the IRS's tables for 2021 and 2022 the method misses the income above $1 million,
-  $2 million and $10 million that the IRS counted later by 6.9% on average, and one rate for all income by 38.4%.
+  $2 million and $10 million that the IRS counted later by 6.9% on average, and one rate for all income by 38.4%. Its
+  misses are too high, mostly because the pay of people with high incomes fell in 2022 while all wages rose.
 - **What it still misses.** CBO expects the share of all income that the top 1% of returns have to rise by 0.7 points from
   2023 to 2030, and by this method it rises by 0.2. So the scores are probably somewhat low. The pages say so.
 - **Other steps of the same change.** The start of the top bracket and the rates below it are those of each year, where they

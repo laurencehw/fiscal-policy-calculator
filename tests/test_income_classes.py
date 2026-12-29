@@ -169,13 +169,27 @@ def test_on_years_that_are_over_the_mix_beats_one_rate():
     misses = _misses_on_years_that_are_over()
     assert all(0 < mix < one for one, mix in misses)
     one, mix = (100 * sum(part) / len(misses) for part in zip(*misses, strict=True))
+
+    def rise_of_wages(floor: float) -> float:
+        before, after = (
+            sum(
+                kinds[list(KINDS).index("wages")]
+                for cell, kinds in zip(
+                    SOI.get_bracket_distribution(year), income_by_kind(year), strict=True
+                )
+                if cell.agi_floor >= floor
+            )
+            for year in (2021, 2022)
+        )
+        return 100 * (after / before - 1)
+
     text = " ".join(METHODS.read_text(encoding="utf-8").split())
     assert (
         f"by {mix:.1f}% on average, and one rate of growth for all income misses it by {one:.1f}%. "
-        "All its misses are too high. Gains fell in those years,"
+        "All its misses are too high, mostly because of pay. Returns with $1 million or more had "
+        f"{-rise_of_wages(1e6):.0f}% less in wages in 2022 than in 2021 while all wages rose by "
+        f"{rise_of_wages(0):.0f}%, and the method lets a kind of income grow alike in every class."
     ) in text
-    gains = [_totals(year)[3][list(KINDS).index("capital_gains")] for year in (2021, 2022, 2023)]
-    assert gains == sorted(gains, reverse=True)
 
 
 def _share_of_the_top_1_pct(by_status) -> float:

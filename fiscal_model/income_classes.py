@@ -20,8 +20,9 @@ file that did not.
 
 What stays as in the year of the tables: how a class divides by filing status, at which rates
 its gains are taxed, and how incomes are spread inside it (:mod:`fiscal_model.data.class_density`).
-Inside a class everybody's income grows alike, which is a simplification: people who live on gains grow
-faster than their neighbors, and some of them cross a threshold that this leaves them under.
+A kind of income grows alike in every class and for everybody in it, which is a simplification: from
+2021 to 2022 the pay of people with high incomes fell while pay in general rose, and people who live
+on gains can cross a threshold that this leaves them under.
 
 Plan, sources and checks: ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``.
 """

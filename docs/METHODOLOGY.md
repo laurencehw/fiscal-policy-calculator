@@ -199,8 +199,9 @@ The income of the returns that had $1 million or more in 2023 grows by 27% to 20
 **Two checks need no published score.** The tables of 2021 and 2022 can be taken to a later year with the
 IRS's own totals and set beside what the IRS counted there. The method misses the income above $1 million,
 $2 million and $10 million by 6.9% on average, and one rate of growth for all income misses it by 38.4%.
-All its misses are too high. Gains fell in those years, and inside a class everybody's income moves alike.
-CBO also projects the share of all income that the top 1% of returns have. It rises by 1.4 points from
+All its misses are too high, mostly because of pay. Returns with $1 million or more had 12% less in wages
+in 2022 than in 2021 while all wages rose by 6%, and the method lets a kind of income grow alike in every
+class. CBO also projects the share of all income that the top 1% of returns have. It rises by 1.4 points from
 2023 to 2026 and by 0.7 points to 2030. By this method it rises by 1.1 and 0.2 points, so the scores of
 surtaxes are probably somewhat low. No input is set because of that.
 
