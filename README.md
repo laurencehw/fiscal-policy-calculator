@@ -24,7 +24,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.4T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$828B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$816B), the Keep Your Pay Act (+\$5.81T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$818B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$803B), the Keep Your Pay Act (+\$5.81T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
 | Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$606B), 2021 credit for workers without children (+\$140B) | 4 |
@@ -142,22 +142,22 @@ A score is set beside a published one wherever a document prints one for the pol
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 7.8% | 5.5% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.0% | 17.9% | 32 | 44 |
+| Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.7% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 79.
-- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.1%.
-- **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.1% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
+- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.9% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Capital gains changes | 7 | 14.1% | 43.9% |
-| Income surtaxes | 5 | 12.6% | 47.1% |
+| Capital gains changes | 7 | 16.6% | 43.9% |
+| Changes to deductions and exclusions | 4 | 15.8% | 44.2% |
+| Income surtaxes | 5 | 12.7% | 47.6% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Income tax rate changes | 11 | 6.0% | 30.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -407,7 +407,7 @@ How people respond is the least certain part of a score. Each row changes one as
 | Assumption | Proposal | Weaker response | Used | Stronger response |
 |---|---|---:|---:|---:|
 | Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$574B | -\$513B | -\$443B |
-| Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$166B | -\$101B | -\$20B |
+| Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$166B | -\$96B | -\$9B |
 | Profit shifting: 0.4, 0.8, 1.2 | Corporate rate raised to 28% | -\$1,029B | -\$900B | -\$770B |
 
 The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The other two ranges are illustrations. [Tailor](https://fiscal.lwilsesamson.com/tailor) lets you change the first two for a proposal of your own. `tests/test_readme.py` recomputes the table.

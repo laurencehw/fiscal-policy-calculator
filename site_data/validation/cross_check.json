@@ -104,24 +104,24 @@
       "left_out": null,
       "calculator": {
         "tax_simulator": {
-          "before_response": 195.3394794,
-          "after_response": 51.94016663
+          "before_response": 206.5079543,
+          "after_response": 50.90217648
         },
         "tax_calculator": {
-          "before_response": 210.0349971,
-          "after_response": 44.9697463
+          "before_response": 219.9013663,
+          "after_response": 37.78563221
         }
       },
       "models": {
         "tax_simulator": {
           "ten_year_billions": 220.2,
           "faces": "after_response",
-          "gap_pct": -76.41227673
+          "gap_pct": -76.88366191
         },
         "tax_calculator": {
           "ten_year_billions": 122.3,
           "faces": "before_response",
-          "gap_pct": 71.73752832
+          "gap_pct": 79.80487843
         }
       },
       "models_apart_pct": 80.04905969

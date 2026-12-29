@@ -2891,6 +2891,67 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="cbo2027_opt40_end_itemized_deductions",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 40, 'Eliminate or Limit Itemized Deductions'"
+        ),
+        publisher="Joint Committee on Taxation",
+        url="https://www.cbo.gov/budget-options/62987",
+        date="2026-12",
+        table="Option 40 table, column 2027-2036",
+        row="Eliminate itemized deductions",
+        page="option page 62987",
+        window="FY2027-2036",
+        published_10yr_billions=-1242.1,
+        note=(
+            "Read 2026-12-29, after the calculator's score was committed. The staff of "
+            "the Joint Committee on Taxation made the estimate. By year, FY2027-2036: "
+            "92.6, 130.1, 133.9, 114.5, 113.8, 120.8, 126.1, 131.1, 136.7, 142.6. It "
+            "starts in January 2027."
+        ),
+        alternatives=(
+            "The same option with an end to the deduction of state taxes that a business "
+            "pays for its owners: -$1,483.5B.",
+            "CBO, December 2024 volume, Option 49, an end to all itemized deductions on the "
+            "law before the 2025 tax act: -$3,423.5B over FY2025-2034.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="cbo2027_opt40_itemized_worth_22pct",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 40, 'Eliminate or Limit Itemized Deductions'"
+        ),
+        publisher="Joint Committee on Taxation",
+        url="https://www.cbo.gov/budget-options/62987",
+        date="2026-12",
+        table="Option 40 table, column 2027-2036",
+        row=(
+            "Limit the tax benefit of itemized deductions to 22 percent of their total "
+            "value"
+        ),
+        page="option page 62987",
+        window="FY2027-2036",
+        published_10yr_billions=-711.2,
+        note=(
+            "Read 2026-12-29, after the calculator's score was committed. The staff of "
+            "the Joint Committee on Taxation made the estimate. By year, FY2027-2036: "
+            "47.3, 71.9, 73.8, 68.1, 67.8, 70.7, 73.5, 76.4, 79.3, 82.4. It starts in "
+            "January 2027."
+        ),
+        alternatives=(
+            "The same option with an end to the deduction of state taxes that a business "
+            "pays for its owners: -$946.9B.",
+            "Penn Wharton Budget Model: -$110.4B for a limit of 32% and -$475.3B for one of "
+            "24% over FY2026-2035. https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/",
+            "Tax Foundation, Options 3.0 (July 2026), Option 24, a limit of 28%: -$169.0B "
+            "over 2027-2036.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="eliminate_mortgage",
         provenance=LINE_ITEM_DIFFERS,
         document=(

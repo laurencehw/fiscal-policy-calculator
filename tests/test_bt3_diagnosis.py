@@ -49,10 +49,17 @@ def test_the_gap_at_the_top_is_the_response(ranges):
     assert round(1.0 - top["model_offset_share"], 3) == 0.824
 
 
-def test_the_gains_and_dividends_base_matches_and_the_response_does_not():
+def test_the_gains_and_dividends_follow_cbo_and_the_response_takes_more():
+    """BT3 found the ten years within 1% of CBO and the first three years 14% short.
+
+    Since planning/lanes/REVIEW_gains_on_cbo_path.md the gains grow as CBO's own line does. They
+    are 2.4% under it in every year, as the IRS's count for 2023 is under CBO's.
+    """
     b = capital_gains_and_dividends()
-    assert abs(b["static_gap_percent"]) < 1.0
-    assert round(b["model_offset_share"], 3) == 0.714
+    assert round(b["static_gap_percent"], 1) == -2.4
+    for row in b["by_year"]:
+        assert row["model_static"] / row["cbo_static"] == pytest.approx(0.976, abs=0.0005), row
+    assert round(b["model_offset_share"], 3) == 0.749
     assert round(b["published_implied_offset_share"], 3) == 0.647
 
 

@@ -161,8 +161,8 @@ class _GainsUnderSurtax(CapitalGainsPolicy):
     def _reform_rate(self, bracket) -> float:
         return min(MAX_RATE, max(0.0, bracket.effective_rate + bracket.added_rate))
 
-    def realizations_projection_factor(self, year: int | None) -> float:
-        return 1.0
+    def brackets_in(self, year: int | None, use_real_data: bool = True) -> list:
+        return self.get_brackets(use_real_data=use_real_data)
 
     def _national_realizations(self) -> float:
         return self.everybodys_gains

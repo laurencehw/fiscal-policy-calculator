@@ -1,14 +1,20 @@
-# GDP, wages and consumer prices as CBO projected them on different days.
+# GDP, wages, capital gains and consumer prices as CBO projected them on different days.
 #
 # Written by scripts/build_projections_by_date.py. Do not edit it by hand.
-# Read by fiscal_model/projections_by_date.py. Plan: planning/lanes/REVIEW_older_projections.md.
+# Read by fiscal_model/projections_by_date.py. Plans: planning/lanes/REVIEW_older_projections.md
+# and REVIEW_gains_on_cbo_path.md.
 #
-# Sources, all of them CBO's and in the public domain:
+# Sources, all of them CBO's and in the public domain, but for the gains:
 #   cbo_apr_2018  publication 53651, tables D-1 (p. 140) and D-2 (p. 141)
 #   cbo_sep_2020  publication 56517, table 1, and publication 56442 (July 2020), table 1
+#   cbo_feb_2021  publication 56970, table 1-1, and publication 56965, table 1
 #   cbo_jul_2021  publication 57218, tables 1 and 2
 #   the others    https://github.com/US-CBO/cbo-data at commit 284a95665f9f2f74ed1f482feb629b43fce323da,
 #                 data/economic/, one file for each month
+#   the gains     CBO's Revenue Projections by Category (publication 51138), as typed by
+#                 https://github.com/PSLmodels/taxdata (CC0), puf_stage1/CBO_baseline.csv, row CGNS,
+#                 at one commit for each projection. The amount of September 2020 is from the news
+#                 reports that the script names.
 #
 # Variables:
 #   gdp                 billions of dollars, calendar year
@@ -17,6 +23,7 @@
 #   wages_fiscal        wages and salaries, billions of dollars, fiscal year
 #   wages_calendar      the same for a calendar year
 #   wages_share_of_gdp  percent
+#   net_capital_gains   gains less losses on income tax returns, billions of dollars, calendar year
 #   prices              consumer price index (CPI-U), average of the calendar year
 #   price_growth        percent, from the calendar year before
 #   share_below_maximum percent of the earnings that Social Security covers which are below its
@@ -35,6 +42,18 @@ cbo_apr_2018,gdp,2025,26849
 cbo_apr_2018,gdp,2026,27866
 cbo_apr_2018,gdp,2027,28957
 cbo_apr_2018,gdp,2028,30087
+cbo_apr_2018,net_capital_gains,2017,828.3
+cbo_apr_2018,net_capital_gains,2018,912.3
+cbo_apr_2018,net_capital_gains,2019,954.5
+cbo_apr_2018,net_capital_gains,2020,914.2
+cbo_apr_2018,net_capital_gains,2021,896.8
+cbo_apr_2018,net_capital_gains,2022,896.7
+cbo_apr_2018,net_capital_gains,2023,909.4
+cbo_apr_2018,net_capital_gains,2024,930.9
+cbo_apr_2018,net_capital_gains,2025,958.4
+cbo_apr_2018,net_capital_gains,2026,988.7
+cbo_apr_2018,net_capital_gains,2027,1023.5
+cbo_apr_2018,net_capital_gains,2028,1061.0
 cbo_apr_2018,price_growth,2018,2.2
 cbo_apr_2018,price_growth,2019,2.2
 cbo_apr_2018,price_growth,2020,2.4
@@ -58,6 +77,47 @@ cbo_apr_2018,wages_fiscal,2025,11751
 cbo_apr_2018,wages_fiscal,2026,12218
 cbo_apr_2018,wages_fiscal,2027,12709
 cbo_apr_2018,wages_fiscal,2028,13228
+cbo_feb_2021,gdp_fiscal,2020,21000
+cbo_feb_2021,gdp_fiscal,2021,21951
+cbo_feb_2021,gdp_fiscal,2022,23082
+cbo_feb_2021,gdp_fiscal,2023,24066
+cbo_feb_2021,gdp_fiscal,2024,25127
+cbo_feb_2021,gdp_fiscal,2025,26249
+cbo_feb_2021,gdp_fiscal,2026,27359
+cbo_feb_2021,gdp_fiscal,2027,28425
+cbo_feb_2021,gdp_fiscal,2028,29506
+cbo_feb_2021,gdp_fiscal,2029,30623
+cbo_feb_2021,gdp_fiscal,2030,31751
+cbo_feb_2021,gdp_fiscal,2031,32933
+cbo_feb_2021,gdp_growth,2021,6.3
+cbo_feb_2021,gdp_growth,2022,4.9
+cbo_feb_2021,gdp_growth,2023,4.2
+cbo_feb_2021,net_capital_gains,2017,871.3
+cbo_feb_2021,net_capital_gains,2018,944.0
+cbo_feb_2021,net_capital_gains,2019,1044.6
+cbo_feb_2021,net_capital_gains,2020,962.0
+cbo_feb_2021,net_capital_gains,2021,1191.7
+cbo_feb_2021,net_capital_gains,2022,1207.6
+cbo_feb_2021,net_capital_gains,2023,1116.2
+cbo_feb_2021,net_capital_gains,2024,1070.9
+cbo_feb_2021,net_capital_gains,2025,1055.2
+cbo_feb_2021,net_capital_gains,2026,1053.1
+cbo_feb_2021,net_capital_gains,2027,1063.1
+cbo_feb_2021,net_capital_gains,2028,1083.5
+cbo_feb_2021,net_capital_gains,2029,1110.9
+cbo_feb_2021,net_capital_gains,2030,1143.0
+cbo_feb_2021,net_capital_gains,2031,1179.9
+cbo_feb_2021,price_growth,2021,1.9
+cbo_feb_2021,price_growth,2022,2.1
+cbo_feb_2021,price_growth,2023,2.3
+cbo_feb_2021,price_growth,2024,2.3
+cbo_feb_2021,price_growth,2025,2.3
+cbo_feb_2021,price_growth,2026,2.4
+cbo_feb_2021,price_growth,2027,2.4
+cbo_feb_2021,price_growth,2028,2.4
+cbo_feb_2021,price_growth,2029,2.4
+cbo_feb_2021,price_growth,2030,2.4
+cbo_feb_2021,price_growth,2031,2.4
 cbo_feb_2024,share_below_maximum,2017,83.5
 cbo_feb_2024,share_below_maximum,2018,83.2
 cbo_feb_2024,share_below_maximum,2019,83.5
@@ -132,6 +192,26 @@ cbo_feb_2024,wages_fiscal,2031,16294.1
 cbo_feb_2024,wages_fiscal,2032,16926.0
 cbo_feb_2024,wages_fiscal,2033,17566.2
 cbo_feb_2024,wages_fiscal,2034,18217.2
+cbo_feb_2026,net_capital_gains,2017,871.3
+cbo_feb_2026,net_capital_gains,2018,944.0
+cbo_feb_2026,net_capital_gains,2019,881.0
+cbo_feb_2026,net_capital_gains,2020,1147.7
+cbo_feb_2026,net_capital_gains,2021,2072.7
+cbo_feb_2026,net_capital_gains,2022,1282.6
+cbo_feb_2026,net_capital_gains,2023,976.2
+cbo_feb_2026,net_capital_gains,2024,1286.2
+cbo_feb_2026,net_capital_gains,2025,1635.0
+cbo_feb_2026,net_capital_gains,2026,1698.2
+cbo_feb_2026,net_capital_gains,2027,1637.5
+cbo_feb_2026,net_capital_gains,2028,1550.5
+cbo_feb_2026,net_capital_gains,2029,1522.9
+cbo_feb_2026,net_capital_gains,2030,1530.5
+cbo_feb_2026,net_capital_gains,2031,1559.4
+cbo_feb_2026,net_capital_gains,2032,1600.8
+cbo_feb_2026,net_capital_gains,2033,1650.2
+cbo_feb_2026,net_capital_gains,2034,1706.2
+cbo_feb_2026,net_capital_gains,2035,1767.0
+cbo_feb_2026,net_capital_gains,2036,1830.3
 cbo_feb_2026,share_below_maximum,2017,83.45
 cbo_feb_2026,share_below_maximum,2018,83.21
 cbo_feb_2026,share_below_maximum,2019,83.447
@@ -353,6 +433,22 @@ cbo_may_2022,gdp,2029,33032.1
 cbo_may_2022,gdp,2030,34322.7
 cbo_may_2022,gdp,2031,35654.3
 cbo_may_2022,gdp,2032,37026.3
+cbo_may_2022,net_capital_gains,2017,871.0
+cbo_may_2022,net_capital_gains,2018,944.0
+cbo_may_2022,net_capital_gains,2019,881.0
+cbo_may_2022,net_capital_gains,2020,1157.0
+cbo_may_2022,net_capital_gains,2021,1329.0
+cbo_may_2022,net_capital_gains,2022,1406.0
+cbo_may_2022,net_capital_gains,2023,1363.0
+cbo_may_2022,net_capital_gains,2024,1252.0
+cbo_may_2022,net_capital_gains,2025,1193.0
+cbo_may_2022,net_capital_gains,2026,1164.0
+cbo_may_2022,net_capital_gains,2027,1161.0
+cbo_may_2022,net_capital_gains,2028,1177.0
+cbo_may_2022,net_capital_gains,2029,1204.0
+cbo_may_2022,net_capital_gains,2030,1240.0
+cbo_may_2022,net_capital_gains,2031,1280.0
+cbo_may_2022,net_capital_gains,2032,1324.0
 cbo_may_2022,prices,2021,270.965
 cbo_may_2022,prices,2022,287.499
 cbo_may_2022,prices,2023,296.4
@@ -392,6 +488,7 @@ cbo_sep_2020,gdp_fiscal,2030,30732
 cbo_sep_2020,gdp_growth,2020,-5.1
 cbo_sep_2020,gdp_growth,2021,4.8
 cbo_sep_2020,gdp_growth,2022,4.6
+cbo_sep_2020,net_capital_gains,2021,823
 cbo_sep_2020,price_growth,2020,0.9
 cbo_sep_2020,price_growth,2021,1.2
 cbo_sep_2020,price_growth,2022,1.9

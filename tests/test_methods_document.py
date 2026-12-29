@@ -171,6 +171,18 @@ def test_the_score_for_mortgage_interest(text, rows):
     ) in text
 
 
+def test_the_two_checks_on_all_itemized_deductions(document, rows):
+    for label, policy_id in (
+        ("End itemized deductions", "cbo2027_opt40_end_itemized_deductions"),
+        ("Limit what they are worth to 22%", "cbo2027_opt40_itemized_worth_22pct"),
+    ):
+        row = rows[policy_id]
+        assert (
+            f"| {label} | {signed(row['model_10yr_billions'])} | {signed(row['official_10yr_billions'])} "
+            f"| {_gap(row).replace('under', 'smaller')} |"
+        ) in document
+
+
 # --- Capital gains -----------------------------------------------------------
 
 
@@ -185,13 +197,53 @@ def test_the_response_and_the_base_of_capital_gains(text):
     assert f"They give `b` = {slope:.2f}, and revenue peaks at a rate of {1 / slope:.1%}." in text
 
     gains = shipped_gains()
-    assert f"net long-term gains, {gains.timing_margin_share(2023, 0.0):.1%} of the base" in text
-    assert f"It grows by {gains.realizations_growth_rate():.2%} a year." in text
+    assert f"net long-term gains, {gains.timing_margin_share(2023, 0.0):.1%} of the base in 2023" in text
     brackets = gains.get_brackets_above_threshold(2023, 0.0)
     for bracket in brackets:
         amount = f"${bracket.realizations_billions:,.1f}B"
         assert f"| {amount} | {bracket.effective_rate:.1%} |" in text
     assert f"| Total | ${sum(b.realizations_billions for b in brackets):,.1f}B |" in text
+
+
+def test_the_gains_of_each_year_are_the_ones_that_cbo_projects(document, text):
+    from fiscal_model.cbo_income_detail import series
+    from fiscal_model.data.capital_gains import shipped_gains
+    from fiscal_model.income_classes import gains_in, growth_on
+
+    edition, own_line = "cbo_feb_2026", "rev_iit_taxable_capgains_divs"
+    gains, line = shipped_gains(), series(edition, own_line)
+
+    def in_year(year: int, tables: int = 2023) -> list:
+        grown = gains_in(tables, growth_on(edition, tables, year))
+        return gains.get_brackets_above_threshold(tables, 0.0, grown=grown)
+
+    def total(brackets: list) -> float:
+        return sum(bracket.realizations_billions for bracket in brackets)
+
+    years = (2023, 2026, 2027, 2028, 2029, 2030, 2032, 2035)
+    assert "| Year | " + " | ".join(map(str, years)) + " |" in document
+    amounts = " | ".join(f"${total(in_year(year)):,.0f}B" for year in years)
+    assert f"| Gains and qualified dividends at the special rates | {amounts} |" in document
+
+    net = series(edition, "rev_iit_capital_gain_loss")
+    said = "${:,.1f}B of gains in 2022, ${:,.1f}B in 2023 and ${:,.1f}B in 2024"
+    assert said.format(*(net[year] for year in (2022, 2023, 2024))) in text
+    counted = total(gains.get_brackets_above_threshold(2023, 0.0))
+    assert f"The IRS's amount for 2023 is {1 - counted / line[2023]:.1%} below CBO's" in text
+
+    brackets = in_year(2026)
+    timed = sum(b.realizations_billions * b.long_term_share for b in brackets) / total(brackets)
+    assert f"the share is higher, {timed:.1%} in 2026" in text
+
+    # A closed year: what the IRS counted for 2022 and 2023, CBO's line, and household wealth.
+    before = total(gains.get_brackets_above_threshold(2022, 0.0))
+    wealth = gains._parameters["household_net_worth_growth_rate"]
+    assert f"the IRS's amount at the special rates fell by {1 - counted / before:.0%}" in text
+    assert (
+        f"CBO's line for the two years falls by {1 - total(in_year(2023, 2022)) / before:.0%}, "
+        f"and household wealth grows by {wealth:.1%}"
+    ) in text
+    assert f"it rose by {wealth:.2%} a year from 1998 to 2024" in text
 
 
 def test_where_the_response_of_capital_gains_comes_from(text):

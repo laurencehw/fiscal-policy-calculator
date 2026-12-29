@@ -488,6 +488,20 @@ CHANGE_REASONS["2026-12-29:medicare-surcharge-2pp"] = {
   href: `${REPO}/482`,
 };
 
+/** The same day: the gains inside that income are the ones that a change of the gains rates falls on. */
+const SURTAX_GAINS =
+  "A second step makes all gains and dividends together follow CBO's own line for them, so the same income holds 1% to 3% more of them. People do more to avoid a tax on gains than a tax on pay, so this step takes 1% to 2% off what the surtax raises";
+for (const id of [
+  "millionaire-surtax-5pp",
+  "ultra-millionaire-surtax-3pp",
+  "millionaires-surtax-act",
+  "working-americans-surtax",
+  "medicare-surcharge-2pp",
+]) {
+  const key = `2026-12-29:${id}`;
+  CHANGE_REASONS[key] = { ...CHANGE_REASONS[key], text: `${CHANGE_REASONS[key].text}. ${SURTAX_GAINS}` };
+}
+
 /**
  * How much people would work, on the tax law and the incomes of a proposal's first year. It moved the second
  * figure of these pages and no score. A page whose score had moved earlier that day keeps the reason and the

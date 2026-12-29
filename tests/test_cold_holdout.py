@@ -306,13 +306,14 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
     # refilled the tier from CBO's other three *Options* volumes: 22 rows, and
     # seven of the eight classes now reach n >= 3.
     #
-    # ``tax_expenditure`` is the eighth and it stops at **two**, which is a
-    # finding rather than an omission: CBO's four volumes contain exactly three
+    # ``tax_expenditure`` was the eighth and stopped at **two**, which was a
+    # finding rather than an omission: those four volumes contain exactly three
     # employment-based-health-insurance options with an income-tax-only
     # alternative, and the 2018 one *replaces the ACA excise tax*, so its target
     # is net of repealing a levy the expenditure module's baseline does not
     # contain. See planning/lanes/R3_tier1_battery.md section 2.2.
-    # Lane REVIEW_congress_surtax added a fifth surtax, the 2021 surcharge.
+    # Lane REVIEW_congress_surtax added a fifth surtax, the 2021 surcharge, and lane
+    # REVIEW_option_40_checks two designs of option 40 in CBO's December 2026 volume.
     assert classes["agi_inclusive_surtax"]["n"] == 5
     assert classes["capital_gains"]["n"] == 7
     assert classes["ordinary_rate_change"]["n"] == 11
@@ -320,8 +321,8 @@ def test_the_class_block_reproduces_the_plans_eight_populations():
     assert classes["enacted_law_spending"]["n"] == 3
     assert classes["discretionary_spending"]["n"] == 5
     assert classes["payroll"]["n"] == 8
-    assert classes["tax_expenditure"]["n"] == 2
-    assert sum(c["n"] for c in classes.values()) == 45
+    assert classes["tax_expenditure"]["n"] == 4
+    assert sum(c["n"] for c in classes.values()) == 47
 
     # The two Option 46 rows are AGI-stated (H2b read the column off CBO's own
     # sentence); the two Option 45 rows are ordinary-rate. If those ever swap,

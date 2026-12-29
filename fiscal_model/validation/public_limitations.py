@@ -201,7 +201,7 @@ _SURTAX_RESPONSE = (
 #: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
 #: to its scores.
 _WORKING_AMERICANS_TOTAL = (
-    "By my scores the two parts together add about $600B to the deficit over ten years, "
+    "By my scores the two parts together add about $620B to the deficit over ten years, "
     "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
     "$264B, and the Budget Lab at Yale has it paying for itself."
 )
@@ -383,7 +383,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$1.43 trillion.",
         _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
-        "For this bill the sales that people make early, in 2026, bring $69B of tax in fiscal "
+        "For this bill the sales that people make early, in 2026, bring $70B of tax in fiscal "
         "2026 and 2027. The same sales are then missing in 2027.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",
@@ -445,11 +445,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as "
         "much for the surtax. Nearly all of the gap is how strongly people respond. With "
         "the response from the Budget Lab's public code in place of mine, the calculator "
-        "gives $1.48 trillion.",
+        "gives $1.47 trillion.",
         _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
-        "By my score the surtax raises $49B in fiscal 2026 and only $14B in 2027, because many "
-        "people would sell before its first year and not in it. In 2028 it raises $77B.",
+        "By my score the surtax raises $47B in fiscal 2026 and only $11B in 2027, because many "
+        "people would sell before its first year and not in it. In 2028 it raises $76B.",
         "The bill also taxes estates and trusts, which the score leaves out.",
         _WORKING_AMERICANS_START,
     ),
