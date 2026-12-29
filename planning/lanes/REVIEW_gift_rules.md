@@ -150,3 +150,60 @@ under it. The total says more than it should, because larger gaps cancel:
 The line comes in a later chapter than the cap on state and local taxes (chapter 1, item 20). So the cap's
 own comparison rightly stays without the two rules. The line before it, the deduction for people who do not itemize, costs $73.8B
 there. It sets an input here and is no test.
+
+## 10. Outcome (December 29)
+
+**Pages, 2026 to 2035.**
+
+| page | before | expected | now | |
+|---|--:|--:|--:|---|
+| Ending the cap on state and local taxes | +$1,109.5B | +$1,045B to +$1,098B | +$1,050.6B | inside |
+| Keeping the $40,000 cap after 2029 | +$265.3B | +$228B to +$250B | +$233.0B | inside |
+| Keep Your Pay Act | +$5,767.1B | +$5,810B to +$5,880B | +$5,807.0B | $3B below |
+| S. 4083, tax cut | +$1,416.4B | +$1,416B to +$1,421B | +$1,419.6B | inside |
+| Income tax rates down 5 points | +$6,131.4B | +$6,095B to +$6,115B | +$6,098.3B | inside |
+| Rates down 2 points for middle incomes | +$1,596.2B | less than 0.15% | +$1,593.8B | 0.151% |
+| every other page | | less than 0.15% | | at most 0.03% |
+
+**Comparisons.**
+
+| comparison | before | expected | now | |
+|---|--:|--:|--:|---|
+| ending the mortgage interest deduction, Tax Foundation | 0.5% over | 9% to 13% under | 10.6% under | inside |
+| ending the cap on today's law, Tax Foundation | 39.5% over | 31% to 38% over | 31.8% over | inside |
+| Keep Your Pay Act, Tax Foundation | 11.7% under | 9.5% to 11.5% under | 11.1% under | inside |
+| S. 4083, Tax Foundation | 6.1% under | 5.8% to 6.2% under | 5.9% under | inside |
+| ending the Social Security maximum, CBO | 10.5% over | 10.2% to 10.5% over | 10.4% over | inside |
+| the floor itself, Joint Committee (new) | | $55B to $80B | $62.1B, 1.5% under $63.1B | inside |
+
+The real-policy checks average 26.9% over 72, inside the range of 26.8% to 27.8%. They were at 27.2% over 71. Those 71 are at 27.2%
+now too, so the new row alone brings the average down. The option checks stay at 7.9%.
+
+None of the three signs of a mistake in section 7 showed up. The floor is 1.5% from the Joint Committee's line, itemizers in 2026 are at
+22.4 million beside CBO's 21.9 million (25.4 million before), and no comparison on an older law moved.
+
+**What missed.**
+
+- **The Keep Your Pay Act is $3B under its range.** The floor adds 0.6%, as expected. Gifts beside the standard deduction add 0.1%, and I had
+  written 0.2% to 1.4%. I had overlooked that people who stop itemizing were already given gifts there, as a share of their income: about
+  $870 on average in 2026. Their own gifts come to about $1,120 under the limit, so the rule adds little.
+- **The cut of two points moved by a hair more than 0.15%.** With smaller deductions the minimum tax takes back $29.7B of it, and it was
+  $27.0B.
+- **The comparison with two open-source models moved, and section 6 has no range for it.** A cap of $10,000 in 2026 to 2029 raises $138.9B
+  here, $158.6B before. Tax-Simulator has $155.4B and Tax-Calculator $163.9B in the Congressional Research Service's report, so the gaps
+  went from 2% and 3% to 11% and 15%. The present version of Tax-Calculator has both rules in its current law
+  ([its parameters](https://github.com/PSLmodels/Tax-Calculator/blob/master/taxcalc/policy_current_law.json), read on December 29), so the
+  rules alone don't explain a smaller amount here.
+
+**Further from the official lists.** For fiscal 2026 to 2030 the deduction for state and local taxes costs $237.1B here and $280.8B in the
+Joint Committee's list, 15.6% less (3.4% before). The one for mortgage interest costs $204.6B and $252.6B, 19.0% less (9.8% before). For 2031
+to 2035 state and local taxes cost $99.0B here and $123.1B in the Treasury's list. I found no document that says why the lists are higher. In
+2026 the number of people who itemize and what they deduct are both within 3% of CBO's, so the difference is in what a deducted dollar saves or
+in who deducts it, and after 2029 also in how many people itemize. No input was changed for it.
+
+**The assumption on how unequal gifts are.** With gifts a quarter less or a third more unequal the two pages on the cap move by -0.2% to
++0.8%, what the mortgage deduction is worth by -0.3% to +0.9%, and the floor's revenue by +7% to -14%. Drawing each return's own gifts
+instead of using a group's average moves the costs and the number of itemizers by at most 0.5% and the floor's revenue by 2.5%.
+
+**Left for later.** The household calculation behind "Who pays" has neither rule. The page on limiting what a gift is worth to 28% could now
+be worked out on the returns ([roadmap](../ROADMAP.md)).
