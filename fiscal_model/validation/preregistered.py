@@ -355,7 +355,7 @@ OLDER_PROJECTIONS: dict[str, str] = {
 #: list are added here, and the projections go onto the records in
 #: :data:`GAINS_PROJECTION_FIRST_SCORED_COMMIT`, a *later* commit.
 #: ``planning/lanes/REVIEW_gains_on_cbo_path.md``.
-GAINS_PROJECTION_ENTERED_COMMIT = ""
+GAINS_PROJECTION_ENTERED_COMMIT = "3a6d89cda219ece54bf3e251af169ab8360e4e6b"
 GAINS_PROJECTION_ENTERED_DATE = "2026-12-29"
 
 #: Commit in which those rows were first scored on the gains of that projection.
@@ -2271,7 +2271,8 @@ def manifest_problems(scorecard: Any) -> list[str]:
       target must be a *new* row, never an edit.
     * Every ``superseded_by`` points at an existing row.
     * Every record that follows an older CBO projection is in
-      :data:`OLDER_PROJECTIONS` with that projection, and the other way round.
+      :data:`OLDER_PROJECTIONS` or :data:`GAINS_PROJECTIONS` with that projection,
+      and the other way round.
     * Every record with a part for employers is in :data:`EMPLOYER_SHARES` with that
       part, and the other way round.
     * Every Generic (out-of-sample) scorecard entry has a live row, and the
@@ -2328,12 +2329,17 @@ def manifest_problems(scorecard: Any) -> list[str]:
             )
 
     followed = {
-        policy_id: score.incomes_vintage
+        policy_id: score.incomes_vintage or score.scoring_vintage
         for policy_id, score in KNOWN_SCORES.items()
-        if score.incomes_vintage
+        if score.incomes_vintage or policy_id in GAINS_PROJECTIONS
     }
-    for policy_id in sorted(followed.keys() | OLDER_PROJECTIONS.keys()):
-        runs, entered = followed.get(policy_id), OLDER_PROJECTIONS.get(policy_id)
+    registered_with = OLDER_PROJECTIONS | {
+        policy_id: projection
+        for policy_id, projection in GAINS_PROJECTIONS.items()
+        if policy_id in KNOWN_SCORES
+    }
+    for policy_id in sorted(followed.keys() | registered_with.keys()):
+        runs, entered = followed.get(policy_id), registered_with.get(policy_id)
         if runs != entered:
             problems.append(
                 f"{policy_id}: runs on the incomes of {runs}, and was registered with {entered}"
@@ -2412,6 +2418,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "fra_authority_path_first_scored_commit": FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
         "older_projection_entered_commit": OLDER_PROJECTION_ENTERED_COMMIT,
         "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
+        "gains_projection_entered_commit": GAINS_PROJECTION_ENTERED_COMMIT,
+        "gains_projection_first_scored_commit": GAINS_PROJECTION_FIRST_SCORED_COMMIT,
         "employer_share_entered_commit": EMPLOYER_SHARE_ENTERED_COMMIT,
         "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
         "rows": [

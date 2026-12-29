@@ -497,6 +497,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         policy_type="capital_gains_tax",
         baseline_year=2024,
         budget_window="FY2025-2034",
+        # The projection published nearest before the document, as for biden_high_income_tax.
+        scoring_vintage="cbo_feb_2024",
         notes="Re-sourced in Phase E to the FY2025 Green Book line item; the prior "
               "-$456B target was unsourced and internally inconsistent with the "
               "FY2022 row carried as treasury_capgains_39_plus_stepup_elim (the two "
@@ -611,6 +613,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # sides; the target is unchanged. See treasury_capgains_39_plus_stepup
         # _elim.v2 in preregistered.py and planning/memos/FY2022_TARGET_WINDOW.md.
         scoring_window_first_year=2022,
+        # The gains that CBO projected before the document, three months earlier.
+        scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_feb_2021",
     ),
 
     # -------------------------------------------------------------------------
@@ -1669,6 +1674,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_apr_2018",
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 2, first "
               "alternative (report p. 207): 'Raise rates on long-term capital "
               "gains and dividends by 2 percentage points', +$69.6B over "
@@ -1866,6 +1872,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_sep_2020",
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 2 (report "
               "p. 207): +$75.2B over FY2021-2030. Unlike the 2018 edition, "
               "this one does not realign the preferential brackets, so the "
@@ -2201,6 +2208,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         notes="CBO Options 2023-2032 Volume II (pub. 58163), revenue option 37 "
               "(report p. 89): -$102.1B over FY2023-2032. Applies to every "
               "rate bracket, so the threshold is zero. Its 2024 sibling "

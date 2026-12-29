@@ -14,7 +14,7 @@ from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
 if TYPE_CHECKING:
-    from .income_classes import TaxYear
+    from .income_classes import GainsInYear, Growth, TaxYear
     from .rate_base import RateBase
     from .surtax import SurtaxResponse, SurtaxYear
 
@@ -1232,16 +1232,13 @@ class CapitalGainsPolicy(TaxPolicy):
     leave the first year are made in the year before, and pay the old rate there
     (:meth:`tax_on_early_sales`).
 
-    **The base is a dated flow and is projected across the window.**  SOI
-    reports realizations for a tax year; a ten-year score prices ten later
-    years.  Realizations are a flow off the accrued-gains stock at the observed
-    hazard - ``R = h * A`` - so the flow grows at the same rate the stock
-    already grows at (:meth:`realizations_projection_factor`), and holding it
-    flat instead would assert a hazard falling 5.8 percent a year.  No new
-    constant enters: both ``h`` and the growth rate are already read from
-    ``accrued_gains_parameters.csv``.  The projection applies only to the
-    SOI-populated base, whose tax year is known; a caller who supplies
-    ``baseline_realizations_billions`` supplies an aggregate whose vintage this
+    **The base is that of the year being scored.**  SOI reports realizations
+    for one tax year, and a ten-year score prices ten later ones.  The gains
+    and dividends of each class of income go there as CBO projects them
+    (:meth:`brackets_in`, :func:`fiscal_model.income_classes.gains_in`), on the
+    projection that the engine scores on.  They are not steady: 2023, the
+    tables' year, was a weak one.  A caller who supplies
+    ``baseline_realizations_billions`` supplies an aggregate whose year this
     class has no field for, so that base is used exactly as given.
 
     **Lock-in** is not a multiplier.  A share ``omega = m/(h+m)`` of the
@@ -1421,7 +1418,9 @@ class CapitalGainsPolicy(TaxPolicy):
         return self.rate_change == 0 and self.new_rate is None
 
     def get_brackets(self, use_real_data: bool = True) -> list:
-        """Realizations facing this policy, grouped by the rate they face.
+        """Realizations facing this policy in the tables' year, grouped by the rate they face.
+
+        :meth:`brackets_in` has those of a later year.
 
         A caller that set ``baseline_realizations_billions`` explicitly - every
         calibrated validation scenario does - gets that single aggregate priced
@@ -1457,23 +1456,12 @@ class CapitalGainsPolicy(TaxPolicy):
             ]
             return self._bracket_cache
 
-        source = self._baseline_source()
-        year = self._data_year(source)
-        brackets = source.get_brackets_above_threshold(
-            year=year, threshold=float(self.affected_income_threshold)
-        )
-        # Scope to statutory preferential brackets at or above the threshold
-        # (26 U.S.C. 1(h); Rev. Proc. 2024-40 via LTCG_RATE_BRACKETS).
-        # SOI Table 3.5 groups returns by AGI, so high-AGI rows still contain
-        # 0% and 15% bracket gains that a top-rate change does not reach.
-        floor_rate = self._threshold_statutory_rate()
-        brackets = [
-            bracket for bracket in brackets if bracket.statutory_rate >= floor_rate
-        ]
+        brackets = self._from_the_tables()
         if not brackets:
             raise ValueError(
                 "No capital gains realizations above threshold "
-                f"{self.affected_income_threshold:,.0f} in tax year {year}"
+                f"{self.affected_income_threshold:,.0f} in tax year "
+                f"{self._data_year(self._baseline_source())}"
             )
         realized = sum(bracket.realizations_billions for bracket in brackets)
         weighted = sum(
@@ -1485,6 +1473,66 @@ class CapitalGainsPolicy(TaxPolicy):
         self.baseline_capital_gains_rate = weighted / realized if realized > 0 else 0.0
         self._bracket_cache = brackets
         return brackets
+
+    def _from_the_tables(self, grown: "GainsInYear | None" = None) -> list:
+        """The groups above the threshold in the IRS's tables, or with each class grown.
+
+        Scoped to the statutory preferential brackets at or above the threshold (26 U.S.C.
+        1(h); Rev. Proc. 2024-40 via LTCG_RATE_BRACKETS). SOI Table 3.5 groups returns by AGI,
+        so high-AGI rows still contain 0% and 15% bracket gains that a top-rate change does
+        not reach.
+        """
+        source = self._baseline_source()
+        floor_rate = self._threshold_statutory_rate()
+        found = source.get_brackets_above_threshold(
+            year=self._data_year(source),
+            threshold=float(self.affected_income_threshold),
+            grown=grown,
+        )
+        return [bracket for bracket in found if bracket.statutory_rate >= floor_rate]
+
+    def tables_year(self) -> int:
+        """The tax year of the IRS's tables that the gains are read from."""
+        source = self._baseline_source()
+        return int(source._resolve_year(self._data_year(source)))
+
+    def start_run(self) -> None:
+        super().start_run()
+        self.__dict__["_brackets_by_year"] = {}
+
+    def set_gains_of(self, year: int, growth: "Growth") -> None:
+        """What the engine calls for each year that it scores: the incomes of its projection.
+
+        What is kept is a result of a run and no field, because a field would change the hash
+        in every shared link.
+        """
+        if self._supplied_realizations:
+            return
+        from fiscal_model.income_classes import gains_in
+
+        kept = self.__dict__.setdefault("_brackets_by_year", {})
+        kept[int(year)] = self._from_the_tables(gains_in(self.tables_year(), growth))
+
+    def brackets_in(self, year: int | None, use_real_data: bool = True) -> list:
+        """The groups of :meth:`get_brackets` with the gains of ``year``.
+
+        They are those of the last run, on the projection that it was scored on. A question
+        asked outside a run gets the site's projection. Without a year the gains are the ones
+        in the IRS's tables, and an amount that the caller typed in is used as it is.
+        """
+        brackets = self.get_brackets(use_real_data=use_real_data)
+        if year is None or self._supplied_realizations or not brackets:
+            return brackets
+        kept = self.__dict__.get("_brackets_by_year", {}).get(int(year))
+        if kept is not None:
+            return kept
+        from fiscal_model.edition import current_edition
+        from fiscal_model.income_classes import gains_in, growth_on
+
+        tables = self.tables_year()
+        return self._from_the_tables(
+            gains_in(tables, growth_on(current_edition(), tables, int(year)))
+        )
 
     def _reform_rate(self, bracket) -> float:
         """Rate facing one bracket after the reform."""
@@ -1501,25 +1549,6 @@ class CapitalGainsPolicy(TaxPolicy):
     # ------------------------------------------------------------------
     # Behaviour
     # ------------------------------------------------------------------
-
-    def realizations_projection_factor(self, year: int | None) -> float:
-        """Growth of the realizations base from its SOI tax year to ``year``.
-
-        ``1.0`` when the year is not known, when the caller supplied the base,
-        or when the accrued-gains parameters are unavailable, so the module
-        degrades to the flat flow it used before rather than failing.
-        """
-        if year is None or self._supplied_realizations:
-            return 1.0
-        try:
-            source = self._baseline_source()
-            tax_year = source._resolve_year(self._data_year(source))
-            return source.realizations_projection_factor(tax_year, int(year))
-        except Exception as exc:  # pragma: no cover - data-availability guard
-            logger.warning(
-                "realizations_projection_factor: data unavailable (%s)", exc
-            )
-            return 1.0
 
     def lock_in_wedge(self) -> float:
         """Ratio of the realization price with step-up to the price without.
@@ -1646,7 +1675,7 @@ class CapitalGainsPolicy(TaxPolicy):
     # ------------------------------------------------------------------
 
     def scores_by_year(self) -> bool:
-        """Always: the realizations base is a flow off a projected stock.
+        """Always: every year has the gains that CBO projects for it.
 
         This class was the engine's first year-indexed case and was expressed
         as ``isinstance(policy, CapitalGainsPolicy)`` in
@@ -1664,7 +1693,7 @@ class CapitalGainsPolicy(TaxPolicy):
         use_real_data: bool = True,
         year: int | None = None,
     ) -> float:
-        """Forward the scored year into this class's own realizations projection."""
+        """Forward the scored year, whose gains the effect rests on."""
         return self.estimate_static_revenue_effect(
             baseline_revenue, use_real_data=use_real_data, year=year
         )
@@ -1677,15 +1706,13 @@ class CapitalGainsPolicy(TaxPolicy):
     ) -> float:
         """Static effect holding realizations fixed, summed over brackets.
 
-        ``year`` is the year being scored, which the base is projected to; the
-        engine reaches it through
-        :meth:`estimate_static_revenue_effect_for_year`.  Omitted, the base
-        stays at its SOI level, which is what a caller asking for the data-year
-        identity wants.
+        ``year`` is the year being scored, whose gains are the base; the engine
+        reaches it through :meth:`estimate_static_revenue_effect_for_year`.
+        Omitted, the base stays at its SOI level, which is what a caller asking
+        for the data-year identity wants.
         """
         _ = baseline_revenue
-        brackets = self.get_brackets(use_real_data=use_real_data)
-        factor = self.realizations_projection_factor(year)
+        brackets = self.brackets_in(year, use_real_data=use_real_data)
         total = 0.0
         for bracket in brackets:
             tau0 = bracket.effective_rate
@@ -1697,7 +1724,7 @@ class CapitalGainsPolicy(TaxPolicy):
                     f"to {tau1:.1%}. A cut cannot go below zero in any bracket "
                     "it reaches."
                 )
-            total += (tau1 - tau0) * bracket.realizations_billions * factor
+            total += (tau1 - tau0) * bracket.realizations_billions
         return total
 
     def estimate_behavioral_offset(
@@ -1716,13 +1743,12 @@ class CapitalGainsPolicy(TaxPolicy):
         the full-strength offset against a partial static effect.
         """
         _ = static_effect
-        brackets = self.get_brackets(use_real_data=use_real_data)
-        stock = self.stock_ratio(years_since_start, use_real_data=use_real_data)
-        # The same projection the static leg applies, so the two stay a
-        # decomposition of the score rather than one absorbing the other.
-        factor = self.realizations_projection_factor(
-            int(self.start_year) + int(years_since_start)
+        # The same gains as the static leg, so the two stay a decomposition of
+        # the score rather than one absorbing the other.
+        brackets = self.brackets_in(
+            int(self.start_year) + int(years_since_start), use_real_data=use_real_data
         )
+        stock = self.stock_ratio(years_since_start, use_real_data=use_real_data)
 
         delta_static = 0.0
         delta_total = 0.0
@@ -1736,7 +1762,7 @@ class CapitalGainsPolicy(TaxPolicy):
                     f"to {tau1:.1%}. A cut cannot go below zero in any bracket "
                     "it reaches."
                 )
-            r0 = bracket.realizations_billions * factor
+            r0 = bracket.realizations_billions
             r1 = r0 * self._realizations_ratio(bracket, years_since_start) * stock
             delta_static += (tau1 - tau0) * r0
             delta_total += tau1 * r1 - tau0 * r0
@@ -1756,10 +1782,9 @@ class CapitalGainsPolicy(TaxPolicy):
             bracket.effective_rate
             * bracket.realizations_billions
             * (self._realizations_ratio(bracket, 1) - self._realizations_ratio(bracket, 0))
-            for bracket in self.get_brackets(use_real_data=use_real_data)
+            for bracket in self.brackets_in(int(self.start_year), use_real_data=use_real_data)
         )
-        growth = self.realizations_projection_factor(int(self.start_year))
-        return moved * growth * self.get_phase_in_factor(int(self.start_year))
+        return moved * self.get_phase_in_factor(int(self.start_year))
 
     def death_response_coefficient(self) -> float:
         """``b`` for the response of gains at death to a change in their rate.

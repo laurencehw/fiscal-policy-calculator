@@ -182,6 +182,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "score_id": "pwbm_capgains_39_with_stepup",
         "description": "39.6% capital gains rate with step-up at death (Penn Wharton)",
         "window_first_year": 2022,
+        "incomes_vintage": "cbo_feb_2021",
         "step_up_at_death": True,
         "eliminate_step_up": False,
         "notes": (
@@ -214,6 +215,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "score_id": "pwbm_capgains_39_no_stepup",
         "description": "39.6% capital gains rate without step-up (Penn Wharton)",
         "window_first_year": 2022,
+        "incomes_vintage": "cbo_feb_2021",
         "step_up_at_death": True,
         "eliminate_step_up": True,
         "step_up_exemption": 0.0,
