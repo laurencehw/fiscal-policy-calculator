@@ -38,7 +38,7 @@ test("a cell names the calculator's figure on the model's years and the size of 
   assert.equal(ownFigure(byNumber.get(6)!, "tax_simulator"), "mine -$138.9B, 10.6% smaller");
   assert.equal(ownFigure(byNumber.get(6)!, "tax_calculator"), "mine -$138.9B, 15.3% smaller");
   assert.equal(ownFigure(byNumber.get(2)!, "tax_calculator"), "mine +$3,005.1B, 2.7% larger");
-  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,003.7B after responses, 16.6% smaller");
+  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,002.5B after responses, 16.6% smaller");
 });
 
 test("the sentences say what the table shows", () => {

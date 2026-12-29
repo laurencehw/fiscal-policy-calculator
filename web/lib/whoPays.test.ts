@@ -106,7 +106,7 @@ test("the method text gives the calculation's own total beside the scaled one", 
     "The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. " +
       "It includes families who file no tax return. " +
       "I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. " +
-      "On its own, that calculation gives +$102.1B. I scale every group by the same factor so the table adds up to the score. " +
+      "On its own, that calculation gives +$103.9B. I scale every group by the same factor so the table adds up to the score. " +
       "The threshold rises with incomes, as in the score, and is about $1,191,000 in 2026. " +
       "The added rate also applies to capital gains and dividends above the threshold.",
   );

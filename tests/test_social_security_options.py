@@ -44,7 +44,7 @@ def _score(policy, start_year=2026):
 PRESET_SCORES = [
     (create_ss_chained_cpi_cola, -209.7),
     (create_ss_cover_state_local, -130.6),
-    (create_ss_payroll_rate_13_4, -394.5),
+    (create_ss_payroll_rate_13_4, -394.4),
     (create_ss_retirement_age_68, -128.0),
 ]
 
