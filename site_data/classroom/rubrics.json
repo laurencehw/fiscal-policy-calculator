@@ -176,6 +176,28 @@
       ]
     },
     {
+      "id": "saving_social_security",
+      "full_credit": [
+        "Distinguishes the yearly cash balance, the year the trust funds run out and the long-range actuarial balance, and shows that taxing all wages and a plan of benefit cuts each look better on a different one.",
+        "Sorts the claims in the exchange into facts, choices of measure and value judgments, and notices where one claim mixes a correct figure with a value.",
+        "Builds a plan from revenue, benefit changes or both, says who bears each part, and explains why two plans with the same long-range balance can run out decades apart.",
+        "States the values behind each author's case and behind the student's own plan before defending it, and names evidence that would change it."
+      ],
+      "misconceptions": [
+        "Treating yearly deficits as proof that a plan fails, or a later depletion year as proof that it succeeds, without naming the measure.",
+        "Reading the share of the shortfall closed as if it settled whether newly taxed wages should earn benefits, which is a value judgment.",
+        "Answering an argument about policy with a claim about the author's motives."
+      ],
+      "debrief": [
+        "If both authors' numbers are correct, what exactly do they disagree about?",
+        "Which measure of solvency would you put in a law, and what does that choice favor?",
+        "Whose interests does your plan weigh most heavily: today's retirees, later retirees or workers with high pay?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/saving_social_security.yaml"
+      ]
+    },
+    {
       "id": "lab",
       "full_credit": [
         "Traces a conventional budget score from static revenue holding behavior fixed minus the behavioral offset, keeping revenue signs distinct from deficit signs where negative reduces the deficit and positive adds to it.",
