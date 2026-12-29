@@ -53,13 +53,17 @@ def _active_years(result) -> int:
 def test_three_year_policy_scores_three_years_not_ten(tools, kw) -> None:
     ten = _score(tools, duration_years=10, **kw)
     three = _score(tools, duration_years=3, **kw)
+    # Part of the third tax year's income tax arrives in the fiscal year after it.
+    late = kw["policy_type"] == "income_tax"
     assert _active_years(ten) == 10
-    assert _active_years(three) == 3
+    assert _active_years(three) == 3 + late
     # The three active years are the first three, and match the ten-year run's.
     ten_by = np.asarray(ten["final_deficit_by_year"], dtype=float)
     three_by = np.asarray(three["final_deficit_by_year"], dtype=float)
     assert np.allclose(three_by[:3], ten_by[:3])
-    assert np.allclose(three_by[3:], 0.0)
+    assert np.allclose(three_by[3 + late :], 0.0)
+    if late:
+        assert 0 < three_by[3] / three_by[2] < 0.35
     assert abs(three["raw_engine_estimate_billions"]) < abs(ten["raw_engine_estimate_billions"])
 
 

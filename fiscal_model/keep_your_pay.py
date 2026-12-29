@@ -11,8 +11,8 @@ The bill has four parts that raise or cost money, and each has a method of its o
   (:mod:`fiscal_model.credits_current_law`).
 
 People respond to the higher rates as on the pages about tax rates. No response to the
-larger deduction is added. The Joint Committee on Taxation puts the elasticity of taxable
-income at the incomes it reaches between 0 and 0.06 (JCX-2-17, p. 18).
+larger deduction is added. The Joint Committee on Taxation measured an elasticity of taxable
+income of 0.00 to 0.06 where the old 15 percent bracket ended (JCX-2-17, part IV).
 
 Three smaller parts are left out: the payments to Puerto Rico and the other possessions for
 their own credits, the choice of an earlier year's income for the credits, and the higher
@@ -41,6 +41,7 @@ from .credits_current_law import (
 from .edition import current_edition
 from .monthly_child_credit import AMERICAN_FAMILY_ACT, MonthlyChildCreditPolicy
 from .policies_core import THRESHOLD_INDEXATION_STATUTORY, PolicyType, TaxPolicy
+from .receipts_timing import RATES, REFUNDED_CREDIT, TimedPart, into_fiscal_years
 from .salt_itemizers import FIT_YEAR, STATUSES
 from .standard_deduction import DeductionAndRates, over_families, priced
 
@@ -191,7 +192,9 @@ class KeepYourPayPolicy(TaxPolicy):
     parts_note: ClassVar[str] = (
         "The split depends on the order. I end today's child credit first and work out the "
         "larger deduction after it. Penn Wharton does it the other way around. In its order "
-        "$94B of my deduction would move to the child credit, and the total would be the same."
+        "$94B of my deduction would move to the child credit, and the total would be the same. "
+        "My figures and Penn Wharton's count money in the fiscal year it arrives in. Tax "
+        "Foundation counts calendar years, so all of the last year's tax is in its figures."
     )
 
     def scores_by_year(self) -> bool:
@@ -216,15 +219,30 @@ class KeepYourPayPolicy(TaxPolicy):
         parts = parts_in(self.start_year if year is None else year)
         return parts.response - parts.total
 
-    def parts_over(self, years: Iterable[int]) -> dict[str, float]:
-        """What each part comes to over ``years``. Plus raises the deficit."""
-        yearly = [parts_in(int(year)) for year in years]
+    def _parts_by_arrival(self, year: int) -> dict[str, tuple[TimedPart, ...]]:
+        """One tax year of the bill, part by part. Here plus raises revenue."""
+        parts = parts_in(year)
         return {
-            "standard_deduction": sum(part.standard_deduction for part in yearly),
-            "child_credit": sum(part.child_credit for part in yearly),
-            "childless_credit": sum(part.childless_credit for part in yearly),
-            "higher_rates": sum(part.rates + part.response for part in yearly),
+            "standard_deduction": (TimedPart(RATES, -parts.standard_deduction, 0.0),),
+            "child_credit": CHILD_CREDIT.timed_parts(year, -parts.child_credit, 0.0),
+            "childless_credit": (TimedPart(REFUNDED_CREDIT, -parts.childless_credit, 0.0),),
+            "higher_rates": (TimedPart(RATES, -parts.rates, parts.response),),
         }
+
+    def timed_parts(self, year: int, static: float, response: float) -> tuple[TimedPart, ...]:
+        """Withheld tax follows the deduction and the rates. The credits come later."""
+        return tuple(
+            part for timed in self._parts_by_arrival(year).values() for part in timed
+        )
+
+    def parts_over(self, years: Iterable[int]) -> dict[str, float]:
+        """What each part comes to in the fiscal years ``years``. Plus raises the deficit."""
+        yearly = [self._parts_by_arrival(int(year)) for year in years]
+        over: dict[str, float] = {}
+        for name in yearly[0]:
+            static, response = into_fiscal_years([year[name] for year in yearly])
+            over[name] = float(response.sum() - static.sum())
+        return over
 
     def changes_by_family(self, year: int) -> pd.DataFrame:
         """Each family's income, weight and change in tax, before people respond.

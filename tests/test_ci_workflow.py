@@ -325,6 +325,19 @@ def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
     assert "biden_high_income_tax" in workflow
 
 
+def test_the_surtax_ceiling_came_down_again_with_the_response_of_middle_incomes():
+    """Raised 7 -> 23 by the owner on 2026-12-27, for a gap that the next lane closed.
+
+    The workflow said then that most of the gap was the response of wages at middle
+    incomes and that the limit should come down with it. 15 is what the rule gives on
+    the new average, so the raise cannot outlive its reason.
+    """
+    workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
+    assert _per_class_ceilings(workflow)["agi_inclusive_surtax"] == 15
+    assert "agi_inclusive_surtax  ceil(18.2 x 1.25) = 23, raised 7 -> 23" in workflow
+    assert "agi_inclusive_surtax  ceil(11.6 x 1.25) = 15, lowered 23 -> 15" in workflow
+
+
 def test_the_workflow_records_every_gate_re_derivation_including_the_null_ones():
     """A wave that re-derives a gate and finds it unchanged has to say so.
 
@@ -449,7 +462,13 @@ def test_the_pooled_gate_records_the_battery_that_shrank():
     #   floor    40 - 1 = 39. Raised 38 -> 39.
     # Lane REVIEW-CG-scope then took within-25 40 -> 41:
     #   floor    41 - 1 = 40. Raised 39 -> 40.
-    assert "--max-mean-error 15 --min-within-25pct 40" in workflow
+    # Lane REVIEW_income_tax_timing then took it 40 -> 39, and the owner chose to
+    # lower the floor by the same rule (2026-12-27):
+    #   floor    39 - 1 = 38. Lowered 40 -> 38.
+    assert "--max-mean-error 15 --min-within-25pct 38" in workflow
+    assert "floor    39 - 1 = 38. Lowered 40 -> 38" in workflow
+    assert "FLOOR LOWERED, 40 -> 38, by the owner's decision of 2026-12-27" in workflow
+    assert "cbo2021_opt1_top4_brackets_1pp" in workflow
     assert "86.4%" in workflow, "the within-25 share must be recorded beside the count"
     assert "shrinking battery" in workflow
 

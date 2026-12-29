@@ -65,8 +65,10 @@ SCORED_FAMILIES_NOTE = (
 
 @dataclass(frozen=True)
 class ScoreYear:
-    """The fiscal year a table describes and the score's effect in it.
+    """The year a table describes and the score's effect in it.
 
+    ``tax_year`` says whether that is a tax year. A fiscal year holds money from two of
+    them, so where the score is worked out by tax year the table takes the tax year.
     ``basis`` is ``"first_year"``, ``"first_full_year"`` when earlier years
     catch only part of the change, or ``"phasing_in"`` when the change is still
     growing in the window's last year, which is then the year shown.
@@ -77,13 +79,15 @@ class ScoreYear:
     year: int
     basis: str
     billions: float
+    tax_year: bool = False
 
 
 def score_year(result: Any) -> ScoreYear | None:
     """The first year of ``result`` that shows a full year of the change."""
+    by_tax_year = getattr(result, "tax_year_revenue_effect", None)
+    in_year = result.static_revenue_effect if by_tax_year is None else by_tax_year
     effects = [
-        (int(year), float(billions))
-        for year, billions in zip(result.years, result.static_revenue_effect, strict=True)
+        (int(year), float(billions)) for year, billions in zip(result.years, in_year, strict=True)
     ]
     while effects and abs(effects[0][1]) < _NO_EFFECT_BILLIONS:
         effects.pop(0)
@@ -91,7 +95,7 @@ def score_year(result: Any) -> ScoreYear | None:
         last = i + 1 == len(effects)
         if last or abs(billions) >= FULL_YEAR_SHARE * abs(effects[i + 1][1]):
             basis = "first_year" if i == 0 else "phasing_in" if last else "first_full_year"
-            return ScoreYear(year, basis, billions)
+            return ScoreYear(year, basis, billions, tax_year=by_tax_year is not None)
     return None
 
 

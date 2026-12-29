@@ -39,6 +39,17 @@ export function workingIntro(steps: readonly WorkingStep[]): string {
 const STATIC_NOTE =
   "The direct change in revenue, with behavior held fixed. This page does not yet show how it is built up from its inputs; Methods covers that for most kinds of proposal.";
 
+/** What a change comes to by tax year, and why the ten fiscal years hold less of it. */
+function taxYearNote(lastYear: number, minimumTax: boolean): string {
+  return (
+    `The direct change in what people owe, with behavior held fixed. What is paid or refunded for ${lastYear} after that September falls outside the ten fiscal years. ` +
+    (minimumTax
+      ? "People who owe the alternative minimum tax (AMT) pay the higher of two taxes, so they feel only part of a change in the ordinary rates. "
+      : "") +
+    "This page does not yet show how the amount for the tax years is built up from its inputs; Methods covers that for most kinds of proposal."
+  );
+}
+
 const TARIFF_STATIC_NOTE =
   "The duty at the tariff's rates if nobody changed what they buy, worked out for each kind of good from each country.";
 
@@ -64,13 +75,19 @@ function tariffBehaviorNote(ends: boolean, switching: number, otherTaxes: number
   return `${lead} Buyers who switch away from the taxed goods account for ${unsignedMoney(switching)} of the difference, and lower income and payroll taxes for ${unsignedMoney(otherTaxes)}.`;
 }
 
-/** What capital gains and what other income each lose to a surtax, in dollars. */
-function surtaxBehaviorNote(cuts: boolean, onGains: number, onOtherIncome: number): string {
+/** What gains and other income each lose to a surtax, and what sales in the year before give back. */
+function surtaxBehaviorNote(
+  cuts: boolean,
+  onGains: number,
+  onOtherIncome: number,
+  earlySales: number,
+): string {
   const gains = unsignedMoney(onGains);
   const other = unsignedMoney(onOtherIncome);
+  const early = unsignedMoney(earlySales);
   return cuts
-    ? `People sell more when a sale is taxed less, which brings back ${gains}. They also report more of other income, which brings back ${other}.`
-    : `People sell less when a sale is taxed more, which loses ${gains}. They also report less of other income, which loses ${other}.`;
+    ? `People sell more when a sale is taxed less, which brings back ${gains}. They also report more of other income, which brings back ${other}. Some wait for the lower rate, and the tax they don't pay in the year before costs ${early}.`
+    : `People sell less when a sale is taxed more, which loses ${gains}. They also report less of other income, which loses ${other}. Some sell in the year before the surtax starts, and the tax they pay then brings ${early} back.`;
 }
 
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
@@ -90,10 +107,19 @@ const STATIC_PARAM_IDS = new Set([
   "corporate_credit_factor",
   "corp_estimated_payment_same_fy",
   "tariff_same_fiscal_year",
+  "arrival_rates",
+  "arrival_itemized",
+  "arrival_child_credit",
+  "arrival_refunded_credit",
+  "arrival_paid_monthly",
+  "arrival_minimum_tax",
+  "arrival_gains",
+  "arrival_gains_at_death",
 ]);
 
 const BEHAVIOR_PARAM_IDS = new Set([
   "eti",
+  "eti_below_top",
   "eti_weight",
   "eti_weight_other",
   "cg_elasticity_persistent",
@@ -142,7 +168,12 @@ function partsNote({ behavior, totals }: Derivation): string | null {
     );
   }
   if (behavior?.kind === "surtax") {
-    return surtaxBehaviorNote(cuts, behavior.lost_on_gains, behavior.lost_on_other_income);
+    return surtaxBehaviorNote(
+      cuts,
+      behavior.lost_on_gains,
+      behavior.lost_on_other_income,
+      behavior.from_early_sales,
+    );
   }
   return null;
 }
@@ -239,6 +270,22 @@ function dynamicStep(derivation: Derivation, parametersById: Record<string, Para
   };
 }
 
+/** The static total: one figure, or the tax years behind it and what falls outside the ten years. */
+function staticTermsOf({ tax_years: taxYears, totals, years }: Derivation): WorkingTerm[] {
+  if (!taxYears) return [makeTerm("Static revenue", totals.static_revenue, true)];
+  const first = years[0].year;
+  const last = years[years.length - 1].year;
+  const terms = [makeTerm(`Tax years ${first} to ${last}`, taxYears.total, true)];
+  if (shows(taxYears.minimum_tax)) terms.push(makeTerm("Offset by the minimum tax", -taxYears.minimum_tax, false));
+  if (shows(taxYears.after_window)) terms.push(makeTerm(`Arrives after September ${last}`, -taxYears.after_window, false));
+  return terms;
+}
+
+/** Whether an amount is more than zero once it is rounded to a tenth of a billion. */
+function shows(billions: number): boolean {
+  return Math.abs(billions) >= 0.05;
+}
+
 export function workingSteps(
   derivation: Derivation | null | undefined,
   parametersById: Record<string, Parameter>,
@@ -277,16 +324,20 @@ export function workingSteps(
 
   // 1. Static revenue change
   const staticIds = filterStepIds(allIds, STATIC_PARAM_IDS);
-  const staticTerms = [makeTerm("Static revenue", totals.static_revenue, true)];
+  const staticTerms = staticTermsOf(derivation);
+  const taxYears = derivation.tax_years;
+  const staticNote = taxYears
+    ? taxYearNote(derivation.years[derivation.years.length - 1].year, shows(taxYears.minimum_tax))
+    : STATIC_NOTE;
   steps.push({
     id: "static",
     title: "Static",
-    note: STATIC_NOTES[derivation.module] ?? STATIC_NOTE,
+    note: STATIC_NOTES[derivation.module] ?? staticNote,
     formula: null,
     terms: staticTerms,
     result: totals.static_revenue,
     resultDirection: direction(-totals.static_revenue),
-    equation: formatEquation(staticTerms, totals.static_revenue, false),
+    equation: formatEquation(staticTerms, totals.static_revenue, staticTerms.length > 1),
     parameterIds: staticIds,
     parameters: resolveParams(staticIds, parametersById),
     broken_down: false,

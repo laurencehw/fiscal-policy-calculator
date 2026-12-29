@@ -49,6 +49,7 @@ function feedbackOf(id: string): { conventional: number; dynamic: number; feedba
 
 const METHODS_PARAMETER_ORDER = [
   "eti",
+  "eti_below_top",
   "eti_weight",
   "cg_elasticity_persistent",
   "cg_elasticity_transitory",
@@ -129,6 +130,11 @@ export default function Methods() {
                 threshold. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it rise with
                 incomes, so the change reaches about the same share of people every year.
               </p>
+              <p>
+                A return pays the higher of two taxes, the regular one and the alternative minimum tax. After a large cut
+                in the rates more people pay the second one, and they keep only part of the cut. I take that part off
+                here.
+              </p>
             </div>
           </article>
           <article className="tiercard">
@@ -137,13 +143,13 @@ export default function Methods() {
               <p>
                 People respond to a tax change by earning, reporting or timing income differently. For a change in an
                 income tax rate, this response takes back a share of the static amount, whether the rate rises or falls.
-                The share is the elasticity of taxable income (0.25) times a weight. The weight is the old marginal rate
-                over one minus that rate, times how thick the income tail is above the threshold (the Pareto parameter,
-                read from IRS data). This is equation 3 of Saez, Slemrod and Giertz (2012).
+                The share is the elasticity of taxable income times a weight. The elasticity is 0.25 for people whose
+                income reaches the top bracket and 0.03 for everybody else. The weight is the old marginal rate over one
+                minus that rate, times how much income people have for each dollar above the threshold, which I read from
+                IRS data. This is equation 3 of Saez, Slemrod and Giertz (2012).
               </p>
               <p>
-                The response is therefore larger for a change at the top, where rates are high and incomes are spread
-                out, and smaller for one across all brackets. It takes back {pct(topOffset)} of the static gain on{" "}
+                The response is therefore larger for a change at the top, and smaller for one across all brackets. It takes back {pct(topOffset)} of the static gain on{" "}
                 <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link> and {pct(cutOffset)} of the static loss on
                 the <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>. Other
                 income tax changes use half the elasticity, and the capital gains, corporate, trade and other modules
@@ -185,6 +191,12 @@ export default function Methods() {
             </div>
           </article>
         </div>
+        <p>
+          People owe income tax for a calendar year, and part of it is settled in the spring after that. So before the
+          third step I count the money in the fiscal years it arrives in. A proposal that starts with the ten years then
+          counts a little less than ten years of its tax.{" "}
+          <Link href="#ref-receipts_timing">When the money arrives</Link> has the shares and where they come from.
+        </p>
       </section>
 
       <section id="key-parameters">

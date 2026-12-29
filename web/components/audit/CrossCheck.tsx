@@ -1,12 +1,11 @@
 import {
   MODELS,
   REGISTERED_OUTCOME,
-  calculatorFigures,
   closeSentence,
   gainsNotes,
-  gapNote,
   inWords,
   optionsLeftOut,
+  ownFigure,
   payrollNote,
   scoredOptions,
 } from "@/lib/crossCheck";
@@ -36,16 +35,15 @@ export function CrossCheckSection({ data, rows }: { data: CrossCheck; rows: Scor
         on this page, and I set nothing in the calculator from them.
       </p>
       <p>
-        The table has the change in the deficit over ten years from 2026, and plus adds to the deficit. The
-        calculator&apos;s figure is given before and after its responses. Under each model&apos;s figure is how much
-        smaller or larger the calculator&apos;s is.
+        The table has the change in the deficit over ten years from 2026, and plus adds to the deficit. {simulator.name}{" "}
+        counts fiscal years and {calculator.name} calendar years. Under each model&apos;s figure is mine on the same
+        years, and how much smaller or larger it is.
       </p>
       <div className="tablescroll">
-        <table className="sheet bench">
+        <table className="sheet bench named">
           <thead>
             <tr>
               <th scope="col">Option</th>
-              <th scope="col">My calculator</th>
               {MODELS.map((m) => (
                 <th scope="col" key={m}>
                   {data.models[m].name}
@@ -57,16 +55,11 @@ export function CrossCheckSection({ data, rows }: { data: CrossCheck; rows: Scor
             {scored.map((o) => (
               <tr key={o.number}>
                 <td>{o.label}</td>
-                <td>
-                  {calculatorFigures(o).map((line) => (
-                    <div key={line}>{line}</div>
-                  ))}
-                </td>
                 {MODELS.map((m) => (
                   <td key={m}>
                     {money(o.models[m].ten_year_billions)}
                     <span className="cite">
-                      <span>{gapNote(o, m)}</span>
+                      <span>{ownFigure(o, m)}</span>
                     </span>
                   </td>
                 ))}
@@ -76,10 +69,9 @@ export function CrossCheckSection({ data, rows }: { data: CrossCheck; rows: Scor
         </table>
       </div>
       <p className="note">
-        The comparison takes the figure before responses, except in the two cells marked &quot;after&quot;, where{" "}
+        My figure is the one before responses, except in the two cells that say &quot;after responses&quot;. There{" "}
         {simulator.name} has a response of its own: more sales of assets when the rate on gains falls, and lower wages
-        when employers pay more payroll tax. {simulator.name} counts fiscal years and {calculator.name} calendar years.
-        A proposal&apos;s page shows the figure after responses.
+        when employers pay more payroll tax. A proposal&apos;s page shows the figure after responses.
       </p>
       <ul>
         <li>{closeSentence(data)}</li>

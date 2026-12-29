@@ -88,6 +88,33 @@ test("top-rate-39-6 shape yields four steps whose terms sum to their results wit
   assert.ok(dynStep.parameters.length === dynStep.parameterIds.length);
 });
 
+test("a score worked out by tax year starts from the tax years and says what falls outside", () => {
+  const year = { ...TOP_RATE_DERIVATION.totals, year: 2026 };
+  const derivation: Derivation = {
+    ...TOP_RATE_DERIVATION,
+    years: [year, { ...year, year: 2035 }],
+    tax_years: { total: 400, minimum_tax: 30, after_window: 400 - 30 - TOP_RATE_DERIVATION.totals.static_revenue },
+    parameters: ["arrival_rates", "eti", "eti_below_top", "eti_weight"],
+  };
+  const step = workingSteps(derivation, paramsById).find((s) => s.id === "static")!;
+  assert.deepEqual(
+    step.terms.map((term) => term.label),
+    ["Tax years 2026 to 2035", "Offset by the minimum tax", "Arrives after September 2035"],
+  );
+  assert.ok(Math.abs(step.terms.reduce((sum, term) => sum + term.value, 0) - step.result!) < 1e-9);
+  assert.equal(
+    step.equation,
+    "Tax years 2026 to 2035 +$400.0B - Offset by the minimum tax $30.0B - Arrives after September 2035 $16.0B = +$354.0B",
+  );
+  assert.match(step.note, /for 2035 after that September falls outside the ten fiscal years\. People who owe the alternative minimum tax/);
+  assert.deepEqual(step.parameterIds, ["arrival_rates"]);
+  // A step that rounds to nothing is left out, with its sentence.
+  const alone = { ...derivation, tax_years: { total: 354.0132736735006, minimum_tax: 0, after_window: 0.01 } };
+  const only = workingSteps(alone, paramsById).find((s) => s.id === "static")!;
+  assert.deepEqual(only.terms.map((term) => term.label), ["Tax years 2026 to 2035"]);
+  assert.doesNotMatch(only.note, /minimum tax/);
+});
+
 test("a policy with no revenue side shows its deficit figure, never a zero static revenue", () => {
   const spending: Derivation = {
     schema: "fiscal-policy-calculator/derivation/v1",
@@ -272,23 +299,24 @@ test("every parameter in the registry is filed under a step, so a new one cannot
   }
 });
 
-test("a surtax's response is shown in its two parts, which add up to it", () => {
+test("a surtax's response is shown in its three parts, which add up to it", () => {
   for (const id of ["millionaires-surtax-act", "millionaire-surtax-5pp", "medicare-surcharge-2pp"]) {
     const derivation = preset(id)!.derivation!;
     const behavior = derivation.behavior!;
     assert.ok(behavior.kind === "surtax", id);
-    const parts = behavior.lost_on_gains + behavior.lost_on_other_income;
+    const parts = behavior.lost_on_gains + behavior.lost_on_other_income - behavior.from_early_sales;
     assert.ok(Math.abs(parts - derivation.totals.behavioral_offset) < 0.01, id);
 
     const response = workingSteps(derivation, paramsById).find((step) => step.id === "behavior")!;
     assert.equal(response.broken_down, true);
     assert.match(response.note, /^People sell less when a sale is taxed more, which loses \$/);
-    assert.equal(response.note.match(/ \$[\d,.]+B/g)?.length, 2, response.note);
+    assert.match(response.note, /Some sell in the year before the surtax starts/);
+    assert.equal(response.note.match(/ \$[\d,.]+B/g)?.length, 3, response.note);
     assert.ok(response.parameterIds.includes("eti") && response.parameterIds.includes("cg_elasticity_persistent"));
   }
 });
 
-test("a cut in a surtax brings money back in both parts", () => {
+test("a cut in a surtax brings money back on gains and on other income, and people wait for it", () => {
   const derivation = preset("millionaire-surtax-5pp")!.derivation!;
   const behavior = derivation.behavior!;
   assert.ok(behavior.kind === "surtax");
@@ -303,10 +331,12 @@ test("a cut in a surtax brings money back in both parts", () => {
       kind: "surtax",
       lost_on_gains: -behavior.lost_on_gains,
       lost_on_other_income: -behavior.lost_on_other_income,
+      from_early_sales: -behavior.from_early_sales,
     },
   };
   const note = workingSteps(cut, paramsById).find((step) => step.id === "behavior")!.note;
   assert.match(note, /^People sell more when a sale is taxed less, which brings back \$[\d,.]+B\. /);
+  assert.match(note, /Some wait for the lower rate, and the tax they don't pay in the year before costs \$[\d,.]+B\.$/);
   assert.doesNotMatch(note, /[-+]\$/);
 });
 

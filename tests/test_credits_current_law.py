@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -25,6 +26,7 @@ from fiscal_model.microsim.population import load_default_population
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
+from fiscal_model.validation.scorecard import row_for
 
 #: The figures below were worked out on CBO's February 2026 projection.
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -36,22 +38,32 @@ def _score(policy: TaxCreditPolicy):
     ).score_policy(policy, dynamic=False)
 
 
-def test_the_page_matches_the_pre_registration():
-    """§10 of ``planning/lanes/REVIEW_congress_child_credit.md``.
+def _by_tax_year(result) -> np.ndarray:
+    """What each tax year adds to the deficit, before it is put in fiscal years."""
+    return result.tax_years.response - result.tax_years.static
 
-    ``REVIEW_todays_law.md`` had registered 700.4, with the survey's number of children
-    in every year.
+
+def test_the_page_matches_the_pre_registration():
+    """The tax years are those of §10 in
+    ``planning/lanes/REVIEW_congress_child_credit.md``. ``REVIEW_todays_law.md`` had
+    registered 700.4, with the survey's number of children in every year.
+
+    The fiscal years follow ``REVIEW_income_tax_timing.md``: 47% of a year's credit
+    arrives by September and the rest in the next fiscal year.
     """
     result = _score(create_restore_2021_child_credit())
     expected = [86.9, 81.0, 78.9, 73.7, 71.9, 67.7, 66.0, 62.0, 60.3, 56.6]
-    assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(705.0, abs=0.1)
+    assert list(_by_tax_year(result)) == pytest.approx(expected, abs=0.06)
+    assert result.final_deficit_effect[0] == pytest.approx(0.47 * 86.94, abs=0.01)
+    assert result.total_10_year_cost == pytest.approx(675.1, abs=0.1)
     assert float(result.behavioral_offset.sum()) == 0.0
 
 
 def test_the_published_comparison_matches_the_pre_registration():
+    """Tax Foundation's estimate is for calendar years, and so is the row beside it."""
     policy = create_restore_2021_child_credit(start_year=2027, include_age_17=False)
-    assert _score(policy).total_10_year_cost == pytest.approx(576.5, abs=0.1)
+    assert float(_by_tax_year(_score(policy)).sum()) == pytest.approx(576.5, abs=0.1)
+    assert row_for("ctc_2021_current_law").model_10yr_billions == pytest.approx(576.5, abs=0.1)
 
 
 def test_todays_credit_is_cbos_schedule():
@@ -152,9 +164,10 @@ def test_the_survey_file_has_the_children_the_credit_misses():
 
 
 def test_the_summary_helper_agrees_with_the_engine():
+    """The helper adds up tax years."""
     policy = create_restore_2021_child_credit()
     assert estimate_credit_cost(policy)["net_cost"] == pytest.approx(
-        _score(policy).total_10_year_cost
+        float(_by_tax_year(_score(policy)).sum())
     )
 
 
@@ -186,16 +199,21 @@ def test_the_older_proposal_is_unchanged():
 
 
 def test_the_childless_page_matches_the_pre_registration():
+    """The tax years are the registered ones. Nine tenths of a year's credit is paid
+    the year after, when families file."""
     result = _score(create_restore_2021_childless_credit())
     expected = [14.05, 14.26, 14.42, 14.49, 14.59, 14.69, 14.75, 14.84, 14.88, 14.94]
-    assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.03)
-    assert result.total_10_year_cost == pytest.approx(145.9, abs=0.1)
+    assert list(_by_tax_year(result)) == pytest.approx(expected, abs=0.03)
+    assert result.final_deficit_effect[0] == pytest.approx(1.41, abs=0.01)
+    assert result.total_10_year_cost == pytest.approx(132.5, abs=0.1)
     assert float(result.behavioral_offset.sum()) == 0.0
 
 
 def test_the_childless_comparison_matches_the_pre_registration():
-    cost = _score(create_restore_2021_childless_credit(start_year=2027)).total_10_year_cost
+    result = _score(create_restore_2021_childless_credit(start_year=2027))
+    cost = float(_by_tax_year(result).sum())
     assert cost == pytest.approx(146.8, abs=0.1)
+    assert row_for("eitc_childless_2021_indexed").model_10yr_billions == pytest.approx(cost)
     # Tax Foundation, December 2026, has $143.2 billion for the same years.
     limits = " ".join(PUBLIC_LIMITATIONS["eitc-childless-expansion"])
     assert f"gives ${cost:.0f} billion, about {cost / 143.2 - 1:.0%} above" in limits
@@ -243,7 +261,7 @@ def test_the_2036_amounts_match_the_published_ones():
 def test_the_cheaper_version_costs_what_was_registered():
     """The scorecard row quotes this figure beside Tax Foundation's $80.1 billion."""
     score = _score(_with_the_2021_amounts_in_2027())
-    assert score.total_10_year_cost == pytest.approx(81.6, abs=0.05)
+    assert float(_by_tax_year(score).sum()) == pytest.approx(81.6, abs=0.05)
 
 
 #: 2027 law, worked by hand: married, age, wages, children under 17, and the
@@ -298,8 +316,11 @@ def test_no_worker_loses_and_the_families_add_up(year, gain_millions):
 
 
 def test_the_budgets_childless_proposal_stays_on_the_2024_credit():
-    """It is worked out on the 2024 law and repeats one average year."""
+    """It is worked out on the 2024 law and repeats one average year, so ten years
+    cost 176.8, of which nine tenths of the last year arrive after the window."""
     older = create_biden_eitc_childless()
     assert not older.scores_by_year()
     assert older.annual_revenue_change_billions is None
-    assert _score(older).total_10_year_cost == pytest.approx(176.8, abs=0.1)
+    result = _score(older)
+    assert float(_by_tax_year(result).sum()) == pytest.approx(176.8, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(160.9, abs=0.1)

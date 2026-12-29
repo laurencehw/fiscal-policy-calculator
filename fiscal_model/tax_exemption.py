@@ -26,8 +26,8 @@ How it works
 6. Today's tax has the deductions of the 2025 law beside the standard one, for older people,
    tips, overtime, car loans and gifts (:mod:`fiscal_model.additional_deductions`).
 
-No response is added. The Joint Committee on Taxation puts the elasticity of taxable
-income at these incomes between 0 and 0.06 (JCX-2-17, p. 18).
+No response is added. The Joint Committee on Taxation measured an elasticity of taxable
+income of 0.00 to 0.06 where the old 15 percent bracket ended (JCX-2-17, part IV).
 
 Limits
 ------
@@ -62,6 +62,7 @@ from .credits_core import CTC_CURRENT_LAW
 from .data.irs_soi import IRSSOIData
 from .edition import current_edition
 from .policies_core import PolicyType, TaxPolicy
+from .receipts_timing import RATES, TimedPart
 from .salt_itemizers import (
     FIT_YEAR,
     STATUSES,
@@ -550,6 +551,10 @@ class IncomeTaxLimitPolicy(TaxPolicy):
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
         return 0.0
+
+    def timed_parts(self, year: int, static: float, response: float) -> tuple[TimedPart, ...]:
+        """A limit on the tax lowers what is withheld, as a change of the rates does."""
+        return (TimedPart(RATES, static, response),)
 
 
 def create_working_americans_tax_cut() -> IncomeTaxLimitPolicy:

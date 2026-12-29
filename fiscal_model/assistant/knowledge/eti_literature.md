@@ -78,31 +78,37 @@ income tax rate, the Medicare tax and average state income and sales taxes. So
 
 ## How this calculator applies it
 
-For an ordinary income-tax rate change, this calculator uses an ETI of 0.25 and
-the formula in Saez, Slemrod and Giertz's review (equation 3):
+For an ordinary income-tax rate change, this calculator uses the formula in Saez,
+Slemrod and Giertz's review (equation 3) for two groups of people:
 
 ```
 w = τ / (1 − τ) × a
 final = static × (1 − 0.25 × w)
 ```
 
+- **People whose income reaches the top bracket** respond with an ETI of 0.25.
+- **Everybody else** responds with 0.03, the middle of the 0.00 to 0.06 that the
+  Joint Committee on Taxation's staff measured where the old 15% bracket ended
+  ([January 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf)).
+  So they count at 12% in w. For the brackets from 24% to 35% this is the
+  calculator's assumption.
 - **τ** is the federal rate the affected income already faces, by filing status,
   from CBO's table of tax parameters.
-- **a** is the average income of the people affected divided by the average
-  amount they have above the floor, from IRS tables. With no floor, a is 1.
+- **a** is the income of the people affected divided by the part of it above the
+  floor, from IRS tables. With no floor, a is 1.
 
-The weight w is small for a change to every bracket (about 0.35) and larger at
-the top (about 0.9-1.0 from \$200K up). Capital gains, corporate, payroll and
-credit proposals use their own responses.
+The weight w is about 0.17 for a change to every bracket, about 0.74 from \$400K
+and about 0.9 from \$600K up. Capital gains, corporate, payroll and credit
+proposals use their own responses.
 
 ## A worked example: 2.6 points more on income above \$400,000
 
 With one floor for every filing status, over FY2026-2035 (a minus sign means a
 smaller deficit):
 
-- Static effect: about **-\$550B** over 10 years.
-- Weight w = 0.962, so the offset is about 24% of the static effect.
-- Final: about **-\$418B**.
+- Static effect: about **-\$531B** over 10 years.
+- Weight w = 0.739, so the offset is about 18% of the static effect.
+- Final: about **-\$433B**.
 
 Treasury's **-\$245.9B** over FY2025-2034
 ([FY2025 Green Book, March 2024](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf))
@@ -110,11 +116,11 @@ is not a score of the same change. Treasury measured it against early-2024 law,
 under which the top rate was going back to 39.6% in 2026 by itself. From then on
 the proposal reached only income between its own floors (\$400,000 single,
 \$450,000 joint) and the scheduled top bracket. Asked that question,
-the model gives **-\$150.6B**, 39% below Treasury.
+the model gives **-\$147.6B**, 40% below Treasury.
 
 ## Why the assumption matters
 
 Doubling the ETI from 0.25 to 0.50 doubles the revenue lost to the response. In
-the example above it would go from 24% of the static estimate to 48%. The site's
+the example above it would go from 18% of the static estimate to 37%. The site's
 [Laffer curve exercise](https://fiscal.lwilsesamson.com/classroom/laffer_curve)
 lets students change the elasticity and see the result.

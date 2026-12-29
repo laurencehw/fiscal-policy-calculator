@@ -50,13 +50,13 @@
         },
         {
           "level": 2,
-          "text": "Each point off every rate costs about $1,375 billion over 2026-2035. Divide the cost you are aiming for by that."
+          "text": "The first point off every rate costs about $1,389 billion over 2026-2035. Divide the cost you are aiming for by that, then go a little further. Each further point costs less, because more people then owe the alternative minimum tax (AMT), which the cut leaves alone."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "A cut of about 2.8 points in every income tax rate would cost as much as the extension. The extension itself is a mix of large costs and large savings. Over 2026-2035 lower rates cost about $2.5 trillion, relief from the alternative minimum tax about $1.6 trillion and the larger standard deduction about $1.4 trillion, while ending personal exemptions raises about $1.9 trillion and the limits on itemized deductions raise about $1.4 trillion."
+      "insight": "A cut of about 2.9 points in every income tax rate would cost as much as the extension. The extension itself is a mix of large costs and large savings. Over 2026-2035 lower rates cost about $2.5 trillion, relief from the alternative minimum tax about $1.6 trillion and the larger standard deduction about $1.4 trillion, while ending personal exemptions raises about $1.9 trillion and the limits on itemized deductions raise about $1.4 trillion."
     },
     {
       "id": "tcja_ug_ex2",

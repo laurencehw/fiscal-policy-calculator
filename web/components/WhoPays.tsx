@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { AXIS_TEXT, nameAxis, zeroAxis } from "@/lib/chartaxis";
 import { dollars, money, pct } from "@/lib/format";
 import type { Distribution, DistSource } from "@/lib/types";
-import { countsShown, methodText, noTableReason, readingText, shareOrNone, totalCaption, unitWords } from "@/lib/whoPays";
+import { countsShown, methodText, noTableReason, readingText, shareOrNone, tableYear, totalCaption, unitWords } from "@/lib/whoPays";
 
 const GROUPINGS = [
   ["quintile", "Quintiles"],
@@ -69,7 +69,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
       ) : null}
       <div className={counted ? "cycle three" : "cycle"}>
         <div className="stage">
-          <span className="q">Total tax change, FY{g.year}</span>
+          <span className="q">Total tax change, {tableYear(g)}</span>
           <span className="v">{money(g.total_tax_change_billions)}</span>
           <span className="q">{g.total_tax_change_billions > 0 ? "people pay more" : g.total_tax_change_billions < 0 ? "people pay less" : "no change"}</span>
         </div>
@@ -87,7 +87,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
         ) : null}
       </div>
       <p className="note incidencecap">{totalCaption(g)}</p>
-      <div className="plot" role="img" aria-label={`Average tax change per ${one} by income group, FY${g.year}`}>
+      <div className="plot" role="img" aria-label={`Average tax change per ${one} by income group, ${tableYear(g)}`}>
         <ResponsiveContainer width="100%" height={210 + names.height} onResize={(width) => setChartWidth(width)}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />

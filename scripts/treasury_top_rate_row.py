@@ -7,7 +7,8 @@ and the statutory rates of early 2024, bracket by bracket and year by year
 ``preregistered.RATE_LEVEL_SHAPE_RULE`` before the first run). This prints
 
 * the points added and the revenue, year by year, beside Treasury's own path;
-* the two timing readings that were considered and not taken;
+* the same row with each tax year counted in the fiscal year of the same number,
+  as the calculator counted until December 27, 2026;
 * the shape the row had until December 2026, 2.6 points above the floor in all
   ten years; and
 * what "39.6 percent above $400,000" is worth on today's law if it is read
@@ -117,26 +118,20 @@ def row_as_scored() -> dict:
     }
 
 
-def readings_not_taken() -> dict[str, float]:
-    """The same row under the timing and shape choices that were not registered."""
+def earlier_readings() -> dict[str, float]:
+    """The same row with the timing and with the shape it had before."""
     score = _record()
     scorer = build_scorer_for_vintage(BaselineVintage(score.scoring_vintage), start_year=FIRST_YEAR)
 
     def raised(built) -> float:
         return round(-float(score_built_policy(scorer, built).total_10_year_cost), 2)
 
-    overlap = build_rate_level_package(
-        score,
-        first_fiscal_year=FIRST_YEAR,
-        tax_years_for=lambda fy: ((fy - 1, 0.25), (fy, 0.75)),
-    )
-    earlier = build_rate_level_package(
-        score, first_fiscal_year=FIRST_YEAR, tax_years_for=lambda fy: ((fy - 1, 1.0),)
-    )
+    whole_years = build_rate_level_package(score, first_fiscal_year=FIRST_YEAR)
+    for change in whole_years.policies:
+        change.calendar_years = True  # type: ignore[attr-defined]
     flat = create_policy_from_score(replace(score, raises_rate_to=None))
     return {
-        "a quarter of the year before, three quarters of the year": raised(overlap),
-        "tax years 2024-2033 for fiscal years 2025-2034": raised(earlier),
+        "each tax year in the fiscal year of the same number": raised(whole_years),
         "2.6 points above the floor in all ten years (the old shape)": raised(flat),
     }
 
@@ -189,10 +184,10 @@ def main(argv: list[str] | None = None) -> int:
     logging.disable(logging.WARNING)
 
     row = row_as_scored()
-    not_taken = readings_not_taken()
+    earlier = earlier_readings()
     today = todays_law()
     if args.json:
-        print(json.dumps({"row": row, "not_taken": not_taken, "todays_law": today}, indent=2))
+        print(json.dumps({"row": row, "earlier": earlier, "todays_law": today}, indent=2))
         return 0
 
     print("Treasury, FY2025 Green Book: top rate to 39.6 percent, FY2025-2034, $ billions\n")
@@ -212,8 +207,8 @@ def main(argv: list[str] | None = None) -> int:
         f"{row['raised']:8.1f} {row['published']:9.1f}"
     )
     print(f"\nTreasury's estimate {row['published']:.1f}; gap {row['gap_pct']:+.1f}%")
-    print("\nReadings considered and not taken")
-    for label, value in not_taken.items():
+    print("\nWith the timing and with the shape it had before")
+    for label, value in earlier.items():
         gap = 100.0 * (value - row["published"]) / row["published"]
         print(f"  {label:62s} {value:8.1f} ({gap:+.1f}%)")
     print("\nOn today's law, FY2026-2035")

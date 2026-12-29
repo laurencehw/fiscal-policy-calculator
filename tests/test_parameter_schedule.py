@@ -444,9 +444,11 @@ def _score(policy_id: str) -> float:
         # Re-pinned by lane B2a (base aged on CBO's taxable-income path):
         # -1201.24 -> -1132.00 and -1235.67 -> -1264.50. Re-pinned by lane SSG
         # (bracket-specific behavioural weight, 0.345 at a $0 floor):
-        # -1132.00 -> -1182.15 and -1264.50 -> -1320.52.
-        ("cbo_opt45_all_rates_1pp", -1182.15),
-        ("illustrative_1pp_all", -1320.52),
+        # -1132.00 -> -1182.15 and -1264.50 -> -1320.52. Re-pinned by lane
+        # REVIEW_income_tax_timing: the minimum tax takes 23% of the first back
+        # and almost nothing of the second, which runs on today's law.
+        ("cbo_opt45_all_rates_1pp", -1054.86),
+        ("illustrative_1pp_all", -1334.67),
     ],
 )
 def test_bracket_one_scores_to_the_cent(policy_id, expected):
@@ -461,9 +463,9 @@ def test_the_top_four_brackets_row_landed_on_its_pre_registration():
     (planning/lanes/SSG_bracket_behavioural_offset.md section 3.1, w = 1.033),
     and to -565.6 when a class divided by its floor started giving the filers
     above it incomes above it (planning/lanes/REVIEW_income_class_split.md
-    section 5.3).
+    section 5.3). It is -520.7 since planning/lanes/REVIEW_income_tax_timing.md.
     """
-    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-565.59, abs=0.05)
+    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-520.73, abs=0.05)
 
 
 def test_the_unmoved_generic_rows_are_unmoved():
@@ -478,10 +480,12 @@ def test_the_unmoved_generic_rows_are_unmoved():
     reads the schedule now, and tests/test_source_law.py pins it.
 
     Re-pinned once more when gains inside a surtax began to respond like gains and
-    thresholds to rise with prices (planning/lanes/REVIEW_congress_surtax.md).
+    thresholds to rise with prices (planning/lanes/REVIEW_congress_surtax.md), and
+    again when people below the top bracket were given a weaker response
+    (planning/lanes/REVIEW_income_tax_timing.md).
     """
-    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1281.35, abs=0.01)
-    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-838.96, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1343.63, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-970.49, abs=0.01)
 
 
 def test_a_uniform_schedule_threshold_equals_the_fixed_one():

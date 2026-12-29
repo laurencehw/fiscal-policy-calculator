@@ -330,6 +330,16 @@ def law_in(year: int, edition: str, law: RestOfLaw) -> YearLaw:
     )
 
 
+class BothTaxes(NamedTuple):
+    """The two calculations of the income tax. A return pays the higher one."""
+
+    #: Taxable income at the ordinary rates.
+    ordinary: np.ndarray
+    regular: np.ndarray
+    #: What the AMT rules ask for.
+    minimum: np.ndarray
+
+
 def income_tax(
     law: YearLaw,
     who: Returns,
@@ -340,6 +350,27 @@ def income_tax(
     below_the_line: np.ndarray | float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """``(income tax before credits, AMT in it)`` for returns that take the larger deduction.
+
+    The arguments are those of :func:`both_taxes`.
+    """
+    _, regular, minimum = both_taxes(
+        law, who, income, taxes=taxes, others=others, below_the_line=below_the_line
+    )
+    amt = _above(minimum, regular)
+    regular += amt
+    return regular, amt
+
+
+def both_taxes(
+    law: YearLaw,
+    who: Returns,
+    income: np.ndarray,
+    *,
+    taxes: np.ndarray | float,
+    others: np.ndarray | float,
+    below_the_line: np.ndarray | float = 0.0,
+) -> BothTaxes:
+    """The regular tax and the AMT's own calculation for returns that take the larger deduction.
 
     ``law`` is laid out by :meth:`YearLaw.of`. ``taxes`` is what the cap leaves of
     state and local taxes, and ``others`` the other itemized deductions.
@@ -377,9 +408,7 @@ def income_tax(
     tentative = _by_amt_rate(law, amt_base - amt_gains)
     tentative += _on_gains(law, ordinary, amt_gains)
     np.minimum(_by_amt_rate(law, amt_base), tentative, out=tentative)
-    amt = _above(tentative, regular)
-    regular += amt
-    return regular, amt
+    return BothTaxes(ordinary, regular, tentative)
 
 
 def _above(amount: np.ndarray, line: np.ndarray | float) -> np.ndarray:

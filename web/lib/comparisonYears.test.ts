@@ -164,16 +164,25 @@ test("the Audit table and the pages have the same record of a difference in poli
 
 test("every benchmark row records the calculator's years", () => {
   // The tariff method works by calendar year, and seven of its ten checks count them as their documents do.
+  // Tax Foundation's ten years are calendar years too, so an income tax is set beside its figures on whole tax years.
   const calendar = (row: { scored_window?: string | null }) => /^CY\d{4}-\d{4}$/.test(row.scored_window ?? "");
   assert.deepEqual(
     scorecardEntries().filter(calendar).map((row) => row.policy_id).sort(),
     [
+      "amt_repeal_current_law",
       "auto_tariff_25",
+      "ctc_2021_current_law",
+      "eitc_childless_2021_indexed",
+      "eliminate_mortgage",
+      "salt_cap_repeal_current_law",
       "steel_tariff_25",
       "tariffs_60_economies_in_force",
       "tariffs_in_force",
       "tariffs_metals_in_force",
       "tariffs_vehicles_in_force",
+      "tf2026_agi_surtax_5_10_12",
+      "tf2026_income_tax_limit",
+      "tf2026_keep_your_pay_act",
       "trump_universal_10",
     ],
   );

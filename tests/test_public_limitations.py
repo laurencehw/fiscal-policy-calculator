@@ -143,7 +143,7 @@ def test_the_surtax_sentences_name_the_income_column_the_model_reads():
 @pytest.mark.parametrize(
     ("preset_id", "sentence"),
     [
-        ("ctc-extension", "this calculator would give ${total:.0f}B, {above:.0f}% more"),
+        ("ctc-extension", "this calculator would give ${total:.0f}B, {below:.0f}% less"),
         ("amt-extend-tcja-relief", "the calculator would give ${total:.0f}B"),
     ],
 )
@@ -155,7 +155,7 @@ def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence)
     scorer = FiscalPolicyScorer(start_year=2025, use_real_data=use_real_data)
     total = sum(scorer.score_policy(policy).final_deficit_effect)
     # The Tax Policy Center's figure for the credit, which its sentence names.
-    text = sentence.format(total=total, above=100 * (total / 692.8 - 1))
+    text = sentence.format(total=total, below=100 * (1 - total / 692.8))
     assert text in " ".join(PUBLIC_LIMITATIONS[preset_id])
 
 
@@ -309,18 +309,3 @@ def test_the_salt_pages_quote_the_checks_of_their_method():
     for text in (repeal, keep):
         assert f"{itemizers:.1f} million in 2030 against {cbo:.1f} million" in text
         assert f"for fiscal 2031 to 2035 is ${fiscal:.0f}B" in text
-
-
-@pytest.mark.parametrize("preset_id", ["salt-cap-repeal", "salt-cap-40k-permanent"])
-def test_the_salt_pages_say_how_much_their_timing_adds(preset_id):
-    """Half of the last year's change moves out of the ten years on CBO's timing."""
-    from api import _build_preset_policy
-
-    policy, use_real_data = _build_preset_policy(resolve_preset(preset_id))
-    result = FiscalPolicyScorer(start_year=2026, use_real_data=use_real_data).score_policy(policy)
-    total = sum(result.final_deficit_effect)
-    larger = total / (total - result.final_deficit_effect[-1] / 2) - 1
-    assert f"about {larger:.0%} larger than on CBO's timing" in " ".join(
-        PUBLIC_LIMITATIONS[preset_id]
-    )
-

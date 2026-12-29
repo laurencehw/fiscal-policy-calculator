@@ -18,9 +18,9 @@ the engine's, the same as for every other rate row. Nothing here is fitted and
 no published score is read.
 
 Rule: :data:`fiscal_model.validation.preregistered.RATE_LEVEL_SHAPE_RULE`,
-entered before this file existed. Reasons, and the two timing readings that were
-considered and not taken: ``planning/lanes/REVIEW_income_class_split.md``
-section 4.
+entered before this file existed. Reasons: ``planning/lanes/REVIEW_income_class_split.md``
+section 4. When the money of a tax year arrives is the engine's business, as for
+every other rate row (:mod:`fiscal_model.receipts_timing`).
 
 **How a level becomes a set of changes.** Write ``r_k`` for the statutory rate
 in bracket ``k`` and ``c_k = max(0, level - r_k)`` for what the level adds
@@ -40,7 +40,6 @@ points that the bracket above did not need.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 
 from .. import cbo_tax_parameters as schedule
@@ -60,14 +59,6 @@ BRACKET_PRICE_INDEX = "tp_c_cpi_u"
 #: measures the preferential-income share on the pooled base at that one amount,
 #: and every per-status record in the battery uses the unmarried amount for it.
 ANCHOR_STATUS = "single"
-
-#: Which tax years stand for a scored fiscal year, and with what weight.
-TaxYearRule = Callable[[int], tuple[tuple[int, float], ...]]
-
-
-def same_number_year(fiscal_year: int) -> tuple[tuple[int, float], ...]:
-    """The registered timing: the fiscal year reads the tax year of its number."""
-    return ((int(fiscal_year), 1.0),)
 
 
 @dataclass(frozen=True)
@@ -163,18 +154,14 @@ def build_rate_level_package(
     first_fiscal_year: int,
     fiscal_years: int = 10,
     ordinary_income_base: bool = True,
-    tax_years_for: TaxYearRule = same_number_year,
 ) -> PolicyPackage:
     """The one-year rate changes that price ``score``'s level on its own law.
 
-    ``tax_years_for`` exists so the timing readings that were *not* taken can be
-    printed beside the one that was. Validation never passes it.
+    There is one set of changes for each tax year from ``first_fiscal_year`` on.
 
     Each floor is divided by CBO's taxable-income growth since the IRS tax year
     the base is read from, because the engine measures the base in that year's
-    dollars and then multiplies it by the same growth. A leg whose tax year is
-    not its fiscal year also carries the ratio of the two years' growth, since
-    the engine grows every leg to the fiscal year.
+    dollars and then multiplies it by the same growth.
     """
     if score.raises_rate_to is None:
         raise ValueError(f"{score.policy_id}: the record states no rate level")
@@ -185,11 +172,9 @@ def build_rate_level_package(
         )
     vintage = score.scoring_vintage
 
-    def one_year_change(
-        fiscal_year: int, tax_year: int, rate_change: float, floors: dict[str, float]
-    ) -> TaxPolicy:
+    def one_year_change(tax_year: int, rate_change: float, floors: dict[str, float]) -> TaxPolicy:
         return TaxPolicy(
-            name=f"{score.name}: FY{fiscal_year}, {rate_change * 100:+.1f} points",
+            name=f"{score.name}: {tax_year}, {rate_change * 100:+.1f} points",
             description=(
                 f"Tax year {tax_year} difference between {score.raises_rate_to:.1%} "
                 "and the statutory rate"
@@ -199,7 +184,7 @@ def build_rate_level_package(
             affected_income_threshold=floors[ANCHOR_STATUS],
             threshold_by_filing_status=floors,
             ordinary_income_base=ordinary_income_base,
-            start_year=fiscal_year,
+            start_year=tax_year,
             duration_years=1,
             # Without this a one-year policy runs to the end of the window:
             # ``Policy.is_active`` reads ``duration_years`` only on a sunset.
@@ -208,19 +193,20 @@ def build_rate_level_package(
 
     base_year = _soi_base_year()
     package = PolicyPackage(name=f"Validation: {score.name}", description=score.description)
-    for fiscal_year in range(first_fiscal_year, first_fiscal_year + fiscal_years):
-        to_fiscal_year = taxable_income_growth(vintage, base_year, fiscal_year)
-        for tax_year, weight in tax_years_for(fiscal_year):
-            growth = taxable_income_growth(vintage, base_year, tax_year)
-            for leg in rate_level_legs(score, vintage, tax_year):
-                package.add_policy(
-                    one_year_change(
-                        fiscal_year,
-                        tax_year,
-                        leg.rate_change * weight * growth / to_fiscal_year,
-                        {status: floor / growth for status, floor in leg.floors.items()},
-                    )
-                )
+    for tax_year in range(first_fiscal_year, first_fiscal_year + fiscal_years):
+        growth = taxable_income_growth(vintage, base_year, tax_year)
+        steps = tuple(
+            one_year_change(
+                tax_year,
+                leg.rate_change,
+                {status: floor / growth for status, floor in leg.floors.items()},
+            )
+            for leg in rate_level_legs(score, vintage, tax_year)
+        )
+        for step in steps:
+            # The alternative minimum tax looks at the whole change and not at a step.
+            step.steps_of_one_change = steps  # type: ignore[attr-defined]
+            package.add_policy(step)
     if not package.policies:
         raise ValueError(
             f"{score.policy_id}: {score.raises_rate_to:.1%} is at or below the "
@@ -250,7 +236,6 @@ __all__ = [
     "build_rate_level_package",
     "points_added_by_bracket",
     "rate_level_legs",
-    "same_number_year",
     "source_amounts",
     "taxable_income_growth",
 ]

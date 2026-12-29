@@ -66,16 +66,19 @@ exercises:
       - level: 2
         text: >
           0.02 × $609,000 × 3,820,000 = $46.5 billion per year → ~$465 billion over 10 years.
-          The model starts from the same IRS data and makes two adjustments. It
+          The model starts from the same IRS data and makes three adjustments. It
           leaves out long-term capital gains and qualified dividends, which have
           their own rates: ordinary income is about 64% of the taxable income
           above $400,000. And it grows 2023 incomes to 2026–2035, when they
-          average about 43% higher. $465B × 0.64 × 1.43 ≈ $425B.
+          average about 43% higher. $465B × 0.64 × 1.43 ≈ $425B. That counts whole
+          tax years. About 30% of a year's income tax is paid in the next fiscal
+          year, so part of the last year falls outside the ten fiscal years, which
+          leaves about $408B.
       - level: 3
         text: >
           The model's 10-year static score for a +2pp increase above $400,000 is
-          −$423.4B (negative = revenue gain, deficit falls), so enter roughly
-          −423.4. Worked figures on this page are at the February 2026 baseline
+          −$408.3B (negative = revenue gain, deficit falls), so enter roughly
+          −408.3. Worked figures on this page are at the February 2026 baseline
           and will move when the baseline is updated; the checker always uses the
           live model.
     validation:
@@ -91,8 +94,8 @@ exercises:
     expected_insight: >
       The static formula shows that revenue scales linearly with the rate change and
       the taxable income base. At the February 2026 baseline, a +1pp increase above
-      $400,000 has a 10-year static effect of −$211.7B and a +2pp increase has a
-      static effect of −$423.4B (these figures will move when the baseline is
+      $400,000 has a 10-year static effect of −$204.2B and a +2pp increase has a
+      static effect of −$408.3B (these figures will move when the baseline is
       updated; the checker always uses the live model). The back-of-the-envelope
       figure is higher because it taxes capital gains and dividends at ordinary
       rates. Defining the base matters as much as measuring it. This is the
@@ -107,19 +110,27 @@ exercises:
       bonuses, increasing retirement contributions, or sheltering income through
       deductions. The Elasticity of Taxable Income (ETI) measures this response.
 
-      The standard ETI used by CBO is 0.25. For an income-tax rate change, the
-      model uses the Saez-Slemrod-Giertz behavioral offset formula:
+      A standard review of the evidence puts the long-run ETI at about 0.25
+      (Saez, Slemrod and Giertz 2012). The model uses 0.25 for people whose
+      income reaches the top tax bracket, with that paper's formula:
         weight = [τ / (1 − τ)] × a
         |Offset| = ETI × weight × |Static|
 
-      Here τ is the marginal tax rate that income above the threshold already
-      faces. The ratio τ / (1 − τ) reflects how strongly a rate hike cuts what
-      taxpayers keep per extra dollar (1 − τ). It also reflects how much tax
-      revenue is already lost on each dollar of income that disappears. The
-      Pareto ratio a is the average income of filers above the threshold divided
-      by how far that average sits above the threshold (a = mean / (mean −
-      threshold)). It scales the response of their whole income to the narrower
-      slice the new rate applies to.
+      Here τ is the marginal tax rate that these people already face. The ratio
+      τ / (1 − τ) reflects how strongly a rate hike cuts what taxpayers keep per
+      extra dollar (1 − τ). It also reflects how much tax revenue is already lost
+      on each dollar of income that disappears. The Pareto ratio a is all the
+      income of the people above the threshold divided by the part of it that is
+      above the threshold. It scales the response of their whole income to the
+      narrower slice the new rate applies to.
+
+      People below the top bracket respond much less. For them the model uses an
+      ETI of 0.03, the middle of the 0.00 to 0.06 that the staff of Congress's
+      Joint Committee on Taxation measured at ordinary incomes (2017). That is
+      12% of 0.25, so they count at 12% in the weight:
+        weight = {[τ / (1 − τ)] × income of the first group
+                  + 0.12 × [τ / (1 − τ)] × income of the second group}
+                 / income of both groups above the threshold
 
       Sign convention: on this page a negative number means the deficit falls
       (revenue rises). The static effect of a rate increase is negative, and the
@@ -127,10 +138,13 @@ exercises:
       gain. For a rate cut the static effect is positive and the offset is
       negative, again shrinking the revenue change.
 
-      Above $400,000, IRS SOI data and CBO's tax schedule give τ = 0.367 and
-      a = 1.657, for a weight of 0.962. Worked figures on this page are at the
-      February 2026 baseline and will move when the baseline is updated; the
-      checker always uses the live model.
+      Above $400,000, IRS SOI data and CBO's tax schedule give:
+        people in the top bracket: $2,838 billion of income, τ = 0.370
+        people below it: $1,016 billion of income, τ = 0.338
+        income of both above $400,000: $2,340 billion
+        weight = (0.587 × 2,838 + 0.12 × 0.511 × 1,016) / 2,340 = 0.739
+      Worked figures on this page are at the February 2026 baseline and will move
+      when the baseline is updated; the checker always uses the live model.
 
       Given your static estimate from Exercise 1, calculate the behavioral offset
       and the net 10-year revenue effect.
@@ -163,20 +177,21 @@ exercises:
       - level: 1
         text: >
           For +2pp above $400,000 at ETI = 0.25, the model's static effect is
-          −$423.4B and the weight is 0.962 (from τ = 0.367 and a = 1.657). The
-          offset share is 0.25 × 0.962 = 24.0%, so the behavioral offset is
-          +(0.25 × 0.962 × $423.4B) ≈ +$101.8B (positive, shrinking the revenue
-          gain). Net 10-year effect = −$423.4B + $101.8B = −$321.6B.
+          −$408.3B and the weight is 0.739. The offset share is
+          0.25 × 0.739 = 18.5%, so the behavioral offset is
+          +(0.25 × 0.739 × $408.3B) ≈ +$75.4B (positive, shrinking the revenue
+          gain). Net 10-year effect = −$408.3B + $75.4B = −$332.9B.
       - level: 2
         text: >
           An ETI of 0.25 means a 1% drop in the keep-rate (1 − τ) reduces taxable
           income by 0.25%. The offset shrinks the static score in both directions:
-          for a −2pp cut above $400,000 at ETI = 0.25, static is +$423.4B, the
-          offset is −$101.8B, and net is +$321.6B. The weight also depends on the
-          threshold: for +2pp at ETI = 0.25, a $200,000 threshold has weight 0.958
-          (τ = 0.348, a = 1.791; 23.9% offset; static −$704.4B, net −$535.8B) and
-          a $1,000,000 threshold has weight 0.904 (τ = 0.370, a = 1.539; 22.6%
-          offset; static −$232.0B, net −$179.6B).
+          for a −2pp cut above $400,000 at ETI = 0.25, static is +$408.3B, the
+          offset is −$75.4B, and net is +$332.9B. The weight also depends on the
+          threshold. Above $200,000 more of the people are below the top bracket,
+          and for +2pp at ETI = 0.25 the weight is 0.532 (13.3% offset; static
+          −$679.3B, net −$589.0B). Above $1,000,000 everybody is in the top
+          bracket, and the weight is 0.904 (τ = 0.370, a = 1.539; 22.6% offset;
+          static −$223.7B, net −$173.2B).
     validation:
       method: relative_to_model
       policy_type: income_tax
@@ -190,14 +205,15 @@ exercises:
       tolerance: 0.02
     expected_insight: >
       For +2pp above $400,000, the behavioral offset shrinks the static gain by
-      24.0% (0.25 × 0.962), moving the 10-year score from −$423.4B at ETI = 0 to
-      −$321.6B at ETI = 0.25. Raising ETI to 0.40 lifts the offset to 38.5%
-      (+$162.9B, net −$260.5B). At ETI = 1.0 the offset reaches +$407.2B, 96.2%
-      of the static gain, and the increase raises only $16.2B. The net effect
-      changes sign once ETI × weight passes 1, which at this threshold takes an
-      ETI of about 1.04. Because τ and a are measured from IRS SOI data and CBO's
-      schedule at each cutoff, the offset share changes a little with the
-      threshold: 23.9% at $200,000 (weight 0.958) and 22.6% at $1,000,000
+      18.5% (0.25 × 0.739), moving the 10-year score from −$408.3B at ETI = 0 to
+      −$332.9B at ETI = 0.25. Raising ETI to 0.40 lifts the offset to 29.6%
+      (+$120.7B, net −$287.6B). At ETI = 1.0 the offset reaches +$301.7B, 73.9%
+      of the static gain, and the increase raises only $106.6B. The ETI you enter
+      is the one at the top, and the model moves the other group's in proportion.
+      The net effect changes sign once ETI × weight passes 1, which at this
+      threshold takes an ETI of about 1.35. Because both groups are measured from
+      IRS SOI data and CBO's schedule at each cutoff, the offset share depends on
+      the threshold: 13.3% at $200,000 (weight 0.532) and 22.6% at $1,000,000
       (weight 0.904).
 
   - id: laffer_grad_ex1
@@ -215,7 +231,8 @@ exercises:
       approximation evaluated once at the baseline marginal rate τ. Because the
       offset share stays constant at every rate change, the model cannot trace a
       revenue peak from the rate slider alone. Use ETI = 0.25 and the
-      $400,000 threshold (baseline τ = 0.367) to work through four steps:
+      $1,000,000 threshold, above which everybody is in the top bracket
+      (baseline τ = 0.370), to work through four steps:
 
       1. Score two or three rate changes (for example +1pp, +5pp, and +10pp)
       and compare each net 10-year score against its static score to verify that
@@ -250,7 +267,7 @@ exercises:
         min: 100000
         max: 1000000
         step: 50000
-        default: 400000
+        default: 1000000
         unit: "$"
       - name: taxable_income_elasticity
         label: "ETI"
@@ -262,25 +279,25 @@ exercises:
     hints:
       - level: 1
         text: >
-          Above $400,000 at ETI = 0.25 (February 2026 baseline): +1pp gives static
-          −$211.7B and net −$160.8B; +5pp gives static −$1,058.5B and net −$804.0B;
-          +10pp gives static −$2,117.0B and net −$1,608.1B. At every rate change,
-          the behavioral offset is 24.0% of the static gain and net revenue scales
-          linearly with the rate change.
+          Above $1,000,000 at ETI = 0.25 (February 2026 baseline): +1pp gives
+          static −$111.9B and net −$86.6B; +5pp gives static −$559.4B and net
+          −$432.9B; +10pp gives static −$1,118.7B and net −$865.9B. At every rate
+          change, the behavioral offset is 22.6% of the static gain and net
+          revenue scales linearly with the rate change.
       - level: 2
         text: >
-          Because offset share = e × weight, dividing 24.0% by e = 0.25 gives a
-          weight of about 0.96 (0.962 before rounding). Since weight =
-          [τ / (1 − τ)] × a and baseline τ = 0.367 (so τ / (1 − τ) ≈ 0.580),
+          Because offset share = e × weight, dividing 22.6% by e = 0.25 gives a
+          weight of about 0.90 (0.904 before rounding). Since weight =
+          [τ / (1 − τ)] × a and baseline τ = 0.370 (so τ / (1 − τ) ≈ 0.587),
           dividing the weight by τ / (1 − τ) recovers the model's Pareto ratio
-          a = 1.657.
+          a = 1.539.
       - level: 3
         text: >
-          With a = 1.657 and e = 0.25, Diamond-Saez gives τ* = 1 / (1 + 1.657 × 0.25)
-          ≈ 70.7%, compared with 73% when a = 1.5. Because the model holds τ fixed
+          With a = 1.539 and e = 0.25, Diamond-Saez gives τ* = 1 / (1 + 1.539 × 0.25)
+          ≈ 72.2%, compared with 73% when a = 1.5. Because the model holds τ fixed
           at the baseline rate, net revenue never turns down as you raise the rate.
-          At the default +10pp rate change ($400,000 threshold, ETI = 0.25), the
-          net 10-year effect is −$1,608.1B, so enter roughly −1,608.1.
+          At the default +10pp rate change ($1,000,000 threshold, ETI = 0.25), the
+          net 10-year effect is −$865.9B, so enter roughly −865.9.
     validation:
       method: relative_to_model
       policy_type: income_tax
@@ -294,17 +311,18 @@ exercises:
       tolerance: 0.02
     expected_insight: >
       The engine evaluates weight = [τ / (1 − τ)] × a once at the baseline
-      marginal rate (τ = 0.367 above $400,000), so the offset share stays fixed at
-      24.0% for any rate change at ETI = 0.25. As long as e × weight < 1, net
+      marginal rate (τ = 0.370 above $1,000,000), so the offset share stays fixed
+      at 22.6% for any rate change at ETI = 0.25. As long as e × weight < 1, net
       revenue grows in a straight line and never peaks. To trace a Laffer peak,
       the model cannot linearize around the baseline. It would need to update
       τ / (1 − τ) and shrink the taxable income base as the rate rises.
-      Analytically, plugging the model's measured a = 1.657 at $400,000 into
-      τ* = 1 / (1 + a × e) gives τ* ≈ 70.7% at e = 0.25, a little below the 73%
-      Diamond and Saez (2011) get with a = 1.5. Higher up the two nearly agree:
-      at $1,000,000 this model measures a = 1.539, which gives 72.2%. Real-world
-      margins such as international mobility, income shifting to corporations,
-      and political economy can push the practical peak lower still.
+      Analytically, plugging the model's measured a = 1.539 at $1,000,000 into
+      τ* = 1 / (1 + a × e) gives τ* ≈ 72.2% at e = 0.25, close to the 73%
+      Diamond and Saez (2011) get with a = 1.5. The formula describes one group
+      of people. At $400,000 some are below the top bracket and respond less, so
+      the offset there is 18.5%. Real-world margins such as international
+      mobility, income shifting to corporations, and political economy can push
+      the practical peak lower still.
 
   - id: laffer_adv_ex1
     title: "ETI Sensitivity and Model Comparison"

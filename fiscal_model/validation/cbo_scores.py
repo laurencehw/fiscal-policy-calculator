@@ -2070,9 +2070,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "5376 as the House passed it. Estates and trusts pay it from "
               "$200,000 and $500,000 and are part of the figure; the calculator "
               "reads individual returns only. JCT's first two years, +$40.0B "
-              "and -$18.7B, show sales brought forward into 2021, which the "
-              "calculator does not count. The estimate is made on top of the "
-              "bill's wider net investment income tax.",
+              "and -$18.7B, show sales brought forward into 2021. The "
+              "calculator has them too, but far fewer. The estimate is made on "
+              "top of the bill's wider net investment income tax.",
     ),
 
     "cbo2023_opt15_new_payroll_1pct": CBOScore(

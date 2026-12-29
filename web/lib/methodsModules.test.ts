@@ -11,6 +11,7 @@ const EXPECTED_MODULE_ORDER = [
   "individual_income",
   "capital_gains",
   "surtax",
+  "receipts_timing",
   "corporate",
   "bonus_depreciation",
   "buyback_tax",

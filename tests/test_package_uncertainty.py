@@ -59,9 +59,9 @@ def _discretionary(annual_billions: float = 50.0) -> SpendingPolicy:
     )
 
 
-def _assert_same_band(a, b) -> None:
-    np.testing.assert_allclose(a.low_estimate, b.low_estimate)
-    np.testing.assert_allclose(a.high_estimate, b.high_estimate)
+def _assert_same_band(a, b, rtol: float = 1e-7) -> None:
+    np.testing.assert_allclose(a.low_estimate, b.low_estimate, rtol=rtol)
+    np.testing.assert_allclose(a.high_estimate, b.high_estimate, rtol=rtol)
 
 
 # ---------------------------------------------------------------------------
@@ -88,12 +88,14 @@ def test_the_reproduction_total_is_the_one_route_to_9_reported(scorer) -> None:
     """Pins the configuration, so the test above is testing the defect it names.
 
     -1038.83 until lane SSG gave the income-tax leg a bracket-specific
-    behavioural weight (planning/lanes/SSG_bracket_behavioural_offset.md).
+    behavioural weight (planning/lanes/SSG_bracket_behavioural_offset.md), and
+    -1109.10 until lane REVIEW_income_tax_timing counted its money when it arrives
+    and gave people below the top bracket a weaker response.
     """
     package = scorer.score_package(
         PolicyPackage("mixed", "", [_income_tax(), _discretionary()])
     )
-    assert float(np.sum(package.final_deficit_effect)) == pytest.approx(-1109.10, abs=0.01)
+    assert float(np.sum(package.final_deficit_effect)) == pytest.approx(-1188.72, abs=0.01)
 
 
 def test_the_package_band_is_the_sum_of_its_components_bands(scorer) -> None:
@@ -131,8 +133,11 @@ def test_splitting_a_policy_into_pieces_does_not_narrow_its_band(scorer) -> None
             [_income_tax(0.005, "first half"), _income_tax(0.005, "second half")],
         )
     )
-    np.testing.assert_allclose(whole.final_deficit_effect, halves.final_deficit_effect)
-    _assert_same_band(whole, halves)
+    # What the minimum tax takes back is not quite in proportion to the change.
+    np.testing.assert_allclose(
+        whole.final_deficit_effect, halves.final_deficit_effect, rtol=1e-4
+    )
+    _assert_same_band(whole, halves, rtol=1e-4)
 
 
 def test_the_band_is_taken_around_the_interaction_adjusted_total(scorer) -> None:

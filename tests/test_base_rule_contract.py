@@ -46,6 +46,7 @@ from fiscal_model.preset_ids import (
     preset_id_for_token,
     resolve_preset,
 )
+from fiscal_model.receipts_timing import is_on_gains
 from fiscal_model.ui.formatting import format_money
 
 BACKSLASH = chr(92)
@@ -358,7 +359,8 @@ def test_the_surtaxes_are_the_presets_that_declare_all_income():
 
 @pytest.mark.parametrize("label", SURTAX_PRESETS)
 def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
-    """What it taxes, less what gains and other income take off, is the headline.
+    """What it taxes, less what gains and other income take off, with the tax on sales
+    made a year early, is the headline.
 
     Until December 2026 two captions rebuilt earlier figures of these presets by
     taking one share off the score. Gains and other income have a response each
@@ -367,20 +369,32 @@ def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
     from fiscal_model.ui.tabs.results_summary import surtax_caption
 
     policy, result = _scored_preset(label)
-    taxed = result.static_revenue_effect
-    parts = [
-        policy.surtax_response(float(amount), int(year))
-        for year, amount in zip(result.years, taxed, strict=True)
-        if policy.is_active(int(year))
-    ]
-    before = float(taxed.sum())
-    gains = abs(sum(part.gains for part in parts))
-    other = abs(sum(part.other_income for part in parts))
+    # By tax year the policy says what each of the two loses. The caption gives the same
+    # amounts in the fiscal years they arrive in.
+    for year, owed, of_year in zip(
+        result.years, result.tax_years.static, result.tax_years.parts, strict=True
+    ):
+        if not of_year:
+            assert not policy.is_active(int(year)) and owed == 0.0
+            continue
+        lost = policy.surtax_response(float(owed), int(year))
+        on_gains, on_other = sorted(of_year, key=is_on_gains, reverse=True)
+        assert (on_gains.response, on_other.response) == pytest.approx(
+            (lost.gains, lost.other_income)
+        )
+    before = float(result.static_revenue_effect.sum())
+    early = float(result.tax_years.tax_on_early_sales())
+    # The response on gains comes with the tax on early sales already taken off it.
+    gains = abs(float(result.tax_years.fiscal_years(is_on_gains)[1].sum())) + early
+    other = abs(
+        float(result.tax_years.fiscal_years(lambda part: not is_on_gains(part))[1].sum())
+    )
     headline = float((result.static_deficit_effect + result.behavioral_offset).sum())
-    assert before - gains - other == pytest.approx(-headline, rel=1e-9)
+    assert early > 0
+    assert before - gains + early - other == pytest.approx(-headline, rel=1e-9)
 
     caption = surtax_caption(policy, result)
-    for amount in (before, gains, other):
+    for amount in (before, gains, early, other):
         assert format_money(amount, escape=True) in caption
     assert "realized capital gains and qualified dividends included" in caption
 

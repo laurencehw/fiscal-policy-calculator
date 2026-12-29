@@ -805,10 +805,10 @@ POST /score
 200 OK (abridged)
 {
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -418.1,
-    "static_revenue_effect": 550.4,
-    "behavioral_offset": 132.3,
-    "year_by_year": [{"year": 2026, "final_effect": -34.8, ...}, ...],
+    "ten_year_deficit_impact": -432.8,
+    "static_revenue_effect": 530.8,
+    "behavioral_offset": 98.1,
+    "year_by_year": [{"year": 2026, "final_effect": -26.1, ...}, ...],
     "credibility": {"class_label": "ordinary rate change", "n_tier1_rows": 11, ...}
 }
 ```
@@ -826,14 +826,14 @@ POST /score
 
 200 OK (abridged)
 {
-    "ten_year_deficit_impact": -418.1,
-    "revenue_feedback": -34.5,
-    "debt_service": -86.5,
-    "dynamic_adjusted_impact": -470.0,
+    "ten_year_deficit_impact": -432.8,
+    "revenue_feedback": -33.0,
+    "debt_service": -87.4,
+    "dynamic_adjusted_impact": -487.2,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "gdp_effect": -0.49,
-    "year_by_year": [{"year": 2026, "final_effect": -34.8, "dynamic_feedback": -6.1,
-                      "debt_service": -1.4, "dynamic_effect": -30.1}, ...]
+    "gdp_effect": -0.47,
+    "year_by_year": [{"year": 2026, "final_effect": -26.1, "dynamic_feedback": -4.6,
+                      "debt_service": -1.0, "dynamic_effect": -22.6}, ...]
 }
 ```
 

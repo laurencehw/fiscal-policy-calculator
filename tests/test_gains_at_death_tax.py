@@ -7,6 +7,7 @@ engine's own answer, on the inputs the engine already had.
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from fiscal_model.app_data import PRESET_POLICIES
@@ -23,24 +24,36 @@ def _score(policy: CapitalGainsPolicy, *, use_real_data: bool = False):
     return scorer.score_policy(policy, dynamic=False)
 
 
+def _by_tax_year(result) -> np.ndarray:
+    """The tax on the deaths of each year, before it is put in fiscal years."""
+    return result.tax_years.response - result.tax_years.static
+
+
 def test_the_page_matches_the_pre_registration():
+    """The amounts by year of death are the registered ones. The tax is due with the
+    last income tax return, in April of the next year, so none of it arrives in the
+    fiscal year of the same number (``REVIEW_income_tax_timing.md``)."""
     result = _score(create_gains_at_death_tax())
     expected = [-27.4, -29.2, -31.1, -33.1, -35.2, -37.4, -39.7, -42.2, -44.9, -47.8]
-    assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(-368.0, abs=0.1)
+    by_death = _by_tax_year(result)
+    assert list(by_death) == pytest.approx(expected, abs=0.06)
+    assert result.final_deficit_effect[0] == 0.0
+    assert list(result.final_deficit_effect[1:]) == pytest.approx(list(by_death[:-1]))
+    assert result.total_10_year_cost == pytest.approx(-320.1, abs=0.1)
 
 
 @pytest.mark.parametrize(
-    ("design", "total"),
+    ("design", "by_death", "total"),
     [
-        ({"start_year": 2027}, -391.6),
-        ({"exemption": 1_000_000.0}, -132.6),
-        ({"exemption": 5_000_000.0}, -51.8),
+        ({"start_year": 2027}, -391.6, -340.6),
+        ({"exemption": 1_000_000.0}, -132.6, -113.6),
+        ({"exemption": 5_000_000.0}, -51.8, -44.5),
     ],
 )
-def test_the_other_registered_designs(design, total):
-    policy = create_gains_at_death_tax(**design)
-    assert _score(policy).total_10_year_cost == pytest.approx(total, abs=0.1)
+def test_the_other_registered_designs(design, by_death, total):
+    result = _score(create_gains_at_death_tax(**design))
+    assert float(_by_tax_year(result).sum()) == pytest.approx(by_death, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(total, abs=0.1)
 
 
 def _tax_at_todays_rates(year: int) -> float:
@@ -58,19 +71,21 @@ def test_the_figures_the_page_quotes_beside_the_score():
     assert f"The calculator has ${_tax_at_todays_rates(2026):.1f} billion" in limits
     # CBO's figure for the same years.
     ours = _score(create_gains_at_death_tax(start_year=2027)).total_10_year_cost
-    assert -757.5 / ours == pytest.approx(1.93, abs=0.01)
-    assert "almost twice the calculator's on the same years" in limits
+    assert -757.5 / ours == pytest.approx(2.22, abs=0.01)
+    assert "more than twice the calculator's on the same years" in limits
 
     description = PRESET_POLICIES[resolve_preset("step-up-basis-eliminate")]["description"]
     exempt = _score(create_gains_at_death_tax(exemption=1_000_000.0)).total_10_year_cost
     assert f"the calculator's figure would be about \\${-exempt:.0f}B" in description
 
 
-def test_the_option_check_on_the_same_design_did_not_move():
-    """December 2024's Option 51 runs the same engine, on its own years and baseline."""
+def test_the_option_check_on_the_same_design():
+    """December 2024's Option 51 runs the same engine, on its own years and baseline.
+
+    It was -345.93 while a year's tax counted in the fiscal year of the deaths."""
     row = validate_policy(KNOWN_SCORES["cbo_opt51_gains_at_death"])
     assert row is not None
-    assert row.model_10yr == pytest.approx(-345.93, abs=0.01)
+    assert row.model_10yr == pytest.approx(-301.01, abs=0.01)
 
 
 def test_nothing_realized_in_life_is_priced():

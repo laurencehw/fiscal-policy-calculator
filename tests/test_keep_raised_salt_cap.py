@@ -73,7 +73,7 @@ def test_it_costs_nothing_until_2030_and_lands_in_its_pre_registered_band(scores
         assert effect[year] > 0.0
     total = sum(effect.values())
     assert 250.0 <= total <= 310.0
-    assert total == pytest.approx(286.58, abs=0.01)
+    assert total == pytest.approx(265.32, abs=0.01)
 
 
 def test_a_cap_is_still_a_cap(scores):
@@ -85,7 +85,7 @@ def test_a_cap_is_still_a_cap(scores):
 def test_ending_the_cap_names_no_new_cap(scores):
     assert create_repeal_salt_cap().salt_reform_path is None
     repeal = scores["📋 Repeal SALT Cap ($916B)"].final_deficit_effect
-    assert float(repeal.sum()) == pytest.approx(1175.44, abs=0.01)
+    assert float(repeal.sum()) == pytest.approx(1109.50, abs=0.01)
 
 
 def test_the_preset_is_wired_and_carries_no_published_score():

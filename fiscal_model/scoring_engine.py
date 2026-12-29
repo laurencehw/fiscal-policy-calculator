@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 
+from . import amt_on_rate_changes
 from .amt import AMTPolicy
 from .baseline import BaselineProjection, CBOBaseline
 from .constants import (
@@ -22,6 +23,7 @@ from .constants import (
 from .corporate import CorporateTaxPolicy
 from .credits import TaxCreditPolicy
 from .economics import DynamicEffects, EconomicModel
+from .edition import current_edition
 from .estate import EstateTaxPolicy
 from .payroll import PayrollTaxPolicy
 from .policies import (
@@ -34,6 +36,7 @@ from .policies import (
     TransferPolicy,
 )
 from .ptc import PremiumTaxCreditPolicy
+from .receipts_timing import EarlySales, TaxYears, TimedPart
 from .scoring_result import ScoringResult
 from .tax_expenditures import TaxExpenditurePolicy
 
@@ -265,6 +268,14 @@ class FiscalPolicyScorer:
                 n_years,
             )
 
+        # An income tax change is worked out by tax year, and its money arrives over two
+        # fiscal years. The result keeps both.
+        tax_years = None
+        if isinstance(policy, TaxPolicy):
+            tax_years = self._timed(policy, static_revenue, behavioral)
+        if tax_years is not None:
+            static_revenue, behavioral = tax_years.fiscal_years()
+
         static_deficit = static_spending - static_revenue
         deficit_after_behavioral = static_deficit + behavioral
 
@@ -302,6 +313,7 @@ class FiscalPolicyScorer:
             final_deficit_effect=final_deficit,
             low_estimate=low,
             high_estimate=high,
+            tax_years=tax_years,
         )
 
         if np.allclose(result.total_10_year_cost, 0.0, atol=0.1):
@@ -382,8 +394,39 @@ class FiscalPolicyScorer:
             high_estimate=high,
         )
 
+    def _timed(
+        self, policy: TaxPolicy, static: np.ndarray, response: np.ndarray
+    ) -> TaxYears | None:
+        """The amounts of each tax year by when their money arrives, or None.
+
+        None when the policy's own method answers in fiscal years already, and for a
+        comparison with a figure that counts calendar years.
+        """
+        if getattr(policy, "calendar_years", False):
+            return None
+        parts: list[tuple[TimedPart, ...]] = []
+        for idx, year in enumerate(self.baseline.years):
+            of_year: tuple[TimedPart, ...] | None = ()
+            if policy.is_active(year):
+                of_year = policy.timed_parts(int(year), float(static[idx]), float(response[idx]))
+            if of_year is None:
+                return None
+            parts.append(of_year)
+        first = int(self.baseline.years[0])
+        start = int(policy.first_taxed_year()) - first
+        early = None
+        if 0 <= start < len(parts):
+            tax = policy.tax_on_early_sales(float(static[start]), self.use_real_data)
+            early = EarlySales(start, tax) if tax else None
+        return TaxYears(static, response, parts, policy.is_active(first - 1), early)
+
     def _score_tax_policy(self, policy: TaxPolicy) -> tuple[np.ndarray, np.ndarray]:
-        """Calculate static revenue effect and behavioral offset for tax policy."""
+        """Static revenue effect and behavioral offset as the policy's own method has them.
+
+        For most income tax policies these are tax years, whose money arrives over two
+        fiscal years (:mod:`fiscal_model.receipts_timing`). The others answer in fiscal
+        years already.
+        """
         n_years = len(self.baseline.years)
         revenue = np.zeros(n_years)
         behavioral = np.zeros(n_years)
@@ -401,6 +444,7 @@ class FiscalPolicyScorer:
                 # times CBO's own projected income in the brackets it reaches.
                 # The response is the policy's usual one, on that figure.
                 revenue[idx] = policy.rate_change * bracket_income[int(year)] * phase
+                revenue[idx] *= self.share_after_amt(policy, year)
                 behavioral[idx] = policy.estimate_behavioral_offset(revenue[idx])
                 continue
 
@@ -442,6 +486,7 @@ class FiscalPolicyScorer:
             # capital-gains policy: that class projects its own base and never
             # sets ``soi_base_tax_year``.
             static_annual *= self._income_base_projection_factor(policy, year)
+            static_annual *= self.share_after_amt(policy, year)
             revenue[idx] = static_annual * phase
 
             if isinstance(policy, CapitalGainsPolicy):
@@ -464,6 +509,40 @@ class FiscalPolicyScorer:
                 behavioral[idx] = policy.estimate_behavioral_offset_for_year(revenue[idx], year)
 
         return revenue, behavioral
+
+    def share_after_amt(self, policy: TaxPolicy, year: int) -> float:
+        """What the alternative minimum tax leaves of a change in the ordinary rates.
+
+        1.0 for every other policy. A proposal that is scored in several steps gets one
+        share for all of them, because a return compares its two taxes only once.
+        """
+        if not policy.changes_ordinary_rates():
+            return 1.0
+        steps = getattr(policy, "steps_of_one_change", None) or (policy,)
+        return amt_on_rate_changes.share_after_amt(
+            self.baseline.baseline_vintage_key or current_edition(),
+            int(year),
+            [(step.rate_change, self._floors_in_year(step, year)) for step in steps],
+        )
+
+    def _floors_in_year(self, policy: TaxPolicy, year: int) -> dict[str, float]:
+        """A rate change's floor for each filing status, in the dollars of ``year``.
+
+        One that rises with incomes goes from the IRS tables' year to ``year`` with income
+        per return.
+        """
+        if policy.reindexes_threshold():
+            return policy.statutory_thresholds_for_year(year)
+        growth = income_per_return_ratio(
+            self.baseline,
+            int(policy.resolve_soi_base_tax_year() or year),
+            year,
+            getattr(policy, "income_measure", None),
+        )
+        return {
+            status: amount * growth
+            for status, amount in policy.resolved_filing_status_thresholds().items()
+        }
 
     def _cbo_bracket_income_by_year(self, policy: TaxPolicy) -> dict[int, float] | None:
         """CBO's ordinary taxable income in the brackets a rate change reaches.

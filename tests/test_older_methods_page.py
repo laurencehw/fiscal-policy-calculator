@@ -15,12 +15,14 @@ import pytest
 
 from components.chrome import NEW_SITE_URL
 from fiscal_model import constants
+from fiscal_model.behavioral_weight import OTHER_ELASTICITY
 from fiscal_model.corporate import create_biden_corporate_rate_only
 from fiscal_model.distribution_core import QUINTILE_THRESHOLDS_2024
 from fiscal_model.methods_manifest import load_methods_modules
 from fiscal_model.models import FRBUSAdapterLite, SimpleMultiplierAdapter
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
 from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.receipts_timing import RATES
 from fiscal_model.tax_expenditures_core import salt_cap_schedule
 from fiscal_model.trade import (
     CONSUMER_SHARE,
@@ -121,14 +123,18 @@ def test_the_response_to_a_rate_change(page) -> None:
 
     (elasticity,) = _figures(page.text, r"\(ETI\) is \*\*([\d.]+)\*\*")
     assert elasticity == policy.taxable_income_elasticity
+    (others,) = _figures(page.text, r"in the top bracket and ([\d.]+) for everybody else")
+    assert others == OTHER_ELASTICITY
+    (same_year,) = _figures(page.text, r"About (\d+)% of a tax year's change in rates arrives")
+    assert same_year == pytest.approx(100 * RATES.share)
     everywhere, above = _figures(
         page.text, r"about ([\d.]+) for a change at every income, and ([\d.]+) above \$400,000"
     )
     assert everywhere == pytest.approx(_rate_change(0).behavioral_erosion_weight(), abs=0.01)
     assert above == pytest.approx(weight, abs=0.01)
     assert _figures(page.text, r"Above \$400,000 the weight \*w\* is about (\d\.\d+)") == (above,)
-    assert "takes back about a quarter of the direct effect" in page.text
-    assert elasticity * weight == pytest.approx(0.25, abs=0.03)
+    assert "takes back a little under a fifth of the direct effect" in page.text
+    assert 0.17 < elasticity * weight < 0.20
 
 
 def test_the_capital_gains_method(page) -> None:

@@ -88,12 +88,16 @@ def test_the_reference_policy_lands_on_its_preregistered_figures():
     Re-pinned after lane REVIEW_income_class_split gave the filers above
     $400,000 incomes above $400,000: static -$354.0B -> -$550.4B, w 1.385 ->
     0.962, final -$312.4B, feedback -$105.6B.
+
+    Re-pinned after lane REVIEW_income_tax_timing: 30% of a tax year arrives in the
+    next fiscal year, and people below the top bracket respond less. Static
+    -$530.8B, final -$326.9B, feedback -$105.9B.
     """
     scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
     result = scorer.score_policy(_tax(0.026, 400_000), dynamic=True)
-    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-312.44, abs=0.1)
-    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-105.65, abs=0.1)
-    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-550.43, abs=0.1)
+    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-326.88, abs=0.1)
+    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-105.89, abs=0.1)
+    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-530.83, abs=0.1)
 
 
 def test_a_zero_threshold_rate_change_is_unweighted():

@@ -17,7 +17,7 @@
       "scoring_enabled": true,
       "direction": "cut",
       "limitations": [
-        "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
+        "Tax Foundation counts calendar years 2027 to 2036, and the model counts the tax years of the same numbers.",
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
       ],
       "model_10yr_billions": 263.8,
@@ -35,8 +35,9 @@
       "scoring_enabled": true,
       "direction": "rise",
       "limitations": [
-        "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
-        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
+        "Tax Foundation counts calendar years 2027 to 2036, and the model counts the tax years of the same numbers.",
+        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
+        "Tax Foundation measures the response of people in the top bracket against federal and state tax rates together, which takes more off a rise. The model uses the federal rate alone (taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf)."
       ],
       "model_10yr_billions": -1714.5,
       "abs_percent_error": 6.9,
@@ -53,9 +54,10 @@
       "scoring_enabled": true,
       "direction": "rise",
       "limitations": [
-        "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
+        "Tax Foundation counts calendar years 2027 to 2036, and the model counts the tax years of the same numbers.",
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
-        "The capital-gains module reads its threshold on its SOI income grid, not on taxable income, so the 20% bracket's $613,700 (joint, 2026) is an approximation of where the top rate starts."
+        "The capital-gains module reads its threshold on its SOI income grid, not on taxable income, so the 20% bracket's $613,700 (joint, 2026) is an approximation of where the top rate starts.",
+        "In the model the elasticity of realizations grows with the rate. With the same elasticity at every rate it would give -$236.5B. Tax Foundation's description of its model has a lasting elasticity of 0.79, close to the model's 0.72, and does not say whether it grows."
       ],
       "model_10yr_billions": -24.8,
       "abs_percent_error": 93.2,

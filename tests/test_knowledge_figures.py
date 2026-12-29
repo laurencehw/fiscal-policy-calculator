@@ -26,6 +26,7 @@ from fiscal_model.assistant.knowledge_search import note_files
 from fiscal_model.assistant.sources import allowlisted_domain
 from fiscal_model.assistant.tools import TOOL_SCHEMAS, web_search_tool_definition
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.behavioral_weight import OTHER_ELASTICITY
 from fiscal_model.climate import create_carbon_tax_25, create_carbon_tax_50
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.employer_health_limit import INCOME_TAX, published_costs
@@ -321,8 +322,12 @@ def test_the_multiplier_notes_describe_the_scenario_the_pages_run():
 
 def test_the_definitions_note_states_the_responses_the_scores_use():
     note = _note("key_definitions.md")
-    (income,) = _figures(note, r"Ordinary income: an elasticity of taxable income of ([\d.]+)\.")
-    assert income == TaxPolicy.taxable_income_elasticity
+    top, others = _figures(
+        note,
+        r"Ordinary income: an elasticity of taxable income of ([\d.]+) for people in the top "
+        r"bracket, and ([\d.]+) for everybody else\.",
+    )
+    assert (top, others) == (TaxPolicy.taxable_income_elasticity, OTHER_ELASTICITY)
 
     lasting, first_year, rate = _figures(
         note,

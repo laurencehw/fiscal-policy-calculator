@@ -5,10 +5,10 @@
     "policy_description": "Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -174.935914,
-    "static_revenue_effect": 143.2984914,
-    "behavioral_offset": -31.63742259,
-    "final_static_effect": 174.935914,
+    "ten_year_deficit_impact": -168.8320146,
+    "static_revenue_effect": 138.2984914,
+    "behavioral_offset": -30.53352323,
+    "final_static_effect": 168.8320146,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -18,10 +18,10 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": 12.5,
-        "behavioral_offset": -2.7597484,
+        "revenue_effect": 7.5,
+        "behavioral_offset": -1.65584904,
         "dynamic_feedback": 0.0,
-        "final_effect": -15.2597484,
+        "final_effect": -9.15584904,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -136,7 +136,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each put a 28% limit on every itemized deduction below this page's figure for charitable gifts alone.",
+        "The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each have about as much for a 28% limit on every itemized deduction as this page has for charitable gifts alone.",
         "Giving responds to the cap through one price elasticity (0.5, from CRS)."
       ],
       "caption": "No error range: the 2 option checks on changes to deductions and exclusions cover 1 distinct design, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -173,106 +173,106 @@
     "policy_description": "Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -174.935914,
-    "static_revenue_effect": 143.2984914,
-    "behavioral_offset": -31.63742259,
-    "final_static_effect": 174.935914,
-    "gdp_effect": -0.2157549586,
-    "employment_effect": -13.80831735,
-    "revenue_feedback": -15.1028471,
-    "debt_service": -36.78200987,
-    "dynamic_adjusted_impact": -196.6150768,
+    "ten_year_deficit_impact": -168.8320146,
+    "static_revenue_effect": 138.2984914,
+    "behavioral_offset": -30.53352323,
+    "final_static_effect": 168.8320146,
+    "gdp_effect": -0.1863106502,
+    "employment_effect": -11.92388161,
+    "revenue_feedback": -13.04174551,
+    "debt_service": -34.34045012,
+    "dynamic_adjusted_impact": -190.1307192,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": 12.5,
-        "behavioral_offset": -2.7597484,
-        "dynamic_feedback": -2.664343397,
-        "final_effect": -15.2597484,
-        "debt_service": -0.610389936,
-        "dynamic_effect": -13.20579494
+        "revenue_effect": 7.5,
+        "behavioral_offset": -1.65584904,
+        "dynamic_feedback": -1.600073056,
+        "final_effect": -9.15584904,
+        "debt_service": -0.3662339616,
+        "dynamic_effect": -7.922009946
       },
       {
         "year": 2027,
         "revenue_effect": 12.875,
         "behavioral_offset": -2.842540852,
-        "dynamic_feedback": -3.075360896,
+        "dynamic_feedback": -2.559393762,
         "final_effect": -15.71754085,
-        "debt_service": -1.23909157,
-        "dynamic_effect": -13.88127153
+        "debt_service": -0.9949355957,
+        "dynamic_effect": -14.15308269
       },
       {
         "year": 2028,
         "revenue_effect": 13.26125,
         "behavioral_offset": -2.927817078,
-        "dynamic_feedback": -2.684091326,
+        "dynamic_feedback": -2.434269748,
         "final_effect": -16.18906708,
-        "debt_service": -1.886654253,
-        "dynamic_effect": -15.39163001
+        "debt_service": -1.642498279,
+        "dynamic_effect": -15.39729561
       },
       {
         "year": 2029,
         "revenue_effect": 13.6590875,
         "behavioral_offset": -3.01565159,
-        "dynamic_feedback": -2.098901797,
+        "dynamic_feedback": -1.978157049,
         "final_effect": -16.67473909,
-        "debt_service": -2.553643817,
-        "dynamic_effect": -17.12948111
+        "debt_service": -2.309487842,
+        "dynamic_effect": -17.00606988
       },
       {
         "year": 2030,
         "revenue_effect": 14.06886013,
         "behavioral_offset": -3.106121138,
-        "dynamic_feedback": -1.550555308,
+        "dynamic_feedback": -1.492338903,
         "final_effect": -17.17498126,
-        "debt_service": -3.240643067,
-        "dynamic_effect": -18.86506902
+        "debt_service": -2.996487093,
+        "dynamic_effect": -18.67912945
       },
       {
         "year": 2031,
         "revenue_effect": 14.49092593,
         "behavioral_offset": -3.199304772,
-        "dynamic_feedback": -1.107748576,
+        "dynamic_feedback": -1.079775003,
         "final_effect": -17.6902307,
-        "debt_service": -3.948252295,
-        "dynamic_effect": -20.53073442
+        "debt_service": -3.704096321,
+        "dynamic_effect": -20.31455202
       },
       {
         "year": 2032,
         "revenue_effect": 14.92565371,
         "behavioral_offset": -3.295283915,
-        "dynamic_feedback": -0.77479689,
+        "dynamic_feedback": -0.7614191464,
         "final_effect": -18.22093762,
-        "debt_service": -4.6770898,
-        "dynamic_effect": -22.12323053
+        "debt_service": -4.432933826,
+        "dynamic_effect": -21.8924523
       },
       {
         "year": 2033,
         "revenue_effect": 15.37342332,
         "behavioral_offset": -3.394142433,
-        "dynamic_feedback": -0.534359102,
+        "dynamic_feedback": -0.5280045432,
         "final_effect": -18.76756575,
-        "debt_service": -5.42779243,
-        "dynamic_effect": -23.66099908
+        "debt_service": -5.183636456,
+        "dynamic_effect": -23.42319766
       },
       {
         "year": 2034,
         "revenue_effect": 15.83462602,
         "behavioral_offset": -3.495966706,
-        "dynamic_feedback": -0.3650153094,
+        "dynamic_feedback": -0.362026036,
         "final_effect": -19.33059272,
-        "debt_service": -6.201016139,
-        "dynamic_effect": -25.16659355
+        "debt_service": -5.956860165,
+        "dynamic_effect": -24.92542685
       },
       {
         "year": 2035,
         "revenue_effect": 16.3096648,
         "behavioral_offset": -3.600845707,
-        "dynamic_feedback": -0.2476744986,
+        "dynamic_feedback": -0.2462882644,
         "final_effect": -19.9105105,
-        "debt_service": -6.997436559,
-        "dynamic_effect": -26.66027257
+        "debt_service": -6.753280585,
+        "dynamic_effect": -26.41750283
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -304,7 +304,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each put a 28% limit on every itemized deduction below this page's figure for charitable gifts alone.",
+        "The yearly amount was set to match a $200B reference figure that I could not trace to any document, so this score is not built up from tax returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO ($171.5B over FY2017-2026) each have about as much for a 28% limit on every itemized deduction as this page has for charitable gifts alone.",
         "Giving responds to the cap through one price elasticity (0.5, from CRS)."
       ],
       "caption": "No error range: the 2 option checks on changes to deductions and exclusions cover 1 distinct design, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
@@ -342,13 +342,13 @@
     "years": [
       {
         "year": 2026,
-        "static_revenue": 12.5,
-        "behavioral_offset": -2.7597484,
+        "static_revenue": 7.5,
+        "behavioral_offset": -1.65584904,
         "outlays": null,
-        "conventional_deficit": -15.2597484,
-        "revenue_feedback": -2.664343397,
-        "debt_service": -0.610389936,
-        "dynamic_deficit": -13.20579494
+        "conventional_deficit": -9.15584904,
+        "revenue_feedback": -1.600073056,
+        "debt_service": -0.3662339616,
+        "dynamic_deficit": -7.922009946
       },
       {
         "year": 2027,
@@ -356,9 +356,9 @@
         "behavioral_offset": -2.842540852,
         "outlays": null,
         "conventional_deficit": -15.71754085,
-        "revenue_feedback": -3.075360896,
-        "debt_service": -1.23909157,
-        "dynamic_deficit": -13.88127153
+        "revenue_feedback": -2.559393762,
+        "debt_service": -0.9949355957,
+        "dynamic_deficit": -14.15308269
       },
       {
         "year": 2028,
@@ -366,9 +366,9 @@
         "behavioral_offset": -2.927817078,
         "outlays": null,
         "conventional_deficit": -16.18906708,
-        "revenue_feedback": -2.684091326,
-        "debt_service": -1.886654253,
-        "dynamic_deficit": -15.39163001
+        "revenue_feedback": -2.434269748,
+        "debt_service": -1.642498279,
+        "dynamic_deficit": -15.39729561
       },
       {
         "year": 2029,
@@ -376,9 +376,9 @@
         "behavioral_offset": -3.01565159,
         "outlays": null,
         "conventional_deficit": -16.67473909,
-        "revenue_feedback": -2.098901797,
-        "debt_service": -2.553643817,
-        "dynamic_deficit": -17.12948111
+        "revenue_feedback": -1.978157049,
+        "debt_service": -2.309487842,
+        "dynamic_deficit": -17.00606988
       },
       {
         "year": 2030,
@@ -386,9 +386,9 @@
         "behavioral_offset": -3.106121138,
         "outlays": null,
         "conventional_deficit": -17.17498126,
-        "revenue_feedback": -1.550555308,
-        "debt_service": -3.240643067,
-        "dynamic_deficit": -18.86506902
+        "revenue_feedback": -1.492338903,
+        "debt_service": -2.996487093,
+        "dynamic_deficit": -18.67912945
       },
       {
         "year": 2031,
@@ -396,9 +396,9 @@
         "behavioral_offset": -3.199304772,
         "outlays": null,
         "conventional_deficit": -17.6902307,
-        "revenue_feedback": -1.107748576,
-        "debt_service": -3.948252295,
-        "dynamic_deficit": -20.53073442
+        "revenue_feedback": -1.079775003,
+        "debt_service": -3.704096321,
+        "dynamic_deficit": -20.31455202
       },
       {
         "year": 2032,
@@ -406,9 +406,9 @@
         "behavioral_offset": -3.295283915,
         "outlays": null,
         "conventional_deficit": -18.22093762,
-        "revenue_feedback": -0.77479689,
-        "debt_service": -4.6770898,
-        "dynamic_deficit": -22.12323053
+        "revenue_feedback": -0.7614191464,
+        "debt_service": -4.432933826,
+        "dynamic_deficit": -21.8924523
       },
       {
         "year": 2033,
@@ -416,9 +416,9 @@
         "behavioral_offset": -3.394142433,
         "outlays": null,
         "conventional_deficit": -18.76756575,
-        "revenue_feedback": -0.534359102,
-        "debt_service": -5.42779243,
-        "dynamic_deficit": -23.66099908
+        "revenue_feedback": -0.5280045432,
+        "debt_service": -5.183636456,
+        "dynamic_deficit": -23.42319766
       },
       {
         "year": 2034,
@@ -426,9 +426,9 @@
         "behavioral_offset": -3.495966706,
         "outlays": null,
         "conventional_deficit": -19.33059272,
-        "revenue_feedback": -0.3650153094,
-        "debt_service": -6.201016139,
-        "dynamic_deficit": -25.16659355
+        "revenue_feedback": -0.362026036,
+        "debt_service": -5.956860165,
+        "dynamic_deficit": -24.92542685
       },
       {
         "year": 2035,
@@ -436,26 +436,32 @@
         "behavioral_offset": -3.600845707,
         "outlays": null,
         "conventional_deficit": -19.9105105,
-        "revenue_feedback": -0.2476744986,
-        "debt_service": -6.997436559,
-        "dynamic_deficit": -26.66027257
+        "revenue_feedback": -0.2462882644,
+        "debt_service": -6.753280585,
+        "dynamic_deficit": -26.41750283
       }
     ],
     "totals": {
-      "static_revenue": 143.2984914,
-      "behavioral_offset": -31.63742259,
+      "static_revenue": 138.2984914,
+      "behavioral_offset": -30.53352323,
       "outlays": null,
-      "conventional_deficit": -174.935914,
-      "revenue_feedback": -15.1028471,
-      "debt_service": -36.78200987,
-      "dynamic_deficit": -196.6150768
+      "conventional_deficit": -168.8320146,
+      "revenue_feedback": -13.04174551,
+      "debt_service": -34.34045012,
+      "dynamic_deficit": -190.1307192
     },
     "checks": {
       "conventional_identity": true,
       "dynamic_identity": true
     },
+    "tax_years": {
+      "total": 143.2984914,
+      "minimum_tax": 0.0,
+      "after_window": 5.0
+    },
     "behavior": null,
     "parameters": [
+      "arrival_itemized",
       "tax_multiplier_y1",
       "multiplier_decay",
       "demand_retention",

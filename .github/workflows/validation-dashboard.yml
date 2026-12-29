@@ -265,9 +265,19 @@ jobs:
       #   ceiling  ceil(10.5 x 1.25) = 14 -> nearest 5 = 15. Unchanged.
       #   floor    41 - 1 = 40. Raised 39 -> 40.
       # Forced by test_no_gate_is_looser_than_the_workflow_rule_derives.
+      #
+      # FLOOR LOWERED, 40 -> 38, by the owner's decision of 2026-12-27. Lane
+      # REVIEW_income_tax_timing counts income-tax money in the fiscal year it
+      # arrives, lets people below the top bracket respond less, takes off what
+      # the minimum tax takes back, and counts the tax on gains that people sell
+      # before a higher rate starts. The 45 rows went from 12.7% to 12.5%, and
+      # one of them crossed the line: cbo2021_opt1_top4_brackets_1pp went
+      # 24.8% -> 25.4%.
+      #   ceiling  ceil(12.5 x 1.25) = 16 -> nearest 5 = 20. Kept at 15.
+      #   floor    39 - 1 = 38. Lowered 40 -> 38.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
-          python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 40 --max-design-mean-error 15
+          python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 38 --max-design-mean-error 15
 
       # The sealed battery (fiscal_model/validation/sealed.py): published scores
       # the model had never been run against when they were entered, tax cuts
@@ -471,10 +481,18 @@ jobs:
       # Not raised further than the rule gives. What is left is mostly the
       # response of wages at middle incomes. planning/ROADMAP.md takes that up
       # next, and the limit should come down again with it.
+      #
+      # It did. Lane REVIEW_income_tax_timing gave people below the top bracket a
+      # weaker response and moved the same five rows 18.2% -> 11.6%:
+      #   agi_inclusive_surtax  ceil(11.6 x 1.25) = 15, lowered 23 -> 15.
+      # ordinary_rate_change went 12.6% -> 14.6% and passes at 16, tighter than
+      # ceil(14.6 x 1.25) = 19. capital_gains stayed at 14.1%, on two changes that
+      # nearly cancel: tax paid in the next year took it to 20.1%, and the tax on
+      # sales made before a higher rate brought it back.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
-            agi_inclusive_surtax=23 ordinary_rate_change=16 \
+            agi_inclusive_surtax=15 ordinary_rate_change=16 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=10 discretionary_spending=6 \
             payroll=24 tax_expenditure=9

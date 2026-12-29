@@ -156,16 +156,15 @@ class TestSiteTables:
     @pytest.mark.parametrize("preset_id", PAGES)
     def test_the_table_adds_up_to_the_score(self, preset_id):
         _, result, view = _page(preset_id)
-        effect = dict(
-            zip(
-                (int(y) for y in result.years),
-                (float(x) for x in result.static_revenue_effect),
-                strict=True,
-            )
-        )
+        # A score that is worked out by tax year has its table for one of them, because a
+        # fiscal year holds money from two.
+        by_tax_year = result.tax_year_revenue_effect
+        in_year = result.static_revenue_effect if by_tax_year is None else by_tax_year
+        effect = {int(y): float(x) for y, x in zip(result.years, in_year, strict=True)}
         for table in view["groupings"].values():
             total = table["total_tax_change_billions"]
             assert table["scaled_to_score"] is True
+            assert table["tax_year"] is (by_tax_year is not None)
             assert total == pytest.approx(effect[table["year"]])
             groups = table["groups"]
             # A published table's averages and dollars are each rounded, and the

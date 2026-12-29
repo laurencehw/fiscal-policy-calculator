@@ -6,6 +6,8 @@ H.R. 2763 and S. 1393 of the 119th Congress. The method and its reasons are in
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -27,6 +29,7 @@ from fiscal_model.monthly_child_credit import (
     create_american_family_act_credit,
 )
 from fiscal_model.package_interactions import KIND_NO_OVERLAP, pair_kind
+from fiscal_model.receipts_timing import CHILD_CREDIT, PAID_MONTHLY
 from fiscal_model.validation import cached_default_scorecard
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import TAX_CREDIT_VALIDATION_SCENARIOS
@@ -191,17 +194,36 @@ def test_the_size_of_a_family_does_not_change_its_weight():
 
 def test_the_score_is_the_one_in_the_plan():
     result = _score()
-    expected = [142.4, 142.0, 147.8, 140.9, 146.7, 148.3, 153.9, 147.4, 152.7, 152.8]
+    by_tax_year = [142.4, 142.0, 147.8, 140.9, 146.7, 148.3, 153.9, 147.4, 152.7, 152.8]
+    assert list(-result.tax_year_revenue_effect) == pytest.approx(by_tax_year, abs=0.06)
+    # The fiscal years since planning/lanes/REVIEW_income_tax_timing.md, 1,474.8 before it.
+    expected = [139.6, 143.1, 146.0, 143.6, 144.8, 148.7, 152.1, 149.8, 151.0, 153.6]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(1474.8, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(1472.5, abs=0.1)
     assert float(np.abs(result.behavioral_offset).sum()) == 0.0
+
+
+def test_the_new_credit_is_paid_monthly_and_todays_after_the_year():
+    """Nine months of the new credit arrive in its own fiscal year, and 47% of today's."""
+    policy = create_american_family_act_credit()
+    parts = policy.timed_parts(2030, _score().tax_year_revenue_effect[4], 0.0)
+    new, ended = sorted(parts, key=lambda part: part.static)
+    assert (new.arrival, ended.arrival) == (PAID_MONTHLY, CHILD_CREDIT)
+    assert new.static < 0 < ended.static
+    assert -new.static == pytest.approx(policy.paid_monthly(2030))
 
 
 def test_the_comparison_runs_the_page():
     scenario = TAX_CREDIT_VALIDATION_SCENARIOS[ROW_ID]
-    assert scenario["policy_factory"] is create_american_family_act_credit
     row = next(e for e in cached_default_scorecard().entries if e.policy_id == ROW_ID)
-    assert row.model_10yr_billions == pytest.approx(_score().total_10_year_cost, abs=0.05)
+    # The center takes the bill as law since January 2025, so fiscal 2026 holds a late part
+    # of 2025 too. Everything else is the page's own policy.
+    law_since_2025 = scenario["policy_factory"]()
+    assert law_since_2025.start_year == 2025
+    assert replace(law_since_2025, start_year=2026) == create_american_family_act_credit()
+    scored = FiscalPolicyScorer(start_year=2026).score_policy(law_since_2025, dynamic=False)
+    assert row.model_10yr_billions == pytest.approx(scored.total_10_year_cost, abs=0.05)
+    assert 0 < scored.total_10_year_cost - _score().total_10_year_cost < 5
     assert row.official_10yr_billions == 1353.5
     assert tier_of(row) == "reconstruction"
 
@@ -287,6 +309,7 @@ def test_what_the_page_says_about_the_centers_fifths():
 def test_the_older_page_uses_the_same_children():
     text = " ".join(PUBLIC_LIMITATIONS["ctc-expansion-2021"])
     policy = create_restore_2021_child_credit(start_year=2027, include_age_17=False)
+    policy.calendar_years = True  # Tax Foundation's ten years
     scorer = FiscalPolicyScorer(start_year=2027, use_real_data=False)
     score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
     assert f"${score:.0f} billion, {score / 553.2 - 1:.0%} above it" in text

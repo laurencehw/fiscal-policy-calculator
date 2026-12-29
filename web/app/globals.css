@@ -1203,6 +1203,8 @@ section.estproposal[hidden] { display: none; }
   table.named tbody tr > .wide[data-label]::before { content: attr(data-label) ": "; }
   table.named tbody tr > :not(:first-child, .wide) { margin-top: 6px; }
 }
+@media (max-width: 400px) { table.moves tr { gap: 0 6px; } }
+@media (max-width: 380px) { table.sheet.moves { font-size: 13px; } }
 @media (max-width: 360px) { table.sheet.named { font-size: 13px; } table.named tr { gap: 0 6px; } }
 @media (max-width: 340px) { table.sheet.moves { font-size: 12px; } table.moves tr { gap: 0 4px; } }
 /* A "stack" table holds words. It turns into a list: the first cell heads each entry, and every cell after it

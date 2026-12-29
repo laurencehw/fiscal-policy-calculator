@@ -39,14 +39,16 @@ def test_what_is_left_at_the_top_is_a_level_and_not_a_growth_rate(ranges):
 
 
 def test_the_current_gap_at_the_top_is_the_response(ranges):
-    """JCT keeps 62.4% of CBO's static base and the calculator keeps 76.0% of its own.
+    """JCT keeps 62.4% of CBO's static base and the calculator keeps 80.3% of its own.
 
-    With the base short by 30% the two nearly cancelled into BT3's 16.7% low.
+    With the base short by 30% the two nearly cancelled into BT3's 16.7% low. The
+    calculator kept 76.0% until people in the bracket below the top one were given
+    their own response (planning/lanes/REVIEW_income_tax_timing.md).
     """
     top = ranges["top two brackets (6-7)"]
-    assert round(top["total_gap_percent"], 1) == 11.9
+    assert round(top["total_gap_percent"], 1) == 13.8
     assert round(top["published_over_cbo_static"], 3) == 0.624
-    assert round(1.0 - top["model_offset_share"], 3) == 0.760
+    assert round(1.0 - top["model_offset_share"], 3) == 0.803
 
 
 def test_the_gains_and_dividends_base_matches_and_the_response_does_not():

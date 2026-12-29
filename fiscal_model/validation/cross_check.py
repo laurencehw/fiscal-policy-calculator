@@ -57,6 +57,10 @@ MODELS = {
     },
 }
 
+#: The model whose ten years are calendar years. The calculator is run on whole tax years
+#: to stand beside it, and on fiscal years beside the other one.
+ON_CALENDAR_YEARS = {TAX_CALCULATOR}
+
 BEFORE = "before_response"
 AFTER = "after_response"
 
@@ -221,20 +225,27 @@ OPTIONS: tuple[Option, ...] = (
 
 
 @lru_cache(maxsize=1)
-def calculator_figures() -> dict[int, dict[str, float]]:
-    """Ten-year change in the deficit for each scored option, before and after responses."""
+def calculator_figures() -> dict[int, dict[str, dict[str, float]]]:
+    """Ten-year change in the deficit for each scored option, on each model's own years.
+
+    Each has two figures, before and after responses.
+    """
     from ..scoring import FiscalPolicyScorer
 
-    figures: dict[int, dict[str, float]] = {}
+    figures: dict[int, dict[str, dict[str, float]]] = {}
     with on_edition(COMPARISON_EDITION):
         for option in OPTIONS:
             if option.build is None:
                 continue
-            result = FiscalPolicyScorer(start_year=FIRST_YEAR).score_policy(option.build())
-            figures[option.number] = {
-                BEFORE: -float(np.sum(result.static_revenue_effect)),
-                AFTER: float(np.sum(result.final_deficit_effect)),
-            }
+            figures[option.number] = {}
+            for model in MODELS:
+                policy = option.build()
+                policy.calendar_years = model in ON_CALENDAR_YEARS  # type: ignore[attr-defined]
+                result = FiscalPolicyScorer(start_year=FIRST_YEAR).score_policy(policy)
+                figures[option.number][model] = {
+                    BEFORE: -float(np.sum(result.static_revenue_effect)),
+                    AFTER: float(np.sum(result.final_deficit_effect)),
+                }
     return figures
 
 
@@ -249,6 +260,7 @@ def model_figures() -> dict[tuple[int, str], float]:
 def cross_check() -> dict[str, Any]:
     """The report's eleven options, with the calculator's figures where it has them.
 
+    ``calculator`` has them by model, because the two models count different years.
     ``gap_pct`` is the calculator's figure over the model's, less one, for the figure that
     faces that model. ``models_apart_pct`` is the larger of the two models over the smaller,
     less one.
@@ -271,7 +283,7 @@ def cross_check() -> dict[str, Any]:
                     "ten_year_billions": value,
                     "faces": option.faces.get(model),
                     "gap_pct": (
-                        (calculator[option.faces[model]] / value - 1.0) * 100.0
+                        (calculator[model][option.faces[model]] / value - 1.0) * 100.0
                         if calculator
                         else None
                     ),
@@ -280,10 +292,12 @@ def cross_check() -> dict[str, Any]:
             },
             "models_apart_pct": (high / low - 1.0) * 100.0,
         })
-    payroll = {**PAYROLL_PART, "calculator": -mine[SOCIAL_SECURITY_OPTION][BEFORE]}
+    # Payroll taxes have their own timing in the calculator, the same beside both models.
+    no_cap = mine[SOCIAL_SECURITY_OPTION][TAX_SIMULATOR]
+    payroll = {**PAYROLL_PART, "calculator": -no_cap[BEFORE]}
     totals = {
         **{model: -theirs[SOCIAL_SECURITY_OPTION, model] for model in MODELS},
-        "calculator": -mine[SOCIAL_SECURITY_OPTION][AFTER],
+        "calculator": -no_cap[AFTER],
     }
     return {
         "report": REPORT,

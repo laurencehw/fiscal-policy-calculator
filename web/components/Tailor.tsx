@@ -59,7 +59,7 @@ const CGE_PICKS: { value: number; label: string }[] = [
   { value: 1.0, label: "1.00" },
 ];
 
-/** One-tap ETI sensitivity presets (0 = static, 0.25 = Saez/CBO baseline). */
+/** One-tap ETI sensitivity presets (0 = static, 0.25 = the default for people in the top bracket). */
 const ETI_PICKS: { value: number; label: string }[] = [
   { value: 0, label: "0 (static)" },
   { value: 0.15, label: "0.15" },
@@ -329,7 +329,8 @@ export function Tailor({
                   })}
                 </div>
                 <p className="note">
-                  This measures how strongly taxable income responds to the tax rate. At 0 there is no response.
+                  This measures how strongly the taxable income of people in the top bracket responds to the tax rate.
+                  Everybody else responds about an eighth as much. At 0 there is no response.
                 </p>
               </div>
             ) : null}

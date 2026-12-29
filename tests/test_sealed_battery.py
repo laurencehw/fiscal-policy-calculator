@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
+import math
+from pathlib import Path
+
+import pytest
+
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES, validation_shape
+from fiscal_model.validation.core import (
+    _resolve_vintage,
+    build_scorer_for_vintage,
+    create_policy_from_score,
+)
 from fiscal_model.validation.sealed import LOCK_DATE, RETIRED, SEALED_CASES, sealed_cases
 
 
@@ -57,3 +67,30 @@ def test_the_report_lists_unscored_rows_without_scoring_them():
     for row in report["rows"]:
         if not row["scoring_enabled"]:
             assert "model_10yr_billions" not in row
+
+
+def test_the_gains_row_with_one_elasticity_at_every_rate() -> None:
+    """Accuracy says what the row would read if the elasticity did not grow with the rate.
+
+    The model's sales fall by ``exp(-b * change)`` with ``b`` the elasticity over its
+    reference rate. An elasticity that stays the same gives ``(new / old) ** -elasticity``,
+    which is the same formula with the reference rate below. A description of the gap,
+    never a change to the model.
+    """
+    case = next(c for c in SEALED_CASES if c.case_id == "tf3_opt8_cg_top_rate_30")
+
+    def score(reference_rate: float | None = None) -> float:
+        policy = create_policy_from_score(case.score)
+        policy.calendar_years = True  # type: ignore[attr-defined]
+        if reference_rate is not None:
+            policy.elasticity_reference_rate = reference_rate
+        scorer = build_scorer_for_vintage(_resolve_vintage(case.score), start_year=2027)
+        result = scorer.score_policy(policy)
+        return float((result.static_deficit_effect + result.behavioral_offset).sum())
+
+    assert score() == pytest.approx(-24.8, abs=0.05)
+    old, new = 0.238, 0.338
+    assert score((new - old) / math.log(new / old)) == pytest.approx(-236.5, abs=0.05)
+    root = Path(__file__).resolve().parent.parent
+    assert "-236.5" in (root / "web/lib/sealedLessons.ts").read_text(encoding="utf-8")
+    assert any("-$236.5B" in text for text in case.limitations)

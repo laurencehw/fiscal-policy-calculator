@@ -420,6 +420,7 @@
       "conventional_identity": false,
       "dynamic_identity": true
     },
+    "tax_years": null,
     "behavior": null,
     "parameters": [
       "tax_multiplier_y1",

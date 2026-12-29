@@ -47,6 +47,11 @@ def _score(policy: TaxPolicy):
     return FiscalPolicyScorer(start_year=2026, use_real_data=True).score_policy(policy)
 
 
+def _by_tax_year(policy: TaxPolicy):
+    """The score before its money is counted in the fiscal years it arrives in."""
+    return _score(policy).tax_years
+
+
 def _floors(threshold: float, **by_status: float):
     return as_floors({status: by_status.get(status, threshold) for status in FILING_STATUSES})
 
@@ -145,9 +150,8 @@ def test_other_income_keeps_the_response_it_had_on_its_own_part():
     """The old share of the whole amount, times the part that is not gains."""
     points = 0.0001
     surtax = _surtax(points, 1_000_000.0)
-    result = _score(surtax)
     year = 2030
-    static = float(result.static_revenue_effect[year - 2026])
+    static = float(_by_tax_year(surtax).static[year - 2026])
     response = surtax.surtax_response(static, year)
     assert response is not None
     floors = _floors(1_000_000.0)
@@ -158,23 +162,50 @@ def test_other_income_keeps_the_response_it_had_on_its_own_part():
     assert response.other_income / static == pytest.approx(0.25 * weight * (1 - gains), rel=2e-3)
 
 
+def test_the_share_of_gains_counts_every_step_with_its_own_rate():
+    lower, higher = _floors(10_000_000.0), _floors(25_000_000.0)
+    first, second = (people_above(floors, "agi", YEAR) for floors in (lower, higher))
+    assert share_from_gains([(lower, 0.05), (higher, 0.03)], "agi", YEAR) == pytest.approx(
+        (0.05 * first.total_gains + 0.03 * second.total_gains)
+        / (0.05 * first.income + 0.03 * second.income)
+    )
+
+
 def test_the_first_year_loses_the_most_on_gains():
     """Sales are brought forward, so fewer are left for the first year."""
     surtax = _surtax(0.05)
-    result = _score(surtax)
     lost = [
         surtax.surtax_response(float(static), year).gains
-        for static, year in zip(result.static_revenue_effect, range(2026, 2036), strict=True)
+        for static, year in zip(_by_tax_year(surtax).static, range(2026, 2036), strict=True)
     ]
     assert lost[0] > 1.5 * lost[1]
     assert all(amount > 0 for amount in lost)
 
 
+def test_the_tax_on_sales_brought_forward_is_that_of_the_capital_gains_pages():
+    """The first year only, at today's rates, and none of it in the first year's own response."""
+    surtax = _surtax(0.02, 0.0)
+    _score(surtax)
+    gains_page = CapitalGainsPolicy(
+        name="gains",
+        description="two points on every gains rate",
+        policy_type=PolicyType.CAPITAL_GAINS_TAX,
+        rate_change=0.02,
+        start_year=2026,
+        duration_years=10,
+    )
+    first = surtax.surtax_response(1.0, 2026)
+    assert first.tax_on_early_sales == pytest.approx(gains_page.tax_on_early_sales(), rel=1e-6)
+    assert first.tax_on_early_sales > 0
+    assert first.total == first.gains + first.other_income
+    assert surtax.surtax_response(1.0, 2027).tax_on_early_sales == 0.0
+
+
 def test_the_two_parts_add_up_to_the_offset_in_the_result():
     surtax = _surtax(0.05)
-    result = _score(surtax)
+    by_tax_year = _by_tax_year(surtax)
     for static, offset, year in zip(
-        result.static_revenue_effect, result.behavioral_offset, range(2026, 2036), strict=True
+        by_tax_year.static, by_tax_year.response, range(2026, 2036), strict=True
     ):
         assert surtax.surtax_response(float(static), year).total == pytest.approx(float(offset))
 
@@ -255,8 +286,14 @@ def test_what_a_stepped_surtax_taxes_is_the_sum_of_its_steps(indexation):
         threshold_by_filing_status={"separate": 12_500_000.0}, threshold_indexation=indexation,
     )
     both = _score(_stepped(threshold_indexation=indexation))
-    apart = _score(first).static_revenue_effect + _score(second).static_revenue_effect
-    assert both.static_revenue_effect == pytest.approx(apart, rel=1e-9)
+    apart = _score(first), _score(second)
+    assert both.tax_years.static == pytest.approx(
+        sum(step.tax_years.static for step in apart), rel=1e-9
+    )
+    # The share that is gains, which arrive later, comes from a second count of the same people.
+    assert both.static_revenue_effect == pytest.approx(
+        sum(step.static_revenue_effect for step in apart), rel=1e-5
+    )
 
 
 def test_people_at_the_top_respond_to_the_whole_rate():
@@ -265,7 +302,7 @@ def test_people_at_the_top_respond_to_the_whole_rate():
     second = {"threshold": 25_000_000.0, "threshold_by_filing_status": {"separate": 12_500_000.0}}
 
     def lost_on_wages(policy) -> float:
-        static = float(_score(policy).static_revenue_effect[4])
+        static = float(_by_tax_year(policy).static[4])
         return policy.surtax_response(static, 2030).other_income
 
     in_five = lost_on_wages(_surtax(0.05, **first, threshold_indexation="nominal"))

@@ -208,10 +208,35 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "millionaires-surtax-act": (
         "runner_shape",
-        "app 749.7 vs row 781.6 (4.1%), measured 2026-12-27: the app scores the "
+        "app 779.0 vs row 788.3 (1.2%), measured 2026-12-27: the app scores the "
         "bill, which starts in 2027 and fixes its thresholds in dollars. The row "
         "runs the design the Budget Lab priced, which starts in 2026 with "
         "thresholds that rise with prices.",
+    ),
+    "working-americans-tax-cut": (
+        "runner_shape",
+        "app 1,418.3 vs row 1,469.6 (3.5%), measured 2026-12-27: the row counts ten "
+        "calendar years, 2026-2035, as Tax Foundation's estimate does. The page counts "
+        "fiscal years, and 30% of the last year's tax cut arrives after them. See "
+        "planning/lanes/REVIEW_income_tax_timing.md.",
+    ),
+    "working-americans-surtax": (
+        "runner_shape",
+        "app -781.3 vs row -771.1 (1.3%), measured 2026-12-27: calendar years for the "
+        "row and fiscal years for the page, as for working-americans-tax-cut. The "
+        "page also has the tax on gains that people sell the year before.",
+    ),
+    "keep-your-pay-act": (
+        "runner_shape",
+        "app 5,869.5 vs row 6,038.1 (2.8%), measured 2026-12-27: the same difference in "
+        "years as working-americans-tax-cut.",
+    ),
+    "eitc-childless-expansion": (
+        "runner_shape",
+        "app 132.5 vs row 146.8 (9.8%), measured 2026-12-27: the row counts ten "
+        "calendar years, 2027-2036, as Tax Foundation's estimate does. The page counts "
+        "fiscal years, and nine tenths of a year's credit is paid the year after, "
+        "when families file. See planning/lanes/REVIEW_income_tax_timing.md.",
     ),
     "stock-buyback-tax-4pct": (
         "runner_shape",
@@ -324,7 +349,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "top-rate-39-6": (
         "baseline",
-        "app -418.1 vs row -150.6: the preset scores 2.6 points above $400,000 "
+        "app -432.8 vs row -147.6: the preset scores 2.6 points above $400,000 "
         "against today's law, which keeps the top rate at 37%. The row scores "
         "Treasury's proposal against the law it was written under, where the top "
         "rate returned to 39.6% in 2026, so from then on the proposal only moved "
@@ -374,24 +399,26 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "salt-cap-repeal": (
         "runner_shape",
-        "app +1,175.4 vs row +1,278.7 (8.1%), measured 2026-12-26: the same repeal on "
-        "the law in force, FY2026-2035 for the page and FY2027-2036 for the row, "
-        "as in Tax Foundation's estimate. The cap is $40,400 in 2026 and $10,000 "
-        "from 2030, so the later window has one more year of the larger cost. See "
-        "planning/lanes/REVIEW_salt_method.md.",
+        "app +1,109.5 vs row +1,278.7 (13.2%), measured 2026-12-27: the same repeal on "
+        "the law in force, fiscal years 2026-2035 for the page and calendar years "
+        "2027-2036 for the row, as in Tax Foundation's estimate. The cap is $40,400 in "
+        "2026 and $10,000 from 2030, so the later window has one more year of the "
+        "larger cost, and 40% of a year's loss reaches the page a year later. See "
+        "planning/lanes/REVIEW_salt_method.md and REVIEW_income_tax_timing.md.",
     ),
     "ctc-expansion-2021": (
         "runner_shape",
-        "app +705.0 vs row +576.5 (22.3%), measured 2026-12-27: the page scores "
+        "app +675.1 vs row +576.5 (17.1%), measured 2026-12-27: the page scores "
         "FY2026-2035 and pays the credit for 17-year-olds, as the 2021 law did. "
-        "The row scores FY2027-2036 without them, as Tax Foundation's estimate "
-        "does. See planning/lanes/REVIEW_todays_law.md.",
+        "The row counts calendar years 2027-2036 without them, as Tax Foundation's "
+        "estimate does. See planning/lanes/REVIEW_todays_law.md.",
     ),
     "amt-repeal-individual": (
         "runner_shape",
-        "app +73.1 vs row +74.6 (2.0%), measured 2026-12-23: only the window "
-        "differs, FY2026-2035 for the page and FY2027-2036 for the row. See "
-        "planning/lanes/REVIEW_todays_law.md.",
+        "app +67.4 vs row +74.6 (9.7%), measured 2026-12-27: only the years differ, "
+        "FY2026-2035 for the page and calendar years 2027-2036 for the row. Little of "
+        "the first year's tax arrives in its own fiscal year. See "
+        "planning/lanes/REVIEW_todays_law.md and REVIEW_income_tax_timing.md.",
     ),
     "estate-repeal": (
         "runner_shape",
@@ -417,7 +444,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "step-up-basis-eliminate": (
         "runner_shape",
-        "app -368.0 vs row -391.6 (6.0%), measured 2026-12-23: only the window "
+        "app -320.1 vs row -340.6 (6.0%), measured 2026-12-27: only the window "
         "differs, FY2026-2035 for the page and FY2027-2036 for the row. See "
         "planning/lanes/REVIEW_typed_in_pages.md.",
     ),

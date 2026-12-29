@@ -67,6 +67,7 @@ import numpy as np
 from . import cbo_income_detail
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
+from .receipts_timing import MINIMUM_TAX, TimedPart
 
 
 class AMTType(Enum):
@@ -1128,6 +1129,14 @@ class AMTPolicy(TaxPolicy):
             return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
         return self.current_law_effect(int(year))
 
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """The individual AMT of a tax year is mostly settled with the next spring's return."""
+        if self.amt_type == AMTType.CORPORATE or self.mode == AMT_MODE_REPORTED:
+            return None
+        return (TimedPart(MINIMUM_TAX, static, response),)
+
     def derived_annual_effect(self, year: int) -> float:
         """
         Structural individual-AMT revenue effect in ``year``, in billions.
@@ -1536,7 +1545,10 @@ def create_amt_rate_change(
 
 def estimate_amt_revenue(policy: AMTPolicy) -> dict:
     """
-    Estimate total revenue effect of an AMT policy.
+    Estimate total revenue effect of an AMT policy, over its tax years.
+
+    The engine's score counts the money in the fiscal year it arrives
+    (:mod:`fiscal_model.receipts_timing`), so its ten years hold a little less.
 
     Returns dict with:
         - annual_static: Average annual static effect

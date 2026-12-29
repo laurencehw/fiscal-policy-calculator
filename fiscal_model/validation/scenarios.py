@@ -103,6 +103,24 @@ from ..trade import (
     create_trump_universal_10,
 )
 
+
+def on_calendar_years(factory: Callable[..., Any]) -> Callable[..., Any]:
+    """The policy of ``factory``, counted in whole tax years, as its document counts.
+
+    Tax Foundation says in its Options guide that its ten years are calendar years. Its
+    papers on single bills and credits don't say, and come from the same model. Without
+    this mark a tax year's money moves to the fiscal years it arrives in
+    (:mod:`fiscal_model.receipts_timing`).
+    """
+
+    def build(*args: Any, **kwargs: Any) -> Any:
+        policy = factory(*args, **kwargs)
+        policy.calendar_years = True
+        return policy
+
+    return build
+
+
 #: The three capital-gains benchmarks. Every behavioural field is gone: the
 #: three hand-set elasticity/lock-in tuples these scenarios used to carry
 #: (3.2/2.8 with lock-in 1.0; 0.8/0.4 with lock-in 5.3; 0.8/0.4 with a 1.5x
@@ -122,18 +140,15 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "step_up_at_death": True,
         "eliminate_step_up": False,
         "notes": (
-            "2018 baseline. Scored on the one frozen semi-log realizations "
-            "response; the elasticity implied by JCT's own path at a 2pp change "
-            "is larger than the frozen persistent value, so this row is "
-            "expected to over-predict."
+            "CBO's option of December 2018, which is also the option check "
+            "`cbo2019_opt2_ltcg_qdiv_2pp`. The response is the one used for every "
+            "row on gains."
         ),
         "limitations": [
-            "The realization elasticity JCT's own path implies at a 2pp change "
-            "is roughly twice the frozen persistent value (Dowd, McClelland & "
-            "Muthitacharoen 2015), and owner Decision 3 forbids reaching for a "
-            "larger one.",
-            "The scenario supplies a 2018 aggregate base at one blended rate, so "
-            "it bypasses the SOI bracket detail the uncalibrated path uses.",
+            "The row takes one typed-in amount of gains, $955B a year, taxed at one "
+            "rate of 15%. On the IRS's gains by tax rate the calculator gives $67.8B "
+            "for the same option, 3% under CBO's figure (row "
+            "`cbo2019_opt2_ltcg_qdiv_2pp`).",
         ],
     },
     "pwbm_39_with_stepup": {
@@ -508,13 +523,14 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "calibrated_to_target": False,
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
-            "THE YEARS DIFFER. The row counts ten full years, FY2026-2035, at "
-            "one average of $80.0B. The published figure covers FY2025-2034, "
-            "with nothing in the first year and $38.8B in the second. Its "
-            "other eight years average $81.8B.",
+            "THE YEARS DIFFER. The row covers FY2026-2035, with $37.6B in the "
+            "first year and $80.0B in each of the others. The published figure "
+            "covers FY2025-2034, with nothing in the first year and $38.8B in "
+            "the second. Its other eight years average $81.8B. On those ten "
+            "years the calculator has $677.3B, which is 2.2% under it.",
             "The survey file is matched to tax returns, and that choice moves "
             "the row more than the gap does. On the file as the Census Bureau "
-            "publishes it the same method gives $714.2B.",
+            "publishes it the same method gives $676.4B.",
             "Everyone who qualifies is counted as claiming the credit, and "
             "nobody changes how much they work because of it.",
             "The $500 credit for other dependents is in neither figure. The "
@@ -538,7 +554,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file is matched to tax returns, and that choice moves "
             "the row far more than the gap does. On the file as the Census "
-            "Bureau publishes it the same method gives $110.4B, 32% under.",
+            "Bureau publishes it the same method gives $100.5B, 38% under.",
             "Two groups the credit would reach are mostly missing, which makes "
             "the figure smaller. The file counts only wages as earnings, so it "
             "leaves out the self-employed. It also puts 19-to-23-year-olds who "
@@ -553,8 +569,10 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "description": "Restore the 2021 child credit, against today's law",
         # 17-year-olds are left out because the published estimate leaves them
         # out. The proposal's own page includes them.
-        "policy_factory": functools.partial(
-            create_restore_2021_child_credit, start_year=2027, include_age_17=False
+        "policy_factory": on_calendar_years(
+            functools.partial(
+                create_restore_2021_child_credit, start_year=2027, include_age_17=False
+            )
         ),
         "expected_10yr": 553.2,
         "source": "Tax Foundation (4 December 2026), Table 1",
@@ -584,8 +602,8 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     },
     "eitc_childless_2021_indexed": {
         "description": "Bring back the 2021 credit for workers without children",
-        "policy_factory": functools.partial(
-            create_restore_2021_childless_credit, start_year=2027
+        "policy_factory": on_calendar_years(
+            functools.partial(create_restore_2021_childless_credit, start_year=2027)
         ),
         "expected_10yr": 143.2,
         "source": "Tax Foundation (15 December 2026), Table 1",
@@ -617,7 +635,10 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     },
     "tpc2026_american_family_act": {
         "description": "Monthly child credit of the American Family Act, H.R. 2763",
-        "policy_factory": create_american_family_act_credit,
+        # The document takes the bill to be law since January 2025 and prints fiscal
+        # years 2026 to 2035, so the first of them has a full year of payments.
+        "policy_factory": functools.partial(create_american_family_act_credit, start_year=2025),
+        "window_start": 2026,
         "expected_10yr": 1353.5,
         "source": "Tax Policy Center (17 December 2026), Table 1",
         "benchmark_date": "2026-12",
@@ -636,7 +657,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The survey file has $1,260.6B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
-            "the calculator would give $1,390.2B, 2.7% over the estimate.",
+            "the calculator would give $1,387.9B, 2.5% over the estimate.",
             "Nobody changes how much they work because of the credit, and everyone who "
             "qualifies claims it.",
             "The center used its model of March 2025, so its incomes and prices come from an "
@@ -977,7 +998,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     },
     "amt_repeal_current_law": {
         "description": "Repeal the individual AMT, against today's law",
-        "policy_factory": create_repeal_individual_amt,
+        "policy_factory": on_calendar_years(create_repeal_individual_amt),
         "kwargs": {"start_year": 2027, "mode": AMT_MODE_CURRENT_LAW},
         "mode": AMT_MODE_CURRENT_LAW,
         "expected_10yr": 271.1,
@@ -1289,7 +1310,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     },
     "eliminate_mortgage": {
         "description": "Eliminate mortgage interest deduction",
-        "policy_factory": create_eliminate_mortgage_deduction,
+        "policy_factory": on_calendar_years(create_eliminate_mortgage_deduction),
         # H9 range revision (eliminate_mortgage.v1 -> .v2), which re-opened
         # Wave 4's verdict because a document contradicted its premise. That
         # verdict rested on the two known figures coming from one simulator
@@ -1356,10 +1377,10 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             SALT_METHOD_NOTE,
-            "Penn Wharton counts about half of a year's change in the next "
-            "fiscal year, and the calculator counts all of it at once. For 2025 "
-            "Penn Wharton has $49B and the calculator $98B. From 2026 on the two "
-            "are within 2% of each other in every year.",
+            "For 2025 Penn Wharton has $49B and the calculator $59B, because Penn "
+            "Wharton counts about half of a year's change in the next fiscal year "
+            "and the calculator 40%. From 2026 on the calculator is 2% to 4% under "
+            "Penn Wharton in every year.",
             "Both figures end a $10,000 cap that would otherwise be permanent. "
             "P.L. 119-21 has since set the cap at $40,000 for 2025, rising 1% a "
             "year through 2029, and at $10,000 from 2030. Ending that cap is the "
@@ -1389,10 +1410,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "2029 and $10,000 from 2030, so neither figure prices the change on "
             "today's law.",
             SALT_METHOD_NOTE,
-            "CBO counts part of each year's change in the next fiscal year, and "
-            "the calculator counts all of it at once. For 2025 and 2026 together "
-            "CBO has $98B and the calculator $180B. From 2027 on the calculator's "
-            "total is 2% above CBO's.",
+            "For 2025 and 2026 together CBO has $98B and the calculator $115B. "
+            "From 2027 on the two totals are within 1% of each other.",
             "Under that older law the calculator's alternative minimum tax is a "
             "fifth to two fifths below the published amounts, which makes the "
             "deduction look worth more than it was. Deductions for work expenses, "
@@ -1413,8 +1432,11 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # Appendix A report p. 27) implies on the module's own SOI charitable
         # distribution. The 12.5 stayed, so the row moved 0.3% -> 12.5%.
         #
-        # ``tests/test_loo.py`` undoes the response -- -174.9 x 1.40 / 1.220780
-        # = -200.6 -- and requires that within 1% of the target.
+        # Since 2026-12-27 the money of the last tax year that arrives after the
+        # window is out of the score, which takes it from -174.9 to -168.8.
+        # ``tests/test_loo.py`` undoes both, the timing and the response --
+        # -174.9 x 1.40 / 1.220780 = -200.6 -- and requires that within 1% of
+        # the target.
         "calibrated_to_target": True,
         "notes": "Pease-style limitation",
         "limitations": [
@@ -1422,7 +1444,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "by hand so that, with the 40% response the calculator used then, "
             "the score landed on $200B. The response is now 22%, from the "
             "Congressional Research Service's review of studies of giving "
-            "(R40518), and that change is what opened the gap.",
+            "(R40518), and 40% of each year's tax arrives in the next fiscal year. "
+            "Those two changes opened the gap.",
             "The -$200B target is itself `secondhand` and sits in "
             "EXAMINED_NOT_REVISED: the 28% limitation it points at is a real "
             "Green Book proposal with a real score, but that proposal limits "
@@ -1489,14 +1512,15 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "How much gain there is to tax is uncertain. For fiscal 2026 the "
             "Joint Committee on Taxation puts the income tax lost on gains at "
             "death at $77.6B and Treasury puts it at $40.3B. The calculator has "
-            "$38.4B. The Joint Committee estimated CBO's option.",
+            "$38.4B for deaths in 2026. The Joint Committee estimated CBO's option.",
             "People would sell more during their lives if waiting until death no "
             "longer avoided the tax. The calculator adds nothing for that.",
             "The calculator leaves out what goes to a spouse or a charity, and "
             "most gains on homes and personal belongings. CBO's page mentions no "
             "exemption.",
             "The calculator scored the same option in the blind test of 11 "
-            "December 2026, at the same -$391.6B, so this row is a repeat.",
+            "December 2026, at -$391.6B, so this row is a repeat. It is lower now "
+            "because the tax on a death arrives in the next fiscal year.",
         ],
     },
     # Lane REVIEW-older-figures: the comparison for the SALT page, whose score is
@@ -1504,7 +1528,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     # permanent $10,000 cap, which has not been the law since July 2025.
     "salt_cap_repeal_current_law": {
         "description": "Repeal the SALT cap in force today",
-        "policy_factory": create_repeal_salt_cap,
+        "policy_factory": on_calendar_years(create_repeal_salt_cap),
         "kwargs": salt_scoring_inputs("salt_cap_repeal_current_law"),
         "expected_10yr": 916.3,
         "source": "Tax Foundation, Options 3.0, Option 28",
@@ -1525,7 +1549,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "who itemize may deduct only gifts above 0.5% of income, and other "
             "people may deduct up to $1,000, or $2,000 for a couple. With both, "
             "the calculator's cost would be 1% to 6% lower.",
-            "The calculator is within 4% of two other published estimates of "
+            "The calculator is within 6% of two other published estimates of "
             "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
             "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
             "and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row "
@@ -2247,7 +2271,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "respond as on its pages about capital gains, and other income as on every page "
             "that changes a rate. The Budget Lab names a weaker response of gains and none "
             "of other income. With the response from its public code in place of the "
-            "calculator's, the score is -$1,450B.",
+            "calculator's, the score is -$1,404B.",
             "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
             "not say what the tax would raise before anybody responds.",
         ],
@@ -2255,7 +2279,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
     "tf2026_agi_surtax_5_10_12": {
         "description": "Surtax of 5% to 12% on income above $1 million, S. 4083",
         "preset": "Working Americans' Tax Cut Act (Surtax Only)",
-        "policy_factory": create_working_americans_surtax,
+        "policy_factory": on_calendar_years(create_working_americans_surtax),
         "window_first_year": 2026,
         "official_source": "Tax Foundation",
         "benchmark_date": "2026-03",
@@ -2283,7 +2307,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
     "tf2026_income_tax_limit": {
         "description": "No income tax below $46,000 and a limit above it, S. 4083",
         "preset": "Working Americans' Tax Cut Act (Tax Cut Only)",
-        "policy_factory": create_working_americans_tax_cut,
+        "policy_factory": on_calendar_years(create_working_americans_tax_cut),
         "window_first_year": 2026,
         "official_source": "Tax Foundation",
         "benchmark_date": "2026-03",
@@ -2297,9 +2321,9 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
             "of household, for incomes up to 175% of those amounts, from 2026."
         ),
         "limitations": [
-            "Penn Wharton Budget Model has $1,366.5B for the same years. It books only "
-            "$12.8B in fiscal 2026, because most of a tax year's money arrives later, and "
-            "the calculator books a whole year. The Budget Lab at Yale has about $1.6T.",
+            "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
+            "to 2035, where the calculator's page has $1,418.3B. The Budget Lab at Yale "
+            "has about $1.6T.",
         ],
     },
 }
@@ -2309,7 +2333,7 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
     "tf2026_keep_your_pay_act": {
         "description": "$75,000 standard deduction, larger credits and higher top rates, S. 4042",
         "preset": "Keep Your Pay Act ($75,000 Standard Deduction)",
-        "policy_factory": create_keep_your_pay_act,
+        "policy_factory": on_calendar_years(create_keep_your_pay_act),
         "window_first_year": 2026,
         "official_source": "Tax Foundation",
         "benchmark_date": "2026-03",

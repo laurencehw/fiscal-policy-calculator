@@ -9,7 +9,14 @@ import re
 
 import pytest
 
-from fiscal_model import behavioral_weight, buyback_tax, constants, corporate, tariff_model
+from fiscal_model import (
+    behavioral_weight,
+    buyback_tax,
+    constants,
+    corporate,
+    receipts_timing,
+    tariff_model,
+)
 from fiscal_model.models.macro_adapter_frbus import FRBUSAdapterLite
 from fiscal_model.models.olg import calibration
 from fiscal_model.models.olg.parameters import OLGParameters
@@ -39,6 +46,7 @@ EXPECTED_FIELDS = {
 
 EXPECTED_METHODS_TABLE_IDS = [
     "eti",
+    "eti_below_top",
     "eti_weight",
     "cg_elasticity_persistent",
     "cg_elasticity_transitory",
@@ -117,7 +125,16 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
     frbus_params = inspect.signature(FRBUSAdapterLite.__init__).parameters
     expected = {
         "eti": _field_default(TaxPolicy, "taxable_income_elasticity"),
+        "eti_below_top": behavioral_weight.OTHER_ELASTICITY,
         "eti_weight_other": float(behavioral_weight.LEGACY_WEIGHT),
+        "arrival_rates": receipts_timing.RATES.share,
+        "arrival_itemized": receipts_timing.ITEMIZED_DEDUCTIONS.share,
+        "arrival_child_credit": receipts_timing.CHILD_CREDIT.share,
+        "arrival_refunded_credit": receipts_timing.REFUNDED_CREDIT.share,
+        "arrival_paid_monthly": receipts_timing.PAID_MONTHLY.share,
+        "arrival_minimum_tax": receipts_timing.MINIMUM_TAX.share,
+        "arrival_gains": receipts_timing.GAINS.share,
+        "arrival_gains_at_death": receipts_timing.GAINS_AT_DEATH.share,
         "cg_elasticity_persistent": _field_default(CapitalGainsPolicy, "persistent_elasticity"),
         "cg_elasticity_transitory": _field_default(CapitalGainsPolicy, "transitory_elasticity"),
         "cg_reference_rate": _field_default(CapitalGainsPolicy, "elasticity_reference_rate"),

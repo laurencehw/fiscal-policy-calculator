@@ -21,6 +21,7 @@ _CBO_TARIFF_MODEL = "CBO, Conventional Tariff Analysis Model"
 
 MODULE_ORDER: tuple[str, ...] = (
     "individual_income",
+    "receipts_timing",
     "capital_gains",
     "corporate",
     "buyback_tax",
@@ -74,6 +75,21 @@ def _read_eti() -> float:
     from fiscal_model.policies_core import TaxPolicy
 
     return _dataclass_default(TaxPolicy, "taxable_income_elasticity")
+
+
+def _read_eti_below_top() -> float:
+    from fiscal_model import behavioral_weight
+
+    return float(behavioral_weight.OTHER_ELASTICITY)
+
+
+def _read_arrival(name: str) -> Callable[[], float]:
+    def _read() -> float:
+        from fiscal_model import receipts_timing
+
+        return float(getattr(receipts_timing, name).share)
+
+    return _read
 
 
 def _read_legacy_weight() -> float:
@@ -264,13 +280,31 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         provenance="literature",
         source="Saez, Slemrod and Giertz (2012)",
         notes=(
-            "Default elasticity on individual income tax rate changes; "
-            "api.py passes the same default for generic presets and custom requests."
+            "For people whose income reaches the top bracket, when an individual income tax "
+            "rate changes. api.py passes the same default for generic presets and custom "
+            "requests."
         ),
         source_file="fiscal_model/policies_core.py",
         source_symbol="TaxPolicy.taxable_income_elasticity",
         in_methods_table=True,
         reader=_read_eti,
+        formatter=_fmt_fixed(2),
+    ),
+    ParameterSpec(
+        id="eti_below_top",
+        name="Elasticity of taxable income below the top bracket",
+        module="individual_income",
+        unit="elasticity",
+        provenance="agency",
+        source="Joint Committee on Taxation, JCX-2-17, part IV",
+        notes=(
+            "The middle of the 0.00 to 0.06 that the Joint Committee's staff measured where the "
+            "old 15% bracket ended. For the brackets from 24% to 35% it is an assumption."
+        ),
+        source_file="fiscal_model/behavioral_weight.py",
+        source_symbol="OTHER_ELASTICITY",
+        in_methods_table=True,
+        reader=_read_eti_below_top,
         formatter=_fmt_fixed(2),
     ),
     ParameterSpec(
@@ -282,13 +316,17 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         source="Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724; IRS SOI Table 1.1",
         notes=(
             "Computed per policy from CBO's statutory ordinary rate schedule "
-            "and IRS SOI Table 1.1 above the threshold."
+            "and IRS SOI Table 1.1 above the threshold. People below the top bracket count "
+            "at 12%, because their elasticity is 0.03 beside 0.25."
         ),
         source_file="fiscal_model/behavioral_weight.py",
         source_symbol="ssg_weight",
         in_methods_table=True,
         reader=_read_formula,
-        formatter=_fmt_text("old rate / (1 \u2212 old rate) \u00d7 Pareto parameter above the threshold"),
+        formatter=_fmt_text(
+            "old rate / (1 \u2212 old rate) \u00d7 all income of the people above the threshold "
+            "/ their income above it"
+        ),
     ),
     ParameterSpec(
         id="eti_weight_other",
@@ -306,6 +344,143 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         in_methods_table=False,
         reader=_read_legacy_weight,
         formatter=_fmt_fixed(1),
+    ),
+    # When income-tax money arrives
+    ParameterSpec(
+        id="arrival_rates",
+        name="Paid in the same fiscal year: tax rates and the standard deduction",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="Joint Committee on Taxation, JCX-67-17, rows A.1 to A.3",
+        notes=(
+            "The part of a tax year that arrives in the fiscal year of the same number. The rest "
+            "arrives in the next one. Read from the last amounts of the 2017 law's rate cuts, which "
+            "ended after 2025."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="RATES",
+        in_methods_table=False,
+        reader=_read_arrival("RATES"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_itemized",
+        name="Paid in the same fiscal year: itemized deductions",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="Joint Committee on Taxation, JCX-67-17, row D.1",
+        notes=(
+            "Read in the same way from the last amounts of the 2017 law's limits on itemized "
+            "deductions."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="ITEMIZED_DEDUCTIONS",
+        in_methods_table=False,
+        reader=_read_arrival("ITEMIZED_DEDUCTIONS"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_child_credit",
+        name="Paid in the same fiscal year: a child credit claimed on the return",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="Joint Committee on Taxation, JCX-67-17, row C.1",
+        notes=(
+            "Read in the same way from the last amounts of the 2017 law's larger child credit. Part "
+            "of it is refunded after the year has ended."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="CHILD_CREDIT",
+        in_methods_table=False,
+        reader=_read_arrival("CHILD_CREDIT"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_refunded_credit",
+        name="Paid in the same fiscal year: credits that are mostly refunded",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="Tax Policy Center, methodology for model revenue estimates",
+        notes=(
+            "Used for the earned income tax credit of workers without children, which families "
+            "receive after they file."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="REFUNDED_CREDIT",
+        in_methods_table=False,
+        reader=_read_arrival("REFUNDED_CREDIT"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_paid_monthly",
+        name="Paid in the same fiscal year: a credit paid every month",
+        module="receipts_timing",
+        unit="share",
+        provenance="assumption",
+        source="",
+        notes=(
+            "Nine of a calendar year's twelve monthly payments fall in the fiscal year of the "
+            "same number."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="PAID_MONTHLY",
+        in_methods_table=False,
+        reader=_read_arrival("PAID_MONTHLY"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_minimum_tax",
+        name="Paid in the same fiscal year: the alternative minimum tax",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="Joint Committee on Taxation, JCX-67-17, row G",
+        notes=(
+            "In the first year of a change it is 10%, because people learn what they owe when they "
+            "file."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="MINIMUM_TAX",
+        in_methods_table=False,
+        reader=_read_arrival("MINIMUM_TAX"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_gains",
+        name="Paid in the same fiscal year: tax on capital gains",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="CBO, letter on receipts from capital gains, February 23, 2006",
+        notes=(
+            "The share that fits CBO's tax by calendar year beside its receipts by fiscal year best, "
+            "for 1990 to 2005."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="GAINS",
+        in_methods_table=False,
+        reader=_read_arrival("GAINS"),
+        formatter=_fmt_pct(0),
+    ),
+    ParameterSpec(
+        id="arrival_gains_at_death",
+        name="Paid in the same fiscal year: tax on gains at death",
+        module="receipts_timing",
+        unit="share",
+        provenance="agency",
+        source="IRS Publication 559 (2025)",
+        notes=(
+            "The last return of someone who has died is due in April of the next year."
+        ),
+        source_file="fiscal_model/receipts_timing.py",
+        source_symbol="GAINS_AT_DEATH",
+        in_methods_table=False,
+        reader=_read_arrival("GAINS_AT_DEATH"),
+        formatter=_fmt_pct(0),
     ),
     # Capital gains
     ParameterSpec(

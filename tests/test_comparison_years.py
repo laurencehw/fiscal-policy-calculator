@@ -98,7 +98,7 @@ def test_a_proposal_page_carries_both_sets_of_years(rows):
     # The SALT page's comparison was on other years until 2026-12-24.
     same_years = own_row_for(label_for_preset_id("salt-cap-repeal"))
     assert (same_years.window or "").startswith("CY2027-2036")
-    assert same_years.scored_window == "FY2027-2036"
+    assert same_years.scored_window == "CY2027-2036"
 
 
 def test_a_proposal_page_carries_how_the_published_policy_differs():

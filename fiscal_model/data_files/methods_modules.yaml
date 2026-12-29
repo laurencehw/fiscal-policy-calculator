@@ -3,14 +3,16 @@ modules:
   - id: individual_income
     title: Individual income tax
     summary: >-
-      I score an individual income tax rate change in two conventional steps from
-      IRS Statistics of Income data: the static change on income above the
-      threshold, then a behavioral offset using the elasticity of taxable income.
-      Long-term capital gains and qualified dividends stay out of the base,
-      because they have tax rates of their own. A surtax on all income has its own
-      section below. The behavioral weight uses equation three of Saez, Slemrod
-      and Giertz for rate changes and falls back to a flat half-weight on other
-      income tax changes.
+      I score a change in the income tax rates in four steps. The first is the
+      change on the income above the threshold, from IRS Statistics of Income
+      data, before anybody responds. Long-term capital gains and qualified
+      dividends stay out of it, because they have tax rates of their own. The
+      second is the alternative minimum tax. A return pays the higher of two
+      taxes, so after a large cut in the rates some people pay the other one and
+      keep only part of the cut. The third is how people respond. Reported income
+      falls when a rate goes up, clearly for people in the top bracket and very
+      little for everybody else. The last step counts the money in the fiscal
+      years it arrives in. A surtax on all income has its own section below.
     equations:
       - text: "static_revenue = rate_change * marginal_income * ordinary_share * num_filers"
         where: >-
@@ -21,12 +23,20 @@ modules:
           an income class, a Pareto curve fitted to that class's own filers and
           dollars divides both.
         source_symbol: _estimate_from_irs_data
-      - text: "offset = static_effect * elasticity * weight, weight = tau / (1 - tau) * a"
+      - text: "after_minimum_tax = static_revenue * share_left"
         where: >-
-          static_effect is the static revenue change, elasticity is the
-          elasticity of taxable income, tau is the baseline marginal rate above
-          the threshold, and a is the Pareto tail parameter from IRS SOI Table
-          1.1.
+          share_left is worked out on groups of tax returns, in every year. Each
+          group gets the change on its own income above the threshold, and the
+          higher of its two taxes is taken again. A surtax is added to both
+          taxes, so it keeps its whole amount.
+        source_symbol: changes_ordinary_rates
+      - text: "offset = after_minimum_tax * sum(elasticity * tau / (1 - tau) * income) / income_above"
+        where: >-
+          The sum has two groups. People whose next dollar falls in the top
+          bracket respond with an elasticity of 0.25 and everybody else with
+          0.03. tau is the rate a group pays today and income is all its income.
+          income_above is what everybody has above the threshold. This is
+          equation three of Saez, Slemrod and Giertz (2012).
         source_symbol: estimate_behavioral_offset
     source_file: fiscal_model/policies_core.py
     parameter_modules:
@@ -36,8 +46,14 @@ modules:
     worked_example: top-rate-39-6
     shortcuts:
       - >-
+        The small response was measured near the middle of the income range. For
+        people in the brackets just below the top one it is an assumption.
+      - >-
+        The returns behind the minimum tax stand for groups of people, and they
+        pay less of that tax than the budget office projects.
+      - >-
         Other non-rate income tax changes fall back to a flat half-weight on the
-        elasticity rather than a bracket-specific Pareto weight.
+        elasticity rather than a bracket-specific weight.
       - >-
         The preferential-income adjustment is measured on the pooled base rather
         than separately by filing status because the capital-gains series has no
@@ -50,6 +66,7 @@ modules:
       - web/app/methods/page.tsx
       - fiscal_model/policies_core.py
       - fiscal_model/behavioral_weight.py
+      - fiscal_model/amt_on_rate_changes.py
       - fiscal_model/data/class_density.py
 
   - id: capital_gains
@@ -60,7 +77,8 @@ modules:
       realizations response with separate first-year transitory and ongoing
       persistent elasticities. Realizations that do not occur stay in the
       accrued-gains stock, which affects later realizations and gains transferred
-      at death. A proposal to tax gains at death is priced on the gains that
+      at death. Before a higher rate some people sell early, and I count the tax on
+      those sales in the year before. A proposal to tax gains at death is priced on the gains that
       people who die in a year leave to someone other than a spouse or a
       charity. When it also changes the rate, a lock-in wedge scales down the
       realizations response because holding until death no longer escapes the
@@ -86,6 +104,14 @@ modules:
           exclusion, exemption is the amount left untaxed per person, and rate
           is the capital gains rate on a gain that large.
         source_symbol: estimate_step_up_elimination_revenue
+      - text: "early_tax = tau0 * (r1_without_timing - r1)"
+        where: >-
+          For the first year only. r1_without_timing is what people would sell
+          with the lasting response alone, and r1 is what they sell with the
+          first-year response as well. The difference is sold in the year before,
+          at today's rate tau0. Before a lower rate people wait, and early_tax is
+          negative.
+        source_symbol: tax_on_early_sales
       - text: "wedge = (1 - (1 - escape_share) * discount) / (1 - discount)"
         where: >-
           escape_share is the death exit rate divided by the combined realization
@@ -135,7 +161,8 @@ modules:
           R0 and R1 are the gains and dividends of the people above the threshold
           before and after the surtax, s is the surtax, and b is the coefficient
           of the capital gains section, with the same higher value in the first
-          year.
+          year. The sales that are missing in that year are made in the year
+          before and pay today's rate.
         source_symbol: _GainsUnderSurtax
     source_file: fiscal_model/surtax.py
     parameter_modules: []
@@ -147,9 +174,6 @@ modules:
         Most surtaxes also reach estates and trusts. I count the returns of people
         only.
       - >-
-        Some people sell early to beat a surtax. I count the sales that are missing
-        in its first year, and I leave out the tax paid on them the year before.
-      - >-
         The IRS tables on gains do not separate couples from single people, so I
         share each income class's gains among them by their income.
       - >-
@@ -159,6 +183,61 @@ modules:
     drawn_from:
       - fiscal_model/surtax.py
       - planning/lanes/REVIEW_congress_surtax.md
+
+  - id: receipts_timing
+    title: When the money arrives
+    summary: >-
+      People owe income tax for a calendar year, and the government's year ends in
+      September. Part of a year's tax is withheld while the year runs, and the
+      rest is settled the next spring. So I work out each tax year first and then
+      count its money in the fiscal years it arrives in. Most of the tax on wages
+      arrives in the same fiscal year. The tax on gains comes later, and a credit
+      that is paid out as a refund comes almost all in the next one. The shares
+      are from tables of the Joint Committee on Taxation and the budget office,
+      from the Tax Policy Center, and from the dates in the law. A proposal that
+      starts with the ten years therefore counts a little less than ten years of
+      its tax.
+    equations:
+      - text: "receipts(year) = share * tax(year) + (1 - share) * tax(year - 1)"
+        where: >-
+          tax(year) is what the change adds to the tax of a calendar year, after
+          people have responded. share is the part that arrives in the fiscal
+          year of the same number. In the first year of a change there is nothing
+          from the year before.
+        source_symbol: into_fiscal_years
+      - text: "share = 1 - ratio / (1 + ratio * (1 - before / last))"
+        where: >-
+          Most of the 2017 tax law ended after 2025, so the Joint Committee's
+          amount for fiscal 2026 is only what was still owed for 2025. ratio is
+          that amount over the one for fiscal 2025, which is last, and before is
+          the one for fiscal 2024.
+        source_symbol: share_in_own_year
+      - text: "early_money(year) = share * early_tax, early_money(year + 1) = (1 - share) * early_tax"
+        where: >-
+          early_tax is the tax on gains that people sell in the year before a
+          higher rate starts. share is the one for gains.
+        source_symbol: EarlySales
+    source_file: fiscal_model/receipts_timing.py
+    parameter_modules:
+      - receipts_timing
+    validation_classes: []
+    worked_example: eitc-childless-expansion
+    shortcuts:
+      - >-
+        Each kind of tax has one share for every year. Only the first year of a
+        change to the alternative minimum tax has a share of its own. People may
+        be slower to change what is withheld when a proposal is new, and then its
+        first money would come later than I say.
+      - >-
+        The share for gains is from a table that the budget office printed about
+        twenty years ago. I found no newer one with both sides.
+      - >-
+        Proposals that repeat a published amount for each fiscal year keep its
+        years. The taxes on companies, payroll, estates and imports have a timing
+        of their own.
+    drawn_from:
+      - fiscal_model/receipts_timing.py
+      - planning/lanes/REVIEW_income_tax_timing.md
 
   - id: corporate
     title: Corporate income tax
@@ -642,9 +721,6 @@ modules:
         Two newer rules on gifts to charity are left out. One limits what people
         who itemize can deduct, and the other gives everyone else a small
         deduction.
-      - >-
-        A whole year's change in tax is counted in the fiscal year of the same
-        number, although people pay part of it later.
     drawn_from:
       - fiscal_model/salt_itemizers.py
       - fiscal_model/tax_expenditures_core.py

@@ -54,7 +54,7 @@ def test_the_calculator_has_the_sign_of_both_models(scored) -> None:
         signs = {
             value > 0
             for value in (
-                *option["calculator"].values(),
+                *(value for years in option["calculator"].values() for value in years.values()),
                 *(model["ten_year_billions"] for model in option["models"].values()),
             )
         }
@@ -64,7 +64,7 @@ def test_the_calculator_has_the_sign_of_both_models(scored) -> None:
 def test_a_gap_is_measured_from_the_figure_that_faces_the_model(scored) -> None:
     for number, option in scored.items():
         for key, model in option["models"].items():
-            mine = option["calculator"][model["faces"]]
+            mine = option["calculator"][key][model["faces"]]
             assert mine == pytest.approx(
                 model["ten_year_billions"] * (1 + model["gap_pct"] / 100)
             ), (number, key)

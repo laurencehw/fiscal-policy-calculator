@@ -90,7 +90,19 @@
 # pl119_21_full_expensing arrived as a draft. The owner approved it that day by merging
 # pull request 448, whose text quoted it.
 # 2026-12-27, lane REVIEW-congress-buyback-tax: the tax on stock buybacks joins the
-# comparisons with a gap above 15 percent, so jct2024_buyback_tax_4pct arrives as a draft.
+# comparisons with a gap above 15 percent, so jct2024_buyback_tax_4pct arrived as a draft.
+# The owner approved it that day by merging pull request 450, whose text quoted it.
+# 2026-12-27, lane REVIEW-income-tax-timing: money counts in the fiscal year it arrives in,
+# people below the top bracket respond less, and the minimum tax takes its part back. Three
+# approved notes came out because their gaps fell below 15 percent
+# (cbo2021_opt1_all_rates_1pp, cbo_opt46_agi_surtax_2pp_100k and ctc_extension). Three rows
+# pass 15 percent for the first time and arrive as drafts (cap_charitable,
+# cbo2021_opt1_top2_brackets_1pp and cbo_2pp_all_brackets). Four approved notes had figures
+# or reasons that no longer held and are corrected in place, with the old words kept in a
+# comment (biden_high_income_tax, jct2021_bbba_high_income_surcharge,
+# salt_cap_repeal_current_law and yale2025_agi_surtax_10pp). So are the three on the blind
+# tests, which gave a difference in years that is not there (tf3_opt1_top_rate_35,
+# tf3_opt4_top_rate_50 and tf3_opt8_cg_top_rate_30).
 
 schema_version: 1
 entries:
@@ -197,16 +209,42 @@ entries:
     status: approved
     approved_at: "2026-12-22"
     # Treasury's yearly figures are from Table S-6 of the FY2025 Budget.
+    # Approved on 2026-12-22 with $50.2B in the first cause, and with this one in place of the
+    # other two: "In FY2027-2034 I raise $137.1B before any taxpayer response, close to
+    # Treasury's $139.3B, and $100.4B after it. The gap in those years is the size of the
+    # response I take off." Since the lane named in the header the minimum tax takes most of it.
     needs: null
     causes:
       - code: timing_or_phase_in
-        summary: "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $50.2B in those two years."
+        summary: "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $51.5B in those two years."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: base_definition_gap
+        summary: "In FY2027-2034 I have $96.1B where Treasury has $139.3B. The alternative minimum tax takes back $32.9B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it."
         share_note: null
         drawn_from:
           - known_limitations
       - code: behavioral_response
-        summary: "In FY2027-2034 I raise $137.1B before any taxpayer response, close to Treasury's $139.3B, and $100.4B after it. The gap in those years is the size of the response I take off."
+        summary: "People's response to the higher rates takes another $6.1B off in those years. Treasury does not print its own."
         share_note: null
+        drawn_from:
+          - known_limitations
+
+  cap_charitable:
+    tier: fitted
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: timing_or_phase_in
+        summary: "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years."
+        share_note: "The $200B figure has no document behind it that I could find."
         drawn_from:
           - known_limitations
 
@@ -274,18 +312,17 @@ entries:
           - known_limitations
           - notes
 
-  cbo2021_opt1_all_rates_1pp:
+  cbo2021_opt1_top2_brackets_1pp:
     tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
+    status: draft
+    approved_at: null
     needs: null
     causes:
       - code: baseline_vintage
-        summary: "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window."
+        summary: "CBO priced this option on its September 2020 baseline, which the pandemic had lowered and which this calculator does not carry. The row uses CBO's June 2024 income projection, the nearest edition on hand."
         share_note: null
         drawn_from:
-          - notes
+          - known_limitations
 
   cbo2021_opt1_top4_brackets_1pp:
     tier: out_of_sample
@@ -312,14 +349,14 @@ entries:
         drawn_from:
           - notes
 
-  cbo_opt46_agi_surtax_2pp_100k:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-27"
+  cbo_2pp_all_brackets:
+    tier: reconstruction
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: behavioral_response
-        summary: "The calculator expects people to respond more than CBO's figure leaves room for. In 2034 it would collect $160.2 billion if nobody changed anything. It takes off $24.0 billion because people sell less and $32.1 billion because other income falls. CBO's figure for that year is $133.9 billion."
+      - code: base_definition_gap
+        summary: "This row takes one typed-in amount of gains, $955B a year, taxed at one rate of 15 percent. On the IRS's gains by tax rate the calculator gives $67.8B for the same option, 3 percent under CBO's figure."
         share_note: null
         drawn_from:
           - known_limitations
@@ -369,18 +406,6 @@ entries:
       - code: base_definition_gap
         summary: "This calculator has no model of individual companies. It works out what a point of corporate rate raises from CBO's forecast and two 2024 estimates of a 28% rate. One was Tax Foundation's, at $935.8B over 2025-2034. Its new estimate is $1,410.0B over 2027-2036."
         share_note: "Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover."
-        drawn_from:
-          - known_limitations
-
-  ctc_extension:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-25"
-    needs: null
-    causes:
-      - code: window_shift
-        summary: "This row counts ten full years, FY2026-2035, at one average of $80.0B. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second."
-        share_note: "The published figure's other eight years average $81.8B, so the two are close on what a full year costs."
         drawn_from:
           - known_limitations
 
@@ -592,15 +617,19 @@ entries:
     tier: out_of_sample
     status: approved
     approved_at: "2026-12-27"
+    # Approved on 2026-12-27 with "76 percent" in the first cause, and with the second one as:
+    # "The published figure counts the tax on gains that people would have sold in 2021, before
+    # the surcharge began. The calculator leaves those sales out of 2022 and does not count the
+    # tax paid on them a year early." It counts that tax since the lane named in the header.
     needs: null
     causes:
       - code: behavioral_response
-        summary: "Most of the gap is the response, which takes 76 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
+        summary: "Most of the gap is the response, which takes 73 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
         share_note: null
         drawn_from:
           - known_limitations
       - code: timing_or_phase_in
-        summary: "The published figure counts the tax on gains that people would have sold in 2021, before the surcharge began. The calculator leaves those sales out of 2022 and does not count the tax paid on them a year early."
+        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.7B more and $1.2B less."
         share_note: null
         drawn_from:
           - known_limitations
@@ -613,8 +642,8 @@ entries:
 
   jct2024_buyback_tax_4pct:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-27"
     needs: null
     causes:
       - code: behavioral_response
@@ -824,11 +853,13 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-26"
+    # Approved on 2026-12-26 with "within 4% of two other published estimates". One of the
+    # two gaps went from 1.2 to 5.4 percent with the lane named in the header.
     needs: null
     causes:
       - code: interaction_omitted
         summary: "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower."
-        share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 4% of two other published estimates of this cap."
+        share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 6% of two other published estimates of this cap."
         drawn_from:
           - known_limitations
 
@@ -925,15 +956,12 @@ entries:
     approved_at: "2026-12-07"
     # Approved on 2026-12-07 with the second cause alone. The open note then said that the
     # record gave no reason for the rest of the gap. The Audit page gives it: the base.
+    # Until 2026-12-27 a cause said "Tax Foundation scores this option over calendar years
+    # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
     needs: null
     causes:
       - code: base_definition_gap
         summary: "Most of the gap is the tax base. Even with no change in behavior, the calculator finds a little over half as much revenue in each point of the top rate as Tax Foundation does."
-        share_note: null
-        drawn_from:
-          - sealed_limitations
-      - code: window_shift
-        summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
         share_note: null
         drawn_from:
           - sealed_limitations
@@ -943,10 +971,12 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Sealed row with a small gap; confirm whether to keep the calendar versus fiscal 2027-2036 window offset.
+    # Until 2026-12-27 the only cause said "Tax Foundation scores this option over calendar years
+    # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
     needs: null
     causes:
-      - code: window_shift
-        summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
+      - code: behavioral_response
+        summary: "The gap is small. Tax Foundation measures the response against federal and state tax rates together, which takes more off a rise. This calculator uses the federal rate alone."
         share_note: null
         drawn_from:
           - sealed_limitations
@@ -956,15 +986,18 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: The sealed record notes only the SOI-grid threshold approximation and the calendar versus fiscal window offset and does not explain how much of the gap they account for.
+    # Until 2026-12-27 a cause said "Tax Foundation scores this option over calendar years
+    # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
+    # The first cause below is new that day. Accuracy gave a wrong reason for this gap (ERR-2026-036).
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "This calculator reads its capital gains threshold on an SOI income grid rather than on taxable income, so the 20 percent bracket's $613,700 joint threshold for 2026 only approximates where the top rate starts."
+      - code: behavioral_response
+        summary: "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in almost nothing. With the same elasticity at every rate it would bring in $236.5B."
         share_note: null
         drawn_from:
           - sealed_limitations
-      - code: window_shift
-        summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
+      - code: base_definition_gap
+        summary: "This calculator reads its capital gains threshold on an SOI income grid rather than on taxable income, so the 20 percent bracket's $613,700 joint threshold for 2026 only approximates where the top rate starts."
         share_note: null
         drawn_from:
           - sealed_limitations
@@ -1010,10 +1043,11 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-27"
+    # Approved on 2026-12-27 with "$1,450 billion", the figure with whole tax years.
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,450 billion."
+        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,404 billion."
         share_note: "This accounts for nearly all of the gap."
         drawn_from:
           - known_limitations

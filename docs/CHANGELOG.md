@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-27 — When income-tax money arrives, who responds to a rate change, and the minimum tax
+
+Plan and outcome: [`planning/lanes/REVIEW_income_tax_timing.md`](../planning/lanes/REVIEW_income_tax_timing.md). 21 proposal pages and 39 comparisons move. ERR-2026-035 is the correction notice.
+
+- **When the money arrives.** A score counted a whole year's income tax in the fiscal year of the same number. A fiscal year ends in September, and part of the tax is paid with next spring's return, so the ten years held money that comes after them. The calculator still works out tax years. A last step now puts 70% of a change in the rates into the same fiscal year, 60% of a change in itemized deductions, 47% of the child credit, 45% of the tax on capital gains, 30% of the minimum tax, 10% of a credit that is mostly refunded, and nothing of the tax on gains at death. The shares come from the Joint Committee on Taxation's yearly table for the 2017 law and a CBO letter of 2006.
+- **Who responds.** Everybody responded to a rate change as strongly as people in the top tax bracket, with an elasticity of 0.25. That stays for the top bracket. Everybody else now has 0.03, the middle of what the Joint Committee measured where the old 15% bracket ended (JCX-2-17). For the brackets from 24% to 35% that is an assumption, and the pages say so.
+- **The minimum tax.** A cut in the ordinary rates leaves more people on the alternative minimum tax (AMT), which takes back part of it. Each return's minimum tax is now worked out again. It takes back $1.0 trillion of a five-point cut and $25B of a two-point cut above $50,000, and nothing from a rise in the rates under today's law. Under the law before 2018 it takes 13% of one more point on every rate.
+- **Sales made a year early.** People sell before a tax on gains goes up. The score took those sales out of the first year and never counted the tax on them in the year before. It does now. I added this to the plan after I had seen the first results, and the plan says so.
+- **The pages.** The five-point cut of every rate goes from $6,876.7B to $5,992.5B, and the two-point cut above $50,000 from $1,401.6B to $1,491.3B. The 39.6% top rate brings in $432.8B (was $418.1B), the Millionaires Surtax Act $779.0B ($749.7B), and taxing gains at death $320.1B ($368.0B). Repeal of the SALT cap costs $1,109.5B ($1,175.4B) and the Keep Your Pay Act $5,869.5B ($6,118.3B).
+- **The comparisons.** 19 came closer to their published figure, 18 moved away and two have the same gap. The option checks go from 12.7% to 12.5% on average, with 39 of 45 within 25%, where it was 40. The real-policy checks go from 26.8% to 27.1%, and the tuned ones from 8.2% to 8.3%. Surtaxes come much closer (18.2% to 11.6%) and ordinary rates move away (12.6% to 14.6%). For those, two old errors had hidden the calculator's low income under every rate, which is on the roadmap.
+- **The accuracy limits.** The owner lowered one, from 40 to 38 option checks within 25%. One got tighter, from 23% to 15% for income surtaxes.
+- **Comparisons on their document's years.** CBO, the Joint Committee, the Treasury and Penn Wharton count fiscal years. Tax Foundation counts calendar years, so its figures and the blind tests are set beside whole tax years, as before. The cross-check with two open-source tax models sets the calculator beside each of them on that model's own years.
+- **One amount left out at a time.** The average goes from 28.6% to 28.0%. The held-out child credit of 2021 is now timed like its row, which took that one from 10.0% to 14.7%.
+- **On the pages.** Methods has a new section on when the money arrives, the Glossary has an entry on fiscal years and tax years, and "Show the working" names the money that comes after the ten years, what the minimum tax takes back, and the early sales. The "Who pays" tables count a whole tax year.
+- **Notes on gaps.** Three went out because their gap is now under 15%. Four were corrected, and three new ones wait for the owner.
+- **The blind tests' reasons.** Accuracy said that Tax Foundation uses a lower elasticity for capital gains than the calculator, which its own description of its model contradicts (ERR-2026-036). It also named a difference in years that is not there. Both are corrected, in the text and in the three notes.
+- **Slower.** The first answer to a change of rates in Tailor takes about a second longer, because the checks behind its error range work out the minimum tax too.
+
 ## 2026-12-27 — A pass over the site's design, on a computer and on a phone
 
 No score, comparison or average moves. I opened every page on a computer and on a phone, in light and dark, and wrote down about 85 things that were hard to read, to find or to use. The work is in ten pull requests: #429, #432, #435, #438, #441, #444, #446, #447, #449 and the one with this entry.

@@ -118,8 +118,13 @@ export type DerivationBehavior =
     }
   /** The two parts of a tariff's behavioral offset. They add up to it, with its sign. */
   | { kind: "tariff"; lost_to_response: number; lost_in_other_taxes: number }
-  /** The same for a surtax: what capital gains and what other income each lose. */
-  | { kind: "surtax"; lost_on_gains: number; lost_on_other_income: number }
+  /** A surtax: gains and other income each lose something, and sales in the year before give some back. */
+  | {
+      kind: "surtax";
+      lost_on_gains: number;
+      lost_on_other_income: number;
+      from_early_sales: number;
+    }
   /** A tax on stock buybacks: two parts take something off, and the third gives some back. */
   | {
       kind: "buybacks";
@@ -138,6 +143,13 @@ export type Derivation = {
     conventional_identity: boolean;
     dynamic_identity: boolean;
   };
+  /**
+   * The tax years behind the static total, for a score that is worked out by tax year:
+   * `total` is the change before anyone responds, `minimum_tax` what the alternative
+   * minimum tax takes back of it, and `after_window` what arrives after the last fiscal
+   * year. `total` less the other two is the static total. Not in exports before 27 Dec 2026.
+   */
+  tax_years?: { total: number; minimum_tax: number; after_window: number } | null;
   behavior: DerivationBehavior | null;
   parameters: string[];
 };
@@ -547,8 +559,10 @@ export type DistGrouping = {
    */
   engine: "microsim" | "synthetic" | "published" | "score";
   unit: string;
-  /** The fiscal year of the score that the table describes. */
+  /** The year of the score that the table describes: a tax year when `tax_year` is true, else a fiscal year. */
   year: number;
+  /** True when the score is worked out by tax year, whose money arrives over two fiscal years. */
+  tax_year?: boolean;
   /** Why that year. "first_full_year" when earlier ones catch part of the change; "phasing_in" when it is still growing. */
   year_basis?: "first_year" | "first_full_year" | "phasing_in" | null;
   /** The year of the incomes that groups are cut on, and of the dollars their cutoffs are in. */
@@ -727,6 +741,7 @@ export type OlgResult = {
 
 export type ParameterModule =
   | "individual_income"
+  | "receipts_timing"
   | "capital_gains"
   | "corporate"
   | "buyback_tax"
@@ -981,7 +996,8 @@ export type CrossCheckOption = {
   read_before: boolean;
   /** Why the calculator can't score it, or null when it does. */
   left_out: string | null;
-  calculator: { before_response: number; after_response: number } | null;
+  /** The calculator's figures on each model's own years. */
+  calculator: Record<CrossCheckModel, { before_response: number; after_response: number }> | null;
   models: Record<
     CrossCheckModel,
     {

@@ -418,16 +418,24 @@ def test_loo_is_materially_worse_than_by_construction(suite):
     assert len(fitted) == 4, [c.case_id for c in suite.held_out_cases]
     assert sum(fitted) / len(fitted) < 1.0
 
-    # Undo the magnitude H7 sourced and `cap_charitable`'s constant reproduces its
-    # target to bookkeeping precision, so the 12.5% is that magnitude and nothing
-    # else. A later lane that retunes the constant to close it fails here.
+    # Undo two later changes and `cap_charitable`'s constant reproduces its target to
+    # bookkeeping precision: the magnitude H7 sourced, and the 40% of the first year's
+    # tax that arrives a year late. So the 15.6% is those two and nothing else. A
+    # later lane that retunes the constant to close it fails here.
+    from fiscal_model.scoring import FiscalPolicyScorer
     from fiscal_model.tax_expenditures_factory import create_cap_charitable_deduction
 
-    share = create_cap_charitable_deduction().resolved_offset_magnitude()
+    cap = create_cap_charitable_deduction(start_year=2025)
+    share = cap.resolved_offset_magnitude()
+    result = FiscalPolicyScorer(start_year=2025).score_policy(cap, dynamic=False)
+    late = float((result.tax_years.response - result.tax_years.static).sum()) - float(
+        result.final_deficit_effect.sum()
+    )
     charitable = [c for c in included if c.case_id == "cap_charitable"]
     assert charitable, [c.case_id for c in included]
     for case in charitable:
-        as_fitted = case.calibrated_10yr * (1.0 + 0.40) / (1.0 + share)
+        assert case.calibrated_10yr == pytest.approx(float(result.final_deficit_effect.sum()))
+        as_fitted = (case.calibrated_10yr + late) * (1.0 + 0.40) / (1.0 + share)
         assert abs((as_fitted - case.official_10yr) / case.official_10yr) * 100 < 1.0
 
 

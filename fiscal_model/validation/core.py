@@ -561,13 +561,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "bracket. The row is priced that way: 2.6 points in the top bracket in "
         "2025 and none there afterwards, and 4.6 to 7.6 points in the brackets "
         "below it (planning/lanes/REVIEW_income_class_split.md section 4).",
-        "It raises $150.6B against Treasury's $245.9B. Treasury's yearly figures "
+        "It raises $147.6B against Treasury's $245.9B. Treasury's yearly figures "
         "(Budget FY2025, Table S-6) show where the gap is. In FY2025-2026 "
         "Treasury books $106.6B, because the proposal reached back to the start "
-        "of tax year 2024, and the row books $50.2B, because it reads one tax "
-        "year per fiscal year and none of 2024. In FY2027-2034 Treasury books "
-        "$139.3B and the row $100.4B. Before any taxpayer response the row is at "
-        "$137.1B there, so that part of the gap is the size of the response.",
+        "of tax year 2024, and the row books $51.5B, because its first tax year "
+        "is 2025. In FY2027-2034 Treasury books $139.3B and the row $96.1B. The "
+        "row would have $135.1B there without two things: the alternative "
+        "minimum tax of that law takes back $32.9B and people's response $6.1B. "
+        "Treasury prints neither.",
         "Until December 2026 the row read 1.3% from its target. A base that was "
         "too small above $400,000 was offsetting a rate change applied in all "
         "ten years.",
@@ -732,11 +733,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "row. It is scored on the ten fiscal years that document covers, "
         "FY2022-2031 (planning/memos/FY2022_TARGET_WINDOW.md).",
         "The ten-year total hides a difference in timing. Treasury books $66.0B "
-        "in FY2022-2024 and $256.5B in FY2025-2031. The model books slightly "
-        "less than nothing in the first three years, because it takes a large "
-        "one-time drop in gains in the first year and has no lag between a gain "
-        "and the tax payment, and it books more than Treasury in the other "
-        "seven. Read the yearly path, not only the total.",
+        "in FY2022-2024 and $256.5B in FY2025-2031. The model books $6.2B in the "
+        "first three years, because it takes a large one-time drop in gains in the "
+        "first year of the higher rate, and $280.4B in the other seven. Read the "
+        "yearly path, not only the total.",
         "Treasury's own answer for this row is not stable: $322,485M, $174,488M, "
         "$213,855M and $288,583M in four consecutive Green Books.",
         "The main difference between this row and biden_capital_gains_39 is the "
@@ -856,8 +856,9 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # these cases had a parameter moved to close its gap.
     "cbo_opt45_all_rates_1pp": [
         "The base is ordinary income on IRS returns for tax year 2023, carried "
-        "forward with CBO's June 2024 projection of taxable income, with one "
-        "elasticity (0.25) for every taxpayer.",
+        "forward with CBO's June 2024 projection of taxable income. The elasticity "
+        "of taxable income is 0.25 for people in the top bracket and 0.03 for "
+        "everybody else.",
         "illustrative_1pp_all scores the same reform against CBO's 2022 volume, "
         "which covers FY2023-2032. CBO's two figures are -$1,185.3B here and "
         "-$1,081.3B there, so the two rows are one reform priced twice.",
@@ -884,23 +885,25 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "projection of AGI. The thresholds rise with inflation after 2025, as the "
         "option says.",
         "Gains and dividends in the base respond as they do on the capital gains "
-        "pages, and other income responds with the elasticity of taxable income "
-        "(0.25). CBO does not print the response in its own figure.",
+        "pages, and other income responds with the elasticity of taxable income: "
+        "0.25 for people in the top bracket and 0.03 for everybody else. CBO does "
+        "not print the response in its own figure.",
     ],
     "cbo_opt46_agi_surtax_2pp_100k": [
         "The base is adjusted gross income by filing status, as for the 1-point "
         "alternative, and the thresholds rise with inflation after 2025.",
         "The model's response is larger than CBO's figure leaves room for. In 2034 "
-        "the model taxes $160.2B before any response and loses $24.0B on gains and "
-        "$32.1B on other income, and CBO's figure for that year is $133.9B.",
+        "the model taxes $157.9B before any response and loses $23.5B on gains and "
+        "$13.1B on other income, and CBO's figure for that year is $133.9B.",
     ],
     "jct2021_bbba_high_income_surcharge": [
         "The published figure includes estates and trusts, which pay from $200,000 "
         "and $500,000. The model has only people.",
-        "The published figure also counts the tax on gains that people sell in 2021, "
-        "before the surcharge begins. The model leaves those sales out of 2022 and "
-        "does not count the tax paid on them in 2021.",
-        "The rest is mostly the response, which takes 76% of the amount in the "
+        "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
+        "$18.7B less in 2023, show gains that people sell in 2021, before the "
+        "surcharge begins. The model has such sales too, and far fewer of them: "
+        "$8.7B more and $1.2B less.",
+        "The rest is mostly the response, which takes 73% of the amount in the "
         "model. The Joint Committee does not print its own.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
@@ -914,22 +917,19 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "2023 is a trough: the vendored aggregate reads $1,283.6B (2022), $943.4B "
         "(2023), $1,368.1B (2024). So the level anchor is probably low and the "
         "growth possibly high, in opposite directions, and neither is corrected.",
-        "The enactment year is scored at full strength against a fiscal year CBO "
-        "scores at a fraction of one. The module's FY2025 rate channel is "
-        "negative, because the enactment-year coefficient (8.06, the persistent "
-        "3.27 plus the transitory term on the timing-margin share) takes "
-        "realizations down 14.9% in a single year; CBO's FY2025 is +$2.4B against "
-        "its own +$8.3B for FY2026, which is what a calendar-year tax paid at "
-        "filing looks like in fiscal-year receipts. This module has no receipts "
-        "lag, and building one is a scoring-engine change that would move every "
-        "row in the battery.",
-        "Inverting CBO's own published annual path is the check on the frozen "
-        "elasticity rather than a limitation of it: on a projected base its "
-        "out-years imply a semi-log coefficient of 3.0-3.2, against the frozen "
-        "3.2727 (Dowd, McClelland & Muthitacharoen 2015 at CRS R48562's 22% "
-        "reference rate) and JCT's own working 3.1. On a flat base the same "
-        "inversion gives a coefficient falling from 4.17 to 1.81 across the "
-        "window, which no scorekeeper's method produces.",
+        "The second year is the gap. In the first year of a higher rate the model "
+        "takes realizations down 14.9%, because many people sell a year early, and "
+        "55% of that tax year arrives in FY2026. So the model has -$5.3B there, "
+        "where CBO has +$8.3B. For FY2025 it has +$4.5B, most of it the tax on the "
+        "early sales, and CBO has +$2.4B. CBO's path shows no such drop, and its "
+        "page does not mention early sales. Until December 2026 the model counted "
+        "each tax year in the fiscal year of the same number and left the tax on "
+        "early sales out (planning/lanes/REVIEW_income_tax_timing.md).",
+        "The later years are a check on the elasticity. Over FY2028-2034 CBO has "
+        "$84.3B and the model $87.5B. CBO's sum implies a semi-log coefficient of "
+        "3.34, against the 3.27 used here (Dowd, McClelland & Muthitacharoen 2015 "
+        "at CRS R48562's 22% reference rate) and JCT's own working 3.1. Year by "
+        "year it rises from 3.0 to 3.6, so the base grows faster here than CBO's.",
         "The +2pp does apply to the 0% bracket ($80.7B, 7.29% of the base), and "
         "that is the option's own design - it raises all three preferential "
         "rates. An earlier note here claimed the opposite and used it to explain "
@@ -943,8 +943,11 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "constant an earlier note here described was deleted in Wave 2; the base "
         "is now Poterba & Weisbenner's flow carried as a share of household net "
         "worth and grown with the Financial Accounts stock, $196.2B in 2025.",
-        "It under-predicts by 35%, and every point of that was bought back "
-        "deliberately. Wave 4 registered a regression from 8.4% when it stopped "
+        "It under-predicts by 44%. The last eight points came in December 2026: the "
+        "tax is due with the last return, in the spring after a death, so a year's "
+        "tax arrives in the next fiscal year and the tenth one after the window. "
+        "The other 35 were bought back deliberately. Wave 4 registered a regression "
+        "from 8.4% when it stopped "
         "taxing charitable bequests and small decedents' housing gains, which no "
         "realization-at-death regime reaches; Wave 7 added a further point by "
         "integrating over a fitted size distribution, which shifts gains toward "
@@ -1884,6 +1887,9 @@ def validate_policy(
     policy = create_policy_from_score(score)
     if policy is None:
         return None
+    if (score.budget_window or "").startswith("CY"):
+        # The document counts whole tax years (fiscal_model.receipts_timing).
+        policy.calendar_years = True
 
     if scorer is None:
         scorer = build_scorer_for_vintage(

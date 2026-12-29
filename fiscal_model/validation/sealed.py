@@ -59,9 +59,9 @@ LOCK_DATE = "2026-11-26"
 #: which is the baseline Tax Foundation's *Options 3.0* priced against.
 SEALED_VINTAGE = "cbo_feb_2026"
 
-#: Tax Foundation's *Options 3.0* window is calendar 2027-2036. The generic path
-#: is scored on the fiscal years 2027-2036, which is the nearest window it can
-#: run; the one-quarter offset is stated, not adjusted.
+#: Tax Foundation's *Options 3.0* window is calendar 2027-2036, and the model counts
+#: whole tax years for a record whose window starts with ``CY``. Until 2026-12-27 it
+#: counted whole tax years for every record, so these rows had them too.
 TF_OPTIONS_3_WINDOW_FIRST_YEAR = 2027
 
 #: Top ordinary bracket in 2027 under the February 2026 statutory schedule
@@ -146,8 +146,8 @@ def _tf_row(
         # Switched on in dfc2b9b, the commit after 68a6bfb, which entered the rows.
         scoring_enabled=True,
         limitations=(
-            "Tax Foundation's window is calendar 2027-2036; the model scores "
-            "fiscal 2027-2036.",
+            "Tax Foundation counts calendar years 2027 to 2036, and the model "
+            "counts the tax years of the same numbers.",
             "Tax Foundation's figure is a primary deficit change: it excludes "
             "interest, as the model's conventional score does.",
             *limitations,
@@ -193,6 +193,12 @@ SEALED_CASES: tuple[SealedCase, ...] = (
         income_threshold=TOP_BRACKET_SINGLE_2027,
         income_threshold_by_filing_status=_TOP_RATE_THRESHOLDS,
         statutory_bracket_index=TOP_BRACKET_INDEX,
+        limitations=(
+            "Tax Foundation measures the response of people in the top bracket "
+            "against federal and state tax rates together, which takes more off a "
+            "rise. The model uses the federal rate alone "
+            "(taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf).",
+        ),
     ),
     _tf_row(
         case_id="tf3_opt7_cg_top_rate_15",
@@ -220,7 +226,13 @@ SEALED_CASES: tuple[SealedCase, ...] = (
         policy_type="capital_gains_tax",
         rate_change=0.10,
         income_threshold=CG_TOP_THRESHOLD_JOINT_2026,
-        limitations=(_CG_LIMITATION,),
+        limitations=(
+            _CG_LIMITATION,
+            "In the model the elasticity of realizations grows with the rate. With "
+            "the same elasticity at every rate it would give -$236.5B. Tax "
+            "Foundation's description of its model has a lasting elasticity of 0.79, "
+            "close to the model's 0.72, and does not say whether it grows.",
+        ),
     ),
 )
 

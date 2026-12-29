@@ -13,16 +13,15 @@ import type { Credibility, PresetInfo } from "./types";
  * the held-out rows. Dollars are read from the nightly scorecard. None of the
  * three has a preset page, so each links to its row on Audit. They are shown in
  * the figure guide on Audit; the home page links there.
- * The middle row was re-picked in December 2026, when dividing an income class by
- * dollars as well as by filers moved the class mean to 12.6%
- * (planning/lanes/REVIEW_income_class_split.md). The last one became the largest
- * miss when the House's surcharge of 2021 joined the option checks
- * (planning/lanes/REVIEW_congress_surtax.md).
+ * All three were re-picked on 27 December 2026, when counting income-tax money in
+ * the fiscal year it arrives in moved the checks they came from
+ * (planning/lanes/REVIEW_income_tax_timing.md). The first is a surtax, so that the
+ * three show three kinds of policy.
  */
 export const WORKED_POLICY_IDS = [
-  "cbo_opt45_all_rates_1pp",
-  "cbo2021_opt1_top2_brackets_1pp",
-  "jct2021_bbba_high_income_surcharge",
+  "cbo2023_opt13_agi_surtax_1pp_stdded",
+  "cbo2021_opt1_all_rates_1pp",
+  "cbo_opt51_gains_at_death",
 ] as const;
 
 export type WorkedRow = {

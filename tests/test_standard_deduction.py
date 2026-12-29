@@ -109,7 +109,7 @@ def test_the_tax_of_2023_by_income_class_is_the_irs_tables():
 def test_the_higher_rates_raise_as_much_as_on_the_rate_pages():
     """The third check: within 10% before any response."""
     result = FiscalPolicyScorer(start_year=2026).score_policy(higher_rates_page())
-    page = dict(zip(YEARS, result.static_revenue_effect, strict=True))
+    page = dict(zip(YEARS, result.tax_years.static, strict=True))
     for year in (2026, 2030, 2035):
         today = law_in(year, current_edition(), RestOfLaw.TODAY)
         higher = replace(today, rates=DEDUCTION_AND_RATES.rates)

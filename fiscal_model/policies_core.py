@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Literal
 
+from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
 if TYPE_CHECKING:
@@ -939,6 +940,62 @@ class TaxPolicy(Policy):
             and self.rate_change != 0
         )
 
+    def changes_ordinary_rates(self) -> bool:
+        """Whether this is a change of the ordinary rates, priced on the IRS tables.
+
+        Some people pay the alternative minimum tax instead of the regular one, and it
+        takes back part of such a change (:mod:`fiscal_model.amt_on_rate_changes`).
+        """
+        return (
+            type(self) is TaxPolicy
+            and self.policy_type == PolicyType.INCOME_TAX
+            and self.ordinary_income_base
+            and self.rate_change != 0
+            and self.resolve_soi_base_tax_year() is not None
+        )
+
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """One tax year's amounts, each with the way its money arrives, or ``None``.
+
+        ``None`` says that the yearly amounts are for fiscal years already, that the
+        policy times them itself, or that somebody typed them in. A class with amounts
+        for tax years answers for itself. Here that is a change of rates priced on the
+        IRS tables: gains under a surtax arrive as gains do, the rest as withheld tax.
+        """
+        if (
+            type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
+            or self.policy_type != PolicyType.INCOME_TAX
+            or self._soi_base_tax_year is None
+        ):
+            return None
+        kept = self._kept_surtax_year(year) if self.is_surtax() else None
+        surtax = self.surtax_response(static, year)
+        if kept is None or surtax is None:
+            return (TimedPart(RATES, static, response),)
+        from fiscal_model.surtax import as_floors, share_from_gains
+
+        steps = [(as_floors(floors), rate) for floors, rate in kept[0]]
+        on_gains = static * share_from_gains(
+            steps, self.income_measure, int(self._soi_base_tax_year)
+        )
+        return (
+            TimedPart(GAINS, on_gains, surtax.gains),
+            TimedPart(RATES, static - on_gains, surtax.other_income),
+        )
+
+    def tax_on_early_sales(self, static_effect: float, use_real_data: bool = True) -> float:
+        """The tax on gains that people sell in the year before the change. $ billions.
+
+        ``static_effect`` is the one of the change's first year. Only a surtax has such
+        sales here, on the gains inside it. A change in the rates on gains has its own
+        answer (:meth:`CapitalGainsPolicy.tax_on_early_sales`), and any other change none.
+        """
+        _ = use_real_data
+        surtax = self.surtax_response(static_effect, self.first_taxed_year())
+        return 0.0 if surtax is None else surtax.tax_on_early_sales
+
     def _surtax_steps(
         self, scored_year: int | None, threshold_deflator: float
     ) -> list[tuple[dict[str, float], float]]:
@@ -960,6 +1017,13 @@ class TaxPolicy(Policy):
             float(annual),
         )
 
+    def _kept_surtax_year(
+        self, year: int
+    ) -> tuple[list[tuple[dict[str, float], float]], float] | None:
+        """The steps and the amount that the last run kept for ``year``."""
+        remembered = self.__dict__.get("_surtax_years", {})
+        return remembered.get(int(year) if self.reindexes_threshold() else None)
+
     def surtax_response(self, static_effect: float, year: int) -> "SurtaxResponse | None":
         """What one scored year loses, on gains and on other income, or ``None``.
 
@@ -968,8 +1032,7 @@ class TaxPolicy(Policy):
         """
         if not self.is_surtax() or self._soi_base_tax_year is None:
             return None
-        remembered = self.__dict__.get("_surtax_years", {})
-        kept = remembered.get(int(year) if self.reindexes_threshold() else None)
+        kept = self._kept_surtax_year(year)
         if kept is None:
             return None
         from fiscal_model.surtax import as_floors, response_in_year
@@ -1517,7 +1580,9 @@ class CapitalGainsPolicy(TaxPolicy):
     The transitory elasticity is a *retiming* response, so it applies in the
     enactment year only, and only to the share of the base that has a timing
     margin: realized long-term gains, not qualified dividends or capital gain
-    distributions, which a taxpayer cannot choose when to receive.
+    distributions, which a taxpayer cannot choose when to receive. The sales that
+    leave the first year are made in the year before, and pay the old rate there
+    (:meth:`tax_on_early_sales`).
 
     **The base is a dated flow and is projected across the window.**  SOI
     reports realizations for a tax year; a ten-year score prices ten later
@@ -2032,6 +2097,25 @@ class CapitalGainsPolicy(TaxPolicy):
             delta_total += tau1 * r1 - tau0 * r0
         return (delta_static - delta_total) * max(0.0, float(phase))
 
+    def tax_on_early_sales(self, static_effect: float = 0.0, use_real_data: bool = True) -> float:
+        """The tax on sales that people move to the year before the change, at today's rates.
+
+        The transitory part of the response moves sales between the two years around the
+        start. Before a higher rate people sell a year early, and before a lower one they
+        wait. :meth:`estimate_behavioral_offset` counts the first year without the sales that
+        moved, or with them. This is their tax in the year before: positive before a higher
+        rate and negative before a lower one.
+        """
+        _ = static_effect
+        moved = sum(
+            bracket.effective_rate
+            * bracket.realizations_billions
+            * (self._realizations_ratio(bracket, 1) - self._realizations_ratio(bracket, 0))
+            for bracket in self.get_brackets(use_real_data=use_real_data)
+        )
+        growth = self.realizations_projection_factor(int(self.start_year))
+        return moved * growth * self.get_phase_in_factor(int(self.start_year))
+
     def death_response_coefficient(self) -> float:
         """``b`` for the response of gains at death to a change in their rate.
 
@@ -2148,6 +2232,18 @@ class CapitalGainsPolicy(TaxPolicy):
         except Exception as exc:  # pragma: no cover - data-availability guard
             logger.warning("family-business deferral: hazard unavailable (%s)", exc)
             return 0.0
+
+    def timed_parts(
+        self, year: int, static: float, response: float
+    ) -> tuple[TimedPart, ...] | None:
+        """The tax on sales arrives as gains do, and the tax at death a year later."""
+        at_death = self.estimate_step_up_elimination_revenue(
+            int(year) - int(self.start_year)
+        ) * self.get_phase_in_factor(year)
+        return (
+            TimedPart(GAINS, static - at_death, response),
+            TimedPart(GAINS_AT_DEATH, at_death, 0.0),
+        )
 
     def estimate_step_up_elimination_revenue(self, years_since_start: int = 0) -> float:
         """Revenue from treating transfers at death as realization events.
