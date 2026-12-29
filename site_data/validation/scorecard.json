@@ -1767,7 +1767,7 @@
       "known_limitations": [
         "Target revised (target_revisions.eliminate_mortgage.v2) to a published RANGE [-$495.0B, -$367.9B] with Tax Foundation's -$367.9B as the carried anchor. The percentage this row reports is a distance from one modeler's point, not a measurement of accuracy; read `within_published_range` and `distance_to_published_range_billions` instead. No score of repeal by CBO or JCT was found: CBO has published no post-TCJA option, JCT publishes the tax expenditure, and there is no FY2027 Green Book.",
         "Yale's own 'close to $1.2 trillion' is not a bound: it is scored against pre-P.L. 119-21 current law, where TCJA's larger standard deduction lapses and the itemizing population roughly doubles.",
-        "The small gap says less about the method than it seems to. The calculator's yearly cost of the deduction is 10% to 16% under JCT's (JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local taxes is above $40,000, and 5% over it for fiscal 2030, when the cap is $10,000 again. Over ten years the two partly cancel. Treasury's FY2027 edition has costs of half of JCT's and less on the same law."
+        "The calculator's yearly cost of the deduction is 19% to 23% under JCT's (JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local taxes is above $40,000, and 6% under it for fiscal 2030, when the cap is $10,000 again. Treasury's FY2027 edition has costs of half of JCT's and less on the same law."
       ],
       "notes": "From tax returns: what the deduction costs on today's law, year by year",
       "scored_window": "CY2027-2036",
