@@ -27,7 +27,7 @@ calculator has 84.3% of the published amount.
 - **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.2%.
 - **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
-- **"Who pays".** Against eight published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 1.6 for ending the SALT deduction, 1.1 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -458,37 +458,37 @@ joined the list once the gaps were known
 <!-- who pays: written by scripts/build_current_evidence.py, not by hand -->
 | Tax change | Published table | Average gap | Largest gap | In a different group |
 |---|---|--:|---|--:|
-| End the $10,000 SALT cap | Joint Committee on Taxation, [Background on the Itemized Deduction for State and Local Taxes (JCX-35-19), Table 4](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf), 2019 | 3.6 | -11.1, $1,000,000 and over | 12.7% |
-| The 2017 law's tax rates | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 0.2 | +0.8, $75,000 to $100,000 | 1.3% |
-| The 2017 law's child tax credit | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 1.4 | -6.1, $200,000 to $500,000 | 7.5% |
-| The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center, [Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | 2.8 | -5.7, Highest fifth | 7.0% |
+| End the $10,000 SALT cap | Joint Committee on Taxation, [Background on the Itemized Deduction for State and Local Taxes (JCX-35-19), Table 4](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf), 2019 | 4.3 | -13.2, $1,000,000 and over | 15.2% |
+| The 2017 law's tax rates | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 0.5 | +1.2, $75,000 to $100,000 | 2.6% |
+| The 2017 law's child tax credit | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 1.4 | -6.2, $200,000 to $500,000 | 7.6% |
+| The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center, [Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | 2.8 | -5.7, Highest fifth | 6.9% |
 | Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model, [Policy Options: Raising the Social Security Taxable Maximum, Table 3](https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html), 2021 | 3.5 | +7.7, 95th to 99th percentile | 12.2% |
 | Today's payroll taxes | U.S. Treasury, Office of Tax Analysis, [Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | 0.8 | -1.7, Second tenth | 4.0% |
-| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 1.6 | +5.9, $500,000 to $1,000,000 | 9.4% |
-| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 1.1 | -4.2, $200,000 to $500,000 | 6.4% |
+| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.7 | -2.0, $500,000 to $1,000,000 | 4.1% |
+| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.4 | -2.4, $200,000 to $500,000 | 2.7% |
 <!-- end of who pays -->
 
 Gaps are the calculated share less the published one, in percentage points of the whole change. An
 average gap falls as a table is cut into more groups. The last column does not: it is the part of the
 change that would have to move to another group for the two splits to match.
 
-Groups are matched by counting down from the highest incomes, because the published tables are for 2019
-to 2026 and the household file is for 2023, so one dollar cutoff would hold different people in each.
-The two tables on payroll taxes name their groups by shares of all families and are matched that way.
+The household file has the incomes of 2023. For a table of a later year they are raised to that year,
+and today's law is the law of that year. A table of an earlier year is set beside 2023. Groups are
+matched by counting down from the highest incomes, because one dollar cutoff would hold different people
+in the two. The two tables on payroll taxes name their groups by shares of all families and are matched
+that way.
 
-- **The SALT cap is the weakest.** The calculation puts too much of the change below $200,000 of income
-  and too little above $1 million. No sure reason was found. Part may be the years: the table is for
+- **The SALT cap is the weakest.** The calculation puts 44% of the change below $500,000 of income, where
+  the committee's table has 29%, and too little above $1 million. No sure reason was found. Part may be the years: the table is for
   2019 and the file's deductions are for 2023, and in between
   [most states](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)
   began to let owners of a business pay their state tax through the business, where the cap does not
   apply. The two SALT pages on the site say so beside their tables.
-- **The two deductions of 2026 go too far up.** The 4.3 million returns with the highest incomes have 29%
-  of what the deduction for state and local taxes is worth here and 20% in the committee's table. For
-  mortgage interest they have 33% and 27%. The committee works with the law and the incomes of 2026.
-  The household calculation has the file's incomes of 2023, the rates and the standard deduction of 2025
-  and the cap of 2026, without the two rules on gifts that began that year. On the law of 2026 in the
-  file's dollars both gaps would be smaller
-  ([section 14](../planning/lanes/REVIEW_end_two_deductions.md)).
+- **The two deductions of 2026 are close.** The 4.3 million returns with the highest incomes have
+  19% of what the deduction for state and local taxes is worth here and 20% in the committee's table. For
+  mortgage interest they have 29% and 27%. Both sides have the law and the incomes of 2026. A split says
+  nothing about the amount: what the two deductions cost in a year is a sixth to a fifth lower here than
+  in the committee's list ([plan](../planning/lanes/REVIEW_gift_rules.md)).
 - **The higher Social Security maximum is the other weak one.** The calculation sees the tax higher up.
   Penn Wharton does not say what it counts as income or how it ranks people. The household file ranks
   families by adjusted gross income.
@@ -506,13 +506,13 @@ The two tables on payroll taxes name their groups by shares of all families and 
 
 | Group | Published | Calculator |
 |---|--:|--:|
-| Under $50,000 | -0.0% | 0.4% |
-| $50,000 to $75,000 | 0.1% | 0.8% |
-| $75,000 to $100,000 | 0.4% | 1.4% |
-| $100,000 to $200,000 | 5.2% | 11.1% |
-| $200,000 to $500,000 | 23.5% | 28.3% |
-| $500,000 to $1,000,000 | 18.6% | 17.0% |
-| $1,000,000 and over | 52.2% | 41.1% |
+| Under $50,000 | -0.0% | 0.5% |
+| $50,000 to $75,000 | 0.1% | 1.0% |
+| $75,000 to $100,000 | 0.4% | 1.5% |
+| $100,000 to $200,000 | 5.2% | 12.3% |
+| $200,000 to $500,000 | 23.5% | 29.1% |
+| $500,000 to $1,000,000 | 18.6% | 16.6% |
+| $1,000,000 and over | 52.2% | 39.0% |
 
 #### The 2017 law's tax rates
 
@@ -520,15 +520,15 @@ The two tables on payroll taxes name their groups by shares of all families and 
 |---|--:|--:|
 | Under $10,000 | 0.0% | -0.0% |
 | $10,000 to $20,000 | 0.0% | -0.0% |
-| $20,000 to $30,000 | 0.1% | -0.0% |
-| $30,000 to $40,000 | 0.7% | 0.4% |
-| $40,000 to $50,000 | 1.4% | 1.2% |
-| $50,000 to $75,000 | 6.2% | 6.4% |
-| $75,000 to $100,000 | 7.4% | 8.2% |
-| $100,000 to $200,000 | 30.8% | 31.1% |
-| $200,000 to $500,000 | 29.1% | 29.1% |
-| $500,000 to $1,000,000 | 9.4% | 8.8% |
-| $1,000,000 and over | 14.9% | 14.8% |
+| $20,000 to $30,000 | 0.1% | 0.0% |
+| $30,000 to $40,000 | 0.7% | 0.6% |
+| $40,000 to $50,000 | 1.4% | 1.4% |
+| $50,000 to $75,000 | 6.2% | 6.9% |
+| $75,000 to $100,000 | 7.4% | 8.6% |
+| $100,000 to $200,000 | 30.8% | 31.4% |
+| $200,000 to $500,000 | 29.1% | 28.7% |
+| $500,000 to $1,000,000 | 9.4% | 8.5% |
+| $1,000,000 and over | 14.9% | 13.7% |
 
 #### The 2017 law's child tax credit
 
@@ -536,13 +536,13 @@ The two tables on payroll taxes name their groups by shares of all families and 
 |---|--:|--:|
 | Under $10,000 | 0.1% | -0.0% |
 | $10,000 to $20,000 | 1.5% | 0.4% |
-| $20,000 to $30,000 | 3.7% | 4.7% |
-| $30,000 to $40,000 | 5.3% | 7.3% |
-| $40,000 to $50,000 | 6.5% | 7.1% |
-| $50,000 to $75,000 | 14.8% | 14.8% |
+| $20,000 to $30,000 | 3.7% | 4.9% |
+| $30,000 to $40,000 | 5.3% | 7.5% |
+| $40,000 to $50,000 | 6.5% | 7.2% |
+| $50,000 to $75,000 | 14.8% | 14.7% |
 | $75,000 to $100,000 | 11.6% | 11.8% |
-| $100,000 to $200,000 | 36.1% | 39.6% |
-| $200,000 to $500,000 | 20.4% | 14.3% |
+| $100,000 to $200,000 | 36.1% | 39.3% |
+| $200,000 to $500,000 | 20.4% | 14.2% |
 | $500,000 to $1,000,000 | 0.1% | -0.0% |
 | $1,000,000 and over | 0.0% | -0.0% |
 
@@ -551,7 +551,7 @@ The two tables on payroll taxes name their groups by shares of all families and 
 | Group | Published | Calculator |
 |---|--:|--:|
 | Lowest fifth | 23.6% | 28.2% |
-| Second fifth | 23.7% | 26.2% |
+| Second fifth | 23.7% | 26.1% |
 | Middle fifth | 22.6% | 22.6% |
 | Fourth fifth | 21.1% | 19.8% |
 | Highest fifth | 8.9% | 3.2% |
@@ -591,14 +591,14 @@ The two tables on payroll taxes name their groups by shares of all families and 
 | $15,000 to $30,000 | 0.0% | 0.0% |
 | $30,000 to $40,000 | 0.1% | 0.0% |
 | $40,000 to $50,000 | 0.1% | 0.1% |
-| $50,000 to $60,000 | 0.2% | 0.2% |
-| $60,000 to $80,000 | 0.7% | 1.0% |
-| $80,000 to $100,000 | 1.5% | 1.2% |
-| $100,000 to $150,000 | 7.9% | 7.1% |
-| $150,000 to $200,000 | 9.7% | 7.2% |
-| $200,000 to $500,000 | 60.1% | 54.4% |
-| $500,000 to $1,000,000 | 17.3% | 23.3% |
-| $1,000,000 and over | 2.3% | 5.5% |
+| $50,000 to $60,000 | 0.2% | 0.3% |
+| $60,000 to $80,000 | 0.7% | 1.4% |
+| $80,000 to $100,000 | 1.5% | 1.5% |
+| $100,000 to $150,000 | 7.9% | 9.3% |
+| $150,000 to $200,000 | 9.7% | 9.2% |
+| $200,000 to $500,000 | 60.1% | 58.6% |
+| $500,000 to $1,000,000 | 17.3% | 15.3% |
+| $1,000,000 and over | 2.3% | 4.2% |
 
 #### End the deduction for mortgage interest
 
@@ -609,13 +609,13 @@ The two tables on payroll taxes name their groups by shares of all families and 
 | $30,000 to $40,000 | 0.1% | 0.0% |
 | $40,000 to $50,000 | 0.1% | 0.0% |
 | $50,000 to $60,000 | 0.2% | 0.1% |
-| $60,000 to $80,000 | 0.7% | 0.9% |
-| $80,000 to $100,000 | 1.6% | 1.4% |
-| $100,000 to $150,000 | 8.1% | 7.7% |
-| $150,000 to $200,000 | 9.6% | 8.4% |
-| $200,000 to $500,000 | 52.4% | 48.2% |
-| $500,000 to $1,000,000 | 17.8% | 21.1% |
-| $1,000,000 and over | 9.3% | 12.2% |
+| $60,000 to $80,000 | 0.7% | 1.0% |
+| $80,000 to $100,000 | 1.6% | 1.8% |
+| $100,000 to $150,000 | 8.1% | 8.6% |
+| $150,000 to $200,000 | 9.6% | 9.6% |
+| $200,000 to $500,000 | 52.4% | 50.0% |
+| $500,000 to $1,000,000 | 17.8% | 18.6% |
+| $1,000,000 and over | 9.3% | 10.2% |
 <!-- end of who pays, group by group -->
 
 ## Checks that no average counts
@@ -683,7 +683,7 @@ and not from the calculator's, so it tests the feedback alone. The table names w
 |  | Added to the deficit by both | -$242B | -$420B |
 |  | Real GDP in 2024 | -0.50% | -0.50% |
 |  | Real GDP in 2033 | +0.20% | +0.15% |
-| Work under the 2025 law, 2025 to 2034 ([CBO, working paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)). Goes in: CBO's change in the federal income tax in 2026: 2.7 points less on one more dollar of pay and 2.0 points less on all income | Hours worked, average change | +0.56% | +0.60% |
+| Work under the 2025 law, 2025 to 2034 ([CBO, working paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)). Goes in: CBO's change in the federal income tax in 2026: 2.7 points less on one more dollar of pay and 2.0 points less on all income | Hours worked, average change | +0.56% | +0.61% |
 <!-- end of economic feedback -->
 
 ### Beside two open-source models

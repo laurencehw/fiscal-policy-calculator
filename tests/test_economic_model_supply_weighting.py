@@ -45,7 +45,7 @@ def test_the_higher_the_threshold_the_less_work_changes():
     """A rise of 2.6 points. In percent of all hours worked, once people have adjusted."""
     changes = [_response(_tax(0.026, threshold)).hours[-1] for threshold in THRESHOLDS]
     assert all(lower < higher < 0 for lower, higher in pairwise(changes))
-    assert changes == pytest.approx([-0.683, -0.571, -0.442, -0.161, -0.083], abs=0.002)
+    assert changes == pytest.approx([-0.702, -0.582, -0.453, -0.164, -0.085], abs=0.002)
 
 
 def test_a_cut_for_everybody_raises_work_by_about_as_much():

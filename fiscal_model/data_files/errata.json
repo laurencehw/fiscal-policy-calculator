@@ -2,6 +2,56 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-053",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/build",
+        "/methods",
+        "/data",
+        "/classroom",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "ctc-extension",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "mortgage-deduction-eliminate",
+        "niit-expand",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "salt-deduction-eliminate",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "tcja-rates-only",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut",
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Twenty-one of the \"Who pays\" tables are worked out on families from a survey of 2023 incomes. Most of them set the tax law of 2025 on those incomes. The pages gave the year of the incomes and did not say which year's law they used. The standard deduction and the tax brackets were too generous beside those incomes, and most of the rules that began in 2025 and 2026 were missing. Each table now has the incomes and the law of the year it shows, and its income classes are in that year's dollars. No score has moved. The highest fifth now gets 85.9% of the gain from keeping the $40,000 cap on state and local taxes (it was 91.5%), pays 85.1% of an end to that deduction (88.1%), and gets 45.4% of the archived child credit (47.9%). On the other 18 pages no fifth moves by more than 1.3 points. The same calculation gives three other things. The view with economic feedback moves by up to $14B over ten years, and the second estimate under \"Other scoring models\" by less than a quarter. On Build one more overlap is measured, two labels of who pays go down one step, and one starting package loses a proposal.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_who_pays_year.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_who_pays_year.md",
+        "quote": "Most of these tables set the tax law of 2025 on the incomes of 2023."
+      }
+    },
+    {
       "id": "ERR-2026-052",
       "date_logged": "2026-12-29",
       "severity": "methodological",

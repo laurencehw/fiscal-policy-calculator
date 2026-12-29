@@ -3,6 +3,34 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — "Who pays" on the tax law and the incomes of the year it shows
+
+Twenty-one of the "Who pays" tables are worked out on families from a survey of 2023 incomes, and most of them set the tax
+law of 2025 on those incomes. Each now has the incomes and the law of the year it shows, and its income classes are in that
+year's dollars. No score has moved, and none of the comparisons of a score. The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_who_pays_year.md`, and the correction notice is ERR-2026-053.
+
+- **The tables.** Among equal fifths six of the 21 move by more than a point. The highest fifth gets 85.9% of the gain from
+  keeping the $40,000 cap on state and local taxes (91.5% before), pays 85.1% of an end to that deduction (88.1%), and gets
+  45.4% of the archived child credit (47.9%).
+- **The law of a year.** `fiscal_model/microsim/year_law.py` has CBO's brackets, standard deductions, credits and minimum
+  tax for each year, and the rules that began in 2025 and 2026: the higher cap on state and local taxes with its smaller
+  amount at high incomes, the limit in the top bracket, the two rules on gifts, and the deduction for people of 65 and over.
+- **Held against the income tax itself, for the first time.** The tax before credits is within 1% of CBO's for 2023, 2026,
+  2030 and 2035. In every class of income above $50,000 the tax of 2023 is between 0% and 6% over the IRS's. The number of
+  returns that itemize is within 1% of CBO's for 2023 and 2026, and about half of CBO's from 2030 on. None of this sets an input.
+- **The eight published tables.** The two for 2026 are closer: 0.7 points on average for the deduction for state and local
+  taxes (1.6 before) and 0.4 for the one for mortgage interest (1.1). Two older ones are further away: 4.3 for the end of
+  the $10,000 cap (3.6) and 0.5 for the 2017 law's rates (0.2). The other four are within 0.1 of where they were.
+- **The view with economic feedback.** The change in work comes from the same calculation. A page's total with feedback
+  moves by up to $14B over ten years.
+- **The second estimate.** The one under "Other scoring models" is now the total of the page's own table, counted for every
+  year. It had left out everybody's itemized deductions and used the incomes of 2023.
+- **Build.** Its overlaps add up ten years, each with its own law, and the one with the page that keeps the $40,000 cap is
+  measured now. The labels of the two pages that end a deduction go from strongly progressive to progressive. Their highest
+  fifth is 23.4 and 24.5 points above a proportional tax, and the label needs 25. So the Egalitarian starting package no
+  longer ends the deduction for state and local taxes.
+
 ## 2026-12-29 — Pages for ending the deductions for mortgage interest and for state and local taxes
 
 Build listed both proposals at Tax Foundation's figures, and neither had a page. The calculator can work them out on tax

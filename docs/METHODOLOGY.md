@@ -898,9 +898,9 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$624.6B**: lower output
-costs \$54.3B of revenue, lower interest rates save \$67.4B on the debt that is there anyway, and
-the smaller debt saves \$98.1B of interest.
+window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$624.1B**: lower output
+costs \$55.0B of revenue, lower interest rates save \$67.6B on the debt that is there anyway, and
+the smaller debt saves \$98.0B of interest.
 
 In the Python library, score the policy and then call `run_dynamic_view(policy, result)`. Until
 December 2026 the library had a second engine for this, `EconomicModel`, behind
@@ -978,7 +978,8 @@ output, and three quarters of the added hours come from people who join the work
 2026-01, pp. 15 and 16).
 
 - **Pages with a change in work.** Twenty pages have a law that the calculator can run on its
-  [household file](#the-household-file), and for four pages on Social Security taxes it works out
+  [household file](#the-household-file), at the [incomes and on the law of each
+  year](#the-families-and-the-law-of-a-year), and for four pages on Social Security taxes it works out
   the tax person by person. A payroll tax is measured on the same base, what is left after income
   tax, and the part that employers pay lowers wages.
 - **The two pages that extend the whole 2017 law** take CBO's own number, 0.45% of hours
@@ -990,7 +991,7 @@ output, and three quarters of the added hours come from people who join the work
 
 **A check.** CBO prints what the 2025 law does to the tax on one more dollar of pay (2.7 points
 less) and to the average tax rate (2.0 points less). Put through this step, with the calculator's
-own tax rates before the change, they give 0.60% more hours on average over 2025–2034. CBO has
+own tax rates before the change, they give 0.61% more hours on average over 2025–2034. CBO has
 0.56% (working paper 2026-06, pp. 6 and 7).
 
 ### Interest Rates
@@ -1130,11 +1131,13 @@ The `DistributionalEngine` splits a tax change across income groups. The site's
 ### How a "Who pays" Table Is Made
 
 The rules were fixed in advance in
-[`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md)
-and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md).
+[`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md),
+[`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md)
+and [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays_year.md).
 
 1. **Two laws.** A table is the tax bill under the proposal less the bill under
-   the law its score starts from. `fiscal_model/distribution_laws.py` names both.
+   the law its score starts from. That is today's law of the table's year, except on two
+   archived pages. `fiscal_model/distribution_laws.py` says what a proposal changes in it.
    Repealing the SALT cap, for example, compares no cap with the cap in law that
    year ($40,400 in 2026).
 2. **One split, with a source.** Every split is one of three kinds. A proposal
@@ -1146,7 +1149,9 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
      `fiscal_model/data_files/distribution/` and are read by
      `fiscal_model/published_distributions.py`.
    - *Calculated return by return* on the household file (Census CPS records
-     adjusted to IRS totals for 2023): income tax rates, surtaxes, capital gains
+     adjusted to IRS totals for 2023), with
+     [the incomes and the law of the table's year](#the-families-and-the-law-of-a-year):
+     income tax rates, surtaxes, capital gains
      rates, the child credit, the EITC, the deductions for state and local taxes and for
      mortgage interest, and
      [payroll taxes and the investment tax on active owners](#pay-by-income-class).
@@ -1160,14 +1165,11 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
 4. **The year** is the first fiscal year whose effect is at least 90% of the next
    year's. That is the last year of the window for a change still phasing in.
 5. **Averages** divide by every family in the group, whether or not it files a return, or by
-   every return where the table rests on IRS classes. Families and incomes are
-   carried to the table's year with CBO's projections. Income cutoffs stay in the
-   dollars of the income year. A threshold that a bill fixes in dollars is divided by
-   the growth of income per return, so the $1 million of the Millionaires Surtax Act
-   is about $816,000 in the household file's 2023 incomes. For the
-   [limit on what people owe](#a-limit-on-the-tax-people-owe), the brackets, the standard
-   deduction, the child credit and the limit itself are divided in the same way, because it
-   matters how close each family is to all of them.
+   every return where the table rests on IRS classes. Families, incomes and the cutoffs
+   between groups are those of the table's year. A table made from IRS classes carries the
+   number of returns and their income to its year with CBO's projections, and its cutoffs
+   stay in the dollars of 2022. A threshold that a bill fixes in dollars is the bill's own.
+   One that a page types in the dollars of 2023 rises with income per return, as in its score.
 6. **Counts** of who pays more or less appear only where families are counted one
    by one.
 
@@ -1230,7 +1232,8 @@ Many of them belong to people whose business lost money, and the survey has ten 
 ([CRS IF13363](https://www.everycrsreport.com/reports/IF13363.html), table 2, up to the
 limit of $22,500), plus 92.35% of self-employment earnings. Each person owes the change of
 the rate on the pay between the limits that the score uses for the table's year. The limits
-are carried back to 2023 with the average wage.
+are carried back to 2023 with the average wage. The tax is then raised to the table's year with
+the same wage, and the families' incomes like everybody's.
 
 **The investment tax on active owners.** In each class as many returns have profits from an S
 corporation as the IRS counts, all of the class's average amount. The tax is owed as far as
@@ -1284,7 +1287,7 @@ comes from:
 
 | Source of the first share | The fifth's share of after-tax income |
 |---|---|
-| The calculator's own "Who pays" table, which counts tax returns | 59% to 61%, from the same table |
+| The calculator's own "Who pays" table, which counts tax returns | 61% to 62%, from the same table |
 | A table or study of families or tax returns | 56% ([Treasury, January 2025](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf), Table 2) |
 | Figures on households from CBO or the Bureau of Labor Statistics | 48% ([CBO, 2019](https://www.cbo.gov/publication/58353), Exhibit 21) |
 
@@ -1314,9 +1317,11 @@ its result are in
 
 `MicroTaxCalculator` (`fiscal_model/microsim/engine.py`) works out the federal income tax of
 every return in a file, once under one set of rules and once under another. It is behind the
-"Who pays" tables for income tax rates, surtaxes, credits and the SALT cap, the scores of the
-child credit and childless earned income credit proposals, and most of the overlaps that
-Build measures.
+"Who pays" tables for income tax rates, surtaxes, credits and two deductions, the scores of the
+child credit and childless earned income credit proposals, the change in work behind the view
+with [economic feedback](#work), and most of the overlaps that Build measures. A proposal's page
+also shows the total of its table's calculation over ten years, as a second estimate beside the
+score.
 
 It calculates:
 
@@ -1329,9 +1334,9 @@ It calculates:
 - the child tax credit with its refundable part, and the earned income tax credit;
 - the 3.8% net investment income tax.
 
-It leaves out payroll taxes, the deduction for pass-through business income, the temporary
-deductions for tips, overtime, car loans and people 65 and over, and the $500 credit for
-other dependents.
+It leaves out payroll taxes, the $500 credit for other dependents, and the credits for
+education, energy and foreign taxes. The deductions for business income, tips, overtime and car
+loans are averages that a [file for one year](#the-families-and-the-law-of-a-year) brings along.
 
 ### Inputs
 
@@ -1352,6 +1357,8 @@ The engine reads a `DataFrame` with one row per tax return:
 | `itemized_deductions` | Itemized deductions, with state and local taxes before the cap |
 | `state_and_local_taxes` | The part the SALT cap applies to |
 | `mortgage_interest` | The part that is interest on a home loan |
+| `charitable_deductions` | The part that is gifts to charity |
+| `deductions_beside` | What a return deducts whether or not it itemizes |
 | `dependents_under_6`, `dependents_6_to_16`, `dependents_age_17`, `dependents_age_18`, `dependents_19_and_over` | Children by age, because the two credits have different age limits. The last are full-time students to 23 and disabled children |
 
 ### The Household File
@@ -1495,13 +1502,70 @@ credit, the net investment income tax, final tax and the effective rate. Final t
 higher of regular tax and the minimum tax, less the credits, plus the net investment income
 tax. Refundable credits can make it negative.
 
+### The Families and the Law of a Year
+
+`fiscal_model/microsim/year_law.py` gives the file and the calculator for one year. "Who pays",
+the change in work, the second estimate and Build's overlaps all use both. The plan and its
+outcome are in [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays_year.md).
+
+**The families.** Deductions are drawn at the incomes of 2023, the year of the IRS's tables. Then
+every income and every deduction grows with CBO's income per return, and every family's weight
+with CBO's number of returns. The deduction for business income is the share of income that each
+class and filing status deducted in 2023. The ones for tips, overtime and car loans, which end
+after 2028, are what people claimed for 2025 in three bands of income. They are spread over the
+families with nobody of 65 or more, in proportion to income.
+
+**The law** is today's income tax of the year. CBO's February 2026 projection gives its amounts,
+and the IRS's brackets for gains of 2023 rise with prices:
+
+| | 2023 | 2026 | 2030 |
+|---|--:|--:|--:|
+| Standard deduction, single and joint | $13,850 and $27,700 | $16,100 and $32,200 | $17,600 and $35,200 |
+| Cap on state and local taxes | $10,000 | $40,400, less at high incomes | $10,000 |
+| Child credit | $2,000 | $2,200 | $2,400 |
+| Exemption from the minimum tax, single and joint | $81,300 and $126,500 | $90,100 and $140,200 | $98,500 and $153,200 |
+| It shrinks above | $578,150 and $1,156,300 | $500,000 and $1,000,000 | $546,550 and $1,093,100 |
+| By | 25 cents a dollar | 50 cents a dollar | 50 cents a dollar |
+
+- **Gifts.** From 2026 people who itemize deduct only the gifts above 0.5% of their income.
+  People who don't may deduct up to $1,000, or $2,000 for a couple.
+- **The top bracket.** From 2026 it takes back 2/37 of the itemized deductions that reach into it.
+- **People of 65 and over.** From 2025 to 2028 each has a deduction of $6,000, less 6 cents for
+  each dollar of income above $75,000, or $150,000 for a couple.
+- **The minimum tax** allows itemized deductions, but for state and local taxes. It does not allow
+  the standard deduction or the one for people of 65 and over.
+- **Amounts that the law fixes in dollars** stay where they are. These are the $200,000 and
+  $250,000 above which the tax on investment income is owed, and the incomes at which the child
+  credit begins to shrink.
+
+**Beside CBO.** The tax before credits includes the minimum tax. No part of this sets an input:
+
+| Year | Tax before credits | CBO | Returns that itemize | CBO |
+|---|--:|--:|--:|--:|
+| 2023 | $2,272B | $2,275B | 15.2 million | 15.1 million |
+| 2026 | $2,767B | $2,754B | 21.8 million | 21.9 million |
+| 2030 | $3,284B | $3,299B | 12.3 million | 22.6 million |
+| 2035 | $4,030B | $4,034B | 13.3 million | 28.0 million |
+
+CBO expects [itemized deductions to grow faster than incomes](#salt-cap) after 2029, and here they
+grow with incomes. For 2023 the tax is also set beside the IRS's, class by class. Above $50,000 of
+income it is between 0% and 6% higher in every class. The IRS's amounts are after the credits that
+the calculator leaves out.
+
+**What is off.** All incomes grow at one rate, though CBO expects gains to grow faster than wages.
+A change of the tax rates is counted in full for families whose credits would use up a part of
+it.
+
 ### 2025 Parameters Built In
+
+Without a year's law the calculator has the amounts below. The States page uses them, and so does
+`scripts/build_deduction_inputs.py`, which finds what a dollar of the four temporary deductions
+saves. No "Who pays" table does.
 
 - Brackets: 10%, 12%, 22%, 24%, 32%, 35% and 37%, at the 2025 thresholds
 - Standard deduction: $15,000 single and $30,000 joint, the 2025 amounts before the July 2025
   tax law raised them to $15,750 and $31,500
-- SALT cap: $10,000 unless the caller sets another. The "Who pays" tables pass the cap of the
-  year they show ($40,400 in 2026)
+- SALT cap: $10,000 unless the caller sets another
 - AMT exemption: $88,100 single and $137,000 joint, phased out at 25 cents per dollar of
   income above $626,350 and $1,252,700
 - Child credit: $2,000 per child, up to $1,700 of it refundable, phased out at 5 cents per
@@ -1509,9 +1573,8 @@ tax. Refundable credits can make it negative.
 - Earned income credit: the schedule for tax year 2024 ([below](#earned-income-tax-credit))
 - Net investment income tax: 3.8% above $200,000 single and $250,000 joint
 
-Both laws in a comparison use these amounts, except where the proposal or the law it starts
-from sets others. The two credit proposals that are scored against today's law replace the
-credit amounts with CBO's for each year.
+The credit proposals that are scored family by family take CBO's brackets, standard deductions and
+credits for each year instead.
 
 ### State Extension
 
@@ -2158,7 +2221,7 @@ each possible return. The same three files always give the same result, byte for
 
 ### Earned Income Tax Credit
 
-The credit is worked out family by family, from earnings, income, marital status and the number of children. The household calculator uses the schedule for tax year 2024 (Rev. Proc. 2023-34 §2.06). The proposal scored against today's law reads CBO's amounts for each year instead.
+The credit is worked out family by family, from earnings, income, marital status and the number of children. The table has the schedule for tax year 2024 (Rev. Proc. 2023-34 §2.06), which is the one typed into the household calculator. The "Who pays" tables and the proposal scored against today's law read CBO's amounts for each year instead.
 
 | Children | Phase-in Rate | Max Credit | Phaseout Rate |
 |----------|-------------|----------|--------------|
@@ -2289,9 +2352,9 @@ Committee's list of what the deduction costs. The other three are 5.4% under, 1.
   The comparison with CBO's option goes the other way. On that law nobody needs the detour,
   so the deduction that it ends would be larger than the one counted here.
 
-The household calculation behind the "Who pays" table takes the limit of the year it
-shows, for both of the laws it compares (`fiscal_model/distribution_laws.py`). On the page
-about ending the deduction the second law has none at all.
+The household calculation behind the "Who pays" table is on
+[the incomes and the law of the year](#the-families-and-the-law-of-a-year) it shows, the cap of
+that year included. On the page about ending the deduction the second law allows none of it.
 
 The module scores four changes: ending the cap, keeping the $40,000 cap after 2029, the cap
 now in law against no cap, and ending the deduction. It has no other cap level.
@@ -3403,12 +3466,12 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 
 **The household calculation is tested against eight published tables**, five from
 the Joint Committee on Taxation and one each from the Tax Policy Center, the
-Treasury and the Penn Wharton Budget Model. The average gap is 0.2 share points for
+Treasury and the Penn Wharton Budget Model. The average gap is 0.5 share points for
 the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits,
-**3.6 for ending the SALT cap**, 1.6 for ending the SALT deduction, 1.1 for ending the one
+**4.3 for ending the SALT cap**, 0.7 for ending the SALT deduction, 0.4 for ending the one
 for mortgage interest, 0.8 for today's payroll taxes, and **3.5 for a higher
 Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
-and over 41.1% of the tax cut, and the Joint Committee gives them 52.2%. The full
+and over 39.0% of the tax cut, and the Joint Committee gives them 52.2%. The full
 tables are in
 [VALIDATION.md](VALIDATION.md#who-pays), and
 `python scripts/distribution_tests.py` prints them.

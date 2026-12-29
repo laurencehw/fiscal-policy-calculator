@@ -9,6 +9,7 @@ fourth, the two tables for 2026, in ``tests/test_benchmark_runners.py``.
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -209,6 +210,64 @@ class TestBesideCboAndTheIrs:
         assert len(gaps) == 10
         assert min(gaps.values()) > -0.005
         assert max(gaps.values()) < 0.07
+
+
+def test_the_methods_document_prints_the_law_and_the_check_with_cbo():
+    """Its section "The Families and the Law of a Year" has a table of each."""
+    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
+    printed = path.read_text(encoding="utf-8").splitlines()
+
+    law = [calculator_in(year) for year in (2023, 2026, 2030)]
+
+    def row(name: str, cells: list[str]) -> str:
+        return f"| {name} | " + " | ".join(cells) + " |"
+
+    def pair(single: str, joint: str) -> list[str]:
+        return [f"${getattr(c, single):,.0f} and ${getattr(c, joint):,.0f}" for c in law]
+
+    for expected in (
+        row(
+            "Standard deduction, single and joint",
+            pair("std_deduction_single", "std_deduction_married"),
+        ),
+        row("Child credit", [f"${c.ctc_amount:,.0f}" for c in law]),
+        row(
+            "Exemption from the minimum tax, single and joint",
+            pair("amt_exemption_single", "amt_exemption_married"),
+        ),
+        row(
+            "It shrinks above",
+            pair("amt_phaseout_threshold_single", "amt_phaseout_threshold_married"),
+        ),
+        row("By", [f"{100 * c.amt_phaseout_rate:.0f} cents a dollar" for c in law]),
+        row(
+            "Cap on state and local taxes",
+            [
+                f"${c.salt_cap.limitation_amount:,.0f}"
+                + (", less at high incomes" if c.salt_cap.threshold_amount else "")
+                for c in law
+            ],
+        ),
+    ):
+        assert expected in printed
+
+    for year in (2023, 2026, 2030, 2035):
+        tax = calculator_in(year).calculate(households_in(year))
+        people = tax["filing_weight"]
+        before = np.maximum(tax["income_tax_before_credits"], tax["amt_tax"])
+        itemize = tax["itemized_after_salt_cap"] > tax["std_deduction"]
+        assert (
+            row(
+                str(year),
+                [
+                    f"${float((before * people).sum()) / 1e9:,.0f}B",
+                    f"${series(EDITION, 'rev_iit_tax_before_credits')[year]:,.0f}B",
+                    f"{float(people[itemize].sum()) / 1e6:.1f} million",
+                    f"{series(EDITION, 'rev_iit_returns_itemized')[year]:.1f} million",
+                ],
+            )
+            in printed
+        )
 
 
 def _single(**columns: float) -> pd.DataFrame:
