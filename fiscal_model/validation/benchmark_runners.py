@@ -26,6 +26,7 @@ from fiscal_model.credits import (
 from fiscal_model.distribution_engine import tax_changes_by_record
 from fiscal_model.edition import COMPARISON_EDITION, on_edition
 from fiscal_model.microsim.population import without_dependents
+from fiscal_model.microsim.year_law import FILE_YEAR, raised_to
 from fiscal_model.pay_by_income import tax_by_return
 from fiscal_model.payroll import MEDICARE_PARAMS, SOCIAL_SECURITY_PARAMS, taxable_maximum
 from fiscal_model.published_distributions import change_by_count_from_top
@@ -98,9 +99,10 @@ BENCHMARK_PAYROLL_TAXES: dict[str, Callable[[], pd.DataFrame]] = {
 
 def _families(benchmark: DistributionalBenchmark) -> pd.DataFrame:
     """Every family with the ``tax_change`` that a table splits."""
-    if benchmark.policy_id in BENCHMARK_PAYROLL_TAXES:
-        return without_dependents(BENCHMARK_PAYROLL_TAXES[benchmark.policy_id]())
     # The household file starts in 2023, so a table for 2019 or 2021 is compared with that year.
+    if benchmark.policy_id in BENCHMARK_PAYROLL_TAXES:
+        families = BENCHMARK_PAYROLL_TAXES[benchmark.policy_id]()
+        return without_dependents(raised_to(families, max(benchmark.analysis_year, FILE_YEAR)))
     runs = [
         without_dependents(tax_changes_by_record(create(), benchmark.analysis_year))
         for create in BENCHMARK_POLICIES[benchmark.policy_id]

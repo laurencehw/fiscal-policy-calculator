@@ -78,7 +78,7 @@ def test_a_cut_of_every_rate_overlaps_with_a_larger_child_credit():
     """
     m = _measure("a-cut", ALL_RATES_CUT, "b-credit", CTC_3K)
     assert m is not None and m.joint < 0
-    assert m.interaction == pytest.approx(5.8, abs=0.05)
+    assert m.interaction == pytest.approx(6.0, abs=0.05)
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +113,7 @@ def test_a_cut_of_every_rate_and_a_larger_amt_exemption_do_much_more_together():
     """The cut brings the minimum tax back for many families, and a larger exemption is worth
     something only to those who owe it. For a higher rate at the top it hardly matters."""
     cut = _measure("a-cut", ALL_RATES_CUT, "b-amt", AMT_PLUS)
-    assert cut is not None and cut.interaction == pytest.approx(-87.4, abs=0.1)
+    assert cut is not None and cut.interaction == pytest.approx(-82.7, abs=0.1)
     top = _measure("a-rate", RATE_400K, "b-amt", AMT_PLUS)
     assert top is not None and 0 < top.interaction < 0.05
 

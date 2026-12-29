@@ -19,6 +19,7 @@ The survey has one row per person. :func:`assign` returns the same rows with
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -166,6 +167,13 @@ def taxable_benefits(
     below_second = np.minimum(half, 0.5 * (second - first))
     high = np.minimum(0.85 * benefits, 0.85 * (combined - second) + below_second)
     return np.maximum(np.where(combined > second, high, np.where(combined > first, low, 0.0)), 0.0)
+
+
+def taxed_benefits(income: Any, benefits: Any, couple: np.ndarray) -> np.ndarray:
+    """:func:`taxable_benefits` by the two thresholds of a couple or of anybody else."""
+    first = np.where(couple, 32_000.0, 25_000.0)
+    second = np.where(couple, 44_000.0, 34_000.0)
+    return taxable_benefits(income, benefits, first, second)
 
 
 def _flag_dependents(p: pd.DataFrame, income_year: int) -> pd.DataFrame:

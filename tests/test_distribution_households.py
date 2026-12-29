@@ -38,6 +38,7 @@ from fiscal_model.distribution_households import (
     supports_household_universe,
 )
 from fiscal_model.microsim.data_builder import summarize_tax_units
+from fiscal_model.microsim.year_law import KINDS
 
 MICRODATA = pd.read_csv(
     Path(_microsim.__file__).parent / "tax_microdata_2024.csv"
@@ -122,6 +123,15 @@ class TestCBOMethodologyIsWhatIsImplemented:
             {"agi": [142_500.0], "social_security": [50_000.0], "married": [1]}
         )
         assert income_before_transfers_and_taxes(couple)[0] == pytest.approx(150_000.0)
+
+    def test_the_incomes_of_the_file_are_its_kinds_of_income(self):
+        """The eight kinds and all the benefits, worked out from the file's own columns."""
+        kinds = [*KINDS, "social_security"]
+        np.testing.assert_allclose(
+            income_before_transfers_and_taxes(MICRODATA),
+            MICRODATA[kinds].sum(axis=1),
+            atol=1.0,
+        )
 
     def test_size_adjustment_divides_by_the_square_root_of_size(self):
         households = aggregate_to_households(_toy_frame())

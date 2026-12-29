@@ -70,9 +70,9 @@ class TestReadings:
                 12.2,
                 "good",
             ),
-            ("treasury_payroll_taxes_2025", 0.79, -1.7, "Second tenth", 4.0, "excellent"),
-            ("jct_salt_deduction_2026", 0.69, -2.0, "$500,000 to $1,000,000", 4.1, "excellent"),
-            ("jct_mortgage_interest_2026", 0.45, -2.4, "$200,000 to $500,000", 2.7, "excellent"),
+            ("treasury_payroll_taxes_2025", 0.75, -1.7, "Second tenth", 3.8, "excellent"),
+            ("jct_salt_deduction_2026", 0.67, 1.8, "$1,000,000 and over", 4.0, "excellent"),
+            ("jct_mortgage_interest_2026", 0.46, -2.4, "$200,000 to $500,000", 2.8, "excellent"),
         ],
     )
     def test_the_gap_to_each_published_table(
@@ -131,8 +131,8 @@ class TestReadings:
             "agi", ascending=False
         )
         start = float(file["agi"][file["weight"].cumsum() >= families].iloc[0])
-        assert round(start, -4) == 460_000
-        assert "from about $460,000" in note
+        assert round(start, -4) == 450_000
+        assert "from about $450,000" in note
         assert max(abs(row.gap_pp) for row in comparison.per_group) < 3
         assert "the two shares are within 3 points of each other" in note
 

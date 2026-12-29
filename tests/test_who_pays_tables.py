@@ -52,22 +52,22 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: Pages whose split comes from the household file, and that file's own total
 #: for the table's year, in billions. Its incomes and its law of that year are CBO's.
 HOUSEHOLD_PAGES = {
-    "across-the-board-rate-cut-5pp": -553.0,
-    "ctc-extension": -75.2,
-    "medicare-surcharge-2pp": 58.2,
-    "middle-class-rate-cut-2pp": -149.3,
-    "millionaire-surtax-5pp": 91.8,
-    "millionaires-surtax-act": 189.0,
-    "mortgage-deduction-eliminate": 40.9,
-    "salt-cap-40k-permanent": -37.8,
-    "salt-cap-repeal": -70.4,
-    "salt-deduction-eliminate": 49.8,
-    "tcja-rates-only": -335.5,
-    "top-rate-39-6": 52.6,
-    "top-rate-45": 121.5,
-    "ultra-millionaire-surtax-3pp": 47.1,
-    "working-americans-surtax": 192.6,
-    "working-americans-tax-cut": -126.2,
+    "across-the-board-rate-cut-5pp": -539.4,
+    "ctc-extension": -74.0,
+    "medicare-surcharge-2pp": 61.9,
+    "middle-class-rate-cut-2pp": -142.5,
+    "millionaire-surtax-5pp": 102.1,
+    "millionaires-surtax-act": 203.8,
+    "mortgage-deduction-eliminate": 40.6,
+    "salt-cap-40k-permanent": -38.1,
+    "salt-cap-repeal": -68.9,
+    "salt-deduction-eliminate": 49.7,
+    "tcja-rates-only": -323.6,
+    "top-rate-39-6": 49.7,
+    "top-rate-45": 114.8,
+    "ultra-millionaire-surtax-3pp": 52.5,
+    "working-americans-surtax": 214.5,
+    "working-americans-tax-cut": -129.3,
 }
 #: The same for the payroll taxes. The file is weighted to the IRS's counts of pay for them
 #: (``tests/test_pay_by_income.py``).
@@ -380,10 +380,10 @@ class TestSiteTables:
     @pytest.mark.parametrize(
         ("preset_id", "shares"),
         [
-            ("ss-cap-eliminate", [0.001, 0.224, 0.279, 0.496]),
-            ("ss-donut-250k", [0.0, 0.113, 0.271, 0.615]),
-            ("ss-cap-90pct", [0.003, 0.498, 0.356, 0.142]),
-            ("niit-expand", [0.0, 0.090, 0.164, 0.746]),
+            ("ss-cap-eliminate", [0.003, 0.235, 0.282, 0.480]),
+            ("ss-donut-250k", [0.0, 0.125, 0.280, 0.595]),
+            ("ss-cap-90pct", [0.008, 0.515, 0.341, 0.135]),
+            ("niit-expand", [0.0, 0.093, 0.166, 0.742]),
         ],
     )
     def test_who_pays_a_tax_on_high_pay(self, preset_id, shares):

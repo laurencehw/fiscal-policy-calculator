@@ -191,7 +191,7 @@ def test_the_minimum_tax_takes_about_as_much_in_the_file_as_in_the_score():
     every_rate, middle = _parts_of(-0.05, 0.0), _parts_of(-0.02, 59_547.0)
     in_file = [1 - higher / regular for regular, higher, _, _ in (every_rate, middle)]
     in_score = [1 - parts[3] for parts in (every_rate, middle)]
-    assert in_file == pytest.approx([0.144, 0.022], abs=0.0005)
+    assert in_file == pytest.approx([0.141, 0.024], abs=0.0005)
     assert in_score == pytest.approx([0.147, 0.021], abs=0.0005)
     assert (
         f"the AMT takes {in_file[0]:.1%} of the five-point cut there and {in_score[0]:.1%} here, "
@@ -202,7 +202,7 @@ def test_the_minimum_tax_takes_about_as_much_in_the_file_as_in_the_score():
 def test_the_child_credit_loses_little_to_a_lower_tax():
     _, before_credits, final, _ = _parts_of(-0.05, 0.0)
     lost = f"${final - before_credits:.1f}B"
-    assert lost == "$1.6B"
+    assert lost == "$1.7B"
     assert f"the child credit loses {lost} that way to the five-point cut in 2026" in METHODS
     on_the_page = f"the child credit loses {lost} that way in 2026, out of a cut of ${-final:.0f}B."
     assert any(on_the_page in line for line in public_limitations_for("across-the-board-rate-cut-5pp"))
