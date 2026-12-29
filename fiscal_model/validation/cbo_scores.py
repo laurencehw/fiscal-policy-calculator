@@ -202,6 +202,9 @@ class CBOScore:
     incomes_vintage: str | None = None
     # Payroll tax: the part of it that the source has employers pay.
     employer_share: float = 0.0
+    # A change of the rates on gains: the source says that nobody could sell before it.
+    # ``preregistered.NO_EARLY_SALES`` has its words, and ``EARLY_SALES_RULE`` the rule.
+    no_early_sales: bool = False
     # Capital gains: whether the reform also eliminates step-up basis at death.
     eliminate_step_up: bool = False
     # Capital gains: per-decedent exclusion under a step-up-elimination reform.

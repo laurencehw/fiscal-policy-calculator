@@ -155,3 +155,47 @@ In the cross-check with two open-source models the option on the top gains rate 
 By the rule of the other limits (a quarter above the average), an average of about 21.7% needs a limit of 28% for capital gains, where it is 18%. Two rows leave the 25% band, so about 40 of 45 option checks stay
 inside it, and the floor is 41. The average of all option checks goes from 7.8% to about 9.0%, under its limit of 10%. **Only the owner can loosen a limit.** The pull request will be
 red until that is decided, and it goes in after the ones below it.
+
+## 8. Two figures that rule out early sales (December 29, 2026, 16:50 UTC, after the first run)
+
+Everything in section 6 came out inside its range. Before I wrote the notes on the comparisons that are now 15% to 28% under CBO, I read what each document says about people who sell
+before a higher rate starts. The calculator's response has two parts. The lasting one holds in every year. The other belongs to the first year alone: it takes sales out of that year and
+puts them in the year before, when the old rate still applies. It takes $9 billion to $15 billion off each of CBO's four options.
+
+| Comparison | What its document says about sales before the change |
+|---|---|
+| `cbo2019_opt2_ltcg_qdiv_2pp` | **There are none.** The Joint Committee's estimates are "based on a scenario in which there would be no delay" between the consideration of the change and its start ([CBO](https://www.cbo.gov/budget-options/54788)). With a delay, the page says, some people would sell in 2018. Revenue would be higher in 2019 and lower later |
+| `treasury_capgains_39_plus_stepup_elim` | **There can be none.** The higher rate applies to gains "after the date of announcement", which was April 28, 2021 ([Thomson Reuters](https://tax.thomsonreuters.com/news/biden-administration-issues-its-fy-2022-tax-proposals-in-green-book/), [KPMG](https://assets.kpmg.com/content/dam/kpmg/xx/pdf/2021/05/fa21-157.pdf)) |
+| `cbo2021_opt2_ltcg_qdiv_2pp`, `cbo2023_opt37_ltcg_qdiv_2pp`, `cbo_opt47_ltcg_qdiv_2pp` | Nothing (CBO's volumes of [2020](https://www.cbo.gov/publication/56783) and [2022](https://www.cbo.gov/publication/58163), and its page of [2024](https://www.cbo.gov/budget-options/60940)) |
+| CBO's surtaxes of 2022 and 2024 | Nothing ([2022](https://www.cbo.gov/budget-options/58634), [2024](https://www.cbo.gov/budget-options/60938)) |
+| `biden_capital_gains_39` | The higher rate starts on the day the law is enacted ([EY](https://taxnews.ey.com/news/2024-0621-taxes-on-businesses-and-high-net-worth-individuals-would-increase-significantly-under-biden-administrations-fy-2025-budget-proposal)). People could sell between the proposal and the law |
+| `pwbm_39_with_stepup`, `pwbm_39_no_stepup` | It counts more sales in the year before ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase)) |
+| `jct2021_bbba_high_income_surcharge` | Its yearly amounts show them: $40.0 billion more in fiscal 2022 and $18.7 billion less in 2023 |
+| `yale2025_agi_surtax_10pp`, `tf2026_agi_surtax_5_10_12` | Nothing ([Budget Lab](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf), [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)) |
+
+So two comparisons ask the calculator a question that their sources did not ask. This is the same kind of difference as another ten years or another projection.
+
+**The rule.** A comparison leaves out the first-year part of the response, the sales in the year before included, only when its document says that nobody could sell early. The document can
+say so in words, or through a start no later than the day on which the proposal became public. Its yearly amounts decide nothing. The rule reaches the first two rows of the table.
+
+**What I knew when I wrote it.** I had already run every gains comparison without the first-year part, to see where the gaps come from. So this is no prediction:
+
+| Comparison | Published | First run | Without the first-year part |
+|---|--:|--:|--:|
+| `cbo2019_opt2_ltcg_qdiv_2pp` | -69.6 | -59.2 (14.9% under) | -69.5 (0.1% under) |
+| `cbo2021_opt2_ltcg_qdiv_2pp` | -75.2 | -61.0 (18.8% under) | -69.9 (7.0% under) |
+| `cbo2023_opt37_ltcg_qdiv_2pp` | -102.1 | -74.0 (27.6% under) | -88.7 (13.1% under) |
+| `cbo_opt47_ltcg_qdiv_2pp` | -103.3 | -88.3 (14.5% under) | -103.7 (0.4% over) |
+| `biden_capital_gains_39` | -288.6 | -312.0 (8.1% over) | -401.5 (39.1% over) |
+| `treasury_capgains_39_plus_stepup_elim` | -322.0 | -236.3 (26.6% under) | -312.2 (3.0% under) |
+
+The rule helps both rows that it reaches. It would help CBO's three other options too, which the Joint Committee prepared as well. Those three stay as they are, because their documents do not say it.
+
+**What the rule changes.** The two rows go to -69.5 and -312.2. The average gap of the seven comparisons on gains is then 16.6%, where one response for all gives 22.1%, and 41 of the 45 option
+checks are within 25%, not 40. The average of all 45 is 8.2%, not 9.1%. Today's limits (18% and 41) hold. Every other comparison, every page and every typed change stays the same to the dollar.
+
+**It needs the owner's answer.** Decision 3 in `planning/MODELING_IMPROVEMENT.md` gives every comparison one response, and here two would leave out a part of it. If the owner keeps one
+response for all, the commit that applies the rule is taken back, the two records say what their documents assume, and the limits have to become 28% and 39.
+
+**What it says about the lasting response.** CBO's figure of 2018 can be read without a guess about early sales. On the gains that CBO projected then, it implies a lasting elasticity of 0.72 at
+a 22% rate, the one in use. The other three imply 0.66 to 0.72 without early sales and 0.59 to 0.66 with them. No input is changed because of this.

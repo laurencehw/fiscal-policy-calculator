@@ -386,6 +386,41 @@ GAINS_PROJECTIONS: dict[str, str] = {
     "cbo_opt47_ltcg_qdiv_2pp": "cbo_feb_2024",
 }
 
+#: Commit that entered :data:`EARLY_SALES_RULE` and :data:`NO_EARLY_SALES`. No target and no
+#: window moves, so no row gets a new version. The same two commits again: the rule and the
+#: list are added here, and the reasons go onto the records in
+#: :data:`EARLY_SALES_FIRST_SCORED_COMMIT`, a *later* commit. The results were known before the
+#: rule was written, and section 8 of ``planning/lanes/REVIEW_gains_on_cbo_path.md`` says so.
+EARLY_SALES_ENTERED_COMMIT = ""
+EARLY_SALES_ENTERED_DATE = "2026-12-29"
+
+#: Commit in which those rows were first scored without early sales.
+EARLY_SALES_FIRST_SCORED_COMMIT = ""
+
+#: When a comparison of a change in the rates on gains leaves out what people do in advance.
+EARLY_SALES_RULE = (
+    "A comparison with a figure for a change of the tax rates on capital gains leaves out the "
+    "first-year part of the response, the sales in the year before included, only where its "
+    "document says that nobody could sell before the change. The document can say so in "
+    "words, or through a start no later than the day on which the proposal became public. "
+    "The yearly amounts of the figure decide nothing. Every other comparison and every page "
+    "keep the one response."
+)
+
+#: The rows that rule covers, each with what its document says. The documents of the other
+#: comparisons of gains and surtaxes were read for the same question, and say nothing about
+#: it or count such sales.
+NO_EARLY_SALES: dict[str, str] = {
+    "cbo2019_opt2_ltcg_qdiv_2pp": (
+        "CBO says that the estimate rests on a scenario with no delay between the "
+        "consideration of the change and its start (cbo.gov/budget-options/54788)"
+    ),
+    "treasury_capgains_39_plus_stepup_elim": (
+        "the proposal applies the higher rate to gains after the date of its announcement, "
+        "April 28, 2021"
+    ),
+}
+
 #: Commit that entered :data:`EMPLOYER_SHARE_RULE` and :data:`EMPLOYER_SHARES`. No target
 #: and no window moves, so no row gets a new version. The two-commit protocol of the inputs
 #: above: the rule and the list are added here, and ``employer_share`` goes onto the records
