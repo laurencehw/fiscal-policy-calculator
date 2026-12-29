@@ -1,140 +1,136 @@
-"""
-Tests for the filing-threshold filter.
+"""Who files a return: the law's limits for 2023, and how the household file is matched to the IRS.
 
-The bundled CPS-derived microdata weights to ~191M tax units, while
-IRS SOI reports ~161M filers. ``filter_to_filers`` drops the ~30M
-non-filers so aggregate calibration against SOI lines up.
+The limits are in tables 1 to 3 of IRS Publication 501 for 2023, and the reasons for the match
+in ``planning/lanes/REVIEW_household_file.md``.
 """
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from fiscal_model.data.cps_asec import load_tax_microdata
-from fiscal_model.microsim.filing_threshold import (
-    FILING_THRESHOLDS_2023,
-    filter_to_filers,
+from fiscal_model.microsim.filing_threshold import likely_files, must_file
+from fiscal_model.microsim.population import (
+    load_default_population,
+    load_filed_returns,
+    survey_weight_that_files,
+    without_dependents,
 )
-from fiscal_model.microsim.soi_calibration import calibrate_to_soi
+from fiscal_model.microsim.soi_calibration import filing_status_cells, returns_by_cell
+
+#: A single person of 45 without income, whom each case changes.
+NOBODY = {
+    "agi": 0.0,
+    "wages": 0.0,
+    "self_employment": 0.0,
+    "married": 0,
+    "head_of_household": 0,
+    "claimed": 0,
+    "age_head": 45,
+    "age_spouse": 0,
+}
 
 
-class TestThresholds:
-    def test_2023_thresholds_match_irs(self):
-        assert FILING_THRESHOLDS_2023["single"] == 13_850
-        assert FILING_THRESHOLDS_2023["married_joint"] == 27_700
+def _returns(*cases: dict) -> pd.DataFrame:
+    return pd.DataFrame([NOBODY | case for case in cases])
 
 
-class TestFilterOutput:
-    def test_filter_drops_some_but_not_most(self):
-        df, _ = load_tax_microdata()
-        _filtered, report = filter_to_filers(df, year=2023)
-        assert report.rows_before > report.rows_after > 0
-        # Under the permissive filter we drop ~30-40M weighted units,
-        # not 100M+. Lock in a sane range.
-        assert 20_000_000 <= report.weighted_removed <= 60_000_000
-
-    def test_filter_brings_coverage_near_soi(self):
-        df, _ = load_tax_microdata()
-        filtered, _ = filter_to_filers(df, year=2023)
-        after = calibrate_to_soi(filtered, year=2023)
-        s = after.summary()
-        # Target: within 10% of SOI returns total after filtering.
-        assert 90 <= s["returns_coverage_pct"] <= 110
-
-    def test_filter_preserves_high_income_records(self):
-        """Every record above $100K should survive — clearly filers."""
-        df, _ = load_tax_microdata()
-        filtered, _ = filter_to_filers(df, year=2023)
-        high_before = (df["agi"] >= 100_000).sum()
-        high_after = (filtered["agi"] >= 100_000).sum()
-        assert high_after == high_before
-
-    def test_filter_keeps_families_with_children(self):
-        """Low-AGI families with children are refund-only filers."""
-        row = {
-            "id": 1,
-            "weight": 1_000_000.0,
-            "wages": 0.0,
-            "interest_income": 0.0,
-            "dividend_income": 0.0,
-            "capital_gains": 0.0,
-            "social_security": 0.0,
-            "unemployment": 0.0,
-            "children": 2,
-            "married": 1,
-            "age_head": 35,
-            "agi": 5_000.0,  # below statutory threshold
-        }
-        df = pd.DataFrame([row])
-        filtered, _ = filter_to_filers(df, year=2023)
-        assert len(filtered) == 1
-
-    def test_filter_drops_zero_income_no_children(self):
-        """A tax unit with no income and no children is not filing."""
-        row = {
-            "id": 1,
-            "weight": 1_000_000.0,
-            "wages": 0.0,
-            "interest_income": 0.0,
-            "dividend_income": 0.0,
-            "capital_gains": 0.0,
-            "social_security": 0.0,
-            "unemployment": 0.0,
-            "children": 0,
-            "married": 0,
-            "age_head": 45,
-            "agi": 0.0,
-        }
-        df = pd.DataFrame([row])
-        filtered, _ = filter_to_filers(df, year=2023)
-        assert len(filtered) == 0
+@pytest.mark.parametrize(
+    ("who", "limit"),
+    [
+        ({}, 13_850),
+        ({"age_head": 65}, 15_700),
+        ({"head_of_household": 1}, 20_800),
+        ({"head_of_household": 1, "age_head": 70}, 22_650),
+        ({"married": 1, "age_spouse": 45}, 27_700),
+        ({"married": 1, "age_spouse": 65}, 29_200),
+        ({"married": 1, "age_head": 66, "age_spouse": 65}, 30_700),
+    ],
+)
+def test_a_return_is_due_from_the_laws_limit_on(who, limit):
+    returns = _returns({**who, "agi": limit - 1}, {**who, "agi": limit})
+    assert must_file(returns).tolist() == [False, True]
+    assert likely_files(returns).tolist() == [False, True]
 
 
-class TestFilterRespectsMarriedThreshold:
-    def test_married_couple_below_joint_threshold_dropped_without_signals(self):
-        """Married couple at \\$20K AGI is below joint \\$27.7K threshold."""
-        row = {
-            "id": 1,
-            "weight": 1_000_000.0,
-            "wages": 0.0,
-            "interest_income": 0.0,
-            "dividend_income": 0.0,
-            "capital_gains": 0.0,
-            "social_security": 0.0,
-            "unemployment": 0.0,
-            "children": 0,
-            "married": 1,
-            "age_head": 45,
-            "agi": 20_000.0,  # below married joint threshold
-        }
-        df = pd.DataFrame([row])
-        filtered, _ = filter_to_filers(df, year=2023)
-        assert len(filtered) == 0
-
-    def test_married_couple_above_joint_threshold_kept(self):
-        row = {
-            "id": 1,
-            "weight": 1_000_000.0,
-            "wages": 0.0,
-            "interest_income": 0.0,
-            "dividend_income": 0.0,
-            "capital_gains": 0.0,
-            "social_security": 0.0,
-            "unemployment": 0.0,
-            "children": 0,
-            "married": 1,
-            "age_head": 45,
-            "agi": 30_000.0,  # above married joint threshold
-        }
-        df = pd.DataFrame([row])
-        filtered, _ = filter_to_filers(df, year=2023)
-        assert len(filtered) == 1
+def test_a_dependent_owes_a_return_much_earlier():
+    """Above $1,250 of interest, or above $400 beside their earnings."""
+    returns = _returns(
+        {"claimed": 1, "agi": 1_249},
+        {"claimed": 1, "agi": 1_250},
+        {"claimed": 1, "wages": 5_000, "agi": 5_399},
+        {"claimed": 1, "wages": 5_000, "agi": 5_400},
+        {"claimed": 1, "wages": 13_849, "agi": 13_849},
+        {"claimed": 1, "wages": 13_850, "agi": 13_850},
+    )
+    assert must_file(returns).tolist() == [False, True] * 3
 
 
-class TestErrors:
-    def test_missing_required_column_raises(self):
-        # Build a frame missing the `wages` column.
-        df = pd.DataFrame({"agi": [10_000], "married": [0], "weight": [1.0]})
-        with pytest.raises(ValueError, match="filter_to_filers requires"):
-            filter_to_filers(df, year=2023)
+def test_wages_bring_a_return_that_the_law_does_not_ask_for():
+    """To get back what was withheld, or a credit."""
+    returns = _returns({"wages": 900, "agi": 900}, {"agi": 900})
+    assert must_file(returns).tolist() == [False, False]
+    assert likely_files(returns).tolist() == [True, False]
+
+
+def test_work_for_oneself_brings_a_return_from_400_dollars_on():
+    returns = _returns({"self_employment": 399, "agi": 399}, {"self_employment": 400, "agi": 400})
+    assert must_file(returns).tolist() == [False, True]
+
+
+# ------------------------------------------------------------ the file
+
+
+def _by_class(returns: pd.DataFrame, status: str) -> np.ndarray:
+    """How many of ``returns`` there are in each of the IRS's classes. The first has no income."""
+    floors, _ = returns_by_cell(2023)
+    here = returns[filing_status_cells(returns) == status]
+    income_class = np.searchsorted(floors, here["agi"].to_numpy(float), side="right") - 1
+    return np.bincount(income_class, here["weight"], minlength=len(floors))
+
+
+def test_the_law_and_wages_leave_out_returns_only_below_25_000():
+    """That is where people file who don't have to, so the match has to add some of them."""
+    units, _ = load_tax_microdata()
+    files = units[likely_files(units) & (units["agi"] >= 1)]
+    assert files["weight"].sum() / 1e6 == pytest.approx(150.1, abs=0.1)
+    floors, published = returns_by_cell(2023)
+    low = np.asarray(floors) < 25_000
+    low[0] = False
+    mine = sum(_by_class(files, status) for status in published)
+    irs = sum(np.asarray(returns, dtype=float) for returns in published.values())
+    assert mine[low].sum() < 0.75 * irs[low].sum()
+    high = np.asarray(floors) >= 25_000
+    assert mine[high].sum() == pytest.approx(irs[high].sum(), rel=0.05)
+
+
+def test_more_people_file_where_the_irs_has_more_returns():
+    """The same part of everybody else with income there, and at most all of them."""
+    units, _ = load_tax_microdata()
+    filing = survey_weight_that_files(units)
+    survey = units["weight"].to_numpy(float)
+    rule = likely_files(units) & (units["agi"].to_numpy(float) >= 1)
+    assert (filing <= survey + 1e-6).all()
+    assert np.allclose(filing[rule], survey[rule])
+    # Nobody without income files, and some of the others do.
+    assert filing[units["agi"].to_numpy(float) < 1].sum() == 0
+    assert 3e6 < filing[~rule].sum() < 12e6
+
+
+def test_the_filed_returns_match_the_irs_and_nobody_is_lost():
+    everybody = load_default_population()
+    filed = load_filed_returns()
+    # The IRS's 160.6 million returns less the 2.2 million that report no income.
+    assert filed["weight"].sum() / 1e6 == pytest.approx(158.4, abs=0.1)
+    # The survey has no head of household above $1.5 million, and the IRS has 10,000.
+    for status, returns in returns_by_cell(2023)[1].items():
+        wanted = np.asarray(returns, dtype=float)[1:]
+        assert _by_class(filed, status)[1:] == pytest.approx(wanted, rel=1e-3, abs=6_000)
+    # A family that files nothing keeps its weight, whatever the match does to the filers.
+    assert (everybody["weight"] >= everybody["filing_weight"] - 1e-6).all()
+    families = without_dependents(everybody)
+    nothing = (families["weight"] - families["filing_weight"]).sum()
+    assert nothing / 1e6 == pytest.approx(26.3, abs=0.1)
+    assert families["weight"].sum() / 1e6 == pytest.approx(175.4, abs=0.1)

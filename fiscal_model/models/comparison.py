@@ -16,7 +16,6 @@ from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_laws import (
     MicrosimLaw,
     policy_to_microsim_law,
-    scored_by_family,
 )
 from fiscal_model.feasibility import DEFAULT_MICRODATA_RELATIVE_PATH
 from fiscal_model.keep_your_pay import KeepYourPayPolicy
@@ -130,18 +129,11 @@ _RATE_CHANGE_INCOME = {
 }
 
 
-def _headline_population_note(policy: Any) -> str:
-    """Whom the headline counts, where that is not the file this model reads."""
-    if isinstance(policy, KeepYourPayPolicy):
-        return (
-            "The headline uses that survey only for the two credits, and before the adjustment, "
-            "because they also reach people who file no tax return. It works out the deduction "
-            "and the rates on the IRS's tables of 2023 tax returns."
-        )
-    return (
-        "The headline uses the survey before that adjustment, because this credit "
-        "also reaches people who file no tax return."
-    )
+#: What the headline of a bill that also changes the deduction and the rates is worked out on.
+_KEEP_YOUR_PAY_NOTE = (
+    "The headline uses this survey only for the two credits. It works out the deduction and the "
+    "rates on the IRS's tables of 2023 tax returns."
+)
 
 
 def _rate_change_note(reform: dict[str, Any]) -> str:
@@ -212,16 +204,15 @@ class TPCMicrosimModel(BaseScoringModel):
                 f"Microsim pilot requires built microdata at {self._microdata_path}."
             )
         elif self._reads_the_default_population:
-            # The bundled file: read the SOI-calibrated default population
-            # every microsim surface reads (R6c). It already carries the SOI
-            # top tail, so the pilot's own augmentation is not applied again.
+            # The bundled file, as every other reader sees it. It has the high
+            # incomes already, so the pilot does not add them again.
             from fiscal_model.microsim.population import (
                 DEFAULT_CALIBRATION_YEAR,
                 load_default_population,
             )
 
             population = load_default_population()
-            population_source = f"{self._microdata_path} (SOI-calibrated default)"
+            population_source = f"{self._microdata_path} (matched to the IRS's returns)"
             soi_calibrated = True
         else:
             population = pd.read_csv(self._microdata_path)
@@ -232,7 +223,7 @@ class TPCMicrosimModel(BaseScoringModel):
         if soi_calibrated:
             notes.append(
                 "The survey is adjusted to match the IRS's counts of returns and income "
-                f"for {DEFAULT_CALIBRATION_YEAR}."
+                f"for {DEFAULT_CALIBRATION_YEAR}. Families that file no return are in it too."
             )
         elif self._augment_top_tail_enabled:
             augmentation_year = self._augmentation_year or year
@@ -284,8 +275,8 @@ class TPCMicrosimModel(BaseScoringModel):
         horizon = max(1, int(getattr(policy, "duration_years", 10) or 10))
         annual_effects = [annual_deficit_effect] * horizon
 
-        if self._reads_the_default_population and scored_by_family(policy):
-            notes.append(_headline_population_note(policy))
+        if self._reads_the_default_population and isinstance(policy, KeepYourPayPolicy):
+            notes.append(_KEEP_YOUR_PAY_NOTE)
         if "income_rate_change" in law.reform:
             notes.append(_rate_change_note(law.reform))
         elif law.note:

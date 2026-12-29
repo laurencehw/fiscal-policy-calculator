@@ -306,8 +306,13 @@ export default function Methods() {
             <p>
               The SALT cap is the weak spot. The Joint Committee on Taxation gives returns with the highest incomes (
               {saltTop.group}) {Math.round(saltTop.published_pct)}% of the tax cut from ending the cap, and my
-              calculation gives them {Math.round(saltTop.calculated_pct)}%. My household file has too many people who
-              itemize, which is probably why.
+              calculation gives them {Math.round(saltTop.calculated_pct)}%. Part of that may be the years. The table is
+              for 2019 and my household file for 2023. In between, most states began to let owners of a business pay
+              their state tax{" "}
+              <a href="https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/">
+                through the business
+              </a>
+              , where the cap does not apply.
             </p>
           ) : null}
           <p>
@@ -336,11 +341,11 @@ export default function Methods() {
             income class and filing status. The latest year, {v.irs_soi_latest_tax_year}, sets the income-tax bases.
           </li>
           <li>
-            <b>Census CPS household survey.</b> Tax units for the who-pays tables and the credits, reweighted to IRS
-            totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of returns,{" "}
-            {v.microdata_agi_coverage_pct}% of income). The proposals to bring back the 2021 child credit and the 2021
-            credit for workers without children use the survey&apos;s own weights, because the reweighted copy has too
-            few families that file no return.
+            <b>Census CPS household survey.</b> Families for the who-pays tables and the credits. I sort the people in
+            the survey into tax returns by CBO&apos;s{" "}
+            <a href="https://github.com/US-CBO/CPS-tax-filing-units">published rules</a> and match the returns
+            that are filed to IRS totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of
+            returns, {v.microdata_agi_coverage_pct}% of income). Families that file no return stay in.
           </li>
           <li>
             <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own

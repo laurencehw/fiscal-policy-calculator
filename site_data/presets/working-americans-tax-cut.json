@@ -5,10 +5,10 @@
     "policy_description": "No income tax on the first \\$46,000 of income, or \\$92,000 for couples who file together and \\$64,400 for heads of household. Above that untaxed amount, the income tax before credits could not be more than 25.5% of the rest. The limit would end at \\$80,500, \\$161,000 and \\$112,700, where today's tax is about as high. It would start in 2026, and the amounts would rise with prices. This is one part of the bill. The other is a surtax on incomes above \\$1 million.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 1418.274302,
-    "static_revenue_effect": -1418.274302,
+    "ten_year_deficit_impact": 1409.784086,
+    "static_revenue_effect": -1409.784086,
     "behavioral_offset": 0.0,
-    "final_static_effect": -1418.274302,
+    "final_static_effect": -1409.784086,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -18,91 +18,91 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -79.47781973,
+        "revenue_effect": -79.26223424,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 79.47781973,
+        "final_effect": 79.26223424,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2027,
-        "revenue_effect": -117.0548539,
+        "revenue_effect": -116.7276561,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 117.0548539,
+        "final_effect": 116.7276561,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2028,
-        "revenue_effect": -121.9689494,
+        "revenue_effect": -121.5631944,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 121.9689494,
+        "final_effect": 121.5631944,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2029,
-        "revenue_effect": -138.5865031,
+        "revenue_effect": -137.6910537,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 138.5865031,
+        "final_effect": 137.6910537,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2030,
-        "revenue_effect": -149.1349805,
+        "revenue_effect": -148.0159751,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 149.1349805,
+        "final_effect": 148.0159751,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2031,
-        "revenue_effect": -153.5461104,
+        "revenue_effect": -152.3689509,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 153.5461104,
+        "final_effect": 152.3689509,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2032,
-        "revenue_effect": -158.8409535,
+        "revenue_effect": -157.6797299,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 158.8409535,
+        "final_effect": 157.6797299,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2033,
-        "revenue_effect": -162.4978917,
+        "revenue_effect": -161.3618272,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 162.4978917,
+        "final_effect": 161.3618272,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2034,
-        "revenue_effect": -166.8951865,
+        "revenue_effect": -165.8426427,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 166.8951865,
+        "final_effect": 165.8426427,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2035,
-        "revenue_effect": -170.2710537,
+        "revenue_effect": -169.2708219,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": 170.2710537,
+        "final_effect": 169.2708219,
         "debt_service": null,
         "dynamic_effect": null
       }
@@ -126,21 +126,21 @@
       "own_row_policy_id": "tf2026_income_tax_limit",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 5.976216909,
+      "own_row_abs_pct_error": 6.538464653,
       "own_row_official_billions": 1563.0,
-      "own_row_caption": "Unfitted reconstruction, 6.0% from $1.56T (Tax Foundation) — no constant is fitted to this figure.",
-      "own_row_model_billions": 1469.59173,
+      "own_row_caption": "Unfitted reconstruction, 6.5% from $1.56T (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": 1460.803797,
       "own_row_window": "2026-2035",
       "own_row_scored_window": "CY2026-2035",
       "own_row_scored_baseline": "February 2026",
       "own_row_scope_differs": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $640B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
+        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $630B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
         "The score counts nobody who would work more, or report other income, because of the tax cut. The Joint Committee on Taxation puts that response close to zero at these incomes.",
-        "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How many children a family has comes from a survey, which counts too few of them in families with one parent and a low income. With half as many again there, the tax cut would cost about $0.8B a year less.",
+        "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How many children a family has comes from a survey, which finds too little of today's child credit in families with a low income. With 50% more children in families with one parent, the tax cut would cost about $0.1B a year more.",
         "Today's tax already has the 2025 law's deductions for older people, tips, overtime, car loans and gifts. Treasury counts most of them in broad income bands. Within a band I spread them by income, which is an assumption.",
-        "Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the tax cut would cost 11.6% more.",
+        "Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the tax cut would cost 11.7% more.",
         "I count 70% of a year's tax cut in the same fiscal year, as the Joint Committee did for the 2017 law's lower rates, because people would have less tax taken out of their pay. Penn Wharton counts more of it in the year after. It has $13B in fiscal 2026 and $125B in 2027, where I have $79B and $117B.",
         "The bill starts in January 2026, and so does the score. A new version in the next Congress would start later."
       ],
@@ -162,106 +162,106 @@
     "policy_description": "No income tax on the first \\$46,000 of income, or \\$92,000 for couples who file together and \\$64,400 for heads of household. Above that untaxed amount, the income tax before credits could not be more than 25.5% of the rest. The limit would end at \\$80,500, \\$161,000 and \\$112,700, where today's tax is about as high. It would start in 2026, and the amounts would rise with prices. This is one part of the bill. The other is a surtax on incomes above \\$1 million.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": 1418.274302,
-    "static_revenue_effect": -1418.274302,
+    "ten_year_deficit_impact": 1409.784086,
+    "static_revenue_effect": -1409.784086,
     "behavioral_offset": 0.0,
-    "final_static_effect": -1418.274302,
-    "gdp_effect": 1.414958571,
-    "employment_effect": 90.55734857,
-    "revenue_feedback": 99.04709999,
-    "debt_service": 283.343534,
-    "dynamic_adjusted_impact": 1602.570736,
+    "final_static_effect": -1409.784086,
+    "gdp_effect": 1.409511082,
+    "employment_effect": 90.20870923,
+    "revenue_feedback": 98.66577572,
+    "debt_service": 281.8086117,
+    "dynamic_adjusted_impact": 1592.926922,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -79.47781973,
+        "revenue_effect": -79.26223424,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 13.74280445,
-        "final_effect": 79.47781973,
-        "debt_service": 3.179112789,
-        "dynamic_effect": 68.91412807
+        "dynamic_feedback": 13.70597532,
+        "final_effect": 79.26223424,
+        "debt_service": 3.17048937,
+        "dynamic_effect": 68.72674829
       },
       {
         "year": 2027,
-        "revenue_effect": -117.0548539,
+        "revenue_effect": -116.7276561,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 19.50302951,
-        "final_effect": 117.0548539,
-        "debt_service": 7.861306945,
-        "dynamic_effect": 105.4131313
+        "dynamic_feedback": 19.45068962,
+        "final_effect": 116.7276561,
+        "debt_service": 7.839595613,
+        "dynamic_effect": 105.1165621
       },
       {
         "year": 2028,
-        "revenue_effect": -121.9689494,
+        "revenue_effect": -121.5631944,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 17.91573433,
-        "final_effect": 121.9689494,
-        "debt_service": 12.74006492,
-        "dynamic_effect": 116.79328
+        "dynamic_feedback": 17.86402083,
+        "final_effect": 121.5631944,
+        "debt_service": 12.70212339,
+        "dynamic_effect": 116.401297
       },
       {
         "year": 2029,
-        "revenue_effect": -138.5865031,
+        "revenue_effect": -137.6910537,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 14.74697424,
-        "final_effect": 138.5865031,
-        "debt_service": 18.28352505,
-        "dynamic_effect": 142.1230539
+        "dynamic_feedback": 14.68531712,
+        "final_effect": 137.6910537,
+        "debt_service": 18.20976554,
+        "dynamic_effect": 141.2155021
       },
       {
         "year": 2030,
-        "revenue_effect": -149.1349805,
+        "revenue_effect": -148.0159751,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 11.2516179,
-        "final_effect": 149.1349805,
-        "debt_service": 24.24892427,
-        "dynamic_effect": 162.1322869
+        "dynamic_feedback": 11.1939003,
+        "final_effect": 148.0159751,
+        "debt_service": 24.13040454,
+        "dynamic_effect": 160.9524793
       },
       {
         "year": 2031,
-        "revenue_effect": -153.5461104,
+        "revenue_effect": -152.3689509,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 8.108642248,
-        "final_effect": 153.5461104,
-        "debt_service": 30.39076868,
-        "dynamic_effect": 175.8282369
+        "dynamic_feedback": 8.06308787,
+        "final_effect": 152.3689509,
+        "debt_service": 30.22516257,
+        "dynamic_effect": 174.5310256
       },
       {
         "year": 2032,
-        "revenue_effect": -158.8409535,
+        "revenue_effect": -157.6797299,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 5.654225914,
-        "final_effect": 158.8409535,
-        "debt_service": 36.74440682,
-        "dynamic_effect": 189.9311344
+        "dynamic_feedback": 5.621902112,
+        "final_effect": 157.6797299,
+        "debt_service": 36.53235177,
+        "dynamic_effect": 188.5901795
       },
       {
         "year": 2033,
-        "revenue_effect": -162.4978917,
+        "revenue_effect": -161.3618272,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 3.846495235,
-        "final_effect": 162.4978917,
-        "debt_service": 43.24432249,
-        "dynamic_effect": 201.8957189
+        "dynamic_feedback": 3.824966455,
+        "final_effect": 161.3618272,
+        "debt_service": 42.98682486,
+        "dynamic_effect": 200.5236856
       },
       {
         "year": 2034,
-        "revenue_effect": -166.8951865,
+        "revenue_effect": -165.8426427,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 2.575572819,
-        "final_effect": 166.8951865,
-        "debt_service": 49.92012995,
-        "dynamic_effect": 214.2397436
+        "dynamic_feedback": 2.562074693,
+        "final_effect": 165.8426427,
+        "debt_service": 49.62053056,
+        "dynamic_effect": 212.9010986
       },
       {
         "year": 2035,
-        "revenue_effect": -170.2710537,
+        "revenue_effect": -169.2708219,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 1.702003341,
-        "final_effect": 170.2710537,
-        "debt_service": 56.7309721,
-        "dynamic_effect": 225.3000224
+        "dynamic_feedback": 1.693841402,
+        "final_effect": 169.2708219,
+        "debt_service": 56.39136344,
+        "dynamic_effect": 223.9683439
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -283,21 +283,21 @@
       "own_row_policy_id": "tf2026_income_tax_limit",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 5.976216909,
+      "own_row_abs_pct_error": 6.538464653,
       "own_row_official_billions": 1563.0,
-      "own_row_caption": "Unfitted reconstruction, 6.0% from $1.56T (Tax Foundation) — no constant is fitted to this figure.",
-      "own_row_model_billions": 1469.59173,
+      "own_row_caption": "Unfitted reconstruction, 6.5% from $1.56T (Tax Foundation) — no constant is fitted to this figure.",
+      "own_row_model_billions": 1460.803797,
       "own_row_window": "2026-2035",
       "own_row_scored_window": "CY2026-2035",
       "own_row_scored_baseline": "February 2026",
       "own_row_scope_differs": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $640B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
+        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $630B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
         "The score counts nobody who would work more, or report other income, because of the tax cut. The Joint Committee on Taxation puts that response close to zero at these incomes.",
-        "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How many children a family has comes from a survey, which counts too few of them in families with one parent and a low income. With half as many again there, the tax cut would cost about $0.8B a year less.",
+        "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How many children a family has comes from a survey, which finds too little of today's child credit in families with a low income. With 50% more children in families with one parent, the tax cut would cost about $0.1B a year more.",
         "Today's tax already has the 2025 law's deductions for older people, tips, overtime, car loans and gifts. Treasury counts most of them in broad income bands. Within a band I spread them by income, which is an assumption.",
-        "Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the tax cut would cost 11.6% more.",
+        "Credits such as those for education and child care are worth nothing to a family that owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of them, the tax cut would cost 11.7% more.",
         "I count 70% of a year's tax cut in the same fiscal year, as the Joint Committee did for the 2017 law's lower rates, because people would have less tax taken out of their pay. Penn Wharton counts more of it in the year after. It has $13B in fiscal 2026 and $125B in 2027, where I have $79B and $117B.",
         "The bill starts in January 2026, and so does the score. A new version in the next Congress would start later."
       ],
@@ -320,122 +320,122 @@
     "years": [
       {
         "year": 2026,
-        "static_revenue": -79.47781973,
+        "static_revenue": -79.26223424,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 79.47781973,
-        "revenue_feedback": 13.74280445,
-        "debt_service": 3.179112789,
-        "dynamic_deficit": 68.91412807
+        "conventional_deficit": 79.26223424,
+        "revenue_feedback": 13.70597532,
+        "debt_service": 3.17048937,
+        "dynamic_deficit": 68.72674829
       },
       {
         "year": 2027,
-        "static_revenue": -117.0548539,
+        "static_revenue": -116.7276561,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 117.0548539,
-        "revenue_feedback": 19.50302951,
-        "debt_service": 7.861306945,
-        "dynamic_deficit": 105.4131313
+        "conventional_deficit": 116.7276561,
+        "revenue_feedback": 19.45068962,
+        "debt_service": 7.839595613,
+        "dynamic_deficit": 105.1165621
       },
       {
         "year": 2028,
-        "static_revenue": -121.9689494,
+        "static_revenue": -121.5631944,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 121.9689494,
-        "revenue_feedback": 17.91573433,
-        "debt_service": 12.74006492,
-        "dynamic_deficit": 116.79328
+        "conventional_deficit": 121.5631944,
+        "revenue_feedback": 17.86402083,
+        "debt_service": 12.70212339,
+        "dynamic_deficit": 116.401297
       },
       {
         "year": 2029,
-        "static_revenue": -138.5865031,
+        "static_revenue": -137.6910537,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 138.5865031,
-        "revenue_feedback": 14.74697424,
-        "debt_service": 18.28352505,
-        "dynamic_deficit": 142.1230539
+        "conventional_deficit": 137.6910537,
+        "revenue_feedback": 14.68531712,
+        "debt_service": 18.20976554,
+        "dynamic_deficit": 141.2155021
       },
       {
         "year": 2030,
-        "static_revenue": -149.1349805,
+        "static_revenue": -148.0159751,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 149.1349805,
-        "revenue_feedback": 11.2516179,
-        "debt_service": 24.24892427,
-        "dynamic_deficit": 162.1322869
+        "conventional_deficit": 148.0159751,
+        "revenue_feedback": 11.1939003,
+        "debt_service": 24.13040454,
+        "dynamic_deficit": 160.9524793
       },
       {
         "year": 2031,
-        "static_revenue": -153.5461104,
+        "static_revenue": -152.3689509,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 153.5461104,
-        "revenue_feedback": 8.108642248,
-        "debt_service": 30.39076868,
-        "dynamic_deficit": 175.8282369
+        "conventional_deficit": 152.3689509,
+        "revenue_feedback": 8.06308787,
+        "debt_service": 30.22516257,
+        "dynamic_deficit": 174.5310256
       },
       {
         "year": 2032,
-        "static_revenue": -158.8409535,
+        "static_revenue": -157.6797299,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 158.8409535,
-        "revenue_feedback": 5.654225914,
-        "debt_service": 36.74440682,
-        "dynamic_deficit": 189.9311344
+        "conventional_deficit": 157.6797299,
+        "revenue_feedback": 5.621902112,
+        "debt_service": 36.53235177,
+        "dynamic_deficit": 188.5901795
       },
       {
         "year": 2033,
-        "static_revenue": -162.4978917,
+        "static_revenue": -161.3618272,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 162.4978917,
-        "revenue_feedback": 3.846495235,
-        "debt_service": 43.24432249,
-        "dynamic_deficit": 201.8957189
+        "conventional_deficit": 161.3618272,
+        "revenue_feedback": 3.824966455,
+        "debt_service": 42.98682486,
+        "dynamic_deficit": 200.5236856
       },
       {
         "year": 2034,
-        "static_revenue": -166.8951865,
+        "static_revenue": -165.8426427,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 166.8951865,
-        "revenue_feedback": 2.575572819,
-        "debt_service": 49.92012995,
-        "dynamic_deficit": 214.2397436
+        "conventional_deficit": 165.8426427,
+        "revenue_feedback": 2.562074693,
+        "debt_service": 49.62053056,
+        "dynamic_deficit": 212.9010986
       },
       {
         "year": 2035,
-        "static_revenue": -170.2710537,
+        "static_revenue": -169.2708219,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": 170.2710537,
-        "revenue_feedback": 1.702003341,
-        "debt_service": 56.7309721,
-        "dynamic_deficit": 225.3000224
+        "conventional_deficit": 169.2708219,
+        "revenue_feedback": 1.693841402,
+        "debt_service": 56.39136344,
+        "dynamic_deficit": 223.9683439
       }
     ],
     "totals": {
-      "static_revenue": -1418.274302,
+      "static_revenue": -1409.784086,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": 1418.274302,
-      "revenue_feedback": 99.04709999,
-      "debt_service": 283.343534,
-      "dynamic_deficit": 1602.570736
+      "conventional_deficit": 1409.784086,
+      "revenue_feedback": 98.66577572,
+      "debt_service": 281.8086117,
+      "dynamic_deficit": 1592.926922
     },
     "checks": {
       "conventional_identity": true,
       "dynamic_identity": true
     },
     "tax_years": {
-      "total": -1469.59173,
+      "total": -1460.803797,
       "minimum_tax": 0.0,
-      "after_window": -51.31742727
+      "after_window": -51.01971147
     },
     "behavior": null,
     "parameters": [

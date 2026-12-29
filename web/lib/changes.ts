@@ -359,6 +359,30 @@ for (const [id, text] of Object.entries(TIMING_REASONS)) {
 }
 
 /**
+ * The file of families from the Census survey, made anew. The American Family Act's page moved by
+ * 0.3%, which is too little for this list.
+ */
+const NEW_FAMILIES =
+  "The families behind this score come from a file that I made anew by CBO's published rules, with every kind of income that the Census survey asks about";
+const NEW_TAX_VALUE =
+  "What a deducted dollar saves, and how many of these people owe tax, now come from a file of families that I made anew by CBO's published rules";
+const HOUSEHOLD_FILE_REASONS: Record<string, string> = {
+  "ctc-expansion-2021": `${NEW_FAMILIES}. They get more of today's credit than in the old file, so going back to 2021's costs less`,
+  "ctc-extension": `${NEW_FAMILIES}. Fewer children there live in families with high incomes, which gain the most from this extension`,
+  "eitc-childless-expansion": `${NEW_FAMILIES}. It also says who studies full time, and students under 24 don't get this credit`,
+  "keep-your-pay-act": `${NEW_FAMILIES}. It also says who studies full time, and students under 24 don't get the bill's larger credit for workers without children`,
+  "working-americans-tax-cut":
+    "How many children a return has, and who gets Social Security, now come from a file of families that I made anew by CBO's published rules",
+  "car-loan-interest-deduction-permanent": NEW_TAX_VALUE,
+  "overtime-deduction-permanent": NEW_TAX_VALUE,
+  "senior-deduction-permanent": NEW_TAX_VALUE,
+  "tips-deduction-permanent": NEW_TAX_VALUE,
+};
+for (const [id, text] of Object.entries(HOUSEHOLD_FILE_REASONS)) {
+  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/453` };
+}
+
+/**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.
  */

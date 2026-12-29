@@ -4,8 +4,9 @@ The calculator's own split of a tax change, beside four published tables.
 The readings pinned here are the ones the site reports. They are records and not
 targets: nothing in the calculator is set to match a table. If one moves, then the
 household file, the tax calculator or the two laws being compared changed. Record
-the new figure and the reason in ``planning/lanes/REVIEW_distribution_sources.md``
-and ``docs/CHANGELOG.md``, and never change the calculator to get an old one back.
+the new figure and the reason in ``docs/CHANGELOG.md``, and never change the
+calculator to get an old one back. Today's are from the third run in
+``planning/lanes/REVIEW_household_file.md``.
 """
 
 from __future__ import annotations
@@ -13,9 +14,15 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from fiscal_model.distribution_laws import expired_rate_schedule, policy_to_microsim_law
+from fiscal_model.distribution_engine import tax_changes_by_record
+from fiscal_model.distribution_laws import (
+    expired_rate_schedule,
+    first_year_in_force,
+    policy_to_microsim_law,
+)
 from fiscal_model.distribution_table import SALT_TEST_NOTE
-from fiscal_model.published_distributions import TREASURY_2025
+from fiscal_model.microsim.population import without_dependents
+from fiscal_model.published_distributions import TREASURY_2025, read_table
 from fiscal_model.validation import benchmark_runners
 from fiscal_model.validation.benchmark_runners import (
     BENCHMARK_POLICIES,
@@ -40,10 +47,10 @@ class TestReadings:
     @pytest.mark.parametrize(
         ("policy_id", "average", "largest", "group", "in_another_group", "rating"),
         [
-            ("jct_salt_cap_2019", 6.89, -23.4, "$1,000,000 and over", 24.1, "acceptable"),
-            ("jct_2017_rates_2019", 0.90, -4.6, "$1,000,000 and over", 5.0, "excellent"),
-            ("jct_2017_child_credit_2019", 1.67, 7.8, "$100,000 to $200,000", 9.2, "excellent"),
-            ("tpc_rescue_plan_2021", 3.30, -4.8, "Highest fifth", 8.2, "good"),
+            ("jct_salt_cap_2019", 3.64, -11.1, "$1,000,000 and over", 12.7, "good"),
+            ("jct_2017_rates_2019", 0.24, 0.8, "$75,000 to $100,000", 1.3, "excellent"),
+            ("jct_2017_child_credit_2019", 1.52, 6.5, "$100,000 to $200,000", 8.4, "excellent"),
+            ("tpc_rescue_plan_2021", 2.78, 5.7, "Lowest fifth", 7.0, "good"),
         ],
     )
     def test_the_gap_to_each_published_table(
@@ -60,7 +67,7 @@ class TestReadings:
         """The largest miss of the four, and the one the site states in words."""
         highest = comparisons["jct_salt_cap_2019"].per_group[-1]
         assert highest.published_share == pytest.approx(0.522, abs=5e-4)
-        assert highest.model_share == pytest.approx(0.288, abs=5e-4)
+        assert highest.model_share == pytest.approx(0.411, abs=5e-4)
 
     def test_the_salt_pages_quote_this_test_as_it_stands(self, comparisons):
         groups = comparisons["jct_salt_cap_2019"].per_group[:-2]
@@ -69,6 +76,13 @@ class TestReadings:
         published = round(100 * sum(row.published_share for row in groups))
         assert f"It gives {calculated}% of that tax cut" in SALT_TEST_NOTE
         assert f"gives them {published}%" in SALT_TEST_NOTE
+        # And the number of returns that gain, which the published table prints too.
+        (repeal,) = BENCHMARK_POLICIES["jct_salt_cap_2019"]
+        file = without_dependents(tax_changes_by_record(repeal()))
+        gain = file["weight"][file["tax_change"] < -0.01].sum() / 1e6
+        *_, total = read_table("jct_2019_salt_cap_repeal.csv")
+        assert f"It has {gain:.0f} million families paying less" in SALT_TEST_NOTE
+        assert f"Committee has {float(total['returns_millions']):.0f} million" in SALT_TEST_NOTE
 
     def test_every_table_is_compared(self, comparisons):
         assert list(comparisons) == [b.policy_id for b in DISTRIBUTIONAL_BENCHMARKS]
@@ -80,7 +94,8 @@ class TestTheTwoLaws:
 
     @staticmethod
     def _laws(policy_id: str):
-        return [policy_to_microsim_law(create()) for create in BENCHMARK_POLICIES[policy_id]]
+        policies = [create() for create in BENCHMARK_POLICIES[policy_id]]
+        return [policy_to_microsim_law(p, first_year_in_force(p)) for p in policies]
 
     def test_the_salt_table_starts_from_a_10000_dollar_cap(self):
         """The calculator's own cap is $10,000, so the starting law is empty."""
@@ -98,11 +113,13 @@ class TestTheTwoLaws:
 
     def test_the_rescue_plan_is_a_child_credit_an_earned_income_credit_and_a_payment(self):
         laws = self._laws("tpc_rescue_plan_2021")
-        assert [law.baseline for law in laws] == [{}, {}, {}]
+        # The credit for workers without children is the 2025 budget's copy of the plan's own.
+        assert [law.baseline for law in laws] == [{}, laws[1].baseline, {}]
+        assert laws[1].baseline["eitc_childless_max_credit"] == 632
         child, earned_income, payment = (law.reform for law in laws)
         assert (child["ctc_amount"], child["ctc_amount_under_6"]) == (3_000, 3_600)
         assert child["ctc_fully_refundable"] is True
-        assert earned_income["eitc_childless_max_credit"] == 1_500
+        assert earned_income["eitc_childless_max_credit"] == 1_749
         assert payment["rebate_per_person"] == 1_400
 
 
@@ -138,7 +155,6 @@ class TestSharesByCount:
         assert shares == pytest.approx((2 / 18, 4 / 18, 12 / 18))
 
     def test_only_the_lowest_group_is_short_when_the_file_has_fewer_units(self, three_records):
-        """Published tables count people who do not file; the household file cannot."""
         benchmark = self._benchmark(99, 2, 2)
         few, many = (shares_by_count(benchmark, [size, 2, 2]) for size in (1, 1_000))
         assert few == many

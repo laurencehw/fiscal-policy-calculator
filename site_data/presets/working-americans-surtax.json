@@ -136,7 +136,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "This is one part of the bill. The other is a tax cut for people with low and middle incomes, with a page of its own. By my scores the two parts together add about $640B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
+        "This is one part of the bill. The other is a tax cut for people with low and middle incomes, with a page of its own. By my scores the two parts together add about $630B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as much for the surtax. Nearly all of the gap is how strongly people respond. With the response from the Budget Lab's public code in place of mine, the calculator gives $1.44 trillion.",
         "Capital gains and dividends above the threshold respond as on the pages about capital gains, because the surtax raises the tax on a sale. Other income responds with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. Some people sell in the year before the surtax starts and pay today's rates. The part of that tax that arrives inside the ten years is in the score. The model leaves out income that moves from the individual tax to the corporate one.",
         "By my score the surtax raises $53B in fiscal 2026 and only $37B in 2027, because many people would sell before its first year and not in it. In 2028 it raises $80B.",
@@ -292,7 +292,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "This is one part of the bill. The other is a tax cut for people with low and middle incomes, with a page of its own. By my scores the two parts together add about $640B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
+        "This is one part of the bill. The other is a tax cut for people with low and middle incomes, with a page of its own. By my scores the two parts together add about $630B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as much for the surtax. Nearly all of the gap is how strongly people respond. With the response from the Budget Lab's public code in place of mine, the calculator gives $1.44 trillion.",
         "Capital gains and dividends above the threshold respond as on the pages about capital gains, because the surtax raises the tax on a sale. Other income responds with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. Some people sell in the year before the surtax starts and pay today's rates. The part of that tax that arrives inside the ten years is in the score. The model leaves out income that moves from the individual tax to the corporate one.",
         "By my score the surtax raises $53B in fiscal 2026 and only $37B in 2027, because many people would sell before its first year and not in it. In 2028 it raises $80B.",

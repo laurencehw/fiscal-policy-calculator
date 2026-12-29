@@ -358,22 +358,20 @@ def render_data_status(
 
 def _render_augmentation_preview(st_module: Any, microdata: dict) -> None:
     """
-    Show how the default population's SOI calibration changes coverage.
+    Show how the match to the IRS's returns changes coverage.
 
-    Since R6c the microsim reads the SOI-calibrated default population
-    (:mod:`fiscal_model.microsim.population`): the raw CPS file plus an SOI
-    top tail, with weights raked to SOI cells. This diagnostic compares the
-    raw file's coverage with the default's; it changes nothing it shows.
+    It compares every return in the survey file with the returns that
+    :mod:`fiscal_model.microsim.population` counts as filed, and changes nothing.
     """
     st_module.markdown("---")
     show = st_module.checkbox(
-        "Show raw vs calibrated microdata coverage",
+        "Show the household file before and after the match to the IRS",
         value=False,
         key="augmentation_preview_toggle",
         help=(
-            "The distribution tables read CPS tax units calibrated to IRS SOI "
-            "returns and AGI. This compares that population with the raw CPS "
-            "file. Diagnostic only."
+            "The distribution tables read returns made from the Census Bureau's survey "
+            "and matched to the IRS's returns and income. This compares the two. It "
+            "changes nothing."
         ),
     )
     if not show:
@@ -383,7 +381,7 @@ def _render_augmentation_preview(st_module: Any, microdata: dict) -> None:
         from fiscal_model.data.cps_asec import load_tax_microdata
         from fiscal_model.microsim.population import (
             DEFAULT_CALIBRATION_YEAR,
-            load_default_population,
+            load_filed_returns,
         )
         from fiscal_model.microsim.soi_calibration import calibrate_to_soi
     except Exception as exc:
@@ -394,27 +392,25 @@ def _render_augmentation_preview(st_module: Any, microdata: dict) -> None:
         year = DEFAULT_CALIBRATION_YEAR
         raw_df, _ = load_tax_microdata()
         before = calibrate_to_soi(raw_df, year=year).summary()
-        after = calibrate_to_soi(load_default_population(), year=year).summary()
+        after = calibrate_to_soi(load_filed_returns(), year=year).summary()
     except Exception as exc:
         st_module.caption(f"Could not compute the coverage comparison: {exc}")
         return
 
     st_module.markdown(
-        f"**Coverage against SOI {year}** (raw CPS file → calibrated default):"
+        f"**Share of the IRS's {year} totals** (every return in the survey → returns filed):"
     )
     st_module.markdown(
-        f"- Returns coverage: "
+        f"- Number of returns: "
         f"{before['returns_coverage_pct']:.0f}% → "
         f"**{after['returns_coverage_pct']:.0f}%**\n"
-        f"- AGI coverage: "
+        f"- Adjusted gross income: "
         f"{before['agi_coverage_pct']:.0f}% → "
         f"**{after['agi_coverage_pct']:.0f}%**"
     )
     st_module.caption(
-        "Calibration fixes *coverage*, not *representation*: the top-tail "
-        "records carry SOI-aggregate income composition and do not model "
-        "individual behaviour. The project's validation notes on GitHub carry "
-        "the full caveat."
+        "Above $1.5 million the records are made from the IRS's averages for each class "
+        "of income, so they say little about the people in them."
     )
 
 

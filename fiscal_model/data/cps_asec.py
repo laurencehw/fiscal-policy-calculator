@@ -75,7 +75,7 @@ DEPENDENT_COLUMNS = (
     "dependents_6_to_16",
     "dependents_age_17",
     "dependents_age_18",
-    "dependents_19_to_23_student",
+    "dependents_19_and_over",
 )
 
 DEFAULT_MICRODATA_FILENAME = "tax_microdata_2024.csv"

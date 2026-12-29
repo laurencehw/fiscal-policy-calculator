@@ -42,13 +42,10 @@ _SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy, TemporaryDeductionPolicy)
 #: ``tests/test_benchmark_runners.py`` checks that they still match it.
 SALT_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for ending a "
-    "$10,000 cap. It gives 53% of that tax cut to returns with income below $500,000, and the "
+    "$10,000 cap. It gives 42% of that tax cut to families with income below $500,000, and the "
     "Joint Committee gives them 29%. So the shares here for groups below $500,000 are probably "
-    "too high."
-)
-SALT_COUNT_NOTE = (
-    "I do not show how many returns pay less. That depends on who itemizes, and the file has too "
-    "many itemizers."
+    "too high. It has 16 million families paying less, at 2023 incomes, where the Joint "
+    "Committee has 13 million for 2019."
 )
 
 
@@ -56,10 +53,9 @@ SALT_COUNT_NOTE = (
 SCORED_FAMILIES_NOTE = (
     "The families come from the Census Bureau's survey of 2023 incomes, which I raise to {year} "
     "with the Congressional Budget Office's wage forecast. They include people who do not file a "
-    "tax return today, because a credit that is paid out can reach them too. About 34 million of "
+    "tax return today, because a credit that is paid out can reach them too. About 16 million of "
     "the families have no income that counts for tax, many of them living on Social Security, "
-    "and they fill most of the lowest fifth. The survey file has no income from self-employment, "
-    "farming, rent or pensions, so some families look poorer than they are."
+    "and they fill almost half of the lowest fifth."
 )
 
 
@@ -158,18 +154,16 @@ def _changes_salt(law: MicrosimLaw) -> bool:
 
 
 def counts_measured(policy: Any, analysis: DistributionalAnalysis) -> bool:
-    """Whether the table can say how many returns pay more or less.
+    """Whether the table can say how many families pay more or less.
 
-    Only the household file and a score built from families count them one by
-    one. For the SALT cap the count depends on who itemizes, and the file has
-    far too many itemizers.
+    Only the household file and a score built from families count them one by one.
     """
     if analysis.engine == "score":
         return True
-    if analysis.engine != "microsim":
-        return False
-    law = policy_to_microsim_law(policy, analysis.year)
-    return law is not None and not _changes_salt(law)
+    return (
+        analysis.engine == "microsim"
+        and policy_to_microsim_law(policy, analysis.year) is not None
+    )
 
 
 def _deduction_limit_note(policy: TaxExpenditurePolicy) -> str:
@@ -246,7 +240,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
             else:
                 notes.append(law.note)
             if _changes_salt(law):
-                notes += [SALT_TEST_NOTE, SALT_COUNT_NOTE]
+                notes.append(SALT_TEST_NOTE)
     else:
         notes += [_bracket_split_note(policy), _incidence_note(policy)]
     return [note for note in notes if note]

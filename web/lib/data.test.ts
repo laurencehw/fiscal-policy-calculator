@@ -131,19 +131,17 @@ test("every preset has who-pays and economic views", () => {
     assert.ok(v, info.id);
     if (v.distribution.available) {
       tables += 1;
-      // A published table comes only in its source's groups, and one made from the score's own
-      // families has no tenths. Every other page has all three.
+      // A published table comes only in its source's groups. Every other page has all three.
       const { quintile, decile, jct_dollar: brackets } = v.distribution.groupings;
       const published = Boolean(v.distribution.sources);
-      const fromScore = quintile?.engine === "score";
       const families = [
         "american-family-act-child-credit",
         "ctc-expansion-2021",
         "eitc-childless-expansion",
         "keep-your-pay-act",
       ];
-      assert.equal(fromScore, families.includes(info.id), info.id);
-      assert.ok(published || (quintile && brackets && Boolean(decile) !== fromScore), info.id);
+      assert.equal(quintile?.engine === "score", families.includes(info.id), info.id);
+      assert.ok(published || (quintile && decile && brackets), info.id);
       assert.ok(quintile || brackets, info.id);
       if (quintile) assert.equal(quintile.groups.length, 5, info.id);
     }

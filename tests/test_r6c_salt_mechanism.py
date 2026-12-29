@@ -1,6 +1,7 @@
-"""R6c: the statutory AMT, the SOI SALT imputation, and the calibrated default.
+"""The statutory AMT, the deductions drawn for the household file, and its one default population.
 
-See planning/lanes/R6c_salt_mechanism_and_calibration_default.md.
+See planning/lanes/R6c_salt_mechanism_and_calibration_default.md for the first and the last, and
+planning/lanes/REVIEW_household_file.md for the deductions.
 """
 
 from __future__ import annotations
@@ -10,10 +11,11 @@ import pandas as pd
 import pytest
 
 from fiscal_model.microsim.engine import MicroTaxCalculator
+from fiscal_model.microsim.population import load_filed_returns
 from fiscal_model.microsim.salt_imputation import (
-    _FALLBACK_SALT_RATE,
+    GIFT_LIMIT,
+    _with_ceiling,
     impute_salt_and_itemized,
-    soi_itemized_ratios,
 )
 
 
@@ -91,40 +93,108 @@ def test_breakpoint_does_not_depend_on_who_else_is_in_the_frame():
     assert alone == pytest.approx(mixed)
 
 
-# ── SALT imputation reads SOI Table 2.1 ─────────────────────────────────────
-def test_imputation_reproduces_the_soi_class_ratios_at_the_national_rate():
-    ratios = soi_itemized_ratios()
-    agi = np.array([75_000.0, 300_000.0, 3_000_000.0])
-    pop = pd.DataFrame({"agi": agi})  # no state: national rate, scale 1
-    out = impute_salt_and_itemized(pop)
-    cls = np.searchsorted(ratios["agi_lower"].to_numpy(), agi, side="right") - 1
-    np.testing.assert_allclose(
-        out["state_and_local_taxes"].to_numpy(), agi * ratios["salt_ratio"].to_numpy()[cls]
+# ── The deductions of the household file are drawn from the IRS's distributions ──
+def _itemizers_of_2023() -> pd.DataFrame:
+    """Who itemizes in the file under the law of 2023, by the IRS's income classes."""
+    from fiscal_model.credits_current_law import calculator_for
+    from fiscal_model.edition import on_edition
+
+    returns = impute_salt_and_itemized(load_filed_returns())
+    with on_edition("cbo_feb_2026"):
+        calculator = calculator_for(2023)
+    calculator.salt_cap = 10_000
+    after = calculator.calculate(returns)
+    itemizes = after["itemized_after_salt_cap"] > after["std_deduction"]
+    classes = pd.cut(after["agi"], [15e3, 50e3, 75e3, 1e5, 2e5, 5e5, 1e6, np.inf], right=False)
+    taxes = returns["weight"] * returns["state_and_local_taxes"] * itemizes
+    return pd.DataFrame(
+        {
+            "itemize": (returns["weight"] * itemizes).groupby(classes, observed=True).sum() / 1e6,
+            "returns": returns["weight"].groupby(classes, observed=True).sum() / 1e6,
+            "taxes": taxes.groupby(classes, observed=True).sum() / 1e9,
+        }
     )
-    np.testing.assert_allclose(
-        (out["itemized_deductions"] - out["state_and_local_taxes"]).to_numpy(),
-        agi * ratios["other_ratio"].to_numpy()[cls],
+
+
+def _itemizers_the_irs_counts() -> pd.DataFrame:
+    from pathlib import Path
+
+    import fiscal_model
+
+    folder = Path(fiscal_model.__file__).parent / "data_files" / "tax_expenditures"
+    table = pd.read_csv(folder / "soi_2023_itemized_deductions_by_agi.csv", comment="#")
+    classes = pd.cut(table["agi_lower"], [15e3, 50e3, 75e3, 1e5, 2e5, 5e5, 1e6, np.inf], right=False)
+    totals = table.groupby(classes, observed=True)
+    return pd.DataFrame(
+        {"itemize": totals["returns"].sum() / 1e6, "taxes": totals["salt_amount"].sum() / 1e6}
     )
 
 
-def test_soi_salt_share_is_above_the_old_flat_rate_below_5m():
-    """The shipped imputation used 5.76% of AGI at every income. Among SOI
-    itemizers the SALT share falls with income but stays above that from
-    $100K to $5M, which is where the old imputation under-counted the benefit."""
-    r = soi_itemized_ratios().set_index("agi_lower")["salt_ratio"]
-    band = r.loc[100_000:2_000_000]
-    assert (band > _FALLBACK_SALT_RATE).all()
-    assert band.is_monotonic_decreasing
+def test_as_many_returns_itemize_as_the_irs_counts():
+    """Under the law of 2023, in every class of income. The old file had 77.7 million."""
+    mine, irs = _itemizers_of_2023(), _itemizers_the_irs_counts()
+    assert mine["itemize"].sum() == pytest.approx(15.25, abs=0.05)
+    assert irs["itemize"].sum() == pytest.approx(14.9, abs=0.05)
+    assert mine["itemize"].to_numpy() == pytest.approx(irs["itemize"].to_numpy(), rel=0.10)
+    assert mine["taxes"].to_numpy() == pytest.approx(irs["taxes"].to_numpy(), rel=0.10)
 
 
-def test_state_scaling_is_relative_to_the_national_rate():
-    from fiscal_model.microsim.salt_imputation import _DEFAULT_SALT_PATH, _salt_rate_by_state
+def _alike(n: int, **columns) -> pd.DataFrame:
+    row = {"weight": 1.0, "agi": 300_000.0, "married": 1, "claimed": 0}
+    return pd.DataFrame({"id": np.arange(n), **{k: [v] * n for k, v in (row | columns).items()}})
 
-    ny = _salt_rate_by_state(_DEFAULT_SALT_PATH)["NY"]
-    pop = pd.DataFrame({"agi": [300_000.0, 300_000.0], "state_fips": [36, 99]})
-    out = impute_salt_and_itemized(pop)
-    salt = out["state_and_local_taxes"].to_numpy()
-    assert salt[0] / salt[1] == pytest.approx(ny / _FALLBACK_SALT_RATE)
+
+def test_a_draw_belongs_to_the_return_and_not_to_the_run():
+    returns = _alike(2_000)
+    first = impute_salt_and_itemized(returns)
+    mixed = impute_salt_and_itemized(returns.sample(frac=1.0, random_state=1)).sort_index()
+    pd.testing.assert_frame_equal(first, mixed)
+    # Two returns of the same class differ, as the IRS's do.
+    assert first["state_and_local_taxes"].nunique() == len(first)
+
+
+def test_no_return_deducts_more_gifts_than_the_law_allows():
+    """60% of income is the limit, and the rest of the class makes up for what is cut."""
+    returns = impute_salt_and_itemized(load_filed_returns())
+    gifts = returns["charitable_deductions"] / returns["agi"]
+    assert gifts.max() == pytest.approx(GIFT_LIMIT)
+    # It binds for about 18,000 of 158 million returns, and for one in twenty above $10 million.
+    at_the_limit = gifts > GIFT_LIMIT - 1e-9
+    weight, top = returns["weight"], returns["agi"] >= 10_000_000
+    assert weight[at_the_limit].sum() == pytest.approx(18_200, abs=1_000)
+    assert weight[at_the_limit & top].sum() / weight[top].sum() == pytest.approx(0.05, abs=0.01)
+
+
+def test_a_class_keeps_its_total_when_a_draw_is_cut():
+    one = np.ones(3)
+    cut = _with_ceiling(np.array([0.05, 0.10, 0.85]), 0.6 * one, one)
+    assert cut == pytest.approx([0.4 / 3, 0.8 / 3, 0.6])
+    # Nothing changes where nothing is above the ceiling.
+    below = np.array([0.05, 0.10, 0.55])
+    assert _with_ceiling(below, 0.6 * one, one) is below
+
+
+def test_a_state_with_high_taxes_draws_more():
+    """The same draw in New York (36) and in Texas (48)."""
+    returns = pd.concat([_alike(500, state_fips=36), _alike(500, state_fips=48)])
+    taxes = impute_salt_and_itemized(returns)["state_and_local_taxes"].to_numpy()
+    more = taxes[:500] / taxes[500:]
+    assert more.min() == pytest.approx(more.max())
+    assert 1.5 < more[0] < 4.0
+
+
+def test_low_incomes_and_the_returns_of_dependents_have_no_deductions():
+    returns = pd.concat([_alike(5, agi=14_999.0), _alike(5, claimed=1), _alike(5)])
+    out = impute_salt_and_itemized(returns)
+    assert (out["itemized_deductions"][:10] == 0.0).all()
+    assert (out["itemized_deductions"][10:] > 0.0).all()
+    gifts = out["charitable_deductions"]
+    assert (gifts <= out["itemized_deductions"] - out["state_and_local_taxes"] + 1e-9).all()
+
+
+def test_a_file_with_deductions_keeps_them():
+    returns = _alike(3, state_and_local_taxes=1.0, itemized_deductions=2.0)
+    assert impute_salt_and_itemized(returns) is returns
 
 
 # ── One default population, read by every microsim surface ─────────────────
@@ -135,22 +205,15 @@ def default_population():
     return load_default_population()
 
 
-def test_default_population_is_the_cell_calibrated_frame(default_population):
-    from fiscal_model.data.cps_asec import load_tax_microdata
-    from fiscal_model.microsim.population import DEFAULT_CALIBRATION_YEAR
-    from fiscal_model.microsim.soi_calibration import calibrate_to_soi
+def test_every_reader_sees_the_same_families(default_population):
+    """The credit pages leave out a dependent's own return, which Build's overlaps count."""
+    from fiscal_model import credits_current_law, credits_microdata, package_interactions
+    from fiscal_model.microsim.population import without_dependents
 
-    raw, _ = load_tax_microdata()
-    assert len(default_population) != len(raw)
-    summary = calibrate_to_soi(default_population, year=DEFAULT_CALIBRATION_YEAR).summary()
-    assert summary["returns_coverage_pct"] == pytest.approx(100.0, abs=0.5)
-
-
-def test_routed_readers_read_the_default_population(default_population):
-    from fiscal_model import credits_microdata, package_interactions
-
+    families = without_dependents(default_population)
     assert len(package_interactions._population()) == len(default_population)
-    assert len(credits_microdata._base_population()) == len(default_population)
+    assert len(credits_current_law._families()) == len(families)
+    assert len(credits_microdata._base_population()) == len(families)
 
 
 def test_distribution_engine_reads_the_default_population(monkeypatch, default_population):

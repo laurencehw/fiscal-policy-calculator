@@ -103,6 +103,9 @@
 # salt_cap_repeal_current_law and yale2025_agi_surtax_10pp). So are the three on the blind
 # tests, which gave a difference in years that is not there (tf3_opt1_top_rate_35,
 # tf3_opt4_top_rate_50 and tf3_opt8_cg_top_rate_30).
+# 2026-12-28, lane REVIEW-household-file: the household file has pensions now, with too
+# little of them, so the note on keep_senior_deduction is corrected in place, with the old
+# words kept in a comment.
 
 schema_version: 1
 entries:
@@ -680,10 +683,13 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-21"
+    # Approved on 2026-12-21 as "The survey behind my tax value leaves out pension income, and I
+    # hold the average deduction at its 2025 level, which overstates the cost as incomes rise
+    # into the phase-out."
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "The survey behind my tax value leaves out pension income, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out."
+        summary: "The survey behind my tax value has about 60% of the pension income that CBO counts, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out."
         share_note: null
         drawn_from:
           - known_limitations

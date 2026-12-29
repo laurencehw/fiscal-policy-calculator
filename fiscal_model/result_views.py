@@ -14,7 +14,7 @@ import math
 from dataclasses import asdict
 from typing import Any
 
-from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
+from fiscal_model.distribution import TAX_UNIT, DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
 from fiscal_model.distribution_laws import scored_by_family
 from fiscal_model.distribution_reporting import (
@@ -82,9 +82,11 @@ def _grouping_view(
     counted = counts_measured(policy, analysis)
     summary = generate_winners_losers_summary(analysis) if counted else {}
     own = own_total(policy, analysis)
+    # The household file also has the families who file no return.
+    whole_file = analysis.engine == "microsim" and analysis.unit == TAX_UNIT
     view: dict[str, Any] = {
         "engine": analysis.engine,
-        "unit": analysis.unit,
+        "unit": "family" if whole_file else analysis.unit,
         "year": target.year if target else int(analysis.year),
         "year_basis": target.basis if target else None,
         "tax_year": target.tax_year if target else False,

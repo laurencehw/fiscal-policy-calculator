@@ -250,5 +250,5 @@ test("a large gap with no approved note says so instead of calling itself small"
   assert.doesNotMatch(why, /Gaps this small/);
   assert.match(why, /I have not written up the reasons for this gap yet/);
   // The owner approved this row's note on 2026-12-21, so the page shows it.
-  assert.match(forPreset("senior-deduction-permanent")!.steps.at(-1)!.why, /leaves out pension income/);
+  assert.match(forPreset("senior-deduction-permanent")!.steps.at(-1)!.why, /has about 60% of the pension income that CBO counts/);
 });

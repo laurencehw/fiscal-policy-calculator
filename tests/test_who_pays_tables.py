@@ -39,32 +39,32 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: Pages whose split comes from the household file, and that file's own total
 #: for one year, in billions. None of these moves with a new CBO baseline.
 HOUSEHOLD_PAGES = {
-    "across-the-board-rate-cut-5pp": -516.4,
-    "ctc-extension": -76.2,
-    "medicare-surcharge-2pp": 49.8,
-    "middle-class-rate-cut-2pp": -118.0,
-    "millionaire-surtax-5pp": 80.4,
-    "millionaires-surtax-act": 147.6,
-    "salt-cap-40k-permanent": -55.4,
-    "salt-cap-repeal": -57.3,
-    "tcja-rates-only": -257.2,
-    "top-rate-39-6": 31.4,
-    "top-rate-45": 64.0,
+    "across-the-board-rate-cut-5pp": -545.2,
+    "ctc-extension": -67.4,
+    "medicare-surcharge-2pp": 49.4,
+    "middle-class-rate-cut-2pp": -130.0,
+    "millionaire-surtax-5pp": 78.5,
+    "millionaires-surtax-act": 148.7,
+    "salt-cap-40k-permanent": -30.4,
+    "salt-cap-repeal": -56.0,
+    "tcja-rates-only": -270.3,
+    "top-rate-39-6": 45.2,
+    "top-rate-45": 105.4,
     "ultra-millionaire-surtax-3pp": 38.4,
-    "working-americans-surtax": 156.5,
-    "working-americans-tax-cut": -138.2,
+    "working-americans-surtax": 157.1,
+    "working-americans-tax-cut": -125.7,
 }
 #: Pages whose score adds up families, so the table is the score itself.
 #: For each: how the change divides among the five income groups, and the credit
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
     "american-family-act-child-credit": (
-        [0.178, 0.153, 0.210, 0.241, 0.219],
+        [0.186, 0.235, 0.194, 0.218, 0.166],
         "$2,200 a child in 2026",
     ),
-    "ctc-expansion-2021": ([0.229, 0.189, 0.210, 0.220, 0.153], "$2,200 a child in 2026"),
-    "eitc-childless-expansion": ([0.0, 0.845, 0.155, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.050, 0.060, 0.164, 0.374, 0.351], "today's law in 2026"),
+    "ctc-expansion-2021": ([0.241, 0.264, 0.184, 0.201, 0.111], "$2,200 a child in 2026"),
+    "eitc-childless-expansion": ([0.274, 0.726, 0.0, 0.0, 0.0], "at most $664 in 2026"),
+    "keep-your-pay-act": ([0.060, 0.103, 0.198, 0.349, 0.289], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -192,9 +192,7 @@ class TestSiteTables:
     @pytest.mark.parametrize("preset_id", sorted(SCORED_FAMILY_PAGES))
     def test_a_score_built_from_families_is_its_own_table(self, preset_id):
         policy, _, view = _page(preset_id)
-        # The lowest tenth would hold only families with no income, and more of
-        # those than a tenth. The page shows fifths and income ranges.
-        assert set(view["groupings"]) == {"quintile", "jct_dollar"}
+        assert set(view["groupings"]) == {"quintile", "decile", "jct_dollar"}
         families = policy.changes_by_family(2026)
         for table in view["groupings"].values():
             assert (table["engine"], table["unit"]) == ("score", "family")
@@ -216,8 +214,8 @@ class TestSiteTables:
         assert "do not file a tax return" in view["notes"][1]
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
         assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
-        # The note says that they fill most of the lowest fifth.
-        assert nothing_taxed > 0.85 * fifths[0]["returns_millions"]
+        # The note says that they fill almost half of the lowest fifth.
+        assert 0.42 < nothing_taxed / fifths[0]["returns_millions"] < 0.5
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
@@ -259,9 +257,14 @@ class TestSiteTables:
         told = {p for p in PAGES if SALT_TEST_NOTE in _page(p)[2]["notes"]}
         assert told == {"salt-cap-repeal", "salt-cap-40k-permanent"}
 
-    def test_only_the_salt_pages_drop_the_count_among_household_tables(self):
-        uncounted = {p for p in HOUSEHOLD_PAGES if not _fifths(p)["counts_measured"]}
-        assert uncounted == {"salt-cap-repeal", "salt-cap-40k-permanent"}
+    def test_every_household_table_counts_the_families_that_gain_or_lose(self):
+        for preset_id in HOUSEHOLD_PAGES:
+            table = _fifths(preset_id)
+            assert (table["unit"], table["counts_measured"]) == ("family", True)
+        # Few people pay more than today's cap, and many would pay more than $10,000.
+        assert _fifths("salt-cap-repeal")["pct_with_decrease"] == pytest.approx(1.9, abs=0.05)
+        kept = _fifths("salt-cap-40k-permanent")
+        assert kept["pct_with_decrease"] == pytest.approx(8.0, abs=0.05)
         top_rate = _fifths("top-rate-39-6")
         assert 0 < top_rate["groups"][-1]["pct_with_increase"] < 100
         assert top_rate["groups"][0]["pct_with_increase"] == 0

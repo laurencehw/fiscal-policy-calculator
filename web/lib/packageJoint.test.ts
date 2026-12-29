@@ -35,12 +35,14 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // score, so it moves with it; the share itself did not. The SALT score has counted
   // people who would start to itemize since 26 December 2026, which made it +$825.7B.
   // Both scores have counted their money in the fiscal year it arrives in since 27
-  // December 2026, and fewer dollars respond to the rate, which makes it +$747.5B.
+  // December 2026, and fewer dollars respond to the rate, which made it +$747.5B. The new
+  // household file of 28 December 2026 has more income in the top bracket, so about the same
+  // overlap is 10.4% of what the rate raises there (16.3% before), and the total is +$721.8B.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 747.5);
+  assert.equal(Math.round(t.value * 10) / 10, 721.8);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /about 16% of the standalone effect of Top Rate/);
+  assert.match(notes[0], /about 10% of the standalone effect of Top Rate/);
   assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
@@ -50,7 +52,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 879.9);
+  assert.equal(Math.round(t.value * 10) / 10, 852.9);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

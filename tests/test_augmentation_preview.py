@@ -51,15 +51,13 @@ def test_preview_shows_coverage_change_when_toggle_is_on():
     microdata = {"status": "ok", "calibration_year": 2023}
     _render_augmentation_preview(st, microdata)
     rendered = "\n".join(st.markdowns)
-    # The preview names the calibration year and shows returns/AGI coverage,
-    # raw CPS file -> the SOI-calibrated default population (R6c).
+    # The preview names the year and sets every return in the survey beside the filed ones.
     assert "2023" in rendered
-    assert "calibrated default" in rendered
-    assert "Returns coverage" in rendered
-    assert "AGI coverage" in rendered
-    assert "**100%**" in rendered
-    # Caption explains the coverage-vs-representation caveat.
-    assert any("coverage" in c.lower() for c in st.captions)
+    assert "every return in the survey → returns filed" in rendered
+    assert "Number of returns: 115% → **99%**" in rendered
+    assert "Adjusted gross income: 91% → **101%**" in rendered
+    # The caption says what the added high incomes are.
+    assert any("say little about the people in them" in caption for caption in st.captions)
 
 
 def test_preview_survives_unexpected_year():

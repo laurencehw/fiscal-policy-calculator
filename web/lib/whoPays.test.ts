@@ -31,11 +31,9 @@ test("every table adds up to its own page's score in the year it names", () => {
     if (!dist.available) continue;
     for (const key of KEYS) {
       const g = dist.groupings[key];
-      // A published table is shown only in the groups its source prints, and a split
-      // from the score's own families is not cut into tenths.
+      // A published table is shown only in the groups its source prints.
       if (!g) {
-        const own = Object.values(dist.groupings).some((shown) => shown?.engine === "score");
-        assert.ok(dist.sources || (own && key === "decile"), `${info.id}: ${key}`);
+        assert.ok(dist.sources, `${info.id}: ${key}`);
         continue;
       }
       tables += 1;
@@ -104,8 +102,9 @@ test("the method text gives the calculation's own total beside the scaled one", 
   const surtax = table("millionaire-surtax-5pp");
   assert.equal(
     methodText(surtax.g, surtax.notes),
-    "The split comes from a separate calculation on a file of 2023 tax returns, built from Census survey data and adjusted to match IRS totals. " +
-      "On its own, at 2023 incomes, that calculation gives +$80.4B. I scale every group by the same factor so the table adds up to the score. " +
+    "The split comes from a separate calculation on a file of families with their 2023 incomes, built from Census survey data and adjusted to match IRS totals. " +
+      "It includes families who file no tax return. " +
+      "On its own, at 2023 incomes, that calculation gives +$78.5B. I scale every group by the same factor so the table adds up to the score. " +
       "The added rate also applies to capital gains and dividends above the threshold.",
   );
   // A method that only shares out a given total has no total of its own to report.
@@ -162,8 +161,7 @@ test("a score that adds up families is its own table", () => {
       "The average counts every family in the group, including those whose tax does not change. " +
       "A plus sign means the group pays more tax.",
   );
-  // The first cutoff is a few dollars. Rounded to thousands it would read $0K.
-  assert.match(cutoffs(g), /^\$\d{1,3}, \$\d+K, \$\d+K and \$\d+K$/);
+  assert.match(cutoffs(g), /^\$\d+K, \$\d+K, \$\d+K and \$\d+K$/);
 });
 
 test("the full extension's top tenth gets the Treasury's share of the tax cut", () => {
@@ -173,22 +171,38 @@ test("the full extension's top tenth gets the Treasury's share of the tax cut", 
   assert.equal((100 * brackets.at(-1)!.share_of_total).toFixed(1), "23.1");
 });
 
-test("both SALT pages name the two laws they compare, and show no count of returns", () => {
+test("the lowest tenth ends at a few dollars, and the text says why", () => {
+  // Rounded to thousands the first cutoff would read $0K.
+  const { quintile, decile } = views("top-rate-45")!.distribution.groupings;
+  assert.match(cutoffs(decile!), /^\$\d{1,3}, \$\d+K, /);
+  assert.match(readingText(decile!, "decile"), / The first cutoff is that low because many families have no income that counts for tax\. /);
+  assert.doesNotMatch(readingText(quintile!, "quintile"), /that low/);
+  // A table made from the score's own families says it in its notes.
+  const own = views("ctc-expansion-2021")!.distribution;
+  assert.match(cutoffs(own.groupings.decile!), /^\$\d{1,3}, \$\d+K, /);
+  assert.doesNotMatch(readingText(own.groupings.decile!, "decile"), /that low/);
+  assert.match(methodText(own.groupings.decile!, own.notes), /families have no income that counts for tax/);
+});
+
+test("both SALT pages name the two laws they compare, and set their count of families beside the Joint Committee's", () => {
   const repeal = table("salt-cap-repeal");
   assert.match(methodText(repeal.g, repeal.notes), /compares no cap with a 2026 cap of \$40,400/);
-  assert.equal(countsShown(repeal.g), false);
+  assert.equal(countsShown(repeal.g), true);
   const raised = table("salt-cap-40k-permanent");
   assert.match(methodText(raised.g, raised.notes), /compares a 2030 cap of \$42,040 .* with a 2030 cap of \$10,000/);
-  assert.equal(countsShown(raised.g), false);
-  // The reason is given once, by the engine's own note.
-  assert.equal(methodText(repeal.g, repeal.notes).match(/I do not show/g)?.length, 1);
+  assert.equal(countsShown(raised.g), true);
+  // Until 28 December 2026 the file had too many families paying less, and the pages left the count out.
+  for (const { g, notes } of [repeal, raised]) {
+    assert.match(methodText(g, notes), /has \d+ million families paying less, at 2023 incomes, where the Joint Committee has \d+ million for 2019\./);
+    assert.doesNotMatch(methodText(g, notes), /I do not show/);
+  }
 });
 
 test("the reading text gives the cutoffs with their dollar year and says who the average counts", () => {
   const { g } = table("top-rate-45");
   assert.match(
     readingText(g, "quintile"),
-    /^Each group holds a fifth of tax returns, ranked by adjusted gross income, with cutoffs at \$\d+K, \$\d+K, \$\d+K and \$\d+K in 2023 dollars\. The average counts every return in the group/,
+    /^Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at \$\d+K, \$\d+K, \$\d+K and \$\d+K in 2023 dollars\. The average counts every family in the group/,
   );
   const brackets = views("top-rate-45")!.distribution.groupings.jct_dollar!;
   assert.match(readingText(brackets, "jct_dollar"), /^Groups are fixed ranges of adjusted gross income in 2023 dollars/);

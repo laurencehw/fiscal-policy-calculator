@@ -10,6 +10,8 @@ under-represent it.
 
 from __future__ import annotations
 
+import pytest
+
 from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.microsim.soi_calibration import calibrate_to_soi
 from fiscal_model.microsim.top_tail import (
@@ -140,3 +142,18 @@ class TestReport:
         # AGI total in report should match the weighted sum to within rounding.
         agi_billions = (synth["weight"] * synth["agi"]).sum() / 1e9
         assert abs(report.synthetic_agi_billions - agi_billions) < 0.1
+
+
+def test_the_added_incomes_have_the_irs_share_of_gains():
+    """In the IRS's Table 3.5 for 2023, 17% to 40% of income is taxed at the gains rates."""
+    microdata, _ = load_tax_microdata()
+    out, _ = augment_top_tail(microdata, 2023, by_status=True)
+    added = filter_source(out, sources=(SYNTHETIC_SOURCE_LABEL,))
+    gains = (added["capital_gains"] + added["dividend_income"]) / added["agi"]
+    floors = [1_500_000, 2_000_000, 5_000_000, 10_000_000, float("inf")]
+    for low, high, share in zip(floors, floors[1:], (0.17, 0.20, 0.26, 0.40), strict=False):
+        here = gains[added["agi"].between(low, high, inclusive="left")]
+        assert len(here) == 200
+        assert here.tolist() == pytest.approx([share] * 200, abs=0.006)
+    parts = added[["wages", "interest_income", "dividend_income", "capital_gains"]].sum(axis=1)
+    assert parts.to_numpy() == pytest.approx(added["agi"].to_numpy())

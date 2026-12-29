@@ -86,7 +86,6 @@ def test_json_mode_produces_valid_json(dashboard_module, capsys, monkeypatch):
     assert "health" in payload
     assert "calibration" in payload
     assert "augmentation" in payload["calibration"]
-    assert "filter" in payload["calibration"]
     assert "summary" in payload["calibration"]
     assert "issues" in payload
     assert isinstance(payload["issues"], list)
@@ -517,28 +516,27 @@ def test_collect_microdata_default_has_no_cell_calibration(dashboard_module):
     first = dashboard_module.collect_microdata(2023)
     second = dashboard_module.collect_microdata(2023, calibrate_cells_flag=False)
     assert "cell_calibration" not in first
-    assert set(first) == {"descriptor", "report", "augmentation", "filter"}
+    assert set(first) == {"descriptor", "report", "augmentation"}
     assert first["report"].summary() == second["report"].summary()
-    assert first["augmentation"] is None and first["filter"] is None
+    assert first["augmentation"] is None
 
 
 def test_calibrate_cells_flag_adds_only_the_before_after_block(dashboard_module):
-    """Cell calibration is the default population since R6c, so the flag no
-    longer changes the report; it adds the raw file's coverage and the
-    calibration's diagnostics beside it."""
+    """The report is on the matched returns either way. The flag adds the survey
+    file's own coverage and what the match did, beside it."""
     default = dashboard_module.collect_microdata(2023)
     flagged = dashboard_module.collect_microdata(2023, calibrate_cells_flag=True)
 
     block = flagged["cell_calibration"]
     assert block["raw_summary"]["returns_coverage_pct"] > 110.0
     diag = block["diagnostics"]
-    assert diag.cells_empty == 0
-    assert diag.returns_coverage_after_pct == pytest.approx(100.0, abs=1e-3)
+    # Nobody in the file files a return without income, and the IRS has 2.2 million of those.
+    assert [(cell.agi_class, cell.rows) for cell in diag.empty_cells] == [(0, 0)] * 3
+    assert diag.returns_coverage_after_pct == pytest.approx(98.64, abs=0.01)
     assert flagged["report"].summary() == default["report"].summary()
-    assert default["report"].summary()["returns_coverage_pct"] == pytest.approx(100.0, abs=1e-3)
+    assert default["report"].summary()["returns_coverage_pct"] == pytest.approx(98.64, abs=0.01)
     assert "cell_calibration" not in default
     assert flagged["augmentation"].synthetic_records == 800
-    assert flagged["filter"] is None  # no non-filer filter on this path
 
     # A later default call is unaffected by the flagged one having run.
     again = dashboard_module.collect_microdata(2023)
@@ -551,9 +549,9 @@ def test_json_mode_records_cell_calibration(dashboard_module, capsys, monkeypatc
     payload = json.loads(capsys.readouterr().out)
     cells = payload["calibration"]["cell_calibration"]
     assert cells["cells"] == 53
-    assert cells["cells_hit"] + cells["cells_count_only"] == 53
+    assert cells["cells_hit"] + cells["cells_count_only"] + cells["cells_empty"] == 53
     assert cells["raw_summary"]["returns_coverage_pct"] > 110.0
-    assert cells["returns_coverage_after_pct"] == pytest.approx(100.0, abs=1e-3)
+    assert cells["returns_coverage_after_pct"] == pytest.approx(98.64, abs=0.01)
     assert len(cells["cell_detail"]) == 53
     assert payload["calibration"]["augmentation"]["synthetic_records"] == 800
 
@@ -569,16 +567,18 @@ def test_text_mode_prints_the_cell_block_only_when_asked(dashboard_module, capsy
     monkeypatch.setattr(sys, "argv", ["dashboard", "--calibrate-cells"])
     dashboard_module.main()
     flagged = capsys.readouterr().out
-    assert "SOI cell calibration" in flagged
+    assert "The match to the IRS's returns" in flagged
     assert "returns coverage" in flagged
 
     monkeypatch.setattr(sys, "argv", ["dashboard"])
     dashboard_module.main()
-    assert "SOI cell calibration" not in capsys.readouterr().out
+    assert "The match to the IRS's returns" not in capsys.readouterr().out
 
 
-def test_calibrate_cells_refuses_to_combine_with_the_filter(dashboard_module, monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["dashboard", "--calibrate-cells", "--filter-to-filers"])
+def test_calibrate_cells_refuses_to_combine_with_the_older_experiment(
+    dashboard_module, monkeypatch
+):
+    monkeypatch.setattr(sys, "argv", ["dashboard", "--calibrate-cells", "--augment-top-tail"])
     with pytest.raises(SystemExit):
         dashboard_module.main()
 

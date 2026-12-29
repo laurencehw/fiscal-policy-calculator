@@ -15,7 +15,7 @@ import pytest
 
 import fiscal_model.microsim.engine as microsim_engine
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
-from fiscal_model.distribution_grouping import create_groups_from_microdata
+from fiscal_model.distribution_grouping import create_groups_from_microdata, in_income_group
 from fiscal_model.distribution_laws import MicrosimLaw
 from fiscal_model.policies import PolicyType, TaxPolicy
 
@@ -62,10 +62,11 @@ class TestGroupTotals:
         [IncomeGroupType.QUINTILE, IncomeGroupType.DECILE, IncomeGroupType.JCT_DOLLAR],
     )
     def test_group_totals_sum_to_the_weighted_population(self, group_type):
-        """Invariant: the groups partition AGI >= 0, so their totals add up."""
+        """Invariant: everybody is in one group, so the groups' totals add up."""
         rng = np.random.default_rng(7)
         n = 2_000
         agi = rng.lognormal(mean=11.0, sigma=1.2, size=n)
+        agi[:20] *= -1  # People who lost more than they earned are in the lowest group.
         frame = pd.DataFrame(
             {
                 "agi": agi,
@@ -94,8 +95,7 @@ class TestGroupTotals:
         frame["taxable_income"] = frame["agi"]
         frame["final_tax"] = frame["agi"] * 0.1
         groups = create_groups_from_microdata(frame, IncomeGroupType.QUINTILE)
-        in_scope = frame["agi"] >= 0
-        expected_agi = (frame.loc[in_scope, "agi"] * frame.loc[in_scope, "weight"]).sum() / 1e9
+        expected_agi = (frame["agi"] * frame["weight"]).sum() / 1e9
         assert sum(g.total_agi for g in groups) == pytest.approx(expected_agi, rel=1e-12)
         # The defect put the top quintile's average AGI near $130; a weighted
         # average sits inside the group's own range.
@@ -137,7 +137,7 @@ def two_row_analysis(monkeypatch):
         rate_change=0.01,
         affected_income_threshold=0,
     )
-    frame = _two_row_frame()[["agi", "weight"]].assign(state_fips=6)
+    frame = _two_row_frame()[["agi", "weight"]].assign(state_fips=6, married=0)
     return DistributionalEngine().analyze_policy_microsim(
         policy, microdata=frame, group_type=IncomeGroupType.QUINTILE, year=2026
     )
@@ -168,3 +168,12 @@ class TestTaxUnitBranch:
 
         summary = generate_winners_losers_summary(two_row_analysis)
         assert summary["pct_with_increase"] == pytest.approx(100 / 1001, rel=1e-3)
+
+
+def test_people_who_lost_more_than_they_earned_are_in_the_lowest_group():
+    """Without them the groups of a table do not add up to its total."""
+    income = np.array([-20_000.0, 0.0, 9_999.0, 10_000.0, 5_000_000.0])
+    groups = [(0, 10_000), (10_000, 1_000_000), (1_000_000, None)]
+    members = np.array([in_income_group(income, *group) for group in groups])
+    assert members.sum(axis=0).tolist() == [1] * 5
+    assert members[0].tolist() == [True, True, True, False, False]

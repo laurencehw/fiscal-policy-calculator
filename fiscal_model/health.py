@@ -243,14 +243,14 @@ def check_health() -> dict[str, Any]:
     # in calibrate_to_soi for callers that want it.
     try:
         from fiscal_model.data.cps_asec import describe_microdata
-        from fiscal_model.microsim.population import load_default_population
+        from fiscal_model.microsim.population import load_filed_returns
         from fiscal_model.microsim.soi_calibration import calibrate_to_soi
 
         descriptor = describe_microdata()
         microdata_entry: dict[str, Any] = {"status": "unknown", **descriptor}
 
         if descriptor.get("status") in {"synthetic", "real"}:
-            df = load_default_population()
+            df = load_filed_returns()
             calibration_year = (
                 results.get("irs_soi", {}).get("latest_year") or 2022
             )

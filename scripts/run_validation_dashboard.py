@@ -35,8 +35,10 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from fiscal_model.data.cps_asec import describe_microdata, load_tax_microdata  # noqa: E402
 from fiscal_model.health import check_health  # noqa: E402
-from fiscal_model.microsim.filing_threshold import filter_to_filers  # noqa: E402
-from fiscal_model.microsim.population import load_default_population  # noqa: E402
+from fiscal_model.microsim.population import (  # noqa: E402
+    load_filed_returns,
+    survey_weight_that_files,
+)
 from fiscal_model.microsim.soi_calibration import (  # noqa: E402
     calibrate_cells_to_soi,
     calibrate_to_soi,
@@ -84,7 +86,6 @@ def collect_microdata(
     calibration_year: int,
     *,
     augment_top_tail_flag: bool = False,
-    filter_to_filers_flag: bool = False,
     calibrate_cells_flag: bool = False,
 ) -> dict[str, Any]:
     descriptor = describe_microdata()
@@ -93,32 +94,28 @@ def collect_microdata(
             "descriptor": descriptor,
             "report": None,
             "augmentation": None,
-            "filter": None,
         }
     augmentation_report = None
-    filter_report = None
     cell_calibration = None
-    if augment_top_tail_flag or filter_to_filers_flag:
-        # Legacy opt-in experiments start from the raw CPS file, as they always
-        # have; they are not the default population.
+    if augment_top_tail_flag:
+        # An older experiment. It starts from every return in the survey file and
+        # is not what the site reads.
         df, _ = load_tax_microdata()
-        if augment_top_tail_flag:
-            df, augmentation_report = augment_top_tail(df, year=calibration_year)
-        if filter_to_filers_flag:
-            df, filter_report = filter_to_filers(df, year=calibration_year)
+        df, augmentation_report = augment_top_tail(df, year=calibration_year)
     else:
-        # The default population is SOI-cell calibrated since R6c
-        # (planning/lanes/R6c_salt_mechanism_and_calibration_default.md).
-        df = load_default_population()
+        # The returns that are filed, matched to the IRS's.
+        df = load_filed_returns()
         if calibrate_cells_flag:
-            # Kept for the before/after: raw coverage, and the cell
-            # calibration's own diagnostics at this year.
+            # The same steps once more, for what they do to the coverage.
             raw, _ = load_tax_microdata()
             raw_summary = calibrate_to_soi(raw, year=calibration_year).summary()
             augmented, augmentation_report = augment_top_tail(
                 raw, year=calibration_year, by_status=True
             )
-            _, diagnostics = calibrate_cells_to_soi(augmented, year=calibration_year)
+            filers = augmented.assign(weight=survey_weight_that_files(augmented, calibration_year))
+            _, diagnostics = calibrate_cells_to_soi(
+                filers[filers["weight"] > 0], year=calibration_year
+            )
             cell_calibration = {
                 "raw_summary": raw_summary,
                 "diagnostics": diagnostics,
@@ -128,7 +125,6 @@ def collect_microdata(
         "descriptor": descriptor,
         "report": report,
         "augmentation": augmentation_report,
-        "filter": filter_report,
     }
     if cell_calibration is not None:
         result["cell_calibration"] = cell_calibration
@@ -161,9 +157,9 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     """Before/after coverage and cell diagnostics for ``--calibrate-cells``."""
     diag = block["diagnostics"]
     raw = block["raw_summary"]
-    print_banner("SOI cell calibration (opt-in, AGI class x filing status)")
+    print_banner("The match to the IRS's returns, by class of income and filing status")
     print("  Targets: IRS SOI Table 1.2 only. Nothing is fitted to a benchmark.")
-    print(f"  {'':<28} {'raw CPS':>10} {'augmented':>10} {'calibrated':>11}")
+    print(f"  {'':<28} {'survey':>10} {'who files':>10} {'matched':>11}")
     print(
         f"  {'returns coverage':<28} {_fmt_pct(raw['returns_coverage_pct']):>10} "
         f"{_fmt_pct(diag.returns_coverage_before_pct):>10} "
@@ -925,24 +921,13 @@ def main() -> int:
         ),
     )
     parser.add_argument(
-        "--filter-to-filers",
-        action="store_true",
-        help=(
-            "Drop CPS tax units that are clearly non-filers (no income, "
-            "no children, below statutory threshold). Aligns aggregate "
-            "microdata totals with SOI's filed-return counts."
-        ),
-    )
-    parser.add_argument(
         "--calibrate-cells",
         action="store_true",
         help=(
-            "Opt-in: status-aware top-tail augmentation plus cell calibration "
-            "to IRS SOI Table 1.2 (AGI class x filing status, returns and AGI) "
-            "before reporting coverage. No non-filer filter. Adds a cell "
-            "calibration block with before/after coverage and diagnostics. "
-            "Cannot be combined with --augment-top-tail or --filter-to-filers. "
-            "Default output is unchanged."
+            "Also show what the match to the IRS's returns does (Table 1.2, by class "
+            "of income and filing status): coverage before and after, and how far it "
+            "moves the weights. Everything else stays the same. Cannot be combined "
+            "with --augment-top-tail."
         ),
     )
     parser.add_argument(
@@ -955,11 +940,10 @@ def main() -> int:
         ),
     )
     args = parser.parse_args()
-    if args.calibrate_cells and (args.augment_top_tail or args.filter_to_filers):
+    if args.calibrate_cells and args.augment_top_tail:
         parser.error(
-            "--calibrate-cells does its own status-aware augmentation and runs "
-            "without the non-filer filter; do not combine it with "
-            "--augment-top-tail or --filter-to-filers"
+            "--calibrate-cells adds the high incomes itself; do not combine it with "
+            "--augment-top-tail"
         )
 
     health = collect_health()
@@ -971,7 +955,6 @@ def main() -> int:
     calibration = collect_microdata(
         calibration_year,
         augment_top_tail_flag=args.augment_top_tail,
-        filter_to_filers_flag=args.filter_to_filers,
         calibrate_cells_flag=args.calibrate_cells,
     )
 
@@ -997,7 +980,6 @@ def main() -> int:
                 "augmentation": _serialize_operation_report(
                     calibration.get("augmentation")
                 ),
-                "filter": _serialize_operation_report(calibration.get("filter")),
                 "summary": report.summary() if report else None,
                 "brackets": (
                     [

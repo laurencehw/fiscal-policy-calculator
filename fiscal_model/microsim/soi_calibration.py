@@ -156,6 +156,13 @@ class CalibrationReport:
 # ---------------------------------------------------------------------------
 
 
+def _in_bracket(agi: pd.Series, lower: float, upper: float | None) -> pd.Series:
+    """Which incomes are in a bracket. The one that begins at zero has the losses too, as the
+    IRS's class without adjusted gross income does."""
+    here = agi >= lower if lower > 0.0 else pd.Series(True, index=agi.index)
+    return here if upper is None else here & (agi < upper)
+
+
 def _aggregate_microdata_by_bracket(
     microdata: pd.DataFrame,
     brackets: tuple[float, ...],
@@ -170,11 +177,7 @@ def _aggregate_microdata_by_bracket(
     rows: list[tuple[float, float | None, float, float]] = []
     for idx, lower in enumerate(brackets):
         upper = brackets[idx + 1] if idx + 1 < len(brackets) else None
-        if upper is None:
-            mask = microdata["agi"] >= lower
-        else:
-            mask = (microdata["agi"] >= lower) & (microdata["agi"] < upper)
-        slice_ = microdata.loc[mask]
+        slice_ = microdata.loc[_in_bracket(microdata["agi"], lower, upper)]
         returns = float(slice_["weight"].sum())
         agi_b = float((slice_["agi"] * slice_["weight"]).sum() / 1e9)
         rows.append((float(lower), float(upper) if upper is not None else None, returns, agi_b))
@@ -299,12 +302,7 @@ def reweight_to_soi(
         ratio = bracket.soi_returns / bracket.microsim_returns
         # Avoid extreme corrections that would blow up variance.
         ratio = float(np.clip(ratio, 0.1, 10.0))
-        if bracket.upper is None:
-            mask = microdata["agi"] >= bracket.lower
-        else:
-            mask = (microdata["agi"] >= bracket.lower) & (
-                microdata["agi"] < bracket.upper
-            )
+        mask = _in_bracket(microdata["agi"], bracket.lower, bracket.upper)
         microdata.loc[mask, "weight"] = microdata.loc[mask, "weight"] * ratio
 
     return microdata
@@ -452,7 +450,7 @@ class CellCalibrationDiagnostics:
 def filing_status_cells(microdata: pd.DataFrame) -> np.ndarray:
     """Assign each tax unit to one of SOI's three calibration statuses.
 
-    ``married`` (joint plus separate) when ``married > 0``; otherwise ``hoh``
+    ``married`` (joint returns) when ``married > 0``; otherwise ``hoh``
     when the unit carries a dependent (``dependent_count``, falling back to
     ``children``); otherwise ``single``. This is the same rule the credits and
     distribution engines use to split a unit's filing status.
@@ -465,6 +463,29 @@ def filing_status_cells(microdata: pd.DataFrame) -> np.ndarray:
     else:
         has_dep = np.zeros(len(microdata), dtype=bool)
     return np.where(married, STATUS_MARRIED, np.where(has_dep, STATUS_HOH, STATUS_SINGLE))
+
+
+#: The IRS's filing statuses in each of the three. A married person who files separately has a
+#: single filer's brackets and deduction.
+IRS_STATUSES: dict[str, tuple[str, ...]] = {
+    STATUS_MARRIED: ("joint",),
+    STATUS_HOH: ("head_of_household",),
+    STATUS_SINGLE: ("single", "separate"),
+}
+
+
+def returns_by_cell(
+    year: int, soi_loader: IRSSOIData | None = None
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """The floors of the IRS's income classes, and its returns in each by calibration status."""
+    loader = soi_loader or IRSSOIData()
+    floors = np.array([c.agi_floor for c in loader.get_bracket_distribution(year)], dtype=float)
+    by_status = loader.get_bracket_distribution_by_status(year)
+    returns = {
+        ours: np.sum([[c.num_returns for c in by_status[s]] for s in theirs], axis=0, dtype=float)
+        for ours, theirs in IRS_STATUSES.items()
+    }
+    return floors, returns
 
 
 def _tilt_cell(
@@ -536,8 +557,9 @@ def calibrate_cells_to_soi(
 ) -> tuple[pd.DataFrame, CellCalibrationDiagnostics]:
     """Calibrate weights to IRS SOI Table 1.2 by AGI class x filing status.
 
-    For each of SOI's 19 AGI classes and each of ``married`` (joint plus
-    separate), ``hoh`` and ``single``, the unit weights in that cell are tilted
+    For each of SOI's 19 AGI classes and each of ``married`` (joint), ``hoh``
+    and ``single`` (with the married who file separately, who have a single
+    filer's brackets and deduction), the unit weights in that cell are tilted
     ``w = w0 * exp(a + b*z)`` so the cell's weighted **return count and AGI**
     both equal SOI's. Where the cell's target mean AGI lies outside the cell's
     observed AGI range (or there are fewer than five rows) the cell falls back
@@ -597,22 +619,17 @@ def calibrate_cells_to_soi(
         status = np.where((cls >= collapse_cls) & (status == STATUS_HOH), STATUS_SINGLE, status)
 
     def _cell_targets(i: int) -> list[tuple[str, float, float]]:
-        joint, sep = by_status["joint"][i], by_status["separate"][i]
-        hoh, single = by_status["head_of_household"][i], by_status["single"][i]
-        married = (joint.num_returns + sep.num_returns, (joint.total_agi + sep.total_agi) * 1e9)
+        def total(*statuses: str) -> tuple[float, float]:
+            rows = [by_status[s][i] for status in statuses for s in IRS_STATUSES[status]]
+            return sum(r.num_returns for r in rows), sum(r.total_agi for r in rows) * 1e9
+
+        married = (STATUS_MARRIED, *total(STATUS_MARRIED))
         if collapse_cls is not None and i >= collapse_cls:
-            return [
-                (STATUS_MARRIED, *married),
-                (
-                    STATUS_SINGLE,
-                    hoh.num_returns + single.num_returns,
-                    (hoh.total_agi + single.total_agi) * 1e9,
-                ),
-            ]
+            return [married, (STATUS_SINGLE, *total(STATUS_HOH, STATUS_SINGLE))]
         return [
-            (STATUS_MARRIED, *married),
-            (STATUS_HOH, hoh.num_returns, hoh.total_agi * 1e9),
-            (STATUS_SINGLE, single.num_returns, single.total_agi * 1e9),
+            married,
+            (STATUS_HOH, *total(STATUS_HOH)),
+            (STATUS_SINGLE, *total(STATUS_SINGLE)),
         ]
 
     cells: list[CellResult] = []
@@ -685,5 +702,6 @@ __all__ = [
     "calibrate_cells_to_soi",
     "calibrate_to_soi",
     "filing_status_cells",
+    "returns_by_cell",
     "reweight_to_soi",
 ]

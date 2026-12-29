@@ -664,7 +664,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "The survey behind my tax value leaves out pension income, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
+          "summary": "The survey behind my tax value has about 60% of the pension income that CBO counts, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
           "share_note": null
         }
       ],

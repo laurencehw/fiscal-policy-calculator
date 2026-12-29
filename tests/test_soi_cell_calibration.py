@@ -225,8 +225,10 @@ class TestByStatusTopTail:
         married = synth.loc[synth["married"] == 1, "weight"].sum()
         unmarried = synth.loc[synth["married"] == 0, "weight"].sum()
         top = range(15, 19)
-        want_m = sum(by["joint"][i].num_returns + by["separate"][i].num_returns for i in top)
-        want_u = sum(by["head_of_household"][i].num_returns + by["single"][i].num_returns for i in top)
+        # A married person who files separately has a return of their own, as in the survey file.
+        apart = ("head_of_household", "single", "separate")
+        want_m = sum(by["joint"][i].num_returns for i in top)
+        want_u = sum(by[status][i].num_returns for i in top for status in apart)
         assert married == pytest.approx(want_m, rel=1e-9)
         assert unmarried == pytest.approx(want_u, rel=1e-9)
 

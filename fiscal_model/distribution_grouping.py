@@ -308,6 +308,16 @@ def equal_count_thresholds_from_brackets(
     return list(zip(labels, floors, ceilings, strict=True))
 
 
+def in_income_group(income: np.ndarray, floor: float, ceiling: float | None) -> np.ndarray:
+    """Whose income is in a group.
+
+    A range that starts at zero also holds the people who lost more than they earned, so
+    that the groups add up to everybody.
+    """
+    below = income < (ceiling or np.inf)
+    return below if floor == 0 else below & (income >= floor)
+
+
 def create_groups_from_microdata(
     microdata: pd.DataFrame,
     group_type: IncomeGroupType,
@@ -338,7 +348,7 @@ def create_groups_from_microdata(
         return float((values * weights[mask]).sum() / 1e9)
 
     for name, floor, ceiling in thresholds:
-        in_group = (agi >= floor) & ((agi < ceiling) if ceiling else (agi >= floor))
+        in_group = in_income_group(agi, floor, ceiling)
         has_rows = bool(in_group.any())
         num_returns = int(weights[in_group].sum()) if has_rows else 0
 

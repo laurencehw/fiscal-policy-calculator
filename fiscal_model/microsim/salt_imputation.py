@@ -1,52 +1,37 @@
-"""
-Impute state-and-local taxes and itemized deductions onto CPS-derived microdata.
+"""Itemized deductions for the returns of the household file.
 
-The CPS ASEC tax-unit file carries income detail but no deduction detail, so the
-microsimulation engine cannot model the SALT cap (everyone defaults to the
-standard deduction). This module imputes, transparently and from published
-state aggregates:
+The Census survey does not ask what people deduct. The SALT pages rest on returns fitted to IRS
+tables of 2023: for each class of income and filing status, how much state and local taxes and
+other itemized deductions vary as shares of income (``fiscal_model/salt_itemizers.py``). Each
+return here draws its two shares from those distributions, so the right number of returns
+itemizes about the right amounts. The household calculator itself takes the larger deduction.
 
-* ``state_and_local_taxes`` — AGI times IRS SOI Table 2.1's ratio of
-  state-and-local taxes to AGI for the unit's AGI class (TY2023, itemizers),
-  scaled by the unit's state rate relative to the national average
-  (``state_salt_rates.csv``: income + local + property tax, so high-tax states
-  impute more).
-* ``itemized_deductions`` — SALT plus AGI times the same table's ratio of
-  mortgage interest plus charitable gifts to AGI for the class. The engine
-  itself decides whether each unit itemizes (max of standard vs. itemized).
+Part of the spread in state and local taxes is a matter of where people live. The IRS's figures
+by state and income class account for that part and the draw for the rest, so the spread within
+a class stays the fitted one.
 
-Before R6c (``planning/lanes/R6c_salt_mechanism_and_calibration_default.md``)
-both ratios were constants at every income: the state rate for SALT and 3% for
-everything else, while SOI shows the SALT share rising and the mortgage plus
-charitable share falling with income. Two approximations remain: Table 2.1 is
-an itemizer panel, so applying its ratio to every return overstates SALT for
-low-income non-itemizers (who mostly stay below the standard deduction
-anyway), and the CPS's AGI-weighted mean state rate is 5.61% against the 5.76%
-fallback the scaling divides by, which lowers imputed SALT by about 2.6%.
+The fitted distributions have long tails, and the law limits a gift to 60% of income. A draw with
+more stops there, and the rest of its class deducts more, so the class keeps its total.
 
-This is a reduced-form imputation, not return-level precision.
+A return below $15,000 and a dependent's own return get nothing, because few of them itemize.
+The draws depend on a return's ``id`` and on nothing else.
 """
 
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.special import ndtri
 
-#: IRS SOI Table 2.1, TY2023, "All returns" panel (returns with itemized
-#: deductions by size of AGI), transcribed in Wave 2.
-_SOI_ITEMIZED_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "data_files"
-    / "tax_expenditures"
-    / "soi_2023_itemized_deductions_by_agi.csv"
+from ..data.irs_soi import IRSSOIData
+from ..salt_itemizers import FIT_YEAR, STATUSES, class_floors, returns_of_2023
+from ..tax_expenditure_distributions import (
+    load_deduction_distribution,
+    load_state_capped_deduction_distribution,
 )
-
-# Fallback SALT rate for states absent from state_salt_rates.csv (it covers the
-# 10 largest states); the national average of income+local+property components.
-_FALLBACK_SALT_RATE = 0.0576
+from .engine import HEAD_OF_HOUSEHOLD, MARRIED, SINGLE, filing_status
 
 _FIPS_TO_STATE = {
     1: "AL", 2: "AK", 4: "AZ", 5: "AR", 6: "CA", 8: "CO", 9: "CT", 10: "DE",
@@ -59,82 +44,137 @@ _FIPS_TO_STATE = {
     56: "WY",
 }
 
-_DEFAULT_SALT_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "data_files"
-    / "state_taxes"
-    / "state_salt_rates.csv"
-)
+_STATUS_NAMES = {SINGLE: "single", MARRIED: "joint", HEAD_OF_HOUSEHOLD: "head_of_household"}
 
 
-def _salt_rate_by_state(salt_path: Path) -> dict[str, float]:
-    rates = pd.read_csv(salt_path)
-    rate = (
-        rates["state_income_tax_rate"]
-        + rates["local_income_tax_rate"]
-        + rates["property_tax_effective_rate"]
-    )
-    return dict(zip(rates["state"], rate))
+#: Cash gifts can be deducted up to this share of adjusted gross income (26 U.S.C. 170(b)(1)(G)).
+#: The limits for shares and for gifts to private foundations are lower.
+GIFT_LIMIT = 0.60
+
+
+def _class_of(income: np.ndarray, floors: np.ndarray) -> np.ndarray:
+    """The place of each income among the ``floors``, or -1 below the first."""
+    return np.asarray(np.searchsorted(floors, income, side="right") - 1)
 
 
 @lru_cache(maxsize=1)
-def soi_itemized_ratios() -> pd.DataFrame:
-    """SOI Table 2.1 by AGI class: SALT / AGI and (mortgage + charitable) / AGI.
+def _gifts_share() -> tuple[np.ndarray, np.ndarray]:
+    """Floors of the IRS's income classes, and gifts over all deductions but taxes in each."""
+    itemized = IRSSOIData().get_itemized_deductions(FIT_YEAR)
+    floors = np.array(sorted(set(class_floors())))
+    other = np.array([itemized[floor] for floor in floors])
+    gifts = np.zeros(len(floors))
+    for item, total, sign in (("salt_limited", other, -1.0), ("charitable", gifts, 1.0)):
+        # This table has finer classes than the one with all deductions.
+        for part in load_deduction_distribution(item).brackets:
+            if part.agi_lower >= floors[0]:
+                place = _class_of(np.array(part.agi_lower), floors)
+                total[place] += sign * part.amount_billions * 1e9
+    return floors, gifts / other
 
-    Both numerator and denominator are in the table's own units (thousands of
-    dollars), so the ratios are unit-free. Classes are ordered by ``agi_lower``.
+
+@lru_cache(maxsize=64)
+def _taxes_beside_the_nation(state: str) -> tuple[np.ndarray, np.ndarray]:
+    """Floors of the IRS's classes, and the logarithm of a state's taxes over the nation's.
+
+    Both are the average state and local taxes of a return that deducts them (2022).
     """
-    table = pd.read_csv(_SOI_ITEMIZED_PATH, comment="#").sort_values("agi_lower")
-    agi = table["agi_less_deficit"]
-    return pd.DataFrame(
-        {
-            "agi_lower": table["agi_lower"].to_numpy(dtype=float),
-            "salt_ratio": (table["salt_amount"] / agi).to_numpy(dtype=float),
-            "other_ratio": (
-                (table["mortgage_interest_amount"] + table["charitable_amount"]) / agi
-            ).to_numpy(dtype=float),
-            "charitable_share_of_other": (
-                table["charitable_amount"]
-                / (table["mortgage_interest_amount"] + table["charitable_amount"])
-            ).to_numpy(dtype=float),
-        }
+    here, nation = (
+        {part.agi_lower: part.mean_deduction for part in table.classes}
+        for table in map(load_state_capped_deduction_distribution, (state, "US"))
     )
+    floors = np.array(sorted(here))
+    return floors, np.log([here[floor] / nation[floor] for floor in floors])
 
 
-def impute_salt_and_itemized(
-    df: pd.DataFrame, *, salt_path: Path | None = None
-) -> pd.DataFrame:
-    """Return a copy of ``df`` with ``state_and_local_taxes`` and
-    ``itemized_deductions`` imputed from ``state_fips`` and ``agi``.
+def _state_part(df: pd.DataFrame, income: np.ndarray) -> np.ndarray:
+    """What living in its state does to the logarithm of each return's taxes."""
+    out = np.zeros(len(df))
+    if "state_fips" not in df.columns:
+        return out
+    for fips, rows in df.groupby("state_fips").indices.items():
+        if fips in _FIPS_TO_STATE:
+            floors, part = _taxes_beside_the_nation(_FIPS_TO_STATE[fips])
+            out[rows] = part[np.clip(_class_of(income[rows], floors), 0, None)]
+    return out
 
-    If both columns are already present, the frame is returned unchanged.
+
+def _with_ceiling(share: np.ndarray, ceiling: np.ndarray, dollars: np.ndarray) -> np.ndarray:
+    """Shares of income cut at a ceiling, with the others raised until the total is the same.
+
+    ``dollars`` is what a share of one would add to the total. Raising the others can bring more
+    of them to the ceiling, so this repeats until none passes it.
+    """
+    total = (share * dollars).sum()
+    capped = np.zeros(len(share), dtype=bool)
+    while (over := ~capped & (share > ceiling)).any():
+        capped |= over
+        left = total - (ceiling * dollars)[capped].sum()
+        free = (share * dollars)[~capped].sum()
+        share = np.where(capped, ceiling, share * (left / free if free > 0.0 else 1.0))
+    return share
+
+
+def _normal_draws(ids: np.ndarray, which: int) -> np.ndarray:
+    """A standard normal number for each id, the same in every run and in any order."""
+    keys = ids.astype(np.uint64) * np.uint64(8) + np.uint64(which)
+    share = pd.util.hash_array(keys).astype(float) / 2.0**64
+    return np.asarray(ndtri(np.clip(share, 1e-9, 1.0 - 1e-9)))
+
+
+def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
+    """A copy of ``df`` with ``state_and_local_taxes``, ``itemized_deductions`` before any cap,
+    and the ``charitable_deductions`` in them.
+
+    If the first two are already there, the frame is returned unchanged.
     """
     if "state_and_local_taxes" in df.columns and "itemized_deductions" in df.columns:
         return df
     if "agi" not in df.columns:
         return df
 
-    out = df.copy()
-    rate_by_state = _salt_rate_by_state(salt_path or _DEFAULT_SALT_PATH)
+    income = df["agi"].to_numpy(dtype=float)
+    status = filing_status(df)
+    ids = df["id"].to_numpy() if "id" in df.columns else np.arange(len(df))
+    weight = df["weight"].to_numpy(dtype=float) if "weight" in df.columns else np.ones(len(df))
+    can_itemize = df["claimed"].to_numpy() == 0 if "claimed" in df.columns else np.ones(len(df), bool)
+    by_state = _state_part(df, income)
+    draws = _normal_draws(ids, 0), _normal_draws(ids, 1)
 
-    if "state_fips" in out.columns:
-        state = out["state_fips"].map(_FIPS_TO_STATE)
-        salt_rate = state.map(rate_by_state).fillna(_FALLBACK_SALT_RATE)
-    else:
-        salt_rate = pd.Series(_FALLBACK_SALT_RATE, index=out.index)
+    fitted, floors = returns_of_2023(), np.array(class_floors())
+    gift_floors, gift_share = _gifts_share()
+    gifts = gift_share[np.clip(_class_of(income, gift_floors), 0, None)]
+    taxes, others = np.zeros(len(df)), np.zeros(len(df))
+    for code, name in _STATUS_NAMES.items():
+        groups = np.flatnonzero(fitted.status == STATUSES.index(name))
+        groups = groups[np.argsort(floors[groups])]
+        place = _class_of(income, floors[groups])
+        for i, group in enumerate(groups):
+            here = can_itemize & (status == code) & (place == i)
+            if not weight[here].sum() > 0.0:
+                continue
+            state = by_state[here] - np.average(by_state[here], weights=weight[here])
+            left = fitted.taxes_spread[group].item() ** 2 - np.average(
+                state**2, weights=weight[here]
+            )
+            taxes[here] = np.exp(
+                fitted.taxes_center[group].item()
+                + state
+                + np.sqrt(max(left, 0.0)) * draws[0][here]
+            )
+            drawn = np.exp(
+                fitted.others_center[group].item()
+                + fitted.others_spread[group].item() * draws[1][here]
+            )
+            others[here] = _with_ceiling(
+                drawn, GIFT_LIMIT / gifts[here], weight[here] * income[here]
+            )
 
-    ratios = soi_itemized_ratios()
-    agi = out["agi"].clip(lower=0)
-    cls = np.searchsorted(ratios["agi_lower"].to_numpy(), agi.to_numpy(), side="right") - 1
-    cls = np.clip(cls, 0, len(ratios) - 1)
-    state_scale = salt_rate.to_numpy(dtype=float) / _FALLBACK_SALT_RATE
-    salt_share = ratios["salt_ratio"].to_numpy()[cls] * state_scale
-    other_share = ratios["other_ratio"].to_numpy()[cls]
-    out.loc[:, "state_and_local_taxes"] = agi * salt_share
-    out.loc[:, "itemized_deductions"] = out["state_and_local_taxes"] + agi * other_share
-    # The gifts inside the "other" ratio, read only by the package-overlap
-    # reform (lane BL3); the itemized total above does not depend on them.
-    out.loc[:, "charitable_deductions"] = (
-        agi * other_share * ratios["charitable_share_of_other"].to_numpy()[cls]
+    return df.assign(
+        state_and_local_taxes=income * taxes,
+        itemized_deductions=income * (taxes + others),
+        charitable_deductions=income * others * gifts,
     )
-    return out
+
+
+__all__ = ["impute_salt_and_itemized"]

@@ -24,10 +24,10 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Category | Examples | Count |
 |----------|----------|-------|
 | TCJA / Individual | Full extension (+\$3.9T), rates only, no SALT cap | 4 |
-| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.87T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
+| Income Tax | The Millionaires Surtax Act (-\$779B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.41T and a surtax of -\$781B), the Keep Your Pay Act (+\$5.84T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
-| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$675B), 2021 credit for workers without children (+\$132B) | 4 |
+| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$650B), 2021 credit for workers without children (+\$131B) | 4 |
 | Estate Tax | TCJA extension, \$3.5M exemption and 45% rate, full repeal | 3 |
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
@@ -146,10 +146,10 @@ A score is set beside a published one wherever a document prints one for the pol
 | Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.6% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
 - **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 49.1%.
-- **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
+- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.4%.
+- **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -416,18 +416,18 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 ### When NOT to use this model
 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
-- **Precise distributional analysis** — The default is a return-level CPS microsimulation whose top tail is synthetic: SOI-cell records drawn to match IRS SOI 2023 returns and AGI by class and filing status, which fixes coverage but not individual-level representation at the very top, and a policy with no microsim mapping falls back to IRS bracket aggregates with no household layer
+- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1.5 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
 - **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
 - **Complex dynamic effects** — Reduced-form FRB/US multipliers, not structural general equilibrium
 
 ### Known limitations
 
-1. **CPS-based microsim, with known top-income undercount** — Distributional analysis now defaults to a return-level CPS ASEC microsimulation (ordinary/preferential rates, real SALT modeling, refundable credits). CPS ASEC undercounts top incomes and capital gains, so since R6c the default population replaces the CPS top tail with SOI-cell records and rakes every weight to IRS SOI 2023 cells by AGI class and filing status. Against SOI 2023 it carries **100% of returns but 101% of AGI** (the extra point is the \$0-\$15K class, whose SOI target nets out negative AGI), where the raw CPS file carries 119% and 81%, 37% of the \$1M-\$10M class's AGI and none above \$10M (`python scripts/run_validation_dashboard.py --calibrate-cells` prints both). The synthetic top records carry SOI-aggregate income composition, so the very top of the distribution is still approximate; SALT and other itemized deductions are imputed from IRS SOI Table 2.1's ratios by AGI class, scaled by state, rather than reported
+1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. Families that file nothing stay in. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Reduced-form dynamic scoring** — Multipliers calibrated to FRB/US. The dynamic view has not been checked against any published dynamic score
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.9 to 6.9 share points. The SALT cap is the weak one: the household file has far too many itemizers. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
+6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
 
 ### Data freshness
 
@@ -596,7 +596,7 @@ Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup ins
 
 The weakest parts of the calculator are where help would matter most:
 
-- **The household file** — it has about five times as many itemizers as CBO counts, and it leaves out business, rental and pension income
+- **The household file** — it has about 60% of the pension income and a third of the business income that CBO counts, and makes up for both with wages
 - **The state and local tax deduction** — on today's law, ending the cap comes out about 40% above Tax Foundation's estimate, and most of that gap is unexplained
 - **Tariffs** — the ones on patented drugs and certain chips have no public list of goods to price, and no tariff has a "Who pays" table
 - **Published figures for tax cuts** — none of the option checks is a tax cut

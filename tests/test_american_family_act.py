@@ -194,12 +194,12 @@ def test_the_size_of_a_family_does_not_change_its_weight():
 
 def test_the_score_is_the_one_in_the_plan():
     result = _score()
-    by_tax_year = [142.4, 142.0, 147.8, 140.9, 146.7, 148.3, 153.9, 147.4, 152.7, 152.8]
+    by_tax_year = [141.7, 141.3, 147.2, 140.1, 146.0, 147.7, 153.3, 146.8, 152.1, 152.4]
     assert list(-result.tax_year_revenue_effect) == pytest.approx(by_tax_year, abs=0.06)
-    # The fiscal years since planning/lanes/REVIEW_income_tax_timing.md, 1,474.8 before it.
-    expected = [139.6, 143.1, 146.0, 143.6, 144.8, 148.7, 152.1, 149.8, 151.0, 153.6]
+    # On the household file of planning/lanes/REVIEW_household_file.md, 1,472.5 before it.
+    expected = [139.9, 142.5, 145.4, 142.9, 144.2, 148.2, 151.7, 149.3, 150.5, 153.2]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(1472.5, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(1467.6, abs=0.1)
     assert float(np.abs(result.behavioral_offset).sum()) == 0.0
 
 
@@ -235,7 +235,7 @@ def test_the_policy_answers_for_itself():
     families = policy.changes_by_family(2026)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     # The sign of a tax: a credit lowers it.
-    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-142.4, abs=0.1)
+    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-141.7, abs=0.1)
     today, proposal = policy.laws_in(2026)
     assert today["ctc_amount"] == 2_200
     assert proposal["monthly_child_credit"].amount == 310
@@ -267,10 +267,10 @@ def test_what_the_page_says_about_todays_credit():
     in_file = _todays_credit_in_the_file()
     projected = series("cbo_feb_2026", "rev_iit_child_tax_credit")
     in_cbo = sum(projected[year] for year in YEARS)
-    assert f"${in_file:,.0f}B over the ten years, where CBO projects ${in_cbo:,.0f}B" in text
+    assert f"${in_file:,.0f}B over the ten years this way, and CBO projects ${in_cbo:,.0f}B" in text
     score = _score().total_10_year_cost
     lower = score - (in_cbo - in_file)
-    assert f"${5 * round((score - lower) / 5)}B lower" in text
+    assert f"about ${5 * round((score - lower) / 5)}B lower" in text
     assert f"{lower / 1353.5 - 1:.0%} above the Tax Policy Center's" in text
     limitations = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[ROW_ID]["limitations"])
     assert f"${in_file:,.1f}B" in limitations
@@ -312,7 +312,7 @@ def test_the_older_page_uses_the_same_children():
     policy.calendar_years = True  # Tax Foundation's ten years
     scorer = FiscalPolicyScorer(start_year=2027, use_real_data=False)
     score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
-    assert f"${score:.0f} billion, {score / 553.2 - 1:.0%} above it" in text
+    assert f"${score:.0f} billion, {1 - score / 553.2:.0%} below it" in text
 
 
 def test_a_year_cbo_does_not_project_is_refused():

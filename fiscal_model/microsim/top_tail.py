@@ -1,58 +1,39 @@
-"""
-Top-tail augmentation for CPS-derived microdata.
+"""Returns with very high incomes, which the Census survey misses.
 
-The Current Population Survey top-codes high incomes aggressively: the
-bundled CPS ASEC-built microdata file has zero observations above \\$2M
-in AGI, while IRS SOI reports ~200K returns at \\$2M+ and ~30K at \\$10M+
-with nearly \\$1T in combined AGI. Any distributional analysis that
-depends on the right tail — capital gains, corporate incidence, SALT,
-estate — is therefore structurally under-represented at the top.
+The survey caps large amounts and swaps them between people, so the file made from it has few
+returns above $1 million and hardly any above $1.5 million. There the IRS counts 0.4 million for
+2023, with a seventh of all income. This module adds records in their place, and
+:mod:`fiscal_model.microsim.population` puts them into the file that every page reads.
 
-This module adds an **opt-in** Pareto-based augmentation that injects
-synthetic high-income records from IRS SOI bracket aggregates.
-Augmentation is a deliberate operation; the default microdata path
-remains pure-CPS so distributional results are reproducible and the
-augmentation is visible in provenance.
+For each of the IRS's income classes from a floor up
+----------------------------------------------------
+1. The records stand for the IRS's returns in equal parts.
+2. Their incomes are drawn within the class and scaled to the class's own average. The class
+   without a ceiling ends at 30 times its floor.
+3. The share of income taxed at the capital gains rates is the IRS's for the class (Table 3.5).
+   It divides into gains and dividends 40 to 15, and the rest into wages and interest 35 to 10.
+   Those proportions are the IRS's for incomes of $10 million and more (Table 1.4).
 
-Methodology
------------
-For each SOI bracket above a user-supplied floor (default \\$2M):
+With ``by_status``, the way in use, couples and everybody else have records of their own
+(Table 1.2). They replace what the survey has in those classes, and the floor is that of the
+lowest class from which every class has fewer than ``min_cps_rows`` of the survey's records.
 
-1. Number of synthetic records per bracket is capped at ``records_per_bracket``
-   (default 200). Weight per record = ``num_returns / records_per_bracket``
-   so the weighted count reproduces SOI exactly.
-2. Synthetic AGIs are drawn from a Pareto distribution on
-   ``[lower, upper)`` whose shape parameter is chosen so the resulting
-   mean equals the SOI bracket's reported average (``total_agi /
-   num_returns``). For the open-ended top bracket, the upper bound
-   defaults to 30× the lower bound.
-3. Wages / capital gains / dividend composition is derived from
-   published IRS SOI top-income composition: roughly 35% wages,
-   40% capital gains, 15% dividends, 10% pass-through at \\$10M+
-   (vs 70/5/5/20 for the middle of the distribution).
-
-Caveats
--------
-- This is a *coverage* fix, not a *representation* fix. Synthetic
-  records are drawn from aggregate SOI — individual-level behaviour
-  (charitable giving, state-of-residence, filing status) is not
-  modelled.
-- Augmentation is idempotent: calling it twice on the same frame
-  replaces prior augmented rows rather than stacking them.
-- The ``source`` column (added by this function) marks each record as
-  ``"cps"`` or ``"soi_pareto_augmented"`` so downstream callers can
-  filter if needed.
+The records say little about their people. The filer is 55, nobody has children, and the state is
+drawn from those of the survey's incomes above $500,000. ``source`` marks them, and adding them a
+second time replaces the first ones.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
 
 from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
+from fiscal_model.salt_itemizers import class_floors, returns_of_2023
 
 SYNTHETIC_SOURCE_LABEL = "soi_pareto_augmented"
 DEFAULT_AUGMENTATION_FLOOR = 2_000_000
@@ -78,14 +59,20 @@ SYNTHETIC_STATE_FIPS = 6
 # synthetic record was stamped California.
 SYNTHETIC_STATE_REFERENCE_AGI = 500_000
 
-# SOI Table 1.4-derived income-composition shares at \\$10M+ AGI.
-# (Wages, capital_gains, dividends, pass-through/interest).
-_TOP_TAIL_COMPOSITION = {
-    "wages": 0.35,
-    "capital_gains": 0.40,
-    "dividend_income": 0.15,
-    "interest_income": 0.10,
-}
+#: How the two parts of an added record's income divide. The proportions are from IRS Table 1.4
+#: for incomes of $10 million and more. How large the first part is depends on the class.
+_TAXED_AS_GAINS = {"capital_gains": 0.40 / 0.55, "dividend_income": 0.15 / 0.55}
+_OTHER_INCOME = {"wages": 0.35 / 0.45, "interest_income": 0.10 / 0.45}
+
+
+@lru_cache(maxsize=1)
+def _gains_shares() -> tuple[np.ndarray, np.ndarray]:
+    """Floors of the income classes, and the share of income taxed at the capital gains rates.
+
+    The IRS's figures for 2023 (Table 3.5), as in the fit behind the SALT pages.
+    """
+    share = dict(zip(class_floors(), returns_of_2023().gains_share.ravel().tolist(), strict=True))
+    return np.array(sorted(share)), np.array([share[floor] for floor in sorted(share)])
 
 
 @dataclass(frozen=True)
@@ -136,17 +123,13 @@ def _bracket_pareto_sample(
 
 
 def _row_from_agi(agi: float, weight: float, record_id: int) -> dict:
-    wages = agi * _TOP_TAIL_COMPOSITION["wages"]
-    cap_gains = agi * _TOP_TAIL_COMPOSITION["capital_gains"]
-    dividends = agi * _TOP_TAIL_COMPOSITION["dividend_income"]
-    interest = agi * _TOP_TAIL_COMPOSITION["interest_income"]
+    floors, shares = _gains_shares()
+    as_gains = agi * float(shares[max(np.searchsorted(floors, agi, side="right") - 1, 0)])
     return {
         "id": record_id,
         "weight": weight,
-        "wages": wages,
-        "interest_income": interest,
-        "dividend_income": dividends,
-        "capital_gains": cap_gains,
+        **{name: part * (agi - as_gains) for name, part in _OTHER_INCOME.items()},
+        **{name: part * as_gains for name, part in _TAXED_AS_GAINS.items()},
         "social_security": 0.0,
         "unemployment": 0.0,
         "children": 0,
@@ -230,9 +213,10 @@ def _augment_by_status(
         bracket = brackets[i]
         joint, sep = by_status["joint"][i], by_status["separate"][i]
         hoh, single = by_status["head_of_household"][i], by_status["single"][i]
+        unmarried = (hoh, single, sep)
         cells = (
-            (1, joint.num_returns + sep.num_returns, joint.total_agi + sep.total_agi),
-            (0, hoh.num_returns + single.num_returns, hoh.total_agi + single.total_agi),
+            (1, joint.num_returns, joint.total_agi),
+            (0, sum(c.num_returns for c in unmarried), sum(c.total_agi for c in unmarried)),
         )
         for married, n_returns, total_agi in cells:
             if n_returns <= 0:

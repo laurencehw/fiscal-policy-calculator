@@ -18,6 +18,7 @@ from fiscal_model import preset_ids
 from fiscal_model.corporate import create_biden_corporate_rate_only
 from fiscal_model.credits import create_biden_ctc_2021, create_biden_eitc_childless
 from fiscal_model.distribution_effects import policy_to_microsim_reforms
+from fiscal_model.distribution_laws import policy_to_microsim_law
 from fiscal_model.models.capabilities import (
     CBO_ENGINE,
     FAMILY_BY_CLASS,
@@ -74,7 +75,7 @@ def test_ctc_and_eitc_map_to_microsim_reforms():
     assert "ctc_amount" in policy_to_microsim_reforms(ctc)
     # A childless expansion moves the childless schedule only; it used to be
     # mapped to a single multiplier over all four child counts.
-    assert "eitc_childless_max_credit" in policy_to_microsim_reforms(eitc)
+    assert "eitc_childless_max_credit" in policy_to_microsim_law(eitc, 2024).reform
     assert support_label(ctc) == "CBO+TPC"
     assert support_label(eitc) == "CBO+TPC"
 

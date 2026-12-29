@@ -35,11 +35,11 @@ separates a \\$1.6T score for a permanent ARP child credit from the roughly
 What it does not do
 -------------------
 No labour-supply response, and no take-up *level*: only the change a reform
-itself buys (``take_up_rate_change``). The CPS file records who could claim a
-credit, not who does, so a full-take-up computation overstates; but the file's
-own coverage runs the other way — 119% of SOI returns against 81% of SOI AGI,
-and no self-employment earnings at all, which the EITC counts. Both errors are
-stated rather than netted against each other.
+itself buys (``take_up_rate_change``). The household file records who could claim
+a credit and not who does, so counting everybody who qualifies overstates. The
+file's own coverage runs the other way: for 2023 it has 3% less child credit and
+18% less earned income credit than the IRS paid. Both errors are stated rather
+than netted against each other.
 
 Income growth over the scoring window is applied as a uniform nominal factor on
 the CPS incomes, with the statutory parameters held at their nominal levels —
@@ -77,15 +77,18 @@ REQUIRED_DEPENDENT_COLUMNS = (
     "dependents_6_to_16",
     "dependents_age_17",
     "dependents_age_18",
-    "dependents_19_to_23_student",
+    "dependents_19_and_over",
 )
 
 #: Incomes that grow with the nominal path.
 INCOME_COLUMNS = (
     "wages",
+    "self_employment",
     "interest_income",
     "dividend_income",
     "capital_gains",
+    "retirement_income",
+    "other_income",
     "investment_income",
     "social_security",
     "unemployment",
@@ -195,6 +198,7 @@ def current_law_eitc_schedule() -> CreditSchedule:
             ],
             "eitc_childless_min_age": 25,
             "eitc_childless_max_age": 65,
+            "eitc_childless_min_age_student": 25,
         }
     )
 
@@ -205,7 +209,7 @@ def no_rebate_schedule() -> CreditSchedule:
 
 
 def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """The columns a credit computation reads, from either copy of the survey file."""
+    """The columns of the household file that a credit computation reads."""
     from .data.cps_asec import DEPENDENT_COLUMNS
 
     if not all(column in df.columns for column in DEPENDENT_COLUMNS):
@@ -216,9 +220,14 @@ def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
     keep = [
         "weight",
         "married",
+        "head_of_household",
+        "claimed",
         "children",
         "dependent_count",
         "age_head",
+        "age_spouse",
+        "student_head",
+        "student_spouse",
         *REQUIRED_DEPENDENT_COLUMNS,
         *(column for column in INCOME_COLUMNS),
     ]
@@ -227,10 +236,10 @@ def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def _base_population() -> pd.DataFrame:
-    """Load the default (SOI-calibrated) tax-unit population once per process."""
-    from .microsim.population import load_default_population
+    """Every family of the household file, whether or not it files a return, once per process."""
+    from .microsim.population import load_default_population, without_dependents
 
-    return credit_columns(load_default_population())
+    return credit_columns(without_dependents(load_default_population()))
 
 
 def _grown_population(factor: float) -> pd.DataFrame:
@@ -238,11 +247,9 @@ def _grown_population(factor: float) -> pd.DataFrame:
     pop = _base_population()
     if factor == 1.0:
         return pop
-    grown = pop.copy()
-    for column in INCOME_COLUMNS:
-        if column in grown.columns:
-            grown.loc[:, column] = grown[column] * factor
-    return grown
+    return pop.assign(
+        **{column: pop[column] * factor for column in INCOME_COLUMNS if column in pop.columns}
+    )
 
 
 #: A schedule's parameters in a form a cache can look up.
@@ -307,6 +314,9 @@ def window_average_change(
     exactly as the statute has it. ``baseline_for_year`` supplies the
     counterfactual in force that year, which is how the 2025 sunset enters.
     """
+    from .credits_current_law import income_growth
+
+    since_the_survey = income_growth(start_year)
     annuals = []
     for offset in range(years):
         factor = (1.0 + growth) ** offset
@@ -321,7 +331,7 @@ def window_average_change(
             weighted_liability_change(
                 baseline_for_year(law_year).grown(factor),
                 reform.grown(factor),
-                growth_factor=factor,
+                growth_factor=since_the_survey * factor,
                 year=start_year,
             )
         )

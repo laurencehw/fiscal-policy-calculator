@@ -23,10 +23,10 @@ checks Tier 1 and the other two Tier 2.
 | Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
 | Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
+- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.6% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
 - **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 49.1%.
-- **"Who pays".** Against four published tables, the average gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap.
+- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.4%.
+- **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -313,6 +313,37 @@ The averages of the first two are in the summary at the top. The two withdrawn r
 their targets on average on the day they were withdrawn. The dated notes below call the three the
 left, the middle and the right column.
 
+**What moved with the household file, 2026-12-28.** The scores of household credits and the "Who
+pays" tables for income taxes add up families from a Census survey, and four deductions read what
+a deducted dollar saves from the same file. It was made anew by CBO's published rules
+(`planning/lanes/REVIEW_household_file.md`). It has every kind of income the survey asks about,
+heads of household, the returns of dependents, and the families that file nothing. Deductions go
+to the returns that itemize. 11 comparisons moved, all of them real-policy checks. Seven came
+closer to their figure and four moved away, and the average stays at 27.1% over 62:
+
+| Row | Compared with | Gap before | Gap now |
+|---|---:|---:|---:|
+| The 2017 law's child credit, extended | +$692.8B | 9.3% over | **1.1%** over |
+| The 2021 child credit, on today's law | +$553.2B | 4.2% over | **1.1%** under |
+| The deduction for tips, kept after 2028 | +$52.0B | 30.1% under | **28.2%** under |
+| The 2021 credit for workers without children | +$143.2B | 2.5% over | **1.3%** over |
+| The deduction for overtime, kept | +$137.0B | 41.6% under | **40.5%** under |
+| The American Family Act's monthly credit | +$1,353.5B | 9.0% over | **8.6%** over |
+| The deduction for car loan interest, kept | +$66.0B | 80.8% under | **80.6%** under |
+| The Keep Your Pay Act | +$6,712.5B | 10.0% under | **10.6%** under |
+| The Working Americans' tax cut | +$1,563.0B | 6.0% under | **6.5%** under |
+| The deduction for people 65 and older, kept | +$129.0B | 40.9% over | **43.6%** over |
+| Childless credit, Treasury's 2024 design | +$162.6B | 1.1% under | **11.8%** under |
+
+- **The largest step away comes from a rule that the old file could not apply.** The 2021 law left
+  out most students under 24, and the calculator applies that to both designs of the bigger credit
+  for workers without children. The old file did not say who studies. The new one does, and 2.8
+  million full-time students with returns of their own no longer count.
+- **The file has more of today's credits.** Put beside the IRS's totals for 2023, today's child
+  credit is 3% too small in it, where it was 10%, and today's earned income credit 18%, where it
+  was 28%.
+- **The four checks of "Who pays" all came closer** ([below](#distributional-validation)).
+
 **What moved with the timing of income-tax money, 2026-12-27.** Three things about every score of
 the individual income tax were wrong (`planning/lanes/REVIEW_income_tax_timing.md`). A whole tax
 year was counted in the fiscal year of the same number, everybody responded to a rate change like
@@ -534,7 +565,7 @@ prints that reading too, now with the six of 2026-12-24 put back as well.
 scored from the law before July 2025. The row for the 2021 estate bill moved from the left
 column to the middle one: its 0.0% was the target written into the module, and worked out
 from CBO's receipts, on the law and years JCT scored, it reads 22.9% under. Two rows are
-new, both on today's law: the 2021 child credit, 5.0% over Tax Foundation (4.2% since 2026-12-27), and an AMT
+new, both on today's law: the 2021 child credit, 5.0% over Tax Foundation (1.1% under since 2026-12-28), and an AMT
 repeal, 72.5% under it. That took the left column from 19 at 3.5% to 18 at 3.7% and the
 middle one from 40 at 35.7% to 43 at 35.3%.
 
@@ -999,7 +1030,9 @@ under), the childless credit +$176.8B (8.7% over), the child credit extension +$
 2026-12-26, to +$1,207.5B (3.3% over) and -$1,731.4B (6.8% over). On 2026-12-27 five of the six
 moved with the timing of income-tax money: the SALT cap to +$1,147.9B (1.8% under), the SALT
 deduction to -$1,641.4B (1.3% over), the childless credit to +$160.9B (1.1% under), the child
-credit extension to +$757.2B (9.3% over) and the AMT relief to +$776.2B (42.8% under).*
+credit extension to +$757.2B (9.3% over) and the AMT relief to +$776.2B (42.8% under). With the
+household file of 2026-12-28 the childless credit reads +$143.3B (11.8% under) and the child credit
+extension +$700.6B (1.1% over).*
 
 **A range revision asserts something a point revision does not, and Wave 3 added
 the machinery to say so — Wave 4 used it a second time.** -$80B is a round figure
@@ -1422,7 +1455,7 @@ A row that belongs to a page reads its target from the page's entry in `CBO_SCOR
 | International | End the FDII export deduction, today's law | **-$166.6B** | -$223B | **33.6%** | Poor | line_item (Tax Foundation, Options 3.0, Option 64). New on 2026-12-23, from `foreign_income.py` |
 | Surtaxes | 10 points above $1 million, $2 million on a joint return, from 2026 | **-$1,500B** | -$788B | **47.4%** | Poor | line_item, new on 2026-12-27 (The Budget Lab at Yale, May 2025, rounded to a tenth of a trillion). With the response of gains in the Budget Lab's public code in place of its own, and none of other income, the calculator gives -$1,404B |
 | Surtaxes | 5 points above $1 million, 10 above $2 million and 12 above $5 million, more on a joint return, from 2026 | **-$1,476.7B** | -$771B | **47.8%** | Poor | line_item, new on 2026-12-27 (Tax Foundation, March 2026, one part of the Working Americans' Tax Cut Act). Penn Wharton has -$1,630.4B for it. With the Budget Lab's response and none of other income, the calculator gives -$1,487B |
-| Tax Limits | No income tax on the first $46,000, and at most 25.5% above it for incomes up to $80,500, twice that on a joint return, from 2026 | **+$1,563.0B** | +$1,470B | **6.0%** | Good | line_item, new on 2026-12-27 (Tax Foundation, March 2026, the other part of the act). The first score, written down before the figure was opened, was +$1,506B. It left out some deductions and credits of today's law. Penn Wharton has +$1,366.5B |
+| Tax Limits | No income tax on the first $46,000, and at most 25.5% above it for incomes up to $80,500, twice that on a joint return, from 2026 | **+$1,563.0B** | +$1,461B | **6.5%** | Good | line_item, new on 2026-12-27 (Tax Foundation, March 2026, the other part of the act). The first score, written down before the figure was opened, was +$1,506B. It left out some deductions and credits of today's law. Penn Wharton has +$1,366.5B |
 | Trade | 10% tariff on all imports | **-$2,171.1B** | -$2,377B | **9.5%** | Good | line_item (Tax Foundation FF861). All ten tariff rows use CBO's published method since 2026-12-27, and each runs on its document's years |
 | Trade | 60% tariff on China | **-$650B** | -$677B | **4.1%** | Excellent | line_item (CRFB, December 2024). Above the range written down before the first run |
 | Trade | 25% tariff on cars and parts, as announced | **-$404.7B** | -$413B | **2.0%** | Excellent | line_item (**target revised** on 2026-12-27 from -$386.2B, which prices the tariff after the agreements with other countries). Read from a copy of Tax Foundation's list of March 2025 |
@@ -1512,14 +1545,14 @@ edition's budget lines are still reconstructed.
 
 ### Tier 2 (leave-one-out) — the same modules, held out
 
-The 8.3% above is a bookkeeping number, because every row in it repeats a published amount or uses one set from an existing figure. Leave-one-out asks the question that number cannot: *with a row's typed-in amount taken away, can the module's own method rebuild the score?* Only **five** of the 19 cases still have an amount to take away: the 2017 estate exemption, repeal of the individual AMT, the 2021 child credit, the $50,000 employer-health cap and the 28% charitable limit. They average **51.5%**. The other 14 are worked out the same way on the scorecard, so their errors here repeat the ones in the middle column. Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
+The 8.3% above is a bookkeeping number, because every row in it repeats a published amount or uses one set from an existing figure. Leave-one-out asks the question that number cannot: *with a row's typed-in amount taken away, can the module's own method rebuild the score?* Only **five** of the 19 cases still have an amount to take away: the 2017 estate exemption, repeal of the individual AMT, the 2021 child credit, the $50,000 employer-health cap and the 28% charitable limit. They average **48.4%**. The other 14 are worked out the same way on the scorecard, so their errors here repeat the ones in the middle column. Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
 
 | Module | Kind | n derivable | Mean abs error | Cases (LOO error) |
 |---|---|---|---|---|
 | **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **12.8%** | 90% maximum −10.5%; $250K donut −17.1%; eliminate the maximum −10.9% |
 | **Estate** | structural | 3 | **14.4%** | extend the 2017 exemption +19.2%; the 2021 bill +22.9%; repeal −1.1%. The last two start from CBO's receipts and nothing is held out |
 | **AMT** | structural | 2 | **67.2%** | extend TCJA relief −42.8%; repeal individual AMT +91.5% |
-| **Credits** | structural (CPS ASEC per-unit) | 3 | **8.4%** | Biden CTC 2021 −14.7%; CTC extension +9.3%; childless EITC −1.1% |
+| **Credits** | structural (CPS ASEC per-unit) | 3 | **8.0%** | Biden CTC 2021 −11.1%; CTC extension +1.1%; childless EITC −11.8% |
 | **Expenditures** | bottom-up | 5 | **31.3%** | mortgage +33.4%; SALT-cap repeal −1.8%; SALT elimination −1.3%; charitable cap +26.9%; employer-health cap +93.2% |
 | **Capital gains** | structural (frozen elasticities) | 3 | **45.0%** | CBO +2pp −16.9%; PWBM with step-up −43.4%; PWBM no step-up +74.6% |
 
@@ -1530,10 +1563,10 @@ The 8.3% above is a bookkeeping number, because every row in it repeats a publis
 | Mean absolute error | **28.0%** |
 | Median absolute error | 17.1% |
 | Within 15% of official | 8/19 (42%) |
-| Mean over the five cases that still have an amount to take away | **49.1%** |
+| Mean over the five cases that still have an amount to take away | **48.4%** |
 | CI ceiling (`--max-loo-mean-error`) | 75% |
 
-*Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. On 2026-12-27 the money of an income tax change began to count in the fiscal year it arrives in, which moved 11 cases and took the suite to 28.0%. The 2021 child credit, held out, is now worked out the same way, and went from 10.0% to 14.7% under. The dated paragraphs below describe earlier states of the suite.*
+*Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. On 2026-12-27 the money of an income tax change began to count in the fiscal year it arrives in, which moved 11 cases and took the suite to 28.0%. The 2021 child credit, held out, is now worked out the same way, and went from 10.0% to 14.7% under. On 2026-12-28 the household file was made anew. That moved the three credit cases and left the suite at 28.0%. The dated paragraphs below describe earlier states of the suite.*
 
 **Wave 4 moved this suite 28.4% → 29.6% and every bit of the move is a *target*
 movement, not a derivation one.** `run_loo.py --donor-matrix` differs from
@@ -1860,13 +1893,13 @@ publish it, and the manifest is append-only.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **2021 child credit, on today's law** | **$553B** | **$577B** | **4.2%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed. 5.0% until 2026-12-27, with the survey's number of children in every year |
-| **The American Family Act's monthly child credit** | **$1,354B** | **$1,475B** | **9.0%** | **Good** | Tax Policy Center, December 2026, FY2026–2035. The survey has too little of today's credit, which the bill replaces |
-| **The Keep Your Pay Act** | **$6,713B** | **$6,038B** | **10.0%** | **Acceptable** | Tax Foundation, March 2026, 2026–2035. Most of the gap is the child credit, where Tax Foundation is 30% over the calculator and 42% over Penn Wharton |
+| **2021 child credit, on today's law** | **$553B** | **$547B** | **1.1%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed. 4.2% over until 2026-12-28, with the older household file |
+| **The American Family Act's monthly child credit** | **$1,354B** | **$1,469B** | **8.6%** | **Good** | Tax Policy Center, December 2026, FY2026–2035. The calculator pays the credit to every family that qualifies, and 14% of the money in 2026 goes to families that file no return today |
+| **The Keep Your Pay Act** | **$6,713B** | **$6,003B** | **10.6%** | **Acceptable** | Tax Foundation, March 2026, 2026–2035. Most of the gap is the child credit, where Tax Foundation is 30% over the calculator and 42% over Penn Wharton |
 | 2021 child credit, on 2021 law | $1,600B | $1,600B | 0.0% | Excellent | CBO and JCT, 2021 (tuned to this figure; no page uses it) |
-| 2017 child credit, extended | $693B | $757B | 9.3% | Good | Tax Policy Center, May 2025, FY2025–2034 (worked out family by family since 2026-12-24, on FY2026–2035) |
-| **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | **Excellent** | Tax Foundation, December 2026, 2027–2036 |
-| Childless EITC, Treasury's 2024 design | $163B | $161B | 1.1% | Excellent | Treasury, FY2025 Green Book (worked out worker by worker since 2026-12-24; no page uses it) |
+| 2017 child credit, extended | $693B | $701B | 1.1% | Excellent | Tax Policy Center, May 2025, FY2025–2034 (worked out family by family since 2026-12-24, on FY2026–2035) |
+| **2021 credit for workers without children, on today's law** | **$143B** | **$145B** | **1.3%** | **Excellent** | Tax Foundation, December 2026, 2027–2036 |
+| Childless EITC, Treasury's 2024 design | $163B | $143B | 11.8% | Acceptable | Treasury, FY2025 Green Book (worked out worker by worker since 2026-12-24; no page uses it). Full-time students under 24 no longer count. The budget does not say how it treats them |
 
 **Methodology Notes**:
 - Refundable credits treated as outlays
@@ -2052,10 +2085,10 @@ gaps I expected were written down before the first run, in
 
 | Tax change | Published table | Average gap | Largest gap | In a different group |
 |---|---|--:|---|--:|
-| End the $10,000 SALT cap | JCT, [JCX-35-19](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf) Table 4, 2019 | **6.9** | −23.4, $1 million and over | 24.1% |
-| The 2017 law's tax rates | JCT, [JCX-10-19](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8) Tables 3 and 4, 2019 | **0.9** | −4.6, $1 million and over | 5.0% |
-| The 2017 law's child tax credit | JCT, JCX-10-19 Tables 3 and 4, 2019 | **1.7** | +7.8, $100,000 to $200,000 | 9.2% |
-| The American Rescue Plan's payments and credits | Tax Policy Center, [T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | **3.3** | −4.8, highest fifth | 8.2% |
+| End the $10,000 SALT cap | JCT, [JCX-35-19](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf) Table 4, 2019 | **3.6** | −11.1, $1 million and over | 12.7% |
+| The 2017 law's tax rates | JCT, [JCX-10-19](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8) Tables 3 and 4, 2019 | **0.2** | +0.8, $75,000 to $100,000 | 1.3% |
+| The 2017 law's child tax credit | JCT, JCX-10-19 Tables 3 and 4, 2019 | **1.5** | +6.5, $100,000 to $200,000 | 8.4% |
+| The American Rescue Plan's payments and credits | Tax Policy Center, [T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | **2.8** | +5.7, lowest fifth | 7.0% |
 
 Gaps are the calculated share less the published one, in percentage points of the
 whole change. An average gap falls as a table is cut into more groups. The last
@@ -2068,24 +2101,28 @@ group for the two splits to match. Live figures:
 tables are for 2019 and 2021 and the file is for 2023, so one dollar cutoff would
 hold different people in each. JCT's 2019 table has 572,000 returns above $1
 million, so the test takes the 572,000 highest incomes in the file, and so on
-down. The published tables include people who do not file and the file does not, so
-the lowest group is left short, which is where the missing people belong. Matching
-groups by their share of units instead gives 7.4, 1.0, 1.9 and 2.6.
+down. The file has 175.4 million families, with those that file no return. The Joint
+Committee's tables have 177.0 million and the center's 172.4 million, and the lowest
+group takes up the difference. Matching groups by their share of units instead gives
+3.75, 0.25, 1.52 and 2.37, where the table above has 3.64, 0.24, 1.52 and 2.78.
 
 **The SALT cap is the weak one.**
 
 | Returns with income of | JCT | Calculated |
 |---|--:|--:|
-| Under $100,000 | 0.5% | 1.6% |
-| $100,000 to $200,000 | 5.2% | 16.6% |
-| $200,000 to $500,000 | 23.5% | 35.1% |
-| $500,000 to $1 million | 18.6% | 17.9% |
-| $1 million and over | 52.2% | 28.8% |
+| Under $100,000 | 0.5% | 2.6% |
+| $100,000 to $200,000 | 5.2% | 11.1% |
+| $200,000 to $500,000 | 23.5% | 28.3% |
+| $500,000 to $1 million | 18.6% | 17.0% |
+| $1 million and over | 52.2% | 41.1% |
 
-The household file has 77.7 million itemizers where CBO has 15.3 million for 2023,
-so it gives the deduction to many people in the middle who take the standard
-deduction. That is the likely cause. The two SALT pages on the site warn about the
-gap beside their tables.
+Until 2026-12-28 the household file had 77.7 million itemizers, and the average gap was
+6.9 points. It has 15.3 million now, all above $15,000 of income, where the IRS counts
+14.9 million. What is left has no sure cause. Part of it may be the years. The table is
+for 2019 and the file's deductions are for 2023. In between,
+[most states](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)
+began to let owners of a business pay their state tax through the business, where the
+cap does not apply. The two SALT pages on the site warn about the gap beside their tables.
 
 **What these tables do not test.** Four pages show a published split and not a
 calculated one: the 2017-law extension with and without the SALT cap, and the
@@ -2146,23 +2183,22 @@ was set from an existing figure.
 
 ## Known Systematic Biases
 
-These are the directions the tested rows show on 2026-12-24. A rise in revenue or in cost
+These are the directions the tested rows show on 2026-12-28. A rise in revenue or in cost
 counts as an overestimate when the calculator's figure is the larger one.
 
 ### Underestimates
-1. **State and local tax deduction** (14% to 34% in all four rows): the calculator uses the
-   state and local taxes on 2023 tax returns without raising them to the first year scored,
-   and leaves out people who would start itemizing
-2. **Mortgage interest deduction** (33%): built on an annual cost of $25 billion, from before
+1. **AMT** (43% to 73% in all three rows)
+2. **Surtaxes on the highest incomes** (41% to 48% in all three rows above $1 million): with the
+   Budget Lab at Yale's response of capital gains, two of the three come within 7%
+3. **Gains at death** (44% and 55% in the two rows without a new rate): mostly the amount of gain
+   assumed
+4. **Mortgage interest deduction** (33%): built on an annual cost of $25 billion, from before
    the July 2025 law
-3. **AMT** (37% to 73% in all three rows)
-4. **Gains at death, no exemption** (48%): mostly the amount of gain assumed
 5. **Estate tax, the 2021 bill** (23%): its trust, gift and valuation rules are not scored
 
 ### Overestimates
-1. **Social Security taxes above the maximum** (10% to 17% above CBO in all three designs)
-2. **Child credit and childless EITC** (2.5% to 15.4% in all four rows)
-3. **Capital gains revenue** (14% for a two-point rise in every bracket)
+1. **New taxes on all wages** (8% to 35% above CBO in all eight rows)
+2. **Social Security taxes above the maximum** (10% to 17% above CBO in all three designs)
 
 ### Close, and no evidence of accuracy
 Rows that repeat a published amount, or use one set from an existing figure, come close
@@ -2374,7 +2410,8 @@ Key methodological points from CBO scoring practice:
    figure. `tests/test_comparison_years.py` lists them
 2. **Mortgage interest**: raise the 2023 amounts to the first year scored, and count people who
    would stop itemizing
-3. **The household file**: it has far more itemizers than the IRS counts
+3. **The household file**: it has about 60% of the pension income and a third of the business
+   income that CBO counts, and makes up for both with wages
 4. **Dynamic estimates**: compare them with published ones
 5. **IRS data for 2024**: update the tables when they are published
 

@@ -16,13 +16,13 @@ parameters, so they rise with prices.
   and $800 in 2035. A proposal's amounts rise with prices too, from the year the
   policy states them for.
 
-**Who is counted.** Families in the Census Bureau's survey (CPS ASEC 2024) at the
-Census Bureau's weights, with their 2023 incomes grown by CBO's wages per return.
-The rest of the site uses a copy of this file adjusted to IRS totals. That copy
-has lost most of the families who file no return, and a refundable credit reaches
-them. Published estimates put 28% of children in families that earn too little
-for the full credit. This file has 27% to 28% and the adjusted copy 17%
-(``planning/lanes/REVIEW_todays_law.md`` §2.1).
+**Who is counted.** Every family of the household file behind the "Who pays" tables,
+with its 2023 income grown by CBO's wages per return. The file sorts the people of the
+Census Bureau's survey (CPS ASEC 2024) into returns by CBO's published rules and weights
+the returns that are filed to the IRS's totals. Families that file no return stay in,
+because a refundable credit reaches them. Published estimates put 28% of children in
+families that earn too little for the full credit. This file has 28% too, and its filed
+returns alone have 22.5% (``planning/lanes/REVIEW_household_file.md``).
 
 **How many children.** For a child credit, families with children are reweighted so
 that the children under 6, from 6 to 16 and aged 17 are as many as CBO projects for
@@ -30,10 +30,10 @@ the year. CBO expects 8% fewer children in 2035 than in 2026
 (``planning/lanes/REVIEW_congress_child_credit.md``).
 
 **What is left out.** Nobody works more or less because of the credit, and
-everyone who qualifies claims it. The file has no self-employment, farm, rental
-or pension income, so some working families look poorer than they are, and people
-who only work for themselves get no earned income credit. The file does not say
-who is a student, so students who live on their own count as workers.
+everyone who qualifies claims it. The survey reports a third of the business income
+and three fifths of the pension income that CBO counts, so some families look poorer
+than they are. Full-time students under 24 get no credit for workers without children.
+Half-time students, whom the 2021 law also left out, are counted as workers.
 """
 
 from __future__ import annotations
@@ -108,6 +108,7 @@ def _childless_credit_today(year: int) -> Settings:
         # The head of the family is at least 25 and under 65.
         "eitc_childless_min_age": 25,
         "eitc_childless_max_age": 65,
+        "eitc_childless_min_age_student": 25,
     }
 
 
@@ -125,7 +126,7 @@ def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
     return today, _at_least(policy.child_credit_parameters(), today)
 
 
-def _income_growth(year: int) -> float:
+def income_growth(year: int) -> float:
     """CBO's wages per return in ``year`` over the survey year's."""
     edition = current_edition()
     wages = cbo_income_detail.series(edition, "rev_iit_wages")
@@ -139,15 +140,15 @@ def _income_growth(year: int) -> float:
 
 @cache
 def _families() -> pd.DataFrame:
-    """Every family on the survey file, at the Census Bureau's own weights."""
-    from .data.cps_asec import load_tax_microdata
+    """Every family on the household file, whether or not it files a return."""
+    from .microsim.population import load_default_population, without_dependents
 
-    return credit_columns(load_tax_microdata()[0])
+    return credit_columns(without_dependents(load_default_population()))
 
 
 def families_in(year: int) -> pd.DataFrame:
-    """Every family with its income in ``year``, at the Census Bureau's weights."""
-    growth = _income_growth(year)
+    """Every family with its income in ``year``."""
+    growth = income_growth(year)
     families = _families()
     return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
 
@@ -170,26 +171,27 @@ def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
 
 
 def calculator_for(year: int) -> MicroTaxCalculator:
-    """The household calculator on ``year``'s brackets and standard deductions.
-
-    The file only separates married filers from the rest. The child credit
-    depends on the tax a family owes, and there the rest are all parents, so
-    they get the head-of-household schedule. The earned income credit is paid
-    whatever tax is owed.
-    """
+    """The household calculator on ``year``'s brackets and standard deductions."""
     from .microsim.engine import MicroTaxCalculator
 
     edition = current_edition()
     calculator = MicroTaxCalculator(year=year)
     brackets = range(1, BRACKET_COUNT + 1)
-    calculator.brackets_mfj = [bracket_floor(edition, i, "joint", year) for i in brackets]
-    calculator.brackets_single = [
-        bracket_floor(edition, i, "head_of_household", year) for i in brackets
-    ]
+    calculator.brackets_single, calculator.brackets_mfj, calculator.brackets_head = (
+        [bracket_floor(edition, i, status, year) for i in brackets]
+        for status in ("single", "joint", "head_of_household")
+    )
     calculator.rates_mfj = [ordinary_rate(edition, i, year) for i in brackets]
     calculator.rates_single = list(calculator.rates_mfj)
-    calculator.std_deduction_married = parameter(edition, "tp_std_deduction_mfj", year)
-    calculator.std_deduction_single = parameter(edition, "tp_std_deduction_hoh", year)
+    for setting, name in (
+        ("std_deduction_single", "tp_std_deduction_single"),
+        ("std_deduction_married", "tp_std_deduction_mfj"),
+        ("std_deduction_head", "tp_std_deduction_hoh"),
+        ("additional_deduction_unmarried", "tp_additional_deduction_single_hoh"),
+        ("additional_deduction_married", "tp_additional_deduction_mfj_mfs"),
+        ("dependent_deduction_floor", "tp_std_deduction_dependent"),
+    ):
+        setattr(calculator, setting, parameter(edition, name, year))
     return calculator
 
 
@@ -214,7 +216,7 @@ def credits_today(
     refund_limit = np.minimum(
         law["actc_max_per_child"] * children,
         law["actc_phasein_rate"]
-        * (before["wages"] - law["actc_earned_threshold"]).clip(lower=0),
+        * (calculator_for(year).earned_income(before) - law["actc_earned_threshold"]).clip(min=0),
     )
     against_tax = np.minimum(credit, tax_owed(before))
     return against_tax + np.minimum(credit - against_tax, refund_limit)

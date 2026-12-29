@@ -559,9 +559,9 @@ modules:
       without children, I work out each family's taxes under today's credit and
       under the proposal, in every year, for the families in the Census CPS
       household survey. An older, archived proposal keeps the child credit from
-      falling back to its earlier, smaller size. For that one I use a copy of the
-      survey adjusted to IRS totals, compare each family's taxes with and without
-      the extension, and show the average of the ten years in every year.
+      falling back to its earlier, smaller size. For that one I compare the same
+      families' taxes with and without the extension, and show the average of the
+      ten years in every year.
     equations:
       - text: "net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)"
         where: >-
@@ -588,20 +588,19 @@ modules:
     worked_example: ctc-expansion-2021
     shortcuts:
       - >-
-        Both restored credits start from the Census Bureau's own weights. For the
-        child credit I then change the weights of families with children, so that
-        each age group has as many children as CBO projects for the year. The
-        copy of the survey adjusted to IRS totals, which the who-pays tables
-        for rate changes and the SALT cap use, has too few of the families that
-        file no return. The archived extension of the older child credit still
-        uses that copy.
+        I sort the people in the survey into tax returns by CBO's published rules
+        and match the returns that are filed to IRS totals. Families that file no
+        return stay in, because these credits reach them. For the restored child
+        credit I then change the weights of families with children, so that each
+        age group has as many children as CBO projects for the year.
       - >-
         Everyone who qualifies is assumed to claim the credit, and nobody works
         more or less because of it.
       - >-
-        The survey file has no self-employment, farm, rental or pension income,
-        so some working families look poorer than they are. It does not say who
-        is a student, so students who live on their own count as workers.
+        People report too little of their pensions and business income to the
+        survey, so some families look poorer than they are. It says who studies
+        full time but not who studies half time, so half-time students count as
+        workers.
     drawn_from:
       - fiscal_model/credits_core.py
       - fiscal_model/credits_current_law.py
@@ -645,8 +644,8 @@ modules:
     worked_example: american-family-act-child-credit
     shortcuts:
       - >-
-        The survey has too little of today's credit, above all for families with
-        low incomes, so replacing it looks more expensive than it is.
+        The survey has too little of today's credit for families with low incomes,
+        so what the new credit costs there may be too high.
       - >-
         Everyone who qualifies is assumed to claim the credit, and nobody works
         more or less because of it.
@@ -764,8 +763,8 @@ modules:
     shortcuts:
       - >-
         The IRS tables do not say how many children a family has. I take that from
-        a survey, which counts too few of them in families with one parent and a
-        low income.
+        a survey, in which too little of today's child credit goes to families
+        with a low income.
       - >-
         Today's tax counts what people deduct for tips, overtime, car loans and
         gifts. I spread those amounts by income within broad bands.
