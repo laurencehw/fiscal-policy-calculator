@@ -1,5 +1,5 @@
 """
-The calculator's own split of a tax change, beside six published tables.
+The calculator's own split of a tax change, beside eight published tables.
 
 The readings pinned here are the ones the site reports. They are records and not
 targets: nothing in the calculator is set to match a table. If one moves, then the
@@ -25,7 +25,9 @@ from fiscal_model.distribution_laws import (
 )
 from fiscal_model.distribution_table import (
     MAXIMUM_TEST_NOTE,
+    MORTGAGE_TEST_NOTE,
     PAYROLL_TEST_NOTE,
+    SALT_DEDUCTION_TEST_NOTE,
     SALT_TEST_NOTE,
 )
 from fiscal_model.microsim.population import without_dependents
@@ -68,6 +70,8 @@ class TestReadings:
                 "good",
             ),
             ("treasury_payroll_taxes_2025", 0.79, -1.7, "Second tenth", 4.0, "excellent"),
+            ("jct_salt_deduction_2026", 1.57, 5.9, "$500,000 to $1,000,000", 9.4, "excellent"),
+            ("jct_mortgage_interest_2026", 1.06, -4.2, "$200,000 to $500,000", 6.4, "excellent"),
         ],
     )
     def test_the_gap_to_each_published_table(
@@ -81,7 +85,7 @@ class TestReadings:
         assert comparison.overall_rating == rating
 
     def test_the_salt_split_gives_too_little_to_the_highest_incomes(self, comparisons):
-        """The largest miss of the six, and one that the site states in words."""
+        """The largest miss of the eight, and one that the site states in words."""
         highest = comparisons["jct_salt_cap_2019"].per_group[-1]
         assert highest.published_share == pytest.approx(0.522, abs=5e-4)
         assert highest.model_share == pytest.approx(0.411, abs=5e-4)
@@ -100,6 +104,34 @@ class TestReadings:
         *_, total = read_table("jct_2019_salt_cap_repeal.csv")
         assert f"It has {gain:.0f} million families paying less" in SALT_TEST_NOTE
         assert f"Committee has {float(total['returns_millions']):.0f} million" in SALT_TEST_NOTE
+
+    @pytest.mark.parametrize(
+        ("policy_id", "note"),
+        [
+            ("jct_salt_deduction_2026", SALT_DEDUCTION_TEST_NOTE),
+            ("jct_mortgage_interest_2026", MORTGAGE_TEST_NOTE),
+        ],
+    )
+    def test_the_pages_that_end_a_deduction_quote_their_tests_as_they_stand(
+        self, comparisons, policy_id, note
+    ):
+        comparison = comparisons[policy_id]
+        highest = comparison.per_group[-2:]
+        assert highest[0].group == "$500,000 to $1,000,000"
+        calculated = round(100 * sum(row.model_share for row in highest))
+        published = round(100 * sum(row.published_share for row in highest))
+        assert f"puts {calculated}% of this tax on the 4 million families" in note
+        assert f"the Joint Committee puts {published}% on them" in note
+        # How many they are, and the income in the file where they start.
+        families = sum(row.units for row in comparison.benchmark.rows[-2:])
+        assert round(families / 1e6) == 4
+        (end,) = BENCHMARK_POLICIES[policy_id]
+        file = without_dependents(tax_changes_by_record(end())).sort_values(
+            "agi", ascending=False
+        )
+        start = float(file["agi"][file["weight"].cumsum() >= families].iloc[0])
+        assert round(start, -4) == 380_000
+        assert "from about $380,000" in note
 
     def test_the_payroll_pages_quote_their_tests_as_they_stand(self, comparisons):
         maximum = {row.group: row for row in comparisons["pwbm_social_security_maximum_2021"].per_group}

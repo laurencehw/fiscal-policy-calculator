@@ -124,6 +124,6 @@ def test_homeowners_win_back_a_part_of_what_the_change_takes_from_interest():
 )
 def test_the_scores_from_before_cbos_amounts_were_opened(worth_at_most, ten_years, five_years):
     result = FiscalPolicyScorer(start_year=2027).score_policy(_policy(worth_at_most))
-    assert list(result.years)[0] == 2027
+    assert next(iter(result.years)) == 2027
     assert result.final_deficit_effect.sum() == pytest.approx(ten_years, abs=0.05)
     assert result.final_deficit_effect[:5].sum() == pytest.approx(five_years, abs=0.05)

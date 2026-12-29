@@ -408,6 +408,26 @@ test("a tariff's response is shown in its two parts, which add up to it", () => 
   }
 });
 
+test("the response to ending the mortgage deduction is one share of the static amount, with its study", () => {
+  const derivation = preset("mortgage-deduction-eliminate")!.derivation!;
+  const behavior = derivation.behavior!;
+  assert.ok(behavior.kind === "mortgage_paid_down");
+  const { static_revenue: before, behavioral_offset: lost } = derivation.totals;
+  assert.ok(Math.abs(lost - behavior.share * before) < 0.01);
+
+  const response = workingSteps(derivation, paramsById).find((step) => step.id === "behavior")!;
+  assert.equal(response.broken_down, true);
+  assert.match(response.note, /takes 14\.5% off the static amount\.$/);
+  assert.deepEqual(response.parameterIds, ["mortgage_paid_down"]);
+  assert.match(paramsById.mortgage_paid_down.source, /^Poterba and Sinai/);
+});
+
+test("ending the deduction for state and local taxes has no response of its own", () => {
+  const derivation = preset("salt-deduction-eliminate")!.derivation!;
+  assert.equal(derivation.behavior, null);
+  assert.equal(derivation.totals.behavioral_offset, 0);
+});
+
 test("the response to a buyback tax is shown in its three parts, which add up to it", () => {
   const derivation = preset("stock-buyback-tax-4pct")!.derivation!;
   const behavior = derivation.behavior!;

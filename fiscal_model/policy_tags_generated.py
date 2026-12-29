@@ -231,6 +231,20 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'base': 'individual',
         'generational': 'current',
     },
+    'salt-deduction-eliminate': {
+        'direction': 'raise_revenue',
+        'progressivity': 'strong_progressive',
+        'govt_size': 'grow',
+        'base': 'individual',
+        'generational': 'current',
+    },
+    'mortgage-deduction-eliminate': {
+        'direction': 'raise_revenue',
+        'progressivity': 'strong_progressive',
+        'govt_size': 'grow',
+        'base': 'individual',
+        'generational': 'current',
+    },
     'step-up-basis-eliminate': {
         'direction': 'raise_revenue',
         'progressivity': 'progressive',
@@ -739,6 +753,20 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
         'generational': 'derived:policy_module',
     },
     'salt-cap-40k-permanent': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'engine:microsim',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
+    },
+    'salt-deduction-eliminate': {
+        'direction': 'derived:deficit_sign',
+        'progressivity': 'engine:microsim',
+        'govt_size': 'derived:direction',
+        'base': 'derived:policy_module',
+        'generational': 'derived:policy_module',
+    },
+    'mortgage-deduction-eliminate': {
         'direction': 'derived:deficit_sign',
         'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',

@@ -167,6 +167,7 @@ const BEHAVIOR_PARAM_IDS = new Set([
   "buyback_more_dividends_per_point",
   "buyback_dividends_per_dollar",
   "buyback_dividend_tax_gap",
+  "mortgage_paid_down",
   "tariff_absorbed_abroad",
   "tariff_elasticity_between_countries",
   "tariff_between_goods",
@@ -233,6 +234,9 @@ function partsNote({ behavior, totals }: Derivation): string | null {
       behavior.lost_on_other_income,
       behavior.from_early_sales,
     );
+  }
+  if (behavior?.kind === "mortgage_paid_down") {
+    return `Some homeowners would use savings to pay down their loans, and those savings then earn no taxable income. That takes ${pct(behavior.share * 100)} off the static amount.`;
   }
   return null;
 }

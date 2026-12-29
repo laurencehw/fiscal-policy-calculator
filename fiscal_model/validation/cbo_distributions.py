@@ -5,11 +5,13 @@ Most "Who pays" tables come from running two laws over the household file. Each
 table here splits a tax change that the same calculation can run, so the two can
 be set side by side. They are from the Joint Committee on Taxation, the Tax
 Policy Center, the Treasury and the Penn Wharton Budget Model. Nothing in the
-calculator is set to match them, and it had not been compared with any of them
-before this module held them.
+calculator is set to match them. The splits of the first six were not compared
+with anything before this module held the published tables. Those of the two for
+2026 were worked out and written down before the published table was opened, and
+compared with it before it was registered here.
 
 Groups are matched by counting down from the highest incomes. The published
-tables are for 2019 to 2025 and the file is for 2023, so one dollar cutoff
+tables are for 2019 to 2026 and the file is for 2023, so one dollar cutoff
 would hold different people in each. The lowest group takes whoever is left, so
 a difference in the number of people falls there. The groups of a table of
 tenths or percentiles are the same parts of the file.
@@ -25,6 +27,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from fiscal_model.published_distributions import (
+    JCT_DEDUCTIONS_2026,
     JCT_LAW_PARTS_2019,
     JCT_SALT_CAP_2019,
     PWBM_MAXIMUM_2019,
@@ -32,6 +35,7 @@ from fiscal_model.published_distributions import (
     TREASURY_PAYROLL_2025,
     IncomeClass,
     Source,
+    jct_itemized_deduction,
     jct_law_part,
     jct_salt_cap_repeal,
     number,
@@ -187,6 +191,22 @@ DISTRIBUTIONAL_BENCHMARKS: tuple[DistributionalBenchmark, ...] = (
         laws="the payroll taxes of 2025, against none",
         rows=_by_tenth(),
         units_are_percent=True,
+    ),
+    DistributionalBenchmark(
+        policy_id="jct_salt_deduction_2026",
+        policy_name="End the deduction for state and local taxes",
+        source=JCT_DEDUCTIONS_2026,
+        analysis_year=2026,
+        laws="no deduction, against the one of 2026 with its cap",
+        rows=_by_income_class(jct_itemized_deduction("state_local_taxes")),
+    ),
+    DistributionalBenchmark(
+        policy_id="jct_mortgage_interest_2026",
+        policy_name="End the deduction for mortgage interest",
+        source=JCT_DEDUCTIONS_2026,
+        analysis_year=2026,
+        laws="no deduction, against the one of 2026",
+        rows=_by_income_class(jct_itemized_deduction("mortgage_interest")),
     ),
 )
 

@@ -37,7 +37,7 @@ def _moved(benchmark, points: float) -> list[float]:
 
 
 class TestTables:
-    def test_six_tables_from_four_publishers(self):
+    def test_eight_tables_from_four_publishers(self):
         assert list(BY_ID) == [
             "jct_salt_cap_2019",
             "jct_2017_rates_2019",
@@ -45,6 +45,8 @@ class TestTables:
             "tpc_rescue_plan_2021",
             "pwbm_social_security_maximum_2021",
             "treasury_payroll_taxes_2025",
+            "jct_salt_deduction_2026",
+            "jct_mortgage_interest_2026",
         ]
         publishers = {b.source.publisher for b in DISTRIBUTIONAL_BENCHMARKS}
         assert publishers == {
@@ -72,6 +74,8 @@ class TestTables:
             ("tpc_rescue_plan_2021", 5, 23.3 / 98.6, 8.8 / 98.6),
             ("pwbm_social_security_maximum_2021", 7, 0.0, 0.02),
             ("treasury_payroll_taxes_2025", 10, 6.0 / 1606.8, 545.7 / 1606.8),
+            ("jct_salt_deduction_2026", 12, 0.0, 1_334 / 58_636),
+            ("jct_mortgage_interest_2026", 12, 0.0, 4_949 / 52_991),
         ],
     )
     def test_shares_are_the_printed_dollars(self, policy_id, groups, lowest, highest):

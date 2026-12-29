@@ -171,7 +171,9 @@ export type DerivationBehavior =
       lost_to_fewer_buybacks: number;
       lost_in_other_taxes: number;
       from_dividends: number;
-    };
+    }
+  /** An end to the deduction for mortgage interest: one share of the static amount is lost every year. */
+  | { kind: "mortgage_paid_down"; share: number };
 
 /** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
 export type Derivation = {

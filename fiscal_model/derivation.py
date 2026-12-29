@@ -187,6 +187,33 @@ class _Run(NamedTuple):
     base: dict[str, float | None] | None = None
 
 
+def _ends_mortgage_interest(policy: Any) -> bool:
+    """Whether the proposal is an end to the deduction for mortgage interest."""
+    from fiscal_model.tax_expenditures import TaxExpenditurePolicy
+
+    return (
+        isinstance(policy, TaxExpenditurePolicy)
+        and policy.takes_away_mortgage_interest()
+        and policy.action == "eliminate"
+    )
+
+
+def _mortgage_behavior(years: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The share that homeowners win back once the deduction for mortgage interest ends.
+
+    They use savings to pay down the loan, and those savings no longer earn taxable income.
+    """
+    from fiscal_model.itemized_deductions import HOMEOWNERS_WIN_BACK
+
+    share = _finite_float(HOMEOWNERS_WIN_BACK)
+    if share is None or any(
+        abs(row["static_revenue"] * share - row["behavioral_offset"]) > IDENTITY_TOLERANCE
+        for row in years
+    ):
+        return None
+    return {"kind": "mortgage_paid_down", "share": share}
+
+
 def _run_by_tax_year(policy: Any, first_year: int) -> _Run | None:
     """The tax years behind a score, or None when it is worked out in fiscal years."""
     from fiscal_model.policies_core import TaxPolicy
@@ -300,7 +327,8 @@ def _behavior_block(
 
     For a change in ordinary rates that is the elasticity and its weight, for a surtax
     what gains and other income each lose, and for a tariff or a tax on buybacks the things
-    that change what it brings in. Any other policy has none.
+    that change what it brings in. For an end to the deduction for mortgage interest it is
+    one share. Any other policy has none.
     """
     if not years:
         return None
@@ -310,6 +338,8 @@ def _behavior_block(
             return _tariff_behavior(policy, years)
         if module == "buyback_tax":
             return _buyback_behavior(policy, years)
+        if _ends_mortgage_interest(policy):
+            return _mortgage_behavior(years)
 
         from fiscal_model.behavioral_weight import LEGACY_WEIGHT
         from fiscal_model.policies_core import PolicyType, TaxPolicy
@@ -521,6 +551,8 @@ def _parameters_for_policy(
                     "buyback_dividend_tax_gap",
                 ]
             )
+        elif behavior is not None and behavior["kind"] == "mortgage_paid_down":
+            ids.append("mortgage_paid_down")
     except Exception:
         ids = []
 
