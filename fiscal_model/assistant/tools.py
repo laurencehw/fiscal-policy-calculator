@@ -1043,8 +1043,8 @@ class AssistantTools:
                 "to marginal income net of long-term capital gains and qualified "
                 "dividends, which an ordinary-bracket rate does not reach. Say so "
                 "when you quote the figure. A surtax on all income above the same "
-                "threshold is a different policy. At $400,000 it reaches roughly 1.3x "
-                "this income, but people sell less when gains are taxed more, so a few "
+                "threshold is a different policy. At $400,000 it reaches about a third more "
+                "income than this, but people sell less when gains are taxed more, so a few "
                 "points raise about a tenth less than here and ten points about a quarter "
                 "less. Re-run with ordinary_income_base=false if that is what was asked."
                 if base_flag

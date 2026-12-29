@@ -90,13 +90,18 @@ def test_nothing_is_taxed_before_the_first_year():
 
 
 def test_the_first_year_of_the_tax_is_the_first_year_of_the_response():
-    """People who can wait to sell do so in 2027, the year the tax starts."""
-    act, result = _scored(create_millionaires_surtax_act)
-    lost = [
-        act.surtax_response(float(amount), int(year)).gains / amount
-        for year, amount in zip(result.years, result.tax_years.static, strict=True)
-        if amount
-    ]
+    """People who can wait to sell do so in 2027, the year the tax starts.
+
+    The loss is set beside the tax on gains alone, because gains are a larger part of the
+    highest incomes in 2027 than in 2035.
+    """
+    act, _ = _scored(create_millionaires_surtax_act)
+    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=True)
+    lost = []
+    for year in range(2027, 2036):
+        in_year = scorer.surtax_in_year(act, year)
+        on_gains = in_year.amount * surtax.share_from_gains(in_year)
+        lost.append(act.surtax_response(in_year.amount, year).gains / on_gains)
     assert lost[0] > 1.2 * lost[1]
     assert lost[1] == pytest.approx(lost[-1], rel=0.1)
 
@@ -131,11 +136,10 @@ def test_a_page_with_its_own_amounts_is_not():
 
 
 def test_the_score_of_the_page_and_of_the_comparison():
-    """Section 9 of ``planning/lanes/REVIEW_congress_surtax.md`` had -749.7 and -781.6. The
-    money has counted when it arrives since ``REVIEW_income_tax_timing.md``, with the tax on
-    gains that people sell a year early."""
-    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-779.0, abs=0.05)
-    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-788.3, abs=0.05)
+    """The results in ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``, section 8. They were
+    -779.0 and -788.3 while all income grew at one rate."""
+    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-827.7, abs=0.05)
+    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-819.7, abs=0.05)
 
 
 def test_the_comparison_runs_the_budget_labs_own_design():
@@ -154,7 +158,7 @@ def test_the_comparison_runs_the_budget_labs_own_design():
 
 
 def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
-    """With the Budget Lab's response in place of its own, the calculator gives $1.40 trillion.
+    """With the Budget Lab's response in place of its own, the calculator gives $1.43 trillion.
 
     The analysis names an elasticity of 0.62 for capital gains and none for other income.
     The Budget Lab's public code has a module for it, ``src/behavior/kg/62.R`` in its
@@ -171,12 +175,12 @@ def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
     _, result = _scored.__wrapped__(create_budget_lab_agi_surtax)
     _, lost_on_gains = result.tax_years.fiscal_years(is_on_gains)
     raised = float(result.static_revenue_effect.sum() - lost_on_gains.sum())
-    assert raised == pytest.approx(1_404, abs=0.5)
+    assert raised == pytest.approx(1_432, abs=0.5)
 
     said = next(text for text in PUBLIC_LIMITATIONS[PRESET_ID] if "Budget Lab" in text)
-    assert "$1.40 trillion" in said
+    assert "$1.43 trillion" in said
     row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
-    assert any("-$1,404B" in text for text in row["limitations"])
+    assert any("-$1,432B" in text for text in row["limitations"])
 
 
 def test_the_methods_document_gives_todays_figures():

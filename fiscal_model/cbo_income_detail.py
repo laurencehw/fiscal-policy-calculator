@@ -7,10 +7,12 @@ Projections, by Category*). Read-only and cached.
 
 **What is wired.** Mostly growth, so the level cancels:
 
-* ``rev_iit_taxable_income`` and ``rev_iit_agi`` move the SOI income base of
-  surtaxes, through
-  :meth:`fiscal_model.baseline.BaselineProjection.income_base_index`
-  (``planning/lanes/B2a_cbo_income_path.md``).
+* ``rev_iit_taxable_income``, ``rev_iit_agi``, ``rev_iit_returns_total`` and the
+  seven kinds of income move the IRS's classes of income that a surtax falls on
+  (:mod:`fiscal_model.income_classes`), through
+  :meth:`fiscal_model.baseline.BaselineProjection.income_base_index`.
+* The same lines, for the kinds that a survey has, move the household file
+  (:mod:`fiscal_model.microsim.year_law`).
 * ``rev_iit_wages`` and ``rev_iit_returns_total`` move the families of the credits
   scored on today's law (:mod:`fiscal_model.credits_current_law`).
 * ``rev_iit_agi`` and ``rev_iit_returns_total`` move the returns that might itemize

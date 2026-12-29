@@ -1044,19 +1044,42 @@ def _total_on_other_bases(result: Any, factors: np.ndarray) -> float:
     return float(np.sum(path * factors))
 
 
+def _first_tax_year(policy: Any, result: Any) -> int | None:
+    """The first tax year of a change that is worked out by tax year, or ``None``."""
+    if getattr(result, "tax_years", None) is None:
+        return None
+    return next((int(y) for y in result.years if policy.is_active(int(y))), None)
+
+
 def _first_rate_base(policy: Any, result: Any) -> tuple[RateBase, int] | None:
     """The income a change of the ordinary rates falls on in its first tax year, or ``None``."""
     if not isinstance(policy, TaxPolicy) or not policy.changes_ordinary_rates():
         return None
-    if getattr(result, "tax_years", None) is None:
+    year = _first_tax_year(policy, result)
+    if year is None:
         return None
     from fiscal_model.scoring_engine import FiscalPolicyScorer
 
-    year = next((int(y) for y in result.years if policy.is_active(int(y))), None)
-    if year is None:
+    return FiscalPolicyScorer(baseline=result.baseline).base_of_rate_change(policy, year), year
+
+
+def _people_reached(policy: Any, result: Any) -> tuple[float, float, int] | None:
+    """Whom a change of the rates or a surtax reaches in its first tax year, or ``None``.
+
+    The returns above the threshold in millions, their income above it in billions of
+    dollars, and the year.
+    """
+    rates = _first_rate_base(policy, result)
+    if rates is not None:
+        base, year = rates
+        return base.returns, base.income, year
+    first = _first_tax_year(policy, result) if _is_surtax(policy) else None
+    if first is None:
         return None
-    scorer = FiscalPolicyScorer(baseline=result.baseline)
-    return scorer.base_of_rate_change(policy, year), year
+    from fiscal_model.scoring_engine import FiscalPolicyScorer
+
+    in_year = FiscalPolicyScorer(baseline=result.baseline).surtax_in_year(policy, first)
+    return in_year.returns_millions, in_year.income, first
 
 
 def rate_base_caption(policy: Any, result: Any) -> str:
@@ -1075,15 +1098,12 @@ def rate_base_caption(policy: Any, result: Any) -> str:
 
 
 def income_base_projection_caption(policy: Any, result: Any) -> str:
-    """One line saying the generic base is priced in the years being scored.
+    """One line saying that a base from the IRS tables is priced in the years being scored.
 
-    The generic income-tax path reads IRS SOI Table 1.1 for its tax year, and a
-    ten-year score prices ten later years. The base is projected onto each
-    scored year by the ratio of the **scored baseline's own** nominal income
-    index between the two years, which on the app's February 2026 vintage
-    averages 1.356 across FY2026-2035. Held flat instead — one annual stamped
-    on all ten years, ``yr1 == yr10`` to the cent — a FY2026-2035 question is
-    answered with a TY2023 base.
+    Only this app's payroll tax on one typed threshold still has such a base. It reads
+    IRS SOI Table 1.1 for its tax year, and a ten-year score prices ten later years, so
+    the base is projected onto each of them with CBO's growth of taxable income on the
+    **scored baseline's own** edition.
 
     Two things this caption must not get wrong, one of them found in review:
 
@@ -1092,13 +1112,12 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
       with economic feedback on or off.
     * **The counterfactual divides the scored path, it does not rebuild the
       base.** Every year's contribution was multiplied by that year's own
-      factor, so dividing each year back out is exact — including on the
-      per-status split path, where four populations face four floors and
-      ``(avg − threshold) × filers`` does not hold.
+      factor, so dividing each year back out is exact.
 
     Returns ``""`` for every policy whose base did not come from SOI, and for a
     baseline carrying no GDP path. A change of the ordinary rates has its base
-    from CBO's brackets, which :func:`rate_base_caption` describes.
+    from CBO's brackets, which :func:`rate_base_caption` describes, and
+    :func:`surtax_caption` describes that of a surtax.
     """
     # One share of the amount taxed does not describe a surtax: see surtax_caption.
     if _is_surtax(policy):
@@ -2574,12 +2593,12 @@ def render_context_block(
     else:
         st_module.subheader("👥 Distribution Context")
         affected = getattr(policy, "affected_taxpayers_millions", 0) or 0
-        reached = _first_rate_base(policy, result_data["result"])
+        reached = _people_reached(policy, result_data["result"])
         if reached is not None:
-            base, first_year = reached
-            st_module.metric("Affected Taxpayers", f"{base.returns:.2f} Million")
+            returns, income, first_year = reached
+            st_module.metric("Affected Taxpayers", f"{returns:.2f} Million")
             st_module.metric(
-                f"Their Income Above the Threshold, {first_year}", f"${base.income:,.0f} Billion"
+                f"Their Income Above the Threshold, {first_year}", f"${income:,.0f} Billion"
             )
         elif affected > 0:
             st_module.metric("Affected Taxpayers", f"{affected:.2f} Million")

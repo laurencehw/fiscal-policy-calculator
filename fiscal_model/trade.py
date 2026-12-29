@@ -111,7 +111,6 @@ class TariffPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int,
-        threshold_deflator: float = 1.0,
     ) -> float:
         """Duties owed in ``year`` if imports did not respond, $ billions."""
         sign = -1.0 if self.ends else 1.0

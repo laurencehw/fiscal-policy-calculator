@@ -215,13 +215,6 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "app 158.3 vs row 129.7 (22.1%), measured 2026-12-28: the same "
         "difference in years and projection as tcja-full-extension.",
     ),
-    "millionaires-surtax-act": (
-        "runner_shape",
-        "app 779.0 vs row 788.3 (1.2%), measured 2026-12-27: the app scores the "
-        "bill, which starts in 2027 and fixes its thresholds in dollars. The row "
-        "runs the design the Budget Lab priced, which starts in 2026 with "
-        "thresholds that rise with prices.",
-    ),
     "working-americans-tax-cut": (
         "runner_shape",
         "app 1,419.6 vs row 1,471.0 (3.5%), measured 2026-12-29: the row counts ten "
@@ -231,7 +224,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-surtax": (
         "runner_shape",
-        "app -781.3 vs row -771.1 (1.3%), measured 2026-12-27: calendar years for the "
+        "app -816.1 vs row -802.9 (1.6%), measured 2026-12-29: calendar years for the "
         "row and fiscal years for the page, as for working-americans-tax-cut. The "
         "page also has the tax on gains that people sell the year before.",
     ),

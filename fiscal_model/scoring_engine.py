@@ -8,7 +8,13 @@ from typing import Any
 
 import numpy as np
 
-from . import amt_on_rate_changes, cbo_income_detail, projections_by_date, rate_base
+from . import (
+    amt_on_rate_changes,
+    cbo_income_detail,
+    income_classes,
+    projections_by_date,
+    rate_base,
+)
 from .amt import AMTPolicy
 from .baseline import BaselineProjection, CBOBaseline
 from .constants import (
@@ -38,6 +44,7 @@ from .ptc import PremiumTaxCreditPolicy
 from .rate_base import RateBase
 from .receipts_timing import EarlySales, TaxYears, TimedPart
 from .scoring_result import ScoringResult
+from .surtax import SurtaxYear
 from .tax_expenditures import TaxExpenditurePolicy
 
 logger = logging.getLogger(__name__)
@@ -431,8 +438,13 @@ class FiscalPolicyScorer:
         revenue = np.zeros(n_years)
         behavioral = np.zeros(n_years)
 
-        policy.incomes_vintage = getattr(self.baseline, "incomes_vintage", "")
+        policy.start_run()
         on_ordinary_income = self.use_real_data and policy.changes_ordinary_rates()
+        on_all_income = (
+            self.use_real_data
+            and policy.is_surtax()
+            and policy.resolve_soi_base_tax_year() is not None
+        )
 
         for idx, year in enumerate(self.baseline.years):
             if not policy.is_active(year):
@@ -445,6 +457,11 @@ class FiscalPolicyScorer:
                 revenue[idx] = policy.rate_change * base.income * phase
                 revenue[idx] *= self.share_after_amt(policy, year)
                 behavioral[idx] = revenue[idx] * policy.taxable_income_elasticity * base.weight
+                continue
+
+            if on_all_income:
+                revenue[idx] = self.surtax_in_year(policy, year).amount * phase
+                behavioral[idx] = policy.estimate_behavioral_offset_for_year(revenue[idx], year)
                 continue
 
             growth_scored = self._score_growth_tax_policy_year(
@@ -460,18 +477,10 @@ class FiscalPolicyScorer:
             base_rev = self._get_baseline_revenue_for_tax_policy(policy=policy, baseline_index=idx)
             if policy.scores_by_year():
                 # The answer genuinely differs by year: a realizations base that
-                # is a flow off a projected stock (CapitalGainsPolicy), two laws
-                # worked out for each year (TCJAExtensionPolicy), or a
-                # threshold the law re-indexes against the base it is measured
-                # above (a TaxPolicy with threshold_indexation != "income").
-                # Asked of the policy rather than of its type since the schedule
-                # lane needed a second case here - see Policy.scores_by_year()
-                # and MODELING_IMPROVEMENT.md section 6.2 item 27.
+                # is a flow off a projected stock (CapitalGainsPolicy) or two laws
+                # worked out for each year (TCJAExtensionPolicy).
                 static_annual = policy.estimate_static_revenue_effect_for_year(
-                    base_rev,
-                    use_real_data=self.use_real_data,
-                    year=year,
-                    threshold_deflator=self._threshold_deflator(policy, year),
+                    base_rev, use_real_data=self.use_real_data, year=year
                 )
             else:
                 static_annual = policy.estimate_static_revenue_effect(
@@ -568,21 +577,31 @@ class FiscalPolicyScorer:
             law_factor=law_factor,
         )
 
+    def surtax_in_year(self, policy: TaxPolicy, year: int) -> SurtaxYear:
+        """What a surtax falls on in one tax year: all income above its thresholds.
+
+        Each kind of income goes from the IRS tables' year to ``year`` as CBO projects it. A
+        baseline without CBO's lines moves all income at one rate.
+        """
+        tables = int(policy.resolve_soi_base_tax_year() or year)
+        growth = income_classes.growth_to(self.baseline, tables, year) or income_classes.at_one_rate(
+            income_base_ratio(self.baseline, tables, year, policy.income_measure)
+        )
+        older = getattr(self.baseline, "incomes_vintage", "")
+        edition = self.baseline.baseline_vintage_key or current_edition()
+        law = income_classes.law_in(edition, year, older)
+        return policy.surtax_in_year(year, income_classes.TaxYear(tables, growth, law), older)
+
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
-        """Growth of the generic income-tax base from its SOI year to ``year``.
+        """Growth of a base read from the IRS tables, from their year to ``year``.
 
-        IRS SOI Table 1.1 reports filer counts and incomes for a **tax year**, and
-        a ten-year score prices ten later years. Until September 2026 the generic
-        path returned the same amount ten times.
+        Only the older app's payroll tax on one typed threshold still has such a base
+        (``TaxPolicy._estimate_from_irs_data``). A change of the ordinary rates and a surtax
+        have their own (:meth:`base_of_rate_change`, :meth:`surtax_in_year`).
 
-        The factor is CBO's own projection of the base on the edition the run is
-        scored on: taxable income, or AGI for a policy whose ``income_measure``
-        is AGI. For taxable income it averages 1.431 over FY2026-2035 on the
-        February 2026 edition, which the app uses, and 1.230 over FY2025-2034 on
-        February 2024, which the CBO Options battery uses. The second is lower
-        because most of the 2017 law ended after 2025 under that baseline, which
-        took taxable income from 78% of AGI in 2025 to 74% in 2026. Only ratios
-        of the projection are used, so its level cancels.
+        The factor is CBO's own projection of taxable income on the edition the run is
+        scored on. It averages 1.431 over FY2026-2035 on the February 2026 edition. Only
+        ratios of the projection are used, so its level cancels.
         :meth:`_nominal_income_ratio` has the fallback for a baseline without one.
 
         Returns ``1.0``, which is no projection, for every base this policy did
@@ -600,10 +619,6 @@ class FiscalPolicyScorer:
     ) -> float:
         """Growth of the policy's income base between two years, or 1.0.
 
-        The one place the ratio is formed, so the base projection and the
-        threshold deflator cannot drift apart - they are the two halves of one
-        unit conversion and a discrepancy between them would be silent.
-
         Since lane B2a (``planning/lanes/B2a_cbo_income_path.md``) the ratio is
         **CBO's own projection of the base**, on the scored vintage's edition:
         ``rev_iit_taxable_income`` for a policy on taxable income (the default)
@@ -613,40 +628,6 @@ class FiscalPolicyScorer:
         vintage's nominal-GDP index is used exactly as before, and logged.
         """
         return income_base_ratio(self.baseline, from_year, to_year, income_measure)
-
-    def _threshold_deflator(self, policy: TaxPolicy, year: int) -> float:
-        """Converts a threshold stated in ``year``'s dollars into SOI-year dollars.
-
-        The *same* ratio :meth:`_income_base_projection_factor` multiplies the
-        annual by, which is what makes the pair a unit conversion rather than
-        two growth terms. A threshold ``T`` in year-``t`` dollars against a base
-        measured in SOI-year dollars and then grown by ``g`` is
-        ``g · Σ max(0, y − T/g)``, and dropping the ``/g`` compares a 2031
-        boundary to a 2023 income.
-
-        The growth in that is of two kinds, more returns and more income on each,
-        and only the second moves a return across a threshold. So the threshold is
-        divided by the growth of income per return (:func:`income_per_return_ratio`).
-        A surtax is what uses this. A change of the ordinary rates takes its income
-        in the dollars of each year (:meth:`base_of_rate_change`).
-
-        On an older projection the law's own amounts differ as well, because prices
-        rose more slowly in it, and the ratio is divided by that difference.
-
-        Returns ``1.0`` - no deflation - for every policy whose threshold is not
-        re-indexed, which is every policy by default, and for a baseline
-        carrying no GDP path at all. Resolved **before** the first SOI read
-        rather than after it, because the first scored year needs the ratio too.
-        """
-        if not policy.reindexes_threshold():
-            return 1.0
-        soi_year = policy.resolve_soi_base_tax_year()
-        if soi_year is None:
-            return 1.0
-        measure = getattr(policy, "income_measure", None)
-        growth = income_per_return_ratio(self.baseline, int(soi_year), year, measure)
-        older = getattr(self.baseline, "incomes_vintage", "")
-        return growth / policy.threshold_factor(older, year) if older else growth
 
     def _score_growth_tax_policy_year(
         self,

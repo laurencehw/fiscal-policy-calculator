@@ -217,21 +217,13 @@ def test_the_agi_base_prices_the_column_its_source_states():
     agi_annual = agi.estimate_static_revenue_effect(0.0, use_real_data=True)
 
     assert agi_annual == pytest.approx(taxable_annual * ratio, rel=1e-9)
-    assert agi._soi_avg_agi_in_bracket == pytest.approx(info["avg_agi"])
-    # The taxable-income field keeps meaning taxable income, so every other
-    # reader of it - the shipped captions among them - stays correct.
-    assert agi.avg_taxable_income_in_bracket == pytest.approx(
-        info["avg_taxable_income"]
-    )
 
 
-def test_the_agi_annual_is_carried_rather_than_recomputed_the_other_way():
-    """Years 2-10 fall out of the SOI branch and must not silently re-derive.
+def test_a_surtax_is_worked_out_on_its_own_measure_every_time():
+    """The answer for one year is kept beside the policy and never written into its fields.
 
-    Year one populates ``affected_taxpayers_millions``, so the second call takes
-    the fallback branch, which reconstructs marginal income from
-    ``avg_taxable_income_in_bracket`` - the other column. The cached annual is
-    what stops that, and this fails the same way W7's split cache would.
+    A field that an earlier score filled in would change the next score, and the hash in a
+    shared link.
     """
     policy = _policy(
         affected_income_threshold=2_000_000.0,
@@ -239,9 +231,11 @@ def test_the_agi_annual_is_carried_rather_than_recomputed_the_other_way():
         income_measure=INCOME_MEASURE_AGI,
         data_year=SOI_YEAR,
     )
+    before = repr(policy)
     first = policy.estimate_static_revenue_effect(0.0, use_real_data=True)
     second = policy.estimate_static_revenue_effect(0.0, use_real_data=True)
     assert second == pytest.approx(first, rel=0, abs=0)
+    assert repr(policy) == before
 
 
 def test_a_caller_supplied_base_is_used_exactly_as_given():
@@ -252,7 +246,6 @@ def test_a_caller_supplied_base_is_used_exactly_as_given():
         income_measure=INCOME_MEASURE_AGI,
     )
     assert policy.estimate_static_revenue_effect(0.0, use_real_data=True) == 42.0
-    assert policy._soi_avg_agi_in_bracket is None
 
 
 # -- the classification --------------------------------------------------------

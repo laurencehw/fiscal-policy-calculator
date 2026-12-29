@@ -23,22 +23,27 @@ Until December 2026 everybody responded like the first group.
 **Where the people come from.** For a change of the ordinary rates,
 :func:`fiscal_model.rate_base.base_above` reads them from the returns behind its base, for
 every year of the score. A surtax on all income has its base from the IRS's classes of
-income, and :func:`income_above` here finds the two groups in them: table 1.1, divided by
-filing status and split at a threshold as that base is
-(``IRSSOIData.get_bracket_distribution_by_status`` and ``_shares_above_threshold``), in
-the policy's own ``income_measure``. The rates and brackets come from CBO's schedule of
-tax parameters for the same year. The average income of a class gives the bracket of
-the people in it, and the rates are averaged over their income.
+income, carried to the same year (:mod:`fiscal_model.income_classes`), and
+:func:`income_above` here finds the two groups in them, split at a threshold as that base
+is (``IRSSOIData._shares_above_threshold``), in the policy's own ``income_measure``. The
+rates and brackets are those of the year in CBO's schedule of tax parameters. The average
+income of a class gives the bracket of the people in it, and the rates are averaged over
+their income.
 
 Plans: ``planning/lanes/SSG_bracket_behavioural_offset.md``,
-``planning/lanes/REVIEW_income_tax_timing.md`` and
-``planning/lanes/REVIEW_income_above_threshold.md``. No published score is read.
+``planning/lanes/REVIEW_income_tax_timing.md``,
+``planning/lanes/REVIEW_income_above_threshold.md`` and
+``planning/lanes/REVIEW_surtax_incomes_by_kind.md``. No published score is read.
 """
 
 from __future__ import annotations
 
-from functools import lru_cache
-from typing import NamedTuple
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from fiscal_model.data.irs_soi import TaxBracketData
+    from fiscal_model.income_classes import Law
 
 #: The weight the engine used before, kept for every policy that this one does not apply to.
 LEGACY_WEIGHT = 0.5
@@ -65,30 +70,19 @@ class IncomeAbove(NamedTuple):
     marginal_rate: float
 
 
-def _schedule_vintage(year: int) -> str | None:
-    from fiscal_model import cbo_tax_parameters as ctp
-
-    if not ctp.is_available():
-        return None
-    for vintage in ctp.schedule_vintages():
-        if year in ctp.years_available(vintage):
-            return vintage
-    return None
-
-
-def _statutory_marginal_rate(vintage: str, taxable_income: float, status: str, year: int) -> float:
+def _marginal_rate(law: Law, taxable_income: float, status: str) -> float:
+    """The rate on the next dollar of ordinary income."""
     from fiscal_model import cbo_tax_parameters as ctp
 
     rate = 0.0
     for index in range(1, ctp.BRACKET_COUNT + 1):
-        if taxable_income >= ctp.bracket_floor(vintage, index, status, year):
-            rate = ctp.ordinary_rate(vintage, index, year)
+        if taxable_income >= law.factor * ctp.bracket_floor(law.edition, index, status, law.year):
+            rate = ctp.ordinary_rate(law.edition, index, law.year)
     return rate
 
 
-@lru_cache(maxsize=16)
-def top_bracket(year: int, income_measure: str) -> tuple[dict[str, float], float] | None:
-    """``(floor by filing status, rate)`` of the top ordinary bracket in ``year``.
+def top_bracket(law: Law, income_measure: str) -> tuple[dict[str, float], float] | None:
+    """``(floor by filing status, rate)`` of the top ordinary bracket, or ``None`` without a law.
 
     A bracket is a boundary on taxable income. On AGI it lies higher by the standard
     deduction and the filers' own exemptions, as for a surtax that names a bracket.
@@ -96,49 +90,44 @@ def top_bracket(year: int, income_measure: str) -> tuple[dict[str, float], float
     from fiscal_model import cbo_tax_parameters as ctp
     from fiscal_model.data.irs_soi import INCOME_MEASURE_AGI
 
-    vintage = _schedule_vintage(year)
-    if vintage is None:
+    if law.year not in ctp.years_available(law.edition):
         return None
-    floors = ctp.bracket_floors_by_status(vintage, ctp.BRACKET_COUNT, year)
+    floors = ctp.bracket_floors_by_status(law.edition, ctp.BRACKET_COUNT, law.year)
     if income_measure == INCOME_MEASURE_AGI:
-        allowances = ctp.standard_allowances_by_status(vintage, year)
+        allowances = ctp.standard_allowances_by_status(law.edition, law.year)
         floors = {status: floor + allowances[status] for status, floor in floors.items()}
-    return floors, ctp.ordinary_rate(vintage, ctp.BRACKET_COUNT, year)
+    return (
+        {status: law.factor * floor for status, floor in floors.items()},
+        ctp.ordinary_rate(law.edition, ctp.BRACKET_COUNT, law.year),
+    )
 
 
-@lru_cache(maxsize=256)
 def income_above(
-    floors: Floors, income_measure: str, soi_year: int
+    classes: Mapping[str, Sequence[TaxBracketData]], floors: Floors, income_measure: str, law: Law
 ) -> tuple[IncomeAbove, IncomeAbove] | None:
     """The people above per-status floors: in the top bracket, and below it.
 
-    ``None`` if the data are missing.
+    ``None`` if nobody is above them, or without a law for the year.
     """
-    from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
+    from fiscal_model.data.irs_soi import FILING_STATUSES, INCOME_MEASURE_AGI, IRSSOIData
 
-    soi = IRSSOIData()
-    status_years = soi.get_filing_status_years_available()
-    if not status_years:
-        return None
-    year = soi_year if soi_year in status_years else max(status_years)
-    vintage = _schedule_vintage(year)
-    top = top_bracket(year, income_measure)
-    if vintage is None or top is None:
+    top = top_bracket(law, income_measure)
+    if top is None:
         return None
     top_floors, top_rate = top
 
     threshold = dict(floors)
-    split = soi.get_bracket_distribution_by_status(year)
     # For the top bracket and for the rest: income, the part above the floor, and the
     # two sums behind the average rate.
     groups = [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]]
     for status in FILING_STATUSES:
         floor = max(0.0, float(threshold[status]))
         start_of_top = max(floor, top_floors[status])
-        for bracket in split[status]:
-            people, dollars = soi._shares_above_threshold(bracket, floor)
-            top_people, top_dollars = soi._shares_above_threshold(bracket, start_of_top)
-            column = bracket.total_agi if income_measure == "agi" else bracket.taxable_income
+        for bracket in classes[status]:
+            people, dollars = IRSSOIData._shares_above_threshold(bracket, floor)
+            top_people, top_dollars = IRSSOIData._shares_above_threshold(bracket, start_of_top)
+            on_agi = income_measure == INCOME_MEASURE_AGI
+            column = bracket.total_agi if on_agi else bracket.taxable_income
             for group, share_people, share_dollars in (
                 (groups[0], top_people, top_dollars),
                 (groups[1], people - top_people, dollars - top_dollars),
@@ -150,7 +139,7 @@ def income_above(
                 rate = top_rate
                 if group is groups[1]:
                     taxable = bracket.taxable_income * 1e9 * share_dollars / returns
-                    rate = _statutory_marginal_rate(vintage, taxable, status, year)
+                    rate = _marginal_rate(law, taxable, status)
                 group[0] += income
                 group[1] += max(income - floor * returns / 1e9, 0.0)
                 group[2] += rate * max(income, 0.0)

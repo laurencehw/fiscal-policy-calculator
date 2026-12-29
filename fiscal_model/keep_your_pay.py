@@ -227,7 +227,6 @@ class KeepYourPayPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
         parts = parts_in(self.start_year if year is None else year)
         return parts.response - parts.total
