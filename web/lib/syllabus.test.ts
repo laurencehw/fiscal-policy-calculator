@@ -5,9 +5,9 @@ import { presetDisplayName } from "./format";
 import { NAV_ITEMS } from "./nav";
 import { SYLLABUS_MAP, syllabusRows, type SyllabusTopic } from "./syllabus";
 
-test("every assignment id in SYLLABUS_MAP exists in the classroom index and all eight assignments appear", () => {
+test("every assignment id in SYLLABUS_MAP exists in the classroom index and all nine assignments appear", () => {
   const index = classroomIndex();
-  assert.equal(index.length, 8);
+  assert.equal(index.length, 9);
   const validIds = new Set(index.map((row) => row.id));
   const referenced = new Set<string>();
   for (const row of SYLLABUS_MAP) {

@@ -46,7 +46,7 @@ export const SYLLABUS_MAP: SyllabusTopic[] = [
   {
     id: "social-insurance",
     topic: "Social insurance and trust funds",
-    assignments: ["olg_generational"],
+    assignments: ["saving_social_security", "olg_generational"],
     pages: ["/social-security"],
     presets: [],
   },

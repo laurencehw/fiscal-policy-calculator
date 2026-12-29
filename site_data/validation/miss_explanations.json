@@ -83,6 +83,22 @@
         "data"
       ]
     },
+    "biden_eitc_childless": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "The White House counted 19 million workers and couples who would gain from this credit. My household file has 15 million, so the cost comes out lower too. The average gain is about the same.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "biden_estate_reform": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",
@@ -200,38 +216,6 @@
       ],
       "gap_kinds": [
         "scoring_rules",
-        "economics"
-      ]
-    },
-    "cbo2021_opt2_ltcg_qdiv_2pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-29",
-      "causes": [
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "I expect many people to sell a year early, before the higher rate. That loses $0.9B in the first two years, where CBO gains $7.8B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2020 does not say it.",
-          "share_note": "Without early sales my score would be 7.0% under CBO's."
-        }
-      ],
-      "gap_kinds": [
-        "economics"
-      ]
-    },
-    "cbo2023_opt37_ltcg_qdiv_2pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-29",
-      "causes": [
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "I expect many people to sell a year early, before the higher rate. That loses $3.0B in the first two years, where CBO gains $14.4B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2022 does not say it.",
-          "share_note": "Without early sales my score would be 13.1% under CBO's."
-        }
-      ],
-      "gap_kinds": [
         "economics"
       ]
     },
@@ -625,7 +609,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out. I have not measured how much of the gap that explains.",
+          "summary": "The survey behind my tax value has about 60% of the pension income that CBO counts, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
           "share_note": null
         }
       ],

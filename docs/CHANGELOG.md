@@ -43,6 +43,16 @@ is `planning/lanes/REVIEW_income_mix.md`, and the correction notice is ERR-2026-
   With the pensions in, the gap grew, so they were no reason for it, and the note says so no more. `docs/METHODOLOGY.md` had an
   out-of-date table of the 2017 law, and the README an out-of-date gap for ending the SALT cap (32%, where it said 40%).
 
+## 2026-12-29 — A classroom exercise on saving Social Security
+
+A new problem set, "How Should We Save Social Security? Taxes, Benefit Cuts or Both", takes the December 2026 exchange
+between Jessica Riedl (The New York Times, summarizing her Brookings report of October 2026) and Matt Bruenig (People's
+Policy Project) and works through it on the Social Security page. Students compare three measures of the program's finances, set a plan of benefit cuts beside taxing all wages,
+sort the claims into facts, choices of measure and value judgments, set each author's plan beside the other and both together,
+and build a plan of their own with its values stated first. No score has moved. Every figure the exercise types is worked out again from the page's ledger in
+`tests/test_classroom_social_security.py`. Classroom prose now links a list of Social Security options such as
+`/social-security?options=A3,B1.2,C1.4`, whose dots and commas the links used to stop at.
+
 ## 2026-12-29 — The gains behind a change of the capital gains rates
 
 A change of the tax rates on capital gains starts from the gains and dividends that the IRS counted for 2023. They grew by

@@ -264,7 +264,7 @@ export const SITE_ROUTES: ReadonlySet<string> = new Set(
 
 const BEFORE_PATH = /[\s([{"'`\u201c\u2018]/;
 const TRAILING_PUNCT = /[.,;:!?)\]}"'`\u201d\u2019]+$/;
-const PATH_TOKEN = /^\/([a-z0-9-]+)(?:[/?][A-Za-z0-9\-_/?=&%]*)?$/;
+const PATH_TOKEN = /^\/([a-z0-9-]+)(?:[/?][A-Za-z0-9\-_/?=&%.,]*)?$/;
 
 /**
  * Split classroom prose into plain parts and internal site-path parts.

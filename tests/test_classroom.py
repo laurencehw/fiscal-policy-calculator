@@ -178,6 +178,7 @@ class TestAssignmentLoader:
             "deficit_financing",
             "trade_tariff",
             "olg_generational",
+            "saving_social_security",
         }
         assert expected.issubset(set(assignments)), (
             f"Missing assignments: {expected - set(assignments)}"
@@ -316,7 +317,7 @@ class TestAssignmentLoader:
 
     def test_baseline_modes_across_all_assignments(self, loader):
         ids = loader.list_assignments()
-        assert len(ids) == 8
+        assert len(ids) == 9
         others = []
         for aid in ids:
             a = loader.load(aid)
@@ -328,7 +329,7 @@ class TestAssignmentLoader:
             else:
                 others.append(aid)
                 assert a.baseline_mode == "current_law", (aid, a.baseline_mode)
-        assert len(others) == 7
+        assert len(others) == 8
 
     def test_unknown_baseline_mode_raises_value_error(self, loader):
         data = {

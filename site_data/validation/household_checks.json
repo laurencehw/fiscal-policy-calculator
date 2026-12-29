@@ -11,42 +11,42 @@
         {
           "group": "Under $15,000",
           "irs": 26.146915,
-          "here": 25.62741525
+          "here": 27.1493446
         },
         {
           "group": "$15,000 to $30,000",
           "irs": 37.69903,
-          "here": 39.65249798
+          "here": 39.4348319
         },
         {
           "group": "$30,000 to $50,000",
           "irs": 41.717903,
-          "here": 40.80460106
+          "here": 40.62888217
         },
         {
           "group": "$50,000 to $100,000",
           "irs": 53.614998,
-          "here": 56.60397258
+          "here": 56.28520187
         },
         {
           "group": "$100,000 to $200,000",
           "irs": 40.973589,
-          "here": 41.75619658
+          "here": 41.88115857
         },
         {
           "group": "$200,000 to $250,000",
           "irs": 4.779274,
-          "here": 5.058012871
+          "here": 4.87132532
         },
         {
           "group": "$250,000 and more",
           "irs": 6.854918,
-          "here": 6.530501983
+          "here": 6.785637735
         }
       ],
-      "to_families_that_file_nothing": 3.617490476,
+      "to_families_that_file_nothing": 4.873776842,
       "irs": 211.786627,
-      "here": 216.0331983
+      "here": 217.0363822
     },
     {
       "id": "child_credit_of_2023",
@@ -59,17 +59,17 @@
         {
           "group": "Taken off the tax",
           "irs": 84.418365,
-          "here": 89.9085559
+          "here": 89.81578681
         },
         {
           "group": "Paid out",
           "irs": 34.533253,
-          "here": 32.73714217
+          "here": 32.58981505
         }
       ],
-      "to_families_that_file_nothing": 0.01972220711,
+      "to_families_that_file_nothing": 0.01759022768,
       "irs": 118.951618,
-      "here": 122.6456981
+      "here": 122.4056019
     },
     {
       "id": "earned_income_credit_of_2023",
@@ -82,27 +82,27 @@
         {
           "group": "None",
           "irs": 2.459375,
-          "here": 2.517693272
+          "here": 2.420381328
         },
         {
           "group": "One",
           "irs": 23.426707,
-          "here": 22.92509503
+          "here": 22.20866935
         },
         {
           "group": "Two",
           "irs": 24.902552,
-          "here": 23.62519553
+          "here": 23.6635843
         },
         {
           "group": "Three or more",
           "irs": 15.481364,
-          "here": 18.06496992
+          "here": 17.91949832
         }
       ],
-      "to_families_that_file_nothing": 0.4071948127,
+      "to_families_that_file_nothing": 0.2848695417,
       "irs": 66.269998,
-      "here": 67.13295375
+      "here": 66.21213329
     },
     {
       "id": "workers_without_children_of_2021",
@@ -115,22 +115,22 @@
         {
           "group": "19 to 24",
           "irs": 3.705461,
-          "here": 4.126280721
+          "here": 3.461973797
         },
         {
           "group": "25 to 64",
           "irs": 7.510578,
-          "here": 8.735477841
+          "here": 8.359963325
         },
         {
           "group": "65 and over",
           "irs": 1.211847,
-          "here": 1.80840929
+          "here": 1.489940166
         }
       ],
-      "to_families_that_file_nothing": 0.7547376254,
+      "to_families_that_file_nothing": 0.6279132274,
       "irs": 12.427886,
-      "here": 14.67016785
+      "here": 13.31187729
     }
   ]
 }
