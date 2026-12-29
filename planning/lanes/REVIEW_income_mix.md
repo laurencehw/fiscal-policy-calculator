@@ -276,3 +276,104 @@ estimate too, which is not the reason for it: the count of children is wrong wit
 **Whole children** (written on December 29, 2026, 19:11 UTC, after the last change was run, and before this one is). With an average number of children, 1.14 dependents for each couple, the page on the 2017 law's rates fell by a fifth and the deduction for business income by half.
 The calculation of that law sorts families into those with no, one, two, and three or more children, and fractions fit none of these. So the families with the highest incomes dropped out of it. Now each made-up record has the children of one of the
 survey's families of its status from $500,000 up, taken in even steps from all of them, so that the average stays the same. The pages on the 2017 law should come back to within 0.5% of step 3.
+
+## 9. The outcome
+
+Written on December 29, 2026, 19:30 UTC, after the last step was run and before any text or test of the site was changed.
+
+**What was run.** The five steps of section 6, in this order: the even spread; the scaled deductions and the shared-out draws of section 8; the mix from $1 million up; the survey's classes, then once more with their children kept; the families that file nothing.
+After the last one `marginal_values.csv` was made again. Every class met all it was asked for: 48 numbers of returns and 90 amounts.
+
+**The file, for 2023**
+
+| | Before | Now | IRS |
+|---|--:|--:|--:|
+| Wages, $B | 11,814 | 10,175 | 10,211 |
+| Business income, $B | 845 | 1,599 | 1,586 |
+| Interest, $B | 468 | 480 | 476 |
+| Qualified dividends, $B | 388 | 337 | 334 |
+| Net gains, $B | 675 | 955 | 936 |
+| Pensions, $B | 866 | 1,359 | 1,366 |
+| Taxed benefits, $B | 374 | 525 | 527 |
+| Returns with wages, million | 133.5 | 129.6 | 128.6 |
+| with pensions or withdrawals | 25.7 | 30.0 | 29.5 |
+| with taxed benefits | 21.8 | 26.9 | 25.7 |
+| with dividends | 29.6 | 30.6 | 33.7 |
+| with a profit from a business | 12.2 | 12.4 | 21.4 |
+| with interest | 89.3 | 90.5 | 55.3 |
+| People of 65 and over on returns, million | 39.8 | 46.2 | 44.3 |
+
+The amounts are what the weights were asked for. The numbers of returns and of older people were not, and they check the result. Two of them stay far off, as section 7 says.
+Dependents per return are within 5% of the IRS's count for 2022 in every class from $25,000 up, $1 million and more included (0.98 against 0.95; 0.44 before).
+1.1 million children are in families that file nothing (1.6 million before). There are 173.8 million families (175.3 before), and 22.9 million of them file nothing (24.4 before).
+In the class from $500,000 to $1 million the 628 rows count for 237 (439 before), and the largest change of a weight is by a factor of 19.
+
+**The tax of 2023 by class.** The IRS's total is after credits for foreign taxes and for businesses, which the file does not have. Before those credits, and without the 3.8% tax on investment income, the file is between 0.7% under and 2.2% over the IRS in every class from $50,000 up.
+It was between 2.0% under and 2.6% over. The 3.8% tax itself is too high, $56.0 billion against the IRS's $39.3 billion ($50.8 billion before), because the file taxes all gains, interest, dividends and rents. The law leaves out gains from a business that its owner runs, and it lets people take off costs and a part of their state taxes.
+So the total from $10 million up is 9.8% over the IRS's: 4.8 points are those credits, 3.3 the 3.8% tax, and 1.7 the income tax itself.
+
+**Against section 5.** Of its 96 ranges for scores, tables, shares, hours and totals, 79 were met. These were not:
+
+| | Before | Expected | Now |
+|---|--:|---|--:|
+| Credit for workers without children, score | 125.4 | 124 to 131.5 | 140.4 |
+| its total with economic feedback | 173.4 | within 5% | 195.4 |
+| Deduction for older people kept, score | 222.1 | 214 to 230 | 236.6 |
+| Child credit of 2021, score | 616.3 | 607 to 626 | 606.2 |
+| Working Americans' tax cut, total of the table | −129.3 | −127 to −132 | −125.5 |
+| its third fifth, % | 46.1 | 45 to 47.5 | 47.7 |
+| $40,000 cap kept, total of the table | −38.1 | −37.2 to −39 | −36.8 |
+| End of the SALT deduction, total of the table | 49.7 | 48.5 to 50.2 | 48.1 |
+| Child credit extended, highest fifth, % | 45.2 | 44 to 45.8 | 43.97 |
+| The second and third fifth begin at | 13.7, 40.0 | 14 to 16.5, 39.5 to 41.5 | 13.5, 39.4 |
+| Hours by 2035, %: 3 points for the highest incomes | −0.066 | −0.029 to −0.041 | −0.027 |
+| Millionaires Surtax Act | −0.266 | −0.13 to −0.18 | −0.122 |
+| Working Americans' surtax | −0.266 | −0.125 to −0.175 | −0.123 |
+| 5 points off every bracket | 1.038 | 1.02 to 1.07 | 1.018 |
+| 2 points off above $50,000 | 0.434 | 0.41 to 0.445 | 0.409 |
+| End of the SALT cap | 0.0908 | 0.05 to 0.09 | 0.0913 |
+
+Why, as far as I know:
+
+- **Workers without children.** The IRS counts 8.2 million returns with a profit from a business and an income under $25,000. The old file had 2.7 million returns with such pay, and the new one has 4.2 million, because their weights rise to meet the amount. About 60% of the added cost goes to people whose only pay is from such a business.
+  I had thought that the IRS's number of returns with today's credit would hold the cost down. It does for today's credit. The larger one reaches further incomes and ages.
+- **Older people.** 6.4 million more are on returns, with pensions and so with more income to deduct from. In the class under $100,000 two thirds of the deduction can be used, where it was 62%.
+- **The two SALT tables.** The older people take the place of younger families among the returns with $100,000 to $1 million, and with their larger standard deduction fewer of them itemize. In all 21.6 million returns itemize in 2026 (21.9 before).
+- **Working Americans' tax cut.** 59.1 million families without an older person have incomes from $40,000 to $150,000 in 2026 (64.3 before), and most of the cut goes there. Older people have taken places of theirs, and wages grow less to 2026 because the one more factor is smaller. For its third fifth, 0.2 points above the range, I have no separate reason.
+- **The fifths.** That smaller factor again: wages are raised by 12.5% from 2023 to 2026 (14.3% before). The third fifth begins at people who said that they earned exactly $35,000 in 2023.
+- **Hours.** All six are within 0.01 points of their ranges.
+- **Child credit of 2021, child credit extended, $40,000 cap.** These are just outside, by 0.1%, 0.03 points and 1%. The first follows from fewer children in families that file nothing.
+
+Four more expectations failed. The overlap of the 39.6% rate with the end of the SALT cap went from −14.1% to −16.2%, where I expected at most one point. That came with the first two steps, which spread the incomes of the made-up records evenly and scaled their state and local taxes.
+The second estimate of the credit for workers without children rose by 14%, where I expected at most 6%, and what the file pays those workers under the rules of 2021 is $14.7 billion (12.8 to 14 expected, $12.4 billion at the IRS).
+The gaps of three comparisons moved by more than I allowed: the credit for workers without children against the Treasury and against Tax Foundation, and the deduction for older people. The tax from $10 million up is further over the IRS's than the 6.5% I allowed.
+
+**What each step did**
+
+| | Before | Even spread | Deductions | Mix from $1 million | Survey's classes | Children kept | No return |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| 5 points off every bracket, table | −539.4 | −541.2 | −540.3 | −538.4 | −532.0 | −532.0 | −532.0 |
+| 45% top rate, table | 114.8 | 117.4 | 116.0 | 118.9 | 115.6 | 115.6 | 115.6 |
+| Millionaires Surtax Act, table | 203.8 | 203.8 | 203.8 | 208.4 | 205.1 | 205.1 | 205.1 |
+| End of the SALT deduction, table | 49.7 | 49.7 | 49.7 | 49.8 | 48.1 | 48.1 | 48.1 |
+| American Family Act, score | 1,485.4 | 1,485.4 | 1,485.4 | 1,495.8 | 1,527.5 | 1,471.6 | 1,471.6 |
+| Child credit of 2021, score | 616.3 | 616.3 | 616.3 | 623.1 | 646.5 | 606.2 | 606.2 |
+| Credit for workers without children, score | 125.4 | 125.4 | 125.4 | 125.4 | 139.3 | 139.3 | 140.4 |
+| 5 points above $1 million, with feedback | −493.8 | −494.0 | −493.9 | −514.9 | −512.8 | −512.8 | −512.8 |
+| One more factor in 2026, % | 1.94 | 1.94 | 1.94 | 1.56 | 0.30 | 0.30 | 0.30 |
+
+**The scores.** 18 pages move. Fifteen of them are in their ranges: the American Family Act 1,471.6, S. 4042 5,802.4, S. 4083's tax cut 1,418.8, the archived child credit 715.9, the three pages on the 2017 law within 0.05%, the five payroll pages within 0.1%, tips 44.5, overtime 96.8 and car loans 15.1.
+
+**The comparisons.** The real-policy checks are 27.1% off on average (27.0% before), and 33 of the 73 are within 15% (32 before). The option checks and the tuned rows stay. The credit for workers without children comes closer to the Treasury's figure (5.9%, 15.8% before) and moves away from Tax Foundation's (8.9%, 2.8% before).
+The deduction for older people moves away from CBO's (54.4%, 45.0% before). The American Family Act is 8.9% over the Tax Policy Center (9.9% before). `tcja_full_extension` stays at 15.8%.
+
+**Total with economic feedback.** The taxes on high incomes raise more in this view, because fewer people's pay is up there: 5 points above $1 million −$512.8 billion (−493.8 before), the Millionaires Surtax Act −1,013.8 (−980.4), Working Americans' surtax −1,006.3 (−967.9), the 39.6% rate −638.8 (−626.1),
+the 45% rate −1,436.8 (−1,399.1), the end of the Social Security maximum −2,382.8 (−2,342.8). S. 4042 now adds 0.15% to hours by 2035 (0.01% before). The change in hours under the 2025 law is 0.60% (CBO: 0.56%).
+
+**Build and the published tables.** No label changed. The average gaps to the eight published tables, in points of share, are in their ranges: SALT cap 3.93 (4.33 before), rates of 2017 0.48 (0.47), child credit of 2017 1.39 (1.38), payments and credits of 2021 2.65 (2.77), end of the SALT deduction 0.75 (0.67), end of the mortgage deduction 0.44 (0.46), payroll taxes 0.82 (0.75), higher maximum 3.42 (3.48).
+
+**Beside CBO.** The one more factor is 0.3% in 2026, 0.1% in 2030 and −0.2% in 2035 (1.9%, 1.0% and 0.6% before). Gains and dividends in taxable income are $1,715 billion in 2026 (1,608 before; CBO 1,845). Tax before credits is 0.2% to 1.0% under CBO in the four years compared.
+
+**An artifact of the dollar classes.** People round their incomes when the survey asks. In 2026, 2.4 million families have the wages of people who said $35,000 for 2023. They used to stand at $40,020 and now stand at $39,380, on the other side of a class limit. In the table on S. 4083's tax cut the class from $30,000 to $40,000 went from 8.8% to 12.3% for that reason and the next from 20.0% to 17.1%.
+
+No input was changed because of these results. The two changes of section 8 on children were made because the count of children was wrong.
