@@ -2,6 +2,12 @@
 """
 Quantify the target-window offset on the two Green Book capital-gains rows.
 
+This is the evidence for a decision of September 2026, as it was then. Since
+December 29, 2026 the gains behind the rate change follow CBO's projection
+(``planning/lanes/REVIEW_gains_on_cbo_path.md``). So only the death channel still
+grows by the constant below, and the discount printed beside the re-score no
+longer describes the rate channel.
+
 ``treasury_capgains_39_plus_stepup_elim`` carries the FY2022 Green Book's
 combined "Reform the taxation of capital income" row, published over
 **FY2022-2031** on a 2021 baseline. Tier 1's default window is **FY2025-2034**
@@ -108,7 +114,7 @@ def _score_channels(policy, first_year: int) -> WindowScore:
 
 
 def growth_rate() -> float:
-    """The one constant both channels grow at."""
+    """The constant that the death channel grows at."""
     data = CapitalGainsBaseline()
     return float(data._parameters["household_net_worth_growth_rate"])
 
@@ -171,11 +177,9 @@ def _print_human(report: dict) -> None:
     print("TARGET-WINDOW OFFSET - the two Green Book capital-gains rows")
     print("=" * 74)
     print(
-        f"  Both channels grow at household_net_worth_growth_rate = {g:.6f}\n"
-        f"  ({g * 100:.2f}%/yr): the rate channel through "
-        f"realizations_projection_factor,\n"
-        f"  the death channel through gains_at_death_billions. A window k years\n"
-        f"  later therefore scores about (1+g)^k higher, mechanically."
+        f"  The death channel grows at household_net_worth_growth_rate = {g:.6f}\n"
+        f"  ({g * 100:.2f}%/yr, gains_at_death_billions). The rate channel follows the\n"
+        f"  gains that CBO projects for each year (income_classes.gains_in)."
     )
     for row in report["cases"]:
         print()

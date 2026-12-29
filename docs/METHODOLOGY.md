@@ -551,7 +551,7 @@ investment income tax (NIIT) added where the class lies above its threshold:
 income class has its own mix of gains and qualified dividends in IRS table 1.4, and each of the two grows
 as CBO projects it. One more factor, the same for every class, makes all classes together grow as CBO's
 line for income taxed at the special rates does. The path is not steady, because 2023 was a low year
-($1,283.6B of gains in 2022, $943.4B in 2023 and $1,368.1B in 2024) and CBO brings gains back toward their
+($1,286.0B of gains in 2022, $981.4B in 2023 and $1,290.9B in 2024) and CBO brings gains back toward their
 usual share of the economy:
 
 | Year | 2023 | 2026 | 2027 | 2028 | 2029 | 2030 | 2032 | 2035 |
@@ -586,15 +586,28 @@ fiscal year and 55% in the next
 ([lane record](../planning/lanes/REVIEW_income_tax_timing.md), section 7). For a change
 that starts in January of the first scored year, only the 55% falls in the ten years.
 
-**What CBO's figures imply.** CBO has priced two more points on every gain in four volumes, and
-the Joint Committee made those estimates. The calculator is under all four, by 14.5% to 27.6%. On its
-base, timing and first-year response, the lasting elasticity that would reach each figure is 0.66 (2018),
-0.64 (2020), 0.59 (2022) and 0.66 (2024). Without any first-year response it would be 0.72, 0.69, 0.66 and
-0.72. So the four figures speak against the size of the first-year response, which is an assumption, or for
-a somewhat smaller lasting one. Two larger changes speak the other way. For a rate of 39.6% above $1
-million the calculator is 8.1% over the Treasury's figure of 2024 as it is, and would be 39% over without
-the first-year response. Neither value is set from these figures, which would then test nothing.
-`tests/test_receipts_timing.py` works them out again.
+**Comparisons without early sales.** Two published figures leave no time to sell before the higher rate.
+CBO says so about its figure of 2018 ([page](https://www.cbo.gov/budget-options/54788)). The Treasury's
+proposal of 2021 was to start on the day of its announcement. Their comparisons leave out the first-year
+part and are 0.1% and 3.0% under their figures. With it they would be 14.9% and 26.6% under. Every other
+comparison and every page counts early sales (`EARLY_SALES_RULE` in
+`fiscal_model/validation/preregistered.py`).
+
+**What CBO's figures imply.** CBO has priced two more points on every gain in four volumes, and the Joint
+Committee made those estimates. Only the volume of 2018 says what it assumes about early sales. On the
+gains that CBO projected each time, the four figures imply these lasting elasticities at a 22% rate:
+
+| CBO's volume | If nobody sells early | With the first-year part |
+|---|--:|--:|
+| 2018 | 0.72 | 0.66 |
+| 2020 | 0.69 | 0.64 |
+| 2022 | 0.66 | 0.59 |
+| 2024 | 0.72 | 0.66 |
+
+So the one figure that says what it assumes fits the 0.72 in use. The Treasury's figure of 2024 is for a rate
+of 39.6% above $1 million from the day the law is enacted, which leaves time to sell. There the calculator
+is 8.1% over, and would be 39% over without the first-year part. Neither value is set from these figures,
+which would then test nothing. `tests/test_receipts_timing.py` works them out again.
 
 ### Surtaxes on All Income
 
@@ -633,8 +646,8 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
   [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
   outside the ten years.
 
-**How far from the published figures.** The five option checks on surtaxes are 12.6% off on
-average. Four are under their figures, by 2.3% to 47.1%, and one is 0.7% over. The largest gap
+**How far from the published figures.** The five option checks on surtaxes are 12.7% off on
+average. Four are under their figures, by 2.0% to 47.6%, and one is 1.3% over. The largest gap
 is the surcharge the House passed in 2021, of 5% above $10 million and 8% above $25 million,
 where the two responses take 76% of what the calculator says the tax would raise before them.
 The Joint Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion

@@ -40,6 +40,7 @@ from fiscal_model.receipts_timing import (
 from fiscal_model.validation import cached_default_scorecard, core
 from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+from fiscal_model.validation.preregistered import NO_EARLY_SALES
 from fiscal_model.validation.public_limitations import public_limitations_for
 from fiscal_model.validation.scenarios import on_calendar_years
 
@@ -362,20 +363,49 @@ GAINS_OPTIONS = {
 
 
 @pytest.mark.parametrize("volume", GAINS_OPTIONS)
-def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(volume):
+@pytest.mark.parametrize(("column", "first_year"), [(1, 0.0), (2, 1.20)])
+def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(
+    volume, column, first_year
+):
     record = KNOWN_SCORES[GAINS_OPTIONS[volume]]
     scorer = core.scorer_for(record)
 
     def total(elasticity: float) -> float:
         policy = core.create_policy_from_score(record)
         policy.persistent_elasticity = elasticity
+        policy.transitory_elasticity = first_year
         return core.score_built_policy(scorer, policy).total_10_year_cost
 
-    printed = re.search(rf"(0\.\d\d) \({volume}\)", METHODS)
+    printed = re.search(rf"\| {volume} \| (0\.\d\d) \| (0\.\d\d) \|", METHODS)
     assert printed, volume
-    stated = float(printed[1])
+    stated = float(printed[column])
     # The published total lies between the totals half a hundredth on each side.
     assert total(stated - 0.006) < record.ten_year_cost < total(stated + 0.006)
+
+
+def test_two_comparisons_leave_out_early_sales_and_the_others_count_them():
+    """EARLY_SALES_RULE, and what the methods document says about the two rows."""
+    gains = {
+        policy_id: core.create_policy_from_score(record)
+        for policy_id, record in KNOWN_SCORES.items()
+        if record.runnable and record.policy_type == "capital_gains_tax" and record.rate_change
+    }
+    without = {policy_id for policy_id, policy in gains.items() if not policy.transitory_elasticity}
+    assert without == set(NO_EARLY_SALES) and len(gains) > len(without)
+    everybody_else = {gains[policy_id].transitory_elasticity for policy_id in gains.keys() - without}
+    assert everybody_else == {CapitalGainsPolicy.transitory_elasticity}
+
+    gaps = []
+    for first_year in (0.0, CapitalGainsPolicy.transitory_elasticity):
+        for policy_id in NO_EARLY_SALES:
+            record = KNOWN_SCORES[policy_id]
+            policy = core.create_policy_from_score(record)
+            policy.transitory_elasticity = first_year
+            result = core.score_built_policy(core.scorer_for(record), policy)
+            assert (result.tax_years.early_sales is None) == (first_year == 0.0)
+            gaps.append(100 * (1 - result.total_10_year_cost / record.ten_year_cost))
+    said = "are {:.1f}% and {:.1f}% under their figures. With it they would be {:.1f}% and {:.1f}% under."
+    assert said.format(*gaps) in METHODS
 
 
 # --- what the minimum tax takes back --------------------------------------------------------

@@ -48,9 +48,9 @@ test("the sentences say what the table shows", () => {
   );
   const gains = gainsNotes(data, scorecardEntries());
   assert.match(gains[0], /80% apart/);
-  assert.match(gains[1], /on calendar years 2026 to 2035, the calculator gives \+\$210\.0B before its response, between the two/);
-  assert.match(gains[1], /The response then takes back 79% of the cost/);
-  assert.match(gains[1], /7\.9% from CBO's figure/);
+  assert.match(gains[1], /on calendar years 2026 to 2035, the calculator gives \+\$219\.9B before its response, between the two/);
+  assert.match(gains[1], /The response then takes back 83% of the cost/);
+  assert.match(gains[1], /14\.5% from CBO's figure/);
   assert.doesNotMatch(gainsNotes(data, [])[1], /CBO/);
   assert.match(payrollNote(data), /the calculator has 19% to 21% more new payroll tax than the two models\./);
   for (const m of MODELS) {

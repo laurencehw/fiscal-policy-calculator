@@ -748,11 +748,13 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "exclusion per donor instead of $5,000,000, against Treasury's FY2022 "
         "row. It is scored on the ten fiscal years that document covers, "
         "FY2022-2031 (planning/memos/FY2022_TARGET_WINDOW.md).",
-        "The ten-year total hides a difference in timing. Treasury books $66.0B "
-        "in FY2022-2024 and $256.5B in FY2025-2031. The model loses $2.4B in the "
-        "first three years, because it takes a large one-time drop in gains in the "
-        "first year of the higher rate, and books $238.8B in the other seven. Read "
-        "the yearly path, not only the total.",
+        "The proposal applies the higher rate from the day of its announcement, "
+        "April 28, 2021, so nobody could sell before it. This comparison therefore "
+        "leaves out the sales that people make a year early, which the calculator's "
+        "own pages count. With them it would be at -$236.3B, 26.6% under. The higher "
+        "rate begins in January 2022 here, eight months after Treasury's date.",
+        "The yearly paths are close. Treasury books $66.0B in FY2022-2024 and $256.5B "
+        "in FY2025-2031, and the model $73.4B and $238.8B.",
         "The gains are those that CBO projected in February 2021, three months "
         "before Treasury's document. They are high in 2022, the first of the ten "
         "years, and fall for the next three. Until "
@@ -931,6 +933,41 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "growth that the two have for the economy. That made the gap larger. On 2024's "
         "incomes alone the row was 39.8% under.",
     ],
+    "cbo2019_opt2_ltcg_qdiv_2pp": [
+        "CBO says that the estimate leaves no time between the consideration of the "
+        "change and its start, so nobody can sell early (cbo.gov/budget-options/54788). "
+        "This comparison therefore leaves out the sales that people make a year early, "
+        "which the calculator's own pages count. With them it would be at -$59.2B, "
+        "14.9% under.",
+        "The gains are those that CBO projected in April 2018. On them CBO's figure "
+        "implies a lasting elasticity of 0.72 at a 22% tax rate. That is the one in use, "
+        "which is the Treasury's and was not set from this figure "
+        "(planning/lanes/REVIEW_gains_on_cbo_path.md).",
+    ],
+    "cbo2021_opt2_ltcg_qdiv_2pp": [
+        "The first two years are 62% of the gap. The model takes sales out of the first "
+        "year, because many people sell a year early, and loses $0.9B in FY2021-2022. "
+        "CBO gains $7.8B. For the same option in 2018 CBO said that the estimate leaves "
+        "no time to sell early. This volume does not say it, so the comparison counts "
+        "early sales. Without them it would be at -$69.9B, 7.0% under.",
+        "The gains follow CBO's report of September 2020, which prints no amounts of "
+        "gains by year. News reports have its $823B for 2021, and the report says that "
+        "gains return to their usual share of the economy by 2030. The straight line "
+        "between the two is an assumption (planning/lanes/REVIEW_gains_on_cbo_path.md).",
+    ],
+    "cbo2023_opt37_ltcg_qdiv_2pp": [
+        "The first two years are 62% of the gap. The model takes sales out of the first "
+        "year, because many people sell a year early, and loses $3.0B in FY2023-2024. "
+        "CBO gains $14.4B. For the same option in 2018 CBO said that the estimate leaves "
+        "no time to sell early. This volume does not say it, so the comparison counts "
+        "early sales. Without them it would be at -$88.7B, 13.1% under.",
+        "The rest is the lasting response. On the gains that CBO projected in May 2022, "
+        "which this comparison uses, its figure implies an elasticity of 0.66 at a 22% "
+        "tax rate if nobody sells early. The model has 0.72, the one that the Treasury "
+        "uses.",
+        "Until December 2026 the gains grew 5.8% a year with household wealth, and the "
+        "row was 16.8% under (planning/lanes/REVIEW_gains_on_cbo_path.md).",
+    ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The gains and dividends of each class of income go from the IRS's tables "
         "for 2023 to each year as CBO projected them in June 2024, $1,489B in 2025 "
@@ -943,7 +980,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "55% of that tax year arrives in FY2026. So the model has -$8.3B there, "
         "where CBO has +$8.3B. For FY2025 it has +$5.4B, which is the tax on the "
         "early sales less the first months of that drop, and CBO has +$2.4B. CBO's "
-        "path shows no such drop, and its page does not mention early sales. "
+        "path shows no such drop, and its page says nothing about early sales. For "
+        "the same option in 2018 CBO said that the estimate leaves no time for them. "
         "Without the extra response of the first year, which is an assumption, the "
         "row would be at -$103.7B.",
         "The later years are a check on the elasticity. Over FY2028-2034 CBO has "

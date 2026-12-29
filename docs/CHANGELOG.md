@@ -3,6 +3,37 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — The gains behind a change of the capital gains rates
+
+A change of the tax rates on capital gains starts from the gains and dividends that the IRS counted for 2023. They grew by
+5.8% a year from there, as household wealth does. CBO projects them for every year, and its path is another one: $1.8 trillion
+for 2026, where the calculator had $1.3 trillion, and less than the calculator had from 2031 on. Now they grow as CBO projects
+them. Changes typed on Tailor or put to Ask move, and so do 15 comparisons and, by a little, the five surtax pages. No proposal
+page changes the rates on gains. The plan with its ranges and the outcome is `planning/lanes/REVIEW_gains_on_cbo_path.md`, and
+the correction notice is ERR-2026-057.
+
+- **Typed changes, over the ten years from 2026.** Two points more on all gains raise $95.9B ($100.6B before), and five points
+  more above $1 million raise $47.7B ($55.0B). A rate of 39.6% above $1 million costs $151.0B ($110.6B). By CBO's projection
+  gains are high in 2026, and that is the year in which people hold back most of their sales.
+- **The surtax pages** raise 0.7% to 1.7% less, because a little more of the income they reach is gains, which respond more than
+  pay: the Millionaires Surtax Act $818.1B ($827.7B), the surtax of the Working Americans' Tax Cut Act $802.5B ($816.1B),
+  5 points above $1 million $414.3B ($420.3B), 3 points above $2 million $243.2B ($246.3B), and 2 points above $400,000 $353.9B
+  ($356.4B).
+- **A comparison runs on the gains of its figure's time.** CBO's projections of gains of April 2018, September 2020,
+  February 2021 and May 2022 are on file for that. The seven option checks on gains are 16.6% off on average (14.1%). CBO's
+  options of 2020, 2022 and 2024 are now 18.8%, 27.6% and 14.5% under their figures (they were 0.9% over, and 16.8% and 7.9%
+  under). The calculator is 8.1% over the Treasury's figure of 2024 (15.4%). Penn Wharton's two figures of 2021 are 220.5%
+  and 99.7% away (167.5% and 144.2%).
+- **Two comparisons leave out early sales.** Before a higher rate people sell sooner, and the calculator counts that. CBO's
+  figure of 2018 assumes that nobody can, and the Treasury's proposal of 2021 was to start on the day of its announcement. Without
+  such sales the two are 0.1% and 3.0% under their figures. With them they would be 14.9% and 26.6% under. This rule was written
+  after the first run had shown the results, and it helps both rows, so the owner decides on it. What each document says is in
+  the plan's section 8.
+- **The averages.** All 45 option checks are 8.2% off on average (7.8%), and 41 of them are within 25% (42). The five on surtaxes
+  are 12.7% off (12.6%), and the 73 real-policy checks 27.2% (27.0%). No limit was loosened.
+- **What stays on household wealth:** the gains that people hold and have not sold, the share of them sold in a year, and gains at
+  death. CBO publishes no projection of those.
+
 ## 2026-12-29 — The income that a surtax reaches, kind by kind
 
 The five pages on surtaxes start from the income that the IRS counted above a threshold in 2023. All of it grew at one rate

@@ -531,7 +531,7 @@ def test_the_check_a_withdrawn_row_repeats_has_to_exist():
         _entry("cbo_2pp_all_brackets", official=-70.0, model=-81.8), target_retired=True
     )
     kept = _entry(
-        "cbo2019_opt2_ltcg_qdiv_2pp", official=-69.6, model=-59.2, category=GENERIC_CATEGORY
+        "cbo2019_opt2_ltcg_qdiv_2pp", official=-69.6, model=-69.5, category=GENERIC_CATEGORY
     )
     named = [p for p in tr.target_revision_problems([row]) if "for repeating" in p]
     assert named and "cbo2019_opt2_ltcg_qdiv_2pp" in named[0]

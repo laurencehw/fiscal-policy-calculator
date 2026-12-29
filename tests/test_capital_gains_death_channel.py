@@ -645,8 +645,13 @@ def test_the_two_green_book_rows_carry_their_own_documents_exclusions():
 
 
 def test_validation_parameters_are_not_per_case():
-    """No behavioural or carve-out parameter varies by row."""
+    """No behavioural or carve-out parameter varies by row.
+
+    The first-year part of the response is left out where a row's source leaves no time to
+    sell before the change (``preregistered.EARLY_SALES_RULE``), and is the same elsewhere.
+    """
     from fiscal_model.validation.core import create_policy_from_score
+    from fiscal_model.validation.preregistered import NO_EARLY_SALES
 
     policies = [
         create_policy_from_score(KNOWN_SCORES[pid])
@@ -658,13 +663,18 @@ def test_validation_parameters_are_not_per_case():
     ]
     for field in (
         "persistent_elasticity",
-        "transitory_elasticity",
         "elasticity_reference_rate",
         "section_121_exclusion",
         "charitable_bequest_price_elasticity",
     ):
         values = {getattr(policy, field) for policy in policies}
         assert len(values) == 1, f"{field} varies across rows: {values}"
+    first_year = {
+        pid: create_policy_from_score(KNOWN_SCORES[pid]).transitory_elasticity
+        for pid in ("cbo_opt51_gains_at_death", "biden_capital_gains_39", *NO_EARLY_SALES)
+    }
+    usual = CapitalGainsPolicy.transitory_elasticity
+    assert first_year == {pid: 0.0 if pid in NO_EARLY_SALES else usual for pid in first_year}
 
 
 # ---------------------------------------------------------------------------

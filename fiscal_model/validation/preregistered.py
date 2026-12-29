@@ -395,7 +395,7 @@ EARLY_SALES_ENTERED_COMMIT = "23c486774f5832843a0750b705da72d1ce3c561b"
 EARLY_SALES_ENTERED_DATE = "2026-12-29"
 
 #: Commit in which those rows were first scored without early sales.
-EARLY_SALES_FIRST_SCORED_COMMIT = ""
+EARLY_SALES_FIRST_SCORED_COMMIT = "169e9cfc6409925a6f2c2369e91aac3f13e647b3"
 
 #: When a comparison of a change in the rates on gains leaves out what people do in advance.
 EARLY_SALES_RULE = (

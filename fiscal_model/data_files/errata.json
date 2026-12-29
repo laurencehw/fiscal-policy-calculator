@@ -2,6 +2,36 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-057",
+      "date_logged": "2026-12-29",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/tailor",
+        "/ask",
+        "/explore",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data"
+      ],
+      "affected_presets": [
+        "medicare-surcharge-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "A change of the tax rates on capital gains starts from the gains and dividends that the IRS counted for 2023. They grew by 5.8% a year from there, as household wealth does. The Congressional Budget Office projects them for every year. By its projection they are 37% higher in 2026 than the calculator had them, and lower from 2031 on. So a change typed on Tailor or put to Ask had too few gains at first and too many later. Over the ten years from 2026, two points more on all gains raise $95.9B (it was $100.6B), five points more above $1 million raise $47.7B ($55.0B), and a rate of 39.6% above $1 million costs $151.0B ($110.6B). The income that the five surtax pages reach held 1.2% to 2.9% too few gains, and those respond more than pay, so the scores fall by 0.7% to 1.7%: the Millionaires Surtax Act raises $818.1B ($827.7B), the surtax of the Working Americans' Tax Cut Act $802.5B ($816.1B), 5 points above $1 million $414.3B ($420.3B), 3 points above $2 million $243.2B ($246.3B) and 2 points above $400,000 $353.9B ($356.4B). The comparisons with published figures for the gains rates had the same fault. Each now takes the gains that the office projected when its figure was made. Two of them also leave out sales that people make before the change, because their sources do. The seven option checks on gains are 16.6% off on average (14.1% before).",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_gains_on_cbo_path.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_gains_on_cbo_path.md",
+        "quote": "These gains grow by 5.8% a year with household wealth."
+      }
+    },
+    {
       "id": "ERR-2026-056",
       "date_logged": "2026-12-29",
       "severity": "substantive",

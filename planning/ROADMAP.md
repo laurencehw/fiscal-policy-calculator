@@ -20,12 +20,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
    request of their own. With them the changes to deductions and exclusions average about 16% over four
    checks. Their limit is 9%, and only the owner can raise it.
-3. **The gains behind the capital gains pages.** They start from the IRS's gains of 2023, which then grow by
-   5.8% a year with household wealth. That gives $1.3 trillion for 2026, where CBO projects $1.8 trillion.
-   Over the ten years the two paths add up to nearly the same, so the first years are too low and the last
-   ones too high ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 7). Those pages would move, and so
-   would the option checks on capital gains.
-4. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
+3. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
    2023, but 116% of the wages, 71% of the net gains and 63% of the pensions. Each kind now grows as CBO
    projects it, and still the file has $1.6 trillion of gains and dividends in taxable income for 2026,
    where CBO projects $1.8 trillion ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). The IRS's table
@@ -69,7 +64,12 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Smaller questions.**
   - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's.
     The Joint Committee's is 0.68, and the eight studies that CRS compares run from 0.22 to 0.98
-    ([sources](lanes/REVIEW_gains_response_source.md)).
+    ([sources](lanes/REVIEW_gains_response_source.md)). CBO's figure of 2018 for two more points on all gains
+    is the only one that says what it assumes about early sales, and it implies 0.72
+    ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 8).
+  - Should the extra response of the first year stay at 1.20? It is an assumption. CBO's three later figures
+    for two more points are closer without it. The Treasury's figure of 2024 for a rate of 39.6% above $1
+    million is closer with it (the same section).
   - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now? Fixed at
     $400,000, the 39.6% page would read $648 billion where it reads $514 billion.
   - Is Senate bill S. 4298 the right successor for the page on doubling the IRS's enforcement money?
@@ -160,9 +160,11 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The lasting response of capital gains.** It is 0.72 at a 22% rate, which the Congressional Research
   Service gives as the Treasury's. It gives 0.68 for the Joint Committee. The owner froze the choice in
   September 2026.
-- **Older projections of gains and premiums.** Three option checks on capital gains and one on employer
-  health coverage come from CBO's volumes of 2018, 2020 and 2022 and still run on 2024's amounts. CBO's
-  projections of those two at the time are not on file ([plan](lanes/REVIEW_older_projections.md)).
+- **Older projections of premiums, and of gains in July 2021.** One option check on employer health coverage
+  comes from an older volume of CBO's and still runs on 2024's amounts, because CBO's projection of premiums
+  at the time is not on file ([plan](lanes/REVIEW_older_projections.md)). The Joint Committee's surtax of 2021
+  rests on CBO's projection of that July, and no amount of gains was found for it. There gains move with all
+  incomes ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 2).
 - **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
   a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
   included. "Who pays" has a rate for each kind ([plan](lanes/REVIEW_incomes_by_kind.md)). On CBO's
