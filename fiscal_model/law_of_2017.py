@@ -11,9 +11,8 @@ How it works
    (:mod:`fiscal_model.salt_itemizers`): the IRS's of 2023 in 15 income classes and 4 filing
    statuses. The household file adds the children and other dependents of each class, and how
    many of the children count under each law's rule on Social Security numbers.
-2. Capital gains and dividends grow with CBO's projection of them, and other income with the
-   rest of its adjusted gross income. Returns grow with its count, and children with its
-   population.
+2. The returns of a year have the incomes that CBO projects for it, by kind of income. The number
+   of children grows with its population.
 3. The older law's amounts come from CBO's table of tax parameters. The 2017 law's are those of
    2025, which rise with the chained CPI unless the law fixes them in dollars.
 4. The parts are put in place one after another, in the order CBO uses (:data:`CBO_ORDER`). Each
@@ -56,7 +55,6 @@ from .behavioral_weight import OTHER_ELASTICITY, TOP_BRACKET_ELASTICITY
 from .cbo_income_detail import RETURNS, series
 from .cbo_tax_parameters import parameter, price_factor
 from .credits_core import CTC_CURRENT_LAW
-from .data.irs_soi import IRSSOIData
 from .edition import current_edition
 from .microsim.work_numbers import (
     CHILD_NEEDS_NUMBER_FROM,
@@ -85,6 +83,7 @@ from .salt_itemizers import (
     by_group,
     class_floors,
     law_in,
+    returns_of,
     returns_of_2023,
 )
 from .tax_exemption import older_returns
@@ -148,8 +147,8 @@ _CHANGED = {
     "passthrough_deduction": ("business_deduction",),
 }
 
-#: The newest projection, for the IRS's gains and dividends of 2023, and for the 2025 law.
-_KNOWS_2023 = "cbo_feb_2026"
+#: The newest projection, which has the amounts of the 2025 law.
+_KNOWS_THE_2025_LAW = "cbo_feb_2026"
 #: The last year of the 2017 law as it was written.
 LAST_YEAR = 2025
 #: CBO's last projection in which the law ends then.
@@ -306,9 +305,9 @@ def law_of_2025(edition: str, year: int) -> FamilyLaw:
     """
     del edition
     return FamilyLaw(
-        tax=law_in(year, _KNOWS_2023, RestOfLaw.TODAY),
+        tax=law_in(year, _KNOWS_THE_2025_LAW, RestOfLaw.TODAY),
         child_credit=_child_credit(
-            _KNOWS_2023, year, older=False, rules_of=PARENT_NEEDS_NUMBER_FROM
+            _KNOWS_THE_2025_LAW, year, older=False, rules_of=PARENT_NEEDS_NUMBER_FROM
         ),
         cap=salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, year),
         work_costs=False,
@@ -451,30 +450,6 @@ class _Rows(NamedTuple):
     for_older_people: np.ndarray | float
 
 
-def _gains_and_dividends(edition: str, year: int) -> float:
-    return (
-        series(edition, "rev_iit_capital_gain_loss")[year]
-        + series(edition, "rev_iit_qualified_dividends")[year]
-    )
-
-
-@lru_cache(maxsize=32)
-def _growth(edition: str, year: int) -> tuple[float, float, float]:
-    """``(gains and dividends, other income, returns)`` of a projection over 2023's.
-
-    The incomes of 2023 are the IRS's, so that the year has CBO's own total.
-    """
-    income_2023 = sum(row.total_agi for row in IRSSOIData().get_bracket_distribution(FIT_YEAR))
-    gains_2023 = _gains_and_dividends(_KNOWS_2023, FIT_YEAR)
-    gains = _gains_and_dividends(edition, year)
-    returns = series(edition, RETURNS)
-    return (
-        gains / gains_2023,
-        (series(edition, "rev_iit_agi")[year] - gains) / (income_2023 - gains_2023),
-        returns[year] / returns[FIT_YEAR],
-    )
-
-
 def _cells(center: np.ndarray, spread: np.ndarray) -> np.ndarray:
     """The average of each cell of a lognormal share of income."""
     average = np.exp(center + spread**2 / 2.0)
@@ -488,7 +463,7 @@ def _children_under_17(year: int) -> int:
 
 @lru_cache(maxsize=2)
 def _rows(edition: str, year: int, by_age: bool = False) -> _Rows:
-    returns, families = returns_of_2023(), _families()
+    returns, families = returns_of(edition, year), _families()
     group, column = np.nonzero(families.share)
     share, extra = families.share[group, column], returns.age_amount[group]
     older_people = np.zeros(len(group))
@@ -505,11 +480,10 @@ def _rows(edition: str, year: int, by_age: bool = False) -> _Rows:
         **{field.name: getattr(returns, field.name)[group] for field in fields(returns)},
     )
     who = replace(who, age_amount=extra)
-    of_gains, of_others, of_returns = _growth(edition, year)
-    mix = (1.0 - who.gains_share) * of_others + who.gains_share * of_gains
-    income = who.income * mix / of_returns
+    income = who.income
     # There are fewer children for each return than in 2023.
-    fewer = _children_under_17(year) / _children_under_17(FIT_YEAR) / of_returns
+    more_returns = returns.count.sum() / returns_of_2023().count.sum()
+    fewer = _children_under_17(year) / _children_under_17(FIT_YEAR) / more_returns
     children = by_group(families.children[group, column] * fewer)
     other_dependents = by_group(families.other_dependents[group, column] * fewer)
     filers = np.where(who.status == _JOINT, 2.0, 1.0) - families.claimed[group]
@@ -520,17 +494,11 @@ def _rows(edition: str, year: int, by_age: bool = False) -> _Rows:
     )
     work_costs = shares[np.searchsorted(floors, income / since_2017, side="right") - 1]
     return _Rows(
-        who=replace(
-            who,
-            people=by_group(filers) + children + other_dependents,
-            gains_share=who.gains_share * of_gains / mix,
-            business_share=who.business_share * of_others / mix,
-        ),
+        who=replace(who, people=by_group(filers) + children + other_dependents),
         income=income,
         returns=(
             who.count
             * by_group(share)
-            * of_returns
             / INCOME_SLICES
             * np.diff(ndtr(_EDGES))[:, None]
             * np.diff(ndtr(_EDGES))

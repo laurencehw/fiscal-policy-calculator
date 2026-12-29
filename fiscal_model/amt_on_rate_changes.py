@@ -33,10 +33,9 @@ from .salt_itemizers import (
     STATUSES,
     RestOfLaw,
     both_taxes,
-    growth_since_2023,
     law_in,
     other_deductions,
-    returns_of_2023,
+    returns_of,
     who_itemizes,
 )
 from .tax_expenditures_core import SaltCapBaseline, salt_cap_in_year
@@ -66,13 +65,9 @@ def law_behind(edition: str) -> tuple[RestOfLaw, SaltCapBaseline]:
 def returns_in(edition: str, year: int) -> Returns:
     """The returns of a tax year under its own law, on one projection."""
     rest, cap = law_behind(edition)
-    who = returns_of_2023()
-    law = law_in(year, edition, rest).of(who.status)
-    income_growth, return_growth = growth_since_2023(edition, year)
-    income = who.income * income_growth
-    laid_out = who_itemizes(
-        law, who, income, salt_cap_in_year(cap, year), return_growth=return_growth
-    )
+    who = returns_of(edition, year)
+    law, income = law_in(year, edition, rest).of(who.status), who.income
+    laid_out = who_itemizes(law, who, income, salt_cap_in_year(cap, year))
     first, second = laid_out.take_standard, laid_out.would_take_standard
     columns: list[tuple[np.ndarray, ...]] = []
     # Fewer points than for the price of a deduction. For a share they are enough: twice as

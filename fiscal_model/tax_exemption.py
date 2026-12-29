@@ -10,7 +10,7 @@ How it works
 ------------
 1. The returns are those that price the deduction for state and local taxes
    (:mod:`fiscal_model.salt_itemizers`): the IRS's of 2023 in 15 income classes and 4
-   filing statuses, with who itemizes, on incomes that grow with CBO's projection.
+   filing statuses, with who itemizes, on the incomes that CBO projects for each year.
 2. Each return owes the smaller of today's tax and the limit.
 3. The child credit comes after that. Families whose tax is smaller than their credit get
    part of it as a refund, so a lower tax takes the other part away. How many children with
@@ -22,8 +22,9 @@ How it works
    large that part is in each income class.
 5. The limit counts Social Security benefits that are not taxed. The extra standard
    deduction in the IRS table says which returns belong to older people, and the survey
-   says what their benefits are. The number of returns with benefits is scaled so that
-   the taxed part comes to CBO's projection of it.
+   says what their benefits are. They grow with what CBO expects Social Security to pay. The
+   number of returns with benefits is scaled so that the taxed part comes to CBO's
+   projection of it.
 6. Today's tax has the deductions of the 2025 law beside the standard one, for older people,
    tips, overtime, car loans and gifts (:mod:`fiscal_model.additional_deductions`).
 
@@ -73,10 +74,10 @@ from .salt_itemizers import (
     YearLaw,
     by_group,
     class_floors,
-    growth_since_2023,
     income_tax,
     law_in,
     other_deductions,
+    returns_of,
     returns_of_2023,
     who_itemizes,
 )
@@ -260,6 +261,14 @@ def older_returns(who: Returns) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
+def _benefits_growth(edition: str, year: int) -> float:
+    """How much the benefits of one return grow after 2023: CBO's outlays, for each return."""
+    from .microsim.year_law import benefits_over_2023
+
+    more_returns = returns_of(edition, year).count.sum() / returns_of_2023().count.sum()
+    return float(benefits_over_2023(edition, year) / more_returns)
+
+
 @lru_cache(maxsize=64)
 def _returns_with_benefits(year: int, edition: str) -> tuple[float, ...]:
     """The share of each group of returns with Social Security benefits.
@@ -268,21 +277,20 @@ def _returns_with_benefits(year: int, edition: str) -> tuple[float, ...]:
     that CBO projects, because people retire before 65 or are disabled, so the shares are
     scaled up to its amount.
     """
-    who = returns_of_2023()
+    who = returns_of(edition, year)
     joint = who.status == _JOINT
     older, _, _ = older_returns(who)
     with_benefits, benefits = survey_benefits()
     row = np.where(joint, 0, 1)
     share = older * with_benefits[row]
-    income_growth, return_growth = growth_since_2023(edition, year)
     taxed = 0.0
     some = np.flatnonzero(share)
-    amounts = benefits[row[some]] * income_growth
+    amounts = benefits[row[some]] * _benefits_growth(edition, year)
     untaxed = untaxed_benefits(
-        who.income[some, None, :, 0, 0] * income_growth, amounts[:, :, None], couple=joint[some, None, None]
+        who.income[some, None, :, 0, 0], amounts[:, :, None], couple=joint[some, None, None]
     )
     for at, group in enumerate(some):
-        returns = who.count[group, 0, 0, 0] * return_growth / who.income.shape[1] * share[group]
+        returns = who.count[group, 0, 0, 0] / who.income.shape[1] * share[group]
         for amount, left_out in zip(amounts[at], untaxed[at], strict=True):
             taxed += float((returns / benefits.shape[1] * (amount - left_out)).sum())
     projected = series(edition, "rev_iit_ss_benefits")[year] * 1e9
@@ -382,14 +390,18 @@ class _Prepared(NamedTuple):
     itemized: tuple[np.ndarray, np.ndarray]
 
 
+def _returns_in(year: int, edition: str, counted: bool) -> Returns:
+    """The returns of a year. ``counted`` takes those of 2023 as the IRS has them."""
+    return returns_of_2023() if counted else returns_of(edition, year)
+
+
 @lru_cache(maxsize=1)
-def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
+def _prepared(year: int, edition: str, counted: bool) -> tuple[_Prepared, ...]:
     """Every kind of return of ``year``. The search for the share of gifts runs one year 13 times."""
-    income_growth, return_growth = growth_since_2023(edition, year)
-    who = returns_of_2023()
+    who = _returns_in(year, edition, counted)
     joint = who.status == _JOINT
     law: YearLaw = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
-    income = who.income * income_growth
+    income = who.income
     older_share, _, _ = older_returns(who)
     on_pay_and_cars = pay_and_car_deductions(year, who, older_share)
     out = []
@@ -397,9 +409,7 @@ def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
         if not kind.share.any():
             continue
         these = replace(who, age_amount=by_group(kind.age_amount))
-        laid_out = who_itemizes(
-            law, these, income, salt_cap_schedule(year), return_growth=return_growth
-        )
+        laid_out = who_itemizes(law, these, income, salt_cap_schedule(year))
         beside = senior_deduction(year, income, kind.older_people, joint)
         if not kind.older_people.any():
             beside = beside + on_pay_and_cars
@@ -408,7 +418,7 @@ def _prepared(year: int, edition: str) -> tuple[_Prepared, ...]:
         if len(some):
             untaxed[some] = untaxed_benefits(
                 income[some],
-                by_group(kind.benefits[some]) * income_growth,
+                by_group(kind.benefits[some]) * _benefits_growth(edition, year),
                 couple=by_group(joint[some]),
             )
         first = laid_out.take_standard
@@ -427,17 +437,18 @@ def _run(
     gifts_share: float,
     *,
     itemizers: bool = True,
+    counted: bool = False,
 ) -> TaxCutYear:
     """Today's tax and the limited one for every return of ``year``.
 
     ``itemizers`` can leave out the returns that itemize, which are most of the work.
+    ``counted`` takes the returns of 2023 as the IRS has them, and not as CBO expected them.
     """
     edition = current_edition()
-    income_growth, _ = growth_since_2023(edition, year)
-    who = returns_of_2023()
+    who = _returns_in(year, edition, counted)
     joint = who.status == _JOINT
     law: YearLaw = law_in(year, edition, RestOfLaw.TODAY).of(who.status)
-    income = who.income * income_growth
+    income = who.income
     credit = ChildCredit.of(year)
     start = by_group(
         np.where(
@@ -455,7 +466,7 @@ def _run(
 
     cost = winners = below = within = credits = refunds = benefits_untaxed = 0.0
     before, after = np.zeros(len(who.status)), np.zeros(len(who.status))
-    for kind in _prepared(year, edition):
+    for kind in _prepared(year, edition, counted):
         counted = income + kind.benefits
         halves = [(kind.standard, kind.beside + gifts), (kind.itemized, kind.beside)]
         for (others, group_returns), deducted in halves[: 2 if itemizers else 1]:
@@ -508,7 +519,8 @@ def share_of_other_credits(edition: str) -> tuple[float, ...]:
     credits, for the same filing status and income class.
     """
     who = returns_of_2023()
-    model = _run(FIT_YEAR, None, np.zeros(len(who.status)), 0.0).tax_after_credits
+    nobody = np.zeros(len(who.status))
+    model = _run(FIT_YEAR, None, nobody, 0.0, counted=True).tax_after_credits
     table = IRSSOIData().get_bracket_distribution_by_status(FIT_YEAR)
     shares = []
     for group, floor in enumerate(class_floors()):

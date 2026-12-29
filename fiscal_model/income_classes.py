@@ -1,49 +1,52 @@
 """
 The IRS's classes of income, carried to the year that a score needs.
 
-A surtax falls on all income above a threshold (:mod:`fiscal_model.surtax`), and a change of the
-rates on capital gains on the gains there. The IRS says how many returns and how much income there
-were in each class of income in 2023, and a score needs that for each of its own years. This module
-carries the classes there.
+A surtax falls on all income above a threshold (:mod:`fiscal_model.surtax`), a change of the
+rates on capital gains on the gains there, and what a deduction is worth depends on the incomes of
+who takes it (:mod:`fiscal_model.salt_itemizers`). The IRS says how many returns and how much income
+there were in each class of income in 2023, and a score needs that for each of its own years. This
+module carries the classes there.
 
-**Every kind of income has its own path.** CBO projects wages, business income, interest,
-dividends, gains, pensions and Social Security apart, and the IRS says how much of each is in a
-class (:data:`KINDS`). So the income of a class grows with its own mix. Nearly half of the
-highest incomes are gains and dividends, and 2023 was a weak year for gains. One more factor,
-the same for every class, then makes all income together grow as CBO projects it.
+**The incomes of a year are CBO's own** (:func:`growth_to`): its number of returns, its total
+income, its amount of each of seven kinds of income (:data:`KINDS`) and its shares of the highest
+incomes (:data:`TOP_GROUPS`). A class keeps its place among all returns. Its income on a return grows
+with its own mix of kinds, which the IRS's tables have. One factor for each group of returns
+then moves the groups toward CBO's shares (:func:`growth_by_class`).
+
+**CBO and the IRS define a few amounts a little differently.** Their ratio in the last year that CBO
+has as counted (:data:`LINED_UP_ON`) holds in every year. A later year in CBO's file is a
+projection, 2023 too, so growth is never counted from there.
 
 **Gains and dividends at the preferential rates** (:func:`gains_in`) are what the rates on gains
-apply to. Each class's amount grows with its own mix of the two, and all of them together as the
-line that CBO has for exactly this amount. A surtax and a change of the rates on gains use the same.
+apply to. A class's amount follows the same steps, and all classes together have what CBO's line for
+exactly this amount says. A surtax and a change of the rates on gains use the same.
 
 **Taxable income** is what is left after deductions. They grow per return by one factor in every
-class, the one with which all taxable income grows as CBO projects it.
-
-**Growth is counted from what people had.** A projection made less than three years after the
-year of the tables had to guess that year. Its growth is counted from the first projection on
-file that did not.
+class, the one that leaves CBO's amount of taxable income.
 
 What stays as in the year of the tables: how a class divides by filing status, at which rates
 its gains are taxed, and how incomes are spread inside it (:mod:`fiscal_model.data.class_density`).
-A kind of income grows alike in every class and for everybody in it, which is a simplification: from
-2021 to 2022 returns with $1 million or more lost pay while all wages rose, and people who live on
-gains can cross a threshold that this leaves them under.
+Everybody in a class moves alike, which is a simplification: people who live on gains can cross a
+threshold that this leaves them under.
 
-Plans, sources and checks: ``planning/lanes/REVIEW_surtax_incomes_by_kind.md`` and, for the gains,
+Plans, sources and checks: ``planning/lanes/REVIEW_incomes_of_each_year.md`` and, for the gains,
 ``REVIEW_gains_on_cbo_path.md``.
 """
 
 from __future__ import annotations
 
 import csv
-from collections.abc import Mapping
+import math
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from functools import lru_cache
+from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
+import numpy as np
+
 from . import cbo_income_detail, cbo_tax_parameters, projections_by_date
-from .edition import EDITIONS
 
 if TYPE_CHECKING:
     from .data.irs_soi import IRSSOIData, TaxBracketData
@@ -60,21 +63,34 @@ KINDS = {
     "pensions": "rev_iit_pensions",
     "social_security": "rev_iit_ss_benefits",
 }
-_DIVIDENDS, _GAINS = (list(KINDS).index(name) for name in ("qualified_dividends", "capital_gains"))
+_BUSINESS, _DIVIDENDS, _GAINS = (
+    list(KINDS).index(name) for name in ("business", "qualified_dividends", "capital_gains")
+)
 
 #: CBO's line for the gains and dividends that are taxed at the preferential rates. The projection
 #: of June 2024 does not have it.
 AT_PREFERENTIAL_RATES = "rev_iit_taxable_capgains_divs"
 
-#: A projection knows the incomes of a year once it is made this many calendar years later.
-YEARS_TO_COUNT = 3
+#: CBO's lines for all income and for what is left of it after deductions.
+_ALL_INCOME, _TAXABLE = "rev_iit_agi", "rev_iit_taxable_income"
+
+#: The highest incomes whose share CBO projects, in percent of all returns. Between them and below
+#: the last one lie the six groups of :func:`groups_in`.
+TOP_GROUPS = (1, 5, 10, 25, 50)
+
+#: The projection and the year in which CBO's lines are set beside the IRS's totals. It is the last
+#: year that the file has as counted: CBO calls its first column the most recent actual year.
+LINED_UP_ON = ("cbo_feb_2026", 2022)
+
+#: The search for the factors of kinds and groups ends long before this many rounds.
+_MOST_ROUNDS = 500
 
 #: The gains and dividends of a class, by statutory rate and net investment income tax rate.
 GainsByRate = Mapping[tuple[float, float], float]
 
 
 class Growth(NamedTuple):
-    """How far the incomes of a year are from those of the tables: ratios of national totals."""
+    """The incomes of a year over those of the tables: ratios of national totals, and shares."""
 
     returns: float = 1.0
     income: float = 1.0
@@ -84,6 +100,9 @@ class Growth(NamedTuple):
     #: All gains and dividends at the preferential rates, or 0 where the projection has no line for
     #: them. The two kinds then give their total.
     preferential: float = 0.0
+    #: The share of all income that each group of returns has, the top 1% first. Without them a
+    #: class grows with its own mix of kinds alone.
+    groups: tuple[float, ...] = ()
 
     @property
     def income_per_return(self) -> float:
@@ -107,6 +126,19 @@ class TaxYear(NamedTuple):
     law: Law
 
 
+class GrowthByClass(NamedTuple):
+    """What a return of each class has in a year, over what it had in the year of the tables."""
+
+    #: How many more returns there are, in every class.
+    returns: float
+    #: All income, business income, and the gains and dividends at the preferential rates.
+    income: tuple[float, ...]
+    business: tuple[float, ...]
+    gains: tuple[float, ...]
+    #: Net gains alone, the part that sellers can time.
+    long_term: tuple[float, ...]
+
+
 class GainsInYear(NamedTuple):
     """How far the gains of a year are from those of the tables, class by class."""
 
@@ -114,12 +146,16 @@ class GainsInYear(NamedTuple):
     limits: tuple[tuple[float, float], ...]
     #: For the gains and dividends of each class at the preferential rates.
     by_class: tuple[float, ...]
-    #: For long-term gains, the part that sellers can time. It is one ratio for every class.
-    long_term: float
+    #: For the long-term gains of each class, the part that sellers can time.
+    long_term: tuple[float, ...]
 
     def growth(self, lower: float, upper: float) -> float:
         """The growth of the class that a row of an IRS table with these limits belongs to."""
         return self.by_class[_place(self.limits, lower, upper)]
+
+    def growth_of_long_term(self, lower: float, upper: float) -> float:
+        """The same for the long-term gains alone."""
+        return self.long_term[_place(self.limits, lower, upper)]
 
 
 class IncomeClasses(NamedTuple):
@@ -137,58 +173,167 @@ class IncomeClasses(NamedTuple):
         return sum(sum(of_class.values()) for of_class in self.gains)
 
 
-def _counted_in(edition: str, tables: int) -> str:
-    """The projection from which growth since ``tables`` is counted: ``edition``, or a later one."""
+@lru_cache(maxsize=8)
+def _in_the_tables(tables: int) -> Mapping[str, float]:
+    """The IRS's totals of a tax year, under the names of CBO's lines and in CBO's units."""
+    from .data.irs_soi import IRSSOIData
 
-    def knew_it(key: str) -> bool:
-        return EDITIONS[key].published.year >= tables + YEARS_TO_COUNT
+    cells = IRSSOIData().get_bracket_distribution(tables)
+    kinds = zip(*income_by_kind(tables), strict=True)
+    return {
+        cbo_income_detail.RETURNS: sum(cell.num_returns for cell in cells) / 1e6,
+        _ALL_INCOME: sum(cell.total_agi for cell in cells),
+        _TAXABLE: sum(cell.taxable_income for cell in cells),
+        AT_PREFERENTIAL_RATES: sum(sum(rates.values()) for rates, _ in _counted_gains(tables)),
+        **{line: sum(kind) for line, kind in zip(KINDS.values(), kinds, strict=True)},
+    }
 
-    if edition not in EDITIONS or knew_it(edition):
-        return edition
-    later = [key for key in EDITIONS if knew_it(key)]
-    return min(later, key=lambda key: EDITIONS[key].published) if later else edition
+
+@lru_cache(maxsize=32)
+def _as_the_irs_defines(line: str) -> float:
+    """The IRS's amount over CBO's in the last year that CBO has as counted."""
+    projection, year = LINED_UP_ON
+    return _in_the_tables(year)[line] / cbo_income_detail.series(projection, line)[year]
+
+
+def _income_of_the_highest(cell: TaxBracketData, returns: float) -> float:
+    """The part of a class's income that its highest ``returns`` have, both as shares of it."""
+    from .data.irs_soi import IRSSOIData
+
+    low, high = max(cell.agi_floor, 1.0), cell.agi_ceiling or 1e12
+    for _ in range(60):
+        line = math.sqrt(low * high)
+        if IRSSOIData._shares_above_threshold(cell, line)[0] > returns:
+            low = line
+        else:
+            high = line
+    return IRSSOIData._shares_above_threshold(cell, low)[1]
+
+
+@lru_cache(maxsize=8)
+def _parts_in_groups(tables: int) -> tuple[tuple[float, ...], ...]:
+    """The part of each class's income that lies in each group of returns, the top 1% first."""
+    from .data.irs_soi import IRSSOIData
+
+    cells = IRSSOIData().get_bracket_distribution(tables)
+    all_returns = sum(cell.num_returns for cell in cells)
+    lines = [[0.0] * len(cells)]
+    for percent in TOP_GROUPS:
+        left = percent / 100 * all_returns
+        above = [0.0] * len(cells)
+        for index in reversed(range(len(cells))):
+            of_class = cells[index].num_returns
+            if of_class > left:
+                above[index] = _income_of_the_highest(cells[index], left / of_class)
+                break
+            above[index] = 1.0
+            left -= of_class
+        lines.append(above)
+    lines.append([1.0] * len(cells))
+    return tuple(
+        zip(
+            *(
+                [below - above for above, below in zip(higher, lower, strict=True)]
+                for higher, lower in pairwise(lines)
+            ),
+            strict=True,
+        )
+    )
+
+
+@lru_cache(maxsize=8)
+def _groups_in_the_tables(tables: int) -> tuple[float, ...]:
+    """The share of all income that each group of returns has in the IRS's tables."""
+    from .data.irs_soi import IRSSOIData
+
+    cells = IRSSOIData().get_bracket_distribution(tables)
+    of_groups = [
+        sum(cell.total_agi * part for cell, part in zip(cells, parts, strict=True))
+        for parts in zip(*_parts_in_groups(tables), strict=True)
+    ]
+    return tuple(of_group / sum(of_groups) for of_group in of_groups)
+
+
+def _cbos_groups(edition: str, year: int) -> tuple[float, ...]:
+    """The same in one of CBO's projections, which has the shares of all returns from the top."""
+    lines = [cbo_income_detail.series(edition, f"rev_iit_agi_share_top{top}_pct") for top in TOP_GROUPS]
+    if not all(year in line for line in lines):
+        return ()
+    from_the_top = [0.0, *(line[year] / 100 for line in lines), 1.0]
+    return tuple(lower - higher for higher, lower in pairwise(from_the_top))
+
+
+def groups_in(edition: str, year: int, *, projected: bool = False) -> tuple[float, ...]:
+    """CBO's share of all income for each group of returns in a year, as the IRS's tables count it.
+
+    A year outside the projection takes its nearest one. With ``projected`` that is the nearest
+    year after the counted one. The projection has no shares at all if the result is empty.
+    """
+    on_file = cbo_income_detail.series(edition, _ALL_INCOME)
+    if not on_file:
+        return ()
+    first = min(on_file) + (1 if projected else 0)
+    of_cbo = _cbos_groups(edition, min(max(int(year), first), max(on_file)))
+    counted = zip(_groups_in_the_tables(LINED_UP_ON[1]), _cbos_groups(*LINED_UP_ON), strict=True)
+    of_irs = [
+        share * by_irs / by_cbo for share, (by_irs, by_cbo) in zip(of_cbo, counted, strict=False)
+    ]
+    return tuple(share / sum(of_irs) for share in of_irs)
+
+
+def _growth(
+    amount: Callable[[int, str], float], edition: str, tables: int, year: int, older: str = ""
+) -> Growth | None:
+    then = projections_by_date.income_factor(older, year) if older else 1.0
+    before = _in_the_tables(tables)
+
+    def growth(line: str) -> float:
+        return amount(year, line) * _as_the_irs_defines(line) / before[line]
+
+    kinds = [then * growth(line) for line in KINDS.values()]
+    if projections_by_date.has_gains(older):
+        gains = KINDS["capital_gains"]
+        own = projections_by_date.gains_of(older, year)
+        kinds[_GAINS] = own * _as_the_irs_defines(gains) / before[gains]
+    found = Growth(
+        returns=growth(cbo_income_detail.RETURNS),
+        income=then * growth(_ALL_INCOME),
+        taxable_income=then * growth(_TAXABLE),
+        kinds=tuple(kinds),
+        preferential=0.0 if older else growth(AT_PREFERENTIAL_RATES),
+        groups=groups_in(edition, year, projected=bool(older)),
+    )
+    return found if min(*found[:3], *found.kinds) > 0.0 else None
 
 
 def growth_to(baseline: Any, tables: int, year: int) -> Growth | None:
-    """How far ``year`` is from the tables' year in the projection of ``baseline``.
+    """The incomes of ``year`` in the projection of ``baseline``, over those of the tables.
 
-    ``None`` for a baseline without CBO's lines. An older projection moves its gains as CBO then
-    projected them, where that is on file. It moves every other kind by the one factor that moves
-    all its incomes, because its own lines are not.
+    ``None`` for a baseline without CBO's lines. An older projection has its own gains, where they
+    are on file. Every other kind moves by the one factor that moves all its incomes, because its
+    own lines are not, and so are no shares: it takes those of the projection on file, from the
+    first year that this one did not have as counted.
     """
     amount = getattr(baseline, "income_base_index", None)
     edition = getattr(baseline, "baseline_vintage_key", "")
     if amount is None or not edition:
         return None
-    counted = _counted_in(edition, tables)
-    older = getattr(baseline, "incomes_vintage", "")
-    then = projections_by_date.income_factor(older, year) if older else 1.0
-
-    def growth(line: str) -> float:
-        start = cbo_income_detail.series(counted, line).get(tables) or amount(tables, line)
-        return then * amount(year, line) / start if start else 0.0
-
-    kinds = [growth(line) for line in KINDS.values()]
-    if projections_by_date.has_gains(older):
-        kinds[_GAINS] = projections_by_date.gains_factor(older, tables, year)
-    returns_before = amount(tables, cbo_income_detail.RETURNS)
-    found = Growth(
-        returns=amount(year, cbo_income_detail.RETURNS) / returns_before if returns_before else 0.0,
-        income=growth("rev_iit_agi"),
-        taxable_income=growth("rev_iit_taxable_income"),
-        kinds=tuple(kinds),
-        preferential=0.0 if older else growth(AT_PREFERENTIAL_RATES),
-    )
-    return found if min(*found[:3], *found.kinds) > 0.0 else None
+    return _growth(amount, edition, tables, year, getattr(baseline, "incomes_vintage", ""))
 
 
 @lru_cache(maxsize=256)
 def growth_on(edition: str, tables: int, year: int) -> Growth:
     """The same on one of CBO's projections, for a question that is asked outside a run."""
-    from .baseline import BaselineVintage, CBOBaseline
+    if year in cbo_income_detail.series(edition, _ALL_INCOME):
 
-    baseline = CBOBaseline(vintage=BaselineVintage(edition)).generate()
-    found = growth_to(baseline, tables, year)
+        def on_file(year: int, line: str) -> float:
+            return cbo_income_detail.series(edition, line).get(year, 0.0)
+
+        found = _growth(on_file, edition, tables, year)
+    else:
+        from .baseline import BaselineVintage, CBOBaseline
+
+        found = growth_to(CBOBaseline(vintage=BaselineVintage(edition)).generate(), tables, year)
     if found is None:
         raise ValueError(f"the projection {edition!r} has no incomes of {year} on file")
     return found
@@ -251,6 +396,11 @@ def _limits(tables: int) -> tuple[tuple[float, float], ...]:
         (cell.agi_floor, float("inf") if cell.agi_ceiling is None else cell.agi_ceiling)
         for cell in of_one_status
     )
+
+
+def place_of_class(tables: int, floor: float) -> int:
+    """Which class of the tables on income starts at ``floor`` dollars."""
+    return [lower for lower, _ in _limits(tables)].index(floor)
 
 
 @lru_cache(maxsize=8)
@@ -317,31 +467,84 @@ def _as_counted(soi: IRSSOIData, tables: int) -> dict[str, list[TaxBracketData]]
     }
 
 
-def _of_the_class(amounts: tuple[float, ...], growth: Growth, kinds: tuple[int, ...]) -> float | None:
-    """How ``kinds`` of income grow together in a class, or ``None`` where they add up to a loss."""
-    before = sum(amounts[kind] for kind in kinds)
-    after = sum(amounts[kind] * growth.kinds[kind] for kind in kinds)
-    return after / before if before > 0.0 and after > 0.0 else None
+def _own_growth(
+    before: np.ndarray, after: np.ndarray, otherwise: np.ndarray, counts: np.ndarray | bool = True
+) -> np.ndarray:
+    """How the income of each class grows, given its kinds before and after.
+
+    A class where they add up to a loss, or that does not count, takes ``otherwise``.
+    """
+    was, now = before.sum(axis=1), after.sum(axis=1)
+    counted = counts & (was > 0.0) & (now > 0.0)
+    return np.asarray(np.where(counted, now / np.where(counted, was, 1.0), otherwise))
+
+
+@lru_cache(maxsize=256)
+def growth_by_class(tables: int, growth: Growth) -> GrowthByClass:
+    """What a return of each class of income has in a year, over the year of the tables.
+
+    The income of a class grows with its own mix of kinds, times a factor for the groups of returns
+    that it lies in, times one factor for all classes. The factors of the groups bring them to
+    their shares. A class that lies in two groups takes the average of both factors, weighted with
+    its income, so the shares are met within a few tenths of a point. Every kind and all income
+    have the national amounts of ``growth``.
+    """
+    from .data.irs_soi import IRSSOIData
+
+    kinds = np.array(income_by_kind(tables))
+    incomes = np.array([cell.total_agi for cell in IRSSOIData().get_bracket_distribution(tables)])
+    grown = kinds * np.array(growth.kinds)
+    of_kind, of_groups = np.ones(len(KINDS)), np.ones(len(incomes))
+    average = np.full(len(incomes), growth.income)
+    if growth.groups:
+        parts, wanted = np.array(_parts_in_groups(tables)), np.array(growth.groups)
+        for _ in range(_MOST_ROUNDS):
+            own = _own_growth(kinds, grown * of_kind, average, incomes > 0.0)
+            share = (own * incomes) @ parts
+            of_groups = parts @ (wanted * share.sum() / share)
+            to_the_kind = grown.sum(axis=0) / (of_groups @ (grown * of_kind))
+            of_kind = of_kind * to_the_kind
+            if np.abs(to_the_kind - 1.0).max() < 1e-12:
+                break
+    grown = grown * of_kind * of_groups[:, None]
+
+    income = _own_growth(kinds, grown, average * of_groups, incomes > 0.0)
+    income = income * growth.income * incomes.sum() / (income @ incomes)
+
+    both = [_DIVIDENDS, _GAINS]
+    together = grown[:, both].sum() / kinds[:, both].sum()
+    gains = _own_growth(kinds[:, both], grown[:, both], together * of_groups)
+    taxed_less = np.array([sum(rates.values()) for rates, _ in _counted_gains(tables)])
+    gains = gains * (growth.preferential or together) * taxed_less.sum() / (gains @ taxed_less)
+
+    def on_a_return(of_class: np.ndarray) -> tuple[float, ...]:
+        return tuple(float(factor) for factor in of_class / growth.returns)
+
+    def of_one_kind(kind: int) -> np.ndarray:
+        return np.asarray(growth.kinds[kind] * of_kind[kind] * of_groups)
+
+    return GrowthByClass(
+        growth.returns,
+        on_a_return(income),
+        on_a_return(of_one_kind(_BUSINESS)),
+        on_a_return(gains),
+        on_a_return(of_one_kind(_GAINS)),
+    )
 
 
 @lru_cache(maxsize=64)
 def gains_in(tables: int, growth: Growth) -> GainsInYear:
     """How the gains and dividends at the preferential rates grow in each class.
 
-    Each class's amount grows with its own mix of the two kinds. One more factor then brings
-    all of them to CBO's own line, or to what the two kinds give together where it has none.
+    Each class's amount grows with its own mix of the two kinds and the factor of its groups. One
+    more factor then gives all of them the amount of CBO's own line, or what the two kinds give
+    together where the projection has none.
     """
-    both = (_DIVIDENDS, _GAINS)
-    mixes = income_by_kind(tables)
-    in_all = tuple(sum(mix[kind] for mix in mixes) for kind in range(len(KINDS)))
-    together = _of_the_class(in_all, growth, both) or growth.income
-    own = [_of_the_class(mix, growth, both) or together for mix in mixes]
-    amounts = [sum(rates.values()) for rates, _ in _counted_gains(tables)]
-    to_the_total = (growth.preferential or together) * sum(amounts) / sum(
-        factor * amount for factor, amount in zip(own, amounts, strict=True)
-    )
+    of = growth_by_class(tables, growth)
     return GainsInYear(
-        _limits(tables), tuple(factor * to_the_total for factor in own), growth.kinds[_GAINS]
+        _limits(tables),
+        tuple(on_a_return * of.returns for on_a_return in of.gains),
+        tuple(on_a_return * of.returns for on_a_return in of.long_term),
     )
 
 
@@ -375,19 +578,7 @@ def classes_in(tables: int, growth: Growth) -> IncomeClasses:
     from .data.irs_soi import IRSSOIData
 
     counted = _as_counted(IRSSOIData(), tables)
-    by_class = list(zip(*counted.values(), strict=True))
-    incomes = [sum(cell.total_agi for cell in cells) for cells in by_class]
-    mixes = income_by_kind(tables)
-
-    everything = tuple(range(len(KINDS)))
-    own = [
-        (_of_the_class(mix, growth, everything) if income > 0.0 else None) or growth.income
-        for income, mix in zip(incomes, mixes, strict=True)
-    ]
-    to_the_total = growth.income * sum(incomes) / sum(
-        factor * income for factor, income in zip(own, incomes, strict=True)
-    )
-    on_a_return = [factor * to_the_total / growth.returns for factor in own]
+    on_a_return = growth_by_class(tables, growth).income
 
     def raised(cell: TaxBracketData, factor: float) -> TaxBracketData:
         return replace(
@@ -429,24 +620,32 @@ def classes_in(tables: int, growth: Growth) -> IncomeClasses:
         {rate: amount * factor for rate, amount in rates.items()}
         for (rates, _), factor in zip(counted_gains, grown.by_class, strict=True)
     )
-    long_term = tuple(held_long * grown.long_term for _, held_long in counted_gains)
+    long_term = tuple(
+        held_long * factor
+        for (_, held_long), factor in zip(counted_gains, grown.long_term, strict=True)
+    )
     return IncomeClasses(by_status, gains, long_term)
 
 
 __all__ = [
     "AT_PREFERENTIAL_RATES",
     "KINDS",
-    "YEARS_TO_COUNT",
+    "LINED_UP_ON",
+    "TOP_GROUPS",
     "GainsInYear",
     "Growth",
+    "GrowthByClass",
     "IncomeClasses",
     "Law",
     "TaxYear",
     "at_one_rate",
     "classes_in",
     "gains_in",
+    "groups_in",
+    "growth_by_class",
     "growth_on",
     "growth_to",
     "income_by_kind",
     "law_in",
+    "place_of_class",
 ]

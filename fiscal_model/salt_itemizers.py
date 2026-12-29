@@ -14,8 +14,10 @@ How it works
    classes and 4 filing statuses it finds how much state and local taxes vary,
    and how much other deductions vary, so that the right number of returns
    itemizes the right amounts.
-2. Incomes grow with CBO's projection of income per return, and returns with its
-   count. Taxes and other deductions keep their share of income.
+2. The returns of a year have the incomes that CBO projects for it: its number of
+   returns, each kind of income and the shares of the highest incomes
+   (:mod:`fiscal_model.income_classes`). Taxes and other deductions keep their share
+   of the income of their class.
 3. Each year, every group of returns takes the larger deduction under that year's
    law and pays income tax on what is left, the AMT included.
 4. Since 2026 people who itemize deduct only gifts above 0.5% of income, and people
@@ -39,7 +41,7 @@ Limits
 
 ``planning/lanes/REVIEW_salt_method.md`` has the checks against IRS counts and the
 Joint Committee's cost of the deduction, ``planning/lanes/REVIEW_gift_rules.md`` the
-two rules on gifts.
+two rules on gifts, and ``planning/lanes/REVIEW_incomes_of_each_year.md`` the incomes.
 """
 
 from __future__ import annotations
@@ -66,6 +68,7 @@ from .cbo_tax_parameters import (
 )
 from .data.class_density import class_index
 from .edition import current_edition
+from .income_classes import growth_by_class, growth_on, place_of_class
 
 if TYPE_CHECKING:
     from .tax_expenditures_core import SaltCapYear
@@ -296,8 +299,48 @@ def returns_of_2023() -> Returns:
     )
 
 
+@lru_cache(maxsize=64)
+def returns_of(edition: str, year: int) -> Returns:
+    """The returns of 2023 with the incomes that one of CBO's projections has for a year.
+
+    There are as many as CBO projects. The income on a return, and the parts of it that are
+    gains or come from a business, grow as in the class of income that the return is in. Its
+    taxes and other deductions keep their share of its income.
+    """
+    if year not in series(edition, "rev_iit_agi"):
+        raise ValueError(f"CBO's income projection '{edition}' does not cover {year}")
+    who = returns_of_2023()
+    growth = growth_by_class(FIT_YEAR, growth_on(edition, FIT_YEAR, year))
+    place = [place_of_class(FIT_YEAR, floor) for floor in class_floors()]
+    income, gains, business = (
+        by_group(np.array(of_class)[place])
+        for of_class in (growth.income, growth.gains, growth.business)
+    )
+    grown = replace(
+        who,
+        count=who.count * growth.returns,
+        income=who.income * income,
+        gains_share=who.gains_share * gains / income,
+        business_share=who.business_share * business / income,
+    )
+    # Everybody who asks gets the same arrays.
+    for field in fields(grown):
+        getattr(grown, field.name).setflags(write=False)
+    return grown
+
+
+def income_over_2023(who: Returns) -> np.ndarray:
+    """How much more income a return of each group has than in 2023, on the axes of ``who``."""
+    return np.asarray(who.income[:, :1] / returns_of_2023().income[:, :1])
+
+
 def growth_since_2023(edition: str, year: int) -> tuple[float, float]:
-    """``(income per return, returns)`` over 2023's, in one CBO projection."""
+    """``(income per return, returns)`` of all returns over 2023's, both in one CBO projection.
+
+    CBO's 2023 is a projection and not the IRS's count, so this is no growth of the returns
+    above. It carries a threshold in dollars, and the household file until that has the same
+    incomes as they (:mod:`fiscal_model.microsim.year_law`).
+    """
     income = series(edition, "rev_iit_agi")
     returns = series(edition, "rev_iit_returns_total")
     if year not in income or year not in returns:
@@ -538,12 +581,11 @@ def who_itemizes(
     income: np.ndarray,
     cap: SaltCapYear | None,
     *,
-    return_growth: float,
     others_factor: float = 1.0,
 ) -> WhoItemizes:
     """Who takes which deduction. ``law`` is laid out by :meth:`YearLaw.of`."""
     cells = np.diff(ndtr(_TAX_EDGES))
-    returns = who.count * return_growth / INCOME_SLICES * cells[:, None]
+    returns = who.count / INCOME_SLICES * cells[:, None]
 
     # Each cell pays the average of its part of the distribution.
     spread = who.taxes_spread[..., 0]
@@ -587,24 +629,15 @@ def other_deductions(
 
 
 def price_deduction(
-    law: YearLaw,
-    cap: SaltCapYear | None,
-    *,
-    income_growth: float,
-    return_growth: float,
-    others_factor: float = 1.0,
+    law: YearLaw, who: Returns, cap: SaltCapYear | None, *, others_factor: float = 1.0
 ) -> DeductionYear:
-    """The deduction under one year's law and cap. ``None`` is no cap at all.
+    """The deduction under one year's law and cap, for the returns of that year.
 
-    ``income_growth`` and ``return_growth`` are over 2023. ``others_factor`` scales
-    everybody's other itemized deductions, to test how much they matter.
+    A cap of ``None`` is no cap at all. ``others_factor`` scales everybody's other itemized
+    deductions, to test how much they matter.
     """
-    who = returns_of_2023()
-    law = law.of(who.status)
-    income = who.income * income_growth
-    laid_out = who_itemizes(
-        law, who, income, cap, return_growth=return_growth, others_factor=others_factor
-    )
+    law, income = law.of(who.status), who.income
+    laid_out = who_itemizes(law, who, income, cap, others_factor=others_factor)
     returns, paid, allowed, log_others, first, second, lost, beside = laid_out
 
     cost = amt = amt_returns = 0.0
@@ -645,13 +678,12 @@ def gift_floor_in(year: int, cap: SaltCapYear | None, incomes: str) -> float:
     The rest of the law is today's, with the deduction for the gifts of people who do not
     itemize in it. ``incomes`` is one of CBO's projections.
     """
-    who = returns_of_2023()
-    income_growth, return_growth = growth_since_2023(incomes, year)
-    income = who.income * income_growth
+    who = returns_of(incomes, year)
+    income = who.income
     with_floor = law_in(year, current_edition(), RestOfLaw.TODAY).of(who.status)
     without = replace(with_floor, gift_floor=0.0)
-    laid_out = who_itemizes(without, who, income, cap, return_growth=return_growth)
-    after = who_itemizes(with_floor, who, income, cap, return_growth=return_growth)
+    laid_out = who_itemizes(without, who, income, cap)
+    after = who_itemizes(with_floor, who, income, cap)
 
     raised = 0.0
     for low, high, points in (
@@ -700,10 +732,4 @@ def deduction_in(
 def _deduction(
     year: int, cap: SaltCapYear | None, incomes: str, law: RestOfLaw, law_from: str
 ) -> DeductionYear:
-    income_growth, return_growth = growth_since_2023(incomes, year)
-    return price_deduction(
-        law_in(year, law_from, law),
-        cap,
-        income_growth=income_growth,
-        return_growth=return_growth,
-    )
+    return price_deduction(law_in(year, law_from, law), returns_of(incomes, year), cap)

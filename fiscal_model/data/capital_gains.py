@@ -448,10 +448,11 @@ class CapitalGainsBaseline:
         long_term = 0.0
         for row in self._holding_rows.get(resolved, []):
             share = self._share_of_class_above(row, threshold, tail_index)
-            if share > 0:
-                long_term += share * float(row["net_long_term_gain_thousands"]) / 1e6
-        if grown is not None:
-            long_term *= grown.long_term
+            if share <= 0:
+                continue
+            if grown is not None:
+                share *= grown.growth_of_long_term(float(row["agi_lower"]), float(row["agi_upper"]))
+            long_term += share * float(row["net_long_term_gain_thousands"]) / 1e6
 
         base = sum(
             bracket.realizations_billions
