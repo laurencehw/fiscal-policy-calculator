@@ -184,3 +184,98 @@ change. Now it doesn't, so the households are sorted by the incomes of that year
 rate for everybody, so their groups stay.
 
 I expect the total with economic feedback of every page to move by less than 0.1% because of it.
+
+## 8. Outcome
+
+Written on December 29, 2026, 13:30 UTC, after the export. Figures outside their range are bold. The ranges are those of section 4, and
+of section 6 where it replaced them.
+
+**No score moved, and no comparison of a score.** The scores of the site's 75 pages and the 133 comparisons are what they were.
+
+| Page, first year | Figure | Before | Expected | Now |
+|---|---|--:|---|--:|
+| 5 points off every bracket | Total, $B | −553.0 | −532 to −546 | −539.4 |
+|  | Highest fifth, % | 67.5 | 66.8 to 68.3 | 67.4 |
+|  | $1 million and more, % | 18.3 | 18 to 19.2 | **17.5** |
+| 2 points off above $50,000 | Total, $B | −149.3 | −140 to −147 | −142.5 |
+|  | Highest fifth, % | 94.3 | 93.8 to 94.8 | 94.7 |
+| 39.6% top rate | Total, $B | 52.5 | 49 to 51.8 | 49.7 |
+|  | $1 million and more, % | 85.7 | 85.5 to 87.5 | **84.9** |
+| 45% top rate | Total, $B | 121.5 | 113 to 119 | 114.8 |
+| The 2017 law's rates | Total, $B | −335.5 | −318 to −331 | −323.6 |
+|  | Highest fifth, % | 78.6 | 77.9 to 79.3 | 78.6 |
+| 5 points on income above $1 million | Total, $B | 91.8 | 99 to 107 | 102.1 |
+| 3 points for the highest incomes | Total, $B | 47.1 | 50.5 to 55 | 52.5 |
+| 2 points on incomes above $400,000 | Total, $B | 58.2 | 60 to 64.5 | 61.9 |
+|  | $1 million and more, % | 87.7 | 88 to 90 | 88.4 |
+| Millionaires Surtax Act, 2027 | Total, $B | 189.0 | 199 to 211 | 203.8 |
+| Working Americans' surtax | Total, $B | 192.6 | 208 to 223 | 214.5 |
+| Working Americans' tax cut | Total, $B | −126.2 | −123 to −128 | **−129.3** |
+|  | Second fifth, % | 13.5 | 13.3 to 14.8 | 13.4 |
+|  | Third fifth, % | 46.9 | 46 to 48.5 | 46.1 |
+|  | Fourth fifth, % | 39.3 | 37 to 39.5 | **40.0** |
+| Child credit extended (archived) | Highest fifth, % | 45.4 | 43.6 to 45.2 | **45.3** |
+| End of the SALT cap | Total, $B | −70.4 | −68.5 to −72 | −68.9 |
+|  | $1 million and more, % | 67.9 | 67 to 70 | 68.4 |
+| $40,000 cap kept, 2030 | Total, $B | −37.8 | −36.8 to −38.4 | −38.1 |
+|  | Highest fifth, % | 85.9 | 84.8 to 86.2 | 86.1 |
+| End of the SALT deduction | Total, $B | 49.8 | 48.8 to 50.5 | 49.7 |
+|  | Highest fifth, % | 85.1 | 84.2 to 85.5 | 85.3 |
+| End of the mortgage deduction | Total, $B | 40.9 | 39.9 to 41.2 | 40.6 |
+|  | Highest fifth, % | 86.2 | 85.3 to 86.6 | 86.3 |
+| Higher payroll tax rate, 2035 | Highest fifth, % | 52.1 | 51 to 52.2 | 51.3 |
+|  | Second fifth, % | 7.0 | 6.9 to 7.5 | 7.3 |
+| Social Security maximum at 90% of pay | $200,000 to $500,000, % | 49.8 | 49.8 to 53 | 51.5 |
+|  | $1 million and more, % | 14.2 | 12.8 to 14.5 | 13.5 |
+| End of that maximum | $1 million and more, % | 49.6 | 48 to 50.5 | **48.0** |
+| Tax above $250,000 of pay | $1 million and more, % | 61.5 | 60 to 62.5 | **59.5** |
+| Tax on investment income widened, 2028 | $1 million and more, % | 74.6 | 74 to 76.5 | 74.2 |
+
+| Other figures | Expected | Now |
+|---|---|--:|
+| Second estimates of the surtaxes | 5% to 15% higher | 6% to 11% higher |
+| Total with economic feedback, largest move | 0.5%, and 0.7% for the cut of 5 points | 0.42%, and 0.06% |
+| because of the ranking alone | less than 0.3% | 0.01% |
+| because of the thirds alone (section 7) | less than 0.1% | 0.02% |
+| Overlaps on Build, largest move | 1.5 points | 0.05 points |
+| Labels of who pays on Build | none | none |
+| Published table, end of the SALT deduction, average gap | 0.5 to 1.0 | 0.67 |
+| End of the mortgage deduction | 0.3 to 0.8 | 0.46 |
+| Payroll taxes of 2025 | 0.6 to 1.0 | 0.75 |
+| Gains and dividends in taxable income, 2026 | $1,560B to $1,680B | $1,608B |
+| Other taxable income beside CBO, 2026 | within 3.5% | 1.9% over |
+| Tax before credits beside CBO, 2026, 2030 and 2035 | within 2.5% | 0.7%, 0.9% and 0.9% under |
+| Taxed Social Security per return to 2026 | 39% to 43% | 39.5% |
+
+**Seven of the 36 figures in the first table missed their range**, two of them by less than 0.1.
+
+- **The class with $1 million and more** has a smaller share than I expected of four changes that reach ordinary income or pay. I expected the
+  higher incomes at the top to raise it. In 2026 the class has $158B more income than with one rate, but $301B more gains and dividends and $136B less in wages.
+  What it pays at the ordinary rates is on $2,096B instead of $2,234B, and a change of those rates doesn't reach the rest. Pay grows more slowly than all income, so
+  fewer families pass a line that stays at $1 million: 1.05 million of them instead of 1.10.
+- **The Working Americans' tax cut** costs more. The cut ends at an income that rises with the average. Pay now grows more slowly
+  than that, so 65.9 million families gain instead of 65.0, and by $1,962 instead of $1,943. The fourth fifth gets most of it.
+- **The archived child credit.** Its highest fifth has 45.25%, and the range ended at 45.2%.
+
+**What the two changes did.** The double count moved no total with economic feedback by more than 0.01%. The rest comes from the incomes.
+
+**The surtaxes: a finding about the scores.** Before the table is scaled, the file gives $102.1B for 5 points above $1 million in 2026, where the score has $88.2B. All five
+surtax pages have such a gap now:
+
+| Page, first year | Score's amount, $B | The file, one rate | The file, by kind |
+|---|--:|--:|--:|
+| 5 points on income above $1 million | 88.2 | 91.8 | 102.1 |
+| 3 points for the highest incomes | 47.1 | 47.1 | 52.5 |
+| 2 points on incomes above $400,000 | 55.4 | 58.2 | 61.9 |
+| Millionaires Surtax Act, 2027 | 189.1 | 189.0 | 203.8 |
+| Working Americans' surtax | 192.3 | 192.6 | 214.5 |
+
+The two were within 5% of each other while both let all income grow at one rate. The scores still do. Only their behavioral response has the gains on their own
+path. So the surtaxes are probably scored too low, above all in the first years, when CBO expects the most gains. That needs a plan of its own, because it
+moves scores and comparisons, and it is on the roadmap.
+
+**Beside CBO.** The file has 13% less in gains and dividends than CBO projects for 2026, and it had 31% less with one rate. For 2023 it has 9% less. The
+rest is the mix of the file itself (section 5).
+
+**A gap in the rehearsal.** When the household calculation fails, a page falls back to a rougher table and only a warning says so. The rehearsal of
+CBO's next projection did not look for that warning, and this change adds a new way to fail. It looks for it now, and finds none.
