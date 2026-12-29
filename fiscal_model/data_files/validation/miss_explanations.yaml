@@ -367,7 +367,7 @@ entries:
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and grows with average income. Penn Wharton's estimates of two such limits are also far above this calculator's, and the difference is in the top 5% of incomes."
+        summary: "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and grows with average income. Penn Wharton's estimates of two such limits are also far above this calculator's, and its table for the one of 24% puts the difference in the top 5% of incomes."
         share_note: "I found no document that says why the Joint Committee on Taxation's amount is so much higher."
         drawn_from:
           - known_limitations

@@ -806,8 +806,9 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the "
         "calculator has $67.5B and $297.6B. Tax Foundation has $169.0B for one of 28% over "
         "calendar 2027 to 2036, where the calculator has $188.3B.",
-        "Beside Penn Wharton's table for 2027 the calculator takes 40% less from the top tenth of "
-        "a percent and 27% less from the rest of the top 5%.",
+        "Beside Penn Wharton's table for the limit of 24% in 2027 the calculator takes 40% less from "
+        "the top tenth of a percent, 27% less from the rest of the top 5%, and as much or more from "
+        "everybody below.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
         "With CBO's amounts of itemized deductions the calculator would have $516.0B.",
     ],

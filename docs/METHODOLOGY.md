@@ -2422,7 +2422,8 @@ gifts. Both scores were committed before CBO's amounts were opened:
 No document was found that explains the second gap. The limit takes most from people with the
 highest incomes, and what they deduct comes from the IRS's table for 2023 and grows with average
 income. Penn Wharton's estimates of [two such limits](https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/)
-are also far above the calculator's, and the difference is in the top 5% of incomes. For [a limit of
+are also far above the calculator's, and its table for the one of 24% puts the difference in the top 5%
+of incomes. For [a limit of
 28%](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/)
 Tax Foundation's estimate is 10% below the calculator's.
 
