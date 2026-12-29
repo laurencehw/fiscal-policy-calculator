@@ -86,6 +86,9 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "📋 Limit the Employer Health Exclusion (-$826B)": "cap-employer-health-exclusion",
     "📋 Repeal SALT Cap ($916B)": "salt-cap-repeal",
     "📋 Keep the $40K SALT Cap After 2029": "salt-cap-40k-permanent",
+    # Score-only until planning/lanes/REVIEW_end_two_deductions.md gave both a page.
+    "📋 Eliminate SALT Deduction (-$207B)": "salt-deduction-eliminate",
+    "📋 Eliminate Mortgage Deduction (-$368B)": "mortgage-deduction-eliminate",
     "📋 Tax Gains at Death (-$758B)": "step-up-basis-eliminate",
     "📋 Cap Charitable Deduction": "charitable-deduction-cap",
     # Bet 3b: P.L. 119-21's temporary deductions kept past 2028 (CBO 61466);
@@ -150,8 +153,6 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
 from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS  # noqa: E402
 
 SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
-    "📋 Eliminate Mortgage Deduction (-$368B)": "mortgage-deduction-eliminate",
-    "📋 Eliminate SALT Deduction (-$207B)": "salt-deduction-eliminate",
     # CBO's spending options, score-only list prices on Build.
     **{option.label: option.build_id for option in _SPENDING_OPTIONS},
 }
@@ -178,14 +179,6 @@ SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
 #: ``_SCORE_ONLY_INDEX`` instead and maps straight to the id, which is what a
 #: retired score-only spelling needs.
 SCORE_ONLY_ALIAS_ID_BY_LABEL: dict[str, str] = {
-    # 2026-09-11: H9's provenance pass moved this row's target from an
-    # untraceable -$300B to a published range [-$495.0B, -$367.9B] anchored on
-    # Tax Foundation's -$367.9B (target_revisions.eliminate_mortgage.v2), and
-    # the label followed the figure. The slug does not change.
-    "📋 Eliminate Mortgage Deduction (-$300B)": "mortgage-deduction-eliminate",
-    # 2026-12-23, lane REVIEW-todays-law: the list price moved from CBO's figure
-    # on the law before P.L. 119-21 to Tax Foundation's on today's law.
-    "📋 Eliminate SALT Deduction (-$1.62T)": "salt-deduction-eliminate",
     # 2026-12-23, lane REVIEW-starting-packages: the spending options moved onto
     # CBO's December 2026 volume and their labels stopped carrying a figure.
     "✂️ Raise Medicare Part B Premiums (-$510B)": "medicare-part-b-premiums",
@@ -324,6 +317,14 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     # 2026-12-24, lane REVIEW-older-figures: the page moved onto a published score
     # against today's cap. Both older figures repealed a $10,000 cap.
     "📋 Repeal SALT Cap ($1.1T)": "📋 Repeal SALT Cap ($916B)",
+    # 2026-09-11: H9's provenance pass moved this row's target from an
+    # untraceable -$300B to a published range [-$495.0B, -$367.9B] anchored on
+    # Tax Foundation's -$367.9B (target_revisions.eliminate_mortgage.v2), and
+    # the label followed the figure.
+    "📋 Eliminate Mortgage Deduction (-$300B)": "📋 Eliminate Mortgage Deduction (-$368B)",
+    # 2026-12-23, lane REVIEW-todays-law: the list price moved from CBO's figure
+    # on the law before P.L. 119-21 to Tax Foundation's on today's law.
+    "📋 Eliminate SALT Deduction (-$1.62T)": "📋 Eliminate SALT Deduction (-$207B)",
     "📋 Repeal SALT Cap ($1.17T)": "📋 Repeal SALT Cap ($916B)",
     # 2026-12-25, wording review: Senator Warren's bill taxes net worth, so no one
     # proposed the first of these as a surtax on income, and most of the second one's

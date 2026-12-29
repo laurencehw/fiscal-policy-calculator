@@ -13,6 +13,11 @@ a class stays the fitted one.
 The fitted distributions have long tails, and the law limits a gift to 60% of income. A draw with
 more stops there, and the rest of its class deducts more, so the class keeps its total.
 
+Mortgage interest is one of the other deductions. A return has a mortgage with the chance that
+the IRS's table gives the itemizers of its class, and its interest is drawn from the distribution
+that the score uses, cut off at its own other deductions (``fiscal_model/mortgage_interest.py``).
+A return that does not itemize gets a draw too, which matters only if a proposal makes it itemize.
+
 A return below $15,000 and a dependent's own return get nothing, because few of them itemize.
 The draws depend on a return's ``id`` and on nothing else.
 """
@@ -23,10 +28,17 @@ from functools import lru_cache
 
 import numpy as np
 import pandas as pd
-from scipy.special import ndtri
+from scipy.special import ndtr, ndtri
 
 from ..data.irs_soi import IRSSOIData
-from ..salt_itemizers import FIT_YEAR, STATUSES, class_floors, returns_of_2023
+from ..mortgage_interest import interest_at
+from ..salt_itemizers import (
+    FIT_YEAR,
+    STATUSES,
+    class_floors,
+    fitted_column,
+    returns_of_2023,
+)
 from ..tax_expenditure_distributions import (
     load_deduction_distribution,
     load_state_capped_deduction_distribution,
@@ -124,7 +136,7 @@ def _normal_draws(ids: np.ndarray, which: int) -> np.ndarray:
 
 def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
     """A copy of ``df`` with ``state_and_local_taxes``, ``itemized_deductions`` before any cap,
-    and the ``charitable_deductions`` in them.
+    and the ``charitable_deductions`` and ``mortgage_interest`` in them.
 
     If the first two are already there, the frame is returned unchanged.
     """
@@ -140,11 +152,13 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
     can_itemize = df["claimed"].to_numpy() == 0 if "claimed" in df.columns else np.ones(len(df), bool)
     by_state = _state_part(df, income)
     draws = _normal_draws(ids, 0), _normal_draws(ids, 1)
+    by_chance, rank = ndtr(_normal_draws(ids, 2)), ndtr(_normal_draws(ids, 3))
 
     fitted, floors = returns_of_2023(), np.array(class_floors())
+    has_mortgage, middle = fitted_column("interest_chance"), fitted_column("interest_middle")
     gift_floors, gift_share = _gifts_share()
     gifts = gift_share[np.clip(_class_of(income, gift_floors), 0, None)]
-    taxes, others = np.zeros(len(df)), np.zeros(len(df))
+    taxes, others, interest = np.zeros(len(df)), np.zeros(len(df)), np.zeros(len(df))
     for code, name in _STATUS_NAMES.items():
         groups = np.flatnonzero(fitted.status == STATUSES.index(name))
         groups = groups[np.argsort(floors[groups])]
@@ -169,11 +183,17 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
             others[here] = _with_ceiling(
                 drawn, GIFT_LIMIT / gifts[here], weight[here] * income[here]
             )
+            interest[here] = np.where(
+                by_chance[here] < has_mortgage[group].item(),
+                interest_at(rank[here], (income * others)[here], middle[group].item()),
+                0.0,
+            )
 
     return df.assign(
         state_and_local_taxes=income * taxes,
         itemized_deductions=income * (taxes + others),
         charitable_deductions=income * others * gifts,
+        mortgage_interest=interest,
     )
 
 

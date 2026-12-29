@@ -80,6 +80,22 @@ def _share_below(others: np.ndarray, middle: np.ndarray | float) -> np.ndarray:
     return np.maximum(ndtr(np.log(others / middle) / INTEREST_SPREAD), 1e-300)
 
 
+def _interest_at(
+    rank: np.ndarray | float, share_below: np.ndarray, middle: np.ndarray | float
+) -> np.ndarray:
+    return np.asarray(middle * np.exp(INTEREST_SPREAD * ndtri(rank * share_below)))
+
+
+def interest_at(
+    rank: np.ndarray, others: np.ndarray, middle: np.ndarray | float
+) -> np.ndarray:
+    """The interest that stands at ``rank``, from 0 to 1, among returns with these deductions.
+
+    ``others`` are the return's own deductions other than taxes, which interest never exceeds.
+    """
+    return _interest_at(rank, _share_below(others, middle), middle)
+
+
 def average_interest(others: np.ndarray, middle: np.ndarray | float) -> np.ndarray:
     """The average interest of returns with a mortgage and ``others`` of other deductions."""
     uncut = middle * math.exp(INTEREST_SPREAD**2 / 2.0)
@@ -130,7 +146,7 @@ def price_interest(
         share_below = _share_below(others + laid_out.gifts_lost, middle)
         returns += float(group.sum())
         for rank, part in zip((position + 1.0) / 2.0, weight / 2.0, strict=True):
-            interest = middle * np.exp(INTEREST_SPREAD * ndtri(rank * share_below))
+            interest = _interest_at(rank, share_below, middle)
             lost = np.maximum(interest - limit, 0.0)
             without, _ = income_tax(
                 law,

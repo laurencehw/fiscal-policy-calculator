@@ -238,3 +238,33 @@ the top rate and with the limit on gifts stay with the household calculation.
 | ending the mortgage deduction and keeping the $40,000 cap | it grows by 8% to 25% | the same, from 2030 on |
 | either deduction and the 39.6% rate | the rate raises 0.3% to 2% more | a deduction of $10,000 less at 2.6 points is $260 for each return in the top bracket |
 | either deduction and the limit on gifts | 0% to 5% less than the sum | fewer people itemize, so the limit reaches fewer gifts |
+
+## 13. The first runs (December 29, 06:09 UTC, before the Joint Committee's table by income was opened)
+
+| | found | expected |
+|---|--:|---|
+| page on state and local taxes, fiscal 2026 to 2035 | −$319.2B | −$310B to −$328B |
+| page on mortgage interest, fiscal 2026 to 2035 | −$314.2B | −$305B to −$322B |
+| share of the top fifth, state and local taxes | **88.1%** | 90% to 97% |
+| share of the top fifth, mortgage interest | 87.3% | 86% to 94% |
+| both deductions ended: the mortgage score shrinks by | 40.4% | 40% to 80% |
+| both together, against their sum | 20.0% less | 20% to 40% less |
+| mortgage deduction and cap ended: the mortgage score grows by | **40.3%** | 10% to 35% |
+| mortgage deduction ended and the $40,000 cap kept: it grows by | **25.7%** | 8% to 25% |
+| the 39.6% rate raises more beside the mortgage or the state and local tax page by | 1.2%, 0.7% | 0.3% to 2% |
+| the limit on gifts beside either page: less than the sum by | 1.8%, 1.5% | 0% to 5% |
+
+**The draw.** Under the law of 2023 the file's itemizers deduct $175.7B of mortgage interest on 11.8 million returns. The IRS counts $169.5B on 11.5 million.
+Every class of income is within 9%, so the check of section 12 holds.
+
+**Where a range missed.**
+
+- **The top fifth for state and local taxes.** I took the share from the pages about the cap, whose gains go to people who pay much more than the cap. An end to
+  the deduction also reaches people who deduct less than the cap, and the cap falls to $10,000 at the highest incomes. Families with $1 million and
+  more pay 4% of the total.
+- **The mortgage deduction without a cap.** I had looked at 2026, when the cap of $40,400 already lets most people deduct everything. After 2029 the cap is $10,000.
+  Without it 20 million returns deduct mortgage interest in 2030 instead of 10 million, and the deduction costs $52B instead of $32B.
+
+**The law behind the two tables matters a little.** On the law of 2026 in the file's dollars, as the pages on S. 4083 and S. 4042 have it, the top fifth would pay
+86% for state and local taxes and 87% for mortgage interest. The household calculation uses its law of 2025 with incomes of 2023 for all pages on deductions
+and rates. Moving them all to the law of their year is a piece of work of its own, so the two new pages stay beside the two about the cap.

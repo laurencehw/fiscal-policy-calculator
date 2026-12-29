@@ -61,6 +61,7 @@ def create_eliminate_mortgage_deduction(
     start_year: int = 2026,
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
+    salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
 ) -> TaxExpenditurePolicy:
     """
     Create policy to eliminate the mortgage interest deduction.
@@ -68,7 +69,8 @@ def create_eliminate_mortgage_deduction(
     Worth what the deduction costs on today's law, worked out on tax returns for each
     year (``mortgage_interest``), less 14.5 percent for the homeowners who would sell
     other assets to pay down their mortgages (Poterba and Sinai; see
-    ``OFFSET_MAGNITUDES``).
+    ``OFFSET_MAGNITUDES``). ``salt_baseline`` is the limit on state and local taxes
+    in force beside it, which decides with who itemizes.
     """
     return TaxExpenditurePolicy(
         name="Eliminate Mortgage Interest Deduction",
@@ -77,6 +79,7 @@ def create_eliminate_mortgage_deduction(
         expenditure_type=TaxExpenditureType.MORTGAGE_INTEREST,
         action="eliminate",
         behavioral_elasticity=0.0,
+        salt_baseline=salt_baseline,
         start_year=start_year,
         duration_years=duration_years,
         mode=mode,
