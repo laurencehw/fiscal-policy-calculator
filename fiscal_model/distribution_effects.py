@@ -223,74 +223,6 @@ def calculate_deduction_limit_effect(policy: Any, group: IncomeGroup) -> Distrib
     )
 
 
-#: Wages as a share of AGI, the convention this bracket path has always used
-#: for payroll. It overstates wages at the very top, where AGI is mostly
-#: capital income, which is one reason this tier is labelled approximate.
-PAYROLL_WAGE_SHARE_OF_AGI = 0.7
-
-
-def _payroll_exposure_per_return(policy: Any, avg_wages: float, year: int) -> float:
-    """Newly taxed dollars per return, times the rate applied to them.
-
-    Reads the fields ``PayrollTaxPolicy`` actually defines. The old version
-    read ``current_ss_cap`` / ``new_ss_cap``, which no policy carries, so every
-    cap preset (donut, eliminate, 90% coverage) scored an all-zero table and
-    the tab printed "not available".
-
-    A change to the taxable maximum is measured from CBO's own maximum for the
-    year, the one the score reads, so a policy that lowers it comes out as a
-    tax cut.
-    """
-    from .payroll import (
-        MEDICARE_PARAMS,
-        NIIT_PARAMS,
-        SOCIAL_SECURITY_PARAMS,
-        taxable_maximum,
-    )
-
-    ss_rate = SOCIAL_SECURITY_PARAMS["rate_combined"]
-    growth = SOCIAL_SECURITY_PARAMS["cap_growth_rate"]
-    current_cap = SOCIAL_SECURITY_PARAMS["cap_2025"] * (1 + growth) ** (year - 2025)
-
-    tax = 0.0
-    taxed_up_to = current_cap
-    if policy.changes_taxable_maximum():
-        law_cap = taxable_maximum(year, policy.cap_schedule_vintage)
-        new_cap = policy.get_effective_ss_cap(year)
-        taxed_up_to = float("inf") if new_cap is None else float(new_cap)
-        tax += (min(avg_wages, taxed_up_to) - min(avg_wages, law_cap)) * ss_rate
-    donut_start = getattr(policy, "ss_donut_hole_start", None)
-    if donut_start:
-        # Wages above the donut threshold become taxable; the gap stays exempt.
-        tax += max(0.0, avg_wages - max(float(donut_start), taxed_up_to)) * ss_rate
-
-    ss_rate_change = getattr(policy, "ss_rate_change", 0.0) or 0.0
-    if ss_rate_change:
-        tax += min(avg_wages, current_cap) * ss_rate_change
-
-    medicare_rate_change = getattr(policy, "medicare_rate_change", 0.0) or 0.0
-    if medicare_rate_change:
-        tax += avg_wages * medicare_rate_change
-
-    new_rate = getattr(policy, "new_payroll_tax_rate", 0.0) or 0.0
-    if new_rate:
-        tax += avg_wages * new_rate
-
-    if getattr(policy, "expand_niit_to_passthrough", False):
-        # Pass-through income has no column here; the slice of AGI above the
-        # NIIT threshold that is not wages stands in for it.
-        avg_agi = avg_wages / PAYROLL_WAGE_SHARE_OF_AGI
-        above = max(0.0, avg_agi - NIIT_PARAMS["threshold_married"])
-        tax += above * (1 - PAYROLL_WAGE_SHARE_OF_AGI) * NIIT_PARAMS["rate"]
-
-    add_medicare_rate = getattr(policy, "additional_medicare_rate_change", 0.0) or 0.0
-    if add_medicare_rate:
-        threshold = MEDICARE_PARAMS["threshold_married"]
-        tax += max(0.0, avg_wages - threshold) * add_medicare_rate
-
-    return tax
-
-
 def _bracket_slices(
     brackets: list | None, group_floor: float, group_ceiling: float
 ) -> list[tuple[float, float]]:
@@ -317,59 +249,6 @@ def _bracket_slices(
         avg_agi = float(bracket.total_agi) * 1e9 / float(bracket.num_returns)
         slices.append((float(bracket.num_returns) * fraction, avg_agi))
     return slices
-
-
-def calculate_payroll_effect(
-    policy: Policy, group: IncomeGroup, brackets: list | None = None
-) -> DistributionalResult:
-    """Calculate distributional effect for payroll tax changes.
-
-    Bracket-path approximation: each SOI bracket slice in the group is
-    represented by its average return, whose wages are taken as a fixed share
-    of AGI, so a cap or donut threshold above a quintile's *average* still
-    reaches the high-wage brackets inside it. Only the split is used:
-    :mod:`fiscal_model.distribution_table` puts the dollars on the score.
-    """
-    year = int(getattr(policy, "start_year", 2025) or 2025)
-    group_ceiling = group.ceiling if group.ceiling else float("inf")
-    slices = _bracket_slices(brackets, group.floor, group_ceiling) or [
-        (float(group.num_returns), group.avg_agi)
-    ]
-    tax_change_dollars = 0.0
-    affected = 0.0
-    for returns, avg_agi in slices:
-        # A class with negative AGI has losses, not negative wages.
-        per_return = _payroll_exposure_per_return(
-            policy, max(0.0, avg_agi) * PAYROLL_WAGE_SHARE_OF_AGI, year
-        )
-        tax_change_dollars += per_return * returns
-        if per_return != 0:
-            affected += returns
-    tax_change_total = tax_change_dollars / 1e9
-    affected_fraction = min(1.0, affected / group.num_returns) if group.num_returns else 0.0
-
-    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
-    after_tax_income = group.total_agi - group.baseline_tax
-    tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
-
-    if tax_change_total > 0:
-        pct_with_increase = affected_fraction * 100
-        pct_with_decrease = 0.0
-    elif tax_change_total < 0:
-        pct_with_increase = 0.0
-        pct_with_decrease = affected_fraction * 100
-    else:
-        pct_with_increase = 0.0
-        pct_with_decrease = 0.0
-
-    return build_distribution_result(
-        group=group,
-        tax_change_total=tax_change_total,
-        tax_change_avg=tax_change_avg,
-        tax_change_pct_income=tax_change_pct_income,
-        pct_with_increase=pct_with_increase,
-        pct_with_decrease=pct_with_decrease,
-    )
 
 
 def _deduction_savings(brackets: list | None, floor: float, ceiling: float, amount: float):
@@ -459,14 +338,11 @@ def dispatch_distributional_effect(
     Zero for every group means there is no calculator for it and no table should
     be shown (``distribution_reporting.distribution_not_representable``).
     """
-    from .payroll import PayrollTaxPolicy
     from .tax_expenditures import TaxExpenditurePolicy
     from .temporary_deductions import TemporaryDeductionPolicy
 
     if isinstance(policy, TemporaryDeductionPolicy):
         return calculate_temporary_deduction_effect(policy, group, brackets=brackets)
-    if isinstance(policy, PayrollTaxPolicy):
-        return calculate_payroll_effect(policy, group, brackets=brackets)
     if isinstance(policy, TaxExpenditurePolicy) and policy.rate_limited_deduction() is not None:
         return calculate_deduction_limit_effect(policy, group)
     if type(policy) is TaxPolicy:

@@ -285,13 +285,24 @@ class TestEngineUniverseSelection:
 
     def test_household_request_on_a_synthetic_policy_reports_tax_units(self):
         """The honest fallback: say what was ranked, not what was asked for."""
+        from fiscal_model.tax_expenditures import create_cap_charitable_deduction
+
+        engine = DistributionalEngine(data_year=2022, unit=HOUSEHOLD)
+        result = engine.analyze_policy(
+            create_cap_charitable_deduction(), group_type=IncomeGroupType.DECILE
+        )
+        assert result.engine == "synthetic"
+        assert result.unit == TAX_UNIT
+
+    def test_household_request_on_a_payroll_tax_reports_tax_units(self):
+        """Its tables go by pay on tax units, whatever universe the caller asked for."""
         from fiscal_model.payroll import create_ss_donut_hole
 
         engine = DistributionalEngine(data_year=2022, unit=HOUSEHOLD)
         result = engine.analyze_policy(
-            create_ss_donut_hole(), group_type=IncomeGroupType.DECILE
+            create_ss_donut_hole(), group_type=IncomeGroupType.DECILE, prefer_microsim=False
         )
-        assert result.engine == "synthetic"
+        assert result.engine == "microsim"
         assert result.unit == TAX_UNIT
 
     def test_household_request_with_a_published_table_reports_the_tables_unit(self):

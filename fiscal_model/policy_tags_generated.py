@@ -635,21 +635,21 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
     },
     'ss-cap-90pct': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'engine:synthetic',
+        'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',
     },
     'ss-donut-250k': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'engine:synthetic',
+        'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',
     },
     'ss-cap-eliminate': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'engine:synthetic',
+        'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',
@@ -684,7 +684,7 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
     },
     'niit-expand': {
         'direction': 'derived:deficit_sign',
-        'progressivity': 'engine:synthetic',
+        'progressivity': 'engine:microsim',
         'govt_size': 'derived:direction',
         'base': 'derived:policy_module',
         'generational': 'derived:policy_module',

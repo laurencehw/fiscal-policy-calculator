@@ -1,7 +1,7 @@
 """The net investment income tax on active owners' profits (lane REVIEW-typed-in-pages).
 
-The calculator has no data on these profits, so it repeats CBO's December 2026
-estimate year by year. These tests hold the transcription to the totals CBO
+The calculator cannot tell which owners work in their business, so it repeats CBO's
+December 2026 estimate year by year. These tests hold the transcription to the totals CBO
 prints and the score to the transcription.
 """
 

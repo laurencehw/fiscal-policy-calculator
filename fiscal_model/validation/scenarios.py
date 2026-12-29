@@ -1015,8 +1015,8 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "from January 2027."
         ),
         "limitations": [
-            "The calculator repeats CBO's yearly estimate, because it has no "
-            "data on these profits by size of income. So this row is not a "
+            "The calculator repeats CBO's yearly estimate, because it cannot "
+            "tell which owners work in their business. So this row is not a "
             "test.",
             "Published estimates of similar designs differ by more than a "
             "third. The Tax Foundation has $469.6 billion over calendar years "

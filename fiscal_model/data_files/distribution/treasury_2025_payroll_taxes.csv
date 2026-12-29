@@ -1,0 +1,19 @@
+# Who pays the payroll taxes of 2025, by tenth of families.
+# U.S. Treasury, Office of Tax Analysis, "Distribution of Families, Cash Income, and Federal Taxes under 2025
+# Current Law", June 12, 2024.
+# https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf
+# Families are ranked by cash income divided by the square root of the size of the family. Workers bear both
+# halves of the tax. Families with negative incomes are left out of the lowest tenth and are in the total, which
+# is 189.3 million families and $1,610.4 billion.
+# Read twice on December 28, 2026.
+tenth,families_millions,payroll_taxes_billions,share_pct
+lowest,17.9,6.0,0.4
+second,18.9,37.3,2.3
+third,18.9,62.0,3.9
+fourth,18.9,75.7,4.7
+fifth,18.9,90.8,5.6
+sixth,18.9,114.5,7.1
+seventh,18.9,156.1,9.7
+eighth,18.9,212.9,13.2
+ninth,18.9,305.8,19.0
+highest,18.9,545.7,33.9

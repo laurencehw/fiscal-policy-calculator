@@ -80,7 +80,7 @@ def test_the_exported_quintiles_are_fifths(preset_id):
 
 
 def test_the_bracket_method_reports_no_paying_more_count():
-    quintile = _site_table("niit-expand")["groupings"]["quintile"]
+    quintile = _site_table("tips-deduction-permanent")["groupings"]["quintile"]
     assert quintile["engine"] == "synthetic"
     assert quintile["counts_measured"] is False
     assert all(g["pct_with_increase"] is None for g in quintile["groups"])

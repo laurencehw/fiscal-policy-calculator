@@ -3,6 +3,20 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — "Who pays" on the payroll tax pages
+
+Plan and outcome: [`planning/lanes/REVIEW_who_pays_payroll.md`](../planning/lanes/REVIEW_who_pays_payroll.md). No score and no comparison moves. The "Who pays" tables of five pages do. ERR-2026-048 is the correction notice.
+
+- **What was wrong.** The tables took wages to be 70% of income at every level and an average return to be one earner. That put about $1.8 trillion of wages on returns above $1 million, where the IRS counted $0.8 trillion for 2023. It also missed people paid just above the Social Security maximum, because an average return in their class has less pay than that, and it could not count the families that pay more.
+- **What it does now.** `fiscal_model/pay_by_income.py` takes the tax on each person's pay in the household file: wages, what goes into a retirement plan before tax, and self-employment earnings. For these tables alone the file is weighted again, until every class of income has the wages, the self-employment tax and the extra Medicare tax that the IRS counts for 2023. The investment income tax on active owners goes by the profits of S corporations that the IRS counts in each class.
+- **The tables.** If the maximum ended, returns above $1 million would pay 44% of the tax (73% before) and incomes from $200,000 to $500,000 29% (7%). On pay above $250,000 the share above $1 million is 55% (82%), and for a maximum at 90% of earnings 11% (22%). If the rate rose to 13.4%, the lowest fifth of families would pay 0.6% of the increase (2.2%). The table for active owners moves by less than two points in every group. All five say now how many families pay more, from 1% for the tax on owners to 76% for the higher rate.
+- **Two more published tables.** The Penn Wharton Budget Model split the tax from raising the maximum to $300,000, and the Treasury today's payroll taxes. The average gaps are 3.4 and 0.8 share points. The calculation puts 15% of the first tax on families between the 80th and the 95th percentile, where Penn Wharton has 26%, and the three pages on the maximum say so. Nothing is set from either table. The "Who pays" calculation is compared with six published tables now, and the gaps to the first four are the same as before.
+- **Social Security's own count.** With the new weights 11.0 million people are paid more than the maximum of 2023, with $1,889 billion above it. Social Security counts 10.9 million wage earners and $2,002 billion, self-employed people included.
+- **The ranges.** Six of the 21 shares are outside the ranges written down before the first run, none by more than a point. The first run gave two records of the survey about a thousand times their weight, because much of the IRS's pay below $10,000 of income belongs to people whose business lost money. The wages of those two classes are left out of the match since, by a change that the plan had on file before the second run.
+- **A chart that lost its sign.** On eight pages the chart by income range cut off the first character of labels such as "+$150,000", and that character says whether people pay more or less. The axis is as wide as its longest label now.
+- **New files.** `fiscal_model/data_files/payroll/pay_by_income_2023.csv` (IRS table 1.4, written by `scripts/build_pay_by_income.py` from a public copy with a pinned digest) and `retirement_contributions_2023.csv`, and the two published tables in `data_files/distribution/`.
+- **What is still open.** The page on covering state and local workers has no table, because the file doesn't say who is outside Social Security. The household file itself still has too much pay and too little business income at high incomes, and the pages on credits rest on it.
+
 ## 2026-12-28 — The children in the household file
 
 Plan and outcome: [`planning/lanes/REVIEW_children_on_returns.md`](../planning/lanes/REVIEW_children_on_returns.md). Thirteen pages and eighteen comparisons move. ERR-2026-047 is the correction notice.

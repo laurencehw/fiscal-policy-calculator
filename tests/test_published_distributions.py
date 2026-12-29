@@ -25,8 +25,10 @@ from fiscal_model.published_distributions import (
     JCT_CORPORATE_2021,
     JCT_LAW_PARTS_2019,
     JCT_SALT_CAP_2019,
+    PWBM_MAXIMUM_2019,
     TPC_RESCUE_PLAN_2021,
     TREASURY_2025,
+    TREASURY_PAYROLL_2025,
     change_by_count_from_top,
     jct_law_part,
     jct_salt_cap_repeal,
@@ -51,8 +53,10 @@ SOURCES = {
     "jct_2019_salt_cap_repeal.csv": JCT_SALT_CAP_2019,
     "jct_2019_tax_law_parts.csv": JCT_LAW_PARTS_2019,
     "jct_2021_corporate_rate.csv": JCT_CORPORATE_2021,
+    "pwbm_2019_social_security_maximum.csv": PWBM_MAXIMUM_2019,
     "tpc_2021_rescue_plan.csv": TPC_RESCUE_PLAN_2021,
     "treasury_2025_extension.csv": TREASURY_2025,
+    "treasury_2025_payroll_taxes.csv": TREASURY_PAYROLL_2025,
 }
 
 

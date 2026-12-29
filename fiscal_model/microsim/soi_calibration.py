@@ -576,7 +576,7 @@ def _tilt_cell(
     return w
 
 
-def _meet_totals(w0: np.ndarray, columns: np.ndarray, totals: np.ndarray) -> np.ndarray | None:
+def meet_totals(w0: np.ndarray, columns: np.ndarray, totals: np.ndarray) -> np.ndarray | None:
     """The weights nearest to ``w0``, in entropy, whose sums over ``columns`` are ``totals``.
 
     They are ``w0 * exp(columns @ m)`` with one number ``m`` for each column, which Newton's
@@ -698,7 +698,7 @@ def _meet_counts(
         totals.append(float(count.published[agi_class]))
 
     before = weights[here]
-    after = _meet_totals(before, np.column_stack(columns), np.array(totals))
+    after = meet_totals(before, np.column_stack(columns), np.array(totals))
     if after is not None:
         weights[here] = after
     return [
@@ -876,6 +876,7 @@ __all__ = [
     "calibrate_cells_to_soi",
     "calibrate_to_soi",
     "filing_status_cells",
+    "meet_totals",
     "returns_by_cell",
     "reweight_to_soi",
 ]

@@ -25,7 +25,13 @@ from fiscal_model.distribution_laws import (
     first_year_in_force,
     policy_to_microsim_law,
 )
-from fiscal_model.distribution_table import SALT_TEST_NOTE, score_year, table_scale
+from fiscal_model.distribution_table import (
+    MAXIMUM_TEST_NOTE,
+    PAYROLL_TEST_NOTE,
+    SALT_TEST_NOTE,
+    score_year,
+    table_scale,
+)
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.population import load_default_population
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
@@ -54,6 +60,17 @@ HOUSEHOLD_PAGES = {
     "working-americans-surtax": 157.1,
     "working-americans-tax-cut": -124.2,
 }
+#: The same for the payroll taxes, whose limits are carried back to the file's year with CBO's
+#: average wage. The file is weighted to the IRS's counts of pay for them
+#: (``tests/test_pay_by_income.py``).
+PAYROLL_PAGES = {
+    "niit-expand": 24.1,
+    "ss-cap-90pct": 91.9,
+    "ss-cap-eliminate": 229.2,
+    "ss-donut-250k": 175.1,
+    "ss-payroll-rate-13-4": 75.7,
+}
+COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
 #: Pages whose score adds up families, so the table is the score itself.
 #: For each: how the change divides among the five income groups, and the credit
 #: in law its first note names.
@@ -70,13 +87,8 @@ SCORED_FAMILY_PAGES = {
 BRACKET_PAGES = {
     "car-loan-interest-deduction-permanent",
     "charitable-deduction-cap",
-    "niit-expand",
     "overtime-deduction-permanent",
     "senior-deduction-permanent",
-    "ss-cap-90pct",
-    "ss-cap-eliminate",
-    "ss-donut-250k",
-    "ss-payroll-rate-13-4",
     "tips-deduction-permanent",
 }
 #: Pages that show somebody else's table, and that table's own total in billions.
@@ -86,7 +98,7 @@ PUBLISHED_PAGES = {
     "tcja-extension-no-salt-cap": -517.7,
     "tcja-full-extension": -382.1,
 }
-PAGES = sorted({*HOUSEHOLD_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
+PAGES = sorted({*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
 #: Pages of proposals that reach part of a tax break. Only the split of the whole
 #: break is published, so they quote it and show no table.
 WHOLE_BREAK_PAGES = {"cap-employer-health-exclusion", "step-up-basis-eliminate"}
@@ -183,12 +195,12 @@ class TestSiteTables:
                     g["share_of_total"] * total, **near
                 )
 
-    @pytest.mark.parametrize("preset_id", sorted(HOUSEHOLD_PAGES))
+    @pytest.mark.parametrize("preset_id", sorted(COUNTED_PAGES))
     def test_the_household_file_gives_the_registered_total(self, preset_id):
         table = _fifths(preset_id)
         assert table["engine"] == "microsim"
         assert table["income_year"] == 2023
-        assert table["own_total_billions"] == pytest.approx(HOUSEHOLD_PAGES[preset_id], abs=0.1)
+        assert table["own_total_billions"] == pytest.approx(COUNTED_PAGES[preset_id], abs=0.1)
 
     @pytest.mark.parametrize("preset_id", sorted(SCORED_FAMILY_PAGES))
     def test_a_score_built_from_families_is_its_own_table(self, preset_id):
@@ -249,7 +261,7 @@ class TestSiteTables:
                 assert (g["pct_of_income"] is None) is corporate
 
     def test_only_a_published_table_names_a_source_and_explains_its_groups(self):
-        for preset_id in {*HOUSEHOLD_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES}:
+        for preset_id in {*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES}:
             view = _page(preset_id)[2]
             assert "sources" not in view
             assert all("reading" not in table for table in view["groupings"].values())
@@ -258,8 +270,15 @@ class TestSiteTables:
         told = {p for p in PAGES if SALT_TEST_NOTE in _page(p)[2]["notes"]}
         assert told == {"salt-cap-repeal", "salt-cap-40k-permanent"}
 
+    def test_the_payroll_pages_say_which_published_table_they_were_checked_against(self):
+        def told(note: str) -> set[str]:
+            return {p for p in PAGES if note in _page(p)[2]["notes"]}
+
+        assert told(MAXIMUM_TEST_NOTE) == {"ss-cap-90pct", "ss-cap-eliminate", "ss-donut-250k"}
+        assert told(PAYROLL_TEST_NOTE) == {"ss-payroll-rate-13-4"}
+
     def test_every_household_table_counts_the_families_that_gain_or_lose(self):
-        for preset_id in HOUSEHOLD_PAGES:
+        for preset_id in COUNTED_PAGES:
             table = _fifths(preset_id)
             assert (table["unit"], table["counts_measured"]) == ("family", True)
         # Few people pay more than today's cap, and many would pay more than $10,000.
@@ -331,12 +350,22 @@ class TestSiteTables:
         for preset_id in ("corporate-15pct", "corporate-28pct"):
             assert "owners of capital" in _page(preset_id)[2]["notes"][1]
 
-    def test_the_social_security_cap_tables_say_they_lean_to_the_top(self):
-        """One average earner per class misses the two-earner and just-above-cap returns."""
-        leaning = {
-            p for p in PAGES if any("one earner" in n for n in _page(p)[2]["notes"])
-        }
-        assert leaning == {"ss-cap-90pct", "ss-cap-eliminate", "ss-donut-250k"}
+    @pytest.mark.parametrize(
+        ("preset_id", "shares"),
+        [
+            ("ss-cap-eliminate", [0.013, 0.291, 0.255, 0.441]),
+            ("ss-donut-250k", [0.0, 0.183, 0.265, 0.552]),
+            ("ss-cap-90pct", [0.033, 0.595, 0.267, 0.105]),
+            ("niit-expand", [0.001, 0.114, 0.179, 0.705]),
+        ],
+    )
+    def test_who_pays_a_tax_on_high_pay(self, preset_id, shares):
+        """From $100,000, $200,000, $500,000 and $1 million up. Below that nobody pays."""
+        by_income = _page(preset_id)[2]["groupings"]["jct_dollar"]["groups"]
+        *lower, low, middle, high, highest = by_income
+        found = [g["share_of_total"] for g in (low, middle, high, highest)]
+        assert found == pytest.approx(shares, abs=0.001)
+        assert all(g["avg_tax_change"] == 0 for g in lower)
 
 
 class TestTwoLaws:

@@ -68,6 +68,26 @@ TREASURY_2025 = Source(
         "The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf"
     ),
 )
+TREASURY_PAYROLL_2025 = Source(
+    publisher="U.S. Treasury, Office of Tax Analysis",
+    title="Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law",
+    table="payroll taxes",
+    date="June 12, 2024",
+    url=(
+        "https://home.treasury.gov/system/files/131/"
+        "Distribution-of-Tax-Burden-Current-Law-2025.pdf"
+    ),
+)
+PWBM_MAXIMUM_2019 = Source(
+    publisher="Penn Wharton Budget Model",
+    title="Policy Options: Raising the Social Security Taxable Maximum",
+    table="Table 3",
+    date="December 17, 2019",
+    url=(
+        "https://budgetmodel.wharton.upenn.edu/estimates/"
+        "2019-11-18-increase-payroll-taxes/charts.html"
+    ),
+)
 JCT_SALT_CAP_2019 = Source(
     publisher="Joint Committee on Taxation",
     title="Background on the Itemized Deduction for State and Local Taxes (JCX-35-19)",
@@ -506,8 +526,10 @@ __all__ = [
     "JCT_CORPORATE_2021",
     "JCT_LAW_PARTS_2019",
     "JCT_SALT_CAP_2019",
+    "PWBM_MAXIMUM_2019",
     "TPC_RESCUE_PLAN_2021",
     "TREASURY_2025",
+    "TREASURY_PAYROLL_2025",
     "IncomeClass",
     "PublishedGroup",
     "PublishedSplit",

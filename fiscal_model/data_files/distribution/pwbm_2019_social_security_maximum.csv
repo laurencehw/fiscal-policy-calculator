@@ -1,0 +1,18 @@
+# Who would pay if the Social Security maximum went from $140,900 to $300,000 in 2021.
+# Penn Wharton Budget Model, "Policy Options: Raising the Social Security Taxable Maximum", December 17, 2019,
+# Table 3, "Distribution of Policy Change by Annual Income Categories in 2021, Relative to Current-Law Baseline".
+# The brief: https://budgetmodel.wharton.upenn.edu/p/2019-12-17-policy-options-raising-the-social-security-taxable-maximum/
+# The table: https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html
+# percent_of_units is the size of a group by its name. The average change times that size, divided by the share, is
+# $289 to $291 in each of the four highest groups, so the groups do hold those parts of all units.
+# Read twice on December 28, 2026.
+group,percent_of_units,average_change,share_pct
+lowest fifth,20,0,0
+second fifth,20,0,0
+middle fifth,20,0,0
+fourth fifth,20,5,1
+80th to 90th percentile,10,155,6
+90th to 95th percentile,5,1165,20
+95th to 99th percentile,4,3830,53
+99th to 99.9th percentile,0.9,5820,18
+highest 0.1%,0.1,5770,2

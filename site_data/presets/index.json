@@ -485,7 +485,7 @@
       "id": "niit-expand",
       "name": "💰 Expand NIIT (-$342B)",
       "display_name": "Expand NIIT",
-      "description": "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator has no data on these profits, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56).",
+      "description": "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator cannot tell which owners work in their business, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56).",
       "cbo_score": -342.2,
       "cbo_published": true,
       "cbo_range": null,

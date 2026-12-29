@@ -453,7 +453,7 @@ def render_methodology_tab(st_module: Any) -> None:
             "**Published tables:** extending the 2017 tax law uses the "
             "Treasury's table, and a corporate rate change uses the Joint "
             "Committee on Taxation's.\n\n"
-            "**Validation:** the household calculation is compared with four "
+            "**Validation:** the household calculation is compared with six "
             "published tables further down this page."
         )
 

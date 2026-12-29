@@ -1235,7 +1235,7 @@
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The calculator repeats CBO's yearly estimate, because it has no data on these profits by size of income. So this row is not a test.",
+        "The calculator repeats CBO's yearly estimate, because it cannot tell which owners work in their business. So this row is not a test.",
         "Published estimates of similar designs differ by more than a third. The Tax Foundation has $469.6 billion over calendar years 2027 to 2036 for all active pass-through income."
       ],
       "notes": "Apply the 3.8% net investment income tax to the profits of people who work in the S corporation or limited partnership they own, from January 2027.",

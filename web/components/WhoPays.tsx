@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AXIS_TEXT, nameAxis, zeroAxis } from "@/lib/chartaxis";
+import { AXIS_TEXT, labelRoom, nameAxis, zeroAxis } from "@/lib/chartaxis";
 import { dollars, money, pct } from "@/lib/format";
 import type { Distribution, DistSource } from "@/lib/types";
 import { countsShown, methodText, noTableReason, readingText, shareOrNone, tableYear, totalCaption, unitWords } from "@/lib/whoPays";
@@ -48,13 +48,14 @@ export function WhoPays({ dist }: { dist: Distribution }) {
   }
   const rows = g.groups.map((r) => ({ name: r.name.replace(/ Quintile| Decile/, ""), value: r.avg_tax_change }));
   const { ticks } = zeroAxis(rows.map((r) => r.value));
+  const axisWidth = labelRoom(ticks.map(dollars));
   const counted = countsShown(g);
   const { one, many } = unitWords(g);
   // A source may leave these out for every group. Never show a column of blanks.
   const incomeShare = g.groups.some((r) => r.pct_of_income !== null);
   const taxRates = g.groups.some((r) => r.baseline_etr !== null && r.new_etr !== null);
   // What one group's bar and name have of the chart, without its axis and margins.
-  const barSpace = chartWidth === null ? 90 : (chartWidth - 80) / rows.length;
+  const barSpace = chartWidth === null ? 90 : (chartWidth - axisWidth - 16) / rows.length;
   const names = nameAxis(rows.map((r) => r.name), barSpace);
   return (
     <>
@@ -106,7 +107,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
               tick={AXIS_TEXT}
               tickLine={false}
               axisLine={false}
-              width={64}
+              width={axisWidth}
               // Recharts leaves zero off the axis when every group's change is negative, and then a
               // group that gets two thirds as much as another looks as if it gets almost nothing.
               domain={[ticks[0], ticks[ticks.length - 1]]}

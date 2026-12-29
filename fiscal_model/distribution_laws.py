@@ -23,6 +23,8 @@ from functools import lru_cache
 from typing import Any
 
 from .keep_your_pay import KeepYourPayPolicy
+from .pay_by_income import rates_changed
+from .payroll import PayrollTaxPolicy
 from .policies import CapitalGainsPolicy, IncomeSurtaxPolicy, TaxPolicy
 from .tax_exemption import IncomeTaxLimitPolicy
 
@@ -411,11 +413,15 @@ def first_year_in_force(policy: Any) -> int:
     A proposal to keep a provision after it expires changes nothing until then:
     the raised SALT cap runs through 2029 and the four temporary deductions
     through 2028 whatever year the scoring window opens. A surtax may name a
-    first tax year after the first one scored.
+    first tax year after the first one scored, and a payroll tax rate may rise in
+    steps that begin later.
     """
     start = int(getattr(policy, "start_year", 2025) or 2025)
     if isinstance(policy, IncomeSurtaxPolicy):
         return policy.first_taxed_year()
+    if isinstance(policy, PayrollTaxPolicy):
+        scored = range(start, start + int(policy.duration_years))
+        return next((year for year in scored if rates_changed(policy, year)), start)
     reform_path = getattr(policy, "salt_reform_path", None)
     if reform_path is not None:
         for year in range(start, start + int(getattr(policy, "duration_years", 10) or 10)):

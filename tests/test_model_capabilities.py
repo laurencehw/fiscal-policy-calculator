@@ -18,7 +18,7 @@ from fiscal_model import preset_ids
 from fiscal_model.corporate import create_biden_corporate_rate_only
 from fiscal_model.credits import create_biden_ctc_2021, create_biden_eitc_childless
 from fiscal_model.distribution_effects import policy_to_microsim_reforms
-from fiscal_model.distribution_laws import policy_to_microsim_law
+from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
 from fiscal_model.models.capabilities import (
     CBO_ENGINE,
     FAMILY_BY_CLASS,
@@ -163,6 +163,20 @@ def test_a_proposal_that_changes_nothing_in_the_pilots_year_is_declined():
     )
     assert tpc_support(policy, year=2030).supported is True
     assert tpc_support(create_repeal_salt_cap(), year=2026).supported is True
+
+
+def test_a_payroll_tax_that_starts_later_is_declined_because_it_is_a_payroll_tax():
+    """The rate of 13.4% starts to rise in 2028, and no year is one the pilot could run."""
+    policy, _ = api._build_preset_policy(
+        preset_ids.label_for_preset_id("ss-payroll-rate-13-4"), start_year=2026
+    )
+    assert first_year_in_force(policy) == 2028
+    for year in (2026, 2028):
+        support = tpc_support(policy, year=year)
+        assert support.supported is False
+        assert support.reason == (
+            "This is a payroll tax, and the pilot works out only the income tax that households pay."
+        )
 
 
 def test_engine_support_matrix_default_engines():

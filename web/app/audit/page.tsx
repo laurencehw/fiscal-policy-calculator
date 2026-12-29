@@ -540,8 +540,8 @@ export default function AuditPage() {
           </li>
           <li>
             <b>The who-pays check is narrow.</b> I compare my own split of a tax change with a few published tables (see{" "}
-            <Link href="/methods">Methods</Link>). The tables for payroll taxes, investment income and single deductions
-            share out the total by IRS income class, and I have not compared those with published tables.
+            <Link href="/methods">Methods</Link>). The tables for single deductions and for the investment income of
+            active owners rest on IRS totals by income class, and I have not compared those with published tables.
           </li>
         </ul>
       </section>

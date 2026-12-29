@@ -168,7 +168,8 @@ def tpc_support(policy: Any, *, year: int | None = None) -> EngineSupport:
     """Return TPC-Microsim support for ``policy``."""
     score_year = int(year if year is not None else getattr(policy, "start_year", 2025) or 2025)
     first_year = first_year_in_force(policy)
-    if first_year > score_year:
+    # A payroll tax is out of the pilot's reach in every year, so its first one is no reason.
+    if first_year > score_year and policy_family(policy) != "payroll":
         return EngineSupport(
             engine=TPC_ENGINE,
             supported=False,

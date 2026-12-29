@@ -1,5 +1,5 @@
 """
-The four published tables that test the "Who pays" calculation, and the arithmetic.
+The six published tables that test the "Who pays" calculation, and the arithmetic.
 
 The figures come from the documents. ``test_benchmark_runners.py`` holds what the
 calculator gets on each of them.
@@ -11,6 +11,7 @@ import json
 
 import pytest
 
+from fiscal_model.published_distributions import read_table
 from fiscal_model.validation.cbo_distributions import (
     DISTRIBUTIONAL_BENCHMARKS,
     WITHDRAWN_BENCHMARKS,
@@ -36,16 +37,20 @@ def _moved(benchmark, points: float) -> list[float]:
 
 
 class TestTables:
-    def test_four_tables_from_two_publishers(self):
+    def test_six_tables_from_four_publishers(self):
         assert list(BY_ID) == [
             "jct_salt_cap_2019",
             "jct_2017_rates_2019",
             "jct_2017_child_credit_2019",
             "tpc_rescue_plan_2021",
+            "pwbm_social_security_maximum_2021",
+            "treasury_payroll_taxes_2025",
         ]
         publishers = {b.source.publisher for b in DISTRIBUTIONAL_BENCHMARKS}
         assert publishers == {
             "Joint Committee on Taxation",
+            "Penn Wharton Budget Model",
+            "U.S. Treasury, Office of Tax Analysis",
             "Urban-Brookings Tax Policy Center",
         }
 
@@ -65,6 +70,8 @@ class TestTables:
             ("jct_2017_rates_2019", 11, 0.0, 29_540 / 198_418),
             ("jct_2017_child_credit_2019", 11, 82 / 66_406, 0.0),
             ("tpc_rescue_plan_2021", 5, 23.3 / 98.6, 8.8 / 98.6),
+            ("pwbm_social_security_maximum_2021", 7, 0.0, 0.02),
+            ("treasury_payroll_taxes_2025", 10, 6.0 / 1606.8, 545.7 / 1606.8),
         ],
     )
     def test_shares_are_the_printed_dollars(self, policy_id, groups, lowest, highest):
@@ -72,6 +79,21 @@ class TestTables:
         assert len(shares) == groups
         assert shares[0] == pytest.approx(lowest)
         assert shares[-1] == pytest.approx(highest)
+
+    def test_a_table_of_percentiles_covers_everybody(self):
+        by_part = [b for b in DISTRIBUTIONAL_BENCHMARKS if b.units_are_percent]
+        assert len(by_part) == 2
+        for benchmark in by_part:
+            assert sum(row.units for row in benchmark.rows) == pytest.approx(100)
+
+    def test_the_treasurys_dollars_are_its_printed_shares(self):
+        printed = [float(row["share_pct"]) for row in read_table("treasury_2025_payroll_taxes.csv")]
+        dollars = [
+            float(row["payroll_taxes_billions"])
+            for row in read_table("treasury_2025_payroll_taxes.csv")
+        ]
+        # The families with negative incomes are in the total and in no tenth.
+        assert [100 * amount / 1610.4 for amount in dollars] == pytest.approx(printed, abs=0.06)
 
     def test_group_names_give_their_income_range(self):
         names = [row.group_label for row in BY_ID["jct_salt_cap_2019"].rows]

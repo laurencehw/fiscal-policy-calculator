@@ -502,8 +502,10 @@ def test_the_sentence_about_who_pays_gaps_matches_the_report(report, relative) -
     assert (
         f"gap is {gaps['jct_2017_rates_2019']} share points for the 2017 law's rates, "
         f"{gaps['jct_2017_child_credit_2019']} for its child credit, "
-        f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, and "
-        f"{gaps['jct_salt_cap_2019']} for ending the SALT cap"
+        f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, "
+        f"{gaps['jct_salt_cap_2019']} for ending the SALT cap, "
+        f"{gaps['treasury_payroll_taxes_2025']} for today's payroll taxes, and "
+        f"{gaps['pwbm_social_security_maximum_2021']} for a higher Social Security maximum"
     ) in _plain(relative)
 
 

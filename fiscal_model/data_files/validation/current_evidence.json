@@ -335,6 +335,119 @@
       "source": "Urban-Brookings Tax Policy Center",
       "source_document": "Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039",
       "source_url": "https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual"
+    },
+    {
+      "analysis_year": 2021,
+      "average_gap_pp": 3.4,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Lowest three fifths",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "Fourth fifth",
+          "published_pct": 1.0
+        },
+        {
+          "calculated_pct": 1.7,
+          "group": "80th to 90th percentile",
+          "published_pct": 6.0
+        },
+        {
+          "calculated_pct": 13.4,
+          "group": "90th to 95th percentile",
+          "published_pct": 20.0
+        },
+        {
+          "calculated_pct": 60.5,
+          "group": "95th to 99th percentile",
+          "published_pct": 53.0
+        },
+        {
+          "calculated_pct": 22.1,
+          "group": "99th to 99.9th percentile",
+          "published_pct": 18.0
+        },
+        {
+          "calculated_pct": 2.3,
+          "group": "Highest 0.1%",
+          "published_pct": 2.0
+        }
+      ],
+      "in_another_group_pct": 11.9,
+      "largest_gap_group": "95th to 99th percentile",
+      "largest_gap_pp": 7.5,
+      "policy_id": "pwbm_social_security_maximum_2021",
+      "policy_name": "Raise the Social Security maximum to $300,000",
+      "source": "Penn Wharton Budget Model",
+      "source_document": "Policy Options: Raising the Social Security Taxable Maximum, Table 3",
+      "source_url": "https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html"
+    },
+    {
+      "analysis_year": 2025,
+      "average_gap_pp": 0.8,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Lowest tenth",
+          "published_pct": 0.4
+        },
+        {
+          "calculated_pct": 0.6,
+          "group": "Second tenth",
+          "published_pct": 2.3
+        },
+        {
+          "calculated_pct": 2.5,
+          "group": "Third tenth",
+          "published_pct": 3.9
+        },
+        {
+          "calculated_pct": 4.3,
+          "group": "Fourth tenth",
+          "published_pct": 4.7
+        },
+        {
+          "calculated_pct": 6.3,
+          "group": "Fifth tenth",
+          "published_pct": 5.7
+        },
+        {
+          "calculated_pct": 8.2,
+          "group": "Sixth tenth",
+          "published_pct": 7.1
+        },
+        {
+          "calculated_pct": 10.4,
+          "group": "Seventh tenth",
+          "published_pct": 9.7
+        },
+        {
+          "calculated_pct": 13.7,
+          "group": "Eighth tenth",
+          "published_pct": 13.2
+        },
+        {
+          "calculated_pct": 19.4,
+          "group": "Ninth tenth",
+          "published_pct": 19.0
+        },
+        {
+          "calculated_pct": 34.6,
+          "group": "Highest tenth",
+          "published_pct": 34.0
+        }
+      ],
+      "in_another_group_pct": 3.9,
+      "largest_gap_group": "Second tenth",
+      "largest_gap_pp": -1.7,
+      "policy_id": "treasury_payroll_taxes_2025",
+      "policy_name": "Today's payroll taxes",
+      "source": "U.S. Treasury, Office of Tax Analysis",
+      "source_document": "Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes",
+      "source_url": "https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf"
     }
   ],
   "generated_by": "scripts/build_current_evidence.py",
