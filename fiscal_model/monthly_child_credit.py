@@ -18,10 +18,11 @@ less than it does now. The factory for the 2021 credit instead lets a family kee
 today's amount where that is larger.
 
 **Whose children.** The families, incomes, tax brackets and number of children of
-:mod:`fiscal_model.credits_current_law`. Nobody works more or less because of the
-credit, and everybody who qualifies claims it. The survey does not cover Puerto Rico
-and does not say who has a Social Security number. The bill lets a family use the
-income of one of the two years before, and that is left out too.
+:mod:`fiscal_model.credits_current_law`. Today's credit asks for the Social Security
+number of the child and of a parent. The bill asks for any taxpayer number, so it pays
+for every child. Nobody works more or less because of the credit, and everybody who
+qualifies claims it. The survey does not cover Puerto Rico. The bill lets a family use
+the income of one of the two years before, and that is left out too.
 
 Plan: ``planning/lanes/REVIEW_congress_child_credit.md``.
 """
@@ -43,6 +44,7 @@ from .credits_current_law import (
     Settings,
     calculator_for,
     child_credit_today,
+    children_who_count,
     credits_today,
     families_in,
     tax_owed,
@@ -137,8 +139,8 @@ def _changes(terms: MonthlyCreditTerms, year: int, edition: str) -> pd.DataFrame
     before = calculator_for(year).apply_reform(with_dependents, law)
 
     children = before[CHILD_BANDS].sum(axis=1)
-    under_17 = children - before["dependents_age_17"]
-    today = credits_today(before, law, year, before["dependent_count"] - under_17)
+    counted = children_who_count(before, law)
+    today = credits_today(before, law, year, before["dependent_count"] - counted)
 
     second = np.where(before["married"] == 1, terms.second_married, terms.second_unmarried)
     phased_out = np.ceil((before["agi"] - second).clip(lower=0) / 1000) * 50.0

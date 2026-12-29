@@ -17,7 +17,11 @@ from fiscal_model import FiscalPolicyScorer, standard_deduction
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.cbo_tax_parameters import parameter
 from fiscal_model.composer.values_schema import PROTECTED_RULES
-from fiscal_model.credits_current_law import changes_by_family
+from fiscal_model.credits_current_law import (
+    changes_by_family,
+    families_in,
+    with_projected_children,
+)
 from fiscal_model.edition import on_edition
 from fiscal_model.keep_your_pay import (
     CHILD_CREDIT,
@@ -134,7 +138,8 @@ def test_the_page_scores_what_the_plan_says(result):
     file of ``planning/lanes/REVIEW_household_file.md``, and again with its children
     (``planning/lanes/REVIEW_children_on_returns.md``). The credit for workers without
     children came to 74.8 by tax year until the file had as many of them as the IRS
-    (``planning/lanes/REVIEW_workers_without_children.md``). What arrives in the ten fiscal
+    (``planning/lanes/REVIEW_workers_without_children.md``), and to 80.7 until it asked who has
+    a Social Security number (``planning/lanes/REVIEW_who_can_claim.md``). What arrives in the ten fiscal
     years, and a weaker response to the 41% rate, came with
     ``planning/lanes/REVIEW_income_tax_timing.md``. The higher rates raised 1,097.1 until
     they took CBO's income in the two brackets
@@ -143,14 +148,14 @@ def test_the_page_scores_what_the_plan_says(result):
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([80.7, 1_371.6, 5_704.7], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_751.5, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([78.6, 1_396.4, 5_698.5], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_767.1, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_502.6,
-            "child_credit": 1_374.0,
-            "childless_credit": 73.2,
+            "standard_deduction": 5_496.6,
+            "child_credit": 1_397.5,
+            "childless_credit": 71.4,
             "higher_rates": -1_198.3,
         },
         abs=0.1,
@@ -182,7 +187,7 @@ def test_the_comparison_runs_the_page():
     assert entry.scored_window == "CY2026-2035"
     assert entry.model_10yr_billions == pytest.approx(_whole_bill_over_tax_years())
     assert entry.official_10yr_billions == 6712.5
-    assert entry.percent_difference == pytest.approx(-11.9, abs=0.1)
+    assert entry.percent_difference == pytest.approx(-11.7, abs=0.1)
     assert tier_of(entry) == "reconstruction"
 
 
@@ -373,7 +378,7 @@ def test_what_the_page_says_about_the_response(text, result):
 def test_what_the_page_says_about_other_credits(text, monkeypatch):
     """If nobody lost a credit such as the one for child care, the deduction would cost more."""
     priced = standard_deduction._priced.__wrapped__
-    years = (2026, 2030, 2035)
+    years = YEARS
     now = sum(priced(year, DEDUCTION_AND_RATES, EDITION).cost for year in years)
     groups = len(standard_deduction.refundable_share_by_class())
     monkeypatch.setattr(standard_deduction, "refundable_share_by_class", lambda: (1.0,) * groups)
@@ -401,7 +406,9 @@ def test_what_the_page_says_about_the_order_of_the_parts():
 def test_the_credits_of_a_family_do_not_depend_on_the_deduction():
     """The page adds up parts, so the credits must be those of their own modules."""
     childless = changes_by_family(childless_credit(), 2026)
-    total = float((childless["tax_change"] * childless["weight"]).sum()) / 1e9
+    # Both credits are counted on families with CBO's number of children.
+    weight = with_projected_children(families_in(2026), 2026)["weight"]
+    total = float((childless["tax_change"] * weight).sum()) / 1e9
     assert total == pytest.approx(-parts_in(2026).childless_credit)
     child = CHILD_CREDIT.changes_by_family(2026)
     total = float((child["tax_change"] * child["weight"]).sum()) / 1e9

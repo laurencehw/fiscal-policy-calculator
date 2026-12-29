@@ -32,6 +32,13 @@ Dependents
 one holds students up to 23 and disabled children of any age, who count for the earned income
 credit. ``dependent_count`` also has the other relatives.
 
+Who may have no Social Security number
+--------------------------------------
+``filer_may_lack_number`` is 1 where the filer, and the spouse of a couple, are not citizens and
+their answers show no sign of legal residence. The columns that end in ``_may_lack_number`` count
+the children of each band for whom that holds. :mod:`fiscal_model.microsim.work_numbers` has the
+signs and says what is made of them.
+
 Households
 ----------
 CBO ranks households, so each row keeps ``household_id``, ``household_weight`` and
@@ -63,7 +70,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import tax_units
+from . import tax_units, work_numbers
 
 #: The March survey the file is made from, and the year of its incomes.
 SURVEY_YEAR = 2024
@@ -175,6 +182,7 @@ OUTPUT_COLUMNS = [
     "wages_spouse",
     "state_fips",
     "agi",
+    *work_numbers.SURVEY_COLUMNS,
 ]
 
 
@@ -202,6 +210,7 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
     first filer (``MARSUPWT``, with two implied decimals like the household's).
     """
     people = tax_units.assign(tax_units.add_incomes(persons), income_year)
+    people["may_lack_number"] = work_numbers.may_lack_number(people)
     unit = ["h_seq", "unit"]
     filer = people["status"].isin((tax_units.HEAD, tax_units.SPOUSE))
     child = people["status"] == tax_units.CHILD
@@ -215,6 +224,8 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
     for band, (first, after) in AGE_BANDS.items():
         inside = child & (people["a_age"] >= first) & (people["a_age"] < after)
         counts[band] = inside.groupby(by_unit).sum()
+        may_lack = inside & people["may_lack_number"]
+        counts[work_numbers.CHILD_MAY_LACK[band]] = may_lack.groupby(by_unit).sum()
     spouse = people["status"] == tax_units.SPOUSE
     counts["age_spouse"] = people["a_age"].where(spouse, 0).groupby(by_unit).max()
     counts["student_spouse"] = (spouse & (people["a_ftpt"] == _FULL_TIME)).groupby(by_unit).max()
@@ -234,7 +245,7 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
 
     returns = pd.concat([family, own]).fillna(0).sort_index().reset_index()
     first_filer = people.set_index(["h_seq", "p_seq"])[
-        ["a_age", "a_ftpt", "marsupwt", "hsup_wgt", "h_numper", "gestfips"]
+        ["a_age", "a_ftpt", "marsupwt", "hsup_wgt", "h_numper", "gestfips", "may_lack_number"]
     ]
     returns = returns.join(first_filer, on=unit)
     returns = returns.assign(
@@ -247,6 +258,7 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
         age_head=returns["a_age"],
         student_head=returns["a_ftpt"] == _FULL_TIME,
         state_fips=returns["gestfips"],
+        filer_may_lack_number=returns["may_lack_number"],
     )[OUTPUT_COLUMNS]
     whole = [column for column in OUTPUT_COLUMNS if "weight" not in column]
     returns[whole] = returns[whole].round().astype(int)

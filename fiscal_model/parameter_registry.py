@@ -25,6 +25,7 @@ _RULES_OF_THUMB = "CBO's rules of thumb, April 2026"
 MODULE_ORDER: tuple[str, ...] = (
     "individual_income",
     "receipts_timing",
+    "household_file",
     "capital_gains",
     "corporate",
     "buyback_tax",
@@ -102,6 +103,12 @@ def _read_paid_by_september() -> float:
     from fiscal_model import payroll
 
     return float(payroll.PAID_BY_SEPTEMBER)
+
+
+def _read_share_without_number() -> float:
+    from fiscal_model.microsim import work_numbers
+
+    return float(work_numbers.SHARE_WITHOUT_NUMBER)
 
 
 def _read_legacy_weight() -> float:
@@ -572,6 +579,26 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         source_symbol="PAID_BY_SEPTEMBER",
         in_methods_table=False,
         reader=_read_paid_by_september,
+        formatter=_fmt_pct(0),
+    ),
+    # Who can claim the child credit and the earned income credit
+    ParameterSpec(
+        id="share_without_ssn",
+        name="Share of immigrants without a sign of legal residence who have no Social Security number",
+        module="household_file",
+        unit="share",
+        provenance="assumption",
+        source="",
+        notes=(
+            "Pew Research Center counts 14.0 million people without legal status in 2023, and about "
+            "6.0 million of them had some protection from deportation. I take 5.0 million of those to "
+            "have a work permit and the number that comes with it. The 1.0 million who were released "
+            "at the border are not among them."
+        ),
+        source_file="fiscal_model/microsim/work_numbers.py",
+        source_symbol="SHARE_WITHOUT_NUMBER",
+        in_methods_table=False,
+        reader=_read_share_without_number,
         formatter=_fmt_pct(0),
     ),
     # Capital gains

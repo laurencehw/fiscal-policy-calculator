@@ -171,6 +171,7 @@ def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
         current_law_eitc_schedule,
         no_rebate_schedule,
     )
+    from .microsim.work_numbers import RULES
 
     baseline_for_year, reform = schedules
     baseline = baseline_for_year(getattr(policy, "start_year", 2025)).params
@@ -180,7 +181,8 @@ def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
         **no_rebate_schedule().params,
     }
     if all(current_law.get(key) == value for key, value in baseline.items()):
-        return MicrosimLaw(reform=dict(reform.params))
+        # The calculator starts from today's rules on Social Security numbers, on both sides.
+        return MicrosimLaw(reform={k: v for k, v in reform.params.items() if k not in RULES})
     note = ""
     if "ctc_amount" in baseline and "ctc_amount" in reform.params:
         note = (

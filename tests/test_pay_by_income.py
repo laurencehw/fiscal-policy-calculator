@@ -187,8 +187,8 @@ class TestTheMatch:
         grew = after["weight"].to_numpy()[: len(before)] / before["weight"].to_numpy()
         low = before["agi"].to_numpy() < pay.WAGES_FROM
         made_up = before["agi"].to_numpy() >= pay.MADE_UP_FROM
-        assert grew[low].max() == pytest.approx(8.9, abs=0.05)
-        assert grew[~low & ~made_up].max() == pytest.approx(11.3, abs=0.05)
+        assert grew[low].max() == pytest.approx(9.3, abs=0.05)
+        assert grew[~low & ~made_up].max() == pytest.approx(11.1, abs=0.05)
         assert grew.min() > 0
 
     @pytest.mark.parametrize("position", MADE_UP, ids=_named)

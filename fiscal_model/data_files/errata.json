@@ -2,6 +2,36 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-051",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "ctc-extension",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The child credit and the earned income credit ask for a Social Security number that is valid for work, and the calculator took everybody to have one. A child has needed a number to bring the child credit since 2018, and one parent since 2025. The earned income credit asks the worker, the spouse and every child who counts. Bringing back the 2021 child credit costs $616.3B over 2026 to 2035 (it was $639.0B), because families without a number would not get it. The American Family Act costs $1,485.4B ($1,462.0B), because that bill asks for no number and those families get little today. The credit for workers without children costs $125.4B ($129.0B), the archived page on the 2017 law's child credit $714.8B ($721.0B), and the Keep Your Pay Act $5,767.1B ($5,751.5B). No other score moves by more than 0.2%. The survey behind these pages does not ask who has a number. I work it out from other answers and from the IRS's count of returns without one, and one step of that is an assumption. Two comparisons were described wrongly as well. Tax Foundation's estimate of the 2021 credit counts families without a number, and my figure beside it now does too. And the 2025 budget restores the 2021 credit for workers without children, which left out most students, where the comparison's record said that the budget does not say how it treats them.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_who_can_claim.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_who_can_claim.md",
+        "quote": "Everybody in the file can claim every credit."
+      }
+    },
+    {
       "id": "ERR-2026-050",
       "date_logged": "2026-12-29",
       "severity": "methodological",

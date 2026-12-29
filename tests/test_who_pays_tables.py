@@ -46,28 +46,28 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: for one year, in billions. None of these moves with a new CBO baseline.
 HOUSEHOLD_PAGES = {
     "across-the-board-rate-cut-5pp": -544.7,
-    "ctc-extension": -69.1,
+    "ctc-extension": -68.5,
     "medicare-surcharge-2pp": 49.4,
     "middle-class-rate-cut-2pp": -129.9,
     "millionaire-surtax-5pp": 78.5,
     "millionaires-surtax-act": 148.7,
-    "salt-cap-40k-permanent": -30.4,
-    "salt-cap-repeal": -56.0,
+    "salt-cap-40k-permanent": -30.3,
+    "salt-cap-repeal": -56.1,
     "tcja-rates-only": -270.2,
     "top-rate-39-6": 45.2,
     "top-rate-45": 105.4,
     "ultra-millionaire-surtax-3pp": 38.4,
     "working-americans-surtax": 157.1,
-    "working-americans-tax-cut": -124.0,
+    "working-americans-tax-cut": -124.1,
 }
 #: The same for the payroll taxes, whose limits are carried back to the file's year with CBO's
 #: average wage. The file is weighted to the IRS's counts of pay for them
 #: (``tests/test_pay_by_income.py``).
 PAYROLL_PAGES = {
     "niit-expand": 24.1,
-    "ss-cap-90pct": 91.9,
-    "ss-cap-eliminate": 229.2,
-    "ss-donut-250k": 175.1,
+    "ss-cap-90pct": 91.8,
+    "ss-cap-eliminate": 229.3,
+    "ss-donut-250k": 175.2,
     "ss-payroll-rate-13-4": 75.7,
 }
 COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
@@ -76,12 +76,12 @@ COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
     "american-family-act-child-credit": (
-        [0.122, 0.306, 0.204, 0.216, 0.151],
+        [0.115, 0.307, 0.207, 0.217, 0.153],
         "$2,200 a child in 2026",
     ),
-    "ctc-expansion-2021": ([0.158, 0.345, 0.194, 0.200, 0.104], "$2,200 a child in 2026"),
+    "ctc-expansion-2021": ([0.152, 0.345, 0.194, 0.202, 0.107], "$2,200 a child in 2026"),
     "eitc-childless-expansion": ([0.318, 0.682, 0.0, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.043, 0.122, 0.204, 0.349, 0.282], "today's law in 2026"),
+    "keep-your-pay-act": ([0.041, 0.123, 0.204, 0.349, 0.282], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -95,7 +95,7 @@ BRACKET_PAGES = {
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
     "corporate-28pct": 68.0,
-    "tcja-extension-no-salt-cap": -517.7,
+    "tcja-extension-no-salt-cap": -517.9,
     "tcja-full-extension": -382.1,
 }
 PAGES = sorted({*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})

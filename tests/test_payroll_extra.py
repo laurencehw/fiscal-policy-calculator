@@ -185,12 +185,13 @@ def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
     tax (planning/lanes/REVIEW_payroll_offset.md). Then they were -1,397.4473 and
     -847.4710, until the tax was counted when it is paid
     (planning/lanes/REVIEW_payroll_arrival.md), and -1,342.8535 and -821.8422, until the
-    pay above the maximum came from CBO (planning/lanes/REVIEW_pay_above_maximum.md).
+    pay above the maximum came from CBO (planning/lanes/REVIEW_pay_above_maximum.md). The
+    household file moves them in the fourth digit, because it says what else those people pay.
     """
     scorer = FiscalPolicyScorer(use_real_data=False)
     cases = [
-        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1562.8609),
-        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -955.2546),
+        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1562.8486),
+        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -955.2337),
     ]
     for policy, expected in cases:
         result = scorer.score_policy(policy)

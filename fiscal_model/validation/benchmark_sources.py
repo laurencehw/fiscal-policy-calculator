@@ -976,7 +976,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "and rises with prices. The page does not say whether 2027-2036 are "
             "fiscal or calendar years. It leaves out the 2021 law's extension to "
             "17-year-olds and says the full cost would be higher, so the row "
-            "leaves them out too; the proposal's own page includes them."
+            "leaves them out too; the proposal's own page includes them. Its "
+            "appendix (Table 4, read 2026-12-29) accepts an individual taxpayer "
+            "identification number for the child and the parents under this option, "
+            "and so does the row; the page keeps today's rules on Social Security "
+            "numbers."
         ),
         alternatives=(
             "The same row indexed to prices after 2027: +$706.6B.",

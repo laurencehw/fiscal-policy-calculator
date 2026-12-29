@@ -33,7 +33,6 @@ import pandas as pd
 from .cbo_tax_parameters import bracket_floor, parameter
 from .credits_core import CREDIT_MODE_CURRENT_LAW, CreditType, TaxCreditPolicy
 from .credits_current_law import (
-    annual_effect,
     changes_by_family,
     families_in,
     with_projected_children,
@@ -152,13 +151,24 @@ def _response_share(year: int, edition: str) -> float:
     return page.taxable_income_elasticity * base_above(edition, year, floors).weight
 
 
+@cache
+def _childless_effect(year: int, edition: str) -> float:
+    """The credit for workers without children, on the same families as the child credit.
+
+    It reaches some families with children, those whose children have no Social Security number.
+    """
+    families = with_projected_children(families_in(year), year)
+    change = changes_by_family(childless_credit(), year)["tax_change"]
+    return float((change * families["weight"]).sum()) / 1e9
+
+
 def parts_in(year: int) -> Parts:
     """The four parts in one tax year, against today's law."""
     returns = priced(year, DEDUCTION_AND_RATES)
     return Parts(
         standard_deduction=returns.cost,
         child_credit=-CHILD_CREDIT.annual_effect(year),
-        childless_credit=-annual_effect(childless_credit(), year),
+        childless_credit=-_childless_effect(year, current_edition()),
         rates=-returns.raised_by_rates,
         response=returns.raised_by_rates * _response_share(int(year), current_edition()),
     )
@@ -195,7 +205,7 @@ class KeepYourPayPolicy(TaxPolicy):
     parts_note: ClassVar[str] = (
         "The split depends on the order. I end today's child credit first and work out the "
         "larger deduction after it. Penn Wharton does it the other way around. In its order "
-        "$126B of my deduction would move to the child credit, and the total would be the same. "
+        "$123B of my deduction would move to the child credit, and the total would be the same. "
         "My figures and Penn Wharton's count money in the fiscal year it arrives in. Tax "
         "Foundation counts calendar years, so all of the last year's tax is in its figures."
     )

@@ -128,10 +128,10 @@ def _over_tax_years(preset_id: str) -> float:
 
 def test_the_scores_are_those_of_the_plan():
     """The surtax: section 9 of the plan, and ``planning/lanes/REVIEW_income_tax_timing.md`` for
-    its fiscal years. The tax cut: ``planning/lanes/REVIEW_workers_without_children.md``."""
-    assert _over_tax_years(TAX_CUT) == pytest.approx(1_469.3, abs=0.1)
+    its fiscal years. The tax cut: ``planning/lanes/REVIEW_who_can_claim.md``."""
+    assert _over_tax_years(TAX_CUT) == pytest.approx(1_467.7, abs=0.1)
     assert _over_tax_years(SURTAX) == pytest.approx(-771.1, abs=0.05)
-    assert _ten_years(TAX_CUT) == pytest.approx(1_417.9, abs=0.05)
+    assert _ten_years(TAX_CUT) == pytest.approx(1_416.4, abs=0.05)
     assert _ten_years(SURTAX) == pytest.approx(-781.3, abs=0.05)
 
 
@@ -172,10 +172,14 @@ def test_what_the_pages_say_about_single_years():
 
 def test_what_the_page_says_about_children(monkeypatch):
     """With 50% more children in families with one parent, the cut costs a little less."""
-    shares, children, with_benefits, benefits = tax_exemption.survey_families()
-    more = children.copy()
-    more[tax_exemption.returns_of_2023().status == tax_exemption._HEAD] *= 1.5
-    monkeypatch.setattr(tax_exemption, "survey_families", lambda: (shares, more, with_benefits, benefits))
+    in_survey = tax_exemption.survey_families
+    one_parent = tax_exemption.returns_of_2023().status == tax_exemption._HEAD
+
+    def with_more_children(year):
+        shares, children = in_survey(year)
+        return shares, np.where(one_parent[:, None], 1.5, 1.0) * children
+
+    monkeypatch.setattr(tax_exemption, "survey_families", with_more_children)
     caches = (tax_exemption._tax_cut, tax_exemption.share_of_other_credits)
     for cached in caches:
         cached.cache_clear()

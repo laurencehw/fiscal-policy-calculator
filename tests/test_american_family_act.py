@@ -19,6 +19,7 @@ from fiscal_model.credits_current_law import (
     CHILD_BANDS,
     calculator_for,
     child_credit_today,
+    children_who_count,
     credits_today,
     families_in,
     with_projected_children,
@@ -196,12 +197,13 @@ def test_the_size_of_a_family_does_not_change_its_weight():
 
 def test_the_score_is_the_one_in_the_plan():
     result = _score()
-    by_tax_year = [141.0, 140.8, 146.6, 139.5, 145.3, 147.1, 152.5, 146.1, 151.3, 151.7]
+    by_tax_year = [143.3, 143.2, 149.0, 141.9, 147.7, 149.6, 155.1, 148.7, 153.8, 154.4]
     assert list(-result.tax_year_revenue_effect) == pytest.approx(by_tax_year, abs=0.06)
-    # On the household file of planning/lanes/REVIEW_children_on_returns.md, 1,467.6 before it.
-    expected = [140.0, 141.9, 144.8, 142.3, 143.5, 147.5, 151.0, 148.5, 149.7, 152.5]
+    # With today's rules on Social Security numbers (planning/lanes/REVIEW_who_can_claim.md),
+    # 1,462.0 before them.
+    expected = [141.0, 144.3, 147.2, 144.8, 146.0, 150.0, 153.5, 151.1, 152.3, 155.1]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(1461.9, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(1485.4, abs=0.1)
     assert float(np.abs(result.behavioral_offset).sum()) == 0.0
 
 
@@ -237,7 +239,7 @@ def test_the_policy_answers_for_itself():
     families = policy.changes_by_family(2026)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     # The sign of a tax: a credit lowers it.
-    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-141.0, abs=0.1)
+    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-143.3, abs=0.1)
     today, proposal = policy.laws_in(2026)
     assert today["ctc_amount"] == 2_200
     assert proposal["monthly_child_credit"].amount == 310
@@ -259,7 +261,7 @@ def _todays_credit_in_the_file() -> float:
         families = families[families["dependent_count"] > 0]
         law = child_credit_today(year)
         before = calculator_for(year).apply_reform(families, law)
-        others = before["dependent_count"] - before[["dependents_under_6", "dependents_6_to_16"]].sum(axis=1)
+        others = before["dependent_count"] - children_who_count(before, law)
         total += (credits_today(before, law, year, others) * before["weight"]).sum() / 1e9
     return total
 
@@ -272,7 +274,7 @@ def test_what_the_page_says_about_todays_credit():
     assert f"${in_file:,.0f}B over the ten years this way, and CBO projects ${in_cbo:,.0f}B" in text
     score = _score().total_10_year_cost
     with_cbos = score - (in_cbo - in_file)
-    assert f"about ${with_cbos - score:.0f}B higher" in text
+    assert f"about ${score - with_cbos:.0f}B lower" in text
     assert f"{with_cbos / 1353.5 - 1:.0%} above the Tax Policy Center's" in text
     limitations = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[ROW_ID]["limitations"])
     assert f"${in_file:,.1f}B" in limitations
@@ -312,9 +314,10 @@ def test_the_older_page_uses_the_same_children():
     text = " ".join(PUBLIC_LIMITATIONS["ctc-expansion-2021"])
     policy = create_restore_2021_child_credit(start_year=2027, include_age_17=False)
     policy.calendar_years = True  # Tax Foundation's ten years
+    policy.takes_any_number = True  # and its families, those without a Social Security number too
     scorer = FiscalPolicyScorer(start_year=2027, use_real_data=False)
     score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
-    assert f"${score:.0f} billion, {1 - score / 553.2:.0%} below it" in text
+    assert f"${score:.0f} billion, {score / 553.2 - 1:.0%} above it" in text
 
 
 def test_a_year_cbo_does_not_project_is_refused():

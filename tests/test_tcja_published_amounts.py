@@ -127,24 +127,25 @@ def test_penn_whartons_yearly_amounts_add_to_its_printed_totals():
 
 #: The score and the published figure. The first ten are in
 #: ``planning/lanes/REVIEW_law_of_2017_from_returns.md``, and seven of them moved a little with the
-#: household file in ``planning/lanes/REVIEW_children_on_returns.md``. The SALT cap's row has the first
+#: household file in ``planning/lanes/REVIEW_children_on_returns.md`` and with the rules on Social
+#: Security numbers in ``planning/lanes/REVIEW_who_can_claim.md``. The SALT cap's row has the first
 #: score in ``planning/lanes/REVIEW_salt_method.md``, and the write-off's the one in
 #: ``planning/lanes/REVIEW_congress_bonus_depreciation.md`` section 12. The SALT cap's money
 #: has counted when it arrives since ``planning/lanes/REVIEW_income_tax_timing.md``. It was
 #: -957.3 by tax year. The AMT's row was 626.4 while it priced the relief alone
 #: (``planning/lanes/REVIEW_minimum_tax_inside_law.md``).
 REPORTED_ROWS = {
-    "tcja_full_extension": (2887.7, 3423.0),
-    "tcja_no_salt_cap": (4701.2, 5100.0),
-    "tcja_rates_only": (1942.4, 2158.7),
+    "tcja_full_extension": (2883.0, 3423.0),
+    "tcja_no_salt_cap": (4696.0, 5100.0),
+    "tcja_rates_only": (1942.2, 2158.7),
     "extend_tcja_exemption": (129.7, 167.0),
-    "pl119_21_rate_extension": (2095.5, 2193.4),
+    "pl119_21_rate_extension": (2095.3, 2193.4),
     "pl119_21_standard_deduction": (1169.4, 1424.7),
-    "pl119_21_personal_exemption_termination": (-1763.3, -1807.1),
-    "pl119_21_child_tax_credit": (850.3, 816.8),
+    "pl119_21_personal_exemption_termination": (-1764.0, -1807.1),
+    "pl119_21_child_tax_credit": (826.5, 816.8),
     "pl119_21_qbi_199a": (715.5, 736.5),
     "pl119_21_estate_gift_exemption": (146.2, 211.7),
-    "pl119_21_amt_exemption": (1447.4, 1362.8),
+    "pl119_21_amt_exemption": (1447.5, 1362.8),
     "pl119_21_salt_cap_40k": (-895.2, -946.2),
     "pl119_21_full_expensing": (487.3, 362.65),
 }

@@ -88,7 +88,7 @@ def test_the_page_on_older_people_gives_the_same_pensions(filed):
 @pytest.mark.parametrize(
     ("preset_id", "create", "share"),
     [
-        ("american-family-act-child-credit", create_american_family_act_credit, 5),
+        ("american-family-act-child-credit", create_american_family_act_credit, 4),
         ("ctc-expansion-2021", create_restore_2021_child_credit, 6),
     ],
 )
@@ -108,9 +108,9 @@ def test_the_extension_on_the_centers_years():
     score = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
         policy, dynamic=False
     )
-    assert score.total_10_year_cost == pytest.approx(644.8, abs=0.05)
-    assert score.total_10_year_cost / 692.8 - 1 == pytest.approx(-0.07, abs=0.005)
-    assert "$645B, 7% less than the published $692.8B" in _limitations("ctc-extension")
+    assert score.total_10_year_cost == pytest.approx(639.3, abs=0.05)
+    assert score.total_10_year_cost / 692.8 - 1 == pytest.approx(-0.08, abs=0.005)
+    assert "$639B, 8% less than the published $692.8B" in _limitations("ctc-extension")
 
 
 def test_the_four_smaller_options_of_tax_foundations_table():

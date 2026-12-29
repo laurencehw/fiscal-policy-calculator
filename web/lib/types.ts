@@ -809,6 +809,7 @@ export type OlgResult = {
 export type ParameterModule =
   | "individual_income"
   | "receipts_timing"
+  | "household_file"
   | "capital_gains"
   | "corporate"
   | "buyback_tax"

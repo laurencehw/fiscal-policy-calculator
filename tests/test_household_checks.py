@@ -102,10 +102,10 @@ def test_table_3_3_adds_up_to_its_line_for_all_returns():
 @pytest.mark.parametrize(
     ("check_id", "irs", "here"),
     [
-        ("child_credit_of_2021", 211.8, 218.7),
-        ("child_credit_of_2023", 119.0, 122.7),
-        ("earned_income_credit_of_2023", 66.3, 68.7),
-        ("workers_without_children_of_2021", 12.4, 13.7),
+        ("child_credit_of_2021", 211.8, 217.0),
+        ("child_credit_of_2023", 119.0, 122.4),
+        ("earned_income_credit_of_2023", 66.3, 66.2),
+        ("workers_without_children_of_2021", 12.4, 13.3),
     ],
 )
 def test_the_totals(checks, check_id, irs, here):
@@ -117,11 +117,11 @@ def test_what_the_pages_say_about_the_credit_of_2021(checks):
     check = checks["child_credit_of_2021"]
     said = f"They give ${check.here:.0f} billion, and the IRS's early count has ${check.irs:.0f} billion"
     furthest = max(abs(row.here / row.irs - 1) for row in check.rows)
-    assert 0.06 < furthest < 0.07
+    assert 0.04 < furthest < 0.05
     for preset_id in ("american-family-act-child-credit", "ctc-expansion-2021"):
         assert said in _limitations(preset_id)
-        assert "Every income group is within 7% of the IRS's." in _limitations(preset_id)
-    assert check.to_families_that_file_nothing == pytest.approx(5.6, abs=0.06)
+        assert "Every income group is within 5% of the IRS's." in _limitations(preset_id)
+    assert check.to_families_that_file_nothing == pytest.approx(4.9, abs=0.06)
 
 
 def test_what_the_page_on_the_extension_says_about_2023(checks):
@@ -130,7 +130,7 @@ def test_what_the_page_on_the_extension_says_about_2023(checks):
     with on_edition("cbo_feb_2026"):
         law = current_law.child_credit_today(2023)
         returns = current_law.calculator_for(2023).apply_reform(filed, law)
-        others = returns["dependent_count"] - returns["children"]
+        others = returns["dependent_count"] - current_law.children_who_count(returns, law)
         parts = current_law.credits_by_part(returns, law, 2023, others)
     credit = (parts[0] + parts[1]).to_numpy(dtype=float) * filed["weight"].to_numpy(dtype=float) / 1e9
     low = filed["agi"].to_numpy(dtype=float) < 25_000
@@ -159,7 +159,7 @@ def test_what_the_page_says_about_workers_without_children(checks):
         note = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[row]["limitations"])
         assert f"gives ${in_2021.here:.1f}B, where the IRS paid ${in_2021.irs:.1f}B" in note
     alone = checks["earned_income_credit_of_2023"].rows[0]
-    assert alone.here == pytest.approx(alone.irs, rel=0.01)
+    assert alone.here == pytest.approx(alone.irs, rel=0.02)
 
 
 def test_the_table_in_the_methods_document(checks):
@@ -176,10 +176,12 @@ def test_the_table_in_the_methods_document(checks):
         for line in (check, *check.rows)
     ]
     assert printed == expected
-    large = checks["earned_income_credit_of_2023"].rows[-1]
+    _, one, two, large = checks["earned_income_credit_of_2023"].rows
     in_2021 = checks["workers_without_children_of_2021"]
     rest = " ".join(rest.split())
     assert f"get {large.here / large.irs - 1:.0%} too much of the earned income credit" in rest
+    small = {f"{1 - row.here / row.irs:.0%}" for row in (one, two)}
+    assert f"families with one or two children {small.pop()} too little" in rest and not small
     assert (
         f"workers without children comes out {in_2021.here / in_2021.irs - 1:.0%} too high" in rest
     )

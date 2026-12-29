@@ -35,7 +35,7 @@ amended by P.L. 115-97.
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 import numpy as np
 
@@ -226,6 +226,11 @@ class TaxCreditPolicy(TaxPolicy):
     #: ``reported``, ``derived`` or ``current_law`` — see the module docstring.
     mode: str = CREDIT_APP_MODE
 
+    #: Whether the proposal's child credit accepts any taxpayer number, for the child and the
+    #: parents. The site's proposal names no bill and keeps today's two rules. A comparison sets
+    #: this where its document accepts any number.
+    takes_any_number: ClassVar[bool] = False
+
     def __post_init__(self):
         """Set default policy type for credits."""
         if self.policy_type == PolicyType.INCOME_TAX:
@@ -277,6 +282,7 @@ class TaxCreditPolicy(TaxPolicy):
         (:meth:`child_credit_parameters`).
         """
         from .credits_microdata import (
+            NUMBERS_OF_2017,
             CreditSchedule,
             current_law_ctc_schedule,
             pre_tcja_ctc_schedule,
@@ -289,7 +295,9 @@ class TaxCreditPolicy(TaxPolicy):
                 else current_law_ctc_schedule()
             )
 
-        return baseline_for_year, CreditSchedule(params=self.child_credit_parameters())
+        return baseline_for_year, CreditSchedule(
+            params={**self.child_credit_parameters(), **NUMBERS_OF_2017}
+        )
 
     def child_credit_parameters(self) -> dict[str, float | bool | int]:
         """The proposal's child credit, as household-calculator settings.

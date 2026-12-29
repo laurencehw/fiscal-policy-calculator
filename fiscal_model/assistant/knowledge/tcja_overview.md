@@ -31,8 +31,8 @@ the law before July 2025, when the provisions were still due to end.
   \$3.9 trillion, or \$5.1 trillion if the \$10,000 cap on the state and
   local tax (SALT) deduction ends
   (<https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake>).
-- **This calculator (FY2026-2035)**: \$3,360 billion for the full
-  extension, \$4,702 billion without the SALT cap, and \$2,293 billion for
+- **This calculator (FY2026-2035)**: \$3,354 billion for the full
+  extension, \$4,696 billion without the SALT cap, and \$2,293 billion for
   the rate cuts alone. It works out the income tax twice on tax returns,
   once with the law from before 2018 and once with the 2017 law's rules, and
   adds the estate and gift tax from CBO's projection. On the same years, the

@@ -364,6 +364,7 @@ def _credit_schedule_reforms(policy: Policy) -> dict[str, Any]:
         current_law_eitc_schedule,
         no_rebate_schedule,
     )
+    from .microsim.work_numbers import RULES
 
     if not isinstance(policy, TaxCreditPolicy):
         return {}
@@ -382,7 +383,7 @@ def _credit_schedule_reforms(policy: Policy) -> dict[str, Any]:
         current_law.get(key) != value for key, value in baseline.params.items()
     ):
         return {}
-    return dict(reform.params)
+    return {key: value for key, value in reform.params.items() if key not in RULES}
 
 
 def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:

@@ -58,6 +58,7 @@ import numpy as np
 import pandas as pd
 
 from .credits_core import CTC_CURRENT_LAW, EITC_CURRENT_LAW
+from .microsim import work_numbers
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .credits_core import TaxCreditPolicy
@@ -93,6 +94,10 @@ INCOME_COLUMNS = (
     "unemployment",
     "agi",
 )
+
+
+#: Whose Social Security number the child credit of the 2017 law asks for: the child's.
+NUMBERS_OF_2017 = work_numbers.number_rules(work_numbers.CHILD_NEEDS_NUMBER_FROM)
 
 
 class CreditMicrodataUnavailable(RuntimeError):
@@ -145,7 +150,7 @@ class CreditSchedule:
 
 
 def current_law_ctc_schedule() -> CreditSchedule:
-    """Current-law (2025, post-TCJA) CTC parameters."""
+    """Current-law (2025, post-TCJA) CTC parameters, before the rule of 2025 on a parent's number."""
     return CreditSchedule(
         params={
             "ctc_amount": CTC_CURRENT_LAW["credit_per_child"],
@@ -156,6 +161,7 @@ def current_law_ctc_schedule() -> CreditSchedule:
             "actc_max_per_child": CTC_CURRENT_LAW["refundable_max"],
             "actc_earned_threshold": CTC_CURRENT_LAW["refund_threshold"],
             "actc_phasein_rate": CTC_CURRENT_LAW["refund_rate"],
+            **NUMBERS_OF_2017,
         }
     )
 
@@ -179,6 +185,8 @@ def pre_tcja_ctc_schedule() -> CreditSchedule:
             # $2,500. IRC sec. 24(d)(1)(B)(i) as in effect before P.L. 115-97.
             "actc_earned_threshold": 3_000.0,
             "actc_phasein_rate": CTC_CURRENT_LAW["refund_rate"],
+            # Any taxpayer number was enough for the child and the parent.
+            **work_numbers.number_rules(work_numbers.CHILD_NEEDS_NUMBER_FROM - 1),
         }
     )
 
@@ -228,6 +236,7 @@ def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
         "student_head",
         "student_spouse",
         *REQUIRED_DEPENDENT_COLUMNS,
+        *work_numbers.COLUMNS,
         *(column for column in INCOME_COLUMNS),
     ]
     return df[[column for column in keep if column in df.columns]].copy()

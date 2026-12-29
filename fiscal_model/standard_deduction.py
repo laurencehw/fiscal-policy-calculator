@@ -177,7 +177,7 @@ def compare_laws(
     ]
     income = who.income * income_growth
     phase_out = by_group(np.where(joint, *rest.phase_out))
-    family_shares, children, _, _ = survey_families()
+    family_shares, children = survey_families(year)
     others_share = by_group(np.array(share_of_other_credits(edition)))
     paid_out = by_group(np.array(refundable_share_by_class()))
     #: How much of a lower tax the budget loses, after the credits that go with it.

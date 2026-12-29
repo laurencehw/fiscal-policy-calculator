@@ -3,6 +3,45 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Who can claim the child credit and the earned income credit
+
+Both credits ask for a Social Security number that is valid for work, and the calculator took everybody to have one.
+Over 2026 to 2035 the American Family Act now costs +$1,485.4B (+$1,462.0B before), and bringing back the child credit of
+2021 costs +$616.3B (+$639.0B). The plan with its ranges and the outcome is `planning/lanes/REVIEW_who_can_claim.md`, and
+the correction notice is ERR-2026-051.
+
+- **What was wrong.** A child needs a number to bring the child credit since 2018, and so does one parent since 2025. The
+  earned income credit asks the worker, the spouse and every child who counts. The calculator had none of these rules.
+  So it paid the 2021 credit to families who could not get it. For the American Family Act it was the other way round:
+  the bill asks for no number, and these families were taken to have today's credit already.
+- **What changed.** The Census survey doesn't ask who has a number. `microsim/work_numbers.py` works it out in three steps:
+  nine answers that a published study uses to tell who lives here legally, an assumption that 64% of the rest have no
+  number, and the IRS's count of the returns without one. The calculator then follows each law's own rule. A child who
+  fails it brings the $500 credit for other dependents.
+- **Other pages.** The credit for workers without children goes from +$129.0B to +$125.4B, the archived page on the child
+  credit of the 2017 law from +$721.0B to +$714.8B, and the Keep Your Pay Act from +$5,751.5B to +$5,767.1B. No other score
+  moves by more than 0.2%.
+- **Comparisons.** The child credit in the 2025 law is 1.2% over the Joint Committee (4.1% before). The American Family Act
+  is 9.9% over the Tax Policy Center (8.1%), which also pays families without a number.
+  The credit for workers without children is 2.8% under Tax Foundation (0.1%) and 15.8% under the Treasury (13.5%). The
+  real-policy checks still average 27.2% over the same 71, and 31 of them are within 15% (32).
+- **One comparison was not on its document's terms.** Tax Foundation's estimate for the 2021 credit counts families without
+  a number, which its appendix says. The figure beside it now does too. It is 1.5% over (3.1% under before).
+- **Beside what the IRS paid.** For the child credit of 2021 the file gives $217.0B, and the IRS counts $211.8B. No income
+  class is off by more than 5% (7% before). For the earned income credit of 2023 it gives $66.2B beside $66.3B, because
+  two errors cancel: families with three or more children get 16% too much (20%), and those with one or two 5% too little.
+- **The rule itself against official figures.** The House first asked both parents for a number. That comes to $36.4B over
+  nine tax years here, and the Joint Committee has $39.2B over ten fiscal years. The rule on the child alone saves $6.3B
+  here, where the Joint Committee and CBO expected $12B.
+- **Left out.** A Treasury rule of December 23, 2026 ends refunds of both credits for some immigrants who have a number. Two
+  lawsuits ask judges to block it. The four credit pages name it with the Treasury's rough size, $0.7B to $2.6B a year.
+- **What the plan got wrong.** The lowest fifth of families was expected to get more of the money. It gets 11.5% of the
+  American Family Act (12.2% before) and 15.2% of the 2021 credit (15.8%).
+- **A note waits for the owner.** The gap to the Treasury's score of the 2025 budget passed 15% again. The White House
+  counted 19 million workers and couples who would gain, and the file has 15 million. The record of that comparison
+  used to say that the budget does not say how it treats students. The budget restores the credit of 2021, which left most
+  of them out.
+
 ## 2026-12-29 — Workers without children in the household file
 
 The page on a larger earned income credit for workers without children costs +$129.0B over 2026 to 2035, where it was

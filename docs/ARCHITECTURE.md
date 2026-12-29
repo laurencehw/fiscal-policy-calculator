@@ -743,6 +743,8 @@ rules for who files with whom. From there:
 
 1. `load_tax_microdata()` in `fiscal_model/data/cps_asec.py` loads the file as built. It has every
    return that the people in the survey could file, 184.6 million with those of dependents.
+   `work_numbers.py` marks who may lack a Social Security number, and in step 2 a return with such
+   a person becomes two, one with numbers and one without.
 2. `load_default_population()` in `fiscal_model/microsim/population.py` adds the top of the income
    distribution, which a survey misses, and adjusts the weights of the returns that are filed until
    they match the IRS's returns and income for 2023 by income class and filing status. By income

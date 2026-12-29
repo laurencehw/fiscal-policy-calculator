@@ -30,6 +30,7 @@ from fiscal_model.economic_feedback import (
     rate_from_hours,
     worked_out,
 )
+from fiscal_model.microsim import work_numbers
 from fiscal_model.models.olg import calibration
 from fiscal_model.models.olg.parameters import OLGParameters
 from fiscal_model.parameter_registry import (
@@ -183,6 +184,7 @@ def test_every_numeric_entry_equals_a_fresh_read_of_its_live_symbol():
         "arrival_gains": receipts_timing.GAINS.share,
         "arrival_gains_at_death": receipts_timing.GAINS_AT_DEATH.share,
         "arrival_wages": payroll.PAID_BY_SEPTEMBER,
+        "share_without_ssn": work_numbers.SHARE_WITHOUT_NUMBER,
         "cg_elasticity_persistent": _field_default(CapitalGainsPolicy, "persistent_elasticity"),
         "cg_elasticity_transitory": _field_default(CapitalGainsPolicy, "transitory_elasticity"),
         "cg_reference_rate": _field_default(CapitalGainsPolicy, "elasticity_reference_rate"),
