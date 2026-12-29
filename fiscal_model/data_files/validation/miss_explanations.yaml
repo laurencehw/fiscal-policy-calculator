@@ -169,6 +169,10 @@
 # salt_deduction_repeal_current_law has a draft.
 # 2026-12-29: the owner approved the draft on biden_eitc_childless by merging pull request #475,
 # which quotes it in full.
+# 2026-12-29, lane REVIEW-surtax-incomes-by-kind: each kind of income above a surtax's
+# threshold grows as CBO projects it. The amounts in three approved notes are corrected in
+# place, with the old ones in a comment (jct2021_bbba_high_income_surcharge,
+# tf2026_agi_surtax_5_10_12 and yale2025_agi_surtax_10pp). The reasons stay.
 
 schema_version: 1
 entries:
@@ -609,16 +613,17 @@ entries:
     # the surcharge began. The calculator leaves those sales out of 2022 and does not count the
     # tax paid on them a year early." It counts that tax since the lane named in the header.
     # The figures moved again with the incomes of July 2021, from 73 percent, $8.7B and $1.2B
-    # (REVIEW-older-projections, December 28).
+    # (REVIEW-older-projections, December 28), and with the kinds of income, from 74 percent,
+    # $8.4B and $1.5B (REVIEW-surtax-incomes-by-kind, December 29).
     needs: null
     causes:
       - code: behavioral_response
-        summary: "Most of the gap is the response, which takes 74 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
+        summary: "Most of the gap is the response, which takes 76 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own."
         share_note: null
         drawn_from:
           - known_limitations
       - code: timing_or_phase_in
-        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.4B more and $1.5B less."
+        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.3B less."
         share_note: null
         drawn_from:
           - known_limitations
@@ -946,11 +951,14 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-27"
+    # Approved on 2026-12-27 with "$1,487 billion" and "This accounts for nearly all of the gap."
+    # The amount is now a little above Tax Foundation's
+    # (REVIEW-surtax-incomes-by-kind, December 29).
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,487 billion, close to Tax Foundation's figure."
-        share_note: "This accounts for nearly all of the gap."
+        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,528 billion, close to Tax Foundation's figure."
+        share_note: "This accounts for the whole gap."
         drawn_from:
           - known_limitations
 
@@ -1052,11 +1060,12 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-27"
-    # Approved on 2026-12-27 with "$1,450 billion", the figure with whole tax years.
+    # Approved on 2026-12-27 with "$1,450 billion", the figure with whole tax years. It was
+    # $1,404 billion until the kinds of income (REVIEW-surtax-incomes-by-kind, December 29).
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,404 billion."
+        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,432 billion."
         share_note: "This accounts for nearly all of the gap."
         drawn_from:
           - known_limitations

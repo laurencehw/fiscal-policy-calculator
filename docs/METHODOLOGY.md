@@ -170,8 +170,44 @@ The plan, with the ranges written down before the first run, is
 ### The Base of a Surtax
 
 A surtax falls on all income, gains and dividends included, and CBO's amounts by bracket leave those
-out. Its base is read from the IRS's tables by class of income for 2023. The older app's payroll tax
-above a typed amount uses the same path.
+out. Its base comes from the IRS's classes of income for 2023, which `fiscal_model/income_classes.py`
+takes to each year of the score.
+
+- **Each kind of income has its own path.** The IRS's Table 1.4 says how much of seven kinds of income a
+  class has. Each kind grows per return as CBO projects it, so a class's income grows with the class's
+  own mix. One more factor, the same for every class and within 0.5% of 1, makes all income together grow
+  as CBO's total does.
+- **Taxable income** is what is left after deductions. They grow per return by one factor in every class,
+  the one that makes all taxable income grow as CBO's does.
+- **What stays as in 2023** is how a class divides by filing status, how incomes are spread inside it and
+  at which rates its gains are taxed. That everybody in a class has the same growth is an assumption.
+
+| Kind of income | Part of all income in 2023 | Part of the income of returns with $1 million or more | Growth per return, 2023 to 2026 | 2023 to 2030 | 2023 to 2035 |
+|---|--:|--:|--:|--:|--:|
+| Wages | 67% | 30% | 12% | 28% | 49% |
+| Business income | 10% | 28% | 10% | 28% | 52% |
+| Interest | 3% | 8% | 21% | 52% | 69% |
+| Qualified dividends | 2% | 6% | 10% | 12% | 44% |
+| Capital gains | 6% | 25% | 69% | 48% | 67% |
+| Pensions | 9% | 1% | 39% | 45% | 63% |
+| Social Security | 3% | 0% | 35% | 67% | 111% |
+| All income | 100% | 100% | 19% | 33% | 54% |
+
+The income of the returns that had $1 million or more in 2023 grows by 27% to 2026, by 35% to 2030 and by
+56% to 2035. It is ahead of all income in the first years, because 2023 was a weak year for capital gains.
+
+**Two checks need no published score.** The tables of 2021 and 2022 can be taken to a later year with the
+IRS's own totals and set beside what the IRS counted there. The method misses the income above $1 million,
+$2 million and $10 million by 6.9% on average, and one rate of growth for all income misses it by 38.4%.
+All its misses are too high. Gains fell in those years, and inside a class everybody's income moves alike.
+CBO also projects the share of all income that the top 1% of returns have. It rises by 1.4 points from
+2023 to 2026 and by 0.7 points to 2030. By this method it rises by 1.1 and 0.2 points, so the scores of
+surtaxes are probably somewhat low. No input is set because of that.
+
+The plan, with the ranges written down before the first score, is
+[`planning/lanes/REVIEW_surtax_incomes_by_kind.md`](../planning/lanes/REVIEW_surtax_incomes_by_kind.md).
+The older app's payroll tax above a typed amount reads the same tables and lets all income grow at one
+rate.
 
 **Adjusted gross income or taxable income (`income_measure`).** IRS table 1.1 sorts returns into classes
 of adjusted gross income (AGI) and prints both total AGI and total taxable income for each class. The
@@ -204,20 +240,22 @@ surtax in two ways, one for gains and one for other income
 ([Surtaxes on All Income](#surtaxes-on-all-income)).
 `python scripts/cold_holdout.py --ordinary-base` prices every income tax row both ways.
 
-**Which year.** The base of 2023 is carried to each scored year with CBO's own projection of the same
-income, on the projection the run is scored on: taxable income for a change stated on taxable income, and
-AGI for one stated on AGI (`fiscal_model/cbo_income_detail.py`, read through `income_base_ratio` in
-`fiscal_model/scoring_engine.py`). Over fiscal 2026 to 2035, on the February 2026 projection, the base
-averages 1.431 times its 2023 level on taxable income and 1.438 times on AGI. A year that the projection
-does not print is linked to the nearest printed one with that projection's nominal GDP. A base that the
-caller supplies is used as given.
+**Which year.** The base of 2023 is carried to each scored year on the projection the run is scored on
+(`fiscal_model/cbo_income_detail.py`). Over fiscal 2026 to 2035, on the February 2026 projection, all
+taxable income averages 1.431 times its 2023 level and all AGI 1.438 times. A year that the projection
+does not print is linked to the nearest printed one with that projection's nominal GDP. The projection of
+2024, on which CBO's options are compared, was made before the returns of 2023 were counted, and it
+expected other incomes for that year. Growth from 2023 is therefore counted from the amounts that the
+projection of February 2026 has for 2023. The number of returns keeps the growth of the projection
+itself. A base that the caller supplies is used as given.
 
 **A threshold inside an income class.** The IRS prints one row for everyone with income between $200,000
 and $500,000: a count of returns and a total of income. To score a surtax above $400,000 the model has to
 say how many of those returns, and how much of that income, sit above it. It fits a Pareto curve to each
 class, bounded by the class's own floor and ceiling and chosen so that it gives the class's count and
 total, and reads both shares off the curve (`fiscal_model/data/class_density.py`). No constant is typed
-in. In the $200,000 to $500,000 class for 2023, 11.3% of returns lie above $400,000 and they hold 17.5%
+in. In a later year the floor and the ceiling of a class rise with its income per return. In the $200,000
+to $500,000 class for 2023, 11.3% of returns lie above $400,000 and they hold 17.5%
 of the income, which puts their average at about $445,000.
 
 **Amounts by filing status (`threshold_by_filing_status`).** A tax bracket or a surtax can start at one
@@ -234,25 +272,16 @@ joint amount, and separate, head-of-household and single returns take the single
 
 | Value | The threshold | Who gets it |
 |---|---|---|
-| `"income"` | rises with incomes, as the base does | the default: every proposal on the website except the two below, every Tailor run, and every comparison on ordinary rates whose source states a dollar amount of its own |
+| `"income"` | rises with CBO's adjusted gross income per return | the default: every proposal on the website except the two below, every Tailor run, and every comparison on ordinary rates whose source states a dollar amount of its own |
 | `"statutory"` | is read from CBO's tax parameters for each year and filing status. For a surtax on AGI, that year's standard deduction and personal exemptions are added to it | the comparisons whose own sources describe a bracket of the law, and CBO's two surtaxes above the standard deduction (2022 volume, Option 13) |
 | `"prices"` | rises with CBO's chained consumer price index from the first year of the tax | CBO's two surtaxes above dollar amounts (2024 volume, Option 46) and the Budget Lab at Yale's |
 | `"cpi_u"` | rises with the consumer price index for all urban consumers from the first year of the tax | the surtax of the Working Americans' Tax Cut Act, whose text says so |
 | `"nominal"` | stays the same in dollars | the Millionaires Surtax Act and the House's 2021 surcharge. The bill has no inflation adjustment, and no description of the surcharge that could be opened mentions one |
 
-For a surtax, letting the base grow and holding the threshold still would be the same as letting the
-threshold rise with incomes. A threshold `T(t)` in the dollars of year `t` is therefore divided by the
-growth of income before it is set against the incomes of 2023:
-
-```
-base(t) = g(t) · Σ_status Σ_returns max(0, y_i − T_status(t) / g(t)) · n_i
-```
-
-`g(t)` is the growth of the base from 2023 to year `t`. It has two parts, more returns and more income on
-each, and only the second moves anybody across a threshold. So the division uses `g(t)` without CBO's
-growth in the number of returns (`income_per_return_ratio`). A change of the ordinary rates needs no such
-step, because its returns are taken to the year being scored and compared with that year's floors
-([above](#the-income-above-a-threshold)).
+A surtax and a change of the ordinary rates both take the incomes to the year being scored and set that
+year's thresholds against them. The growth of incomes has two parts, more returns and more income on
+each, and only the second moves anybody across a threshold. So a typed amount, which is in 2023 dollars,
+rises with CBO's adjusted gross income per return, for a surtax on taxable income too.
 
 **Which comparisons read the schedule is fixed by a rule** (`STATUTORY_BRACKET_SCHEDULE_RULE` in
 `fiscal_model/validation/core.py`): those whose own source describes the threshold as a bracket of the
@@ -299,11 +328,13 @@ five-point cut in 2026, and nothing to the two-point cut.
 
 ### Data Source: IRS SOI
 
-We use IRS Statistics of Income (SOI) Table 1.1, Table 1.2 and Table 3.3 to obtain:
+We use IRS Statistics of Income (SOI) Table 1.1, Table 1.2, Table 1.4 and Table 3.3 to obtain:
 - Number of returns by income bracket
 - Total taxable income by bracket
 - Tax liability by bracket
 - The **filing-status composition** of each AGI class (Table 1.2, tax year 2023)
+- How much of each **kind of income** an AGI class has (Table 1.4, tax years 2021 to 2023, in
+  `income_by_kind.csv`)
 
 ```python
 from fiscal_model.data import IRSSOIData
@@ -319,7 +350,7 @@ bracket_info = irs.get_filers_by_bracket(year=2023, threshold=400_000)
 tax years **2021, 2022 and 2023** (`fiscal_model/data_files/irs_soi/`), and
 a surtax takes the **latest available year** unless it sets
 `data_year` — so production scoring runs on **tax year 2023**
-(`policies_core._estimate_from_irs_data`; confirmed by the `irs_soi` row of
+(`TaxPolicy.resolve_soi_base_tax_year`; confirmed by the `irs_soi` row of
 `python scripts/run_validation_dashboard.py`, which reports `latest 2023`).
 The returns behind a change of the ordinary rates are of 2023 too.
 SOI runs roughly two years behind the current tax year.
@@ -368,7 +399,8 @@ ETI × w = Σ over the two groups of  e × τ/(1−τ) × Z  ÷  income above th
 a return, in its own filing status's schedule and under the law of the year, averaged over the group's
 income. `Z` is all the ordinary income of the group's people above the floor. Both are read for each year
 from the returns behind [the income above a threshold](#the-income-above-a-threshold). A surtax reads them
-from the IRS's classes of 2023. The rates are federal only; state and payroll rates are not in them.
+from its [classes of income](#the-base-of-a-surtax). The rates are federal only; state and payroll rates
+are not in them.
 
 | One more point on income above (2023 dollars) | The response takes, tax years 2026 to 2035 |
 |---|--:|
@@ -542,18 +574,22 @@ A surtax on total income reaches wages, business income, gains and dividends ali
 people answer differently for each. `fiscal_model/surtax.py` splits the income above the
 threshold into two parts. The plan is
 [`planning/lanes/REVIEW_congress_surtax.md`](../planning/lanes/REVIEW_congress_surtax.md).
+[The Base of a Surtax](#the-base-of-a-surtax) says how much income is above the threshold in
+each year.
 
 - **Gains and dividends** respond as in the section above, with the same lasting and
-  first-year elasticities, the same growth of gains, and the same effect of unsold gains on
-  later sales. The IRS tables on gains have no filing status, so each income class's gains
-  are shared by the AGI of each status in it. All the gains of the people above the
-  threshold count, because each of their sales is taxed at the higher rate. On the
-  Millionaires Surtax Act this part takes $885.0B of the $2,062.0B that the tax would
-  raise on the incomes of 2027 to 2035 before anybody responds.
+  first-year elasticities and the same effect of unsold gains on later sales. The gains that
+  respond are the ones in the income that is taxed, so they grow with CBO's gains and
+  dividends. On the pages about capital gains they grow with household wealth. The IRS tables
+  on gains have no filing status, so each income class's gains are shared by the AGI of each
+  status in it. All the gains of the people above the threshold count, because each of their
+  sales is taxed at the higher rate. On the Millionaires Surtax Act this part takes $911.1B
+  of the $2,126.4B that the tax would raise on the incomes of 2027 to 2035 before anybody
+  responds.
 - **Other income** responds with the elasticity of 0.25 where people are in the top bracket
   for ordinary income, and of 0.03 below it. Each dollar that is no longer reported loses
   today's rate `τ` plus the surtax `s`. For a small change this is the formula of
-  [ETI](#elasticity-of-taxable-income-eti). It takes another $427.2B:
+  [ETI](#elasticity-of-taxable-income-eti). It takes another $424.7B:
 
 ```
 lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0.25)
@@ -564,20 +600,21 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
 - **The first year.** `first_tax_year` is the first year of the tax where that comes after
   the first year of the ten that are scored. Sales that people make early to beat the tax
   are missing in that year and pay today's rate in the year before. On the Millionaires
-  Surtax Act, which starts in 2027, that brings $52.6B at today's rates in fiscal 2026 and
+  Surtax Act, which starts in 2027, that brings $69.3B at today's rates in fiscal 2026 and
   2027.
 - **When the money arrives.** The tax on gains and on other income arrives
   [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
   outside the ten years.
 
-**How far from the published figures.** The five option checks on surtaxes are 12.9% off on
-average. All five are under their figures, by 0.1% to 47.9%. The largest gap is the surcharge the House passed in 2021, of 5% above $10 million and 8%
-above $25 million, where the two responses take 74% of what the calculator says the tax would
-raise before them. The Joint Committee does not print its own response. The Budget Lab at Yale
-has $1.5 trillion for a surtax of 10 points above $1 million, and the calculator has $788.3B
-for the same design. With the response of gains in the Budget Lab's
+**How far from the published figures.** The five option checks on surtaxes are 12.6% off on
+average. Four are under their figures, by 2.3% to 47.1%, and one is 0.7% over. The largest gap
+is the surcharge the House passed in 2021, of 5% above $10 million and 8% above $25 million,
+where the two responses take 76% of what the calculator says the tax would raise before them.
+The Joint Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion
+for a surtax of 10 points above $1 million, and the calculator has $819.7B for the same design.
+With the response of gains in the Budget Lab's
 [public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)
-in place of its own, and none of other income, the calculator gives $1,404B.
+in place of its own, and none of other income, the calculator gives $1,432B.
 
 **What is left out.** Estates and trusts, which these surtaxes also reach. The deduction for
 interest on money borrowed to invest.
@@ -637,9 +674,9 @@ credits that are paid out and four of the five deductions. The correction was pl
 writing before it was made. It and the [new household file](#the-household-file) take the score
 further from Tax Foundation's, from 3.7% under it to 5.9%.
 
-**The bill's surtax** raises $781.3B here, $1,476.7B by Tax Foundation's estimate and
+**The bill's surtax** raises $816.1B here, $1,476.7B by Tax Foundation's estimate and
 $1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
-the section above. So the whole bill adds $638.3B to the deficit by these scores and $86.4B
+the section above. So the whole bill adds $603.5B to the deficit by these scores and $86.4B
 by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
 
 **What is left out.** Returns with less than $15,000 of income in 2023, which owe almost

@@ -175,6 +175,10 @@ def _table() -> dict[int, list[tuple[float, ...]]]:
 
 def income_by_kind(tables: int) -> tuple[tuple[float, ...], ...]:
     """The income of each kind in each class, lowest class first, in billions of dollars."""
+    if tables not in _table():
+        raise ValueError(
+            f"{DATA_FILE.name} has no tax year {tables}: add it to scripts/build_income_by_kind.py"
+        )
     return tuple(_table()[tables])
 
 

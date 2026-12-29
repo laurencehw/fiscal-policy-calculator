@@ -889,10 +889,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     "cbo_opt46_agi_surtax_1pp_20k": [
         "The base is adjusted gross income, which is what the option taxes: 'a "
         "surtax of 1 percentage point would be imposed on AGI above $20,000 for "
-        "single filers and $40,000 for joint filers'. It comes from IRS SOI "
-        "Tables 1.1 and 1.2, by filing status, and grows with CBO's June 2024 "
-        "projection of AGI. The thresholds rise with inflation after 2025, as the "
-        "option says.",
+        "single filers and $40,000 for joint filers'. It comes from the IRS's classes "
+        "of income for 2023, by filing status, and each kind of income in them grows "
+        "with CBO's June 2024 projection. The thresholds rise with inflation after "
+        "2025, as the option says.",
         "Gains and dividends in the base respond as they do on the capital gains "
         "pages, and other income responds with the elasticity of taxable income: "
         "0.25 for people in the top bracket and 0.03 for everybody else. CBO does "
@@ -902,8 +902,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The base is adjusted gross income by filing status, as for the 1-point "
         "alternative, and the thresholds rise with inflation after 2025.",
         "The model's response is larger than CBO's figure leaves room for. In 2034 "
-        "the model taxes $157.9B before any response and loses $23.5B on gains and "
-        "$13.1B on other income, and CBO's figure for that year is $133.9B.",
+        "the model taxes $160.9B before any response and loses $21.0B on gains and "
+        "$16.7B on other income, and CBO's figure for that year is $133.9B.",
     ],
     "jct2021_bbba_high_income_surcharge": [
         "The published figure includes estates and trusts, which pay from $200,000 "
@@ -911,14 +911,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
         "$18.7B less in 2023, show gains that people sell in 2021, before the "
         "surcharge begins. The model has such sales too, and far fewer of them: "
-        "$8.4B more and $1.5B less.",
-        "The rest is mostly the response, which takes 74% of the amount in the "
+        "$8.3B more and $7.3B less.",
+        "The rest is mostly the response, which takes 76% of the amount in the "
         "model. The Joint Committee does not print its own.",
         "The estimate names no projection. The committee's analysis of what the same bill "
         "does to the economy counts from CBO's projection of July 2021, so since December "
         "2026 the row takes the incomes of 2024's projection and moves each year by the "
         "growth that the two have for the economy. That made the gap larger. On 2024's "
-        "incomes alone the row was 40.9% under.",
+        "incomes alone the row was 39.8% under.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The realizations base is projected across the window from its IRS SOI "

@@ -1098,15 +1098,12 @@ def rate_base_caption(policy: Any, result: Any) -> str:
 
 
 def income_base_projection_caption(policy: Any, result: Any) -> str:
-    """One line saying the generic base is priced in the years being scored.
+    """One line saying that a base from the IRS tables is priced in the years being scored.
 
-    The generic income-tax path reads IRS SOI Table 1.1 for its tax year, and a
-    ten-year score prices ten later years. The base is projected onto each
-    scored year by the ratio of the **scored baseline's own** nominal income
-    index between the two years, which on the app's February 2026 vintage
-    averages 1.356 across FY2026-2035. Held flat instead — one annual stamped
-    on all ten years, ``yr1 == yr10`` to the cent — a FY2026-2035 question is
-    answered with a TY2023 base.
+    Only this app's payroll tax on one typed threshold still has such a base. It reads
+    IRS SOI Table 1.1 for its tax year, and a ten-year score prices ten later years, so
+    the base is projected onto each of them with CBO's growth of taxable income on the
+    **scored baseline's own** edition.
 
     Two things this caption must not get wrong, one of them found in review:
 
@@ -1115,13 +1112,12 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
       with economic feedback on or off.
     * **The counterfactual divides the scored path, it does not rebuild the
       base.** Every year's contribution was multiplied by that year's own
-      factor, so dividing each year back out is exact — including on the
-      per-status split path, where four populations face four floors and
-      ``(avg − threshold) × filers`` does not hold.
+      factor, so dividing each year back out is exact.
 
     Returns ``""`` for every policy whose base did not come from SOI, and for a
     baseline carrying no GDP path. A change of the ordinary rates has its base
-    from CBO's brackets, which :func:`rate_base_caption` describes.
+    from CBO's brackets, which :func:`rate_base_caption` describes, and
+    :func:`surtax_caption` describes that of a surtax.
     """
     # One share of the amount taxed does not describe a surtax: see surtax_caption.
     if _is_surtax(policy):

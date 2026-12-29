@@ -171,14 +171,23 @@ _SURTAX_THRESHOLD = (
     "threshold fixed in dollars would reach more people each year, and the "
     "estimate would be larger."
 )
+#: ``tests/test_income_classes.py`` works out both shares of the top 1%.
+_SURTAX_INCOMES = (
+    "How much income lies above the threshold comes from the IRS's classes of income for "
+    "2023. Each kind of income in a class grows as CBO projects it, and I assume that "
+    "everybody in the class has the same growth."
+) + _on(
+    "cbo_feb_2026",
+    " By 2030 this adds 0.2 points to the share of all income that the top 1% of returns "
+    "have. CBO expects 0.7, so my estimate is probably somewhat low.",
+)
 _SURTAX = (
     "The model applies the surtax to all taxable income above the threshold, "
-    "capital gains and dividends included, using IRS Statistics of Income "
-    "classes. " + _SURTAX_THRESHOLD
+    "capital gains and dividends included. " + _SURTAX_THRESHOLD
 )
 _SURTAX_ON_AGI = (
-    "The model applies the surtax to adjusted gross income above the "
-    "threshold, using IRS Statistics of Income classes. " + _SURTAX_THRESHOLD
+    "The model applies the surtax to adjusted gross income above the threshold. "
+    + _SURTAX_THRESHOLD
 )
 _SURTAX_RESPONSE = (
     "Capital gains and dividends above the threshold respond as on the pages about "
@@ -192,7 +201,7 @@ _SURTAX_RESPONSE = (
 #: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
 #: to its scores.
 _WORKING_AMERICANS_TOTAL = (
-    "By my scores the two parts together add about $640B to the deficit over ten years, "
+    "By my scores the two parts together add about $600B to the deficit over ten years, "
     "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
     "$264B, and the Budget Lab at Yale has it paying for itself."
 )
@@ -357,22 +366,24 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _CREDITS_AND_A_LOWER_TAX.format(lost="nothing that way in 2026"),
         _ETI,
     ),
-    "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _SURTAX_RESPONSE),
+    "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _SURTAX_INCOMES, _SURTAX_RESPONSE),
     "ultra-millionaire-surtax-3pp": (
         _NO_ROW,
         "This is a surtax on income. The calculator has no model of a tax on net "
         "worth, which is what Senator Warren's Ultra-Millionaire Tax Act proposes.",
         _SURTAX_ON_AGI,
+        _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
     ),
     "millionaires-surtax-act": (
-        "The Budget Lab at Yale has about twice as much, for a surtax with the same rate "
+        "The Budget Lab at Yale has nearly twice as much, for a surtax with the same rate "
         "and thresholds that starts in 2026 and raises its thresholds with prices. It lets "
         "capital gains respond less than I do, and it names no response of other income. "
         "With the response from its public code in place of mine, the calculator gives "
-        "$1.40 trillion.",
+        "$1.43 trillion.",
+        _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
-        "For this bill the sales that people make early, in 2026, bring $53B of tax in fiscal "
+        "For this bill the sales that people make early, in 2026, bring $69B of tax in fiscal "
         "2026 and 2027. The same sales are then missing in 2027.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",
@@ -434,10 +445,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as "
         "much for the surtax. Nearly all of the gap is how strongly people respond. With "
         "the response from the Budget Lab's public code in place of mine, the calculator "
-        "gives $1.44 trillion.",
+        "gives $1.48 trillion.",
+        _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
-        "By my score the surtax raises $53B in fiscal 2026 and only $37B in 2027, because many "
-        "people would sell before its first year and not in it. In 2028 it raises $80B.",
+        "By my score the surtax raises $49B in fiscal 2026 and only $14B in 2027, because many "
+        "people would sell before its first year and not in it. In 2028 it raises $77B.",
         "The bill also taxes estates and trusts, which the score leaves out.",
         _WORKING_AMERICANS_START,
     ),
@@ -446,6 +458,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, "
         "not 2, so its figure is not a score of this policy.",
         _SURTAX,
+        _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
     ),
     "niit-expand": (

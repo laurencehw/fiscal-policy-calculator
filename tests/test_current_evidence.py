@@ -340,12 +340,12 @@ def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_r
         row for row in report["out_of_sample_rows"] if row["class"] == "agi_inclusive_surtax"
     ]
     mean = report["out_of_sample_classes"]["agi_inclusive_surtax"]["mean_abs_error"]
-    assert len(rows) == 5
-    assert all(abs(row["model"]) < abs(row["published"]) for row in rows)
-    gaps = [row["error"] for row in rows]
+    under = [row["error"] for row in rows if abs(row["model"]) < abs(row["published"])]
+    over = [row["error"] for row in rows if abs(row["model"]) > abs(row["published"])]
+    assert (len(under), len(over)) == (4, 1)
     assert (
-        f"The five option checks on surtaxes are {mean}% off on average. All five are under "
-        f"their figures, by {min(gaps)}% to {max(gaps)}%."
+        f"The five option checks on surtaxes are {mean}% off on average. Four are under their "
+        f"figures, by {min(under)}% to {max(under)}%, and one is {over[0]}% over."
     ) in text
 
     budget_lab = scorecard_rows["yale2025_agi_surtax_10pp"]
@@ -378,8 +378,8 @@ def test_methodologys_income_base_quotes_todays_growth() -> None:
 
     app = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
     assert (
-        f"the base averages {average(app)} times its 2023 level on taxable income and "
-        f"{average(app, 'agi')} times on AGI."
+        f"all taxable income averages {average(app)} times its 2023 level and all AGI "
+        f"{average(app, 'agi')} times."
     ) in _plain("docs/METHODOLOGY.md")
 
 

@@ -125,7 +125,12 @@ df = pd.read_excel('downloaded_table_3_3_2021.xlsx', skiprows=3)
 df.to_csv('table_3_3_2021.csv', index=False)
 ```
 
-### Step 4: Verify File Format
+### Step 4: Add the Kinds of Income
+A surtax needs to know what the income of each class consists of. Every year with a
+`table_1_1_YYYY.csv` therefore needs its lines in `income_by_kind.csv` too: add the year to
+`YEARS` in `scripts/build_income_by_kind.py` and run the script.
+
+### Step 5: Verify File Format
 The CSV files should have columns similar to:
 - **Table 1.1:** Size of adjusted gross income, Number of returns, Amount of AGI, Amount of taxable income, etc.
 - **Table 3.3:** Size of adjusted gross income, Number of returns, Income tax after credits, Effective tax rate, etc.

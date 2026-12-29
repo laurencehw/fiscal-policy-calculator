@@ -20,11 +20,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
    request of their own. With them the changes to deductions and exclusions average about 16% over four
    checks. Their limit is 9%, and only the owner can raise it.
-3. **The income that a surtax reaches, kind by kind.** Its score takes the IRS's incomes of 2023 and lets all
-   of them grow at one rate. CBO expects capital gains to grow much faster than pay until 2026. With each kind
-   on CBO's path the household file gives 8% to 16% more than the score for the five live surtaxes in their
-   first year ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). Those pages would move, and so would the
-   checks on surtaxes.
+3. **The gains behind the capital gains pages.** They start from the IRS's gains of 2023, which then grow by
+   5.8% a year with household wealth. That gives $1.3 trillion for 2026, where CBO projects $1.8 trillion.
+   Over the ten years the two paths add up to nearly the same, so the first years are too low and the last
+   ones too high ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 7). Those pages would move, and so
+   would the option checks on capital gains.
 4. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
    2023, but 116% of the wages, 71% of the net gains and 63% of the pensions. Each kind now grows as CBO
    projects it, and still the file has $1.6 trillion of gains and dividends in taxable income for 2026,
@@ -165,10 +165,15 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   projections of those two at the time are not on file ([plan](lanes/REVIEW_older_projections.md)).
 - **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
   a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
-  included. "Who pays" has a rate for each kind ([plan](lanes/REVIEW_incomes_by_kind.md)).
+  included. "Who pays" has a rate for each kind ([plan](lanes/REVIEW_incomes_by_kind.md)). On CBO's
+  projection of 2024 their growth is also counted from what that projection expected for 2023, and not from
+  what people had ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 1).
 - **The income above a surtax's threshold.** For the ordinary rates CBO's own table has 8% more in the top
   bracket than the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so
-  the surtax pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)).
+  the surtax pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)). It does print the
+  share of all income that the top 1% of returns have, and expects it to rise by 0.7 points from 2023 to 2030.
+  With each kind of income on CBO's path the calculator's rises by 0.2. That share could become an input
+  ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 8).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.

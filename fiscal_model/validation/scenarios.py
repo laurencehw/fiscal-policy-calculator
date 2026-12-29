@@ -2440,7 +2440,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "respond as on its pages about capital gains, and other income as on every page "
             "that changes a rate. The Budget Lab names a weaker response of gains and none "
             "of other income. With the response from its public code in place of the "
-            "calculator's, the score is -$1,404B.",
+            "calculator's, the score is -$1,432B.",
             "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
             "not say what the tax would raise before anybody responds.",
         ],
@@ -2464,7 +2464,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. "
             "With the response of gains that the Budget Lab publishes and none of other "
-            "income, the calculator gives -$1,487B.",
+            "income, the calculator gives -$1,528B.",
             "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
             "that do not rise with prices.",
         ],

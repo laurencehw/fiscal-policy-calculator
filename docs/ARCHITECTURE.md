@@ -143,6 +143,7 @@ fiscal_model/
 ├── policies_factory.py   # Policy construction helpers
 ├── rate_base.py          # The income above a threshold, for changes of the ordinary rates
 ├── surtax.py             # Surtaxes on all income: what gains and other income lose to people's response
+├── income_classes.py     # The IRS's classes of income in a later year, each kind of income on CBO's path
 ├── tax_exemption.py      # A limit on what people owe, on the returns that price the SALT cap
 ├── additional_deductions.py  # The 2025 law's deductions beside the standard one, return by return
 ├── standard_deduction.py  # A larger standard deduction and other rates, on the same returns
@@ -703,7 +704,7 @@ class ModelComparison:
 
 | Source | Read by | Used for |
 |--------|---------|----------|
-| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `salt_itemizers.py`, `mortgage_interest.py` | The income above a surtax's threshold, how ordinary income is spread inside a tax bracket, and who itemizes |
+| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `income_classes.py`, `salt_itemizers.py`, `mortgage_interest.py` | The income above a surtax's threshold, how ordinary income is spread inside a tax bracket, and who itemizes |
 | American Housing Survey 2023 (pinned by SHA-256) | `mortgage_interest.py` | How unequal homeowners' mortgage interest is |
 | CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, tax brackets and the income in each of them |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()`, `households_in()` | "Who pays" tables, the change in work, the second estimate, Build's overlaps, and the child credit and childless-worker credit pages |

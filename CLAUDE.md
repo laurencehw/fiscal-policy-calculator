@@ -118,20 +118,20 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.1% | 17.9% | 32 | 44 |
+| Option checks (`out_of_sample`) | 45 | 7.8% | 5.5% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 73 | 27.0% | 17.9% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.7% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 79.
-- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.2%.
-- **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (71 of them) and the tuned ones 13.3% (8).
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.1%.
+- **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.1% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 14.1% | 43.9% |
-| Income surtaxes | 5 | 12.9% | 47.9% |
+| Income surtaxes | 5 | 12.6% | 47.1% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Income tax rate changes | 11 | 6.0% | 30.5% |
@@ -175,8 +175,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A change of the ordinary rates rests on the income that CBO projects for each tax bracket
   (`rate_base.py`). Returns only say how a bracket's income is spread and who is in the top one. A
   typed threshold is in 2023 dollars and rises with incomes (`REVIEW_income_above_threshold.md`).
-- For a surtax, an income class is split by people and by dollars above the threshold
-  (`data/class_density.py`, `REVIEW_income_class_split.md`).
+- A surtax rests on the IRS's classes of income for 2023, in which each kind of income grows as CBO
+  projects it (`income_classes.py`, `REVIEW_surtax_incomes_by_kind.md`). A class is split by people and
+  by dollars above the threshold (`data/class_density.py`, `REVIEW_income_class_split.md`).
 - The lasting response of capital gains is the Treasury's, and the extra one of the first year is an
   assumption. The owner fixed both sizes (`REVIEW_gains_response_source.md`).
 - A surtax on all income is priced in `surtax.py`. Gains inside it respond as on the capital gains
@@ -184,8 +185,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   (`REVIEW_congress_surtax.md`).
 - A cut that reaches low and middle incomes starts from all of today's law, with the refund of the
   child credit, the credits that are paid out, and the deductions beside the standard one
-  (`additional_deductions.py`). The first score of the limit in `tax_exemption.py` left three of
-  them out (`REVIEW_congress_exemption.md`).
+  (`additional_deductions.py`, `REVIEW_congress_exemption.md`).
 - A bill that cuts some taxes and raises others can hide errors that cancel. Its page sets each part
   beside every organization that prints one (`data_files/validation/bill_parts.csv`), and the sign of
   the response is checked on the part that responds (`REVIEW_congress_keep_your_pay.md`).
@@ -313,7 +313,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
 | CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
-| Income taxes | `rate_base.py`, `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `mortgage_interest.py`, `itemized_deductions.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
+| Income taxes | `rate_base.py`, `surtax.py`, `income_classes.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `law_of_2017.py`, `amt.py`, `salt_itemizers.py`, `mortgage_interest.py`, `itemized_deductions.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |

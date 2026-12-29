@@ -593,20 +593,15 @@ class FiscalPolicyScorer:
         return policy.surtax_in_year(year, income_classes.TaxYear(tables, growth, law), older)
 
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
-        """Growth of the generic income-tax base from its SOI year to ``year``.
+        """Growth of a base read from the IRS tables, from their year to ``year``.
 
-        IRS SOI Table 1.1 reports filer counts and incomes for a **tax year**, and
-        a ten-year score prices ten later years. Until September 2026 the generic
-        path returned the same amount ten times.
+        Only the older app's payroll tax on one typed threshold still has such a base
+        (``TaxPolicy._estimate_from_irs_data``). A change of the ordinary rates and a surtax
+        have their own (:meth:`base_of_rate_change`, :meth:`surtax_in_year`).
 
-        The factor is CBO's own projection of the base on the edition the run is
-        scored on: taxable income, or AGI for a policy whose ``income_measure``
-        is AGI. For taxable income it averages 1.431 over FY2026-2035 on the
-        February 2026 edition, which the app uses, and 1.230 over FY2025-2034 on
-        February 2024, which the CBO Options battery uses. The second is lower
-        because most of the 2017 law ended after 2025 under that baseline, which
-        took taxable income from 78% of AGI in 2025 to 74% in 2026. Only ratios
-        of the projection are used, so its level cancels.
+        The factor is CBO's own projection of taxable income on the edition the run is
+        scored on. It averages 1.431 over FY2026-2035 on the February 2026 edition. Only
+        ratios of the projection are used, so its level cancels.
         :meth:`_nominal_income_ratio` has the fallback for a baseline without one.
 
         Returns ``1.0``, which is no projection, for every base this policy did

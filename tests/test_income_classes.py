@@ -14,10 +14,12 @@ from fiscal_model.cbo_income_detail import series
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
 from fiscal_model.edition import EDITIONS, Edition
 from fiscal_model.income_classes import KINDS, Growth, classes_in, growth_to, income_by_kind
+from fiscal_model.validation import public_limitations
 
 SOI = IRSSOIData()
 TABLES = 2023
 FEBRUARY_2026, JUNE_2024 = "cbo_feb_2026", "cbo_feb_2024"
+METHODS = Path(__file__).parents[1] / "docs" / "METHODOLOGY.md"
 
 
 def _growth(year: int, edition: str = FEBRUARY_2026) -> Growth:
@@ -48,6 +50,13 @@ def _above(by_status, line: float) -> float:
 
 
 class TestTheTable:
+    def test_every_year_that_can_be_chosen_has_its_kinds(self):
+        """The older app offers each year with a Table 1.1, and a surtax then reads this one."""
+        for year in SOI.get_data_years_available():
+            assert len(income_by_kind(year)) == len(SOI.get_bracket_distribution(year))
+        with pytest.raises(ValueError, match="build_income_by_kind"):
+            income_by_kind(2019)
+
     def test_it_is_what_the_source_gives(self):
         """Reads the pinned copy of the IRS's tables where the machine has it."""
         source = os.environ.get("PAY_BY_INCOME_SOURCE")
@@ -135,11 +144,11 @@ class TestTheClasses:
         assert raised.all_gains == pytest.approx(1.3 * classes_in(TABLES, Growth()).all_gains)
 
 
-def test_on_years_that_are_over_the_mix_beats_one_rate():
-    """The plan's own test, section 5. It uses no projection and no published score.
+def _misses_on_years_that_are_over() -> list[tuple[float, float]]:
+    """How far each way of growth is from the income above three lines that the IRS counted.
 
-    The tables for one year are carried to a later one with the IRS's own national totals, and
-    the income above three lines is set beside what the IRS counted there.
+    The tables for one year are carried to a later one with the IRS's own national totals. The
+    first number of a pair is for one rate of growth, the second for growth kind by kind.
     """
     misses = []
     for start, end in ((2021, 2022), (2022, 2023), (2021, 2023)):
@@ -152,9 +161,93 @@ def test_on_years_that_are_over_the_mix_beats_one_rate():
         for line in (1e6, 2e6, 1e7):
             truth = _above(counted, line)
             misses.append((_above(one_rate, line) / truth - 1, _above(by_kind, line) / truth - 1))
-    assert all(abs(mix) < abs(one) for one, mix in misses)
-    one, mix = (sum(abs(miss) for miss in part) / len(misses) for part in zip(*misses, strict=True))
-    assert (round(100 * one, 1), round(100 * mix, 1)) == (38.4, 6.9)
+    return misses
+
+
+def test_on_years_that_are_over_the_mix_beats_one_rate():
+    """The plan's own test, section 5. It uses no projection and no published score."""
+    misses = _misses_on_years_that_are_over()
+    assert all(0 < mix < one for one, mix in misses)
+    one, mix = (100 * sum(part) / len(misses) for part in zip(*misses, strict=True))
+    text = " ".join(METHODS.read_text(encoding="utf-8").split())
+    assert (
+        f"by {mix:.1f}% on average, and one rate of growth for all income misses it by {one:.1f}%. "
+        "All its misses are too high. Gains fell in those years,"
+    ) in text
+    gains = [_totals(year)[3][list(KINDS).index("capital_gains")] for year in (2021, 2022, 2023)]
+    assert gains == sorted(gains, reverse=True)
+
+
+def _share_of_the_top_1_pct(by_status) -> float:
+    """Of all adjusted gross income, in percent."""
+    cells = [cell for of_status in by_status.values() for cell in of_status]
+    returns, income = sum(cell.num_returns for cell in cells), sum(cell.total_agi for cell in cells)
+    low, high = 1e4, 5e7
+    for _ in range(60):
+        line = (low * high) ** 0.5
+        above = sum(cell.num_returns * SOI._shares_above_threshold(cell, line)[0] for cell in cells)
+        low, high = (line, high) if above > returns / 100 else (low, line)
+    return 100 * sum(cell.total_agi * SOI._shares_above_threshold(cell, low)[1] for cell in cells) / income
+
+
+def test_cbo_expects_a_larger_rise_of_the_top_incomes():
+    """The surtax pages give both rises and say what follows from them."""
+    cbo = series(FEBRUARY_2026, "rev_iit_agi_share_top1_pct")
+    now = _share_of_the_top_1_pct(classes_in(TABLES, Growth()).by_status)
+    rises = {
+        year: (
+            _share_of_the_top_1_pct(classes_in(TABLES, _growth(year)).by_status) - now,
+            cbo[year] - cbo[TABLES],
+        )
+        for year in range(2026, 2036)
+    }
+    assert all(0 < here < there for here, there in rises.values())
+    here, there = rises[2030]
+    page = public_limitations._SURTAX_INCOMES
+    assert f"By 2030 this adds {here:.1f} points to the share of all income" in page
+    assert f"CBO expects {there:.1f}, so my estimate is probably somewhat low." in page
+    soon, by_cbo = rises[2026]
+    assert (
+        f"It rises by {by_cbo:.1f} points from 2023 to 2026 and by {there:.1f} points to 2030. By this "
+        f"method it rises by {soon:.1f} and {here:.1f} points,"
+    ) in " ".join(METHODS.read_text(encoding="utf-8").split())
+
+
+def test_the_methods_document_has_the_growth_of_each_kind():
+    names = {
+        "wages": "Wages",
+        "business": "Business income",
+        "interest": "Interest",
+        "qualified_dividends": "Qualified dividends",
+        "capital_gains": "Capital gains",
+        "pensions": "Pensions",
+        "social_security": "Social Security",
+    }
+    text = METHODS.read_text(encoding="utf-8")
+    classes, mixes = SOI.get_bracket_distribution(TABLES), income_by_kind(TABLES)
+    highest = [index for index, one in enumerate(classes) if one.agi_floor >= 1_000_000]
+    everybodys = sum(one.total_agi for one in classes)
+    theirs = sum(classes[index].total_agi for index in highest)
+    growth = {year: _growth(year) for year in (2026, 2030, 2035)}
+    for kind, name in enumerate(names[key] for key in KINDS):
+        cells = [
+            sum(mix[kind] for mix in mixes) / everybodys,
+            sum(mixes[index][kind] for index in highest) / theirs,
+            *(one.kinds[kind] / one.returns - 1 for one in growth.values()),
+        ]
+        assert f"| {name} | " + " | ".join(f"{100 * cell:.0f}%" for cell in cells) + " |" in text
+    everything = " | ".join(f"{100 * (one.income_per_return - 1):.0f}%" for one in growth.values())
+    assert f"| All income | 100% | 100% | {everything} |" in text
+
+    at_the_top = []
+    for one in growth.values():
+        after = classes_in(TABLES, one).by_status.values()
+        income = sum(of_status[index].total_agi for of_status in after for index in highest)
+        at_the_top.append(f"{100 * (income / theirs / one.returns - 1):.0f}%")
+    assert (
+        "The income of the returns that had $1 million or more in 2023 grows by {} to 2026, by {} to "
+        "2030 and by {} to 2035."
+    ).format(*at_the_top) in " ".join(text.split())
 
 
 class TestWhereGrowthIsCountedFrom:
