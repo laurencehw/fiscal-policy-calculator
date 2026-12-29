@@ -22,14 +22,11 @@ two is an observed hazard rather than an assumption, and the share of accrued
 gains that leaves the stock at death rather than by sale is what makes step-up
 at death worth avoiding tax for.
 
-That identity is also what projects the flow.  ``R = h * A``, so a realizations
-level read off one tax year and used across a ten-year window has to grow with
-``A`` or the hazard ``h`` is falling - by 5.8 percent a year, which is a
-behavioural assumption nobody stated.  :meth:`realizations_growth_rate` is
-therefore the same growth rate the stock already uses, and no new constant
-enters.  It applies only where the base's tax year is known, which is the SOI
-table below; an aggregate a caller supplies carries its own vintage and this
-module has nowhere to record it, so such a base is left exactly as given.
+The gains of a later year are not that identity's: they are the ones CBO
+projects (:func:`fiscal_model.income_classes.gains_in`), and
+:meth:`CapitalGainsBaseline.get_brackets_above_threshold` takes their growth,
+class by class.  The stock, the hazard and the flow at death stay on household
+net worth, which no projection of CBO's replaces.
 
 **Gains transferred at death.**  Poterba & Weisbenner (2001) Table 8 report,
 from the 1998 Survey of Consumer Finances, expected estates of $118.9 billion a
@@ -98,9 +95,12 @@ from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
+
+if TYPE_CHECKING:
+    from fiscal_model.income_classes import GainsInYear
 
 #: Statutory long-term capital gains rate brackets, keyed by the lower bound of
 #: taxable income for a single filer in 2025 (Rev. Proc. 2024-40).  Used only to
@@ -428,7 +428,9 @@ class CapitalGainsBaseline:
             return 1.0
         return (upper - threshold) / (upper - lower)
 
-    def timing_margin_share(self, year: int, threshold: float) -> float:
+    def timing_margin_share(
+        self, year: int, threshold: float, grown: GainsInYear | None = None
+    ) -> float:
         """Share of the preferential base above ``threshold`` that can be retimed.
 
         A taxpayer chooses when to sell an appreciated asset and cannot choose
@@ -439,6 +441,7 @@ class CapitalGainsBaseline:
         AGI class, SOI Table 1.4A.  Denominator: the preferential base itself,
         SOI Table 3.5 - not long-term plus short-term, because short-term gains
         are taxed at ordinary rates and were never in this base to begin with.
+        ``grown`` as in :meth:`get_brackets_above_threshold`.
         """
         resolved = self._resolve_year(year)
         tail_index = self.pareto_tail_index(resolved)
@@ -447,11 +450,13 @@ class CapitalGainsBaseline:
             share = self._share_of_class_above(row, threshold, tail_index)
             if share > 0:
                 long_term += share * float(row["net_long_term_gain_thousands"]) / 1e6
+        if grown is not None:
+            long_term *= grown.long_term
 
         base = sum(
             bracket.realizations_billions
             for bracket in self.get_brackets_above_threshold(
-                resolved, threshold, with_timing_share=False
+                resolved, threshold, with_timing_share=False, grown=grown
             )
         )
         if base <= 0:
@@ -465,8 +470,13 @@ class CapitalGainsBaseline:
         *,
         rate_change_brackets_only: bool = True,
         with_timing_share: bool = True,
+        grown: GainsInYear | None = None,
     ) -> list[GainsBracket]:
         """Realizations above ``threshold``, grouped by the rate they face.
+
+        ``grown`` has the growth of each class of income from the tables' year to
+        another one, and the amounts are then that year's. ``threshold`` stays in
+        dollars of the tables' year, so the people above it are the same ones.
 
         ``with_timing_share=False`` skips the long-term share lookup, which
         :meth:`timing_margin_share` needs to avoid recursing into itself.
@@ -475,7 +485,7 @@ class CapitalGainsBaseline:
         threshold = max(0.0, float(threshold))
         tail_index = self.pareto_tail_index(resolved)
         timing_share = (
-            self.timing_margin_share(resolved, threshold)
+            self.timing_margin_share(resolved, threshold, grown)
             if with_timing_share
             else 1.0
         )
@@ -488,6 +498,8 @@ class CapitalGainsBaseline:
             share = self._share_of_class_above(row, threshold, tail_index)
             if share <= 0:
                 continue
+            if grown is not None:
+                share *= grown.growth(float(row["agi_lower"]), float(row["agi_upper"]))
             key = (statutory, float(row["niit_rate"]))
             realized, tax = buckets.setdefault(key, [0.0, 0.0])
             buckets[key] = [
@@ -589,22 +601,6 @@ class CapitalGainsBaseline:
         hazard = realized / stock if stock > 0 else 0.0
         self._hazard_cache[int(year)] = hazard
         return hazard
-
-    def realizations_growth_rate(self) -> float:
-        """Annual growth of the realizations flow.
-
-        Realizations are a flow off the accrued-gains stock at the observed
-        hazard, ``R = h * A``, so holding ``R`` fixed while ``A`` grows is not
-        a neutral choice: it asserts that ``h`` falls by this rate every year.
-        The flow therefore grows at the stock's own rate, which is already in
-        the parameter file and already prices the death channel.
-        """
-        return float(self._parameters["household_net_worth_growth_rate"])
-
-    def realizations_projection_factor(self, from_tax_year: int, to_year: int) -> float:
-        """Growth of the realizations flow from an SOI tax year to ``to_year``."""
-        rate = self.realizations_growth_rate()
-        return float((1.0 + rate) ** (int(to_year) - int(from_tax_year)))
 
     def death_exit_rate(self) -> float:
         """Share of the accrued-gains stock leaving it at death in a year.

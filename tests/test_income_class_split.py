@@ -283,15 +283,15 @@ def test_the_sweep_lands_on_todays_figures(sweep):
     """2.6 points on all income above the threshold, by tax year, then what arrives in the
     ten fiscal years, before and after the response."""
     today = {
-        250: (1130.8, 1085.1, 670.4),
-        300: (1024.1, 982.3, 577.7),
-        350: (945.3, 906.4, 509.1),
-        400: (884.3, 847.7, 457.0),
-        450: (835.4, 800.6, 415.1),
-        500: (795.0, 761.6, 380.7),
-        700: (675.3, 646.5, 296.5),
-        900: (602.2, 576.1, 254.1),
-        1000: (574.5, 549.5, 237.1),
+        250: (1130.8, 1085.0, 666.8),
+        300: (1024.1, 982.2, 574.2),
+        350: (945.3, 906.4, 505.7),
+        400: (884.3, 847.6, 453.7),
+        450: (835.4, 800.5, 411.8),
+        500: (795.0, 761.5, 377.5),
+        700: (675.3, 646.4, 293.5),
+        900: (602.2, 576.1, 251.1),
+        1000: (574.5, 549.4, 234.2),
     }
     for threshold, expected in today.items():
         assert sweep[threshold] == pytest.approx(expected, abs=0.1), threshold

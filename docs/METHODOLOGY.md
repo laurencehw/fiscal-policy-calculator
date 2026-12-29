@@ -530,8 +530,9 @@ The owner of the project fixed both values in September 2026 (Decision 3 in
 in [`REVIEW_gains_response_source.md`](../planning/lanes/REVIEW_gains_response_source.md).
 
 The first-year response is people moving a sale from one year to another. It applies in the first year
-only, and only to gains whose timing a taxpayer can choose: net long-term gains, 87.7% of the base (IRS
-table 1.4A). Qualified dividends and the gains that funds pay out have no such choice.
+only, and only to gains whose timing a taxpayer can choose: net long-term gains, 87.7% of the base in 2023
+(IRS table 1.4A). Qualified dividends and the gains that funds pay out have no such choice. In a year when
+gains are high beside dividends the share is higher, 93.6% in 2026.
 
 **The base is IRS table 3.5**, which prints for every income class how much income was taxed at each of
 the special rates, and the tax on it. A change applies to each bracket's own rate. For 2023, with the net
@@ -546,13 +547,35 @@ investment income tax (NIIT) added where the class lies above its threshold:
 | 20% + NIIT | $682.6B | 23.8% |
 | **Total** | **$1,107.7B** | |
 
-**It grows by 5.80% a year.** People sell a steady share of the gains they hold, and those grow with
-household wealth, which rose by 5.80% a year from 1998 to 2024 in the Federal Reserve's Distributional
-Financial Accounts (`realizations_projection_factor`). That is the growth of wealth carried forward and
-not a projection of sales. CBO's own projection brings gains back toward their usual share of the economy,
-and 2023 was a low year ($1,283.6B of gains in 2022, $943.4B in 2023 and $1,368.1B in 2024). The starting
-amount is probably too low and the growth possibly too high, and neither is corrected. A base that the
-caller supplies is used as given.
+**Each year has the gains that CBO projects** (`gains_in` in `fiscal_model/income_classes.py`). Every
+income class has its own mix of gains and qualified dividends in IRS table 1.4, and each of the two grows
+as CBO projects it. One more factor, the same for every class, makes all classes together grow as CBO's
+line for income taxed at the special rates does. The path is not steady, because 2023 was a low year
+($1,286.0B of gains in 2022, $981.4B in 2023 and $1,290.9B in 2024) and CBO brings gains back toward their
+usual share of the economy:
+
+| Year | 2023 | 2026 | 2027 | 2028 | 2029 | 2030 | 2032 | 2035 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Gains and qualified dividends at the special rates | $1,108B | $1,801B | $1,741B | $1,657B | $1,629B | $1,650B | $1,750B | $1,965B |
+
+- The IRS's amount for 2023 is 2.4% below CBO's, and stays that much below it.
+- A class keeps the split by bracket that it had in 2023, and the people above a threshold are those above
+  it in 2023.
+- CBO's detail of June 2024 has no line for the two together. There the total is what the two give.
+- A comparison with an older estimate takes the gains that CBO projected before that estimate was made
+  (`fiscal_model/projections_by_date.py`). CBO's report of September 2020 prints no amounts of gains by
+  year. News reports have its amount for 2021, and the report says that gains return to their usual share of
+  the economy by 2030. The straight line between the two is an assumption.
+- An amount that the caller supplies is used as given.
+
+What people hold and have not sold, the share of it that they sell in a year and the gains at death stay on
+household wealth, for which CBO publishes no projection. In the Federal Reserve's Distributional Financial
+Accounts it rose by 5.80% a year from 1998 to 2024.
+
+**A closed year checks the path.** From 2022 to 2023 the IRS's amount at the special rates fell by 16%.
+CBO's line for the two years falls by 19%, and household wealth grows by 5.8%. The plan, with the ranges
+written down before the first score, is
+[`REVIEW_gains_on_cbo_path.md`](../planning/lanes/REVIEW_gains_on_cbo_path.md).
 
 **Sales made a year early.** Before a higher rate people sell sooner, and the
 first-year part of the response takes those sales out of the year the change starts.
@@ -563,11 +586,32 @@ fiscal year and 55% in the next
 ([lane record](../planning/lanes/REVIEW_income_tax_timing.md), section 7). For a change
 that starts in January of the first scored year, only the 55% falls in the ten years.
 
-**What CBO's figures imply.** CBO has priced two more points on every gain in four volumes, and
-the Joint Committee made those estimates. On the calculator's base, timing and first-year response,
-the lasting elasticity that would reach each figure is 0.71 (2018), 0.72 (2020), 0.65 (2022) and 0.69
-(2024). The calculator's 0.72 was fixed in September 2026, before the timing and the early sales were
-in the method, and is not set from them. `tests/test_receipts_timing.py` works the four out again.
+**Comparisons without early sales.** Two published figures leave no time to sell before the higher rate.
+CBO says so about its figure of 2018 ([page](https://www.cbo.gov/budget-options/54788)). The Treasury's
+proposal of 2021 was to start on the day of its announcement. Their comparisons leave out the first-year
+part and are 0.1% and 3.0% under their figures. With it they would be 14.9% and 26.6% under. Every other
+comparison and every page counts early sales (`EARLY_SALES_RULE` in
+`fiscal_model/validation/preregistered.py`).
+
+**What CBO's figures imply.** CBO has priced two more points on every gain in five volumes, and the Joint
+Committee made those estimates. Of the five texts only that of 2018 says what it assumes about early sales.
+On the gains that CBO projected each time, the five figures imply these lasting elasticities at a 22% rate:
+
+| CBO's volume | If nobody sells early | With the first-year part |
+|---|--:|--:|
+| 2018 | 0.72 | 0.66 |
+| 2020 | 0.69 | 0.64 |
+| 2022 | 0.66 | 0.59 |
+| 2024 | 0.72 | 0.66 |
+| 2026 | 0.68 | 0.62 |
+
+So the one figure that says what it assumes fits the 0.72 in use. If nobody sells early, all five lie around the
+0.68 that the Congressional Research Service gives for the Joint Committee. The figure of 2026
+([page](https://www.cbo.gov/budget-options/62992)) was part of the blind test of that volume and is in no
+average. The calculator gives $98.4B where CBO has $129.0B, 23.7% under. The Treasury's figure of 2024 is for a rate
+of 39.6% above $1 million from the day the law is enacted, which leaves time to sell. There the calculator
+is 8.1% over, and would be 39% over without the first-year part. Neither value is set from these figures,
+which would then test nothing. `tests/test_receipts_timing.py` works them out again.
 
 ### Surtaxes on All Income
 
@@ -580,17 +624,16 @@ each year.
 
 - **Gains and dividends** respond as in the section above, with the same lasting and
   first-year elasticities and the same effect of unsold gains on later sales. The gains that
-  respond are the ones in the income that is taxed, so they grow with CBO's gains and
-  dividends. On the pages about capital gains they grow with household wealth. The IRS tables
+  respond are the same in each year as on the pages about capital gains. The IRS tables
   on gains have no filing status, so each income class's gains are shared by the AGI of each
   status in it. All the gains of the people above the threshold count, because each of their
-  sales is taxed at the higher rate. On the Millionaires Surtax Act this part takes $911.1B
+  sales is taxed at the higher rate. On the Millionaires Surtax Act this part takes $924.3B
   of the $2,126.4B that the tax would raise on the incomes of 2027 to 2035 before anybody
   responds.
 - **Other income** responds with the elasticity of 0.25 where people are in the top bracket
   for ordinary income, and of 0.03 below it. Each dollar that is no longer reported loses
   today's rate `τ` plus the surtax `s`. For a small change this is the formula of
-  [ETI](#elasticity-of-taxable-income-eti). It takes another $424.7B:
+  [ETI](#elasticity-of-taxable-income-eti). It takes another $422.0B:
 
 ```
 lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0.25)
@@ -601,21 +644,21 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
 - **The first year.** `first_tax_year` is the first year of the tax where that comes after
   the first year of the ten that are scored. Sales that people make early to beat the tax
   are missing in that year and pay today's rate in the year before. On the Millionaires
-  Surtax Act, which starts in 2027, that brings $69.3B at today's rates in fiscal 2026 and
+  Surtax Act, which starts in 2027, that brings $69.9B at today's rates in fiscal 2026 and
   2027.
 - **When the money arrives.** The tax on gains and on other income arrives
   [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
   outside the ten years.
 
-**How far from the published figures.** The five option checks on surtaxes are 12.6% off on
-average. Four are under their figures, by 2.3% to 47.1%, and one is 0.7% over. The largest gap
+**How far from the published figures.** The five option checks on surtaxes are 12.7% off on
+average. Four are under their figures, by 2.0% to 47.6%, and one is 1.3% over. The largest gap
 is the surcharge the House passed in 2021, of 5% above $10 million and 8% above $25 million,
 where the two responses take 76% of what the calculator says the tax would raise before them.
 The Joint Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion
-for a surtax of 10 points above $1 million, and the calculator has $819.7B for the same design.
+for a surtax of 10 points above $1 million, and the calculator has $807.7B for the same design.
 With the response of gains in the Budget Lab's
 [public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)
-in place of its own, and none of other income, the calculator gives $1,432B.
+in place of its own, and none of other income, the calculator gives $1,431B.
 
 **What is left out.** Estates and trusts, which these surtaxes also reach. The deduction for
 interest on money borrowed to invest.
@@ -675,9 +718,9 @@ credits that are paid out and four of the five deductions. The correction was pl
 writing before it was made. It and the [new household file](#the-household-file) take the score
 further from Tax Foundation's, from 3.7% under it to 5.9%.
 
-**The bill's surtax** raises $816.1B here, $1,476.7B by Tax Foundation's estimate and
+**The bill's surtax** raises $802.5B here, $1,476.7B by Tax Foundation's estimate and
 $1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
-the section above. So the whole bill adds $603.5B to the deficit by these scores and $86.4B
+the section above. So the whole bill adds $617.0B to the deficit by these scores and $86.4B
 by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
 
 **What is left out.** Returns with less than $15,000 of income in 2023, which owe almost

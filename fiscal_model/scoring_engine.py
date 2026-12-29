@@ -475,10 +475,12 @@ class FiscalPolicyScorer:
                 continue
 
             base_rev = self._get_baseline_revenue_for_tax_policy(policy=policy, baseline_index=idx)
+            if self.use_real_data and isinstance(policy, CapitalGainsPolicy):
+                policy.set_gains_of(year, self.growth_of_incomes(policy.tables_year(), year))
             if policy.scores_by_year():
-                # The answer genuinely differs by year: a realizations base that
-                # is a flow off a projected stock (CapitalGainsPolicy) or two laws
-                # worked out for each year (TCJAExtensionPolicy).
+                # The answer genuinely differs by year: the gains that CBO projects
+                # for it (CapitalGainsPolicy) or two laws worked out for each year
+                # (TCJAExtensionPolicy).
                 static_annual = policy.estimate_static_revenue_effect_for_year(
                     base_rev, use_real_data=self.use_real_data, year=year
                 )
@@ -491,8 +493,8 @@ class FiscalPolicyScorer:
             # ten later years, so it is projected onto the year being scored -
             # the same reason the branches above ask for a year. 1.0 for every
             # base this policy did not read from SOI, which includes every
-            # capital-gains policy: that class projects its own base and never
-            # sets ``soi_base_tax_year``.
+            # capital-gains policy: that class has the gains of the year and
+            # never sets ``soi_base_tax_year``.
             static_annual *= self._income_base_projection_factor(policy, year)
             static_annual *= self.share_after_amt(policy, year)
             revenue[idx] = static_annual * phase
@@ -577,16 +579,21 @@ class FiscalPolicyScorer:
             law_factor=law_factor,
         )
 
-    def surtax_in_year(self, policy: TaxPolicy, year: int) -> SurtaxYear:
-        """What a surtax falls on in one tax year: all income above its thresholds.
+    def growth_of_incomes(
+        self, tables: int, year: int, income_measure: str = INCOME_MEASURE_AGI
+    ) -> income_classes.Growth:
+        """How far each kind of income is in ``year`` from the IRS tables' year, as CBO projects it.
 
-        Each kind of income goes from the IRS tables' year to ``year`` as CBO projects it. A
-        baseline without CBO's lines moves all income at one rate.
+        A baseline without CBO's lines moves all income at one rate.
         """
-        tables = int(policy.resolve_soi_base_tax_year() or year)
-        growth = income_classes.growth_to(self.baseline, tables, year) or income_classes.at_one_rate(
-            income_base_ratio(self.baseline, tables, year, policy.income_measure)
+        return income_classes.growth_to(self.baseline, tables, year) or income_classes.at_one_rate(
+            income_base_ratio(self.baseline, tables, year, income_measure)
         )
+
+    def surtax_in_year(self, policy: TaxPolicy, year: int) -> SurtaxYear:
+        """What a surtax falls on in one tax year: all income above its thresholds."""
+        tables = int(policy.resolve_soi_base_tax_year() or year)
+        growth = self.growth_of_incomes(tables, year, policy.income_measure)
         older = getattr(self.baseline, "incomes_vintage", "")
         edition = self.baseline.baseline_vintage_key or current_edition()
         law = income_classes.law_in(edition, year, older)

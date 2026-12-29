@@ -1,5 +1,5 @@
 """
-GDP, wages and consumer prices as CBO projected them on different days.
+GDP, wages, capital gains and consumer prices as CBO projected them on different days.
 
 A published score rests on the projection its authors had. CBO's options of 2018, 2020 and
 2022 are older than the projections whose income detail and tax parameters are on file. A
@@ -13,11 +13,15 @@ expected::
 in the law. Growth is counted from ``h``, so what was later corrected in the past does not
 enter.
 
+Capital gains rise and fall on their own, so an older projection gives its own amounts, over what
+CBO counts for the year of the IRS's tables today (:func:`gains_factor`).
+
 The projections on file also say how much of all covered earnings is below the Social Security
 maximum (:func:`share_below_maximum`), which prices the taxes on pay above it.
 
 The table is written by ``scripts/build_projections_by_date.py``, which names every source.
-Plans: ``planning/lanes/REVIEW_older_projections.md`` and ``REVIEW_pay_above_maximum.md``.
+Plans: ``planning/lanes/REVIEW_older_projections.md``, ``REVIEW_pay_above_maximum.md`` and
+``REVIEW_gains_on_cbo_path.md``.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ DATA_FILE = Path(__file__).parent / "data_files" / "cbo_baseline" / "cbo_project
 LAST_COMPLETED_YEAR = {
     "cbo_apr_2018": 2017,
     "cbo_sep_2020": 2019,
+    "cbo_feb_2021": 2020,
     "cbo_jul_2021": 2020,
     "cbo_may_2022": 2021,
 }
@@ -41,6 +46,15 @@ LAST_COMPLETED_YEAR = {
 #: June 2024, and its wages of February 2024.
 ON_FILE = "cbo_jun_2024"
 WAGES_ON_FILE = "cbo_feb_2024"
+
+#: Where CBO's count of net capital gains is read for a year that is over.
+GAINS_COUNTED_IN = "cbo_feb_2026"
+#: Of the projection of September 2020 only the gains of 2021 are known, and that CBO let them
+#: return step by step to their usual share of GDP by 2030 (publication 56517, p. 23). The share is
+#: the one in percent with which the projections of January 2020 and February 2021 both end. That it
+#: moves there in a straight line is an assumption.
+GAINS_BACK_TO_USUAL = {"cbo_sep_2020": 2030}
+USUAL_GAINS_SHARE = 3.55
 
 
 class ProjectionError(KeyError):
@@ -124,6 +138,39 @@ def law_factor(projection: str, year: int, year_read: int) -> float:
     return then / _growth(_prices(ON_FILE), projection, year_read - 1)
 
 
+@cache
+def net_gains(projection: str) -> dict[int, float]:
+    """Net capital gains by calendar year in one projection, in billions of dollars."""
+    known = _read(projection, "net_capital_gains")
+    if projection not in GAINS_BACK_TO_USUAL:
+        return known
+    ((first, amount),) = known.items()
+    last = GAINS_BACK_TO_USUAL[projection]
+    index = _gdp(projection)
+    # A fiscal year has one quarter of the calendar year before and three of its own.
+    in_fiscal_year = 0.25 * index[first - 1] + 0.75 * index[first]
+    dollars = _read(projection, "gdp_fiscal")[first] / in_fiscal_year
+    share = amount / (dollars * index[first])
+    step = (USUAL_GAINS_SHARE / 100 - share) / (last - first)
+    return {
+        year: (share + step * (year - first)) * dollars * index[year]
+        for year in range(first, last + 1)
+    }
+
+
+def has_gains(projection: str) -> bool:
+    """Whether an older projection's capital gains are on file. Those of July 2021 are not."""
+    return projection in LAST_COMPLETED_YEAR and (projection, "net_capital_gains") in _table()
+
+
+def gains_factor(projection: str, tables: int, year: int) -> float:
+    """Net gains of ``year`` in an older projection, over those that CBO counts for ``tables``."""
+    path, counted = net_gains(projection), _read(GAINS_COUNTED_IN, "net_capital_gains")
+    if year not in path or tables not in counted:
+        raise ProjectionError(f"{projection} has no gains from {tables} to {year} on file")
+    return path[year] / counted[tables]
+
+
 def gdp_history_ratio(from_year: int, to_year: int) -> float:
     """GDP of one calendar year over another's, both as CBO's history has them."""
     path = _gdp(ON_FILE)
@@ -180,9 +227,12 @@ __all__ = [
     "LAST_COMPLETED_YEAR",
     "ProjectionError",
     "calendar_wages",
+    "gains_factor",
     "gdp_history_ratio",
+    "has_gains",
     "income_factor",
     "law_factor",
+    "net_gains",
     "share_below_maximum",
     "wages",
     "wages_in_2023",

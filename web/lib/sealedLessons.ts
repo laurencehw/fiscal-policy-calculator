@@ -17,7 +17,7 @@ const GAINS = "tf3_opt8_cg_top_rate_30";
  * What the calculator gives for the gains row when its elasticity stays the same at every
  * rate, in billions. `tests/test_sealed_battery.py` works it out.
  */
-export const GAINS_WITH_ONE_ELASTICITY = -236.5;
+export const GAINS_WITH_ONE_ELASTICITY = -210.9;
 
 /**
  * What one point of the top rate comes to in the calculator over the ten years before
@@ -67,7 +67,7 @@ export function gainsLesson(battery: SealedBattery): Lesson | null {
     title: "A large rise in the capital gains rate brings in close to nothing here.",
     text:
       "The calculator's lasting elasticity is 0.72 at a 22% rate, the one the Treasury uses, and it grows with the rate. " +
-      "The combined rate that brings in the most is then near 31%, so taking the top rate from 23.8% to 33.8% raises almost nothing once " +
+      "The combined rate that brings in the most is then near 31%, so a top rate of 33.8% brings in about as much as the 23.8% of today once " +
       `people sell less. Tax Foundation finds ${money(theirs)}. Its description of its model gives 0.79 as the lasting elasticity, so the ` +
       "size is not the reason. It does not say whether the elasticity grows with the rate. With the same one at every rate, the " +
       `calculator would give ${money(GAINS_WITH_ONE_ELASTICITY)}.`,

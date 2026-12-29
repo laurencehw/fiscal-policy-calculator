@@ -3019,7 +3019,7 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "The first alternative of CBO's revenue option 2 of December 2018 "
             "($69.6B, carried here as $70B) is also the option check "
             "cbo2019_opt2_ltcg_qdiv_2pp. That row reads the IRS's gains by tax rate "
-            "on CBO's own ten years and gives $67.8B. This one took a typed-in "
+            "on CBO's own ten years and gave $67.8B at the time. This one took a typed-in "
             "$955B of gains a year at one rate of 15% on FY2025-2034 and gave "
             "$81.8B, 16.9% over. On the same gains and years the two are one "
             "calculation, so keeping both would count one result twice, in two "

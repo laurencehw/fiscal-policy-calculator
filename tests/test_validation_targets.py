@@ -25,6 +25,7 @@ from fiscal_model.validation.cbo_scores import (
     validation_shape,
 )
 from fiscal_model.validation.core import create_policy_from_score
+from fiscal_model.validation.preregistered import NO_EARLY_SALES
 
 # ── Accounting: no record may be silently dropped ──────────────────────────
 
@@ -220,14 +221,17 @@ def test_create_policy_builds_capital_gains_with_frozen_module_defaults():
 
 
 def test_every_generic_capital_gains_target_shares_one_elasticity_set():
-    policies = [
-        create_policy_from_score(s)
+    """One set for all of them. Only the comparisons whose documents rule out sales before the
+    change leave out the part of the first year (``EARLY_SALES_RULE``), and nothing else moves."""
+    sets = {
+        s.policy_id: (p.persistent_elasticity, p.transitory_elasticity)
         for s in get_validation_targets()
         if validation_shape(s) == "capital_gains"
-    ]
-    assert policies
-    assert {(p.persistent_elasticity, p.transitory_elasticity) for p in policies} == {
-        (0.72, 1.20)
+        for p in [create_policy_from_score(s)]
+    }
+    assert set(NO_EARLY_SALES) < set(sets)
+    assert sets == {
+        policy_id: (0.72, 0.0 if policy_id in NO_EARLY_SALES else 1.20) for policy_id in sets
     }
 
 

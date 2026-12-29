@@ -790,17 +790,15 @@ def gains_at_death_caption(policy: Any, result: Any) -> str:
 
 
 def realizations_projection_caption(policy: Any, result: Any) -> str:
-    """One line saying that the realizations base grows across the window.
+    """One line saying which gains the score rests on, and how they go to its years.
 
     A capital-gains rate change is priced on the income IRS SOI reports as
     taxed at the preferential rates in one tax year, and a ten-year score
-    prices ten later years. Realizations are a flow off the accrued-gains stock
-    at an observed hazard, so the base grows at the rate the stock already
-    grows at; holding it flat would assert a hazard falling by that same rate
-    every year. Wiring that in moved this form's headline materially, so it
-    ships with its explanation rather than in silence.
+    prices ten later years. CBO projects the gains and dividends of each, and
+    not at a steady rate, so the line names the amounts of the first and the
+    last year.
 
-    Computed from the policy's own projection factors, so it cannot drift from
+    Computed from the policy's own gains of each year, so it cannot drift from
     the figure above it. Returns ``""`` for anything with no projected rate
     channel - a policy whose base the caller supplied, or one that changes no
     rate.
@@ -821,24 +819,23 @@ def realizations_projection_caption(policy: Any, result: Any) -> str:
 
     first, last = int(years[0]), int(years[-1])
     try:
-        source = policy._baseline_source()
-        tax_year = source._resolve_year(policy._data_year(source))
-        rate = source.realizations_growth_rate()
+        tax_year = policy.tables_year()
+        start, end = (
+            sum(bracket.realizations_billions for bracket in policy.brackets_in(year))
+            for year in (first, last)
+        )
     except Exception:  # pragma: no cover - data-availability guard
         return ""
-    start = base * policy.realizations_projection_factor(first)
-    end = base * policy.realizations_projection_factor(last)
     if start <= 0 or end <= 0:
         return ""
 
     return (
-        f"Realizations base: the rate change is priced on \\${base:,.0f}B of "
-        f"gains and qualified dividends taxed at the preferential rates in IRS "
-        f"SOI tax year {tax_year}, grown at {rate:.1%} a year - the rate the "
-        f"accrued-gains stock it is a flow off already grows at - so the base "
-        f"is \\${start:,.0f}B in {first} and \\${end:,.0f}B in {last}. "
-        f"Holding it at its {tax_year} level instead would assert a realization "
-        f"hazard falling {rate:.1%} a year."
+        f"Gains behind the score: the rate change falls on the gains and "
+        f"qualified dividends taxed at the special rates, \\${base:,.0f}B in the "
+        f"IRS's tables for {tax_year}. In each class of income they go to a later "
+        f"year as CBO projects them, so the amount is \\${start:,.0f}B in {first} "
+        f"and \\${end:,.0f}B in {last}. The path between is not steady, because "
+        f"CBO brings gains back toward their usual share of the economy."
     )
 
 

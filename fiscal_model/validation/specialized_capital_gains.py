@@ -2,11 +2,13 @@
 Capital gains validation runners.
 """
 
+from ..baseline import BaselineVintage
 from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from .cbo_scores import KNOWN_SCORES
 from .core import (
     ValidationResult,
+    build_scorer_for_vintage,
     build_validation_result,
     create_capital_gains_policy_from_score,
 )
@@ -54,7 +56,15 @@ def validate_capital_gains_policy(
         if field_name in scenario:
             setattr(policy, field_name, scenario[field_name])
 
-    scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=not typed_amount)
+    if typed_amount:
+        scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=False)
+    else:
+        # The gains that CBO projected when the figure was made, as in the option checks.
+        scorer = build_scorer_for_vintage(
+            BaselineVintage.CBO_FEB_2024,
+            start_year=first_year,
+            incomes_vintage=scenario["incomes_vintage"],
+        )
     result = scorer.score_policy(policy, dynamic=False)
     validation_result = build_validation_result(
         policy_id=scenario_id,

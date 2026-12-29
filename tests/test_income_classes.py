@@ -113,12 +113,17 @@ class TestTheClasses:
 
     def test_one_factor_brings_the_classes_to_the_total(self):
         """The mixes alone come within half a percent of all income in every year."""
-        gains = list(KINDS).index("capital_gains")
-        before = classes_in(TABLES, Growth()).long_term_gains
+        # Everybody with $200,000 to $500,000, a class with every kind of income.
+        place = [cell.agi_floor for cell in SOI.get_bracket_distribution(TABLES)].index(200_000)
+        mix = income_classes.income_by_kind(TABLES)[place]
+
+        def income(growth: Growth) -> float:
+            return sum(of[place].total_agi for of in classes_in(TABLES, growth).by_status.values())
+
         for year in range(2026, 2036):
             growth = _growth(year)
-            after = classes_in(TABLES, growth).long_term_gains
-            factor = sum(after) / sum(before) / growth.kinds[gains]
+            own = sum(a * g for a, g in zip(mix, growth.kinds, strict=True)) / sum(mix)
+            factor = income(growth) / income(Growth()) / own
             assert factor == pytest.approx(1.0, abs=0.005)
 
     def test_the_highest_incomes_grow_most_to_2026(self):

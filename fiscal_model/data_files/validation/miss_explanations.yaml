@@ -179,6 +179,15 @@
 # threshold grows as CBO projects it. The amounts in three approved notes are corrected in
 # place, with the old ones in a comment (jct2021_bbba_high_income_surcharge,
 # tf2026_agi_surtax_5_10_12 and yale2025_agi_surtax_10pp). The reasons stay.
+# 2026-12-29, lane REVIEW-gains-on-cbo-path: the capital gains comparisons run on the gains
+# that CBO projected when each figure was made. The approved note on biden_capital_gains_39 came
+# out because its gap fell below 15 percent. The reason in the approved note on
+# cbo2023_opt37_ltcg_qdiv_2pp is gone, so the row has a new draft, and so has
+# cbo2021_opt2_ltcg_qdiv_2pp, which passes 15 percent for the first time. The amounts in seven
+# approved notes are corrected in place, with the old ones in a comment (cbo_2pp_all_brackets,
+# jct2021_bbba_high_income_surcharge, pwbm_39_no_stepup, pwbm_39_with_stepup,
+# tf2026_agi_surtax_5_10_12, tf3_opt8_cg_top_rate_30 and yale2025_agi_surtax_10pp). The
+# reasons in them stay.
 
 schema_version: 1
 entries:
@@ -194,19 +203,6 @@ entries:
         drawn_from:
           - known_limitations
           - notes
-
-  biden_capital_gains_39:
-    tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's text also notes that the $1,000,000 threshold is not indexed, which works against the direction of this gap, so it is not listed as a cause.
-    needs: null
-    causes:
-      - code: behavioral_response
-        summary: "Treasury's combined score for taxing capital gains at ordinary rates and ending step-up implies a stronger realization response at a 43.4 percent rate than the literature value I hold fixed produces."
-        share_note: null
-        drawn_from:
-          - known_limitations
 
   biden_corporate_28:
     tier: reconstruction
@@ -355,19 +351,30 @@ entries:
         drawn_from:
           - known_limitations
 
-  cbo2023_opt37_ltcg_qdiv_2pp:
+  cbo2021_opt2_ltcg_qdiv_2pp:
     tier: out_of_sample
-    status: approved
-    approved_at: "2026-12-07"
-    # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
-    # Corrected on 2026-12-28, when the calculator got the wages, the economy and the prices of May 2022 and other rows began to use them. Until then: "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window."
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: baseline_vintage
-        summary: "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window."
-        share_note: null
+      - code: behavioral_response
+        summary: "I expect many people to sell a year early, before the higher rate. That loses $0.9B in the first two years, where CBO gains $7.8B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2020 does not say it."
+        share_note: "Without early sales my score would be 7.0% under CBO's."
         drawn_from:
-          - notes
+          - known_limitations
+
+  cbo2023_opt37_ltcg_qdiv_2pp:
+    tier: out_of_sample
+    status: draft
+    approved_at: null
+    # Approved on 2026-12-07 with another cause, CBO's projection of May 2022. The row runs on the gains of that projection since 2026-12-29. Until then: "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window."
+    needs: null
+    causes:
+      - code: behavioral_response
+        summary: "I expect many people to sell a year early, before the higher rate. That loses $3.0B in the first two years, where CBO gains $14.4B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2022 does not say it."
+        share_note: "Without early sales my score would be 13.1% under CBO's."
+        drawn_from:
+          - known_limitations
 
   cbo2027_opt40_itemized_worth_22pct:
     tier: out_of_sample
@@ -385,10 +392,12 @@ entries:
     tier: retired
     status: approved
     approved_at: "2026-12-29"
+    # Approved on 2026-12-29 with "$67.8B", the option check's score until the lane
+    # REVIEW-gains-on-cbo-path that day.
     needs: null
     causes:
       - code: repeats_another_row
-        summary: "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it."
+        summary: "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $69.5B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it."
         share_note: "It was 16.9% over CBO's figure."
         drawn_from:
           - known_limitations
@@ -632,7 +641,8 @@ entries:
     # tax paid on them a year early." It counts that tax since the lane named in the header.
     # The figures moved again with the incomes of July 2021, from 73 percent, $8.7B and $1.2B
     # (REVIEW-older-projections, December 28), and with the kinds of income, from 74 percent,
-    # $8.4B and $1.5B (REVIEW-surtax-incomes-by-kind, December 29).
+    # $8.4B and $1.5B (REVIEW-surtax-incomes-by-kind, December 29), and "$7.3B less" became
+    # "$7.4B less" with CBO's path of gains (REVIEW-gains-on-cbo-path, the same day).
     needs: null
     causes:
       - code: behavioral_response
@@ -641,7 +651,7 @@ entries:
         drawn_from:
           - known_limitations
       - code: timing_or_phase_in
-        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.3B less."
+        summary: "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.4B less."
         share_note: null
         drawn_from:
           - known_limitations
@@ -777,11 +787,12 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Approved on 2026-12-07 with this cause alone. From 2026-12-26 to 2026-12-28 the note also said that the amount of gains was typed in at $100 billion a year, which it no longer is. The share note is new.
+    # On 2026-12-29 the share note's "$27.7B and $48.2B" became "$29.0B and $37.5B", when the row began to run on the gains that CBO projected in February 2021.
     needs: null
     causes:
       - code: behavioral_response
         summary: "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge."
-        share_note: "From fiscal 2024 on this calculator raises between $27.7B and $48.2B a year, and Penn Wharton between $11B and $16B."
+        share_note: "From fiscal 2024 on this calculator raises between $29.0B and $37.5B a year, and Penn Wharton between $11B and $16B."
         drawn_from:
           - known_limitations
           - notes
@@ -793,11 +804,12 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether to keep both Different behavioral response and Tax base measured differently, or keep behavioral response alone.
     # Approved on 2026-12-07 and corrected on 2026-12-26: "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio."
     # Corrected again on 2026-12-28, when the row began to read the IRS's gains and the published figure's own years. Until then: "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates." and "The gains above $1 million are typed in at $100 billion a year for all ten years."
+    # On 2026-12-29 "$69.3B", "$19.0B" and "$55.3B" became "$87.8B", "$18.0B" and "$72.7B", when the row began to run on the gains that CBO projected in February 2021.
     needs: null
     causes:
       - code: behavioral_response
-        summary: "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $69.3B, and Penn Wharton $22B. In the eight years after that it loses $19.0B, and Penn Wharton about $12B."
-        share_note: "The published $33B is a small difference between two large amounts, so the gap is large in percent and $55.3B in dollars."
+        summary: "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $87.8B, and Penn Wharton $22B. In the eight years after that it loses $18.0B, and Penn Wharton about $12B."
+        share_note: "The published $33B is a small difference between two large amounts, so the gap is large in percent and $72.7B in dollars."
         drawn_from:
           - known_limitations
           - notes
@@ -971,11 +983,12 @@ entries:
     approved_at: "2026-12-27"
     # Approved on 2026-12-27 with "$1,487 billion" and "This accounts for nearly all of the gap."
     # The amount is now a little above Tax Foundation's
-    # (REVIEW-surtax-incomes-by-kind, December 29).
+    # (REVIEW-surtax-incomes-by-kind, December 29). It was $1,528 billion until CBO's path of
+    # gains (REVIEW-gains-on-cbo-path, the same day).
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,528 billion, close to Tax Foundation's figure."
+        summary: "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,526 billion, close to Tax Foundation's figure."
         share_note: "This accounts for the whole gap."
         drawn_from:
           - known_limitations
@@ -1024,10 +1037,11 @@ entries:
     # Until 2026-12-27 a cause said "Tax Foundation scores this option over calendar years
     # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
     # The first cause below is new that day. Accuracy gave a wrong reason for this gap (ERR-2026-036).
+    # On 2026-12-29 "almost nothing" became "nothing" and "$236.5B" became "$210.9B", when gains began to grow as CBO projects them.
     needs: null
     causes:
       - code: behavioral_response
-        summary: "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in almost nothing. With the same elasticity at every rate it would bring in $236.5B."
+        summary: "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in nothing. With the same elasticity at every rate it would bring in $210.9B."
         share_note: null
         drawn_from:
           - sealed_limitations
@@ -1079,11 +1093,12 @@ entries:
     status: approved
     approved_at: "2026-12-27"
     # Approved on 2026-12-27 with "$1,450 billion", the figure with whole tax years. It was
-    # $1,404 billion until the kinds of income (REVIEW-surtax-incomes-by-kind, December 29).
+    # $1,404 billion until the kinds of income (REVIEW-surtax-incomes-by-kind, December 29),
+    # and $1,432 billion until CBO's path of gains (REVIEW-gains-on-cbo-path, the same day).
     needs: null
     causes:
       - code: behavioral_response
-        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,432 billion."
+        summary: "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,431 billion."
         share_note: "This accounts for nearly all of the gap."
         drawn_from:
           - known_limitations
