@@ -122,7 +122,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 | Real-policy checks (`reconstruction`) | 71 | 27.2% | 17.9% | 32 | 43 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 77.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 77.
 - **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.1%.
 - **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (69 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.

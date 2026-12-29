@@ -23,7 +23,7 @@ calculator has 84.3% of the published amount.
 | Real-policy checks (`reconstruction`) | 71 | 27.2% | 17.9% | 32 | 43 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 77.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.0% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 77.
 - **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.1%.
 - **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (69 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.
@@ -183,7 +183,7 @@ Published for a slightly different policy:
 | Area | Comparisons | Average gap | Largest gap | Calculator's figure larger | Smaller |
 |---|--:|--:|--:|--:|--:|
 | The 2017 and 2025 tax laws | 12 | 11.8% | 34.4% | 3 | 9 |
-| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.5% | 80.6% | 1 | 7 |
+| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.4% | 80.6% | 1 | 7 |
 | Tax credits | 6 | 9.2% | 23.6% | 1 | 5 |
 | Tax breaks | 6 | 19.8% | 55.0% | 3 | 3 |
 | Capital gains | 2 | 155.8% | 167.5% | 2 | 0 |
@@ -245,9 +245,9 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Keep the tips deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +52.0 | +37.1 | 28.6% smaller |
-| Keep the overtime deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +137.0 | +81.3 | 40.7% smaller |
-| Keep the senior deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +129.0 | +187.0 | 45.0% larger |
+| Keep the tips deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +52.0 | +37.2 | 28.4% smaller |
+| Keep the overtime deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +137.0 | +81.4 | 40.6% smaller |
+| Keep the senior deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +129.0 | +186.7 | 44.8% larger |
 | Keep the car-loan interest deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +66.0 | +12.8 | 80.6% smaller |
 | 10% surtax on income above $1 million, as the Budget Lab priced it | [The Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf) | FY2026-2035 (February 2026) | -1,500.0 | -788.3 | 47.4% smaller |
 | Surtax of 5% to 12% on income above $1 million, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | -1,476.7 | -771.1 | 47.8% smaller |

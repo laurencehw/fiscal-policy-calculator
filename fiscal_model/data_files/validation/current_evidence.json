@@ -32,7 +32,7 @@
       "within_25pct": 43
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.6,
+      "mean_abs_error": 26.5,
       "median_abs_error": 16.8,
       "n": 77,
       "within_15pct": 36,
@@ -1133,11 +1133,11 @@
             "worst_policy_id": "pwbm_39_no_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 27.9,
+            "design_weighted_mean_abs_error": 27.8,
             "designs": 36,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 27.9,
+            "mean_abs_error": 27.8,
             "median_abs_error": 14.6,
             "n": 36,
             "within_15pct": 18,
@@ -1152,7 +1152,7 @@
             "key": "under_200",
             "label": "Under $200B",
             "mean_abs_error": 44.2,
-            "median_abs_error": 28.6,
+            "median_abs_error": 28.4,
             "n": 21,
             "within_15pct": 6,
             "worst_abs_error": 167.5,
