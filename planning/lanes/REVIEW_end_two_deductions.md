@@ -1,0 +1,106 @@
+# Two pages: ending the mortgage interest deduction, and ending the deduction for state and local taxes
+
+Written on 29 December 2026, before anything in section 6 was computed. It is item 2 of `planning/ROADMAP.md`.
+The branch starts from pull request 475.
+
+## 1. What is missing
+
+**Build lists both proposals and the site explains neither.** Their amounts are Tax Foundation's, −$367.9 billion and
+−$207.2 billion over calendar 2027 to 2036. A reader finds no page with the years, the families who would pay, the limits of the
+figure or its sources. Build adds the two amounts up and says that it did not measure how they overlap.
+
+**The calculator can price both now.** Ending the deduction for mortgage interest is worked out on tax returns since pull request
+471, and the deduction for state and local taxes since pull request 421. Neither has a score on the years of the site's pages.
+
+**CBO priced one of them this month, and nobody here has read the figure.** Its *Options for Reducing the Deficit: 2027 to 2036*
+(December 10, 2026) has an option 40, [Eliminate or Limit Itemized Deductions](https://www.cbo.gov/budget-options/62987). The blind
+test of December 11 left it out, because the calculator then had a typed-in amount for these deductions
+(`cbo_options_2027/classification.csv`). That reason is gone.
+
+## 2. What is known before the first run
+
+| What | Figure | Where |
+|---|---|---|
+| Cost of the deduction for state and local taxes on today's law, tax years 2026, 2029 and 2030 | $58.2B, about $62B, $21.4B | `docs/METHODOLOGY.md`, `REVIEW_salt_method.md` |
+| The same, fiscal 2026 to 2030 | $271B here, $281B at the Joint Committee ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) | the same |
+| The same, fiscal 2031 to 2035 | $114B here, $123B at the Treasury | the same |
+| An early test of ending it, calendar 2027 to 2036 | −$344B | `REVIEW_salt_method.md`, section 4.4 |
+| Ending it on the older law, fiscal 2025 to 2034 | −$1,641.4B here, −$1,621.0B at CBO | the comparison `eliminate_salt` |
+| Ending the deduction for mortgage interest, calendar 2027 to 2036 | −$369.8B here, −$367.9B at Tax Foundation | the comparison `eliminate_mortgage` |
+| The same by fiscal year, 2026 to 2030, before people respond | 44.5, 46.5, 47.7, 49.5, 39.5 | `REVIEW_mortgage_deduction.md` |
+
+So I know roughly what the two pages will read. I have not opened CBO's option 40. I have also not opened the Joint Committee's
+table of who uses the deduction for state and local taxes in 2026 (JCX-56-26, Table 3). For mortgage interest I know one number
+of that table: returns above $200,000 have 80% of the benefit.
+
+## 3. The method
+
+1. **Scores.** Both designs exist (`create_eliminate_mortgage_deduction`, `create_eliminate_salt_deduction`), and nothing in them
+   changes. The pages run from January 2026 and cover fiscal 2026 to 2035, like the others.
+2. **"Who pays" for state and local taxes** comes from the household file, as on the two pages about the cap. Ending the
+   deduction is a cap of zero.
+3. **"Who pays" for mortgage interest** needs the interest of each family, which the file does not have. It gets the one that the
+   score uses: among the returns of an income class that itemize, as many have a mortgage as the IRS says, and their interest
+   follows the same distribution, cut off at the return's own other deductions.
+4. **Build** counts how the two overlap with each other and with the rate changes, where the household calculation can do both
+   together. Where it can't, Build keeps saying so.
+5. **A comparison for each page.** The mortgage page has `eliminate_mortgage`. The other gets a new one with Tax Foundation's
+   −$207.2 billion on its own years. Both are real-policy checks.
+
+## 4. The blind check with CBO's option 40
+
+1. This plan is committed first.
+2. I read which alternatives the option has and how each is designed, and leave the amounts unread. If an amount shows up
+   anyway, I write that down here.
+3. Every alternative that the tax returns can price with what CBO states joins the option checks. That is decided from the
+   designs, before any amount is read, and the list is committed.
+4. The calculator scores them on fiscal 2027 to 2036 and on CBO's projection of February 2026. The scores are committed.
+5. Only then do I open the amounts. The rows stay whatever they read. One limit of the automatic checks could break: changes to
+   deductions and exclusions may be 9% off on average, and stand at 7.1% over two rows. If it breaks, the rows stay and the owner
+   decides about the limit.
+
+## 5. What stays, and what is left out
+
+- No response for state and local taxes. Without the deduction states might tax less, which CBO describes without a size.
+- 14.5% less for mortgage interest, because homeowners would sell other assets to pay down the loan.
+- Businesses keep their deduction for these taxes. An owner whose state taxes the business instead keeps that way around.
+- House prices, rents and local budgets are not in either score. The pages say so.
+
+## 6. What I expect
+
+| | expected |
+|---|---|
+| page on state and local taxes, fiscal 2026 to 2035 | −$355B to −$375B |
+| page on mortgage interest, fiscal 2026 to 2035 | −$325B to −$342B |
+| comparison with Tax Foundation's −$207.2B | −$340B to −$352B, 64% to 70% over |
+| real-policy checks on average | from 27.2% over 71 to between 27.7% and 27.9% over 72 |
+| an end to the state and local deduction in CBO's option 40, fiscal 2027 to 2036 | −$328B to −$342B here, and CBO between 10% under and 20% above that |
+| share of the tax increase paid by the top fifth, state and local taxes | 90% to 97% |
+| the same for mortgage interest | 86% to 94% |
+| both together, against their sum | 20% to 40% less |
+
+How I got there:
+
+- **State and local taxes.** The tax years cost about $58, 60, 61, 62 billion and then $21 to 25 billion. A change that starts in
+  January 2026 brings all of 2026 to 2034 and 60% of 2035, about $365 billion. For fiscal 2027 to 2036 it is one year later.
+- **CBO's figure.** The Joint Committee works its options out and is 4% above the calculator for fiscal 2026 to 2030. The Treasury is
+  8% above it for the five years after. A response could pull CBO's figure down.
+- **Mortgage interest.** The first tax year starts in January, so fiscal 2026 has about $27 billion instead of $44.5 billion. After
+  2030 the cost grows by about 4% a year from $32 billion. All of it is 14.5% less after the response.
+- **The top fifth.** Few families below it itemize. The Joint Committee's 80% above $200,000 is for mortgage interest, and the top
+  fifth starts well below that income.
+- **Both together.** A family loses a deduction only as far as its itemized deductions exceed the standard one. Take a couple with
+  $25,000 of state and local taxes, $15,000 of mortgage interest and $5,000 of gifts in 2026. It deducts $12,800 more than the
+  standard deduction of $32,200. Ending the first deduction costs it all of that, ending the second one too, and ending both costs no
+  more. So the two amounts must not simply be added, as Build does today.
+
+No page, no comparison and no "Who pays" table that exists today should move.
+
+## 7. What would show that the method is wrong
+
+- CBO's figure for ending the deduction for state and local taxes is more than 25% away from the calculator's.
+- The Joint Committee's shares by income for either deduction are more than 10 points from the household calculation's in a class
+  that has at least a tenth of the benefit.
+- A page outside its range for a reason that this plan does not name.
+
+Whatever it shows, no input is changed to come closer. The outcome goes below, misses included.
