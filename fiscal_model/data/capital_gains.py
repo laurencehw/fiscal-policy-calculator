@@ -341,9 +341,13 @@ class CapitalGainsBaseline:
         path = self.data_dir / self.AGGREGATE_FILE
         return pd.read_csv(path).sort_values("tax_year").reset_index(drop=True)
 
+    @cached_property
+    def _years(self) -> tuple[int, ...]:
+        return tuple(sorted(int(y) for y in self._brackets["tax_year"].unique()))
+
     def available_years(self) -> list[int]:
         """Tax years for which SOI bracket detail is vendored."""
-        return sorted(int(y) for y in self._brackets["tax_year"].unique())
+        return list(self._years)
 
     def _resolve_year(self, year: int) -> int:
         years = self.available_years()

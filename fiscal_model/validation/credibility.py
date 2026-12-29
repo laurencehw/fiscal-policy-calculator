@@ -904,16 +904,15 @@ def _category_entry_limitations(
 
 
 def _category_holdout_status(category: str) -> str:
-    """Return category-level holdout availability."""
-    try:
-        from fiscal_model.validation.holdout import category_holdout_status
-        from fiscal_model.validation.scorecard import rows_in
+    """Whether the category has a locked row.
 
-        rows = list(rows_in(category))
-    except Exception:
-        return "unknown"
+    That depends on which rows it has and on none of their results, so nothing is
+    worked out for it. Some categories take several seconds.
+    """
+    from fiscal_model.validation.holdout import category_holdout_status
+    from fiscal_model.validation.scorecard import listed_in
 
-    return category_holdout_status(category, rows)
+    return category_holdout_status(category, listed_in(category))
 
 
 # ---------------------------------------------------------------------------

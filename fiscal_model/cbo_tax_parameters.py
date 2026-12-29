@@ -33,7 +33,7 @@ It must never be used to re-fit a constant: the gain this module exists for is
 from __future__ import annotations
 
 import csv
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data_files" / "cbo_tax_parameters"
@@ -113,6 +113,7 @@ def is_available() -> bool:
     return bool(_table())
 
 
+@cache
 def years_available(vintage: str, variable: str | None = None) -> tuple[int, ...]:
     """Calendar years this vintage's edition covers, ascending.
 

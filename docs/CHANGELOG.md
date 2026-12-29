@@ -3,6 +3,25 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Quicker answers from the scoring engine
+
+No number moves. A trial export gives the same bytes in all 181 data files, and so does every field of the
+131 comparisons.
+
+- **What was slow.** The changes of the last two days had made the engine slower than the live one. On a machine
+  with four cores, "Who pays" and the economic view of a change typed into Tailor took 1.3 seconds each time,
+  against 0.8 on the live site's code. The first answer after a quiet spell took 2.5 seconds, against 0.8.
+- **What changed.** "Who pays" shows three groupings of one proposal, and each worked out the tax of every family
+  under both laws again. They share one run now (`distribution_engine.py`). Amounts by filing status are looked
+  up in a short list, where a slower function picked them (`microsim/engine.py`). The years for which there is
+  data on capital gains were read some 40,000 times for one answer, and are read once
+  (`data/capital_gains.py`). Whether a kind of comparison has a locked row is read from the lists of rows, so
+  no comparison is worked out for it (`validation/credibility.py`).
+- **What it saves.** The tables and the economic view take 0.8 to 0.9 seconds again, and the first answer takes
+  about 1.8. What is left above the live code's 0.8 is the option checks on CBO's older projections, which are
+  worked out once. An API request for the page on the 39.6% top rate takes 1.9 seconds after a quiet spell, where
+  it took 7.2.
+
 ## 2026-12-28 — Ending the mortgage interest deduction, worked out on tax returns
 
 One comparison is worked out another way. No proposal's score moves, because the site has no page on this

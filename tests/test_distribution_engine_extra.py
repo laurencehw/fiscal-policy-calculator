@@ -8,9 +8,13 @@ import pandas as pd
 import pytest
 
 import fiscal_model.microsim.engine as microsim_engine
+from fiscal_model import distribution_engine
 from fiscal_model.distribution import DistributionalEngine, IncomeGroup, IncomeGroupType
 from fiscal_model.distribution_laws import MicrosimLaw
+from fiscal_model.edition import on_edition
 from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.result_views import distribution_view
+from fiscal_model.scoring import FiscalPolicyScorer
 
 
 def test_brackets_fall_back_to_synthetic_when_irs_year_missing(monkeypatch):
@@ -107,3 +111,64 @@ def test_analyze_policy_prefer_microsim_false_forces_synthetic():
     )
     assert result.engine == "synthetic"
     assert len(result.results) == 5
+
+
+def _two_points_above(threshold: float) -> TaxPolicy:
+    return TaxPolicy(
+        name="Two points",
+        description="A change typed into Tailor",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.02,
+        affected_income_threshold=threshold,
+        start_year=2026,
+    )
+
+
+@pytest.fixture
+def worked_out(monkeypatch):
+    """The questions for which every family's tax was worked out under two laws."""
+    asked = []
+    work_out = distribution_engine.tax_changes_by_record
+
+    def recording(policy, year=None, microdata=None):
+        asked.append((policy.rate_change, year))
+        return work_out(policy, year, microdata)
+
+    monkeypatch.setattr(distribution_engine, "tax_changes_by_record", recording)
+    return asked
+
+
+def test_a_page_works_out_the_tax_of_each_family_once(worked_out):
+    policy = _two_points_above(400_000)
+    result = FiscalPolicyScorer(start_year=2026, use_real_data=True).score_policy(policy)
+
+    together = distribution_view(policy, result)["groupings"]
+
+    assert len(together) == 3
+    assert worked_out == [(0.02, 2026)]
+
+    class Forgetful(DistributionalEngine):
+        def analyze_policy(self, *args, **kwargs):
+            self._last_changes = None
+            return super().analyze_policy(*args, **kwargs)
+
+    assert distribution_view(policy, result, Forgetful(data_year=2022))["groupings"] == together
+    assert len(worked_out) == 4
+
+
+def test_kept_results_answer_only_the_question_they_were_made_for(worked_out):
+    engine = DistributionalEngine(data_year=2022)
+    policy = _two_points_above(400_000)
+    first = engine.analyze_policy(policy, year=2026).total_tax_change
+    assert engine.analyze_policy(policy, year=2026).total_tax_change == first
+    assert len(worked_out) == 1
+
+    engine.analyze_policy(policy, year=2027)
+    engine.analyze_policy(_two_points_above(400_000), year=2027)
+    with on_edition("cbo_jan_2025"):
+        engine.analyze_policy(policy, year=2027)
+    assert len(worked_out) == 4
+
+    policy.rate_change = 0.04
+    assert engine.analyze_policy(policy, year=2026).total_tax_change > first * 1.9
+    assert worked_out[-1] == (0.04, 2026)

@@ -40,6 +40,7 @@ from .distribution_laws import (
     policy_to_microsim_law,
     scored_by_family,
 )
+from .edition import current_edition
 from .microsim.population import without_dependents
 from .pay_by_income import changes_by_return
 from .payroll import PayrollTaxPolicy
@@ -128,6 +129,22 @@ class DistributionalEngine:
         self._irs_data = None
         self._brackets = None
         self._total_returns = None
+        self._last_changes: tuple[Policy, tuple[int, str, str], pd.DataFrame] | None = None
+
+    def _changes_on_the_household_file(self, policy: Policy, year: int) -> pd.DataFrame:
+        """:func:`tax_changes_by_record`, kept for the next question about the same policy.
+
+        A page asks for three groupings of one proposal. The tax of each family under
+        the two laws is the slow part, and it is the same in all three.
+        """
+        asked = (year, current_edition(), repr(policy))
+        if self._last_changes is not None:
+            kept, question, changes = self._last_changes
+            if kept is policy and question == asked:
+                return changes
+        changes = tax_changes_by_record(policy, year)
+        self._last_changes = (policy, asked, changes)
+        return changes
 
     @property
     def irs_data(self) -> IRSSOIData:
@@ -428,7 +445,11 @@ class DistributionalEngine:
         if year is None:
             year = first_year_in_force(policy)
         unit = self._resolve_unit(unit)
-        merged = tax_changes_by_record(policy, year, microdata)
+        merged = (
+            self._changes_on_the_household_file(policy, year)
+            if microdata is None
+            else tax_changes_by_record(policy, year, microdata)
+        )
 
         if unit == HOUSEHOLD:
             return self._analyze_households(policy, merged, group_type, year)
