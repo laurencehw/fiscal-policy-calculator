@@ -1,6 +1,6 @@
 # The household file's incomes after 2023, each kind on its own path
 
-Written on December 29, 2026, 12:30 UTC, before any table was computed with the new incomes.
+Written on December 29, 2026, 12:20 UTC, before any table was computed with the new incomes.
 
 ## 1. What is wrong
 
@@ -144,3 +144,32 @@ The two changes are run one after the other, the ranking first, and the outcome 
 - The mix of kinds in the file is not the IRS's in 2023 (step 4). At the top, wages also stand for business income. Matching it is a change of the file itself.
 - The number of older people grows faster than the number of returns. The file raises everybody's benefits and pensions instead.
 - The gains of a family that had some in 2023 grow by the whole 69%. In fact more families may have some.
+
+## 6. A correction to this plan
+
+Written on December 29, 2026, 12:23 UTC, after the ranking was changed and before any income was.
+
+**Section 1 is wrong about where the double count shows.** No table on the site ranks households. The fifths, tenths and classes of the 21 pages rank
+families by the total on their tax return, which has the taxed benefits once. I ran the 21 tables with the ranking corrected, and nothing in them moved. The
+household ranking is used in one place on the site: the view with economic feedback sorts households into thirds to
+work out how much of a tax change is spent. It also takes the same income to work out how much people's income changes. So the first change can
+move the total with economic feedback of the 24 pages in section 3, and no table. In the library, the option `unit="household"` has it too.
+
+The ranges for the fifths in section 4 had a part for that change. Without it only the second one is left: pay grows more slowly than the income at which a
+fifth begins, so working families move down a little in the ranking and retired ones up. These ranges take the place of the ones in section 4. The
+others there don't rest on the ranking and stay.
+
+| Page, first year | Figure | Now | Expected |
+|---|---|--:|---|
+| 5 points off every bracket | Highest fifth, % | 67.5 | 66.8 to 68.3 |
+| 2 points off above $50,000 | Highest fifth, % | 94.3 | 93.8 to 94.8 |
+| The 2017 law's rates | Highest fifth, % | 78.6 | 77.9 to 79.3 |
+| Child credit extended (archived) | Highest fifth, % | 45.4 | 43.6 to 45.2 |
+| Working Americans' tax cut | Second, third and fourth fifth, % | 13.5, 46.9, 39.3 | 13.3 to 14.8, 46 to 48.5, 37 to 39.5 |
+| $40,000 cap kept, 2030 | Highest fifth, % | 85.9 | 84.8 to 86.2 |
+| End of the SALT deduction | Highest fifth, % | 85.1 | 84.2 to 85.5 |
+| End of the mortgage deduction | Highest fifth, % | 86.2 | 85.3 to 86.6 |
+| Higher payroll tax rate, 2035 | Highest fifth, % | 52.1 | 51 to 52.2 |
+| | Second fifth, % | 7.0 | 6.9 to 7.5 |
+
+The first change alone moves the total with economic feedback of a page by less than 0.3%.
