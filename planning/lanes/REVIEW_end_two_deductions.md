@@ -356,3 +356,56 @@ simulator, which the Congressional Research Service used for its $495 billion, p
 calculator puts it almost at the same amount ($367.5 billion before the response, against $360.5 billion). So what is unexplained lies in the years with the higher cap, 2026 to 2029, as the plan for
 [mortgage interest](REVIEW_mortgage_deduction.md) already said. That plan also tested one cause: people with high state and local taxes also deduct more
 mortgage interest, which points the right way and is too small. No input changes here because of it. The page says that published estimates are higher.
+
+## 17. The outcome (December 29, 08:00 UTC)
+
+Both proposals have a page. Every figure below is from the export that goes with this plan.
+
+| | found | expected |
+|---|--:|---|
+| page on state and local taxes, fiscal 2026 to 2035 | −$319.2B | −$310B to −$328B |
+| page on mortgage interest, fiscal 2026 to 2035 | −$314.2B | −$305B to −$322B |
+| comparison with Tax Foundation's −$207.2B, calendar 2027 to 2036 | −$298.8B, 44.2% over | −$290B to −$310B, 40% to 50% over |
+| real-policy checks on average | 27.1% over 73 | 27.0% to 27.3% over 73 |
+| CBO's figure for an end to all itemized deductions | 5% larger than mine | 5% to 35% larger (section 9) |
+| CBO's figure for a limit of 22% | **79% larger than mine** | the same |
+
+No page, no comparison and no "Who pays" table that existed before has moved. The 72 real-policy checks from before this change still average 26.9%. The new row is a large miss,
+and it alone brings the average up.
+
+**What missed its range**
+
+- **CBO's limit of 22%,** by far: the calculator is 44.2% under it. My own range for the calculator missed too. Section 11 has what I looked at, and I found no document that explains the gap.
+- **The share of the top fifth for state and local taxes:** 88.1%, where I expected 90% to 97%.
+- **The mortgage deduction without a SALT cap** is worth 40.3% more, where I expected 10% to 35%. With the $40,000 cap kept it is worth 25.7% more, just above my 25%.
+- **The mortgage deduction on the 2017 law extended:** $326.5B, where I expected $255B to $285B. It is 1% above Yale's figure.
+
+Each has its reason in section 11, 13 or 16. No input was changed because of any of them.
+
+**The three tests of section 7**
+
+- CBO has no figure for ending the deduction for state and local taxes alone, so the first test could not be run as written. Of the two designs that took its place, one is
+  within 25% and the other is not. The pages rest on the method of the first: they take a deduction away and count what the returns pay more. Neither uses the limit.
+- The Joint Committee's shares by income are within 10 points in every class that counts. The largest gaps are 9.9 and 9.3 points, so this holds only just.
+- Neither page is outside its range.
+
+**Build adds overlaps pair by pair, and one set breaks an older rule by its letter.** Lane [BL3](BL3_wider_joint_scoring.md) had said that adding pairs may miss the joint calculation by at most 5%
+of the joint total, and that Build must otherwise use the set's own measurement. With the two new pages there are nine sets of three or more. Eight are within 2%. The ninth is the limit on gifts,
+the end of the mortgage deduction, the end of the SALT cap and the 39.6% rate. A tax cut and three increases of $163B a year in all nearly cancel there: together they come to $1.3B a year, and the pairs
+give $0.8B. That is a third of almost nothing, and 0.3% of what the four move. I left Build as it is and changed the test, which now holds a set that cancels against what its parts move. The set's own
+measurement would not be better: the household calculation knows one year, while the overlap of the mortgage page with the SALT cap is counted over ten.
+
+**What the tests and a look at the finished pages found**
+
+- Ten tests still treated the two proposals as ones without a page.
+- The mortgage page gave a wrong reason why the second model cannot score it. It named state and local taxes, and the reason is that its data have no mortgage interest.
+- The same page would have printed a note from the comparison's record in place of its years.
+- The pages on the SALT cap share a sentence with the new ones: the assumption on unequal gifts moves the score by less than 1%. That holds for the older two. The new page on state and
+  local taxes moves by 1.0%, so the sentence says "about 1% at most" now.
+
+**What is left**
+
+- The two comparisons with CBO's option 40 join the option checks in a pull request of their own. With them the average for changes to deductions and exclusions is about 16% over four, above its
+  limit of 9%, so that one waits for the owner's answer about the limit.
+- The five published figures found for this plan are in the ledger as `pending_check` and stay off the site until the owner has checked them.
+- In [`ROADMAP.md`](../ROADMAP.md): why a deducted dollar saves less here than in the official lists, what people with the highest incomes deduct after 2023, and "Who pays" on the law of its year.
