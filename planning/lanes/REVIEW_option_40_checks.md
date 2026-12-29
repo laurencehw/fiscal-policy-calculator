@@ -67,3 +67,36 @@ The limits on all option checks together hold: at most 10% on average (8.6%), at
 - One of the two rows reads anything else than its committed score.
 - Another row, a page's score or a table moves.
 - A page other than the three gets a range or loses one.
+
+## 6. Outcome
+
+Written on December 29, 2026, 08:44 UTC, before the owner's answer on the limit.
+
+| | expected | came out |
+|---|---|---|
+| the two rows | their committed scores | −$1,183.1B and −$397.0B, the same |
+| option checks | 47, average 8.6%, median 5.6%, 41 within 15%, 43 within 25% | the same |
+| the same with one weight for each design | 25 designs, 11.3% | 25 designs, 11.4% |
+| changes to deductions and exclusions | 4 checks of three designs, 15.8%, largest 44.2% | the same |
+| range of the 28% limit on gifts | −$142B to −$195B | −$142.2B to −$195.5B |
+| range of the page on mortgage interest | −$265B to −$364B | −$264.5B to −$363.8B |
+| range of the page on state and local taxes | −$269B to −$370B | −$268.8B to −$369.6B |
+| other ranges | none comes or goes | none did |
+| scores, "Who pays" tables, other comparisons | none moves | none of the 75 pages and none of the 133 other rows did |
+
+**What I had not written down.**
+
+- The limit on all option checks together also has a floor, one below the number within 25%. With 43 of them it is 42, after 41, and a test asks for that. A higher floor is
+  tighter, so it needs no answer.
+- The page on a 28% limit for gifts has no published score, and its tag said why. With an error range the tag lost that reason. It gives the reason first now, and then says where the
+  range comes from.
+- Section 1 says that two of CBO's alternatives end the way in which some states tax a business in the place of its owners. They end the federal deduction for those taxes. The two records say
+  so.
+- `docs/VALIDATION.md` prints the results of the three blind tests, and I saw them while I read the lines after that table. Nothing here depends on them, and no later piece of work may use
+  them either.
+
+**What was checked.** All Python tests but two pass, and those two are about the 9% limit. So do the website's tests, the layout check at phone and computer width, the other accuracy limits, the
+release check, and the rehearsal for CBO's next projection, in which none of the 135 comparisons moves.
+
+**What is open.** The limit for changes to deductions and exclusions is still 9%. The two tests and the dashboard check on GitHub stay red until the owner answers. The note on the large gap is a
+draft, and merging the pull request approves it.
