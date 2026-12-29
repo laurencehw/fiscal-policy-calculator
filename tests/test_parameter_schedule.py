@@ -300,16 +300,17 @@ def test_the_per_year_entry_point_is_inherited_not_overridden_everywhere():
     # Inherited, and reachable: a class that never scores by year still has the
     # method, which is why adding the concept needed no edit in its module.
     assert hasattr(CorporateTaxPolicy, "estimate_static_revenue_effect_for_year")
-    # It inherits TaxPolicy's scores_by_year - not Policy's, since it is a
-    # TaxPolicy - and that one reads threshold_indexation, which defaults to
-    # "income". So it answers False without the module declaring anything.
+    # And it answers False without the module declaring anything.
     assert "scores_by_year" not in CorporateTaxPolicy.__dict__
-    assert CorporateTaxPolicy.scores_by_year is TaxPolicy.scores_by_year
-    assert CorporateTaxPolicy.threshold_indexation == THRESHOLD_INDEXATION_INCOME
+    assert CorporateTaxPolicy.scores_by_year is Policy.scores_by_year
 
 
-def test_scores_by_year_has_two_implementers_in_this_module():
-    """Item 27 asked for the concept, not a third special case."""
+def test_who_is_asked_for_each_year():
+    """Item 27 asked for the concept, not a third special case.
+
+    A change of the ordinary rates and a surtax are not asked, whatever their threshold
+    follows, because the engine works out the income they fall on in each year.
+    """
     assert Policy.scores_by_year(
         Policy(name="x", description="x", policy_type=PolicyType.INCOME_TAX)
     ) is False
@@ -318,13 +319,30 @@ def test_scores_by_year_has_two_implementers_in_this_module():
         rate_change=0.05,
     )
     assert gains.scores_by_year() is True
-    scheduled = TaxPolicy(
-        name="s", description="s", policy_type=PolicyType.INCOME_TAX,
-        rate_change=0.02, affected_income_threshold=103_350.0,
-        threshold_indexation=THRESHOLD_INDEXATION_STATUTORY,
-        threshold_bracket_index=4,
-    )
-    assert scheduled.scores_by_year() is True
+    for on_ordinary_income in (True, False):
+        scheduled = TaxPolicy(
+            name="s", description="s", policy_type=PolicyType.INCOME_TAX,
+            rate_change=0.02, affected_income_threshold=103_350.0,
+            threshold_indexation=THRESHOLD_INDEXATION_STATUTORY,
+            threshold_bracket_index=4, ordinary_income_base=on_ordinary_income,
+        )
+        assert scheduled.scores_by_year() is False
+
+
+@pytest.mark.parametrize(
+    "unread",
+    [
+        {"threshold_by_filing_status": {"joint": 450_000.0}},
+        {"threshold_indexation": THRESHOLD_INDEXATION_NOMINAL},
+        {"income_measure": "agi", "ordinary_income_base": False},
+    ],
+)
+def test_only_an_income_tax_has_more_than_one_threshold(unread):
+    """Any other tax is priced on taxable income above one threshold that rises with incomes."""
+    fields = {"name": "x", "description": "x", "rate_change": 0.01, **unread}
+    TaxPolicy(policy_type=PolicyType.INCOME_TAX, affected_income_threshold=400_000.0, **fields)
+    with pytest.raises(ValueError, match="are for income taxes"):
+        TaxPolicy(policy_type=PolicyType.PAYROLL_TAX, affected_income_threshold=400_000.0, **fields)
 
 
 def test_statutory_thresholds_come_from_the_declared_vintage():

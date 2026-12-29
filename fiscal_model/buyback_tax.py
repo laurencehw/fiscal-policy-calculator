@@ -168,7 +168,6 @@ class BuybackTaxPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
         """The tax on the buybacks that CBO projects, $ billions."""
         return self.in_year(self.first_year + 1 if year is None else int(year)).owed

@@ -1204,18 +1204,8 @@ class TaxExpenditurePolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
-        if self.worked_out_on_returns():
-            return self.estimate_static_revenue_effect(
-                baseline_revenue, use_real_data, year=year
-            )
-        return super().estimate_static_revenue_effect_for_year(
-            baseline_revenue,
-            use_real_data=use_real_data,
-            year=year,
-            threshold_deflator=threshold_deflator,
-        )
+        return self.estimate_static_revenue_effect(baseline_revenue, use_real_data, year=year)
 
     def timed_parts(
         self, year: int, static: float, response: float

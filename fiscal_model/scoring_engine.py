@@ -477,18 +477,10 @@ class FiscalPolicyScorer:
             base_rev = self._get_baseline_revenue_for_tax_policy(policy=policy, baseline_index=idx)
             if policy.scores_by_year():
                 # The answer genuinely differs by year: a realizations base that
-                # is a flow off a projected stock (CapitalGainsPolicy), two laws
-                # worked out for each year (TCJAExtensionPolicy), or a
-                # threshold the law re-indexes against the base it is measured
-                # above (a TaxPolicy with threshold_indexation != "income").
-                # Asked of the policy rather than of its type since the schedule
-                # lane needed a second case here - see Policy.scores_by_year()
-                # and MODELING_IMPROVEMENT.md section 6.2 item 27.
+                # is a flow off a projected stock (CapitalGainsPolicy) or two laws
+                # worked out for each year (TCJAExtensionPolicy).
                 static_annual = policy.estimate_static_revenue_effect_for_year(
-                    base_rev,
-                    use_real_data=self.use_real_data,
-                    year=year,
-                    threshold_deflator=self._threshold_deflator(policy, year),
+                    base_rev, use_real_data=self.use_real_data, year=year
                 )
             else:
                 static_annual = policy.estimate_static_revenue_effect(
@@ -632,10 +624,6 @@ class FiscalPolicyScorer:
     ) -> float:
         """Growth of the policy's income base between two years, or 1.0.
 
-        The one place the ratio is formed, so the base projection and the
-        threshold deflator cannot drift apart - they are the two halves of one
-        unit conversion and a discrepancy between them would be silent.
-
         Since lane B2a (``planning/lanes/B2a_cbo_income_path.md``) the ratio is
         **CBO's own projection of the base**, on the scored vintage's edition:
         ``rev_iit_taxable_income`` for a policy on taxable income (the default)
@@ -645,40 +633,6 @@ class FiscalPolicyScorer:
         vintage's nominal-GDP index is used exactly as before, and logged.
         """
         return income_base_ratio(self.baseline, from_year, to_year, income_measure)
-
-    def _threshold_deflator(self, policy: TaxPolicy, year: int) -> float:
-        """Converts a threshold stated in ``year``'s dollars into SOI-year dollars.
-
-        The *same* ratio :meth:`_income_base_projection_factor` multiplies the
-        annual by, which is what makes the pair a unit conversion rather than
-        two growth terms. A threshold ``T`` in year-``t`` dollars against a base
-        measured in SOI-year dollars and then grown by ``g`` is
-        ``g · Σ max(0, y − T/g)``, and dropping the ``/g`` compares a 2031
-        boundary to a 2023 income.
-
-        The growth in that is of two kinds, more returns and more income on each,
-        and only the second moves a return across a threshold. So the threshold is
-        divided by the growth of income per return (:func:`income_per_return_ratio`).
-        A surtax is what uses this. A change of the ordinary rates takes its income
-        in the dollars of each year (:meth:`base_of_rate_change`).
-
-        On an older projection the law's own amounts differ as well, because prices
-        rose more slowly in it, and the ratio is divided by that difference.
-
-        Returns ``1.0`` - no deflation - for every policy whose threshold is not
-        re-indexed, which is every policy by default, and for a baseline
-        carrying no GDP path at all. Resolved **before** the first SOI read
-        rather than after it, because the first scored year needs the ratio too.
-        """
-        if not policy.reindexes_threshold():
-            return 1.0
-        soi_year = policy.resolve_soi_base_tax_year()
-        if soi_year is None:
-            return 1.0
-        measure = getattr(policy, "income_measure", None)
-        growth = income_per_return_ratio(self.baseline, int(soi_year), year, measure)
-        older = getattr(self.baseline, "incomes_vintage", "")
-        return growth / policy.threshold_factor(older, year) if older else growth
 
     def _score_growth_tax_policy_year(
         self,

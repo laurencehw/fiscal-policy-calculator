@@ -36,7 +36,6 @@ class YearlyTaxPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
         return self.in_tax_year(self.start_year if year is None else int(year)).static
 

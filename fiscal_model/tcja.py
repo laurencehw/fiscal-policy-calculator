@@ -243,7 +243,6 @@ class TCJAExtensionPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
         if year is None:
             return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
