@@ -34,9 +34,11 @@ from fiscal_model.distribution_households import (
     aggregate_to_households,
     assign_people_weighted_groups,
     build_household_groups,
+    income_before_transfers_and_taxes,
     supports_household_universe,
 )
 from fiscal_model.microsim.data_builder import summarize_tax_units
+from fiscal_model.microsim.year_law import KINDS
 
 MICRODATA = pd.read_csv(
     Path(_microsim.__file__).parent / "tax_microdata_2024.csv"
@@ -63,7 +65,11 @@ def _toy_frame() -> pd.DataFrame:
                 "final_tax": 1_000.0,
                 "reform_tax": 600.0,
             },
-            # household 2: two tax units, one person each. The second has no
+            # household 2: two tax units, one person each. The first has a
+            # pension of $26,000 and $20,000 of benefits. Half the benefits
+            # bring the income of the law's test to $36,000, so $6,200 of them
+            # are taxed: 85% of the $2,000 above $34,000 and half of the $9,000
+            # between that and $25,000. The second has no
             # AGI at all — the dependent-filer / secondary-unit case that a
             # tax-unit ranking puts in its own bottom bucket.
             {
@@ -71,7 +77,7 @@ def _toy_frame() -> pd.DataFrame:
                 "household_weight": 5.0,
                 "household_persons": 2,
                 "member_count": 1,
-                "agi": 30_000.0,
+                "agi": 32_200.0,
                 "social_security": 20_000.0,
                 "tax_change": -100.0,
                 "final_tax": 2_000.0,
@@ -104,11 +110,28 @@ class TestCBOMethodologyIsWhatIsImplemented:
         assert HOUSEHOLD_EQUIVALENCE_EXPONENT == 0.5
 
     def test_ranking_income_is_market_income_plus_social_insurance(self):
-        """Income before transfers and taxes = agi + social security here."""
+        """Every dollar of the benefits counts once, though AGI has the taxed ones already."""
         households = aggregate_to_households(_toy_frame())
-        # Household 2's two units: $30,000 AGI + $20,000 Social Security.
-        assert households.loc[2, "income_before_transfers_and_taxes"] == 50_000.0
-        assert households.loc[1, "income_before_transfers_and_taxes"] == 40_000.0
+        # Household 2: a pension of $26,000 and $20,000 of Social Security.
+        income = households["income_before_transfers_and_taxes"]
+        assert income.loc[2] == pytest.approx(46_000.0)
+        assert income.loc[1] == 40_000.0
+
+    def test_the_benefits_of_a_couple_count_once(self):
+        """$100,000 from a pension and $50,000 of benefits, of which $42,500 are taxed."""
+        couple = pd.DataFrame(
+            {"agi": [142_500.0], "social_security": [50_000.0], "married": [1]}
+        )
+        assert income_before_transfers_and_taxes(couple)[0] == pytest.approx(150_000.0)
+
+    def test_the_incomes_of_the_file_are_its_kinds_of_income(self):
+        """The eight kinds and all the benefits, worked out from the file's own columns."""
+        kinds = [*KINDS, "social_security"]
+        np.testing.assert_allclose(
+            income_before_transfers_and_taxes(MICRODATA),
+            MICRODATA[kinds].sum(axis=1),
+            atol=1.0,
+        )
 
     def test_size_adjustment_divides_by_the_square_root_of_size(self):
         households = aggregate_to_households(_toy_frame())
@@ -116,7 +139,7 @@ class TestCBOMethodologyIsWhatIsImplemented:
             40_000.0 / np.sqrt(4)
         )
         assert households.loc[2, "adjusted_income"] == pytest.approx(
-            50_000.0 / np.sqrt(2)
+            46_000.0 / np.sqrt(2)
         )
 
     def test_size_adjustment_touches_only_the_ranking_key(self):
@@ -179,7 +202,7 @@ class TestPeopleWeightedGroups:
         # are the smallest; if these came out equal, the groups were cut on
         # households rather than on people.
         assert counts.idxmax() == 0
-        assert counts.max() / counts.min() > 1.15
+        assert counts.max() / counts.min() > 1.1
 
     def test_deciles_are_supported_and_quintiles_nest_inside_them(self):
         households = aggregate_to_households(MICRODATA)

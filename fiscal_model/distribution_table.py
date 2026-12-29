@@ -53,10 +53,10 @@ SALT_TEST_NOTE = (
 DEDUCTION_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for 2026. It puts "
     "{calculated}% of this tax on the 4 million families with the highest incomes, from about "
-    "$460,000, and the Joint Committee puts {published}% on them. In every class of income the "
+    "$450,000, and the Joint Committee puts {published}% on them. In every class of income the "
     "two shares are within 3 points of each other."
 )
-SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=19, published=20)
+SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=20, published=20)
 MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=27)
 
 

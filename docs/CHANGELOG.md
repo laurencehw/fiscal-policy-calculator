@@ -3,6 +3,32 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Each kind of income grows as CBO projects it
+
+The families behind "Who pays" come from a survey of 2023 incomes, which are raised to the year of a table. Until now every
+kind of income was raised at the rate of all income on tax returns. CBO projects each kind, and to 2026 capital gains grow by
+69% a return and wages by 12%. Two thirds of the gains are on returns of $1 million or more, so the highest incomes grew too
+little. Each kind now follows its own path. No score has moved, and none of the comparisons of a score. The plan with its
+ranges and the outcome is `planning/lanes/REVIEW_incomes_by_kind.md`, and the correction notice is ERR-2026-055.
+
+- **Taxed Social Security counted twice.** The view with economic feedback sorts households by income to say how much of a
+  change they spend. Since December 27 the income on a return has held the taxed part of the benefits already, and all of the
+  benefits were added once more. That made 20.7 million households look $18,100 richer on average. They count once now.
+- **The tables.** Among equal fifths no share moves by more than 1.4 points, and on 12 of the 21 pages they stay where they
+  were. The largest move is on the page with a payroll tax of 13.4%, whose table is for 2035: the middle fifth pays 15.6%
+  (14.2% before) and the highest 51.3% (52.1%). In dollar classes, families with $1 million or more pay 59.5% of a Social
+  Security tax on pay above $250,000 (61.5%) and get 17.5% of a cut of 5 points in every bracket (18.3%).
+- **What a table adds up to before it is scaled to the score.** The surtaxes that reach gains bring in 6% to 11% more in their
+  first year, and the top rates of 39.6% and 45%, which don't, 5% less. The second estimate under "Other scoring models" moves with it:
+  -$1,021.1B for a surtax of 5 points above $1 million (-$918.2B before) and +$5,394.0B for the cut of 5 points (+$5,530.3B).
+- **With economic feedback** no total moves by more than 0.5%.
+- **Build.** No measured overlap moves by more than 0.1% of a proposal's amount, and no label of who pays changes.
+- **Beside CBO.** The file has $1,608B of gains and dividends in taxable income for 2026 ($1,267B before), and CBO projects
+  $1,845B. The rest of the gap comes from the file for 2023, which has 71% of the net gains that the IRS counts. The tax before
+  credits is 0.7% to 0.9% under CBO's from 2026 on.
+- **The eight published tables.** The three for 2025 and 2026 stay within 0.1 points of where they were. The five older ones
+  rest on the incomes of 2023.
+
 ## 2026-12-29 — A change of the tax rates comes before the credits and the minimum tax
 
 The calculation behind "Who pays" first worked out a family's tax, with the minimum tax and the credits, and then added what a

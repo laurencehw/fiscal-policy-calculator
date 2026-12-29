@@ -19,13 +19,15 @@ from fiscal_model.additional_deductions import claimed_by_band
 from fiscal_model.cbo_income_detail import income_per_return_growth, series
 from fiscal_model.data import IRSSOIData
 from fiscal_model.microsim.engine import MicroTaxCalculator
-from fiscal_model.microsim.population import load_default_population
-from fiscal_model.microsim.year_law import MONEY, WEIGHTS, calculator_in, households_in
+from fiscal_model.microsim.year_law import DEDUCTIONS, KINDS, calculator_in, households_in
 from fiscal_model.tax_expenditures_core import SaltCapYear
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
 EDITION = "cbo_feb_2026"
+
+#: The file's columns in dollars.
+MONEY = (*KINDS, "wages_spouse", "investment_income", "social_security", "agi", *DEDUCTIONS)
 
 #: What stays the same when every dollar is multiplied by one number.
 NOT_DOLLARS = {
@@ -169,7 +171,7 @@ class TestTheLawOfAYear:
 
 class TestBesideCboAndTheIrs:
     @pytest.mark.parametrize(
-        ("year", "here"), [(2023, 2_272.2), (2026, 2_767.4), (2035, 4_030.1)]
+        ("year", "here"), [(2023, 2_272.2), (2026, 2_736.2), (2035, 3_999.6)]
     )
     def test_the_income_tax_before_credits(self, year, here):
         """The plan allows a tenth. A reading, not a target: nothing is set to come closer."""
@@ -182,7 +184,7 @@ class TestBesideCboAndTheIrs:
         )
 
     @pytest.mark.parametrize(
-        ("year", "here", "cbo"), [(2023, 15.2, 15.1), (2026, 21.8, 21.9), (2030, 12.3, 22.6)]
+        ("year", "here", "cbo"), [(2023, 15.2, 15.1), (2026, 21.9, 21.9), (2030, 12.3, 22.6)]
     )
     def test_the_returns_that_itemize(self, year, here, cbo):
         """CBO expects many more after 2029, when the cap falls. The deductions grow with
@@ -376,19 +378,7 @@ class TestTheRulesByHand:
 
 
 class TestTheFamiliesOfAYear:
-    def test_every_income_grows_with_income_per_return_and_the_file_with_returns(self):
-        file, families = load_default_population(), households_in(2026)
-        assert len(file) == len(families)
-        incomes = income_per_return_growth(EDITION, 2023, 2026)
-        returns = series(EDITION, "rev_iit_returns_total")
-        for name in MONEY:
-            if name in file:
-                np.testing.assert_allclose(families[name], file[name] * incomes)
-        for name in WEIGHTS:
-            grown = file[name] * (returns[2026] / returns[2023])
-            np.testing.assert_allclose(families[name], grown)
-        same = [name for name in file if name not in (*MONEY, *WEIGHTS)]
-        pd.testing.assert_frame_equal(families[same], file[same])
+    """How their incomes grow is in ``tests/test_incomes_by_kind.py``."""
 
     def test_tips_overtime_and_car_loans_add_up_to_what_people_claim(self):
         """Nobody of 65 or more has them here, and they are gone in 2029."""

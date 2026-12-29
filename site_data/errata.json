@@ -2,6 +2,55 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-055",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/build",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "ctc-extension",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "mortgage-deduction-eliminate",
+        "niit-expand",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "salt-deduction-eliminate",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "tcja-rates-only",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut",
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The families behind \"Who pays\" come from a survey of 2023 incomes, which are raised to the year of a table. Two things about those incomes were wrong. Every kind of income was raised at the rate of all income on tax returns, although the Congressional Budget Office projects each kind. To 2026 capital gains grow much faster than wages, and the highest incomes hold most of the gains, so those incomes grew too little. And when the view with economic feedback sorted households by income, the taxed part of Social Security benefits counted twice. Each kind of income now grows as projected, and benefits count once. No score has moved. Among equal fifths no share moves by more than 1.4 points. Families with $1 million or more pay 59.5% of a Social Security tax on pay above $250,000 (it was 61.5%) and get 17.5% of a cut of 5 points in every bracket (18.3%). The second estimate under \"Other scoring models\" moves more: a surtax of 5 points above $1 million raises $1,021.1B there (it was $918.2B), and a top rate of 39.6% raises $497.0B ($525.4B). With economic feedback no total moves by more than 0.5%, and on Build no measured overlap moves by more than 0.1% of a proposal's amount.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_incomes_by_kind.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_incomes_by_kind.md",
+        "quote": "Every kind of income grows at one rate."
+      }
+    },
+    {
       "id": "ERR-2026-054",
       "date_logged": "2026-12-29",
       "severity": "methodological",

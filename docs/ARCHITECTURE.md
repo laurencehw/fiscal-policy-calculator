@@ -829,15 +829,15 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.4,
-    "revenue_feedback": -55.1,
-    "interest_on_existing_debt": -67.6,
-    "debt_service": -98.0,
-    "dynamic_adjusted_impact": -624.0,
+    "revenue_feedback": -52.4,
+    "interest_on_existing_debt": -66.7,
+    "debt_service": -98.4,
+    "dynamic_adjusted_impact": -626.1,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
                             "work_from": "households", "hours_pct": -0.16},
-    "gdp_effect": -0.83,
-    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -3.0,
+    "gdp_effect": -0.79,
+    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -2.9,
                       "interest_on_existing_debt": -0.9, "debt_service": -0.4,
                       "dynamic_effect": -28.2}, ...]
 }

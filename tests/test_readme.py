@@ -164,3 +164,19 @@ def test_the_response_table_is_computed(score):
     assert top_rate(0.25) == pytest.approx(_page_score("top-rate-39-6"), abs=0.05)
     assert gains(0.72) == pytest.approx(score(policy_type="capital_gains_tax", rate_change=0.02), abs=0.01)
     assert corporate(0.8) == pytest.approx(_page_score("corporate-28pct"), abs=0.05)
+
+
+def test_the_known_limitation_on_who_pays_has_todays_gaps():
+    evidence = ROOT / "fiscal_model" / "data_files" / "validation" / "current_evidence.json"
+    tables = json.loads(evidence.read_text(encoding="utf-8"))["distribution_tests"]
+    gaps = [table["average_gap_pp"] for table in tables]
+    assert len(tables) == 8
+    assert f"Eight published tables, with average gaps of {min(gaps)} to {max(gaps)} share points" in README
+    worst = max(tables, key=lambda table: table["average_gap_pp"])
+    assert worst["policy_id"] == "jct_salt_cap_2019"
+    top = worst["groups"][-1]
+    assert top["group"] == "$1,000,000 and over"
+    assert (
+        f"returns above $1 million get {top['calculated_pct']:.0f}% of the tax cut here "
+        f"and {top['published_pct']:.0f}% in the Joint Committee's table"
+    ) in README
