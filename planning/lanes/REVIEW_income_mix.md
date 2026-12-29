@@ -249,3 +249,8 @@ The ranges of section 5 were written for average deductions, and they stay as th
 sentence puts with the rest. And the kinds of Table 1.4 add up to 1% to 4% less than the income of the classes from $1 million up, so as shares of income they are a little larger than printed, and so would
 be the gains at the lower rates. The file should have what Table 3.5 prints at the rates of 0%, 15% and 20% in each class. So the part is that amount less the file's dividends, over the file's net gains:
 78% to 89% in the classes from $50,000 up.
+
+**The interest of the made-up records too** (written on December 29, 2026, 18:51 UTC, after the step with the mix from $1 million up was run, and before this is). Luck also decides who of them has a mortgage and how large its
+interest is, and the scaling above does not reach that. The itemizers with $1 million and more had $8.0 billion of interest in the old file, $8.5 billion after the scaling and $10.0 billion once the class from $1 million was made up as well.
+The IRS counts $8.2 billion. So the 100 made-up records of a class and status now share out their draws: each takes the place, in even steps, that its draw has among theirs. This goes for all four draws, taxes, other
+deductions, whether there is a mortgage, and its interest. The scaling stays. I expect the interest to come within a tenth of the IRS's, and the table on the end of the mortgage deduction to follow.
