@@ -1,8 +1,8 @@
 {
   "total_entries": 135,
-  "within_5pct": 47,
-  "within_10pct": 73,
-  "within_15pct": 82,
+  "within_5pct": 46,
+  "within_10pct": 74,
+  "within_15pct": 83,
   "within_20pct": 90,
   "direction_match": 135,
   "poor": 45,
@@ -21,9 +21,9 @@
     },
     "reconstruction": {
       "n": 73,
-      "mean_abs_percent_difference": 27.19018242,
-      "median_abs_percent_difference": 17.91519289,
-      "within_15pct": 32
+      "mean_abs_percent_difference": 27.2441713,
+      "median_abs_percent_difference": 17.91214943,
+      "within_15pct": 33
     },
     "retired": {
       "n": 3,
@@ -37,10 +37,10 @@
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Acceptable": 17,
-    "Good": 26,
+    "Acceptable": 16,
+    "Good": 28,
     "Poor": 45,
-    "Excellent": 47
+    "Excellent": 46
   },
   "provenance_breakdown": {
     "line_item": 115,
@@ -68,7 +68,7 @@
   "by_category": {
     "TCJA": {
       "n": 3,
-      "mean_abs_percent_difference": 11.24163987,
+      "mean_abs_percent_difference": 11.26563119,
       "within_15pct": 2,
       "ratings": {
         "Acceptable": 2,
@@ -86,12 +86,11 @@
     },
     "Credits": {
       "n": 6,
-      "mean_abs_percent_difference": 6.285741217,
-      "within_15pct": 5,
+      "mean_abs_percent_difference": 5.292878847,
+      "within_15pct": 6,
       "ratings": {
-        "Excellent": 3,
-        "Good": 2,
-        "Acceptable": 1
+        "Excellent": 2,
+        "Good": 4
       }
     },
     "Estate": {
@@ -105,7 +104,7 @@
     },
     "Payroll": {
       "n": 4,
-      "mean_abs_percent_difference": 12.81512883,
+      "mean_abs_percent_difference": 12.56560283,
       "within_15pct": 3,
       "ratings": {
         "Poor": 1,
@@ -200,7 +199,7 @@
     },
     "Deductions": {
       "n": 4,
-      "mean_abs_percent_difference": 48.66261834,
+      "mean_abs_percent_difference": 51.36600282,
       "within_15pct": 0,
       "ratings": {
         "Poor": 4
@@ -208,7 +207,7 @@
     },
     "Social Security": {
       "n": 2,
-      "mean_abs_percent_difference": 10.51389212,
+      "mean_abs_percent_difference": 10.51478328,
       "within_15pct": 1,
       "ratings": {
         "Poor": 1,
@@ -225,7 +224,7 @@
     },
     "Tax Limits": {
       "n": 1,
-      "mean_abs_percent_difference": 5.88657667,
+      "mean_abs_percent_difference": 5.939373009,
       "within_15pct": 1,
       "ratings": {
         "Good": 1
@@ -233,7 +232,7 @@
     },
     "Standard Deduction": {
       "n": 1,
-      "mean_abs_percent_difference": 11.05437006,
+      "mean_abs_percent_difference": 11.11613909,
       "within_15pct": 1,
       "ratings": {
         "Acceptable": 1
@@ -249,7 +248,7 @@
     },
     "PL119_21": {
       "n": 10,
-      "mean_abs_percent_difference": 10.72676479,
+      "mean_abs_percent_difference": 10.71622547,
       "within_15pct": 7,
       "ratings": {
         "Excellent": 5,
@@ -280,10 +279,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-05",
       "benchmark_url": "https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf",
-      "model_10yr_billions": 2883.013942,
-      "difference_billions": -539.9860576,
-      "percent_difference": -15.77522809,
-      "abs_percent_difference": 15.77522809,
+      "model_10yr_billions": 2881.763494,
+      "difference_billions": -541.2365065,
+      "percent_difference": -15.81175888,
+      "abs_percent_difference": 15.81175888,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -328,10 +327,10 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2024-08",
       "benchmark_url": "https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake",
-      "model_10yr_billions": 4695.974012,
-      "difference_billions": -404.0259882,
-      "percent_difference": -7.922078199,
-      "abs_percent_difference": 7.922078199,
+      "model_10yr_billions": 4694.555683,
+      "difference_billions": -405.4443168,
+      "percent_difference": -7.949888564,
+      "abs_percent_difference": 7.949888564,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -376,10 +375,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-11",
       "benchmark_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
-      "model_10yr_billions": 1942.233911,
-      "difference_billions": -216.4660889,
-      "percent_difference": -10.02761333,
-      "abs_percent_difference": 10.02761333,
+      "model_10yr_billions": 1942.069142,
+      "difference_billions": -216.6308579,
+      "percent_difference": -10.03524612,
+      "abs_percent_difference": 10.03524612,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -710,14 +709,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf",
-      "model_10yr_billions": 639.2915319,
-      "difference_billions": -53.50846815,
-      "percent_difference": -7.723508682,
-      "abs_percent_difference": 7.723508682,
+      "model_10yr_billions": 640.2715592,
+      "difference_billions": -52.52844084,
+      "percent_difference": -7.582049775,
+      "abs_percent_difference": 7.582049775,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "Both figures have nothing in FY2025, before the credit would have lapsed. In FY2026 the calculator has $35.5B and the published table $38.8B. In the eight years after that the calculator has $75.5B a year and the table $81.8B on average. On FY2026-2035, the years of the page, the calculator would come out 3.2% over.",
+        "Both figures have nothing in FY2025, before the credit would have lapsed. In FY2026 the calculator has $35.5B and the published table $38.8B. In the eight years after that the calculator has $75.6B a year and the table $81.8B on average. On FY2026-2035, the years of the page, the calculator would come out 3.3% over.",
         "On returns with less than $25,000 of income the survey file has $12.8B of the credit of 2023, where the IRS has $13.6B.",
         "Everyone who qualifies is counted as claiming the credit, and nobody changes how much they work because of it.",
         "The $500 credit for other dependents is in neither figure. The published estimates that include it are higher, such as CBO's $735.3B (CRS R48286, Table 1).",
@@ -759,16 +758,16 @@
       "benchmark_kind": "Published administration estimate",
       "benchmark_date": "2024-03",
       "benchmark_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-      "model_10yr_billions": 136.8510991,
-      "difference_billions": -25.74890091,
-      "percent_difference": -15.83573242,
-      "abs_percent_difference": 15.83573242,
-      "rating": "Acceptable",
+      "model_10yr_billions": 153.0104587,
+      "difference_billions": -9.589541321,
+      "percent_difference": -5.897626889,
+      "abs_percent_difference": 5.897626889,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The White House counted 19 million workers and couples who would gain, by about $800 each. Here 15 million would gain in 2024, by $840 each.",
-        "Full-time students under 24 are left out. The budget restores the credit of 2021, which left out most students of that age. With them 17 million would gain and the figure would be $160.6B.",
-        "For the credit that was paid in 2021 the same method gives $13.3B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
+        "The White House counted 19 million workers and couples who would gain, by about $800 each. Here 17 million would gain in 2024, by $873 each.",
+        "Full-time students under 24 are left out. The budget restores the credit of 2021, which left out most students of that age. With them 19 million would gain and the figure would be $181.2B.",
+        "For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
         "Everyone who qualifies is counted as claiming the credit, which makes the figure larger, and nobody changes how much they work because of it."
       ],
       "notes": "Triple max credit to ~$1,500, expand age range 19-65+.",
@@ -807,17 +806,17 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
-      "model_10yr_billions": 561.4335589,
-      "difference_billions": 8.233558948,
-      "percent_difference": 1.48835122,
-      "abs_percent_difference": 1.48835122,
+      "model_10yr_billions": 550.6101578,
+      "difference_billions": -2.589842152,
+      "percent_difference": -0.4681565713,
+      "abs_percent_difference": 0.4681565713,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "In 2026 about 6% of the cost goes to families that file no tax return today.",
+        "In 2026 about 4% of the cost goes to families that file no tax return today.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-        "Today's credit needs a Social Security number for the child and for one parent. The proposal's own page keeps both rules, and with them the calculator would give $517.0B here.",
-        "The same table has four smaller options, which keep today's rules. Two agree: $198.5B against $205.5B for paying today's credit in full to every family, and $15.4B against $14.8B for paying it from the first dollar of earnings. Two do not: $12.3B against $22.7B for removing the limit on the refundable part, and $30.8B against $42.7B for that and the first dollar together."
+        "Today's credit needs a Social Security number for the child and for one parent. The proposal's own page keeps both rules, and with them the calculator would give $506.7B here.",
+        "The same table has four smaller options, which keep today's rules. Two are within 8%: $189.7B against $205.5B for paying today's credit in full to every family, and $15.3B against $14.8B for paying it from the first dollar of earnings. Two are not: $12.3B against $22.7B for removing the limit on the refundable part, and $30.8B against $42.7B for that and the first dollar together."
       ],
       "notes": "$3,000 a child and $3,600 under six, paid in full and not indexed, against today's credit, which is $2,300 in 2027 and rises with prices. Families without a Social Security number could get it, as in the published estimate. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
@@ -855,17 +854,17 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
-      "model_10yr_billions": 139.2554381,
-      "difference_billions": -3.944561921,
-      "percent_difference": -2.754582347,
-      "abs_percent_difference": 2.754582347,
-      "rating": "Excellent",
+      "model_10yr_billions": 156.0081351,
+      "difference_billions": 12.80813508,
+      "percent_difference": 8.944228405,
+      "abs_percent_difference": 8.944228405,
+      "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The law of 2021 left out students under 24 who study at least half time. The file says who studies full time, and they are left out. With them the calculator would give $163.8B. The published page does not say how it treats them.",
+        "The law of 2021 left out students under 24 who study at least half time. The file says who studies full time, and they are left out. With them the calculator would give $185.3B. The published page does not say how it treats them.",
         "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
-        "For the credit that was paid in 2021 the same method gives $13.3B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
-        "The same method gives $73.3B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B."
+        "For the credit that was paid in 2021 the same method gives $14.7B, where the IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, which lowers this credit. The file has the incomes of 2023.",
+        "The same method gives $83.3B for the cheaper version in the same table, which keeps the 2021 dollar amounts until 2027. The published figure is $80.1B."
       ],
       "notes": "The 2021 earned income credit for workers without children, with its amounts raised for prices since 2021. In 2027 the most a worker can get is $1,883, against $681 today. Worked out family by family and year by year; nothing fitted.",
       "scored_window": "CY2027-2036",
@@ -903,16 +902,16 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf",
-      "model_10yr_billions": 1487.66261,
-      "difference_billions": 134.1626101,
-      "percent_difference": 9.912272635,
-      "abs_percent_difference": 9.912272635,
+      "model_10yr_billions": 1473.490637,
+      "difference_billions": 119.9906369,
+      "percent_difference": 8.865211444,
+      "abs_percent_difference": 8.865211444,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The survey file has $1,332.5B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,472.7B, 8.8% over the estimate.",
+        "The survey file has $1,337.0B of today's credits for children and other dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount the calculator would give $1,463.4B, 8.1% over the estimate.",
         "Today's credit needs a Social Security number for the child and for one parent, and the bill would need neither. The survey does not ask about it, so who has no number is worked out.",
-        "Nobody changes how much they work because of the credit, and everyone who qualifies claims it. In 2026 about 4% of the cost goes to families that file no tax return today, and the brief does not say how many of them the center counts.",
+        "Nobody changes how much they work because of the credit, and everyone who qualifies claims it. In 2026 about 3% of the cost goes to families that file no tax return today, and the brief does not say how many of them the center counts.",
         "The center used its model of March 2025, so its incomes and prices come from an older projection. The brief does not say how it raises the $300 with prices."
       ],
       "notes": "$300 a month for a child aged 6 to 17, a fifth more under 6 and eight times as much for the month of birth, raised with prices and paid in full, in place of today's credit. Worked out family by family and year by year; nothing fitted.",
@@ -1094,10 +1093,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60955",
-      "model_10yr_billions": -955.2336901,
-      "difference_billions": -227.6336901,
-      "percent_difference": -31.28555389,
-      "abs_percent_difference": 31.28555389,
+      "model_10yr_billions": -953.7530042,
+      "difference_billions": -226.1530042,
+      "percent_difference": -31.08205116,
+      "abs_percent_difference": 31.08205116,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -1106,7 +1105,7 @@
         "Base: CBO prints the share of covered earnings below the maximum for each year, with the self-employed in it. Covered earnings are CBO's wages at the ratio that Social Security counted in 2023, 1.002.",
         "SSA's table of 2025 wages says how that pay is spread over the levels above the maximum. It has no self-employment, so the self-employed are taken to be spread like wage earners.",
         "On the record: until 2026-12-28 the table alone set the pay above the maximum, without self-employment and with the spread of 2025 in every year. This row was 13.0% over then, with less pay to tax (planning/lanes/REVIEW_pay_above_maximum.md).",
-        "The tax is counted when the wages above the maximum are paid, with pay even over the year: 56% of a year's tax falls in its own fiscal year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 18% above CBO's amount and FY2034 is 41% above it.",
+        "The tax is counted when the wages above the maximum are paid, with pay even over the year: 56% of a year's tax falls in its own fiscal year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 17% above CBO's amount and FY2034 is 41% above it.",
         "The calculator keeps 72% to 75% of the new tax after the offset. On the same pay CBO's amounts are 62.6% of it in FY2026 and 51.1% in FY2034. CBO does not say why that share falls.",
         "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "On the record: until 2026-12-28 the offset had everybody move pay into benefits, and this row was 10.5% over. It leaves out the people above the new maximum now. They owe more than half of the tax, and their next dollar owes none of it.",
@@ -1148,10 +1147,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -1562.84857,
-      "difference_billions": -136.0485695,
-      "percent_difference": -9.535223544,
-      "abs_percent_difference": 9.535223544,
+      "model_10yr_billions": -1552.478745,
+      "difference_billions": -125.6787452,
+      "percent_difference": -8.808434626,
+      "abs_percent_difference": 8.808434626,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -1160,7 +1159,7 @@
         "Base: CBO prints the share of covered earnings below the maximum for each year, with the self-employed in it. Covered earnings are CBO's wages at the ratio that Social Security counted in 2023, 1.002.",
         "SSA's table of 2025 wages says how that pay is spread over the levels above the maximum. It has no self-employment, so the self-employed are taken to be spread like wage earners.",
         "On the record: until 2026-12-28 the table alone set the pay above $250K, without self-employment and with the spread of 2025 in every year. This row was 5.9% under then: too little pay to tax hid part of what CBO takes off (planning/lanes/REVIEW_pay_above_maximum.md).",
-        "The tax is counted when the wages above $250K are paid, with pay even over the year: 58% of a year's tax falls in its own fiscal year. FY2025 is $68.0B against CBO's $35.7B. FY2026 is 1% below CBO's amount and FY2034 is 14% above it.",
+        "The tax is counted when the wages above $250K are paid, with pay even over the year: 58% of a year's tax falls in its own fiscal year. FY2025 is $67.9B against CBO's $35.7B. FY2026 is 2% below CBO's amount and FY2034 is 13% above it.",
         "The calculator keeps 57% to 59% of the new tax after the offset. On the same pay CBO's amounts are 58.6% of it in FY2026 and 50.6% in FY2034. CBO does not say why that share falls.",
         "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed."
       ],
@@ -1200,10 +1199,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62996",
-      "model_10yr_billions": -2090.955557,
-      "difference_billions": -197.6555573,
-      "percent_difference": -10.43973788,
-      "abs_percent_difference": 10.43973788,
+      "model_10yr_billions": -2089.671666,
+      "difference_billions": -196.3716662,
+      "percent_difference": -10.37192554,
+      "abs_percent_difference": 10.37192554,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -1211,7 +1210,7 @@
         "On the record: until 2026-12-23 this row scored -$3,200.0B against a -$3,200B target, because the module's annual (320.0) was that target over ten. Both went in one lane (planning/lanes/REVIEW_social_security_cap.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: CBO prints the share of covered earnings below the maximum for each year, with the self-employed in it. Covered earnings are CBO's wages at the ratio that Social Security counted in 2023, 1.002.",
         "On the record: until 2026-12-28 SSA's table of 2025 wages alone set the pay above the maximum, without self-employment and with the spread of 2025 in every year. This row was 6.1% under then: too little pay to tax hid part of what CBO takes off (planning/lanes/REVIEW_pay_above_maximum.md).",
-        "The tax is counted when the wages above the maximum are paid, with pay even over the year: 58% of a year's tax falls in its own fiscal year. FY2027 is $104.0B against CBO's $54.4B. FY2028 is 1% above CBO's amount and FY2036 is 14% above it.",
+        "The tax is counted when the wages above the maximum are paid, with pay even over the year: 58% of a year's tax falls in its own fiscal year. FY2027 is $103.9B against CBO's $54.4B. FY2028 is 1% above CBO's amount and FY2036 is 14% above it.",
         "The calculator keeps 60% of the new tax after the offset. On the same pay CBO's amounts are 59.5% of it in FY2028 and 52.4% in FY2036. CBO does not say why that share falls.",
         "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "Published scores of this design differ by far more than this row's gap: the Tax Policy Center puts it at about $2.5 trillion over 2026-2036 and the Tax Foundation at $3.2 trillion over 2027-2036, against CBO's $1.9 trillion."
@@ -1306,7 +1305,7 @@
       "direction_match": true,
       "known_limitations": [
         "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $824.7B from 2026 to 2034, so extending the relief on its own cannot cost the published $1,357.1B.",
-        "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. On one set of tax returns, over the same years, the relief comes to $455.7B on its own and to $1,325.9B inside the whole law. The difference is larger than this row's whole gap, because the Tax Policy Center's projection has more of this tax than those returns have.",
+        "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. On one set of tax returns, over the same years, the relief comes to $455.8B on its own and to $1,326.0B inside the whole law. The difference is larger than this row's whole gap, because the Tax Policy Center's projection has more of this tax than those returns have.",
         "The row stays on the relief alone because it is the only test of the archived page, which is scored that way."
       ],
       "notes": "Keep higher exemptions instead of sunset to pre-TCJA levels",
@@ -3447,10 +3446,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 37.19399705,
-      "difference_billions": -14.80600295,
-      "percent_difference": -28.47308259,
-      "abs_percent_difference": 28.47308259,
+      "model_10yr_billions": 36.79655107,
+      "difference_billions": -15.20344893,
+      "percent_difference": -29.2374018,
+      "abs_percent_difference": 29.2374018,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3493,10 +3492,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 81.36754075,
-      "difference_billions": -55.63245925,
-      "percent_difference": -40.60763449,
-      "abs_percent_difference": 40.60763449,
+      "model_10yr_billions": 80.7012732,
+      "difference_billions": -56.2987268,
+      "percent_difference": -41.09396117,
+      "abs_percent_difference": 41.09396117,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3539,10 +3538,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 187.0096139,
-      "difference_billions": 58.00961395,
-      "percent_difference": 44.96869298,
-      "abs_percent_difference": 44.96869298,
+      "model_10yr_billions": 199.1772535,
+      "difference_billions": 70.17725345,
+      "percent_difference": 54.40097167,
+      "abs_percent_difference": 54.40097167,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3586,10 +3585,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2025-08",
       "benchmark_url": "https://www.cbo.gov/publication/61466",
-      "model_10yr_billions": 12.80329822,
-      "difference_billions": -53.19670178,
-      "percent_difference": -80.60106331,
-      "abs_percent_difference": 80.60106331,
+      "model_10yr_billions": 12.71709341,
+      "difference_billions": -53.28290659,
+      "percent_difference": -80.73167665,
+      "abs_percent_difference": 80.73167665,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3679,10 +3678,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60952",
-      "model_10yr_billions": -147.452631,
-      "difference_billions": 1.347368995,
-      "percent_difference": 0.9054899161,
-      "abs_percent_difference": 0.9054899161,
+      "model_10yr_billions": -147.4499789,
+      "difference_billions": 1.350021102,
+      "percent_difference": 0.9072722457,
+      "abs_percent_difference": 0.9072722457,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -3817,14 +3816,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 1470.992807,
-      "difference_billions": -92.00719336,
-      "percent_difference": -5.88657667,
-      "abs_percent_difference": 5.88657667,
+      "model_10yr_billions": 1470.1676,
+      "difference_billions": -92.83240013,
+      "percent_difference": -5.939373009,
+      "abs_percent_difference": 5.939373009,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,419.6B. The Budget Lab at Yale has about $1.6T."
+        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,418.8B. The Budget Lab at Yale has about $1.6T."
       ],
       "notes": "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of income above $46,000 for one person, $92,000 for couples and $64,400 for heads of household, for incomes up to 175% of those amounts, from 2026.",
       "scored_window": "CY2026-2035",
@@ -3862,15 +3861,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 5970.475409,
-      "difference_billions": -742.0245905,
-      "percent_difference": -11.05437006,
-      "abs_percent_difference": 11.05437006,
+      "model_10yr_billions": 5966.329164,
+      "difference_billions": -746.1708361,
+      "percent_difference": -11.11613909,
+      "abs_percent_difference": 11.11613909,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,396B and Penn Wharton Budget Model $1,262B.",
-        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,498B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
+        "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,383B and Penn Wharton Budget Model $1,262B.",
+        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,494B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
       ],
       "notes": "S. 4042 from 2026: a standard deduction of $37,500 for one person and $75,000 for a couple, a monthly child credit that is paid out in full, a credit of 15.3% for workers without children, and rates of 41% and 43% in place of 35% and 37%.",
       "scored_window": "CY2026-2035",
@@ -3956,10 +3955,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": 2095.32555,
-      "difference_billions": -98.05244998,
-      "percent_difference": -4.470385404,
-      "abs_percent_difference": 4.470385404,
+      "model_10yr_billions": 2095.091864,
+      "difference_billions": -98.28613614,
+      "percent_difference": -4.481039572,
+      "abs_percent_difference": 4.481039572,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -4001,10 +4000,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": 1169.447472,
-      "difference_billions": -255.2345284,
-      "percent_difference": -17.91519289,
-      "abs_percent_difference": 17.91519289,
+      "model_10yr_billions": 1169.490831,
+      "difference_billions": -255.1911687,
+      "percent_difference": -17.91214943,
+      "abs_percent_difference": 17.91214943,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -4047,10 +4046,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": -1763.993198,
-      "difference_billions": 43.08080206,
-      "percent_difference": 2.384008738,
-      "abs_percent_difference": 2.384008738,
+      "model_10yr_billions": -1764.987529,
+      "difference_billions": 42.08647113,
+      "percent_difference": 2.328984377,
+      "abs_percent_difference": 2.328984377,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -4093,10 +4092,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": 826.5465152,
-      "difference_billions": 9.700515165,
-      "percent_difference": 1.187557406,
-      "abs_percent_difference": 1.187557406,
+      "model_10yr_billions": 826.0058531,
+      "difference_billions": 9.159853077,
+      "percent_difference": 1.121368419,
+      "abs_percent_difference": 1.121368419,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -4138,10 +4137,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": 715.4571937,
-      "difference_billions": -21.08180633,
-      "percent_difference": -2.862279707,
-      "abs_percent_difference": 2.862279707,
+      "model_10yr_billions": 715.4570163,
+      "difference_billions": -21.08198371,
+      "percent_difference": -2.86230379,
+      "abs_percent_difference": 2.86230379,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -4229,10 +4228,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": 1447.471304,
-      "difference_billions": 84.66130386,
-      "percent_difference": 6.212260246,
-      "abs_percent_difference": 6.212260246,
+      "model_10yr_billions": 1447.582855,
+      "difference_billions": 84.77285517,
+      "percent_difference": 6.220445636,
+      "abs_percent_difference": 6.220445636,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -6729,14 +6728,14 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 31.28555389,
+        "abs_percent_difference": 31.08205116,
         "known_limitations": [
           "How much pay is above the maximum comes from CBO's projection, as one amount for each year. The calculator has no earnings records of single workers.",
           "On the record: until 2026-12-23 this row scored -$800.0B against a -$800B target, because the module's annual (80.0) was that target over ten. Both went in one lane (planning/lanes/REVIEW_social_security_cap.md); the row is a reconstruction scored for the first time, not a retuning.",
           "Base: CBO prints the share of covered earnings below the maximum for each year, with the self-employed in it. Covered earnings are CBO's wages at the ratio that Social Security counted in 2023, 1.002.",
           "SSA's table of 2025 wages says how that pay is spread over the levels above the maximum. It has no self-employment, so the self-employed are taken to be spread like wage earners.",
           "On the record: until 2026-12-28 the table alone set the pay above the maximum, without self-employment and with the spread of 2025 in every year. This row was 13.0% over then, with less pay to tax (planning/lanes/REVIEW_pay_above_maximum.md).",
-          "The tax is counted when the wages above the maximum are paid, with pay even over the year: 56% of a year's tax falls in its own fiscal year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 18% above CBO's amount and FY2034 is 41% above it.",
+          "The tax is counted when the wages above the maximum are paid, with pay even over the year: 56% of a year's tax falls in its own fiscal year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 17% above CBO's amount and FY2034 is 41% above it.",
           "The calculator keeps 72% to 75% of the new tax after the offset. On the same pay CBO's amounts are 62.6% of it in FY2026 and 51.1% in FY2034. CBO does not say why that share falls.",
           "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
           "On the record: until 2026-12-28 the offset had everybody move pay into benefits, and this row was 10.5% over. It leaves out the people above the new maximum now. They owe more than half of the tax, and their next dollar owes none of it.",
@@ -6758,7 +6757,7 @@
         "abs_percent_difference": 50.69939007,
         "known_limitations": [
           "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $824.7B from 2026 to 2034, so extending the relief on its own cannot cost the published $1,357.1B.",
-          "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. On one set of tax returns, over the same years, the relief comes to $455.7B on its own and to $1,325.9B inside the whole law. The difference is larger than this row's whole gap, because the Tax Policy Center's projection has more of this tax than those returns have.",
+          "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. On one set of tax returns, over the same years, the relief comes to $455.8B on its own and to $1,326.0B inside the whole law. The difference is larger than this row's whole gap, because the Tax Policy Center's projection has more of this tax than those returns have.",
           "The row stays on the relief alone because it is the only test of the archived page, which is scored that way."
         ],
         "holdout_status": "calibration_reference"
@@ -7203,7 +7202,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 28.47308259,
+        "abs_percent_difference": 29.2374018,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
@@ -7221,7 +7220,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 40.60763449,
+        "abs_percent_difference": 41.09396117,
         "known_limitations": [
           "CBO's August 2025 figure predates the first filing season.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
@@ -7239,7 +7238,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 44.96869298,
+        "abs_percent_difference": 54.40097167,
         "known_limitations": [
           "The census survey behind the tax value has about 60% of the pension income that CBO counts, so older people's tax rates are uncertain.",
           "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
@@ -7258,7 +7257,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 80.60106331,
+        "abs_percent_difference": 80.73167665,
         "known_limitations": [
           "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
