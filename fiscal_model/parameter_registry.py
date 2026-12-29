@@ -591,9 +591,11 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         source="",
         notes=(
             "Pew Research Center counts 14.0 million people without legal status in 2023, and about "
-            "6.0 million of them had some protection from deportation. I take 5.0 million of those to "
-            "have a work permit and the number that comes with it. The 1.0 million who were released "
-            "at the border are not among them."
+            "6.0 million of them had some protection from deportation. Of those, 5.0 million are taken "
+            "to have a work permit and the number that comes with it. The 1.0 million who were released "
+            "at the border are not among them. The weights keep the IRS's number of returns without "
+            "such a number either way. With 50% or 80% in place of 64%, the scores of the proposals on "
+            "the child credit and the earned income credit move by less than 1%."
         ),
         source_file="fiscal_model/microsim/work_numbers.py",
         source_symbol="SHARE_WITHOUT_NUMBER",

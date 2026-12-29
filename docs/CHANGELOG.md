@@ -16,8 +16,9 @@ the correction notice is ERR-2026-051.
   the bill asks for no number, and these families were taken to have today's credit already.
 - **What changed.** The Census survey doesn't ask who has a number. `microsim/work_numbers.py` works it out in three steps:
   nine answers that a published study uses to tell who lives here legally, an assumption that 64% of the rest have no
-  number, and the IRS's count of the returns without one. The calculator then follows each law's own rule. A child who
-  fails it brings the $500 credit for other dependents.
+  number, and the IRS's count of the returns without one. With 50% or 80% in place of 64% the scores of the two credits
+  move by less than 1%. The calculator then follows each law's own rule. A child who fails it brings the $500 credit for
+  other dependents.
 - **Other pages.** The credit for workers without children goes from +$129.0B to +$125.4B, the archived page on the child
   credit of the 2017 law from +$721.0B to +$714.8B, and the Keep Your Pay Act from +$5,751.5B to +$5,767.1B. No other score
   moves by more than 0.2%.

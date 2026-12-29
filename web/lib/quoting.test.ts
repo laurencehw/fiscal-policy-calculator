@@ -102,7 +102,7 @@ test("no published score", () => {
 test("pre-2025 law with a published score", () => {
   const guide = quoteGuide({
     name: "TCJA Full Extension",
-    modelBillions: 3359.7,
+    modelBillions: 3354.5,
     budgetWindow: "FY2026-2035",
     baseline: PRE_2025_BASELINE,
     tierKey: "reconstruction",

@@ -286,7 +286,7 @@ def test_the_child_credit_row_quotes_its_years(february_2026):
         f"table ${np.mean(later):.1f}B on average."
     ) in text
     over = page.sum() / entry.official_10yr_billions - 1
-    assert f"ran on FY2026-2035, where it came out {over:.1%} over" in text
+    assert f"On FY2026-2035, the years of the page, the calculator would come out {over:.1%} over." in text
 
 
 # --- sales made a year early -------------------------------------------------------------

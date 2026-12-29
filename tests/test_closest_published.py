@@ -260,7 +260,7 @@ def test_the_drug_package_is_the_sum_of_two_pages():
         # About as much as either published score of a wider limit.
         ("charitable-deduction-cap", -171.5, 0.98 * -169.0, ("$169.0B", "$171.5B")),
         # The other sentence of that page is checked in test_public_limitations.
-        ("ctc-extension", 720.8, 721.1, ("$645B", "$692.8B")),
+        ("ctc-extension", 714.6, 714.9, ("$639B", "$692.8B")),
     ],
 )
 def test_the_other_sentences_match_the_score(preset_id, low, high, figures):

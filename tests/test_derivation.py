@@ -398,6 +398,15 @@ def test_a_tax_credit_scored_with_one_figure_is_not_called_spending(preset_id):
     assert "spent_purchases" not in payload["parameters"]
 
 
+@pytest.mark.parametrize(
+    ("preset_id", "listed"),
+    [("eitc-childless-expansion", True), ("tcja-full-extension", True), ("tcja-rates-only", False)],
+)
+def test_a_page_with_a_credit_lists_the_share_without_a_number(preset_id, listed):
+    """Both credits ask for a Social Security number. A change of the rates alone does not."""
+    assert ("share_without_ssn" in _payload_for(preset_id)["parameters"]) is listed
+
+
 @pytest.mark.parametrize("preset_id", ["irs-enforcement-double", "irs-enforcement-high-income"])
 def test_money_for_the_irs_lists_two_shares(preset_id):
     """The IRS spends its own money in full, and high earners a part of the tax they pay."""

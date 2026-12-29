@@ -138,6 +138,7 @@ export const DIRECT_NOTE =
 const ZERO_TOL = 1e-9;
 
 const STATIC_PARAM_IDS = new Set([
+  "share_without_ssn",
   "corporate_base_per_receipt_dollar",
   "corporate_credit_factor",
   "corp_estimated_payment_same_fy",

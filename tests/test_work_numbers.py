@@ -7,6 +7,8 @@ The method, its sources and what was expected of it are in
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 from itertools import accumulate
 from pathlib import Path
 
@@ -37,8 +39,9 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 NO_CITIZEN, BORN_HERE = 5, 1
 #: A folder with the three files of the survey, which are not in the repository.
 SURVEY = os.environ.get("CPS_ASEC_2024_DIR", "")
+ROOT = Path(__file__).resolve().parents[1]
 METHODS = " ".join(
-    (Path(__file__).resolve().parents[1] / "docs" / "METHODOLOGY.md")
+    (ROOT / "docs" / "METHODOLOGY.md")
     .read_text(encoding="utf-8")
     .replace("\\$", "$")
     .split()
@@ -282,6 +285,42 @@ def test_the_methods_document_has_the_ten_years():
     ) in METHODS
     to_2034 = list(accumulate(childs))[-2]
     assert f"The rule on the child alone comes to ${to_2034:.1f}B over the same tax years" in METHODS
+
+
+_WITH_ANOTHER_SHARE = """
+import sys
+from fiscal_model.microsim import work_numbers
+work_numbers.SHARE_WITHOUT_NUMBER = float(sys.argv[1])
+from fiscal_model.credits import create_restore_2021_child_credit, create_restore_2021_childless_credit
+for create in (create_restore_2021_childless_credit, create_restore_2021_child_credit):
+    policy = create(start_year=2026)
+    print(sum(policy.annual_effect(year) for year in range(2026, 2036)))
+"""
+
+
+def test_the_assumed_share_moves_the_credits_by_less_than_one_percent():
+    """The two proposals that move most, each with 50%, today's 64% and 80%.
+
+    A process of its own for each share, because the file and the scores are kept once worked out.
+    """
+    runs = [
+        subprocess.Popen(
+            [sys.executable, "-W", "ignore", "-c", _WITH_ANOTHER_SHARE, share],
+            cwd=ROOT,
+            env={**os.environ, "PYTHONPATH": str(ROOT)},
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        for share in ("0.5", str(work_numbers.SHARE_WITHOUT_NUMBER), "0.8")
+    ]
+    low, today, high = (np.array(run.communicate()[0].split(), dtype=float) for run in runs)
+    assert today.size == 2
+    # A smaller share marks fewer people of the families that file, so more money is paid.
+    assert (abs(low) > abs(today)).all() and (abs(today) > abs(high)).all()
+    assert abs(low / today - 1).max() < 0.01
+    assert abs(high / today - 1).max() < 0.01
+    assert "With 50% or 80% in its place" in METHODS
+    assert "move by less than 1%" in METHODS
 
 
 def test_a_proposal_keeps_todays_rules_unless_it_says_otherwise():

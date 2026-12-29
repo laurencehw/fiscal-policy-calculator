@@ -895,8 +895,8 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$624.8B**: lower output
-costs \$54.2B of revenue, lower interest rates save \$67.4B on the debt that is there anyway, and
+window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$624.7B**: lower output
+costs \$54.3B of revenue, lower interest rates save \$67.4B on the debt that is there anyway, and
 the smaller debt saves \$98.1B of interest.
 
 In the Python library, score the policy and then call `run_dynamic_view(policy, result)`. Until
@@ -1400,6 +1400,9 @@ anew on December 27, 2026 ([lane record](../planning/lanes/REVIEW_household_file
   have none, which follows from Pew's counts of who asked for asylum or has some other protection.
   No document gives that share, so it is an assumption. A return with somebody who may lack a number
   stands in the file twice, with 64% of its weight as people who have none and 36% as people who do.
+  The share matters little, because the weights keep the IRS's number of returns without a number
+  either way (next point). With 50% or 80% in its place, the scores of the proposals on the two
+  credits move by less than 1%.
 - **Returns without a number.** The IRS has its own number for people without a Social Security
   number. The [Taxpayer Advocate](https://taxpayeradvocate.irs.gov/wp-content/uploads/2024/12/ARC24_RR_Research_3.pdf)
   counts 3.8 million returns for 2022 with such a number on them, and on 73% of the returns for 2023
@@ -3364,7 +3367,7 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 **The household calculation is tested against six published tables**, three from
 the Joint Committee on Taxation and one each from the Tax Policy Center, the
 Treasury and the Penn Wharton Budget Model. The average gap is 0.2 share points for
-the 2017 law's rates, 1.4 for its child credit, 2.9 for the 2021 payments and credits,
+the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits,
 **3.6 for ending the SALT cap**, 0.8 for today's payroll taxes, and **3.5 for a higher
 Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
 and over 41.1% of the tax cut, and the Joint Committee gives them 52.2%. The full

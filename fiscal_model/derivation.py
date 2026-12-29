@@ -373,6 +373,11 @@ _ARRIVAL_IDS = {
 }
 
 
+#: How the child credit and the earned income credit arrive. Both ask for a Social Security number,
+#: so a proposal with one of them also reads the share of people who are taken to have none.
+_CREDIT_ARRIVALS = {"arrival_paid_monthly", "arrival_child_credit", "arrival_refunded_credit"}
+
+
 def _arrival_ids(policy: Any, run: _Run | None) -> list[str]:
     """The registry's shares that say when this proposal's money arrives."""
     from fiscal_model.payroll import PayrollTaxPolicy
@@ -436,6 +441,8 @@ def _parameters_for_policy(
 ) -> list[str]:
     """Registry parameter ids that this preset's scoring path actually reads."""
     ids: list[str] = _arrival_ids(policy, run)
+    if _CREDIT_ARRIVALS.intersection(ids):
+        ids.insert(0, "share_without_ssn")
     try:
         if module == "individual_income":
             if behavior is not None and behavior["kind"] == "surtax":
