@@ -280,6 +280,10 @@ The 2025 tax law leaves almost nobody on the AMT, so on today's law it takes not
 increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,091.0B over
 ten tax years, out of $7,656.9B, and $29.7B of the two-point cut above $50,000, out of $1,791.6B.
 
+The [household file](#the-household-file) starts from a Census survey and works the same thing out
+family by family. For 2026 it gives about the same: the AMT takes 14.4% of the five-point cut there
+and 14.7% here, and 2.2% and 2.1% of the two-point cut.
+
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
 it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
 same change has 11% for tax year 2015: $7.3B of $65.6B
@@ -289,7 +293,9 @@ p. 41).
 **What is left out.** The returns stand for groups of taxpayers, and special deductions that put
 single people on the AMT are not in the tables. On the older law they give $50B to $54B of AMT in
 2026, where CBO has $76B to $83B, and on today's law none, where CBO has $7B. So the calculator
-takes back too little rather than too much.
+takes back too little rather than too much. The score also leaves out that a lower tax leaves less for
+the credits that only lower it. In the household file the child credit loses $1.6B that way to the
+five-point cut in 2026, and nothing to the two-point cut.
 
 ### Data Source: IRS SOI
 
@@ -898,8 +904,8 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$624.1B**: lower output
-costs \$55.0B of revenue, lower interest rates save \$67.6B on the debt that is there anyway, and
+window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$624.0B**: lower output
+costs \$55.1B of revenue, lower interest rates save \$67.6B on the debt that is there anyway, and
 the smaller debt saves \$98.0B of interest.
 
 In the Python library, score the policy and then call `run_dynamic_view(policy, result)`. Until
@@ -1502,6 +1508,24 @@ credit, the net investment income tax, final tax and the effective rate. Final t
 higher of regular tax and the minimum tax, less the credits, plus the net investment income
 tax. Refundable credits can make it negative.
 
+**The order.** The rates come first, then the minimum tax, then the credits. A change of the
+ordinary rates by points moves every bracket above its threshold, and no rate goes below zero. So a
+family can save less than the points times its income. Two couples in 2026, with five points less in
+every bracket:
+
+- **$400,000 of wages.** Their regular tax falls from $73,468 to $55,078. The minimum tax is
+  $67,854 either way, so they save $5,614.
+- **$40,000 of wages and two children.** The child credit covers their tax of $780, and what is left
+  of it is paid out up to $3,400. They save nothing.
+
+The law has the same order. Credits that are not paid out can't be larger than the tax
+([26 U.S.C. 26(a)](https://www.law.cornell.edu/uscode/text/26/26)), and the minimum tax is what a
+second calculation asks for above the regular one
+([26 U.S.C. 55(a)](https://www.law.cornell.edu/uscode/text/26/55)). A change of the rates on gains is
+part of both taxes. A surtax is added at the end, and no credit lowers it. The plan and its outcome
+are in
+[`planning/lanes/REVIEW_rates_before_credits.md`](../planning/lanes/REVIEW_rates_before_credits.md).
+
 ### The Families and the Law of a Year
 
 `fiscal_model/microsim/year_law.py` gives the file and the calculator for one year. "Who pays",
@@ -1553,8 +1577,6 @@ income it is between 0% and 6% higher in every class. The IRS's amounts are afte
 the calculator leaves out.
 
 **What is off.** All incomes grow at one rate, though CBO expects gains to grow faster than wages.
-A change of the tax rates is counted in full for families whose credits would use up a part of
-it.
 
 ### 2025 Parameters Built In
 

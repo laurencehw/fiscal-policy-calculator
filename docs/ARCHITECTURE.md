@@ -829,10 +829,10 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.4,
-    "revenue_feedback": -55.0,
+    "revenue_feedback": -55.1,
     "interest_on_existing_debt": -67.6,
     "debt_service": -98.0,
-    "dynamic_adjusted_impact": -624.1,
+    "dynamic_adjusted_impact": -624.0,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
                             "work_from": "households", "hours_pct": -0.16},

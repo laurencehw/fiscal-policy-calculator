@@ -179,7 +179,7 @@ def test_spending(category, money):
     ("preset_id", "percent"),
     [
         ("tcja-rates-only", 0.857),
-        ("across-the-board-rate-cut-5pp", 1.349),
+        ("across-the-board-rate-cut-5pp", 1.020),
         ("top-rate-39-6", -0.164),
         ("ctc-expansion-2021", -0.113),
         ("ss-cap-eliminate", -0.949),
@@ -189,8 +189,9 @@ def test_spending(category, money):
 )
 def test_the_change_in_hours_of_the_third_run(february_2026, preset_id, percent):
     """Section 15 of the plan, the households of ``REVIEW_children_on_returns.md`` and
-    ``REVIEW_who_can_claim.md``, and the year's law of ``REVIEW_who_pays_year.md`` since. A
-    change here is a change of the method, of the households or of the law."""
+    ``REVIEW_who_can_claim.md``, the year's law of ``REVIEW_who_pays_year.md`` and the order of
+    ``REVIEW_rates_before_credits.md`` since. A change here is a change of the method, of the
+    households or of the law."""
     assert _respond(_page(preset_id)).hours[-1] == pytest.approx(percent, abs=0.002)
 
 

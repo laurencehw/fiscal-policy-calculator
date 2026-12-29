@@ -5,6 +5,18 @@
       "date": "2026-12-29",
       "category": "score",
       "kind": "preset",
+      "id": "across-the-board-rate-cut-5pp",
+      "title": "Across-the-Board Rate Cut (5pp)",
+      "old": 6098.3,
+      "new": 6098.3,
+      "old_dynamic": 7574.1,
+      "new_dynamic": 7665.2,
+      "href": "/explore/across-the-board-rate-cut-5pp"
+    },
+    {
+      "date": "2026-12-29",
+      "category": "score",
+      "kind": "preset",
       "id": "ctc-expansion-2021",
       "title": "👶 Restore the 2021 Child Tax Credit ($553B)",
       "old": 616.3,

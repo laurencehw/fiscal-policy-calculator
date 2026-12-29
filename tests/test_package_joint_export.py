@@ -71,16 +71,16 @@ def test_measured_share_is_reproduced_exactly(shipped):
     # The export keeps ten digits (``scripts/export_static.py``).
     assert pair["share"] == pytest.approx(m.share, rel=1e-9, abs=0)
     assert pair["reference"] == m.reference == "top-rate-39-6"
-    assert round(m.share * 100, 1) == -10.4
+    assert round(m.share * 100, 1) == -14.1
 
 
 def test_pairwise_overlaps_stand_in_for_the_joint_run():
     """Build adds pairs. Lane BL3 registered 5% of the total as the most that may miss.
 
-    Two sets miss by more. In both a tax cut and two or three increases nearly cancel, and a
-    share of a small rest says little, so they are held to 0.5% of what their parts move. They
-    are named here, so a third set can't join them unseen. A package holds one of the three
-    changes to the deduction for state and local taxes.
+    One set misses by more. In it a tax cut and three increases nearly cancel, and a share of a
+    small rest says little, so it is held to 0.5% of what its parts move. It is named here, so
+    a second set can't join it unseen. A package holds one of the three changes to the
+    deduction for state and local taxes.
     """
     ids = sorted(pi.MICROSIM_MEASURABLE_IDS)
     one_of = {"salt-cap-repeal", "salt-cap-40k-permanent", "salt-deduction-eliminate"}
@@ -116,8 +116,14 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
             moved = sum(abs(alone[i]) for i in chosen)
             assert abs(joint) < 0.05 * moved, chosen
             assert pairs == pytest.approx(joint, abs=0.005 * moved), chosen
-    nearly_cancel = ("mortgage-deduction-eliminate", "salt-cap-repeal", "top-rate-39-6")
-    assert above_the_rule == [nearly_cancel, ("charitable-deduction-cap", *nearly_cancel)]
+    assert above_the_rule == [
+        (
+            "charitable-deduction-cap",
+            "mortgage-deduction-eliminate",
+            "salt-cap-repeal",
+            "top-rate-39-6",
+        )
+    ]
 
 
 #: Pair -> share. planning/lanes/REVIEW_household_file.md gave the range of the first two,

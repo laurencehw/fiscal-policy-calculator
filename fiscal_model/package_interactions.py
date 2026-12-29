@@ -27,12 +27,11 @@ Three honest tiers of claim, in the order the evidence runs out:
     a dollar interaction from it would be quoted beside a score it doesn't add up to.
 
 ``structurally_additive``
-    The calculator composes the pair additively **by construction** -- an
-    ordinary-rate change is added to the result *after* ``calculate`` has run,
-    so it cannot see an AMT exemption or a credit schedule, and two credits'
-    schedules are computed independently. That is a fact about the code, not a
-    measurement, and is labelled as one: a zero from a post-hoc adder says
-    nothing about whether the real provisions interact.
+    The calculator composes the pair additively **by construction** -- the
+    schedules of two credits are computed independently. That is a fact about the
+    code, not a measurement, and is labelled as one: a zero from it says nothing
+    about whether the real provisions interact. No pair of Build's is of this kind
+    today.
 
 ``additive_only_unmodelled``
     Everything else -- corporate, estate, payroll, tariffs, the TCJA
@@ -321,27 +320,25 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
     }
 )
 
-#: Channel pairs the calculator composes additively *by construction* (an
-#: ordinary-rate change is added after ``calculate``; two credits' schedules
-#: are computed independently). Unordered.
+#: Channel pairs the calculator composes additively *by construction*: the schedules of
+#: two credits are computed independently.
 _STRUCTURALLY_ADDITIVE: frozenset[frozenset[str]] = frozenset(
-    {
-        frozenset({ORDINARY_RATE}),  # two rate changes: both post-hoc adders
-        frozenset({ORDINARY_RATE, AMT_EXEMPTION}),
-        frozenset({ORDINARY_RATE, REFUNDABLE_CREDIT}),
-        frozenset({REFUNDABLE_CREDIT}),
-    }
+    {frozenset({REFUNDABLE_CREDIT})}
 )
 
 #: Channel pairs that change the same base inside the calculator, so the joint
 #: score is not the sum. Unordered. The first two rows carry the evidence in
 #: this module's tests; the rest follow from the same mechanism (a deduction,
 #: the AMT exemption and the standard deduction all enter taxable income or the
-#: AMT preference add-back together).
+#: AMT preference add-back together). The rates decide with the AMT which of the two taxes
+#: a family pays, and how much tax there is for a credit to cover.
 _INTERACTING: frozenset[frozenset[str]] = frozenset(
     {
         frozenset({ORDINARY_RATE, SALT_ITEMIZATION}),
         frozenset({ORDINARY_RATE, STD_DEDUCTION}),
+        frozenset({ORDINARY_RATE, AMT_EXEMPTION}),
+        frozenset({ORDINARY_RATE, REFUNDABLE_CREDIT}),
+        frozenset({ORDINARY_RATE}),
         frozenset({SALT_ITEMIZATION, STD_DEDUCTION}),
         frozenset({SALT_ITEMIZATION, AMT_EXEMPTION}),
         frozenset({STD_DEDUCTION, AMT_EXEMPTION}),
@@ -370,10 +367,13 @@ _FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
 #: What one proposal changes: for each tax year, keys of ``apply_reform`` in its dollars.
 ReformsByYear = Mapping[int, Mapping[str, Any]]
 
-#: The one family that *is* composed rather than refused: an ordinary-rate
-#: ``income_rate_change`` tranche is a linear add-on, so two of them stack as
-#: separate tranches and the joint is exactly the sum.
-_TRANCHE_KEYS = ("income_rate_change", "income_rate_change_threshold")
+#: The one family that *is* composed rather than refused: a change of the ordinary rates adds
+#: its points above its own threshold, so the calculator can take several of them.
+_RATE_CHANGE_KEYS = (
+    "income_rate_change",
+    "income_rate_change_threshold",
+    "income_rate_change_base",
+)
 
 
 class ReformClashError(ValueError):
@@ -391,48 +391,40 @@ def _families(reform: Mapping[str, Any]) -> set[str]:
     return {f for f in (_family_of(k) for k in reform) if f is not None}
 
 
-def merge_reforms(
-    reforms: Sequence[Mapping[str, Any]],
-) -> tuple[dict[str, Any], list[tuple[float, float]]]:
+def merge_reforms(reforms: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Merge reform dicts for one joint ``apply_reform`` call.
 
-    Returns ``(merged, tranches)``: the merged dict (carrying at most one
-    ordinary-rate tranche) and the *remaining* ``(threshold, rate)`` tranches
-    to be added afterwards, exactly as the engine adds its own. Raises
-    :class:`ReformClashError` when two reforms touch the same key or the same
+    Every change of the ordinary rates is listed under ``ordinary_rate_changes``. An added
+    tax on all income has the same keys as such a change and another base, and keeps them.
+    Raises :class:`ReformClashError` when two reforms touch the same key or the same
     reform family, because ``apply_reform`` would then apply them in sequence
     and the later one would win.
     """
     merged: dict[str, Any] = {}
     claimed_families: dict[str, int] = {}
-    tranches: list[tuple[float, float]] = []
+    changes: list[tuple[float, float]] = []
 
     for index, reform in enumerate(reforms):
-        for key, value in reform.items():
-            if key in _TRANCHE_KEYS:
-                continue
+        rest = dict(reform)
+        if (
+            "income_rate_change" in rest
+            and rest.get("income_rate_change_base", "ordinary") == "ordinary"
+        ):
+            points, threshold, _ = (rest.pop(key, None) for key in _RATE_CHANGE_KEYS)
+            changes.append((float(threshold or 0.0), float(points)))
+        for key, value in rest.items():
             if key in merged:
                 raise ReformClashError(f"both reforms set {key!r}")
             merged[key] = value
-        for family in _families({k: v for k, v in reform.items() if k not in _TRANCHE_KEYS}):
+        for family in _families(rest):
             owner = claimed_families.setdefault(family, index)
             if owner != index:
                 raise ReformClashError(f"both reforms set the {family!r} instrument")
-        if "income_rate_change" in reform:
-            tranches.append(
-                (
-                    float(reform.get("income_rate_change_threshold", 0.0) or 0.0),
-                    float(reform["income_rate_change"]),
-                )
-            )
 
-    # Canonical order so the result cannot depend on argument order.
-    tranches.sort()
-    if tranches:
-        first_threshold, first_rate = tranches[0]
-        merged["income_rate_change"] = first_rate
-        merged["income_rate_change_threshold"] = first_threshold
-    return merged, tranches[1:]
+    if changes:
+        # Canonical order so the result cannot depend on argument order.
+        merged["ordinary_rate_changes"] = tuple(sorted(changes))
+    return merged
 
 
 # ── The microsim (lazy; everything below is only reached on demand) ──────
@@ -447,11 +439,9 @@ def joint_tax_changes(packages: Sequence[Sequence[ReformsByYear]]) -> list[float
     """Change in final tax of each package over the years its members name, $B (+ = revenue).
 
     Every year has its own families and its own law (:mod:`fiscal_model.microsim.year_law`).
-    A package is one ``apply_reform`` call for the merged reform plus any extra ordinary-rate
-    tranches, added the way the engine adds its own. Raises :class:`ReformClashError` on a clash.
+    A package is one ``apply_reform`` call for the merged reform. Raises
+    :class:`ReformClashError` on a clash.
     """
-    import numpy as np
-
     from fiscal_model.microsim.year_law import calculator_in, households_in
 
     totals = [0.0] * len(packages)
@@ -460,18 +450,10 @@ def joint_tax_changes(packages: Sequence[Sequence[ReformsByYear]]) -> list[float
         weights = families["weight"].to_numpy(dtype=float)
         today = calculator_in(year).calculate(families)["final_tax"].to_numpy()
         for place, package in enumerate(packages):
-            merged, extra = merge_reforms([member[year] for member in package if member.get(year)])
+            merged = merge_reforms([member[year] for member in package if member.get(year)])
             if not merged:
                 continue
-            calculator = calculator_in(year)
-            result = calculator.apply_reform(families, merged)
-            final_tax = result["final_tax"].to_numpy().copy()
-            if extra:
-                taxable = result["taxable_income"].to_numpy()
-                gains = np.minimum(calculator.preferential_income(result), np.maximum(0, taxable))
-                ordinary = np.maximum(0, taxable - gains)
-                for threshold, rate in extra:
-                    final_tax += np.maximum(0, ordinary - threshold) * rate
+            final_tax = calculator_in(year).apply_reform(families, merged)["final_tax"].to_numpy()
             totals[place] += float(((final_tax - today) * weights).sum() / 1e9)
     return totals
 
@@ -1076,9 +1058,8 @@ def classify_package(
                 "scored jointly the two do not add"
             ),
             KIND_STRUCTURALLY_ADDITIVE: (
-                "the calculator adds one of these after the tax calculation has "
-                "run (or computes the two independently), so it cannot see the "
-                "other -- additive by construction, not by measurement"
+                "the calculator computes the two independently, so neither can see "
+                "the other -- additive by construction, not by measurement"
             ),
             KIND_NO_OVERLAP: "they act on different parts of the tax code",
         }[kind]

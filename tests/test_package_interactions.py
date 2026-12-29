@@ -180,37 +180,41 @@ def test_rate_and_salt_repeal_are_classed_interacting_and_measurable(catalog):
     assert finding.kind == "interacting" and finding.measurable
 
 
-def _with_the_child_credit_on_the_household_file(monkeypatch) -> list[str]:
-    """A rate change beside a credit, which the calculator adds one after the other.
+def _with_two_credits_on_the_household_file(monkeypatch) -> list[str]:
+    """Two credits, which the calculator works out without looking at the other.
 
     No Build pair is of this kind today: both 2021 credits are worked out family
     by family now. Packages saved before then still carry it, and a new option
     could bring it back.
     """
-    monkeypatch.setattr(
-        pi, "MICROSIM_MEASURABLE_IDS", MICROSIM_MEASURABLE_IDS | {"ctc-expansion-2021"}
-    )
-    return ["top-rate-39-6", "ctc-expansion-2021"]
+    pair = ["ctc-extension", "eitc-childless-expansion"]
+    monkeypatch.setattr(pi, "MICROSIM_MEASURABLE_IDS", MICROSIM_MEASURABLE_IDS | set(pair))
+    return pair
 
 
 def test_structurally_additive_pairs_are_labelled_as_a_property_of_the_code(catalog, monkeypatch):
-    pair = _with_the_child_credit_on_the_household_file(monkeypatch)
+    pair = _with_two_credits_on_the_household_file(monkeypatch)
     report = classify_package(pair, catalog)
     assert report.status == "structurally_additive"
-    # Never "measured zero": a post-hoc adder cannot see the other reform, so a
-    # zero from it is not evidence about the provisions.
+    # Never "measured zero": one credit's schedule cannot see the other's, so a
+    # zero from the two is not evidence about the provisions.
     assert "by construction" in report.label
     assert "not a measurement" in report.label
     assert "measured" not in report.label.replace("not a measurement", "")
 
 
-def test_rate_and_amt_exemption_are_structurally_additive_by_channel_rule():
-    kind = pi._pair_key(frozenset({pi.ORDINARY_RATE}), frozenset({pi.AMT_EXEMPTION}))
-    assert kind == pi.KIND_STRUCTURALLY_ADDITIVE
-    kind = pi._pair_key(frozenset({pi.ORDINARY_RATE}), frozenset({pi.REFUNDABLE_CREDIT}))
-    assert kind == pi.KIND_STRUCTURALLY_ADDITIVE
-    kind = pi._pair_key(frozenset({pi.SALT_ITEMIZATION}), frozenset({pi.AMT_EXEMPTION}))
-    assert kind == pi.KIND_INTERACTING
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        (pi.ORDINARY_RATE, pi.AMT_EXEMPTION),
+        (pi.ORDINARY_RATE, pi.REFUNDABLE_CREDIT),
+        (pi.ORDINARY_RATE, pi.ORDINARY_RATE),
+        (pi.SALT_ITEMIZATION, pi.AMT_EXEMPTION),
+    ],
+)
+def test_what_comes_after_the_rates_interacts_with_them_by_channel_rule(one, other):
+    """The credits and the minimum tax are worked out on the tax that the rates give."""
+    assert pi._pair_key(frozenset({one}), frozenset({other})) == pi.KIND_INTERACTING
 
 
 @pytest.mark.parametrize(
@@ -340,7 +344,7 @@ def test_every_status_has_a_label_and_short_label(catalog, monkeypatch):
     cases = {
         "single": [],
         "no_overlap": ["salt-cap-repeal", "eitc-childless-expansion"],
-        "structurally_additive": _with_the_child_credit_on_the_household_file(monkeypatch),
+        "structurally_additive": _with_two_credits_on_the_household_file(monkeypatch),
         "interacting_unmeasured": ["top-rate-39-6", "salt-cap-repeal"],
         "additive_only_unmodelled": ["ss-donut-250k", "corporate-28pct"],
     }
