@@ -445,11 +445,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as "
         "much for the surtax. Nearly all of the gap is how strongly people respond. With "
         "the response from the Budget Lab's public code in place of mine, the calculator "
-        "gives $1.48 trillion.",
+        "gives $1.47 trillion.",
         _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
-        "By my score the surtax raises $49B in fiscal 2026 and only $14B in 2027, because many "
-        "people would sell before its first year and not in it. In 2028 it raises $77B.",
+        "By my score the surtax raises $47B in fiscal 2026 and only $11B in 2027, because many "
+        "people would sell before its first year and not in it. In 2028 it raises $76B.",
         "The bill also taxes estates and trusts, which the score leaves out.",
         _WORKING_AMERICANS_START,
     ),

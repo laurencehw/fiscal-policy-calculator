@@ -931,7 +931,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "does to the economy counts from CBO's projection of July 2021, so since December "
         "2026 the row takes the incomes of 2024's projection and moves each year by the "
         "growth that the two have for the economy. That made the gap larger. On 2024's "
-        "incomes alone the row was 39.8% under.",
+        "incomes alone the row was 40.4% under.",
     ],
     "cbo2019_opt2_ltcg_qdiv_2pp": [
         "CBO says that the estimate leaves no time between the consideration of the "

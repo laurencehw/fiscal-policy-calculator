@@ -203,7 +203,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "loses $18.0B and Penn Wharton about $12B.",
             "The published figure is a small difference between two large amounts. "
             "Over the ten years the higher rate would bring in $1,305B on unchanged "
-            "sales, and people's response takes $1,411B away. So a gap of $72.8B is "
+            "sales, and people's response takes $1,411B away. So a gap of $72.7B is "
             "large in percent of Penn Wharton's $33B.",
             "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
             "$638.6B in 2023. They go to the other years as CBO projected them in "

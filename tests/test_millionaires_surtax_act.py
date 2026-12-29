@@ -175,12 +175,12 @@ def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
     _, result = _scored.__wrapped__(create_budget_lab_agi_surtax)
     _, lost_on_gains = result.tax_years.fiscal_years(is_on_gains)
     raised = float(result.static_revenue_effect.sum() - lost_on_gains.sum())
-    assert raised == pytest.approx(1_432, abs=0.5)
+    assert raised == pytest.approx(1_431, abs=0.5)
 
     said = next(text for text in PUBLIC_LIMITATIONS[PRESET_ID] if "Budget Lab" in text)
     assert "$1.43 trillion" in said
     row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
-    assert any("-$1,432B" in text for text in row["limitations"])
+    assert any(f"-${raised:,.0f}B" in text for text in row["limitations"])
 
 
 def test_the_methods_document_gives_todays_figures():

@@ -786,12 +786,12 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether to keep both Different behavioral response and Tax base measured differently, or keep behavioral response alone.
     # Approved on 2026-12-07 and corrected on 2026-12-26: "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio."
     # Corrected again on 2026-12-28, when the row began to read the IRS's gains and the published figure's own years. Until then: "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates." and "The gains above $1 million are typed in at $100 billion a year for all ten years."
-    # On 2026-12-29 "$69.3B", "$19.0B" and "$55.3B" became "$87.8B", "$18.0B" and "$72.8B", when the row began to run on the gains that CBO projected in February 2021.
+    # On 2026-12-29 "$69.3B", "$19.0B" and "$55.3B" became "$87.8B", "$18.0B" and "$72.7B", when the row began to run on the gains that CBO projected in February 2021.
     needs: null
     causes:
       - code: behavioral_response
         summary: "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $87.8B, and Penn Wharton $22B. In the eight years after that it loses $18.0B, and Penn Wharton about $12B."
-        share_note: "The published $33B is a small difference between two large amounts, so the gap is large in percent and $72.8B in dollars."
+        share_note: "The published $33B is a small difference between two large amounts, so the gap is large in percent and $72.7B in dollars."
         drawn_from:
           - known_limitations
           - notes
