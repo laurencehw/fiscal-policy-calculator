@@ -66,7 +66,7 @@ from .core import (
     build_validation_result,
     calculate_percent_difference,
 )
-from .law_of_2025_lines import ESTATE_LINE, enacted_part
+from .law_of_2025_lines import ESTATE_LINE, GIFT_FLOOR_LINE, enacted_part
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +107,7 @@ _ENACTED_PART: dict[str, str] = {
     "pl119_21_child_tax_credit": "ctc_expansion",
     "pl119_21_qbi_199a": "passthrough_deduction",
     "pl119_21_estate_gift_exemption": ESTATE_LINE,
+    "pl119_21_gift_floor": GIFT_FLOOR_LINE,
 }
 
 #: The rows of other modules: provision id -> its factory.
@@ -179,6 +180,15 @@ _LIMITATIONS: dict[str, list[str]] = {
         "to the lists comes out near the lists. JCT says that the two are different measures, "
         "and no document was found that explains a difference of this size.",
         "Total investment stays as CBO projects it, which is JCT's rule for its estimates too.",
+    ],
+    "pl119_21_gift_floor": [
+        "How much itemizers give comes from the IRS's table on 2023. No table was found of how "
+        "unequal gifts are. The calculator takes them to be as unequal as the other deductions "
+        "of the same group.",
+        "Nobody gives less because of the floor.",
+        "In 2030 the cap on state and local taxes goes back to $10,000 and many people stop "
+        "itemizing. That lowers the calculator's amounts by a fifth. The Joint Committee's go on "
+        "rising by about 3% a year.",
     ],
 }
 

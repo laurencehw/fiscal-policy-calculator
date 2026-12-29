@@ -196,8 +196,9 @@ NO_TIER1_CLASS: dict[str, str] = {
     "EmployerHealthLimitPolicy": (
         "the option checks on this exclusion are worked out with an older method"
     ),
-    # The two below price lines of the July 2025 law for the comparisons, and no page.
+    # The three below price lines of the July 2025 law for the comparisons, and no page.
     "EnactedEstateExemption": "none of the option checks is on the estate tax",
+    "EnactedGiftFloor": "none of the option checks is on a floor under one deduction",
     "EnactedIncomeTaxPart": "none of the option checks is on one part of the 2025 tax law",
     "EstateTaxPolicy": "none of the option checks is on the estate tax",
     "ForeignIncomePolicy": "none of the option checks is on the tax on foreign income",

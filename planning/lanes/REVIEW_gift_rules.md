@@ -132,3 +132,21 @@ If one of these happens I look for a mistake. The method is not changed to bring
   $1,419.6B, and rates down 5 points $6,098.3B.
 - **Comparisons.** Ending the mortgage interest deduction comes out 10.6% under, ending the cap 31.8% over, the Keep Your Pay Act 11.1%
   under and S. 4083 5.9% under. No comparison on an older law moves, and the cap in the 2025 law stays 5.4% under.
+
+## 9. The Joint Committee's line (opened on December 29, after section 8 was committed)
+
+JCX-35-25, chapter 4, subchapter C, item 5, page 4: **$63.1B of revenue** over fiscal 2025 to 2034. The calculator's $62.1B is 1.5%
+under it. The total says more than it should, because larger gaps cancel:
+
+| fiscal year | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Joint Committee | 1.3 | 7.1 | 7.2 | 7.4 | 7.6 | 7.8 | 8.0 | 8.2 | 8.5 |
+| calculator | 4.4 | 7.5 | 7.8 | 8.1 | 7.0 | 6.4 | 6.7 | 7.0 | 7.3 |
+
+- Up to 2029 the calculator is 20% higher. Most of that is the first year, where the Joint Committee waits longer for the money.
+- From 2030 on it is 14% lower. The cap on state and local taxes goes back to $10,000 in 2030 and many people stop itemizing. The Joint
+  Committee's amounts go on rising. CBO too expects far more itemizers after 2029 than the calculator has.
+
+The line comes in a later chapter than the cap on state and local taxes (chapter 1, item 20). So the cap's
+own comparison rightly stays without the two rules. The line before it, the deduction for people who do not itemize, costs $73.8B
+there. It sets an input here and is no test.

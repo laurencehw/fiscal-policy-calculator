@@ -533,6 +533,39 @@ LINE_ITEMS: tuple[LineItem, ...] = (
     ),
     # -- Chapter 4 -------------------------------------------------------------
     LineItem(
+        provision_id="pl119_21_gifts_without_itemizing",
+        chapter=_CH4,
+        jct_item="C.4",
+        provision=(
+            "Permanent and expanded reinstatement of partial deduction for "
+            "charitable contributions of individuals who do not elect to itemize"
+        ),
+        effective="tyba 12/31/25",
+        pdf_page=4,
+        revenue_effect_2025_34_millions=-73_750,
+        mapping_status=OUT_OF_SCOPE,
+        note="Up to $1,000 of gifts, or $2,000 for a couple. This line sets an input: "
+             "the calculator picks the share of income that people who do not itemize "
+             "give so that the deduction costs what this line has for fiscal 2027 "
+             "(additional_deductions.GIFTS_COST). A comparison would test nothing.",
+    ),
+    LineItem(
+        provision_id="pl119_21_gift_floor",
+        chapter=_CH4,
+        jct_item="C.5",
+        provision=(
+            "0.5 percent floor on deduction of contributions made by individuals"
+        ),
+        effective="tyba 12/31/25",
+        pdf_page=4,
+        revenue_effect_2025_34_millions=63_107,
+        mapping_status=MAPPED,
+        module_path=f"{_PART}('gift_floor')",
+        note="People who itemize deduct only the part of their gifts above 0.5 percent "
+             "of income. Counted on top of the rest of the law, with the line before it "
+             "in place.",
+    ),
+    LineItem(
         provision_id="pl119_21_chapter_4_total",
         chapter=_CH4,
         jct_item="Total",
@@ -542,9 +575,9 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         revenue_effect_2025_34_millions=-156_390,
         mapping_status=REFERENCE,
         is_reference_row=True,
-        note="Adoption, education, opportunity-zone and small-business "
-             "provisions; no individual row is large enough or close enough to "
-             "a module to be worth transcribing separately.",
+        note="Adoption, education, opportunity-zone, gift and small-business "
+             "provisions. Of its rows only the two on the gifts of individuals are "
+             "transcribed, because the calculator has both rules.",
     ),
     # -- Chapter 5: energy -----------------------------------------------------
     LineItem(
