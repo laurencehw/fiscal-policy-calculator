@@ -1,20 +1,17 @@
 """
 The 2017-law extension beside the published estimates.
 
-The module repeats amounts CBO and JCT published for each part of the law, and the
-Penn Wharton Budget Model's for ending the SALT cap
-(``planning/lanes/REVIEW_tcja_extension_scope.md`` and
-``planning/lanes/REVIEW_older_figures.md``), so none of these rows is a test of the
-calculator. They stay on the scorecard because the comparison is
-still worth reading, and they report in the fitted tier through
-``carried_from_published``.
+The income tax is worked out on tax returns under both laws and the estate tax from CBO's
+receipts (``planning/lanes/REVIEW_law_of_2017_from_returns.md``), and nothing in either is set
+from these figures. From December 23 to 28, 2026 the module repeated published amounts, and the
+rows were no tests.
 
-Each scenario is scored on the ten fiscal years its published figure covers. The
-extension itself starts in fiscal 2026, so a window that opens in 2025 holds one
-year of nothing.
+Each scenario is scored on the ten fiscal years its published figure covers and names its
+projection. The extension itself starts with tax year 2026, so a window that opens in 2025 holds
+one year of nothing.
 """
 
-from ..edition import COMPARISON_EDITION, on_edition
+from ..edition import on_edition
 from ..scoring import FiscalPolicyScorer
 from ..tcja import create_tcja_extension, create_tcja_repeal_salt_cap
 from .cbo_scores import KNOWN_SCORES
@@ -40,7 +37,6 @@ def _build_policy(scenario: dict):
     )
 
 
-@on_edition(COMPARISON_EDITION)
 def validate_tcja_extension(
     scenario_id: str = "tcja_full_extension",
     verbose: bool = True,
@@ -52,6 +48,12 @@ def validate_tcja_extension(
             f"Available: {list(TCJA_VALIDATION_SCENARIOS.keys())}"
         )
 
+    with on_edition(TCJA_VALIDATION_SCENARIOS[scenario_id]["projection"]):
+        return _compare(scenario_id, verbose)
+
+
+def _compare(scenario_id: str, verbose: bool) -> ValidationResult:
+    """One scenario on the projection in use."""
     scenario = TCJA_VALIDATION_SCENARIOS[scenario_id]
     expected_10yr = scenario["expected_10yr"]
     first_year = scenario["window_first_year"]
@@ -80,8 +82,8 @@ def validate_tcja_extension(
             "extend_all": scenario.get("extend_all", True),
             "keep_salt_cap": scenario.get("keep_salt_cap", True),
             "scoring_window": window,
-            # The amounts come from the same estimates the target comes from.
-            "carried_from_published": True,
+            # Nothing in the calculation is set from a published score of the law.
+            "calibrated_to_target": False,
         },
         notes=scenario.get("notes", ""),
         benchmark_date=score.source_date if score else scenario.get("benchmark_date"),
@@ -95,7 +97,7 @@ def validate_tcja_extension(
         print(f"2017 tax law: {scenario['description']}")
         print(f"{'='*70}")
         print(f"Published ({official_source}), {window}: ${expected_10yr:,.0f}B")
-        print(f"Carried here: ${validation_result.model_10yr:,.0f}B")
+        print(f"Calculator: ${validation_result.model_10yr:,.0f}B")
         print(
             f"Difference: ${validation_result.difference:+,.0f}B "
             f"({validation_result.percent_difference:+.1f}%)"
@@ -106,10 +108,10 @@ def validate_tcja_extension(
         if scenario.get("notes"):
             print(f"\nNotes: {scenario['notes']}")
 
-        print(f"\nBy part, FY{policy.start_year}-{policy.start_year + 9}:")
-        for part in policy.get_component_breakdown().values():
-            offset_marker = " (raises revenue)" if part["is_offset"] else ""
-            print(f"  {part['name']}: ${part['ten_year_cost']:+,.0f}B{offset_marker}")
+        print(f"\nBy part, {window}:")
+        for part, cost in policy.parts_over(result.years).items():
+            offset_marker = " (raises revenue)" if cost < 0 else ""
+            print(f"  {part.replace('_', ' ')}: ${cost:+,.0f}B{offset_marker}")
 
     return validation_result
 
@@ -133,9 +135,5 @@ def validate_all_tcja(verbose: bool = True) -> list[ValidationResult]:
     if verbose and results:
         print("\n" + "-" * 70)
         print(f"Scenarios: {len(results)}")
-        print(
-            "The calculator repeats published amounts for each part of the law, so a "
-            "close match\nhere is not evidence that it is accurate."
-        )
 
     return results

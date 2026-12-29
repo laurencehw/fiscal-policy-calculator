@@ -64,6 +64,8 @@ BY_TAX_YEAR = (
     "salt-cap-40k-permanent",
     "salt-cap-repeal",
     "step-up-basis-eliminate",
+    "tcja-full-extension",
+    "tcja-rates-only",
     "top-rate-39-6",
     "top-rate-45",
     "ultra-millionaire-surtax-3pp",
@@ -71,7 +73,7 @@ BY_TAX_YEAR = (
     "working-americans-tax-cut",
 )
 #: What else a tax year's money can do: these answer in fiscal years by themselves.
-IN_FISCAL_YEARS = ("tcja-full-extension", "senior-deduction-permanent", "corporate-28pct")
+IN_FISCAL_YEARS = ("senior-deduction-permanent", "corporate-28pct")
 
 
 @cache

@@ -61,9 +61,10 @@ python scripts/rehearse_new_edition.py --tests    # and the test suite, about fo
 ```
 
 The rehearsal copies the last commit, adds a made-up projection a year later than the
-live one, switches the copy to it and exports the site's data. It prints which
-proposals move, whether a comparison moves (none should), which texts still name the old
-projection or its years, and which tests fail. On 27 December 2026, 51 of the 61 proposals
+live one, switches the copy to it and exports the site's data. It prints what the export
+could not work out and left off a page (nothing should be), which proposals move, whether a
+comparison moves (none should), which texts still name the old projection or its years, and
+which tests fail. On 27 December 2026, 51 of the 61 proposals
 moved, no comparison did, and 45 tests failed. Two of those compare the made-up tables
 with the files they claim to come from. The other 43 name the texts and figures to bring
 up to date (step 8). Run it again in the weeks before CBO publishes, and after any change to

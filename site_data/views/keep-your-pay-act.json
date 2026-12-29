@@ -597,6 +597,8 @@
     "warnings": []
   },
   "parts": {
+    "whole": "bill",
+    "years": "2026-2035",
     "rows": [
       {
         "name": "Larger standard deduction",
@@ -604,6 +606,10 @@
         "published": [
           5875.4,
           5105.4
+        ],
+        "same_years": [
+          null,
+          null
         ]
       },
       {
@@ -612,6 +618,10 @@
         "published": [
           1795.4,
           1261.6
+        ],
+        "same_years": [
+          null,
+          null
         ]
       },
       {
@@ -620,6 +630,10 @@
         "published": [
           111.9,
           63.8
+        ],
+        "same_years": [
+          null,
+          null
         ]
       },
       {
@@ -628,6 +642,10 @@
         "published": [
           -1070.2,
           -1445.8
+        ],
+        "same_years": [
+          null,
+          null
         ]
       }
     ],
@@ -636,12 +654,14 @@
         "name": "Tax Foundation",
         "date": "2026-03-16",
         "years": "2026-2035",
+        "starts": null,
         "url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/"
       },
       {
         "name": "Penn Wharton Budget Model",
         "date": "2026-03-11",
         "years": "2026-2035",
+        "starts": null,
         "url": "https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/"
       }
     ],

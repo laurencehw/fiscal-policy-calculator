@@ -488,8 +488,9 @@ modules:
         I leave out the exemption that a widow or widower can carry over from a
         spouse, along with the rules on trusts and on valuing estates.
       - >-
-        The archived extension of the doubled exemption repeats a published
-        figure, so its agreement with that figure is not a test.
+        For the archived extension of the doubled exemption I start from the
+        receipts that the budget office projected with the smaller one. The counts
+        of estates by size then give a lower cost than its estimate.
     drawn_from:
       - fiscal_model/estate.py
       - fiscal_model/estate_receipts.py
@@ -857,6 +858,64 @@ modules:
       - fiscal_model/keep_your_pay.py
       - fiscal_model/salt_itemizers.py
       - fiscal_model/additional_deductions.py
+
+  - id: law_of_2017
+    title: The tax law of 2017
+    summary: >-
+      Most of what this law did for individuals was due to end, and the archived
+      pages that extend it ask what it would have cost to keep. I work out the tax
+      of the same groups of tax returns under two laws, the older one and this one.
+      Under each, a group takes the better of the two deductions, pays the higher of
+      the regular tax and the minimum tax, and gets its child credit. The parts of
+      the law go in one after another, in the order the Congressional Budget Office
+      uses, and a part costs what it takes off the tax when its turn comes. People
+      whose tax rate falls report a little more income. The estate tax is worked out
+      on its own, from the budget office's receipts.
+    equations:
+      - text: "cost(part) = tax(older_law + parts_before) - tax(older_law + parts_before + part)"
+        where: >-
+          tax is added up over all returns for one calendar year. The returns are
+          those of 2023, and the budget office's projection says how their number
+          and their incomes grow. Another order would split the same total
+          differently.
+        source_symbol: totals
+      - text: "tax_of_a_return = max(regular_tax, minimum_tax) - child_credit"
+        where: >-
+          regular_tax comes after the larger of the standard and the itemized
+          deductions, the personal exemptions of the older law and the deduction for
+          business income of this one. child_credit includes the part that is
+          refunded.
+        source_symbol: owed
+      - text: "response = elasticity * fall_in_rate / (1 - rate) * income * rate"
+        where: >-
+          rate is the rate on the last dollar of income under the older law. The
+          elasticity is 0.25 for people in the top bracket and 0.03 for everybody
+          else. People who pay the minimum tax keep its rate and do not respond.
+        source_symbol: response_to_the_rates
+    source_file: fiscal_model/law_of_2017.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: tcja-full-extension
+    shortcuts:
+      - >-
+        The whole law comes out lower than in the budget office's estimate. I looked
+        for an error and found none. The Budget Lab at Yale, which also works from
+        tax returns, gets about the same total as I do.
+      - >-
+        The older minimum tax comes out about a fifth lower than the budget office
+        projects, because I know only three of the items that it adds back.
+      - >-
+        Nobody turns pay or a company's profits into business income to get the
+        deduction for it.
+      - >-
+        I leave out the limit on the losses of business owners and the smaller
+        changes to deductions, such as those for moving costs and casualty losses.
+    drawn_from:
+      - fiscal_model/law_of_2017.py
+      - fiscal_model/tcja.py
+      - fiscal_model/salt_itemizers.py
+      - fiscal_model/estate_receipts.py
+      - planning/lanes/REVIEW_law_of_2017_from_returns.md
 
   - id: tariffs
     title: Trade and tariffs

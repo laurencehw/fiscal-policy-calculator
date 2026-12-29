@@ -87,21 +87,42 @@ class StartingLaw:
     #: What the exemption is multiplied by after that year.
     then_scaled_by: float = 1.0
 
-    def exemption(self, year: int) -> float:
-        """The exemption for a death in ``year``, dollars."""
+    def exemption(self, year: int, *, kept: bool = False) -> float:
+        """The exemption for a death in ``year``, dollars.
+
+        ``kept`` leaves out the fall after the last published year, so that only prices
+        move it.
+        """
         last = self.last_published_exemption
         if year <= last:
             return PUBLISHED_EXEMPTIONS[year]
         # Indexing uses the price level of the year before (sec. 1(f)(3)).
         prices = _chained_cpi(year - 1) / _chained_cpi(last - 1)
-        return PUBLISHED_EXEMPTIONS[last] * self.then_scaled_by * prices
+        return PUBLISHED_EXEMPTIONS[last] * (1.0 if kept else self.then_scaled_by) * prices
+
+    def editions(self) -> tuple[str, ...]:
+        """The projections to read receipts from. The one in use comes first if it is named."""
+        in_use = current_edition()
+        named = self.receipts_vintages or (in_use,)
+        return tuple(sorted(named, key=lambda edition: edition != in_use))
 
     def receipts(self, fiscal_year: int) -> float:
         """CBO's estate and gift receipts in one fiscal year, $ billions."""
-        for vintage in self.receipts_vintages or (current_edition(),):
+        for vintage in self.editions():
             projected = series(vintage, RECEIPTS_SERIES)
             if fiscal_year in projected:
                 return projected[fiscal_year]
+        longest = max(
+            (series(vintage, RECEIPTS_SERIES) for vintage in self.receipts_vintages),
+            key=max,
+            default={},
+        )
+        if longest and fiscal_year > max(longest):
+            # The law has ended, so no later projection will cover the year. The receipts keep
+            # their average growth over the last three years there are.
+            last = max(longest)
+            growth = (longest[last] / longest[last - 3]) ** (1 / 3)
+            return longest[last] * growth ** (fiscal_year - last)
         raise ValueError(f"CBO's receipts do not cover fiscal year {fiscal_year}")
 
 

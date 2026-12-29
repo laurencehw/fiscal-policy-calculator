@@ -1189,20 +1189,24 @@ section.estproposal[hidden] { display: none; }
    figures sit under it, in columns that line up down the page. Their headings stay at the top of the screen. */
 @media (max-width: 720px) {
   :is(.tablewrap, .tablescroll):has(> :is(table.named, table.stack)) { overflow: visible; background: none; }
-  table.named, table.named :is(caption:not(.sr-only), thead, tbody) { display: block; }
+  table.named, table.named :is(caption:not(.sr-only), thead, tbody, tfoot) { display: block; }
   table.named thead { position: sticky; top: 0; z-index: 2; background: var(--paper); }
   table.named :is(a, button, summary) { scroll-margin-top: 48px; }
+  /* Where the links to a page's sections already stay there, the headings stop below them, and a link or a row
+     that the page jumps to stops below both. */
+  .main:has(.sectionnav) table.named thead { top: 45px; }
+  .main:has(.sectionnav) table.named :is(a, button, summary, [id]) { scroll-margin-top: 148px; }
   table.named tr { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   table.named thead tr { align-items: flex-end; padding: 6px 0; }
   :is(.tablewrap, .tablescroll) > table.sheet.named tr > * { flex: 1 1 0; min-width: 0; max-width: none; border: 0; padding: 0; text-align: left; white-space: normal; }
   :is(.tablewrap, .tablescroll) > table.sheet.named tr > :is(:first-child, .wide) { flex: 1 0 100%; position: static; }
-  :is(.tablewrap, .tablescroll) > table.sheet.named tbody tr > :first-child { font-size: 16px; }
+  :is(.tablewrap, .tablescroll) > table.sheet.named :is(tbody, tfoot) tr > :first-child { font-size: 16px; }
   :is(.tablewrap, .tablescroll) > table.sheet.named tr > .narrow { flex-grow: 0.7; }
   :is(.tablewrap, .tablescroll) > table.sheet.named thead tr > :is(:first-child, .wide) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table.named tr.sankey-table-total { border-block: 1px solid var(--ink); }
   table.named tbody tr > .wide { color: var(--muted); font-size: 13px; }
   table.named tbody tr > .wide[data-label]::before { content: attr(data-label) ": "; }
-  table.named tbody tr > :not(:first-child, .wide) { margin-top: 6px; }
+  table.named :is(tbody, tfoot) tr > :not(:first-child, .wide) { margin-top: 6px; }
 }
 @media (max-width: 400px) { table.moves tr { gap: 0 6px; } }
 @media (max-width: 380px) { table.sheet.moves { font-size: 13px; } }

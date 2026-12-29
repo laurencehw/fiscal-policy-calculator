@@ -21,19 +21,18 @@ scored on here.
 
 What this measures, and what it does not
 ----------------------------------------
-Lane REVIEW-TCJA-scope set one rule for the eight mapped rows. A row is priced
-by the module that owns the provision when that module can express the enacted
-design. Otherwise it repeats what CBO and JCT published in May 2024 for a plain
-extension of the 2017 law, and stops being a test.
+Every mapped row is a test. The module that owns a provision prices it with the
+law's own amounts, against the law before, and nothing in it is set from the
+row it is compared with.
 
-* **Two rows are tests.** ``amt.py`` prices the enacted AMT exemption, and
-  ``tax_expenditures.py`` prices the enacted SALT cap against the law before it. Neither
-  has a constant fitted to its JCT row, so both set
-  ``calibrated_to_target=False``.
-* **Six rows are not.** They set ``carried_from_published=True`` and report as
-  Tuned. Their gaps compare a 2024 estimate of a plain extension with a 2025
-  estimate of a more generous one. ``scorecard.ERROR_WHEN_LAST_TESTED`` keeps
-  the errors they carried while the calculator still priced them itself.
+* Five rows are parts of the income tax for individuals. ``law_of_2025_lines.py``
+  works them out on tax returns, one on top of the other
+  (``planning/lanes/REVIEW_law_of_2017_from_returns.md``). From December 23 to 28,
+  2026 they repeated what CBO and JCT had published in 2024 for a plain extension
+  of the 2017 law, and were no tests.
+* The row for the estate tax comes from CBO's receipts, through the same file.
+* ``amt.py`` prices the AMT exemption, ``tax_expenditures.py`` the SALT cap and
+  ``bonus_depreciation.py`` the write-off of equipment.
 
 Tips, overtime and car-loan interest stay ``out_of_scope``: lane BL1's module
 prices keeping them after 2028 but reads its fiscal-year timing off these same
@@ -67,6 +66,7 @@ from .core import (
     build_validation_result,
     calculate_percent_difference,
 )
+from .law_of_2025_lines import ESTATE_LINE, enacted_part
 
 logger = logging.getLogger(__name__)
 
@@ -90,90 +90,72 @@ PL119_21_VINTAGE = BaselineVintage.CBO_JAN_2025
 #: replaces JCT's zero-effect 2025 column with a tenth year of effect in 2035.
 _SCORER_START_YEAR = 2025
 
-#: The year the provisions themselves take effect. P.L. 119-21's individual
-#: provisions are generally effective for tax years beginning after 31 December
-#: 2025, so the policy is built with ``start_year=2026`` and
-#: ``Policy.is_active()`` leaves FY2025 at zero inside the FY2025-2034 window -
-#: which is exactly what JCT prints for most of these rows. Two rows apply from
-#: tax year 2025. The write-off of equipment covers what was acquired after January
-#: 19, 2025. The SALT cap's first year, its cap and its incomes come from
+#: The year the AMT exemption takes effect, so that FY2025 stays at zero inside
+#: the FY2025-2034 window, as in JCT's table. The other rows know their own first
+#: year. The write-off of equipment covers what was acquired after January 19,
+#: 2025. The SALT cap's first year, its cap and its incomes come from
 #: ``scenarios.SALT_SCORING_BASELINES``.
 _POLICY_EFFECTIVE_YEAR = 2026
 
 PL119_21_BENCHMARK_KIND = "Sourced line item (JCX-35-25)"
 
-#: The six rows no module can price as enacted: provision id -> the
-#: ``create_tcja_extension`` switch that repeats the published amount for that
-#: part of the 2017 law. A lookup rather than an ``eval`` of the CSV's
-#: ``module_path``: the CSV tells a reader what the mapping is, this dict is what
-#: the code runs, and :func:`_assert_mapping_matches_csv` fails if they differ.
-_CARRIED_SWITCH: dict[str, str] = {
-    "pl119_21_rate_extension": "extend_rate_cuts",
-    "pl119_21_standard_deduction": "extend_standard_deduction",
-    "pl119_21_personal_exemption_termination": "keep_exemption_elimination",
-    "pl119_21_child_tax_credit": "extend_ctc",
-    "pl119_21_qbi_199a": "extend_passthrough",
-    "pl119_21_estate_gift_exemption": "extend_estate",
+#: The rows of ``law_of_2025_lines.py``: provision id -> the part it prices. A lookup
+#: rather than an ``eval`` of the CSV's ``module_path``: the CSV tells a reader what
+#: the mapping is, this dict is what the code runs, and
+#: :func:`_assert_mapping_matches_csv` fails if they differ.
+_ENACTED_PART: dict[str, str] = {
+    "pl119_21_rate_extension": "rate_cuts",
+    "pl119_21_standard_deduction": "standard_deduction",
+    "pl119_21_personal_exemption_termination": "exemption_elimination",
+    "pl119_21_child_tax_credit": "ctc_expansion",
+    "pl119_21_qbi_199a": "passthrough_deduction",
+    "pl119_21_estate_gift_exemption": ESTATE_LINE,
 }
 
-#: The three rows a module prices as enacted: provision id -> its factory.
+#: The rows of other modules: provision id -> its factory.
 _ENACTED_FACTORY: dict[str, str] = {
     "pl119_21_amt_exemption": "fiscal_model.amt.create_pl119_21_amt",
     "pl119_21_salt_cap_40k": "fiscal_model.tax_expenditures.create_enacted_salt_cap",
     "pl119_21_full_expensing": "fiscal_model.bonus_depreciation.create_enacted_full_write_off",
 }
 
-#: Every switch ``create_tcja_extension`` accepts, so one part can be built by
-#: switching all of them off and one back on.
-_ALL_TCJA_SWITCHES: tuple[str, ...] = (
-    "extend_rate_cuts",
-    "extend_standard_deduction",
-    "keep_exemption_elimination",
-    "extend_passthrough",
-    "extend_ctc",
-    "extend_estate",
-    "extend_amt",
-    "keep_salt_cap",
-)
-
-_REPEATED = (
-    "This is not a test. The calculator repeats what CBO and JCT published in May 2024 "
-    "for extending the 2017 law's version, measured against CBO's February 2024 baseline."
+_ORDER = (
+    "The parts are counted one on top of the other, and JCT's table does not say in which order. "
+    "The calculator counts the larger AMT exemption right after the tax rates, because the sizes "
+    "of JCT's lines in 2024 and in 2025 fit that order."
 )
 
 #: What each row leaves out. The enacted figures are from CRS R48611, *Tax
 #: Provisions in P.L. 119-21*.
 _LIMITATIONS: dict[str, list[str]] = {
     "pl119_21_rate_extension": [
-        _REPEATED,
-        "The July 2025 law also gives the 12 and 22 percent bracket floors an extra year of "
-        "inflation, which the repeated amount leaves out.",
+        "The older minimum tax is still in place when the rates are counted, and it takes back "
+        "part of what lower rates save. On these returns that tax is smaller than in CBO's tables.",
     ],
     "pl119_21_standard_deduction": [
-        _REPEATED,
-        "The July 2025 law also raises the deduction, to $31,500 for a couple in 2025 instead "
-        "of $30,000, which the repeated amount leaves out.",
+        _ORDER,
+        "Returns with less than $15,000 of income are left out, and CBO counts more returns than "
+        "the IRS does. Both make the calculator's figure a few percent smaller.",
     ],
     "pl119_21_personal_exemption_termination": [
-        _REPEATED,
-        "JCT's row also nets a new $6,000 deduction for people 65 and older in 2025 to 2028, "
-        "which the repeated amount leaves out.",
+        _ORDER,
+        "JCT's row also nets a new $6,000 deduction for people 65 and older in 2025 to 2028, and "
+        "so does the calculator's.",
     ],
     "pl119_21_child_tax_credit": [
-        _REPEATED,
-        "The July 2025 law sets the credit at $2,200 per child and raises it with inflation. "
-        "The repeated amount is for a $2,000 credit that stays fixed.",
+        "The calculator takes a family's income for its earnings in the rule on refunds. It has "
+        "too few children on returns below $25,000, and too many between $75,000 and $200,000.",
     ],
     "pl119_21_qbi_199a": [
-        _REPEATED,
         "The July 2025 law also lets the deduction phase out over a wider income range and "
-        "sets a $400 minimum, which the repeated amount leaves out.",
+        "sets a $400 minimum. The calculator leaves both out, and nobody in it turns wages into "
+        "business income to get the deduction.",
     ],
     "pl119_21_estate_gift_exemption": [
-        _REPEATED,
-        "The July 2025 law sets the exemption at $15 million per person in 2026. The repeated "
-        "amount extends the 2017 law's exemption, which was $13.99 million in 2025.",
-        "JCT measured its row against CBO's January 2025 baseline.",
+        "How much wealth lies between the two exemptions comes from the Tax Policy Center's counts "
+        "of taxable estates. They probably have too little between $7 million and $15 million.",
+        "Trusts, gifts made before the change and the exemption that a spouse passes on are left "
+        "out.",
     ],
     "pl119_21_amt_exemption": [
         "The calculator measures this change alone, starting from the Tax Policy Center's "
@@ -303,8 +285,8 @@ def _assert_mapping_matches_csv() -> list[str]:
     problems: list[str] = []
     mapped = {item.provision_id: item for item in mapped_line_items()}
     for provision_id, item in mapped.items():
-        if provision_id in _CARRIED_SWITCH:
-            named = f"{_CARRIED_SWITCH[provision_id]}=True"
+        if provision_id in _ENACTED_PART:
+            named = f"enacted_part('{_ENACTED_PART[provision_id]}')"
         elif provision_id in _ENACTED_FACTORY:
             named = _ENACTED_FACTORY[provision_id]
         else:
@@ -319,15 +301,10 @@ def _assert_mapping_matches_csv() -> list[str]:
             )
     problems.extend(
         f"{provision_id} has a runner mapping but is not 'mapped' in the CSV"
-        for provision_id in (*_CARRIED_SWITCH, *_ENACTED_FACTORY)
+        for provision_id in (*_ENACTED_PART, *_ENACTED_FACTORY)
         if provision_id not in mapped
     )
     return problems
-
-
-def is_carried(provision_id: str) -> bool:
-    """True when the row repeats a published amount, so its gap tests nothing."""
-    return provision_id in _CARRIED_SWITCH
 
 
 @on_edition(COMPARISON_EDITION)
@@ -346,14 +323,8 @@ def build_provision_policy(provision_id: str):
         from ..bonus_depreciation import create_enacted_full_write_off
 
         policy = create_enacted_full_write_off(edition=PL119_21_VINTAGE.value)
-    elif provision_id in _CARRIED_SWITCH:
-        from ..tcja import create_tcja_extension
-
-        switches = dict.fromkeys(_ALL_TCJA_SWITCHES, False)
-        switches[_CARRIED_SWITCH[provision_id]] = True
-        policy = create_tcja_extension(
-            extend_all=False, start_year=_POLICY_EFFECTIVE_YEAR, **switches
-        )
+    elif provision_id in _ENACTED_PART:
+        policy = enacted_part(_ENACTED_PART[provision_id])
     else:
         raise ValueError(f"No module path for P.L. 119-21 provision {provision_id!r}")
     policy.name = f"P.L. 119-21: {provision_id}"
@@ -379,8 +350,7 @@ def validate_pl119_21_provision(
         )
 
     policy = build_provision_policy(provision_id)
-    # Baseline window = JCT's window (FY2025-2034). The policy's effect starts in 2026,
-    # and in 2025 for the SALT cap and the write-off of equipment.
+    # Baseline window = JCT's window (FY2025-2034). Every policy knows its own first year.
     scorer = build_scorer_for_vintage(
         PL119_21_VINTAGE, start_year=_SCORER_START_YEAR, use_real_data=False
     )
@@ -400,8 +370,7 @@ def validate_pl119_21_provision(
             # transcribed record for every row of this block; a runner that
             # asserted its own label could only ever disagree with it.
             "provenance": provenance_for(provision_id),
-            "calibrated_to_target": is_carried(provision_id),
-            "carried_from_published": is_carried(provision_id),
+            "calibrated_to_target": False,
             "jct_document": "JCX-35-25",
             "jct_item": item.jct_item,
             "jct_pdf_page": item.pdf_page,
@@ -459,8 +428,7 @@ def _error_result(item: PL11921LineItem, exc: Exception) -> ValidationResult:
         accuracy_rating="Error",
         model_parameters={
             "provenance": provenance_for(item.provision_id),
-            "calibrated_to_target": is_carried(item.provision_id),
-            "carried_from_published": is_carried(item.provision_id),
+            "calibrated_to_target": False,
         },
         notes=f"Model error: {exc!s}",
         benchmark_kind=PL119_21_BENCHMARK_KIND,
@@ -495,17 +463,9 @@ def validate_all_pl119_21(verbose: bool = True) -> list[ValidationResult]:
             results.append(_error_result(item, exc))
 
     if verbose and results:
-        tested = [r for r in results if not is_carried(r.policy_id)]
-        errors = [abs(r.percent_difference) for r in tested]
+        errors = [abs(r.percent_difference) for r in results]
         print("\n" + "-" * 70)
-        print(
-            f"{len(tested)} of {len(results)} rows test the calculator | mean abs error "
-            f"{sum(errors) / len(errors):.1f}%"
-        )
-        print(
-            f"The other {len(results) - len(tested)} repeat amounts CBO and JCT published "
-            "in 2024, so their gaps test nothing."
-        )
+        print(f"{len(results)} rows | mean abs error {sum(errors) / len(errors):.1f}%")
         out_of_scope = out_of_scope_line_items()
         print(
             f"{len(out_of_scope)} further provisions recorded out of scope with a "
@@ -521,7 +481,6 @@ __all__ = [
     "PL11921LineItem",
     "build_provision_policy",
     "describe_line_item_coverage",
-    "is_carried",
     "mapped_line_items",
     "out_of_scope_line_items",
     "reference_line_items",

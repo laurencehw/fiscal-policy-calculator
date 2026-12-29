@@ -23,6 +23,7 @@ const EXPECTED_MODULE_ORDER = [
   "salt_deduction",
   "tax_limit",
   "standard_deduction",
+  "law_of_2017",
   "tariffs",
   "health",
   "employer_health",

@@ -460,8 +460,8 @@ class FiscalPolicyScorer:
             base_rev = self._get_baseline_revenue_for_tax_policy(policy=policy, baseline_index=idx)
             if policy.scores_by_year():
                 # The answer genuinely differs by year: a realizations base that
-                # is a flow off a projected stock (CapitalGainsPolicy), a
-                # published year-by-year cost (TCJAExtensionPolicy), or a
+                # is a flow off a projected stock (CapitalGainsPolicy), two laws
+                # worked out for each year (TCJAExtensionPolicy), or a
                 # threshold the law re-indexes against the base it is measured
                 # above (a TaxPolicy with threshold_indexation != "income").
                 # Asked of the policy rather than of its type since the schedule

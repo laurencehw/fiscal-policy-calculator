@@ -28,12 +28,12 @@ _OUT_OF_SAMPLE_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("cbo_opt64_corporate_rate_1pp", "Corporate rate +1pp (21%→22%)", "CBO Options #64"),
 )
 _CALIBRATED_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
-    ("tcja_full_extension", "TCJA Full Extension", "CBO"),
     ("biden_ctc_2021", "Biden CTC 2021", "CBO (pub. 57673)"),
     ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
     ("extend_enhanced_ptc", "Restore ACA Enhanced PTCs", "CBO and JCT (pub. 61734)"),
 )
 _RECONSTRUCTION_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("tcja_full_extension", "TCJA Full Extension", "CBO"),
     ("ss_donut_250k", "SS Donut Hole \\$250K", "CBO (Option 62 alt 2)"),
     ("corporate_28_current_law", "Raise the corporate rate to 28%", "Tax Foundation"),
     ("biden_estate_reform", "For the 99.5 Percent Act (2021 estate bill)", "JCT"),
@@ -335,51 +335,52 @@ def render_methodology_tab(st_module: Any) -> None:
             "July 2025 law has since made those cuts permanent, so this example measures "
             "the extension against the law as it stood before that."
         )
+        st_module.markdown("#### Step 1 — Two laws on the same tax returns")
         st_module.markdown(
-            "The calculator does not work these costs out. In May 2024 CBO published "
-            "what extending each part of the law would cost, as estimated by the staff of "
-            "the Joint Committee on Taxation. The calculator repeats those amounts by part "
-            "and by year."
+            "The calculator takes the IRS's tax returns of 2023, grouped by income and filing "
+            "status. Their number and their incomes grow as CBO projected in January 2025, "
+            "the last projection that still has the older law in it. For every tax year it "
+            "works out each group's income tax under the law that would have come back, and "
+            "again after each part of the 2017 law is put in place. Every return takes the "
+            "larger of the standard and the itemized deductions and pays the higher of the "
+            "regular and the minimum tax."
         )
 
-        st_module.markdown("#### Step 1 — The published totals by year")
+        st_module.markdown("#### Step 2 — One part on top of the other")
         st_module.markdown(
-            "CBO's table ([publication 60114](https://www.cbo.gov/publication/60271), "
-            "Table 2) gives the added primary deficit for fiscal years 2025 to 2034: "
-            "\\$3,256B for the individual provisions and \\$167B for the estate and gift "
-            "tax exemption. After 2034 each path goes on growing at its average rate over "
-            "2031–2034."
+            "A part costs the difference between two steps. The order is the one CBO used, as "
+            "the Congressional Research Service lists it "
+            "([R48286](https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf)). "
+            "Another order would split the total differently. The larger estate tax exemption "
+            "comes from CBO's estate and gift receipts and the Tax Policy Center's counts of "
+            "taxable estates."
         )
-
-        st_module.markdown("#### Step 2 — Each part's share")
-        st_module.markdown(
-            "The Congressional Research Service "
-            "([R48286](https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf)) prints two totals for "
-            "each part of the law, for 2025–2029 and for 2025–2034. Each part's share of "
-            "the individual total is a straight line in the year, set so that both of its "
-            "totals come back exactly:"
-        )
-        st_module.latex(r"\text{cost}_p(t) = \text{individual}(t) \times (a_p + b_p\,(t - 2025))")
         st_module.markdown(_tcja_parts_table())
-
-        st_module.markdown("#### Step 3 — What is left out")
         st_module.markdown(
-            "The \\$4.6 trillion often quoted for this law also counts \\$605B of interest on "
-            "the added debt, which no other score here includes, and \\$550B of business "
-            "provisions, which this proposal does not extend."
+            "Only the lower rates change how much income people report, by the rule of "
+            "Example 1. The other parts have no response."
         )
+
+        st_module.markdown("#### Step 3 — When the money arrives")
         st_module.markdown(
-            "There is no separate behavioral offset, because the published amounts already "
-            "include people's responses. And because the amounts are copied, a close match "
-            "with CBO says nothing about the calculator's accuracy."
+            "A tax year's money comes in over two fiscal years. Each part has the split that "
+            "the Joint Committee on Taxation's table for the 2017 law shows "
+            "([JCX-67-17](https://www.jct.gov/publications/2017/jcx-67-17/))."
+        )
+
+        st_module.markdown("#### Step 4 — What is left out")
+        st_module.markdown(
+            "A few small provisions for individuals are missing, among them the lower limit on "
+            "mortgages and the limit on business losses. The \\$4.6 trillion often quoted for "
+            "this law also counts \\$605B of interest on the added debt, which no other score "
+            "here includes, and \\$550B of business provisions, which this proposal does not "
+            "extend."
         )
 
         st_module.markdown("#### Without the SALT cap")
         st_module.markdown(
-            "CBO and the Congressional Research Service print one figure for all of the law's "
-            "changes to itemized deductions. So for the version without the cap on state and "
-            "local tax deductions, the calculator adds its own estimate of what lifting a "
-            "permanent \\$10,000 cap costs."
+            "For the version without the cap on state and local tax deductions, the returns "
+            "are taxed once more with the state and local taxes of 2023 counted in full."
         )
 
     # ── Capital gains detail ─────────────────────────────────────────────

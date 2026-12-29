@@ -467,16 +467,19 @@ def test_non_published_benchmarks_are_labelled_model_estimate(scorecard):
         assert by_id[policy_id].provenance == MODEL_ESTIMATE
 
 
-def test_tcja_full_extension_is_a_line_item(scorecard):
-    """The most visible calibrated benchmark cites the table it was read from:
+def test_tcja_full_extension_cites_the_table_it_was_read_from(scorecard):
+    """The most visible benchmark cites its table, and says what else that covers:
     CBO's May 2024 "Budgetary Outcomes Under Alternative Assumptions About
     Spending and Revenues" (publication 60114), Table 2.
 
     Pinned deliberately: it used to point at publication 59710, which is the
     February 2024 *Budget and Economic Outlook*, and then at the summary page
-    (60271), whose $4.6 trillion also counts interest and business provisions."""
+    (60271), whose $4.6 trillion also counts interest and business provisions.
+    The figure includes $32 billion of smaller provisions that the calculator leaves
+    out."""
     entry = next(e for e in scorecard.entries if e.policy_id == "tcja_full_extension")
-    assert entry.provenance == LINE_ITEM
+    assert entry.provenance == LINE_ITEM_DIFFERS
+    assert source_for("tcja_full_extension").scope_differs
     assert entry.official_10yr_billions == pytest.approx(3_423.0)
     assert entry.benchmark_url == (
         "https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf"
@@ -773,6 +776,7 @@ ADDED_ON_THE_PRINTED_FIGURE = {
     "jct2021_bbba_high_income_surcharge",
     "jct2024_buyback_tax_4pct",
     "pl119_21_amt_exemption",
+    "pl119_21_qbi_199a",
     "tariffs_in_force",
 }
 

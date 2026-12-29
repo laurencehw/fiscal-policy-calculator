@@ -146,6 +146,7 @@ test("a page whose published figure covers another policy says so and never call
     "insulin-cap-universal",
     "stock-buyback-tax-4pct",
     "tariffs-end-added-since-2025",
+    "tcja-full-extension",
   ]);
 });
 
@@ -161,7 +162,9 @@ test("the Audit table and the pages have the same record of a difference in poli
       "jct2021_bbba_high_income_surcharge",
       "jct2024_buyback_tax_4pct",
       "pl119_21_amt_exemption",
+      "pl119_21_qbi_199a",
       "tariffs_in_force",
+      "tcja_full_extension",
     ],
   );
   for (const info of presets()) {

@@ -11,7 +11,7 @@ Nothing here imports Streamlit or Plotly; the engine bundle can import it.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any
 
 from fiscal_model.distribution import TAX_UNIT, DistributionalEngine, IncomeGroupType
@@ -236,12 +236,21 @@ def tariff_view(policy: Any, result: Any) -> dict[str, Any] | None:
     }
 
 
-#: What a page calls the parts of a bill that it scores whole.
+#: What a page calls the parts of a bill or law that it scores whole.
 BILL_PART_NAMES = {
     "standard_deduction": "Larger standard deduction",
     "child_credit": "Monthly child credit",
     "childless_credit": "Credit for workers without children",
     "higher_rates": "Higher top rates",
+    # The 2017 law (fiscal_model.tcja).
+    "rate_cuts": "Lower tax rates",
+    "ctc_expansion": "Larger child credit",
+    "amt_relief": "Smaller minimum tax",
+    "itemized_limits": "Limits on itemized deductions",
+    "exemption_elimination": "No personal exemptions",
+    "passthrough_deduction": "Deduction for business income",
+    "estate_exemption": "Larger estate tax exemption",
+    "salt_cap_lifted": "No SALT cap",
 }
 
 
@@ -249,20 +258,38 @@ def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] 
     """A bill's score by part, beside the organizations that print theirs, or None.
 
     The parts add up to the ten-year score, and so do the published ones to their totals.
-    Only a bill that has several parts and one page has them.
+    Only a bill that has several parts and one page has them. Where a document covers other
+    years than the page and the list says when the policy begins in it, ``same_years`` has this
+    calculator's parts over the document's own years.
     """
+    from fiscal_model.edition import on_edition
     from fiscal_model.validation.bill_parts import published_parts
 
     if not hasattr(policy, "parts_over"):
         return None
-    ours = policy.parts_over(int(year) for year in result.years)
+    years = [int(year) for year in result.years]
+    ours = policy.parts_over(years)
+    if len(ours) < 2:
+        return None
     documents = published_parts(preset_id)
+    same_years: list[dict[str, float] | None] = []
+    for document in documents:
+        window = (document.first_year, document.last_year)
+        if window == (years[0], years[-1]) or document.starts is None:
+            same_years.append(None)
+            continue
+        with on_edition(document.projection):
+            theirs = replace(policy, start_year=document.starts)
+            same_years.append(theirs.parts_over(range(window[0], window[1] + 1)))
     return {
+        "whole": policy.parts_of,
+        "years": f"{years[0]}-{years[-1]}",
         "rows": [
             {
                 "name": BILL_PART_NAMES[part],
                 "ten_year": amount,
                 "published": [document.billions[part] for document in documents],
+                "same_years": [None if other is None else other[part] for other in same_years],
             }
             for part, amount in ours.items()
         ],
@@ -271,9 +298,10 @@ def bill_parts_view(preset_id: str, policy: Any, result: Any) -> dict[str, Any] 
                 "name": document.source,
                 "date": document.published,
                 "years": f"{document.first_year}-{document.last_year}",
+                "starts": None if theirs is None else document.starts,
                 "url": document.url,
             }
-            for document in documents
+            for document, theirs in zip(documents, same_years, strict=True)
         ],
         "note": policy.parts_note,
     }

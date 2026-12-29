@@ -98,13 +98,10 @@ def test_tier_1_is_untouched_by_this_pass(scorecard):
     assert all(not target_was_revised(e.policy_id) for e in generic)
 
 
-#: Revised rows whose module now repeats the published amounts themselves
-#: (``planning/lanes/REVIEW_tcja_extension_scope.md`` and
-#: ``REVIEW_typed_in_pages.md``). They report with the fitted rows, because a
-#: gap against a figure you copied tests nothing.
-_CARRIED_REVISIONS = frozenset(
-    {"expand_niit", "tcja_full_extension", "tcja_no_salt_cap", "tcja_rates_only"}
-)
+#: The revised row whose module repeats the published amount itself
+#: (``planning/lanes/REVIEW_typed_in_pages.md``). It reports with the fitted rows,
+#: because a gap against a figure you copied tests nothing.
+_CARRIED_REVISIONS = frozenset({"expand_niit"})
 
 
 #: Revised rows whose amount was set by hand to reach the figure that has since
@@ -152,7 +149,9 @@ _RANGE_REVISIONS = sorted(
 
 #: Revised onto the figure the document prints, although the document scores a
 #: broader reform than the calculator builds. The source record says how.
-_REVISED_WITH_A_SCOPE_VERDICT = frozenset({"biden_estate_reform", "extend_tcja_amt"})
+_REVISED_WITH_A_SCOPE_VERDICT = frozenset(
+    {"biden_estate_reform", "extend_tcja_amt", "tcja_full_extension"}
+)
 
 
 @pytest.mark.parametrize("policy_id", _POINT_REVISIONS)

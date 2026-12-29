@@ -20,13 +20,13 @@ checks Tier 1 and the other two Tier 2.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.6% | 24 | 32 |
-| Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
+| Real-policy checks (`reconstruction`) | 71 | 28.3% | 20.6% | 30 | 41 |
+| Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.2% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.5% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 38.1% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 27.6% over 77.
+- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 28.4% (69 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 58.3%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -313,6 +313,38 @@ The specialized modules score named policies, and their rows are of two kinds. I
 The averages of the first two are in the summary at the top. The three withdrawn rows sat 270.4% from
 their targets on average on the day they were withdrawn. The dated notes below call the three the
 left, the middle and the right column.
+
+**What moved with the 2017 law, 2026-12-28.** The pages that extend the 2017 tax law had carried the
+amounts CBO and the Congressional Research Service printed for its parts. The calculator now
+works out each part on tax returns, with both laws applied to the same returns in every year, and takes
+the estate tax from CBO's receipts (`planning/lanes/REVIEW_law_of_2017_from_returns.md`). Ten rows
+went from the left column to the middle one. No other row moved:
+
+| Row | Compared with | Range written down before | Result | Gap before, with copied amounts | Gap now |
+|---|---:|---:|---:|---:|---:|
+| The 2017 law, extended | +$3,423.0B | 12% under to 5% over | +$2,879.7B | 0.2% under | **15.9%** under |
+| The same without the SALT cap | +$5,100.0B | 10% under to 9% over | +$4,691.9B | 0.4% over | **8.0%** under |
+| Its tax rates alone | +$2,158.7B | 5% under to 15% over | +$1,943.6B | 0.2% under | **10.0%** under |
+| Its estate exemption | +$167.0B | 35% to 12% under | +$129.7B | 0.0% | **22.3%** under |
+| The 2025 law's rates | +$2,193.4B | 5% under to 15% over | +$2,096.8B | 1.8% under | **4.4%** under |
+| The 2025 law's standard deduction | +$1,424.7B | 15% under to 10% over | +$1,173.1B | 12.3% under | **17.7%** under |
+| The 2025 law's end of the exemptions | -$1,807.1B | 12% under to 12% over | -$1,759.7B | 5.1% under | **2.6%** under |
+| The 2025 law's child credit | +$816.8B | 15% under to 8% over | +$827.2B | 10.2% under | **1.3%** over |
+| The 2025 law's deduction for business income | +$736.5B | 12% under to 10% over | +$715.5B | 7.3% under | **2.9%** under |
+| The 2025 law's estate exemption | +$211.7B | 41% to 22% under | +$146.2B | 22.1% under | **30.9%** under |
+
+- **Three of the ten miss their range, all of them from below**: the whole law, its rates alone and
+  the 2025 law's standard deduction. No error was found. The Budget Lab at Yale also works from tax
+  returns, and its yearly totals for the income-tax parts from 2028 to 2032 are within 3% of these. CBO's own tables of the tax
+  under each law point to a smaller cost than its estimate, too.
+- **Two of the 2025 law's rows were run twice.** At first the parts were counted in the order of the
+  Joint Committee's table, which put the standard deduction 37% under and the exemptions 25% under.
+  Two of the Committee's own estimates show that it had counted the relief from the minimum tax
+  earlier than its table lists it, and the second run does the same. I had seen the gaps by then, so
+  those two rows are no blind test.
+- **Both averages moved because of who is in them.** The middle column went from 31.0% over 61 to
+  28.3% over 71, and none of the 61 moved. The left column went from 8.5% over 22 to 10.5% over 12,
+  because ten rows with small gaps left it.
 
 **What moved with the pay above the maximum, 2026-12-28.** The pay above the Social Security maximum
 comes from CBO's own projection, which prints the share of covered earnings below the maximum for
@@ -956,15 +988,17 @@ Phase E's first pass labelled every calibrated target by *inspecting the record*
 
 | Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (86) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **68** | The row was found and it says what the target says (within 1.5%). |
-| `line_item_differs` | — | **15** | 13 | 7 | 8 | **11** | The row was found and it says something **else** — or names a **broader reform**. |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **66** | The row was found and it says what the target says (within 1.5%). |
+| `line_item_differs` | — | **15** | 13 | 7 | 8 | **13** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-28, when two rows on the 2017 law's higher AMT exemption took the label
-`line_item_differs`, because their figures count it together with the law's lower tax rates and the
-calculator scores it alone. The day before, twelve rows had arrived, each with a printed figure. Five are on
+The live column is 2026-12-28, when four rows took the label `line_item_differs`. Two are on the
+2017 law's higher AMT exemption: their figures count it together with the law's lower tax rates, and
+the calculator scores it alone. The other two came with the work on tax returns. CBO's figure for the
+2017 law also covers a few smaller provisions, and the 2025 law also lets its business deduction
+phase out over a wider range of income and sets a minimum of $400. The day before, twelve rows had arrived, each with a printed figure. Five are on
 the tariffs in force, four of them with a figure from Tax Foundation and one from CBO. A sixth is
 on a surtax above $1 million, with the Budget Lab at Yale's. Two are the parts of the
 Working Americans' Tax Cut Act, with Tax Foundation's. Two more are the American Family Act's
@@ -980,7 +1014,7 @@ for repealing the SALT cap on today's law arrived with one. The day before that,
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 112 / 12 / 5 / 2 / 0.
+labels read 110 / 14 / 5 / 2 / 0.
 
 The count of published targets is in the summary at the top. It read 112 of 114 until 2026-12-24,
 because every row counted unless its figure was the calculator's own. A row now counts only when its
@@ -1131,10 +1165,10 @@ Social Security cap rows, and the 2017-law extension with and without the SALT c
 made **29** in the ledger. The child credit extension, the steel tariff and the President's
 2025 plan for the IRS moved on 2026-12-24 and make **32**.*
 
-*The table records each row on the day its target moved. The calculator has carried
-CRS's figure for the 2017 law's tax rates since 2026-12-23, so that row now reads 0.2%
-under it and reports as tuned. Eliminating the estate tax has been priced from CBO's
-receipts since the same day and reads +$402.7B, 1.1% under. Six rows have been worked out
+*The table records each row on the day its target moved. The calculator carried
+CRS's figure for the 2017 law's tax rates from 2026-12-23 to 2026-12-28. It works them out
+on tax returns now, at +$1,943.6B, 10.0% under. Eliminating the estate tax has been priced from CBO's
+receipts since 2026-12-23 and reads +$402.7B, 1.1% under. Six rows have been worked out
 since 2026-12-24 instead of resting on a typed-in amount: the SALT cap +$806.4B (31.0%
 under), the SALT deduction -$1,077.9B (33.5% under), the mortgage deduction -$245.0B (33.4%
 under), the childless credit +$176.8B (8.7% over), the child credit extension +$799.6B
@@ -1559,9 +1593,10 @@ is `sourced`. Sanity check: the generated FY2025 deficit is $1,868B against CBO'
 own $1,865B.
 
 Consistent with Phase B's finding, **vintage matching does not move these eight
-scores either** — `TCJAExtensionPolicy` carries published amounts by fiscal year
-and never reads a level off the baseline. The value is in the manifest being
-true, not in the number changing.
+scores either** — `TCJAExtensionPolicy` carried published amounts by fiscal year
+at the time and never read a level off the baseline. The value was in the manifest being
+true, not in the number changing. Since 2026-12-28 the class works from the projection that
+its comparison names, so the edition matters now.
 
 #### New in Phase E — sectoral module reconstructions
 
@@ -1667,12 +1702,12 @@ edition's budget lines are still reconstructed.
 
 ### Tier 2 (leave-one-out) — the same modules, held out
 
-The 8.5% above is a bookkeeping number, because every row in it repeats a published amount or uses one set from an existing figure. Leave-one-out asks the question that number cannot: *with a row's typed-in amount taken away, can the module's own method rebuild the score?* Only **five** of the 18 cases still have an amount to take away: the 2017 estate exemption, repeal of the individual AMT, the 2021 child credit, the $50,000 employer-health cap and the 28% charitable limit. They average **50.5%**. The other 13 are worked out the same way on the scorecard, so their errors here repeat the ones in the middle column. Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
+The 10.5% above is a bookkeeping number, because every row in it repeats a published amount or uses one set from an existing figure. Leave-one-out asks the question that number cannot: *with a row's typed-in amount taken away, can the module's own method rebuild the score?* Only **four** of the 18 cases still have an amount to take away: repeal of the individual AMT, the 2021 child credit, the $50,000 employer-health cap and the 28% charitable limit. They average **58.3%**. The other 14 are worked out the same way on the scorecard, so their errors here repeat the ones in the middle column. Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
 
 | Module | Kind | n derivable | Mean abs error | Cases (LOO error) |
 |---|---|---|---|---|
 | **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **17.1%** | 90% maximum −31.3%; $250K donut −9.5%; eliminate the maximum −10.4% |
-| **Estate** | structural | 3 | **14.4%** | extend the 2017 exemption +19.2%; the 2021 bill +22.9%; repeal −1.1%. The last two start from CBO's receipts and nothing is held out |
+| **Estate** | structural (nothing fitted since 2026-12-28) | 3 | **15.5%** | extend the 2017 exemption −22.3%; the 2021 bill +22.9%; repeal −1.1%. All three start from CBO's receipts and nothing is held out |
 | **AMT** | structural | 2 | **71.1%** | extend TCJA relief −50.7%; repeal individual AMT +91.5% |
 | **Credits** | structural (CPS ASEC per-unit) | 3 | **14.3%** | Biden CTC 2021 −21.6%; CTC extension −9.6%; childless EITC −11.8% |
 | **Expenditures** | bottom-up | 5 | **31.3%** | mortgage +33.4%; SALT-cap repeal −1.8%; SALT elimination −1.3%; charitable cap +26.9%; employer-health cap +93.2% |
@@ -1682,13 +1717,13 @@ The 8.5% above is a bookkeeping number, because every row in it repeats a publis
 |---|---|
 | Cases in aggregate | 18 |
 | Not cross-validatable | 11 (reported alongside, never folded in) |
-| Mean absolute error | **41.5%** |
-| Median absolute error | 22.3% |
+| Mean absolute error | **41.7%** |
+| Median absolute error | 22.6% |
 | Within 15% of official | 7/18 (39%) |
-| Mean over the five cases that still have an amount to take away | **50.5%** |
+| Mean over the four cases that still have an amount to take away | **58.3%** |
 | CI ceiling (`--max-loo-mean-error`) | 75% |
 
-*Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. On 2026-12-27 the money of an income tax change began to count in the fiscal year it arrives in, which moved 11 cases and took the suite to 28.0%. The 2021 child credit, held out, is now worked out the same way, and went from 10.0% to 14.7% under. On 2026-12-28 the household file was made anew. That moved the three credit cases and left the suite at 28.0%. The same day the comparisons moved to the years of their figures. Penn Wharton's two scores of a 39.6% rate on gains began to read the IRS's amounts, and the comparison that repeated an option check left. That took the suite to 40.8% over 18, and without the two Penn Wharton cases it was 26.4% over 16. Three changes to the payroll taxes followed that day: what they cost in other taxes, when the tax above the maximum is paid, and how much pay is above it. The first two took the suite to 40.1%. The third took it to 41.5%, and without the two Penn Wharton cases to 27.3%. The dated paragraphs below describe earlier states of the suite.*
+*Refreshed on 2026-12-24, when six typed-in amounts were deleted and six more cases were left with nothing to hold out. One figure moved: the SALT-cap repeal went −33.6% → −31.0%, because the suite now scores it the way the scorecard does. On 2026-12-26 the two SALT rows moved again, to +3.3% and −6.8%, when their method began to work out who would itemize. That took the suite from 31.5% to 28.6%. On 2026-12-27 the money of an income tax change began to count in the fiscal year it arrives in, which moved 11 cases and took the suite to 28.0%. The 2021 child credit, held out, is now worked out the same way, and went from 10.0% to 14.7% under. On 2026-12-28 the household file was made anew. That moved the three credit cases and left the suite at 28.0%. The same day the comparisons moved to the years of their figures. Penn Wharton's two scores of a 39.6% rate on gains began to read the IRS's amounts, and the comparison that repeated an option check left. That took the suite to 40.8% over 18, and without the two Penn Wharton cases it was 26.4% over 16. Three changes to the payroll taxes followed that day: what they cost in other taxes, when the tax above the maximum is paid, and how much pay is above it. The first two took the suite to 40.1%. The third took it to 41.5%, and without the two Penn Wharton cases to 27.3%. The 2017 estate exemption then moved to CBO's receipts, from 19.2% over its figure to 22.3% under, and the suite reads 41.7%, or 27.5% without those two. The dated paragraphs below describe earlier states of the suite.*
 
 **Wave 4 moved this suite 28.4% → 29.6% and every bit of the move is a *target*
 movement, not a derivation one.** `run_loo.py --donor-matrix` differs from
@@ -1834,7 +1869,7 @@ unchanged to the decimal through all of it.
 **Read the kinds separately and never collapse them.** Today's averages are in the summary at the top.
 [`planning/HISTORY.md`](../planning/HISTORY.md#from-docsvalidationmd-reading-the-tiers) keeps the record of how each one moved.
 
-And read them alongside the provenance split above, because a percentage error is only as meaningful as the target it is measured against: **6 of the 72 calibrated targets still differ from the document they cite**, down from 13, and each of the 6 carries a written reason (four are ranges with the target inside them, and in two the amount agrees while the reform differs). **32 have been corrected** rather than carried — four of them to a *range* rather than a point. None disagrees in sign any more.
+And read them alongside the provenance split above, because a percentage error is only as meaningful as the target it is measured against: **13 of the 83 rows of the specialized modules are set beside a figure for a slightly different policy**, and each record says how the two differ. **32 of the 83 targets have been corrected** rather than carried — four of them to a *range* rather than a point. None disagrees in sign any more.
 
 Eleven cases are **not cross-validatable** and carry a reason rather than a manufactured number: `expand_niit` (its score repeats CBO's published estimate), `repeal_corporate_amt` and `eliminate_step_up` (the base constant *is* the published target restated; a leakage guard in `loo.py` catches this mechanically), and `ctc_2021_current_law`, `eitc_childless_2021_indexed`, `amt_repeal_current_law`, `employer_health_limit_median`, `gains_at_death_no_exemption`, `salt_cap_repeal_current_law` and `tpc2026_american_family_act` (no constant was ever fitted to a target, so there is nothing to hold out, and their scores already report as real-policy checks), and `cbo_2pp_all_brackets` (withdrawn, because an option check makes the same comparison). `eliminate_estate_tax` was on this list until its target became a published one. *The rest of this paragraph is that history.* `eliminate_salt` was a fifth between Wave 2 and Wave 3 and is derivable again, for the reason above. `eliminate_estate_tax`'s exclusion is now carried on **one** ground rather than two: it used to cite both an unpublished target *and* machinery that "reproduces differences but not revenue levels", and the second is no longer true — L4's model puts 2026 estate revenue at **$47.6B** against CBO's carried ~$50B, where the old machinery implied $195.9B. See [VALIDATION_NOTES.md](VALIDATION_NOTES.md) §6 for the per-module classification and what each error diagnoses.
 
@@ -1879,13 +1914,14 @@ Earlier docs that showed Biden at ~1% / −$250B used a hand-tuned path — that
 
 | Policy | Published | Calculator | Error | Window | Source |
 |--------|----------:|-----------:|------:|--------|--------|
-| **Full extension** | **$3,423B** | **$3,416B** | **-0.2%** | FY2025-2034 | CBO 60114, Table 2, individual plus estate, before interest |
-| Without the SALT cap | $5,100B | $5,119B | +0.4% | FY2026-2035 | CRFB |
-| Tax rates only | $2,159B | $2,155B | -0.2% | FY2025-2034 | CRS R48286, Table 1 |
+| **Full extension** | **$3,423B** | **$2,880B** | **-15.9%** | FY2025-2034 | CBO 60114, Table 2, individual plus estate, before interest |
+| Without the SALT cap | $5,100B | $4,692B | -8.0% | FY2026-2035 | CRFB |
+| Tax rates only | $2,159B | $1,944B | -10.0% | FY2025-2034 | CRS R48286, Table 1 |
 
-All three carry published amounts, so a close match says nothing about accuracy. The second
-row adds what Penn Wharton estimated in 2024 for lifting the SALT cap, year by year. The
-table of parts is in [METHODOLOGY.md](METHODOLOGY.md#tcja-extension).
+All three have been worked out on tax returns since 2026-12-28, with both laws applied to the
+same returns in every year. Until then they carried published amounts. The parts of the law beside
+the amounts CRS prints for them, and what is known about the gap, are in
+[METHODOLOGY.md](METHODOLOGY.md#tcja-extension).
 
 CBO's $4.6 trillion total for the same document also counts $605B of interest and $550B of
 business provisions. Until 2026-12-23 the calculator was tuned to that total ($4,582B), so
@@ -2034,7 +2070,7 @@ publish it, and the manifest is append-only.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| Extend the 2017 exemption | $167B | $167B | 0.0% | Excellent | CBO, by way of CRS R48286 (tuned to this figure) |
+| **Extend the 2017 exemption** | **$167B** | **$130B** | **22.3%** | **Poor** | CBO, by way of CRS R48286, FY2025–2034. Worked out from CBO's receipts since 2026-12-28 |
 | **The 2021 bill ($3.5M, 45% to 65%)** | **-$430B** | **-$331B** | **22.9%** | **Poor** | JCT, March 2021, FY2021–2031. The bill also tightens trust, gift and valuation rules, which are not scored |
 | Eliminate the estate and gift tax | $407B | $403B | 1.1% | Excellent | Tax Foundation, July 2026, 2027–2036. This compares CBO's projection of the tax with Tax Foundation's |
 
@@ -2313,23 +2349,26 @@ These are the directions the tested rows show on 2026-12-28. A rise in revenue o
 counts as an overestimate when the calculator's figure is the larger one.
 
 ### Underestimates
-1. **AMT** (43% to 73% in all three rows)
-2. **Surtaxes on the highest incomes** (41% to 48% in all three rows above $1 million): with the
+1. **AMT** (51% to 72% in all three rows)
+2. **Surtaxes on the highest incomes** (47% to 48% in all three rows above $1 million): with the
    Budget Lab at Yale's response of capital gains, two of the three come within 7%
-3. **Gains at death** (44% and 55% in the two rows without a new rate): mostly the amount of gain
+3. **Gains at death** (44% to 55% in the two rows without a new rate): mostly the amount of gain
    assumed
 4. **Mortgage interest deduction** (33%): built on an annual cost of $25 billion, from before
    the July 2025 law
-5. **Estate tax, the 2021 bill** (23%): its trust, gift and valuation rules are not scored
+5. **Estate tax with another exemption** (22% to 31% in all three rows): the counts of estates by
+   size give less than CBO's estimates do, and the trust, gift and valuation rules of the 2021 bill
+   are not scored
+6. **The 2017 tax law, worked out on tax returns** (8% to 16% in its three rows)
 
 ### Overestimates
-1. **New taxes on all wages** (8% to 35% above CBO in all eight rows)
-2. **Social Security taxes above the maximum** (10% to 17% above CBO in all three designs)
+1. **Social Security taxes above the maximum** (10% to 31% in all three designs)
+2. **A new tax on all wages** (6% to 7% in all four rows)
 
 ### Close, and no evidence of accuracy
 Rows that repeat a published amount, or use one set from an existing figure, come close
-because of how they were made. The 2017-law extension (0.2%), repeal of the corporate AMT
-(0.2%) and the enhanced premium credits (4.5%) are examples.
+because of how they were made. The investment tax on active owners' profits (0.0%), repeal of the
+corporate AMT (3.0%) and the enhanced premium credits (4.5%) are examples.
 
 ---
 
@@ -2442,14 +2481,14 @@ runs on the projection CBO used for it and comes much closer.
 
 3. **Consider data vintage**: IRS data arrive about two years late. For most policies the calculator raises them to the years scored with CBO's projections.
 
-4. **Note policy complexity**: Some rows repeat published amounts, among them the extensions of the 2017 law and the investment tax. Those amounts do not carry over to a variant of the policy.
+4. **Note policy complexity**: One row, the investment tax, repeats published amounts. They do not carry over to a variant of the policy.
 
 ### Appropriate Use Cases
 
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | 97 of the 106 tested rows are within a factor of two of the published figure |
+| Rough size | High | 107 of the 116 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

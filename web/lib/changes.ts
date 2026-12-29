@@ -418,6 +418,19 @@ for (const [id, text] of Object.entries(RATE_BASE_REASONS)) {
   CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/458` };
 }
 
+const BOTH_LAWS =
+  "I now work out the tax under both laws on the same tax returns, with incomes that grow as CBO projects";
+const LAW_OF_2017_REASONS: Record<string, string> = {
+  "tcja-full-extension": `${BOTH_LAWS}. Before, I added up what CBO and the Congressional Research Service had published for each part of the law`,
+  "tcja-extension-no-salt-cap": `${BOTH_LAWS}. Before, I added up what CBO, the Congressional Research Service and Penn Wharton had published for each part`,
+  "tcja-rates-only": `${BOTH_LAWS}. Before, I repeated what the Congressional Research Service had published for the tax rates`,
+  "estate-extend-tcja":
+    "I now start from the estate tax that CBO projects and work out what the larger exemption takes off it. Before, I repeated the amount that CBO had published",
+};
+for (const [id, text] of Object.entries(LAW_OF_2017_REASONS)) {
+  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/462` };
+}
+
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a

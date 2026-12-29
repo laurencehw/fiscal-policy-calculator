@@ -44,12 +44,12 @@ exercises:
       $3,423 billion for the individual, estate and gift tax provisions, $550
       billion for business provisions and $605 billion for interest on the added
       debt. The calculator's page for the extension (/explore/tcja-full-extension)
-      covers only the first. For 2026-2035 it shows about $3.9 trillion.
+      covers only the first. For 2026-2035 it shows about $3.4 trillion.
 
       How large a cut in every income tax rate would cost the same? Move the
       slider to a rate cut (-0.020 is a cut of 2 percentage points), score the
       same cut on the Tailor page (/tailor), and adjust it until the 10-year cost
-      is close to $3.9 trillion.
+      is close to $3.4 trillion.
 
       Enter the 10-year cost at your setting, in billions of dollars (a positive
       number, since the deficit rises).
@@ -84,12 +84,12 @@ exercises:
       target_field: total_10_year_cost
       tolerance: 0.05
     expected_insight: >
-      A cut of about 2.9 points in every income tax rate would cost as much as the
+      A cut of about 2.4 points in every income tax rate would cost as much as the
       extension. The extension itself is a mix of large costs and large savings.
-      Over 2026-2035 lower rates cost about $2.5 trillion, relief from the
+      Over 2026-2035 lower rates cost about $2.3 trillion, relief from the
       alternative minimum tax about $1.6 trillion and the larger standard
-      deduction about $1.4 trillion, while ending personal exemptions raises about
-      $1.9 trillion and the limits on itemized deductions raise about $1.4 trillion.
+      deduction about $1.1 trillion, while ending personal exemptions raises about
+      $2.1 trillion and the limits on itemized deductions raise about $1.3 trillion.
 
   - id: tcja_ug_ex2
     title: "The SALT Cap: Who Pays More?"
@@ -121,15 +121,15 @@ exercises:
         text: >
           Compare yours with an outside pair of figures: the Committee for a
           Responsible Federal Budget put the extension at $3.9 trillion with the cap
-          and $5.1 trillion without it, for 2026-2035. The calculator takes the cost
-          of ending the cap from the Penn Wharton Budget Model, which has $1,169
-          billion for 2025-2034, a year earlier than these pages.
+          and $5.1 trillion without it, for 2026-2035. The Penn Wharton Budget Model
+          has $1,169 billion for ending the cap over 2025-2034, a year earlier than
+          these pages.
     validation:
       method: range_check
-      min_acceptable: 1000.0
-      max_acceptable: 1350.0
+      min_acceptable: 1150.0
+      max_acceptable: 1500.0
     expected_insight: >
-      Ending the cap would add about $1.2 trillion to the cost of the extension.
+      Ending the cap would add about $1.3 trillion to the cost of the extension.
       Most of the gain would go to high-income households. They pay the most state
       and local tax, they are more likely to itemize, and each dollar deducted
       saves them more because their tax rates are higher. The July 2025 law raised
@@ -142,7 +142,7 @@ exercises:
     complexity: undergraduate
     prompt: >
       A cost estimate always answers the question "compared with what?" The
-      $3.9 trillion in Exercise 1 compares the extension with the law as it stood
+      $3.4 trillion in Exercise 1 compares the extension with the law as it stood
       before July 2025, under which most individual provisions were due to expire.
 
       The July 2025 reconciliation law (P.L. 119-21) then made those provisions
@@ -150,7 +150,7 @@ exercises:
       baseline projects. Measured against current law, keeping the individual
       provisions in place changes nothing and costs $0.
 
-        1. Explain in your own words how the same policy can cost about $3.9 trillion against one baseline and $0 against another. Has the government's budget outlook changed between the two statements?
+        1. Explain in your own words how the same policy can cost about $3.4 trillion against one baseline and $0 against another. Has the government's budget outlook changed between the two statements?
         2. On the Tailor page (/tailor), score the rate cut you found in Exercise 1. The calculator starts from today's law. Is the number it returns the cost of the extension? Say what it is the cost of.
         3. Suppose a lawmaker says that the extension "cost nothing" because it is in the baseline. Write a short reply of about 150 words.
     parameters: []
@@ -168,7 +168,7 @@ exercises:
       method: none
     expected_insight: >
       The cost of a policy depends on the baseline it is measured against. The
-      extension cost about $3.9 trillion against the law before July 2025 and costs
+      extension cost about $3.4 trillion against the law before July 2025 and costs
       $0 against current law, and the projected path of the debt is the same under
       both statements. What changed is which path is called the baseline.
 
@@ -204,11 +204,11 @@ exercises:
     validation:
       method: none
     expected_insight: >
-      In the calculator, added growth pays back about 4% of the conventional cost,
-      and the added interest is more than seven times as large as the added revenue,
+      In the calculator, added growth pays back about 5% of the conventional cost,
+      and the added interest is more than six times as large as the added revenue,
       so counting economic effects raises the total. The calculator returns 17 cents
       of each added dollar of GDP to the federal budget. At that rate, GDP growth
-      would have to be about 1 percentage point higher in every one of the ten years
+      would have to be about 0.8 percentage points higher in every one of the ten years
       for the extension to pay for itself. CBO found that letting the provisions
       expire would change GDP by about 0.1% on average.
 
@@ -246,7 +246,7 @@ exercises:
       method: none
     expected_insight: >
       Most of the spread goes away once the estimates are lined up. Moving the
-      window forward one year accounts for about two thirds of the gap between CBO
+      window forward one year accounts for a little over half of the gap between CBO
       and Treasury, and interest and business provisions account for the whole gap
       between CBO's $3.42 trillion and its $4.6 trillion headline. What is left
       comes from different budget projections and different models. The calculator's

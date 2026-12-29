@@ -128,7 +128,6 @@ def validate_all_credits(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
-@on_edition(COMPARISON_EDITION)
 def validate_estate_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -152,7 +151,8 @@ def validate_estate_policy(
             one.
 
     A scenario may also name a ``"window_start"``, for a published figure whose
-    ten years do not begin with the policy.
+    ten years do not begin with the policy, and a ``"projection"``, for one that
+    was measured on an older projection.
     """
     if scenario_id not in ESTATE_TAX_VALIDATION_SCENARIOS:
         raise ValueError(
@@ -165,6 +165,13 @@ def validate_estate_policy(
     if resolved_mode not in ESTATE_MODES:
         raise ValueError(f"mode must be one of {ESTATE_MODES}, got {resolved_mode!r}")
 
+    with on_edition(scenario.get("projection", COMPARISON_EDITION)):
+        return _compare_estate_policy(scenario_id, resolved_mode, verbose)
+
+
+def _compare_estate_policy(scenario_id: str, resolved_mode: str, verbose: bool) -> ValidationResult:
+    """One estate comparison on the projection in use."""
+    scenario = ESTATE_TAX_VALIDATION_SCENARIOS[scenario_id]
     policy = scenario["policy_factory"]()
     if hasattr(policy, "mode"):
         policy.mode = resolved_mode

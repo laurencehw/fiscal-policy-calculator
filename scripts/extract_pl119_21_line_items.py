@@ -189,9 +189,8 @@ MAPPED = "mapped"
 OUT_OF_SCOPE = "out_of_scope"
 REFERENCE = "reference"
 
-#: Repeats what CBO and JCT published in 2024 for a plain extension of one part
-#: of the 2017 law, so a row built this way tests nothing.
-_TCJA = "fiscal_model.tcja.create_tcja_extension"
+#: Prices one part of the enacted law, on top of the parts counted before it.
+_PART = "fiscal_model.validation.law_of_2025_lines.enacted_part"
 
 #: Every row below was read off the JCX-35-25 table. ``pdf_page`` is the page of
 #: the PDF, which matches the "Page N" header printed on each page after the
@@ -207,7 +206,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-2_193_378,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(extend_rate_cuts=True)",
+        module_path=f"{_PART}('rate_cuts')",
         note="2017-law rates made permanent, with an extra year of inflation "
              "for the 12 and 22 percent bracket floors.",
     ),
@@ -220,7 +219,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-1_424_682,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(extend_standard_deduction=True)",
+        module_path=f"{_PART}('standard_deduction')",
         note="$31,500 for a couple in 2025, up from $30,000.",
     ),
     LineItem(
@@ -235,7 +234,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=1_807_074,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(keep_exemption_elimination=True)",
+        module_path=f"{_PART}('exemption_elimination')",
         note="Revenue raiser. The new temporary senior deduction has no line of "
              "its own in JCX-35-25 - JCT nets it inside this row - so it cannot "
              "be scored separately.",
@@ -249,7 +248,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-816_846,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(extend_ctc=True)",
+        module_path=f"{_PART}('ctc_expansion')",
         note="$2,200 credit, indexed.",
     ),
     LineItem(
@@ -263,7 +262,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-736_539,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(extend_passthrough=True)",
+        module_path=f"{_PART}('passthrough_deduction')",
         note="Section 199A, with a wider phase-in range and a $400 minimum.",
     ),
     LineItem(
@@ -278,7 +277,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-211_725,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(extend_estate=True)",
+        module_path=f"{_PART}('estate_exemption')",
         note="$15M per decedent from 2026, indexed.",
     ),
     LineItem(

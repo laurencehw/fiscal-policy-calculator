@@ -14,14 +14,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
-   them. The household file could price them now that it has the right returns, itemizers and income in
-   each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
-   pensions and 34% of the business income that CBO counts, with wages in their place, and the
-   household calculator has no deduction for business income. CBO prints what the whole 2025 law does to
-   tax rates and work, which the result can be set beside
-   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7).
-3. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+2. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 
@@ -74,6 +67,18 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   figure keeps 65% of the amount before anyone responds, where the two older ones kept 78% and 79%. Its
   page on the option does not say what changed
   ([plan](lanes/REVIEW_income_above_threshold.md)).
+- **What the 2017 law costs.** Worked out on tax returns, extending it comes to 16% less than CBO's
+  estimate. CBO's own tables of the tax under both laws point to the smaller figure, and no document
+  found so far explains the difference. The older law's minimum tax comes to $62 billion for 2026 where
+  CBO projects $76 billion ([plan](lanes/REVIEW_law_of_2017_from_returns.md)).
+- **The AMT relief of the 2017 law.** Its comparison prices the relief alone, and CBO counted it inside
+  the whole law. `law_of_2017.py` could price it there now.
+- **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
+  ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
+  that law's amounts too, and nothing compares the two yet.
+- **Where the household file puts children.** Too few of its returns with children have less than $25,000
+  of income, and too many have between $75,000 and $200,000. From $15,000 to $20,000 there are 1.7
+  million, where the IRS counts 2.4 million child credits with a refund.
 - **Deductions of the 2025 law in the tax returns.** The returns behind a change of the income tax rates
   leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
   by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
@@ -133,7 +138,7 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   extending them, which is a different change.
 - **Packages.** The calculator's total applies the overlaps that were measured and adds the rest. Not
   measured are those of ending the mortgage deduction, ending the SALT deduction and repealing the AMT.
-- **Archived pages.** Seven of them repeat one yearly amount in all ten years.
+- **Archived pages.** Five of them repeat one yearly amount in all ten years.
 - **Tax cuts.** No option check is a tax cut.
 - **States.** The States page counts only people who itemized in 2022.
 - **A gate that is loose.** The limit for amounts left out one at a time is 75%, far above the average.

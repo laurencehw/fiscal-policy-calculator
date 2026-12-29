@@ -5,7 +5,8 @@
  * other side, says what the two come to together, and links to both in Build. Others have one page
  * for all of it, which shows what each part comes to.
  */
-import { listOf, money } from "./format";
+import { inWords } from "./crossCheck";
+import { capitalized, listOf, money, possessive, spokenSource } from "./format";
 import { longDate } from "./share";
 import type { BillPartsView, BuildRow } from "./types";
 
@@ -81,20 +82,56 @@ function together(
 /** What the table of parts shows, in a sentence. */
 export function partsIntro({ sources }: BillPartsView): string {
   if (!sources.length) return "The ten-year score, part by part.";
-  const names = listOf(sources.map((source) => source.name));
+  const names = listOf(sources.map((source) => spokenSource(source.name)));
   return `The ten-year score, part by part, beside what ${names} ${sources.length === 1 ? "has" : "have"} for the same parts.`;
 }
 
-/** The totals under the table: the page's score, and each organization's own. */
-export function partsTotals({ rows, sources }: BillPartsView): { mine: number; published: number[] } {
-  return {
-    mine: rows.reduce((sum, row) => sum + row.ten_year, 0),
-    published: sources.map((_, i) => rows.reduce((sum, row) => sum + row.published[i], 0)),
-  };
+/** One column of amounts: its heading, the page it links to, one amount a row, and their sum. */
+export interface PartsColumn {
+  name: string;
+  /** The years it covers, or null where every column covers the page's own. */
+  years: string | null;
+  href: string | null;
+  amounts: number[];
+  total: number;
 }
 
-/** The day of each source and what the calculator does with the order of the parts. */
-export function partsNote({ sources, note }: BillPartsView): string {
-  const dated = sources.map((source) => `${source.name}'s figures are from ${longDate(source.date)}.`);
+/**
+ * The columns of the table. A source that covers other years than the page has the calculator's
+ * amounts for its own years in front of it.
+ */
+export function partsColumns({ rows, sources, years }: BillPartsView): PartsColumn[] {
+  const others = sources.some((source) => source.years !== years);
+  const column = (name: string, over: string, href: string | null, amounts: number[]): PartsColumn => ({
+    name,
+    years: others ? over.replace("-", "–") : null,
+    href,
+    amounts,
+    total: amounts.reduce((sum, amount) => sum + amount, 0),
+  });
+  return [
+    column("Calculator", years, null, rows.map((row) => row.ten_year)),
+    ...sources.flatMap((source, i) => {
+      const mine = rows.map((row) => row.same_years[i]).filter((amount) => amount !== null);
+      const theirs = column(source.name, source.years, source.url, rows.map((row) => row.published[i]));
+      return mine.length ? [column("Calculator", source.years, null, mine), theirs] : [theirs];
+    }),
+  ];
+}
+
+/** The day of each source, its years if they are not the page's, and the calculator's own note. */
+export function partsNote({ sources, years, whole, note }: BillPartsView): string {
+  const dated = sources.map((source) => {
+    const said = `${capitalized(possessive(spokenSource(source.name)))} figures are from ${longDate(source.date)}`;
+    if (source.years === years) return `${said}.`;
+    const [from, to] = source.years.split("-").map(Number);
+    const covers = `${said} and cover ${from} to ${to}.`;
+    if (source.starts === null) return covers;
+    return (
+      `${covers} There the ${whole} starts in ${source.starts}, so those years hold ` +
+      `${inWords(to - source.starts + 1)} years of costs. The column in front of them has ` +
+      "my amounts for the same years, on the CBO projection they were measured against."
+    );
+  });
   return [...dated, "Plus adds to the deficit.", note].join(" ");
 }

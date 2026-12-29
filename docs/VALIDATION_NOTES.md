@@ -2209,7 +2209,7 @@ every row also carries its `pdf_page` and `jct_item`.
 
 ### 8.3 What the block measures
 
-*Since 2026-12-23 six of these eight rows carry published amounts and are no longer a test. This section describes the block as it stood until then; [VALIDATION.md](VALIDATION.md) has the current table.*
+*From 2026-12-23 to 2026-12-28 six of these eight rows carried published amounts and were no test. They are worked out on tax returns now. This section describes the block as it stood until then; [VALIDATION.md](VALIDATION.md) has the current table.*
 
 Eight provisions have a module path, all through
 `create_tcja_extension`'s component flags. Nothing is fitted to any of these

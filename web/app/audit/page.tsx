@@ -18,6 +18,7 @@ import {
   missFor,
   notPublishedNote,
   publishedOnlyNote,
+  repeatedAmounts,
   stressTestNotes,
   tierCards,
 } from "@/lib/audit";
@@ -502,7 +503,7 @@ export default function AuditPage() {
           For {cal.fitted.n} policies I set the calculator&apos;s number from an existing figure, so their average gap of{" "}
           {cal.fitted.mean_abs_error}% says nothing about accuracy.{" "}
           {cal.carried_from_published
-            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose an amount in the module to reach the figure, and some of those figures have since been replaced by better ones. For the other ${cal.carried_from_published}, most of them on extending the 2017 tax law, I use published amounts, nearly all of them from CBO and JCT.`
+            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose an amount in the module to reach the figure, and some of those figures have since been replaced by better ones. ${repeatedAmounts(cal.carried_from_published)}`
             : "I chose an amount in each module to reach the figure."}
           {tunedPublished ? ` ${tunedPublished}` : ""}
         </p>

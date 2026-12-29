@@ -87,7 +87,7 @@ export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
     "I work each row out from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No number is tuned to these targets, and I registered each row before it was first scored. The four corporate rows are an exception, because their credit factor is tuned to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
-    "I set the calculator's number from an existing figure for the policy, so the gap here says nothing about accuracy. For some rows I chose an amount in the module to reach that figure. Some of those figures have since been replaced by better ones, so a row can show a wide gap. For rows on extending the 2017 tax law I add up published amounts for each part, nearly all of them from CBO and JCT, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year.",
+    "I set the calculator's number from an existing figure for the policy, so the gap here says nothing about accuracy. For nearly all of these rows I chose an amount in the module to reach that figure. Some of those figures have since been replaced by better ones, so a row can show a wide gap. For the investment tax on business owners I repeat CBO's estimate for each year.",
   reconstruction:
     "No number is tuned to the figures these rows are compared with, so a miss here tells us something about the model.",
   retired:
@@ -129,8 +129,18 @@ export type TierCard = {
 };
 
 /**
- * Rows that left the real-policy checks because the calculator uses published amounts for
- * them or because their amount had been set from an existing figure. The average is given
+ * What the rows that use published amounts themselves are, for the tuned rows on Accuracy. ``n``
+ * is how many there are.
+ */
+export function repeatedAmounts(n: number): string {
+  return n === 1
+    ? "For the other one, the investment tax on business owners, I repeat CBO's estimate for each year."
+    : `For the other ${n} I repeat published amounts.`;
+}
+
+/**
+ * Rows that left the real-policy checks because their amount had been set from an existing
+ * figure, or because the calculator repeats a published one. The average is given
  * with them put back, so a group that got smaller is never read as a calculator that got
  * better or worse.
  */
@@ -139,7 +149,7 @@ export function putBackNote(ev: Evidence): string[] {
   const back = ev.calibrated.reconstruction_carried_put_back;
   if (!left.length || !back) return [];
   return [
-    `${left.length} rows are no longer tests, because the calculator now adds up published amounts for them or because I had set their amount from an existing figure for the policy. With them put back at the gaps they last had, the average is ${gapPct(back.mean_abs_error)} over ${back.n}.`,
+    `${left.length} rows are no longer tests, because I had set their amount from an existing figure for the policy. With them put back at the gaps they last had, the average is ${gapPct(back.mean_abs_error)} over ${back.n}.`,
   ];
 }
 

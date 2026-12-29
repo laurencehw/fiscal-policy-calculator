@@ -11,6 +11,7 @@ to CBO's tables, a year later than the live one, switches the site to it
 (``fiscal_model/edition.py``) and exports the site's data. Then it prints
 
 - which proposals move, and which keep their score;
+- what the export could not work out and left off a page;
 - whether a comparison with a published estimate moves, which none should;
 - which exported texts still name the old edition or its ten years;
 - with ``--tests``, which tests fail.
@@ -43,6 +44,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -374,7 +376,7 @@ def print_report(report: Report, before: Path) -> None:
 # -- the run ------------------------------------------------------------------
 
 
-def _run(command: Sequence[str], cwd: Path, *, check: bool = True) -> str:
+def _run(command: Sequence[str], cwd: Path, *, check: bool = True) -> subprocess.CompletedProcess:
     environment = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
     environment["PYTHONPATH"] = str(cwd)
     done = subprocess.run(
@@ -382,7 +384,19 @@ def _run(command: Sequence[str], cwd: Path, *, check: bool = True) -> str:
     )
     if check and done.returncode:
         raise RuntimeError(f"{' '.join(command)} failed:\n{(done.stdout + done.stderr)[-3000:]}")
-    return done.stdout
+    return done
+
+
+def left_out(log: str) -> list[str]:
+    """What the export could not work out and went on without: the line before each traceback.
+
+    A page then has no view with economic feedback, for one, and nothing else says so.
+    """
+    return [
+        before
+        for before, line in pairwise(log.splitlines())
+        if before.strip() and line.startswith("Traceback (most recent call last)")
+    ]
 
 
 def failed_tests(output: str) -> Counter[str]:
@@ -407,18 +421,21 @@ def rehearse(*, tests: bool, keep: Path | None = None) -> int:
                 f"to a made-up {edition_label(new)}."
             )
             _run([sys.executable, "scripts/build_current_evidence.py"], copy)
-            _run([sys.executable, "scripts/export_static.py"], copy)
+            missing = left_out(_run([sys.executable, "scripts/export_static.py"], copy).stderr)
+            print(f"\n{len(missing)} things could not be worked out, and none should be missing.")
+            for line in missing:
+                print(f"  LEFT OUT {line}")
             report = compare(before, copy / "site_data")
             print_report(report, before)
             if tests:
                 pytest = [sys.executable, "-m", "pytest", "tests", "-q", "-n", "4"]
-                output = _run([*pytest, "-p", "no:cacheprovider"], copy, check=False)
+                output = _run([*pytest, "-p", "no:cacheprovider"], copy, check=False).stdout
                 failed = failed_tests(output)
                 print(f"\n{sum(failed.values())} tests fail:")
                 for name, count in sorted(failed.items()):
                     print(f"  {count:4} {name}")
                 print(output.strip().splitlines()[-1])
-            return 1 if report.rows_moved else 0
+            return 1 if report.rows_moved or missing else 0
         finally:
             if keep is None:
                 _run(["git", "worktree", "remove", "--force", str(copy)], ROOT)

@@ -132,9 +132,9 @@ def extends_only_the_rates(policy: Any) -> bool:
     """True for a 2017-law extension that keeps the rate cuts and nothing else."""
     from .tcja import TCJAExtensionPolicy
 
-    return isinstance(policy, TCJAExtensionPolicy) and set(policy.get_component_breakdown()) == {
-        "rate_cuts"
-    }
+    return isinstance(policy, TCJAExtensionPolicy) and [
+        part.key for part in policy.extended_parts()
+    ] == ["rate_cuts"]
 
 
 def scored_by_family(policy: Any) -> bool:

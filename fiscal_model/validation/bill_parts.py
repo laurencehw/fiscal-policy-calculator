@@ -28,6 +28,11 @@ class PublishedParts:
     first_year: int
     last_year: int
     url: str
+    #: The projection behind the figures and the year in which the policy begins in them. Named
+    #: only where their years are not the page's. Without them the page has no amounts of the
+    #: calculator's own for those years.
+    projection: str
+    starts: int | None
     #: By part. Plus raises the deficit.
     billions: Mapping[str, float]
 
@@ -40,7 +45,7 @@ class PublishedParts:
 def _by_preset() -> dict[str, tuple[PublishedParts, ...]]:
     with LIST_PATH.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(line for line in handle if not line.startswith("#")))
-    found: dict[str, dict[tuple[str, str, str, str, str], dict[str, float]]] = {}
+    found: dict[str, dict[tuple[str, ...], dict[str, float]]] = {}
     for row in rows:
         document = (
             row["source"],
@@ -48,6 +53,8 @@ def _by_preset() -> dict[str, tuple[PublishedParts, ...]]:
             row["first_year"],
             row["last_year"],
             row["url"],
+            row["projection"],
+            row["starts"],
         )
         amounts = found.setdefault(row["preset_id"], {}).setdefault(document, {})
         if row["part"] in amounts:
@@ -55,8 +62,17 @@ def _by_preset() -> dict[str, tuple[PublishedParts, ...]]:
         amounts[row["part"]] = float(row["billions"])
     return {
         preset_id: tuple(
-            PublishedParts(source, published, int(first), int(last), url, amounts)
-            for (source, published, first, last, url), amounts in documents.items()
+            PublishedParts(
+                source=source,
+                published=published,
+                first_year=int(first),
+                last_year=int(last),
+                url=url,
+                projection=projection,
+                starts=int(starts) if starts else None,
+                billions=amounts,
+            )
+            for (source, published, first, last, url, projection, starts), amounts in documents.items()
         )
         for preset_id, documents in found.items()
     }

@@ -217,18 +217,28 @@ def test_the_tariff_pages_describe_what_their_method_does():
 
 
 @pytest.mark.parametrize(
-    ("first_year", "after_2034", "tax_foundation"),
+    ("first_year", "after_the_older_law", "tax_foundation"),
     [
-        (2026, ("2035", "the year"), "one year later than this page."),
-        (2027, ("2035 and 2036", "the years"), "the same years as this page, 2027 to 2036."),
-        (2028, ("2035 to 2037", "the years"), "one year earlier than this page."),
+        (2026, "so the score starts from that one.", "one year later than this page."),
+        (
+            2027,
+            "For 2036, the year after it ends, I keep the growth of 2032 to 2035.",
+            "the same years as this page, 2027 to 2036.",
+        ),
+        (
+            2028,
+            "For 2036 to 2037, the years after it ends, I keep the growth of 2032 to 2035.",
+            "one year earlier than this page.",
+        ),
     ],
 )
 def test_a_sentence_about_this_pages_years_follows_them(
-    monkeypatch, first_year, after_2034, tax_foundation
+    monkeypatch, first_year, after_the_older_law, tax_foundation
 ):
     monkeypatch.setattr(public_limitations, "live_first_year", lambda: first_year)
-    assert public_limitations._after_2034() == after_2034
+    said = public_limitations._on_the_older_law()
+    assert said.startswith("The law before July 2025 is in none of CBO's projections after January")
+    assert said.endswith(after_the_older_law)
     assert public_limitations._tax_foundation_years().endswith(tax_foundation)
     later = first_year - 2026
     assert public_limitations._negotiated_drugs() == (180 + 20 * later, 390 + 50 * later)

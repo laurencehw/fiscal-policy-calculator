@@ -29,17 +29,17 @@ def scorer():
 
 
 class TestTCJAExtensionCBORange:
-    """The 2017-law extension repeats CBO's published path for the same parts.
+    """The 2017-law extension beside CBO's published cost of the same parts.
 
     CBO's total for the individual and estate provisions is $3,423B over
-    2025-2034. The proposal starts in 2026, so the $7B CBO books in 2025 is not
-    in the score.
+    2025-2034. The calculator works the law out on tax returns and comes out lower
+    (``planning/lanes/REVIEW_law_of_2017_from_returns.md`` section 8).
     """
 
     def test_tcja_extension_cbo_range(self, scorer):
         policy = create_tcja_extension(extend_all=True)
         result = scorer.score_policy(policy)
-        assert result.total_10_year_cost == pytest.approx(3_423.0 - 7.0, abs=0.5)
+        assert 0.8 * 3_423.0 < result.total_10_year_cost < 1.05 * 3_423.0
 
     def test_tcja_extension_is_positive_cost(self, scorer):
         """TCJA extension increases the deficit (positive cost)."""

@@ -2796,55 +2796,97 @@ law's individual, estate and gift provisions past 2025. The July 2025 law (P.L.
 The score answers the question the published estimates answered in 2024: the cost
 measured against a law in which they had ended.
 
-**The score carries published amounts.** It does not build the cost from tax returns,
-so it is not a test of the calculator, and its benchmark rows report as tuned.
+**The score works out two laws on the same tax returns.** Keeping the 2017 law costs the
+tax under the older law less the tax under the 2017 law (`fiscal_model/law_of_2017.py`).
+Plan, checks and results:
+[`REVIEW_law_of_2017_from_returns.md`](../planning/lanes/REVIEW_law_of_2017_from_returns.md).
 
-- **The yearly path** is CBO's (publication 60114, May 2024, Table 2): the added
-  primary deficit for each fiscal year from 2025 to 2034, $3,256B for the individual
-  provisions and $167B for the estate and gift exemption. After 2034 each path keeps
-  growing at its average rate over 2031-2034.
-- **Each part's share** comes from the two totals CRS R48286 Table 1 prints for it,
-  2025-2029 and 2025-2034. The part's share of the individual total is a straight
-  line in the year, `share(t) = a + b (t - 2025)`, set so that both totals come back
-  exactly.
+1. **The returns** are the ones behind the SALT pages: the IRS's returns of 2023 in 15 income
+   classes and 4 filing statuses, spread by their state and local taxes and their other
+   deductions. The household file adds the children and other dependents of each class.
+   Returns with less than $15,000 of income are left out.
+2. **Later years** follow CBO's projection. Capital gains and dividends grow with its figures
+   for them, other income with the rest of its adjusted gross income, returns with its count and
+   children with its population.
+3. **The older law's amounts** come from CBO's table of tax parameters. The 2017 law's are those
+   of 2025, which rise with the chained CPI unless the law fixes them in dollars.
+4. **Each return** takes the larger of the two deductions, pays the higher of the regular tax and
+   the minimum tax, and then gets its child credit, with the refund.
+5. **The parts go in one after another**, in the order CBO uses. The cost of a part is the
+   difference between two steps, so another order would split the same total differently.
+6. **People respond to the lower rates** as on the pages about rates: they report a little more
+   income, with an elasticity of 0.25 for people in the top bracket and 0.03 for everybody else.
+   No other part has a response.
+7. **The money arrives** in the shares that the Joint Committee on Taxation's table of 2017 shows
+   for each part (`receipts_timing.py`).
 
-| Part | FY2025-2034, published | FY2026-2035, as scored here |
-|------|-----------------------:|----------------------------:|
-| Lower tax rates | $2,159B | $2,454B |
-| Larger standard deduction | $1,251B | $1,424B |
-| No personal exemptions | -$1,718B | -$1,945B |
-| Limits on itemized deductions, SALT cap included | -$1,244B | -$1,424B |
-| Larger child tax credit | $735B | $827B |
-| Business income deduction | $684B | $776B |
-| Larger estate and gift exemption | $167B | $191B |
-| Higher AMT exemption | $1,357B | $1,567B |
-| The rest of CBO's individual total | $32B | $22B |
-| **Total** | **$3,423B** | **$3,893B** |
+The estate tax comes from CBO's receipts under the older law and the IRS's counts of taxable
+estates (`estate_receipts.py`). The incomes are those of the projection in use as long as the 2017
+law still ends in it, and otherwise those of January 2025, the last one where it does. For a year
+after that projection's last one, each part keeps its average growth over the last three years.
 
-Parts may not add to the totals because of rounding.
+| Part | The calculator, FY2025-2034 | CRS, FY2025-2034 | The page, FY2026-2035 |
+|------|-----:|-----:|-----:|
+| Lower tax rates | $1,944B | $2,159B | $2,295B |
+| Larger child tax credit | $652B | $735B | $736B |
+| Higher AMT exemption | $1,325B | $1,357B | $1,632B |
+| Larger standard deduction | $1,009B | $1,251B | $1,110B |
+| Limits on itemized deductions, SALT cap included | -$1,023B | -$1,244B | -$1,273B |
+| No personal exemptions | -$1,856B | -$1,718B | -$2,141B |
+| Business income deduction | $700B | $684B | $834B |
+| Larger estate and gift exemption | $130B | $167B | $158B |
+| **Total** | **$2,880B** | **$3,391B** | **$3,350B** |
 
-**What is left out.** The $4.6 trillion usually quoted for this law also counts $605B
-of interest on the added debt, which no other score here includes, and $550B of
-business provisions, which the proposal does not extend.
+The first column runs on CBO's projection of February 2024, which the published amounts used, and
+the last one on January 2025. The published amounts are from the Congressional Research Service
+([R48286](https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf), Table 1).
+CBO's own total of $3,423B covers $32B of smaller provisions that the Service does not list. Parts
+may not add to the totals because of rounding.
+
+**Why the total is lower than CBO's.** A search for an error found none, and two other sources
+point to the smaller figure. The Budget Lab at Yale also works from tax returns, and its income-tax
+parts for fiscal 2028 to 2032 add up to $1,585B
+([April 2024](https://budgetlab.yale.edu/research/full-extension-conventional-revenue-score)), where
+this method has $1,615B. And CBO's tables of the two laws have the tax after credits rise from
+$2,333B in 2025, under the 2017 law, to $2,717B in 2026, under the older one. Less a year of
+growth, that is $280B to $290B, where this method has $313B. No document found so far explains why
+the official estimate is higher.
+
+**What is weak or left out.**
+
+- The older minimum tax comes to $62B for 2026 here and to $76B in CBO's projection of January
+  2025. The method knows only the state and local taxes, the work costs and the personal
+  exemptions that this tax adds back.
+- The limit on the losses of business owners is left out, and so are the smaller changes to the
+  deductions for mortgages, casualty losses, moving costs and gifts.
+- Nobody turns pay or a company's profits into business income to get the deduction for it.
+- The $4.6 trillion usually quoted for this law also counts $605B of interest on the added debt,
+  which no other score here includes, and $550B of business provisions, which the proposal does
+  not extend.
 
 ### SALT cap
 
-`keep_salt_cap=True` keeps the law's $10,000 limit. `keep_salt_cap=False` adds the
-revenue that limit would have raised, because CBO and CRS print one net figure for all
-the law's changes to itemized deductions. That amount is the Penn Wharton Budget Model's,
-year by year, for repealing the cap on an extended 2017 law
-([February 2024](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect),
-Table 3; `data_files/tcja/pwbm_salt_cap_2024.csv`). It starts in 2026, because the limit
-was already law in 2025, and comes to $1,226B over FY2026-2035, for a total of $5,119B.
-CRFB's published figure for the same package and years is $5.1 trillion. Until 2026-12-24
-the amount was the calculator's own ($1,156B), tuned to an older Penn Wharton figure.
+`keep_salt_cap=True` keeps the law's $10,000 limit. `keep_salt_cap=False` adds a last step that
+takes the limit off the extended law. It comes to $1,342B over FY2026-2035, for a total of $4,692B.
+CRFB's published figure for the same package and years is $5.1 trillion.
+
+### The 2025 law's own lines
+
+Six comparisons with the Joint Committee's table on the 2025 law (JCX-35-25) use the same method
+with that law's amounts (`validation/law_of_2025_lines.py`): a larger deduction and child credit, a
+deduction for older people, and an estate tax exemption of $15 million. The table does not say how
+its lines were stacked. Their sizes show that the larger exemption from the minimum tax was counted
+right after the rates, as in the estimate of 2024, so the comparisons count it there. That was
+settled after a first run in the order in which the table lists them, when the deduction came out
+37% too low and the exemptions 25%.
 
 ### History
 
-Until December 2026 the module scored the extension at $4,582B with a single factor
-that brought it to CBO's $4.6 trillion total, and its parts were typed in. Against
-JCT's own provision rows those parts missed by 36% on average
-([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)).
+From 2026-12-23 to 2026-12-28 the score added up what CBO, CRS and Penn Wharton had published for
+each part, $3,893B for the whole law and $5,119B without the SALT cap, so its comparisons tested
+nothing ([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). Before that the module
+scored the extension at $4,582B with a single factor that brought it to CBO's $4.6 trillion total,
+and its parts were typed in. Against JCT's own provision rows those parts missed by 36% on average.
 
 ---
 
@@ -3915,23 +3957,26 @@ made single cases worse. [VALIDATION.md](VALIDATION.md) tells each step in full,
 
 Rows whose amount is one a document prints for the policy, or one that was typed in or set
 by hand to reach an existing figure for it. Useful as auditable, source-linked
-reconstructions of official scores, *not* as independent confirmation. **22 fitted
-benchmarks, mean absolute error 8.5%, 18 of 22 within 15%** (2026-12-28). Four of the 22 are
-compared with a figure no document prints, and the other 18 read 9.2%.
+reconstructions of official scores, *not* as independent confirmation. **12 fitted
+benchmarks, mean absolute error 10.5%, 9 of 12 within 15%** (2026-12-28). Four of the 12 are
+compared with a figure no document prints, and the other 8 read 13.3%.
 
-- **Ten carry published amounts.** Nine are for the 2017 tax law: the full extension, the
-  extension without the SALT cap, the tax rates alone, and six of JCT's rows for the July
-  2025 law ([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). The tenth is
-  CBO's estimate of the investment tax on active owners' profits.
-- **Six use an amount set for the figure they are compared with**: the 2021 child credit on
-  2021 law, the 2017 estate exemption, repeal of each AMT, the $50,000 employer-health cap
-  and the end of step-up with a $1 million exemption.
+- **One carries published amounts**: CBO's estimate of the investment tax on active owners'
+  profits.
+- **Five use an amount set for the figure they are compared with**: the 2021 child credit on
+  2021 law, repeal of each AMT, the $50,000 employer-health cap and the end of step-up with a
+  $1 million exemption.
 - **Six use an amount set from an existing figure for the policy**: the enhanced premium
   credits, the $50 carbon tax, repeal of the clean-energy credits, the 28% charitable limit,
   and two foreign-income proposals of the 2025 budget. They came back from Tier 2b on
   2026-12-24 ([lane record](../planning/lanes/REVIEW_older_figures.md)). For all but the
   premium credits and the charitable limit that figure has since been replaced, so the gap
   is mostly the distance between two outside figures.
+
+Ten rows left this tier on December 28, 2026, when [the 2017 law](#tcja-extension) began to be
+worked out on tax returns: the full extension, the extension without the SALT cap, the tax rates
+alone, the estate exemption and six of JCT's rows for the July 2025 law. Their gaps had been small
+by construction, so the average of the rest is higher than the 8.5% that all 22 had.
 
 The paragraphs below describe earlier states
 of the tier. (Earlier
@@ -3980,7 +4025,7 @@ mean only by virtue of the bug. Composition, not accuracy.
 
 | Policy | Official Score | Model Score | Error | Status |
 |--------|----------------|-------------|-------|--------|
-| **2017 law, full extension** | **$3,423B** | **$3,416B** | **0.2%** | carries published amounts (was $4,582B against $4,600B until 2026-12-23) |
+| **2017 law, full extension** | **$3,423B** | **$2,880B** | **15.9%** | reconstruction on tax returns since 2026-12-28 (carried published amounts before) |
 | **Corporate rate to 28%, on today's law** | **−$1,410B** | **−$959B** | **32.0%** | reconstruction from CBO's receipts |
 | **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
 | **The 2025 law's write-off of equipment** | **$363B** | **$487B** | **34.4%** | reconstruction from what businesses buy |
@@ -4005,8 +4050,8 @@ mean only by virtue of the bug. Composition, not accuracy.
 | 2017 child credit, extended | $693B | $627B | 9.6% | reconstruction, family by family (was $600B on a typed-in amount) |
 | Extend the 2017 law's AMT relief | $1,357B | $669B | 50.7% | reconstruction (was $451B, 66.8%, on a typed-in amount) |
 | Eliminate mortgage deduction | −$368B | −$245B | 33.4% | reconstruction (was −$257B, 30.2%, on a typed-in amount) |
-| 2017 law, extended without the SALT cap | $5,100B | $5,119B | 0.4% | carries published amounts (was $6,495B against $5,700B) |
-| 2017 law, tax rates only | $2,159B | $2,155B | 0.2% | carries published amounts (was $3,115B, 44.3%, in Tier 2b) |
+| 2017 law, extended without the SALT cap | $5,100B | $4,692B | 8.0% | reconstruction on tax returns (carried published amounts before) |
+| 2017 law, tax rates only | $2,159B | $1,944B | 10.0% | reconstruction on tax returns (carried published amounts before) |
 
 *Positive values indicate deficit increase (cost); negative values indicate deficit reduction (savings). All estimates are 10-year totals.*
 
@@ -4030,12 +4075,16 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**61 policies, mean absolute error 31.0%, median 23.6%; 24 of 61 within 15%, 32 of
-61 within 25%** (2026-12-28; with the three withdrawn comparisons held in at the error they
-carried, 64 at 42.2%). Two of the 61 rows have a figure no document prints, and the other 59
-read 31.2%.
+**71 policies, mean absolute error 28.3%, median 20.6%; 30 of 71 within 15%, 41 of
+71 within 25%** (2026-12-28; with the three withdrawn comparisons held in at the error they
+carried, 74 at 38.1%). Two of the 71 rows have a figure no document prints, and the other 69
+read 28.4%.
 
-**Three rows miss by more than their whole figure**, and without them the average is 25.2%: Penn
+**The average fell from 31.0% to 28.3% because ten rows joined.** The 61 rows that were here before
+did not move. The ten are on the 2017 and 2025 tax laws, and they average 11.6%
+([plan](../planning/lanes/REVIEW_law_of_2017_from_returns.md)).
+
+**Three rows miss by more than their whole figure**, and without them the average is 23.2%: Penn
 Wharton's two scores of a 39.6% rate on capital gains (167.5% and 144.2%) and a 4% tax on stock
 buybacks (115.6%).
 
@@ -4103,9 +4152,9 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
   set from an existing figure for the policy. Six are worked out now and stayed, and most of
   their gaps grew. The other six went to Tier 2a. The average rose by 1.2 points.
 
-Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
-carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 74 at 29.9%. The paragraphs below describe earlier states of the tier, when
+Seven rows for parts of the 2017 tax law had left on December 23, because the calculator carried
+published amounts for them until December 28. They are tests again. With the other six put back at
+the error they last had as tests, the tier reads 77 at 27.6%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -4189,9 +4238,10 @@ populations and must never be read as one number:
   reconstruction rather than structure: the TCJA module reproduces CBO's $4.6T
   aggregate to **0.4%** and JCT's own component rows to **36%**, because one
   calibration factor is fitted to the aggregate and no factor is fitted to any
-  component. *Since 2026-12-23 the module carries the published amounts instead, so
-  six of the eight rows report in Tier 2a. The other two are still tested: AMT relief
-  reads 49.0% under JCT's row and the $40,000 SALT cap 1.2% over it.*
+  component. *From 2026-12-23 to 2026-12-28 the module carried the published amounts
+  instead, and six of the eight rows reported in Tier 2a. They are worked out on tax returns now
+  and are back here. All eight, with the write-off of equipment beside them, are in
+  [VALIDATION.md](VALIDATION.md).*
 - **Three capital-gains scenarios** at **39.6% mean** — CBO +2pp −14.0%, PWBM
   39.6% with step-up −28.4%, PWBM 39.6% without step-up +76.5%. They arrived in
   Wave 2, when `fiscal_model/validation/scenarios.py`'s per-case behavioral tuples were
@@ -4230,22 +4280,23 @@ the three corporate/PTC arrivals was either, and every row carries a
 ### Tier 2c — Calibrated modules, held out (leave-one-out)
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
-method to rebuild the score. **18 derivable cases, mean absolute error 41.5%, median 22.3%,
+method to rebuild the score. **18 derivable cases, mean absolute error 41.7%, median 22.6%,
 7 of 18 within 15%** (2026-12-28), plus **11 cases declared not cross-validatable**. In three
 of the eleven the score restates a published figure. In seven nothing was ever fitted, so there
 is nothing to hold out. The last one was withdrawn, because an option check makes the same
 comparison. All eleven are reported and never folded into the aggregate. Penn Wharton's two
-capital gains cases are most of the average. Without them it is 27.3% over 16.
+capital gains cases are most of the average. Without them it is 27.5% over 16.
 
-**Only five of the 18 still have an amount to take away**, and they average **50.5%**: the
-2017 estate exemption, repeal of the individual AMT, the 2021 child credit on 2021 law, the
-$50,000 employer-health cap and the 28% charitable limit. The other 13 are worked out the
-same way in Tier 2b, so their errors here repeat the ones there.
+**Only four of the 18 still have an amount to take away**, and they average **58.3%**: repeal
+of the individual AMT, the 2021 child credit on 2021 law, the $50,000 employer-health cap and
+the 28% charitable limit. The other 14 are worked out the same way in Tier 2b, so their errors
+here repeat the ones there. The 2017 estate exemption was the fifth until 2026-12-28, when its
+page began to use the same receipts method as the rest of the estate tax.
 
 | Module | Kind | n | Not x-val | LOO mean abs error |
 |---|---|--:|--:|--:|
 | Payroll | structural (nothing fitted) | 3 | 1 | 17.1% |
-| Estate | structural | 3 | 0 | 14.4% |
+| Estate | structural | 3 | 0 | 15.5% |
 | Credits | structural (CPS ASEC per-unit) | 3 | 3 | 14.3% |
 | Expenditures | bottom-up | 5 | 4 | 31.3% |
 | CapitalGains | structural | 2 | 1 | 155.8% |
@@ -4257,9 +4308,9 @@ the capital gains and AMT averages moved for the same reason (39.6% and 73.9% be
 December 28 the three moved to the years of their figures, from 8.0%, 45.0% and 67.2%. Payroll
 read 12.8% until later that day. Its [offset](#what-a-payroll-tax-costs-in-other-taxes) took it to
 7.3%, the month in which the tax is paid to 8.3%, and the pay above the maximum in CBO's projection to
-17.1%.
+17.1%. Estate read 14.4% until the 2017 exemption moved to the receipts method the same day.
 
-Compare against the 8.5% in Tier 2a: that number measures bookkeeping, this one
+Compare against the 10.5% in Tier 2a: that number measures bookkeeping, this one
 measures whether the machinery predicts.
 
 **Wave 7 moved this suite 29.6% → 30.1%, and it is the first move here that is a
@@ -4343,9 +4394,9 @@ is one model change and one provenance fix pulling against each other, and Wave
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 45 | **7.9%** | 5.6% |
-| 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.5%** | 4.3% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **31.0%** | 23.6% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **41.5%** | 22.3% |
+| 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 12 | **10.5%** | 4.3% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 71 | **28.3%** | 20.6% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **41.7%** | 22.6% |
 
 *The table has today's figures, and a test compares them with the report. The rest of this
 section describes the tiers as they stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the

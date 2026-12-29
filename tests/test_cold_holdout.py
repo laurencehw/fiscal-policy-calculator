@@ -39,11 +39,10 @@ def test_out_of_sample_tier_is_genuinely_uncalibrated():
     # has leaked into the other and the framing is no longer honest.
     #
     # The two sets are compared by the typical row, which is the median, since
-    # planning/lanes/REVIEW_older_projections.md. Until then this compared the means.
-    # Five parts of the 2017 law were tuned as one total, stand 7% to 22% from their own
-    # figures, and make up most of the tuned mean. CBO's older options came closer when
-    # each took the projection its figure rests on, so the means are 9.3% and 4.9% with
-    # nothing leaked. The medians are 7.7% and 1.8%.
+    # planning/lanes/REVIEW_older_projections.md. Five parts of the 2017 law, tuned as one
+    # total and 7% to 22% from their own figures, made up most of the tuned mean then. They
+    # are worked out from tax returns since planning/lanes/REVIEW_law_of_2017_from_returns.md,
+    # which leaves seven rows here, and the means are compared again as well.
     older_figure = {
         e.policy_id
         for e in cached_default_scorecard().entries
@@ -54,9 +53,10 @@ def test_out_of_sample_tier_is_genuinely_uncalibrated():
         for e in report["calibrated_reference"]["entries"]
         if e["policy_id"] not in older_figure
     ]
-    assert len(still_tuned) >= 10
+    assert len(still_tuned) >= 5
     predicted = [e["abs_percent_error"] for e in report["out_of_sample"]["entries"]]
     assert statistics.median(predicted) > 2 * statistics.median(still_tuned)
+    assert statistics.mean(predicted) > 2 * statistics.mean(still_tuned)
 
 
 def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():

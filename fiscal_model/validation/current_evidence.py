@@ -65,7 +65,7 @@ QUOTED_ROW_IDS: tuple[str, ...] = (
     "biden_high_income_tax",
     "cbo_opt64_corporate_rate_1pp",
     # Calibrated sample rows (fitted unless noted).
-    "tcja_full_extension",
+    "tcja_full_extension",  # reconstruction since lane REVIEW-law-of-2017-from-returns
     "corporate_28_current_law",  # reconstruction, the row behind the 28% page
     "biden_ctc_2021",
     "biden_estate_reform",  # reconstruction since lane REVIEW-todays-law

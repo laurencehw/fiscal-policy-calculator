@@ -209,9 +209,9 @@ def test_window_is_a_fiscal_year_range_drawn_from_the_baseline():
     assert (scored.window_start, scored.window_end) == (start, end)
 
 
-def test_calibrated_preset_gets_its_exact_benchmark_and_tier():
+def test_a_preset_with_its_own_figure_gets_its_exact_benchmark_and_tier():
     scored = _build(_preset_result_data())
-    assert scored.tier == "calibrated"
+    assert scored.tier == "benchmarked"
     assert scored.benchmark["is_exact"] is True
     assert scored.benchmark["name"] == TCJA_PRESET
     assert scored.benchmark["official_billions"] == CBO_SCORE_MAP[TCJA_PRESET][
@@ -324,7 +324,7 @@ def test_a_class_with_no_pre_registered_row_draws_no_band():
     band, note = _sensitivity_band(
         _Result(),
         policy,
-        static_total=3893.4,
+        static_total=3350.4,
         behavioral_total=0.0,
         is_spending=False,
     )

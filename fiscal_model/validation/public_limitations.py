@@ -61,12 +61,17 @@ def _last_year() -> int:
     return live_first_year() + 9
 
 
-def _after_2034() -> tuple[str, str]:
-    """This page's years after the last one CBO and JCT published for the 2017 law."""
+def _on_the_older_law() -> str:
+    """Where a page on the law before July 2025 starts, and what it does with later years."""
+    start = (
+        "The law before July 2025 is in none of CBO's projections after January 2025, so the "
+        "score starts from that one."
+    )
     last = _last_year()
     if last == 2035:
-        return "2035", "the year"
-    return ("2035 and 2036" if last == 2036 else f"2035 to {last}"), "the years"
+        return start
+    years, plural = ("2036", "") if last == 2036 else (f"2036 to {last}", "s")
+    return f"{start} For {years}, the year{plural} after it ends, I keep the growth of 2032 to 2035."
 
 
 def _tax_foundation_years() -> str:
@@ -250,11 +255,14 @@ _SS_OPTION_BASE = (
     "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
     "taxable payroll, with scheduled benefits paid in full."
 )
-_PUBLISHED_TCJA_AMOUNTS = (
-    "The calculator repeats what CBO and the Joint Committee on Taxation "
-    "published in May 2024 for each part of the law, so a match with their "
-    f"figures is not a test. For {_after_2034()[0]}, {_after_2034()[1]} after their "
-    "figures end, it keeps the growth rate of 2031 to 2034."
+_RETURNS_LEFT_OUT = (
+    "The tax returns I use leave out people with less than $15,000 of income and "
+    "have too few children below $25,000 of income. Both make the extension a "
+    "little cheaper than it would be."
+)
+_RESPONSE_TO_THE_RATES = (
+    "Only the lower tax rates change how much income people report. The other "
+    "parts are scored without a behavioral response."
 )
 _CLAIMS = (
     "The base is what filers claimed for 2025, as the Treasury Department "
@@ -424,21 +432,29 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "This proposal belongs to the law before July 2025. Measured from today's "
         f"law, which CBO's {edition_label(LIVE_EDITION)} baseline already counts, its effect is "
         "zero.",
-        _PUBLISHED_TCJA_AMOUNTS,
+        _on_the_older_law(),
+        "I found no document that says why CBO's estimate is higher than mine. The "
+        "Budget Lab at Yale also works from tax returns, and from 2028 to 2032 its "
+        "yearly totals for the income-tax parts of the law are within 3% of mine.",
+        _RETURNS_LEFT_OUT,
+        _RESPONSE_TO_THE_RATES,
         "Business provisions and interest on the added debt are left out. CBO's "
         "$4.6 trillion for the law counts both.",
     ),
     "tcja-extension-no-salt-cap": (
-        _PUBLISHED_TCJA_AMOUNTS,
-        "The cost of dropping the SALT cap comes from the Penn Wharton Budget "
-        f"Model's 2024 estimates, year by year through 2034. For {_after_2034()[0]} it keeps "
-        "growing at the rate of 2031 to 2034. CBO prints only one net figure for "
-        "all the law's changes to itemized deductions.",
+        _on_the_older_law(),
+        "What people would deduct without the SALT cap comes from the state and "
+        "local taxes on the returns of 2023.",
+        _RETURNS_LEFT_OUT,
+        _RESPONSE_TO_THE_RATES,
     ),
     "tcja-rates-only": (
-        _PUBLISHED_TCJA_AMOUNTS,
+        _on_the_older_law(),
         "The parts of the law affect each other, so what the rate cuts cost "
-        "depends on whether they are counted before or after the other parts.",
+        "depends on whether they are counted before or after the other parts. "
+        "Here they come first, with the older minimum tax still in place. On the "
+        "returns I use, that tax is smaller than in CBO's projection, which makes "
+        "the rate cuts cost a little more.",
     ),
     # --- Corporate / international ---------------------------------------
     "corporate-28pct": (
@@ -732,10 +748,14 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _tax_foundation_years(),
     ),
     "estate-extend-tcja": (
-        "The calculator does not work this score out. It puts a tenth of CBO's "
-        "$167B in every year, so its match with CBO's figure is not a test.",
         "This proposal belongs to the law before July 2025, under which the "
         "exemption was due to fall by about half in 2026.",
+        _on_the_older_law(),
+        "How much wealth lies between the two exemptions comes from Tax Policy "
+        "Center counts, which probably miss some of it between about $7 million "
+        "and $15 million, so the estimate may be low.",
+        "The calculator leaves out how people would time their gifts, and the "
+        "exemption a widow or widower can carry over from a spouse.",
     ),
     "estate-exemption-3-5m": (
         "The published figure is JCT's estimate of a 2021 bill that also raised the "

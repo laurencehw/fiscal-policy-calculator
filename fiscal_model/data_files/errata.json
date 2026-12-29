@@ -2,6 +2,35 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-046",
+      "date_logged": "2026-12-28",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/audit",
+        "/methods",
+        "/data",
+        "/classroom",
+        "/ask"
+      ],
+      "affected_presets": [
+        "estate-extend-tcja",
+        "tcja-extension-no-salt-cap",
+        "tcja-full-extension",
+        "tcja-rates-only"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Four archived pages ask what it would have cost to extend the 2017 tax law or a part of it, and their scores were no calculation of mine. They repeated amounts that CBO, the Congressional Research Service and Penn Wharton had published, as the pages said. Ten comparisons on the Accuracy page set those amounts beside the same estimates or beside the Joint Committee's lines for the 2025 law, so they tested nothing. I now work out the tax under both laws on the same tax returns, one part of the law after the other, and take the estate tax from CBO's receipts. Extending the whole law costs $3,350.4B over 2026 to 2035 (it was $3,893.4B), extending it without the cap on the state and local tax deduction $4,692.4B ($5,119.3B), its tax rates alone $2,294.8B ($2,453.6B) and its estate tax exemption $158.3B ($167.0B). On the years of CBO's own estimate the whole law comes out 15.9% lower than CBO says. I found no error behind that, and the Budget Lab at Yale, which also works from tax returns, gets about the same total. The ten comparisons count as tests now, and their gaps run from 1.3% to 30.9%. \"Who pays\" on the page without the cap moves with its amounts. No other page and no other comparison moves.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_law_of_2017_from_returns.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_law_of_2017_from_returns.md",
+        "quote": "The pages on extending the 2017 tax law repeat amounts that CBO"
+      }
+    },
+    {
       "id": "ERR-2026-045",
       "date_logged": "2026-12-28",
       "severity": "substantive",

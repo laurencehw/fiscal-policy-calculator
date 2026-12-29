@@ -436,6 +436,9 @@ def test_no_other_row_left_the_fitted_tier():
     REVIEW-congress-keep-your-pay `tf2026_keep_your_pay_act`. Counts 22/62. Lane
     REVIEW-congress-bonus-depreciation added `pl119_21_full_expensing` and lane
     REVIEW-congress-buyback-tax `jct2024_buyback_tax_4pct`. Counts 22/64.
+
+    Lane REVIEW-law-of-2017-from-returns works the 2017 law out on tax returns, so
+    the ten rows that repeated a published amount of it are tests. Counts 12/74.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -445,7 +448,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 22, [e.policy_id for e in fitted]
+    assert len(fitted) == 12, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -462,16 +465,17 @@ def test_no_other_row_left_the_fitted_tier():
     # REVIEW-tariffs-in-force added five and lane REVIEW-congress-surtax one.
     # Lane REVIEW-congress-exemption added two, REVIEW-congress-child-credit one,
     # REVIEW-congress-keep-your-pay one, REVIEW-congress-bonus-depreciation one and
-    # REVIEW-congress-buyback-tax one.
-    assert len(reconstructions) == 64, len(reconstructions)
+    # REVIEW-congress-buyback-tax one. Lane REVIEW-law-of-2017-from-returns brought ten
+    # over from the fitted rows.
+    assert len(reconstructions) == 74, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
-    # nobody had to explain. H9 moved two more that are back among the fitted
-    # rows: ``tcja_rates_only`` repeats its published figure, and
-    # ``repeal_ira_credits`` still carries the amount set from the old one.
+    # nobody had to explain. H9 moved one more that is back among the fitted
+    # rows: ``repeal_ira_credits`` still carries the amount set from the old one.
     moved_by_h9 = {
         "eliminate_estate_tax",
         "eliminate_mortgage",
         "ss_donut_250k",
+        "tcja_rates_only",
     }
     reconstruction_ids = {e.policy_id for e in reconstructions}
     assert moved_by_h9 <= reconstruction_ids
@@ -506,8 +510,9 @@ def test_no_other_row_left_the_fitted_tier():
         "extend_enhanced_ptc",
         "repeal_ira_credits",
     } <= {e.policy_id for e in fitted if not e.carried_from_published}
-    assert {e.policy_id for e in fitted if e.carried_from_published} == {
-        "expand_niit",
+    assert {e.policy_id for e in fitted if e.carried_from_published} == {"expand_niit"}
+    assert {
+        "extend_tcja_exemption",
         "tcja_full_extension",
         "tcja_no_salt_cap",
         "tcja_rates_only",
@@ -517,7 +522,7 @@ def test_no_other_row_left_the_fitted_tier():
         "pl119_21_qbi_199a",
         "pl119_21_rate_extension",
         "pl119_21_standard_deduction",
-    }
+    } <= reconstruction_ids
 
 
 def test_strict_readiness_reports_no_fitted_tier_regression():

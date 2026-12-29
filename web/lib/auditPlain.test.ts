@@ -79,12 +79,14 @@ test("the tuned line names the stress test, and neither it nor the history uses 
   if (note) assert.match(note, /official scorekeepers/);
 });
 
-test("the tuned line counts the rows that use published amounts, and says nothing when an export has no count", () => {
+test("the tuned line counts the rows that repeat published amounts, and says nothing when an export has no count", () => {
   const ev = evidence();
   const without = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: undefined } };
   assert.doesNotMatch(tunedLine(without), /published amounts/);
   const withCount = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: 10 } };
-  assert.match(tunedLine(withCount), /10 of them use published amounts, nearly all from CBO and JCT, with no calculation of mine\./);
+  assert.match(tunedLine(withCount), /10 of them repeat published amounts, with no calculation of mine\./);
+  const one = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: 1 } };
+  assert.match(tunedLine(one), /One of them repeats published amounts, with no calculation of mine\./);
   assert.match(tunedLine(withCount), /is not a test/);
 });
 

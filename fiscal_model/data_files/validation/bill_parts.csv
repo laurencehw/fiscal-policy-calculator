@@ -1,12 +1,23 @@
 # What other organizations published for each part of a bill that has one page here.
 # Each amount was read on the page in url on the day in read_on, in billions of dollars
 # from first_year to last_year. Plus raises the deficit. No calculation uses them.
-preset_id,part,source,published,first_year,last_year,billions,url,read_on
-keep-your-pay-act,standard_deduction,Tax Foundation,2026-03-16,2026,2035,5875.4,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
-keep-your-pay-act,child_credit,Tax Foundation,2026-03-16,2026,2035,1795.4,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
-keep-your-pay-act,childless_credit,Tax Foundation,2026-03-16,2026,2035,111.9,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
-keep-your-pay-act,higher_rates,Tax Foundation,2026-03-16,2026,2035,-1070.2,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27
-keep-your-pay-act,standard_deduction,Penn Wharton Budget Model,2026-03-11,2026,2035,5105.4,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
-keep-your-pay-act,child_credit,Penn Wharton Budget Model,2026-03-11,2026,2035,1261.6,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
-keep-your-pay-act,childless_credit,Penn Wharton Budget Model,2026-03-11,2026,2035,63.8,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
-keep-your-pay-act,higher_rates,Penn Wharton Budget Model,2026-03-11,2026,2035,-1445.8,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27
+# The last two columns are filled in only where a document's years are not the page's, for the
+# calculator's own amounts over those years: projection is CBO's projection behind the figures, by
+# its name in fiscal_model/edition.py, and starts is the year in which the policy begins in them.
+preset_id,part,source,published,first_year,last_year,billions,url,read_on,projection,starts
+keep-your-pay-act,standard_deduction,Tax Foundation,2026-03-16,2026,2035,5875.4,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27,,
+keep-your-pay-act,child_credit,Tax Foundation,2026-03-16,2026,2035,1795.4,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27,,
+keep-your-pay-act,childless_credit,Tax Foundation,2026-03-16,2026,2035,111.9,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27,,
+keep-your-pay-act,higher_rates,Tax Foundation,2026-03-16,2026,2035,-1070.2,https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/,2026-12-27,,
+keep-your-pay-act,standard_deduction,Penn Wharton Budget Model,2026-03-11,2026,2035,5105.4,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27,,
+keep-your-pay-act,child_credit,Penn Wharton Budget Model,2026-03-11,2026,2035,1261.6,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27,,
+keep-your-pay-act,childless_credit,Penn Wharton Budget Model,2026-03-11,2026,2035,63.8,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27,,
+keep-your-pay-act,higher_rates,Penn Wharton Budget Model,2026-03-11,2026,2035,-1445.8,https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/,2026-12-27,,
+tcja-full-extension,rate_cuts,Congressional Research Service,2025-01-17,2025,2034,2158.7,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,ctc_expansion,Congressional Research Service,2025-01-17,2025,2034,735.3,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,amt_relief,Congressional Research Service,2025-01-17,2025,2034,1357.1,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,standard_deduction,Congressional Research Service,2025-01-17,2025,2034,1251.0,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,itemized_limits,Congressional Research Service,2025-01-17,2025,2034,-1244.3,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,exemption_elimination,Congressional Research Service,2025-01-17,2025,2034,-1717.5,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,passthrough_deduction,Congressional Research Service,2025-01-17,2025,2034,684.2,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026
+tcja-full-extension,estate_exemption,Congressional Research Service,2025-01-17,2025,2034,166.9,https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf,2026-12-23,cbo_feb_2024,2026

@@ -91,7 +91,10 @@ STILL_DRAFT: frozenset[str] = frozenset(
         "biden_corporate_28_fy2022",
         "cap_charitable",
         "cbo_2pp_all_brackets",
+        "extend_tcja_exemption",
+        "pl119_21_standard_deduction",
         "ss_cap_90_pct",
+        "tcja_full_extension",
     }
 )
 
@@ -712,8 +715,10 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # 2026-12-27, when the gap of cbo2021_opt1_all_rates_1pp closed and its note came out,
     # and twelve until 2026-12-28, when the same happened to illustrative_1pp_all. Six since
     # later that day, when the rows from CBO's older volumes took the wages and incomes that
-    # CBO projected at the time: four notes came out, and a fifth names another cause.
-    assert codes.count("baseline_vintage") == 6
+    # CBO projected at the time: four notes came out, and a fifth names another cause. Five
+    # since the 2017 law is worked out on tax returns, when the note on
+    # pl119_21_estate_gift_exemption was corrected.
+    assert codes.count("baseline_vintage") == 5
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten.
     assert codes.count("baseline_law") == 2

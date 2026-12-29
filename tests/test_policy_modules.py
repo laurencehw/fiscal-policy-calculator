@@ -44,11 +44,12 @@ class TestTCJAExtensionPolicy:
         # TCJA extension costs money (reduces revenue), so effect should be negative
         assert effect < 0, f"TCJA extension should reduce revenue, got {effect}"
 
-    def test_behavioral_offset_is_nonnegative(self):
+    def test_the_response_shrinks_the_cut(self):
         policy = create_tcja_extension(extend_all=True)
         static = policy.estimate_static_revenue_effect(baseline_revenue=0)
         offset = policy.estimate_behavioral_offset(static)
-        assert offset >= 0, f"Behavioral offset should be non-negative, got {offset}"
+        # An offset has the sign of the change it shrinks.
+        assert 0.1 * static < offset < 0, f"a response of {offset} to a cut of {static}"
 
 
 # =============================================================================

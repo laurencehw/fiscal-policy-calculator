@@ -191,6 +191,7 @@ class KeepYourPayPolicy(TaxPolicy):
 
     #: Shown under the page's table of parts. The amount is checked in
     #: ``tests/test_keep_your_pay_act.py``.
+    parts_of: ClassVar[str] = "bill"
     parts_note: ClassVar[str] = (
         "The split depends on the order. I end today's child credit first and work out the "
         "larger deduction after it. Penn Wharton does it the other way around. In its order "

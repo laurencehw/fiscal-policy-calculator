@@ -33,7 +33,7 @@
       "id": "tcja-extension-no-salt-cap",
       "name": "🏛️ TCJA Extension (No SALT Cap)",
       "display_name": "TCJA Extension (No SALT Cap)",
-      "description": "Keep the 2017 tax law's individual and estate provisions after 2025, but without its \\$10,000 cap on the deduction for state and local taxes. Dropping the cap adds about \\$1.2T.",
+      "description": "Keep the 2017 tax law's individual and estate provisions after 2025, but without its \\$10,000 cap on the deduction for state and local taxes. That costs more, because people in states with high taxes could deduct all of them again.",
       "cbo_score": 5100.0,
       "cbo_published": true,
       "cbo_range": null,

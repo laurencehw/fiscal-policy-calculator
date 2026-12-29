@@ -527,9 +527,14 @@ class EstateTaxPolicy(TaxPolicy):
             raise ValueError(
                 f"starting_law must be one of {ESTATE_STARTING_LAWS}, got {self.starting_law!r}"
             )
-        if self.mode == ESTATE_MODE_RECEIPTS and self.extend_tcja_exemption:
+        if (
+            self.mode == ESTATE_MODE_RECEIPTS
+            and self.extend_tcja_exemption
+            and self.starting_law != ESTATE_LAW_BEFORE_2025_ACT
+        ):
             raise ValueError(
-                "extend_tcja_exemption is not priced in receipts mode; set new_exemption"
+                "today's law keeps the larger exemption already; extend_tcja_exemption needs "
+                f"starting_law={ESTATE_LAW_BEFORE_2025_ACT!r}"
             )
         if self.mode != ESTATE_MODE_RECEIPTS and self.rate_schedule is not None:
             raise ValueError("rate_schedule is priced in receipts mode only")
@@ -556,6 +561,10 @@ class EstateTaxPolicy(TaxPolicy):
 
         if self.extend_tcja_exemption:
             # Keep TCJA-level exemptions
+            if self.mode == ESTATE_MODE_RECEIPTS:
+                from .estate_receipts import STARTING_LAWS
+
+                return STARTING_LAWS[self.starting_law].exemption(year, kept=True)
             return _lookup_exemption(TCJA_EXTENDED_EXEMPTIONS, year)
 
         # Apply exemption change to baseline
@@ -622,8 +631,8 @@ class EstateTaxPolicy(TaxPolicy):
 
         if self.mode != ESTATE_MODE_RECEIPTS:
             return None
-        named = STARTING_LAWS[self.starting_law].receipts_vintages
-        return named[0] if named else None
+        law = STARTING_LAWS[self.starting_law]
+        return law.editions()[0] if law.receipts_vintages else None
 
     def scores_by_year(self) -> bool:
         return self.mode == ESTATE_MODE_RECEIPTS or super().scores_by_year()
@@ -834,30 +843,28 @@ class EstateTaxPolicy(TaxPolicy):
 # =============================================================================
 
 def create_tcja_estate_extension(
-    start_year: int = 2025,
+    start_year: int = 2026,
     duration_years: int = 10,
-    mode: str = ESTATE_APP_MODE,
+    mode: str = ESTATE_MODE_RECEIPTS,
 ) -> EstateTaxPolicy:
     """
-    Create policy to extend TCJA estate tax exemption.
+    Keep the 2017 law's larger estate tax exemption after 2025.
 
-    Keeps the ~$14M exemption (indexed) instead of reverting
-    to ~$6.4M in 2026.
-
-    CBO estimate: $167B cost over 10 years
+    Before the July 2025 law it was due to fall from $13.99 million to about half of that.
+    The cost comes from CBO's receipts under that older law, and the change in them from the
+    counts of taxable estates (:mod:`fiscal_model.estate_receipts`).
     """
     return EstateTaxPolicy(
         name="Extend TCJA Estate Exemption",
-        description="Extend doubled estate tax exemption (~$14M vs ~$6.4M) beyond 2025",
+        description="Keep the estate tax exemption at $14 million a person after 2025, not half of it",
         policy_type=PolicyType.ESTATE_TAX,
         extend_tcja_exemption=True,
-        planning_elasticity=0.0,  # Behavioral response already in calibration
+        planning_elasticity=0.0,
         gift_shifting_elasticity=0.0,
-        # Window-average of CBO $167B / 10yr (do not grow again in the scorer)
-        annual_revenue_change_billions=-16.7,
         start_year=start_year,
         duration_years=duration_years,
         mode=mode,
+        starting_law=ESTATE_LAW_BEFORE_2025_ACT,
     )
 
 

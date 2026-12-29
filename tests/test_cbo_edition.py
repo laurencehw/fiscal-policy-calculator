@@ -135,6 +135,7 @@ NAMES_AN_EDITION = {
     "fiscal_model/bonus_depreciation.py": "the projection that each of the Joint Committee's lists is built on",
     "fiscal_model/corporate.py": "the document each edition's receipts come from",
     "fiscal_model/economic_feedback.py": "the projection behind each of CBO's published examples",
+    "fiscal_model/law_of_2017.py": "the projection that has 2023's returns and the 2025 law's amounts",
     "fiscal_model/ptc.py": "CBO and JCT publish the table of health subsidies on its own schedule",
     "fiscal_model/validation/blind_cbo2027.py": "a finished test keeps its edition",
     "fiscal_model/validation/public_limitations.py": "sentences that are true of one edition only",

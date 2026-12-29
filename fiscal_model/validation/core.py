@@ -407,9 +407,18 @@ _CORPORATE_COVID_DENOMINATOR = [
     "projection, not realized receipts.",
 ]
 
-_REPEATS_PUBLISHED_TCJA_AMOUNTS = (
-    "This is not a test. The calculator repeats the amounts CBO and JCT published in May 2024 "
-    "for each part of the 2017 law."
+_THE_2017_LAW_ON_TAX_RETURNS = [
+    "The returns leave out people with less than $15,000 of income and have too few children "
+    "below $25,000. Both make the extension a little cheaper than it would be.",
+    "The older minimum tax is smaller on these returns than in CBO's projection, so the split "
+    "between the tax rates and the minimum tax is less certain than the total.",
+    "Only the lower tax rates change how much income people report. The other parts are scored "
+    "without a response.",
+]
+_WHY_CBO_IS_HIGHER = (
+    "No document found so far says why CBO's estimate is higher. The Budget Lab at Yale also works "
+    "from tax returns, and its yearly totals for the income-tax parts of the law are within 3% of "
+    "the calculator's from 2028 to 2032."
 )
 
 
@@ -538,18 +547,17 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "carried as the anchor. Until 2026-09-05 the target was this model's "
         "own +$1,920B.",
     ],
-    "tcja_full_extension": [_REPEATS_PUBLISHED_TCJA_AMOUNTS],
-    "tcja_extension_full": [_REPEATS_PUBLISHED_TCJA_AMOUNTS],
+    "tcja_full_extension": [_WHY_CBO_IS_HIGHER, *_THE_2017_LAW_ON_TAX_RETURNS],
+    "tcja_extension_full": [_WHY_CBO_IS_HIGHER, *_THE_2017_LAW_ON_TAX_RETURNS],
     "tcja_no_salt_cap": [
-        _REPEATS_PUBLISHED_TCJA_AMOUNTS,
-        "The cost of dropping the SALT cap repeats the Penn Wharton Budget Model's 2024 "
-        "estimates, because CBO prints one net figure for all the law's changes to itemized "
-        "deductions.",
+        *_THE_2017_LAW_ON_TAX_RETURNS,
+        "What people would deduct without the SALT cap comes from the state and local taxes on "
+        "the returns of 2023.",
     ],
     "tcja_rates_only": [
-        _REPEATS_PUBLISHED_TCJA_AMOUNTS,
         "The cost of one part of the law depends on the order the parts are counted in, because "
-        "they interact.",
+        "they interact. The rates come first, with the older minimum tax still in place.",
+        "On these returns the older minimum tax is smaller than in CBO's projection.",
     ],
     "pwbm_39_with_stepup": [
         "Capital-gains timing responses are highly sensitive to step-up basis and lock-in assumptions.",
