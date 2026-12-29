@@ -3,6 +3,14 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Eight notes on gaps, approved by the owner
+
+No number moves. The Audit page now says why eight comparisons miss by more than 15%: extending the whole 2017 tax
+law, its estate tax exemption, the 2025 law's standard deduction, a Social Security maximum at 90% of earnings,
+Treasury's 28% corporate rate of 2021, a larger credit for workers without children, the cap on the deduction for
+gifts, and the withdrawn repeat of CBO's option on capital gains. The notes were quoted in full in pull requests
+452, 454, 459, 462 and 464, and merging those approved them. No note waits for an approval now.
+
 ## 2026-12-29 — Quicker answers from the scoring engine
 
 No number moves. A trial export gives the same bytes in all 181 data files, and so does every field of the

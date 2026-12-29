@@ -86,24 +86,13 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset(
-    {
-        "biden_corporate_28_fy2022",
-        "biden_eitc_childless",
-        "cap_charitable",
-        "cbo_2pp_all_brackets",
-        "extend_tcja_exemption",
-        "pl119_21_standard_deduction",
-        "ss_cap_90_pct",
-        "tcja_full_extension",
-    }
-)
+STILL_DRAFT: frozenset[str] = frozenset()
 
 #: Everything else was approved on 2026-12-07. The first five are lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The other
-#: twenty-two were quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418,
-#: 421, 426, 434, 440, 448 and 450, and the owner's merge approved them.
+#: landed (planning/lanes/REVIEW_income_class_split.md). The others were quoted in
+#: pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421, 426, 434, 440, 448,
+#: 450, 452, 454, 459, 462 and 464, and the owner's merge approved them.
 #: ``extend_tcja_amt`` had other words, approved on 2026-12-07, until the row began to be
 #: worked out instead of typed in.
 APPROVED_LATER = {
@@ -114,13 +103,18 @@ APPROVED_LATER = {
     "ss_chained_cpi_cola": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
     "amt_repeal_current_law": "2026-12-23",
+    "biden_corporate_28_fy2022": "2026-12-29",
+    "biden_eitc_childless": "2026-12-29",
     "biden_estate_reform": "2026-12-23",
+    "cap_charitable": "2026-12-29",
+    "cbo_2pp_all_brackets": "2026-12-29",
     "corporate_15_current_law": "2026-12-23",
     "corporate_28_current_law": "2026-12-23",
     "double_enforcement": "2026-12-24",
     "employer_health_limit_median": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
     "extend_tcja_amt": "2026-12-25",
+    "extend_tcja_exemption": "2026-12-29",
     "foreign_profits_full_rate": "2026-12-23",
     "gains_at_death_no_exemption": "2026-12-23",
     "insulin_private_2022": "2026-12-26",
@@ -128,10 +122,13 @@ APPROVED_LATER = {
     "jct2024_buyback_tax_4pct": "2026-12-27",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "pl119_21_full_expensing": "2026-12-27",
+    "pl119_21_standard_deduction": "2026-12-29",
     "reciprocal_tariffs": "2026-12-27",
     "salt_cap_repeal_current_law": "2026-12-26",
+    "ss_cap_90_pct": "2026-12-29",
     "steel_tariff_25": "2026-12-27",
     "tariffs_metals_in_force": "2026-12-27",
+    "tcja_full_extension": "2026-12-29",
     "tf2026_agi_surtax_5_10_12": "2026-12-27",
     "yale2025_agi_surtax_10pp": "2026-12-27",
 }
@@ -717,8 +714,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # later that day, when the rows from CBO's older volumes took the wages and incomes that
     # CBO projected at the time: four notes came out, and a fifth names another cause. Five
     # since the 2017 law is worked out on tax returns, when the note on
-    # pl119_21_estate_gift_exemption was corrected.
-    assert codes.count("baseline_vintage") == 5
+    # pl119_21_estate_gift_exemption was corrected. Six since 2026-12-29, when the note on
+    # biden_corporate_28_fy2022 was approved.
+    assert codes.count("baseline_vintage") == 6
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten. Two until
     # 2026-12-28, when ending the mortgage interest deduction was worked out on today's law
