@@ -25,14 +25,14 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 27.0,
+      "mean_abs_error": 27.2,
       "median_abs_error": 17.9,
       "n": 73,
       "within_15pct": 32,
       "within_25pct": 44
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.5,
+      "mean_abs_error": 26.6,
       "median_abs_error": 16.8,
       "n": 79,
       "within_15pct": 36,
@@ -41,12 +41,8 @@
     "reconstruction_over_100pct": {
       "rows": [
         {
-          "abs_percent_error": 167.5,
+          "abs_percent_error": 220.5,
           "policy_id": "pwbm_39_with_stepup"
-        },
-        {
-          "abs_percent_error": 144.2,
-          "policy_id": "pwbm_39_no_stepup"
         },
         {
           "abs_percent_error": 115.6,
@@ -54,22 +50,22 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 22.1,
-        "median_abs_error": 16.3,
-        "n": 70,
+        "mean_abs_error": 23.2,
+        "median_abs_error": 16.8,
+        "n": 71,
         "within_15pct": 32,
         "within_25pct": 44
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 27.1,
+      "mean_abs_error": 27.3,
       "median_abs_error": 16.8,
       "n": 71,
       "within_15pct": 32,
       "within_25pct": 42
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 36.7,
+      "mean_abs_error": 36.8,
       "median_abs_error": 19.0,
       "n": 76,
       "within_15pct": 32,
@@ -602,7 +598,7 @@
   "leave_one_out": {
     "held_out_mean_abs_error": 57.7,
     "held_out_n": 4,
-    "mean_abs_error": 40.4,
+    "mean_abs_error": 40.9,
     "median_abs_error": 20.7,
     "n": 18,
     "not_cross_validatable": 12,
@@ -610,27 +606,27 @@
   },
   "out_of_sample": {
     "by_design": {
-      "mean_abs_error": 11.3,
-      "median_abs_error": 6.1,
+      "mean_abs_error": 11.1,
+      "median_abs_error": 5.2,
       "n": 25,
       "within_15pct": 20,
       "within_25pct": 21
     },
     "corporate_credit_factor": 0.739,
     "distinct_designs": 25,
-    "error_mass": 401.0,
-    "mean_abs_error": 8.5,
+    "error_mass": 419.4,
+    "mean_abs_error": 8.9,
     "median_abs_error": 5.5,
     "n": 47,
     "tax_cuts": 0,
     "within_15pct": 41,
-    "within_25pct": 43,
+    "within_25pct": 42,
     "without_corporate_credit_factor": {
-      "mean_abs_error": 11.2,
+      "mean_abs_error": 11.6,
       "median_abs_error": 5.6,
       "n": 47,
       "within_15pct": 37,
-      "within_25pct": 40
+      "within_25pct": 39
     }
   },
   "out_of_sample_classes": {
@@ -641,9 +637,9 @@
       "designs_deficit_increasing": 0,
       "designs_deficit_reducing": 3,
       "distinct_designs": 3,
-      "error_mass": 62.8,
+      "error_mass": 63.7,
       "label": "AGI-inclusive surtax",
-      "mean_abs_error": 12.6,
+      "mean_abs_error": 12.7,
       "median_abs_error": 5.5,
       "n": 5,
       "within_15pct": 4,
@@ -656,13 +652,13 @@
       "designs_deficit_increasing": 0,
       "designs_deficit_reducing": 4,
       "distinct_designs": 4,
-      "error_mass": 98.5,
+      "error_mass": 116.0,
       "label": "capital gains",
-      "mean_abs_error": 14.1,
-      "median_abs_error": 11.0,
+      "mean_abs_error": 16.6,
+      "median_abs_error": 14.5,
       "n": 7,
       "within_15pct": 4,
-      "within_25pct": 6
+      "within_25pct": 5
     },
     "corporate": {
       "band_shown_for": [],
@@ -752,8 +748,8 @@
   "out_of_sample_rows": [
     {
       "class": "capital_gains",
-      "error": 15.4,
-      "model": -332.9,
+      "error": 8.1,
+      "model": -312.0,
       "policy_id": "biden_capital_gains_39",
       "published": -288.6
     },
@@ -808,8 +804,8 @@
     },
     {
       "class": "capital_gains",
-      "error": 2.6,
-      "model": -67.8,
+      "error": 0.1,
+      "model": -69.5,
       "policy_id": "cbo2019_opt2_ltcg_qdiv_2pp",
       "published": -69.6
     },
@@ -857,22 +853,22 @@
     },
     {
       "class": "capital_gains",
-      "error": 0.9,
-      "model": -75.9,
+      "error": 18.8,
+      "model": -61.0,
       "policy_id": "cbo2021_opt2_ltcg_qdiv_2pp",
       "published": -75.2
     },
     {
       "class": "agi_inclusive_surtax",
-      "error": 0.7,
-      "model": -1338.8,
+      "error": 1.3,
+      "model": -1346.4,
       "policy_id": "cbo2023_opt13_agi_surtax_1pp_stdded",
       "published": -1329.1
     },
     {
       "class": "agi_inclusive_surtax",
-      "error": 2.3,
-      "model": -755.9,
+      "error": 2.0,
+      "model": -758.5,
       "policy_id": "cbo2023_opt13_agi_surtax_2pp_bracket4",
       "published": -773.8
     },
@@ -899,8 +895,8 @@
     },
     {
       "class": "capital_gains",
-      "error": 16.8,
-      "model": -85.0,
+      "error": 27.6,
+      "model": -74.0,
       "policy_id": "cbo2023_opt37_ltcg_qdiv_2pp",
       "published": -102.1
     },
@@ -984,21 +980,21 @@
     {
       "class": "agi_inclusive_surtax",
       "error": 5.5,
-      "model": -1361.0,
+      "model": -1360.4,
       "policy_id": "cbo_opt46_agi_surtax_1pp_20k",
       "published": -1440.1
     },
     {
       "class": "agi_inclusive_surtax",
-      "error": 7.2,
-      "model": -975.5,
+      "error": 7.3,
+      "model": -974.4,
       "policy_id": "cbo_opt46_agi_surtax_2pp_100k",
       "published": -1051.0
     },
     {
       "class": "capital_gains",
-      "error": 7.9,
-      "model": -95.1,
+      "error": 14.5,
+      "model": -88.3,
       "policy_id": "cbo_opt47_ltcg_qdiv_2pp",
       "published": -103.3
     },
@@ -1060,8 +1056,8 @@
     },
     {
       "class": "agi_inclusive_surtax",
-      "error": 47.1,
-      "model": -120.5,
+      "error": 47.6,
+      "model": -119.3,
       "policy_id": "jct2021_bbba_high_income_surcharge",
       "published": -227.8
     },
@@ -1074,8 +1070,8 @@
     },
     {
       "class": "capital_gains",
-      "error": 11.0,
-      "model": -286.6,
+      "error": 3.0,
+      "model": -312.2,
       "policy_id": "treasury_capgains_39_plus_stepup_elim",
       "published": -322.0
     }
@@ -1106,8 +1102,8 @@
       "tier": "out_of_sample"
     },
     "cbo_opt46_agi_surtax_2pp_100k": {
-      "abs_percent_error": 7.2,
-      "model_10yr_billions": -975.5,
+      "abs_percent_error": 7.3,
+      "model_10yr_billions": -974.4,
       "official_10yr_billions": -1051.0,
       "tier": "out_of_sample"
     },
@@ -1155,15 +1151,15 @@
       "out_of_sample": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 11.9,
+            "design_weighted_mean_abs_error": 11.6,
             "designs": 23,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 8.7,
+            "mean_abs_error": 9.1,
             "median_abs_error": 5.5,
             "n": 45,
             "within_15pct": 39,
-            "worst_abs_error": 47.1,
+            "worst_abs_error": 47.6,
             "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
           {
@@ -1181,27 +1177,27 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 6.1,
+            "design_weighted_mean_abs_error": 7.1,
             "designs": 8,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 6.5,
-            "median_abs_error": 6.8,
+            "mean_abs_error": 8.7,
+            "median_abs_error": 8.1,
             "n": 15,
-            "within_15pct": 14,
-            "worst_abs_error": 16.8,
+            "within_15pct": 13,
+            "worst_abs_error": 27.6,
             "worst_policy_id": "cbo2023_opt37_ltcg_qdiv_2pp"
           },
           {
-            "design_weighted_mean_abs_error": 16.4,
+            "design_weighted_mean_abs_error": 15.2,
             "designs": 13,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 12.6,
-            "median_abs_error": 4.9,
+            "mean_abs_error": 11.8,
+            "median_abs_error": 4.4,
             "n": 19,
-            "within_15pct": 14,
-            "worst_abs_error": 47.1,
+            "within_15pct": 15,
+            "worst_abs_error": 47.6,
             "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
           {
@@ -1213,17 +1209,17 @@
             "median_abs_error": 5.5,
             "n": 13,
             "within_15pct": 13,
-            "worst_abs_error": 7.2,
+            "worst_abs_error": 7.3,
             "worst_policy_id": "cbo_opt46_agi_surtax_2pp_100k"
           }
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 7.8,
+            "design_weighted_mean_abs_error": 8.2,
             "designs": 16,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 7.6,
+            "mean_abs_error": 8.0,
             "median_abs_error": 5.8,
             "n": 18,
             "within_15pct": 17,
@@ -1231,26 +1227,26 @@
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
           {
-            "design_weighted_mean_abs_error": 11.1,
+            "design_weighted_mean_abs_error": 11.9,
             "designs": 12,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 8.0,
+            "mean_abs_error": 9.0,
             "median_abs_error": 4.8,
             "n": 26,
-            "within_15pct": 23,
-            "worst_abs_error": 47.1,
+            "within_15pct": 22,
+            "worst_abs_error": 47.6,
             "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
           {
-            "design_weighted_mean_abs_error": 19.0,
+            "design_weighted_mean_abs_error": 13.9,
             "designs": 3,
             "key": "treasury",
             "label": "Treasury",
-            "mean_abs_error": 19.0,
-            "median_abs_error": 15.4,
+            "mean_abs_error": 13.9,
+            "median_abs_error": 8.1,
             "n": 3,
-            "within_15pct": 1,
+            "within_15pct": 2,
             "worst_abs_error": 30.5,
             "worst_policy_id": "biden_high_income_tax"
           },
@@ -1285,41 +1281,41 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 26.4,
+            "design_weighted_mean_abs_error": 25.3,
             "designs": 37,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 26.4,
+            "mean_abs_error": 25.3,
             "median_abs_error": 22.9,
             "n": 37,
             "within_15pct": 15,
-            "worst_abs_error": 144.2,
-            "worst_policy_id": "pwbm_39_no_stepup"
+            "worst_abs_error": 115.6,
+            "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
           {
-            "design_weighted_mean_abs_error": 27.7,
+            "design_weighted_mean_abs_error": 29.2,
             "designs": 36,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 27.7,
+            "mean_abs_error": 29.2,
             "median_abs_error": 15.7,
             "n": 36,
             "within_15pct": 17,
-            "worst_abs_error": 167.5,
+            "worst_abs_error": 220.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           }
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 42.5,
+            "design_weighted_mean_abs_error": 42.9,
             "designs": 22,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 42.5,
+            "mean_abs_error": 42.9,
             "median_abs_error": 26.9,
             "n": 22,
             "within_15pct": 6,
-            "worst_abs_error": 167.5,
+            "worst_abs_error": 220.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
@@ -1385,15 +1381,15 @@
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 29.4,
+            "design_weighted_mean_abs_error": 29.7,
             "designs": 32,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 29.4,
+            "mean_abs_error": 29.7,
             "median_abs_error": 10.8,
             "n": 32,
             "within_15pct": 17,
-            "worst_abs_error": 167.5,
+            "worst_abs_error": 220.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
