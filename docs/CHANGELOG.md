@@ -18,7 +18,7 @@ CBO's figures in the option checks, and no page's score moves. The plan with its
   after 7.1% over two.
 - **Three pages show an error range for the first time.** The site shows one when a kind of policy has option checks of at
   least three designs, and these are the second and the third. The page on a 28% limit for gifts now reads −$142B to
-  −$195B around its −$168.8B, the page on mortgage interest −$265B to −$364B around −$314.2B, and the page on state and
+  −$196B around its −$168.8B, the page on mortgage interest −$265B to −$364B around −$314.2B, and the page on state and
   local taxes −$269B to −$370B around −$319.2B.
 - **The page on tax-free health insurance** still shows no range, and it now says which two checks use an older method.
 - **An accuracy limit.** The checks on GitHub allow this kind of policy an average gap of 9%, and it is now 15.8%. Only
