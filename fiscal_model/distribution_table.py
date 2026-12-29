@@ -18,9 +18,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from .distribution_core import DistributionalAnalysis
-from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
+from .distribution_laws import MicrosimLaw, policy_to_microsim_law
+from .edition import current_edition
 from .pay_by_income import rates_changed
 from .payroll import PayrollTaxPolicy
+from .salt_itemizers import growth_since_2023
 from .tax_expenditure_distributions import SOI_BASE_YEAR, statutory_marginal_rate
 from .tax_expenditures import TaxExpenditurePolicy
 from .temporary_deductions import TemporaryDeductionPolicy
@@ -42,29 +44,32 @@ _SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy, TemporaryDeductionPolicy)
 #: ``tests/test_benchmark_runners.py`` checks that they still match it.
 SALT_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for ending a "
-    "$10,000 cap. It gives 42% of that tax cut to families with income below $500,000, and the "
+    "$10,000 cap. It gives 44% of that tax cut to families with income below $500,000, and the "
     "Joint Committee gives them 29%. So the shares here for groups below $500,000 are probably "
-    "too high. It has 16 million families paying less, at 2023 incomes, where the Joint "
+    "too high. It has 18 million families paying less, at 2023 incomes, where the Joint "
     "Committee has 13 million for 2019."
 )
 #: The same for a proposal that ends one of two itemized deductions.
 DEDUCTION_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for 2026. It puts "
     "{calculated}% of this tax on the 4 million families with the highest incomes, from about "
-    "$380,000, and the Joint Committee puts {published}% on them. So the shares here at the very "
-    "top are probably too high."
+    "$460,000, and the Joint Committee puts {published}% on them. In every class of income the "
+    "two shares are within 3 points of each other."
 )
-SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=20)
-MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=33, published=27)
+SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=19, published=20)
+MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=27)
 
 
-#: The same for two published tables that split a payroll tax.
+#: The same for two published tables that split a payroll tax. The incomes are those of the
+#: table's year.
 MAXIMUM_TEST_NOTE = (
     "I checked this calculation against the Penn Wharton Budget Model's table for raising the cap "
     "to $300,000. It puts 15% of that tax on families between the 80th and the 95th percentile of "
-    "income, and Penn Wharton puts 26% on them. So the shares here for incomes from about $110,000 "
-    "to $250,000 may be too low."
+    "income, and Penn Wharton puts 26% on them. So the shares here for incomes from about "
+    "${low:,.0f} to ${high:,.0f} may be too low."
 )
+#: Income in 2023 at those two percentiles of the families in the payroll tables.
+INCOMES_80TH_TO_95TH = (111_000.0, 250_000.0)
 PAYROLL_TEST_NOTE = (
     "I checked this calculation against the Treasury's table of who pays today's payroll taxes. "
     "In every tenth of families its share of the tax is within 2 points of the Treasury's."
@@ -237,8 +242,12 @@ def _payroll_notes(policy: PayrollTaxPolicy, year: int) -> list[str]:
         "employers send in, as published tables usually do.",
     ]
     starts = [low for low, _, _ in rates_changed(policy, year)]
-    if starts:
-        notes.append(MAXIMUM_TEST_NOTE if min(starts) > 0 else PAYROLL_TEST_NOTE)
+    if starts and min(starts) > 0:
+        growth, _ = growth_since_2023(current_edition(), year)
+        low, high = (round(income * growth, -4) for income in INCOMES_80TH_TO_95TH)
+        notes.append(MAXIMUM_TEST_NOTE.format(low=low, high=high))
+    elif starts:
+        notes.append(PAYROLL_TEST_NOTE)
     return notes
 
 
@@ -250,7 +259,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
         return _payroll_notes(policy, analysis.year)
     notes: list[str] = []
     if analysis.engine in ("microsim", "score"):
-        year = analysis.year if analysis.engine == "score" else first_year_in_force(policy)
+        year = analysis.year
         law = policy_to_microsim_law(policy, year)
         if law is not None:
             if analysis.engine == "score":

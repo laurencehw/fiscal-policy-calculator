@@ -100,8 +100,9 @@ def _families(benchmark: DistributionalBenchmark) -> pd.DataFrame:
     """Every family with the ``tax_change`` that a table splits."""
     if benchmark.policy_id in BENCHMARK_PAYROLL_TAXES:
         return without_dependents(BENCHMARK_PAYROLL_TAXES[benchmark.policy_id]())
+    # The household file starts in 2023, so a table for 2019 or 2021 is compared with that year.
     runs = [
-        without_dependents(tax_changes_by_record(create()))
+        without_dependents(tax_changes_by_record(create(), benchmark.analysis_year))
         for create in BENCHMARK_POLICIES[benchmark.policy_id]
     ]
     return runs[0].assign(tax_change=sum(run["tax_change"] for run in runs))

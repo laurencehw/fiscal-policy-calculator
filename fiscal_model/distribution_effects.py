@@ -391,9 +391,9 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     Convert a Policy object into ``MicroTaxCalculator`` reform parameters.
 
     This is one side of a comparison: the proposal, measured against the
-    calculator's default law. Build's overlap measurement stacks several of
-    these on that one starting law. "Who pays" tables and the TPC-Microsim
-    pilot need the starting law named too, and read
+    calculator's default law, with every typed amount as it was typed. "Who
+    pays" tables, the TPC-Microsim pilot and Build's overlaps need the starting
+    law and the dollars of one year too. They read
     :func:`fiscal_model.distribution_laws.policy_to_microsim_law`, which builds
     on this mapping. An empty dict means the policy has no mapping.
 

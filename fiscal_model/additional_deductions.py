@@ -71,24 +71,52 @@ GIFTS_COST = 7.791e9
 _CREDITS_FILE = Path(__file__).parent / "data_files" / "irs_soi" / "table_3_3_2023.csv"
 
 
+def for_each_older_person(
+    year: int, income: np.ndarray, couple: np.ndarray
+) -> np.ndarray | float:
+    """The deduction for one person of 65 or more on a return with this ``income``."""
+    if year not in TEMPORARY_YEARS:
+        return 0.0
+    start = np.where(couple, *SENIOR_PHASEOUT_START)
+    reduced = SENIOR_DEDUCTION - SENIOR_PHASEOUT_RATE * np.maximum(income - start, 0.0)
+    return np.asarray(np.maximum(reduced, 0.0))
+
+
 def senior_deduction(
     year: int, income: np.ndarray, people: np.ndarray, joint: np.ndarray
 ) -> np.ndarray | float:
     """The deduction for ``people`` of 65 and over on each return."""
     if year not in TEMPORARY_YEARS:
         return 0.0
-    start = np.where(joint, *SENIOR_PHASEOUT_START)
-    reduced = SENIOR_DEDUCTION - SENIOR_PHASEOUT_RATE * np.maximum(income - by_group(start), 0.0)
-    return np.asarray(by_group(people) * np.maximum(reduced, 0.0))
+    return np.asarray(by_group(people) * for_each_older_person(year, income, by_group(joint)))
+
+
+def claims_band(income_2025: np.ndarray, couple: np.ndarray) -> np.ndarray:
+    """The band of Treasury's claims for each income of 2025, or -1 above the last income."""
+    ceilings = [BAND_CEILINGS[band] for band in BANDS[:-1]]
+    last = np.where(couple, *PAY_DEDUCTIONS_END)
+    return np.where(income_2025 < last, np.searchsorted(ceilings, income_2025, side="right"), -1)
+
+
+def claimed_by_band(year: int) -> list[float]:
+    """What tips, overtime and car loans together take off in each band, in dollars."""
+    claims = load_claims()
+    return [
+        sum(
+            claims[kind].claimants_millions
+            * 1e6
+            * claims[kind].average_deduction_dollars
+            * claims[kind].band_shares[band]
+            * claims_growth(kind, year)
+            for kind in ON_PAY_AND_CARS
+        )
+        for band in BANDS
+    ]
 
 
 def _band_of(who: Returns, edition: str) -> np.ndarray:
-    """The band of Treasury's claims that each return is in, or -1 above the last income."""
     growth, _ = growth_since_2023(edition, CLAIMS_TAX_YEAR)
-    income = who.income * growth
-    ceilings = [BAND_CEILINGS[band] for band in BANDS[:-1]]
-    last = by_group(np.where(who.status == _JOINT, *PAY_DEDUCTIONS_END))
-    return np.where(income < last, np.searchsorted(ceilings, income, side="right"), -1)
+    return claims_band(who.income * growth, by_group(who.status == _JOINT))
 
 
 @lru_cache(maxsize=16)
@@ -100,19 +128,10 @@ def _pay_and_car_shares(year: int, edition: str, older: tuple[float, ...]) -> tu
     income = np.broadcast_to(who.income * income_growth, np.broadcast(returns, who.income).shape)
     dollars = np.broadcast_to(returns, income.shape) * income
     bands = np.broadcast_to(_band_of(who, edition), income.shape)
-    claims = load_claims()
-    shares = []
-    for number, band in enumerate(BANDS):
-        claimed = sum(
-            claims[kind].claimants_millions
-            * 1e6
-            * claims[kind].average_deduction_dollars
-            * claims[kind].band_shares[band]
-            * claims_growth(kind, year)
-            for kind in ON_PAY_AND_CARS
-        )
-        shares.append(float(claimed / dollars[bands == number].sum()))
-    return tuple(shares)
+    return tuple(
+        float(claimed / dollars[bands == number].sum())
+        for number, claimed in enumerate(claimed_by_band(year))
+    )
 
 
 def pay_and_car_deductions(year: int, who: Returns, older: np.ndarray) -> np.ndarray | float:
