@@ -42,6 +42,8 @@ is `planning/lanes/REVIEW_income_mix.md`, and the correction notice is ERR-2026-
 - **Corrections on the way.** The gap note on the deduction for older people gave the file's missing pensions as its first reason.
   With the pensions in, the gap grew, so they were no reason for it, and the note says so no more. `docs/METHODOLOGY.md` had an
   out-of-date table of the 2017 law, and the README an out-of-date gap for ending the SALT cap (32%, where it said 40%).
+  On the page about S. 4083's tax cut, rounding could leave the return with the largest Social Security benefits out of the
+  calculation, on some versions of Python and not on others. It is always counted now, which moves the score by less than $0.01B.
 
 ## 2026-12-29 — A classroom exercise on saving Social Security
 
