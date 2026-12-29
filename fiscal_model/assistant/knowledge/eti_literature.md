@@ -97,7 +97,7 @@ final = static × (1 − 0.25 × w)
 - **a** is the income of the people affected divided by the part of it above the
   floor, from CBO's income by tax bracket and IRS returns. With no floor, a is 1.
 
-The weight w is about 0.15 for a change to every bracket, about 0.74 from \$400K
+The weight w is about 0.15 for a change to every bracket, about 0.75 from \$400K
 and about 0.9 from \$600K up. Capital gains, corporate, payroll and credit
 proposals use their own responses.
 
