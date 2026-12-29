@@ -231,7 +231,7 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         if live is not None and live.is_range and target["deficit_effect_billions"] is not None:
             # The document prints one end of the range, and the gap is measured from it.
             assert target["deficit_effect_billions"] == live.published_high_10yr_billions
-            assert live.window.startswith(f"{target['window']['label']} (anchor)")
+            assert target["window"]["label"] == live.window
             continue
         if live is not None and live.is_range:
             assert target["deficit_range_billions"] == {

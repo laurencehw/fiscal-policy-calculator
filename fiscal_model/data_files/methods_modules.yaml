@@ -707,12 +707,13 @@ modules:
   - id: salt_deduction
     title: State and local tax (SALT) deduction
     summary: >-
-      I score a new cap on this deduction by working out who would itemize. A
-      count of the people who itemize today is not enough, because a higher cap
-      also brings in people who take the standard deduction now. IRS tables show
-      how many people in each income class itemized and how much they deducted.
-      From them I work out how much state and local taxes, and all other
-      deductions, vary among people with similar incomes. In every year of the
+      I score a new cap on this deduction, or its end, by working out who would
+      itemize. A count of the people who itemize today is not enough, because a
+      higher cap also brings in people who take the standard deduction now, and
+      without the deduction some who itemize would stop. IRS tables show how many
+      people in each income class itemized and how much they deducted. From them I
+      work out how much state and local taxes, and all other deductions, vary
+      among people with similar incomes. In every year of the
       score, each group of returns takes the larger of its two deductions under
       that year's law and pays income tax on what is left. The score is the
       change in what the deduction costs.

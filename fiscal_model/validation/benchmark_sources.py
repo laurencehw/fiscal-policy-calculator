@@ -2930,7 +2930,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "(JCX-48-24 $382.2B FY2024-2028; JCX-45-25 $261.1B FY2025-2029), "
             "and Treasury published no FY2027 Green Book."
         ),
-        window="CY2027-2036 (anchor); FY2026-2035 (the other bound)",
+        window="CY2027-2036",
         searched=(
             "No CBO budget option scores outright repeal of the mortgage "
             "interest deduction post-TCJA; the 2016 volume's nearest option "

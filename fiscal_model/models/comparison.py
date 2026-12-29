@@ -257,14 +257,22 @@ class TPCMicrosimModel(BaseScoringModel):
         population, population_source, augmentation_report, notes = self._load_population(
             year=data_year
         )
+        levers = {*law.baseline, *law.reform}
         if (
-            "salt_cap" in {*law.baseline, *law.reform}
+            levers & {"salt_cap", "mortgage_interest_limit"}
             and "itemized_deductions" not in population.columns
         ):
             # Without itemized deductions the microsim's SALT cap has nothing
             # to act on, so any SALT reform would score exactly $0 -- a fake
-            # score that reads as total disagreement with CBO-Style.
-            raise UnsupportedModelPolicyError(missing_from_the_data("state and local taxes"))
+            # score that reads as total disagreement with CBO-Style. The same
+            # goes for interest on a mortgage.
+            raise UnsupportedModelPolicyError(
+                missing_from_the_data(
+                    "mortgage interest"
+                    if "mortgage_interest_limit" in levers
+                    else "state and local taxes"
+                )
+            )
         calc = MicroTaxCalculator(year=year)
         baseline = calc.apply_reform(population, law.baseline)
         reform = calc.apply_reform(population, law.reform)

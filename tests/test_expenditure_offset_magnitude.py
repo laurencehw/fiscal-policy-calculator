@@ -317,27 +317,28 @@ def test_the_caption_carries_the_scored_figures_and_its_document():
     assert "0.5" in note
 
 
-def test_the_caption_stays_silent_on_every_other_preset():
+def test_the_caption_stays_silent_where_no_document_gives_the_size():
     """A note that appears everywhere explains nothing.
 
-    Exactly one shipped preset moved, so exactly one carries this caption.
+    Two proposals have a response whose size comes from a document. The page on ending the
+    mortgage interest deduction came in December 2026, after the size had its source.
     """
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.preset_handler import create_policy_from_preset
+    from fiscal_model.preset_ids import preset_id_for_token
     from fiscal_model.scoring import FiscalPolicyScorer
     from fiscal_model.ui.tabs.results_summary import (
         expenditure_offset_magnitude_caption,
     )
 
     scorer = FiscalPolicyScorer(use_real_data=False)
-    captioned = []
+    captioned = set()
     for label, data in PRESET_POLICIES.items():
         policy = create_policy_from_preset(data)
         if policy is None:
             continue
         result = scorer.score_policy(policy, dynamic=False, include_uncertainty=False)
         if expenditure_offset_magnitude_caption(policy, result):
-            captioned.append(label)
+            captioned.add(preset_id_for_token(label))
 
-    assert len(captioned) == 1, captioned
-    assert "Cap Charitable Deduction" in captioned[0]
+    assert captioned == {"charitable-deduction-cap", "mortgage-deduction-eliminate"}

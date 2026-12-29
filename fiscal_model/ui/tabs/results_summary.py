@@ -1601,7 +1601,8 @@ def expenditure_offset_magnitude_caption(policy: Any, result: Any) -> str:
 
     The shipped **Cap Charitable Deduction** preset moved by about 13% when
     that landed, so the number ships with its explanation rather than in
-    silence (Decision 6).
+    silence (Decision 6). The page on ending the mortgage interest deduction came
+    in December 2026 and carries the note too.
 
     Computed from the scored result and from the module's own resolution, so it
     cannot drift from the figure above it, and it reconstructs the previous
