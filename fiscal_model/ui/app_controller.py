@@ -403,7 +403,7 @@ def _render_augmentation_preview(st_module: Any, microdata: dict) -> None:
         f"**{after['agi_coverage_pct']:.0f}%**"
     )
     st_module.caption(
-        "Above $1.5 million the records are made from the IRS's averages for each class "
+        "From $1 million up the records are made from the IRS's averages for each class "
         "of income, so they say little about the people in them."
     )
 

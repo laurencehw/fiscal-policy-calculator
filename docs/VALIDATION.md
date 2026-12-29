@@ -20,14 +20,14 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 32 | 44 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 33 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.2%.
+- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.3%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.9% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -185,13 +185,13 @@ Published for a slightly different policy:
 | Area | Comparisons | Average gap | Largest gap | Calculator's figure larger | Smaller |
 |---|--:|--:|--:|--:|--:|
 | The 2017 and 2025 tax laws | 13 | 10.8% | 34.4% | 3 | 10 |
-| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.0% | 80.6% | 1 | 7 |
-| Tax credits | 6 | 10.2% | 23.6% | 2 | 4 |
+| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 39.4% | 80.7% | 1 | 7 |
+| Tax credits | 6 | 9.2% | 23.6% | 2 | 4 |
 | Tax breaks | 7 | 23.6% | 55.0% | 3 | 4 |
 | Capital gains | 2 | 160.1% | 220.5% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
 | The estate tax | 3 | 15.5% | 22.9% | 0 | 3 |
-| Payroll taxes and Social Security | 5 | 14.5% | 31.3% | 4 | 1 |
+| Payroll taxes and Social Security | 5 | 14.3% | 31.1% | 4 | 1 |
 | Companies | 10 | 37.7% | 115.6% | 3 | 7 |
 | Tariffs | 10 | 17.8% | 67.4% | 8 | 2 |
 | Drug prices | 3 | 43.5% | 80.1% | 0 | 3 |
@@ -214,7 +214,7 @@ The calculator's figure is the smaller one for:
 
 It is the larger one for:
 
-- **Social Security taxes above the maximum**: 10% to 31% in 3 rows. CBO takes a growing part off the tax over the ten years and does not say why.
+- **Social Security taxes above the maximum**: 9% to 31% in 3 rows. CBO takes a growing part off the tax over the ten years and does not say why.
 - **A new tax on all wages**: 6% to 7% in 4 rows.
 <!-- end of which way the gaps go -->
 
@@ -225,16 +225,16 @@ It is the larger one for:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Full TCJA extension (individual and estate provisions) | [Congressional Budget Office](https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf) | FY2025-2034 (February 2024) | +3,423.0 | +2,883.0 | 15.8% smaller |
-| TCJA extension without SALT cap | [Committee for a Responsible Federal Budget](https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake) | FY2026-2035 (January 2025) | +5,100.0 | +4,696.0 | 7.9% smaller |
-| Extend rate cuts only (no other provisions) | [CBO](https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html) | FY2025-2034 (February 2024) | +2,158.7 | +1,942.2 | 10.0% smaller |
-| P.L. 119-21: Extension and limited enhancement of reduced rates | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +2,193.4 | +2,095.3 | 4.5% smaller |
-| P.L. 119-21: Extension and enhancement of increased standard deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,424.7 | +1,169.4 | 17.9% smaller |
-| P.L. 119-21: Termination of deduction for personal exemptions other than temporary senior deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -1,807.1 | -1,764.0 | 2.4% smaller |
-| P.L. 119-21: Extension and enhancement of increased child tax credit | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +816.8 | +826.5 | 1.2% larger |
+| Full TCJA extension (individual and estate provisions) | [Congressional Budget Office](https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf) | FY2025-2034 (February 2024) | +3,423.0 | +2,881.8 | 15.8% smaller |
+| TCJA extension without SALT cap | [Committee for a Responsible Federal Budget](https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake) | FY2026-2035 (January 2025) | +5,100.0 | +4,694.6 | 7.9% smaller |
+| Extend rate cuts only (no other provisions) | [CBO](https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html) | FY2025-2034 (February 2024) | +2,158.7 | +1,942.1 | 10.0% smaller |
+| P.L. 119-21: Extension and limited enhancement of reduced rates | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +2,193.4 | +2,095.1 | 4.5% smaller |
+| P.L. 119-21: Extension and enhancement of increased standard deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,424.7 | +1,169.5 | 17.9% smaller |
+| P.L. 119-21: Termination of deduction for personal exemptions other than temporary senior deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -1,807.1 | -1,765.0 | 2.3% smaller |
+| P.L. 119-21: Extension and enhancement of increased child tax credit | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +816.8 | +826.0 | 1.1% larger |
 | P.L. 119-21: Extension and enhancement of deduction for qualified business income | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +736.5 | +715.5 | 2.9% smaller |
 | P.L. 119-21: Extension and enhancement of increased estate and gift tax exemption amounts | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +211.7 | +146.2 | 30.9% smaller |
-| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +1,447.5 | 6.2% larger |
+| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +1,447.6 | 6.2% larger |
 | P.L. 119-21: Limitation on individual deductions for certain State and local taxes | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -946.2 | -895.2 | 5.4% smaller |
 | P.L. 119-21: Full expensing for certain business property | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +362.6 | +487.3 | 34.4% larger |
 | P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -63.1 | -62.1 | 1.5% smaller |
@@ -252,24 +252,24 @@ Close because larger gaps cancel:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Keep the tips deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +52.0 | +37.2 | 28.5% smaller |
-| Keep the overtime deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +137.0 | +81.4 | 40.6% smaller |
-| Keep the senior deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +129.0 | +187.0 | 45.0% larger |
-| Keep the car-loan interest deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +66.0 | +12.8 | 80.6% smaller |
+| Keep the tips deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +52.0 | +36.8 | 29.2% smaller |
+| Keep the overtime deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +137.0 | +80.7 | 41.1% smaller |
+| Keep the senior deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +129.0 | +199.2 | 54.4% larger |
+| Keep the car-loan interest deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +66.0 | +12.7 | 80.7% smaller |
 | 10% surtax on income above $1 million, as the Budget Lab priced it | [The Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf) | FY2026-2035 (February 2026) | -1,500.0 | -807.7 | 46.2% smaller |
 | Surtax of 5% to 12% on income above $1 million, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | -1,476.7 | -788.4 | 46.6% smaller |
-| No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,471.0 | 5.9% smaller |
-| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,970.5 | 11.1% smaller |
+| No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,470.2 | 5.9% smaller |
+| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,966.3 | 11.1% smaller |
 
 #### Tax credits
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Extend current CTC beyond 2025 | [Tax Policy Center](https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf) | FY2025-2034 (February 2026) | +692.8 | +639.3 | 7.7% smaller |
-| Biden childless EITC expansion | [Treasury FY2025 Green Book (report p. 242)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | +162.6 | +136.9 | 15.8% smaller |
-| Restore the 2021 child credit, against today's law | [Tax Foundation (4 December 2026), Table 1](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) | CY2027-2036 (February 2026) | +553.2 | +561.4 | 1.5% larger |
-| Bring back the 2021 credit for workers without children | [Tax Foundation (15 December 2026), Table 1](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) | CY2027-2036 (February 2026) | +143.2 | +139.3 | 2.8% smaller |
-| Monthly child credit of the American Family Act, H.R. 2763 | [Tax Policy Center (17 December 2026), Table 1](https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf) | FY2026-2035 (February 2026) | +1,353.5 | +1,487.7 | 9.9% larger |
+| Extend current CTC beyond 2025 | [Tax Policy Center](https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf) | FY2025-2034 (February 2026) | +692.8 | +640.3 | 7.6% smaller |
+| Biden childless EITC expansion | [Treasury FY2025 Green Book (report p. 242)](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2026) | +162.6 | +153.0 | 5.9% smaller |
+| Restore the 2021 child credit, against today's law | [Tax Foundation (4 December 2026), Table 1](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) | CY2027-2036 (February 2026) | +553.2 | +550.6 | 0.5% smaller |
+| Bring back the 2021 credit for workers without children | [Tax Foundation (15 December 2026), Table 1](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) | CY2027-2036 (February 2026) | +143.2 | +156.0 | 8.9% larger |
+| Monthly child credit of the American Family Act, H.R. 2763 | [Tax Policy Center (17 December 2026), Table 1](https://www.urban.org/sites/default/files/2026-12/Review-of-Child-Tax-Credit-And-Earned-Income-Tax-Credit-Legislation-in-the-119th-Congress-and-a-Look-Ahead.pdf) | FY2026-2035 (February 2026) | +1,353.5 | +1,473.5 | 8.9% larger |
 | Repeal premium tax credits | Reference figure, no published score | FY2026-2035 (February 2026) | -1,100.0 | -840.8 | 23.6% smaller |
 
 #### Tax breaks
@@ -318,11 +318,11 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| SS cap to cover 90% of wages | [CBO, Options 2025-2034, Option 62 alternative 1](https://www.cbo.gov/budget-options/60955) | FY2025-2034 (February 2024) | -727.6 | -955.2 | 31.3% larger |
-| SS tax on wages above $250K | [CBO, Options 2025-2034, Option 62 alternative 2](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,426.8 | -1,562.8 | 9.5% larger |
-| Eliminate SS wage cap | [CBO, Options 2027-2036, Option 49 (no additional benefits)](https://www.cbo.gov/budget-options/62996) | FY2027-2036 (February 2026) | -1,893.3 | -2,091.0 | 10.4% larger |
+| SS cap to cover 90% of wages | [CBO, Options 2025-2034, Option 62 alternative 1](https://www.cbo.gov/budget-options/60955) | FY2025-2034 (February 2024) | -727.6 | -953.8 | 31.1% larger |
+| SS tax on wages above $250K | [CBO, Options 2025-2034, Option 62 alternative 2](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,426.8 | -1,552.5 | 8.8% larger |
+| Eliminate SS wage cap | [CBO, Options 2027-2036, Option 49 (no additional benefits)](https://www.cbo.gov/budget-options/62996) | FY2027-2036 (February 2026) | -1,893.3 | -2,089.7 | 10.4% larger |
 | Social Security COLA on the chained CPI | [CBO (pub. 60557), Option 27, Social Security line](https://www.cbo.gov/budget-options/60919) | FY2025-2034 (February 2026) | -204.2 | -245.3 | 20.1% larger |
-| Cover newly hired state and local workers | [CBO/JCT (pub. 60557), Option 63](https://www.cbo.gov/budget-options/60952) | FY2025-2034 (February 2026) | -148.8 | -147.5 | 0.9% smaller |
+| Cover newly hired state and local workers | [CBO/JCT (pub. 60557), Option 63](https://www.cbo.gov/budget-options/60952) | FY2025-2034 (February 2026) | -148.8 | -147.4 | 0.9% smaller |
 
 #### Companies
 
@@ -434,16 +434,16 @@ the figure is the same as above, and only the ones with a star show what this te
 <!-- one amount left out: written by scripts/build_current_evidence.py, not by hand -->
 | Part of the calculator | Policies | Average gap | Each of them |
 |---|--:|--:|---|
-| Payroll taxes | 3 | 17.1% | SS cap to cover 90% of wages 31.3%; SS tax on wages above $250K 9.5%; Eliminate SS wage cap 10.4% |
+| Payroll taxes | 3 | 16.8% | SS cap to cover 90% of wages 31.1%; SS tax on wages above $250K 8.8%; Eliminate SS wage cap 10.4% |
 | Estate tax | 3 | 15.5% | Extend TCJA estate exemption (~$14M) 22.3%; 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%) 22.9%; Eliminate the estate and gift taxes 1.1% |
 | Minimum tax | 2 | 71.1% | Extend TCJA AMT relief 50.7%; Repeal individual AMT (post-2025) 91.5%* |
-| Tax credits | 3 | 14.2% | Biden 2021 ARP-style CTC (permanent) 19.1%*; Extend current CTC beyond 2025 7.7%; Biden childless EITC expansion 15.8% |
+| Tax credits | 3 | 11.1% | Biden 2021 ARP-style CTC (permanent) 19.8%*; Extend current CTC beyond 2025 7.6%; Biden childless EITC expansion 5.9% |
 | Tax breaks | 5 | 26.7% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 10.6%; Repeal SALT $10K cap 1.8%; Eliminate SALT deduction entirely 1.3%; Cap charitable deduction at 28% 26.9%* |
 | Capital gains | 2 | 160.1% | 39.6% capital gains rate with step-up at death (Penn Wharton) 220.5%; 39.6% capital gains rate without step-up (Penn Wharton) 99.7% |
 
 \* These had a typed-in amount to take away.
 
-Over all 18 the average gap is 40.9% and the median 20.7%, and 7 are within 15%. Another 12 policies can't be worked out this way.
+Over all 18 the average gap is 40.3% and the median 21.0%, and 8 are within 15%. Another 12 policies can't be worked out this way.
 <!-- end of one amount left out -->
 
 ## "Who pays"
@@ -460,14 +460,14 @@ joined the list once the gaps were known
 <!-- who pays: written by scripts/build_current_evidence.py, not by hand -->
 | Tax change | Published table | Average gap | Largest gap | In a different group |
 |---|---|--:|---|--:|
-| End the $10,000 SALT cap | Joint Committee on Taxation, [Background on the Itemized Deduction for State and Local Taxes (JCX-35-19), Table 4](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf), 2019 | 4.3 | -13.2, $1,000,000 and over | 15.2% |
+| End the $10,000 SALT cap | Joint Committee on Taxation, [Background on the Itemized Deduction for State and Local Taxes (JCX-35-19), Table 4](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf), 2019 | 3.9 | -12.7, $1,000,000 and over | 13.8% |
 | The 2017 law's tax rates | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 0.5 | +1.2, $75,000 to $100,000 | 2.6% |
-| The 2017 law's child tax credit | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 1.4 | -6.2, $200,000 to $500,000 | 7.6% |
-| The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center, [Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | 2.8 | -5.7, Highest fifth | 6.9% |
-| Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model, [Policy Options: Raising the Social Security Taxable Maximum, Table 3](https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html), 2021 | 3.5 | +7.7, 95th to 99th percentile | 12.2% |
-| Today's payroll taxes | U.S. Treasury, Office of Tax Analysis, [Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | 0.8 | -1.7, Second tenth | 3.8% |
-| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.7 | +1.8, $1,000,000 and over | 4.0% |
-| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.5 | -2.4, $200,000 to $500,000 | 2.8% |
+| The 2017 law's child tax credit | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 1.4 | -6.3, $200,000 to $500,000 | 7.6% |
+| The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center, [Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | 2.6 | -5.6, Highest fifth | 6.6% |
+| Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model, [Policy Options: Raising the Social Security Taxable Maximum, Table 3](https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html), 2021 | 3.4 | +7.3, 95th to 99th percentile | 12.0% |
+| Today's payroll taxes | U.S. Treasury, Office of Tax Analysis, [Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | 0.8 | -1.5, Second tenth | 4.1% |
+| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.8 | -3.2, $500,000 to $1,000,000 | 4.5% |
+| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.4 | -2.3, $200,000 to $500,000 | 2.6% |
 <!-- end of who pays -->
 
 Gaps are the calculated share less the published one, in percentage points of the whole change. An
@@ -481,17 +481,17 @@ matched by counting down from the highest incomes, because one dollar cutoff wou
 in the two. The two tables on payroll taxes name their groups by shares of all families and are matched
 that way.
 
-- **The SALT cap is the weakest.** The calculation puts 44% of the change below $500,000 of income, where
+- **The SALT cap is the weakest.** The calculation puts 43% of the change below $500,000 of income, where
   the committee's table has 29%, and too little above $1 million. No sure reason was found. Part may be the years: the table is for
   2019 and the file's deductions are for 2023, and in between
   [most states](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)
   began to let owners of a business pay their state tax through the business, where the cap does not
   apply. The two SALT pages on the site say so beside their tables.
-- **The two deductions of 2026 are close.** The 4.3 million returns with the highest incomes have
-  20% of what the deduction for state and local taxes is worth, here and in the committee's table. For
-  mortgage interest they have 29% here and 27% there. Both sides have the law and the incomes of 2026. A split says
-  nothing about the amount: what the two deductions cost in a year is a sixth to a fifth lower here than
-  in the committee's list ([plan](../planning/lanes/REVIEW_gift_rules.md)).
+- **The two deductions of 2026 are close.** The 4.3 million returns with the highest incomes have 19% of
+  what the deduction for state and local taxes is worth here, and 20% in the committee's table. For
+  mortgage interest they have 29% here and 27% there. Both sides have the law and the incomes of 2026. A
+  split says nothing about the amount: what the two deductions cost in a year is a sixth to a fifth
+  lower here than in the committee's list ([plan](../planning/lanes/REVIEW_gift_rules.md)).
 - **The higher Social Security maximum is the other weak one.** The calculation sees the tax higher up.
   Penn Wharton does not say what it counts as income or how it ranks people. The household file ranks
   families by adjusted gross income.
@@ -510,12 +510,12 @@ that way.
 | Group | Published | Calculator |
 |---|--:|--:|
 | Under $50,000 | -0.0% | 0.5% |
-| $50,000 to $75,000 | 0.1% | 1.0% |
+| $50,000 to $75,000 | 0.1% | 0.9% |
 | $75,000 to $100,000 | 0.4% | 1.5% |
-| $100,000 to $200,000 | 5.2% | 12.3% |
-| $200,000 to $500,000 | 23.5% | 29.1% |
-| $500,000 to $1,000,000 | 18.6% | 16.6% |
-| $1,000,000 and over | 52.2% | 39.0% |
+| $100,000 to $200,000 | 5.2% | 12.0% |
+| $200,000 to $500,000 | 23.5% | 28.1% |
+| $500,000 to $1,000,000 | 18.6% | 17.6% |
+| $1,000,000 and over | 52.2% | 39.5% |
 
 #### The 2017 law's tax rates
 
@@ -526,12 +526,12 @@ that way.
 | $20,000 to $30,000 | 0.1% | 0.0% |
 | $30,000 to $40,000 | 0.7% | 0.6% |
 | $40,000 to $50,000 | 1.4% | 1.4% |
-| $50,000 to $75,000 | 6.2% | 6.9% |
+| $50,000 to $75,000 | 6.2% | 7.0% |
 | $75,000 to $100,000 | 7.4% | 8.6% |
 | $100,000 to $200,000 | 30.8% | 31.4% |
-| $200,000 to $500,000 | 29.1% | 28.7% |
-| $500,000 to $1,000,000 | 9.4% | 8.5% |
-| $1,000,000 and over | 14.9% | 13.7% |
+| $200,000 to $500,000 | 29.1% | 28.4% |
+| $500,000 to $1,000,000 | 9.4% | 8.3% |
+| $1,000,000 and over | 14.9% | 14.2% |
 
 #### The 2017 law's child tax credit
 
@@ -540,12 +540,12 @@ that way.
 | Under $10,000 | 0.1% | -0.0% |
 | $10,000 to $20,000 | 1.5% | 0.4% |
 | $20,000 to $30,000 | 3.7% | 4.9% |
-| $30,000 to $40,000 | 5.3% | 7.5% |
+| $30,000 to $40,000 | 5.3% | 7.6% |
 | $40,000 to $50,000 | 6.5% | 7.2% |
 | $50,000 to $75,000 | 14.8% | 14.7% |
-| $75,000 to $100,000 | 11.6% | 11.8% |
-| $100,000 to $200,000 | 36.1% | 39.3% |
-| $200,000 to $500,000 | 20.4% | 14.2% |
+| $75,000 to $100,000 | 11.6% | 11.7% |
+| $100,000 to $200,000 | 36.1% | 39.4% |
+| $200,000 to $500,000 | 20.4% | 14.1% |
 | $500,000 to $1,000,000 | 0.1% | -0.0% |
 | $1,000,000 and over | 0.0% | -0.0% |
 
@@ -553,11 +553,11 @@ that way.
 
 | Group | Published | Calculator |
 |---|--:|--:|
-| Lowest fifth | 23.6% | 28.2% |
-| Second fifth | 23.7% | 26.1% |
-| Middle fifth | 22.6% | 22.6% |
-| Fourth fifth | 21.1% | 19.8% |
-| Highest fifth | 8.9% | 3.2% |
+| Lowest fifth | 23.6% | 27.5% |
+| Second fifth | 23.7% | 26.2% |
+| Middle fifth | 22.6% | 22.8% |
+| Fourth fifth | 21.1% | 20.1% |
+| Highest fifth | 8.9% | 3.3% |
 
 #### Raise the Social Security maximum to $300,000
 
@@ -565,10 +565,10 @@ that way.
 |---|--:|--:|
 | Lowest three fifths | 0.0% | 0.0% |
 | Fourth fifth | 1.0% | 0.0% |
-| 80th to 90th percentile | 6.0% | 1.6% |
-| 90th to 95th percentile | 20.0% | 13.2% |
-| 95th to 99th percentile | 53.0% | 60.7% |
-| 99th to 99.9th percentile | 18.0% | 22.2% |
+| 80th to 90th percentile | 6.0% | 1.7% |
+| 90th to 95th percentile | 20.0% | 13.3% |
+| 95th to 99th percentile | 53.0% | 60.3% |
+| 99th to 99.9th percentile | 18.0% | 22.3% |
 | Highest 0.1% | 2.0% | 2.3% |
 
 #### Today's payroll taxes
@@ -576,15 +576,15 @@ that way.
 | Group | Published | Calculator |
 |---|--:|--:|
 | Lowest tenth | 0.4% | 0.0% |
-| Second tenth | 2.3% | 0.6% |
+| Second tenth | 2.3% | 0.8% |
 | Third tenth | 3.9% | 2.6% |
-| Fourth tenth | 4.7% | 4.4% |
-| Fifth tenth | 5.7% | 6.4% |
+| Fourth tenth | 4.7% | 4.5% |
+| Fifth tenth | 5.7% | 6.5% |
 | Sixth tenth | 7.1% | 8.4% |
 | Seventh tenth | 9.7% | 10.5% |
-| Eighth tenth | 13.2% | 13.8% |
+| Eighth tenth | 13.2% | 14.0% |
 | Ninth tenth | 19.0% | 19.4% |
-| Highest tenth | 34.0% | 33.8% |
+| Highest tenth | 34.0% | 33.2% |
 
 #### End the deduction for state and local taxes
 
@@ -595,13 +595,13 @@ that way.
 | $30,000 to $40,000 | 0.1% | 0.0% |
 | $40,000 to $50,000 | 0.1% | 0.1% |
 | $50,000 to $60,000 | 0.2% | 0.3% |
-| $60,000 to $80,000 | 0.7% | 1.4% |
+| $60,000 to $80,000 | 0.7% | 1.5% |
 | $80,000 to $100,000 | 1.5% | 1.7% |
-| $100,000 to $150,000 | 7.9% | 9.1% |
-| $150,000 to $200,000 | 9.7% | 9.0% |
-| $200,000 to $500,000 | 60.1% | 58.4% |
-| $500,000 to $1,000,000 | 17.3% | 15.9% |
-| $1,000,000 and over | 2.3% | 4.1% |
+| $100,000 to $150,000 | 7.9% | 9.2% |
+| $150,000 to $200,000 | 9.7% | 9.2% |
+| $200,000 to $500,000 | 60.1% | 59.3% |
+| $500,000 to $1,000,000 | 17.3% | 14.2% |
+| $1,000,000 and over | 2.3% | 4.5% |
 
 #### End the deduction for mortgage interest
 
@@ -613,12 +613,12 @@ that way.
 | $40,000 to $50,000 | 0.1% | 0.0% |
 | $50,000 to $60,000 | 0.2% | 0.2% |
 | $60,000 to $80,000 | 0.7% | 1.1% |
-| $80,000 to $100,000 | 1.6% | 1.9% |
-| $100,000 to $150,000 | 8.1% | 8.4% |
-| $150,000 to $200,000 | 9.6% | 9.5% |
-| $200,000 to $500,000 | 52.4% | 50.0% |
-| $500,000 to $1,000,000 | 17.8% | 19.0% |
-| $1,000,000 and over | 9.3% | 9.9% |
+| $80,000 to $100,000 | 1.6% | 1.8% |
+| $100,000 to $150,000 | 8.1% | 8.3% |
+| $150,000 to $200,000 | 9.6% | 9.7% |
+| $200,000 to $500,000 | 52.4% | 50.1% |
+| $500,000 to $1,000,000 | 17.8% | 17.9% |
+| $1,000,000 and over | 9.3% | 10.9% |
 <!-- end of who pays, group by group -->
 
 ## Checks that no average counts
@@ -652,14 +652,15 @@ workers without children who get the earned income credit. What the IRS paid out
 the two can be compared. The amounts were known when the file was made, so this is no blind test. The
 credit of 2021 for workers without children comes out too high. One reason is that many more people had
 unemployment pay in 2021 than in 2023, the year of the file's incomes, and that pay lowers this credit.
+How much of the gap that explains is not known.
 
 <!-- credits paid to families: written by scripts/build_current_evidence.py, not by hand -->
 | Credit | IRS | Household file | Gap | Largest gap in a group |
 |---|--:|--:|--:|---|
-| The child credit of 2021 ([IRS, Statistics of Income, preliminary data for 2021, table 1](https://www.irs.gov/pub/irs-soi/soi-a-inpre-id2303.pdf)) | $211.8B | $217.0B | 2.5% larger | 5.0% larger (by income: $50,000 to $100,000) |
-| The child credit of 2023 ([IRS, Statistics of Income, table 3.3 for 2023](https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-size-of-adjusted-gross-income)) | $119.0B | $122.4B | 2.9% larger | 6.4% larger (by how it is paid: Taken off the tax) |
-| The earned income credit of 2023 ([IRS, Statistics of Income, table 2.5 for 2023, as printed in CRS R43805](https://www.everycrsreport.com/files/2026-09-14_R43805_98db5efec04e335c27966dc3c98d56cdc45fc1ee.html)) | $66.3B | $66.2B | 0.1% smaller | 15.7% larger (by number of children: Three or more) |
-| The earned income credit of 2021 for workers without children ([IRS data for 2021, as printed by the Tax Policy Center in September 2024, table 2A](https://taxpolicycenter.org/sites/default/files/2024-10/Final_2021_expanded_EITC_brief%20reformatted%2009052024.pdf)) | $12.4B | $13.3B | 7.1% larger | 22.9% larger (by age: 65 and over) |
+| The child credit of 2021 ([IRS, Statistics of Income, preliminary data for 2021, table 1](https://www.irs.gov/pub/irs-soi/soi-a-inpre-id2303.pdf)) | $211.8B | $216.0B | 2.0% larger | 5.8% larger (by income: $200,000 to $250,000) |
+| The child credit of 2023 ([IRS, Statistics of Income, table 3.3 for 2023](https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-size-of-adjusted-gross-income)) | $119.0B | $122.6B | 3.1% larger | 6.5% larger (by how it is paid: Taken off the tax) |
+| The earned income credit of 2023 ([IRS, Statistics of Income, table 2.5 for 2023, as printed in CRS R43805](https://www.everycrsreport.com/files/2026-09-14_R43805_98db5efec04e335c27966dc3c98d56cdc45fc1ee.html)) | $66.3B | $67.1B | 1.3% larger | 16.7% larger (by number of children: Three or more) |
+| The earned income credit of 2021 for workers without children ([IRS data for 2021, as printed by the Tax Policy Center in September 2024, table 2A](https://taxpolicycenter.org/sites/default/files/2024-10/Final_2021_expanded_EITC_brief%20reformatted%2009052024.pdf)) | $12.4B | $14.7B | 18.0% larger | 49.2% larger (by age: 65 and over) |
 <!-- end of credits paid to families -->
 
 ### Economic feedback
@@ -686,7 +687,7 @@ and not from the calculator's, so it tests the feedback alone. The table names w
 |  | Added to the deficit by both | -$242B | -$420B |
 |  | Real GDP in 2024 | -0.50% | -0.50% |
 |  | Real GDP in 2033 | +0.20% | +0.15% |
-| Work under the 2025 law, 2025 to 2034 ([CBO, working paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)). Goes in: CBO's change in the federal income tax in 2026: 2.7 points less on one more dollar of pay and 2.0 points less on all income | Hours worked, average change | +0.56% | +0.61% |
+| Work under the 2025 law, 2025 to 2034 ([CBO, working paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)). Goes in: CBO's change in the federal income tax in 2026: 2.7 points less on one more dollar of pay and 2.0 points less on all income | Hours worked, average change | +0.56% | +0.60% |
 <!-- end of economic feedback -->
 
 ### Beside two open-source models
@@ -716,7 +717,7 @@ employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calcul
 | Lower all seven ordinary rates by 2 points | +2,893.7 | +2,897.2 (before) | +0.1% | +2,926.7 | +3,005.1 (before) | +2.7% | 1.1% |
 | Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +50.9 (after) | -76.9% | +122.3 | +219.9 (before) | +79.8% | 80.0% |
 | Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -138.9 (before) | -10.6% | -163.9 | -138.9 (before) | -15.3% | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,003.7 (after) | -16.6% | -2,862.0 | -3,514.9 (before) | +22.8% | 19.1% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,002.5 (after) | -16.6% | -2,862.0 | -3,514.9 (before) | +22.8% | 19.1% |
 
 Not scored:
 

@@ -45,14 +45,14 @@ def test_the_higher_the_threshold_the_less_work_changes():
     """A rise of 2.6 points. In percent of all hours worked, once people have adjusted."""
     changes = [_response(_tax(0.026, threshold)).hours[-1] for threshold in THRESHOLDS]
     assert all(lower < higher < 0 for lower, higher in pairwise(changes))
-    assert changes == pytest.approx([-0.698, -0.572, -0.440, -0.156, -0.083], abs=0.002)
+    assert changes == pytest.approx([-0.686, -0.537, -0.393, -0.109, -0.041], abs=0.002)
 
 
 def test_a_cut_for_everybody_raises_work_a_little_less_than_a_rise_lowers_it():
     """After a cut more families owe the minimum tax, which has rates of its own, so they keep
-    no more of what they earn on top. Without that tax the two would be -0.700 and +0.701."""
+    no more of what they earn on top. Without that tax the two would be -0.687 and +0.691."""
     rise, cut = (_response(_tax(rate, 0)).hours[-1] for rate in (0.026, -0.026))
-    assert (rise, cut) == pytest.approx((-0.698, 0.661), abs=0.002)
+    assert (rise, cut) == pytest.approx((-0.686, 0.646), abs=0.002)
 
 
 @pytest.mark.parametrize(

@@ -42,12 +42,13 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // which made it +$649.5B. The two rules on gifts to charity of 29 December 2026 took
   // $58.9B off the SALT score. The same day the rate came before the minimum tax. Without the
   // cap more people owe that tax, and the higher rate collects less from them: the overlap is
-  // 14.1% of what the rate raises, on incomes that grow kind by kind.
+  // 14.1% of what the rate raises, on incomes that grow kind by kind. Since the household file has
+  // the IRS's amount of each kind of income, the same day again, it is 16.2%.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 609.4);
+  assert.equal(Math.round(t.value * 10) / 10, 620.4);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /about 14% of the standalone effect of Top Rate/);
+  assert.match(notes[0], /about 16% of the standalone effect of Top Rate/);
   assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
@@ -57,7 +58,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 734.8);
+  assert.equal(Math.round(t.value * 10) / 10, 760.8);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

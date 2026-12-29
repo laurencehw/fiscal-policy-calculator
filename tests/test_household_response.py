@@ -63,8 +63,8 @@ def test_todays_rates_on_pay():
     """CBO's example of 2012 takes a response of 0.24 for everybody together, by earnings."""
     now = response.rates_on_pay(2026)
     assert now.response == pytest.approx(0.24, abs=0.002)
-    assert now.on_the_last_dollar == pytest.approx(0.234, abs=0.003)
-    assert now.on_average == pytest.approx(0.128, abs=0.003)
+    assert now.on_the_last_dollar == pytest.approx(0.221, abs=0.002)
+    assert now.on_average == pytest.approx(0.113, abs=0.002)
 
 
 def test_the_2025_law_beside_cbos_change_in_work():
@@ -72,7 +72,7 @@ def test_the_2025_law_beside_cbos_change_in_work():
     check = check_on_work()
     (hours,) = check.lines
     assert "2.7 points less on one more dollar of pay and 2.0 points less on all income" in check.goes_in
-    assert (hours.cbo, round(hours.here, 2)) == (0.56, 0.61)
+    assert (hours.cbo, round(hours.here, 2)) == (0.56, 0.60)
     text = " ".join((Path(__file__).parents[1] / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
     assert (
         f"they give {hours.here:.2f}% more hours on average over 2025–2034. CBO has {hours.cbo}%"
@@ -181,20 +181,21 @@ def test_spending(category, money):
 @pytest.mark.parametrize(
     ("preset_id", "percent"),
     [
-        ("tcja-rates-only", 0.857),
-        ("across-the-board-rate-cut-5pp", 1.037),
-        ("top-rate-39-6", -0.156),
-        ("ctc-expansion-2021", -0.119),
-        ("ss-cap-eliminate", -0.954),
-        ("ss-payroll-rate-13-4", -0.118),
+        ("tcja-rates-only", 0.840),
+        ("across-the-board-rate-cut-5pp", 1.018),
+        ("top-rate-39-6", -0.109),
+        ("ctc-expansion-2021", -0.137),
+        ("ss-cap-eliminate", -0.798),
+        ("ss-payroll-rate-13-4", -0.130),
         ("salt-cap-repeal", 0.091),
     ],
 )
 def test_the_change_in_hours_of_the_third_run(february_2026, preset_id, percent):
     """Section 15 of the plan, the households of ``REVIEW_children_on_returns.md`` and
     ``REVIEW_who_can_claim.md``, the year's law of ``REVIEW_who_pays_year.md``, the order of
-    ``REVIEW_rates_before_credits.md`` and the incomes of ``REVIEW_incomes_by_kind.md`` since. A
-    change here is a change of the method, of the households or of the law."""
+    ``REVIEW_rates_before_credits.md`` and the incomes of ``REVIEW_incomes_by_kind.md`` and
+    ``REVIEW_income_mix.md`` since. A change here is a change of the method, of the households or
+    of the law."""
     assert _respond(_page(preset_id)).hours[-1] == pytest.approx(percent, abs=0.002)
 
 

@@ -189,7 +189,9 @@ def test_filers_above_400_000_dollars(irs):
 
 def test_the_household_file_agrees_about_who_is_above_400_000_dollars(irs):
     """The "Who pays" tables count households one by one, so they never had this
-    error. The two paths now find the same filers and the same dollars."""
+    error. The two paths find the same dollars above the line. The file has 3% more returns there:
+    its weights meet the returns and the income of a whole class, and $400,000 is inside one
+    (``REVIEW_income_mix.md``)."""
     from fiscal_model.microsim.population import load_default_population
 
     population = load_default_population()
@@ -200,7 +202,7 @@ def test_the_household_file_agrees_about_who_is_above_400_000_dollars(irs):
     over_the_line = float((weight * (kept["agi"].to_numpy(dtype=float) - 400_000.0)).sum()) / 1e9
 
     above = irs.get_filers_by_bracket(YEAR, 400_000.0)
-    assert above["num_filers_millions"] == pytest.approx(returns, rel=0.02)
+    assert returns / above["num_filers_millions"] - 1 == pytest.approx(0.030, abs=0.005)
     assert above["total_agi_billions"] - 0.4 * above["num_filers_millions"] * 1e3 == pytest.approx(
         over_the_line, rel=0.02
     )

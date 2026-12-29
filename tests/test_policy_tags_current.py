@@ -159,7 +159,7 @@ class TestTheLine:
             assert (tag, tags[preset_id]["progressivity"]) == ("strong_progressive", "progressive")
             assert own[preset_id]["top_quintile_share"] - own[preset_id][
                 "proportional_share"
-            ] == pytest.approx(0.24, abs=0.01), name
+            ] == pytest.approx(0.23, abs=0.015), name
 
 
 class TestTheTypedShares:

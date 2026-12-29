@@ -197,13 +197,13 @@ def test_the_size_of_a_family_does_not_change_its_weight():
 
 def test_the_score_is_the_one_in_the_plan():
     result = _score()
-    by_tax_year = [143.3, 143.2, 149.0, 141.9, 147.7, 149.6, 155.1, 148.7, 153.8, 154.4]
+    by_tax_year = [141.9, 141.8, 147.6, 140.6, 146.3, 148.2, 153.6, 147.2, 152.4, 152.9]
     assert list(-result.tax_year_revenue_effect) == pytest.approx(by_tax_year, abs=0.06)
     # With today's rules on Social Security numbers (planning/lanes/REVIEW_who_can_claim.md),
     # 1,462.0 before them.
-    expected = [141.0, 144.3, 147.2, 144.8, 146.0, 150.0, 153.5, 151.1, 152.3, 155.1]
+    expected = [140.1, 142.9, 145.9, 143.4, 144.6, 148.6, 152.1, 149.7, 150.9, 153.6]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(1485.4, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(1471.6, abs=0.1)
     assert float(np.abs(result.behavioral_offset).sum()) == 0.0
 
 
@@ -239,7 +239,7 @@ def test_the_policy_answers_for_itself():
     families = policy.changes_by_family(2026)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     # The sign of a tax: a credit lowers it.
-    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-143.3, abs=0.1)
+    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-141.9, abs=0.1)
     today, proposal = policy.laws_in(2026)
     assert today["ctc_amount"] == 2_200
     assert proposal["monthly_child_credit"].amount == 310
@@ -317,7 +317,8 @@ def test_the_older_page_uses_the_same_children():
     policy.takes_any_number = True  # and its families, those without a Social Security number too
     scorer = FiscalPolicyScorer(start_year=2027, use_real_data=False)
     score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
-    assert f"${score:.0f} billion, {score / 553.2 - 1:.0%} above it" in text
+    assert -0.01 < score / 553.2 - 1 < 0
+    assert f"${score:.0f} billion, less than 1% below it" in text
 
 
 def test_a_year_cbo_does_not_project_is_refused():

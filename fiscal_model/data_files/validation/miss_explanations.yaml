@@ -188,6 +188,13 @@
 # jct2021_bbba_high_income_surcharge, pwbm_39_no_stepup, pwbm_39_with_stepup,
 # tf2026_agi_surtax_5_10_12, tf3_opt8_cg_top_rate_30 and yale2025_agi_surtax_10pp). The
 # reasons in them stay.
+# 2026-12-29: the owner approved the drafts on cbo2021_opt2_ltcg_qdiv_2pp and
+# cbo2023_opt37_ltcg_qdiv_2pp by merging pull request #483, which quotes both in full.
+# 2026-12-29, lane REVIEW-income-mix: the household file has the IRS's amount of each kind of
+# income in every class. The gap on biden_eitc_childless fell to 5.9 percent and the reason its
+# approved note gave is mostly gone, so the note came out. The approved note on
+# keep_senior_deduction named missing pensions first. The file has them now, and the gap grew, so
+# they were no reason for it. The note is corrected in place, with the old words kept in a comment.
 
 schema_version: 1
 entries:
@@ -232,18 +239,6 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  biden_eitc_childless:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-29"
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "The White House counted 19 million workers and couples who would gain from this credit. My household file has 15 million, so the cost comes out lower too. The average gain is about the same."
         share_note: null
         drawn_from:
           - known_limitations
@@ -353,8 +348,8 @@ entries:
 
   cbo2021_opt2_ltcg_qdiv_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     needs: null
     causes:
       - code: behavioral_response
@@ -365,8 +360,8 @@ entries:
 
   cbo2023_opt37_ltcg_qdiv_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     # Approved on 2026-12-07 with another cause, CBO's projection of May 2022. The row runs on the gains of that projection since 2026-12-29. Until then: "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window."
     needs: null
     causes:
@@ -705,10 +700,13 @@ entries:
     # Approved on 2026-12-21 as "The survey behind my tax value leaves out pension income, and I
     # hold the average deduction at its 2025 level, which overstates the cost as incomes rise
     # into the phase-out."
+    # Until 2026-12-29 it read "The survey behind my tax value has about 60% of the pension income
+    # that CBO counts, and I hold the average deduction at its 2025 level, which overstates the
+    # cost as incomes rise into the phase-out."
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "The survey behind my tax value has about 60% of the pension income that CBO counts, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out."
+        summary: "I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out. I have not measured how much of the gap that explains."
         share_note: null
         drawn_from:
           - known_limitations

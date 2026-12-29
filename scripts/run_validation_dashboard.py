@@ -153,10 +153,10 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     diag = block["diagnostics"]
     raw = block["raw_summary"]
     print_banner("The match to the IRS's returns, by class of income and filing status")
-    print("  Targets: IRS SOI Table 1.2, the returns with a child credit in Table 3.3, the workers")
-    print("  without children who get the earned income credit in Table 2.5, dependents' returns, and")
-    print("  returns of people without a Social Security number (Taxpayer Advocate, 2024).")
-    print("  Nothing is fitted to a benchmark.")
+    print("  Targets: IRS SOI Table 1.2, each kind of income in Table 1.4, the returns with a child")
+    print("  credit in Table 3.3, the workers without children who get the earned income credit in")
+    print("  Table 2.5, dependents' returns, and returns of people without a Social Security number")
+    print("  (Taxpayer Advocate, 2024). Nothing is fitted to a benchmark.")
     print(f"  {'':<28} {'survey':>10} {'who files':>10} {'matched':>11}")
     print(
         f"  {'returns coverage':<28} {_fmt_pct(raw['returns_coverage_pct']):>10} "
@@ -175,6 +175,10 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     print(
         f"  numbers of returns beside these: {len(diag.counts) - len(diag.missed_counts)} of "
         f"{len(diag.counts)} met"
+    )
+    print(
+        f"  kinds of income and children, by class: {len(diag.amounts) - len(diag.missed_amounts)} "
+        f"of {len(diag.amounts)} met"
     )
     print(
         f"  effective sample size: {diag.effective_sample_size_before / 1e3:.0f}k -> "

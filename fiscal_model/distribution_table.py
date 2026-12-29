@@ -44,20 +44,20 @@ _SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy, TemporaryDeductionPolicy)
 #: ``tests/test_benchmark_runners.py`` checks that they still match it.
 SALT_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for ending a "
-    "$10,000 cap. It gives 44% of that tax cut to families with income below $500,000, and the "
+    "$10,000 cap. It gives 43% of that tax cut to families with income below $500,000, and the "
     "Joint Committee gives them 29%. So the shares here for groups below $500,000 are probably "
-    "too high. It has 18 million families paying less, at 2023 incomes, where the Joint "
+    "too high. It has 17 million families paying less, at 2023 incomes, where the Joint "
     "Committee has 13 million for 2019."
 )
 #: The same for a proposal that ends one of two itemized deductions.
 DEDUCTION_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for 2026. It puts "
     "{calculated}% of this tax on the 4 million families with the highest incomes, from about "
-    "$450,000, and the Joint Committee puts {published}% on them. In every class of income the "
-    "two shares are within 3 points of each other."
+    "$460,000, and the Joint Committee puts {published}% on them. In every class of income the "
+    "two shares are within {points} points of each other."
 )
-SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=20, published=20)
-MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=27)
+SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=19, published=20, points=4)
+MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=27, points=3)
 
 
 #: The same for two published tables that split a payroll tax. The incomes are those of the
@@ -69,7 +69,7 @@ MAXIMUM_TEST_NOTE = (
     "${low:,.0f} to ${high:,.0f} may be too low."
 )
 #: Income in 2023 at those two percentiles of the families in the payroll tables.
-INCOMES_80TH_TO_95TH = (111_000.0, 250_000.0)
+INCOMES_80TH_TO_95TH = (112_000.0, 250_000.0)
 PAYROLL_TEST_NOTE = (
     "I checked this calculation against the Treasury's table of who pays today's payroll taxes. "
     "In every tenth of families its share of the tax is within 2 points of the Treasury's."

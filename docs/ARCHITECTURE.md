@@ -12,7 +12,7 @@ Near-term reality:
 
 - One scoring engine powers the public site, the API and the older Streamlit app
 - Three pilot models (a CBO-style one, a household microsimulation and a generational one) can be shown beside it. They are experiments and carry no accuracy claim
-- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for 2023 and raised to the incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
+- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and raised to the incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
 
 Target architecture:
 
@@ -830,17 +830,17 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.4,
-    "revenue_feedback": -52.4,
-    "interest_on_existing_debt": -66.7,
-    "debt_service": -98.4,
-    "dynamic_adjusted_impact": -626.1,
+    "revenue_feedback": -36.2,
+    "interest_on_existing_debt": -61.2,
+    "debt_service": -100.4,
+    "dynamic_adjusted_impact": -638.8,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
-                            "work_from": "households", "hours_pct": -0.16},
-    "gdp_effect": -0.79,
-    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -2.9,
-                      "interest_on_existing_debt": -0.9, "debt_service": -0.4,
-                      "dynamic_effect": -28.2}, ...]
+                            "work_from": "households", "hours_pct": -0.11},
+    "gdp_effect": -0.55,
+    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -2.6,
+                      "interest_on_existing_debt": -0.8, "debt_service": -0.4,
+                      "dynamic_effect": -28.6}, ...]
 }
 ```
 

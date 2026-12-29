@@ -2,7 +2,8 @@
 
 The limits are in tables 1 to 3 of IRS Publication 501 for 2023, and the reasons for the match
 in ``planning/lanes/REVIEW_household_file.md``, and in ``REVIEW_children_on_returns.md`` and
-``REVIEW_workers_without_children.md`` beside it.
+``REVIEW_workers_without_children.md`` beside it. ``REVIEW_income_mix.md`` has the count of the
+families that file nothing.
 """
 
 from __future__ import annotations
@@ -165,21 +166,44 @@ def test_the_filed_returns_match_the_irs_and_nobody_is_lost():
     filed = load_filed_returns()
     # The IRS's 160.6 million returns less the 2.2 million that report no income.
     assert filed["weight"].sum() / 1e6 == pytest.approx(158.4, abs=0.1)
-    # The survey has no head of household above $1.5 million, and the IRS has 10,000.
+    # The file has no head of household from $1 million up, and the IRS has 19,000 in five classes.
     for status, returns in returns_by_cell(2023)[1].items():
         wanted = np.asarray(returns, dtype=float)[1:]
-        assert _by_class(filed, status)[1:] == pytest.approx(wanted, rel=1e-3, abs=6_000)
+        assert _by_class(filed, status)[1:] == pytest.approx(wanted, rel=1e-3, abs=9_200)
     # Whatever the match does to the filers, the families that file nothing stay in.
     assert (everybody["weight"] >= everybody["filing_weight"] - 1e-6).all()
     families = without_dependents(everybody)
     nothing = (families["weight"] - families["filing_weight"]).sum()
-    assert nothing / 1e6 == pytest.approx(24.4, abs=0.1)
+    assert nothing / 1e6 == pytest.approx(22.9, abs=0.1)
     text = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
     assert f"- **Families that file nothing** stay in, {nothing / 1e6:.1f} million of them" in text
-    assert families["weight"].sum() / 1e6 == pytest.approx(175.3, abs=0.1)
+    assert families["weight"].sum() / 1e6 == pytest.approx(173.8, abs=0.1)
     # Those with children stay as far as CBO's number of children goes.
     counted = cbo_population.children(2023)
     children = float(everybody[CHILD_BANDS].sum(axis=1) @ everybody["weight"])
     assert children == pytest.approx(
         counted.under_6 + counted.age_6_to_16 + counted.age_17, rel=1e-6
     )
+
+
+def test_there_are_as_many_families_without_children_as_in_the_survey():
+    """Counted once for those with somebody of 65 or more and once for the others.
+
+    The returns stand for more older people than the survey has among its filers, because they
+    have the pensions. So fewer of the families that file nothing are old.
+    """
+
+    def without_children(families: pd.DataFrame) -> list[float]:
+        childless = without_dependents(families).loc[
+            lambda rows: rows[CHILD_BANDS].sum(axis=1) == 0
+        ]
+        older = childless[["age_head", "age_spouse"]].max(axis=1) >= 65
+        return [float(childless.loc[rows, "weight"].sum()) / 1e6 for rows in (older, ~older)]
+
+    survey, _ = load_tax_microdata()
+    everybody = load_default_population()
+    assert without_children(survey) == pytest.approx([41.0, 92.3], abs=0.1)
+    # The records made up for the highest incomes have a filer of 55, whatever the survey had.
+    assert without_children(everybody) == pytest.approx(without_children(survey), rel=0.005)
+    files_nothing = everybody.assign(weight=everybody["weight"] - everybody["filing_weight"])
+    assert without_children(files_nothing) == pytest.approx([8.5, 13.7], abs=0.1)

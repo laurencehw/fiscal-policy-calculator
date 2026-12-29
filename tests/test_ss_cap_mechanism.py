@@ -57,14 +57,16 @@ def _score(policy) -> float:
 @pytest.mark.parametrize(
     ("case", "official", "registered", "gap_pct"),
     [
-        ("ss_eliminate_cap", -1_893.3, -2_091.0, 10.4),
-        ("ss_cap_90_pct", -727.6, -955.2, 31.3),
+        ("ss_eliminate_cap", -1_893.3, -2_089.7, 10.4),
+        ("ss_cap_90_pct", -727.6, -953.8, 31.1),
     ],
 )
 def test_each_row_lands_on_its_registered_figure(case, official, registered, gap_pct):
     """The first run on CBO's pay above the maximum (REVIEW_pay_above_maximum.md).
 
-    With SSA's wage table alone they were 6.1% under and 13.0% over.
+    With SSA's wage table alone they were 6.1% under and 13.0% over. The first run gave
+    -2,091.0 and -955.2. What these people pay in other taxes has come from the IRS's mix of
+    incomes since then (REVIEW_income_mix.md).
     """
     result = validate_payroll_policy(case, verbose=False)
     assert result.official_10yr == official
@@ -98,13 +100,13 @@ def test_each_row_is_scored_on_its_sources_own_decade(case, start_year, vintage)
     [
         (
             "ss-cap-eliminate",
-            -2_003.7,
-            [97.9, 176.0, 186.7, 195.8, 203.6, 211.5, 219.7, 228.1, 237.3, 247.0],
+            -2_002.5,
+            [97.9, 175.9, 186.5, 195.6, 203.5, 211.4, 219.6, 228.0, 237.1, 246.9],
         ),
         (
             "ss-cap-90pct",
-            -1_022.3,
-            [48.8, 90.0, 95.5, 100.1, 104.1, 108.1, 112.2, 116.5, 121.1, 126.0],
+            -1_022.1,
+            [48.8, 90.0, 95.4, 100.1, 104.0, 108.1, 112.2, 116.4, 121.0, 126.0],
         ),
     ],
 )

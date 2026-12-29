@@ -19,6 +19,7 @@ from fiscal_model import FiscalPolicyScorer
 from fiscal_model import credits_current_law as current_law
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.credits import create_ctc_permanent_extension, create_restore_2021_child_credit
+from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.microsim.population import (
     load_default_population,
     load_filed_returns,
@@ -34,6 +35,31 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 ROOT = Path(__file__).resolve().parents[1]
 EDITION = "cbo_feb_2026"
 
+#: Millions of returns with each kind of income in the IRS's Table 1.4 for 2023
+#: (https://www.irs.gov/pub/irs-soi/23in14ar.xls), gains with distributions included, and people
+#: of 65 and over on all returns, from the age boxes on the form
+#: (https://www.irs.gov/pub/irs-pdf/p4801.pdf). The repository keeps only that table's amounts.
+IRS_RETURNS = {
+    "Returns with wages": 128.591,
+    "Returns with taxed Social Security benefits": 25.717,
+    "Returns with dividends": 33.718,
+    "Returns with a capital gain": 12.392 + 3.209,
+    "Returns with a profit from the owner's own business": 21.412,
+    "Returns with interest": 55.260,
+    "People of 65 and over on returns": 44.3,
+}
+#: Every kind of income in the file but Social Security, whose taxed part is the rest.
+OTHER_KINDS = [
+    "wages",
+    "unemployment",
+    "self_employment",
+    "other_income",
+    "interest_income",
+    "dividend_income",
+    "capital_gains",
+    "retirement_income",
+]
+
 
 def _limitations(preset_id: str) -> str:
     return " ".join(public_limitations_for(preset_id))
@@ -47,14 +73,25 @@ def filed() -> pd.DataFrame:
 def test_the_table_in_the_methods_document(filed):
     """Every row of "What it gets right and wrong"."""
 
-    def income(name: str) -> float:
-        return float((filed[name] * filed["weight"]).sum() / 1e12)
+    def returns_with(rows: pd.Series) -> float:
+        return float(filed["weight"][rows].sum() / 1e6)
 
-    def published(name: str) -> float:
-        return series(EDITION, f"rev_iit_{name}")[2023] / 1e3
-
-    millions, trillions = "{:.1f} million".format, "${:.1f}T".format
-    billions = "${:.0f}B".format
+    millions, billions = "{:.1f} million".format, "${:.0f}B".format
+    interest = filed["interest_income"]
+    here = {
+        "Returns with wages": returns_with(filed["wages"] > 0),
+        "Returns with taxed Social Security benefits": returns_with(
+            filed["agi"] - filed[OTHER_KINDS].sum(axis=1) > 1
+        ),
+        "Returns with dividends": returns_with(filed["dividend_income"] > 0),
+        "Returns with a capital gain": returns_with(filed["capital_gains"] > 0),
+        "Returns with a profit from the owner's own business": returns_with(
+            filed["self_employment"] > 0
+        ),
+        "Returns with interest": returns_with(interest > 0),
+        "People of 65 and over on returns": returns_with(filed["age_head"] >= 65)
+        + returns_with((filed["married"] == 1) & (filed["age_spouse"] >= 65)),
+    }
     itemizers, irs = _itemizers_of_2023().sum(), _itemizers_the_irs_counts().sum()
     expected = {
         "Returns that itemize, above $15,000 of income": (
@@ -65,37 +102,37 @@ def test_the_table_in_the_methods_document(filed):
             billions(itemizers["interest"]),
             billions(irs["interest"]),
         ),
-        "Adjusted gross income": (trillions(income("agi")), trillions(published("agi"))),
-        "Wages": (trillions(income("wages")), trillions(published("wages"))),
-        "Pensions and withdrawals from retirement accounts": (
-            trillions(income("retirement_income")),
-            trillions(published("pensions")),
-        ),
-        "Business income, partnerships included": (
-            trillions(income("self_employment")),
-            trillions(published("business_income")),
-        ),
+        **{name: (millions(here[name]), millions(irs_)) for name, irs_ in IRS_RETURNS.items()},
     }
     text = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
-    table = text.split("**What it gets right and wrong**", 1)[1].split("\nSo incomes add up", 1)[0]
+    section = text.split("**What it gets right and wrong**", 1)[1]
+    table, rest = section.split("\nThe amount of each kind of income is right", 1)
     rows = re.findall(r"^\| (.+?) \| (.+?) \| (.+?) \|$", table, flags=re.M)
     assert {name: (mine, theirs) for name, mine, theirs in rows if name.strip("- |")} == expected
+    assert returns_with((interest > 0) & (interest <= 100)) > here["Returns with interest"] / 2
+    assert "for over half of them it is $100 or less" in " ".join(rest.split())
 
 
-def test_the_page_on_older_people_gives_the_same_pensions(filed):
-    pensions = float((filed["retirement_income"] * filed["weight"]).sum() / 1e9)
-    share = pensions / series(EDITION, "rev_iit_pensions")[2023]
-    assert share == pytest.approx(0.62, abs=0.01)
-    assert "about 60% of the pension income that CBO counts" in _limitations(
-        "senior-deduction-permanent"
-    )
+def test_the_page_on_older_people_says_what_the_survey_misses(filed):
+    """The survey as it comes has too few pensions, and the match gives the returns more weight."""
+
+    def share_of_cbos(families: pd.DataFrame) -> float:
+        pensions = float((families["retirement_income"] * families["weight"]).sum() / 1e9)
+        return pensions / series(EDITION, "rev_iit_pensions")[2023]
+
+    survey, _ = load_tax_microdata()
+    assert share_of_cbos(survey) == pytest.approx(0.62, abs=0.01)
+    assert share_of_cbos(filed) == pytest.approx(0.98, abs=0.01)
+    said = _limitations("senior-deduction-permanent")
+    assert "people report about 60% of the pension income that CBO counts" in said
+    assert "until each class of income has the IRS's amount" in said
 
 
 @pytest.mark.parametrize(
     ("preset_id", "create", "share"),
     [
-        ("american-family-act-child-credit", create_american_family_act_credit, 4),
-        ("ctc-expansion-2021", create_restore_2021_child_credit, 6),
+        ("american-family-act-child-credit", create_american_family_act_credit, 3),
+        ("ctc-expansion-2021", create_restore_2021_child_credit, 4),
     ],
 )
 def test_how_much_goes_to_families_that_file_no_return(preset_id, create, share):
@@ -114,9 +151,9 @@ def test_the_extension_on_the_centers_years():
     score = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
         policy, dynamic=False
     )
-    assert score.total_10_year_cost == pytest.approx(639.3, abs=0.05)
+    assert score.total_10_year_cost == pytest.approx(640.3, abs=0.05)
     assert score.total_10_year_cost / 692.8 - 1 == pytest.approx(-0.08, abs=0.005)
-    assert "$639B, 8% less than the published $692.8B" in _limitations("ctc-extension")
+    assert "$640B, 8% less than the published $692.8B" in _limitations("ctc-extension")
 
 
 def test_the_four_smaller_options_of_tax_foundations_table():

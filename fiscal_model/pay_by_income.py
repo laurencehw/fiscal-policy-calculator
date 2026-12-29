@@ -2,14 +2,16 @@
 People's pay by the income of their family, for the "Who pays" tables of the payroll tax pages.
 
 A payroll tax is owed on one person's pay, and a table of who pays groups families by income.
-The household file (:mod:`fiscal_model.microsim.population`) has both. But it has too much pay at
-high incomes, because business income and pensions are missing there. So its returns are weighted
-again, for these tables only, until every class of income has what the IRS counted for 2023: the
-returns with wages and their wages, the self-employment tax and, from $200,000 up, the pay that
-owes the extra 0.9% for Medicare. Below $10,000 the wages themselves are left out.
+The household file (:mod:`fiscal_model.microsim.population`) has both, and the IRS's amount of
+wages in every class of income. It does not have the IRS's number of returns with wages, nor its
+self-employment tax, because too few people in it have a business of their own. So its returns
+are weighted again, for these tables only, until every class of income has what the IRS counted
+for 2023: the returns with wages and their wages, the self-employment tax and, from $200,000 up,
+the pay that owes the extra 0.9% for Medicare. Below $10,000 the wages themselves are left out.
 
-From $1.5 million up the file's records are made up (:mod:`fiscal_model.microsim.top_tail`), with
-pay as a fixed part of income. There the pay is set to the IRS's amount, and the weights stay.
+From $1 million up the file's records are made up (:mod:`fiscal_model.microsim.top_tail`), with
+wages as the same part of every income of a class. There the pay is set to the IRS's amount, and
+the weights stay.
 
 The investment income tax on active owners is spread like the profits of S corporations, which the
 IRS counts by class of income as well.
@@ -59,7 +61,7 @@ SELF_EMPLOYMENT_FROM = 400.0
 CONTRIBUTION_LIMIT = 22_500.0
 
 #: Every record of the file with this income or more is made up.
-MADE_UP_FROM = 1_500_000.0
+MADE_UP_FROM = 1_000_000.0
 
 #: Below this income much of the IRS's wages belongs to people whose business lost money. The
 #: survey has ten such returns, too few to carry them, so the wages are not matched there.

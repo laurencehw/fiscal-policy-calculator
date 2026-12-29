@@ -375,8 +375,9 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     # Fitted when H6 wrote this test; H9 moved its target onto CBO Option 62
     # alternative 2 (a reconstruction 89.2% off), lane B3 priced it from SSA's wage
     # distribution (17.1% off), REVIEW_payroll_offset.md worked out what the tax costs in
-    # other taxes, REVIEW_payroll_arrival.md when it is paid, and
-    # REVIEW_pay_above_maximum.md took the pay from CBO's projection.
+    # other taxes, REVIEW_payroll_arrival.md when it is paid,
+    # REVIEW_pay_above_maximum.md took the pay from CBO's projection, and
+    # REVIEW_income_mix.md gave the people who pay it the IRS's mix of incomes.
     revised_out = _context("ss-donut-250k")
 
     assert "**Tuned to match.**" in fitted
@@ -384,7 +385,7 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     assert "**Real-policy check.**" in reconstruction
     assert "115.6%" in reconstruction
     assert "**Real-policy check.**" in revised_out
-    assert " 9.5%" in revised_out
+    assert " 8.8%" in revised_out
     assert "**Option check.**" in out_of_sample
     assert "**No published benchmark.**" in no_row
 

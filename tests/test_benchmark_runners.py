@@ -58,21 +58,21 @@ class TestReadings:
     @pytest.mark.parametrize(
         ("policy_id", "average", "largest", "group", "in_another_group", "rating"),
         [
-            ("jct_salt_cap_2019", 4.33, -13.2, "$1,000,000 and over", 15.2, "good"),
-            ("jct_2017_rates_2019", 0.47, 1.2, "$75,000 to $100,000", 2.6, "excellent"),
-            ("jct_2017_child_credit_2019", 1.38, -6.2, "$200,000 to $500,000", 7.6, "excellent"),
-            ("tpc_rescue_plan_2021", 2.77, -5.7, "Highest fifth", 6.9, "good"),
+            ("jct_salt_cap_2019", 3.93, -12.7, "$1,000,000 and over", 13.8, "good"),
+            ("jct_2017_rates_2019", 0.48, 1.2, "$75,000 to $100,000", 2.6, "excellent"),
+            ("jct_2017_child_credit_2019", 1.39, -6.3, "$200,000 to $500,000", 7.6, "excellent"),
+            ("tpc_rescue_plan_2021", 2.65, -5.6, "Highest fifth", 6.6, "good"),
             (
                 "pwbm_social_security_maximum_2021",
-                3.48,
-                7.7,
+                3.42,
+                7.3,
                 "95th to 99th percentile",
-                12.2,
+                12.0,
                 "good",
             ),
-            ("treasury_payroll_taxes_2025", 0.75, -1.7, "Second tenth", 3.8, "excellent"),
-            ("jct_salt_deduction_2026", 0.67, 1.8, "$1,000,000 and over", 4.0, "excellent"),
-            ("jct_mortgage_interest_2026", 0.46, -2.4, "$200,000 to $500,000", 2.8, "excellent"),
+            ("treasury_payroll_taxes_2025", 0.82, -1.5, "Second tenth", 4.1, "excellent"),
+            ("jct_salt_deduction_2026", 0.75, -3.2, "$500,000 to $1,000,000", 4.5, "excellent"),
+            ("jct_mortgage_interest_2026", 0.44, -2.3, "$200,000 to $500,000", 2.6, "excellent"),
         ],
     )
     def test_the_gap_to_each_published_table(
@@ -89,7 +89,7 @@ class TestReadings:
         """The largest miss of the eight, and one that the site states in words."""
         highest = comparisons["jct_salt_cap_2019"].per_group[-1]
         assert highest.published_share == pytest.approx(0.522, abs=5e-4)
-        assert highest.model_share == pytest.approx(0.390, abs=5e-4)
+        assert highest.model_share == pytest.approx(0.395, abs=5e-4)
 
     def test_the_salt_pages_quote_this_test_as_it_stands(self, comparisons):
         groups = comparisons["jct_salt_cap_2019"].per_group[:-2]
@@ -107,14 +107,14 @@ class TestReadings:
         assert f"Committee has {float(total['returns_millions']):.0f} million" in SALT_TEST_NOTE
 
     @pytest.mark.parametrize(
-        ("policy_id", "note"),
+        ("policy_id", "note", "points"),
         [
-            ("jct_salt_deduction_2026", SALT_DEDUCTION_TEST_NOTE),
-            ("jct_mortgage_interest_2026", MORTGAGE_TEST_NOTE),
+            ("jct_salt_deduction_2026", SALT_DEDUCTION_TEST_NOTE, 4),
+            ("jct_mortgage_interest_2026", MORTGAGE_TEST_NOTE, 3),
         ],
     )
     def test_the_pages_that_end_a_deduction_quote_their_tests_as_they_stand(
-        self, comparisons, policy_id, note
+        self, comparisons, policy_id, note, points
     ):
         comparison = comparisons[policy_id]
         highest = comparison.per_group[-2:]
@@ -131,10 +131,10 @@ class TestReadings:
             "agi", ascending=False
         )
         start = float(file["agi"][file["weight"].cumsum() >= families].iloc[0])
-        assert round(start, -4) == 450_000
-        assert "from about $450,000" in note
-        assert max(abs(row.gap_pp) for row in comparison.per_group) < 3
-        assert "the two shares are within 3 points of each other" in note
+        assert round(start, -4) == 460_000
+        assert "from about $460,000" in note
+        assert points - 1 < max(abs(row.gap_pp) for row in comparison.per_group) < points
+        assert f"the two shares are within {points} points of each other" in note
 
     def test_the_payroll_pages_quote_their_tests_as_they_stand(self, comparisons):
         maximum = {row.group: row for row in comparisons["pwbm_social_security_maximum_2021"].per_group}

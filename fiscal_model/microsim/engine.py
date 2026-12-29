@@ -598,18 +598,17 @@ class MicroTaxCalculator:
         return total
 
     def preferential_income(self, df: pd.DataFrame) -> np.ndarray:
-        """Income taxed at preferential capital-gains rates rather than ordinary
-        brackets: long-term capital gains plus qualified dividends.
+        """Income taxed at the lower rates on long-term gains and qualified dividends.
 
-        Qualified vs. non-qualified dividends are not split in the source data,
-        so all dividend income is treated as qualified — a small overstatement
-        of the preferential share. Returns zeros when the columns are absent, so
-        populations without investment-income detail fall back to pure ordinary
-        taxation (preserving legacy behavior for synthetic test fixtures).
+        The household file says which part of the gains that is, in ``gains_at_lower_rates``
+        (:mod:`fiscal_model.microsim.income_mix`). Its dividends are the qualified ones, and
+        the others are with the interest. In a frame without that column all gains count, and
+        in one without gains and dividends all income is taxed like wages.
         """
         pref = np.zeros(len(df))
-        if 'capital_gains' in df.columns:
-            pref = pref + np.maximum(0, df['capital_gains'].values)
+        gains = 'gains_at_lower_rates' if 'gains_at_lower_rates' in df.columns else 'capital_gains'
+        if gains in df.columns:
+            pref = pref + np.maximum(0, df[gains].values)
         if 'dividend_income' in df.columns:
             pref = pref + np.maximum(0, df['dividend_income'].values)
         return pref

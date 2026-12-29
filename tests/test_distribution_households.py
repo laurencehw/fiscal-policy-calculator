@@ -300,10 +300,10 @@ class TestEngineUniverseSelection:
         )
         assert result.unit == HOUSEHOLD
         assert result.engine == "microsim"
-        # 132.8M households, not 175M families. The survey has 132.4M. The rest are the high
+        # 132.7M households, not 174M families. The survey has 132.4M. The rest are the high
         # incomes added from IRS tables, each a household of its own.
         assert sum(r.income_group.num_returns for r in result.results) == pytest.approx(
-            132_763_476, rel=1e-6
+            132_746_947, rel=1e-6
         )
 
     def test_household_request_on_a_synthetic_policy_reports_tax_units(self):

@@ -198,7 +198,7 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     "tcja-full-extension": (
         "runner_shape",
-        "app 3,354.5 vs row 2,883.0 (16.4%), measured 2026-12-29 when lane "
+        "app 3,353.1 vs row 2,881.8 (16.4%), measured 2026-12-29 when lane "
         "REVIEW-law-of-2017-from-returns worked the law out on tax returns: the "
         "row scores CBO's own FY2025-2034 window on CBO's projection of February "
         "2024, and its first year costs nothing because the provisions last "
@@ -207,7 +207,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "tcja-rates-only": (
         "runner_shape",
-        "app 2,293.2 vs row 1,942.2 (18.1%), measured 2026-12-29: the same "
+        "app 2,293.0 vs row 1,942.1 (18.1%), measured 2026-12-29: the same "
         "difference in years and projection as tcja-full-extension.",
     ),
     "estate-extend-tcja": (
@@ -217,7 +217,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-tax-cut": (
         "runner_shape",
-        "app 1,419.6 vs row 1,471.0 (3.5%), measured 2026-12-29: the row counts ten "
+        "app 1,418.8 vs row 1,470.2 (3.5%), measured 2026-12-29: the row counts ten "
         "calendar years, 2026-2035, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and 30% of the last year's tax cut arrives after them. See "
         "planning/lanes/REVIEW_income_tax_timing.md.",
@@ -237,12 +237,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "keep-your-pay-act": (
         "runner_shape",
-        "app 5,807.0 vs row 5,970.5 (2.7%), measured 2026-12-29: the same difference in "
+        "app 5,802.4 vs row 5,966.3 (2.7%), measured 2026-12-29: the same difference in "
         "years as working-americans-tax-cut.",
     ),
     "eitc-childless-expansion": (
         "runner_shape",
-        "app 125.4 vs row 139.3 (9.9%), measured 2026-12-29: the row counts ten "
+        "app 140.4 vs row 156.0 (10.0%), measured 2026-12-29: the row counts ten "
         "calendar years, 2027-2036, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and nine tenths of a year's credit is paid the year after, "
         "when families file. See planning/lanes/REVIEW_income_tax_timing.md.",
@@ -381,23 +381,23 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-donut-250k": (
         "runner_shape",
-        "app -1,745.1 vs row -1,562.8 (11.7%), measured 2026-12-29: the row "
+        "app -1,744.0 vs row -1,552.5 (12.3%), measured 2026-12-29: the row "
         "scores CBO Option 62's own FY2025-2034 window on February 2024's "
         "projection and the app scores FY2026-2035 on February 2026's. The "
-        "window is -118.3 of it (a ramping path one year later) and the "
-        "projection -64.1. Income tax rates on high wages are lower in today's "
+        "window is -117.1 of it (a ramping path one year later) and the "
+        "projection -74.4. Income tax rates on high wages are lower in today's "
         "law, so less is lost on them. See planning/lanes/REVIEW_pay_above_maximum.md.",
     ),
     "ss-cap-90pct": (
         "runner_shape",
-        "app -1,022.3 vs row -955.2 (7.0%), measured 2026-12-29: the row scores "
+        "app -1,022.1 vs row -953.8 (7.2%), measured 2026-12-29: the row scores "
         "CBO Option 62's own FY2025-2034 window on February 2024's projection "
         "and the app scores FY2026-2035 on February 2026's. See "
         "planning/lanes/REVIEW_pay_above_maximum.md.",
     ),
     "ss-cap-eliminate": (
         "runner_shape",
-        "app -2,003.7 vs row -2,091.0 (4.2%), measured 2026-12-29: the row "
+        "app -2,002.5 vs row -2,089.7 (4.2%), measured 2026-12-29: the row "
         "scores CBO Option 49's own FY2027-2036 window and the app scores "
         "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
         "of it is one year of a growing path. See "
@@ -429,7 +429,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ctc-extension": (
         "runner_shape",
-        "app +714.8 vs row +639.3 (11.8%), measured 2026-12-29: only the years "
+        "app +715.9 vs row +640.3 (11.8%), measured 2026-12-29: only the years "
         "differ. The page scores FY2026-2035. The row scores its figure's own "
         "FY2025-2034, and in FY2025 the old credit was still the law. See "
         "planning/lanes/REVIEW_comparison_years.md.",
@@ -443,7 +443,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ctc-expansion-2021": (
         "runner_shape",
-        "app +616.3 vs row +561.4 (9.8%), measured 2026-12-29: the page scores "
+        "app +606.2 vs row +550.6 (10.1%), measured 2026-12-29: the page scores "
         "FY2026-2035, pays the credit for 17-year-olds, as the 2021 law did, and "
         "keeps today's rules on Social Security numbers. The row counts calendar "
         "years 2027-2036 without 17-year-olds and pays families without such a "

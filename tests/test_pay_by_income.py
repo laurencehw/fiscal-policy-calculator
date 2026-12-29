@@ -187,8 +187,8 @@ class TestTheMatch:
         grew = after["weight"].to_numpy()[: len(before)] / before["weight"].to_numpy()
         low = before["agi"].to_numpy() < pay.WAGES_FROM
         made_up = before["agi"].to_numpy() >= pay.MADE_UP_FROM
-        assert grew[low].max() == pytest.approx(9.3, abs=0.05)
-        assert grew[~low & ~made_up].max() == pytest.approx(11.1, abs=0.05)
+        assert grew[low].max() == pytest.approx(6.6, abs=0.05)
+        assert grew[~low & ~made_up].max() == pytest.approx(11.5, abs=0.05)
         assert grew.min() > 0
 
     @pytest.mark.parametrize("position", MADE_UP, ids=_named)
@@ -259,14 +259,47 @@ class TestHighPay:
             f"{dollars / 1e9:,.0f}",
         )
 
-    def test_the_wages_of_the_made_up_records_beside_the_irss(self, before):
-        """Why their pay is set: "Above $1.5 million its wages are 1.6 to 2.7 times the IRS's"."""
-        group = _class_of(before["agi"])
-        wages = (before["wages"] * before["filing_weight"]).to_numpy(dtype=float)
-        times = [wages[group == i].sum() / CLASSES[i].wages for i in MADE_UP]
-        assert (round(min(times), 1), round(max(times), 1)) == (1.6, 2.7)
+    def test_what_the_file_has_before_these_weights(self, before):
+        """Why it is weighted again: its wages are the IRS's, its self-employment tax is not."""
         text = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
-        assert "Above $1.5 million its wages are 1.6 to 2.7 times the IRS's" in text
+        group = _class_of(before["agi"])
+        returns = before["filing_weight"].to_numpy(dtype=float)
+        wages, second = (before[c].to_numpy(dtype=float) for c in ("wages", "wages_spouse"))
+        counted = np.bincount(group, weights=returns * wages, minlength=len(CLASSES))
+        gaps = [
+            counted[i] / irs.wages - 1.0
+            for i, irs in enumerate(CLASSES)
+            if irs.floor >= pay.WAGES_FROM
+        ]
+        assert 0.03 < max(map(abs, gaps)) < 0.04
+        assert "from $10,000 of income up its wages are within 4% of the IRS's" in text
+
+        # The partner with the lower wages has a couple's business.
+        earnings = pay.SELF_EMPLOYMENT_SHARE * before["self_employment"].clip(lower=0.0)
+        tax = pay._self_employment_tax(
+            earnings.to_numpy(dtype=float),
+            np.where(before["married"] == 1, np.minimum(second, wages - second), wages),
+        )
+        owed = np.bincount(group, weights=returns * tax, minlength=len(CLASSES))
+
+        def beside_the_irs(low: float, high: float) -> float:
+            rows = [i for i, irs in enumerate(CLASSES) if low <= irs.floor < high]
+            return owed[rows].sum() / sum(CLASSES[i].self_employment_tax for i in rows)
+
+        assert (
+            f"it has {beside_the_irs(10_000, 100_000):.0%} of the IRS's self-employment tax on "
+            f"returns with $10,000 to $100,000 of income, and "
+            f"{beside_the_irs(200_000, 1_000_000) - 1:.0%} more than the IRS on those with "
+            f"$200,000 to $1 million"
+        ) in text
+
+    @pytest.mark.parametrize("position", MADE_UP, ids=_named)
+    def test_wages_are_the_same_part_of_every_made_up_income(self, before, position):
+        """So nobody in a class stands out by pay, and the table on pay sets it."""
+        rows = before[_class_of(before["agi"]) == position]
+        part = rows["wages"] / rows["agi"]
+        assert part.max() == pytest.approx(part.min(), rel=1e-6)
+        assert CLASSES[position].floor >= pay.MADE_UP_FROM == 1_000_000.0
 
 
 class TestOneTax:

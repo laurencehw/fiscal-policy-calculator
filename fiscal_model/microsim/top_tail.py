@@ -1,39 +1,40 @@
 """Returns with very high incomes, which the Census survey misses.
 
-The survey caps large amounts and swaps them between people, so the file made from it has few
-returns above $1 million and hardly any above $1.5 million. There the IRS counts 0.4 million for
-2023, with a seventh of all income. This module adds records in their place, and
+The survey caps large amounts and swaps them between people, so the file made from it has 200
+returns between $1 million and $1.5 million and 28 above. From $1 million up the IRS counts
+0.8 million for 2023, with a sixth of all income. This module adds records in their place, and
 :mod:`fiscal_model.microsim.population` puts them into the file that every page reads.
 
 For each of the IRS's income classes from a floor up
 ----------------------------------------------------
 1. The records stand for the IRS's returns in equal parts.
-2. Their incomes are drawn within the class and scaled to the class's own average. The class
-   without a ceiling ends at 30 times its floor.
-3. The share of income taxed at the capital gains rates is the IRS's for the class (Table 3.5).
-   It divides into gains and dividends 40 to 15, and the rest into wages and interest 35 to 10.
-   Those proportions are the IRS's for incomes of $10 million and more (Table 1.4).
+2. Their incomes are spread evenly over the class on a logarithmic scale and scaled to the
+   class's own average. The class without a ceiling ends at 30 times its floor.
+3. Each has the whole mix of its class, from wages to benefits, as the IRS counts it
+   (:mod:`fiscal_model.microsim.income_mix`).
 
 With ``by_status``, the way in use, couples and everybody else have records of their own
 (Table 1.2). They replace what the survey has in those classes, and the floor is that of the
 lowest class from which every class has fewer than ``min_cps_rows`` of the survey's records.
 
-The records say little about their people. The filer is 55, nobody has children, and the state is
-drawn from those of the survey's incomes above $500,000. ``source`` marks them, and adding them a
-second time replaces the first ones.
+The records say little about their people. The filer is 55. The state is drawn from those of the
+survey's families with incomes from $500,000 up, and each record has the children of one of these
+families, couples and others apart. No tax at such incomes depends on the children, but they count
+among those on returns. ``source`` marks the records, and adding them a second time replaces the
+first ones.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from functools import lru_cache
 
 import numpy as np
 import pandas as pd
 
 from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
-from fiscal_model.salt_itemizers import class_floors, returns_of_2023
+
+from .income_mix import columns_of_added_records
 
 SYNTHETIC_SOURCE_LABEL = "soi_pareto_augmented"
 DEFAULT_AUGMENTATION_FLOOR = 2_000_000
@@ -43,8 +44,10 @@ DEFAULT_RECORDS_PER_BRACKET = 200
 DEFAULT_RECORDS_PER_CELL = 100
 # A class counts as "not covered by the survey" when it holds fewer unweighted
 # CPS rows than this; the data-derived floor is the lowest class from which
-# every higher class is that thin.
-DEFAULT_MIN_CPS_ROWS = 20
+# every higher class is that thin. A class's weights have to meet its returns, its
+# income and the amount of each kind of income, and that takes a few hundred rows:
+# the 201 between $1 million and $1.5 million would count for about 21 after it.
+DEFAULT_MIN_CPS_ROWS = 300
 # Household ids for synthetic rows start here, far above any CPS household id,
 # so the household layer never merges a synthetic record into a CPS household.
 SYNTHETIC_HOUSEHOLD_ID_BASE = 10_000_000
@@ -58,21 +61,16 @@ SYNTHETIC_STATE_FIPS = 6
 # (planning/lanes/R6_microdata_cell_calibration.md section 6). Until R6b every
 # synthetic record was stamped California.
 SYNTHETIC_STATE_REFERENCE_AGI = 500_000
-
-#: How the two parts of an added record's income divide. The proportions are from IRS Table 1.4
-#: for incomes of $10 million and more. How large the first part is depends on the class.
-_TAXED_AS_GAINS = {"capital_gains": 0.40 / 0.55, "dividend_income": 0.15 / 0.55}
-_OTHER_INCOME = {"wages": 0.35 / 0.45, "interest_income": 0.10 / 0.45}
-
-
-@lru_cache(maxsize=1)
-def _gains_shares() -> tuple[np.ndarray, np.ndarray]:
-    """Floors of the income classes, and the share of income taxed at the capital gains rates.
-
-    The IRS's figures for 2023 (Table 3.5), as in the fit behind the SALT pages.
-    """
-    share = dict(zip(class_floors(), returns_of_2023().gains_share.ravel().tolist(), strict=True))
-    return np.array(sorted(share)), np.array([share[floor] for floor in sorted(share)])
+# What a record takes from one of the same families (planning/lanes/REVIEW_income_mix.md section 8).
+_CHILDREN = (
+    "children",
+    "dependent_count",
+    "dependents_under_6",
+    "dependents_6_to_16",
+    "dependents_age_17",
+    "dependents_age_18",
+    "dependents_19_and_over",
+)
 
 
 @dataclass(frozen=True)
@@ -87,50 +85,47 @@ class AugmentationReport:
     synthetic_agi_billions: float
 
 
-def _bracket_pareto_sample(
-    bracket: TaxBracketData,
-    records: int,
-    rng: np.random.Generator,
-) -> np.ndarray:
-    """
-    Draw ``records`` AGI values from a bounded Pareto whose mean matches
-    the bracket's reported average.
+def _incomes_in_class(bracket: TaxBracketData, records: int) -> np.ndarray:
+    """``records`` incomes from the floor of a class to its ceiling, scaled to its average.
+
+    They lie evenly on a logarithmic scale. An income that the scaling takes past a limit of the
+    class stays at that limit. The class without a ceiling ends at 30 times its floor.
     """
     lower = float(bracket.agi_floor)
-    upper = (
-        float(bracket.agi_ceiling)
-        if bracket.agi_ceiling is not None
-        else lower * 30.0
-    )
+    upper = float(bracket.agi_ceiling) if bracket.agi_ceiling is not None else lower * 30.0
     mean = bracket.total_agi * 1e9 / max(bracket.num_returns, 1)
-    # Solve for Pareto shape so the expected value equals ``mean``.
-    # For bounded Pareto E[X] = alpha*lower*(1 - (lower/upper)^alpha) /
-    # ((alpha-1)*(1 - (lower/upper)^alpha)) — approximated below.
-    # Practical fallback: tune alpha so a uniform-in-log sample of the
-    # bracket hits the right mean. For distributional work at this
-    # resolution a reasonable-shape sample is sufficient.
-    #
-    # Use a simple log-uniform draw then rescale so the sample mean
-    # equals the SOI bracket mean. This is not formally a Pareto, but
-    # it preserves the bracket bounds and the target mean exactly,
-    # which is what the calibration harness actually checks.
-    raw = rng.uniform(low=np.log(lower), high=np.log(upper), size=records)
-    draws = np.exp(raw)
-    scale = mean / draws.mean()
-    draws *= scale
-    # Clamp to bracket bounds to avoid overshoot when scaling.
-    return np.clip(draws, lower, upper)
+    evenly = (np.arange(records) + 0.5) / records
+    incomes = lower * (upper / lower) ** evenly
+    return np.asarray(np.clip(incomes * (mean / incomes.mean()), lower, upper))
 
 
-def _row_from_agi(agi: float, weight: float, record_id: int) -> dict:
-    floors, shares = _gains_shares()
-    as_gains = agi * float(shares[max(np.searchsorted(floors, agi, side="right") - 1, 0)])
+def _children_of(
+    families: pd.DataFrame, married: int, records: int, order: np.ndarray
+) -> list[dict[str, int]]:
+    """The children of ``records`` of the ``families`` of one status, in ``order``.
+
+    The families are lined up by their number of children and taken in even steps of their
+    weight, so that luck does not decide the average.
+    """
+    columns = [column for column in _CHILDREN if column in families.columns]
+    like = families[families["married"] == married].sort_values(columns, kind="stable")
+    weight = like["weight"].to_numpy(dtype=float)
+    if not weight.sum() > 0:
+        return [dict.fromkeys(columns, 0) for _ in range(records)]
+    evenly = (np.arange(records) + 0.5) / records
+    taken = like[columns].iloc[np.searchsorted(weight.cumsum() / weight.sum(), evenly)]
+    return [
+        {column: int(number) for column, number in zip(columns, family, strict=True)}
+        for family in taken.to_numpy()[order]
+    ]
+
+
+def _row_from_agi(agi: float, weight: float, record_id: int, mix: Mapping[str, float]) -> dict:
+    """One record with an income of ``agi``, of which ``mix`` has each column's part."""
     return {
         "id": record_id,
         "weight": weight,
-        **{name: part * (agi - as_gains) for name, part in _OTHER_INCOME.items()},
-        **{name: part * as_gains for name, part in _TAXED_AS_GAINS.items()},
-        "social_security": 0.0,
+        **{column: part * agi for column, part in mix.items()},
         "unemployment": 0.0,
         "children": 0,
         "married": 1,  # top-income filers skew joint-filing per SOI
@@ -176,7 +171,6 @@ def _augment_by_status(
 ) -> tuple[pd.DataFrame, AugmentationReport]:
     """Status-aware augmentation: one synthetic block per (class, married or
     unmarried) cell of SOI Table 1.2, replacing the CPS rows in those classes."""
-    rng = np.random.default_rng(seed)
     if "source" in microdata.columns:
         base = microdata.loc[microdata["source"] != SYNTHETIC_SOURCE_LABEL].copy()
     else:
@@ -198,17 +192,19 @@ def _augment_by_status(
     base_cls = np.maximum(np.searchsorted(floors, base["agi"].to_numpy(dtype=float), side="right") - 1, 0)
     base = base.loc[base_cls < target_idx[0]].copy()
 
-    # Reference rows for synthetic state_fips: the CPS rows at or above the
+    # Reference rows for the states and the children: the CPS rows at or above the
     # reference AGI that the synthetic cells do NOT replace. Taking them after
     # the drop keeps augmentation idempotent (a second call sees the same rows).
-    state_reference = (
-        base.loc[base["agi"].to_numpy(dtype=float) >= SYNTHETIC_STATE_REFERENCE_AGI]
-        if "state_fips" in base.columns and "weight" in base.columns
-        else base.iloc[0:0]
-    )
+    reference = base.loc[base["agi"].to_numpy(dtype=float) >= SYNTHETIC_STATE_REFERENCE_AGI]
 
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     rows: list[dict] = []
+    mixes = columns_of_added_records(year)
+    draws = np.random.default_rng(seed)
+    order = draws.permutation(records_per_cell)
+    children = {
+        married: _children_of(reference, married, records_per_cell, order) for married in (1, 0)
+    }
     for i in target_idx:
         bracket = brackets[i]
         joint, sep = by_status["joint"][i], by_status["separate"][i]
@@ -231,18 +227,21 @@ def _augment_by_status(
                 total_tax=0.0,
             )
             weight = n_returns / records_per_cell
-            for agi in _bracket_pareto_sample(cell_bracket, records_per_cell, rng):
-                row = _row_from_agi(float(agi), weight, next_id)
+            incomes = _incomes_in_class(cell_bracket, records_per_cell)
+            for agi, family in zip(incomes, children[married], strict=True):
+                persons = 1 + married + family.get("dependent_count", 0)
+                row = _row_from_agi(float(agi), weight, next_id, mixes[i])
                 row.update(
                     {
                         "household_id": SYNTHETIC_HOUSEHOLD_ID_BASE + next_id,
                         "household_weight": weight,
-                        "household_persons": 2 if married else 1,
-                        "member_count": 2 if married else 1,
+                        "household_persons": persons,
+                        "member_count": persons,
                         "investment_income": row["interest_income"]
                         + row["dividend_income"]
                         + row["capital_gains"],
                         "dependent_count": 0,
+                        **family,
                         "married": married,
                         "state_fips": SYNTHETIC_STATE_FIPS,
                         "source": SYNTHETIC_SOURCE_LABEL,
@@ -252,20 +251,18 @@ def _augment_by_status(
                 next_id += 1
 
     synthetic = pd.DataFrame(rows)
-    # Draw states only after every AGI draw, from the same generator, so the
-    # AGI sample (and therefore every calibrated weight) is unchanged.
     reference_weight = (
-        state_reference["weight"].to_numpy(dtype=float)
-        if not state_reference.empty
+        reference["weight"].to_numpy(dtype=float)
+        if "state_fips" in reference.columns
         else np.zeros(0)
     )
     if len(synthetic) and reference_weight.sum() > 0:
         by_state = (
-            pd.Series(reference_weight, index=state_reference["state_fips"].to_numpy())
+            pd.Series(reference_weight, index=reference["state_fips"].to_numpy())
             .groupby(level=0)
             .sum()
         )
-        synthetic["state_fips"] = rng.choice(
+        synthetic["state_fips"] = draws.choice(
             by_state.index.to_numpy(),
             size=len(synthetic),
             p=(by_state / by_state.sum()).to_numpy(),
@@ -308,10 +305,11 @@ def augment_top_tail(
             means :data:`DEFAULT_AUGMENTATION_FLOOR` — or, with
             ``by_status=True``, a floor derived from the data (see
             :func:`derive_top_tail_floor`).
-        records_per_bracket: Synthetic records to draw per SOI bracket.
+        records_per_bracket: Synthetic records per SOI bracket.
         soi_loader: Injected for tests.
-        seed: RNG seed; fixed so augmentation is reproducible.
-        by_status: **Opt-in.** Draw one synthetic block per (AGI class,
+        seed: For the states of the ``by_status`` path, which are drawn, and for which record
+            of a class has which children. Nothing else depends on it.
+        by_status: **Opt-in.** Add one synthetic block per (AGI class,
             married / unmarried) cell of SOI Table 1.2 instead of one per
             class, drop the CPS rows in the augmented classes (the cells
             replace them), and give every synthetic record its own
@@ -347,8 +345,6 @@ def augment_top_tail(
     if floor is None:
         floor = DEFAULT_AUGMENTATION_FLOOR
 
-    rng = np.random.default_rng(seed)
-
     # Strip any prior augmentation so calling this twice is idempotent.
     if "source" in microdata.columns:
         base = microdata.loc[microdata["source"] != SYNTHETIC_SOURCE_LABEL].copy()
@@ -356,7 +352,10 @@ def augment_top_tail(
         base = microdata.copy()
         base["source"] = "cps"
 
-    target_brackets = [b for b in brackets if b.agi_floor >= floor]
+    mixes = columns_of_added_records(year)
+    target_brackets = [
+        (b, mix) for b, mix in zip(brackets, mixes, strict=True) if b.agi_floor >= floor
+    ]
     if not target_brackets:
         return base, AugmentationReport(
             year=year,
@@ -369,11 +368,11 @@ def augment_top_tail(
 
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     new_rows: list[dict] = []
-    for bracket in target_brackets:
+    for bracket, mix in target_brackets:
         weight_per_record = bracket.num_returns / max(records_per_bracket, 1)
-        agis = _bracket_pareto_sample(bracket, records_per_bracket, rng)
+        agis = _incomes_in_class(bracket, records_per_bracket)
         for agi in agis:
-            row = _row_from_agi(float(agi), weight_per_record, next_id)
+            row = _row_from_agi(float(agi), weight_per_record, next_id, mix)
             row["source"] = SYNTHETIC_SOURCE_LABEL
             new_rows.append(row)
             next_id += 1

@@ -82,8 +82,8 @@ def test_the_salt_repeal_reaches_the_synthetic_top_tail(augmented):
         pop, policy_to_microsim_reforms(policy, year)
     )
     amt_binds = base["amt_tax"] > base["income_tax_before_credits"]
-    # Three of the 800 rows pay it: the ones whose drawn gifts take most of their income.
-    assert amt_binds.mean() < 0.01
+    # One in a hundred pays it: the ones whose drawn gifts take most of their income.
+    assert amt_binds.mean() < 0.02
     others = pop["itemized_deductions"] - pop["state_and_local_taxes"]
     assert (others[amt_binds] > 0.5 * pop.loc[amt_binds, "agi"]).all()
     cut = reform["final_tax"].to_numpy() < base["final_tax"].to_numpy() - 1.0

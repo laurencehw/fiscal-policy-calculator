@@ -19,6 +19,7 @@ from fiscal_model.microsim.salt_imputation import (
     _with_ceiling,
     impute_salt_and_itemized,
 )
+from fiscal_model.microsim.top_tail import SYNTHETIC_SOURCE_LABEL
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -137,10 +138,35 @@ def _itemizers_the_irs_counts() -> pd.DataFrame:
 def test_as_many_returns_itemize_as_the_irs_counts():
     """Under the law of 2023, in every class of income. The old file had 77.7 million."""
     mine, irs = _itemizers_of_2023(), _itemizers_the_irs_counts()
-    assert mine["itemize"].sum() == pytest.approx(15.2, abs=0.05)
+    assert mine["itemize"].sum() == pytest.approx(14.9, abs=0.05)
     assert irs["itemize"].sum() == pytest.approx(14.9, abs=0.05)
     assert mine["itemize"].to_numpy() == pytest.approx(irs["itemize"].to_numpy(), rel=0.10)
-    assert mine["taxes"].to_numpy() == pytest.approx(irs["taxes"].to_numpy(), rel=0.10)
+
+
+def test_the_state_taxes_of_itemizers_are_close_in_every_class_but_one():
+    """From $500,000 to $1 million one couple stands for 53,000 returns, and its draw was high.
+
+    Since each class has the IRS's amount of each kind of income, a survey row with much
+    interest or a large gain counts for many more returns than before
+    (``planning/lanes/REVIEW_income_mix.md``, section 9).
+    """
+    mine, irs = _itemizers_of_2023()["taxes"], _itemizers_the_irs_counts()["taxes"]
+    gaps = (mine / irs - 1).to_numpy()
+    of_that_class = gaps[5]
+    assert np.abs(np.delete(gaps, 5)).max() < 0.05
+    assert of_that_class == pytest.approx(0.19, abs=0.01)
+
+    returns = impute_salt_and_itemized(load_filed_returns())
+    there = returns[(returns["agi"] >= 500_000) & (returns["agi"] < 1_000_000)]
+    couple = there.loc[there["weight"].idxmax()]
+    assert couple["married"] == 1
+    text = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+    share = couple["state_and_local_taxes"] / couple["agi"]
+    assert (
+        f"One couple there stands for {couple['weight'] / 1e3:.0f},000 returns and drew a state "
+        f"tax of {share:.0%} of its income, so what that class itemizes for state and local taxes "
+        f"is {of_that_class:.0%} above the IRS's amount. In every other class it is within 5%."
+    ) in text
 
 
 def test_the_mortgage_interest_in_the_file_is_close_to_what_the_irs_counts():
@@ -169,11 +195,11 @@ def test_no_return_deducts_more_gifts_than_the_law_allows():
     returns = impute_salt_and_itemized(load_filed_returns())
     gifts = returns["charitable_deductions"] / returns["agi"]
     assert gifts.max() == pytest.approx(GIFT_LIMIT)
-    # It binds for about 18,000 of 158 million returns, and for one in twenty above $10 million.
+    # It binds for about 19,000 of 158 million returns, and for one in forty above $10 million.
     at_the_limit = gifts > GIFT_LIMIT - 1e-9
     weight, top = returns["weight"], returns["agi"] >= 10_000_000
-    assert weight[at_the_limit].sum() == pytest.approx(18_200, abs=1_000)
-    assert weight[at_the_limit & top].sum() / weight[top].sum() == pytest.approx(0.05, abs=0.01)
+    assert weight[at_the_limit].sum() == pytest.approx(18_700, abs=1_000)
+    assert weight[at_the_limit & top].sum() / weight[top].sum() == pytest.approx(0.025, abs=0.005)
 
 
 def test_a_class_keeps_its_total_when_a_draw_is_cut():
@@ -183,6 +209,22 @@ def test_a_class_keeps_its_total_when_a_draw_is_cut():
     # Nothing changes where nothing is above the ceiling.
     below = np.array([0.05, 0.10, 0.55])
     assert _with_ceiling(below, 0.6 * one, one) is below
+
+
+def test_the_luck_of_the_draw_does_not_decide_what_added_records_deduct():
+    """There are 100 of them in a class and status, and one draw can be a third of all gifts."""
+
+    def totals(source: str, first_id: int) -> list[float]:
+        returns = _alike(100, agi=20e6, source=source)
+        out = impute_salt_and_itemized(returns.assign(id=returns["id"] + first_id))
+        amounts = out[["state_and_local_taxes", "itemized_deductions", "charitable_deductions"]]
+        return [*amounts.sum(), (out["mortgage_interest"] > 0.0).sum()]
+
+    added = [totals(SYNTHETIC_SOURCE_LABEL, first_id) for first_id in (0, 1_000, 2_000)]
+    assert added[1] == pytest.approx(added[0]) and added[2] == pytest.approx(added[0])
+    survey = np.array([totals("cps", first_id) for first_id in (0, 1_000, 2_000)])
+    assert np.ptp(survey[:, 2]) > 0.2 * added[0][2]
+    assert np.ptp(survey[:, 3]) > 0
 
 
 def test_a_state_with_high_taxes_draws_more():
@@ -231,8 +273,12 @@ def test_every_reader_sees_the_same_families(default_population):
 def test_distribution_engine_reads_the_default_population(monkeypatch, default_population):
     import fiscal_model.microsim.population as population_mod
     from fiscal_model.distribution_engine import DistributionalEngine
+    from fiscal_model.microsim import year_law
     from fiscal_model.policies import PolicyType, TaxPolicy
 
+    # What an earlier test left in these would hide the reads.
+    year_law._households.cache_clear()
+    year_law._growth.cache_clear()
     calls = []
 
     def spy(path=None):
@@ -245,4 +291,5 @@ def test_distribution_engine_reads_the_default_population(monkeypatch, default_p
         rate_change=0.01, affected_income_threshold=400_000,
     )
     DistributionalEngine().analyze_policy_microsim(policy)
-    assert calls == [None]
+    # Once for the families and once for how much their incomes grow, each time the default file.
+    assert calls == [None, None]

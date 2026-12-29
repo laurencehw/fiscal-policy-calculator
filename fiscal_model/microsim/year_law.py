@@ -9,8 +9,8 @@ year needs its families at that year's incomes, under that year's law and in tha
 **The families** (:func:`households_in`). Each kind of income grows as CBO projects that kind,
 per return (:data:`KINDS`), and Social Security benefits with what CBO expects them to cost. Then
 every kind but the benefits gets one more factor, so that the average income on a return grows
-as CBO projects it. That is about 1.9% in 2026 and 0.6% in 2035. The file needs it because the
-survey has fewer pensions and gains than the IRS counts, and those grow most until 2026. The
+as CBO projects it. It stays within 0.3% either way in every year, because the file has the IRS's
+amount of each kind for 2023 (:func:`fiscal_model.microsim.population.incomes_by_kind`). The
 taxed part of the benefits is worked out again from the new incomes
 (``planning/lanes/REVIEW_incomes_by_kind.md``).
 
@@ -81,6 +81,8 @@ KINDS = {
     "unemployment": "rev_iit_wages",
     "other_income": "rev_iit_business_income",
 }
+#: Columns that are a part of a kind and grow with it.
+_PARTS = {"wages_spouse": "wages", "gains_at_lower_rates": "capital_gains"}
 #: The kinds in ``investment_income``, beside the rents, estates and trusts of ``other_income``.
 _INVESTMENT = ("interest_income", "dividend_income", "capital_gains")
 #: What Social Security cost in the fiscal years before a projection begins, in billions of
@@ -153,9 +155,11 @@ def _grown(families: pd.DataFrame, growth: Mapping[str, float]) -> dict[str, np.
         "investment_income": np.sum([after[name] for name in _INVESTMENT], axis=0)
         + growth["other_income"] * rents,
     }
-    if "wages_spouse" in families:
-        grown["wages_spouse"] = growth["wages"] * families["wages_spouse"].to_numpy(dtype=float)
-    return grown
+    return grown | {
+        part: growth[kind] * families[part].to_numpy(dtype=float)
+        for part, kind in _PARTS.items()
+        if part in families
+    }
 
 
 @lru_cache(maxsize=8)

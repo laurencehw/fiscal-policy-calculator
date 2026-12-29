@@ -590,9 +590,9 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "Both figures have nothing in FY2025, before the credit would have "
             "lapsed. In FY2026 the calculator has $35.5B and the published table "
-            "$38.8B. In the eight years after that the calculator has $75.5B a "
+            "$38.8B. In the eight years after that the calculator has $75.6B a "
             "year and the table $81.8B on average. On FY2026-2035, the years of "
-            "the page, the calculator would come out 3.2% over.",
+            "the page, the calculator would come out 3.3% over.",
             "On returns with less than $25,000 of income the survey file has "
             "$12.8B of the credit of 2023, where the IRS has $13.6B.",
             "Everyone who qualifies is counted as claiming the credit, and "
@@ -622,12 +622,12 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "notes": "Triple max credit to ~$1,500, expand age range 19-65+.",
         "limitations": [
             "The White House counted 19 million workers and couples who would "
-            "gain, by about $800 each. Here 15 million would gain in 2024, by "
-            "$840 each.",
+            "gain, by about $800 each. Here 17 million would gain in 2024, by "
+            "$873 each.",
             "Full-time students under 24 are left out. The budget restores the "
             "credit of 2021, which left out most students of that age. With them "
-            "17 million would gain and the figure would be $160.6B.",
-            "For the credit that was paid in 2021 the same method gives $13.3B, where the "
+            "19 million would gain and the figure would be $181.2B.",
+            "For the credit that was paid in 2021 the same method gives $14.7B, where the "
             "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
             "which lowers this credit. The file has the incomes of 2023.",
             "Everyone who qualifies is counted as claiming the credit, which "
@@ -662,17 +662,17 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "nothing fitted."
         ),
         "limitations": [
-            "In 2026 about 6% of the cost goes to families that file no tax "
+            "In 2026 about 4% of the cost goes to families that file no tax "
             "return today.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
             "Today's credit needs a Social Security number for the child and for "
             "one parent. The proposal's own page keeps both rules, and with them "
-            "the calculator would give $517.0B here.",
+            "the calculator would give $506.7B here.",
             "The same table has four smaller options, which keep today's rules. "
-            "Two agree: $198.5B against $205.5B for paying today's credit in full "
-            "to every family, and $15.4B against $14.8B for paying it from the "
-            "first dollar of earnings. Two do not: $12.3B against $22.7B for "
+            "Two are within 8%: $189.7B against $205.5B for paying today's credit in full "
+            "to every family, and $15.3B against $14.8B for paying it from the "
+            "first dollar of earnings. Two are not: $12.3B against $22.7B for "
             "removing the limit on the refundable part, and $30.8B against $42.7B "
             "for that and the first dollar together.",
         ],
@@ -699,14 +699,14 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The law of 2021 left out students under 24 who study at least half "
             "time. The file says who studies full time, and they are left out. "
-            "With them the calculator would give $163.8B. The published page "
+            "With them the calculator would give $185.3B. The published page "
             "does not say how it treats them.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "For the credit that was paid in 2021 the same method gives $13.3B, where the "
+            "For the credit that was paid in 2021 the same method gives $14.7B, where the "
             "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
             "which lowers this credit. The file has the incomes of 2023.",
-            "The same method gives $73.3B for the cheaper version in the same "
+            "The same method gives $83.3B for the cheaper version in the same "
             "table, which keeps the 2021 dollar amounts until 2027. The "
             "published figure is $80.1B.",
         ],
@@ -733,14 +733,14 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "fitted."
         ),
         "limitations": [
-            "The survey file has $1,332.5B of today's credits for children and other "
+            "The survey file has $1,337.0B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
-            "the calculator would give $1,472.7B, 8.8% over the estimate.",
+            "the calculator would give $1,463.4B, 8.1% over the estimate.",
             "Today's credit needs a Social Security number for the child and for one parent, "
             "and the bill would need neither. The survey does not ask about it, so who has no "
             "number is worked out.",
             "Nobody changes how much they work because of the credit, and everyone who "
-            "qualifies claims it. In 2026 about 4% of the cost goes to families that file no "
+            "qualifies claims it. In 2026 about 3% of the cost goes to families that file no "
             "tax return today, and the brief does not say how many of them the center counts.",
             "The center used its model of March 2025, so its incomes and prices come from an "
             "older projection. The brief does not say how it raises the $300 with prices.",
@@ -920,7 +920,7 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "(planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above the maximum are paid, with "
             "pay even over the year: 56% of a year's tax falls in its own fiscal "
-            "year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 18% above "
+            "year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 17% above "
             "CBO's amount and FY2034 is 41% above it.",
             "The calculator keeps 72% to 75% of the new tax after the offset. On the "
             "same pay CBO's amounts are 62.6% of it in FY2026 and 51.1% in FY2034. "
@@ -980,8 +980,8 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "what CBO takes off (planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above $250K are paid, with pay "
             "even over the year: 58% of a year's tax falls in its own fiscal "
-            "year. FY2025 is $68.0B against CBO's $35.7B. FY2026 is 1% below "
-            "CBO's amount and FY2034 is 14% above it.",
+            "year. FY2025 is $67.9B against CBO's $35.7B. FY2026 is 2% below "
+            "CBO's amount and FY2034 is 13% above it.",
             "The calculator keeps 57% to 59% of the new tax after the offset. On the "
             "same pay CBO's amounts are 58.6% of it in FY2026 and 50.6% in FY2034. "
             "CBO does not say why that share falls.",
@@ -1024,7 +1024,7 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "(planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above the maximum are paid, with "
             "pay even over the year: 58% of a year's tax falls in its own fiscal "
-            "year. FY2027 is $104.0B against CBO's $54.4B. FY2028 is 1% above "
+            "year. FY2027 is $103.9B against CBO's $54.4B. FY2028 is 1% above "
             "CBO's amount and FY2036 is 14% above it.",
             "The calculator keeps 60% of the new tax after the offset. On the same "
             "pay CBO's amounts are 59.5% of it in FY2028 and 52.4% in FY2036. CBO "
@@ -1097,8 +1097,8 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
             "CBO scores the provision inside a full extension of the 2017 law, "
             "where lower regular tax rates push more filers into the AMT. The "
             "calculator scores the higher exemptions on their own. On one set of "
-            "tax returns, over the same years, the relief comes to $455.7B on its "
-            "own and to $1,325.9B inside the whole law. The difference is larger "
+            "tax returns, over the same years, the relief comes to $455.8B on its "
+            "own and to $1,326.0B inside the whole law. The difference is larger "
             "than this row's whole gap, because the Tax Policy Center's "
             "projection has more of this tax than those returns have.",
             "The row stays on the relief alone because it is the only test of the "
@@ -2498,7 +2498,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,419.6B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,418.8B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },
@@ -2524,10 +2524,10 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the "
-            "calculator $1,396B and Penn Wharton Budget Model $1,262B.",
+            "calculator $1,383B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,498B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,494B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

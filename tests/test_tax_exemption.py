@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from fiscal_model import tax_exemption
@@ -94,6 +95,29 @@ def test_benefits_left_out_of_income_follow_section_86():
     for other, amount in taxed.items():
         left_out = untaxed_benefits(np.array([other + amount]), 20_000.0, couple=False)
         assert left_out[0] == pytest.approx(20_000.0 - amount, abs=60)
+
+
+def test_the_return_with_the_largest_benefits_is_in_the_top_third(monkeypatch):
+    """The same weights can add up to a last digit more when they are added one by one.
+
+    The last rank was then above 1, and the return with the largest benefits was in no third.
+    """
+    drawn = (np.random.default_rng(seed).uniform(0.1, 5.0, 60) for seed in range(100))
+    weights = next(each for each in drawn if np.cumsum(each)[-1] > each.sum())
+    benefits = np.linspace(1_000.0, 60_000.0, len(weights))
+    returns = pd.DataFrame(
+        {"weight": weights, "social_security": benefits, "age_head": 70, "married": 1}
+    )
+    alone = returns.assign(married=0)
+    monkeypatch.setattr(
+        "fiscal_model.microsim.population.load_filed_returns",
+        lambda: pd.concat([returns, alone], ignore_index=True),
+    )
+
+    _, averages = tax_exemption.survey_benefits.__wrapped__()
+    top = np.cumsum(weights) / np.cumsum(weights)[-1] > 2 / 3
+    assert top[-1]
+    assert averages[:, 2] == pytest.approx(np.average(benefits[top], weights=weights[top]))
 
 
 def test_a_lower_tax_takes_part_of_the_child_credit_away():

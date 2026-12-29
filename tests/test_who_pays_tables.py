@@ -52,31 +52,31 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: Pages whose split comes from the household file, and that file's own total
 #: for the table's year, in billions. Its incomes and its law of that year are CBO's.
 HOUSEHOLD_PAGES = {
-    "across-the-board-rate-cut-5pp": -539.4,
-    "ctc-extension": -74.0,
-    "medicare-surcharge-2pp": 61.9,
-    "middle-class-rate-cut-2pp": -142.5,
-    "millionaire-surtax-5pp": 102.1,
-    "millionaires-surtax-act": 203.8,
-    "mortgage-deduction-eliminate": 40.6,
-    "salt-cap-40k-permanent": -38.1,
-    "salt-cap-repeal": -68.9,
-    "salt-deduction-eliminate": 49.7,
-    "tcja-rates-only": -323.6,
+    "across-the-board-rate-cut-5pp": -532.0,
+    "ctc-extension": -73.5,
+    "medicare-surcharge-2pp": 63.2,
+    "middle-class-rate-cut-2pp": -140.9,
+    "millionaire-surtax-5pp": 103.9,
+    "millionaires-surtax-act": 205.1,
+    "mortgage-deduction-eliminate": 40.1,
+    "salt-cap-40k-permanent": -36.8,
+    "salt-cap-repeal": -69.6,
+    "salt-deduction-eliminate": 48.1,
+    "tcja-rates-only": -320.0,
     "top-rate-39-6": 49.7,
-    "top-rate-45": 114.8,
-    "ultra-millionaire-surtax-3pp": 52.5,
-    "working-americans-surtax": 214.5,
-    "working-americans-tax-cut": -129.3,
+    "top-rate-45": 115.6,
+    "ultra-millionaire-surtax-3pp": 53.3,
+    "working-americans-surtax": 216.7,
+    "working-americans-tax-cut": -125.5,
 }
 #: The same for the payroll taxes. The file is weighted to the IRS's counts of pay for them
 #: (``tests/test_pay_by_income.py``).
 PAYROLL_PAGES = {
     "niit-expand": 30.4,
-    "ss-cap-90pct": 106.2,
-    "ss-cap-eliminate": 265.3,
-    "ss-donut-250k": 202.8,
-    "ss-payroll-rate-13-4": 125.2,
+    "ss-cap-90pct": 105.2,
+    "ss-cap-eliminate": 267.3,
+    "ss-donut-250k": 205.4,
+    "ss-payroll-rate-13-4": 124.9,
 }
 COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
 #: Pages whose score adds up families, so the table is the score itself.
@@ -84,12 +84,12 @@ COUNTED_PAGES = {**HOUSEHOLD_PAGES, **PAYROLL_PAGES}
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
     "american-family-act-child-credit": (
-        [0.115, 0.307, 0.207, 0.217, 0.153],
+        [0.115, 0.305, 0.210, 0.218, 0.152],
         "$2,200 a child in 2026",
     ),
-    "ctc-expansion-2021": ([0.152, 0.345, 0.194, 0.202, 0.107], "$2,200 a child in 2026"),
-    "eitc-childless-expansion": ([0.318, 0.682, 0.0, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.041, 0.122, 0.203, 0.347, 0.287], "today's law in 2026"),
+    "ctc-expansion-2021": ([0.151, 0.343, 0.197, 0.203, 0.107], "$2,200 a child in 2026"),
+    "eitc-childless-expansion": ([0.356, 0.644, 0.0, 0.0, 0.0], "at most $664 in 2026"),
+    "keep-your-pay-act": ([0.042, 0.124, 0.205, 0.345, 0.284], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -103,7 +103,7 @@ BRACKET_PAGES = {
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
     "corporate-28pct": 68.0,
-    "tcja-extension-no-salt-cap": -517.9,
+    "tcja-extension-no-salt-cap": -518.0,
     "tcja-full-extension": -382.1,
 }
 PAGES = sorted({*COUNTED_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
@@ -380,10 +380,10 @@ class TestSiteTables:
     @pytest.mark.parametrize(
         ("preset_id", "shares"),
         [
-            ("ss-cap-eliminate", [0.003, 0.235, 0.282, 0.480]),
-            ("ss-donut-250k", [0.0, 0.125, 0.280, 0.595]),
-            ("ss-cap-90pct", [0.008, 0.515, 0.341, 0.135]),
-            ("niit-expand", [0.0, 0.093, 0.166, 0.742]),
+            ("ss-cap-eliminate", [0.004, 0.237, 0.272, 0.486]),
+            ("ss-donut-250k", [0.0, 0.128, 0.269, 0.602]),
+            ("ss-cap-90pct", [0.010, 0.526, 0.331, 0.132]),
+            ("niit-expand", [0.0, 0.090, 0.170, 0.740]),
         ],
     )
     def test_who_pays_a_tax_on_high_pay(self, preset_id, shares):

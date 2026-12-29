@@ -10,11 +10,14 @@ under-represent it.
 
 from __future__ import annotations
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.microsim.soi_calibration import calibrate_to_soi
 from fiscal_model.microsim.top_tail import (
+    _CHILDREN,
     DEFAULT_AUGMENTATION_FLOOR,
     SYNTHETIC_SOURCE_LABEL,
     augment_top_tail,
@@ -105,15 +108,30 @@ class TestDeterminism:
         b_synth = b.loc[b["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].sort_values().values
         assert (a_synth == b_synth).all()
 
-    def test_different_seeds_produce_different_draws(self):
+    def test_the_seed_changes_the_states_and_whose_children_and_nothing_else(self):
+        """So one more class with records of its own leaves the incomes of the others alone."""
         base, _ = load_tax_microdata()
-        a, _ = augment_top_tail(base, year=2023, seed=1)
-        b, _ = augment_top_tail(base, year=2023, seed=2)
+        a, _ = augment_top_tail(base, year=2023, by_status=True, seed=1)
+        b, _ = augment_top_tail(base, year=2023, by_status=True, seed=2)
+        assert not a["state_fips"].equals(b["state_fips"])
+        assert not a["children"].equals(b["children"])
+        drawn = ["state_fips", "household_persons", "member_count", *_CHILDREN]
+        pd.testing.assert_frame_equal(a.drop(columns=drawn), b.drop(columns=drawn))
+        # Each draw hands out the same families, only to other records.
+        assert a["children"].sum() == b["children"].sum()
 
-        a_synth = sorted(a.loc[a["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].values)
-        b_synth = sorted(b.loc[b["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].values)
-        # With 600 records, the sorted sequences should differ somewhere.
-        assert a_synth != b_synth
+    def test_the_incomes_of_a_class_are_evenly_spread(self):
+        """On a logarithmic scale, except where the class ends."""
+        base, _ = load_tax_microdata()
+        out, _ = augment_top_tail(base, year=2023, by_status=True)
+        added = filter_source(out, sources=(SYNTHETIC_SOURCE_LABEL,))
+        for floor, ceiling in ((2_000_000, 5_000_000), (10_000_000, float("inf"))):
+            here = added["agi"][(added["agi"] >= floor) & (added["agi"] < ceiling)]
+            here = here[added["married"] == 1]
+            inside = here[here > floor]
+            steps = np.diff(np.log(inside.to_numpy()))
+            assert len(here) == 100 and len(steps) > 60
+            assert steps == pytest.approx(steps[0])
 
 
 class TestFilterSource:
@@ -144,16 +162,22 @@ class TestReport:
         assert abs(report.synthetic_agi_billions - agi_billions) < 0.1
 
 
-def test_the_added_incomes_have_the_irs_share_of_gains():
-    """In the IRS's Table 3.5 for 2023, 17% to 40% of income is taxed at the gains rates."""
+def test_the_added_incomes_have_the_irs_share_of_gains_and_of_wages():
+    """In the IRS's Table 1.4 for 2023, net gains and qualified dividends are 16% to 49% of
+    income in the five classes, and wages 48% to 18%. The mix is in ``test_income_mix.py``."""
     microdata, _ = load_tax_microdata()
     out, _ = augment_top_tail(microdata, 2023, by_status=True)
     added = filter_source(out, sources=(SYNTHETIC_SOURCE_LABEL,))
     gains = (added["capital_gains"] + added["dividend_income"]) / added["agi"]
-    floors = [1_500_000, 2_000_000, 5_000_000, 10_000_000, float("inf")]
-    for low, high, share in zip(floors, floors[1:], (0.17, 0.20, 0.26, 0.40), strict=False):
-        here = gains[added["agi"].between(low, high, inclusive="left")]
-        assert len(here) == 200
-        assert here.tolist() == pytest.approx([share] * 200, abs=0.006)
-    parts = added[["wages", "interest_income", "dividend_income", "capital_gains"]].sum(axis=1)
-    assert parts.to_numpy() == pytest.approx(added["agi"].to_numpy())
+    wages = added["wages"] / added["agi"]
+    floors = [1_000_000, 1_500_000, 2_000_000, 5_000_000, 10_000_000, float("inf")]
+    expected = ((0.164, 0.480), (0.190, 0.409), (0.232, 0.338), (0.299, 0.268), (0.487, 0.177))
+    for low, high, shares in zip(floors, floors[1:], expected, strict=False):
+        here = added["agi"].between(low, high, inclusive="left")
+        assert here.sum() == 200
+        for share, published in zip((gains[here], wages[here]), shares, strict=True):
+            assert share.tolist() == pytest.approx([published] * 200, abs=0.001)
+    others = ["other_income", "interest_income", "retirement_income"]
+    parts = added[["wages", "capital_gains", "dividend_income", *others]].sum(axis=1)
+    taxed_benefits = 0.85 * added["social_security"]
+    assert (parts + taxed_benefits).to_numpy() == pytest.approx(added["agi"].to_numpy())

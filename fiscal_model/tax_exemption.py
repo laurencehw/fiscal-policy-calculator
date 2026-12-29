@@ -197,8 +197,8 @@ def _families_with_children(
         here = with_status[status] & (income >= floor) & (income < ceilings.get(floor, np.inf))
         total = weight[here].sum()
         if total <= 0.0:
-            # The survey has nobody in the highest classes. They are like the one below, which
-            # is a full set of filing statuses back.
+            # The file has no head of household in the highest classes. They are like the one
+            # below, which is a full set of filing statuses back.
             below = group - len(STATUSES)
             shares[group], children[group] = shares[below], children[below]
             continue
@@ -229,9 +229,12 @@ def survey_benefits() -> tuple[np.ndarray, np.ndarray]:
     for row, group_of in enumerate((couple, ~couple)):
         paid = older & group_of & (amounts > 0)
         with_benefits[row] = weight[paid].sum() / weight[older & group_of].sum()
-        order = np.argsort(amounts[paid])
+        order = np.argsort(amounts[paid], kind="stable")
         value, size = amounts[paid][order], weight[paid][order]
-        rank = np.cumsum(size) / size.sum()
+        # The last rank has to be exactly 1. Over a separate sum it can round to a bit more,
+        # and then the return with the largest benefits is in no third.
+        rank = np.cumsum(size)
+        rank /= rank[-1]
         for third in range(3):
             in_third = (rank > third / 3) & (rank <= (third + 1) / 3)
             benefits[row, third] = np.average(value[in_third], weights=size[in_third])

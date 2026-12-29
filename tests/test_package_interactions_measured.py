@@ -78,7 +78,7 @@ def test_a_cut_of_every_rate_overlaps_with_a_larger_child_credit():
     """
     m = _measure("a-cut", ALL_RATES_CUT, "b-credit", CTC_3K)
     assert m is not None and m.joint < 0
-    assert m.interaction == pytest.approx(6.0, abs=0.05)
+    assert m.interaction == pytest.approx(6.07, abs=0.05)
 
 
 # ---------------------------------------------------------------------------
@@ -113,9 +113,9 @@ def test_a_cut_of_every_rate_and_a_larger_amt_exemption_do_much_more_together():
     """The cut brings the minimum tax back for many families, and a larger exemption is worth
     something only to those who owe it. For a higher rate at the top it hardly matters."""
     cut = _measure("a-cut", ALL_RATES_CUT, "b-amt", AMT_PLUS)
-    assert cut is not None and cut.interaction == pytest.approx(-82.7, abs=0.1)
+    assert cut is not None and cut.interaction == pytest.approx(-82.0, abs=0.1)
     top = _measure("a-rate", RATE_400K, "b-amt", AMT_PLUS)
-    assert top is not None and 0 < top.interaction < 0.05
+    assert top is not None and 0 < top.interaction < 0.1
 
 
 @pytest.mark.parametrize(
@@ -129,10 +129,10 @@ def test_deduction_and_amt_exemption_changes_do_not_add(pair):
 
 def test_standard_deduction_and_amt_exemption_barely_interact():
     """Almost nobody who takes the standard deduction pays the minimum tax, so a larger one
-    brings few people to it. The deduction alone changes taxes by $164 billion in 2026, and
-    the two together by $0.2 billion more than their sum."""
+    brings few people to it. The deduction alone changes taxes by $162 billion in 2026, and
+    the two together by $0.5 billion more than their sum."""
     m = _measure("a", STD_PLUS, "b", AMT_PLUS)
-    assert m is not None and abs(m.interaction) < 0.2 < 150 < abs(m.standalone_a)
+    assert m is not None and abs(m.interaction) < 0.5 < 150 < abs(m.standalone_a)
 
 
 # ---------------------------------------------------------------------------

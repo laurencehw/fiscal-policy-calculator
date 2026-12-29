@@ -19,7 +19,11 @@ that the score uses, cut off at its own other deductions (``fiscal_model/mortgag
 A return that does not itemize gets a draw too, which matters only if a proposal makes it itemize.
 
 A return below $15,000 and a dependent's own return get nothing, because few of them itemize.
-The draws depend on a return's ``id`` and on nothing else.
+The draws depend on a return's ``id`` and on nothing else. The records added for the highest
+incomes (:mod:`fiscal_model.microsim.top_tail`) are few, and with such long tails their draws
+could add up to half or twice the right amount. So the ones of a class and filing status share
+the distribution out in even steps, in the order of their draws, and their taxes and other
+deductions are scaled to its total.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from functools import lru_cache
 
 import numpy as np
 import pandas as pd
-from scipy.special import ndtr, ndtri
+from scipy.special import ndtri
 
 from ..data.irs_soi import IRSSOIData
 from ..mortgage_interest import interest_at
@@ -44,6 +48,7 @@ from ..tax_expenditure_distributions import (
     load_state_capped_deduction_distribution,
 )
 from .engine import HEAD_OF_HOUSEHOLD, MARRIED, SINGLE, filing_status
+from .top_tail import SYNTHETIC_SOURCE_LABEL
 
 _FIPS_TO_STATE = {
     1: "AL", 2: "AK", 4: "AZ", 5: "AR", 6: "CA", 8: "CO", 9: "CT", 10: "DE",
@@ -127,11 +132,24 @@ def _with_ceiling(share: np.ndarray, ceiling: np.ndarray, dollars: np.ndarray) -
     return share
 
 
-def _normal_draws(ids: np.ndarray, which: int) -> np.ndarray:
-    """A standard normal number for each id, the same in every run and in any order."""
+def _to_the_average(
+    share: np.ndarray, center: float, spread: float, dollars: np.ndarray
+) -> np.ndarray:
+    """Shares of income scaled to take of ``dollars`` what their distribution takes on average."""
+    average = np.exp(center + spread**2 / 2.0)
+    return np.asarray(share * average / np.average(share, weights=dollars))
+
+
+def _draws(ids: np.ndarray, which: int) -> np.ndarray:
+    """A number between 0 and 1 for each id, the same in every run and in any order."""
     keys = ids.astype(np.uint64) * np.uint64(8) + np.uint64(which)
     share = pd.util.hash_array(keys).astype(float) / 2.0**64
-    return np.asarray(ndtri(np.clip(share, 1e-9, 1.0 - 1e-9)))
+    return np.asarray(np.clip(share, 1e-9, 1.0 - 1e-9))
+
+
+def _in_even_steps(draws: np.ndarray) -> np.ndarray:
+    """As many numbers in the same order, evenly spread between 0 and 1."""
+    return np.asarray((np.argsort(np.argsort(draws)) + 0.5) / len(draws))
 
 
 def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
@@ -150,9 +168,13 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
     ids = df["id"].to_numpy() if "id" in df.columns else np.arange(len(df))
     weight = df["weight"].to_numpy(dtype=float) if "weight" in df.columns else np.ones(len(df))
     can_itemize = df["claimed"].to_numpy() == 0 if "claimed" in df.columns else np.ones(len(df), bool)
+    added = (
+        np.asarray(df["source"] == SYNTHETIC_SOURCE_LABEL)
+        if "source" in df.columns
+        else np.zeros(len(df), bool)
+    )
     by_state = _state_part(df, income)
-    draws = _normal_draws(ids, 0), _normal_draws(ids, 1)
-    by_chance, rank = ndtr(_normal_draws(ids, 2)), ndtr(_normal_draws(ids, 3))
+    draws = [_draws(ids, which) for which in range(4)]
 
     fitted, floors = returns_of_2023(), np.array(class_floors())
     has_mortgage, middle = fitted_column("interest_chance"), fitted_column("interest_middle")
@@ -167,25 +189,24 @@ def impute_salt_and_itemized(df: pd.DataFrame) -> pd.DataFrame:
             here = can_itemize & (status == code) & (place == i)
             if not weight[here].sum() > 0.0:
                 continue
+            dollars = weight[here] * income[here]
+            few = added[here].all()
+            for_taxes, for_others, by_chance, rank = (
+                _in_even_steps(draw[here]) if few else draw[here] for draw in draws
+            )
             state = by_state[here] - np.average(by_state[here], weights=weight[here])
-            left = fitted.taxes_spread[group].item() ** 2 - np.average(
-                state**2, weights=weight[here]
-            )
-            taxes[here] = np.exp(
-                fitted.taxes_center[group].item()
-                + state
-                + np.sqrt(max(left, 0.0)) * draws[0][here]
-            )
-            drawn = np.exp(
-                fitted.others_center[group].item()
-                + fitted.others_spread[group].item() * draws[1][here]
-            )
-            others[here] = _with_ceiling(
-                drawn, GIFT_LIMIT / gifts[here], weight[here] * income[here]
-            )
+            center, spread = fitted.taxes_center[group].item(), fitted.taxes_spread[group].item()
+            left = spread**2 - np.average(state**2, weights=weight[here])
+            drawn = np.exp(center + state + np.sqrt(max(left, 0.0)) * ndtri(for_taxes))
+            taxes[here] = _to_the_average(drawn, center, spread, dollars) if few else drawn
+            center, spread = fitted.others_center[group].item(), fitted.others_spread[group].item()
+            drawn = np.exp(center + spread * ndtri(for_others))
+            if few:
+                drawn = _to_the_average(drawn, center, spread, dollars)
+            others[here] = _with_ceiling(drawn, GIFT_LIMIT / gifts[here], dollars)
             interest[here] = np.where(
-                by_chance[here] < has_mortgage[group].item(),
-                interest_at(rank[here], (income * others)[here], middle[group].item()),
+                by_chance < has_mortgage[group].item(),
+                interest_at(rank, (income * others)[here], middle[group].item()),
                 0.0,
             )
 

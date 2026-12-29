@@ -378,7 +378,7 @@ def _families() -> _Families:
         here = with_status[status] & (income >= floor) & (income < ceilings.get(floor, np.inf))
         total = weight[here].sum()
         if total <= 0.0 or (status != _SINGLE and not dependents[here].any()):
-            # The file has no families of its own among the highest incomes. They are like the
+            # The file has no head of household among the highest incomes. They are like the
             # class below, which is a full set of filing statuses back.
             for amounts in (share, average, with_number, with_parents, others, on_another_return):
                 amounts[group] = amounts[group - len(STATUSES)]

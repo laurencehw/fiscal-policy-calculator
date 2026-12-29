@@ -536,7 +536,7 @@ def test_calibrate_cells_flag_adds_only_the_before_after_block(dashboard_module)
     assert flagged["report"].summary() == default["report"].summary()
     assert default["report"].summary()["returns_coverage_pct"] == pytest.approx(98.64, abs=0.01)
     assert "cell_calibration" not in default
-    assert flagged["augmentation"].synthetic_records == 800
+    assert flagged["augmentation"].synthetic_records == 1_000
 
     # A later default call is unaffected by the flagged one having run.
     again = dashboard_module.collect_microdata(2023)
@@ -548,12 +548,12 @@ def test_json_mode_records_cell_calibration(dashboard_module, capsys, monkeypatc
     dashboard_module.main()
     payload = json.loads(capsys.readouterr().out)
     cells = payload["calibration"]["cell_calibration"]
-    assert cells["cells"] == 53
-    assert cells["cells_hit"] + cells["cells_count_only"] + cells["cells_empty"] == 53
+    assert cells["cells"] == 52
+    assert cells["cells_hit"] + cells["cells_count_only"] + cells["cells_empty"] == 52
     assert cells["raw_summary"]["returns_coverage_pct"] > 110.0
     assert cells["returns_coverage_after_pct"] == pytest.approx(98.64, abs=0.01)
-    assert len(cells["cell_detail"]) == 53
-    assert payload["calibration"]["augmentation"]["synthetic_records"] == 800
+    assert len(cells["cell_detail"]) == 52
+    assert payload["calibration"]["augmentation"]["synthetic_records"] == 1_000
 
 
 def test_json_mode_default_has_no_cell_calibration_key(dashboard_module, capsys, monkeypatch):

@@ -511,9 +511,10 @@ export default function Methods() {
             the survey into tax returns by CBO&apos;s{" "}
             <a href="https://github.com/US-CBO/CPS-tax-filing-units">published rules</a> and match the returns
             that are filed to IRS totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of
-            returns, {v.microdata_agi_coverage_pct}% of income). I also match the number of returns with a child credit,
-            of workers without children who get the earned income credit, and of returns filed without a Social Security
-            number. Families that file no return stay in. For later years I raise incomes and the number of families with
+            returns, {v.microdata_agi_coverage_pct}% of income). In each class of income I also match the IRS&apos;s
+            amount of every kind of income, such as wages, pensions and gains, and its number of returns with a child
+            credit, of workers without children who get the earned income credit, and of returns filed without a Social
+            Security number. Families that file no return stay in. For later years I raise incomes and the number of families with
             CBO&apos;s projection.
           </li>
           <li>
