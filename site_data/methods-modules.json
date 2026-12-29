@@ -726,7 +726,7 @@
         "Once the raised cap ends, CBO expects many more people to itemize than this method gives.",
         "The IRS tables leave out the state taxes that businesses pay for their owners, which is a way around the cap. People with more tax than the cap may not have listed all of it.",
         "No response is counted. CBO says that states would change their taxes and gives no size for it.",
-        "Two newer rules on gifts to charity are left out. One limits what people who itemize can deduct, and the other gives everyone else a small deduction."
+        "How unequal people's gifts to charity are is an assumption. It matters for two newer rules. One limits what people who itemize can deduct, and the other gives everyone else a small deduction."
       ],
       "drawn_from": [
         "fiscal_model/salt_itemizers.py",

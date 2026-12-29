@@ -1,10 +1,10 @@
 {
-  "total_entries": 131,
+  "total_entries": 132,
   "within_5pct": 46,
   "within_10pct": 72,
-  "within_15pct": 80,
-  "within_20pct": 89,
-  "direction_match": 131,
+  "within_15pct": 81,
+  "within_20pct": 90,
+  "direction_match": 132,
   "poor": 42,
   "by_tier": {
     "out_of_sample": {
@@ -20,10 +20,10 @@
       "within_15pct": 9
     },
     "reconstruction": {
-      "n": 71,
-      "mean_abs_percent_difference": 27.20657574,
-      "median_abs_percent_difference": 17.91519289,
-      "within_15pct": 31
+      "n": 72,
+      "mean_abs_percent_difference": 26.87024683,
+      "median_abs_percent_difference": 17.36389233,
+      "within_15pct": 32
     },
     "retired": {
       "n": 3,
@@ -32,36 +32,36 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 86,
+  "calibrated_entries": 87,
   "generic_entries": 45,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Acceptable": 17,
+    "Acceptable": 18,
     "Good": 26,
     "Poor": 42,
     "Excellent": 46
   },
   "provenance_breakdown": {
-    "line_item": 111,
+    "line_item": 112,
     "line_item_differs": 13,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 67,
+    "line_item": 68,
     "line_item_differs": 12,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 77,
+  "calibrated_published_entries": 78,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 122,
+  "published_entries": 123,
   "unpublished_entries": 9,
   "model_estimate_entries": 2,
-  "transcribed_entries": 85,
+  "transcribed_entries": 86,
   "line_item_differs_entries": 13,
   "revised_target_entries": 32,
   "retired_target_entries": 3,
@@ -105,7 +105,7 @@
     },
     "Payroll": {
       "n": 4,
-      "mean_abs_percent_difference": 12.81804101,
+      "mean_abs_percent_difference": 12.81512883,
       "within_15pct": 3,
       "ratings": {
         "Poor": 1,
@@ -143,11 +143,11 @@
     },
     "Expenditures": {
       "n": 9,
-      "mean_abs_percent_difference": 15.38121375,
+      "mean_abs_percent_difference": 15.6364483,
       "within_15pct": 5,
       "ratings": {
-        "Excellent": 5,
-        "Acceptable": 1,
+        "Excellent": 4,
+        "Acceptable": 2,
         "Poor": 3
       }
     },
@@ -208,7 +208,7 @@
     },
     "Social Security": {
       "n": 2,
-      "mean_abs_percent_difference": 10.51189747,
+      "mean_abs_percent_difference": 10.51389212,
       "within_15pct": 1,
       "ratings": {
         "Poor": 1,
@@ -225,7 +225,7 @@
     },
     "Tax Limits": {
       "n": 1,
-      "mean_abs_percent_difference": 6.09689676,
+      "mean_abs_percent_difference": 5.88657667,
       "within_15pct": 1,
       "ratings": {
         "Good": 1
@@ -233,7 +233,7 @@
     },
     "Standard Deduction": {
       "n": 1,
-      "mean_abs_percent_difference": 11.6656552,
+      "mean_abs_percent_difference": 11.05437006,
       "within_15pct": 1,
       "ratings": {
         "Acceptable": 1
@@ -248,11 +248,11 @@
       }
     },
     "PL119_21": {
-      "n": 9,
-      "mean_abs_percent_difference": 11.74940002,
-      "within_15pct": 6,
+      "n": 10,
+      "mean_abs_percent_difference": 10.72676479,
+      "within_15pct": 7,
       "ratings": {
-        "Excellent": 4,
+        "Excellent": 5,
         "Acceptable": 1,
         "Poor": 2,
         "Good": 2
@@ -1200,10 +1200,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62996",
-      "model_10yr_billions": -2091.176102,
-      "difference_billions": -197.8761023,
-      "percent_difference": -10.45138659,
-      "abs_percent_difference": 10.45138659,
+      "model_10yr_billions": -2090.955557,
+      "difference_billions": -197.6555573,
+      "percent_difference": -10.43973788,
+      "abs_percent_difference": 10.43973788,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -1758,11 +1758,11 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-07",
       "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/",
-      "model_10yr_billions": -369.7772233,
-      "difference_billions": -1.877223292,
-      "percent_difference": -0.5102536808,
-      "abs_percent_difference": 0.5102536808,
-      "rating": "Excellent",
+      "model_10yr_billions": -329.0308698,
+      "difference_billions": 38.86913024,
+      "percent_difference": 10.56513461,
+      "abs_percent_difference": 10.56513461,
+      "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
         "Target revised (target_revisions.eliminate_mortgage.v2) to a published RANGE [-$495.0B, -$367.9B] with Tax Foundation's -$367.9B as the carried anchor. The percentage this row reports is a distance from one modeler's point, not a measurement of accuracy; read `within_published_range` and `distance_to_published_range_billions` instead. No score of repeal by CBO or JCT was found: CBO has published no post-TCJA option, JCT publishes the tax expenditure, and there is no FY2027 Green Book.",
@@ -1784,13 +1784,13 @@
       "target_retirement_reason": "",
       "published_range_low_billions": -495.0,
       "published_range_high_billions": -367.9,
-      "within_published_range": true,
-      "distance_to_published_range_billions": 0.0,
+      "within_published_range": false,
+      "distance_to_published_range_billions": 38.86913024,
       "benchmark_table": "Option 25, '10-Year Change in the Deficit, 2027-2036' — Conventional Primary Deficit Change (the option's topline table)",
       "official_10yr_billions_line_item": -495.0,
       "sourcing_note": "Target revised 2026-09-09 to a published RANGE (target_revisions.eliminate_mortgage.v2): [-$495.0B, -$367.9B], carried anchor -$367.9B, which is this record's `document` -- Tax Foundation's Option 25, 'On a conventional basis, this option would decrease the primary deficit by $367.9 billion over the budget window', scored on the post-OBBBA baseline it names ('The One Big Beautiful Bill Act made the temporary $750,000 cap permanent'). `published_10yr_billions` carries the OTHER bound, CRS IF13190 (23 March 2026) Table 2's 'Repeal MID $495' over FY2026-2035, so the 35% spread stays visible rather than an anchor looking like a consensus. Wave 4 left this row on the premise that the two figures then known 'come from the same simulator and differ by 2.4x'; the third, independent model resolves that as a BASELINE gap -- Yale's 'close to $1.2 trillion' is scored against pre-P.L. 119-21 current law, where TCJA's standard deduction lapses and the itemizing population roughly doubles. No agency has scored repeal: CBO has published no post-TCJA option, JCT publishes the tax expenditure (JCX-48-24 $382.2B FY2024-2028; JCX-45-25 $261.1B FY2025-2029), and Treasury published no FY2027 Green Book.",
       "scope_differs": "",
-      "offsetting_gaps": "The small gap says less than it seems to. Beside the Joint Committee's yearly cost of the deduction, the calculator is 10% to 16% lower for fiscal 2026 to 2029 and 5% higher for fiscal 2030, so errors of both signs cancel over the ten years.",
+      "offsetting_gaps": "",
       "budget_window": "CY2027-2036 (anchor); FY2026-2035 (the other bound)",
       "transcribed": true,
       "evidence_type": "locked_holdout_benchmark",
@@ -2085,15 +2085,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-07",
       "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/",
-      "model_10yr_billions": 1278.680176,
-      "difference_billions": 362.3801764,
-      "percent_difference": 39.54820216,
-      "abs_percent_difference": 39.54820216,
+      "model_10yr_billions": 1207.59573,
+      "difference_billions": 291.2957297,
+      "percent_difference": 31.79043214,
+      "abs_percent_difference": 31.79043214,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "The calculator works out who would itemize, before and after the change, from 2023 tax returns by income class and filing status. It raises incomes, taxes and deductions with CBO's projection. It adds no response by people or states, because CBO describes one and gives no size for it.",
-        "Two rules of P.L. 119-21 on gifts to charity are left out. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, the calculator's cost would be 1% to 6% lower.",
+        "How unequal itemizers' gifts to charity are is an assumption. It matters because they count only above 0.5% of income since 2026, and it moves the calculator's cost by less than 1%.",
         "The calculator is within 6% of two other published estimates of this cap: the Joint Committee on Taxation's $946.2B for what the cap of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row `repeal_salt_cap`). Tax Foundation's September 2025 figure for the first is $816.5B, 14% below the Joint Committee's."
       ],
       "notes": "Against the law in force: a $40,400 cap in 2026 that rises 1% a year through 2029, then $10,000. Worked out from who would itemize; no input was set to reach a score.",
@@ -3631,10 +3631,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60952",
-      "model_10yr_billions": -147.4585671,
-      "difference_billions": 1.341432919,
-      "percent_difference": 0.9015006175,
-      "abs_percent_difference": 0.9015006175,
+      "model_10yr_billions": -147.452631,
+      "difference_billions": 1.347368995,
+      "percent_difference": 0.9054899161,
+      "abs_percent_difference": 0.9054899161,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -3769,14 +3769,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 1467.705504,
-      "difference_billions": -95.29449635,
-      "percent_difference": -6.09689676,
-      "abs_percent_difference": 6.09689676,
+      "model_10yr_billions": 1470.992807,
+      "difference_billions": -92.00719336,
+      "percent_difference": -5.88657667,
+      "abs_percent_difference": 5.88657667,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,416.4B. The Budget Lab at Yale has about $1.6T."
+        "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 to 2035, where the calculator's page has $1,419.6B. The Budget Lab at Yale has about $1.6T."
       ],
       "notes": "Section 2 of S. 4083: the income tax before credits may not exceed 25.5% of income above $46,000 for one person, $92,000 for couples and $64,400 for heads of household, for incomes up to 175% of those amounts, from 2026.",
       "scored_window": "CY2026-2035",
@@ -3814,15 +3814,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": 5929.442895,
-      "difference_billions": -783.0571051,
-      "percent_difference": -11.6656552,
-      "abs_percent_difference": 11.6656552,
+      "model_10yr_billions": 5970.475409,
+      "difference_billions": -742.0245905,
+      "percent_difference": -11.05437006,
+      "abs_percent_difference": 11.05437006,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
         "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the calculator $1,396B and Penn Wharton Budget Model $1,262B.",
-        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,458B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
+        "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in the next fiscal year. On that timing the calculator's three tax cuts would come to $6,498B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill."
       ],
       "notes": "S. 4042 from 2026: a standard deduction of $37,500 for one person and $75,000 for a couple, a monthly child credit that is paid out in full, a credit of 15.3% for workers without children, and rates of 41% and 43% in place of 35% and 37%.",
       "scored_window": "CY2026-2035",
@@ -4306,6 +4306,53 @@
       "sourcing_note": "JCT prints -362,650M of revenue over FY2025-2034, which is $+362.650B of deficit effect in this repository's sign convention. The whole price written off at once for property acquired after January 19, 2025, against the 2017 law's schedule of 40% in 2025, 20% in 2026 and none after that. JCT's letter to Senator Warren of October 28, 2025 prints it as $362.7 billion in its table 13. In January 2025 the Budget Lab at Yale put a permanent full write-off from 2025 at $456 billion over the same years (publication 337, table 1, option 3). Scored by ``bonus_depreciation.create_enacted_full_write_off``.",
       "scope_differs": "",
       "offsetting_gaps": "",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "PL119_21",
+      "policy_id": "pl119_21_gift_floor",
+      "policy_name": "P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals",
+      "official_10yr_billions": -63.107,
+      "official_source": "Joint Committee on Taxation",
+      "benchmark_kind": "Sourced line item (JCX-35-25)",
+      "benchmark_date": "2025-07",
+      "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
+      "model_10yr_billions": -62.14585029,
+      "difference_billions": 0.9611497099,
+      "percent_difference": 1.523047697,
+      "abs_percent_difference": 1.523047697,
+      "rating": "Excellent",
+      "direction_match": true,
+      "known_limitations": [
+        "How much itemizers give comes from the IRS's table on 2023. No table was found of how unequal gifts are. The calculator takes them to be as unequal as the other deductions of the same group.",
+        "Nobody gives less because of the floor.",
+        "In 2030 the cap on state and local taxes goes back to $10,000 and many people stop itemizing. That lowers the calculator's amounts by a fifth. The Joint Committee's go on rising by about 3% a year."
+      ],
+      "notes": "People who itemize deduct only the part of their gifts above 0.5 percent of income. Counted on top of the rest of the law, with the line before it in place.",
+      "scored_window": "FY2025-2034",
+      "scored_baseline": "January 2025",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Estimated revenue effects table (the document's single table), Ch.4: Investing in American Families, Communities, and Small Businesses — 0.5 percent floor on deduction of contributions made by individuals (item C.5) (PDF p. 4)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "JCT prints +63,107M of revenue over FY2025-2034, which is $-63.107B of deficit effect in this repository's sign convention. By fiscal year from 2026: 1.3, 7.1, 7.2, 7.4, 7.6, 7.8, 8.0, 8.2, 8.5. The calculator's score was in the repository before this line was opened (planning/lanes/REVIEW_gift_rules.md). Scored by ``validation.law_of_2025_lines.enacted_part``.",
+      "scope_differs": "",
+      "offsetting_gaps": "The small gap says less than it seems to. The calculator is 20% higher than the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, so errors of both signs cancel over the ten years.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -6691,10 +6738,10 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 39.54820216,
+        "abs_percent_difference": 31.79043214,
         "known_limitations": [
           "The calculator works out who would itemize, before and after the change, from 2023 tax returns by income class and filing status. It raises incomes, taxes and deductions with CBO's projection. It adds no response by people or states, because CBO describes one and gives no size for it.",
-          "Two rules of P.L. 119-21 on gifts to charity are left out. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, the calculator's cost would be 1% to 6% lower.",
+          "How unequal itemizers' gifts to charity are is an assumption. It matters because they count only above 0.5% of income since 2026, and it moves the calculator's cost by less than 1%.",
           "The calculator is within 6% of two other published estimates of this cap: the Joint Committee on Taxation's $946.2B for what the cap of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row `repeal_salt_cap`). Tax Foundation's September 2025 figure for the first is $816.5B, 14% below the Joint Committee's."
         ],
         "holdout_status": "calibration_reference"
