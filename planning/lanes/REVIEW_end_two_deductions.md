@@ -182,3 +182,32 @@ dollar, as I had assumed. Eleven cents on $281B and three on the $400B between $
 
 The scores are committed with this section. I open CBO's amounts after that and change nothing because of them. From section 9 I expect them 5% to 35%
 larger than mine: $1,240B to $1,600B for the first, and $415B to $535B for the second.
+
+## 11. CBO's amounts, opened after both scores were pushed (December 29, 05:43 UTC)
+
+| fiscal 2027 to 2036 | the calculator | [CBO](https://www.cbo.gov/budget-options/62987) | gap | expected of CBO in section 10 |
+|---|--:|--:|--:|---|
+| 1. an end to itemizing | −1,183.1 | −1,242.1 | **4.8% under** | $1,240B to $1,600B |
+| 3. a limit of 22% | −397.0 | −711.2 | **44.2% under** | $415B to $535B |
+
+The first is within 7% in every year but 2027, when less money arrives here (17% under). The second is 41% to 47% under in every year. **The limit is
+a miss, and I found no document that explains it.** Nothing in the calculation changes because of it.
+
+What I looked at afterwards, with the code as committed:
+
+- **Another reading of the limit does not help.** If it hits the last dollar's tax rate, the rate before any deduction, or takes away the way back to
+  the standard deduction, tax year 2027 gives between 18% less and 8% more.
+- **On the law of 2024 both designs miss alike.** CBO's [volume of December 2024](https://www.cbo.gov/system/files/2024-12/60557-budget-options.pdf) has an
+  end to itemizing and a limit of 15%. Over fiscal 2027 to 2034 the same calculation is 19% under both.
+- **Other estimates of such limits on today's law are far apart.** [Penn Wharton](https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/) has $110.4B for a
+  limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035. The calculator has $67.5B and $297.6B, 39% and 37% less.
+  [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/) has $169.0B for one of 28% over calendar 2027 to
+  2036, and the calculator has $188.3B, 11% more.
+- **The difference to Penn Wharton sits at the top.** Beside its table for 2027 (a limit of 24%), the calculator takes 40% less from the top tenth of a percent and
+  27% less from the rest of the top 5%. It takes the same or more from the groups below.
+
+So the limit rests on what people with the highest incomes deduct. The calculation takes that from the IRS's table for 2023 and lets it grow with average
+income, and an end to itemizing depends on it much less.
+
+**Where the two rows go.** They join the option checks in a pull request of their own, after the one with the pages. The average for changes to deductions
+and exclusions then goes from 7.1% to about 16%, above its limit of 9%, so that pull request needs the owner's answer first. The pages don't have to wait for it.
