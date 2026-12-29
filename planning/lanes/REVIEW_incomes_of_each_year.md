@@ -199,3 +199,13 @@ that are still blind, the payroll tax of 2 points can move by a few tenths of a 
 - The scores of the child credits, the credit for workers without children and the credits in S. 4042 raise all incomes with CBO's wages per return and leave the number of families without children at 2023's
   (`credits_current_law.families_in`), while "Who pays" has CBO's growing number. That is another piece of work and goes on the list in `planning/ROADMAP.md`.
 - CBO's projection of itemized deductions grows faster than incomes after 2029. The returns do not have that, before or after this change.
+
+## 8. December 29, 23:50 UTC, after the first run: the gains of older projections are lined up with the copy they come from
+
+I found this in the tests, after I had seen the scores. The gains of the projections of 2018 to 2022 come from another copy of CBO's figures ([plan](REVIEW_gains_on_cbo_path.md), section 3). For 2022 that copy has
+$1,282.6 billion in the projection of February 2026, where CBO's own line has $1,286.0 billion. Step 2 takes the ratio to the IRS's count from CBO's own line. A path from the copy needs the ratio of the copy: 0.978 in place
+of 0.975. Until now each older path was set beside the same copy's 2023, so that the difference between the two sources cancelled, and it should go on cancelling.
+
+This raises the gains behind six comparisons by 0.3%, and I know in which direction each of them moves. The three with two more points on all gains (`cbo2019_opt2`, `cbo2021_opt2`, `cbo2023_opt37`) lie 2% to 29% under their
+figures and come closer by 0.2 to 0.3 points. `treasury_capgains_39_plus_stepup_elim` lies 3.1% over and moves away by about as much. The two surtaxes of option 13 move by less than 0.1%. No page moves. The average gap of
+the seven checks on gains goes from 18.7% to about 18.6%, which is over the limit of 18% either way.
