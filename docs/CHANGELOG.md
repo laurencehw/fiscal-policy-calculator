@@ -3,6 +3,14 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — Fewer false alarms before CBO's next projection
+
+No score, comparison or page moves. `scripts/rehearse_new_edition.py` runs the site on a made-up projection a year later than CBO's last one, so that nothing breaks on the day CBO publishes the real one. With its test suite it had begun to report failures that say nothing about that day.
+
+- **The made-up projection** raised the years before the site's first one, and the amounts in the tax law, by 3%. Both stay as they are now, as they would in a real one.
+- **Tests that hold a figure of February 2026** say so now, and build their page from 2026. 95 of 7,888 tests failed on the made-up projection before, and 52 of 7,890 do now. 48 of those are texts and figures that have to change on the day, and [`docs/BASELINE_ROLLOVER.md`](BASELINE_ROLLOVER.md) lists them.
+- **One failure was a real fault that would have gone live that day.** The tables that split a tariff by country and by tariff started in 2026, whatever year the page started in. On a page that starts in 2027 they would have counted duties from the end of 2026, which the score leaves out. They start with the score now.
+
 ## 2026-12-28 — The 2017 tax law, worked out from tax returns
 
 Plan and outcome: [`planning/lanes/REVIEW_law_of_2017_from_returns.md`](../planning/lanes/REVIEW_law_of_2017_from_returns.md). Four archived pages and ten comparisons move. ERR-2026-046 is the correction notice.

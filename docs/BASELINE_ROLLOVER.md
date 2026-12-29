@@ -56,19 +56,23 @@ and `_EXPIRED_RATES_VINTAGE` (the last edition that shows the rates as expiring)
 ## Before the day
 
 ```bash
-python scripts/rehearse_new_edition.py            # about a minute
-python scripts/rehearse_new_edition.py --tests    # and the test suite, about four
+python scripts/rehearse_new_edition.py            # about two minutes
+python scripts/rehearse_new_edition.py --tests    # and the test suite, about seven
 ```
 
 The rehearsal copies the last commit, adds a made-up projection a year later than the
-live one, switches the copy to it and exports the site's data. It prints what the export
-could not work out and left off a page (nothing should be), which proposals move, whether a
-comparison moves (none should), which texts still name the old projection or its years, and
-which tests fail. On 27 December 2026, 51 of the 61 proposals
-moved, no comparison did, and 45 tests failed. Two of those compare the made-up tables
-with the files they claim to come from. The other 43 name the texts and figures to bring
-up to date (step 8). Run it again in the weeks before CBO publishes, and after any change to
-how a module reads CBO's tables.
+live one, switches the copy to it and exports the site's data. Run it on a commit that
+includes the export, or the branch's own changes show up as moved comparisons. It prints
+what the export could not work out and left off a page (nothing should be), which proposals
+move, whether a comparison moves (none should), which texts still name the old projection
+or its years, and which tests fail.
+
+On 28 December 2026, 65 of the 73 proposals moved, no comparison did, and 52 of 7,890 tests
+failed. Four of those compare the made-up tables with the lists in the scripts that copy
+CBO's files. The other 48 name the texts and figures to bring up to date (step 8). A test
+that is on neither list has found a fault, or it holds a figure without naming the
+projection. Run the rehearsal again in the weeks before CBO publishes, and after any change
+to how a module reads CBO's tables.
 
 With `--keep FOLDER` the copy stays, so the website can be built on the made-up projection:
 
@@ -78,12 +82,14 @@ cd ../rehearsal/web && npm ci && npm run build && npm test
 cd - && git worktree remove --force ../rehearsal
 ```
 
-On the same day the website built there, and 33 of its 600 tests failed. 32 of them type a
+On the same day the website built there, and 34 of its 692 tests failed. 33 of them type a
 figure, a year or a label from the pages. The other one lays a proposal over the budget
-page, whose own file still had the old years.
+page, whose own file still had the old years. Read each one. A 35th had found a real fault,
+mended since: the split of a tariff by country did not add up to its score.
 
 A test that holds a figure worked out on one projection has to name that projection:
-use the `february_2026` fixture in `tests/conftest.py`, or `on_edition()`.
+use the `february_2026` fixture in `tests/conftest.py`, or `on_edition()`. Build the page
+with `start_year=2026` as well, because the site's first year moves with the projection.
 `tests/test_cbo_edition.py` fails when a module names the live edition instead of asking
 for it, and when a cached answer doesn't say which edition it belongs to.
 
@@ -163,11 +169,11 @@ question to answer before going on.
 **8. Bring the labels and texts up to date.** Run the test suite, and `npm test` in `web/`.
 What fails now is text and typed figures that quote the old projection:
 
-- the worked answers in `classroom/assignments/`, 17 of the 43;
-- Ask's notes in `fiscal_model/assistant/knowledge/`, above all `cbo_baseline_2026.md`,
-  which needs a successor;
-- sentences on the pages that quote a score made here, in `public_limitations.py` and
-  `closest_published.py` (`fiscal_model/validation/`);
+- the worked answers in `classroom/assignments/`, 17 of the 48;
+- Ask's notes in `fiscal_model/assistant/knowledge/`, 10 of them, above all
+  `cbo_baseline_2026.md`, which needs a successor;
+- sentences on the pages that quote a score made here, 11 of them, in
+  `public_limitations.py` and `closest_published.py` (`fiscal_model/validation/`);
 - the tables and examples in README, `docs/METHODOLOGY.md` and `docs/ARCHITECTURE.md`,
   and the example links with `baseline=february2026`;
 - how far apart two income thresholds may be before Ask stops calling them alike

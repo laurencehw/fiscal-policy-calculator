@@ -186,7 +186,7 @@ def test_spending(category, money):
         ("salt-cap-repeal", 0.058),
     ],
 )
-def test_the_change_in_hours_of_the_third_run(preset_id, percent):
+def test_the_change_in_hours_of_the_third_run(february_2026, preset_id, percent):
     """Section 15 of the plan. A change here is a change of the method or of the households."""
     assert _respond(_page(preset_id)).hours[-1] == pytest.approx(percent, abs=0.002)
 

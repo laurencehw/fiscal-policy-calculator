@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Try the move to CBO's next projection before CBO publishes it.
 
-    python scripts/rehearse_new_edition.py            # about a minute
-    python scripts/rehearse_new_edition.py --tests    # and the test suite, about four
+    python scripts/rehearse_new_edition.py            # about two minutes
+    python scripts/rehearse_new_edition.py --tests    # and the test suite, about seven
     python scripts/rehearse_new_edition.py --keep FOLDER    # to build the site from
 
 Works on the last commit, in a copy of the repository: a temporary one that it
@@ -17,11 +17,12 @@ to CBO's tables, a year later than the live one, switches the site to it
 - with ``--tests``, which tests fail.
 
 The made-up edition is the live one with the first year dropped and one added at
-the end. Dollar amounts and counts are 3% higher and pull further away by half a
-point a year, tax thresholds are 1% higher, and rates and shares stay. Every
-amount grows by the same 4% in the added year, so CBO's parts still add up to its
-totals. The figures mean nothing. They only have to differ, so that whatever
-follows the switch moves.
+the end. The years before the site's first one are the past and stay as they were.
+From then on dollar amounts and counts are 3% higher and pull further away by half
+a point a year. Every amount grows by the same 4% in the added year, so CBO's parts
+still add up to its totals. Rates, shares and the amounts in the tax law stay, so
+the tax on the made-up incomes still fits the made-up receipts. The figures mean
+nothing. They only have to differ, so that whatever follows the switch moves.
 
 On the day itself, compare two real exports:
 
@@ -121,7 +122,7 @@ def _write(path: Path, comments: str, header: list[str], rows: list[list[str]]) 
 def made_up_series(
     points: dict[int, float], grow: float, *, first_year: int
 ) -> dict[int, float]:
-    """One series a year on: the first year dropped, one added, and all of it higher.
+    """One series a year on: the first year dropped, one added, and ``first_year`` and after higher.
 
     With ``grow`` at 1.0, for a rate, the last figure is repeated and nothing else changes.
     """
@@ -130,15 +131,14 @@ def made_up_series(
     if grow == 1.0:
         return {**kept, last + 1: points[last]}
     kept[last + 1] = points[last] * 1.04
-    return {year: value * grow * 1.005 ** (year - first_year) for year, value in kept.items()}
+    return {
+        year: value * grow * 1.005 ** (year - first_year) if year >= first_year else value
+        for year, value in kept.items()
+    }
 
 
-def _growth_for(table: str, variable: str, largest: float) -> float:
-    if _RATE.search(variable.lower()):
-        return 1.0
-    if "tax_parameters" in table:
-        return 1.01 if largest >= 100 else 1.0  # a small number is a rate or a count
-    return 1.03
+def _growth_for(table: str, variable: str) -> float:
+    return 1.0 if "tax_parameters" in table or _RATE.search(variable.lower()) else 1.03
 
 
 def add_edition(data_dir: Path, old: str, new: str) -> None:
@@ -156,8 +156,7 @@ def add_edition(data_dir: Path, old: str, new: str) -> None:
                 )
                 series[rest][int(row[at[year_column]])] = float(row[at["value"]])
         for rest, points in series.items():
-            largest = max(abs(value) for value in points.values())
-            grow = _growth_for(table, rest[at["variable"]], largest)
+            grow = _growth_for(table, rest[at["variable"]])
             for year, value in made_up_series(points, grow, first_year=first_year).items():
                 row = list(rest)
                 row[at["vintage"]] = new

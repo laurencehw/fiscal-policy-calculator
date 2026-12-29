@@ -17,6 +17,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api as api_module
+from fiscal_model.edition import live_first_year
 from fiscal_model.tariff_model import load_flows
 from fiscal_model.trade import create_all_imports_2_points
 
@@ -63,7 +64,7 @@ def test_a_base_narrows_the_tariff_in_proportion():
 
 def test_two_points_on_every_import_is_the_page_for_it():
     page = create_all_imports_2_points()
-    page.start_year = 2026
+    page.start_year = live_first_year()
     score = _post(tariff_rate=0.02)
     assert score.json()["ten_year_deficit_impact"] == pytest.approx(
         -page.trade_summary()["net_revenue"]

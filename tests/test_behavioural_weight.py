@@ -120,7 +120,7 @@ def _tax(**kwargs) -> TaxPolicy:
     return TaxPolicy(**base)
 
 
-def test_a_plain_income_tax_rate_change_has_a_weight_of_its_own():
+def test_a_plain_income_tax_rate_change_has_a_weight_of_its_own(february_2026):
     """Outside a run it is that of the IRS tables' year. A run has one for each year."""
     policy = _tax()
     assert policy.behavioral_erosion_weight() == pytest.approx(0.714, abs=0.001)

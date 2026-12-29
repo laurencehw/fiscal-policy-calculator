@@ -78,11 +78,9 @@ IN_FISCAL_YEARS = ("senior-deduction-permanent", "corporate-28pct")
 
 @cache
 def _page(preset_id: str):
-    """The policy and the result of a page, on the page's ten years."""
-    policy, real_data = _build_preset_policy(label_for_preset_id(preset_id))
-    scorer = FiscalPolicyScorer(
-        start_year=max(policy.start_year, 2026), use_real_data=real_data
-    )
+    """The policy and the result of a page, on FY2026-2035."""
+    policy, real_data = _build_preset_policy(label_for_preset_id(preset_id), start_year=2026)
+    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=real_data)
     return policy, scorer, scorer.score_policy(policy, dynamic=False)
 
 
@@ -254,7 +252,7 @@ def test_the_response_of_ordinary_income_is_what_the_document_prints():
         assert float(row[1]) == pytest.approx(taken, abs=0.051), name
 
 
-def test_the_child_credit_row_quotes_its_years():
+def test_the_child_credit_row_quotes_its_years(february_2026):
     entry = next(
         row for row in cached_default_scorecard().entries if row.policy_id == "ctc_extension"
     )

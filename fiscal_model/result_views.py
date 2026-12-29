@@ -212,12 +212,12 @@ def tariff_view(policy: Any, result: Any) -> dict[str, Any] | None:
     the proposal is one tariff. The European Union counts as one seller. An archived
     tariff, which is measured from 2024's tariffs, has no split.
     """
-    from fiscal_model.tariff_model import TARIFF_NAMES, breakdown, load_flows
+    from fiscal_model.tariff_model import TARIFF_NAMES, load_flows
     from fiscal_model.trade import TariffPolicy
 
     if not isinstance(policy, TariffPolicy) or not (policy.ends or policy.change.on_top):
         return None
-    split = breakdown(policy.change, int(result.years[0]), int(result.years[-1]))
+    split = policy.split(int(result.years[0]), int(result.years[-1]))
     sign = 1.0 if policy.ends else -1.0
     sellers = load_flows().sellers
     union = set(sellers.name[sellers.european_union.eq("1")])
