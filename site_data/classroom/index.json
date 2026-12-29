@@ -90,6 +90,24 @@
     }
   },
   {
+    "id": "saving_social_security",
+    "title": "How Should We Save Social Security? Taxes, Benefit Cuts or Both",
+    "description": "An exercise on a public exchange from December 2026. Jessica Riedl argued in The New York Times (December 26, 2026) that taxing all wages, or cutting defense, would not be enough to put Social Security and Medicare on a sound footing, and that full benefits for retirees who are well off may not be the best use of the money. The op-ed summarizes her Brookings report \"The Progressive Case for Social Security and Medicare Reform\" (October 2026), which argues that closing the gap will take both lower scheduled benefits and new broad-based taxes. Matt Bruenig replied for the People's Policy Project (December 28, 2026) that taxing all wages keeps full benefits paid until 2058. The two disagree less about the numbers than about which number matters, and about who should bear the cost. You will use the calculator's Social Security page, which runs the Trustees' 2026 projection with the options that the program's actuaries have priced, to sort what is a fact, what is a choice of measure and what is a value judgment, and then to say plainly what you would do and why. Read the report and the reply in full before you start. Quotes from the op-ed are as Bruenig's reply gives them.",
+    "levels": [
+      "undergraduate",
+      "graduate",
+      "advanced"
+    ],
+    "minutes": 60,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
+    "exercises": {
+      "undergraduate": 3,
+      "graduate": 3,
+      "advanced": 1
+    }
+  },
+  {
     "id": "tcja_analysis",
     "title": "The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects",
     "description": "Work out what extending the Tax Cuts and Jobs Act of 2017 was expected to cost before Congress extended it in July 2025. Find the 10-year total, see which parts of the law cost money and which raise it, value the cap on state and local tax deductions, and explain why published estimates differ.",

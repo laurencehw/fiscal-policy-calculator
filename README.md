@@ -116,7 +116,7 @@ into values, and a link carries the values, never the text.
 - **Behavioral offset sign check** — The scoring engine adds the behavioral offset to the static deficit effect, so an offset has to carry the same sign as the static revenue effect to shrink it. In September 2026 a sweep found 7 of 15 implementations that did not. `tests/test_offset_sign_contract.py` now checks every policy class. `TaxExpenditurePolicy` sets the direction reform by reform from published sources, because ending some tax breaks leads people to respond in ways that raise revenue.
 - **State-level modeling** — Combined federal + state effective rates for top 10 states, with SALT cap interaction
 - **OLG model** — 55 age groups in the style of Auerbach and Kotlikoff: what a capital tax, or a change in Social Security benefits, does to the economy in the long run and to each generation
-- **Classroom Mode** — 8 assignments on the site's `/classroom` (intro → advanced), Laffer curve explorer, PDF export; the Streamlit version runs with `streamlit run classroom_app.py`
+- **Classroom Mode** — 9 assignments on the site's `/classroom` (intro → advanced), Laffer curve explorer, PDF export; the Streamlit version runs with `streamlit run classroom_app.py`
 - **Bill Tracker** — CBO's estimates for a checked list of bills, each read in CBO's own document, beside the bill's last step from congress.gov
 - **Shareable links** — Every proposal, custom change and package has its own address
 - **Shareable Ask answers (older Streamlit app)** — Each assistant turn has a 🔗 Share button that generates a self-contained URL (gzip+base64 encoded payload, no backend state required) so recipients see the exact Q+A on open
