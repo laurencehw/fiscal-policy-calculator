@@ -18,10 +18,10 @@ With ``by_status``, the way in use, couples and everybody else have records of t
 lowest class from which every class has fewer than ``min_cps_rows`` of the survey's records.
 
 The records say little about their people. The filer is 55. The state is drawn from those of the
-survey's families with incomes from $500,000 up, and each record has the average number of children
-that these families have, couples and others apart. No tax at such incomes depends on the children,
-but they count among those on returns. ``source`` marks the records, and adding them a second time
-replaces the first ones.
+survey's families with incomes from $500,000 up, and each record has the children of one of these
+families, couples and others apart. No tax at such incomes depends on the children, but they count
+among those on returns. ``source`` marks the records, and adding them a second time replaces the
+first ones.
 """
 
 from __future__ import annotations
@@ -61,8 +61,7 @@ SYNTHETIC_STATE_FIPS = 6
 # (planning/lanes/R6_microdata_cell_calibration.md section 6). Until R6b every
 # synthetic record was stamped California.
 SYNTHETIC_STATE_REFERENCE_AGI = 500_000
-# The columns that take the average of the same families
-# (planning/lanes/REVIEW_income_mix.md section 8).
+# What a record takes from one of the same families (planning/lanes/REVIEW_income_mix.md section 8).
 _CHILDREN = (
     "children",
     "dependent_count",
@@ -100,15 +99,25 @@ def _incomes_in_class(bracket: TaxBracketData, records: int) -> np.ndarray:
     return np.asarray(np.clip(incomes * (mean / incomes.mean()), lower, upper))
 
 
-def _children_of(families: pd.DataFrame, married: int) -> dict[str, float]:
-    """The average number of children that ``families`` of one status have, by age."""
-    like = families[families["married"] == married]
-    weight = float(like["weight"].sum())
-    return {
-        column: float((like[column] * like["weight"]).sum()) / weight if weight > 0 else 0.0
-        for column in _CHILDREN
-        if column in families.columns
-    }
+def _children_of(
+    families: pd.DataFrame, married: int, records: int, order: np.ndarray
+) -> list[dict[str, int]]:
+    """The children of ``records`` of the ``families`` of one status, in ``order``.
+
+    The families are lined up by their number of children and taken in even steps of their
+    weight, so that luck does not decide the average.
+    """
+    columns = [column for column in _CHILDREN if column in families.columns]
+    like = families[families["married"] == married].sort_values(columns, kind="stable")
+    weight = like["weight"].to_numpy(dtype=float)
+    if not weight.sum() > 0:
+        return [dict.fromkeys(columns, 0) for _ in range(records)]
+    evenly = (np.arange(records) + 0.5) / records
+    taken = like[columns].iloc[np.searchsorted(weight.cumsum() / weight.sum(), evenly)]
+    return [
+        {column: int(number) for column, number in zip(columns, family, strict=True)}
+        for family in taken.to_numpy()[order]
+    ]
 
 
 def _row_from_agi(agi: float, weight: float, record_id: int, mix: Mapping[str, float]) -> dict:
@@ -195,7 +204,11 @@ def _augment_by_status(
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     rows: list[dict] = []
     mixes = columns_of_added_records(year)
-    children = {married: _children_of(reference, married) for married in (1, 0)}
+    draws = np.random.default_rng(seed)
+    order = draws.permutation(records_per_cell)
+    children = {
+        married: _children_of(reference, married, records_per_cell, order) for married in (1, 0)
+    }
     for i in target_idx:
         bracket = brackets[i]
         joint, sep = by_status["joint"][i], by_status["separate"][i]
@@ -218,8 +231,9 @@ def _augment_by_status(
                 total_tax=0.0,
             )
             weight = n_returns / records_per_cell
-            persons = 1 + married + children[married].get("dependent_count", 0.0)
-            for agi in _incomes_in_class(cell_bracket, records_per_cell):
+            incomes = _incomes_in_class(cell_bracket, records_per_cell)
+            for agi, family in zip(incomes, children[married], strict=True):
+                persons = 1 + married + family.get("dependent_count", 0)
                 row = _row_from_agi(float(agi), weight, next_id, mixes[i])
                 row.update(
                     {
@@ -231,7 +245,7 @@ def _augment_by_status(
                         + row["dividend_income"]
                         + row["capital_gains"],
                         "dependent_count": 0,
-                        **children[married],
+                        **family,
                         "married": married,
                         "state_fips": SYNTHETIC_STATE_FIPS,
                         "source": SYNTHETIC_SOURCE_LABEL,
@@ -252,7 +266,7 @@ def _augment_by_status(
             .groupby(level=0)
             .sum()
         )
-        synthetic["state_fips"] = np.random.default_rng(seed).choice(
+        synthetic["state_fips"] = draws.choice(
             by_state.index.to_numpy(),
             size=len(synthetic),
             p=(by_state / by_state.sum()).to_numpy(),
@@ -297,7 +311,8 @@ def augment_top_tail(
             :func:`derive_top_tail_floor`).
         records_per_bracket: Synthetic records per SOI bracket.
         soi_loader: Injected for tests.
-        seed: For the states of the ``by_status`` path, which are drawn. Nothing else is.
+        seed: For the states of the ``by_status`` path, which are drawn, and for which record
+            of a class has which children. Nothing else depends on it.
         by_status: **Opt-in.** Add one synthetic block per (AGI class,
             married / unmarried) cell of SOI Table 1.2 instead of one per
             class, drop the CPS rows in the augmented classes (the cells
