@@ -1,8 +1,8 @@
 """Returns with very high incomes, which the Census survey misses.
 
-The survey caps large amounts and swaps them between people, so the file made from it has few
-returns above $1 million and hardly any above $1.5 million. There the IRS counts 0.4 million for
-2023, with a seventh of all income. This module adds records in their place, and
+The survey caps large amounts and swaps them between people, so the file made from it has 200
+returns between $1 million and $1.5 million and 28 above. From $1 million up the IRS counts
+0.8 million for 2023, with a sixth of all income. This module adds records in their place, and
 :mod:`fiscal_model.microsim.population` puts them into the file that every page reads.
 
 For each of the IRS's income classes from a floor up
@@ -10,9 +10,8 @@ For each of the IRS's income classes from a floor up
 1. The records stand for the IRS's returns in equal parts.
 2. Their incomes are spread evenly over the class on a logarithmic scale and scaled to the
    class's own average. The class without a ceiling ends at 30 times its floor.
-3. The share of income taxed at the capital gains rates is the IRS's for the class (Table 3.5).
-   It divides into gains and dividends 40 to 15, and the rest into wages and interest 35 to 10.
-   Those proportions are the IRS's for incomes of $10 million and more (Table 1.4).
+3. Each has the whole mix of its class, from wages to benefits, as the IRS counts it
+   (:mod:`fiscal_model.microsim.income_mix`).
 
 With ``by_status``, the way in use, couples and everybody else have records of their own
 (Table 1.2). They replace what the survey has in those classes, and the floor is that of the
@@ -25,15 +24,15 @@ second time replaces the first ones.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from functools import lru_cache
 
 import numpy as np
 import pandas as pd
 
 from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
-from fiscal_model.salt_itemizers import class_floors, returns_of_2023
+
+from .income_mix import columns_of_added_records
 
 SYNTHETIC_SOURCE_LABEL = "soi_pareto_augmented"
 DEFAULT_AUGMENTATION_FLOOR = 2_000_000
@@ -43,8 +42,10 @@ DEFAULT_RECORDS_PER_BRACKET = 200
 DEFAULT_RECORDS_PER_CELL = 100
 # A class counts as "not covered by the survey" when it holds fewer unweighted
 # CPS rows than this; the data-derived floor is the lowest class from which
-# every higher class is that thin.
-DEFAULT_MIN_CPS_ROWS = 20
+# every higher class is that thin. A class's weights have to meet its returns, its
+# income and the amount of each kind of income, and that takes a few hundred rows:
+# the 201 between $1 million and $1.5 million would count for about 21 after it.
+DEFAULT_MIN_CPS_ROWS = 300
 # Household ids for synthetic rows start here, far above any CPS household id,
 # so the household layer never merges a synthetic record into a CPS household.
 SYNTHETIC_HOUSEHOLD_ID_BASE = 10_000_000
@@ -58,21 +59,6 @@ SYNTHETIC_STATE_FIPS = 6
 # (planning/lanes/R6_microdata_cell_calibration.md section 6). Until R6b every
 # synthetic record was stamped California.
 SYNTHETIC_STATE_REFERENCE_AGI = 500_000
-
-#: How the two parts of an added record's income divide. The proportions are from IRS Table 1.4
-#: for incomes of $10 million and more. How large the first part is depends on the class.
-_TAXED_AS_GAINS = {"capital_gains": 0.40 / 0.55, "dividend_income": 0.15 / 0.55}
-_OTHER_INCOME = {"wages": 0.35 / 0.45, "interest_income": 0.10 / 0.45}
-
-
-@lru_cache(maxsize=1)
-def _gains_shares() -> tuple[np.ndarray, np.ndarray]:
-    """Floors of the income classes, and the share of income taxed at the capital gains rates.
-
-    The IRS's figures for 2023 (Table 3.5), as in the fit behind the SALT pages.
-    """
-    share = dict(zip(class_floors(), returns_of_2023().gains_share.ravel().tolist(), strict=True))
-    return np.array(sorted(share)), np.array([share[floor] for floor in sorted(share)])
 
 
 @dataclass(frozen=True)
@@ -101,15 +87,12 @@ def _incomes_in_class(bracket: TaxBracketData, records: int) -> np.ndarray:
     return np.asarray(np.clip(incomes * (mean / incomes.mean()), lower, upper))
 
 
-def _row_from_agi(agi: float, weight: float, record_id: int) -> dict:
-    floors, shares = _gains_shares()
-    as_gains = agi * float(shares[max(np.searchsorted(floors, agi, side="right") - 1, 0)])
+def _row_from_agi(agi: float, weight: float, record_id: int, mix: Mapping[str, float]) -> dict:
+    """One record with an income of ``agi``, of which ``mix`` has each column's part."""
     return {
         "id": record_id,
         "weight": weight,
-        **{name: part * (agi - as_gains) for name, part in _OTHER_INCOME.items()},
-        **{name: part * as_gains for name, part in _TAXED_AS_GAINS.items()},
-        "social_security": 0.0,
+        **{column: part * agi for column, part in mix.items()},
         "unemployment": 0.0,
         "children": 0,
         "married": 1,  # top-income filers skew joint-filing per SOI
@@ -187,6 +170,7 @@ def _augment_by_status(
 
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     rows: list[dict] = []
+    mixes = columns_of_added_records(year)
     for i in target_idx:
         bracket = brackets[i]
         joint, sep = by_status["joint"][i], by_status["separate"][i]
@@ -210,7 +194,7 @@ def _augment_by_status(
             )
             weight = n_returns / records_per_cell
             for agi in _incomes_in_class(cell_bracket, records_per_cell):
-                row = _row_from_agi(float(agi), weight, next_id)
+                row = _row_from_agi(float(agi), weight, next_id, mixes[i])
                 row.update(
                     {
                         "household_id": SYNTHETIC_HOUSEHOLD_ID_BASE + next_id,
@@ -330,7 +314,10 @@ def augment_top_tail(
         base = microdata.copy()
         base["source"] = "cps"
 
-    target_brackets = [b for b in brackets if b.agi_floor >= floor]
+    mixes = columns_of_added_records(year)
+    target_brackets = [
+        (b, mix) for b, mix in zip(brackets, mixes, strict=True) if b.agi_floor >= floor
+    ]
     if not target_brackets:
         return base, AugmentationReport(
             year=year,
@@ -343,11 +330,11 @@ def augment_top_tail(
 
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     new_rows: list[dict] = []
-    for bracket in target_brackets:
+    for bracket, mix in target_brackets:
         weight_per_record = bracket.num_returns / max(records_per_bracket, 1)
         agis = _incomes_in_class(bracket, records_per_bracket)
         for agi in agis:
-            row = _row_from_agi(float(agi), weight_per_record, next_id)
+            row = _row_from_agi(float(agi), weight_per_record, next_id, mix)
             row["source"] = SYNTHETIC_SOURCE_LABEL
             new_rows.append(row)
             next_id += 1

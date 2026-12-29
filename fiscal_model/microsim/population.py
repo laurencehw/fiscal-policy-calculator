@@ -229,13 +229,19 @@ def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) 
 @lru_cache(maxsize=4)
 def _calibrated(path: str | None, mtime_ns: int) -> pd.DataFrame:
     from fiscal_model.data.cps_asec import load_tax_microdata
-    from fiscal_model.microsim.top_tail import augment_top_tail
+    from fiscal_model.microsim.top_tail import SYNTHETIC_SOURCE_LABEL, augment_top_tail
+
+    from .income_mix import with_gains_split
 
     raw, source = load_tax_microdata(path)
     if source.is_synthetic:
         return raw.assign(filing_weight=raw["weight"])
     augmented, _ = augment_top_tail(raw, year=DEFAULT_CALIBRATION_YEAR, by_status=True)
-    return match_to_returns(in_two_copies(augmented))
+    units = with_gains_split(augmented, DEFAULT_CALIBRATION_YEAR)
+    units["gains_at_lower_rates"] = units["gains_at_lower_rates"].where(
+        units["source"] == SYNTHETIC_SOURCE_LABEL, units["capital_gains"]
+    )
+    return match_to_returns(in_two_copies(units))
 
 
 def load_default_population(path: str | Path | None = None) -> pd.DataFrame:

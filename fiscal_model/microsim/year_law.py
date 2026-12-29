@@ -81,6 +81,8 @@ KINDS = {
     "unemployment": "rev_iit_wages",
     "other_income": "rev_iit_business_income",
 }
+#: Columns that are a part of a kind and grow with it.
+_PARTS = {"wages_spouse": "wages", "gains_at_lower_rates": "capital_gains"}
 #: The kinds in ``investment_income``, beside the rents, estates and trusts of ``other_income``.
 _INVESTMENT = ("interest_income", "dividend_income", "capital_gains")
 #: What Social Security cost in the fiscal years before a projection begins, in billions of
@@ -153,9 +155,11 @@ def _grown(families: pd.DataFrame, growth: Mapping[str, float]) -> dict[str, np.
         "investment_income": np.sum([after[name] for name in _INVESTMENT], axis=0)
         + growth["other_income"] * rents,
     }
-    if "wages_spouse" in families:
-        grown["wages_spouse"] = growth["wages"] * families["wages_spouse"].to_numpy(dtype=float)
-    return grown
+    return grown | {
+        part: growth[kind] * families[part].to_numpy(dtype=float)
+        for part, kind in _PARTS.items()
+        if part in families
+    }
 
 
 @lru_cache(maxsize=8)
