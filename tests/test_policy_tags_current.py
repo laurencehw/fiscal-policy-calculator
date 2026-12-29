@@ -10,6 +10,7 @@ ten merges old. These tests derive every tag again and compare.
 from __future__ import annotations
 
 import math
+import statistics
 from pathlib import Path
 
 import pytest
@@ -70,7 +71,6 @@ class TestTheLine:
         text = page.read_text(encoding="utf-8")
         assert f"{PROPORTIONAL_TOP_QUINTILE_SHARE:.0%} among households" in text
         assert f"{PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES:.0%} among families" in text
-        assert "about 61% among the tax returns in my own tables" in text
         assert script.NEUTRAL_BAND == 0.05 and "at least five points" in text
 
     def test_the_calculators_tables_give_their_own(self, derived):
@@ -82,7 +82,15 @@ class TestTheLine:
         }
         assert len(lines) >= 20
         for preset_id, line in lines.items():
-            assert line == pytest.approx(0.612, abs=0.01), preset_id
+            assert line == pytest.approx(0.615, abs=0.01), preset_id
+
+        root = Path(__file__).parents[1]
+        page = (root / "web" / "components" / "PackageBuilder.tsx").read_text(encoding="utf-8")
+        usual = statistics.median(lines.values())
+        assert f"about {usual:.0%} among the tax returns in my own tables" in page
+        methods = (root / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+        lowest, highest = min(lines.values()), max(lines.values())
+        assert f"| {lowest:.0%} to {highest:.0%}, from the same table |" in methods
 
     @pytest.mark.parametrize(
         "preset_id",
@@ -101,8 +109,8 @@ class TestTheLine:
         _, _, rows = derived
         row = next(row for row in rows if row["preset_id"] == preset_id)
         # A payroll rate that rises in steps is read in its first year here and on the page in
-        # its last, when the maximum is higher.
-        near = {"abs": 0.001} if preset_id == "ss-payroll-rate-13-4" else {"rel": 1e-6}
+        # its last. By then the maximum is higher and pay has caught up with other incomes.
+        near = {"abs": 0.005} if preset_id == "ss-payroll-rate-13-4" else {"rel": 1e-6}
         assert row["top_quintile_share"] == pytest.approx(top["share_of_total"], **near)
 
     def test_each_share_is_held_to_the_people_it_counts(self, derived):
@@ -129,17 +137,29 @@ class TestTheLine:
         ):
             assert line[preset_id] == PROPORTIONAL_TOP_QUINTILE_SHARE, preset_id
 
-    def test_cbos_shares_would_label_the_two_deductions_the_same(self, derived):
-        """Their label comes from the calculator's table. CBO's shares for 2019 give the same."""
-        tags, _, _ = derived
+    def test_cbos_shares_would_put_the_two_deductions_one_step_higher(self, derived):
+        """The top fifth's share is about the same there. The line it is held against is not.
+
+        The calculator's tables give the top fifth 85% to 86% of what ending either
+        deduction costs, and CBO gives it 78% and 84% of the two tax breaks in 2019. A
+        proportional tax puts 62% on that fifth among tax returns and 48% among CBO's
+        households, so the calculator's figures are 1 to 2 points short of "strongly"
+        and CBO's are well past it.
+        """
+        tags, _, rows = derived
+        own = {row["preset_id"]: row for row in rows}
         tax_breaks = {row["tax_break"]: row for row in read_table("cbo_2019_tax_breaks.csv")}
         for preset_id, name in (
             ("mortgage-deduction-eliminate", "mortgage_interest"),
             ("salt-deduction-eliminate", "state_and_local_taxes"),
         ):
             top_fifth = number(tax_breaks[name]["highest"]) / 100
+            assert top_fifth == pytest.approx(own[preset_id]["top_quintile_share"], abs=0.08)
             tag = script.progressivity_tag(top_fifth, PROPORTIONAL_TOP_QUINTILE_SHARE, -1.0)
-            assert tag == tags[preset_id]["progressivity"], name
+            assert (tag, tags[preset_id]["progressivity"]) == ("strong_progressive", "progressive")
+            assert own[preset_id]["top_quintile_share"] - own[preset_id][
+                "proportional_share"
+            ] == pytest.approx(0.24, abs=0.01), name
 
 
 class TestTheTypedShares:

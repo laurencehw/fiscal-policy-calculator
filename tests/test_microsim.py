@@ -648,8 +648,9 @@ class TestApplyReform:
         assert reform_result.loc[1, 'final_tax'] == pytest.approx(
             baseline.loc[1, 'final_tax']
         )
-        assert reform_result.loc[0, 'income_rate_change_adjustment'] == pytest.approx(
-            expected_high_income_adjustment
+        # The rates belong to the regular tax, before the credits and the minimum tax.
+        assert reform_result.loc[0, 'income_tax_before_credits'] == pytest.approx(
+            baseline.loc[0, 'income_tax_before_credits'] + expected_high_income_adjustment
         )
 
     def test_reform_ctc_expansion(self):

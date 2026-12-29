@@ -1419,15 +1419,9 @@ class IncomeSurtaxPolicy(TaxPolicy):
                 raise ValueError("each step of a surtax needs a higher threshold than the one before")
             below = above
 
-    def steps_in_year(
-        self, year: int, income_growth: float = 1.0
-    ) -> list[tuple[dict[str, float], float]]:
-        """The thresholds of ``year`` and the points each adds.
-
-        ``income_growth`` is the growth of income per return from another year to
-        ``year``. The thresholds are then in the dollars of that other year.
-        """
-        return self._surtax_steps(int(year), income_growth)
+    def steps_in_year(self, year: int) -> list[tuple[dict[str, float], float]]:
+        """The thresholds of ``year``, in its own dollars, and the points each adds."""
+        return self._surtax_steps(int(year), 1.0)
 
     def _surtax_steps(
         self, scored_year: int | None, threshold_deflator: float

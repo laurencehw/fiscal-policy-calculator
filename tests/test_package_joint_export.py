@@ -71,45 +71,52 @@ def test_measured_share_is_reproduced_exactly(shipped):
     # The export keeps ten digits (``scripts/export_static.py``).
     assert pair["share"] == pytest.approx(m.share, rel=1e-9, abs=0)
     assert pair["reference"] == m.reference == "top-rate-39-6"
-    assert round(m.share * 100, 1) == -10.4
+    assert round(m.share * 100, 1) == -14.1
 
 
 def test_pairwise_overlaps_stand_in_for_the_joint_run():
     """Build adds pairs. Lane BL3 registered 5% of the total as the most that may miss.
 
-    One set is a tax cut and three increases that come to about $1 billion a year together. A
-    share of almost nothing measures nothing, so there the miss is held against what the four
-    move. A package holds one of the two changes to the deduction for state and local taxes.
+    One set misses by more. In it a tax cut and three increases nearly cancel, and a share of a
+    small rest says little, so it is held to 0.5% of what its parts move. It is named here, so
+    a second set can't join it unseen. A package holds one of the three changes to the
+    deduction for state and local taxes.
     """
     ids = sorted(pi.MICROSIM_MEASURABLE_IDS)
-    one_of = {"salt-cap-repeal", "salt-deduction-eliminate"}
-    reforms = {i: dict(pi.microsim_reform(i)) for i in ids}
-    alone = {i: pi.joint_tax_change([reforms[i]]) for i in ids}
-    overlap = {
-        (a, b): pi.joint_tax_change([reforms[a], reforms[b]]) - alone[a] - alone[b]
-        for a, b in combinations(ids, 2)
-        if {a, b} != one_of
-    }
-    sets = [
+    one_of = {"salt-cap-repeal", "salt-cap-40k-permanent", "salt-deduction-eliminate"}
+    reforms = {i: pi.microsim_reforms(i) for i in ids}
+    packages = [
         chosen
-        for size in range(3, len(ids) + 1)
+        for size in range(1, len(ids) + 1)
         for chosen in combinations(ids, size)
-        if not one_of <= set(chosen)
+        if len(one_of & set(chosen)) < 2
     ]
-    assert len(sets) == 9
-    cancel = []
+    together = dict(
+        zip(
+            packages,
+            pi.joint_tax_changes([[reforms[i] for i in chosen] for chosen in packages]),
+            strict=True,
+        )
+    )
+    alone = {i: together[(i,)] for i in ids}
+    overlap = {
+        (a, b): change - alone[a] - alone[b]
+        for (a, b), change in ((c, together[c]) for c in packages if len(c) == 2)
+    }
+    sets = [chosen for chosen in packages if len(chosen) > 2]
+    assert len(sets) == 13
+    above_the_rule = []
     for chosen in sets:
-        joint = pi.joint_tax_change([reforms[i] for i in chosen])
+        joint = together[chosen]
         pairs = sum(alone[i] for i in chosen) + sum(
             overlap[pair] for pair in combinations(chosen, 2)
         )
-        moved = sum(abs(alone[i]) for i in chosen)
-        if abs(joint) < 0.02 * moved:
-            cancel.append(chosen)
+        if abs(pairs - joint) > 0.05 * abs(joint):
+            above_the_rule.append(chosen)
+            moved = sum(abs(alone[i]) for i in chosen)
+            assert abs(joint) < 0.05 * moved, chosen
             assert pairs == pytest.approx(joint, abs=0.005 * moved), chosen
-        else:
-            assert pairs == pytest.approx(joint, rel=0.05), chosen
-    assert cancel == [
+    assert above_the_rule == [
         (
             "charitable-deduction-cap",
             "mortgage-deduction-eliminate",
@@ -122,9 +129,10 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
 #: Pair -> share. planning/lanes/REVIEW_household_file.md gave the range of the first two,
 #: planning/lanes/REVIEW_foreign_income.md fixed the next four, and
 #: planning/lanes/REVIEW_end_two_deductions.md gave the ranges of the rest, all in advance.
+#: planning/lanes/REVIEW_who_pays_year.md gave new ones for those of the household file.
 NEW_SHARES = {
-    ("charitable-deduction-cap", "top-rate-39-6"): 0.053,
-    ("charitable-deduction-cap", "salt-cap-repeal"): -0.0072,
+    ("charitable-deduction-cap", "top-rate-39-6"): 0.0457,
+    ("charitable-deduction-cap", "salt-cap-repeal"): -0.0069,
     ("corporate-28pct", "fdii-repeal"): 0.244,
     ("corporate-15pct", "fdii-repeal"): -0.245,
     ("corporate-28pct", "gilti-reform"): 0.394,
@@ -132,10 +140,12 @@ NEW_SHARES = {
     ("mortgage-deduction-eliminate", "salt-deduction-eliminate"): -0.4041,
     ("mortgage-deduction-eliminate", "salt-cap-repeal"): 0.4032,
     ("mortgage-deduction-eliminate", "salt-cap-40k-permanent"): 0.2570,
-    ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0116,
-    ("salt-deduction-eliminate", "top-rate-39-6"): 0.0069,
-    ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0175,
-    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0150,
+    ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0103,
+    ("salt-deduction-eliminate", "top-rate-39-6"): 0.0049,
+    ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0123,
+    ("charitable-deduction-cap", "salt-deduction-eliminate"): -0.0061,
+    ("salt-cap-40k-permanent", "top-rate-39-6"): -0.0001,
+    ("charitable-deduction-cap", "salt-cap-40k-permanent"): 0.0006,
 }
 
 
@@ -185,7 +195,8 @@ def test_the_gift_reform_leaves_every_other_run_alone():
     from fiscal_model.tax_expenditures import create_cap_charitable_deduction
 
     assert policy_to_microsim_reforms(create_cap_charitable_deduction()) == {}
-    assert pi.joint_tax_change([{"charitable_value_cap": 1.0}]) == pytest.approx(0.0, abs=1e-9)
+    nothing = pi.joint_tax_changes([[{2026: {"charitable_value_cap": 1.0}}]])
+    assert nothing == [pytest.approx(0.0, abs=1e-9)]
 
 
 def test_export_function_writes_what_is_shipped(shipped):

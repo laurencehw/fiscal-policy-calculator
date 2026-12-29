@@ -263,7 +263,10 @@ function Arithmetic({ steps, joined }: { steps: MacroSteps; joined: boolean }) {
             </tbody>
           </table>
         </div>
-        <p className="note">Every column is an effect on the deficit, and the ones in the middle add up to the last:</p>
+        <p className="note">
+          Every column is an effect on the deficit, and the last one is the sum of the others. Each amount is rounded, so the
+          last digit of a sum can be off by one:
+        </p>
         <ul className="arithmeticlist">
           {steps.rows.map((row) => (
             <li key={row.year} className="readout">

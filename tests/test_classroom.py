@@ -1230,7 +1230,7 @@ def test_the_values_exercises_accept_what_the_composer_returns():
     )
 
     # Its hint: one published figure carries that package past its target, and the
-    # calculator's own total, which has all nine picks, falls further short.
+    # calculator's own total, which has all eight picks, falls further short.
     egalitarian = packages["egalitarian"]
     presets = Path(__file__).resolve().parents[1] / "site_data" / "presets"
     own = {
@@ -1246,7 +1246,7 @@ def test_the_values_exercises_accept_what_the_composer_returns():
     assert max(own, key=lambda policy_id: own[policy_id] - listed[policy_id]) == surtax
     with_one_exchanged = -(sum(listed.values()) - listed[surtax] + own[surtax])
     assert -sum(own.values()) < with_one_exchanged < egalitarian.gap_billions
-    assert len(egalitarian.picks) == len(own) == 9
+    assert len(egalitarian.picks) == len(own) == 8
     assert any("it lowers the deficit by" in pick.why for pick in package.picks)
 
 

@@ -65,21 +65,31 @@ def test_the_private_insulin_cap_works_through_employer_premiums(catalog):
 
 
 def test_microsim_measurable_ids_match_what_the_repository_can_express(catalog):
-    """The static set is pinned to ``policy_to_microsim_reforms`` itself, plus
+    """The static set is pinned to the laws of the "Who pays" tables, plus
     the reforms this module builds only to measure overlaps."""
-    expressible = {bid for bid in catalog if pi.microsim_reform(bid)}
+    assert set(catalog) <= set(INTERACTION_CHANNELS)
+    expressible = {bid for bid in INTERACTION_CHANNELS if pi.microsim_reforms(bid)}
     assert expressible == set(MICROSIM_MEASURABLE_IDS)
 
 
-def test_microsim_reform_is_exactly_the_repositorys_own_function(catalog):
+@pytest.mark.parametrize(
+    ("build_id", "first"), [("top-rate-39-6", 2026), ("salt-cap-40k-permanent", 2030)]
+)
+def test_a_members_reform_is_the_law_of_its_who_pays_table_year_by_year(build_id, first):
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
-    from fiscal_model.distribution_effects import policy_to_microsim_reforms
+    from fiscal_model.distribution_laws import policy_to_microsim_law
     from fiscal_model.preset_ids import preset_id_for_token
 
-    label = next(k for k in PRESET_POLICIES if preset_id_for_token(k) == "top-rate-39-6")
+    label = next(k for k in PRESET_POLICIES if preset_id_for_token(k) == build_id)
     policy, _ = _build_preset_policy(label, PRESET_POLICIES[label])
-    assert dict(pi.microsim_reform("top-rate-39-6")) == policy_to_microsim_reforms(policy)
+    reforms = pi.microsim_reforms(build_id)
+    assert list(reforms) == list(range(first, 2036))
+    for year, reform in reforms.items():
+        law = policy_to_microsim_law(policy, year)
+        assert (law.baseline, dict(law.reform)) == ({}, reform)
+    # A typed threshold and the cap both rise with the years.
+    assert reforms[first] != reforms[2035]
 
 
 # ---------------------------------------------------------------------------
@@ -170,37 +180,41 @@ def test_rate_and_salt_repeal_are_classed_interacting_and_measurable(catalog):
     assert finding.kind == "interacting" and finding.measurable
 
 
-def _with_the_child_credit_on_the_household_file(monkeypatch) -> list[str]:
-    """A rate change beside a credit, which the calculator adds one after the other.
+def _with_two_credits_on_the_household_file(monkeypatch) -> list[str]:
+    """Two credits, which the calculator works out without looking at the other.
 
     No Build pair is of this kind today: both 2021 credits are worked out family
     by family now. Packages saved before then still carry it, and a new option
     could bring it back.
     """
-    monkeypatch.setattr(
-        pi, "MICROSIM_MEASURABLE_IDS", MICROSIM_MEASURABLE_IDS | {"ctc-expansion-2021"}
-    )
-    return ["top-rate-39-6", "ctc-expansion-2021"]
+    pair = ["ctc-extension", "eitc-childless-expansion"]
+    monkeypatch.setattr(pi, "MICROSIM_MEASURABLE_IDS", MICROSIM_MEASURABLE_IDS | set(pair))
+    return pair
 
 
 def test_structurally_additive_pairs_are_labelled_as_a_property_of_the_code(catalog, monkeypatch):
-    pair = _with_the_child_credit_on_the_household_file(monkeypatch)
+    pair = _with_two_credits_on_the_household_file(monkeypatch)
     report = classify_package(pair, catalog)
     assert report.status == "structurally_additive"
-    # Never "measured zero": a post-hoc adder cannot see the other reform, so a
-    # zero from it is not evidence about the provisions.
+    # Never "measured zero": one credit's schedule cannot see the other's, so a
+    # zero from the two is not evidence about the provisions.
     assert "by construction" in report.label
     assert "not a measurement" in report.label
     assert "measured" not in report.label.replace("not a measurement", "")
 
 
-def test_rate_and_amt_exemption_are_structurally_additive_by_channel_rule():
-    kind = pi._pair_key(frozenset({pi.ORDINARY_RATE}), frozenset({pi.AMT_EXEMPTION}))
-    assert kind == pi.KIND_STRUCTURALLY_ADDITIVE
-    kind = pi._pair_key(frozenset({pi.ORDINARY_RATE}), frozenset({pi.REFUNDABLE_CREDIT}))
-    assert kind == pi.KIND_STRUCTURALLY_ADDITIVE
-    kind = pi._pair_key(frozenset({pi.SALT_ITEMIZATION}), frozenset({pi.AMT_EXEMPTION}))
-    assert kind == pi.KIND_INTERACTING
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        (pi.ORDINARY_RATE, pi.AMT_EXEMPTION),
+        (pi.ORDINARY_RATE, pi.REFUNDABLE_CREDIT),
+        (pi.ORDINARY_RATE, pi.ORDINARY_RATE),
+        (pi.SALT_ITEMIZATION, pi.AMT_EXEMPTION),
+    ],
+)
+def test_what_comes_after_the_rates_interacts_with_them_by_channel_rule(one, other):
+    """The credits and the minimum tax are worked out on the tax that the rates give."""
+    assert pi._pair_key(frozenset({one}), frozenset({other})) == pi.KIND_INTERACTING
 
 
 @pytest.mark.parametrize(
@@ -330,7 +344,7 @@ def test_every_status_has_a_label_and_short_label(catalog, monkeypatch):
     cases = {
         "single": [],
         "no_overlap": ["salt-cap-repeal", "eitc-childless-expansion"],
-        "structurally_additive": _with_the_child_credit_on_the_household_file(monkeypatch),
+        "structurally_additive": _with_two_credits_on_the_household_file(monkeypatch),
         "interacting_unmeasured": ["top-rate-39-6", "salt-cap-repeal"],
         "additive_only_unmodelled": ["ss-donut-250k", "corporate-28pct"],
     }

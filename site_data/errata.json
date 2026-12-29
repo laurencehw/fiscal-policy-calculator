@@ -2,6 +2,132 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-055",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/build",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "ctc-extension",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "mortgage-deduction-eliminate",
+        "niit-expand",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "salt-deduction-eliminate",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "tcja-rates-only",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut",
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The families behind \"Who pays\" come from a survey of 2023 incomes, which are raised to the year of a table. Two things about those incomes were wrong. Every kind of income was raised at the rate of all income on tax returns, although the Congressional Budget Office projects each kind. To 2026 capital gains grow much faster than wages, and the highest incomes hold most of the gains, so those incomes grew too little. And when the view with economic feedback sorted households by income, the taxed part of Social Security benefits counted twice. Each kind of income now grows as projected, and benefits count once. No score has moved. Among equal fifths no share moves by more than 1.4 points. Families with $1 million or more pay 59.5% of a Social Security tax on pay above $250,000 (it was 61.5%) and get 17.5% of a cut of 5 points in every bracket (18.3%). The second estimate under \"Other scoring models\" moves more: a surtax of 5 points above $1 million raises $1,021.1B there (it was $918.2B), and a top rate of 39.6% raises $497.0B ($525.4B). With economic feedback no total moves by more than 0.5%, and on Build no measured overlap moves by more than 0.1% of a proposal's amount.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_incomes_by_kind.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_incomes_by_kind.md",
+        "quote": "Every kind of income grows at one rate."
+      }
+    },
+    {
+      "id": "ERR-2026-054",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/build",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "middle-class-rate-cut-2pp",
+        "top-rate-39-6",
+        "top-rate-45"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The calculation behind \"Who pays\" added a change of the income tax rates after the minimum tax and the credits. So a cut also gave people what the minimum tax takes back, or what a credit had covered already. No score has moved. The scores come from the IRS's tables of returns and have counted the minimum tax since December 27. The fault mattered for the page on 5 points less in every bracket. There the highest fifth gets 67.5% of the gain (it was 72.0%), the fourth fifth 21.7% (18.5%) and the middle fifth 9.1% (7.9%). The view with economic feedback counted too much extra work, and the total there is now +$7,665.2B (+$7,574.1B). The second estimate under \"Other scoring models\" is +$5,530.3B (+$6,479.0B). For the cut of 2 points above $50,000 that estimate is +$1,493.4B (+$1,527.1B). On that page and the two on the top rate no fifth moves by more than 0.2 points. On Build, the 39.6% rate loses 14.1% of what it raises when the cap on state and local taxes ends (it was 10.4%). A cut of the income tax rates typed on Tailor had the same fault.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_rates_before_credits.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_rates_before_credits.md",
+        "quote": "In it, a change of the tax rates is added after the minimum tax."
+      }
+    },
+    {
+      "id": "ERR-2026-053",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/build",
+        "/methods",
+        "/data",
+        "/classroom",
+        "/ask"
+      ],
+      "affected_presets": [
+        "across-the-board-rate-cut-5pp",
+        "ctc-extension",
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "mortgage-deduction-eliminate",
+        "niit-expand",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "salt-deduction-eliminate",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "tcja-rates-only",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax",
+        "working-americans-tax-cut",
+        "american-family-act-child-credit",
+        "ctc-expansion-2021",
+        "eitc-childless-expansion",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Twenty-one of the \"Who pays\" tables are worked out on families from a survey of 2023 incomes. Most of them set the tax law of 2025 on those incomes. The pages gave the year of the incomes and did not say which year's law they used. The standard deduction and the tax brackets were too generous beside those incomes, and most of the rules that began in 2025 and 2026 were missing. Each table now has the incomes and the law of the year it shows, and its income classes are in that year's dollars. No score has moved. The highest fifth now gets 85.9% of the gain from keeping the $40,000 cap on state and local taxes (it was 91.5%), pays 85.1% of an end to that deduction (88.1%), and gets 45.4% of the archived child credit (47.9%). On the other 18 pages no fifth moves by more than 1.3 points. The same calculation gives three other things. The view with economic feedback moves by up to $14B over ten years, and the second estimate under \"Other scoring models\" by less than a quarter. On Build the measured overlaps move by less than 1% of a proposal's amount, two labels of who pays go down one step, and one starting package loses a proposal.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_who_pays_year.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_who_pays_year.md",
+        "quote": "Most of these tables set the tax law of 2025 on the incomes of 2023."
+      }
+    },
+    {
       "id": "ERR-2026-052",
       "date_logged": "2026-12-29",
       "severity": "methodological",

@@ -112,47 +112,47 @@
   "distribution_tests": [
     {
       "analysis_year": 2019,
-      "average_gap_pp": 3.6,
+      "average_gap_pp": 4.3,
       "groups": [
         {
-          "calculated_pct": 0.4,
+          "calculated_pct": 0.5,
           "group": "Under $50,000",
           "published_pct": 0.0
         },
         {
-          "calculated_pct": 0.8,
+          "calculated_pct": 1.0,
           "group": "$50,000 to $75,000",
           "published_pct": 0.1
         },
         {
-          "calculated_pct": 1.4,
+          "calculated_pct": 1.5,
           "group": "$75,000 to $100,000",
           "published_pct": 0.4
         },
         {
-          "calculated_pct": 11.1,
+          "calculated_pct": 12.3,
           "group": "$100,000 to $200,000",
           "published_pct": 5.2
         },
         {
-          "calculated_pct": 28.3,
+          "calculated_pct": 29.1,
           "group": "$200,000 to $500,000",
           "published_pct": 23.5
         },
         {
-          "calculated_pct": 17.0,
+          "calculated_pct": 16.6,
           "group": "$500,000 to $1,000,000",
           "published_pct": 18.6
         },
         {
-          "calculated_pct": 41.1,
+          "calculated_pct": 39.0,
           "group": "$1,000,000 and over",
           "published_pct": 52.2
         }
       ],
-      "in_another_group_pct": 12.7,
+      "in_another_group_pct": 15.2,
       "largest_gap_group": "$1,000,000 and over",
-      "largest_gap_pp": -11.1,
+      "largest_gap_pp": -13.2,
       "policy_id": "jct_salt_cap_2019",
       "policy_name": "End the $10,000 SALT cap",
       "source": "Joint Committee on Taxation",
@@ -161,7 +161,7 @@
     },
     {
       "analysis_year": 2019,
-      "average_gap_pp": 0.2,
+      "average_gap_pp": 0.5,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -179,49 +179,49 @@
           "published_pct": 0.1
         },
         {
-          "calculated_pct": 0.4,
+          "calculated_pct": 0.6,
           "group": "$30,000 to $40,000",
           "published_pct": 0.7
         },
         {
-          "calculated_pct": 1.2,
+          "calculated_pct": 1.4,
           "group": "$40,000 to $50,000",
           "published_pct": 1.4
         },
         {
-          "calculated_pct": 6.4,
+          "calculated_pct": 6.9,
           "group": "$50,000 to $75,000",
           "published_pct": 6.2
         },
         {
-          "calculated_pct": 8.2,
+          "calculated_pct": 8.6,
           "group": "$75,000 to $100,000",
           "published_pct": 7.4
         },
         {
-          "calculated_pct": 31.1,
+          "calculated_pct": 31.4,
           "group": "$100,000 to $200,000",
           "published_pct": 30.8
         },
         {
-          "calculated_pct": 29.1,
+          "calculated_pct": 28.7,
           "group": "$200,000 to $500,000",
           "published_pct": 29.1
         },
         {
-          "calculated_pct": 8.8,
+          "calculated_pct": 8.5,
           "group": "$500,000 to $1,000,000",
           "published_pct": 9.4
         },
         {
-          "calculated_pct": 14.8,
+          "calculated_pct": 13.7,
           "group": "$1,000,000 and over",
           "published_pct": 14.9
         }
       ],
-      "in_another_group_pct": 1.3,
+      "in_another_group_pct": 2.6,
       "largest_gap_group": "$75,000 to $100,000",
-      "largest_gap_pp": 0.8,
+      "largest_gap_pp": 1.2,
       "policy_id": "jct_2017_rates_2019",
       "policy_name": "The 2017 law's tax rates",
       "source": "Joint Committee on Taxation",
@@ -243,22 +243,22 @@
           "published_pct": 1.5
         },
         {
-          "calculated_pct": 4.7,
+          "calculated_pct": 4.9,
           "group": "$20,000 to $30,000",
           "published_pct": 3.7
         },
         {
-          "calculated_pct": 7.3,
+          "calculated_pct": 7.5,
           "group": "$30,000 to $40,000",
           "published_pct": 5.3
         },
         {
-          "calculated_pct": 7.1,
+          "calculated_pct": 7.2,
           "group": "$40,000 to $50,000",
           "published_pct": 6.5
         },
         {
-          "calculated_pct": 14.8,
+          "calculated_pct": 14.7,
           "group": "$50,000 to $75,000",
           "published_pct": 14.8
         },
@@ -268,12 +268,12 @@
           "published_pct": 11.6
         },
         {
-          "calculated_pct": 39.6,
+          "calculated_pct": 39.3,
           "group": "$100,000 to $200,000",
           "published_pct": 36.1
         },
         {
-          "calculated_pct": 14.3,
+          "calculated_pct": 14.2,
           "group": "$200,000 to $500,000",
           "published_pct": 20.4
         },
@@ -288,9 +288,9 @@
           "published_pct": 0.0
         }
       ],
-      "in_another_group_pct": 7.5,
+      "in_another_group_pct": 7.6,
       "largest_gap_group": "$200,000 to $500,000",
-      "largest_gap_pp": -6.1,
+      "largest_gap_pp": -6.2,
       "policy_id": "jct_2017_child_credit_2019",
       "policy_name": "The 2017 law's child tax credit",
       "source": "Joint Committee on Taxation",
@@ -307,7 +307,7 @@
           "published_pct": 23.6
         },
         {
-          "calculated_pct": 26.2,
+          "calculated_pct": 26.1,
           "group": "Second fifth",
           "published_pct": 23.7
         },
@@ -327,7 +327,7 @@
           "published_pct": 8.9
         }
       ],
-      "in_another_group_pct": 7.0,
+      "in_another_group_pct": 6.9,
       "largest_gap_group": "Highest fifth",
       "largest_gap_pp": -5.7,
       "policy_id": "tpc_rescue_plan_2021",
@@ -400,47 +400,47 @@
           "published_pct": 2.3
         },
         {
-          "calculated_pct": 2.5,
+          "calculated_pct": 2.6,
           "group": "Third tenth",
           "published_pct": 3.9
         },
         {
-          "calculated_pct": 4.2,
+          "calculated_pct": 4.4,
           "group": "Fourth tenth",
           "published_pct": 4.7
         },
         {
-          "calculated_pct": 6.2,
+          "calculated_pct": 6.4,
           "group": "Fifth tenth",
           "published_pct": 5.7
         },
         {
-          "calculated_pct": 8.1,
+          "calculated_pct": 8.4,
           "group": "Sixth tenth",
           "published_pct": 7.1
         },
         {
-          "calculated_pct": 10.4,
+          "calculated_pct": 10.5,
           "group": "Seventh tenth",
           "published_pct": 9.7
         },
         {
-          "calculated_pct": 13.7,
+          "calculated_pct": 13.8,
           "group": "Eighth tenth",
           "published_pct": 13.2
         },
         {
-          "calculated_pct": 19.5,
+          "calculated_pct": 19.4,
           "group": "Ninth tenth",
           "published_pct": 19.0
         },
         {
-          "calculated_pct": 34.7,
+          "calculated_pct": 33.8,
           "group": "Highest tenth",
           "published_pct": 34.0
         }
       ],
-      "in_another_group_pct": 4.0,
+      "in_another_group_pct": 3.8,
       "largest_gap_group": "Second tenth",
       "largest_gap_pp": -1.7,
       "policy_id": "treasury_payroll_taxes_2025",
@@ -451,7 +451,7 @@
     },
     {
       "analysis_year": 2026,
-      "average_gap_pp": 1.6,
+      "average_gap_pp": 0.7,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -470,6 +470,80 @@
         },
         {
           "calculated_pct": 0.1,
+          "group": "$40,000 to $50,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.3,
+          "group": "$50,000 to $60,000",
+          "published_pct": 0.2
+        },
+        {
+          "calculated_pct": 1.4,
+          "group": "$60,000 to $80,000",
+          "published_pct": 0.7
+        },
+        {
+          "calculated_pct": 1.7,
+          "group": "$80,000 to $100,000",
+          "published_pct": 1.5
+        },
+        {
+          "calculated_pct": 9.1,
+          "group": "$100,000 to $150,000",
+          "published_pct": 7.9
+        },
+        {
+          "calculated_pct": 9.0,
+          "group": "$150,000 to $200,000",
+          "published_pct": 9.7
+        },
+        {
+          "calculated_pct": 58.4,
+          "group": "$200,000 to $500,000",
+          "published_pct": 60.1
+        },
+        {
+          "calculated_pct": 15.9,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 17.3
+        },
+        {
+          "calculated_pct": 4.1,
+          "group": "$1,000,000 and over",
+          "published_pct": 2.3
+        }
+      ],
+      "in_another_group_pct": 4.0,
+      "largest_gap_group": "$1,000,000 and over",
+      "largest_gap_pp": 1.8,
+      "policy_id": "jct_salt_deduction_2026",
+      "policy_name": "End the deduction for state and local taxes",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3",
+      "source_url": "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
+    },
+    {
+      "analysis_year": 2026,
+      "average_gap_pp": 0.5,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Under $15,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$15,000 to $30,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$30,000 to $40,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.0,
           "group": "$40,000 to $50,000",
           "published_pct": 0.1
         },
@@ -479,118 +553,44 @@
           "published_pct": 0.2
         },
         {
-          "calculated_pct": 1.0,
+          "calculated_pct": 1.1,
           "group": "$60,000 to $80,000",
           "published_pct": 0.7
         },
         {
-          "calculated_pct": 1.2,
-          "group": "$80,000 to $100,000",
-          "published_pct": 1.5
-        },
-        {
-          "calculated_pct": 7.1,
-          "group": "$100,000 to $150,000",
-          "published_pct": 7.9
-        },
-        {
-          "calculated_pct": 7.2,
-          "group": "$150,000 to $200,000",
-          "published_pct": 9.7
-        },
-        {
-          "calculated_pct": 54.4,
-          "group": "$200,000 to $500,000",
-          "published_pct": 60.1
-        },
-        {
-          "calculated_pct": 23.3,
-          "group": "$500,000 to $1,000,000",
-          "published_pct": 17.3
-        },
-        {
-          "calculated_pct": 5.5,
-          "group": "$1,000,000 and over",
-          "published_pct": 2.3
-        }
-      ],
-      "in_another_group_pct": 9.4,
-      "largest_gap_group": "$500,000 to $1,000,000",
-      "largest_gap_pp": 5.9,
-      "policy_id": "jct_salt_deduction_2026",
-      "policy_name": "End the deduction for state and local taxes",
-      "source": "Joint Committee on Taxation",
-      "source_document": "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3",
-      "source_url": "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
-    },
-    {
-      "analysis_year": 2026,
-      "average_gap_pp": 1.1,
-      "groups": [
-        {
-          "calculated_pct": 0.0,
-          "group": "Under $15,000",
-          "published_pct": 0.0
-        },
-        {
-          "calculated_pct": 0.0,
-          "group": "$15,000 to $30,000",
-          "published_pct": 0.0
-        },
-        {
-          "calculated_pct": 0.0,
-          "group": "$30,000 to $40,000",
-          "published_pct": 0.1
-        },
-        {
-          "calculated_pct": 0.0,
-          "group": "$40,000 to $50,000",
-          "published_pct": 0.1
-        },
-        {
-          "calculated_pct": 0.1,
-          "group": "$50,000 to $60,000",
-          "published_pct": 0.2
-        },
-        {
-          "calculated_pct": 0.9,
-          "group": "$60,000 to $80,000",
-          "published_pct": 0.7
-        },
-        {
-          "calculated_pct": 1.4,
+          "calculated_pct": 1.9,
           "group": "$80,000 to $100,000",
           "published_pct": 1.6
         },
         {
-          "calculated_pct": 7.7,
+          "calculated_pct": 8.4,
           "group": "$100,000 to $150,000",
           "published_pct": 8.1
         },
         {
-          "calculated_pct": 8.4,
+          "calculated_pct": 9.5,
           "group": "$150,000 to $200,000",
           "published_pct": 9.6
         },
         {
-          "calculated_pct": 48.2,
+          "calculated_pct": 50.0,
           "group": "$200,000 to $500,000",
           "published_pct": 52.4
         },
         {
-          "calculated_pct": 21.1,
+          "calculated_pct": 19.0,
           "group": "$500,000 to $1,000,000",
           "published_pct": 17.8
         },
         {
-          "calculated_pct": 12.2,
+          "calculated_pct": 9.9,
           "group": "$1,000,000 and over",
           "published_pct": 9.3
         }
       ],
-      "in_another_group_pct": 6.4,
+      "in_another_group_pct": 2.8,
       "largest_gap_group": "$200,000 to $500,000",
-      "largest_gap_pp": -4.2,
+      "largest_gap_pp": -2.4,
       "policy_id": "jct_mortgage_interest_2026",
       "policy_name": "End the deduction for mortgage interest",
       "source": "Joint Committee on Taxation",
@@ -610,27 +610,27 @@
   },
   "out_of_sample": {
     "by_design": {
-      "mean_abs_error": 11.4,
+      "mean_abs_error": 10.2,
       "median_abs_error": 6.1,
-      "n": 25,
-      "within_15pct": 20,
-      "within_25pct": 21
+      "n": 23,
+      "within_15pct": 19,
+      "within_25pct": 20
     },
     "corporate_credit_factor": 0.739,
-    "distinct_designs": 25,
-    "error_mass": 402.6,
-    "mean_abs_error": 8.6,
+    "distinct_designs": 23,
+    "error_mass": 353.6,
+    "mean_abs_error": 7.9,
     "median_abs_error": 5.6,
-    "n": 47,
+    "n": 45,
     "tax_cuts": 0,
-    "within_15pct": 41,
-    "within_25pct": 43,
+    "within_15pct": 40,
+    "within_25pct": 42,
     "without_corporate_credit_factor": {
-      "mean_abs_error": 11.3,
+      "mean_abs_error": 10.7,
       "median_abs_error": 5.7,
-      "n": 47,
-      "within_15pct": 37,
-      "within_25pct": 40
+      "n": 45,
+      "within_15pct": 36,
+      "within_25pct": 39
     }
   },
   "out_of_sample_classes": {
@@ -734,19 +734,17 @@
       "within_25pct": 8
     },
     "tax_expenditure": {
-      "band_shown_for": [
-        "deficit_reducing"
-      ],
+      "band_shown_for": [],
       "designs_deficit_increasing": 0,
-      "designs_deficit_reducing": 3,
-      "distinct_designs": 3,
-      "error_mass": 63.1,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 1,
+      "error_mass": 14.1,
       "label": "tax expenditure",
-      "mean_abs_error": 15.8,
-      "median_abs_error": 8.8,
-      "n": 4,
-      "within_15pct": 3,
-      "within_25pct": 3
+      "mean_abs_error": 7.1,
+      "median_abs_error": 7.1,
+      "n": 2,
+      "within_15pct": 2,
+      "within_25pct": 2
     }
   },
   "out_of_sample_rows": [
@@ -917,20 +915,6 @@
       "model": -659.9,
       "policy_id": "cbo2023_opt6_employer_health_income_only",
       "published": -651.4
-    },
-    {
-      "class": "tax_expenditure",
-      "error": 4.8,
-      "model": -1183.1,
-      "policy_id": "cbo2027_opt40_end_itemized_deductions",
-      "published": -1242.1
-    },
-    {
-      "class": "tax_expenditure",
-      "error": 44.2,
-      "model": -397.0,
-      "policy_id": "cbo2027_opt40_itemized_worth_22pct",
-      "published": -711.2
     },
     {
       "class": "discretionary_spending",
@@ -1155,14 +1139,14 @@
       "out_of_sample": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 11.9,
-            "designs": 23,
+            "design_weighted_mean_abs_error": 10.7,
+            "designs": 21,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 8.7,
+            "mean_abs_error": 8.0,
             "median_abs_error": 5.6,
-            "n": 45,
-            "within_15pct": 39,
+            "n": 43,
+            "within_15pct": 38,
             "worst_abs_error": 47.9,
             "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
@@ -1193,26 +1177,26 @@
             "worst_policy_id": "cbo2023_opt37_ltcg_qdiv_2pp"
           },
           {
-            "design_weighted_mean_abs_error": 16.4,
-            "designs": 13,
+            "design_weighted_mean_abs_error": 14.1,
+            "designs": 12,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 12.7,
-            "median_abs_error": 4.9,
-            "n": 19,
+            "mean_abs_error": 10.9,
+            "median_abs_error": 4.7,
+            "n": 18,
             "within_15pct": 14,
             "worst_abs_error": 47.9,
             "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
           {
             "design_weighted_mean_abs_error": 4.8,
-            "designs": 7,
+            "designs": 6,
             "key": "over_1000",
             "label": "Over $1,000B",
             "mean_abs_error": 5.0,
-            "median_abs_error": 5.6,
-            "n": 13,
-            "within_15pct": 13,
+            "median_abs_error": 5.8,
+            "n": 12,
+            "within_15pct": 12,
             "worst_abs_error": 7.7,
             "worst_policy_id": "cbo_opt46_agi_surtax_2pp_100k"
           }
@@ -1231,14 +1215,14 @@
             "worst_policy_id": "cbo_opt51_gains_at_death"
           },
           {
-            "design_weighted_mean_abs_error": 11.1,
-            "designs": 12,
+            "design_weighted_mean_abs_error": 8.4,
+            "designs": 10,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 7.9,
-            "median_abs_error": 4.8,
-            "n": 26,
-            "within_15pct": 23,
+            "mean_abs_error": 6.6,
+            "median_abs_error": 4.6,
+            "n": 24,
+            "within_15pct": 22,
             "worst_abs_error": 47.9,
             "worst_policy_id": "jct2021_bbba_high_income_surcharge"
           },
@@ -1279,7 +1263,7 @@
             "worst_policy_id": null
           }
         ],
-        "n": 47,
+        "n": 45,
         "n_unsigned": 0
       },
       "reconstruction": {

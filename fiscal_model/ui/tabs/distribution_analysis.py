@@ -127,7 +127,7 @@ def _render_table_source(
         st_module.info(
             escape_markdown_dollars(
                 "This table is worked out family by family on the Census Bureau's survey of "
-                "2023 incomes.\n\n"
+                f"2023 incomes, raised to {dist_analysis.year}.\n\n"
                 + "\n\n".join(table_notes(policy, dist_analysis))
             )
         )
@@ -136,7 +136,8 @@ def _render_table_source(
     if str(engine_label).lower().startswith("micro"):
         st_module.info(
             "🟢 Return-level microsimulation "
-            "(ordinary/preferential rates, SALT, refundable credits). It is "
+            "(ordinary/preferential rates, SALT, refundable credits), on the incomes and "
+            f"the tax law of {dist_analysis.year}. It is "
             "compared with eight published tables on the Methodology page."
         )
     else:

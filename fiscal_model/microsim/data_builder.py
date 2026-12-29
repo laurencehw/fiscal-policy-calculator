@@ -67,7 +67,6 @@ import os
 from datetime import date
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from . import tax_units, work_numbers
@@ -197,9 +196,7 @@ def _reported(people: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
     reported["investment_income"] = totals[list(INVESTMENT_CATEGORIES)].sum(axis=1)
     reported["social_security"] = totals["social_security"]
     couple = (people["status"] == tax_units.SPOUSE).groupby([people[k] for k in keys]).any()
-    first = np.where(couple, 32_000.0, 25_000.0)
-    second = np.where(couple, 44_000.0, 34_000.0)
-    taxed = tax_units.taxable_benefits(income, totals["social_security"], first, second)
+    taxed = tax_units.taxed_benefits(income, totals["social_security"], couple)
     return reported.assign(married=couple.astype(int), agi=income + taxed)
 
 

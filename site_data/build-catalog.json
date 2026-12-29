@@ -881,7 +881,7 @@
     "subsumes": [],
     "tags": {
       "direction": "raise_revenue",
-      "progressivity": "strong_progressive",
+      "progressivity": "progressive",
       "govt_size": "grow",
       "base": "individual",
       "generational": "current"
@@ -947,7 +947,7 @@
     "subsumes": [],
     "tags": {
       "direction": "raise_revenue",
-      "progressivity": "strong_progressive",
+      "progressivity": "progressive",
       "govt_size": "grow",
       "base": "individual",
       "generational": "current"

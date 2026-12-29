@@ -20,41 +20,40 @@ Three honest tiers of claim, in the order the evidence runs out:
     The pair's reforms move the same base inside ``MicroTaxCalculator`` -- an
     ordinary-rate change and a SALT / standard-deduction change are the case
     that matters (the SALT-cap reform changes taxable income, and a rate change
-    is a rate on taxable income). Those can be priced jointly on the CPS
-    microsim and the interaction reported as a **share** of each member's own
-    standalone yield. Shares, not dollars: the microsim's levels sit 3-4x
-    below the published list prices (it is a CPS file, with the SOI top tail
-    appended), so a dollar interaction from it would be quoted beside a list
-    price it is not on the scale of.
+    is a rate on taxable income). Those can be priced jointly on the household
+    file, over ten tax years with each year's own incomes and law, and the
+    interaction reported as a **share** of each member's own standalone yield.
+    Shares, not dollars: a page's score comes from other tables than this file, so
+    a dollar interaction from it would be quoted beside a score it doesn't add up to.
 
 ``structurally_additive``
-    The calculator composes the pair additively **by construction** -- an
-    ordinary-rate change is added to the result *after* ``calculate`` has run,
-    so it cannot see an AMT exemption or a credit schedule, and two credits'
-    schedules are computed independently. That is a fact about the code, not a
-    measurement, and is labelled as one: a zero from a post-hoc adder says
-    nothing about whether the real provisions interact.
+    The calculator composes the pair additively **by construction** -- the
+    schedules of two credits are computed independently. That is a fact about the
+    code, not a measurement, and is labelled as one: a zero from it says nothing
+    about whether the real provisions interact. No pair of Build's is of this kind
+    today.
 
 ``additive_only_unmodelled``
     Everything else -- corporate, estate, payroll, tariffs, the TCJA
     composite, most tax expenditures, drug pricing, the ACA credit,
-    enforcement. ``policy_to_microsim_reforms`` returns ``{}`` for these on
-    purpose, so there is nothing to measure with. The package says so and, where
+    enforcement. :func:`microsim_reforms` returns ``{}`` for these, so there is
+    nothing to measure with. The package says so and, where
     two members share a channel (two corporate-base items, say), names the pair.
 
 Nothing here invents a model constant. The classification table is a statement
 about which channel each policy acts on; the only numbers are those the
-microsim produces from reforms ``policy_to_microsim_reforms`` already builds.
+household file gives under the laws the "Who pays" tables already state.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from functools import cache, lru_cache
+from functools import lru_cache
 from itertools import combinations
 from typing import Any
 
+from fiscal_model.edition import current_edition
 from fiscal_model.spending_options import CHANNEL_LABELS as _SPENDING_CHANNEL_LABELS
 from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS
 
@@ -88,7 +87,7 @@ KIND_UNMODELLED = "unmodelled"
 KIND_INCONSISTENT_PRICE = "inconsistent_list_price"
 
 # ── Channels ─────────────────────────────────────────────────────────────
-#: Channels the CPS microsim can express (``policy_to_microsim_reforms``).
+#: Channels the household calculation can express.
 ORDINARY_RATE = "ordinary_rate"
 SALT_ITEMIZATION = "salt_itemization"
 STD_DEDUCTION = "std_deduction"
@@ -222,21 +221,35 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     **{option.build_id: option.channels for option in _SPENDING_OPTIONS},
 }
 
-#: Build ids whose reform ``policy_to_microsim_reforms`` can express today.
-#: Static so ``classify_package`` stays cheap; a test pins it to what the
-#: function actually returns, so it cannot drift from the code it describes.
+#: What a measured member may change: a rate on ordinary income and the itemized deductions.
+#: A tax credit and a surtax on all income are not in it. The first doesn't depend on
+#: either, and the second is worked out on income before any deduction.
+_MEASURED_LEVERS: frozenset[str] = frozenset(
+    {
+        "income_rate_change",
+        "income_rate_change_threshold",
+        "salt_cap",
+        "mortgage_interest_limit",
+        "charitable_value_cap",
+    }
+)
+
+#: Build ids whose law, as the "Who pays" tables state it, changes only those.
+#: Static so ``classify_package`` stays cheap; a test pins it to what
+#: :func:`microsim_reforms` returns, so it cannot drift from the code it describes.
 MICROSIM_MEASURABLE_IDS: frozenset[str] = frozenset(
     {
         "top-rate-39-6",
         "salt-cap-repeal",
+        "salt-cap-40k-permanent",
         "charitable-deduction-cap",
         "salt-deduction-eliminate",
         "mortgage-deduction-eliminate",
     }
 )
 
-#: Reforms built here because ``policy_to_microsim_reforms`` leaves them out: it
-#: also drives the distribution tables, which this must not change (lane BL3).
+#: Reforms built here because the "Who pays" tables work them out another way, which this
+#: must not change (lane BL3). They are the same in every year.
 _OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
     "charitable-deduction-cap": {"charitable_value_cap": 0.28},
 }
@@ -249,8 +262,8 @@ _FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
 
 #: Ending the deduction for mortgage interest is worth more or less with another limit on
 #: state and local taxes beside it, because that limit decides with who itemizes. The options
-#: that change it, and the ``SaltCapBaseline`` each one leaves in force. The household
-#: calculation has one year and one flat cap, so the tax returns behind the score do this.
+#: that change it, and the ``SaltCapBaseline`` each one leaves in force. The tax returns behind
+#: the scores of all of them do this.
 _MORTGAGE_ID = "mortgage-deduction-eliminate"
 _SALT_LIMIT_AFTER: dict[str, str] = {
     "salt-deduction-eliminate": "NO_DEDUCTION",
@@ -307,27 +320,25 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
     }
 )
 
-#: Channel pairs the calculator composes additively *by construction* (an
-#: ordinary-rate change is added after ``calculate``; two credits' schedules
-#: are computed independently). Unordered.
+#: Channel pairs the calculator composes additively *by construction*: the schedules of
+#: two credits are computed independently.
 _STRUCTURALLY_ADDITIVE: frozenset[frozenset[str]] = frozenset(
-    {
-        frozenset({ORDINARY_RATE}),  # two rate changes: both post-hoc adders
-        frozenset({ORDINARY_RATE, AMT_EXEMPTION}),
-        frozenset({ORDINARY_RATE, REFUNDABLE_CREDIT}),
-        frozenset({REFUNDABLE_CREDIT}),
-    }
+    {frozenset({REFUNDABLE_CREDIT})}
 )
 
 #: Channel pairs that change the same base inside the calculator, so the joint
 #: score is not the sum. Unordered. The first two rows carry the evidence in
 #: this module's tests; the rest follow from the same mechanism (a deduction,
 #: the AMT exemption and the standard deduction all enter taxable income or the
-#: AMT preference add-back together).
+#: AMT preference add-back together). The rates decide with the AMT which of the two taxes
+#: a family pays, and how much tax there is for a credit to cover.
 _INTERACTING: frozenset[frozenset[str]] = frozenset(
     {
         frozenset({ORDINARY_RATE, SALT_ITEMIZATION}),
         frozenset({ORDINARY_RATE, STD_DEDUCTION}),
+        frozenset({ORDINARY_RATE, AMT_EXEMPTION}),
+        frozenset({ORDINARY_RATE, REFUNDABLE_CREDIT}),
+        frozenset({ORDINARY_RATE}),
         frozenset({SALT_ITEMIZATION, STD_DEDUCTION}),
         frozenset({SALT_ITEMIZATION, AMT_EXEMPTION}),
         frozenset({STD_DEDUCTION, AMT_EXEMPTION}),
@@ -353,10 +364,16 @@ _FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("mortgage", ("mortgage_interest_",)),
 )
 
-#: The one family that *is* composed rather than refused: an ordinary-rate
-#: ``income_rate_change`` tranche is a linear add-on, so two of them stack as
-#: separate tranches and the joint is exactly the sum.
-_TRANCHE_KEYS = ("income_rate_change", "income_rate_change_threshold")
+#: What one proposal changes: for each tax year, keys of ``apply_reform`` in its dollars.
+ReformsByYear = Mapping[int, Mapping[str, Any]]
+
+#: The one family that *is* composed rather than refused: a change of the ordinary rates adds
+#: its points above its own threshold, so the calculator can take several of them.
+_RATE_CHANGE_KEYS = (
+    "income_rate_change",
+    "income_rate_change_threshold",
+    "income_rate_change_base",
+)
 
 
 class ReformClashError(ValueError):
@@ -374,103 +391,82 @@ def _families(reform: Mapping[str, Any]) -> set[str]:
     return {f for f in (_family_of(k) for k in reform) if f is not None}
 
 
-def merge_reforms(
-    reforms: Sequence[Mapping[str, Any]],
-) -> tuple[dict[str, Any], list[tuple[float, float]]]:
+def merge_reforms(reforms: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Merge reform dicts for one joint ``apply_reform`` call.
 
-    Returns ``(merged, tranches)``: the merged dict (carrying at most one
-    ordinary-rate tranche) and the *remaining* ``(threshold, rate)`` tranches
-    to be added afterwards, exactly as the engine adds its own. Raises
-    :class:`ReformClashError` when two reforms touch the same key or the same
+    Every change of the ordinary rates is listed under ``ordinary_rate_changes``. An added
+    tax on all income has the same keys as such a change and another base, and keeps them.
+    Raises :class:`ReformClashError` when two reforms touch the same key or the same
     reform family, because ``apply_reform`` would then apply them in sequence
     and the later one would win.
     """
     merged: dict[str, Any] = {}
     claimed_families: dict[str, int] = {}
-    tranches: list[tuple[float, float]] = []
+    changes: list[tuple[float, float]] = []
 
     for index, reform in enumerate(reforms):
-        for key, value in reform.items():
-            if key in _TRANCHE_KEYS:
-                continue
+        rest = dict(reform)
+        if (
+            "income_rate_change" in rest
+            and rest.get("income_rate_change_base", "ordinary") == "ordinary"
+        ):
+            points, threshold, _ = (rest.pop(key, None) for key in _RATE_CHANGE_KEYS)
+            changes.append((float(threshold or 0.0), float(points)))
+        for key, value in rest.items():
             if key in merged:
                 raise ReformClashError(f"both reforms set {key!r}")
             merged[key] = value
-        for family in _families({k: v for k, v in reform.items() if k not in _TRANCHE_KEYS}):
+        for family in _families(rest):
             owner = claimed_families.setdefault(family, index)
             if owner != index:
                 raise ReformClashError(f"both reforms set the {family!r} instrument")
-        if "income_rate_change" in reform:
-            tranches.append(
-                (
-                    float(reform.get("income_rate_change_threshold", 0.0) or 0.0),
-                    float(reform["income_rate_change"]),
-                )
-            )
 
-    # Canonical order so the result cannot depend on argument order.
-    tranches.sort()
-    if tranches:
-        first_threshold, first_rate = tranches[0]
-        merged["income_rate_change"] = first_rate
-        merged["income_rate_change_threshold"] = first_threshold
-    return merged, tranches[1:]
+    if changes:
+        # Canonical order so the result cannot depend on argument order.
+        merged["ordinary_rate_changes"] = tuple(sorted(changes))
+    return merged
 
 
 # ── The microsim (lazy; everything below is only reached on demand) ──────
-@lru_cache(maxsize=1)
-def _population() -> Any:
-    """The default (SOI-calibrated) population + imputed SALT, once per process."""
-    from fiscal_model.microsim.population import load_default_population
-    from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
+def _years() -> range:
+    """The ten tax years an overlap adds up, from the first fiscal year that Build shows."""
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 
-    return impute_salt_and_itemized(load_default_population()).copy()
+    return range(APP_DEFAULT_START_YEAR, APP_DEFAULT_START_YEAR + 10)
 
 
-@lru_cache(maxsize=1)
-def _baseline_final_tax() -> Any:
-    from fiscal_model.microsim.engine import MicroTaxCalculator
+def joint_tax_changes(packages: Sequence[Sequence[ReformsByYear]]) -> list[float]:
+    """Change in final tax of each package over the years its members name, $B (+ = revenue).
 
-    base = MicroTaxCalculator(2025).calculate(_population())
-    return base["final_tax"].values.copy()
-
-
-def joint_tax_change(reforms: Sequence[Mapping[str, Any]]) -> float:
-    """Annual change in final tax, $B, microsim levels (+ = revenue).
-
-    One ``apply_reform`` call for the merged reform plus any extra ordinary-rate
-    tranches added the way the engine adds its own. Raises
+    Every year has its own families and its own law (:mod:`fiscal_model.microsim.year_law`).
+    A package is one ``apply_reform`` call for the merged reform. Raises
     :class:`ReformClashError` on a clash.
     """
-    import numpy as np
+    from fiscal_model.microsim.year_law import calculator_in, households_in
 
-    from fiscal_model.microsim.engine import MicroTaxCalculator
-
-    merged, extra = merge_reforms(reforms)
-    pop = _population()
-    calc = MicroTaxCalculator(2025)
-    result = calc.apply_reform(pop, merged)
-    final_tax = result["final_tax"].values.copy()
-    if extra:
-        taxable = result["taxable_income"].values
-        pref = np.minimum(calc.preferential_income(result), np.maximum(0, taxable))
-        ordinary = np.maximum(0, taxable - pref)
-        for threshold, rate in extra:
-            final_tax += np.maximum(0, ordinary - threshold) * rate
-    weights = pop["weight"].values
-    return float(((final_tax - _baseline_final_tax()) * weights).sum() / 1e9)
+    totals = [0.0] * len(packages)
+    for year in sorted({year for package in packages for member in package for year in member}):
+        families = households_in(year)
+        weights = families["weight"].to_numpy(dtype=float)
+        today = calculator_in(year).calculate(families)["final_tax"].to_numpy()
+        for place, package in enumerate(packages):
+            merged = merge_reforms([member[year] for member in package if member.get(year)])
+            if not merged:
+                continue
+            final_tax = calculator_in(year).apply_reform(families, merged)["final_tax"].to_numpy()
+            totals[place] += float(((final_tax - today) * weights).sum() / 1e9)
+    return totals
 
 
 @dataclass(frozen=True)
 class InteractionMeasurement:
-    """A measured pairwise interaction on the CPS microsim.
+    """A measured pairwise interaction on the household file.
 
     ``a`` and ``b`` are ordered ``a < b`` so the object is the same whichever
     way the pair was asked. ``standalone_*``, ``joint`` and ``interaction`` are
-    **microsim-level annual $B, revenue convention** and are *not* on the scale
-    of the Build page's list prices (the microsim runs 3-4x below them); only
-    the shares are meant to be shown. ``share_of_*`` is the interaction as a
+    **$B over the ten tax years, revenue convention**. They are *not* the scores
+    that Build adds up, which rest on other tables, so only the shares are
+    meant to be shown. ``share_of_*`` is the interaction as a
     fraction of that member's own ``abs(standalone)`` yield: negative means the
     pair raises less revenue than its two standalone scores summed.
     """
@@ -502,62 +498,55 @@ def _share(interaction: float, standalone: float) -> float | None:
     return interaction / abs(standalone)
 
 
-@cache
-def microsim_reform(build_id: str) -> tuple[tuple[str, Any], ...]:
-    """The member's ``policy_to_microsim_reforms`` dict as a hashable tuple.
-
-    ``()`` when the policy has no microsim path (or no preset to build one
-    from). Built only through the repository's own function; nothing here
-    translates a policy itself, except the entries of ``_OVERLAP_ONLY_REFORMS``.
-    """
+@lru_cache(maxsize=64)
+def _reforms_of(edition: str, build_id: str) -> dict[int, dict[str, Any]]:
+    del edition  # the key only: the amounts in a year's dollars come from it
     if build_id in _OVERLAP_ONLY_REFORMS:
-        return tuple(sorted(_OVERLAP_ONLY_REFORMS[build_id].items()))
+        return {year: dict(_OVERLAP_ONLY_REFORMS[build_id]) for year in _years()}
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
-    from fiscal_model.distribution_effects import policy_to_microsim_reforms
+    from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
     from fiscal_model.preset_ids import preset_id_for_token
 
     label = next(
         (k for k in PRESET_POLICIES if preset_id_for_token(k) == build_id), None
     )
     if label is None:
-        return ()
+        return {}
     policy, _ = _build_preset_policy(label, PRESET_POLICIES[label])
-    return tuple(sorted(policy_to_microsim_reforms(policy).items()))
+    first = first_year_in_force(policy)
+    found = {}
+    for year in _years():
+        law = policy_to_microsim_law(policy, year)
+        if law is None or law.baseline or not law.reform.keys() <= _MEASURED_LEVERS:
+            return {}
+        if year >= first:
+            found[year] = dict(law.reform)
+    return found
 
 
-def measure_reforms(
-    a_id: str,
-    reform_a: Mapping[str, Any],
-    b_id: str,
-    reform_b: Mapping[str, Any],
-) -> InteractionMeasurement | None:
-    """Measure the interaction between two explicit reform dicts.
+def microsim_reforms(build_id: str) -> dict[int, dict[str, Any]]:
+    """What the member changes in each of the ten tax years, in that year's dollars.
 
-    ``None`` when either reform is empty (nothing to measure with) or the two
-    clash (see :func:`merge_reforms`). The pair is canonicalised, so
-    ``measure_reforms(a, ra, b, rb) == measure_reforms(b, rb, a, ra)``.
+    Empty when the policy has no microsim path here (or no preset to build one from). The
+    laws are the ones its "Who pays" table runs
+    (:func:`fiscal_model.distribution_laws.policy_to_microsim_law`); nothing here translates
+    a policy itself, except the entries of ``_OVERLAP_ONLY_REFORMS``.
     """
-    if not reform_a or not reform_b:
-        return None
-    if b_id < a_id:
-        a_id, reform_a, b_id, reform_b = b_id, reform_b, a_id, reform_a
-    try:
-        joint = joint_tax_change([reform_a, reform_b])
-    except ReformClashError:
-        return None
-    alone_a = joint_tax_change([reform_a])
-    alone_b = joint_tax_change([reform_b])
+    return dict(_reforms_of(current_edition(), build_id))
+
+
+def _measurement(
+    a: str, b: str, alone_a: float, alone_b: float, joint: float, *, a_is_rate: bool, b_is_rate: bool
+) -> InteractionMeasurement:
     interaction = joint - (alone_a + alone_b)
-    a_is_rate = "income_rate_change" in reform_a or "new_top_rate" in reform_a
-    b_is_rate = "income_rate_change" in reform_b or "new_top_rate" in reform_b
     if a_is_rate != b_is_rate:
-        reference = a_id if a_is_rate else b_id
+        reference = a if a_is_rate else b
     else:
-        reference = a_id if abs(alone_a) >= abs(alone_b) else b_id
+        reference = a if abs(alone_a) >= abs(alone_b) else b
     return InteractionMeasurement(
-        a=a_id,
-        b=b_id,
+        a=a,
+        b=b,
         standalone_a=alone_a,
         standalone_b=alone_b,
         joint=joint,
@@ -565,6 +554,43 @@ def measure_reforms(
         share_of_a=_share(interaction, alone_a),
         share_of_b=_share(interaction, alone_b),
         reference=reference,
+    )
+
+
+def _changes_a_rate(reforms: ReformsByYear) -> bool:
+    return any({"income_rate_change", "new_top_rate"} & set(law) for law in reforms.values())
+
+
+def measure_reforms(
+    a_id: str,
+    reforms_a: ReformsByYear,
+    b_id: str,
+    reforms_b: ReformsByYear,
+) -> InteractionMeasurement | None:
+    """Measure the interaction between two explicit reforms, each given by tax year.
+
+    ``None`` when either reform is empty (nothing to measure with) or the two
+    clash (see :func:`merge_reforms`). The pair is canonicalised, so
+    ``measure_reforms(a, ra, b, rb) == measure_reforms(b, rb, a, ra)``.
+    """
+    if not any(reforms_a.values()) or not any(reforms_b.values()):
+        return None
+    if b_id < a_id:
+        a_id, reforms_a, b_id, reforms_b = b_id, reforms_b, a_id, reforms_a
+    try:
+        alone_a, alone_b, joint = joint_tax_changes(
+            [[reforms_a], [reforms_b], [reforms_a, reforms_b]]
+        )
+    except ReformClashError:
+        return None
+    return _measurement(
+        a_id,
+        b_id,
+        alone_a,
+        alone_b,
+        joint,
+        a_is_rate=_changes_a_rate(reforms_a),
+        b_is_rate=_changes_a_rate(reforms_b),
     )
 
 
@@ -640,26 +666,56 @@ def _measure_formula_pair(a: str, b: str) -> InteractionMeasurement:
     )
 
 
+@lru_cache(maxsize=2)
+def _measured_on_families(edition: str) -> dict[tuple[str, str], InteractionMeasurement]:
+    """Every pair that the household file measures, in one pass through the ten years."""
+    del edition  # the key only
+    members = sorted(MICROSIM_MEASURABLE_IDS)
+    pairs = [
+        (a, b)
+        for a, b in combinations(members, 2)
+        if pair_kind(a, b) == KIND_INTERACTING and not _is_formula_pair(a, b)
+    ]
+    reforms = {name: microsim_reforms(name) for name in members}
+    changes = joint_tax_changes(
+        [[reforms[name]] for name in members] + [[reforms[a], reforms[b]] for a, b in pairs]
+    )
+    alone = dict(zip(members, changes, strict=False))
+    return {
+        (a, b): _measurement(
+            a,
+            b,
+            alone[a],
+            alone[b],
+            joint,
+            a_is_rate=_changes_a_rate(reforms[a]),
+            b_is_rate=_changes_a_rate(reforms[b]),
+        )
+        for (a, b), joint in zip(pairs, changes[len(members) :], strict=True)
+    }
+
+
 @lru_cache(maxsize=256)
-def _measured_sorted(a: str, b: str) -> InteractionMeasurement | None:
-    if _is_formula_pair(a, b):
-        return _measure_formula_pair(a, b)
-    return measure_reforms(a, dict(microsim_reform(a)), b, dict(microsim_reform(b)))
+def _measured_by_formula(edition: str, a: str, b: str) -> InteractionMeasurement:
+    del edition  # the key only
+    return _measure_formula_pair(a, b)
 
 
 def measured_interaction_share(a: str, b: str) -> InteractionMeasurement | None:
-    """Score ``a``, ``b`` and ``a+b`` on the CPS microsim; interaction as shares.
+    """Score ``a``, ``b`` and ``a+b`` on the household file; interaction as shares.
 
-    Built only from ``policy_to_microsim_reforms`` (via :func:`microsim_reform`),
-    ``MicroTaxCalculator.apply_reform`` and ``augment_top_tail``. Returns
-    ``None`` -- never a guess -- when either member has no microsim reform or
-    the two reforms clash on one instrument. Cached; symmetric in its
-    arguments. Slow on first call (population build), cheap after.
+    Built only from the laws of the "Who pays" tables (via :func:`microsim_reforms`) and
+    ``MicroTaxCalculator.apply_reform``. Returns ``None`` -- never a guess -- when either
+    member has no microsim reform or the two are settings of one instrument. Cached;
+    symmetric in its arguments. The first pair on the household file takes about ten
+    seconds, because all of them are measured together, and the others take none.
     """
     first, second = sorted((a, b))
-    if first == second:
+    if first == second or pair_kind(first, second) != KIND_INTERACTING:
         return None
-    return _measured_sorted(first, second)
+    if _is_formula_pair(first, second):
+        return _measured_by_formula(current_edition(), first, second)
+    return _measured_on_families(current_edition()).get((first, second))
 
 
 def measure_package(selection: Iterable[str]) -> dict[tuple[str, str], InteractionMeasurement]:
@@ -1002,9 +1058,8 @@ def classify_package(
                 "scored jointly the two do not add"
             ),
             KIND_STRUCTURALLY_ADDITIVE: (
-                "the calculator adds one of these after the tax calculation has "
-                "run (or computes the two independently), so it cannot see the "
-                "other -- additive by construction, not by measurement"
+                "the calculator computes the two independently, so neither can see "
+                "the other -- additive by construction, not by measurement"
             ),
             KIND_NO_OVERLAP: "they act on different parts of the tax code",
         }[kind]

@@ -2,18 +2,17 @@
 Which two laws a household-level "Who pays" table compares.
 
 A distribution table is a difference between two tax bills: the one under the
-law the score starts from, and the one under the proposal. The household
-calculator's own defaults are 2025 rules with the old $10,000 SALT cap, which
-is the right starting law for most proposals and the wrong one for a few. The
-SALT presets start from the raised cap now in law, the 2021 child credit from
-today's, the child-credit extension from the smaller credit that applied before
-the 2017 tax law, and the rates-only extension from the pre-2018 brackets.
+law the score starts from, and the one under the proposal. Both are bills of
+one year, in that year's dollars. Most proposals start from today's law of the
+year, which the household calculator has as its default
+(:func:`fiscal_model.microsim.year_law.calculator_in`). Two archived ones start from
+the law that applied before 2018: the child-credit extension from its smaller
+credit, and the rates-only extension from its brackets.
 :func:`policy_to_microsim_law` names both sides.
 
 :func:`fiscal_model.distribution_effects.policy_to_microsim_reforms` states one
-side only and returns ``{}`` when the starting law is not the default. Build's
-overlap measurement still reads it, because it stacks several proposals on one
-starting law. See ``planning/lanes/REVIEW_who_pays_tables.md``.
+side only and returns ``{}`` when the starting law is not today's. See
+``planning/lanes/REVIEW_who_pays_tables.md`` and ``REVIEW_who_pays_year.md`` beside it.
 """
 
 from __future__ import annotations
@@ -22,6 +21,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
+from .edition import current_edition
 from .keep_your_pay import KeepYourPayPolicy
 from .pay_by_income import rates_changed
 from .payroll import PayrollTaxPolicy
@@ -32,15 +32,13 @@ from .tax_exemption import IncomeTaxLimitPolicy
 #: first year they would have been gone.
 _EXPIRED_RATES_VINTAGE = "cbo_feb_2024"
 _EXPIRED_RATES_YEAR = 2026
-#: The year of the household calculator's own dollar amounts.
-_CALCULATOR_LAW_YEAR = 2025
 
 
 @dataclass(frozen=True)
 class MicrosimLaw:
     """The starting law and the proposal, as household-calculator settings.
 
-    An empty dict means the calculator's defaults. ``note`` says in one
+    An empty dict means today's law of the year. ``note`` says in one
     sentence what is being compared, where a reader would otherwise guess wrong.
     """
 
@@ -49,64 +47,58 @@ class MicrosimLaw:
     note: str = ""
 
 
-def _salt_cap(path: Any, year: int) -> Any:
-    """The SALT limit on ``path`` in ``year``: dollars, a schedule, or no limit."""
-    from .tax_expenditures_core import (
-        SALT_CAP_FLOOR,
-        SaltCapBaseline,
-        raised_cap_schedule,
-        salt_cap_schedule,
-    )
+def _income_growth(year: int) -> float:
+    """CBO's income per return in ``year`` over that of the household file's year."""
+    from .cbo_income_detail import income_per_return_growth
+    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
 
-    if path is SaltCapBaseline.LAPSED_CAP and year > 2025:
-        return None
-    if path is SaltCapBaseline.RAISED_CAP_PERMANENT:
-        schedule = raised_cap_schedule(year)
-    elif path is SaltCapBaseline.CURRENT_LAW:
-        schedule = salt_cap_schedule(year)
-    elif path is SaltCapBaseline.NO_DEDUCTION:
-        return 0.0
-    else:
-        return SALT_CAP_FLOOR
-    return SALT_CAP_FLOOR if schedule.threshold_amount is None else schedule
+    return income_per_return_growth(current_edition(), FILE_YEAR, year)
+
+
+def _salt_cap(path: Any, year: int) -> Any:
+    """The limit on state and local taxes on ``path`` in ``year``, or ``None`` for no limit."""
+    from .tax_expenditures_core import salt_cap_in_year
+
+    return salt_cap_in_year(path, year)
 
 
 def _salt_cap_words(cap: Any, year: int) -> str:
     if cap is None:
         return "no cap"
-    if hasattr(cap, "caps_at"):
-        return (
-            f"a {year} cap of ${cap.limitation_amount:,.0f} that shrinks to $10,000 at "
-            "high incomes"
-        )
-    return f"a {year} cap of ${cap:,.0f}"
+    words = f"a {year} cap of ${cap.limitation_amount:,.0f}"
+    if cap.threshold_amount is None:
+        return words
+    return f"{words} that shrinks to ${cap.floor:,.0f} at high incomes"
+
+
+def _starting_cap(path: Any, year: int) -> dict[str, Any]:
+    """The setting for a proposal that starts from the cap on ``path``; none for today's."""
+    from .tax_expenditures_core import SaltCapBaseline
+
+    cap = _salt_cap(path, year)
+    return {} if cap == _salt_cap(SaltCapBaseline.CURRENT_LAW, year) else {"salt_cap": cap}
 
 
 def _salt_law(policy: Any, year: int) -> MicrosimLaw | None:
     if policy.action not in ("expand", "eliminate"):
         return None
-    start = _salt_cap(policy.salt_baseline, year)
     if policy.action == "eliminate":
         cap: Any = 0.0
         words = "no deduction at all"
     else:
         cap = None if policy.salt_reform_path is None else _salt_cap(policy.salt_reform_path, year)
         words = _salt_cap_words(cap, year)
-    from .tax_expenditures_core import SALT_CAP_FLOOR
-
+    start = _salt_cap_words(_salt_cap(policy.salt_baseline, year), year)
     return MicrosimLaw(
-        baseline={} if start == SALT_CAP_FLOOR else {"salt_cap": start},
+        baseline=_starting_cap(policy.salt_baseline, year),
         reform={"salt_cap": cap},
-        note=f"This compares {words} with {_salt_cap_words(start, year)}.",
+        note=f"This compares {words} with {start}.",
     )
 
 
 def _mortgage_law(policy: Any, year: int) -> MicrosimLaw:
     """An end to the deduction for mortgage interest, under one cap on state and local taxes."""
-    from .tax_expenditures_core import SALT_CAP_FLOOR
-
-    cap = _salt_cap(policy.salt_baseline, year)
-    law = {} if cap == SALT_CAP_FLOOR else {"salt_cap": cap}
+    law = _starting_cap(policy.salt_baseline, year)
     return MicrosimLaw(
         baseline=law,
         reform={**law, "mortgage_interest_limit": 0.0},
@@ -117,35 +109,37 @@ def _mortgage_law(policy: Any, year: int) -> MicrosimLaw:
     )
 
 
-@lru_cache(maxsize=1)
-def expired_rate_schedule() -> dict[str, list[float]]:
-    """The pre-2018 rates and brackets, in the calculator's own year's dollars.
-
-    CBO's February 2024 edition prints the schedule that would have returned in
-    2026 (10, 15, 25, 28, 33, 35 and 39.6 percent). Its bracket floors are
-    brought back to the calculator's year with the same edition's chained CPI,
-    the index the statute uses.
-    """
+def _schedule(edition: str, year: int, raised: float = 1.0) -> dict[str, list[float]]:
+    """The rates and brackets of ``year`` in one CBO edition, its floors times ``raised``."""
     from . import cbo_tax_parameters as cbo
 
-    def cpi(year: int) -> float:
-        return cbo.parameter(_EXPIRED_RATES_VINTAGE, "tp_c_cpi_u", year)
-
-    deflator = cpi(_CALCULATOR_LAW_YEAR) / cpi(_EXPIRED_RATES_YEAR)
     indices = range(1, cbo.BRACKET_COUNT + 1)
 
     def floors(status: str) -> list[float]:
-        return [
-            cbo.bracket_floor(_EXPIRED_RATES_VINTAGE, i, status, _EXPIRED_RATES_YEAR) * deflator
-            for i in indices
-        ]
+        return [cbo.bracket_floor(edition, i, status, year) * raised for i in indices]
 
     return {
         "single": floors("single"),
         "married": floors("joint"),
         "head": floors("head_of_household"),
-        "rates": [cbo.ordinary_rate(_EXPIRED_RATES_VINTAGE, i, _EXPIRED_RATES_YEAR) for i in indices],
+        "rates": [cbo.ordinary_rate(edition, i, year) for i in indices],
     }
+
+
+@lru_cache(maxsize=8)
+def expired_rate_schedule(year: int) -> dict[str, list[float]]:
+    """The pre-2018 rates and brackets, as they would have stood in ``year``.
+
+    CBO's February 2024 edition prints the schedule that would have returned in
+    2026 (10, 15, 25, 28, 33, 35 and 39.6 percent) and what it would have been later.
+    For an earlier year the bracket floors of 2026 are brought back with the same
+    edition's chained CPI, the index the statute uses.
+    """
+    from . import cbo_tax_parameters as cbo
+
+    printed = max(year, _EXPIRED_RATES_YEAR)
+    prices = cbo.price_factor(_EXPIRED_RATES_VINTAGE, printed, year)
+    return _schedule(_EXPIRED_RATES_VINTAGE, printed, prices)
 
 
 def extends_only_the_rates(policy: Any) -> bool:
@@ -210,102 +204,57 @@ def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
     return MicrosimLaw(baseline=dict(baseline), reform=dict(reform.params), note=note)
 
 
-def _rate_change_law(policy: TaxPolicy) -> MicrosimLaw | None:
+def _in_dollars_of(year: int, threshold: float) -> float:
+    """A threshold typed in the dollars of 2023, which rises with incomes as in its score."""
+    return max(0.0, threshold) * _income_growth(year)
+
+
+def _rate_change_law(policy: TaxPolicy, year: int) -> MicrosimLaw | None:
     """A plain income-tax rate change, on the income its own score uses."""
     from .distribution_effects import policy_to_microsim_reforms
 
     reform = policy_to_microsim_reforms(policy)
-    if "income_rate_change" not in reform or policy.ordinary_income_base:
+    if "income_rate_change" not in reform:
         return MicrosimLaw(reform=reform) if reform else None
-    reform["income_rate_change_base"] = "agi" if policy.income_measure == "agi" else "taxable"
-    return MicrosimLaw(
-        reform=reform,
-        note="The added rate also applies to capital gains and dividends above the threshold.",
-    )
+    typed, words = reform["income_rate_change_threshold"], []
+    if typed > 0 and not policy.reindexes_threshold():
+        threshold = _in_dollars_of(year, typed)
+        reform["income_rate_change_threshold"] = threshold
+        if round(threshold, -3) != round(typed, -3):
+            words.append(
+                f"The threshold rises with incomes, as in the score, and is about "
+                f"${round(threshold, -3):,.0f} in {year}."
+            )
+    if not policy.ordinary_income_base:
+        reform["income_rate_change_base"] = "agi" if policy.income_measure == "agi" else "taxable"
+        words.append(_ON_GAINS_TOO)
+    return MicrosimLaw(reform=reform, note=" ".join(words))
+
+
+_ON_GAINS_TOO = "The added rate also applies to capital gains and dividends above the threshold."
 
 
 def _surtax_law(policy: IncomeSurtaxPolicy, year: int) -> MicrosimLaw:
-    """A surtax with thresholds in the dollars of ``year``, on the household file's incomes."""
-    from .cbo_income_detail import income_per_return_growth
-    from .edition import current_edition
-    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
-
-    growth = income_per_return_growth(current_edition(), FILE_YEAR, year)
-    steps = policy.steps_in_year(year, growth)
-    joint, other = (steps[0][0][status] for status in ("joint", "single"))
+    """A surtax with its thresholds of ``year``."""
     return MicrosimLaw(
         reform={
             "income_surtax_steps": tuple(
-                (points, floors["joint"], floors["single"]) for floors, points in steps
+                (points, floors["joint"], floors["single"])
+                for floors, points in policy.steps_in_year(year)
             )
         },
-        note=(
-            "The added rate also applies to capital gains and dividends above the threshold. "
-            f"The file holds incomes of {FILE_YEAR}, so I lower the thresholds of {year} by "
-            "the growth of income per return between the two years, to about "
-            f"${round(joint, -3):,.0f} for a couple and ${round(other, -3):,.0f} for anybody else."
-        ),
+        note=_ON_GAINS_TOO,
     )
-
-
-def todays_law_on_file_incomes(year: int) -> dict[str, Any]:
-    """Today's rates, standard deduction and child credit of ``year``, in the file's dollars.
-
-    The household file holds incomes of 2023. Lowering every amount of the law by the
-    growth of income per return puts each family where it stands in ``year``.
-    """
-    from . import cbo_tax_parameters as cbo
-    from .cbo_income_detail import income_per_return_growth
-    from .edition import current_edition
-    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
-
-    edition = current_edition()
-    growth = income_per_return_growth(edition, FILE_YEAR, year)
-    indices = range(1, cbo.BRACKET_COUNT + 1)
-
-    def amount(name: str) -> float:
-        return cbo.parameter(edition, name, year) / growth
-
-    def floors(status: str) -> list[float]:
-        return [cbo.bracket_floor(edition, i, status, year) / growth for i in indices]
-
-    return {
-        "ordinary_schedule": {
-            "single": floors("single"),
-            "married": floors("joint"),
-            "head": floors("head_of_household"),
-            "rates": [cbo.ordinary_rate(edition, i, year) for i in indices],
-        },
-        "std_deductions": (
-            amount("tp_std_deduction_single"),
-            amount("tp_std_deduction_mfj"),
-            amount("tp_std_deduction_hoh"),
-        ),
-        "additional_deductions": (
-            amount("tp_additional_deduction_single_hoh"),
-            amount("tp_additional_deduction_mfj_mfs"),
-        ),
-        "ctc_amount": amount("tp_ctc_per_child"),
-        "actc_max_per_child": amount("tp_ctc_max_refundable"),
-        "actc_earned_threshold": amount("tp_ctc_refund_threshold"),
-    }
 
 
 def _tax_limit_law(policy: IncomeTaxLimitPolicy, year: int) -> MicrosimLaw:
     """A limit on the income tax, beside today's law of ``year``."""
-    from .cbo_income_detail import income_per_return_growth
-    from .edition import current_edition
     from .microsim.engine import IncomeTaxLimit
-    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
     from .salt_itemizers import STATUSES
 
-    growth = income_per_return_growth(current_edition(), FILE_YEAR, year)
-    exemptions = dict(zip(STATUSES, policy.limit.exemptions(year) / growth, strict=True))
-    law = todays_law_on_file_incomes(year)
+    exemptions = dict(zip(STATUSES, policy.limit.exemptions(year), strict=True))
     return MicrosimLaw(
-        baseline=law,
         reform={
-            **law,
             "income_tax_limit": IncomeTaxLimit(
                 rate=policy.limit.rate,
                 reach=policy.limit.reach,
@@ -314,77 +263,48 @@ def _tax_limit_law(policy: IncomeTaxLimitPolicy, year: int) -> MicrosimLaw:
                 other=exemptions["single"],
             ),
         },
-        note=_file_incomes_note(year),
-    )
-
-
-def _file_incomes_note(year: int) -> str:
-    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
-
-    return (
-        f"The file holds incomes of {FILE_YEAR}, so I lower the amounts of today's law and "
-        f"of the bill in {year} by the growth of income per return between the two years."
     )
 
 
 def _keep_your_pay_law(year: int) -> MicrosimLaw:
-    """The Keep Your Pay Act beside today's law of ``year``, both in the file's dollars."""
+    """The Keep Your Pay Act beside today's law of ``year``."""
     from . import keep_your_pay as bill
-    from .cbo_income_detail import income_per_return_growth
-    from .edition import current_edition
-    from .microsim.population import DEFAULT_CALIBRATION_YEAR as FILE_YEAR
     from .salt_itemizers import STATUSES
 
     edition = current_edition()
-    growth = income_per_return_growth(edition, FILE_YEAR, year)
-    law = todays_law_on_file_incomes(year)
-    childless_today, childless = (
-        {name: value / growth if value > 100 else value for name, value in side.items()}
-        for side in bill.childless_credit().laws_in(year)
-    )
+    childless_today, childless = bill.childless_credit().laws_in(year)
     larger = dict(
-        zip(STATUSES, bill.DEDUCTION_AND_RATES.deductions(year, edition) / growth, strict=True)
+        zip(STATUSES, bill.DEDUCTION_AND_RATES.deductions(year, edition), strict=True)
     )
-    monthly = bill.CHILD_CREDIT.terms.in_year(year)
-    in_file_dollars = {
-        name: getattr(monthly, name) / growth
-        for name in (
-            "amount",
-            "kept",
-            "first_married",
-            "first_unmarried",
-            "second_married",
-            "second_unmarried",
-        )
-    }
     return MicrosimLaw(
-        baseline={**law, **childless_today},
+        baseline=childless_today,
         reform={
-            **law,
             **childless,
             "ordinary_schedule": {
-                **law["ordinary_schedule"],
+                **_schedule(edition, year),
                 "rates": list(bill.DEDUCTION_AND_RATES.rates or ()),
             },
             "std_deductions": tuple(
                 float(larger[status]) for status in ("single", "joint", "head_of_household")
             ),
             "ctc_fully_refundable": True,
-            "monthly_child_credit": monthly._replace(**in_file_dollars),
+            "monthly_child_credit": bill.CHILD_CREDIT.terms.in_year(year),
         },
-        note=_file_incomes_note(year),
     )
 
 
-def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
+def policy_to_microsim_law(policy: Any, year: int | None = None) -> MicrosimLaw | None:
     """The two laws to run for ``policy`` in ``year``, or ``None`` if it has no mapping.
 
-    ``None`` sends the policy to the bracket method. A policy whose starting
-    law is the calculator's default gets an empty ``baseline``.
+    ``None`` sends the policy to the bracket method. A policy that starts from today's
+    law gets an empty ``baseline``. Every amount is in the dollars of ``year``, which is
+    the first one that the proposal changes unless the caller names another.
     """
     from .credits import TaxCreditPolicy
     from .tax_expenditures_core import TaxExpenditurePolicy, TaxExpenditureType
 
+    if year is None:
+        year = first_year_in_force(policy)
     if isinstance(policy, CapitalGainsPolicy):
         change = float(policy.rate_change or 0.0)
         if not change:
@@ -392,8 +312,8 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
         return MicrosimLaw(
             reform={
                 "capital_gains_rate_change": change,
-                "capital_gains_rate_change_threshold": max(
-                    0.0, float(policy.affected_income_threshold or 0.0)
+                "capital_gains_rate_change_threshold": _in_dollars_of(
+                    year, float(policy.affected_income_threshold or 0.0)
                 ),
             }
         )
@@ -404,7 +324,7 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
     if isinstance(policy, KeepYourPayPolicy):
         return _keep_your_pay_law(year)
     if type(policy) is TaxPolicy:
-        return _rate_change_law(policy)
+        return _rate_change_law(policy, year)
     if isinstance(policy, TaxCreditPolicy):
         return _credit_law(policy, year)
     if isinstance(policy, TaxExpenditurePolicy):
@@ -416,10 +336,10 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
             return _mortgage_law(policy, year)
     if extends_only_the_rates(policy):
         return MicrosimLaw(
-            baseline={"ordinary_schedule": expired_rate_schedule()},
+            baseline={"ordinary_schedule": expired_rate_schedule(year)},
             note=(
-                "This compares today's rates and brackets with the pre-2018 ones, holding "
-                "deductions and credits at 2025 law."
+                "This compares today's rates and brackets with the pre-2018 ones. Deductions "
+                "and credits are today's on both sides."
             ),
         )
     from .distribution_effects import policy_to_microsim_reforms

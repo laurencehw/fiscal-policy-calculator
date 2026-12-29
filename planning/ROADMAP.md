@@ -14,11 +14,17 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **"Who pays" on the law of its year.** Most tables from the household file compare two laws with the
-   rates and the standard deduction of 2025 on incomes of 2023. For the two deductions the Joint
-   Committee's table for 2026 is closer to the calculation on the law of 2026, with the rules on gifts
-   that began that year ([plan](lanes/REVIEW_end_two_deductions.md), section 14). All pages on rates and
-   deductions should move there together, and Build's overlaps with them.
+2. **The income that a surtax reaches, kind by kind.** Its score takes the IRS's incomes of 2023 and lets all
+   of them grow at one rate. CBO expects capital gains to grow much faster than pay until 2026. With each kind
+   on CBO's path the household file gives 8% to 16% more than the score for the five live surtaxes in their
+   first year ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). Those pages would move, and so would the
+   checks on surtaxes.
+3. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
+   2023, but 116% of the wages, 71% of the net gains and 63% of the pensions. Each kind now grows as CBO
+   projects it, and still the file has $1.6 trillion of gains and dividends in taxable income for 2026,
+   where CBO projects $1.8 trillion ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). The IRS's table
+   1.4 has each kind by class of income. The "Who pays" tables, the second estimates, the change in work
+   and Build's overlaps would move.
 
 ## On a date
 
@@ -105,6 +111,12 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   The IRS and the Census Bureau print
   [who claimed one of them](https://irs.gov/pub/irs-soi/24rpeitcunderclaimsty2021census.pdf)
   ([plan](lanes/REVIEW_workers_without_children.md)).
+- **The 3.8% tax on investment income.** On the household file it comes to $51 billion for 2023, where CBO
+  has $36 billion ([plan](lanes/REVIEW_who_pays_year.md), section 7).
+- **What the four temporary deductions save.** The scores of the pages on tips, overtime, car loans and
+  older people take the tax saved by a deducted dollar from the calculator's own amounts for 2025 and the
+  incomes of 2023 (`scripts/build_deduction_inputs.py`). "Who pays" has the law and the incomes of each
+  year.
 - **Children of 17 in the household file.** It has 3.7 million, and CBO counts 4.4 million. The credit
   pages give those families more weight and the file does not.
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
@@ -145,10 +157,12 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Older projections of gains and premiums.** Three option checks on capital gains and one on employer
   health coverage come from CBO's volumes of 2018, 2020 and 2022 and still run on 2024's amounts. CBO's
   projections of those two at the time are not on file ([plan](lanes/REVIEW_older_projections.md)).
-- **The income that a surtax reaches.** It comes from the IRS's income classes of 2023, and all of them grow
-  at the rate of total income. For the ordinary rates CBO's own table has 8% more in the top bracket than
-  the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so the surtax
-  pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)).
+- **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
+  a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
+  included. "Who pays" has a rate for each kind ([plan](lanes/REVIEW_incomes_by_kind.md)).
+- **The income above a surtax's threshold.** For the ordinary rates CBO's own table has 8% more in the top
+  bracket than the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so
+  the surtax pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
@@ -168,7 +182,7 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   deduct after 2023 is the first thing to look at ([plan](lanes/REVIEW_end_two_deductions.md), section 11).
 - **The limit on what a gift is worth.** The page on a 28% limit repeats an amount that was set from a
   figure nobody has traced. The tax returns behind the pages on state and local taxes know gifts now, so
-  the limit can be worked out on them.
+  the limit can be worked out on them. The household file gives about half of the page's amount.
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

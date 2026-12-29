@@ -86,19 +86,13 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset(
-    {
-        "biden_eitc_childless",
-        "cbo2027_opt40_itemized_worth_22pct",
-        "salt_deduction_repeal_current_law",
-    }
-)
+STILL_DRAFT: frozenset[str] = frozenset({"cbo2027_opt40_itemized_worth_22pct"})
 
 #: Everything else was approved on 2026-12-07. The first five are lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The others were quoted in
 #: pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421, 426, 434, 440, 448,
-#: 450, 452, 454, 459 and 462, and the owner's merge approved them.
+#: 450, 452, 454, 459, 462, 475 and 477, and the owner's merge approved them.
 #: ``extend_tcja_amt`` had other words, approved on 2026-12-07, until the row began to be
 #: worked out instead of typed in.
 APPROVED_LATER = {
@@ -110,6 +104,7 @@ APPROVED_LATER = {
     "biden_high_income_tax": "2026-12-22",
     "amt_repeal_current_law": "2026-12-23",
     "biden_corporate_28_fy2022": "2026-12-29",
+    "biden_eitc_childless": "2026-12-29",
     "biden_estate_reform": "2026-12-23",
     "cap_charitable": "2026-12-29",
     "cbo_2pp_all_brackets": "2026-12-29",
@@ -130,6 +125,7 @@ APPROVED_LATER = {
     "pl119_21_standard_deduction": "2026-12-29",
     "reciprocal_tariffs": "2026-12-27",
     "salt_cap_repeal_current_law": "2026-12-26",
+    "salt_deduction_repeal_current_law": "2026-12-29",
     "ss_cap_90_pct": "2026-12-29",
     "steel_tariff_25": "2026-12-27",
     "tariffs_metals_in_force": "2026-12-27",

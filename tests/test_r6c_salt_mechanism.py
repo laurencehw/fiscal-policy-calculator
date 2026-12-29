@@ -218,11 +218,12 @@ def default_population():
 
 def test_every_reader_sees_the_same_families(default_population):
     """The credit pages leave out a dependent's own return, which Build's overlaps count."""
-    from fiscal_model import credits_current_law, credits_microdata, package_interactions
+    from fiscal_model import credits_current_law, credits_microdata
     from fiscal_model.microsim.population import without_dependents
+    from fiscal_model.microsim.year_law import households_in
 
     families = without_dependents(default_population)
-    assert len(package_interactions._population()) == len(default_population)
+    assert len(households_in(2026)) == len(default_population)
     assert len(credits_current_law._families()) == len(families)
     assert len(credits_microdata._base_population()) == len(families)
 

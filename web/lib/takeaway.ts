@@ -97,7 +97,8 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
       : table.year_basis === "phasing_in"
         ? ", when the phase-in has gone furthest,"
         : ",";
-  const dollars = table.income_year ? ` (in ${table.income_year} dollars)` : "";
+  // Incomes of the table's own year need no word on their dollars.
+  const dollars = table.income_year && table.income_year !== table.year ? ` (in ${table.income_year} dollars)` : "";
   const split = {
     microsim: "",
     score: "",

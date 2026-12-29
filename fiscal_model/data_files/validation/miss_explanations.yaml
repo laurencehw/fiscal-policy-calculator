@@ -167,9 +167,13 @@
 # 2026-12-29, lane REVIEW-end-two-deductions: the page on ending the deduction for state and local
 # taxes is compared with Tax Foundation's score. The gap is 44.2 percent, so
 # salt_deduction_repeal_current_law has a draft.
+# 2026-12-29: the owner approved the draft on biden_eitc_childless by merging pull request #475,
+# which quotes it in full.
 # 2026-12-29, lane REVIEW-option-40-checks: two designs of CBO's option on itemized deductions join
 # the option checks. The limit of 22 percent is 44.2 percent under CBO's amount, so
 # cbo2027_opt40_itemized_worth_22pct has a draft.
+# 2026-12-29: the owner approved the draft on salt_deduction_repeal_current_law by merging pull
+# request #477, which quotes it in full.
 
 schema_version: 1
 entries:
@@ -233,8 +237,8 @@ entries:
 
   biden_eitc_childless:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     needs: null
     causes:
       - code: base_definition_gap
@@ -867,8 +871,8 @@ entries:
 
   salt_deduction_repeal_current_law:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     needs: null
     causes:
       - code: base_definition_gap

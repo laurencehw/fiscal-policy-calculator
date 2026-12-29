@@ -89,25 +89,30 @@ test("the caption says which year the total is for, and why that one", () => {
 test("a table that could not be scaled says why and claims nothing about the score", () => {
   const { g } = table("millionaire-surtax-5pp");
   const raw = { ...g, scaled_to_score: false };
-  assert.match(totalCaption(raw), /not scaled to the score, because the score does not move the same way\. Its dollars are at 2023 incomes/);
+  assert.match(totalCaption(raw), /not scaled to the score, because the score does not move the same way\. Its dollars are at 2026 incomes/);
   const mixed = { ...raw, groups: raw.groups.map((row, i) => ({ ...row, share_of_total: i === 0 ? -0.2 : 0.3 })) };
   assert.match(totalCaption(mixed), /because some groups pay more while others pay less\./);
   assert.doesNotMatch(methodText(raw), /I scale every group/);
   // A payload from before December 2026 carries none of the new fields.
   const { year_basis: _basis, income_year: _income, scaled_to_score: _scaled, own_total_billions: _own, ...old } = g;
   assert.equal(totalCaption(old), "Shares are of this table's own one-year total, not of the ten-year figure.");
-  assert.doesNotMatch(methodText(old), /undefined|NaN/);
+  assert.doesNotMatch(methodText(old), /undefined|NaN|I raise their incomes/);
 });
 
 test("the method text gives the calculation's own total beside the scaled one", () => {
   const surtax = table("millionaire-surtax-5pp");
   assert.equal(
     methodText(surtax.g, surtax.notes),
-    "The split comes from a separate calculation on a file of families with their 2023 incomes, built from Census survey data and adjusted to match IRS totals. " +
+    "The split comes from a separate calculation on a file of families, built from Census survey data for 2023 and adjusted to match IRS totals. " +
       "It includes families who file no tax return. " +
-      "On its own, at 2023 incomes, that calculation gives +$78.5B. I scale every group by the same factor so the table adds up to the score. " +
+      "I raise their incomes to 2026 with the Congressional Budget Office's projection and use the tax law of 2026. " +
+      "On its own, that calculation gives +$102.1B. I scale every group by the same factor so the table adds up to the score. " +
+      "The threshold rises with incomes, as in the score, and is about $1,191,000 in 2026. " +
       "The added rate also applies to capital gains and dividends above the threshold.",
   );
+  // A page that begins later has the incomes and the law of its own first year.
+  const kept = table("salt-cap-40k-permanent");
+  assert.match(methodText(kept.g, kept.notes), /I raise their incomes to 2030 .* and use the tax law of 2030\./);
   // A method that only shares out a given total has no total of its own to report.
   const limit = table("charitable-deduction-cap");
   const text = methodText(limit.g, limit.notes);
@@ -203,10 +208,10 @@ test("the reading text gives the cutoffs with their dollar year and says who the
   const { g } = table("top-rate-45");
   assert.match(
     readingText(g, "quintile"),
-    /^Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at \$\d+K, \$\d+K, \$\d+K and \$\d+K in 2023 dollars\. The average counts every family in the group/,
+    /^Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at \$\d+K, \$\d+K, \$\d+K and \$\d+K in 2026 dollars\. The average counts every family in the group/,
   );
   const brackets = views("top-rate-45")!.distribution.groupings.jct_dollar!;
-  assert.match(readingText(brackets, "jct_dollar"), /^Groups are fixed ranges of adjusted gross income in 2023 dollars/);
+  assert.match(readingText(brackets, "jct_dollar"), /^Groups are fixed ranges of adjusted gross income in 2026 dollars/);
   assert.equal(cutoffs({ groups: [0, 20_000, 1_500_000].map((floor) => ({ ...g.groups[0], floor })) }), "$20K and $1.5M");
 });
 

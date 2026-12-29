@@ -151,10 +151,10 @@
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "A rate cut tests the model in the direction CBO's Options volumes never do. The one tax cut among the blind tests on the Audit page is a cut in the top rate to 35%, and there the calculator gives 50% less than Tax Foundation. Read cuts with more caution than rises.",
         "The alternative minimum tax takes back part of this cut, because more people owe it when their regular tax falls. Over the ten years that comes to $1,091B. I work it out from IRS tables of returns by income, which show almost nobody who owes the tax today. CBO expects it from about 0.6 million people, so the true amount could be larger.",
-        "Some credits only lower the income tax, so a family can lose part of them when its tax falls. The score leaves that out, which makes the cost too high.",
+        "Some credits only lower the income tax, so a family can lose part of them when its tax falls. The score leaves that out, which makes the cost too high. In the file of families behind \"Who pays\", the child credit loses $1.7B that way in 2026, out of a cut of $539B. Other credits of this kind are not in the file.",
         "The income people report responds to the rate with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. The Joint Committee on Taxation measured a response that small at ordinary incomes. The score leaves out income that moves between the individual and the corporate tax, and responses that take several years to appear."
       ],
-      "caption": "No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "ordinary_rate_change",
@@ -176,119 +176,119 @@
     "static_revenue_effect": -6330.61692,
     "behavioral_offset": -232.3598702,
     "final_static_effect": -6098.25705,
-    "gdp_effect": 6.768475331,
-    "employment_effect": 1609.688709,
-    "revenue_feedback": 444.2563908,
-    "interest_on_existing_debt": 742.7577543,
-    "debt_service": 1187.647532,
-    "dynamic_adjusted_impact": 7584.405945,
+    "gdp_effect": 5.414471042,
+    "employment_effect": 1309.712928,
+    "revenue_feedback": 351.9664005,
+    "interest_on_existing_debt": 714.2329595,
+    "debt_service": 1199.888528,
+    "dynamic_adjusted_impact": 7660.412137,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {
       "whose_money": "households",
-      "share_spent": 0.3247015758,
+      "share_spent": 0.3297042461,
       "work_from": "households",
-      "hours_pct": 1.310453015
+      "hours_pct": 1.037465162
     },
     "year_by_year": [
       {
         "year": 2026,
         "revenue_effect": -370.130324,
         "behavioral_offset": -13.27242254,
-        "dynamic_feedback": 32.98988437,
+        "dynamic_feedback": 31.09982973,
         "final_effect": 356.8579014,
-        "interest_on_existing_debt": 10.03075595,
-        "debt_service": 4.852566804,
-        "dynamic_effect": 338.7513398
+        "interest_on_existing_debt": 9.728964302,
+        "debt_service": 4.87395159,
+        "dynamic_effect": 340.3609876
       },
       {
         "year": 2027,
         "revenue_effect": -546.2571311,
         "behavioral_offset": -19.77247641,
-        "dynamic_feedback": 51.306013,
+        "dynamic_feedback": 46.28675521,
         "final_effect": 526.4846547,
-        "interest_on_existing_debt": 27.60240159,
-        "debt_service": 22.69269216,
-        "dynamic_effect": 525.4737355
+        "interest_on_existing_debt": 26.87215251,
+        "debt_service": 22.82460712,
+        "dynamic_effect": 529.8946591
       },
       {
         "year": 2028,
         "revenue_effect": -568.374363,
         "behavioral_offset": -20.73952416,
-        "dynamic_feedback": 52.77295664,
+        "dynamic_feedback": 44.10187204,
         "final_effect": 547.6348388,
-        "interest_on_existing_debt": 45.25335689,
-        "debt_service": 43.6975615,
-        "dynamic_effect": 583.8128006
+        "interest_on_existing_debt": 43.95184395,
+        "debt_service": 44.05894245,
+        "dynamic_effect": 591.5437532
       },
       {
         "year": 2029,
         "revenue_effect": -603.4670841,
         "behavioral_offset": -22.00808809,
-        "dynamic_feedback": 52.85404839,
+        "dynamic_feedback": 43.00236588,
         "final_effect": 581.458996,
-        "interest_on_existing_debt": 58.68642911,
-        "debt_service": 67.04949412,
-        "dynamic_effect": 654.3408708
+        "interest_on_existing_debt": 56.74505508,
+        "debt_service": 67.73122412,
+        "dynamic_effect": 662.9329093
       },
       {
         "year": 2030,
         "revenue_effect": -641.3895392,
         "behavioral_offset": -23.45226873,
-        "dynamic_feedback": 48.50612173,
+        "dynamic_feedback": 38.2840968,
         "final_effect": 617.9372705,
-        "interest_on_existing_debt": 70.0071656,
-        "debt_service": 93.26869923,
-        "dynamic_effect": 732.7070136
+        "interest_on_existing_debt": 67.39043876,
+        "debt_service": 94.27574392,
+        "dynamic_effect": 741.3193564
       },
       {
         "year": 2031,
         "revenue_effect": -667.9927588,
         "behavioral_offset": -24.4649957,
-        "dynamic_feedback": 43.35797089,
+        "dynamic_feedback": 32.74320452,
         "final_effect": 643.5277631,
-        "interest_on_existing_debt": 81.07281158,
-        "debt_service": 122.3118417,
-        "dynamic_effect": 803.5544455
+        "interest_on_existing_debt": 77.8232121,
+        "debt_service": 123.6462494,
+        "dynamic_effect": 812.25402
       },
       {
         "year": 2032,
         "revenue_effect": -692.5406723,
         "behavioral_offset": -25.43073196,
-        "dynamic_feedback": 41.6319077,
+        "dynamic_feedback": 30.66645441,
         "final_effect": 667.1099404,
-        "interest_on_existing_debt": 92.60810411,
-        "debt_service": 154.0086717,
-        "dynamic_effect": 872.0948084
+        "interest_on_existing_debt": 88.77317978,
+        "debt_service": 155.6741859,
+        "dynamic_effect": 880.8908517
       },
       {
         "year": 2033,
         "revenue_effect": -718.9131286,
         "behavioral_offset": -26.52163662,
-        "dynamic_feedback": 41.03137167,
+        "dynamic_feedback": 29.71767331,
         "final_effect": 692.391492,
-        "interest_on_existing_debt": 105.6848638,
-        "debt_service": 188.3699079,
-        "dynamic_effect": 945.414892
+        "interest_on_existing_debt": 101.2948653,
+        "debt_service": 190.3705026,
+        "dynamic_effect": 954.3391865
       },
       {
         "year": 2034,
         "revenue_effect": -746.2961162,
         "behavioral_offset": -27.75192811,
-        "dynamic_feedback": 40.31461989,
+        "dynamic_feedback": 28.63535545,
         "final_effect": 718.5441881,
-        "interest_on_existing_debt": 118.9518023,
-        "debt_service": 225.5798222,
-        "dynamic_effect": 1022.761193
+        "interest_on_existing_debt": 114.0861603,
+        "debt_service": 227.9222943,
+        "dynamic_effect": 1031.917287
       },
       {
         "year": 2035,
         "revenue_effect": -775.2558029,
         "behavioral_offset": -28.94579784,
-        "dynamic_feedback": 39.49149652,
+        "dynamic_feedback": 27.42879312,
         "final_effect": 746.310005,
-        "interest_on_existing_debt": 132.8600634,
-        "debt_service": 265.8162747,
-        "dynamic_effect": 1105.494847
+        "interest_on_existing_debt": 127.5670874,
+        "debt_service": 268.5108269,
+        "dynamic_effect": 1114.959126
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -323,10 +323,10 @@
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "A rate cut tests the model in the direction CBO's Options volumes never do. The one tax cut among the blind tests on the Audit page is a cut in the top rate to 35%, and there the calculator gives 50% less than Tax Foundation. Read cuts with more caution than rises.",
         "The alternative minimum tax takes back part of this cut, because more people owe it when their regular tax falls. Over the ten years that comes to $1,091B. I work it out from IRS tables of returns by income, which show almost nobody who owes the tax today. CBO expects it from about 0.6 million people, so the true amount could be larger.",
-        "Some credits only lower the income tax, so a family can lose part of them when its tax falls. The score leaves that out, which makes the cost too high.",
+        "Some credits only lower the income tax, so a family can lose part of them when its tax falls. The score leaves that out, which makes the cost too high. In the file of families behind \"Who pays\", the child credit loses $1.7B that way in 2026, out of a cut of $539B. Other credits of this kind are not in the file.",
         "The income people report responds to the rate with an elasticity of 0.25 for people in the top tax bracket and 0.03 for everybody else. The Joint Committee on Taxation measured a response that small at ordinary incomes. The score leaves out income that moves between the individual and the corporate tax, and responses that take several years to appear."
       ],
-      "caption": "No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "ordinary_rate_change",
@@ -349,10 +349,10 @@
         "behavioral_offset": -13.27242254,
         "outlays": null,
         "conventional_deficit": 356.8579014,
-        "revenue_feedback": 32.98988437,
-        "interest_on_existing_debt": 10.03075595,
-        "debt_service": 4.852566804,
-        "dynamic_deficit": 338.7513398
+        "revenue_feedback": 31.09982973,
+        "interest_on_existing_debt": 9.728964302,
+        "debt_service": 4.87395159,
+        "dynamic_deficit": 340.3609876
       },
       {
         "year": 2027,
@@ -360,10 +360,10 @@
         "behavioral_offset": -19.77247641,
         "outlays": null,
         "conventional_deficit": 526.4846547,
-        "revenue_feedback": 51.306013,
-        "interest_on_existing_debt": 27.60240159,
-        "debt_service": 22.69269216,
-        "dynamic_deficit": 525.4737355
+        "revenue_feedback": 46.28675521,
+        "interest_on_existing_debt": 26.87215251,
+        "debt_service": 22.82460712,
+        "dynamic_deficit": 529.8946591
       },
       {
         "year": 2028,
@@ -371,10 +371,10 @@
         "behavioral_offset": -20.73952416,
         "outlays": null,
         "conventional_deficit": 547.6348388,
-        "revenue_feedback": 52.77295664,
-        "interest_on_existing_debt": 45.25335689,
-        "debt_service": 43.6975615,
-        "dynamic_deficit": 583.8128006
+        "revenue_feedback": 44.10187204,
+        "interest_on_existing_debt": 43.95184395,
+        "debt_service": 44.05894245,
+        "dynamic_deficit": 591.5437532
       },
       {
         "year": 2029,
@@ -382,10 +382,10 @@
         "behavioral_offset": -22.00808809,
         "outlays": null,
         "conventional_deficit": 581.458996,
-        "revenue_feedback": 52.85404839,
-        "interest_on_existing_debt": 58.68642911,
-        "debt_service": 67.04949412,
-        "dynamic_deficit": 654.3408708
+        "revenue_feedback": 43.00236588,
+        "interest_on_existing_debt": 56.74505508,
+        "debt_service": 67.73122412,
+        "dynamic_deficit": 662.9329093
       },
       {
         "year": 2030,
@@ -393,10 +393,10 @@
         "behavioral_offset": -23.45226873,
         "outlays": null,
         "conventional_deficit": 617.9372705,
-        "revenue_feedback": 48.50612173,
-        "interest_on_existing_debt": 70.0071656,
-        "debt_service": 93.26869923,
-        "dynamic_deficit": 732.7070136
+        "revenue_feedback": 38.2840968,
+        "interest_on_existing_debt": 67.39043876,
+        "debt_service": 94.27574392,
+        "dynamic_deficit": 741.3193564
       },
       {
         "year": 2031,
@@ -404,10 +404,10 @@
         "behavioral_offset": -24.4649957,
         "outlays": null,
         "conventional_deficit": 643.5277631,
-        "revenue_feedback": 43.35797089,
-        "interest_on_existing_debt": 81.07281158,
-        "debt_service": 122.3118417,
-        "dynamic_deficit": 803.5544455
+        "revenue_feedback": 32.74320452,
+        "interest_on_existing_debt": 77.8232121,
+        "debt_service": 123.6462494,
+        "dynamic_deficit": 812.25402
       },
       {
         "year": 2032,
@@ -415,10 +415,10 @@
         "behavioral_offset": -25.43073196,
         "outlays": null,
         "conventional_deficit": 667.1099404,
-        "revenue_feedback": 41.6319077,
-        "interest_on_existing_debt": 92.60810411,
-        "debt_service": 154.0086717,
-        "dynamic_deficit": 872.0948084
+        "revenue_feedback": 30.66645441,
+        "interest_on_existing_debt": 88.77317978,
+        "debt_service": 155.6741859,
+        "dynamic_deficit": 880.8908517
       },
       {
         "year": 2033,
@@ -426,10 +426,10 @@
         "behavioral_offset": -26.52163662,
         "outlays": null,
         "conventional_deficit": 692.391492,
-        "revenue_feedback": 41.03137167,
-        "interest_on_existing_debt": 105.6848638,
-        "debt_service": 188.3699079,
-        "dynamic_deficit": 945.414892
+        "revenue_feedback": 29.71767331,
+        "interest_on_existing_debt": 101.2948653,
+        "debt_service": 190.3705026,
+        "dynamic_deficit": 954.3391865
       },
       {
         "year": 2034,
@@ -437,10 +437,10 @@
         "behavioral_offset": -27.75192811,
         "outlays": null,
         "conventional_deficit": 718.5441881,
-        "revenue_feedback": 40.31461989,
-        "interest_on_existing_debt": 118.9518023,
-        "debt_service": 225.5798222,
-        "dynamic_deficit": 1022.761193
+        "revenue_feedback": 28.63535545,
+        "interest_on_existing_debt": 114.0861603,
+        "debt_service": 227.9222943,
+        "dynamic_deficit": 1031.917287
       },
       {
         "year": 2035,
@@ -448,10 +448,10 @@
         "behavioral_offset": -28.94579784,
         "outlays": null,
         "conventional_deficit": 746.310005,
-        "revenue_feedback": 39.49149652,
-        "interest_on_existing_debt": 132.8600634,
-        "debt_service": 265.8162747,
-        "dynamic_deficit": 1105.494847
+        "revenue_feedback": 27.42879312,
+        "interest_on_existing_debt": 127.5670874,
+        "debt_service": 268.5108269,
+        "dynamic_deficit": 1114.959126
       }
     ],
     "totals": {
@@ -459,10 +459,10 @@
       "behavioral_offset": -232.3598702,
       "outlays": null,
       "conventional_deficit": 6098.25705,
-      "revenue_feedback": 444.2563908,
-      "interest_on_existing_debt": 742.7577543,
-      "debt_service": 1187.647532,
-      "dynamic_deficit": 7584.405945
+      "revenue_feedback": 351.9664005,
+      "interest_on_existing_debt": 714.2329595,
+      "debt_service": 1199.888528,
+      "dynamic_deficit": 7660.412137
     },
     "checks": {
       "conventional_identity": true,

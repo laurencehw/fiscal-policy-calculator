@@ -63,8 +63,8 @@ def test_todays_rates_on_pay():
     """CBO's example of 2012 takes a response of 0.24 for everybody together, by earnings."""
     now = response.rates_on_pay(2026)
     assert now.response == pytest.approx(0.24, abs=0.002)
-    assert now.on_the_last_dollar == pytest.approx(0.228, abs=0.003)
-    assert now.on_average == pytest.approx(0.129, abs=0.003)
+    assert now.on_the_last_dollar == pytest.approx(0.234, abs=0.003)
+    assert now.on_average == pytest.approx(0.128, abs=0.003)
 
 
 def test_the_2025_law_beside_cbos_change_in_work():
@@ -72,7 +72,7 @@ def test_the_2025_law_beside_cbos_change_in_work():
     check = check_on_work()
     (hours,) = check.lines
     assert "2.7 points less on one more dollar of pay and 2.0 points less on all income" in check.goes_in
-    assert (hours.cbo, round(hours.here, 2)) == (0.56, 0.60)
+    assert (hours.cbo, round(hours.here, 2)) == (0.56, 0.61)
     text = " ".join((Path(__file__).parents[1] / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
     assert (
         f"they give {hours.here:.2f}% more hours on average over 2025–2034. CBO has {hours.cbo}%"
@@ -133,7 +133,10 @@ def test_what_a_page_assumes(preset_id):
         assert found.share_spent == published(response.SHARES[found.money])
         assert found.demand == pytest.approx(np.full(10, 100 * found.share_spent))
     elif found.money == "households":
-        assert published("spent_top_third") <= found.share_spent <= published("spent_lowest_third")
+        # A page can take everything from the top third. The average then is that third's share, give or take
+        # the last digit, which differs between processors.
+        low, high = published("spent_top_third"), published("spent_lowest_third")
+        assert low - 1e-9 <= found.share_spent <= high + 1e-9
     else:
         assert found.share_spent is None
     if found.work in ("same_pay", "not_counted", "tariffs"):
@@ -178,19 +181,20 @@ def test_spending(category, money):
 @pytest.mark.parametrize(
     ("preset_id", "percent"),
     [
-        ("tcja-rates-only", 0.822),
-        ("across-the-board-rate-cut-5pp", 1.310),
-        ("top-rate-39-6", -0.161),
-        ("ctc-expansion-2021", -0.131),
-        ("ss-cap-eliminate", -0.949),
-        ("ss-payroll-rate-13-4", -0.117),
-        ("salt-cap-repeal", 0.058),
+        ("tcja-rates-only", 0.857),
+        ("across-the-board-rate-cut-5pp", 1.037),
+        ("top-rate-39-6", -0.156),
+        ("ctc-expansion-2021", -0.119),
+        ("ss-cap-eliminate", -0.954),
+        ("ss-payroll-rate-13-4", -0.118),
+        ("salt-cap-repeal", 0.091),
     ],
 )
 def test_the_change_in_hours_of_the_third_run(february_2026, preset_id, percent):
-    """Section 15 of the plan, and the households of ``REVIEW_children_on_returns.md`` and
-    ``REVIEW_who_can_claim.md`` since. A change here is a change of the method or of the
-    households."""
+    """Section 15 of the plan, the households of ``REVIEW_children_on_returns.md`` and
+    ``REVIEW_who_can_claim.md``, the year's law of ``REVIEW_who_pays_year.md``, the order of
+    ``REVIEW_rates_before_credits.md`` and the incomes of ``REVIEW_incomes_by_kind.md`` since. A
+    change here is a change of the method, of the households or of the law."""
     assert _respond(_page(preset_id)).hours[-1] == pytest.approx(percent, abs=0.002)
 
 
@@ -247,8 +251,23 @@ def test_the_part_that_employers_pay_lowers_wages_too():
 def test_a_law_that_cuts_some_taxes_and_raises_others_can_have_no_share_of_its_own():
     """The net amount would say little about whose money moves."""
     weight = response._file()["weight"].to_numpy(dtype=float)
-    change = np.where(response._third() == 2, 1.0, -1.0)
+    thirds = response._third(2026, "cbo_feb_2026")
+    change = np.where(thirds == 2, 1.0, -1.0)
     paid, received = weight[change > 0].sum(), weight[change < 0].sum()
     balanced = np.where(change > 0, 1.0, -paid / received * 0.95)
-    assert response._share_spent(balanced) is None
-    assert response._share_spent(np.ones(len(weight))) == pytest.approx(0.51, abs=0.06)
+    assert response._share_spent(balanced, thirds) is None
+    assert response._share_spent(np.ones(len(weight)), thirds) == pytest.approx(0.51, abs=0.06)
+
+
+def test_the_thirds_of_households_go_by_the_incomes_of_the_year(february_2026):
+    """Pensions and benefits grow faster than pay, so households with older people move up."""
+    file = response._file()
+    now, later = (response._third(year, "cbo_feb_2026") for year in (2023, 2026))
+    counted = file.drop_duplicates("household_id").index
+    weight = file["household_weight"].to_numpy(dtype=float)
+    for thirds in (now, later):
+        sizes = np.bincount(thirds[counted], weights=weight[counted]) / weight[counted].sum()
+        assert sizes == pytest.approx(np.full(3, 1 / 3), abs=0.002)
+    older = (file["age_head"] >= 65).to_numpy()
+    moved = weight * (later - now)
+    assert moved[older].sum() > 0 > moved[~older].sum()

@@ -16,7 +16,6 @@ from typing import Any
 
 from fiscal_model.distribution import TAX_UNIT, DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
-from fiscal_model.distribution_laws import scored_by_family
 from fiscal_model.distribution_reporting import (
     distribution_not_representable,
     generate_winners_losers_summary,
@@ -31,9 +30,7 @@ from fiscal_model.distribution_table import (
     table_scale,
 )
 from fiscal_model.dynamic_view import run_dynamic_view, view_assumptions
-from fiscal_model.microsim.population import DEFAULT_CALIBRATION_YEAR
-from fiscal_model.payroll import PayrollTaxPolicy
-from fiscal_model.published_distributions import published_split_for, whole_tax_break_for
+from fiscal_model.published_distributions import whole_tax_break_for
 
 GROUPINGS: dict[str, IncomeGroupType] = {
     "quintile": IncomeGroupType.QUINTILE,
@@ -132,8 +129,8 @@ def distribution_view(
     The dollars are the score's own, before any behavioral response. The split
     is a published table where there is one, the score's own families where it
     adds up families, and the engine's otherwise
-    (:mod:`fiscal_model.distribution_table`). Income cutoffs stay in
-    ``income_year`` dollars, and ``sources`` names a published table's document.
+    (:mod:`fiscal_model.distribution_table`). Income cutoffs are in dollars of
+    ``income_year``, and ``sources`` names a published table's document.
 
     ``available`` is False when the engine cannot represent the policy at the
     household level; an all-zero table would read as "flat" and be wrong, so
@@ -154,16 +151,9 @@ def distribution_view(
         }
     engine = engine or DistributionalEngine(data_year=2022)
     target = score_year(result)
-    # A published split, the score's own families and the limits on taxed pay depend on
-    # the year the page shows. The engine's other tables are for the first year the
-    # proposal applies.
-    split_year = None
-    if target is not None and (
-        scored_by_family(policy)
-        or isinstance(policy, PayrollTaxPolicy)
-        or published_split_for(policy, target.year) is not None
-    ):
-        split_year = target.year
+    # Every split is for the year that the page shows, but for the ones from the IRS's classes
+    # of returns. Those have a year of their own.
+    split_year = None if target is None else target.year
     notes: list[str] = []
     groupings: dict[str, Any] = {}
     sources: list[dict[str, str]] = []
@@ -187,12 +177,10 @@ def distribution_view(
         if split is not None:
             income_year, table_year = split.income_year, split.year
             sources = [asdict(source) for source in split.sources]
-        elif analysis.engine == "score":
+        elif analysis.engine in ("score", "microsim"):
             income_year = table_year = analysis.year
         else:
-            income_year = table_year = (
-                DEFAULT_CALIBRATION_YEAR if analysis.engine == "microsim" else engine.data_year
-            )
+            income_year = table_year = engine.data_year
         scale = table_scale(analysis, target, result, table_year)
         groupings[key] = {
             "equal_count": equal_count,

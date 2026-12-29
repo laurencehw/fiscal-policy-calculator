@@ -84,6 +84,11 @@ test("who pays names the fewest top bands, in the table's own year", () => {
     clause(top),
     "In FY2026, tax filers with adjusted gross income of at least $1M (in 2023 dollars) would pay about 89% of the added tax.",
   );
+  // Incomes of the table's own year are not explained.
+  assert.equal(
+    clause({ ...top, income_year: 2026 }),
+    "In FY2026, tax filers with adjusted gross income of at least $1M would pay about 89% of the added tax.",
+  );
   const cut = table(-460, [[50_000, 0.1], [100_000, 0.4], [200_000, 0.2], [500_000, 0.1], [1_000_000, 0.2]]);
   assert.match(clause(cut), /at least \$100K \(in 2023 dollars\) would get about 90% of the tax cut\.$/);
   // The year is explained when it is not the first one.
@@ -154,7 +159,7 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     });
     assert.ok(text.length > 30 && text.length < 480, `${info.id}: ${text}`);
     // A share in the lead always names its own year, a fiscal or a tax year, never the ten-year figure.
-    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In (FY|tax year )\d{4},( its first full year,)? (tax filers|families) with/, info.id);
+    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In (FY|tax year )\d{4},( its first full year,| when the phase-in has gone furthest,)? (tax filers|families) with/, info.id);
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
     const today = info.status?.pre_2025_law ? info.status.current_law : null;
     if (today?.kind === "not_computed" && today.already_ended_billions === null) {
@@ -176,7 +181,7 @@ test("the top-rate page opens the way the review asked", () => {
   const file = preset("top-rate-45");
   assert.ok(file);
   const text = takeaway({ c: file.conventional, dist: views("top-rate-45")?.distribution });
-  assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In tax year 2026, families with adjusted gross income of at least \$1M \(in 2023 dollars\) would pay about \d+% of the added tax\./);
+  assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In tax year 2026, families with adjusted gross income of at least \$1M would pay nearly all of the added tax\./);
 });
 
 test("a check on another window names both gaps (6 Dec 2026 review)", () => {

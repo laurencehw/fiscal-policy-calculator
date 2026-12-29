@@ -386,16 +386,24 @@ def _run(command: Sequence[str], cwd: Path, *, check: bool = True) -> subprocess
     return done
 
 
-def left_out(log: str) -> list[str]:
-    """What the export could not work out and went on without: the line before each traceback.
+#: What the engine logs when the household file can't give a page its "Who pays" table.
+FALLS_BACK = "falling back to synthetic brackets"
 
-    A page then has no view with economic feedback, for one, and nothing else says so.
+
+def left_out(log: str) -> list[str]:
+    """What the export could not work out and went on without.
+
+    That is the line before each traceback, and each "Who pays" table that came from the IRS's
+    brackets because the household file failed. A page then has no view with economic feedback, or
+    a rougher table, and nothing else says so.
     """
-    return [
+    lines = log.splitlines()
+    failed = [
         before
-        for before, line in pairwise(log.splitlines())
+        for before, line in pairwise(lines)
         if before.strip() and line.startswith("Traceback (most recent call last)")
     ]
+    return failed + [line for line in lines if FALLS_BACK in line]
 
 
 def failed_tests(output: str) -> Counter[str]:

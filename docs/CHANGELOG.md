@@ -24,6 +24,84 @@ CBO's figures in the option checks, and no page's score moves. The plan with its
 - **An accuracy limit.** The checks on GitHub allowed this kind of policy an average gap of 9%, and it is now 15.8%. The
   owner raised the limit to 20% on December 29, a quarter above the average and rounded up, as for the other kinds.
 
+## 2026-12-29 — Each kind of income grows as CBO projects it
+
+The families behind "Who pays" come from a survey of 2023 incomes, which are raised to the year of a table. Until now every
+kind of income was raised at the rate of all income on tax returns. CBO projects each kind, and to 2026 capital gains grow by
+69% a return and wages by 12%. Two thirds of the gains are on returns of $1 million or more, so the highest incomes grew too
+little. Each kind now follows its own path. No score has moved, and none of the comparisons of a score. The plan with its
+ranges and the outcome is `planning/lanes/REVIEW_incomes_by_kind.md`, and the correction notice is ERR-2026-055.
+
+- **Taxed Social Security counted twice.** The view with economic feedback sorts households by income to say how much of a
+  change they spend. Since December 27 the income on a return has held the taxed part of the benefits already, and all of the
+  benefits were added once more. That made 20.7 million households look $18,100 richer on average. They count once now.
+- **The tables.** Among equal fifths no share moves by more than 1.4 points, and on 12 of the 21 pages they stay where they
+  were. The largest move is on the page with a payroll tax of 13.4%, whose table is for 2035: the middle fifth pays 15.6%
+  (14.2% before) and the highest 51.3% (52.1%). In dollar classes, families with $1 million or more pay 59.5% of a Social
+  Security tax on pay above $250,000 (61.5%) and get 17.5% of a cut of 5 points in every bracket (18.3%).
+- **What a table adds up to before it is scaled to the score.** The surtaxes that reach gains bring in 6% to 11% more in their
+  first year, and the top rates of 39.6% and 45%, which don't, 5% less. The second estimate under "Other scoring models" moves with it:
+  -$1,021.1B for a surtax of 5 points above $1 million (-$918.2B before) and +$5,394.0B for the cut of 5 points (+$5,530.3B).
+- **With economic feedback** no total moves by more than 0.5%.
+- **Build.** No measured overlap moves by more than 0.1% of a proposal's amount, and no label of who pays changes.
+- **Beside CBO.** The file has $1,608B of gains and dividends in taxable income for 2026 ($1,267B before), and CBO projects
+  $1,845B. The rest of the gap comes from the file for 2023, which has 71% of the net gains that the IRS counts. The tax before
+  credits is 0.7% to 0.9% under CBO's from 2026 on.
+- **The eight published tables.** The three for 2025 and 2026 stay within 0.1 points of where they were. The five older ones
+  rest on the incomes of 2023.
+
+## 2026-12-29 — A change of the tax rates comes before the credits and the minimum tax
+
+The calculation behind "Who pays" first worked out a family's tax, with the minimum tax and the credits, and then added what a
+change of the rates does to it. So a cut also gave people what the minimum tax takes back, or what a credit had covered
+already. The rates now come first, as in the law. No score has moved, and none of the comparisons. The plan with its ranges
+and the outcome is `planning/lanes/REVIEW_rates_before_credits.md`, and the correction notice is ERR-2026-054.
+
+- **The cut of 5 points in every bracket.** Its table is worked out from $553.0B for 2026 ($647.9B before), where the score
+  has $528.8B. The highest fifth gets 67.5% of the gain (72.0% before), the fourth 21.7% (18.5%) and the middle one 9.1%
+  (7.9%).
+- **The other pages on rates.** For the cut of 2 points above $50,000 and the top rates of 39.6% and 45%, no fifth moves by
+  more than 0.2 points.
+- **Work.** A couple on the minimum tax pays its rates on the last dollar, so a cut of the ordinary rates gives it no reason to
+  work more. The five-point cut raises hours by 1.0% (1.3% before), and its total with economic feedback is +$7,665.2B
+  (+$7,574.1B before).
+- **The second estimate**, which is the table's own total for ten years, is +$5,530.3B for that page (+$6,479.0B before) and
+  +$1,493.4B for the cut above $50,000 (+$1,527.1B).
+- **Build.** Beside an end to the cap on state and local taxes the 39.6% rate loses 14.1% of what it raises (10.4% before).
+  The other measured overlaps stay where they were.
+- **A check of the score.** Its part for the minimum tax rests on the IRS's tables of returns, and the household file starts
+  from a Census survey. For 2026 the minimum tax takes 14.7% of the five-point cut in the score and 14.4% in the file, and 2.1%
+  and 2.2% of the cut above $50,000. The score leaves out that a lower tax leaves less for some credits. In the file the child
+  credit loses $1.6B of the five-point cut that way. Both pages now say how much.
+
+## 2026-12-29 — "Who pays" on the tax law and the incomes of the year it shows
+
+Twenty-one of the "Who pays" tables are worked out on families from a survey of 2023 incomes, and most of them set the tax
+law of 2025 on those incomes. Each now has the incomes and the law of the year it shows, and its income classes are in that
+year's dollars. No score has moved, and none of the comparisons of a score. The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_who_pays_year.md`, and the correction notice is ERR-2026-053.
+
+- **The tables.** Among equal fifths six of the 21 move by more than a point. The highest fifth gets 85.9% of the gain from
+  keeping the $40,000 cap on state and local taxes (91.5% before), pays 85.1% of an end to that deduction (88.1%), and gets
+  45.4% of the archived child credit (47.9%).
+- **The law of a year.** `fiscal_model/microsim/year_law.py` has CBO's brackets, standard deductions, credits and minimum
+  tax for each year, and the rules that began in 2025 and 2026: the higher cap on state and local taxes with its smaller
+  amount at high incomes, the limit in the top bracket, the two rules on gifts, and the deduction for people of 65 and over.
+- **Held against the income tax itself, for the first time.** The tax before credits is within 1% of CBO's for 2023, 2026,
+  2030 and 2035. In every class of income above $50,000 the tax of 2023 is between 0% and 6% over the IRS's. The number of
+  returns that itemize is within 1% of CBO's for 2023 and 2026, and about half of CBO's from 2030 on. None of this sets an input.
+- **The eight published tables.** The two for 2026 are closer: 0.7 points on average for the deduction for state and local
+  taxes (1.6 before) and 0.4 for the one for mortgage interest (1.1). Two older ones are further away: 4.3 for the end of
+  the $10,000 cap (3.6) and 0.5 for the 2017 law's rates (0.2). The other four are within 0.1 of where they were.
+- **The view with economic feedback.** The change in work comes from the same calculation. A page's total with feedback
+  moves by up to $14B over ten years.
+- **The second estimate.** The one under "Other scoring models" is now the total of the page's own table, counted for every
+  year. It had left out everybody's itemized deductions and used the incomes of 2023.
+- **Build.** Its overlaps add up ten years, each with its own law, and move by less than 1% of a proposal's amount. The
+  labels of the two pages that end a deduction go from strongly progressive to progressive. Their highest fifth is 23.4 and
+  24.5 points above a proportional tax, and the label needs 25. So the Egalitarian starting package no longer ends the
+  deduction for state and local taxes. It still passes its target at list prices.
+
 ## 2026-12-29 — Pages for ending the deductions for mortgage interest and for state and local taxes
 
 Build listed both proposals at Tax Foundation's figures, and neither had a page. The calculator can work them out on tax

@@ -12,7 +12,7 @@ Near-term reality:
 
 - One scoring engine powers the public site, the API and the older Streamlit app
 - Three pilot models (a CBO-style one, a household microsimulation and a generational one) can be shown beside it. They are experiments and carry no accuracy claim
-- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for 2023. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
+- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for 2023 and raised to the incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
 
 Target architecture:
 
@@ -706,7 +706,7 @@ class ModelComparison:
 | IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData`, `salt_itemizers.py`, `mortgage_interest.py` | The income above a surtax's threshold, how ordinary income is spread inside a tax bracket, and who itemizes |
 | American Housing Survey 2023 (pinned by SHA-256) | `mortgage_interest.py` | How unequal homeowners' mortgage interest is |
 | CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, tax brackets and the income in each of them |
-| Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()` | "Who pays" tables, Build's overlaps, and the child credit and childless-worker credit pages |
+| Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()`, `households_in()` | "Who pays" tables, the change in work, the second estimate, Build's overlaps, and the child credit and childless-worker credit pages |
 | CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages |
 | Published inputs by policy area (`fiscal_model/data_files/`) | The policy modules | For example Social Security wages, the Joint Committee on Taxation's tax expenditures and Census trade data |
 | FRED | `FREDData` | Budget's table of who holds the debt, and Ask's `query_fred` tool. No score uses it |
@@ -758,8 +758,11 @@ rules for who files with whom. From there:
    tables. `validation/household_checks.py` sets the credits of the file beside what the IRS paid.
 3. `impute_salt_and_itemized()` in `fiscal_model/microsim/salt_imputation.py` draws state and local
    taxes and other deductions, which the survey does not ask about.
-4. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
-   laws. The difference is the change that a table shows.
+4. `households_in(year)` in `fiscal_model/microsim/year_law.py` raises the file to the incomes and
+   the number of families of a year with CBO's projection.
+5. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
+   laws. The difference is the change that a table shows. `calculator_in(year)` in `year_law.py`
+   gives it today's law of the year, and `distribution_laws.py` says what a proposal changes.
 
 The scores of household credits use the families from step 2, because a refundable credit also
 reaches those that file no return. For a child credit, the weights of families with children are
@@ -826,15 +829,15 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.4,
-    "revenue_feedback": -54.3,
-    "interest_on_existing_debt": -67.4,
-    "debt_service": -98.1,
-    "dynamic_adjusted_impact": -624.6,
+    "revenue_feedback": -52.4,
+    "interest_on_existing_debt": -66.7,
+    "debt_service": -98.4,
+    "dynamic_adjusted_impact": -626.1,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
                             "work_from": "households", "hours_pct": -0.16},
-    "gdp_effect": -0.82,
-    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -3.0,
+    "gdp_effect": -0.79,
+    "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -2.9,
                       "interest_on_existing_debt": -0.9, "debt_service": -0.4,
                       "dynamic_effect": -28.2}, ...]
 }
@@ -1078,7 +1081,7 @@ Rough times on a machine with four cores, December 2026:
 |-----------|------|-------|
 | One score | about 0.2 seconds | The dynamic view adds almost nothing |
 | First request after the engine has been idle | about 3 seconds | The data files are loaded, and the comparisons that belong to the answer are worked out, once |
-| "Who pays" and the economic view of a change typed into Tailor | about 0.8 seconds | The tax of every family in the household file is worked out under two laws. The tables by income share one run |
+| "Who pays" and the economic view of a change typed into Tailor | about 0.6 seconds | The tax of every family in the household file is worked out under two laws. The tables by income share one run |
 | All comparisons with published figures | 10 to 25 seconds | In a fresh process. An answer asks only for the categories it shows (`rows_in` in `validation/scorecard.py`) |
 
 ### Future Optimization

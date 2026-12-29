@@ -20,7 +20,6 @@ from fiscal_model.distribution_laws import (
 from fiscal_model.dynamic_view import build_macro_scenario, policy_is_spending
 from fiscal_model.feasibility import DEFAULT_MICRODATA_RELATIVE_PATH
 from fiscal_model.keep_your_pay import KeepYourPayPolicy
-from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.top_tail import augment_top_tail
 from fiscal_model.models.olg import PWBMModel
 
@@ -136,21 +135,25 @@ _KEEP_YOUR_PAY_NOTE = (
 )
 
 
-def _rate_change_note(reform: dict[str, Any]) -> str:
+def _rate_change_note(reform: dict[str, Any], year: int) -> str:
     """Which income the pilot applies a rate change to, in one sentence."""
     income = _RATE_CHANGE_INCOME[reform.get("income_rate_change_base", "ordinary")]
     threshold = float(reform.get("income_rate_change_threshold", 0.0) or 0.0)
     if threshold <= 0:
         return f"The rate change applies to all {income}."
     comma = "," if "," in income else ""
-    return f"The rate change applies to {income}{comma} above ${threshold:,.0f}."
+    rounded = round(threshold, -3)
+    about = "" if rounded == threshold else "about "
+    return (
+        f"The rate change applies to {income}{comma} above {about}${rounded:,.0f} in {year}."
+    )
 
 
 class TPCMicrosimModel(BaseScoringModel):
     """Pilot microsimulation adapter behind the shared model interface.
 
-    It runs the two laws ``policy_to_microsim_law`` names, the same pair the
-    policy's "Who pays" table compares, on one year's returns.
+    One year's change is the total of the "Who pays" calculation for the policy's first
+    year: the same families, at that year's incomes, under the same two laws.
     """
 
     name = "TPC-Microsim Pilot"
@@ -194,8 +197,15 @@ class TPCMicrosimModel(BaseScoringModel):
         self,
         *,
         year: int,
-    ) -> tuple[pd.DataFrame, str, dict[str, Any] | None, list[str]]:
-        soi_calibrated = False
+        augmentation_year: int,
+    ) -> tuple[pd.DataFrame | None, str, dict[str, Any] | None, list[str]]:
+        """The families, where they come from, and a sentence about them.
+
+        The household file is None here: the "Who pays" calculation reads it itself. Families
+        given in its place are taken as they are, in the dollars of ``year``.
+        """
+        augmentation_report = None
+        notes: list[str] = []
         if self._population is not None:
             population = self._population.copy(deep=True)
             population_source = "in_memory"
@@ -204,29 +214,25 @@ class TPCMicrosimModel(BaseScoringModel):
                 f"Microsim pilot requires built microdata at {self._microdata_path}."
             )
         elif self._reads_the_default_population:
-            # The bundled file, as every other reader sees it. It has the high
-            # incomes already, so the pilot does not add them again.
-            from fiscal_model.microsim.population import (
-                DEFAULT_CALIBRATION_YEAR,
-                load_default_population,
-            )
+            from fiscal_model.microsim.year_law import FILE_YEAR
 
-            population = load_default_population()
-            population_source = f"{self._microdata_path} (matched to the IRS's returns)"
-            soi_calibrated = True
+            raised = (
+                f", and then raised to {year} with the Congressional Budget Office's projection"
+                if year > FILE_YEAR
+                else ""
+            )
+            notes.append(
+                "The survey is adjusted to match the IRS's counts of returns and income "
+                f"for {FILE_YEAR}{raised}. Families that file no return are in it too."
+            )
+            source = f"{self._microdata_path} (matched to the IRS's returns)"
+            return None, source, None, notes
         else:
             population = pd.read_csv(self._microdata_path)
             population_source = str(self._microdata_path)
 
-        augmentation_report = None
-        notes: list[str] = []
-        if soi_calibrated:
-            notes.append(
-                "The survey is adjusted to match the IRS's counts of returns and income "
-                f"for {DEFAULT_CALIBRATION_YEAR}. Families that file no return are in it too."
-            )
-        elif self._augment_top_tail_enabled:
-            augmentation_year = self._augmentation_year or year
+        if self._augment_top_tail_enabled:
+            augmentation_year = self._augmentation_year or augmentation_year
             try:
                 population, report = self._top_tail_augmenter(
                     population,
@@ -253,19 +259,17 @@ class TPCMicrosimModel(BaseScoringModel):
             raise UnsupportedModelPolicyError(support.reason)
 
         law = policy_to_microsim_law(policy, year) or MicrosimLaw()
-        data_year = int(getattr(policy, "data_year", year) or year)
         population, population_source, augmentation_report, notes = self._load_population(
-            year=data_year
+            year=year,
+            augmentation_year=int(getattr(policy, "data_year", year) or year),
         )
+        has_deductions = population is not None and "itemized_deductions" in population.columns
         levers = {*law.baseline, *law.reform}
-        if (
-            levers & {"salt_cap", "mortgage_interest_limit"}
-            and "itemized_deductions" not in population.columns
-        ):
-            # Without itemized deductions the microsim's SALT cap has nothing
-            # to act on, so any SALT reform would score exactly $0 -- a fake
-            # score that reads as total disagreement with CBO-Style. The same
-            # goes for interest on a mortgage.
+        if levers & {"salt_cap", "mortgage_interest_limit"} and not has_deductions:
+            # The survey has no itemized deductions. In the "Who pays" table they come from
+            # the IRS's tables that the score itself uses, so a second estimate from them
+            # would be the first one again. Without them a change to the SALT cap scores
+            # exactly $0, which reads as total disagreement.
             raise UnsupportedModelPolicyError(
                 missing_from_the_data(
                     "mortgage interest"
@@ -273,20 +277,25 @@ class TPCMicrosimModel(BaseScoringModel):
                     else "state and local taxes"
                 )
             )
-        calc = MicroTaxCalculator(year=year)
-        baseline = calc.apply_reform(population, law.baseline)
-        reform = calc.apply_reform(population, law.reform)
-
-        weighted_change = (reform["final_tax"] - baseline["final_tax"]) * baseline["weight"]
-        annual_revenue_change = float(weighted_change.sum() / 1e9)
-        annual_deficit_effect = -annual_revenue_change
+        if population is not None and not has_deductions:
+            # Nothing is filled in for families that were given.
+            population = population.assign(itemized_deductions=0.0, state_and_local_taxes=0.0)
+        analysis = self._distribution_engine_cls(
+            data_year=int(getattr(policy, "data_year", 2022) or 2022)
+        ).analyze_policy_microsim(
+            policy,
+            microdata=population,
+            group_type=IncomeGroupType.QUINTILE,
+            year=year,
+        )
+        annual_deficit_effect = -float(analysis.total_tax_change)
         horizon = max(1, int(getattr(policy, "duration_years", 10) or 10))
         annual_effects = [annual_deficit_effect] * horizon
 
         if self._reads_the_default_population and isinstance(policy, KeepYourPayPolicy):
             notes.append(_KEEP_YOUR_PAY_NOTE)
         if "income_rate_change" in law.reform:
-            notes.append(_rate_change_note(law.reform))
+            notes.append(_rate_change_note(law.reform, year))
         elif law.note:
             notes.append(law.note)
         elif getattr(policy, "rate_change", 0.0) != 0:
@@ -295,26 +304,12 @@ class TPCMicrosimModel(BaseScoringModel):
                 "figure leaves it out."
             )
 
-        distributional = None
-        try:
-            analysis = self._distribution_engine_cls(
-                data_year=int(getattr(policy, "data_year", 2022) or 2022)
-            ).analyze_policy_microsim(
-                policy,
-                microdata=population,
-                group_type=IncomeGroupType.QUINTILE,
-                year=year,
-            )
-            distributional = analysis.to_dataframe()
-        except Exception as exc:  # pragma: no cover - fallback path exercised in integration use
-            notes.append(f"Distributional output unavailable: {exc}")
-
         return ModelResult(
             model_name=self.name,
             policy_name=getattr(policy, "name", "Unnamed Policy"),
             ten_year_cost=float(sum(annual_effects)),
             annual_effects=annual_effects,
-            distributional=distributional,
+            distributional=analysis.to_dataframe(),
             metadata={
                 "methodology": self.methodology,
                 "population_source": population_source,

@@ -391,17 +391,17 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     Convert a Policy object into ``MicroTaxCalculator`` reform parameters.
 
     This is one side of a comparison: the proposal, measured against the
-    calculator's default law. Build's overlap measurement stacks several of
-    these on that one starting law. "Who pays" tables and the TPC-Microsim
-    pilot need the starting law named too, and read
+    calculator's default law, with every typed amount as it was typed. "Who
+    pays" tables, the TPC-Microsim pilot and Build's overlaps need the starting
+    law and the dollars of one year too. They read
     :func:`fiscal_model.distribution_laws.policy_to_microsim_law`, which builds
     on this mapping. An empty dict means the policy has no mapping.
 
     Coverage grows organically as policy classes gain microsim-relevant
     attributes. Today:
 
-    - ``rate_change`` on income-tax policies → the engine's ordinary-rate
-      adder above the policy's threshold; with no threshold, every bracket
+    - ``rate_change`` on income-tax policies → points on the engine's ordinary
+      rates above the policy's threshold; with no threshold, on every bracket
     - CTC and EITC policies → the policy's **own** reform schedule
       (``TaxCreditPolicy.credit_schedules``), which is the same object the
       revenue path scores. One definition, so a distributional table and a
@@ -433,8 +433,8 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     ):
         rate_change = getattr(policy, "rate_change", 0.0)
         if rate_change:
-            # One mapping at every threshold: the engine's ordinary-rate adder,
-            # Δ × max(0, ordinary taxable income − threshold). At threshold 0
+            # One mapping at every threshold: Δ points on the ordinary rates
+            # above it, before the credits and the minimum tax. At threshold 0
             # that is every bracket, which is what the revenue path prices. It
             # used to map to ``new_top_rate = 0.37 + Δ``, so a "+1pp on every
             # bracket" distribution table changed only the 37% bracket

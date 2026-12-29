@@ -54,9 +54,9 @@ Household Income* (https://www.cbo.gov/system/files/2022-12/58508-WP.pdf).
 
 What the CPS extract cannot supply
 ----------------------------------
-Three components of CBO's market income are not in the derived microdata and are
-named here rather than proxied: business income, retirement income for past
-services other than Social Security, and the imputed value of Medicare benefits.
+The file has none of what CBO adds to pay and benefits: the value of Medicare,
+what employers pay for health insurance and their half of the payroll taxes. The
+survey also has less business income and fewer pensions than the IRS counts.
 Means-tested transfers are absent too, which is harmless — CBO's *ranking*
 measure excludes them by construction.
 """
@@ -68,6 +68,7 @@ import pandas as pd
 
 from .distribution_core import IncomeGroup, IncomeGroupType
 from .distribution_grouping import get_group_thresholds
+from .tax_exemption import untaxed_benefits
 
 #: CBO divides household income by the square root of household size. The
 #: exponent is one half exactly; it is a published equivalence scale, not a
@@ -100,6 +101,21 @@ REQUIRED_COLUMNS = (
 def supports_household_universe(microdata: pd.DataFrame) -> bool:
     """Whether ``microdata`` carries the household layer's inputs."""
     return set(REQUIRED_COLUMNS) <= set(microdata.columns)
+
+
+def income_before_transfers_and_taxes(returns: pd.DataFrame) -> np.ndarray:
+    """CBO's ranking income for each return: what it reports and the benefits that aren't taxed.
+
+    ``agi`` already holds the taxed part of ``social_security``, so only the rest is added.
+    """
+    income = returns["agi"].to_numpy(dtype=float).copy()
+    benefits = returns["social_security"].to_numpy(dtype=float)
+    couple = (
+        returns["married"].to_numpy() == 1 if "married" in returns else np.zeros(len(returns), bool)
+    )
+    some = benefits > 0
+    income[some] += untaxed_benefits(income[some], benefits[some], couple=couple[some])
+    return income
 
 
 def aggregate_to_households(
@@ -136,11 +152,14 @@ def aggregate_to_households(
             "with `python -m fiscal_model.microsim.data_builder --fetch`."
         )
 
+    microdata = microdata.assign(
+        income_before_transfers_and_taxes=income_before_transfers_and_taxes(microdata)
+    )
     aggregations: dict[str, tuple[str, str]] = {
         "household_weight": ("household_weight", "first"),
         "household_persons": ("household_persons", "first"),
         "agi": ("agi", "sum"),
-        "social_security": ("social_security", "sum"),
+        "income_before_transfers_and_taxes": ("income_before_transfers_and_taxes", "sum"),
     }
     for column in sum_columns:
         if column in microdata.columns and column not in aggregations:
@@ -148,14 +167,9 @@ def aggregate_to_households(
 
     households = microdata.groupby("household_id", sort=True).agg(**aggregations)
 
-    # CBO: income before transfers and taxes is market income plus social
-    # insurance benefits. On these columns ``agi`` is wages + interest +
-    # dividends + realised gains + regular unemployment insurance, so adding
-    # Social Security completes the definition over what the CPS extract holds.
-    income = households["agi"] + households["social_security"]
+    income = households["income_before_transfers_and_taxes"]
     size = households["household_persons"].clip(lower=1)
     return households.assign(
-        income_before_transfers_and_taxes=income,
         # The ranking key, and nothing else: CBO adjusts for household size
         # "only for the purpose of ranking households and assigning them to
         # income groups."
