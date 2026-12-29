@@ -8,6 +8,9 @@ of it cost against the law before, with its own amounts and on top of the parts 
   returns under both laws. ``JOINT_COMMITTEE_ORDER`` there says in which order.
 * The line for the estate tax puts today's exemption, $15 million in 2026, in the place of the one
   that would have come back (:mod:`fiscal_model.estate_receipts`).
+* The line for the floor under gifts takes 0.5% of income off the gifts of people who itemize
+  (:func:`fiscal_model.salt_itemizers.gift_floor_in`). The table counts it late, so the rest of
+  today's law is in place, with the deduction for the gifts of other people.
 """
 
 from __future__ import annotations
@@ -23,9 +26,12 @@ from ..estate import (
 from ..estate_receipts import STARTING_LAWS
 from ..law_of_2017 import JOINT_COMMITTEE_ORDER, LAST_EDITION, Target, parts_in
 from ..policies import PolicyType, TaxPolicy
-from ..receipts_timing import TimedPart
+from ..receipts_timing import ITEMIZED_DEDUCTIONS, TimedPart
+from ..salt_itemizers import GIFT_RULES_FROM, gift_floor_in
+from ..tax_expenditures_core import salt_cap_schedule
 
 ESTATE_LINE = "estate_exemption"
+GIFT_FLOOR_LINE = "gift_floor"
 
 #: The law raised its standard deduction and its child credit for 2025 already.
 FIRST_TAX_YEAR = 2025
@@ -33,17 +39,8 @@ FIRST_TAX_YEAR = 2025
 FIRST_YEAR_OF_DEATHS = 2026
 
 
-@dataclass
-class EnactedIncomeTaxPart(TaxPolicy):
-    """One part of the law's income tax for individuals."""
-
-    #: A name in ``JOINT_COMMITTEE_ORDER``.
-    part: str = "rate_cuts"
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        if self.part not in JOINT_COMMITTEE_ORDER:
-            raise ValueError(f"part must be one of {JOINT_COMMITTEE_ORDER}, got {self.part!r}")
+class _EnactedByYear(TaxPolicy):
+    """A part of the law that is worked out for each tax year, on the projection before it."""
 
     def own_edition(self) -> str | None:
         return LAST_EDITION
@@ -53,8 +50,7 @@ class EnactedIncomeTaxPart(TaxPolicy):
 
     def _in(self, year: int) -> TimedPart:
         """One tax year of this part. Here plus raises revenue."""
-        parts = parts_in(LAST_EDITION, year, JOINT_COMMITTEE_ORDER, Target.ACT_OF_2025)
-        return dict(parts)[self.part]
+        raise NotImplementedError
 
     def timed_parts(self, year: int, static: float, response: float) -> tuple[TimedPart, ...]:
         return (self._in(year),)
@@ -83,6 +79,32 @@ class EnactedIncomeTaxPart(TaxPolicy):
 
 
 @dataclass
+class EnactedIncomeTaxPart(_EnactedByYear):
+    """One part of the law's income tax for individuals."""
+
+    #: A name in ``JOINT_COMMITTEE_ORDER``.
+    part: str = "rate_cuts"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.part not in JOINT_COMMITTEE_ORDER:
+            raise ValueError(f"part must be one of {JOINT_COMMITTEE_ORDER}, got {self.part!r}")
+
+    def _in(self, year: int) -> TimedPart:
+        parts = parts_in(LAST_EDITION, year, JOINT_COMMITTEE_ORDER, Target.ACT_OF_2025)
+        return dict(parts)[self.part]
+
+
+@dataclass
+class EnactedGiftFloor(_EnactedByYear):
+    """Itemized gifts count above 0.5% of income only."""
+
+    def _in(self, year: int) -> TimedPart:
+        raised = gift_floor_in(year, salt_cap_schedule(year), LAST_EDITION)
+        return TimedPart(ITEMIZED_DEDUCTIONS, raised, 0.0)
+
+
+@dataclass
 class EnactedEstateExemption(EstateTaxPolicy):
     """Today's estate tax exemption in the place of the older law's."""
 
@@ -105,6 +127,14 @@ def enacted_part(part: str, duration_years: int = 10) -> TaxPolicy:
             mode=ESTATE_MODE_RECEIPTS,
             starting_law=ESTATE_LAW_BEFORE_2025_ACT,
         )
+    if part == GIFT_FLOOR_LINE:
+        return EnactedGiftFloor(
+            name="The 2025 law's floor under itemized gifts",
+            description="People who itemize deduct only gifts above 0.5% of income, from 2026",
+            policy_type=PolicyType.TAX_DEDUCTION,
+            start_year=GIFT_RULES_FROM,
+            duration_years=duration_years,
+        )
     return EnactedIncomeTaxPart(
         name="One part of the 2025 law",
         description="The July 2025 law's own amounts against the law before it",
@@ -119,7 +149,9 @@ __all__ = [
     "ESTATE_LINE",
     "FIRST_TAX_YEAR",
     "FIRST_YEAR_OF_DEATHS",
+    "GIFT_FLOOR_LINE",
     "EnactedEstateExemption",
+    "EnactedGiftFloor",
     "EnactedIncomeTaxPart",
     "enacted_part",
 ]

@@ -1379,7 +1379,7 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
     "pl119_21_salt_cap_40k": {
         "baseline": "lapsed_cap",
         "incomes": "cbo_jan_2025",
-        "rest_of_law": "today",
+        "rest_of_law": "today_before_gift_rules",
         "first_year": 2025,
         "document": (
             "Joint Committee on Taxation, JCX-35-25 (July 1, 2025), line 20, "
@@ -1387,8 +1387,9 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
             "taxes', effective for tax years beginning after December 31, 2024, "
             "against CBO's January 2025 baseline. Before the law, the $10,000 cap "
             "ended after 2025. The table's lines add up to its total for the whole "
-            "law, so this one is measured with the law's other changes in place, "
-            "the larger standard deduction among them."
+            "law, so this one is measured with the changes counted before it in place, "
+            "the larger standard deduction among them. The two rules on gifts come in a "
+            "later chapter of the table and are left out."
         ),
     },
 }

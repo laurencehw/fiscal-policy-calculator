@@ -120,3 +120,15 @@ Committee's, by a fifth to a quarter up to 2029.
 - A comparison on an older law moves.
 
 If one of these happens I look for a mistake. The method is not changed to bring a comparison closer.
+
+## 8. The first run (December 29, before the Joint Committee's line was opened)
+
+- **The floor on its own raises $62.1B over fiscal 2025 to 2034** on CBO's projection of January 2025: 4.4, 7.5, 7.8, 8.1, 7.0, 6.4,
+  6.7, 7.0 and 7.3 from 2026 to 2034. That is inside the range of section 6. The Joint Committee's line is still unread.
+- **Itemizers in 2026: 22.4 million,** where CBO has 21.9 million. They deduct $1,128B.
+- **What the two deductions are worth** falls by 13% to 14% for state and local taxes and by 10% to 12% for mortgage interest, in every
+  year from 2026 to 2036.
+- **Pages.** Ending the cap costs $1,050.6B, keeping the $40,000 cap $233.0B, the Keep Your Pay Act $5,807.0B, the tax cut of S. 4083
+  $1,419.6B, and rates down 5 points $6,098.3B.
+- **Comparisons.** Ending the mortgage interest deduction comes out 10.6% under, ending the cap 31.8% over, the Keep Your Pay Act 11.1%
+  under and S. 4083 5.9% under. No comparison on an older law moves, and the cap in the 2025 law stays 5.4% under.
