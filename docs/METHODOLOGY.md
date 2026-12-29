@@ -1402,7 +1402,8 @@ anew on December 27, 2026 ([lane record](../planning/lanes/REVIEW_household_file
   stands in the file twice, with 64% of its weight as people who have none and 36% as people who do.
   The share matters little, because the weights keep the IRS's number of returns without a number
   either way (next point). With 50% or 80% in its place, the scores of the proposals on the two
-  credits move by less than 1%.
+  credits move by less than 1%. The marks serve for totals only. Nobody can tell from them whether
+  one person in the survey has a number.
 - **Returns without a number.** The IRS has its own number for people without a Social Security
   number. The [Taxpayer Advocate](https://taxpayeradvocate.irs.gov/wp-content/uploads/2024/12/ARC24_RR_Research_3.pdf)
   counts 3.8 million returns for 2022 with such a number on them, and on 73% of the returns for 2023

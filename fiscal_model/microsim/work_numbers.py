@@ -14,6 +14,7 @@ about it, so this module works it out in three steps.
    (:mod:`fiscal_model.microsim.population`).
 
 The household calculator then follows the rules of each law (:mod:`fiscal_model.microsim.engine`).
+The marks serve for totals only. They cannot tell whether one person in the survey has a number.
 Plan and checks: ``planning/lanes/REVIEW_who_can_claim.md``.
 """
 
