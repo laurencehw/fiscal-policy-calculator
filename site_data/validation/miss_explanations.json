@@ -99,6 +99,22 @@
         "data"
       ]
     },
+    "biden_eitc_childless": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "The White House counted 19 million workers and couples who would gain from this credit. My household file has 15 million, so the cost comes out lower too. The average gain is about the same.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "biden_estate_reform": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",
