@@ -198,3 +198,29 @@ of the money should go to the lowest fifth. The family checks on the methods pag
 - A page outside these ranges for a reason that this plan does not name.
 
 The method will not be changed to bring a comparison closer. The outcome goes below, misses included.
+
+## 8. Added on December 29, after the first run
+
+**What I had missed.** The comparison for the credit of 2021 (`ctc_2021_current_law`) is with
+[Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/), whose appendix says who may claim. Its
+versions of the 2021 credit accept the IRS's number for people without a Social Security number, for the child and for the
+parents. Its other options keep today's two rules. I read that part only after the first run, when I wanted to write that the page
+does not say how it treats these families. The first run gave the comparison today's two rules, and it came to $517.0 billion,
+6.5% under Tax Foundation's $553.2 billion.
+
+**The change.** The comparison takes the design that its document prints: either number will do under the proposal, and today's
+credit keeps its two rules. It already leaves out 17-year-olds and counts calendar years for the same reason. The page keeps today's
+two rules, because it names no bill and a law that only lengthened the credit of 2021 would leave them in place. The page will
+say what the proposal costs if either number is enough. No other comparison changes. The Tax Policy Center's brief describes
+the American Family Act as I score it, and the pages of Tax Foundation and Penn Wharton on the other two credits say nothing
+about numbers.
+
+**What I expect.** If everybody had a number the comparison would come to $532.9 billion. The two rules take $28 to $30 billion
+off today's credits over these ten tax years, and under the proposal they take nothing. So:
+
+| | now | expected |
+|---|--:|--:|
+| credit of 2021, Tax Foundation | 6.5% under | 1% to 2% over ($558 to $566 billion) |
+| the page, if either number were enough | | $44 to $49 billion more than its score |
+
+I know that this brings the comparison closer, and by how much. The reason for it is the document's own table.
