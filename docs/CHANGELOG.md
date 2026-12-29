@@ -3,6 +3,38 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Workers without children in the household file
+
+The page on a larger earned income credit for workers without children costs +$129.0B over 2026 to 2035, where it was
++$122.0B. No other score moves by more than 0.2%. The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_workers_without_children.md`, and the correction notice is ERR-2026-050.
+
+- **What was wrong.** The families behind the credit pages come from a Census survey that is weighted to the IRS's tax
+  returns. That match never asked about workers without children. The IRS has 6.7 million returns that got their credit
+  for 2023, and the file had 5.1 million, most of the missing ones below $10,000 of income. It also had 8.9 million
+  returns of people whom somebody else claims as a dependent, where the IRS has 7.5 million, and each one too many took
+  the place of another return.
+- **What changed.** The match now meets both of the IRS's counts by class of income (`microsim/population.py`).
+  Dependents who have to file do, and of the others with wages the same share files. No amount of money sets a weight.
+- **Other pages.** The Keep Your Pay Act goes from +$5,746.2B to +$5,751.5B. The four pages on the 2025 law's deductions for
+  seniors, overtime, tips and car loans move by up to 0.2%, because what a dollar of deduction saves is worked out
+  on the same file.
+- **Comparisons.** Asked the same question as Tax Foundation, the larger credit comes out 0.1% under its score (5.6%
+  before). That is closer than this method can promise. Against the Treasury's score it is 13.5% under (17.9%). The real-policy
+  checks average 27.2% over the same 71 (27.3% before), and 32 of them are within 15% (31).
+- **A new check, and it got worse.** The larger credit was in force in 2021. The file gives $13.7B for that year, 10% more
+  than the $12.4B that the IRS paid. The older file gave $12.6B. One reason is the unemployment pay of 2021, which lowers
+  this credit and which a file with the incomes of 2023 cannot show. The older file was close because two errors
+  cancelled. The Methods page has the check by age, and the proposal's page says that its cost may be too high.
+- **"Who pays".** The lowest fifth of families gets 32% of the larger credit (33% before) and the second fifth 68%. The
+  average gap to the published table on the payments and credits of 2021 is 2.9 share points (2.8 before), and to
+  Penn Wharton's on a higher Social Security maximum 3.5 (3.4).
+- **What the plan got wrong.** The Keep Your Pay Act's part for these workers is +$73.2B, just above its range. The lowest
+  fifth's share of the larger credit fell by a point, and the plan expected it to rise.
+- **A note came out.** The gap to the Treasury's score is under 15%, so it needs no note any more.
+- **Still off.** Families with three or more children get 20% more of the earned income credit than the IRS paid. That is
+  next on the roadmap.
+
 ## 2026-12-29 — Eight notes on gaps, approved by the owner
 
 No number moves. The Audit page now says why eight comparisons miss by more than 15%: extending the whole 2017 tax
