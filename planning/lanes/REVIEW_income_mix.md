@@ -254,3 +254,21 @@ be the gains at the lower rates. The file should have what Table 3.5 prints at t
 interest is, and the scaling above does not reach that. The itemizers with $1 million and more had $8.0 billion of interest in the old file, $8.5 billion after the scaling and $10.0 billion once the class from $1 million was made up as well.
 The IRS counts $8.2 billion. So the 100 made-up records of a class and status now share out their draws: each takes the place, in even steps, that its draw has among theirs. This goes for all four draws, taxes, other
 deductions, whether there is a mortgage, and its interest. The scaling stays. I expect the interest to come within a tenth of the IRS's, and the table on the end of the mortgage deduction to follow.
+
+**The children** (written on December 29, 2026, 19:08 UTC, after step 2 of the method was run for the survey's returns, and before this and step 6 are). The ten-year cost of the American Family Act rose to $1,527.5 billion, above
+the range of section 5, and that of the 2021 child credit to $646.5 billion, above its range too. I looked for the reason. The file has as many children under 18 as CBO counts. The returns have theirs first, and families that file nothing
+have the rest. The returns lost 1.2 million children in steps 1 to 4, and so 1.2 million more are in families without a return, most of them without any income, who gain most from a credit that is paid out in full. Two things took them from the returns:
+
+- The made-up records have no children. That was so from $1.5 million up, and now it is so from $1 million up.
+- The weights that meet the pensions and benefits of a class give more weight to older people, who have no children at home. Returns between $500,000 and $1 million had 1.00 dependents each and now have 0.79.
+
+The IRS's table by state and size of income ([Historic Table 2](https://www.irs.gov/pub/irs-soi/22in55cmcsv.csv), tax year 2022) counts the people on returns. Less the filers and their spouses, they are 0.95 per return from $1 million up, 0.99 between $500,000 and $1 million
+and 0.89 between $200,000 and $500,000. In the file they were 0.44, 1.00 and 0.85 before this lane, and are 0, 0.79 and 0.84 now. Below $200,000 the old and the new file are within 4% of the IRS from $25,000 up.
+So the old file was right below $1.5 million, and the new weights are not.
+
+**What changes.** The children under 18 on the returns of each class stay as many as they are when the class is matched by status, income and credits alone. This is one more amount for the same solution, like the returns of dependents, which stay as many as they are too.
+And a made-up record has the average number of children, of each age, that the survey's families of its status have from $500,000 up, where its state comes from: 0.95 under 18 for couples and 0.10 for others. Nothing in the tax at these incomes
+depends on them. They count among the children on returns.
+
+**What I expect.** No more children in families without a return than the old file had (1.55 million), and probably fewer, because the made-up records now bring about 0.6 million. The two credits come back into their ranges or close to them. This brings the first one closer to the Tax Policy Center's
+estimate too, which is not the reason for it: the count of children is wrong without it. The ranges of section 5 stay as they are. The IRS's table sets nothing. It checks the result.
