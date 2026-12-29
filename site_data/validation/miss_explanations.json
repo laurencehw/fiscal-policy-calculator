@@ -75,6 +75,54 @@
         "scoring_rules"
       ]
     },
+    "biden_corporate_28_fy2022": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator has no model of individual companies. Of what seven more points would bring in on all taxed profit, it keeps 56%, after tax credits and the profit that companies would move, a share set from two 2024 estimates of the same rate. Treasury's figure is 74% of it.",
+          "share_note": null
+        },
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "data"
+      ]
+    },
+    "biden_eitc_childless": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "My household file has too few workers who get this credit. Under the law of 2023 it gives them $1.9B, and the IRS has $2.5B. A larger credit for the same workers then comes out too low as well.",
+          "share_note": null
+        },
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "I leave out full-time students under 24. The budget does not say how it treats them, and counting them would raise the figure.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
+      ]
+    },
     "biden_estate_reform": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",
@@ -171,6 +219,30 @@
         "economics"
       ]
     },
+    "cap_charitable": {
+      "tier": "fitted",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The yearly amount was set by hand so that the score would land on $200B with a response of 40 percent. The response is now 22 percent, from the Congressional Research Service's review of studies of giving.",
+          "share_note": null
+        },
+        {
+          "code": "timing_or_phase_in",
+          "label": "Timing or phase-in",
+          "gap_kind": "scoring_rules",
+          "summary": "Since then 40 percent of each year's tax arrives in the next fiscal year, so part of the last year's falls outside the ten years.",
+          "share_note": "The $200B figure has no document behind it that I could find."
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
+      ]
+    },
     "cbo2023_opt37_ltcg_qdiv_2pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-07",
@@ -185,6 +257,22 @@
       ],
       "gap_kinds": [
         "data"
+      ]
+    },
+    "cbo_2pp_all_brackets": {
+      "tier": "retired",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "repeats_another_row",
+          "label": "Same check as another comparison",
+          "gap_kind": "withdrawn",
+          "summary": "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it.",
+          "share_note": "It was 16.9% over CBO's figure."
+        }
+      ],
+      "gap_kinds": [
+        "withdrawn"
       ]
     },
     "cbo_opt51_gains_at_death": {
@@ -332,6 +420,22 @@
           "gap_kind": "calculator_limit",
           "summary": "CBO scores the higher exemptions inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. This calculator scores the exemptions on their own.",
           "share_note": "On the Tax Policy Center's projection the AMT collects $824.7B from 2026 to 2034 without the extension, so extending the relief alone cannot cost $1,357.1B."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "extend_tcja_exemption": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator starts from the estate tax that CBO projects and takes off what the larger exemption loses, from counts of taxable estates by size. Those counts probably have too little wealth between $7 million and $15 million, so the exemption costs less here than in CBO's estimate.",
+          "share_note": null
         }
       ],
       "gap_kinds": [
@@ -601,6 +705,29 @@
         "calculator_limit"
       ]
     },
+    "pl119_21_standard_deduction": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator leaves out tax returns with less than $15,000 of income, and it has as many returns as the IRS counts, which is fewer than CBO counts. Both make a larger deduction a few percent cheaper than in JCT's table.",
+          "share_note": null
+        },
+        {
+          "code": "interaction_omitted",
+          "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
+          "summary": "JCT counts the parts of the law one on top of the other, and its table does not say in which order. How many people itemize or pay the AMT when the deduction's turn comes changes its cost. This calculator uses the order that fits the sizes of JCT's lines, and JCT's own may differ.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "pwbm_39_no_stepup": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -713,6 +840,37 @@
         "calculator_limit"
       ]
     },
+    "ss_cap_90_pct": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The new tax lowers taxed pay and moves some of it into untaxed benefits, so other taxes bring in less. The calculator keeps 72% to 75% of the new tax after that. On the same pay CBO's amounts are 62.6% of it in 2026 and 51.1% in 2034, and CBO does not say why that falls.",
+          "share_note": "The nine years after the first hold almost nine tenths of the gap."
+        },
+        {
+          "code": "timing_or_phase_in",
+          "label": "Timing or phase-in",
+          "gap_kind": "scoring_rules",
+          "summary": "Pay passes the maximum late in the year, so I count 56% of a year's tax in its own fiscal year. That makes $47.4B in the first one, where CBO has $22.5B and gives no reason.",
+          "share_note": "That is about a tenth of the gap."
+        },
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "Workers who pay on more earnings would later collect higher benefits. CBO takes that cost off its figure, and I leave it out.",
+          "share_note": "In CBO's volume of 2018 it was $19.8B of $804.9B."
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
+      ]
+    },
     "ss_chained_cpi_cola": {
       "tier": "reconstruction",
       "approved_at": "2026-12-21",
@@ -759,6 +917,30 @@
       ],
       "gap_kinds": [
         "economics"
+      ]
+    },
+    "tcja_full_extension": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator works out the tax under both laws on the same tax returns, with incomes that grow as CBO projects. The Budget Lab at Yale also works from tax returns and gets about the same total. I found no document that says why CBO's estimate is higher.",
+          "share_note": null
+        },
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "CBO's figure also covers a few smaller provisions for individuals, which this calculator leaves out. The parts that the Congressional Research Service lists add up to $32B less without them.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
       ]
     },
     "tf2026_agi_surtax_5_10_12": {
