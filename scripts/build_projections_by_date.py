@@ -2,12 +2,12 @@
 """
 Write ``data_files/cbo_baseline/cbo_projections_by_date.csv``.
 
-GDP, wages and consumer prices as CBO projected them on different days. A published score
-rests on the projection its authors had, so a comparison with an older one needs the wages
-and incomes of that day (``fiscal_model/projections_by_date.py``). The wages of the
+GDP, wages, capital gains and consumer prices as CBO projected them on different days. A
+published score rests on the projection its authors had, so a comparison with an older one needs
+the wages and incomes of that day (``fiscal_model/projections_by_date.py``). The wages of the
 projections on file also price every payroll tax change on the site.
 
-Two kinds of source:
+Three kinds of source:
 
 * CBO's data repository on GitHub, at a pinned commit, each file with its SHA-256. The
   quarterly files hold history and projection together. A year is the average of its four
@@ -15,6 +15,10 @@ Two kinds of source:
   their months to ``WAGES_BY_QUARTER`` and ``SHARE_BELOW_MAXIMUM``.
 * Tables in reports, for the projections that the repository does not have. They are typed
   below with the table and the page.
+* Net capital gains by year. CBO prints them in the spreadsheet behind "Revenue Projections, by
+  Category" (publication 51138), which scripts are refused and whose older editions the repository
+  does not have. The open-source project PSLmodels/taxdata typed the line from each edition. Its
+  file is read at one commit for each projection, with its SHA-256.
 
 Usage::
 
@@ -22,7 +26,7 @@ Usage::
     python scripts/build_projections_by_date.py --check         # fetch, write nothing
     python scripts/build_projections_by_date.py --source-dir D  # read the files from D
 
-Plan: planning/lanes/REVIEW_older_projections.md.
+Plans: planning/lanes/REVIEW_older_projections.md and REVIEW_gains_on_cbo_path.md.
 """
 
 from __future__ import annotations
@@ -42,8 +46,30 @@ OUT_PATH = (
 
 REPO_COMMIT = "284a95665f9f2f74ed1f482feb629b43fce323da"
 
-#: SHA-256 of the bytes raw.githubusercontent.com serves at the pinned commit.
+#: The commit of PSLmodels/taxdata whose file has the gains of each projection. The last one says
+#: what CBO counts for 2023 today.
+GAINS_COPIED_AT = {
+    "cbo_apr_2018": "3f38c38a0050ef061c921a38e20be7cc7e5806f2",
+    "cbo_feb_2021": "4dd757a5c3899254e4a2c5a88029c2a88185d5eb",
+    "cbo_may_2022": "8b9bcecec11c4421c0df5cd17699fbef837923fb",
+    "cbo_feb_2026": "608bf99ac2ea767dc11968d3851164fc30c3b078",
+}
+
+
+def _gains_file(projection: str) -> str:
+    return f"PSLmodels/taxdata/{GAINS_COPIED_AT[projection]}/puf_stage1/CBO_baseline.csv"
+
+
+#: SHA-256 of the bytes raw.githubusercontent.com serves at the pinned commits.
 DIGESTS = {
+    _gains_file("cbo_apr_2018"):
+        "2d8853a2d71cd48974f62b13b2ea9f98db8ac5b477ff6149052da37125a00468",
+    _gains_file("cbo_feb_2021"):
+        "2b763049334743f0d5d9972a1147468f322ca70787445d375a582a4ca84c5f11",
+    _gains_file("cbo_may_2022"):
+        "0848a69b6bcdd718e7146f9e7f1a2a8f3bbf0c52f408f2ed31658f16538d0805",
+    _gains_file("cbo_feb_2026"):
+        "1cc2e9f69f9c61f05bb670a5e36d21a73082b37705552fd33c59a75af26894cc",
     "historical_economic/quarterly_2022-05.csv":
         "ed06d49482379829658b29fbd4032ca73ad6d0737b04cb3818c789bc56a7257c",
     "historical_economic/quarterly_2024-02.csv":
@@ -115,6 +141,21 @@ PRINTED: dict[tuple[str, str], dict[int, float]] = {
     ("cbo_sep_2020", "wages_share_of_gdp"): _from(2019, [
         43.4, 44.3, 43.8, 43.7, 43.7, 43.7, *[43.7] * 6,
     ]),
+    # Net capital gains of 2021 in the same projection. No table with them could be opened. The
+    # amount is the one that news reports of February 18, 2021 set beside CBO's new projection:
+    # https://www.thefiscaltimes.com/2021/02/18/Treasury-Gets-Tax-Windfall-Stocks-Soar
+    ("cbo_sep_2020", "net_capital_gains"): {2021: 823},
+    # CBO, The Budget and Economic Outlook: 2021 to 2031 (February 2021, publication 56970),
+    # table 1-1, p. 2: GDP by fiscal year, in billions of dollars.
+    ("cbo_feb_2021", "gdp_fiscal"): _from(2020, [
+        21_000, 21_951, 23_082, 24_066, 25_127, 26_249, 27_359, 28_425, 29_506, 30_623,
+        31_751, 32_933,
+    ]),
+    # The economic forecast behind it: CBO, An Overview of the Economic Outlook: 2021 to 2031
+    # (February 2021, publication 56965), table 1, p. 2. It prints 2021, 2022 and 2023 alone and
+    # averages for 2024 to 2025 and for 2026 to 2031.
+    ("cbo_feb_2021", "gdp_growth"): _from(2021, [6.3, 4.9, 4.2]),
+    ("cbo_feb_2021", "price_growth"): _from(2021, [1.9, 2.1, 2.3, 2.3, 2.3, *[2.4] * 6]),
     # CBO, An Update to the Budget and Economic Outlook: 2021 to 2031 (July 2021, publication
     # 57218). Table 1, p. 2: GDP by fiscal year. Table 2, p. 4: nominal GDP and the consumer
     # price index, change from year to year. It prints 2021, 2022 and 2023 alone and averages
@@ -128,17 +169,23 @@ PRINTED: dict[tuple[str, str], dict[int, float]] = {
 }
 
 HEADER = f"""\
-# GDP, wages and consumer prices as CBO projected them on different days.
+# GDP, wages, capital gains and consumer prices as CBO projected them on different days.
 #
 # Written by scripts/build_projections_by_date.py. Do not edit it by hand.
-# Read by fiscal_model/projections_by_date.py. Plan: planning/lanes/REVIEW_older_projections.md.
+# Read by fiscal_model/projections_by_date.py. Plans: planning/lanes/REVIEW_older_projections.md
+# and REVIEW_gains_on_cbo_path.md.
 #
-# Sources, all of them CBO's and in the public domain:
+# Sources, all of them CBO's and in the public domain, but for the gains:
 #   cbo_apr_2018  publication 53651, tables D-1 (p. 140) and D-2 (p. 141)
 #   cbo_sep_2020  publication 56517, table 1, and publication 56442 (July 2020), table 1
+#   cbo_feb_2021  publication 56970, table 1-1, and publication 56965, table 1
 #   cbo_jul_2021  publication 57218, tables 1 and 2
 #   the others    https://github.com/US-CBO/cbo-data at commit {REPO_COMMIT},
 #                 data/economic/, one file for each month
+#   the gains     CBO's Revenue Projections by Category (publication 51138), as typed by
+#                 https://github.com/PSLmodels/taxdata (CC0), puf_stage1/CBO_baseline.csv, row CGNS,
+#                 at one commit for each projection. The amount of September 2020 is from the news
+#                 reports that the script names.
 #
 # Variables:
 #   gdp                 billions of dollars, calendar year
@@ -147,6 +194,7 @@ HEADER = f"""\
 #   wages_fiscal        wages and salaries, billions of dollars, fiscal year
 #   wages_calendar      the same for a calendar year
 #   wages_share_of_gdp  percent
+#   net_capital_gains   gains less losses on income tax returns, billions of dollars, calendar year
 #   prices              consumer price index (CPI-U), average of the calendar year
 #   price_growth        percent, from the calendar year before
 #   share_below_maximum percent of the earnings that Social Security covers which are below its
@@ -160,7 +208,9 @@ def read_source(path: str, source_dir: Path | None) -> bytes:
     if source_dir is not None:
         raw = (source_dir / path.replace("/", "__")).read_bytes()
     else:
-        url = f"https://raw.githubusercontent.com/US-CBO/cbo-data/{REPO_COMMIT}/data/economic/{path}"
+        cbo_data = f"US-CBO/cbo-data/{REPO_COMMIT}/data/economic/"
+        full = path if path.startswith("PSLmodels/") else cbo_data + path
+        url = f"https://raw.githubusercontent.com/{full}"
         with urllib.request.urlopen(url, timeout=120) as answer:
             raw = answer.read()
     digest = hashlib.sha256(raw).hexdigest()
@@ -176,6 +226,18 @@ def _long(raw: bytes) -> dict[str, dict[str, float]]:
         if (row["value"] or "").strip():
             out.setdefault(row["variable"], {})[row["date"].strip().lower()] = float(row["value"])
     return out
+
+
+def _net_gains(raw: bytes) -> dict[int, float]:
+    """The row on net capital gains of a file with one column for each year."""
+    rows = csv.reader(io.StringIO(raw.decode("utf-8-sig")))
+    years = [int(name) for name in next(rows)[1:]]
+    row = next(row for row in rows if row[0] == "CGNS")
+    return {
+        year: round(float(value), 1)
+        for year, value in zip(years, row[1:], strict=True)
+        if year >= FIRST_YEAR
+    }
 
 
 def _year_of_quarters(quarters: dict[str, float], year: int, *, fiscal: bool) -> float | None:
@@ -231,6 +293,9 @@ def build(raw: dict[str, bytes]) -> dict[tuple[str, str], dict[int, float]]:
             for year, value in rates["earnings_below_taxable_max_share"].items()
             if int(year) >= FIRST_YEAR
         }
+
+    for projection in GAINS_COPIED_AT:
+        table[projection, "net_capital_gains"] = _net_gains(raw[_gains_file(projection)])
     return table
 
 

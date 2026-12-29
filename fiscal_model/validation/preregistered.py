@@ -350,6 +350,42 @@ OLDER_PROJECTIONS: dict[str, str] = {
     "cbo2023_opt15_new_payroll_2pct": "cbo_may_2022",
 }
 
+#: Commit that entered :data:`GAINS_PROJECTION_RULE` and :data:`GAINS_PROJECTIONS`. No target
+#: and no window moves, so no row gets a new version. The same two commits: the rule and the
+#: list are added here, and the projections go onto the records in
+#: :data:`GAINS_PROJECTION_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_gains_on_cbo_path.md``.
+GAINS_PROJECTION_ENTERED_COMMIT = ""
+GAINS_PROJECTION_ENTERED_DATE = "2026-12-29"
+
+#: Commit in which those rows were first scored on the gains of that projection.
+GAINS_PROJECTION_FIRST_SCORED_COMMIT = ""
+
+#: Which gains a comparison of a change in the rates on capital gains rests on, fixed before
+#: any of them was scored that way.
+GAINS_PROJECTION_RULE = (
+    "A comparison with a figure for a change of the tax rates on capital gains rests on the "
+    "gains that CBO projected when the figure was made. That is the projection which the "
+    "source names, or for a source that names none of CBO's the last one published before it. "
+    "The gains of a year are those the older projection has for it, over what CBO counts for "
+    "2023 today, times the IRS's amounts of 2023. Qualified dividends follow "
+    "OLDER_PROJECTION_RULE. A projection that is on file is used as it is. No rate, response "
+    "or share changes."
+)
+
+#: The rows that rule covers, each with its projection. Those of Penn Wharton are scenarios
+#: (``scenarios.CAPITAL_GAINS_VALIDATION_SCENARIOS``), the others records in ``KNOWN_SCORES``.
+GAINS_PROJECTIONS: dict[str, str] = {
+    "cbo2019_opt2_ltcg_qdiv_2pp": "cbo_apr_2018",
+    "cbo2021_opt2_ltcg_qdiv_2pp": "cbo_sep_2020",
+    "treasury_capgains_39_plus_stepup_elim": "cbo_feb_2021",
+    "pwbm_39_with_stepup": "cbo_feb_2021",
+    "pwbm_39_no_stepup": "cbo_feb_2021",
+    "cbo2023_opt37_ltcg_qdiv_2pp": "cbo_may_2022",
+    "biden_capital_gains_39": "cbo_feb_2024",
+    "cbo_opt47_ltcg_qdiv_2pp": "cbo_feb_2024",
+}
+
 #: Commit that entered :data:`EMPLOYER_SHARE_RULE` and :data:`EMPLOYER_SHARES`. No target
 #: and no window moves, so no row gets a new version. The two-commit protocol of the inputs
 #: above: the rule and the list are added here, and ``employer_share`` goes onto the records
