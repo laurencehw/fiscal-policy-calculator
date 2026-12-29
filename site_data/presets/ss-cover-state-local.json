@@ -151,7 +151,7 @@
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
         "CBO reduces its figure for lost income and payroll taxes and does not print by how much. The calculator works out its own amount, as if the new workers earned what others below the maximum earn."
       ],
-      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "payroll",
@@ -320,7 +320,7 @@
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
         "CBO reduces its figure for lost income and payroll taxes and does not print by how much. The calculator works out its own amount, as if the new workers earned what others below the maximum earn."
       ],
-      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "payroll",

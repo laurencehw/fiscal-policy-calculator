@@ -832,6 +832,22 @@
         "calculator_limit"
       ]
     },
+    "salt_deduction_repeal_current_law": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 16% under that list.",
+          "share_note": "I found no document that says why Tax Foundation is so much lower."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "ss_cap_90_pct": {
       "tier": "reconstruction",
       "approved_at": "2026-12-29",

@@ -267,6 +267,19 @@ SURCHARGE_2021_ENTERED_DATE = "2026-12-27"
 #: Commit in which that surcharge was first scored.
 SURCHARGE_2021_FIRST_SCORED_COMMIT = "1f8e8c09512d29ed45dda7a3e3e0af3d9e9946cc"
 
+#: Commit that wrote down two designs of option 40 in CBO's volume of December
+#: 2026: an end to all itemized deductions, and a limit of 22% on what they are
+#: worth. CBO's amounts had not been opened then. The calculator scored both in
+#: :data:`OPTION_40_FIRST_SCORED_COMMIT`, a *later* commit, and the amounts were
+#: opened after that one was pushed. So here the score came before the target
+#: was known. ``planning/lanes/REVIEW_end_two_deductions.md``, sections 9 to 11;
+#: the rows joined this manifest with ``planning/lanes/REVIEW_option_40_checks.md``.
+OPTION_40_ENTERED_COMMIT = "dde1c756f31b8411134ba4ad3ce4040c3b31c566"
+OPTION_40_ENTERED_DATE = "2026-12-29"
+
+#: Commit in which both designs of option 40 were first scored.
+OPTION_40_FIRST_SCORED_COMMIT = "cdfb0e91026913262e7fba95fc62a27d413faaf7"
+
 #: Commit that entered the two option checks that moved to the ten years of
 #: their own figure in December 2026 (``fra_2023_discretionary_caps.v2`` and
 #: ``illustrative_1pp_all.v3``). The two-commit protocol of the window rows
@@ -490,6 +503,10 @@ CBO_OPTIONS_SPENDING_BASELINE = (
     "CBO June 2024 baseline (An Update to the Budget and Economic Outlook: "
     "2024 to 2034, pub. 60039) - VINTAGE MISMATCH: the repository has no "
     "June-2024 vintage, so this row is scored on CBO_FEB_2024"
+)
+CBO_OPTIONS_2027_REVENUE_BASELINE = (
+    "CBO February 2026 baseline, as stated by Options for Reducing the Deficit: "
+    "2027 to 2036 (pub. 62259) - matched exactly by BaselineVintage.CBO_FEB_2026"
 )
 
 
@@ -2195,6 +2212,45 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
             + " " + FY2022_TARGET_WINDOW_RULE
         ),
     ),
+    # ---- CBO, December 2026, option 40: both scored before CBO's amounts were opened ----
+    PreregisteredCase(
+        case_id="cbo2027_opt40_end_itemized_deductions.v1",
+        policy_id="cbo2027_opt40_end_itemized_deductions",
+        official_10yr_billions=-1242.1,
+        source_name="Joint Committee on Taxation",
+        source_url="https://www.cbo.gov/budget-options/62987",
+        source_date="2026-12",
+        source_baseline_vintage=CBO_OPTIONS_2027_REVENUE_BASELINE,
+        entered_commit=OPTION_40_ENTERED_COMMIT,
+        entered_date=OPTION_40_ENTERED_DATE,
+        first_scoring_run_commit=OPTION_40_FIRST_SCORED_COMMIT,
+        note=(
+            "CBO Options 2027-2036 (pub. 62259), option 40, first alternative. The "
+            "design and how it is priced were written down first, then both scores "
+            "were committed (-$1,183.1B here), and only then were CBO's amounts "
+            "opened. Alternatives 2 and 4 are not scored: they also end the "
+            "deduction of state taxes that a business pays for its owners, which the "
+            "tax returns behind these scores don't show. " + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
+    PreregisteredCase(
+        case_id="cbo2027_opt40_itemized_worth_22pct.v1",
+        policy_id="cbo2027_opt40_itemized_worth_22pct",
+        official_10yr_billions=-711.2,
+        source_name="Joint Committee on Taxation",
+        source_url="https://www.cbo.gov/budget-options/62987",
+        source_date="2026-12",
+        source_baseline_vintage=CBO_OPTIONS_2027_REVENUE_BASELINE,
+        entered_commit=OPTION_40_ENTERED_COMMIT,
+        entered_date=OPTION_40_ENTERED_DATE,
+        first_scoring_run_commit=OPTION_40_FIRST_SCORED_COMMIT,
+        note=(
+            "CBO Options 2027-2036 (pub. 62259), option 40, third alternative, scored "
+            "with the first one (-$397.0B here). The plan said before the amounts were "
+            "opened that both rows stay whatever they read and that nothing in the "
+            "calculation changes because of them. " + FY2022_TARGET_WINDOW_RULE
+        ),
+    ),
 )
 
 
@@ -2378,6 +2434,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
         "employer_share_entered_commit": EMPLOYER_SHARE_ENTERED_COMMIT,
         "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
+        "option_40_entered_commit": OPTION_40_ENTERED_COMMIT,
+        "option_40_first_scored_commit": OPTION_40_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,
@@ -2398,6 +2456,7 @@ def summarize_preregistration() -> dict[str, Any]:
 
 
 __all__ = [
+    "CBO_OPTIONS_2027_REVENUE_BASELINE",
     "CBO_OPTIONS_REVENUE_BASELINE",
     "CBO_OPTIONS_SPENDING_BASELINE",
     "FRA_AUTHORITY_PATH_ENTERED_COMMIT",
@@ -2411,6 +2470,8 @@ __all__ = [
     "IIJA_AUTHORIZATION_PATH_RULE",
     "IIJA_WINDOW_ENTERED_COMMIT",
     "IIJA_WINDOW_FIRST_SCORED_COMMIT",
+    "OPTION_40_ENTERED_COMMIT",
+    "OPTION_40_FIRST_SCORED_COMMIT",
     "OWN_YEARS_ENTERED_COMMIT",
     "OWN_YEARS_FIRST_SCORED_COMMIT",
     "PHASE_A_COMMIT",

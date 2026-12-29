@@ -19,22 +19,22 @@ calculator has 84.3% of the published amount.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
+| Option checks (`out_of_sample`) | 47 | 8.6% | 5.6% | 41 | 43 |
 | Real-policy checks (`reconstruction`) | 73 | 27.1% | 17.9% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.7% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 79.
 - **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.2%.
-- **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (71 of them) and the tuned ones 13.3% (8).
+- **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 4.3 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.5 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
+| Changes to deductions and exclusions | 4 | 15.8% | 44.2% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
 | Income surtaxes | 5 | 12.9% | 47.9% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Income tax rate changes | 11 | 6.0% | 30.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
@@ -72,16 +72,16 @@ the calculator's accuracy.
 
 ## Option checks
 
-They are 38 options from four editions of CBO's *Options for Reducing the Deficit* (2018, 2020, 2022
-and 2024), three Treasury proposals, a surcharge that the House passed in 2021 and parts of three
+They are 40 options from five editions of CBO's *Options for Reducing the Deficit* (2018, 2020, 2022,
+2024 and 2026), three Treasury proposals, a surcharge that the House passed in 2021 and parts of three
 enacted laws. What to know before quoting their average:
 
 <!-- option checks, notes: written by scripts/build_current_evidence.py, not by hand -->
-- **The 45 checks are 23 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 10.2%.
-- **None of the 45 is a tax cut.**
-- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 10.7%, with 36 of 45 within 15% and 39 within 25%.
-- **The three largest gaps** are 47.9% (2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million), 43.9% (CBO Option 51: Tax Accrued Gains at Death), 30.5% (Treasury: Top Rate to 39.6% (on 2024 Law)). The next one is 16.8%.
-- All 45 have the published sign, and all 45 are within a factor of two of the published figure.
+- **The 47 checks are 25 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 11.4%.
+- **None of the 47 is a tax cut.**
+- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.3%, with 37 of 47 within 15% and 40 within 25%.
+- **The three largest gaps** are 47.9% (2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million), 44.2% (CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%), 43.9% (CBO Option 51: Tax Accrued Gains at Death). The next one is 30.5%.
+- All 47 have the published sign, and all 47 are within a factor of two of the published figure.
 <!-- end of option checks, notes -->
 
 ### Every option check
@@ -175,6 +175,8 @@ Published for a slightly different policy:
 |---|---|---|--:|--:|--:|
 | CBO Option 56: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -697.0 | -608.1 | 12.8% smaller |
 | CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (February 2024) | -651.4 | -659.9 | 1.3% larger |
+| CBO 2026 Option 40: End All Itemized Deductions | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -1,242.1 | -1,183.1 | 4.8% smaller |
+| CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22% | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -711.2 | -397.0 | 44.2% smaller |
 <!-- end of option checks -->
 
 ## Real-policy checks
@@ -764,7 +766,7 @@ Not scored:
    table also says how far the calculator is from the nearer end of the range.
 9. **Limits stop a change that makes the checks worse.** The workflow
    [`validation-dashboard.yml`](../.github/workflows/validation-dashboard.yml) runs
-   `python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 41` as a blocking step, then a
+   `python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42` as a blocking step, then a
    limit for each kind of policy, and one for the policies with an amount left out. For the option
    checks, a limit on an average is at most a quarter above it, rounded up, and the one on the number
    within 25% is one below it. A limit is never loosened without the site's owner.
@@ -774,12 +776,12 @@ Not scored:
 <!-- sources of the figures: written by scripts/build_current_evidence.py, not by hand -->
 | The figure it is compared with | Comparisons |
 |---|--:|
-| A document prints it for this policy | 111 |
+| A document prints it for this policy | 113 |
 | A document prints it for a slightly different policy | 9 |
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 
-For 32 of these 130 comparisons, the figure has been corrected since it was first entered.
+For 32 of these 132 comparisons, the figure has been corrected since it was first entered.
 <!-- end of sources of the figures -->
 
 ## How the option checks' average has changed
@@ -814,10 +816,11 @@ For 32 of these 130 comparisons, the figure has been corrected since it was firs
 | Dec 28 | 16 options from CBO's 2018, 2020 and 2022 volumes and the House's 2021 surcharge take the wages and incomes CBO projected at the time (#455) | 45 | 9.3% |
 | Dec 28 | What a payroll tax costs in other taxes comes from the tax rates of the people who pay it, and employers owe half of four Medicare options (#456) | 45 | 8.3% |
 | Dec 28 | The income that a change of rates falls on comes from CBO's own tax brackets (#458) | 45 | 7.9% |
+| Dec 29 | Two designs of option 40 in CBO's volume of December 2026 join, scored before its amounts were opened (#478) | 47 | 8.6% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
-score, and the step to 44 raised the average because the new cases were harder. Several steps made
-single cases worse. [The record](../planning/VALIDATION_RECORD.md) tells each step in full until
+score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several
+steps made single cases worse. [The record](../planning/VALIDATION_RECORD.md) tells each step in full until
 December 28, 2026, and the [changelog](CHANGELOG.md) goes on from there.
 
 ## Running the checks

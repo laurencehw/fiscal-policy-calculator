@@ -13,6 +13,27 @@ first. No score has moved. Every figure the exercise types is worked out again f
 `tests/test_classroom_social_security.py`. Classroom prose now links a list of Social Security options such as
 `/social-security?options=A3,B1.2,C1.4`, whose dots and commas the links used to stop at.
 
+## 2026-12-29 — Two of CBO's designs for itemized deductions join the option checks
+
+CBO's volume of December 2026 has an option that ends all itemized deductions and a version that limits what they are
+worth to 22% of their amount. The calculator had scored both before CBO's amounts were opened. Both now stand beside
+CBO's figures in the option checks, and no page's score moves. The plan with its expectations and the outcome is
+`planning/lanes/REVIEW_option_40_checks.md`.
+
+- **The two checks.** Over fiscal 2027 to 2036 an end to itemized deductions raises $1,183.1B here and $1,242.1B at CBO,
+  so the calculator is 4.8% under. The limit raises $397.0B here and $711.2B at CBO, 44.2% under. I found no document that
+  explains the second gap, and nothing in the calculation was changed because of it.
+- **The averages.** The 47 option checks average 8.6%, after 7.9% over 45. The 45 have not moved. The new pair brings the
+  average up, because one of them is a large miss. The four checks on changes to deductions and exclusions average 15.8%,
+  after 7.1% over two.
+- **Three pages show an error range for the first time.** The site shows one when a kind of policy has option checks of at
+  least three designs, and these are the second and the third. The page on a 28% limit for gifts now reads −$142B to
+  −$196B around its −$168.8B, the page on mortgage interest −$265B to −$364B around −$314.2B, and the page on state and
+  local taxes −$269B to −$370B around −$319.2B.
+- **The page on tax-free health insurance** still shows no range, and it now says which two checks use an older method.
+- **An accuracy limit.** The checks on GitHub allowed this kind of policy an average gap of 9%, and it is now 15.8%. The
+  owner raised the limit to 20% on December 29, a quarter above the average and rounded up, as for the other kinds.
+
 ## 2026-12-29 — Each kind of income grows as CBO projects it
 
 The families behind "Who pays" come from a survey of 2023 incomes, which are raised to the year of a table. Until now every

@@ -42,7 +42,8 @@ SITE_PRESETS_DIR = ROOT / "site_data" / "presets"
 
 # Registered prediction from planning/lanes/NICHE_C_band_gate.md sections 2 and 3.1.
 # A change to the scorecard that moves this table needs a new lane. The surtaxes got
-# their third design, the 2021 surcharge, in planning/lanes/REVIEW_congress_surtax.md.
+# their third design, the 2021 surcharge, in planning/lanes/REVIEW_congress_surtax.md,
+# and the tax breaks their second and third in planning/lanes/REVIEW_option_40_checks.md.
 EXPECTED_CLASSES: dict[str, tuple[int, int, int, bool, bool]] = {
     # slug: (rows, designs_deficit_reducing, designs_deficit_increasing, band_reducing, band_increasing)
     "ordinary_rate_change": (11, 4, 0, True, False),
@@ -51,7 +52,7 @@ EXPECTED_CLASSES: dict[str, tuple[int, int, int, bool, bool]] = {
     "agi_inclusive_surtax": (5, 3, 0, True, False),
     "payroll": (8, 2, 0, False, False),
     "corporate": (4, 1, 0, False, False),
-    "tax_expenditure": (2, 1, 0, False, False),
+    "tax_expenditure": (4, 3, 0, True, False),
     "enacted_law_spending": (3, 1, 2, False, False),
 }
 
@@ -65,7 +66,7 @@ EXPECTED_ELEVEN_PRESETS: dict[str, tuple[bool, str | None]] = {
     "ss-cap-eliminate": (False, "too_few_designs"),
     "ss-donut-250k": (False, "too_few_designs"),
     "cap-employer-health-exclusion": (False, "too_few_designs"),
-    "charitable-deduction-cap": (False, "too_few_designs"),
+    "charitable-deduction-cap": (True, None),
     "salt-cap-40k-permanent": (False, "untested_sign"),
     "salt-cap-repeal": (False, "untested_sign"),
     "step-up-basis-eliminate": (False, "too_few_designs"),
@@ -233,8 +234,8 @@ def test_eleven_presets_match_registered_band_gate_predictions():
             assert cred.no_band_reason, preset_id
 
 
-def test_four_exported_presets_carry_a_band_and_ineligible_presets_have_null_ranges():
-    """Across all exported presets, one ordinary rate and three surtaxes pass the gate."""
+def test_seven_exported_presets_carry_a_band_and_ineligible_presets_have_null_ranges():
+    """One change of rates, three surtaxes and three changes to deductions pass the gate."""
     presets = api_module.list_presets().presets
     assert len(presets) >= 53  # 53 when the lane was registered
 
@@ -265,8 +266,11 @@ def test_four_exported_presets_carry_a_band_and_ineligible_presets_have_null_ran
             assert cred.n_tier1_rows == 0, info.id
 
     assert sorted(eligible_ids) == [
+        "charitable-deduction-cap",
         "medicare-surcharge-2pp",
         "millionaire-surtax-5pp",
+        "mortgage-deduction-eliminate",
+        "salt-deduction-eliminate",
         "top-rate-39-6",
         "ultra-millionaire-surtax-3pp",
     ]
@@ -312,8 +316,8 @@ def test_rows_by_an_older_method_are_named_and_give_no_range():
     assert decision.band is None
     assert decision.reason_code == "too_few_designs"
     assert decision.reason == (
-        "the 2 option checks on changes to deductions and exclusions use an older "
-        "method than this score"
+        "the 2 option checks that limit tax-free health insurance use an older method "
+        "than this score"
     )
     assert (decision.policy_class, decision.class_rows, decision.class_designs) == (
         "tax_expenditure",
