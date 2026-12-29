@@ -43,22 +43,6 @@
         "data"
       ]
     },
-    "biden_capital_gains_39": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "Treasury's combined score for taxing capital gains at ordinary rates and ending step-up implies a stronger realization response at a 43.4 percent rate than the literature value I hold fixed produces.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "economics"
-      ]
-    },
     "biden_corporate_28": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -235,22 +219,6 @@
         "economics"
       ]
     },
-    "cbo2023_opt37_ltcg_qdiv_2pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "data"
-      ]
-    },
     "cbo_2pp_all_brackets": {
       "tier": "retired",
       "approved_at": "2026-12-29",
@@ -259,7 +227,7 @@
           "code": "repeats_another_row",
           "label": "Same check as another comparison",
           "gap_kind": "withdrawn",
-          "summary": "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it.",
+          "summary": "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $69.5B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it.",
           "share_note": "It was 16.9% over CBO's figure."
         }
       ],
@@ -553,7 +521,7 @@
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.3B less.",
+          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.4B less.",
           "share_note": null
         },
         {
@@ -729,7 +697,7 @@
           "label": "Different behavioral response",
           "gap_kind": "economics",
           "summary": "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge.",
-          "share_note": "From fiscal 2024 on this calculator raises between $27.7B and $48.2B a year, and Penn Wharton between $11B and $16B."
+          "share_note": "From fiscal 2024 on this calculator raises between $29.0B and $37.5B a year, and Penn Wharton between $11B and $16B."
         }
       ],
       "gap_kinds": [
@@ -744,8 +712,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $69.3B, and Penn Wharton $22B. In the eight years after that it loses $19.0B, and Penn Wharton about $12B.",
-          "share_note": "The published $33B is a small difference between two large amounts, so the gap is large in percent and $55.3B in dollars."
+          "summary": "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $87.8B, and Penn Wharton $22B. In the eight years after that it loses $18.0B, and Penn Wharton about $12B.",
+          "share_note": "The published $33B is a small difference between two large amounts, so the gap is large in percent and $72.7B in dollars."
         }
       ],
       "gap_kinds": [
@@ -943,7 +911,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,528 billion, close to Tax Foundation's figure.",
+          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,526 billion, close to Tax Foundation's figure.",
           "share_note": "This accounts for the whole gap."
         }
       ],
@@ -998,7 +966,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in almost nothing. With the same elasticity at every rate it would bring in $236.5B.",
+          "summary": "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in nothing. With the same elasticity at every rate it would bring in $210.9B.",
           "share_note": null
         }
       ],
@@ -1055,7 +1023,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,432 billion.",
+          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,431 billion.",
           "share_note": "This accounts for nearly all of the gap."
         }
       ],
