@@ -363,6 +363,77 @@ OLDER_PROJECTIONS: dict[str, str] = {
     "cbo2023_opt15_new_payroll_2pct": "cbo_may_2022",
 }
 
+#: Commit that entered :data:`GAINS_PROJECTION_RULE` and :data:`GAINS_PROJECTIONS`. No target
+#: and no window moves, so no row gets a new version. The same two commits: the rule and the
+#: list are added here, and the projections go onto the records in
+#: :data:`GAINS_PROJECTION_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_gains_on_cbo_path.md``.
+GAINS_PROJECTION_ENTERED_COMMIT = "3a6d89cda219ece54bf3e251af169ab8360e4e6b"
+GAINS_PROJECTION_ENTERED_DATE = "2026-12-29"
+
+#: Commit in which those rows were first scored on the gains of that projection.
+GAINS_PROJECTION_FIRST_SCORED_COMMIT = "9bf24b4d5720b0b4a80c3f26f33b3248c8c50213"
+
+#: Which gains a comparison of a change in the rates on capital gains rests on, fixed before
+#: any of them was scored that way.
+GAINS_PROJECTION_RULE = (
+    "A comparison with a figure for a change of the tax rates on capital gains rests on the "
+    "gains that CBO projected when the figure was made. That is the projection which the "
+    "source names, or for a source that names none of CBO's the last one published before it. "
+    "The gains of a year are those the older projection has for it, over what CBO counts for "
+    "2023 today, times the IRS's amounts of 2023. Qualified dividends follow "
+    "OLDER_PROJECTION_RULE. A projection that is on file is used as it is. No rate, response "
+    "or share changes."
+)
+
+#: The rows that rule covers, each with its projection. Those of Penn Wharton are scenarios
+#: (``scenarios.CAPITAL_GAINS_VALIDATION_SCENARIOS``), the others records in ``KNOWN_SCORES``.
+GAINS_PROJECTIONS: dict[str, str] = {
+    "cbo2019_opt2_ltcg_qdiv_2pp": "cbo_apr_2018",
+    "cbo2021_opt2_ltcg_qdiv_2pp": "cbo_sep_2020",
+    "treasury_capgains_39_plus_stepup_elim": "cbo_feb_2021",
+    "pwbm_39_with_stepup": "cbo_feb_2021",
+    "pwbm_39_no_stepup": "cbo_feb_2021",
+    "cbo2023_opt37_ltcg_qdiv_2pp": "cbo_may_2022",
+    "biden_capital_gains_39": "cbo_feb_2024",
+    "cbo_opt47_ltcg_qdiv_2pp": "cbo_feb_2024",
+}
+
+#: Commit that entered :data:`EARLY_SALES_RULE` and :data:`NO_EARLY_SALES`. No target and no
+#: window moves, so no row gets a new version. The same two commits again: the rule and the
+#: list are added here, and the reasons go onto the records in
+#: :data:`EARLY_SALES_FIRST_SCORED_COMMIT`, a *later* commit. The results were known before the
+#: rule was written, and section 8 of ``planning/lanes/REVIEW_gains_on_cbo_path.md`` says so.
+EARLY_SALES_ENTERED_COMMIT = "23c486774f5832843a0750b705da72d1ce3c561b"
+EARLY_SALES_ENTERED_DATE = "2026-12-29"
+
+#: Commit in which those rows were first scored without early sales.
+EARLY_SALES_FIRST_SCORED_COMMIT = "169e9cfc6409925a6f2c2369e91aac3f13e647b3"
+
+#: When a comparison of a change in the rates on gains leaves out what people do in advance.
+EARLY_SALES_RULE = (
+    "A comparison with a figure for a change of the tax rates on capital gains leaves out the "
+    "first-year part of the response, the sales in the year before included, only where its "
+    "document says that nobody could sell before the change. The document can say so in "
+    "words, or through a start no later than the day on which the proposal became public. "
+    "The yearly amounts of the figure decide nothing. Every other comparison and every page "
+    "keep the one response."
+)
+
+#: The rows that rule covers, each with what its document says. The documents of the other
+#: comparisons of gains and surtaxes were read for the same question, and say nothing about
+#: it or count such sales.
+NO_EARLY_SALES: dict[str, str] = {
+    "cbo2019_opt2_ltcg_qdiv_2pp": (
+        "CBO says that the estimate rests on a scenario with no delay between the "
+        "consideration of the change and its start (cbo.gov/budget-options/54788)"
+    ),
+    "treasury_capgains_39_plus_stepup_elim": (
+        "the proposal applies the higher rate to gains after the date of its announcement, "
+        "April 28, 2021"
+    ),
+}
+
 #: Commit that entered :data:`EMPLOYER_SHARE_RULE` and :data:`EMPLOYER_SHARES`. No target
 #: and no window moves, so no row gets a new version. The two-commit protocol of the inputs
 #: above: the rule and the list are added here, and ``employer_share`` goes onto the records
@@ -2291,9 +2362,11 @@ def manifest_problems(scorecard: Any) -> list[str]:
       target must be a *new* row, never an edit.
     * Every ``superseded_by`` points at an existing row.
     * Every record that follows an older CBO projection is in
-      :data:`OLDER_PROJECTIONS` with that projection, and the other way round.
+      :data:`OLDER_PROJECTIONS` or :data:`GAINS_PROJECTIONS` with that projection,
+      and the other way round.
     * Every record with a part for employers is in :data:`EMPLOYER_SHARES` with that
       part, and the other way round.
+    * The records without early sales are those of :data:`NO_EARLY_SALES`.
     * Every Generic (out-of-sample) scorecard entry has a live row, and the
       entry's official value matches it.
     """
@@ -2348,12 +2421,17 @@ def manifest_problems(scorecard: Any) -> list[str]:
             )
 
     followed = {
-        policy_id: score.incomes_vintage
+        policy_id: score.incomes_vintage or score.scoring_vintage
         for policy_id, score in KNOWN_SCORES.items()
-        if score.incomes_vintage
+        if score.incomes_vintage or policy_id in GAINS_PROJECTIONS
     }
-    for policy_id in sorted(followed.keys() | OLDER_PROJECTIONS.keys()):
-        runs, entered = followed.get(policy_id), OLDER_PROJECTIONS.get(policy_id)
+    registered_with = OLDER_PROJECTIONS | {
+        policy_id: projection
+        for policy_id, projection in GAINS_PROJECTIONS.items()
+        if policy_id in KNOWN_SCORES
+    }
+    for policy_id in sorted(followed.keys() | registered_with.keys()):
+        runs, entered = followed.get(policy_id), registered_with.get(policy_id)
         if runs != entered:
             problems.append(
                 f"{policy_id}: runs on the incomes of {runs}, and was registered with {entered}"
@@ -2368,6 +2446,13 @@ def manifest_problems(scorecard: Any) -> list[str]:
         problems.append(
             f"employers pay a part in {sorted(split.items())}, and were registered with "
             f"{sorted(EMPLOYER_SHARES.items())}"
+        )
+
+    without = {policy_id for policy_id, score in KNOWN_SCORES.items() if score.no_early_sales}
+    if without != NO_EARLY_SALES.keys():
+        problems.append(
+            f"early sales are left out in {sorted(without)}, and the rule covers "
+            f"{sorted(NO_EARLY_SALES)}"
         )
 
     registered = live_cases()
@@ -2432,6 +2517,10 @@ def summarize_preregistration() -> dict[str, Any]:
         "fra_authority_path_first_scored_commit": FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
         "older_projection_entered_commit": OLDER_PROJECTION_ENTERED_COMMIT,
         "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
+        "gains_projection_entered_commit": GAINS_PROJECTION_ENTERED_COMMIT,
+        "gains_projection_first_scored_commit": GAINS_PROJECTION_FIRST_SCORED_COMMIT,
+        "early_sales_entered_commit": EARLY_SALES_ENTERED_COMMIT,
+        "early_sales_first_scored_commit": EARLY_SALES_FIRST_SCORED_COMMIT,
         "employer_share_entered_commit": EMPLOYER_SHARE_ENTERED_COMMIT,
         "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
         "option_40_entered_commit": OPTION_40_ENTERED_COMMIT,

@@ -28,6 +28,8 @@ STRUCTURAL_SCENARIO_FIELDS = {
     "description",
     "notes",
     "window_first_year",
+    # CBO's projection of the time, which gives the gains of each year.
+    "incomes_vintage",
     "baseline_realizations_billions",
     "baseline_capital_gains_rate",
     "step_up_at_death",

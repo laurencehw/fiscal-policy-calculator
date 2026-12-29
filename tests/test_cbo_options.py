@@ -242,8 +242,8 @@ def test_records_without_a_vintage_keep_the_default_scorer():
     """Vintage matching must not disturb the pre-Phase-B cases."""
     from fiscal_model.validation.core import _resolve_vintage
 
-    assert KNOWN_SCORES["biden_capital_gains_39"].scoring_vintage is None
-    assert _resolve_vintage(KNOWN_SCORES["biden_capital_gains_39"]) is None
+    assert KNOWN_SCORES["biden_corporate_28"].scoring_vintage is None
+    assert _resolve_vintage(KNOWN_SCORES["biden_corporate_28"]) is None
 
 
 def test_unknown_vintage_string_falls_back_to_the_default():

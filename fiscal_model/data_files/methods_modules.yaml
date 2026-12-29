@@ -72,8 +72,10 @@ modules:
   - id: capital_gains
     title: Capital gains
     summary: >-
-      I score capital gains rate changes bracket by bracket against projected
-      realizations from IRS Statistics of Income tables, applying a semi-log
+      I score capital gains rate changes bracket by bracket. The gains and
+      dividends come from the IRS's tables by tax rate, and in each class of income
+      they go to the years of the score as the Congressional Budget Office projects
+      them. I apply a semi-log
       realizations response with separate first-year transitory and ongoing
       persistent elasticities. Realizations that do not occur stay in the
       accrued-gains stock, which affects later realizations and gains transferred
@@ -125,6 +127,9 @@ modules:
       - capital_gains
     worked_example: step-up-basis-eliminate
     shortcuts:
+      - >-
+        Each class of income keeps the split by tax bracket that it had in the IRS's
+        tables, and the people above a threshold are the ones who were above it then.
       - >-
         A thresholded capital gains policy uses the slice's share of national
         realizations to stand in for its share of the accrued-gains stock, which

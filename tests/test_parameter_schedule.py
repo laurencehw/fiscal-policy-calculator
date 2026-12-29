@@ -504,11 +504,13 @@ def test_the_unmoved_generic_rows_are_unmoved():
     Re-pinned once more when gains inside a surtax began to respond like gains and
     thresholds to rise with prices (planning/lanes/REVIEW_congress_surtax.md),
     again when people below the top bracket were given a weaker response
-    (planning/lanes/REVIEW_income_tax_timing.md), and again when each kind of income
-    began to grow as CBO projects it (planning/lanes/REVIEW_surtax_incomes_by_kind.md).
+    (planning/lanes/REVIEW_income_tax_timing.md), when each kind of income
+    began to grow as CBO projects it (planning/lanes/REVIEW_surtax_incomes_by_kind.md),
+    and by at most a tenth of a percent when all classes' gains together began to follow
+    CBO's (planning/lanes/REVIEW_gains_on_cbo_path.md).
     """
-    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1361.01, abs=0.01)
-    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-975.51, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1360.45, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-974.41, abs=0.01)
 
 
 def test_a_uniform_schedule_threshold_equals_the_fixed_one():

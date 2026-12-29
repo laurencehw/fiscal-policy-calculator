@@ -146,22 +146,34 @@ def test_no_response_without_an_elasticity():
     assert result.behavioral_offset == pytest.approx([0.0] * 10)
 
 
-def test_gains_respond_as_on_the_capital_gains_pages():
+@pytest.fixture
+def gains_page(monkeypatch) -> CapitalGainsPolicy:
+    """Two points on every gain, on the gains of the IRS's tables as they are.
+
+    That is what a surtax falls on outside a run. A change of the gains rates takes the gains of
+    the year it is asked about there.
+    """
+    monkeypatch.setattr(
+        CapitalGainsPolicy,
+        "brackets_in",
+        lambda self, year, use_real_data=True: self.get_brackets(use_real_data=use_real_data),
+    )
+    return _two_points_on_gains()
+
+
+def test_gains_respond_as_on_the_capital_gains_pages(gains_page):
     """Of the same gains, two points on all income and two points on every gain lose as much."""
-    surtax, gains_page = _surtax(0.02, 0.0), _two_points_on_gains()
-    # Outside a run a surtax falls on the IRS's tables as they are.
+    surtax = _surtax(0.02, 0.0)
     amount = surtax.estimate_static_revenue_effect(0.0)
     for year in (2026, 2027, 2035):
         response = surtax.surtax_response(amount, year)
         assert response is not None
         lost = gains_page.estimate_behavioral_offset(0.0, years_since_start=year - 2026)
-        assert response.gains == pytest.approx(
-            lost / gains_page.realizations_projection_factor(year), rel=1e-6
-        )
+        assert response.gains == pytest.approx(lost, rel=1e-6)
 
 
 def test_the_gains_that_respond_are_the_ones_that_are_taxed():
-    """Until December 2026 the response had its own path for gains, and it ran below CBO's at first."""
+    """And a change of the gains rates falls on the same ones, in every year of a run."""
     surtax = _surtax(0.02, 0.0)
     result = _by_tax_year(surtax)
     for year in (2027, 2030, 2035):
@@ -171,15 +183,14 @@ def test_the_gains_that_respond_are_the_ones_that_are_taxed():
         static = float(result.static[year - 2026])
         # A surtax from the first dollar leaves out the losses of the class without income.
         assert static * share_from_gains(in_year) == pytest.approx(taxed, rel=5e-3)
-        # A dollar of gains loses what it does on the gains pages, year by year.
         page = _two_points_on_gains()
-        everybodys = sum(
-            bracket.realizations_billions
-            for bracket in CapitalGainsBaseline().get_brackets_above_threshold(YEAR, 0.0)
-        ) * page.realizations_projection_factor(year)
-        per_dollar = page.estimate_behavioral_offset(0.0, years_since_start=year - 2026) / everybodys
-        assert surtax.surtax_response(static, year).gains / classes.all_gains == pytest.approx(
-            per_dollar, rel=0.02
+        by_rate = _by_tax_year(page)
+        everybodys = sum(bracket.realizations_billions for bracket in page.brackets_in(year))
+        assert everybodys == pytest.approx(classes.all_gains)
+        assert float(by_rate.static[year - 2026]) == pytest.approx(0.02 * classes.all_gains)
+        # A surtax from the first dollar loses on them what two points on every gain do.
+        assert surtax.surtax_response(static, year).gains == pytest.approx(
+            float(by_rate.response[year - 2026])
         )
 
 
@@ -226,14 +237,12 @@ def test_the_first_year_loses_the_most_on_gains():
     assert all(amount > 0 for amount in lost)
 
 
-def test_the_tax_on_sales_brought_forward_is_that_of_the_capital_gains_pages():
+def test_the_tax_on_sales_brought_forward_is_that_of_the_capital_gains_pages(gains_page):
     """The first year only, at today's rates, and none of it in the first year's own response."""
-    surtax, gains_page = _surtax(0.02, 0.0), _two_points_on_gains()
+    surtax = _surtax(0.02, 0.0)
     amount = surtax.estimate_static_revenue_effect(0.0)
     first = surtax.surtax_response(amount, 2026)
-    assert first.tax_on_early_sales == pytest.approx(
-        gains_page.tax_on_early_sales() / gains_page.realizations_projection_factor(2026), rel=1e-6
-    )
+    assert first.tax_on_early_sales == pytest.approx(gains_page.tax_on_early_sales(), rel=1e-6)
     assert first.tax_on_early_sales > 0
     assert first.total == first.gains + first.other_income
     assert surtax.surtax_response(amount, 2027).tax_on_early_sales == 0.0

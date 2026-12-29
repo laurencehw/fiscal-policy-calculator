@@ -86,7 +86,9 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset()
+STILL_DRAFT: frozenset[str] = frozenset(
+    {"cbo2021_opt2_ltcg_qdiv_2pp", "cbo2023_opt37_ltcg_qdiv_2pp"}
+)
 
 #: Everything else was approved on 2026-12-07. The first five are lane BL1's four
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
@@ -717,8 +719,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # CBO projected at the time: four notes came out, and a fifth names another cause. Five
     # since the 2017 law is worked out on tax returns, when the note on
     # pl119_21_estate_gift_exemption was corrected. Six since 2026-12-29, when the note on
-    # biden_corporate_28_fy2022 was approved.
-    assert codes.count("baseline_vintage") == 6
+    # biden_corporate_28_fy2022 was approved, and five later that day, when the one on
+    # cbo2023_opt37_ltcg_qdiv_2pp lost its cause and became a draft again.
+    assert codes.count("baseline_vintage") == 5
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten. Two until
     # 2026-12-28, when ending the mortgage interest deduction was worked out on today's law

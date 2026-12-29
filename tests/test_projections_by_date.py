@@ -1,7 +1,8 @@
 """
-GDP, wages and prices as CBO projected them on different days, and who follows them.
+GDP, wages, prices and gains as CBO projected them on different days, and who follows them.
 
-Plan: planning/lanes/REVIEW_older_projections.md.
+Plans: planning/lanes/REVIEW_older_projections.md and, for the gains,
+planning/lanes/REVIEW_gains_on_cbo_path.md.
 """
 
 from __future__ import annotations
@@ -18,15 +19,19 @@ from fiscal_model import cbo_income_detail
 from fiscal_model import projections_by_date as by_date
 from fiscal_model.baseline import BaselineVintage, CBOBaseline
 from fiscal_model.edition import EDITIONS
+from fiscal_model.income_classes import KINDS
 from fiscal_model.payroll import create_new_payroll_tax
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.scoring_engine import income_per_return_ratio
 from fiscal_model.validation import core
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
-from fiscal_model.validation.preregistered import OLDER_PROJECTIONS
+from fiscal_model.validation.preregistered import GAINS_PROJECTIONS, OLDER_PROJECTIONS
+from fiscal_model.validation.scenarios import CAPITAL_GAINS_VALIDATION_SCENARIOS
 
 ROOT = Path(__file__).resolve().parent.parent
 OLDER = tuple(by_date.LAST_COMPLETED_YEAR)
+#: Those of 2021 are there for incomes or gains, and no comparison rests on their wages.
+WITHOUT_WAGES = {"cbo_feb_2021", "cbo_jul_2021"}
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +59,7 @@ def test_the_table_holds_the_figures_typed_from_the_reports(script):
 
 
 def test_the_table_is_what_the_pinned_files_give(script):
-    """Set CBO_PROJECTIONS_SOURCES_DIR to a folder with the nine files to run this."""
+    """Set CBO_PROJECTIONS_SOURCES_DIR to a folder with the thirteen files to run this."""
     folder = os.environ.get("CBO_PROJECTIONS_SOURCES_DIR")
     if not folder:
         pytest.skip("the source files are not in the repository")
@@ -132,10 +137,43 @@ def test_the_last_completed_year_is_history(projection):
     start = by_date.LAST_COMPLETED_YEAR[projection]
     assert by_date.income_factor(projection, start) == 1.0
     assert by_date.law_factor(projection, start + 1, start + 1) == 1.0
-    if projection != "cbo_jul_2021":
+    if projection not in WITHOUT_WAGES:
         history = by_date.wages("cbo_feb_2024")
         path = by_date.wages(projection)
         assert all(path[year] == history[year] for year in range(2017, start + 1))
+
+
+def test_the_gains_of_each_projection():
+    """Copied from the public file of the Tax-Calculator project, at the commit of the day."""
+    amounts = {
+        ("cbo_apr_2018", 2019): 954, ("cbo_apr_2018", 2028): 1_061,
+        ("cbo_feb_2021", 2022): 1_208, ("cbo_feb_2021", 2031): 1_180,
+        ("cbo_may_2022", 2023): 1_363, ("cbo_may_2022", 2032): 1_324,
+    }  # fmt: skip
+    for (projection, year), expected in amounts.items():
+        assert by_date.net_gains(projection)[year] == pytest.approx(expected, abs=0.6)
+    assert not by_date.has_gains("cbo_jul_2021")
+    with pytest.raises(KeyError):
+        by_date.gains_factor("cbo_apr_2018", 2023, 2031)
+
+
+def test_the_copy_of_the_newest_projection_agrees_with_cbos_own_table():
+    """It is up to 1.2% smaller. Each path is set beside the 2023 of the same copy, so that cancels."""
+    copied = by_date._read(by_date.GAINS_COUNTED_IN, "net_capital_gains")
+    own = cbo_income_detail.series(by_date.GAINS_COUNTED_IN, "rev_iit_capital_gain_loss")
+    years = sorted(set(copied) & set(own))
+    assert years[0] <= 2023 and years[-1] >= 2035
+    assert all(0.988 < copied[year] / own[year] < 1.0 for year in years)
+
+
+def test_the_gains_of_september_2020_go_back_to_their_usual_share_by_2030():
+    """Only 2021 is known. The line from there is the assumption the plan writes down."""
+    path = by_date.net_gains("cbo_sep_2020")
+    assert [round(amount) for amount in path.values()] == [
+        823, 853, 880, 909, 940, 972, 1_005, 1_037, 1_067, 1_097,
+    ]  # fmt: skip
+    share = 100 * path[2030] / by_date.net_gains("cbo_feb_2021")[2030]
+    assert share == pytest.approx(96.0, abs=1.0)
 
 
 def test_a_law_amount_read_from_another_year_is_moved_to_its_own():
@@ -264,12 +302,14 @@ def _surtax_responses(incomes_vintage: str | None, policy: TaxPolicy) -> dict:
     }
 
 
-def test_the_response_to_a_surtax_follows_the_incomes_on_gains_as_well():
+def test_the_response_to_a_surtax_follows_the_incomes_on_gains_as_well(monkeypatch):
     """The gains inside a surtax are part of the income it taxes.
 
     The first run of the older rows left the response on gains where today's projection
-    puts it, and one of them landed outside its registered range for that reason.
+    puts it, and one of them landed outside its registered range for that reason. Where a
+    projection has no gains on file, as that of July 2021, they move with all other income.
     """
+    monkeypatch.setattr(by_date, "has_gains", lambda projection: False)
     surtax = _one_point(ordinary_income_base=False, affected_income_threshold=1_000_000)
     now, then = _surtax_responses(None, surtax), _surtax_responses(OLDER_2022, surtax)
     assert now[2023].tax_on_early_sales > 0
@@ -281,6 +321,21 @@ def test_the_response_to_a_surtax_follows_the_incomes_on_gains_as_well():
     assert early == pytest.approx(by_date.income_factor(OLDER_2022, 2023))
     # The same policy scored afterwards on the projection in use is back where it was.
     assert _surtax_responses(None, surtax) == now
+
+
+def test_an_older_projection_with_gains_on_file_moves_them_as_cbo_projected_them():
+    """In May 2022 CBO had more gains for 2023 than it counts for it now, and fewer for 2028."""
+    surtax = _one_point(ordinary_income_base=False, affected_income_threshold=0)
+    today = cbo_income_detail.series(by_date.GAINS_COUNTED_IN, "rev_iit_capital_gain_loss")[2023]
+    for year in (2023, 2028):
+        growth = _scorer(OLDER_2022).surtax_in_year(surtax, year).tax_year.growth
+        gains = growth.kinds[list(KINDS).index("capital_gains")]
+        assert gains == pytest.approx(by_date.net_gains(OLDER_2022)[year] / today, rel=0.01)
+        assert gains == by_date.gains_factor(OLDER_2022, 2023, year)
+        # Nothing but the total of the two kinds is known, so they give it.
+        assert growth.preferential == 0.0
+    then = by_date.net_gains(OLDER_2022)
+    assert then[2023] > 1.3 * today
 
 
 def test_fewer_gains_lie_above_a_fixed_threshold_when_incomes_are_lower():
@@ -320,20 +375,31 @@ def test_a_run_reports_the_projection_whose_incomes_it_follows():
 
 def test_the_rows_follow_the_projection_they_were_registered_with():
     assert len(OLDER_PROJECTIONS) == 17
-    assert set(OLDER_PROJECTIONS.values()) == set(OLDER)
+    gains = {row: older for row, older in GAINS_PROJECTIONS.items() if older in OLDER}
+    assert len(GAINS_PROJECTIONS) == 8 and len(gains) == 6
+    assert {*OLDER_PROJECTIONS.values(), *gains.values()} == set(OLDER)
     named = {
         policy_id: score.incomes_vintage
         for policy_id, score in KNOWN_SCORES.items()
         if score.incomes_vintage
     }
-    assert named == OLDER_PROJECTIONS
+    named |= {
+        policy_id: scenario["incomes_vintage"]
+        for policy_id, scenario in CAPITAL_GAINS_VALIDATION_SCENARIOS.items()
+        if scenario.get("incomes_vintage")
+    }
+    assert named == {**OLDER_PROJECTIONS, **gains}
+
+
+def test_a_row_on_gains_from_2024_or_later_runs_on_its_own_projection():
+    rows = {row: edition for row, edition in GAINS_PROJECTIONS.items() if edition not in OLDER}
+    assert set(rows) == {"biden_capital_gains_39", "cbo_opt47_ltcg_qdiv_2pp"}
+    for policy_id, edition in rows.items():
+        assert core.scorer_for(KNOWN_SCORES[policy_id]).baseline.baseline_vintage_key == edition
 
 
 #: The rows of CBO's older volumes whose base is something else, and what it is.
 NOT_WAGES_OR_INCOMES = {
-    "cbo2019_opt2_ltcg_qdiv_2pp": "gains",
-    "cbo2021_opt2_ltcg_qdiv_2pp": "gains",
-    "cbo2023_opt37_ltcg_qdiv_2pp": "gains",
     "cbo2019_opt24_corporate_rate_1pp": "corporate receipts, on that projection since September",
     "cbo2021_opt19_corporate_rate_1pp": "corporate receipts, on that projection since September",
     "cbo2023_opt50_corporate_rate_1pp": "corporate receipts, on that projection since September",
@@ -344,9 +410,8 @@ NOT_WAGES_OR_INCOMES = {
 def test_every_row_of_the_older_volumes_is_accounted_for():
     """A new row from one of them has to say which projection it follows, or why none."""
     rows = {pid for pid in KNOWN_SCORES if pid.startswith(("cbo2019_", "cbo2021_", "cbo2023_"))}
-    assert rows == {
-        pid for pid in (*OLDER_PROJECTIONS, *NOT_WAGES_OR_INCOMES) if pid.startswith("cbo20")
-    }
+    named = (*OLDER_PROJECTIONS, *GAINS_PROJECTIONS, *NOT_WAGES_OR_INCOMES)
+    assert rows == {pid for pid in named if pid.startswith("cbo20")}
 
 
 def test_no_note_says_that_one_of_the_rows_runs_on_the_projection_of_2024():
