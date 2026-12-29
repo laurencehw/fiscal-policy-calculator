@@ -268,3 +268,50 @@ Every class of income is within 9%, so the check of section 12 holds.
 **The law behind the two tables matters a little.** On the law of 2026 in the file's dollars, as the pages on S. 4083 and S. 4042 have it, the top fifth would pay
 86% for state and local taxes and 87% for mortgage interest. The household calculation uses its law of 2025 with incomes of 2023 for all pages on deductions
 and rates. Moving them all to the law of their year is a piece of work of its own, so the two new pages stay beside the two about the cap.
+
+## 14. The Joint Committee's table by income (December 29, 06:25 UTC, opened after section 13 was pushed)
+
+[Table 3 of JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/) (December 8, 2026) splits both deductions over twelve classes of income, with the law, the
+rates and the incomes of 2026. In the text of the PDF each heading stands after its block of numbers, so I matched every block with its total in Table 1 and
+added up its rows. The committee's income is wider than adjusted gross income. It has health insurance from an employer, the employer's half of the payroll
+tax, untaxed Social Security and the insurance value of Medicare in it.
+
+**By dollars of income**, with the file's incomes carried to 2026 and read as adjusted gross income:
+
+| share of the total | state and local taxes, here | Joint Committee | mortgage interest, here | Joint Committee |
+|---|--:|--:|--:|--:|
+| under $100,000 | 6.1% | 2.7% | 6.3% | 2.7% |
+| $100,000 to $200,000 | 19.7% | 17.6% | 21.0% | 17.7% |
+| $200,000 to $500,000 | 50.2% | 60.1% | 43.1% | 52.4% |
+| $500,000 to $1 million | 19.2% | 17.3% | 19.0% | 17.8% |
+| $1 million and more | 4.8% | 2.3% | 10.5% | 9.3% |
+
+The test of section 7 allows 10 points in a class with at least a tenth of the benefit. The largest gaps are 9.9 and 9.3, so it holds, and only just. With a rough
+allowance for what the committee adds to income they are 7.0 and 6.1.
+
+**In groups of the same size**, counted down from the highest incomes, which is how the site compares its other "Who pays" tables:
+
+| the highest incomes first | returns | state and local taxes, here | Joint Committee | mortgage interest, here | Joint Committee |
+|---|--:|--:|--:|--:|--:|
+| $1 million and more | 1.3M | 5.5% | 2.3% | 12.2% | 9.3% |
+| $500,000 to $1 million | 3.0M | 23.3% | 17.3% | 21.1% | 17.8% |
+| $200,000 to $500,000 | 22.2M | 54.4% | 60.1% | 48.2% | 52.4% |
+| $150,000 to $200,000 | 15.0M | 7.2% | 9.7% | 8.4% | 9.6% |
+| $100,000 to $150,000 | 27.2M | 7.1% | 7.9% | 7.7% | 8.1% |
+| everybody below | 123.7M | 2.5% | 2.7% | 2.4% | 2.7% |
+
+Over the twelve printed classes the average gap is 1.6 points for state and local taxes and 1.1 for mortgage interest. The 4.3 million returns at the top get 29%
+instead of 20% of the first, and 33% instead of 27% of the second.
+
+**What I do with it.**
+
+- Both become the seventh and eighth published tables that the "Who pays" calculation is compared with, in the printed classes like the others. I had seen the
+  comparison before registering them. Nothing is set by them.
+- Each page says in a note how far its table is from the committee's at the top. The note about the 2019 table of the cap stays with the pages about the cap.
+- On the law of 2026 in the file's dollars both average gaps would be smaller: 1.2 and 1.1 points over the six rows above, instead of 3.1 and 2.1. That is a reason to
+  move every household table on deductions and rates to the law of its year, which section 13 leaves to a piece of work of its own. I don't do it here for these two
+  pages alone, because then the choice would follow the comparison.
+
+**How many itemize.** The committee's Table 2 has 23.0 million itemized returns for 2026, and Table 3 has 17.8 million that gain from deducting mortgage interest. The
+returns behind the scores have 22.4 million and 17.4 million. So the scores are lower than the committee's costs because each of these returns saves less here,
+not because fewer itemize. I still have no document that explains it.
