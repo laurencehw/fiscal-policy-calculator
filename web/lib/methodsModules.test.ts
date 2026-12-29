@@ -21,6 +21,7 @@ const EXPECTED_MODULE_ORDER = [
   "credits",
   "monthly_child_credit",
   "salt_deduction",
+  "mortgage_interest",
   "tax_limit",
   "standard_deduction",
   "law_of_2017",

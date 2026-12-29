@@ -273,6 +273,7 @@ def test_every_policy_subclass_is_routed_or_explicitly_excluded():
 
     from fiscal_model.policies_core import Policy, SpendingPolicy, TaxPolicy
     from fiscal_model.validation.policy_classes import _CLASS_ROUTE
+    from fiscal_model.yearly_policy import YearlyTaxPolicy
 
     # ``__subclasses__`` only sees classes that have been imported, so every
     # module defining one is loaded first. A module added to the tree and not
@@ -288,6 +289,7 @@ def test_every_policy_subclass_is_routed_or_explicitly_excluded():
         "fiscal_model.estate",
         "fiscal_model.foreign_income",
         "fiscal_model.international",
+        "fiscal_model.itemized_deductions",
         "fiscal_model.payroll",
         "fiscal_model.pharma",
         "fiscal_model.policies_core",
@@ -309,6 +311,8 @@ def test_every_policy_subclass_is_routed_or_explicitly_excluded():
         # Handled by branches rather than by the map, and each has its own test.
         TaxPolicy.__name__,
         SpendingPolicy.__name__,
+        # What others build on. It scores nothing by itself.
+        YearlyTaxPolicy.__name__,
     }
     # A name with a leading underscore is part of another kind's method, and nobody scores it.
     missing = sorted(

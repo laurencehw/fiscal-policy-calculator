@@ -23,6 +23,7 @@ from fiscal_model.published_distributions import (
     CBO_TAX_BREAKS_2019,
     DATA_DIR,
     JCT_CORPORATE_2021,
+    JCT_DEDUCTIONS_2026,
     JCT_LAW_PARTS_2019,
     JCT_SALT_CAP_2019,
     PWBM_MAXIMUM_2019,
@@ -30,6 +31,7 @@ from fiscal_model.published_distributions import (
     TREASURY_2025,
     TREASURY_PAYROLL_2025,
     change_by_count_from_top,
+    jct_itemized_deduction,
     jct_law_part,
     jct_salt_cap_repeal,
     number,
@@ -53,6 +55,7 @@ SOURCES = {
     "jct_2019_salt_cap_repeal.csv": JCT_SALT_CAP_2019,
     "jct_2019_tax_law_parts.csv": JCT_LAW_PARTS_2019,
     "jct_2021_corporate_rate.csv": JCT_CORPORATE_2021,
+    "jct_2026_itemized_deductions.csv": JCT_DEDUCTIONS_2026,
     "pwbm_2019_social_security_maximum.csv": PWBM_MAXIMUM_2019,
     "tpc_2021_rescue_plan.csv": TPC_RESCUE_PLAN_2021,
     "treasury_2025_extension.csv": TREASURY_2025,
@@ -94,6 +97,11 @@ class TestDataFiles:
             ("jct_2021_corporate_rate.csv", "tax_change_2022_millions", 1),
             ("jct_2021_corporate_rate.csv", "tax_change_2031_millions", 1),
             ("jct_2021_corporate_rate.csv", "returns_2031_thousands", 1),
+            ("jct_2026_itemized_deductions.csv", "units_thousands", 1),
+            ("jct_2026_itemized_deductions.csv", "state_local_taxes_returns_thousands", 0),
+            ("jct_2026_itemized_deductions.csv", "state_local_taxes_millions", 0),
+            ("jct_2026_itemized_deductions.csv", "mortgage_interest_returns_thousands", 0),
+            ("jct_2026_itemized_deductions.csv", "mortgage_interest_millions", 0),
         ],
     )
     def test_the_classes_add_up_to_the_printed_total(self, filename, column, within):
@@ -149,6 +157,20 @@ class TestDataFiles:
         assert classes[0].units == 90_188_000
         assert classes[-1].units == 572_000
         assert sum(c.units for c in classes) == sum(c.units for c in jct_law_part("rates"))
+
+
+    def test_the_two_deductions_share_their_classes_and_fit_the_yearly_cost(self):
+        """JCX-56-26: Table 3 is for calendar 2026, Table 1 for fiscal years."""
+        taxes = jct_itemized_deduction("state_local_taxes")
+        interest = jct_itemized_deduction("mortgage_interest")
+        assert [(c.floor, c.ceiling, c.units) for c in taxes] == [
+            (c.floor, c.ceiling, c.units) for c in interest
+        ]
+        assert len(taxes) == 12
+        assert (taxes[-1].floor, taxes[-1].ceiling, taxes[-1].units) == (1e6, None, 1_256_000)
+        # Fiscal 2026 in Table 1: $59.1 billion and $52.9 billion.
+        assert sum(c.tax_change_billions for c in taxes) == pytest.approx(59.1, rel=0.01)
+        assert sum(c.tax_change_billions for c in interest) == pytest.approx(52.9, rel=0.01)
 
 
 class TestCountingFromTheTop:

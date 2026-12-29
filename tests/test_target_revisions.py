@@ -371,18 +371,13 @@ _LIST_PRICES_ON_TODAYS_LAW: dict[str, tuple[float, str]] = {
 #: the five labels here rather than renaming a map key under another lane's
 #: feet. The label-figure lane that followed took all five --
 #: `_REVISED_LABELS` above now carries the new spellings, and each old one
-#: resolves through `preset_ids.LEGACY_LABEL_ALIASES` (or, for the score-only
-#: mortgage row, `SCORE_ONLY_ALIAS_ID_BY_LABEL`).
+#: resolves through `preset_ids.LEGACY_LABEL_ALIASES`.
 #:
 #: The dict is kept rather than deleted because the next provenance pass will
 #: need it again: a lane that cannot reach a label should declare it here, and
 #: `test_the_labels_h9_left_quoting_a_superseded_figure_are_declared` will then
 #: fail until someone discharges it.
 _LABELS_QUOTING_A_SUPERSEDED_FIGURE: dict[str, str] = {}
-
-#: Score-only entries live in their own id map, so the label test looks for
-#: them there rather than in the preset catalog.
-_SCORE_ONLY_REVISIONS = frozenset({"eliminate_salt", "eliminate_mortgage"})
 
 #: The stable id each revised preset resolves to. Written out rather than read
 #: back off the catalog, because a test that derives the id from the catalog
@@ -562,11 +557,8 @@ def test_the_app_labels_carry_the_revised_figures():
 
     for policy_id, label in sorted(_REVISED_LABELS.items()):
         assert label in CBO_SCORE_MAP, f"{label} missing from CBO_SCORE_MAP"
-        if policy_id in _SCORE_ONLY_REVISIONS:
-            assert label in SCORE_ONLY_ID_BY_LABEL, f"{label} lost its Build id"
-        else:
-            assert label in PRESET_POLICIES, f"{label} missing from PRESET_POLICIES"
-            assert label in PRESET_ID_BY_LABEL, f"{label} missing from preset_ids"
+        assert label in PRESET_POLICIES, f"{label} missing from PRESET_POLICIES"
+        assert label in PRESET_ID_BY_LABEL, f"{label} missing from preset_ids"
 
         live = live_target_for(policy_id)
         carried = CBO_SCORE_MAP[label]["official_score"]
@@ -875,11 +867,7 @@ def test_the_preset_ids_themselves_never_move():
     provenance pass that renamed an id would break links already in the wild.
     """
     for policy_id, label in sorted(_REVISED_LABELS.items()):
-        expected = _STABLE_IDS_FOR_REVISED[policy_id]
-        if policy_id in _SCORE_ONLY_REVISIONS:
-            assert SCORE_ONLY_ID_BY_LABEL[label] == expected, policy_id
-        else:
-            assert PRESET_ID_BY_LABEL[label] == expected, policy_id
+        assert PRESET_ID_BY_LABEL[label] == _STABLE_IDS_FOR_REVISED[policy_id], policy_id
 
 
 def test_repeal_individual_amt_was_left_alone_with_the_search_recorded():

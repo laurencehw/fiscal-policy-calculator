@@ -27,7 +27,9 @@ from fiscal_model.distribution_laws import (
 )
 from fiscal_model.distribution_table import (
     MAXIMUM_TEST_NOTE,
+    MORTGAGE_TEST_NOTE,
     PAYROLL_TEST_NOTE,
+    SALT_DEDUCTION_TEST_NOTE,
     SALT_TEST_NOTE,
     score_year,
     table_scale,
@@ -51,8 +53,10 @@ HOUSEHOLD_PAGES = {
     "middle-class-rate-cut-2pp": -129.9,
     "millionaire-surtax-5pp": 78.5,
     "millionaires-surtax-act": 148.7,
+    "mortgage-deduction-eliminate": 33.7,
     "salt-cap-40k-permanent": -30.3,
     "salt-cap-repeal": -56.1,
+    "salt-deduction-eliminate": 45.3,
     "tcja-rates-only": -270.2,
     "top-rate-39-6": 45.2,
     "top-rate-45": 105.4,
@@ -266,9 +270,13 @@ class TestSiteTables:
             assert "sources" not in view
             assert all("reading" not in table for table in view["groupings"].values())
 
-    def test_the_two_salt_pages_say_how_the_calculation_compares_with_a_published_table(self):
-        told = {p for p in PAGES if SALT_TEST_NOTE in _page(p)[2]["notes"]}
-        assert told == {"salt-cap-repeal", "salt-cap-40k-permanent"}
+    def test_the_pages_on_two_deductions_say_which_published_table_they_were_checked_against(self):
+        def told(note: str) -> set[str]:
+            return {p for p in PAGES if note in _page(p)[2]["notes"]}
+
+        assert told(SALT_TEST_NOTE) == {"salt-cap-repeal", "salt-cap-40k-permanent"}
+        assert told(SALT_DEDUCTION_TEST_NOTE) == {"salt-deduction-eliminate"}
+        assert told(MORTGAGE_TEST_NOTE) == {"mortgage-deduction-eliminate"}
 
     def test_the_payroll_pages_say_which_published_table_they_were_checked_against(self):
         def told(note: str) -> set[str]:
@@ -383,6 +391,20 @@ class TestTwoLaws:
         assert law.reform == {"salt_cap": None}
         # The cap is back at $10,000 in 2030, which is the calculator's default.
         assert policy_to_microsim_law(policy, 2030).baseline == {}
+
+    def test_ending_the_deduction_for_these_taxes_starts_from_the_same_cap(self):
+        law = policy_to_microsim_law(_page("salt-deduction-eliminate")[0], 2026)
+        assert law.baseline == {"salt_cap": salt_cap_schedule(2026)}
+        assert law.reform == {"salt_cap": 0.0}
+        assert policy_to_microsim_law(_page("salt-deduction-eliminate")[0], 2030).baseline == {}
+
+    def test_ending_the_deduction_for_mortgage_interest_leaves_the_cap_alone(self):
+        policy = _page("mortgage-deduction-eliminate")[0]
+        law = policy_to_microsim_law(policy, 2026)
+        assert law.baseline == {"salt_cap": salt_cap_schedule(2026)}
+        assert law.reform == {"salt_cap": salt_cap_schedule(2026), "mortgage_interest_limit": 0.0}
+        later = policy_to_microsim_law(policy, 2030)
+        assert (later.baseline, later.reform) == ({}, {"mortgage_interest_limit": 0.0})
 
     def test_keeping_the_raised_salt_cap_changes_nothing_until_2030(self):
         policy = _page("salt-cap-40k-permanent")[0]

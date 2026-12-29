@@ -74,6 +74,7 @@ from fiscal_model.international import (
     InternationalReformType,
     InternationalTaxPolicy,
 )
+from fiscal_model.itemized_deductions import ItemizedDeductionsPolicy
 from fiscal_model.keep_your_pay import create_keep_your_pay_act, parts_in
 from fiscal_model.monthly_child_credit import create_american_family_act_credit
 from fiscal_model.payroll import PayrollTaxPolicy
@@ -540,6 +541,19 @@ def build_cases() -> list[Case]:
             ),
             static_kwargs={"year": 2026},
             note="Poterba & Sinai: portfolio adjustment erodes the repeal",
+        ),
+        Case(
+            "YearlyTaxPolicy [itemized deductions]",
+            "itemized_deductions.py",
+            lambda: ItemizedDeductionsPolicy(
+                name="End itemized deductions",
+                description="synthetic increase",
+                policy_type=PolicyType.INCOME_TAX,
+                start_year=2027,
+            ),
+            None,
+            note="ignores static_effect; homeowners win back a part of the money on interest",
+            classify_from="score",
         ),
         Case(
             "TCJAExtensionPolicy",

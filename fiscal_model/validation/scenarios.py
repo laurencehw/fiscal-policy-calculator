@@ -1376,6 +1376,17 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
             "2030."
         ),
     },
+    "salt_deduction_repeal_current_law": {
+        "baseline": "current_law",
+        "incomes": "cbo_feb_2026",
+        "rest_of_law": "today",
+        "first_year": 2027,
+        "document": (
+            "Tax Foundation, Options for Reforming America's Tax Code 3.0 (July "
+            "2026), Option 27. The option ends the deduction on the law since July "
+            "2025, which already limits it, over calendar 2027 to 2036."
+        ),
+    },
     "pl119_21_salt_cap_40k": {
         "baseline": "lapsed_cap",
         "incomes": "cbo_jan_2025",
@@ -1673,6 +1684,42 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row "
             "`repeal_salt_cap`). Tax Foundation's September 2025 figure for the "
             "first is $816.5B, 14% below the Joint Committee's.",
+        ],
+    },
+    # Lane REVIEW-end-two-deductions: the comparison for the page on ending the
+    # deduction. ``eliminate_salt`` prices the same change on the law of 2024,
+    # when the $10,000 cap ended after 2025.
+    "salt_deduction_repeal_current_law": {
+        "description": "End the SALT deduction on today's law",
+        "policy_factory": on_calendar_years(create_eliminate_salt_deduction),
+        "kwargs": salt_scoring_inputs("salt_deduction_repeal_current_law"),
+        "expected_10yr": -207.2,
+        "source": "Tax Foundation, Options 3.0, Option 27",
+        "benchmark_date": "2026-07",
+        "benchmark_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "Against the law in force: a $40,400 cap in 2026 that rises 1% a year "
+            "through 2029, then $10,000. Worked out from who would itemize; no "
+            "input was set to reach a score."
+        ),
+        "limitations": [
+            SALT_METHOD_NOTE,
+            "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) "
+            "puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, "
+            "more than Tax Foundation has for ending it over calendar 2027 to 2036. The "
+            "calculator is 16% under that list for fiscal 2026 to 2030. The Committee "
+            "for a Responsible Federal Budget prints savings of $350B over ten years "
+            "and links to the same list.",
+            "In many states the owners of a partnership can have the business pay their "
+            "state income tax and deduct it. That stays possible when people lose the "
+            "deduction, and the calculator does not count more of them doing it.",
+            "How unequal itemizers' gifts to charity are is an assumption. It "
+            "matters because they count only above 0.5% of income since 2026, and "
+            "it moves the calculator's score by about 1% at most.",
         ],
     },
 }

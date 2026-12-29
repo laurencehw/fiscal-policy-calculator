@@ -297,7 +297,9 @@
   },
   "measurable": [
     "charitable-deduction-cap",
+    "mortgage-deduction-eliminate",
     "salt-cap-repeal",
+    "salt-deduction-eliminate",
     "top-rate-39-6"
   ],
   "pairs": [
@@ -367,10 +369,26 @@
     },
     {
       "a": "charitable-deduction-cap",
+      "b": "mortgage-deduction-eliminate",
+      "kind": "interacting",
+      "share": -0.01750310383,
+      "reference": "mortgage-deduction-eliminate",
+      "method": "microsim"
+    },
+    {
+      "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
       "share": -0.007194148545,
       "reference": "salt-cap-repeal",
+      "method": "microsim"
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "salt-deduction-eliminate",
+      "kind": "interacting",
+      "share": -0.01499261694,
+      "reference": "salt-deduction-eliminate",
       "method": "microsim"
     },
     {
@@ -455,7 +473,23 @@
     },
     {
       "a": "eitc-childless-expansion",
+      "b": "mortgage-deduction-eliminate",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "eitc-childless-expansion",
       "b": "salt-cap-repeal",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "eitc-childless-expansion",
+      "b": "salt-deduction-eliminate",
       "kind": "no_overlap",
       "share": null,
       "reference": null,
@@ -551,6 +585,38 @@
     },
     {
       "a": "mortgage-deduction-eliminate",
+      "b": "salt-cap-40k-permanent",
+      "kind": "interacting",
+      "share": 0.2569720489,
+      "reference": "mortgage-deduction-eliminate",
+      "method": "calculator"
+    },
+    {
+      "a": "mortgage-deduction-eliminate",
+      "b": "salt-cap-repeal",
+      "kind": "interacting",
+      "share": 0.403193686,
+      "reference": "mortgage-deduction-eliminate",
+      "method": "calculator"
+    },
+    {
+      "a": "mortgage-deduction-eliminate",
+      "b": "salt-deduction-eliminate",
+      "kind": "interacting",
+      "share": -0.4041492893,
+      "reference": "mortgage-deduction-eliminate",
+      "method": "calculator"
+    },
+    {
+      "a": "mortgage-deduction-eliminate",
+      "b": "top-rate-39-6",
+      "kind": "interacting",
+      "share": 0.01157666711,
+      "reference": "top-rate-39-6",
+      "method": "microsim"
+    },
+    {
+      "a": "mortgage-deduction-eliminate",
       "b": "working-americans-surtax",
       "kind": "no_overlap",
       "share": null,
@@ -588,6 +654,14 @@
       "share": null,
       "reference": null,
       "method": null
+    },
+    {
+      "a": "salt-deduction-eliminate",
+      "b": "top-rate-39-6",
+      "kind": "interacting",
+      "share": 0.006852614373,
+      "reference": "top-rate-39-6",
+      "method": "microsim"
     },
     {
       "a": "salt-deduction-eliminate",

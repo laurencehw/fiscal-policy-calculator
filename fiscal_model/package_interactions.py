@@ -226,7 +226,13 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
 #: Static so ``classify_package`` stays cheap; a test pins it to what the
 #: function actually returns, so it cannot drift from the code it describes.
 MICROSIM_MEASURABLE_IDS: frozenset[str] = frozenset(
-    {"top-rate-39-6", "salt-cap-repeal", "charitable-deduction-cap"}
+    {
+        "top-rate-39-6",
+        "salt-cap-repeal",
+        "charitable-deduction-cap",
+        "salt-deduction-eliminate",
+        "mortgage-deduction-eliminate",
+    }
 )
 
 #: Reforms built here because ``policy_to_microsim_reforms`` leaves them out: it
@@ -240,6 +246,17 @@ _OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
 #: neither has a score on today's law, so Build never adds them up.
 _CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
 _FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
+
+#: Ending the deduction for mortgage interest is worth more or less with another limit on
+#: state and local taxes beside it, because that limit decides with who itemizes. The options
+#: that change it, and the ``SaltCapBaseline`` each one leaves in force. The household
+#: calculation has one year and one flat cap, so the tax returns behind the score do this.
+_MORTGAGE_ID = "mortgage-deduction-eliminate"
+_SALT_LIMIT_AFTER: dict[str, str] = {
+    "salt-deduction-eliminate": "NO_DEDUCTION",
+    "salt-cap-repeal": "LAPSED_CAP",
+    "salt-cap-40k-permanent": "RAISED_CAP_PERMANENT",
+}
 
 #: Deductions and credits that come after adjusted gross income on a tax return, so a
 #: surtax on adjusted gross income does not change with them. The two credits also end
@@ -267,7 +284,7 @@ _SURTAX_BILLS: tuple[str, ...] = ("millionaires-surtax-act", "working-americans-
 #: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
 #: top-rate option starts at $400,000 of taxable income. The credit for workers
 #: without children depends on earnings and adjusted gross income (IRC 32), which
-#: a tax rate, the SALT cap and a limit on charitable deductions leave alone.
+#: a tax rate and the itemized deductions leave alone.
 #: Nobody with a child can claim it, and the child credit needs one.
 _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
     {
@@ -275,6 +292,8 @@ _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
         frozenset({"car-loan-interest-deduction-permanent", "top-rate-39-6"}),
         frozenset({"eitc-childless-expansion", "top-rate-39-6"}),
         frozenset({"eitc-childless-expansion", "salt-cap-repeal"}),
+        frozenset({"eitc-childless-expansion", "salt-deduction-eliminate"}),
+        frozenset({"eitc-childless-expansion", "mortgage-deduction-eliminate"}),
         frozenset({"eitc-childless-expansion", "charitable-deduction-cap"}),
         frozenset({"eitc-childless-expansion", "ctc-expansion-2021"}),
         frozenset({"eitc-childless-expansion", "american-family-act-child-credit"}),
@@ -331,6 +350,7 @@ _FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("std_deduction", ("std_deduction",)),
     ("amt", ("amt_",)),
     ("charitable", ("charitable_",)),
+    ("mortgage", ("mortgage_interest_",)),
 )
 
 #: The one family that *is* composed rather than refused: an ordinary-rate
@@ -548,10 +568,17 @@ def measure_reforms(
     )
 
 
-def _is_formula_pair(a: str, b: str) -> bool:
-    """True for a corporate rate beside a proposal that depends on it."""
+def _is_mortgage_pair(a: str, b: str) -> bool:
+    """True for the end of the mortgage interest deduction beside a change to the SALT one."""
     pair = {a, b}
-    return bool(pair & set(_CORPORATE_RATES)) and bool(pair & _FOREIGN_INCOME_IDS)
+    return _MORTGAGE_ID in pair and bool(pair & set(_SALT_LIMIT_AFTER))
+
+
+def _is_formula_pair(a: str, b: str) -> bool:
+    """True for a pair where one member is scored again with the other in force."""
+    pair = {a, b}
+    corporate = bool(pair & set(_CORPORATE_RATES)) and bool(pair & _FOREIGN_INCOME_IDS)
+    return corporate or _is_mortgage_pair(a, b)
 
 
 def _foreign_income_revenue(build_id: str, corporate_rate: float) -> float:
@@ -567,17 +594,37 @@ def _foreign_income_revenue(build_id: str, corporate_rate: float) -> float:
     return float(static - policy.estimate_behavioral_offset(static))
 
 
-def _measure_formula_pair(a: str, b: str) -> InteractionMeasurement:
-    """Overlap of a corporate rate with a foreign-income proposal.
+def _mortgage_revenue(limit_on_taxes: str) -> float:
+    """The mortgage page's ten-year score under one limit on state and local taxes, $B."""
+    from fiscal_model import FiscalPolicyScorer
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.tax_expenditures import SaltCapBaseline, create_eliminate_mortgage_deduction
 
-    The proposal is worked out again at the new rate, and the overlap is what
-    that changes. It is the same share of the proposal's score in every year.
+    policy = create_eliminate_mortgage_deduction(
+        start_year=APP_DEFAULT_START_YEAR, salt_baseline=SaltCapBaseline[limit_on_taxes]
+    )
+    result = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).score_policy(policy)
+    return -float(result.final_deficit_effect.sum())
+
+
+def _measure_formula_pair(a: str, b: str) -> InteractionMeasurement:
+    """Overlap of two proposals, one of which is scored again with the other in force.
+
+    A foreign-income proposal is worked out at the new corporate rate. That changes it by
+    the same share in every year. The end of the mortgage interest deduction is scored under
+    the limit on state and local taxes that the other proposal leaves. The share is over ten
+    years, as Build's totals are.
     """
     from fiscal_model.corporate import CURRENT_CORPORATE_RATE
 
-    corporate, reference = (a, b) if a in _CORPORATE_RATES else (b, a)
-    alone = _foreign_income_revenue(reference, CURRENT_CORPORATE_RATE)
-    overlap = _foreign_income_revenue(reference, _CORPORATE_RATES[corporate]) - alone
+    if _is_mortgage_pair(a, b):
+        other, reference = (a, b) if b == _MORTGAGE_ID else (b, a)
+        alone = _mortgage_revenue("CURRENT_LAW")
+        overlap = _mortgage_revenue(_SALT_LIMIT_AFTER[other]) - alone
+    else:
+        corporate, reference = (a, b) if a in _CORPORATE_RATES else (b, a)
+        alone = _foreign_income_revenue(reference, CURRENT_CORPORATE_RATE)
+        overlap = _foreign_income_revenue(reference, _CORPORATE_RATES[corporate]) - alone
     share = _share(overlap, alone)
     return InteractionMeasurement(
         a=a,
@@ -797,7 +844,12 @@ def _pair_key(a_channels: frozenset[str], b_channels: frozenset[str]) -> str:
 
 
 def pair_kind(a: str, b: str) -> str | None:
-    """How a pair relates, or ``None`` when nothing here can say."""
+    """How a pair relates, or ``None`` when nothing here can say.
+
+    Nothing is said of two settings of one instrument, which Build never adds up.
+    """
+    if a in _SALT_LIMIT_AFTER and b in _SALT_LIMIT_AFTER:
+        return None
     if frozenset({a, b}) in _NO_OVERLAP_BY_LAW:
         return KIND_NO_OVERLAP
     if _is_formula_pair(a, b):

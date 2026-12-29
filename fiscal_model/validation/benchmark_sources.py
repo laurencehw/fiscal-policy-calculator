@@ -2930,7 +2930,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "(JCX-48-24 $382.2B FY2024-2028; JCX-45-25 $261.1B FY2025-2029), "
             "and Treasury published no FY2027 Green Book."
         ),
-        window="CY2027-2036 (anchor); FY2026-2035 (the other bound)",
+        window="CY2027-2036",
         searched=(
             "No CBO budget option scores outright repeal of the mortgage "
             "interest deduction post-TCJA; the 2016 volume's nearest option "
@@ -2969,6 +2969,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "limit alone is worth about $4B/yr (JCX-35-25, +$39,532M over "
             "FY2025-2034)."
         ),
+        alternatives=(
+            "The Budget Lab at Yale (June 6, 2025, https://budgetlab.yale.edu/"
+            "research/mortgage-interest-deduction-options-reform), Table 2: $323B "
+            "over FY2026-2035 with the 2017 law extended, and so with a $10,000 cap "
+            "on state and local taxes in every year.",
+            "Committee for a Responsible Federal Budget, Budget Offsets Bank "
+            "(December 15, 2026, https://www.crfb.org/Offsets): $360B, rounded and "
+            "marked as taken over from the bank's previous version, for 2026-2035.",
+        ),
     ),
     BenchmarkSource(
         policy_id="salt_cap_repeal_current_law",
@@ -3003,6 +3012,41 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT, JCX-35-25, chapter 1, item 20: the cap that the July 2025 law "
             "set raises $946.2B over FY2025-2034 against no cap at all. "
             "`pl119_21_salt_cap_40k` is compared with that figure.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="salt_deduction_repeal_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 27, 'Eliminate the State and Local Tax Deduction'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction/"
+        ),
+        date="2026-07",
+        table="Option 27, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="printed p. 40",
+        window="CY2027-2036",
+        published_10yr_billions=-207.2,
+        note=(
+            "Read 2026-12-29. Measured against the cap in force since P.L. "
+            "119-21, as Option 28 on ending the cap is. The two options add up "
+            "to $1,123.5B, what the deduction would cost with no cap at all. "
+            "`eliminate_salt` is the same change against the law of 2024, when "
+            "the cap ended after 2025."
+        ),
+        alternatives=(
+            "Committee for a Responsible Federal Budget, Budget Offsets Bank "
+            "(December 15, 2026, https://www.crfb.org/Offsets): $350B of savings "
+            "over ten years, rounded, with a link to the Joint Committee's list of "
+            "what each deduction costs a year (JCX-56-26). It is no separate model "
+            "of the change, and the page does not say which years it covers.",
+            "The same option's dynamic figures: -$23.0B primary, -$40.0B total.",
         ),
     ),
     BenchmarkSource(

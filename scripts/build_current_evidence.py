@@ -125,11 +125,13 @@ def render_figures(payload: dict[str, Any], counts: dict[str, Any]) -> str:
         f"{suite['n']} policies come out {suite['mean_abs_error']}% off on average. Only "
         f"{suite['held_out_n']} of them had a typed-in amount to take away, and those average "
         f"{suite['held_out_mean_abs_error']}%.",
-        "- **\"Who pays\".** Against six published tables, the average gap is "
+        "- **\"Who pays\".** Against eight published tables, the average gap is "
         f"{gaps['jct_2017_rates_2019']} share points for the 2017 law's rates, "
         f"{gaps['jct_2017_child_credit_2019']} for its child credit, "
         f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, "
         f"{gaps['jct_salt_cap_2019']} for ending the SALT cap, "
+        f"{gaps['jct_salt_deduction_2026']} for ending the SALT deduction, "
+        f"{gaps['jct_mortgage_interest_2026']} for ending the one for mortgage interest, "
         f"{gaps['treasury_payroll_taxes_2025']} for today's payroll taxes, and "
         f"{gaps['pwbm_social_security_maximum_2021']} for a higher Social Security maximum.",
         "",

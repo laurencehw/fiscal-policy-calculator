@@ -93,8 +93,8 @@ test("estate repeal plus the foreign-profits tax: the calculator total is never 
   assert.match(warning, /largest difference is/);
 });
 
-test("top rate plus mortgage repeal: one of two scored, and the unscored row is named", () => {
-  const e = est(["top-rate-39-6", "mortgage-deduction-eliminate"]);
+test("top rate plus a Medicaid option: one of two scored, and the unscored row is named", () => {
+  const e = est(["top-rate-39-6", "medicaid-matching-floor"]);
   assert.equal(e.basis, "calculator");
   assert.equal(e.subtotal, true);
   assert.deepEqual(e.coverage, { scored: 1, of: 2 });
@@ -187,9 +187,9 @@ test("every two-policy package: each export carries the selected total, never on
 test("the basis survives a link, and old links say what changed", () => {
   assert.equal(parseBasis("list"), "list");
   assert.equal(parseBasis("nonsense"), null);
-  assert.equal(defaultBasis(["mortgage-deduction-eliminate"], calculator), "list");
+  assert.equal(defaultBasis(["medicaid-matching-floor"], calculator), "list");
   // Before 12 Dec 2026 a partly scored package led with the list sum.
-  assert.equal(oldConventionDiffers(["top-rate-39-6", "mortgage-deduction-eliminate"], calculator, "calculator"), true);
+  assert.equal(oldConventionDiffers(["top-rate-39-6", "medicaid-matching-floor"], calculator, "calculator"), true);
   assert.equal(oldConventionDiffers(["top-rate-39-6", "corporate-28pct"], calculator, "calculator"), false);
 });
 

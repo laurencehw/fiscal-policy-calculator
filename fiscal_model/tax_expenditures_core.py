@@ -258,12 +258,17 @@ class SaltCapBaseline(Enum):
         included, instead of reverting to $10,000. Not a baseline anyone
         scores against: it is the path the "keep the $40K cap" reform moves
         *to* (``TaxExpenditurePolicy.salt_reform_path``, lane BET3).
+    ``NO_DEDUCTION``
+        No state and local taxes come off at all, which is what ending the
+        deduction leaves. Build prices the end of the deduction for mortgage
+        interest on it, to count how much the two overlap.
     """
 
     CURRENT_LAW = "current_law"
     PERMANENT_10K = "permanent_10k"
     LAPSED_CAP = "lapsed_cap"
     RAISED_CAP_PERMANENT = "raised_cap_permanent"
+    NO_DEDUCTION = "no_deduction"
 
 
 #: The floor the phasedown may not reduce the limitation below, and the amount
@@ -431,6 +436,8 @@ def salt_cap_in_year(baseline: SaltCapBaseline, year: int) -> SaltCapYear | None
         return raised_cap_schedule(year)
     if baseline is SaltCapBaseline.LAPSED_CAP and year > 2025:
         return None
+    if baseline is SaltCapBaseline.NO_DEDUCTION:
+        return SaltCapYear(year=year, limitation_amount=0.0, threshold_amount=None)
     return SaltCapYear(year=year, limitation_amount=SALT_CAP_FLOOR, threshold_amount=None)
 
 
@@ -818,6 +825,10 @@ class OffsetMagnitudeRule:
             )
 
 
+#: The part of what an end to the deduction for mortgage interest raises that homeowners win
+#: back by paying down their loans. The source is in the first of the rules below.
+HOMEOWNERS_WIN_BACK = 1.0 - 61.9 / 72.4
+
 #: The **size** of the behavioural response, per reform, each entry carrying
 #: the document that sizes it -- the magnitude half of what
 #: :data:`OFFSET_DIRECTIONS` does for the sign.
@@ -833,7 +844,7 @@ class OffsetMagnitudeRule:
 OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
     (TaxExpenditureType.MORTGAGE_INTEREST, "eliminate"): OffsetMagnitudeRule(
         kind=OffsetMagnitudeKind.PUBLISHED_SHARE,
-        share=1.0 - 61.9 / 72.4,
+        share=HOMEOWNERS_WIN_BACK,
         source=(
             "Poterba and Sinai, Income Tax Provisions Affecting Owner-Occupied "
             "Housing: Revenue Costs and Incentive Effects, NBER Working Paper "

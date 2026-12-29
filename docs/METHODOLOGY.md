@@ -977,7 +977,7 @@ get to their new hours over three years, a third in each. One percent more hours
 output, and three quarters of the added hours come from people who join the workforce (working paper
 2026-01, pp. 15 and 16).
 
-- **Pages with a change in work.** Eighteen pages have a law that the calculator can run on its
+- **Pages with a change in work.** Twenty pages have a law that the calculator can run on its
   [household file](#the-household-file), and for four pages on Social Security taxes it works out
   the tax person by person. A payroll tax is measured on the same base, what is left after income
   tax, and the part that employers pay lowers wages.
@@ -1147,7 +1147,8 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
      `fiscal_model/published_distributions.py`.
    - *Calculated return by return* on the household file (Census CPS records
      adjusted to IRS totals for 2023): income tax rates, surtaxes, capital gains
-     rates, the child credit, the EITC, SALT, and
+     rates, the child credit, the EITC, the deductions for state and local taxes and for
+     mortgage interest, and
      [payroll taxes and the investment tax on active owners](#pay-by-income-class).
    - *Shared out by IRS income class* for 2022: the four temporary deductions and
      the 28 percent limit on charitable deductions.
@@ -1170,7 +1171,7 @@ and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_d
 6. **Counts** of who pays more or less appear only where families are counted one
    by one.
 
-Six published tables test the calculated split
+Eight published tables test the calculated split
 ([VALIDATION.md](VALIDATION.md#who-pays)). The dollars are the
 score's, and the revenue comparisons test those.
 
@@ -1301,8 +1302,8 @@ A proposal with no table by fifth takes a published share for its kind of tax:
 | Money for the IRS | 85% | An assumption |
 
 The individual AMT and drug prices carry no such label. The labels on CBO's spending
-options, and on ending the mortgage interest and SALT deductions, are set by hand, each
-with its reason in the code. `tests/test_policy_tags_current.py` derives every other
+options are set by hand, each with its reason in the code.
+`tests/test_policy_tags_current.py` derives every other
 label again on each run and fails when the committed file is out of date. The plan and
 its result are in
 [`planning/lanes/REVIEW_values_labels.md`](../planning/lanes/REVIEW_values_labels.md).
@@ -1350,6 +1351,7 @@ The engine reads a `DataFrame` with one row per tax return:
 | `investment_income` | Income the net investment income tax can reach |
 | `itemized_deductions` | Itemized deductions, with state and local taxes before the cap |
 | `state_and_local_taxes` | The part the SALT cap applies to |
+| `mortgage_interest` | The part that is interest on a home loan |
 | `dependents_under_6`, `dependents_6_to_16`, `dependents_age_17`, `dependents_age_18`, `dependents_19_and_over` | Children by age, because the two credits have different age limits. The last are full-time students to 23 and disabled children |
 
 ### The Household File
@@ -1419,13 +1421,16 @@ anew on December 27, 2026 ([lane record](../planning/lanes/REVIEW_household_file
   above $15,000 draws its state and local taxes and its other deductions, as shares of income, from
   the distributions behind the [SALT cap](#salt-cap) pages for its income class and filing status.
   The IRS's figures by state count for a part of the spread. Gifts stop at 60% of a return's
-  income, the law's limit, and the rest of the class deducts that much more.
+  income, the law's limit, and the rest of the class deducts that much more. Mortgage interest is
+  a part of the other deductions, drawn the way the score for
+  [ending that deduction](#mortgage-interest-deduction) works it out.
 
 **What it gets right and wrong**, beside the IRS's tables and CBO's income amounts for 2023:
 
 | | Household file | Published |
 |---|--:|--:|
 | Returns that itemize, above $15,000 of income | 15.2 million | 14.9 million |
+| Mortgage interest they deduct | $176B | $170B |
 | Adjusted gross income | $15.4T | $15.3T |
 | Wages | $11.8T | $10.3T |
 | Pensions and withdrawals from retirement accounts | $0.9T | $1.4T |
@@ -2256,27 +2261,37 @@ when the calculator has fewer people itemizing. The checks and the full list of 
 |---|---|---|---:|---:|
 | End the cap (a page) | FY2026–2035 | today's law | +$1,050.6B | |
 | Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$233.0B | none found |
+| End the deduction (a page) | FY2026–2035 | today's law | −$319.2B | |
 | End the cap (`salt_cap_repeal_current_law`) | calendar 2027–2036 | today's law | +$1,207.6B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
+| End the deduction (`salt_deduction_repeal_current_law`) | calendar 2027–2036 | today's law | −$298.8B | −$207.2B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/)) |
 | The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law without the two rules on gifts, which that table counts later | −$895.2B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
 | End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,147.9B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
 | End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,641.4B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
 
-The score beside the live page is **31.8% over** Tax Foundation's, and most of that gap is
-unexplained. The other three are 5.4% under, 1.8% under and 1.3% over.
+The two on today's law are **31.8% and 44.2% over** Tax Foundation's. No document was found that
+explains either gap. For ending the deduction the calculator lies between two published
+figures: the Committee for a Responsible Federal Budget has $350B over ten years
+([Budget Offsets Bank](https://www.crfb.org/Offsets), December 2026), taken from the Joint
+Committee's list of what the deduction costs. The other three are 5.4% under, 1.8% under and
+1.3% over.
 
 **What the scores leave out.**
 
 - *Responses.* States might raise taxes once people can deduct more of them, which would raise
   the cost. CBO describes this and gives no size, so none is counted.
 - *Itemizers after 2029.* CBO expects itemized deductions to grow faster than incomes once the
-  cap falls. On its amounts, ending the cap would cost about 5% more and keeping the raised one
-  about 19% more.
+  cap falls. On its amounts, ending the cap would cost about 5% more, keeping the raised one
+  about 19% more, and ending the deduction would raise about 18% more.
 - *Taxes that businesses pay for their owners.* That is a way around the cap, and the 2023
   tables don't show it. For lifting the cap it is right to leave them out, because they are
-  deducted already. It makes the score for ending the deduction too small.
+  deducted already. The page on ending the deduction takes it that businesses could still
+  deduct them, and it counts nobody who would move more taxes there, so it may be too high.
+  The comparison with CBO's option goes the other way. On that law nobody needs the detour,
+  so the deduction that it ends would be larger than the one counted here.
 
 The household calculation behind the "Who pays" table takes the limit of the year it
-shows, for both of the laws it compares (`fiscal_model/distribution_laws.py`).
+shows, for both of the laws it compares (`fiscal_model/distribution_laws.py`). On the page
+about ending the deduction the second law has none at all.
 
 The module scores four changes: ending the cap, keeping the $40,000 cap after 2029, the cap
 now in law against no cap, and ending the deduction. It has no other cap level.
@@ -2363,9 +2378,21 @@ So the calculator is too low when many people itemize. In 2026 about as many peo
 mortgage interest as the Joint Committee counts, and each of them saves a fifth less. No
 document was found that says why.
 
-**The score is −$329.0B over calendar 2027–2036, 10.6% under Tax Foundation's −$367.9B.** The
+**The page on ending the deduction has −$314.2B over FY2026–2035.** On the years of Tax
+Foundation's [estimate](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/),
+calendar 2027–2036, the calculator has −$329.0B, 10.6% under its −$367.9B. The Congressional
+Research Service has [−$495B](https://www.everycrsreport.com/reports/IF13190.html) for fiscal
+2026–2035. On the law before July 2025 the calculator is close: with the 2017 law extended it
+has −$326.5B for those years, and Yale's Budget Lab has
+[−$323B](https://budgetlab.yale.edu/research/mortgage-interest-deduction-options-reform). So what
+is not explained lies in the years when the cap on state and local taxes is higher. The
 calculator is about 20% under the Joint Committee's cost for 2027 to 2029 and close to it for
-2030. The site has no page for this proposal. Build lists it at the published figure.
+2030.
+
+**Beside a change to the deduction for state and local taxes** this one is worth more or less,
+because that change decides how many people itemize. Build works out the score again under the
+other cap. Ending both deductions raises 20% less than the two pages add up to
+(`package_interactions.py`).
 
 The score leaves out two rules. The $750,000 limit on the loan does not rise with prices, so
 it will hold back more interest every year. Since 2026 premiums for mortgage insurance count
@@ -3374,11 +3401,12 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 | TCJA component breakdown | ✅ | ✅ |
 | Public methodology | ✅ | ✅ |
 
-**The household calculation is tested against six published tables**, three from
+**The household calculation is tested against eight published tables**, five from
 the Joint Committee on Taxation and one each from the Tax Policy Center, the
 Treasury and the Penn Wharton Budget Model. The average gap is 0.2 share points for
 the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits,
-**3.6 for ending the SALT cap**, 0.8 for today's payroll taxes, and **3.5 for a higher
+**3.6 for ending the SALT cap**, 1.6 for ending the SALT deduction, 1.1 for ending the one
+for mortgage interest, 0.8 for today's payroll taxes, and **3.5 for a higher
 Social Security maximum**. For the SALT cap the calculator gives returns of $1 million
 and over 41.1% of the tax cut, and the Joint Committee gives them 52.2%. The full
 tables are in

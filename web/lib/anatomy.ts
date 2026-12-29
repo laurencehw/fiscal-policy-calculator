@@ -382,6 +382,8 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "top-rate-45": "rev_individual_income",
   "salt-cap-repeal": "rev_individual_income",
   "salt-cap-40k-permanent": "rev_individual_income",
+  "salt-deduction-eliminate": "rev_individual_income",
+  "mortgage-deduction-eliminate": "rev_individual_income",
   "tips-deduction-permanent": "rev_individual_income",
   "overtime-deduction-permanent": "rev_individual_income",
   "senior-deduction-permanent": "rev_individual_income",

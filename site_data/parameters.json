@@ -58,6 +58,20 @@
       "in_methods_table": false
     },
     {
+      "id": "mortgage_paid_down",
+      "name": "Taken off because homeowners pay down their loans",
+      "module": "individual_income",
+      "value": 0.1450276243,
+      "unit": "share",
+      "display": "14.5%",
+      "provenance": "literature",
+      "source": "Poterba and Sinai (2008), NBER Working Paper 14253",
+      "notes": "For an end to the deduction for mortgage interest. In the study it raises $72.4 billion at the law of 2003 if nobody reacts, and $61.9 billion once homeowners use some of their savings to pay down the loan. The same share comes off every year of the score.",
+      "source_file": "fiscal_model/tax_expenditures_core.py",
+      "source_symbol": "OFFSET_MAGNITUDES",
+      "in_methods_table": false
+    },
+    {
       "id": "arrival_rates",
       "name": "Paid in the same fiscal year: tax rates and the standard deduction",
       "module": "receipts_timing",

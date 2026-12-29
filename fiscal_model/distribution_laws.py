@@ -64,6 +64,8 @@ def _salt_cap(path: Any, year: int) -> Any:
         schedule = raised_cap_schedule(year)
     elif path is SaltCapBaseline.CURRENT_LAW:
         schedule = salt_cap_schedule(year)
+    elif path is SaltCapBaseline.NO_DEDUCTION:
+        return 0.0
     else:
         return SALT_CAP_FLOOR
     return SALT_CAP_FLOOR if schedule.threshold_amount is None else schedule
@@ -96,6 +98,22 @@ def _salt_law(policy: Any, year: int) -> MicrosimLaw | None:
         baseline={} if start == SALT_CAP_FLOOR else {"salt_cap": start},
         reform={"salt_cap": cap},
         note=f"This compares {words} with {_salt_cap_words(start, year)}.",
+    )
+
+
+def _mortgage_law(policy: Any, year: int) -> MicrosimLaw:
+    """An end to the deduction for mortgage interest, under one cap on state and local taxes."""
+    from .tax_expenditures_core import SALT_CAP_FLOOR
+
+    cap = _salt_cap(policy.salt_baseline, year)
+    law = {} if cap == SALT_CAP_FLOOR else {"salt_cap": cap}
+    return MicrosimLaw(
+        baseline=law,
+        reform={**law, "mortgage_interest_limit": 0.0},
+        note=(
+            "This compares no deduction for mortgage interest with today's. Both sides have "
+            f"the {year} cap on state and local taxes."
+        ),
     )
 
 
@@ -389,12 +407,13 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
         return _rate_change_law(policy)
     if isinstance(policy, TaxCreditPolicy):
         return _credit_law(policy, year)
-    if isinstance(policy, TaxExpenditurePolicy) and (
-        policy.expenditure_type is TaxExpenditureType.SALT
-    ):
-        law = _salt_law(policy, year)
-        if law is not None:
-            return law
+    if isinstance(policy, TaxExpenditurePolicy):
+        if policy.expenditure_type is TaxExpenditureType.SALT:
+            law = _salt_law(policy, year)
+            if law is not None:
+                return law
+        elif policy.takes_away_mortgage_interest() and policy.action == "eliminate":
+            return _mortgage_law(policy, year)
     if extends_only_the_rates(policy):
         return MicrosimLaw(
             baseline={"ordinary_schedule": expired_rate_schedule()},

@@ -29,7 +29,12 @@ from fiscal_model.microsim.population import without_dependents
 from fiscal_model.pay_by_income import tax_by_return
 from fiscal_model.payroll import MEDICARE_PARAMS, SOCIAL_SECURITY_PARAMS, taxable_maximum
 from fiscal_model.published_distributions import change_by_count_from_top
-from fiscal_model.tax_expenditures import SaltCapBaseline, create_repeal_salt_cap
+from fiscal_model.tax_expenditures import (
+    SaltCapBaseline,
+    create_eliminate_mortgage_deduction,
+    create_eliminate_salt_deduction,
+    create_repeal_salt_cap,
+)
 from fiscal_model.tcja import create_tcja_extension
 from fiscal_model.validation.cbo_distributions import DistributionalBenchmark
 
@@ -61,6 +66,8 @@ BENCHMARK_POLICIES: dict[str, tuple[Callable[[], Any], ...]] = {
         create_biden_eitc_childless,
         create_arp_recovery_rebate,
     ),
+    "jct_salt_deduction_2026": (create_eliminate_salt_deduction,),
+    "jct_mortgage_interest_2026": (create_eliminate_mortgage_deduction,),
 }
 
 

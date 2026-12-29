@@ -107,6 +107,16 @@ JCT_LAW_PARTS_2019 = Source(
         "https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8"
     ),
 )
+JCT_DEDUCTIONS_2026 = Source(
+    publisher="Joint Committee on Taxation",
+    title="Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26)",
+    table="Tables 2 and 3",
+    date="December 8, 2026",
+    url=(
+        "https://www.jct.gov/getattachment/"
+        "ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
+    ),
+)
 JCT_CORPORATE_2021 = Source(
     publisher="Joint Committee on Taxation",
     title="Revenue Estimates and Distributional Analyses",
@@ -219,7 +229,7 @@ def change_by_count_from_top(
 
 
 # ---------------------------------------------------------------------------
-# Two of the Joint Committee's 2019 tables, class by class
+# Three of the Joint Committee's tables, class by class
 # ---------------------------------------------------------------------------
 
 
@@ -267,6 +277,23 @@ def jct_salt_cap_repeal() -> tuple[IncomeClass, ...]:
             IncomeClass(floor, ceiling, sum(inside), number(row["tax_change_billions"]))
         )
     return tuple(classes)
+
+
+def jct_itemized_deduction(deduction: str) -> tuple[IncomeClass, ...]:
+    """What ending one itemized deduction costs each class in 2026, from JCX-56-26.
+
+    ``deduction`` is ``"state_local_taxes"`` or ``"mortgage_interest"``.
+    """
+    *rows, _ = read_table("jct_2026_itemized_deductions.csv")
+    return tuple(
+        IncomeClass(
+            floor=number(row["income_floor"]),
+            ceiling=float(row["income_ceiling"]) if row["income_ceiling"] else None,
+            units=number(row["units_thousands"]) * 1e3,
+            tax_change_billions=number(row[f"{deduction}_millions"]) / 1e3,
+        )
+        for row in rows
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -524,6 +551,7 @@ def whole_tax_break_for(policy: Any) -> WholeTaxBreak | None:
 __all__ = [
     "CBO_TAX_BREAKS_2019",
     "JCT_CORPORATE_2021",
+    "JCT_DEDUCTIONS_2026",
     "JCT_LAW_PARTS_2019",
     "JCT_SALT_CAP_2019",
     "PWBM_MAXIMUM_2019",
@@ -536,6 +564,7 @@ __all__ = [
     "Source",
     "WholeTaxBreak",
     "change_by_count_from_top",
+    "jct_itemized_deduction",
     "jct_law_part",
     "jct_salt_cap_repeal",
     "number",

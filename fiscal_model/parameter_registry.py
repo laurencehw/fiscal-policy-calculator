@@ -111,6 +111,15 @@ def _read_share_without_number() -> float:
     return float(work_numbers.SHARE_WITHOUT_NUMBER)
 
 
+def _read_mortgage_paid_down() -> float:
+    from fiscal_model import tax_expenditures_core as core
+
+    rule = core.OFFSET_MAGNITUDES[(core.TaxExpenditureType.MORTGAGE_INTEREST, "eliminate")]
+    if rule.share is None:
+        raise ValueError("The response to ending the deduction for mortgage interest is a share")
+    return float(rule.share)
+
+
 def _read_legacy_weight() -> float:
     from fiscal_model import behavioral_weight
 
@@ -425,6 +434,24 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         in_methods_table=False,
         reader=_read_legacy_weight,
         formatter=_fmt_fixed(1),
+    ),
+    ParameterSpec(
+        id="mortgage_paid_down",
+        name="Taken off because homeowners pay down their loans",
+        module="individual_income",
+        unit="share",
+        provenance="literature",
+        source="Poterba and Sinai (2008), NBER Working Paper 14253",
+        notes=(
+            "For an end to the deduction for mortgage interest. In the study it raises $72.4 billion "
+            "at the law of 2003 if nobody reacts, and $61.9 billion once homeowners use some of their "
+            "savings to pay down the loan. The same share comes off every year of the score."
+        ),
+        source_file="fiscal_model/tax_expenditures_core.py",
+        source_symbol="OFFSET_MAGNITUDES",
+        in_methods_table=False,
+        reader=_read_mortgage_paid_down,
+        formatter=_fmt_pct(1),
     ),
     # When income-tax money arrives
     ParameterSpec(

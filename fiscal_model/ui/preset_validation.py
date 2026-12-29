@@ -75,6 +75,8 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "aca-ptc-repeal": "repeal_ptc",
     "cap-employer-health-exclusion": "employer_health_limit_median",
     "salt-cap-repeal": "salt_cap_repeal_current_law",
+    "salt-deduction-eliminate": "salt_deduction_repeal_current_law",
+    "mortgage-deduction-eliminate": "eliminate_mortgage",
     "step-up-basis-eliminate": "gains_at_death_no_exemption",
     "charitable-deduction-cap": "cap_charitable",
     # Lane BL2: OCACT's paths in dollars.
@@ -409,6 +411,21 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "2026 and $10,000 from 2030, so the later window has one more year of the "
         "larger cost, and 40% of a year's loss reaches the page a year later. See "
         "planning/lanes/REVIEW_salt_method.md and REVIEW_income_tax_timing.md.",
+    ),
+    "salt-deduction-eliminate": (
+        "runner_shape",
+        "app -319.2 vs row -298.8 (6.8%), measured 2026-12-29: the same change on the "
+        "law in force, fiscal years 2026-2035 for the page and calendar years 2027-2036 "
+        "for the row, as in Tax Foundation's estimate. The page has tax year 2026, when "
+        "the cap is $40,400 and the deduction costs more than twice what it does in "
+        "2036. See planning/lanes/REVIEW_end_two_deductions.md.",
+    ),
+    "mortgage-deduction-eliminate": (
+        "runner_shape",
+        "app -314.2 vs row -329.0 (4.5%), measured 2026-12-29: the same change on the "
+        "law in force, fiscal years 2026-2035 for the page and calendar years 2027-2036 "
+        "for the row. 40% of the last year's money reaches the page after 2035. See "
+        "planning/lanes/REVIEW_end_two_deductions.md.",
     ),
     "ctc-extension": (
         "runner_shape",

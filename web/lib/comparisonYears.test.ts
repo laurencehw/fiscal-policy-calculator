@@ -185,6 +185,7 @@ test("every benchmark row records the calculator's years", () => {
       "eitc_childless_2021_indexed",
       "eliminate_mortgage",
       "salt_cap_repeal_current_law",
+      "salt_deduction_repeal_current_law",
       "steel_tariff_25",
       "tariffs_60_economies_in_force",
       "tariffs_in_force",

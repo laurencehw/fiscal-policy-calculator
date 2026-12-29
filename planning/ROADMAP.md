@@ -14,11 +14,17 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Pages for ending two deductions.** Build lists an end to the deduction for mortgage interest and one
-   to the deduction for state and local taxes at Tax Foundation's figures. Both can be worked out on tax
-   returns now, so each could have a page with "Who pays", and Build could measure where they overlap. For
-   the second an early test gave $344 billion where Tax Foundation has $207 billion
-   ([section 4.4](lanes/REVIEW_salt_method.md)), so its page has to explain the gap.
+2. **Two more option checks.** One of CBO's options of December 2026 ends all itemized deductions, and
+   another version limits what they are worth to 22% of their amount. Both were scored before CBO's
+   amounts were opened: the first is 5% under CBO and the second 44%
+   ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
+   request of their own. With them the changes to deductions and exclusions average about 16% over four
+   checks. Their limit is 9%, and only the owner can raise it.
+3. **"Who pays" on the law of its year.** Most tables from the household file compare two laws with the
+   rates and the standard deduction of 2025 on incomes of 2023. For the two deductions the Joint
+   Committee's table for 2026 is closer to the calculation on the law of 2026, with the rules on gifts
+   that began that year ([plan](lanes/REVIEW_end_two_deductions.md), section 14). All pages on rates and
+   deductions should move there together, and Build's overlaps with them.
 
 ## On a date
 
@@ -159,7 +165,13 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   state and local taxes and 19% under it for mortgage interest, both for fiscal 2026 to 2030, and 20%
   under the Treasury for state and local taxes in 2031 to 2035. CBO projects 22.6 million returns that
   itemize in 2030, and the calculator has 12.8 million. No document was found that says why
-  ([plan](lanes/REVIEW_gift_rules.md)).
+  ([plan](lanes/REVIEW_gift_rules.md)). It is not the method in general. With the 2017 law extended, and
+  so a $10,000 cap in every year, an end to the deduction for mortgage interest raises $327 billion here
+  and $323 billion at Yale's Budget Lab. On today's law the published figures are higher, and the
+  difference is in the years with the larger cap ([plan](lanes/REVIEW_end_two_deductions.md), section 16).
+- **A limit on what itemized deductions are worth.** The calculator has $397 billion for CBO's limit of
+  22%, and CBO has $711 billion. The people such a limit reaches have the highest incomes. How much they
+  deduct after 2023 is the first thing to look at ([plan](lanes/REVIEW_end_two_deductions.md), section 11).
 - **The limit on what a gift is worth.** The page on a 28% limit repeats an amount that was set from a
   figure nobody has traced. The tax returns behind the pages on state and local taxes know gifts now, so
   the limit can be worked out on them.
@@ -172,8 +184,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Drugs and coverage.** A lower price does not raise the use of a drug, because no source for the size
   was found. The share for employer coverage when premium credits end comes from CBO's estimate of
   extending them, which is a different change.
-- **Packages.** The calculator's total applies the overlaps that were measured and adds the rest. Not
-  measured are those of ending the mortgage deduction, ending the SALT deduction and repealing the AMT.
+- **Packages.** The calculator's total applies the overlaps that were measured and adds the rest. The
+  one of repealing the AMT with other changes to the income tax is not measured.
 - **Archived pages.** Five of them repeat one yearly amount in all ten years.
 - **Tax cuts.** No option check is a tax cut.
 - **States.** The States page counts only people who itemized in 2022.

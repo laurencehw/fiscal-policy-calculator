@@ -129,32 +129,7 @@ SIGN_CONVENTION = (
 # score in the app). The labels were reconciled in the Phase E provenance
 # pass, so those two now resolve through the normal catalog path.
 
-#: Values tags for ending an itemized deduction, which the engine does not run, so
-#: they are asserted from published tables of who claims each one. CBO gives the
-#: highest-income fifth of households 84% of the mortgage interest deduction's
-#: benefit in 2019 and 78% of the state and local tax deduction's (publication
-#: 57413, Table 2), which is strongly progressive by the bands in
-#: ``scripts/derive_policy_tags.py``. By the Joint Committee's newer count, filers
-#: above $200,000 have 79.6% and 79.8% (JCX-56-26, Table 3, 2026 rates and income).
-_DEDUCTION_REPEAL_TAGS: dict[str, str] = {
-    "direction": "raise_revenue",
-    "progressivity": "strong_progressive",
-    "govt_size": "grow",
-    "base": "individual",
-    "generational": "current",
-}
-
 _SCORE_ONLY_ENTRIES: dict[str, dict[str, Any]] = {
-    "📋 Eliminate Mortgage Deduction (-$368B)": {
-        "build_id": "mortgage-deduction-eliminate",
-        "area": "Tax Expenditures",
-        "tags": _DEDUCTION_REPEAL_TAGS,
-    },
-    "📋 Eliminate SALT Deduction (-$207B)": {
-        "build_id": "salt-deduction-eliminate",
-        "area": "Tax Expenditures",
-        "tags": _DEDUCTION_REPEAL_TAGS,
-    },
     # CBO's spending options, with values tags asserted in
     # fiscal_model/spending_options.py because the distribution engine has no
     # outlay side.

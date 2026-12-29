@@ -6,6 +6,8 @@ planning/lanes/REVIEW_household_file.md for the deductions.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -17,6 +19,8 @@ from fiscal_model.microsim.salt_imputation import (
     _with_ceiling,
     impute_salt_and_itemized,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _unit(**kw) -> pd.DataFrame:
@@ -106,28 +110,28 @@ def _itemizers_of_2023() -> pd.DataFrame:
     after = calculator.calculate(returns)
     itemizes = after["itemized_after_salt_cap"] > after["std_deduction"]
     classes = pd.cut(after["agi"], [15e3, 50e3, 75e3, 1e5, 2e5, 5e5, 1e6, np.inf], right=False)
-    taxes = returns["weight"] * returns["state_and_local_taxes"] * itemizes
-    return pd.DataFrame(
-        {
-            "itemize": (returns["weight"] * itemizes).groupby(classes, observed=True).sum() / 1e6,
-            "returns": returns["weight"].groupby(classes, observed=True).sum() / 1e6,
-            "taxes": taxes.groupby(classes, observed=True).sum() / 1e9,
-        }
-    )
+    of_itemizers = returns["weight"] * itemizes
+    columns = {
+        "itemize": of_itemizers / 1e6,
+        "returns": returns["weight"] / 1e6,
+        "taxes": of_itemizers * returns["state_and_local_taxes"] / 1e9,
+        "with_interest": of_itemizers * (returns["mortgage_interest"] > 0) / 1e6,
+        "interest": of_itemizers * returns["mortgage_interest"] / 1e9,
+    }
+    return pd.DataFrame(columns).groupby(classes, observed=True).sum()
 
 
 def _itemizers_the_irs_counts() -> pd.DataFrame:
-    from pathlib import Path
-
-    import fiscal_model
-
-    folder = Path(fiscal_model.__file__).parent / "data_files" / "tax_expenditures"
+    folder = ROOT / "fiscal_model" / "data_files" / "tax_expenditures"
     table = pd.read_csv(folder / "soi_2023_itemized_deductions_by_agi.csv", comment="#")
     classes = pd.cut(table["agi_lower"], [15e3, 50e3, 75e3, 1e5, 2e5, 5e5, 1e6, np.inf], right=False)
-    totals = table.groupby(classes, observed=True)
-    return pd.DataFrame(
-        {"itemize": totals["returns"].sum() / 1e6, "taxes": totals["salt_amount"].sum() / 1e6}
-    )
+    names = {
+        "returns": "itemize",
+        "salt_amount": "taxes",
+        "mortgage_interest_returns": "with_interest",
+        "mortgage_interest_amount": "interest",
+    }
+    return table.rename(columns=names).groupby(classes, observed=True)[list(names.values())].sum() / 1e6
 
 
 def test_as_many_returns_itemize_as_the_irs_counts():
@@ -137,6 +141,13 @@ def test_as_many_returns_itemize_as_the_irs_counts():
     assert irs["itemize"].sum() == pytest.approx(14.9, abs=0.05)
     assert mine["itemize"].to_numpy() == pytest.approx(irs["itemize"].to_numpy(), rel=0.10)
     assert mine["taxes"].to_numpy() == pytest.approx(irs["taxes"].to_numpy(), rel=0.10)
+
+
+def test_the_mortgage_interest_in_the_file_is_close_to_what_the_irs_counts():
+    """Within a tenth in every class of income, for the amount and for who deducts it."""
+    mine, irs = _itemizers_of_2023(), _itemizers_the_irs_counts()
+    for column in ("with_interest", "interest"):
+        assert mine[column].to_numpy() == pytest.approx(irs[column].to_numpy(), rel=0.10), column
 
 
 def _alike(n: int, **columns) -> pd.DataFrame:

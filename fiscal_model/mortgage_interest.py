@@ -17,7 +17,8 @@ How it works
 4. The cost of the deduction is the tax without the interest less the tax with it. A return
    falls back on the standard deduction where that is larger now.
 
-A limit on interest takes away the part above the limit in the same way.
+A limit on interest takes away the part above the limit in the same way. A limit on what a dollar
+of interest is worth takes away what the return saves above it.
 
 What it leaves out
 ------------------
@@ -79,6 +80,22 @@ def _share_below(others: np.ndarray, middle: np.ndarray | float) -> np.ndarray:
     return np.maximum(ndtr(np.log(others / middle) / INTEREST_SPREAD), 1e-300)
 
 
+def _interest_at(
+    rank: np.ndarray | float, share_below: np.ndarray, middle: np.ndarray | float
+) -> np.ndarray:
+    return np.asarray(middle * np.exp(INTEREST_SPREAD * ndtri(rank * share_below)))
+
+
+def interest_at(
+    rank: np.ndarray, others: np.ndarray, middle: np.ndarray | float
+) -> np.ndarray:
+    """The interest that stands at ``rank``, from 0 to 1, among returns with these deductions.
+
+    ``others`` are the return's own deductions other than taxes, which interest never exceeds.
+    """
+    return _interest_at(rank, _share_below(others, middle), middle)
+
+
 def average_interest(others: np.ndarray, middle: np.ndarray | float) -> np.ndarray:
     """The average interest of returns with a mortgage and ``others`` of other deductions."""
     uncut = middle * math.exp(INTEREST_SPREAD**2 / 2.0)
@@ -93,12 +110,14 @@ def price_interest(
     income_growth: float,
     return_growth: float,
     limit: float = 0.0,
+    worth_at_most: float | None = None,
     points: int = _POINTS,
 ) -> InterestYear:
     """What it costs to let returns deduct interest above ``limit`` dollars a year.
 
     ``law`` and ``cap`` are one year's tax law and its cap on state and local taxes.
-    ``income_growth`` and ``return_growth`` are over 2023.
+    ``income_growth`` and ``return_growth`` are over 2023. With ``worth_at_most`` only what a
+    return saves above that share of its interest counts.
     """
     who = returns_of_2023()
     law = law.of(who.status)
@@ -127,7 +146,7 @@ def price_interest(
         share_below = _share_below(others + laid_out.gifts_lost, middle)
         returns += float(group.sum())
         for rank, part in zip((position + 1.0) / 2.0, weight / 2.0, strict=True):
-            interest = middle * np.exp(INTEREST_SPREAD * ndtri(rank * share_below))
+            interest = _interest_at(rank, share_below, middle)
             lost = np.maximum(interest - limit, 0.0)
             without, _ = income_tax(
                 law,
@@ -137,7 +156,10 @@ def price_interest(
                 others=np.maximum(others - lost, 0.0),
                 beside_standard=laid_out.gifts_beside,
             )
-            cost += part * float((group * (without - with_interest)).sum())
+            saved = without - with_interest
+            if worth_at_most is not None:
+                saved = np.maximum(saved - worth_at_most * lost, 0.0)
+            cost += part * float((group * saved).sum())
             deducted += part * float((group * interest).sum())
     return InterestYear(
         cost=float(cost) / 1e9, returns=returns / 1e6, interest=float(deducted) / 1e9
@@ -149,16 +171,18 @@ def interest_deduction_in(
     cap: SaltCapYear | None,
     *,
     limit: float = 0.0,
+    worth_at_most: float | None = None,
     incomes: str | None = None,
     law: RestOfLaw = RestOfLaw.TODAY,
 ) -> InterestYear:
-    """The deduction above ``limit`` in one tax year, on the incomes of one CBO projection.
+    """The deduction above a limit in one tax year, on the incomes of one CBO projection.
 
-    The arguments are read as in :func:`fiscal_model.salt_itemizers.deduction_in`.
+    ``limit`` and ``worth_at_most`` are read as in :func:`price_interest`, and the other
+    arguments as in :func:`fiscal_model.salt_itemizers.deduction_in`.
     """
     incomes = incomes or current_edition()
     law_from = current_edition() if law.is_todays else incomes
-    return _interest_deduction(year, cap, limit, incomes, law, law_from)
+    return _interest_deduction(year, cap, limit, worth_at_most, incomes, law, law_from)
 
 
 @lru_cache(maxsize=1024)
@@ -166,6 +190,7 @@ def _interest_deduction(
     year: int,
     cap: SaltCapYear | None,
     limit: float,
+    worth_at_most: float | None,
     incomes: str,
     law: RestOfLaw,
     law_from: str,
@@ -177,4 +202,5 @@ def _interest_deduction(
         income_growth=income_growth,
         return_growth=return_growth,
         limit=limit,
+        worth_at_most=worth_at_most,
     )

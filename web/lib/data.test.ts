@@ -93,9 +93,9 @@ test("the scorecard splits into the tiers the evidence report counts", () => {
   assert.ok(Math.abs(mean("reconstruction") - ev.calibrated.reconstruction.mean_abs_error) < 0.05);
 });
 
-test("the who-pays gap the Methods page calls its weak spot is the widest of the six", () => {
+test("the who-pays gap the Methods page calls its weak spot is the widest of the eight", () => {
   const tests = evidence().distribution_tests ?? [];
-  assert.equal(tests.length, 6);
+  assert.equal(tests.length, 8);
   const widest = tests.reduce((a, b) => (b.average_gap_pp > a.average_gap_pp ? b : a));
   assert.equal(widest.policy_id, "jct_salt_cap_2019");
   assert.equal(widest.largest_gap_group, widest.groups[widest.groups.length - 1].group);

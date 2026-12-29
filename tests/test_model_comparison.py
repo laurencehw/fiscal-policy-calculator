@@ -360,6 +360,17 @@ def test_tpc_refuses_a_salt_reform_its_microdata_cannot_see():
         model.score(create_repeal_salt_cap())
 
 
+def test_the_pilot_names_what_its_data_lacks_for_the_mortgage_deduction():
+    """The law it compares with has a cap on state and local taxes too, which is not the reason."""
+    from fiscal_model.models.comparison import UnsupportedModelPolicyError
+    from fiscal_model.tax_expenditures import create_eliminate_mortgage_deduction
+
+    model = TPCMicrosimModel(population=_population_without_itemized_columns())
+
+    with pytest.raises(UnsupportedModelPolicyError, match="does not record mortgage interest"):
+        model.score(create_eliminate_mortgage_deduction())
+
+
 def _investor() -> pd.DataFrame:
     population = _population_without_itemized_columns()
     return population.assign(wages=1_500_000, capital_gains=1_500_000, agi=3_000_000)

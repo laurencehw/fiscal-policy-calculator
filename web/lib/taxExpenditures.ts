@@ -26,8 +26,6 @@ export type TaxExpenditurePresetTarget = {
 /**
  * Explicit map from scored preset ids in site_data/presets/index.json to the
  * Treasury Table 1 budget function and provision line number they change.
- *
- * Plan items without a preset in index.json: mortgage interest.
  */
 export const TAX_EXPENDITURE_PRESET_MAP: Record<string, TaxExpenditurePresetTarget> = {
   // Health
@@ -50,6 +48,7 @@ export const TAX_EXPENDITURE_PRESET_MAP: Record<string, TaxExpenditurePresetTarg
   },
 
   // Commerce and housing
+  "mortgage-deduction-eliminate": { functionName: "Commerce and housing", line: 61 },
   "step-up-basis-eliminate": { functionName: "Commerce and housing", line: 75 },
 
   // General purpose fiscal assistance
@@ -57,6 +56,7 @@ export const TAX_EXPENDITURE_PRESET_MAP: Record<string, TaxExpenditurePresetTarg
   // Commerce and housing (footnote 5/); line 174 is the larger nonbusiness SALT line.
   "salt-cap-repeal": { functionName: "General purpose fiscal assistance", line: 174 },
   "salt-cap-40k-permanent": { functionName: "General purpose fiscal assistance", line: 174 },
+  "salt-deduction-eliminate": { functionName: "General purpose fiscal assistance", line: 174 },
 };
 
 export type TaxExpenditurePresetLink = {

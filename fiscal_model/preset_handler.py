@@ -13,6 +13,8 @@ from fiscal_model import (
     create_cap_charitable_deduction,
     create_ctc_permanent_extension,
     create_eliminate_estate_tax,
+    create_eliminate_mortgage_deduction,
+    create_eliminate_salt_deduction,
     create_expand_niit,
     create_extend_enhanced_ptc,
     create_extend_tcja_amt_relief,
@@ -338,6 +340,10 @@ def _create_expenditure_policy(preset_data: dict):
         from fiscal_model.tax_expenditures import create_keep_raised_salt_cap
 
         return create_keep_raised_salt_cap()
+    elif expenditure_type == "eliminate_salt":
+        return create_eliminate_salt_deduction()
+    elif expenditure_type == "eliminate_mortgage":
+        return create_eliminate_mortgage_deduction()
     elif expenditure_type == "keep_temporary_deduction":
         from fiscal_model.temporary_deductions import create_keep_temporary_deduction
 

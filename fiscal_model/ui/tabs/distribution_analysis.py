@@ -137,7 +137,7 @@ def _render_table_source(
         st_module.info(
             "🟢 Return-level microsimulation "
             "(ordinary/preferential rates, SALT, refundable credits). It is "
-            "compared with six published tables on the Methodology page."
+            "compared with eight published tables on the Methodology page."
         )
     else:
         st_module.caption(

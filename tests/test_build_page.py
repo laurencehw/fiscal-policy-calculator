@@ -198,9 +198,9 @@ def test_decode_build_share_tolerates_junk_and_missing_params():
 
 
 def test_decode_build_share_keeps_unresolvable_tokens_for_the_page():
-    # The four score-map-only Build options have no preset_ids registry slug.
-    decoded = decode_build_share({"policies": "mortgage-deduction-eliminate"})
-    assert decoded["preset_ids"] == ["mortgage-deduction-eliminate"]
+    # CBO's spending options have a list price in Build and no preset of their own.
+    decoded = decode_build_share({"policies": "medicaid-matching-floor"})
+    assert decoded["preset_ids"] == ["medicaid-matching-floor"]
 
 
 def test_decode_build_share_accepts_metric_aliases():

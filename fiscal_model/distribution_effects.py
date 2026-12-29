@@ -407,7 +407,8 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
       revenue path scores. One definition, so a distributional table and a
       revenue score can never describe different reforms.
     - ``std_deduction_bonus`` → std_deduction_bonus
-    - TaxExpenditurePolicy SALT → salt_cap
+    - TaxExpenditurePolicy SALT → salt_cap, zero where the deduction ends
+    - ending the deduction for mortgage interest → mortgage_interest_limit
     - AMT exemption dollar change → amt_exemption_adjustment
 
     Corporate, estate, OASDI payroll, trade, climate, and composite TCJA
@@ -483,9 +484,13 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
         if action == "expand":
             # Treat repeal of the SALT cap as removing the \$10k cap.
             reforms["salt_cap"] = None
+        elif action == "eliminate":
+            reforms["salt_cap"] = 0.0
         else:
             # Fallback: leave existing cap if caller has attached one.
             reforms["salt_cap"] = getattr(policy, "salt_cap", 10000)
+    if expenditure_name == "MORTGAGE_INTEREST" and getattr(policy, "action", None) == "eliminate":
+        reforms["mortgage_interest_limit"] = 0.0
 
     if hasattr(policy, "salt_cap"):
         salt_cap = getattr(policy, "salt_cap", 10000)

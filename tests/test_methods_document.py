@@ -111,7 +111,13 @@ def test_the_sizes_of_the_responses_to_a_changed_tax_break(text):
 
     pages = presets()
     ours = {key: policy for key, policy in pages.items() if isinstance(policy, core.TaxExpenditurePolicy)}
-    assert set(ours) == {"salt-cap-repeal", "salt-cap-40k-permanent", "charitable-deduction-cap"}
+    assert set(ours) == {
+        "salt-cap-repeal",
+        "salt-cap-40k-permanent",
+        "salt-deduction-eliminate",
+        "mortgage-deduction-eliminate",
+        "charitable-deduction-cap",
+    }
     assert -ours["charitable-deduction-cap"].estimate_behavioral_offset(100.0) == pytest.approx(22.1, abs=0.05)
     assert "| 22.1%, enlarges it |" in text
     assert f"{1 - 61.9 / 72.4:.1%}" == "14.5%"
@@ -121,6 +127,48 @@ def test_the_sizes_of_the_responses_to_a_changed_tax_break(text):
         "charitable": 0.40, "mortgage_interest": 0.10, "retirement_contrib": 0.30, "employer_health": 0.20, "salt": 0.0,
     }
     assert "gifts 40%, mortgage interest 10%, retirement saving 30%" in text
+
+
+# --- The deductions for state and local taxes and for mortgage interest ------
+
+
+def _gap(row: dict) -> str:
+    larger = abs(row["model_10yr_billions"]) > abs(row["official_10yr_billions"])
+    return f"{abs(row['percent_difference']):.1f}% {'over' if larger else 'under'}"
+
+
+def test_the_table_of_scores_for_state_and_local_taxes(document, text, rows):
+    for label, preset_id in (
+        ("End the cap (a page)", "salt-cap-repeal"),
+        ("Keep the raised cap after 2029 (a page)", "salt-cap-40k-permanent"),
+        ("End the deduction (a page)", "salt-deduction-eliminate"),
+    ):
+        assert f"| {label} | FY2026–2035 | today's law | {signed(page_total(preset_id))} |" in document
+    gaps = {}
+    for policy_id in (
+        "salt_cap_repeal_current_law",
+        "salt_deduction_repeal_current_law",
+        "pl119_21_salt_cap_40k",
+        "repeal_salt_cap",
+        "eliminate_salt",
+    ):
+        (line,) = (line for line in document.splitlines() if f"(`{policy_id}`)" in line and line.startswith("|"))
+        row = rows[policy_id]
+        assert f"| {signed(row['model_10yr_billions'])} | {signed(row['official_10yr_billions'])} (" in line
+        gaps[policy_id] = _gap(row)
+    cap, deduction, *others = gaps.values()
+    assert f"The two on today's law are {cap.split()[0]} and {deduction} Tax Foundation's." in text
+    assert f"The other three are {others[0]}, {others[1]} and {others[2]}." in text
+
+
+def test_the_score_for_mortgage_interest(text, rows):
+    row = rows["eliminate_mortgage"]
+    page = signed(page_total("mortgage-deduction-eliminate"))
+    assert f"The page on ending the deduction has {page} over FY2026–2035." in text
+    assert (
+        f"calendar 2027–2036, the calculator has {signed(row['model_10yr_billions'])}, {_gap(row)} its "
+        f"{signed(row['official_10yr_billions'])}."
+    ) in text
 
 
 # --- Capital gains -----------------------------------------------------------

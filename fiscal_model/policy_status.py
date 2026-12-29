@@ -117,6 +117,12 @@ the health package Congress passed on 20 December 2026 (H.R. 11321), which left 
 insulin bill out; CMS on the negotiated prices for 2028, on the manufacturer discounts
 in Part D since January 2025 and on the GLOBE model; and KFF on insulin caps
 (20 November 2026).
+
+On 29 December 2026 the entries for ending the deductions for state and local taxes and for
+mortgage interest were written with their pages. Checked in: Proskauer (27 January 2025) and
+BDO (23 January 2025) on the options that the House Budget Committee had circulated that
+month, and CRS IF13190 (23 March 2026) on the limit for home loans. I found no bill in the
+119th Congress that ends either deduction alone.
 """
 
 from __future__ import annotations
@@ -148,6 +154,9 @@ DRUG_STATUS_AS_OF = "2026-12-26"
 
 #: The day the bills that the new Congress may take up again were read.
 NEW_CONGRESS_STATUS_AS_OF = "2026-12-27"
+
+#: When the entries for ending two itemized deductions were written.
+DEDUCTION_STATUS_AS_OF = "2026-12-29"
 
 _WORKING_AMERICANS_BILL = (
     "Senator Chris Van Hollen introduced it on March 12, 2026, and Representative Don "
@@ -306,6 +315,22 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "proposed",
         "The July 2025 law (P.L. 119-21) returns the cap to \\$10,000 in 2030, so "
         "keeping the higher one would take another law.",
+    ),
+    "📋 Eliminate SALT Deduction (-$207B)": PolicyStatus(
+        "proposed",
+        "An end to this deduction was among the options that the House Budget Committee "
+        "circulated in January 2025. The July 2025 law (P.L. 119-21) kept the deduction and "
+        "raised its cap to \\$40,000 for 2025, with 1% more each year through 2029 and "
+        "\\$10,000 from 2030. The score is measured against that.",
+        as_of=DEDUCTION_STATUS_AS_OF,
+    ),
+    "📋 Eliminate Mortgage Deduction (-$368B)": PolicyStatus(
+        "proposed",
+        "An end to this deduction was among the options that the House Budget Committee "
+        "circulated in January 2025. The July 2025 law (P.L. 119-21) kept the deduction and "
+        "made its limit permanent: the interest on up to \\$750,000 of home loans. The score "
+        "is measured against that.",
+        as_of=DEDUCTION_STATUS_AS_OF,
     ),
     # ── Biden-administration FY2025 Green Book proposals ─────────────────
     "🏢 Raise the Corporate Rate to 28% (-$1.41T)": PolicyStatus(

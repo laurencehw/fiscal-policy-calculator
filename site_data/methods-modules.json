@@ -68,6 +68,12 @@
           "name": "Weight on the elasticity, other income tax changes",
           "display": "0.5",
           "source": ""
+        },
+        {
+          "id": "mortgage_paid_down",
+          "name": "Taken off because homeowners pay down their loans",
+          "display": "14.5%",
+          "source": "Poterba and Sinai (2008), NBER Working Paper 14253"
         }
       ],
       "validation": [
@@ -695,7 +701,7 @@
     {
       "id": "salt_deduction",
       "title": "State and local tax (SALT) deduction",
-      "summary": "I score a new cap on this deduction by working out who would itemize. A count of the people who itemize today is not enough, because a higher cap also brings in people who take the standard deduction now. IRS tables show how many people in each income class itemized and how much they deducted. From them I work out how much state and local taxes, and all other deductions, vary among people with similar incomes. In every year of the score, each group of returns takes the larger of its two deductions under that year's law and pays income tax on what is left. The score is the change in what the deduction costs.",
+      "summary": "I score a new cap on this deduction, or its end, by working out who would itemize. A count of the people who itemize today is not enough, because a higher cap also brings in people who take the standard deduction now, and without the deduction some who itemize would stop. IRS tables show how many people in each income class itemized and how much they deducted. From them I work out how much state and local taxes, and all other deductions, vary among people with similar incomes. In every year of the score, each group of returns takes the larger of its two deductions under that year's law and pays income tax on what is left. The score is the change in what the deduction costs.",
       "equations": [
         {
           "text": "taxes_paid = income * exp(center + spread * z)",
@@ -732,6 +738,45 @@
         "fiscal_model/salt_itemizers.py",
         "fiscal_model/tax_expenditures_core.py",
         "scripts/fit_salt_itemizers.py"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "mortgage_interest",
+      "title": "Mortgage interest deduction",
+      "summary": "I score the end of this deduction on the same tax returns as the deduction for state and local taxes. IRS tables show how many people who itemize in each income class deduct mortgage interest, and how much. A survey of homeowners shows how unequal that interest is. In every year of the score, each group of returns pays its tax once with the interest and once without it. A return that is better off with the standard deduction then takes that one. The score is the extra tax, less what is lost because some homeowners would use savings to pay down their loans.",
+      "equations": [
+        {
+          "text": "interest = middle * exp(spread * z)",
+          "where": "z is a draw from the standard normal distribution. It stops where the interest would be more than everything the return deducts apart from state and local taxes. middle is set for each income class, so that the class deducts in 2023 what the IRS says it did. spread is 0.75, from the American Housing Survey of 2023.",
+          "source_symbol": "INTEREST_SPREAD"
+        },
+        {
+          "text": "cost = sum(returns * (tax_without_interest - tax_with_interest))",
+          "where": "The sum runs over the groups of returns that itemize and have a mortgage. Both taxes include the alternative minimum tax.",
+          "source_symbol": "price_interest"
+        },
+        {
+          "text": "revenue(year) = cost(year) * (1 - paid_down)",
+          "where": "cost(year) is on that year's law. Interest keeps its share of income, and incomes grow with CBO's projection. paid_down is 14.5%. It stands for savings that go into the loan and then earn no taxable income, and comes from a study of the law of 2003.",
+          "source_symbol": "interest_deduction_in"
+        }
+      ],
+      "source_file": "fiscal_model/mortgage_interest.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "mortgage-deduction-eliminate",
+      "shortcuts": [
+        "Once the raised cap on state and local taxes ends, CBO expects many more people to itemize than this method gives.",
+        "Among people with similar incomes who itemize, having a mortgage is taken to be unrelated to how much state and local tax they pay.",
+        "House prices, new loans and who buys a home stay as they are.",
+        "The limit on the size of the loan does not rise with prices, so it would hold back more interest every year. The method leaves that out."
+      ],
+      "drawn_from": [
+        "fiscal_model/mortgage_interest.py",
+        "fiscal_model/salt_itemizers.py",
+        "fiscal_model/tax_expenditures_core.py"
       ],
       "parameters": [],
       "validation": []

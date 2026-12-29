@@ -327,6 +327,8 @@ def test_the_sentence_about_who_pays_gaps_matches_the_report(report, relative) -
         f"{gaps['jct_2017_child_credit_2019']} for its child credit, "
         f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, "
         f"{gaps['jct_salt_cap_2019']} for ending the SALT cap, "
+        f"{gaps['jct_salt_deduction_2026']} for ending the SALT deduction, "
+        f"{gaps['jct_mortgage_interest_2026']} for ending the one for mortgage interest, "
         f"{gaps['treasury_payroll_taxes_2025']} for today's payroll taxes, and "
         f"{gaps['pwbm_social_security_maximum_2021']} for a higher Social Security maximum"
     ) in _plain(relative)

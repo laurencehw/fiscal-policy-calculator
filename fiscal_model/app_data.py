@@ -405,10 +405,8 @@ CBO_SCORE_MAP = {
         # itemising population roughly doubles. The label quoted -\\$300B
         # until 2026-09-11 and now carries the range's ANCHOR, which is the
         # convention "Reciprocal Tariffs (-\\$1.5T)" already sets for a range
-        # row: the anchor in the label, the range in `notes`. This is a
-        # score-only entry, so its retired spelling lives in
-        # `preset_ids.SCORE_ONLY_ALIAS_ID_BY_LABEL`, not in
-        # `LEGACY_LABEL_ALIASES` -- see that dict for why.
+        # row: the anchor in the label, the range in `notes`. It had no page
+        # until 2026-12-29 (planning/lanes/REVIEW_end_two_deductions.md).
         "official_score": -367.9,
         "source": "Tax Foundation (Options 3.0, Option 25, calendar 2027-2036)",
         "source_date": "2026-07",
@@ -442,9 +440,9 @@ CBO_SCORE_MAP = {
         ),
     },
     "📋 Eliminate SALT Deduction (-$207B)": {
-        # A SCORE-ONLY entry: there is no PRESET_POLICIES row, so Build quotes
-        # this figure as a list price and the engine never runs it. The figure
-        # therefore has to be on today's law by itself. Until 2026-12-23 it was
+        # The figure is on today's law, as the page's own score is. It had no
+        # page until 2026-12-29 (planning/lanes/REVIEW_end_two_deductions.md).
+        # Until 2026-12-23 it was
         # CBO's -\\$1,621.0B (pub. 60557, Option 49, December 2024), which
         # measures the repeal on a baseline where IRC 164(b)(6)'s cap lapsed
         # after 2025. P.L. 119-21 sec. 70120 replaced that law with a \\$40,400
@@ -455,8 +453,7 @@ CBO_SCORE_MAP = {
         # over 2027-2036, printed p. 40.
         #
         # CBO's figure stays the target of the scorecard row `eliminate_salt`,
-        # which is scored on CBO's own baseline. On today's law the module puts
-        # the same repeal at -\\$377.2B over FY2026-2035.
+        # which is scored on CBO's own baseline.
         "official_score": -207.2,
         "source": "Tax Foundation (Options 3.0, Option 27, calendar 2027-2036)",
         "source_date": "2026-07",
@@ -1366,6 +1363,28 @@ PRESET_POLICIES = {
         "is_corporate": False,
         "is_expenditure": True,
         "expenditure_type": "keep_raised_salt_cap",
+    },
+    "📋 Eliminate SALT Deduction (-$207B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "End the deduction for state and local taxes for people who itemize. Today's law caps it at \\$40,400 for 2026, with less for incomes above \\$505,000, raises the cap 1% a year through 2029 and returns it to \\$10,000 in 2030. The score is measured against that law. Businesses would still deduct the taxes they pay. Published estimate: raises \\$207B over 2027-2036 (Tax Foundation, July 2026)."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_expenditure": True,
+        "expenditure_type": "eliminate_salt",
+    },
+    "📋 Eliminate Mortgage Deduction (-$368B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "End the deduction for interest on home mortgages. Today people who itemize can deduct the interest on up to \\$750,000 of the loans on their homes. The score is measured against today's law and counts homeowners who would sell other assets to pay down their mortgage. Published estimate: raises \\$368B over 2027-2036 (Tax Foundation, July 2026)."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_expenditure": True,
+        "expenditure_type": "eliminate_mortgage",
     },
     "📋 Tax Gains at Death (-$758B)": {
         "rate_change": 0.0,

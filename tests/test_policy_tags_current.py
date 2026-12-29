@@ -27,7 +27,6 @@ from fiscal_model.policy_tags_generated import POLICY_TAGS, TAG_SOURCES
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.published_distributions import number, read_table
 from fiscal_model.result_views import distribution_view
-from fiscal_model.ui.tabs.deficit_target import _DEDUCTION_REPEAL_TAGS
 from scripts import derive_policy_tags as script
 
 WRITE_THEM_AGAIN = (
@@ -130,13 +129,17 @@ class TestTheLine:
         ):
             assert line[preset_id] == PROPORTIONAL_TOP_QUINTILE_SHARE, preset_id
 
-    def test_ending_the_two_deductions_is_tagged_by_the_same_rule(self):
-        """The engine does not run them, so Build sets their tags by hand."""
+    def test_cbos_shares_would_label_the_two_deductions_the_same(self, derived):
+        """Their label comes from the calculator's table. CBO's shares for 2019 give the same."""
+        tags, _, _ = derived
         tax_breaks = {row["tax_break"]: row for row in read_table("cbo_2019_tax_breaks.csv")}
-        for name in ("mortgage_interest", "state_and_local_taxes"):
+        for preset_id, name in (
+            ("mortgage-deduction-eliminate", "mortgage_interest"),
+            ("salt-deduction-eliminate", "state_and_local_taxes"),
+        ):
             top_fifth = number(tax_breaks[name]["highest"]) / 100
             tag = script.progressivity_tag(top_fifth, PROPORTIONAL_TOP_QUINTILE_SHARE, -1.0)
-            assert tag == _DEDUCTION_REPEAL_TAGS["progressivity"], name
+            assert tag == tags[preset_id]["progressivity"], name
 
 
 class TestTheTypedShares:

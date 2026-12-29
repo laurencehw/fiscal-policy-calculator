@@ -61,6 +61,7 @@ PENDING_PRESET_FILES = {
     "insulin-cap-universal",
     "irs-enforcement-double",
     "irs-enforcement-ira",
+    "mortgage-deduction-eliminate",
     "niit-expand",
     "salt-cap-repeal",
     "salt-deduction-eliminate",
@@ -204,8 +205,10 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         "insulin-cap-universal": "insulin_private_2022",
         "irs-enforcement-double": "irs_money_restored",
         "irs-enforcement-ira": "ira_enforcement",
+        "mortgage-deduction-eliminate": "eliminate_mortgage",
         "niit-expand": "expand_niit",
         "salt-cap-repeal": "salt_cap_repeal_current_law",
+        "salt-deduction-eliminate": "salt_deduction_repeal_current_law",
         "ss-cap-90pct": "ss_cap_90_pct",
         "ss-cap-eliminate": "ss_eliminate_cap",
         "step-up-basis-eliminate": "gains_at_death_no_exemption",
@@ -225,6 +228,11 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         (target,) = [r for r in load_ledger()[preset_id] if r["is_scorecard_target"]]
         live = live_target_for(policy_id)
         source = source_for(policy_id)
+        if live is not None and live.is_range and target["deficit_effect_billions"] is not None:
+            # The document prints one end of the range, and the gap is measured from it.
+            assert target["deficit_effect_billions"] == live.published_high_10yr_billions
+            assert target["window"]["label"] == live.window
+            continue
         if live is not None and live.is_range:
             assert target["deficit_range_billions"] == {
                 "low": live.published_low_10yr_billions,

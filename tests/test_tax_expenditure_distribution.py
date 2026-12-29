@@ -17,7 +17,6 @@ from fiscal_model.tax_expenditures import (
     TaxExpenditurePolicy,
     create_cap_charitable_deduction,
     create_cap_employer_health_exclusion,
-    create_eliminate_mortgage_deduction,
     create_eliminate_step_up_basis,
     create_repeal_salt_cap,
 )
@@ -63,7 +62,6 @@ def test_a_charitable_ceiling_is_split_by_the_sum_its_score_takes():
     "create",
     [
         create_cap_employer_health_exclusion,
-        create_eliminate_mortgage_deduction,
         create_eliminate_step_up_basis,
     ],
 )

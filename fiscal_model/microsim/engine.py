@@ -159,6 +159,7 @@ class MicroTaxCalculator:
         "amt_exemption_single",
         "amt_exemption_married",
         "charitable_value_cap",
+        "mortgage_interest_limit",
         "income_tax_limit",
         "monthly_child_credit",
     )
@@ -166,6 +167,10 @@ class MicroTaxCalculator:
     #: The most a dollar of itemized gifts may be worth (None: no limit). Only
     #: the package-overlap reforms set it (lane BL3).
     charitable_value_cap: float | None = None
+
+    #: The most home mortgage interest a return may deduct, in dollars (None: today's limit, which
+    #: is on the size of the loan). Zero ends the deduction. Only a reform sets it.
+    mortgage_interest_limit: float | None = None
 
     #: The most a family may owe before credits (None: no limit). Only a reform sets it.
     income_tax_limit: IncomeTaxLimit | None = None
@@ -407,6 +412,10 @@ class MicroTaxCalculator:
 
             disallowed_salt = salt_original - df['state_and_local_taxes']
             df.loc[:, 'itemized_after_salt_cap'] = df['itemized_deductions'] - disallowed_salt
+            if self.mortgage_interest_limit is not None:
+                df.loc[:, 'itemized_after_salt_cap'] -= np.maximum(
+                    df['mortgage_interest'] - self.mortgage_interest_limit, 0.0
+                )
 
             # Take max of standard vs (SALT-adjusted) itemized
             df.loc[:, 'deduction'] = np.maximum(df['std_deduction'], df['itemized_after_salt_cap'])
@@ -950,6 +959,8 @@ class MicroTaxCalculator:
                 - 'eitc_expansion': multiplier for EITC amounts (e.g., 1.5)
                 - 'amt_exemption_adjustment': adjustment to AMT exemption
                 - 'charitable_value_cap': most a dollar of gifts may save (0.28)
+                - 'mortgage_interest_limit': most home mortgage interest a return may
+                  deduct, in dollars (0 ends the deduction)
                 - 'income_tax_limit': an :class:`IncomeTaxLimit`
                 - 'monthly_child_credit': a :class:`MonthlyChildCredit`
 
@@ -1105,6 +1116,9 @@ class MicroTaxCalculator:
 
             if 'charitable_value_cap' in reforms:
                 self.charitable_value_cap = float(reforms['charitable_value_cap'])
+
+            if 'mortgage_interest_limit' in reforms:
+                self.mortgage_interest_limit = float(reforms['mortgage_interest_limit'])
 
             if 'income_tax_limit' in reforms:
                 self.income_tax_limit = reforms['income_tax_limit']

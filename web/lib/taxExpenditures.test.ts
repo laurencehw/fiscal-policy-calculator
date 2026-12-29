@@ -147,7 +147,8 @@ test("buildTaxExpendituresModel handles negative outlays, null outlays, top-5 so
   assert.equal(gpfa.outlays, null);
   assert.equal(gpfa.outlaysBar, null);
   assert.equal(gpfa.outlaysFormatted, null);
-  assert.equal(gpfa.linkedPresetCount, 2);
+  // Three proposals change line 174: the two on the cap and the end of the deduction.
+  assert.equal(gpfa.linkedPresetCount, 3);
 
   assert.equal(
     model.summarySentences[0],

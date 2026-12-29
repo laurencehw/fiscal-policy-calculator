@@ -47,6 +47,15 @@ SALT_TEST_NOTE = (
     "too high. It has 16 million families paying less, at 2023 incomes, where the Joint "
     "Committee has 13 million for 2019."
 )
+#: The same for a proposal that ends one of two itemized deductions.
+DEDUCTION_TEST_NOTE = (
+    "I checked this calculation against the Joint Committee on Taxation's table for 2026. It puts "
+    "{calculated}% of this tax on the 4 million families with the highest incomes, from about "
+    "$380,000, and the Joint Committee puts {published}% on them. So the shares here at the very "
+    "top are probably too high."
+)
+SALT_DEDUCTION_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=29, published=20)
+MORTGAGE_TEST_NOTE = DEDUCTION_TEST_NOTE.format(calculated=33, published=27)
 
 
 #: The same for two published tables that split a payroll tax.
@@ -161,8 +170,13 @@ def own_total(policy: Any, analysis: DistributionalAnalysis) -> float | None:
     return float(analysis.total_tax_change)
 
 
-def _changes_salt(law: MicrosimLaw) -> bool:
-    return "salt_cap" in law.baseline or "salt_cap" in law.reform
+def _deduction_test_note(law: MicrosimLaw) -> str:
+    """The published table that a proposal about an itemized deduction was compared with."""
+    if "mortgage_interest_limit" in law.reform:
+        return MORTGAGE_TEST_NOTE
+    if law.reform.get("salt_cap") == 0.0:
+        return SALT_DEDUCTION_TEST_NOTE
+    return SALT_TEST_NOTE if "salt_cap" in law.baseline or "salt_cap" in law.reform else ""
 
 
 def counts_measured(policy: Any, analysis: DistributionalAnalysis) -> bool:
@@ -245,8 +259,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
                 notes += [own or law.note, SCORED_FAMILIES_NOTE.format(year=year)]
             else:
                 notes.append(law.note)
-            if _changes_salt(law):
-                notes.append(SALT_TEST_NOTE)
+            notes.append(_deduction_test_note(law))
     else:
         notes.append(_bracket_split_note(policy))
     return [note for note in notes if note]
@@ -255,7 +268,10 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
 __all__ = [
     "FULL_YEAR_SHARE",
     "MAXIMUM_TEST_NOTE",
+    "MORTGAGE_TEST_NOTE",
     "PAYROLL_TEST_NOTE",
+    "SALT_DEDUCTION_TEST_NOTE",
+    "SALT_TEST_NOTE",
     "ScoreYear",
     "TableScale",
     "counts_measured",

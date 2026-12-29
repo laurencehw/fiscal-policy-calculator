@@ -67,6 +67,8 @@ EXPECTED_PRESET_IDS = (
     "cap-employer-health-exclusion",
     "salt-cap-repeal",
     "salt-cap-40k-permanent",
+    "salt-deduction-eliminate",
+    "mortgage-deduction-eliminate",
     "step-up-basis-eliminate",
     "charitable-deduction-cap",
     # P.L. 119-21's temporary deductions kept past 2028: score-only list prices
@@ -116,11 +118,9 @@ EXPECTED_PRESET_IDS = (
     # Score-only Build options: an official score with no PRESET_POLICIES row.
     # Minted in ui/tabs/deficit_target._SCORE_ONLY_ENTRIES and promoted into
     # the registry in Phase 5 so share links resolve them and they can join an
-    # exclusive group. They are *not* in CATALOG_PRESET_IDS (the engine cannot
-    # score them), which is why the count below is 53 (52 until bet 3 added
-    # salt-cap-40k-permanent).
-    "mortgage-deduction-eliminate",
-    "salt-deduction-eliminate",
+    # exclusive group. They are *not* in CATALOG_PRESET_IDS, because the engine
+    # cannot score them. Ending the mortgage and SALT deductions stood here until
+    # 2026-12-29, when both got a page.
     # CBO's spending options, score-only and in the order Build lists them, by
     # program: nine that moved from the December 2024 volume to the December
     # 2026 one, one that stayed, and seven new.
@@ -165,7 +165,7 @@ class TestPresetIds:
             label for label in PRESET_POLICIES if label not in pid.PRESET_ID_BY_LABEL
         ]
         assert not missing, f"Presets without a stable id: {missing}"
-        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 74
+        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 76
 
     def test_no_id_is_registered_for_a_missing_preset(self) -> None:
         orphans = [
@@ -386,7 +386,7 @@ class TestValuesTags:
             f"Untagged catalog policies: {missing}. "
             "Run: python scripts/derive_policy_tags.py"
         )
-        assert len(pid.CATALOG_PRESET_IDS) == 73
+        assert len(pid.CATALOG_PRESET_IDS) == 75
 
     def test_custom_policy_is_not_in_the_catalog(self) -> None:
         assert pid.CUSTOM_POLICY_ID not in pid.CATALOG_PRESET_IDS
@@ -455,6 +455,8 @@ class TestValuesTags:
             "ctc-extension",
             "salt-cap-repeal",
             "salt-cap-40k-permanent",
+            "salt-deduction-eliminate",
+            "mortgage-deduction-eliminate",
             "top-rate-39-6",
             "millionaire-surtax-5pp",
             "middle-class-rate-cut-2pp",
@@ -520,7 +522,7 @@ class TestScorablePolicyMap:
             label for label in PRESET_POLICIES if label != pid.CUSTOM_POLICY_LABEL
         }
         assert set(mapped) == expected
-        assert len(mapped) == 73
+        assert len(mapped) == 75
 
     def test_each_preset_lands_in_exactly_one_category(self) -> None:
         known = {category for _, category in PRESET_CATEGORY_BY_FLAG}

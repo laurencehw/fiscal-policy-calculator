@@ -2951,7 +2951,9 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "Option 25 (Individual Taxes), the guide's per-option topline "
             "table; CRS IF13190 Table 2"
         ),
-        window="CY2027-2036 (anchor); FY2026-2035 (the other bound)",
+        # The years of the figure that the gap is measured from. The other end of the range
+        # covers FY2026-2035, which `source_row` says.
+        window="CY2027-2036",
         entered_commit=H9_PROVENANCE_ENTERED_COMMIT,
         entered_date=H9_PROVENANCE_ENTERED_DATE,
         first_scoring_run_commit=H9_PROVENANCE_FIRST_SCORED_COMMIT,
