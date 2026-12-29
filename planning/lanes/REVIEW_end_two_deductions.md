@@ -104,3 +104,64 @@ No page, no comparison and no "Who pays" table that exists today should move.
 - A page outside its range for a reason that this plan does not name.
 
 Whatever it shows, no input is changed to come closer. The outcome goes below, misses included.
+
+## 8. The two rules on gifts go in first (December 29, before anything in section 6 was computed)
+
+While I prepared the first run I found that today's law in this calculation lacked the floor under itemized gifts and most of the
+deduction for the gifts of people who don't itemize. That is an error of its own, so it has its own plan and pull request
+([`REVIEW_gift_rules.md`](REVIEW_gift_rules.md), 476), and this branch now starts from it. Both rules lower what the two deductions
+are worth by a tenth to a seventh. So the scores in section 6 have new ranges, worked out by hand from the yearly costs in that plan:
+
+| | section 6 | now expected |
+|---|---|---|
+| page on state and local taxes, fiscal 2026 to 2035 | −$355B to −$375B | −$310B to −$328B |
+| page on mortgage interest, fiscal 2026 to 2035 | −$325B to −$342B | −$305B to −$322B |
+| comparison with Tax Foundation's −$207.2B | −$340B to −$352B, 64% to 70% over | −$290B to −$310B, 40% to 50% over |
+| real-policy checks on average | | from 26.9% over 72 to between 27.0% and 27.3% over 73 |
+
+The other rows of section 6 stay, except the one on CBO's option 40. The option has no such alternative, as section 9 says.
+
+## 9. The designs of CBO's option 40 (December 29, amounts still unread)
+
+I read the [option's page](https://www.cbo.gov/budget-options/62987) for its designs only and saw no amount. It has four alternatives. All
+start in January 2027 and are estimated by the staff of the Joint Committee for fiscal 2027 to 2036:
+
+1. End all itemized deductions. Everybody takes the standard deduction.
+2. The same, and end the way in which some states tax a business in the place of its owners, which keeps the deduction for that tax.
+3. Limit the tax benefit of itemized deductions to 22% of their total value.
+4. The same as 3, and end that way around as well.
+
+Ending the deduction for state and local taxes alone, which was an alternative in December 2024, is not among them.
+
+**Alternatives 1 and 3 join the option checks.** The returns behind the calculator can price both. 2 and 4 stay out, because the IRS's
+tables of these returns do not have the taxes that businesses pay for their owners.
+
+**How the calculator prices them.** Everything runs on the returns of [`salt_itemizers.py`](../../fiscal_model/salt_itemizers.py), on today's law and on
+CBO's projection of February 2026. The change starts in tax year 2027, and 60% of a year's tax arrives in the fiscal year of the same number,
+as for every itemized deduction here.
+
+- **An end to itemizing.** Each return that itemizes today takes the standard deduction instead, and the $1,000 for gifts beside it, which is
+  no itemized deduction. The score is its new tax less today's.
+- **The limit.** The benefit of a return's deductions is its tax without any deduction, less its tax today. What is above 22% of the deductions
+  is taken away. A return may still take the standard deduction, which has no limit, and does so where that is cheaper. The page does not
+  say this. The deductions are counted before today's law cuts them in the top bracket, because that cut is itself a limit on what they are
+  worth, at 35%.
+- **Homeowners respond as on the mortgage page,** with 14.5% of what the same change to mortgage interest alone would take. Nothing is
+  counted for state and local taxes or for gifts, because the calculator has no response for them.
+- **How deductions grow.** With incomes, as everywhere in the calculator. CBO projects much more: the amount of all itemized deductions rises
+  9% a year to 2029 and 8% a year after that. So I write down a second reading, in which the other deductions are scaled until the total is
+  CBO's. The first reading is the score. The second only helps to explain a gap.
+
+**What I expect,** by hand:
+
+| | the calculator, fiscal 2027 to 2036 | how |
+|---|---|---|
+| an end to itemizing | −$1,150B to −$1,400B | in 2026 itemizers deduct $1,128B. Their standard deductions would come to about $600B. The rest saves them about a quarter, some $135B a year, less after 2029 when the cap falls and more as incomes grow. The response takes $55B |
+| the limit to 22% | −$550B to −$950B | about $450B of the deductions belong to returns above $500,000, which save 10 to 15 points more than 22%. Between $200,000 and $500,000 it is 2 to 4 points on some $400B |
+
+I expect CBO's figures to be 5% to 35% larger than mine. The calculator's yearly costs of the two largest deductions are a sixth to a fifth
+under the official lists, and CBO has nearly twice as many itemizers after 2029.
+
+**The order from here.** This section is committed. Then the code and both scores are committed, with the second reading. Only then do I open
+the amounts. The rows stay whatever they read. The limit of 9% on the average of this kind of check may well break: it stands at 7.1% over
+two rows, so two more that are 20% off would bring it to 14%. Then the rows stay, the pull request says so, and the owner decides about the limit.
