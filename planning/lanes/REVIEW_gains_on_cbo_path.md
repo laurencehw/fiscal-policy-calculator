@@ -199,3 +199,63 @@ response for all, the commit that applies the rule is taken back, the two record
 
 **What it says about the lasting response.** CBO's figure of 2018 can be read without a guess about early sales. On the gains that CBO projected then, it implies a lasting elasticity of 0.72 at
 a 22% rate, the one in use. The other three imply 0.66 to 0.72 without early sales and 0.59 to 0.66 with them. No input is changed because of this.
+
+## 9. Outcome (December 29, 2026, 17:50 UTC)
+
+**Every range of section 6 held.** Ten-year amounts in billions of dollars. The last column has the rule of section 8 on early sales, which reaches two rows and nothing else.
+
+| Comparison | Published | Before | Range | First run | Now | Gap now |
+|---|--:|--:|--:|--:|--:|--:|
+| `cbo2019_opt2_ltcg_qdiv_2pp` | -69.6 | -67.8 | -61 to -58 | -59.2 | **-69.5** | 0.1% under |
+| `cbo2021_opt2_ltcg_qdiv_2pp` | -75.2 | -75.9 | -63.5 to -59.5 | -61.0 | -61.0 | 18.8% under |
+| `cbo2023_opt37_ltcg_qdiv_2pp` | -102.1 | -85.0 | -77 to -72.5 | -74.0 | -74.0 | 27.6% under |
+| `cbo_opt47_ltcg_qdiv_2pp` | -103.3 | -95.1 | -91.5 to -87 | -88.3 | -88.3 | 14.5% under |
+| `biden_capital_gains_39` | -288.6 | -332.9 | -318 to -299 | -312.0 | -312.0 | 8.1% over |
+| `treasury_capgains_39_plus_stepup_elim` | -322.0 | -286.6 | -242 to -222 | -236.3 | **-312.2** | 3.0% under |
+| `cbo_opt51_gains_at_death` | -536.1 | -301.0 | the same | -301.0 | -301.0 | 43.9% under |
+| Average gap of these seven | | 14.1% | 20% to 23.5% | 22.1% | **16.6%** | |
+| `pwbm_39_with_stepup` | +33.0 | +88.3 | +98 to +122 | +105.7 | +105.7 | 220.5% over |
+| `pwbm_39_no_stepup` | -113.0 | -275.9 | -236 to -208 | -225.6 | -225.6 | 99.7% over |
+| `yale2025_agi_surtax_10pp` | -1,500 | -819.7 | -814 to -799 | -807.7 | -807.7 | 46.2% under |
+| `tf2026_agi_surtax_5_10_12` | -1,476.7 | -802.9 | -796 to -781 | -788.4 | -788.4 | 46.6% under |
+
+The four other surtax rows of CBO move by 0.6% at most, and the Joint Committee's surcharge of 2021 by 1.0%.
+
+| Page or typed change | Before | Range | Now |
+|---|--:|--:|--:|
+| `millionaire-surtax-5pp` | -420.3 | -418 to -409 | -414.3 |
+| `ultra-millionaire-surtax-3pp` | -246.3 | -245.5 to -240 | -243.2 |
+| `medicare-surcharge-2pp` | -356.4 | -355.5 to -351 | -353.9 |
+| `millionaires-surtax-act` | -827.7 | -824 to -811 | -818.1 |
+| `working-americans-surtax` | -816.1 | -809 to -794 | -802.5 |
+| 2 points on all gains, from 2026 | -100.6 | -101 to -94 | -95.9 |
+| 5 points above $1 million | -55.0 | -52 to -41 | -47.7 |
+| 39.6% above $1 million | +110.6 | +140 to +172 | +151.0 |
+| 5 points less above $1 million | +156.3 | +152 to +163 | +157.8 |
+
+No other page and no other comparison moved. With economic feedback the five surtax pages move by 0.8% to 2.0%. In the cross-check with two open-source models the option on the top gains rate has 5.7%
+and 4.7% more before a response.
+
+**The averages.** The 45 option checks are 8.2% off on average (7.8% before), 40 of them within 15% and 41 within 25% (42). The 73 real-policy checks are 27.2% off (27.0%). Today's limits hold.
+With one response for every comparison the option checks would be 9.1% off, 40 of them within 25%, and the limits would have to become 28% and 39, as section 8 says.
+
+**What the plan left out.**
+
+- **A blind test moved, and I had given no range for it.** Tax Foundation's option of a 30% top rate on gains and dividends reads +$4.5 billion now, where it read -$24.8 billion. Tax Foundation has -$362.5
+  billion. It is recorded and changes nothing (rule 3 in `fiscal_model/validation/sealed.py`). The test that left that set, a cut of the top rate to 15%, goes from +$153.6 billion to +$133.6 billion.
+- **CBO has a fifth figure for two more points on all gains.** Section 8 speaks of four. The fifth is of December 2026 ([page](https://www.cbo.gov/budget-options/62992)), and it has been on file since the blind
+  test of that volume, which it left on December 11. The calculator gives -$98.4 billion where CBO has -$129.0 billion, 23.7% under (17.5% before). Its page says nothing about early sales. Without them the
+  calculator would be 10.0% under.
+- **The page on the Millionaires Surtax Act and its comparison differ by 1.3%** (1.0% before), because the bill starts a year after the design that the Budget Lab at Yale priced. That is declared again.
+
+**What CBO's five figures say about the response.** On the gains that CBO projected each time they imply a lasting elasticity of 0.72, 0.69, 0.66, 0.72 and 0.68 at a 22% rate if nobody sells early. The
+Congressional Research Service gives 0.68 for the Joint Committee, which made the five estimates. With the first-year part they imply 0.59 to 0.66. In the two newest volumes the yearly amount
+steps up from the third year to the fourth, by 29% in 2024 and by 31% in 2026, as it would if a larger response of the first three years ended there. The three older volumes have no such step. The two reports of
+the Congressional Research Service on gains ([R41364](https://www.everycrsreport.com/files/2026-03-03_R41364_940b6a05599778ea4652ed549ebb7e47698eed2e.html),
+[R48562](https://www.congress.gov/crs_external_products/R/PDF/R48562/R48562.2.pdf)) give no years for the Joint Committee's response, so I don't know the reason. Both questions on the response are in
+`planning/ROADMAP.md` for the owner. **No input is changed because of these figures.**
+
+**Checks.** All Python tests but the export's own, which runs on GitHub, all 703 website tests, the accuracy limits, the release check, 276 page views at phone, tablet and computer width, and a rehearsal of
+CBO's next projection, in which no comparison moves. The first typed change of the gains rates takes 52 milliseconds (12 before) and the next ones about 3.
+
+**What needs the owner.** The rule of section 8, two new draft notes on gaps (`cbo2021_opt2_ltcg_qdiv_2pp`, `cbo2023_opt37_ltcg_qdiv_2pp`), and seven approved notes whose amounts are corrected in place.

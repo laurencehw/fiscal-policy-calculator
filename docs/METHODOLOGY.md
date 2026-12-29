@@ -594,8 +594,8 @@ comparison and every page counts early sales (`EARLY_SALES_RULE` in
 `fiscal_model/validation/preregistered.py`).
 
 **What CBO's figures imply.** CBO has priced two more points on every gain in five volumes, and the Joint
-Committee made those estimates. Only the volume of 2018 says what it assumes about early sales. On the
-gains that CBO projected each time, the five figures imply these lasting elasticities at a 22% rate:
+Committee made those estimates. Of the five texts only that of 2018 says what it assumes about early sales.
+On the gains that CBO projected each time, the five figures imply these lasting elasticities at a 22% rate:
 
 | CBO's volume | If nobody sells early | With the first-year part |
 |---|--:|--:|
