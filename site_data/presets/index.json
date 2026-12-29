@@ -359,7 +359,7 @@
       "id": "ss-donut-250k",
       "name": "💰 SS Donut Hole $250K (-$1.43T)",
       "display_name": "SS Donut Hole $250K",
-      "description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 10% higher.",
+      "description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from the pay above the cap in CBO's projection. On CBO's own window and baseline, it comes out about 9% higher.",
       "cbo_score": -1426.8,
       "cbo_published": true,
       "cbo_range": null,
