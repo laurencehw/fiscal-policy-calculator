@@ -20,14 +20,14 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 72 | 26.9% | 17.4% | 32 | 44 |
+| Real-policy checks (`reconstruction`) | 73 | 27.1% | 17.9% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.6% over 75. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.3% over 78.
-- **Gaps above 100%.** 3 of the 72 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 21.8%.
-- **Published figures.** Of the 129 comparisons that count, 123 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.0% (70 of them) and the tuned ones 13.3% (8).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.7% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.5% over 79.
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.2%.
+- **Published figures.** Of the 130 comparisons that count, 124 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
-- **"Who pays".** Against six published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
+- **"Who pays".** Against eight published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 1.6 for ending the SALT deduction, 1.1 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -185,7 +185,7 @@ Published for a slightly different policy:
 | The 2017 and 2025 tax laws | 13 | 10.8% | 34.4% | 3 | 10 |
 | Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.4% | 80.6% | 1 | 7 |
 | Tax credits | 6 | 10.2% | 23.6% | 2 | 4 |
-| Tax breaks | 6 | 20.2% | 55.0% | 2 | 4 |
+| Tax breaks | 7 | 23.6% | 55.0% | 3 | 4 |
 | Capital gains | 2 | 155.8% | 167.5% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
 | The estate tax | 3 | 15.5% | 22.9% | 0 | 3 |
@@ -196,7 +196,7 @@ Published for a slightly different policy:
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
 | Energy and climate | 1 | 25.3% | 25.3% | 1 | 0 |
 
-All 72 have the published sign, and 64 of the 72 are within a factor of two of the published figure.
+All 73 have the published sign, and 65 of the 73 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
 
 ### Which way the gaps go
@@ -280,6 +280,7 @@ Close because larger gaps cancel:
 | Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -656.0 | 20.6% smaller |
 | Tax gains at death with no exemption | [CBO, Options 2027-2036, Option 47, second alternative](https://www.cbo.gov/budget-options/62994) | FY2027-2036 (February 2026) | -757.5 | -340.6 | 55.0% smaller |
 | Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,207.6 | 31.8% larger |
+| End the SALT deduction on today's law | [Tax Foundation, Options 3.0, Option 27](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/) | CY2027-2036 (February 2026) | -207.2 | -298.8 | 44.2% larger |
 
 #### Capital gains
 
@@ -440,7 +441,7 @@ the figure is the same as above, and only the ones with a star show what this te
 
 \* These had a typed-in amount to take away.
 
-Over all 18 the average gap is 40.4% and the median 20.7%, and 7 are within 15%. Another 11 policies can't be worked out this way.
+Over all 18 the average gap is 40.4% and the median 20.7%, and 7 are within 15%. Another 12 policies can't be worked out this way.
 <!-- end of one amount left out -->
 
 ## "Who pays"
@@ -463,6 +464,8 @@ joined the list once the gaps were known
 | The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center, [Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | 2.8 | -5.7, Highest fifth | 7.0% |
 | Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model, [Policy Options: Raising the Social Security Taxable Maximum, Table 3](https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html), 2021 | 3.5 | +7.7, 95th to 99th percentile | 12.2% |
 | Today's payroll taxes | U.S. Treasury, Office of Tax Analysis, [Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | 0.8 | -1.7, Second tenth | 4.0% |
+| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 1.6 | +5.9, $500,000 to $1,000,000 | 9.4% |
+| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 1.1 | -4.2, $200,000 to $500,000 | 6.4% |
 <!-- end of who pays -->
 
 Gaps are the calculated share less the published one, in percentage points of the whole change. An
@@ -579,6 +582,40 @@ The two tables on payroll taxes name their groups by shares of all families and 
 | Eighth tenth | 13.2% | 13.7% |
 | Ninth tenth | 19.0% | 19.5% |
 | Highest tenth | 34.0% | 34.7% |
+
+#### End the deduction for state and local taxes
+
+| Group | Published | Calculator |
+|---|--:|--:|
+| Under $15,000 | 0.0% | 0.0% |
+| $15,000 to $30,000 | 0.0% | 0.0% |
+| $30,000 to $40,000 | 0.1% | 0.0% |
+| $40,000 to $50,000 | 0.1% | 0.1% |
+| $50,000 to $60,000 | 0.2% | 0.2% |
+| $60,000 to $80,000 | 0.7% | 1.0% |
+| $80,000 to $100,000 | 1.5% | 1.2% |
+| $100,000 to $150,000 | 7.9% | 7.1% |
+| $150,000 to $200,000 | 9.7% | 7.2% |
+| $200,000 to $500,000 | 60.1% | 54.4% |
+| $500,000 to $1,000,000 | 17.3% | 23.3% |
+| $1,000,000 and over | 2.3% | 5.5% |
+
+#### End the deduction for mortgage interest
+
+| Group | Published | Calculator |
+|---|--:|--:|
+| Under $15,000 | 0.0% | 0.0% |
+| $15,000 to $30,000 | 0.0% | 0.0% |
+| $30,000 to $40,000 | 0.1% | 0.0% |
+| $40,000 to $50,000 | 0.1% | 0.0% |
+| $50,000 to $60,000 | 0.2% | 0.1% |
+| $60,000 to $80,000 | 0.7% | 0.9% |
+| $80,000 to $100,000 | 1.6% | 1.4% |
+| $100,000 to $150,000 | 8.1% | 7.7% |
+| $150,000 to $200,000 | 9.6% | 8.4% |
+| $200,000 to $500,000 | 52.4% | 48.2% |
+| $500,000 to $1,000,000 | 17.8% | 21.1% |
+| $1,000,000 and over | 9.3% | 12.2% |
 <!-- end of who pays, group by group -->
 
 ## Checks that no average counts
@@ -736,12 +773,12 @@ Not scored:
 <!-- sources of the figures: written by scripts/build_current_evidence.py, not by hand -->
 | The figure it is compared with | Comparisons |
 |---|--:|
-| A document prints it for this policy | 110 |
+| A document prints it for this policy | 111 |
 | A document prints it for a slightly different policy | 9 |
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 
-For 32 of these 129 comparisons, the figure has been corrected since it was first entered.
+For 32 of these 130 comparisons, the figure has been corrected since it was first entered.
 <!-- end of sources of the figures -->
 
 ## How the option checks' average has changed
