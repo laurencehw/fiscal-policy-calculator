@@ -88,6 +88,17 @@ def test_benefit_credit_quotes_the_ledger():
     assert spec.min_acceptable <= gap <= spec.max_acceptable
 
 
+def test_each_authors_plan_quotes_the_ledger():
+    trims, both = project(["B1.4", "H9"]), project(["B1.4", "E2.1", "H9"])
+    said = _said("ss_grad_ex3")
+    assert trims.depletion_year == 2034 and _share(["B1.4", "H9"]) == 31
+    assert both.depletion_year == 2070 and _share(["B1.4", "E2.1", "H9"]) == 89
+    assert "about 31%" in said and "run out in 2034" in said
+    assert "about 89%" in said and "until 2070" in said
+    spec = EXERCISES["ss_grad_ex3"].validation
+    assert spec.min_acceptable <= trims.share_of_shortfall_closed * 100 <= spec.max_acceptable
+
+
 @pytest.mark.parametrize("exercise_id", sorted(EXERCISES))
 def test_the_exercise_attacks_no_one(exercise_id):
     # The exercise names the title of one reply as an example of a claim about
