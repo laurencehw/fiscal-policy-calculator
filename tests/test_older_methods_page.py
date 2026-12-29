@@ -18,8 +18,14 @@ from fiscal_model import constants
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY
 from fiscal_model.corporate import create_biden_corporate_rate_only
 from fiscal_model.distribution_core import QUINTILE_THRESHOLDS_2024
+from fiscal_model.economic_feedback import (
+    feedback_per_dollar,
+    output_by_quarter,
+    published,
+    worked_out,
+)
 from fiscal_model.methods_manifest import load_methods_modules
-from fiscal_model.models import FRBUSAdapterLite, SimpleMultiplierAdapter
+from fiscal_model.models import SimpleMultiplierAdapter
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.receipts_timing import RATES
@@ -160,13 +166,13 @@ def test_the_capital_gains_method(page) -> None:
 
 
 def test_the_dynamic_view(page) -> None:
-    default, simple = FRBUSAdapterLite(), SimpleMultiplierAdapter()
+    simple, path = SimpleMultiplierAdapter(), output_by_quarter()
     assert _figures(
         page.text,
-        r"moves by \*\*([\d.]+)\*\* times a change in spending, or by \*\*([\d.]+)\*\* times",
-    ) == (default.spending_multiplier, -default.tax_multiplier)
+        r"adds \*\*([\d.]+)\*\* of a dollar to output in the same quarter and \*\*([\d.]+)\*\* over two years",
+    ) == pytest.approx((path[0], path.sum()))
     assert _figures(page.text, r"dollar of output brings in (\d+) cents") == (
-        100 * default.marginal_tax_rate,
+        round(100 * feedback_per_dollar()),
     )
     assert _figures(
         page.text, r"simple multiplier too \(spending ([\d.]+), taxes (-[\d.]+)\)"
@@ -237,14 +243,37 @@ def _parameters(notes: str) -> dict[str, float]:
 
 
 def test_the_notes_under_each_dynamic_model() -> None:
-    model = FRBUSAdapterLite()
-    assert _parameters(dynamic_scoring.FRBUS_LITE_NOTES) == {
-        "Spending multiplier, first year": model.spending_multiplier,
-        "Tax multiplier, first year": model.tax_multiplier,
-        "Part of a multiplier left a year later": model.multiplier_decay,
-        "Part of the effect on output kept each year": model.monetary_offset,
-        "Crowding out": 100 * model.crowding_out,
-        "Revenue from extra output": 100 * model.marginal_tax_rate,
+    rows = {
+        tuple(cell.strip() for cell in line.strip("| ").split("|"))[1:]
+        for line in dynamic_scoring.PUBLISHED_RESPONSES_NOTES.splitlines()
+        if line.startswith("|")
+    }
+    lowest, middle, top = (
+        f"{100 * published(f'spent_{third}_third'):.0f}%" for third in ("lowest", "middle", "top")
+    )
+    assert rows == {
+        ("Number", "Value"),
+        ("--------", "-------"),
+        (
+            "Share of the money that is spent, by household income",
+            f"{lowest}, {middle} and {top} in the lowest, middle and top third",
+        ),
+        ("Output from a dollar of demand, over two years", f"{output_by_quarter().sum():.2f}"),
+        (
+            "Hours for 1% more of the last dollar kept",
+            f"{published('work_tenth_1')}% in the lowest tenth of earners, "
+            f"{published('work_tenth_10')}% in the highest",
+        ),
+        (
+            "Debt equal to 1% of GDP",
+            f"{100 * published('normal_rate_from_debt'):.1f} basis points on short-term rates",
+        ),
+        (
+            "Investment when the 10-year rate is one point higher",
+            f"{published('investment_from_long_rate')}%",
+        ),
+        ("Revenue from extra output", f"{100 * feedback_per_dollar():.0f} cents per dollar"),
+        ("Interest on added debt", f"{worked_out('interest_on_added_debt')}% a year"),
     }
     model = SimpleMultiplierAdapter()
     assert _parameters(dynamic_scoring.SIMPLE_MULTIPLIER_NOTES) == {
@@ -252,7 +281,8 @@ def test_the_notes_under_each_dynamic_model() -> None:
         "Tax multiplier, first year": model.tax_multiplier,
         "Part of a multiplier left a year later": model.multiplier_decay,
         "Part of the effect on output kept each year": model.monetary_offset,
-        "Revenue from extra output": 100 * model.marginal_tax_rate,
+        "Revenue from extra output": round(100 * model.marginal_tax_rate),
+        "Interest on added debt": worked_out("interest_on_added_debt"),
     }
 
 

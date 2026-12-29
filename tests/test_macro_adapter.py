@@ -2,7 +2,7 @@
 Tests for macro model adapter module.
 
 Tests cover:
-- SimpleMultiplierAdapter
+- SimpleMultiplierAdapter and PublishedResponsesAdapter
 - MacroScenario creation
 - MacroResult properties
 - Policy to scenario conversion
@@ -16,17 +16,31 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from fiscal_model.economic_feedback import published
 from fiscal_model.models import (
     FiscalClosureType,
     FRBUSAdapter,
-    FRBUSAdapterLite,
     MacroResult,
     MacroScenario,
     MonetaryPolicyRule,
+    PublishedResponsesAdapter,
     SimpleMultiplierAdapter,
     policy_to_scenario,
 )
 from fiscal_model.policies import PolicyType, TaxPolicy
+
+#: The series of a run that a page, the API or Ask can show.
+RESULT_SERIES = (
+    "gdp_level_pct",
+    "gdp_growth_ppts",
+    "employment_change_millions",
+    "unemployment_rate_ppts",
+    "short_rate_ppts",
+    "long_rate_ppts",
+    "revenue_feedback_billions",
+    "interest_on_existing_debt_billions",
+    "interest_cost_billions",
+)
 
 
 class TestMacroScenario:
@@ -264,100 +278,91 @@ class TestFRBUSAdapter:
             os.environ.update(env)
 
 
-class TestFRBUSAdapterLite:
-    """Test FRBUSAdapterLite (FRB/US-calibrated reduced-form model)."""
+class TestPublishedResponsesAdapter:
+    """The engine behind the view with economic feedback (``tests/test_economic_feedback.py``
+    has the calculation itself)."""
 
     @pytest.fixture
     def adapter(self):
-        """Create adapter with default parameters."""
-        return FRBUSAdapterLite()
-
-    @pytest.fixture
-    def custom_adapter(self):
-        """Create adapter with custom parameters."""
-        return FRBUSAdapterLite(
-            spending_multiplier=1.6,
-            tax_multiplier=-0.8,
-            multiplier_decay=0.70,
-            crowding_out=0.20,
-        )
+        return PublishedResponsesAdapter()
 
     def test_adapter_properties(self, adapter):
-        """Test adapter name and description."""
-        assert adapter.name == "FRB/US-Lite"
-        assert "FRB/US" in adapter.description
-        assert "pyfrbus" in adapter.description.lower()
+        assert adapter.name == "CBO's published responses"
+        assert "CBO has published" in adapter.description
 
-    def test_tax_cut_scenario(self, adapter, sample_macro_scenario):
-        """Test tax cut produces GDP increase with FRB/US-calibrated multipliers."""
+    def test_a_tax_cut_lifts_output_at_first_and_lowers_it_later(self, adapter, sample_macro_scenario):
+        """Demand fades within five years. The debt and its interest stay."""
         result = adapter.run(sample_macro_scenario)
 
-        assert isinstance(result, MacroResult)
         assert result.scenario_name == sample_macro_scenario.name
         assert result.model_name == adapter.name
+        assert len(result.years) == sample_macro_scenario.horizon_years
+        assert result.gdp_level_pct[0] > 0 > result.gdp_level_pct[-1]
+        assert result.employment_change_millions[0] > 0
+        assert result.unemployment_rate_ppts[0] < 0
+        assert result.revenue_feedback_billions[0] > 0 > result.revenue_feedback_billions[-1]
+        assert (result.long_rate_ppts > 0).all()
+        assert (np.diff(result.interest_cost_billions) > 0).all()
+        assert (result.interest_on_existing_debt_billions > 0).all()
 
-        # Tax cut should increase GDP
-        assert np.all(result.gdp_level_pct > 0)
+    def test_a_dollar_the_government_spends_moves_output_more_than_a_tax_cut(self, adapter):
+        spent = adapter.run(MacroScenario("s", "s", outlays_change=np.full(10, 100.0)))
+        cut = adapter.run(MacroScenario("t", "t", receipts_change=np.full(10, -100.0)))
+        np.testing.assert_allclose(
+            cut.gdp_from_demand_pct, published("spent_broad") * spent.gdp_from_demand_pct
+        )
+        # More demand means higher short-term rates for some years. After that only the debt
+        # counts, which is almost the same.
+        assert spent.long_rate_ppts[0] > 1.5 * cut.long_rate_ppts[0]
+        assert spent.long_rate_ppts[-1] == pytest.approx(cut.long_rate_ppts[-1], rel=0.05)
 
-        # Employment should increase
-        assert np.all(result.employment_change_millions > 0)
-
-        # Revenue feedback should be positive
-        assert result.cumulative_revenue_feedback > 0
-
-    def test_spending_scenario(self, adapter, spending_scenario):
-        """Test spending increase with higher FRB/US multiplier."""
-        result = adapter.run(spending_scenario)
-
-        # Spending increase should increase GDP
-        assert np.all(result.gdp_level_pct > 0)
-
-        # With FRB/US-calibrated multipliers, effect should be meaningful
-        assert result.cumulative_gdp_effect > 0.1
-
-    def test_demand_effects_fade_under_monetary_offset(self, adapter, sample_macro_scenario):
-        """Crowding out plus the monetary offset keep demand effects from
-        persisting: by year 10 the effect sits well below its peak."""
+    def test_the_parts_of_output_add_up(self, adapter, sample_macro_scenario):
         result = adapter.run(sample_macro_scenario)
+        parts = result.gdp_from_demand_pct + result.gdp_from_work_pct + result.gdp_from_capital_pct
+        np.testing.assert_allclose(result.gdp_level_pct, parts, atol=1e-12)
 
-        peak = float(np.max(result.gdp_level_pct))
-        assert peak > 0
-        assert result.gdp_level_pct[-1] < peak * 0.25
-        assert result.gdp_level_pct[-1] >= 0
+    def test_a_channel_of_its_own_joins_the_other_parts(self, adapter):
+        """The corporate rate and the write-off of equipment move the stock of capital."""
+        channel = np.linspace(0.0, -0.002, 10)
+        result = adapter.run(MacroScenario("c", "c", supply_gdp_fraction=channel))
+        parts = result.gdp_from_demand_pct + result.gdp_from_work_pct + result.gdp_from_capital_pct
+        np.testing.assert_allclose(result.gdp_level_pct - parts, 100 * channel, atol=1e-12)
+        assert result.supply_revenue_feedback_billions[-1] < 0
+        assert adapter.run(MacroScenario("n", "n")).supply_revenue_feedback_billions is None
 
-    def test_custom_multipliers(self, custom_adapter, sample_macro_scenario):
-        """Test that custom multipliers affect results."""
-        default_adapter = FRBUSAdapterLite()
+    def test_nothing_in_nothing_out(self, adapter):
+        result = adapter.run(MacroScenario("n", "n"))
+        for series in RESULT_SERIES:
+            np.testing.assert_array_equal(getattr(result, series), np.zeros(10), err_msg=series)
 
-        default_result = default_adapter.run(sample_macro_scenario)
-        custom_result = custom_adapter.run(sample_macro_scenario)
+    def test_a_change_and_its_opposite_give_almost_opposite_results(self, adapter):
+        """Exactly opposite but for the output under the ratio of debt to output. Until December
+        2026 ending the Social Security cap lost $177.4B of revenue to lower output, and the
+        same change the other way round gained $144.4B."""
+        rng = np.random.default_rng(20261228)
+        for size in (50.0, 300.0, 1_500.0):
+            outlays, receipts = rng.normal(0.0, size, (2, 10))
+            one = adapter.run(
+                MacroScenario("a", "a", outlays_change=outlays, receipts_change=receipts)
+            )
+            other = adapter.run(
+                MacroScenario("b", "b", outlays_change=-outlays, receipts_change=-receipts)
+            )
+            for series in RESULT_SERIES:
+                there, back = getattr(one, series), getattr(other, series)
+                np.testing.assert_allclose(
+                    back, -there, atol=0.03 * np.abs(there).max(), err_msg=series
+                )
 
-        # Custom has higher tax multiplier, should have different effect
-        assert custom_result.gdp_level_pct[0] != default_result.gdp_level_pct[0]
-
-    def test_frbus_vs_simple_comparison(self, adapter, sample_macro_scenario):
-        """Compare FRB/US-Lite to SimpleMultiplier results."""
-        simple = SimpleMultiplierAdapter()
-
-        frbus_result = adapter.run(sample_macro_scenario)
-        simple_result = simple.run(sample_macro_scenario)
-
-        # Both should show positive GDP effect for tax cut
-        assert frbus_result.cumulative_gdp_effect > 0
-        assert simple_result.cumulative_gdp_effect > 0
-
-        # FRB/US-Lite has higher tax multiplier, so larger effect expected
-        assert frbus_result.cumulative_gdp_effect > simple_result.cumulative_gdp_effect
+    def test_a_horizon_past_the_projection_is_refused(self, adapter):
+        with pytest.raises(ValueError, match="projection has 10 years"):
+            adapter.run(MacroScenario("l", "l", horizon_years=12))
 
     def test_baseline_projection(self, adapter):
-        """Test baseline economic projection."""
         baseline = adapter.get_baseline()
-
-        assert len(baseline) == 10
-        assert "Year" in baseline.columns
-        assert "GDP ($T)" in baseline.columns
-        assert "Unemployment (%)" in baseline.columns
-        assert baseline["GDP ($T)"].iloc[0] > 0
+        assert list(baseline["Year"]) == list(range(2026, 2036))
+        assert baseline["GDP ($T)"].iloc[0] == pytest.approx(31.8, abs=0.8)
+        assert (baseline["Employment (M)"] < baseline["Labor force (M)"]).all()
 
 
 class TestPolicyToScenario:
@@ -433,6 +438,7 @@ class TestMacroResultProperties:
             long_rate_ppts=np.array([0.02] * 10),
             revenue_feedback_billions=np.array([10.0] * 10),
             interest_cost_billions=np.array([5.0] * 10),
+            interest_on_existing_debt_billions=np.array([2.0] * 10),
         )
 
     def test_cumulative_gdp_effect(self, sample_result):
@@ -446,12 +452,13 @@ class TestMacroResultProperties:
         assert abs(sample_result.cumulative_revenue_feedback - expected) < 0.001
 
     def test_net_budget_effect(self, sample_result):
-        """Test net budget effect calculation."""
-        expected = (
-            sample_result.cumulative_revenue_feedback -
-            float(np.sum(sample_result.interest_cost_billions))
-        )
-        assert abs(sample_result.net_budget_effect - expected) < 0.001
+        """Revenue feedback less both amounts of interest."""
+        assert sample_result.net_budget_effect == pytest.approx(100.0 - 50.0 - 20.0)
+
+    def test_an_engine_without_interest_on_the_existing_debt_counts_none(self, sample_result):
+        sample_result.interest_on_existing_debt_billions = None
+        assert sample_result.cumulative_interest_on_existing_debt == 0.0
+        assert sample_result.net_budget_effect == pytest.approx(100.0 - 50.0)
 
 
 class TestIntegration:
@@ -510,181 +517,3 @@ class TestIntegration:
         # With these multipliers, spending should have larger GDP effect
         # (spending multiplier 1.0 > tax multiplier magnitude 0.5)
         assert spend_result.cumulative_gdp_effect > tax_result.cumulative_gdp_effect
-
-
-def test_interest_rate_effects_scale_with_percent_of_gdp_debt():
-    """Regression: rate coefficients are per 1% of GDP of added debt.
-    Multiplying by the raw debt/GDP *fraction* understated rate effects
-    100x — a $4.6T package rendered "+0.00 ppts" beside a claimed
-    crowding-out channel."""
-    import numpy as np
-
-    from fiscal_model.models import FRBUSAdapterLite, MacroScenario
-
-    adapter = FRBUSAdapterLite()
-    scenario = MacroScenario(
-        name="Large tax cut",
-        description="~$460B/yr revenue loss",
-        receipts_change=np.array([-460.0] * 10),
-    )
-    result = adapter.run(scenario)
-
-    # ~15% of GDP of cumulative debt x 3bp => several tenths of a point.
-    assert 0.2 < float(result.long_rate_ppts[-1]) < 1.5
-    assert 0.05 < float(result.short_rate_ppts[-1]) < float(result.long_rate_ppts[-1])
-
-
-def test_permanent_tax_cut_feedback_moderate_and_debt_service_nets():
-    """Regression (review): a ~$460B/yr permanent tax cut used to show a
-    27.9% revenue-feedback offset from demand effects sustained at full
-    employment. With the monetary offset the feedback is a single-digit
-    share of the conventional cost, and debt service on the added deficit
-    exceeds it — CBO's directional finding for TCJA extension."""
-    import numpy as np
-
-    from fiscal_model.models import FRBUSAdapterLite, MacroScenario
-
-    adapter = FRBUSAdapterLite()
-    scenario = MacroScenario(
-        name="Permanent tax cut",
-        description="~$460B/yr revenue loss",
-        receipts_change=np.array([-460.0] * 10),
-    )
-    result = adapter.run(scenario)
-
-    conventional_cost = 4600.0
-    feedback = float(result.cumulative_revenue_feedback)
-    debt_service = float(np.sum(result.interest_cost_billions))
-
-    assert 0 < feedback < 0.15 * conventional_cost
-    assert debt_service > feedback
-
-
-def _demand_series(outlays, *, crowding_out: float = 0.15) -> list[float]:
-    """Dollars of output per dollar of outlays, by year, in the site's dynamic view."""
-    adapter = FRBUSAdapterLite(crowding_out=crowding_out)
-    path = np.array(outlays, dtype=float)
-    result = adapter.run(
-        MacroScenario(name="x", description="x", horizon_years=len(path), outlays_change=path)
-    )
-    return list(result.gdp_level_pct / 100 * adapter.baseline_gdp / path[0])
-
-
-def test_the_fading_series_methodology_prints():
-    """METHODOLOGY.md says what one dollar of spending adds to output, by year."""
-    text = " ".join(
-        (Path(__file__).parent.parent / "docs/METHODOLOGY.md")
-        .read_text(encoding="utf-8")
-        .replace("\\$", "$")
-        .split()
-    )
-    tiny = 1e-6  # so small that borrowing plays no part
-    once = [round(value, 2) for value in _demand_series([tiny] + [0.0] * 9)]
-    always = [round(value, 2) for value in _demand_series([tiny] * 10)]
-
-    first = "${:.2f}, ${:.2f}, ${:.2f} and ${:.2f} to output in years one to four".format(*once[:4])
-    assert first in text
-    every = "${:.2f}, ${:.2f}, ${:.2f}, ${:.2f} and ${:.2f} in years one to five".format(*always[:5])
-    assert every in text
-    assert f"and ${always[9]:.2f} in year ten" in text
-
-
-#: The series of a run that a page, the API or Ask can show.
-RESULT_SERIES = (
-    "gdp_level_pct",
-    "gdp_growth_ppts",
-    "employment_change_millions",
-    "unemployment_rate_ppts",
-    "short_rate_ppts",
-    "long_rate_ppts",
-    "revenue_feedback_billions",
-    "interest_cost_billions",
-)
-
-
-def _site_view(outlays, receipts, *, crowding_out: float = 0.15) -> MacroResult:
-    """The site's dynamic view of a change in outlays and receipts, $ billions by year."""
-    scenario = MacroScenario(
-        name="x",
-        description="x",
-        horizon_years=len(outlays),
-        outlays_change=np.array(outlays, dtype=float),
-        receipts_change=np.array(receipts, dtype=float),
-    )
-    return FRBUSAdapterLite(crowding_out=crowding_out).run(scenario)
-
-
-def _mixed_paths(count: int = 200):
-    """Ten years of outlays and receipts at random: small and very large, up and down."""
-    rng = np.random.default_rng(20261226)
-    for _ in range(count):
-        size = rng.choice([50.0, 300.0, 1_500.0])
-        yield rng.normal(0.0, size, 10), rng.normal(0.0, size, 10)
-
-
-def test_a_change_and_its_opposite_give_opposite_results():
-    """Until December 2026 ending the Social Security cap lost $177.4B of revenue
-    to lower output, and the same change the other way round gained $144.4B."""
-    for outlays, receipts in _mixed_paths():
-        change = _site_view(outlays, receipts)
-        opposite = _site_view(-outlays, -receipts)
-        for series in RESULT_SERIES:
-            np.testing.assert_allclose(getattr(opposite, series), -getattr(change, series), err_msg=series)
-
-
-def test_borrowing_always_lowers_output_and_less_borrowing_raises_it():
-    """Also for a change that both spends and collects, where output can go one
-    way and the deficit the other."""
-    for outlays, receipts in _mixed_paths():
-        added = np.cumsum(outlays - receipts)
-        with_term = _site_view(outlays, receipts).gdp_level_pct
-        without = _site_view(outlays, receipts, crowding_out=0.0).gdp_level_pct
-        assert (np.sign(with_term - without) == -np.sign(added)).all()
-
-
-def test_borrowing_takes_away_or_gives_back_at_most_the_whole_effect():
-    # A tax cut of $1 trillion a year passes $6.67 trillion in its seventh year.
-    cut = _site_view(np.zeros(10), np.full(10, -1_000.0)).gdp_level_pct
-    assert (cut[:6] > 0).all()
-    np.testing.assert_array_equal(cut[6:], np.zeros(4))
-    for outlays, receipts in _mixed_paths():
-        with_term = _site_view(outlays, receipts).gdp_level_pct
-        without = _site_view(outlays, receipts, crowding_out=0.0).gdp_level_pct
-        assert (with_term * without >= 0).all()
-
-
-def test_a_boost_is_cut_by_15_percent_for_each_trillion_added():
-    """The formula for changes that raise the deficit did not move in December 2026."""
-    nothing = np.zeros(10)
-    for outlays, receipts in ((np.full(10, 100.0), nothing), (nothing, np.full(10, -460.0))):
-        added = np.cumsum(outlays - receipts)
-        assert added[-1] < 1_000 / 0.15
-        without = _site_view(outlays, receipts, crowding_out=0.0).gdp_level_pct
-        np.testing.assert_allclose(
-            _site_view(outlays, receipts).gdp_level_pct, without * (1 - 0.15 * added / 1_000)
-        )
-
-
-def test_methodology_says_what_borrowing_is_worth_on_two_pages():
-    """The largest tax increase on today's law and the extension of the 2017 law."""
-    import json
-
-    root = Path(__file__).parent.parent
-    text = " ".join((root / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
-
-    def feedback(preset_id: str, crowding_out: float) -> float:
-        page = json.loads((root / f"site_data/presets/{preset_id}.json").read_text(encoding="utf-8"))
-        receipts = np.array([-row["final_effect"] for row in page["conventional"]["year_by_year"]])
-        run = _site_view(np.zeros(len(receipts)), receipts, crowding_out=crowding_out)
-        return float(run.revenue_feedback_billions.sum())
-
-    without, with_term = -feedback("ss-cap-eliminate", 0.0), -feedback("ss-cap-eliminate", 0.15)
-    assert (
-        f"lower output would cost \\${without:.1f}B of revenue over ten years without this step "
-        f"and costs \\${with_term:.1f}B with it"
-    ) in text
-    without, with_term = feedback("tcja-full-extension", 0.0), feedback("tcja-full-extension", 0.15)
-    assert (
-        f"higher output would bring in \\${without:.1f}B without the step and brings in "
-        f"\\${with_term:.1f}B with it"
-    ) in text

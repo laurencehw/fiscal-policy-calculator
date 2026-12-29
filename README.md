@@ -17,7 +17,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 
 1. **Static scoring** — Direct revenue effect of rate/policy changes, from CBO's projections of incomes and IRS Statistics of Income data
 2. **Behavioral adjustment** — Taxpayer response via the Elasticity of Taxable Income (ETI = 0.25, [Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
-3. **Dynamic feedback** *(optional)* — GDP, employment, and interest rate effects using FRB/US-calibrated multipliers
+3. **Economic feedback** *(optional)* — What the proposal does to output, jobs and interest rates, and what that does to the budget, with responses that CBO has published
 
 ### 73 pre-built proposals across 13 policy areas, plus an illustrative group
 
@@ -79,7 +79,7 @@ one, so a class hands in one set of numbers rather than one per student:
 
 ```
 /explore?preset=tcja-full-extension&dynamic=0&run=1
-        &baseline=february2026&engine=frbus_lite&spec=506d91e321f8
+        &baseline=february2026&engine=cbo_responses&spec=506d91e321f8
         &mode=conventional&frozen=1
 ```
 
@@ -97,7 +97,7 @@ Results.
 
 ```
 /build?policies=ss-donut-250k,corporate-28pct&target=3.0&metric=pct_gdp
-      &baseline=february2026&engine=frbus_lite&spec=424a0fef5bce
+      &baseline=february2026&engine=cbo_responses&spec=424a0fef5bce
       &mode=conventional&frozen=1
 ```
 
@@ -127,7 +127,7 @@ into values, and a link carries the values, never the text.
 
 | Part | What it covers | How it is checked |
 |---|---|---|
-| **The scoring core** | Ten-year scores with a behavioral response, the split by income ("Who pays"), and an optional view with economic feedback | Scores and splits are set beside published ones, below. The economic view takes its multipliers from the Federal Reserve's FRB/US model and has not been compared with any published dynamic score |
+| **The scoring core** | Ten-year scores with a behavioral response, the split by income ("Who pays"), and an optional view with economic feedback | Scores and splits are set beside published ones, below. The economic view uses responses that CBO has published. It is set beside CBO's own estimates for three laws and is far off in amount there, so it is a scenario |
 | **Narrower parts** | The modules for single taxes and programs, the ten-state page, the generational model | Most modules work a score out from tax data and published inputs. A few repeat a published amount, and the proposal's page says so. The state page leaves out local taxes and state credits. The generational model gives the direction of an effect and a rough size, and [the methodology](docs/METHODOLOGY.md#overlapping-generations-model) shows how far its results move with each assumption |
 | **Reading and teaching tools** | Ask, the Bill tracker, Classroom, share links | They show the calculator's figures and other people's, and make no estimates of their own. Ask cites its sources and has a daily cost limit |
 
@@ -232,13 +232,15 @@ result = scorer.score_policy(policy)
 
 print(f"10-year cost: ${result.total_10_year_cost:,.0f}B")
 
-# The dynamic view the app, the API and Ask report (FRB/US-Lite), beside the
-# conventional score rather than in place of it.
+# The view with economic feedback that the site, the API and Ask report beside
+# the conventional score. The score itself does not change.
 from fiscal_model.dynamic_view import run_dynamic_view
 
 view, _macro = run_dynamic_view(policy, result)
-print(f"Revenue feedback: ${view.feedback:,.0f}B, debt service: ${view.debt_service:,.0f}B")
-print(f"Dynamic total: ${view.dynamic_total:,.0f}B")
+print(f"Revenue feedback: ${view.feedback:,.0f}B")
+print(f"Interest on existing debt: ${view.interest_on_existing_debt:,.0f}B")
+print(f"Interest on added debt: ${view.debt_service:,.0f}B")
+print(f"With economic feedback: ${view.dynamic_total:,.0f}B")
 ```
 
 `score_policy(dynamic=True)` runs an older engine, `EconomicModel`, which gives a different answer and which no surface reports ([how the two compare](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which)).
@@ -269,9 +271,9 @@ print(result.summary())
 ## Architecture
 
 ```
-Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Feedback (FRB/US)
+Policy Definition → Static Scoring → Behavioral Offset (ETI) → Economic Feedback (optional)
                          ↓                    ↓                        ↓
-                   ΔRate × Base         -ETI × w × static        GDP × marginal rate
+                   ΔRate × Base         -ETI × w × static     Δoutput × 17 cents, and interest
 ```
 
 ### Module structure
@@ -281,7 +283,8 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `scoring.py` | Public scoring facade re-exporting `scoring_engine.py` and `scoring_result.py` |
 | `policies.py` | Public policy facade re-exporting `policies_core.py` and `policies_factory.py` |
 | `baseline.py` | CBO 10-year budget projections |
-| `dynamic_view.py` | The dynamic view that the website, the API and Ask report |
+| `dynamic_view.py` | The view with economic feedback that the website, the API and Ask report |
+| `economic_feedback.py`, `household_response.py` | The steps behind it: demand, work, interest rates, capital and the budget, and how much each household works and spends |
 | `economics.py` | The library's older dynamic engine, which no surface reports |
 | `distribution.py` | Public distribution facade over core, grouping, effects, engine, and reporting modules |
 | `trade.py`, `tariff_model.py` | Tariffs as proposals, and the method that prices them good by good (CBO's), average cost per household, retaliation |
@@ -299,7 +302,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `ptc.py` | ACA premium tax credits |
 | `tax_expenditures.py` | Public tax-expenditure facade over core tables and policy factories |
 | `employer_health_limit.py` | A limit on the income tax exclusion for employer health insurance, from what the exclusion costs |
-| `models/macro_adapter.py` | Public macro adapter facade over FRB/US, simple multiplier, and scenario-conversion modules |
+| `models/macro_adapter.py` | Public macro adapter facade over CBO's published responses, the simple multiplier, a link to a copy of FRB/US that runs elsewhere, and scenario conversion |
 | `models/olg/` | Overlapping generations model (Auerbach-Kotlikoff) and generational accounts |
 | `microsim/` | Household tax calculator, and the household file it runs on |
 | `long_run/` | Solow growth model |
@@ -387,12 +390,13 @@ The website explains how each kind of proposal is scored ([Methods](https://fisc
 | Elasticity of Taxable Income | 0.25 | Saez, Slemrod & Giertz (2012) |
 | Capital gains elasticity | 0.72 persistent / 1.20 transitory, semi-log on the tax rate at a 22% reference | Dowd, McClelland & Muthitacharoen (2015); CRS R48562 |
 | Profit shifting: corporate profits lost per point of tax rate | 0.8% | Heckemeyer & Overesch (2017) |
-| Dynamic view: spending / tax multiplier | 1.4 / 0.7 in year 1, decay 0.75/year | Calibrated to FRB/US (`FRBUSAdapterLite`) |
-| Dynamic view: unemployment | 0.5 points lower per 1% of added demand | A round figure. Ball, Leigh & Loungani (2017) find about 0.4 |
-| Marginal revenue rate | 0.25 | CBO |
+| Economic feedback: output from a dollar of demand | \$0.97 in the quarter it is spent, \$0.50 over two years | CBO working paper 2026-01 |
+| Economic feedback: hours worked | 0.31% to 0.22% more for 1% more of what a worker keeps, from the lowest tenth of earners to the highest | CBO working paper 2026-06 |
+| Economic feedback: interest rates | 1.5 basis points for each point of GDP in federal debt | CBO working paper 2026-01 |
+| Economic feedback: revenue from a dollar of output | 17 cents | CBO's rules of thumb, April 2026 |
 | Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021 |
 
-The dynamic view is a small set of formulas calibrated to the Federal Reserve's FRB/US model (`FRBUSAdapterLite`). It nets the interest on the changed debt against the revenue feedback and is reported beside the conventional score, which stays the headline. The website, the API and the Ask assistant run the same code (`fiscal_model/dynamic_view.py`). The Streamlit app also offers a simple Keynesian multiplier under ⚙. The library's older `EconomicModel` is a different model that no surface reports; [METHODOLOGY](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which) compares the two.
+The view with economic feedback works through demand, work, interest rates, capital and the budget with responses that CBO has published (`fiscal_model/economic_feedback.py`). It adds three lines to the conventional score, which stays the headline: the revenue that a changed economy brings in or loses, the interest on the debt that is there anyway, and the interest on the added debt. Tariff pages use CBO's own estimate instead. Beside CBO's estimates for three laws every line has the right sign, but what the economy does to the deficit is 39%, 69% and 74% away ([the comparison](docs/METHODOLOGY.md#beside-three-estimates-by-cbo)). The website, the API and the Ask assistant run the same code (`fiscal_model/dynamic_view.py`). The Streamlit app also offers a simple Keynesian multiplier under ⚙. The library's older `EconomicModel` is a different model that no surface reports; [METHODOLOGY](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which) compares the two.
 
 The **Multi-Model Comparison** pilot (Scoring Models tab) runs the same preset through **CBO-Style** and **TPC-Microsim** when the policy maps to microsim reforms (income-tax rates, CTC, EITC, SALT, AMT exemption). Specialized families such as corporate, OASDI payroll, and estate still score on CBO-Style; TPC reports **not representable** instead of inventing agreement. See `fiscal_model.models.capabilities`.
 
@@ -419,14 +423,14 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
 - **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1.5 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
 - **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
-- **Complex dynamic effects** — Reduced-form FRB/US multipliers, not structural general equilibrium
+- **Effects on the economy** — The view with economic feedback puts published responses one after another. It is no model of the whole economy, and it leaves out inflation, saving and most changes in productivity
 
 ### Known limitations
 
 1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. Families that file nothing stay in. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
-4. **Reduced-form dynamic scoring** — Multipliers calibrated to FRB/US. The dynamic view has not been checked against any published dynamic score
+4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 73 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
 6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
 
@@ -546,7 +550,7 @@ fiscal-policy-calculator/
 │   │   └── tabs/             # Page bodies + result sub-views
 │   ├── composer/             # Values vector, archetypes, deterministic selector
 │   ├── preset_ids.py         # Stable preset ids, exclusive groups, values tags
-│   ├── models/               # Dynamic models (FRB/US), OLG model, state taxes
+│   ├── models/               # The view with economic feedback, OLG model, state taxes
 │   ├── microsim/             # Household tax calculator and household file
 │   ├── long_run/             # Solow growth model
 │   ├── data/                 # IRS SOI, FRED, capital gains loaders
@@ -613,7 +617,7 @@ Please open an issue first to discuss significant changes.
 3. Christiano, Eichenbaum & Rebelo (2011). "When Is the Spending Multiplier Large?" *JPE*, 119(1).
 4. CBO (2026). "The Budget and Economic Outlook: 2026 to 2036."
 5. Treasury (2024). "General Explanations of the Administration's FY2025 Revenue Proposals."
-6. Yale Budget Lab. [Dynamic Scoring Using FRB/US](https://budgetlab.yale.edu/research/dynamic-scoring-using-frbus-macroeconomic-model).
+6. CBO (2026). Working papers [2026-01](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf), on its methods for the economic effects of fiscal policy, and [2026-06](https://www.cbo.gov/publication/62267), on taxes and the supply of labor.
 7. Auerbach & Kotlikoff (1987). *Dynamic Fiscal Policy*. Cambridge University Press.
 
 ---

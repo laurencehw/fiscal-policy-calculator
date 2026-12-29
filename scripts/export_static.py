@@ -47,6 +47,8 @@ once a night, and written as JSON under ``site_data/``:
   archived result; never recomputed and never pooled.
 - ``validation/cross_check.json``: the calculator beside two open-source models on
   options CRS chose. It is no kind of check and enters no average.
+- ``validation/feedback_checks.json``: the view with economic feedback beside CBO's own
+  estimates of three laws. It is no kind of check either and enters no average.
 - ``validation/sealed.json``: the sealed battery, scored, never pooled with the
   out-of-sample tier.
 - ``validation/evidence.json``: the generated validation figures the app's About
@@ -538,6 +540,23 @@ def cross_check_payload() -> dict[str, Any]:
     from fiscal_model.validation.cross_check import cross_check
 
     return cross_check()
+
+
+def feedback_checks_payload() -> dict[str, Any]:
+    """Economic feedback beside CBO's estimates of three laws and of one law's effect on work."""
+    from fiscal_model.validation.feedback_checks import Check, check_on_work, feedback_checks
+
+    def as_dict(check: Check) -> dict[str, Any]:
+        lines = [
+            {"what": line.what, "unit": line.unit, "cbo": float(line.cbo), "here": float(line.here)}
+            for line in check.lines
+        ]
+        return {**check._asdict(), "lines": lines}
+
+    return {
+        "laws": [as_dict(check) for check in feedback_checks()],
+        "work": as_dict(check_on_work()),
+    }
 
 
 def cbo2027_blind_payload() -> dict[str, Any]:
@@ -1094,6 +1113,7 @@ def export(
     _write(out / "validation" / "sealed.json", sealed_payload())
     _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
     _write(out / "validation" / "cross_check.json", cross_check_payload())
+    _write(out / "validation" / "feedback_checks.json", feedback_checks_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
     tracker_index = tracker_payload(today=dt.date.fromisoformat(day))
     _write(out / "tracker" / "index.json", tracker_index)

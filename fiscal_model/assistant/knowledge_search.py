@@ -40,8 +40,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ..preset_ids import EXCLUSIVE_GROUPS
-
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 _SECTION_RE = re.compile(r"(?m)^(?=## )")
 _URL_RE = re.compile(r"https?://\S+")
@@ -74,9 +72,6 @@ _STOPWORDS = frozenset(
     }
 )
 
-
-#: The proposals whose view with economic feedback has a supply side (``supply_channel.py``).
-_WITH_A_SUPPLY_SIDE = frozenset({*EXCLUSIVE_GROUPS["corporate-rate"], "bonus-depreciation-repeal"})
 
 #: Bound on a preset summary returned to the assistant; every one fits today.
 _PRESET_EXCERPT_CHARS = 2_400
@@ -297,10 +292,8 @@ def _preset_json_to_doc(
         ),
     ]
     if isinstance(dyn_10yr, (int, float)):
-        dyn_model = str(dyn.get("dynamic_model") or "FRB/US-Lite")
-        supply = "" if preset_id in _WITH_A_SUPPLY_SIDE else ", no supply-side channel"
         lines.append(
-            f"Dynamic score with demand feedback and debt service ({dyn_model}{supply}): "
+            f"Dynamic score with economic feedback and interest ({dyn['dynamic_model']}): "
             f"{_format_signed_billions(dyn_10yr)}."
         )
     if cred.get("no_score_reason"):

@@ -227,7 +227,7 @@ def build_scored_result(
                 is_spending=bool(result_data.get("is_spending", False)),
                 macro_model_name=settings.get("macro_model"),
                 macro_scenario_cls=deps.MacroScenario,
-                frbus_adapter_lite_cls=deps.FRBUSAdapterLite,
+                published_responses_adapter_cls=deps.PublishedResponsesAdapter,
                 simple_multiplier_adapter_cls=deps.SimpleMultiplierAdapter,
                 build_macro_scenario_fn=deps.build_macro_scenario,
             )

@@ -4,12 +4,12 @@
     {
       "id": "deficit_financing",
       "full_credit": [
-        "Explains that an initial spending multiplier boost fades over time as government borrowing crowds out private investment and monetary policy normalizes, leaving growth-driven revenue feedback to offset only part of the conventional spending cost.",
+        "Explains that the boost from a spending multiplier fades as the Federal Reserve raises interest rates in response, and that only part of the gain in output reaches the Treasury, so the extra revenue covers a small part of the conventional spending cost.",
         "Connects annual private investment displacement to cumulative capital loss over decades, which reduces future productivity and wages.",
         "Uses the debt dynamics relation between real interest rates, real GDP growth, and the primary balance to show why stabilizing the debt-to-GDP ratio requires a primary surplus whenever interest rates exceed growth."
       ],
       "misconceptions": [
-        "Treating the first-year spending multiplier as permanent rather than decaying as crowding out and central bank offset take hold.",
+        "Treating the multiplier of the year in which the money is spent as permanent, although less of the effect is left with every year.",
         "Treating a temporary spell in which real interest rates sit below GDP growth as sufficient for indefinite primary deficits, when the Blanchard framework requires that gap to persist in equilibrium.",
         "Treating high debt tolerance in a reserve-currency country as unlimited fiscal space, overlooking how high debt raises interest costs if markets demand a risk premium and limits flexibility when shocks arrive."
       ],

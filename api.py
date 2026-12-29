@@ -110,6 +110,7 @@ def _validate_serialized_result(
         "gdp_effect",
         "employment_effect",
         "revenue_feedback",
+        "interest_on_existing_debt",
         "debt_service",
         "dynamic_adjusted_impact",
     )
@@ -142,6 +143,7 @@ def _validate_serialized_result(
             "behavioral_offset",
             "dynamic_feedback",
             "final_effect",
+            "interest_on_existing_debt",
             "debt_service",
             "dynamic_effect",
         ):
@@ -386,8 +388,9 @@ class ScorePolicyRequest(BaseModel):
     dynamic: bool = Field(
         False,
         description=(
-            "Add the app's dynamic view (FRB/US-Lite revenue feedback, debt "
-            "service and a dynamic total). The conventional headline does not move."
+            "Add the view with economic feedback: the revenue that comes back through "
+            "the economy, interest on existing and on added debt, and a total. The "
+            "conventional headline does not move."
         ),
     )
     policy_type: str = Field(
@@ -406,16 +409,34 @@ class ScorePolicyRequest(BaseModel):
     )
 
 
+class DynamicAssumptionsModel(BaseModel):
+    """What the view with economic feedback takes for spending and for work.
+
+    ``whose_money`` is ``households`` where the calculator works out each household's tax, or
+    the kind of money: ``top_third``, ``middle_third``, ``broad``, ``benefits``, ``premiums``,
+    ``providers``, ``purchases``, ``staff_and_top_third`` or ``tariffs``. ``work_from`` is
+    ``households``, ``law_of_2017``, ``same_pay``, ``tariffs`` or ``not_counted``.
+    """
+
+    whose_money: str
+    share_spent: float | None = None  # The part of the money that is spent
+    work_from: str
+    #: Change in hours worked in the last of the ten years, in percent. None for a tariff.
+    hours_pct: float | None = None
+
+
 class YearlyEffect(BaseModel):
     """Year-by-year effects, in billions.
 
     ``final_effect`` is the conventional deficit effect (static + behavioral,
     positive = increases the deficit) in every mode. With dynamic scoring on,
-    ``dynamic_feedback`` is that year's revenue feedback from the app's macro
-    adapter (positive = extra revenue), ``debt_service`` its interest cost
-    (positive = adds to the deficit), and ``dynamic_effect`` is
-    ``final_effect - dynamic_feedback + debt_service``. The years sum to the
-    response's ten-year fields.
+    ``dynamic_feedback`` is that year's revenue feedback (positive = extra
+    revenue), ``interest_on_existing_debt`` what a change in interest rates costs
+    on the debt that is there anyway, ``debt_service`` the interest on the debt
+    that the proposal adds (both positive = adds to the deficit), and
+    ``dynamic_effect`` is ``final_effect - dynamic_feedback +
+    interest_on_existing_debt + debt_service``. The years sum to the response's
+    ten-year fields.
     """
 
     year: int
@@ -423,6 +444,7 @@ class YearlyEffect(BaseModel):
     behavioral_offset: float  # Billions
     dynamic_feedback: float  # Billions; 0.0 unless dynamic scoring is on
     final_effect: float  # Billions; conventional in every mode
+    interest_on_existing_debt: float | None = None  # Billions; dynamic scoring only
     debt_service: float | None = None  # Billions; dynamic scoring only
     dynamic_effect: float | None = None  # Billions; dynamic scoring only
 
@@ -521,18 +543,19 @@ class ScorePolicyResponse(BaseModel):
     behavioral_offset: float  # Billions
     final_static_effect: float  # Billions
 
-    # Dynamic effects (if enabled). Since 2026-09-29 these are the app's
-    # dynamic view: one run of the macro adapter the app defaults to
-    # (FRB/US-Lite), named in ``dynamic_model``. ``ten_year_deficit_impact``
-    # stays the conventional score either way, and
+    # The view with economic feedback (if enabled): one run of the calculation named in
+    # ``dynamic_model``, the same one behind every page. ``ten_year_deficit_impact`` stays the
+    # conventional score either way, and
     # dynamic_adjusted_impact = ten_year_deficit_impact - revenue_feedback
-    #                           + debt_service.
+    #                           + interest_on_existing_debt + debt_service.
     gdp_effect: float | None = None  # Percent-years (sum of annual GDP level effects)
     employment_effect: float | None = None  # Thousands of jobs, window average
     revenue_feedback: float | None = None  # Billions; positive = extra revenue
+    interest_on_existing_debt: float | None = None  # Billions; positive = adds to the deficit
     debt_service: float | None = None  # Billions; positive = adds to the deficit
     dynamic_adjusted_impact: float | None = None  # Billions; deficit convention
     dynamic_model: str | None = None
+    dynamic_assumptions: DynamicAssumptionsModel | None = None
 
     # Year-by-year breakdown
     year_by_year: list[YearlyEffect]
@@ -557,8 +580,9 @@ class ScorePresetRequest(BaseModel):
     dynamic: bool = Field(
         False,
         description=(
-            "Add the app's dynamic view (FRB/US-Lite revenue feedback, debt "
-            "service and a dynamic total). The conventional headline does not move."
+            "Add the view with economic feedback: the revenue that comes back through "
+            "the economy, interest on existing and on added debt, and a total. The "
+            "conventional headline does not move."
         ),
     )
 
@@ -1589,10 +1613,10 @@ def _score_and_serialize(
 ) -> dict[str, Any]:
     """Score ``policy`` the way the app does and serialize it.
 
-    The engine always runs conventionally. A dynamic request then runs the
-    app's own dynamic view (:func:`fiscal_model.dynamic_view.run_dynamic_view`,
-    FRB/US-Lite, the app's default model) on that conventional path, so the
-    API returns the dynamic figures the app displays for the same policy.
+    The engine always runs conventionally. A dynamic request then runs the view with
+    economic feedback (:func:`fiscal_model.dynamic_view.run_dynamic_view`) on that
+    conventional path, so the API returns the figures that the site and the older app
+    display for the same policy.
     ``EconomicModel``, which ``score_policy(dynamic=True)`` would run, is not
     consulted. A macro-model failure degrades the dynamic fields to null with
     an ``error_message``; it never fails the conventional score.
@@ -1620,9 +1644,10 @@ def score_policy(
     Score a custom tax policy.
 
     Scores static and behavioral effects of a user-defined tax policy. With
-    ``"dynamic": true`` it adds the app's dynamic view (FRB/US-Lite revenue
-    feedback, debt service and a dynamic total); the headline
-    ``ten_year_deficit_impact`` stays the conventional score either way.
+    ``"dynamic": true`` it adds the view with economic feedback: the revenue that
+    comes back through the economy, interest on existing and on added debt, and a
+    total. The headline ``ten_year_deficit_impact`` stays the conventional score
+    either way.
     """
     try:
         # Validate inputs
@@ -1807,8 +1832,8 @@ def score_preset(
     """
     Score a named preset policy.
 
-    Scores a policy from the preset library. ``"dynamic": true`` adds the
-    app's dynamic view, exactly as ``/score`` does.
+    Scores a policy from the preset library. ``"dynamic": true`` adds the view
+    with economic feedback, exactly as ``/score`` does.
     """
     try:
         # A stable id or any legacy spelling resolves to the catalog label.

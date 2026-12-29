@@ -11,6 +11,7 @@ tax years behind a static total.
 
 from __future__ import annotations
 
+import contextlib
 import math
 from collections.abc import Mapping
 from typing import Any, NamedTuple
@@ -84,18 +85,6 @@ def _is_spending_or_transfer_policy(policy: Any) -> bool:
     except Exception:
         return False
     return False
-
-
-def _spends_and_collects(policy: Any, rows: list[Any]) -> bool:
-    """Whether this is a tax policy that also spends money, as IRS funding does."""
-    try:
-        from fiscal_model.policies_core import TaxPolicy
-
-        return isinstance(policy, TaxPolicy) and any(
-            policy.outlay_effect_for_year(int(row["year"])) for row in rows
-        )
-    except Exception:
-        return False
 
 
 def _outlays_by_year(policy: Any, rows: list[Any]) -> dict[int, float]:
@@ -402,12 +391,47 @@ def _arrival_ids(policy: Any, run: _Run | None) -> list[str]:
     return [name for arrival, name in _ARRIVAL_IDS.items() if arrival in used]
 
 
+#: The shares of :data:`~fiscal_model.household_response.SHARES` for a proposal with several.
+_SEVERAL_SHARES = {
+    "households": ("spent_lowest_third", "spent_middle_third", "spent_top_third"),
+    "staff_and_top_third": ("spent_purchases", "spent_top_third"),
+}
+
+
+def _economic_view_ids(policy: Any, assumptions: Mapping[str, Any]) -> list[str]:
+    """The registry's numbers behind the view with economic feedback, in the order of its steps."""
+    from fiscal_model import supply_channel
+    from fiscal_model.household_response import SHARES
+
+    money, work = assumptions["whose_money"], assumptions["work_from"]
+    if money == "tariffs":
+        return ["tariff_economy", "interest_on_added_debt"]
+    ids = ["output_in_two_years", *(_SEVERAL_SHARES.get(money) or (SHARES[money],))]
+    if work == "households":
+        ids += ["work_tenth_1", "work_tenth_10", "work_second_earner", "work_income"]
+    if work in ("households", "law_of_2017"):
+        ids += ["work_years", "output_from_hours", "rate_from_hours"]
+    ids += [
+        "normal_rate_from_debt",
+        "long_rate_from_debt",
+        "funds_rate_step",
+        "unemployment_from_output",
+        "investment_from_long_rate",
+        "output_from_capital",
+    ]
+    if supply_channel.has_channel(policy):
+        ids += ["capital_share", "corp_depreciation", "corp_capital_output_ratio"]
+    if supply_channel.applies_to(policy):
+        ids.append("c_corp_capital_share")
+    return [*ids, "revenue_per_dollar_output", "refinanced_since", "interest_on_added_debt"]
+
+
 def _parameters_for_policy(
     policy: Any,
     module: str,
     behavior: dict[str, Any] | None,
     years: list[dict[str, Any]],
-    totals: dict[str, float | None],
+    assumptions: Mapping[str, Any] | None,
     run: _Run | None,
 ) -> list[str]:
     """Registry parameter ids that this preset's scoring path actually reads."""
@@ -493,35 +517,9 @@ def _parameters_for_policy(
     except Exception:
         ids = []
 
-    try:
-        has_dynamic_feedback = totals["dynamic_deficit"] is not None and any(
-            row["revenue_feedback"] is not None and abs(row["revenue_feedback"]) > _ZERO_TOL
-            for row in years
-        )
-        if has_dynamic_feedback:
-            from fiscal_model import supply_channel
-            from fiscal_model.dynamic_view import policy_is_spending
-
-            if policy_is_spending(policy):
-                ids.append("spending_multiplier_y1")
-            else:
-                ids.append("tax_multiplier_y1")
-                if _spends_and_collects(policy, years):
-                    ids.append("spending_multiplier_y1")
-            ids.extend(
-                [
-                    "multiplier_decay",
-                    "demand_retention",
-                    "crowding_out",
-                    "revenue_per_dollar_output",
-                ]
-            )
-            if supply_channel.has_channel(policy):
-                ids.extend(["capital_share", "corp_depreciation", "corp_capital_output_ratio"])
-            if supply_channel.applies_to(policy):
-                ids.append("c_corp_capital_share")
-    except Exception:
-        pass
+    if assumptions is not None:
+        with contextlib.suppress(Exception):
+            ids.extend(_economic_view_ids(policy, assumptions))
 
     seen: set[str] = set()
     ordered: list[str] = []
@@ -543,6 +541,7 @@ def _empty_payload() -> dict[str, Any]:
             "outlays": None,
             "conventional_deficit": 0.0,
             "revenue_feedback": None,
+            "interest_on_existing_debt": None,
             "debt_service": None,
             "dynamic_deficit": None,
         },
@@ -610,17 +609,19 @@ def derivation_payload(
 
             dyn_row = dyn_by_year.get(year)
             if dyn_row is not None:
+                existing = _finite_float(dyn_row.get("interest_on_existing_debt"))
                 debt_svc = _finite_float(dyn_row.get("debt_service"))
                 dyn_def = _finite_float(dyn_row.get("dynamic_effect"))
                 rev_fb = _finite_float(dyn_row.get("dynamic_feedback"))
-                if debt_svc is None or dyn_def is None or rev_fb is None:
+                if existing is None or debt_svc is None or dyn_def is None or rev_fb is None:
                     dyn_ok = False
                     if debt_svc is None and dyn_def is None:
                         rev_fb = None
-                elif abs((conv_def - rev_fb + debt_svc) - dyn_def) > IDENTITY_TOLERANCE:
+                elif abs((conv_def - rev_fb + existing + debt_svc) - dyn_def) > IDENTITY_TOLERANCE:
                     dyn_ok = False
             else:
                 rev_fb = None
+                existing = None
                 debt_svc = None
                 dyn_def = None
                 dyn_ok = False
@@ -633,6 +634,7 @@ def derivation_payload(
                     "outlays": outlays,
                     "conventional_deficit": conv_def,
                     "revenue_feedback": rev_fb,
+                    "interest_on_existing_debt": existing,
                     "debt_service": debt_svc,
                     "dynamic_deficit": dyn_def,
                 }
@@ -650,21 +652,19 @@ def derivation_payload(
                 else None
             ),
             "conventional_deficit": sum(row["conventional_deficit"] for row in years),
-            "revenue_feedback": (
-                sum(row["revenue_feedback"] for row in years)
-                if all(row["revenue_feedback"] is not None for row in years)
-                else None
-            ),
-            "debt_service": (
-                sum(row["debt_service"] for row in years)
-                if all(row["debt_service"] is not None for row in years)
-                else None
-            ),
-            "dynamic_deficit": (
-                sum(row["dynamic_deficit"] for row in years)
-                if all(row["dynamic_deficit"] is not None for row in years)
-                else None
-            ),
+            **{
+                part: (
+                    sum(row[part] for row in years)
+                    if all(row[part] is not None for row in years)
+                    else None
+                )
+                for part in (
+                    "revenue_feedback",
+                    "interest_on_existing_debt",
+                    "debt_service",
+                    "dynamic_deficit",
+                )
+            },
         }
 
         if "ten_year_deficit_impact" in conventional:
@@ -694,10 +694,11 @@ def derivation_payload(
         module = "other" if malformed else _module_for_policy(policy)
         run = None if malformed else _run_by_tax_year(policy, years[0]["year"])
         behavior = None if malformed else _behavior_block(policy, years, run)
+        assumptions = dynamic.get("dynamic_assumptions") if isinstance(dynamic, Mapping) else None
         parameters = (
             []
             if malformed
-            else _parameters_for_policy(policy, module, behavior, years, totals, run)
+            else _parameters_for_policy(policy, module, behavior, years, assumptions, run)
         )
 
         return {

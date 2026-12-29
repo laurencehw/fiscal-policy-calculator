@@ -117,18 +117,22 @@
       "id": "dynamic-score",
       "term": "Dynamic score",
       "group": "Budget scoring",
-      "short_def": "The conventional score plus the deficit effects of changes in output and interest on the debt.",
-      "plain_explanation": "Here this view models short-run demand feedback and debt service, plus a capital-stock supply channel for the corporate rate and the write-off of equipment only. It has no labor-supply channel and is not checked against published dynamic scores.",
-      "parameter_ids": [],
+      "short_def": "The conventional score with the effects of a changed economy added: the revenue that a change in output brings in or costs, and interest on the federal debt.",
+      "plain_explanation": "Here this view follows a proposal through demand, work, interest rates and capital, with responses that CBO has published. It leaves out inflation, saving and most changes in productivity. Beside CBO's own estimates for three laws it is off by large amounts, so read it as a scenario.",
+      "parameter_ids": [
+        "output_in_two_years",
+        "revenue_per_dollar_output",
+        "interest_on_added_debt"
+      ],
       "related": [
         "/methods",
         "/explore",
         "/parameters"
       ],
       "drawn_from": [
-        "web/components/EconomicEffects.tsx",
-        "web/lib/identity.ts",
-        "web/app/methods/page.tsx"
+        "fiscal_model/economic_feedback.py",
+        "fiscal_model/validation/feedback_checks.py",
+        "web/components/EconomicEffects.tsx"
       ]
     },
     {
@@ -292,13 +296,13 @@
       "id": "fiscal-multiplier",
       "term": "Fiscal multiplier",
       "group": "Macro feedback",
-      "short_def": "The output effect per dollar of a change in federal spending or tax receipts in the dynamic view.",
-      "plain_explanation": "Here first-year spending and tax multipliers are calibrated to the Federal Reserve's FRB/US model, and demand effects fade over five to seven years as monetary policy responds and output returns to potential.",
+      "short_def": "How much economic output changes for each dollar that a change in spending or taxes adds to demand.",
+      "plain_explanation": "Only the part of the money that people spend counts here, and that part is larger for low incomes than for high ones. CBO's published response then says how much output a dollar of it adds, quarter by quarter. When a change lasts, its effect on demand fades after two years and is gone from the sixth year on.",
       "parameter_ids": [
-        "spending_multiplier_y1",
-        "tax_multiplier_y1",
-        "multiplier_decay",
-        "demand_retention"
+        "output_in_two_years",
+        "spent_lowest_third",
+        "spent_middle_third",
+        "spent_top_third"
       ],
       "related": [
         "/methods",
@@ -307,34 +311,35 @@
       ],
       "drawn_from": [
         "fiscal_model/parameter_registry.py",
-        "web/app/methods/page.tsx",
-        "web/components/EconomicEffects.tsx"
+        "fiscal_model/economic_feedback.py"
       ]
     },
     {
       "id": "crowding-out",
       "term": "Crowding out",
       "group": "Macro feedback",
-      "short_def": "The private spending lost when the government borrows more. Less borrowing brings some of it back.",
-      "plain_explanation": "In this calculator, a proposal that adds to deficits gets a smaller gain in output for it, and one that lowers them gets a smaller loss. No study sits behind the size of that effect, and there is no supply-side channel from lower debt back to private capital.",
+      "short_def": "The private investment lost when more government borrowing raises interest rates. Less borrowing brings some of it back.",
+      "plain_explanation": "In this calculator more federal debt raises the interest rates that the economy settles at, by the amount that CBO has published. Higher long-term rates lower investment, and with less investment the stock of capital grows more slowly, and so does output. The effect starts small and builds up over the ten years.",
       "parameter_ids": [
-        "crowding_out"
+        "normal_rate_from_debt",
+        "investment_from_long_rate",
+        "output_from_capital"
       ],
       "related": [
-        "/parameters",
-        "/methods"
+        "/methods",
+        "/parameters"
       ],
       "drawn_from": [
         "fiscal_model/parameter_registry.py",
-        "web/app/methods/page.tsx"
+        "fiscal_model/economic_feedback.py"
       ]
     },
     {
       "id": "revenue-feedback",
       "term": "Revenue feedback",
       "group": "Macro feedback",
-      "short_def": "The extra or lost federal tax receipts collected when a policy raises or lowers total economic output.",
-      "plain_explanation": "In the dynamic view, this calculator applies a single federal revenue-to-GDP feedback ratio to both demand-side and supply-side output changes.",
+      "short_def": "The federal money, most of it taxes, that comes in or is lost when a policy raises or lowers the country's output.",
+      "plain_explanation": "In this calculator every dollar of output brings in the same amount, whatever caused the change. I take it from what CBO says slower growth costs the budget, so it also counts the benefits that move with the economy.",
       "parameter_ids": [
         "revenue_per_dollar_output"
       ],
@@ -345,7 +350,7 @@
       ],
       "drawn_from": [
         "fiscal_model/parameter_registry.py",
-        "web/app/methods/page.tsx",
+        "fiscal_model/economic_feedback.py",
         "web/lib/scoreMath.ts"
       ]
     },
@@ -353,16 +358,19 @@
       "id": "debt-service",
       "term": "Debt service",
       "group": "Macro feedback",
-      "short_def": "The added or saved interest cost on federal debt caused by a policy's deficits or deficit reductions.",
-      "plain_explanation": "Conventional scores leave debt service out. The dynamic view adds interest on extra borrowing, or subtracts interest saved from lower borrowing, on top of the conventional score and revenue feedback.",
-      "parameter_ids": [],
+      "short_def": "Interest on the federal debt that a policy adds or saves.",
+      "plain_explanation": "Conventional scores leave it out. The view with economic feedback has two parts. Interest on added debt is paid on what a policy makes the government borrow. Interest on existing debt changes when a policy moves interest rates, because the debt that is there anyway is refinanced at the new rates over time.",
+      "parameter_ids": [
+        "interest_on_added_debt",
+        "refinanced_since"
+      ],
       "related": [
         "/methods",
         "/explore",
         "/estimates"
       ],
       "drawn_from": [
-        "web/app/methods/page.tsx",
+        "fiscal_model/economic_feedback.py",
         "web/components/EconomicEffects.tsx",
         "web/lib/scoreMath.ts"
       ]
@@ -371,9 +379,11 @@
       "id": "capital-stock-channel",
       "term": "Capital stock channel",
       "group": "Macro feedback",
-      "short_def": "The supply-side path by which a change in business taxes alters the user cost of capital, the capital stock and output.",
-      "plain_explanation": "Here this channel runs for two kinds of change only. The corporate rate moves all capital of corporations, by CBO's effective marginal tax rates. The write-off of equipment moves the equipment. Both use BEA capital ratios and depreciation, and the BLS capital share. There is no labor-supply channel.",
+      "short_def": "The path by which a policy changes how much capital the country has, and through it output.",
+      "plain_explanation": "Higher interest rates lower investment on every page. Two kinds of change also move the capital of companies directly, because they change what it costs to use: the corporate rate, for all capital of corporations, and the write-off of equipment, for equipment alone. That part uses BEA's capital ratios and depreciation, and the BLS capital share.",
       "parameter_ids": [
+        "investment_from_long_rate",
+        "output_from_capital",
         "capital_share",
         "corp_depreciation",
         "corp_capital_output_ratio",
@@ -385,8 +395,8 @@
         "/explore"
       ],
       "drawn_from": [
-        "web/app/methods/page.tsx",
-        "web/lib/identity.ts",
+        "fiscal_model/economic_feedback.py",
+        "fiscal_model/supply_channel.py",
         "fiscal_model/parameter_registry.py"
       ]
     },

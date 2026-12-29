@@ -29,8 +29,15 @@ from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.behavioral_weight import OTHER_ELASTICITY
 from fiscal_model.climate import create_carbon_tax_25, create_carbon_tax_50
 from fiscal_model.corporate import CorporateTaxPolicy
+from fiscal_model.economic_feedback import (
+    Proposal,
+    economy_of,
+    feedback_per_dollar,
+    output_by_quarter,
+    published,
+    work_through,
+)
 from fiscal_model.employer_health_limit import INCOME_TAX, published_costs
-from fiscal_model.models import FRBUSAdapterLite, MacroScenario
 from fiscal_model.models.olg.parameters import OLGParameters
 from fiscal_model.policies import (
     CapitalGainsPolicy,
@@ -42,6 +49,7 @@ from fiscal_model.policy_status import get_policy_status
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import PRESET_ID_BY_LABEL, label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.feedback_checks import feedback_checks
 from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_sectoral import validate_sectoral_policy
 
@@ -260,64 +268,63 @@ def test_the_social_security_note_quotes_the_three_live_scores(scorer: FiscalPol
         ), preset_id
 
 
-def _output_from(spending: list[float], taxes: list[float]) -> list[float]:
-    """Billions of output added each year in the scenario the proposal pages run."""
-    adapter = FRBUSAdapterLite()
-    years = 10
-    result = adapter.run(
-        MacroScenario(
-            name="note",
-            description="note",
-            start_year=APP_DEFAULT_START_YEAR,
-            horizon_years=years,
-            outlays_change=np.array(spending + [0.0] * (years - len(spending))),
-            receipts_change=np.array(taxes + [0.0] * (years - len(taxes))),
-        )
-    )
-    return [float(share) * adapter.baseline_gdp / 100 for share in result.gdp_level_pct]
+def _output_from(spending: list[float]) -> list[float]:
+    """Dollars of output that demand adds each year on the proposal pages, for dollars spent."""
+    spent = np.array(spending + [0.0] * (10 - len(spending)))
+    nothing = np.zeros(10)
+    economy = economy_of(FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline)
+    answer = work_through(economy, Proposal(spent, spent, nothing, nothing))
+    return list(answer.output_from_demand / 100 * economy.gdp)
 
 
-def test_the_multiplier_notes_describe_the_scenario_the_pages_run():
-    adapter = FRBUSAdapterLite()
+def test_the_multiplier_notes_describe_the_view_the_pages_show():
     note = _note("fiscal_multipliers.md")
 
-    spending, taxes = _figures(note, r"FRB/US model: ([\d.]+) for spending and (-[\d.]+) for taxes")
-    assert (spending, taxes) == (adapter.spending_multiplier, adapter.tax_multiplier)
+    assert _figures(
+        note, r"(\d+)% of benefits, and (\d+)%, (\d+)% or (\d+)% of a dollar to households in the lowest"
+    ) == pytest.approx(
+        [
+            100 * published(f"spent_{whose}")
+            for whose in ("benefits", "lowest_third", "middle_third", "top_third")
+        ]
+    )
 
-    once = _output_from([1.0], [])
     first, second, third = _figures(
         note,
-        r"One dollar of one-time spending adds \$([\d.]+) to output in the first year, "
+        r"in the first year, adds \$([\d.]+) to output in that year, and takes away "
         r"\$([\d.]+) in the second and \$([\d.]+) in the third",
     )
-    assert (first, second, third) == pytest.approx(once[:3], abs=0.005)
+    assert (first, -second, -third) == pytest.approx(_output_from([1.0])[:3], abs=0.005)
 
-    yearly = _output_from([1.0] * 10, [])
-    first, second, third, tenth = _figures(
+    yearly = _output_from([1.0] * 10)
+    first, second, third = _figures(
         note,
-        r"One extra dollar of spending every year adds \$([\d.]+), \$([\d.]+) and \$([\d.]+) in "
-        r"the first three years, and \$([\d.]+) by the tenth",
+        r"One extra dollar spent every year adds \$([\d.]+), \$([\d.]+) and \$([\d.]+) in "
+        r"the first three years, and nothing from the seventh year on",
     )
-    assert (first, second, third, tenth) == pytest.approx([*yearly[:3], yearly[9]], abs=0.005)
+    assert (first, second, third) == pytest.approx(yearly[:3], abs=0.005)
+    assert yearly[5] > 0.005
+    assert yearly[6:] == [0.0] * 4
 
-    (crowded,) = _figures(note, r"Borrowing reduces these effects by (\d+)% for each \$1 trillion")
-    assert crowded == pytest.approx(100 * adapter.crowding_out)
-
-    definitions = _note("key_definitions.md")
-    spending, taxes, receipts = _figures(
-        definitions,
-        r"\$([\d.]+) for each dollar of spending and \$([\d.]+) for each dollar of tax cuts in the "
-        r"first year, fading after that, and (\d+) cents",
+    first, both_years, receipts = _figures(
+        _note("key_definitions.md"),
+        r"\$([\d.]+) for each dollar of extra demand in the quarter it is spent and "
+        r"\$([\d.]+) over two years, by numbers that CBO has published, and (\d+) cents",
     )
-    assert (spending, -taxes) == (adapter.spending_multiplier, adapter.tax_multiplier)
+    path = output_by_quarter()
+    assert (first, both_years) == pytest.approx((path[0], path.sum()))
+    concepts = _note("dynamic_scoring_concepts.md")
     for cents in (
         receipts,
-        *_figures(note, r"Each extra dollar of output brings in (\d+) cents of federal revenue"),
-        *_figures(
-            _note("dynamic_scoring_concepts.md"), r"(\d+) cents of federal revenue for each extra"
-        ),
+        *_figures(note, r"Each extra dollar of output brings in (\d+) cents for the federal budget"),
+        *_figures(concepts, r"(\d+) cents of federal revenue for each extra"),
     ):
-        assert cents == pytest.approx(100 * adapter.marginal_tax_rate)
+        assert cents == pytest.approx(100 * feedback_per_dollar(), abs=0.5)
+
+    gaps = [100 * abs(check.lines[2].here / check.lines[2].cbo - 1) for check in feedback_checks()]
+    assert _figures(concepts, r"its amounts are (\d+)% to (\d+)% off") == pytest.approx(
+        (min(gaps), max(gaps)), abs=0.5
+    )
 
 
 def test_the_definitions_note_states_the_responses_the_scores_use():

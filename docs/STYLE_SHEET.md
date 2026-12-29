@@ -21,7 +21,7 @@ One name for one thing, on every page.
 
 - **Proposal**: an entry on Explore. "Preset" is the word in the code and the API.
 - **Years**: what a score covers, as in "published for FY2025-2034". Not "window".
-- **With economic feedback**: the view that counts what a policy does to the size of the economy. **Revenue feedback** is the tax that this adds or takes away. Say beside either that the calculator has a supply side for corporate rates only.
+- **With economic feedback**: the view that counts what a policy does to the size of the economy. **Revenue feedback** is the money that this brings to the budget or takes from it. Its interest comes in two lines, **interest on existing debt** and **interest on added debt**. The view is a scenario: never quote its total as the calculator's score, and send a reader to the comparison with CBO on Methods.
 - **Behavioral response**: what people and firms change when a tax changes. Not "offset".
 - **Gap**: the distance between a figure here and a published one. An "error" is a mistake on the site.
 - **Tuned**: a number set from an existing figure for the policy. Not "fitted" or "calibrated".

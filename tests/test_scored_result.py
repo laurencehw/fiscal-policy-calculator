@@ -176,25 +176,28 @@ def test_mode_and_feedback_follow_the_dynamic_flag():
     conventional = _build(_generic_result_data())
     assert conventional.mode == "conventional"
     assert conventional.feedback == 0.0
+    assert conventional.interest_on_existing_debt == 0.0
     assert conventional.debt_service == 0.0
     assert conventional.dynamic_total == pytest.approx(conventional.headline)
     assert conventional.macro_model is None
 
     view = DynamicView(
-        model_name="FRB/US-Lite (Federal Reserve calibrated)",
+        model_name="CBO's published responses",
         conventional=100.0,
         feedback=20.0,
+        interest_on_existing_debt=3.0,
         debt_service=5.0,
-        dynamic_total=85.0,
+        dynamic_total=88.0,
     )
     dynamic = _build(
         _generic_result_data(dynamic=True), dynamic_scoring=True, dynamic_view=view
     )
     assert dynamic.mode == "dynamic"
     assert dynamic.feedback == 20.0
+    assert dynamic.interest_on_existing_debt == 3.0
     assert dynamic.debt_service == 5.0
-    assert dynamic.dynamic_total == 85.0
-    assert dynamic.macro_model == "FRB/US-Lite (Federal Reserve calibrated)"
+    assert dynamic.dynamic_total == 88.0
+    assert dynamic.macro_model == "CBO's published responses"
 
 
 def test_per_year_sums_to_the_headline():

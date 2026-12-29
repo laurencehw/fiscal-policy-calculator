@@ -21,8 +21,8 @@ from fiscal_model.distribution import (
 from fiscal_model.long_run.solow_growth import SolowGrowthModel
 from fiscal_model.models.base import BaseScoringModel, CBOStyleModel
 from fiscal_model.models.macro_adapter import (
-    FRBUSAdapterLite,
     MacroScenario,
+    PublishedResponsesAdapter,
     SimpleMultiplierAdapter,
 )
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, SpendingPolicy, TaxPolicy
@@ -155,7 +155,7 @@ class AppDependencies:
     FiscalPolicyScorer: type[FiscalPolicyScorer]
     DistributionalEngine: type[DistributionalEngine]
     IncomeGroupType: type[IncomeGroupType]
-    FRBUSAdapterLite: type[FRBUSAdapterLite]
+    PublishedResponsesAdapter: type[PublishedResponsesAdapter]
     SimpleMultiplierAdapter: type[SimpleMultiplierAdapter]
     MacroScenario: type[MacroScenario]
     MicroTaxCalculator: Any
@@ -233,7 +233,7 @@ def build_app_dependencies(pd_module: Any) -> AppDependencies:
         FiscalPolicyScorer=FiscalPolicyScorer,
         DistributionalEngine=DistributionalEngine,
         IncomeGroupType=IncomeGroupType,
-        FRBUSAdapterLite=FRBUSAdapterLite,
+        PublishedResponsesAdapter=PublishedResponsesAdapter,
         SimpleMultiplierAdapter=SimpleMultiplierAdapter,
         MacroScenario=MacroScenario,
         MicroTaxCalculator=MicroTaxCalculator,

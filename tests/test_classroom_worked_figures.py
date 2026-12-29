@@ -28,7 +28,9 @@ from fiscal_model import cbo_tax_parameters
 from fiscal_model.amt_on_rate_changes import returns_in
 from fiscal_model.behavioral_weight import BELOW_THE_TOP
 from fiscal_model.data.irs_soi import IRSSOIData
+from fiscal_model.economic_feedback import feedback_per_dollar, published
 from fiscal_model.edition import current_edition
+from fiscal_model.models import SimpleMultiplierAdapter
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.rate_base import base_above, bracket_factors
 from fiscal_model.salt_itemizers import STATUSES
@@ -366,17 +368,21 @@ def test_the_growth_exercise_prints_what_the_dynamic_view_shows(extension):
     _, cost, view = scored[True]
     text = _text(TCJA["tcja_grad_ex1"])
     assert f"about {view.feedback / view.conventional:.0%} of the conventional cost" in text
-    assert 3 < view.debt_service / view.feedback < 4
-    assert "more than three times as large" in text
+    interest = view.interest_on_existing_debt + view.debt_service
+    assert 7 < interest / view.feedback < 8
+    assert "more than seven times as large" in text
+
+    share = feedback_per_dollar()
+    assert f"returns {100 * share:.0f} cents of each added dollar" in text
 
     def added_revenue(growth: float) -> float:
         return sum(
-            0.25 * gdp * ((1 + growth) ** (i + 1) - 1)
+            share * gdp * ((1 + growth) ** (i + 1) - 1)
             for i, gdp in enumerate(float(x) for x in baseline.nominal_gdp)
         )
 
-    assert added_revenue(0.0065) < cost < added_revenue(0.0075)
-    assert "about 0.7 percentage points higher in every one of the ten years" in text
+    assert added_revenue(0.0095) < cost < added_revenue(0.0105)
+    assert "about 1 percentage point higher in every one of the ten years" in text
 
 
 def test_the_comparison_exercise_sizes_the_window(extension):
@@ -407,3 +413,42 @@ def test_the_comparison_exercise_quotes_the_ledger():
         assert f"${figures[key] / 1000:.2f} trillion" in printed
         assert printed in text
     assert f"August 2024: ${figures['crfb_2024_08'] / 1000:.1f} trillion" in text
+
+
+# ---------------------------------------------------------------------------
+# deficit_financing.yaml: the spending exercise walks to the checker's answer
+# ---------------------------------------------------------------------------
+
+
+def test_the_spending_exercise_prints_what_the_simple_multiplier_does():
+    exercise = next(e for e in LOADER.load("deficit_financing").exercises if e.id == "deficit_ug_ex1")
+    text = _text(exercise)
+    model = SimpleMultiplierAdapter()
+
+    # What the prompt tells a student about the model.
+    assert f"A year later {model.multiplier_decay:.0%} of an effect is left" in text
+    assert f"shrinks by another {1 - model.monetary_offset:.0%} with every year" in text
+    assert f"brings in {100 * model.marginal_tax_rate:.0f} cents of revenue" in text
+    # CBO's table, as the calculation reads it.
+    assert f"about {100 * published('output_quarter_1'):.0f} cents to output in the quarter" in text
+    over_two_years = sum(published(f"output_quarter_{quarter}") for quarter in range(1, 9))
+    assert f"only about {100 * over_two_years:.0f} cents" in text
+
+    # The hints, at the sliders' first settings.
+    first = {parameter.name: float(parameter.default) for parameter in exercise.parameters}
+    assert first == {"annual_change_billions": 100.0, "multiplier": 1.0}
+    answer = RelativeValidator()._compute_model_answer(exercise.validation, first)
+    cost = sum(100.0 * 1.02**year for year in range(10))
+    output = sum(
+        model.monetary_offset**year
+        * sum(100.0 * 1.02**spent * model.multiplier_decay ** (year - spent) for spent in range(year + 1))
+        for year in range(10)
+    )
+    assert f"is about ${cost:,.0f}B" in text
+    assert f"adds up to about ${round(output, -1):,.0f}B" in text
+    revenue = cost - answer
+    assert revenue == pytest.approx(output * model.marginal_tax_rate, rel=0.001)
+    assert f"brings in about ${round(revenue, -1):,.0f}B" in text
+    assert f"leaves about ${cost - round(revenue, -1):,.0f}B" in text
+    assert answer == pytest.approx(cost - round(revenue, -1), rel=exercise.validation.tolerance / 5)
+    assert f"covers about {revenue / cost:.0%} of the cost" in text

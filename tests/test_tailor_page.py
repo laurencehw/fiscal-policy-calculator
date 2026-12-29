@@ -191,7 +191,11 @@ def test_flipping_the_dynamic_toggle_invalidates_and_then_adds_a_dynamic_view():
     # The headline is still the conventional score; the dynamic total differs.
     assert scored.headline == pytest.approx(scored.static + scored.behavioral, abs=1e-6)
     assert scored.dynamic_total == pytest.approx(
-        scored.headline - scored.feedback + scored.debt_service, abs=1e-6
+        scored.headline
+        - scored.feedback
+        + scored.interest_on_existing_debt
+        + scored.debt_service,
+        abs=1e-6,
     )
 
 

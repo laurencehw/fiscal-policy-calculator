@@ -151,6 +151,7 @@ def render_detailed_results_tab(
             export_data["results"]["dynamic_view"] = {
                 "model": scored.macro_model,
                 "revenue_feedback_10yr": float(scored.feedback),
+                "interest_on_existing_debt_10yr": float(scored.interest_on_existing_debt),
                 "debt_service_10yr": float(scored.debt_service),
                 "dynamic_total_10yr": float(scored.dynamic_total),
             }

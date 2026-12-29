@@ -7,6 +7,8 @@ from __future__ import annotations
 import datetime
 from typing import Any
 
+from fiscal_model.dynamic_view import DEFAULT_MACRO_MODEL_SETTING, SIMPLE_MULTIPLIER_SETTING
+
 from .session_state import (
     KEY_SETTING_DARK_MODE,
     KEY_SETTING_DATA_YEAR,
@@ -131,23 +133,23 @@ def render_settings_tab(
                 help=(
                     "Add a labeled Dynamic view to the estimate. A tax cut that "
                     "boosts GDP generates some offsetting revenue; a spending "
-                    "increase may crowd out private investment. Uses "
-                    "FRB/US-calibrated multipliers from the Federal Reserve. "
+                    "increase may crowd out private investment. Works through "
+                    "the responses that CBO has published. "
                     "The headline stays the conventional score either way."
                 ),
             )
         if dynamic_scoring:
             _seed_widget_default(
-                st_module, KEY_SETTING_MACRO_MODEL, "FRB/US-Lite (recommended)"
+                st_module, KEY_SETTING_MACRO_MODEL, DEFAULT_MACRO_MODEL_SETTING
             )
             macro_model = st_module.selectbox(
                 "Macro model",
-                ["FRB/US-Lite (recommended)", "Simple Multiplier"],
+                [DEFAULT_MACRO_MODEL_SETTING, SIMPLE_MULTIPLIER_SETTING],
                 key=KEY_SETTING_MACRO_MODEL,
                 disabled=is_frozen,
                 help=(
-                    "**FRB/US-Lite** — Federal Reserve-calibrated multipliers "
-                    "(spending 1.4x, tax 0.7x, with decay). "
+                    "**CBO's published responses** — demand, work, interest rates and "
+                    "capital, step by step, as on the main site. "
                     "**Simple Multiplier** — basic Keynesian approach."
                 ),
             )

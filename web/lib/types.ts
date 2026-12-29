@@ -9,8 +9,35 @@ export type YearlyEffect = {
   dynamic_feedback: number;
   /** Conventional deficit effect, billions; positive increases the deficit. */
   final_effect: number;
+  /** What a change in interest rates costs on the debt that is there anyway. */
+  interest_on_existing_debt: number | null;
   debt_service: number | null;
   dynamic_effect: number | null;
+};
+
+/** Where the share of a proposal's money that is spent comes from (fiscal_model/household_response.py). */
+export type MoneyKind =
+  | "households"
+  | "top_third"
+  | "middle_third"
+  | "broad"
+  | "benefits"
+  | "premiums"
+  | "providers"
+  | "purchases"
+  | "staff_and_top_third"
+  | "tariffs";
+
+/** Where the change in work comes from. */
+export type WorkKind = "households" | "same_pay" | "law_of_2017" | "tariffs" | "not_counted";
+
+/** What the view with economic feedback takes for spending and for work. */
+export type DynamicAssumptions = {
+  whose_money: MoneyKind;
+  share_spent: number | null;
+  work_from: WorkKind;
+  /** Change in hours worked in the last of the ten years, in percent. Null for a tariff. */
+  hours_pct: number | null;
 };
 
 export type Credibility = {
@@ -77,9 +104,11 @@ export type ScoreResult = {
   behavioral_offset: number;
   gdp_effect: number | null;
   revenue_feedback: number | null;
+  interest_on_existing_debt: number | null;
   debt_service: number | null;
   dynamic_adjusted_impact: number | null;
   dynamic_model: string | null;
+  dynamic_assumptions: DynamicAssumptions | null;
   year_by_year: YearlyEffect[];
   credibility: Credibility | null;
   error_message: string | null;
@@ -100,6 +129,7 @@ export type DerivationTotals = {
   outlays: number | null;
   conventional_deficit: number;
   revenue_feedback: number | null;
+  interest_on_existing_debt: number | null;
   debt_service: number | null;
   dynamic_deficit: number | null;
 };
@@ -626,16 +656,23 @@ export type Economic =
       model: string;
       conventional_billions: number;
       revenue_feedback_billions: number;
+      interest_on_existing_debt_billions: number;
       debt_service_billions: number;
       dynamic_total_billions: number;
       gdp_percent_years: number;
       years: number[];
       gdp_level_pct: number[];
-      employment_millions: number[];
-      unemployment_rate_ppts: number[];
-      long_rate_ppts: number[];
+      /** The three parts of the change in GDP, and jobs and rates. Null on a tariff page: CBO's estimate has no number. */
+      gdp_from_demand_pct: (number | null)[];
+      gdp_from_work_pct: (number | null)[];
+      gdp_from_capital_pct: (number | null)[];
+      employment_millions: (number | null)[];
+      unemployment_rate_ppts: (number | null)[];
+      long_rate_ppts: (number | null)[];
       revenue_feedback_by_year: number[];
+      interest_on_existing_debt_by_year: number[];
       debt_service_by_year: number[];
+      assumptions: DynamicAssumptions | null;
     };
 
 export type ModelRun = {
@@ -769,9 +806,12 @@ export type ParameterModule =
   | "buyback_tax"
   | "tariffs"
   | "demand_feedback"
+  | "work_feedback"
+  | "rates_feedback"
+  | "budget_feedback"
   | "supply_feedback";
 
-export type ParameterUnit = "elasticity" | "multiplier" | "share" | "rate" | "ratio" | "formula";
+export type ParameterUnit = "elasticity" | "multiplier" | "share" | "rate" | "ratio" | "years" | "formula";
 
 export type ParameterProvenance = "literature" | "agency" | "calibrated" | "assumption";
 
@@ -1032,6 +1072,20 @@ export type CrossCheckOption = {
   >;
   models_apart_pct: number;
 };
+
+/** One of CBO's own estimates of what a law does to the economy, and what the calculator's steps give for it. */
+export type FeedbackCheck = {
+  id: string;
+  law: string;
+  years: string;
+  document: string;
+  url: string;
+  goes_in: string;
+  lines: { what: string; unit: "$B" | "%" | "points"; cbo: number; here: number }[];
+};
+
+/** site_data/validation/feedback_checks.json: economic feedback beside CBO's estimates. Not a kind of check. */
+export type FeedbackChecks = { laws: FeedbackCheck[]; work: FeedbackCheck };
 
 /** site_data/validation/cross_check.json: the calculator beside two open-source models. Not a kind of check. */
 export type CrossCheck = {

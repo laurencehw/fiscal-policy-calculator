@@ -238,13 +238,15 @@ def test_property_that_qualifies_earns_about_a_twelfth_of_income():
     assert income == pytest.approx(0.081, abs=0.001)
 
 
-def test_the_economic_view_gives_the_answer_of_its_first_run(scored):
+def test_the_economic_view_gives_the_answer_of_the_lane_that_replaced_its_engine(scored):
+    """It read -133.8 of feedback and -541.9 in all until ``REVIEW_economic_feedback.md``."""
     policy, result = scored
     view = next(part for part in run_dynamic_view(policy, result) if hasattr(part, "debt_service"))
     assert view.conventional == pytest.approx(-538.4, abs=0.05)
-    assert view.feedback == pytest.approx(-133.8, abs=0.1)
-    assert view.debt_service == pytest.approx(-137.2, abs=0.1)
-    assert view.dynamic_total == pytest.approx(-541.9, abs=0.1)
+    assert view.feedback == pytest.approx(-58.8, abs=0.1)
+    assert view.interest_on_existing_debt == pytest.approx(-66.3, abs=0.1)
+    assert view.debt_service == pytest.approx(-135.6, abs=0.1)
+    assert view.dynamic_total == pytest.approx(-681.5, abs=0.1)
 
 
 def test_no_text_calls_the_write_off_a_corporate_rate(scored):
@@ -290,9 +292,10 @@ def test_the_methods_document_gives_todays_figures(scored):
     view, macro = sorted(run_dynamic_view(policy, result), key=lambda part: not hasattr(part, "debt_service"))
     supply = float(np.sum(macro.supply_revenue_feedback_billions))
     assert (
-        f"With economic feedback it raises ${-view.dynamic_total:.1f}B: ${-view.debt_service:.1f}B less "
-        f"interest on the debt, ${-(view.feedback - supply):.1f}B less revenue from weaker demand and "
-        f"${-supply:.1f}B less because of the smaller stock"
+        f"With economic feedback it raises ${-view.dynamic_total:.1f}B: lower interest rates save "
+        f"${-view.interest_on_existing_debt:.1f}B on the debt that is there anyway, the smaller debt saves "
+        f"${-view.debt_service:.1f}B of interest, and lower output costs ${-view.feedback:.1f}B of revenue, "
+        f"${-supply:.1f}B of it because of the smaller stock of equipment."
     ) in said
     costs = [_average_rise_in_cost(owner) for owner in OWNERS]
     output = supply_channel.supply_path(policy, result.baseline)[9]

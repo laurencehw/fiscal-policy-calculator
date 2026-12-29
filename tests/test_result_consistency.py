@@ -29,8 +29,8 @@ from components.results import ScoredResult
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.edition import on_edition
 from fiscal_model.models.macro_adapter import (
-    FRBUSAdapterLite,
     MacroScenario,
+    PublishedResponsesAdapter,
     SimpleMultiplierAdapter,
 )
 from fiscal_model.policies import PolicyType, TaxPolicy
@@ -171,9 +171,9 @@ def _build(result_data, *, dynamic: bool, spec_hash: str = "hash-1"):
             policy=result_data["policy"],
             result=result_data["result"],
             is_spending=False,
-            macro_model_name="FRB/US-Lite (recommended)",
+            macro_model_name="CBO's published responses (recommended)",
             macro_scenario_cls=MacroScenario,
-            frbus_adapter_lite_cls=FRBUSAdapterLite,
+            published_responses_adapter_cls=PublishedResponsesAdapter,
             simple_multiplier_adapter_cls=SimpleMultiplierAdapter,
             build_macro_scenario_fn=build_macro_scenario,
         )
@@ -244,9 +244,9 @@ def _economic_effects(result_data, scored) -> _RecordingStreamlit:
         st_module=st,
         dynamic_scoring=scored.is_dynamic,
         result_data=result_data,
-        macro_model_name="FRB/US-Lite (recommended)",
+        macro_model_name="CBO's published responses (recommended)",
         macro_scenario_cls=MacroScenario,
-        frbus_adapter_lite_cls=FRBUSAdapterLite,
+        published_responses_adapter_cls=PublishedResponsesAdapter,
         simple_multiplier_adapter_cls=SimpleMultiplierAdapter,
         build_macro_scenario_fn=build_macro_scenario,
         run_id=None,
@@ -304,21 +304,26 @@ def test_key_metrics_feedback_equals_economic_effects_feedback(runs, case):
 
 
 @pytest.mark.parametrize("case", ["tcja_dynamic", "generic_dynamic"])
-def test_debt_service_is_netted_on_both_dynamic_surfaces(runs, case):
+def test_interest_is_netted_on_both_dynamic_surfaces(runs, case):
     result_data, scored = runs[case]
 
     metrics = _key_metrics(result_data, scored)
     economic = _economic_effects(result_data, scored)
 
-    assert _dollars(metrics.metrics["Debt Service (10Y)"]) == pytest.approx(
-        _dollars(economic.metrics["Debt Service"]), abs=1.0
-    )
+    for line in ("Interest on Existing Debt", "Interest on Added Debt"):
+        assert _dollars(metrics.metrics[f"{line} (10Y)"]) == pytest.approx(
+            _dollars(economic.metrics[line]), abs=1.0
+        )
     assert _dollars(metrics.metrics["Dynamic Total (10Y)"]) == pytest.approx(
         _dollars(economic.metrics["Dynamic Score"]), abs=1.0
     )
     # The arithmetic the two surfaces print must actually hold.
     assert scored.dynamic_total == pytest.approx(
-        scored.headline - scored.feedback + scored.debt_service, abs=1e-6
+        scored.headline
+        - scored.feedback
+        + scored.interest_on_existing_debt
+        + scored.debt_service,
+        abs=1e-6,
     )
 
 

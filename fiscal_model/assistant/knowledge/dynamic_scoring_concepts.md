@@ -42,6 +42,13 @@ one-point rise in that rate cuts private investment by 4.6%
 So a tax cut paid for by borrowing can raise output at first and lower it later.
 Economists call the lost investment crowding out.
 
+## How taxes change work
+
+People work more when they keep more of the last dollar they earn, and a little less
+when their income goes up. CBO estimates that the tax provisions of the July 2025 law
+raise the supply of labor by 0.56% on average from 2025 to 2034
+([CBO Working Paper 2026-06, June 2026](https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf)).
+
 ## Do tax cuts pay for themselves?
 
 None of these estimates says so:
@@ -70,13 +77,20 @@ Otherwise the official score of a bill is the conventional one.
 ## What this calculator does
 
 The score at the top of every proposal page is conventional. A separate, optional
-scenario adds economic effects: a change in demand that fades over the ten years,
-25 cents of federal revenue for each extra dollar of output, and interest on the
-added debt. Added borrowing makes a gain in output smaller there, and less borrowing
-makes a loss smaller, by an assumed amount.
-It has not been checked against any published dynamic score.
-Only a change in the corporate tax rate also changes investment in that scenario,
-and no proposal changes how much people work.
+view adds economic feedback, in five steps with numbers that CBO has published:
+
+1. Demand: the part of the money that is spent moves output for five years at most.
+2. Work: people work more or less, on the pages where the calculator can work out
+   what each household keeps. The other pages have no change in work.
+3. Interest rates follow the debt.
+4. Investment and the stock of capital follow interest rates.
+5. The budget gets 17 cents of federal revenue for each extra dollar of output, pays
+   more or less interest on the debt that is there anyway, and pays interest on the
+   added debt.
+
+A tariff page takes CBO's own estimate of what tariffs do to the economy (June 2025),
+in proportion to the money raised. The view is not CBO's model. Set beside three of
+CBO's estimates it has the right sign every time, and its amounts are 39% to 74% off.
 
 The site's [Generations page](https://fiscal.lwilsesamson.com/generations) has a
 separate long-run model with 55 age groups. It covers two questions only: taxes on

@@ -200,7 +200,7 @@ def render_side_by_side_tab(
     if result_a["dynamic_total"] is not None and result_b["dynamic_total"] is not None:
         st_module.caption(
             f"Dynamic view ({result_a['dynamic_model']}), not the headline: "
-            "conventional - revenue feedback + debt service."
+            "conventional - revenue feedback + interest on existing and added debt."
         )
         d1, d2, d3 = st_module.columns(3)
         with d1:

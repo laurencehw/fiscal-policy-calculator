@@ -1,4 +1,5 @@
 // Pure helpers for the "Show the working" panel on preset pages (no React, no fs).
+import { feedbackLines } from "./economy";
 import { direction, money, pct } from "./format";
 import type { Derivation, DerivationModule, Parameter, RateBase } from "./types";
 
@@ -176,12 +177,34 @@ const BEHAVIOR_PARAM_IDS = new Set([
 ]);
 
 const FEEDBACK_PARAM_IDS = new Set([
-  "spending_multiplier_y1",
-  "multiplier_decay",
-  "tax_multiplier_y1",
-  "demand_retention",
-  "crowding_out",
+  "output_quarter_1",
+  "output_in_two_years",
+  "spent_purchases",
+  "spent_lowest_third",
+  "spent_middle_third",
+  "spent_top_third",
+  "spent_broad",
+  "spent_benefits",
+  "spent_premium_help",
+  "spent_providers",
+  "work_tenth_1",
+  "work_tenth_10",
+  "work_second_earner",
+  "work_income",
+  "work_years",
+  "output_from_hours",
+  "jobs_from_hours",
+  "normal_rate_from_debt",
+  "long_rate_from_debt",
+  "rate_from_hours",
+  "funds_rate_step",
+  "unemployment_from_output",
+  "investment_from_long_rate",
+  "output_from_capital",
   "revenue_per_dollar_output",
+  "refinanced_since",
+  "interest_on_added_debt",
+  "tariff_economy",
   "labor_share",
   "capital_share",
   "corp_depreciation",
@@ -287,8 +310,11 @@ function dynamicStep(derivation: Derivation, parametersById: Record<string, Para
   const feedbackIds = filterStepIds(allIds, FEEDBACK_PARAM_IDS);
   const terms = [
     makeTerm("Conventional deficit", totals.conventional_deficit, true),
-    makeTerm("Revenue feedback (deficit effect)", -totals.revenue_feedback, false),
-    makeTerm("Debt service", totals.debt_service, false),
+    ...feedbackLines({
+      revenue_feedback: totals.revenue_feedback,
+      interest_on_existing_debt: totals.interest_on_existing_debt,
+      debt_service: totals.debt_service,
+    }).map(({ label, value }) => makeTerm(label, value, false)),
   ];
   return {
     id: "dynamic",

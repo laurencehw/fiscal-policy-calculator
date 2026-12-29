@@ -41,6 +41,7 @@ day, and update one only from its own new edition.
 | What businesses buy, by type of asset | `data_files/business_investment/`, by `scripts/build_business_investment.py` | CBO's investment model on GitHub, once a year. A projection that has no newer purchases grows from the last year on file |
 | CBO's budget options | `spending_options.py`, `data_files/validation/cbo_options_2027/`, the two lists in `assistant/benchmarks.py` | Every second December |
 | The share of earnings below the Social Security cap | `SHARE_BELOW_MAXIMUM` in `scripts/build_projections_by_date.py` | CBO's long-term economic projections, in the same repository (`long_term_economic/rates_<month>.csv`). They came out in March in 2024 and 2025, after the projection, and with it in 2026. Until the new file is there, name the last one, and change it when the new one comes out |
+| How the economy responds, for the view with economic feedback | `data_files/economic_feedback/published_responses.csv`, by hand, with the page of each number | CBO's working papers on its methods, and its rules of thumb, which came out in April in 2026. The interest rate on added debt comes from its budget file, by `scripts/build_feedback_inputs.py` |
 | Wages by size, for the Social Security cap | `data_files/payroll/ssa_net_compensation.csv` | The Social Security Administration, each autumn |
 | Federal debt at the start | `initial_debt_gdp` in `models/olg/parameters.py` | With the projection, by hand: run the calibration again and reread `/generations` |
 | The budget page | `scripts/build_budget_anatomy.py` | With the projection, through its own pinned files |
@@ -116,6 +117,7 @@ run it. The last one names its one file, and the table it writes, at the top.
 | `fetch_cbo_income_detail.py` | incomes and taxes by calendar year | `--offline-check` |
 | `fetch_cbo_revenue_detail.py` | receipts by source | `--offline-check` |
 | `build_projections_by_date.py` | wages, and the share of earnings below the Social Security cap, for the Social Security pages and a payroll tax typed into Ask | `--check` |
+| `build_feedback_inputs.py` | people at work and in the labor force, for the view with economic feedback. Its months are in `PROJECTIONS` | `--check` |
 | `fetch_irs_outlays.py` | the IRS's budget by account | `--check` |
 
 Compare the ten-year deficit with the one CBO prints before going on. In 2026 CBO posted

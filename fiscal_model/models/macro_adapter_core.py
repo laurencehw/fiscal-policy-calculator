@@ -5,9 +5,15 @@ Core macro adapter types shared across macroeconomic model backends.
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
+from typing import TYPE_CHECKING, Optional
 
 import numpy as np
 import pandas as pd
+
+from fiscal_model.economic_feedback import Economy, Proposal
+
+if TYPE_CHECKING:
+    from fiscal_model.household_response import Response
 
 
 class FiscalClosureType(Enum):
@@ -72,6 +78,12 @@ class MacroScenario:
     supply_gdp_fraction: np.ndarray | None = None
     baseline_nominal_gdp: np.ndarray | None = None
 
+    # What ``PublishedResponsesAdapter`` reads (planning/lanes/REVIEW_economic_feedback.md):
+    # the spending and the work behind the paths above, and the projection they run on.
+    proposal: Proposal | None = None
+    economy: Economy | None = None
+    response: Optional["Response"] = None
+
     def __post_init__(self):
         if self.receipts_change is None:
             self.receipts_change = np.zeros(self.horizon_years)
@@ -107,7 +119,7 @@ class MacroResult:
 
     # Fiscal feedback
     revenue_feedback_billions: np.ndarray  # Additional revenue from GDP
-    interest_cost_billions: np.ndarray     # Change in interest expense
+    interest_cost_billions: np.ndarray     # Interest on the added debt
 
     # Investment and capital
     investment_pct: np.ndarray | None = None
@@ -116,6 +128,19 @@ class MacroResult:
     # The part of ``revenue_feedback_billions`` that comes from the supply
     # channel (lane SUPPLY), by year. ``None`` when the run had none.
     supply_revenue_feedback_billions: np.ndarray | None = None
+
+    # What a change in interest rates costs on the debt that is there anyway. ``None`` from a
+    # model that does not work it out.
+    interest_on_existing_debt_billions: np.ndarray | None = None
+
+    # Hours worked, and the parts of ``gdp_level_pct``, where the model has them.
+    hours_pct: np.ndarray | None = None
+    gdp_from_demand_pct: np.ndarray | None = None
+    gdp_from_work_pct: np.ndarray | None = None
+    gdp_from_capital_pct: np.ndarray | None = None
+
+    # What the scenario assumed about spending and work. ``None`` when it named neither.
+    response: Optional["Response"] = None
 
     @property
     def cumulative_gdp_effect(self) -> float:
@@ -128,13 +153,22 @@ class MacroResult:
         return float(np.sum(self.revenue_feedback_billions))
 
     @property
+    def cumulative_interest_on_existing_debt(self) -> float:
+        """Total cost of changed interest rates on the debt that is there anyway (billions)."""
+        cost = self.interest_on_existing_debt_billions
+        return 0.0 if cost is None else float(np.sum(cost))
+
+    @property
     def net_budget_effect(self) -> float:
-        """Net effect including revenue feedback and interest."""
-        return self.cumulative_revenue_feedback - float(np.sum(self.interest_cost_billions))
+        """Net effect including revenue feedback and both kinds of interest."""
+        interest = float(np.sum(self.interest_cost_billions))
+        return (
+            self.cumulative_revenue_feedback - self.cumulative_interest_on_existing_debt - interest
+        )
 
     def to_dataframe(self) -> pd.DataFrame:
         """Convert results to DataFrame."""
-        return pd.DataFrame({
+        table = pd.DataFrame({
             "Year": self.years,
             "GDP Level (%)": self.gdp_level_pct,
             "GDP Growth (ppts)": self.gdp_growth_ppts,
@@ -143,8 +177,11 @@ class MacroResult:
             "Short Rate (ppts)": self.short_rate_ppts,
             "Long Rate (ppts)": self.long_rate_ppts,
             "Revenue Feedback ($B)": self.revenue_feedback_billions,
-            "Interest Cost ($B)": self.interest_cost_billions,
         })
+        if self.interest_on_existing_debt_billions is not None:
+            table["Interest on Existing Debt ($B)"] = self.interest_on_existing_debt_billions
+        table["Interest on Added Debt ($B)"] = self.interest_cost_billions
+        return table
 
 
 class MacroModelAdapter(ABC):

@@ -68,7 +68,7 @@ export const READING_AIDS: ReadingAidsMap = {
         { term: "conventional-score", text: "conventional score" },
         "; the optional ",
         { term: "dynamic-score", text: "dynamic score" },
-        " below adds economic feedback and debt service.",
+        " below adds economic feedback and interest on the debt.",
       ],
       [
         "The badge says how I checked this figure: ",
@@ -109,7 +109,7 @@ export const READING_AIDS: ReadingAidsMap = {
       { term: "conventional-score", text: "conventional score" },
       " beside a ",
       { term: "dynamic-score", text: "dynamic score" },
-      ", which adds economic feedback and debt service.",
+      ", which adds economic feedback and interest on the debt.",
     ],
     [
       "For an income tax you can change the ",

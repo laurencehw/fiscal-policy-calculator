@@ -15,6 +15,7 @@ from components.results import render_score_surface
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR, CBOBaseline
 from fiscal_model.data import CapitalGainsBaseline, FREDData, IRSSOIData
+from fiscal_model.policies import PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.ui import (
     PRESET_POLICY_PACKAGES,
@@ -230,16 +231,36 @@ def test_cbo_baseline_fallback_when_data_load_fails(monkeypatch):
     assert projection.nominal_gdp[0] > 0
 
 
+def _scored(static: list[float], behavioral: list[float], start_year: int) -> SimpleNamespace:
+    """A result with these paths, on the first years of a real projection."""
+    baseline = CBOBaseline(start_year=start_year, use_real_data=False).generate()
+    years = len(static)
+    return SimpleNamespace(
+        static_deficit_effect=np.array(static),
+        static_spending_effect=np.zeros(years),
+        behavioral_offset=np.array(behavioral),
+        baseline=SimpleNamespace(
+            **{
+                name: np.asarray(getattr(baseline, name))[:years]
+                for name in ("years", "nominal_gdp", "real_gdp", "debt_held_by_public", "deficit")
+            },
+            baseline_vintage_key=baseline.baseline_vintage_key,
+        ),
+    )
+
+
 def test_build_macro_scenario_tax_policy_mapping():
     # The scenario carries the conventional deficit path: receipts are the
     # negated (static_deficit + behavioral) series, so the behavioral offset
     # nets against the static gain instead of double-counting it.
-    policy = SimpleNamespace(name="Test Tax Policy")
-    result = SimpleNamespace(
-        static_deficit_effect=np.array([-100.0, -200.0]),
-        behavioral_offset=np.array([10.0, -20.0]),
-        baseline=SimpleNamespace(years=np.array([2025, 2026])),
+    policy = TaxPolicy(
+        name="Test Tax Policy",
+        description="",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.01,
+        start_year=2025,
     )
+    result = _scored([-100.0, -200.0], [10.0, -20.0], start_year=2025)
 
     class DummyScenario:
         def __init__(self, **kwargs):
@@ -262,12 +283,13 @@ def test_build_macro_scenario_spending_policy_mapping():
     # Spending impulses live in static_deficit_effect (static_revenue_effect
     # is all zeros for spending policies), deficit convention: positive =
     # outlay increase.
-    policy = SimpleNamespace(name="Test Spending Policy")
-    result = SimpleNamespace(
-        static_deficit_effect=np.array([50.0, 60.0]),
-        behavioral_offset=np.array([0.0, 5.0]),
-        baseline=SimpleNamespace(years=np.array([2027, 2028])),
+    policy = SpendingPolicy(
+        name="Test Spending Policy",
+        description="",
+        policy_type=PolicyType.DISCRETIONARY_NONDEFENSE,
+        start_year=2027,
     )
+    result = _scored([50.0, 60.0], [0.0, 5.0], start_year=2027)
 
     class DummyScenario:
         def __init__(self, **kwargs):

@@ -1,33 +1,28 @@
 """
-The dynamic view: the one macroeconomic-feedback decomposition every surface
-reports.
+The view with economic feedback: the one decomposition that every surface reports.
 
-Phase 4 of the redesign (``planning/redesign/NOTES.md`` §4.4) settled what a
-dynamic score means in this repository with one rule:
+One rule holds everywhere:
 
-* **The headline is always the conventional score**: ``static_deficit +
-  behavioral``, positive = increases the deficit. It never moves when dynamic
-  scoring is switched on, so a calibrated preset keeps matching its official
-  benchmark either way.
-* **Dynamic scoring adds a labelled view, never a different headline**:
-  revenue feedback, debt service and a dynamic total, all from one run of the
-  macro adapter the model setting names (FRB/US-Lite by default, or the simple
-  multiplier).
-* **Debt service is included in both places or neither.** CBO's dynamic
-  analyses net the interest cost of the added deficit against growth feedback,
-  and a dynamic total that ignores it overstates the offset.
+* **The headline is always the conventional score**, static plus behavioral, plus where it
+  adds to the deficit. It never moves when the view with economic feedback is switched on.
+* **The view adds four labelled amounts and a total, and never a different headline.** All of
+  them come from one run of the macro adapter that the model setting names::
 
-This module is that rule with no UI attached, so the Streamlit app, the REST
-API (``POST /score`` and ``/score/preset``) and the Ask assistant compute the
-dynamic view with the same code. Until 2026-09-29 only the app did. The API
-and Ask reported the scoring engine's internal ``EconomicModel`` feedback
-(``ScoringResult.dynamic_effects``) instead. That model's supply channel
-applies a rate change to all of nominal GDP, and it scored +2.6pp above
-$400,000 at -$86.1B dynamically where the app scored -$338.9B.
-``EconomicModel`` is unchanged and still runs under
-``score_policy(dynamic=True)``. R9 weighted its supply channel by the share of
-AGI a rate change reaches (``planning/lanes/R9_economic_model_supply_weighting.md``),
-taking that policy to -$206.4B; it is still a different model from this view.
+      total = score - revenue feedback + interest on existing debt + interest on added debt
+
+* **Interest is in the total.** A larger economy returns some revenue, and higher interest
+  rates and more debt cost something. A total that leaves one side out says too much or too
+  little.
+
+The default adapter works through responses that CBO has published
+(:mod:`fiscal_model.economic_feedback`). How much of the money is spent and how much people
+work come from :mod:`fiscal_model.household_response`. Until December 2026 the default was
+"FRB/US-Lite", three of whose numbers had no source and which left out what higher rates cost
+on existing debt (``planning/lanes/REVIEW_economic_feedback.md``).
+
+This module has no user interface, so the older app, the API (``POST /score`` and
+``/score/preset``) and Ask compute the view with the same code. ``EconomicModel``, which
+``score_policy(dynamic=True)`` runs, is a different and older path that no page uses.
 """
 
 from __future__ import annotations
@@ -43,26 +38,31 @@ logger = logging.getLogger(__name__)
 #: Value of the "Macro model" setting that selects the simple Keynesian path.
 SIMPLE_MULTIPLIER_SETTING = "Simple Multiplier"
 #: The setting's default option. Surfaces with no setting (the API, Ask) run it.
-DEFAULT_MACRO_MODEL_SETTING = "FRB/US-Lite (recommended)"
+DEFAULT_MACRO_MODEL_SETTING = "CBO's published responses (recommended)"
 #: Display names for the two adapters (used in captions, exports and metadata).
-FRBUS_LITE_MODEL_LABEL = "FRB/US-Lite (Federal Reserve calibrated)"
+PUBLISHED_RESPONSES_MODEL_LABEL = "CBO's published responses"
 SIMPLE_MULTIPLIER_MODEL_LABEL = "Simple Keynesian Multiplier"
 
 
 @dataclass(frozen=True)
 class DynamicView:
-    """The dynamic decomposition of one scored policy.
+    """The view with economic feedback of one scored policy, over the ten years.
 
     Every field is in the deficit convention (**positive increases the
     deficit**) except ``feedback``, which is revenue: extra revenue shrinks the
-    deficit, so it is subtracted. ``debt_service`` is added, so::
+    deficit, so it is subtracted::
 
-        dynamic_total = conventional - feedback + debt_service
+        dynamic_total = (
+            conventional - feedback + interest_on_existing_debt + debt_service
+        )
     """
 
     model_name: str
     conventional: float
     feedback: float
+    #: What a change in interest rates costs on the debt that is there anyway.
+    interest_on_existing_debt: float
+    #: Interest on the debt that the proposal and the economy's answer add.
     debt_service: float
     dynamic_total: float
 
@@ -71,6 +71,7 @@ class DynamicView:
             "model_name": self.model_name,
             "conventional": self.conventional,
             "feedback": self.feedback,
+            "interest_on_existing_debt": self.interest_on_existing_debt,
             "debt_service": self.debt_service,
             "dynamic_total": self.dynamic_total,
         }
@@ -153,15 +154,38 @@ def build_macro_scenario(
         receipts_change = np.array(-net_deficit)
         outlays_change = np.zeros(horizon)
 
+    from fiscal_model.economic_feedback import Proposal, economy_of, in_steps, tariff_estimate
+    from fiscal_model.household_response import respond
     from fiscal_model.supply_channel import supply_path
+    from fiscal_model.trade import TariffPolicy
 
+    economy = economy_of(result.baseline)
+    net = np.asarray(net_deficit, dtype=float)
     supply = supply_path(policy, result.baseline)
+    response = respond(
+        policy,
+        net,
+        np.asarray(outlays_change, dtype=float),
+        [int(year) for year in result.baseline.years],
+        result.baseline.baseline_vintage_key,
+    )
+    proposal = Proposal(
+        deficit=net,
+        demand=response.demand,
+        hours=in_steps(response.hours),
+        output=(
+            np.zeros(horizon)
+            if supply is None
+            else 100.0 * np.asarray(supply[:horizon], dtype=float)
+        ),
+        own_estimate=(
+            tariff_estimate(net, economy.gdp) if isinstance(policy, TariffPolicy) else None
+        ),
+    )
     extra: dict[str, Any] = {}
     if supply is not None:
         extra["supply_gdp_fraction"] = supply[:horizon]
-        extra["baseline_nominal_gdp"] = np.asarray(
-            result.baseline.nominal_gdp, dtype=float
-        )[:horizon]
+        extra["baseline_nominal_gdp"] = economy.gdp[:horizon]
     return macro_scenario_cls(
         name=policy.name,
         description=f"Dynamic scoring for {policy.name}",
@@ -169,13 +193,16 @@ def build_macro_scenario(
         horizon_years=horizon,
         receipts_change=receipts_change,
         outlays_change=outlays_change,
+        proposal=proposal,
+        economy=economy,
+        response=response,
         **extra,
     )
 
 
 def resolve_macro_adapter(
     macro_model_name: str | None = None,
-    frbus_adapter_lite_cls: Any = None,
+    published_responses_adapter_cls: Any = None,
     simple_multiplier_adapter_cls: Any = None,
 ) -> tuple[Any, str]:
     """Instantiate the macro adapter named by the model setting.
@@ -183,7 +210,8 @@ def resolve_macro_adapter(
     Shared by the calculation pipeline, the Economic Effects tab, the API and
     Ask, so every surface runs the *same* model. That is the precondition for
     them printing the same feedback number. Any value other than
-    :data:`SIMPLE_MULTIPLIER_SETTING`, ``None`` included, selects FRB/US-Lite.
+    :data:`SIMPLE_MULTIPLIER_SETTING`, ``None`` included, selects CBO's published
+    responses. A link saved with the name of the engine before them does the same.
     The adapter classes are injectable for the app's dependency container and
     tests, and default to the shipped adapters.
     """
@@ -193,11 +221,11 @@ def resolve_macro_adapter(
 
             simple_multiplier_adapter_cls = SimpleMultiplierAdapter
         return simple_multiplier_adapter_cls(), SIMPLE_MULTIPLIER_MODEL_LABEL
-    if frbus_adapter_lite_cls is None:
-        from fiscal_model.models.macro_adapter import FRBUSAdapterLite
+    if published_responses_adapter_cls is None:
+        from fiscal_model.models.macro_adapter import PublishedResponsesAdapter
 
-        frbus_adapter_lite_cls = FRBUSAdapterLite
-    return frbus_adapter_lite_cls(), FRBUS_LITE_MODEL_LABEL
+        published_responses_adapter_cls = PublishedResponsesAdapter
+    return published_responses_adapter_cls(), PUBLISHED_RESPONSES_MODEL_LABEL
 
 
 def macro_setting_for_label(model_name: str | None) -> str:
@@ -211,18 +239,50 @@ def macro_setting_for_label(model_name: str | None) -> str:
     return DEFAULT_MACRO_MODEL_SETTING
 
 
+def path_with_feedback(conventional: Any, macro_result: Any) -> np.ndarray:
+    """The yearly score with economic feedback, from the yearly score without it."""
+    existing = macro_result.interest_on_existing_debt_billions
+    return (
+        np.asarray(conventional, dtype=float)
+        - np.asarray(macro_result.revenue_feedback_billions, dtype=float)
+        + (0.0 if existing is None else np.asarray(existing, dtype=float))
+        + np.asarray(macro_result.interest_cost_billions, dtype=float)
+    )
+
+
 def compute_dynamic_view(result: Any, macro_result: Any, model_name: str) -> DynamicView:
-    """Build the one dynamic decomposition every surface renders."""
+    """Build the one decomposition every surface renders."""
     conventional = conventional_total(result)
     feedback = float(macro_result.cumulative_revenue_feedback)
+    on_existing_debt = float(macro_result.cumulative_interest_on_existing_debt)
     debt_service = float(np.sum(macro_result.interest_cost_billions))
     return DynamicView(
         model_name=model_name,
         conventional=conventional,
         feedback=feedback,
+        interest_on_existing_debt=on_existing_debt,
         debt_service=debt_service,
-        dynamic_total=conventional - feedback + debt_service,
+        dynamic_total=conventional - feedback + on_existing_debt + debt_service,
     )
+
+
+def view_assumptions(macro_result: Any) -> dict[str, Any] | None:
+    """What a run took for spending and for work, or ``None`` for an engine that takes neither.
+
+    ``whose_money`` and ``work_from`` name where the two come from
+    (:class:`fiscal_model.household_response.Response`). ``hours_pct`` is the change in hours
+    worked in the last of the ten years, in percent, or ``None`` for a tariff.
+    """
+    response = getattr(macro_result, "response", None)
+    hours = getattr(macro_result, "hours_pct", None)
+    if response is None or hours is None:
+        return None
+    return {
+        "whose_money": response.money,
+        "share_spent": response.share_spent,
+        "work_from": response.work,
+        "hours_pct": float(hours[-1]) if np.isfinite(hours[-1]) else None,
+    }
 
 
 def run_dynamic_view(
@@ -232,7 +292,7 @@ def run_dynamic_view(
     is_spending: bool | None = None,
     macro_model_name: str | None = None,
     macro_scenario_cls: Any = None,
-    frbus_adapter_lite_cls: Any = None,
+    published_responses_adapter_cls: Any = None,
     simple_multiplier_adapter_cls: Any = None,
     build_macro_scenario_fn: Any = None,
 ) -> tuple[DynamicView | None, Any]:
@@ -241,7 +301,7 @@ def run_dynamic_view(
     ``result`` needs only its conventional path, so a run scored with
     ``dynamic=False`` gives the same view as one scored with ``dynamic=True``.
     ``is_spending`` defaults to :func:`policy_is_spending`, and
-    ``macro_model_name`` to FRB/US-Lite.
+    ``macro_model_name`` to CBO's published responses.
 
     Returns ``(None, None)`` if the adapter fails. A broken macro model must
     degrade the dynamic view, never the conventional score.
@@ -257,7 +317,7 @@ def run_dynamic_view(
             macro_scenario_cls=macro_scenario_cls,
         )
         adapter, model_name = resolve_macro_adapter(
-            macro_model_name, frbus_adapter_lite_cls, simple_multiplier_adapter_cls
+            macro_model_name, published_responses_adapter_cls, simple_multiplier_adapter_cls
         )
         macro_result = adapter.run(scenario)
         return compute_dynamic_view(result, macro_result, model_name), macro_result
@@ -268,7 +328,7 @@ def run_dynamic_view(
 
 __all__ = [
     "DEFAULT_MACRO_MODEL_SETTING",
-    "FRBUS_LITE_MODEL_LABEL",
+    "PUBLISHED_RESPONSES_MODEL_LABEL",
     "SIMPLE_MULTIPLIER_MODEL_LABEL",
     "SIMPLE_MULTIPLIER_SETTING",
     "DynamicView",
@@ -277,7 +337,9 @@ __all__ = [
     "conventional_path",
     "conventional_total",
     "macro_setting_for_label",
+    "path_with_feedback",
     "policy_is_spending",
     "resolve_macro_adapter",
     "run_dynamic_view",
+    "view_assumptions",
 ]

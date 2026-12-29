@@ -22,7 +22,7 @@ URL contract:
     /build?values=egalitarian[&load=1]
     /build?vector=<urlsafe-base64 json>[&load=1]
     /build?policies=…&target=…&metric=…            — the same, frozen:
-           &baseline=february2026&engine=frbus_lite&spec=<package hash>
+           &baseline=february2026&engine=cbo_responses&spec=<package hash>
            &mode=conventional&frozen=1
 
 ``policies`` opens the checklist; ``values``/``vector`` open the panel. Both

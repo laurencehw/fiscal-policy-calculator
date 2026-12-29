@@ -112,8 +112,8 @@ def test_macro_model_appears_only_with_dynamic_scoring():
 
     out = render_settings_tab(st, _Ctx())
     assert out["dynamic_scoring"] is True
-    assert out["macro_model"] == "FRB/US-Lite (recommended)"
-    assert st.session_state["setting_macro_model"] == "FRB/US-Lite (recommended)"
+    assert out["macro_model"] == "CBO's published responses (recommended)"
+    assert st.session_state["setting_macro_model"] == "CBO's published responses (recommended)"
 
 
 def test_settings_survive_a_rerender():

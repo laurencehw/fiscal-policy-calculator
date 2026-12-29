@@ -295,7 +295,7 @@ export async function PresetBody({ id }: { id: string }) {
 
         <div className="dynline">
           <span className="q">
-            Optional scenario, with economic feedback and debt service:{" "}
+            Optional scenario, with economic feedback and interest on the debt:{" "}
             <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
             {dynNote ? ` · ${dynNote}` : ""}
           </span>

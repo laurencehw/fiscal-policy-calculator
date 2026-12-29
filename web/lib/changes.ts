@@ -419,12 +419,32 @@ for (const [id, text] of Object.entries(RATE_BASE_REASONS)) {
 }
 
 /**
+ * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
+ * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a
+ * sentence behind them. For the others the reason is a rule and not a list of ids, and the rule asks
+ * that the score stood still, so a score that moves that day still needs a reason of its own.
+ */
+const NEW_VIEW_DAY = "2026-12-28";
+const NEW_VIEW =
+  "The view with economic feedback is worked out anew, with responses that CBO has published. It now counts what a change in interest rates costs or saves on the debt that is there anyway and, where I can work it out, how much more or less people would work. The score itself did not move";
+const NEW_TARIFF_VIEW =
+  "The view with economic feedback now uses CBO's own estimate of what tariffs do to the economy, in proportion to the money that a tariff raises. The score itself did not move";
+const NEW_VIEW_AS_WELL =
+  "The total with economic feedback moved for a second reason. That view is worked out anew, with responses that CBO has published";
+for (const [key, { text, href }] of Object.entries(CHANGE_REASONS)) {
+  if (key.startsWith(`${NEW_VIEW_DAY}:`)) CHANGE_REASONS[key] = { text: `${text}. ${NEW_VIEW_AS_WELL}`, href };
+}
+
+/**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.
  */
 export function changeReason(item: ChangeItem, items: readonly ChangeItem[] = []): { text: string; href: string } | null {
   const written = CHANGE_REASONS[`${item.date}:${item.id}`];
   if (written || item.kind !== "preset") return written ?? null;
+  if (item.date === NEW_VIEW_DAY && same(item.old, item.new)) {
+    return { text: /^tariffs?-/.test(item.id) ? NEW_TARIFF_VIEW : NEW_VIEW, href: `${REPO}/460` };
+  }
   const moved = items.find((other) => other.kind === "baseline" && other.date === item.date);
   if (!moved) return null;
   return { text: `The score is now on CBO's ${figure(moved.new)} projection and the ten fiscal years that go with it`, href: moved.href };

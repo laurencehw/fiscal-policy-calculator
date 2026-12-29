@@ -41,7 +41,11 @@ def _make_pair(
     rows: list[tuple[int, float, float, float, float | None, float | None, float | None]],
     *,
     include_dynamic: bool = True,
+    existing: float = 0.0,
+    money: str = "broad",
+    work: str = "not_counted",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The export's two answers. ``existing`` is interest on existing debt in every year."""
     conv_years = []
     dyn_years = []
     for year, static_rev, behav, final_eff, rev_fb, debt_svc, dyn_eff in rows:
@@ -52,6 +56,7 @@ def _make_pair(
                 "behavioral_offset": behav,
                 "dynamic_feedback": 0.0,
                 "final_effect": final_eff,
+                "interest_on_existing_debt": None,
                 "debt_service": None,
                 "dynamic_effect": None,
             }
@@ -63,6 +68,7 @@ def _make_pair(
                 "behavioral_offset": behav,
                 "dynamic_feedback": 0.0 if rev_fb is None else rev_fb,
                 "final_effect": final_eff,
+                "interest_on_existing_debt": existing,
                 "debt_service": debt_svc,
                 "dynamic_effect": dyn_eff,
             }
@@ -78,8 +84,10 @@ def _make_pair(
         dyn = {
             **conv,
             "revenue_feedback": None,
+            "interest_on_existing_debt": None,
             "debt_service": None,
             "dynamic_adjusted_impact": None,
+            "dynamic_assumptions": None,
             "year_by_year": conv_years,
         }
         return conv, dyn
@@ -96,12 +104,19 @@ def _make_pair(
             if all(r[4] is not None for r in rows)
             else None
         ),
+        "interest_on_existing_debt": existing * len(rows),
         "debt_service": (
             sum(r[5] for r in rows if r[5] is not None)
             if all(r[5] is not None for r in rows)
             else None
         ),
         "dynamic_adjusted_impact": dyn_total,
+        "dynamic_assumptions": {
+            "whose_money": money,
+            "share_spent": 0.42,
+            "work_from": work,
+            "hours_pct": 0.0,
+        },
         "year_by_year": dyn_years,
     }
     return conv, dyn
@@ -128,10 +143,10 @@ def test_tax_policy_identities_and_eti_behavior_fill_cleanly():
         conv_def = -(static_rev - behav)
         rev_fb = -2.0
         debt_svc = -1.5
-        dyn_def = conv_def - rev_fb + debt_svc
+        dyn_def = conv_def - rev_fb - 0.5 + debt_svc
         rows.append((int(year), static_rev, behav, conv_def, rev_fb, debt_svc, dyn_def))
 
-    conv, dyn = _make_pair(rows)
+    conv, dyn = _make_pair(rows, existing=-0.5, money="households", work="households")
     payload = derivation_payload(policy, conv, dyn)
 
     assert payload["schema"] == DERIVATION_SCHEMA
@@ -143,9 +158,10 @@ def test_tax_policy_identities_and_eti_behavior_fill_cleanly():
     assert payload["totals"]["behavioral_offset"] == pytest.approx(total * share)
     assert payload["totals"]["conventional_deficit"] == pytest.approx(-(total - total * share))
     assert payload["totals"]["revenue_feedback"] == pytest.approx(-20.0)
+    assert payload["totals"]["interest_on_existing_debt"] == pytest.approx(-5.0)
     assert payload["totals"]["debt_service"] == pytest.approx(-15.0)
     assert payload["totals"]["dynamic_deficit"] == pytest.approx(
-        payload["totals"]["conventional_deficit"] - (-20.0) + (-15.0)
+        payload["totals"]["conventional_deficit"] - (-20.0) + (-5.0) + (-15.0)
     )
 
     behavior = payload["behavior"]
@@ -159,8 +175,11 @@ def test_tax_policy_identities_and_eti_behavior_fill_cleanly():
 
     assert set(payload["parameters"]) <= _valid_registry_ids()
     assert "eti" in payload["parameters"]
-    assert "tax_multiplier_y1" in payload["parameters"]
-    assert "spending_multiplier_y1" not in payload["parameters"]
+    # Where the households are asked, the shares they spend and the responses of their work.
+    assert {"spent_lowest_third", "spent_top_third", "work_tenth_1", "work_tenth_10"} <= set(
+        payload["parameters"]
+    )
+    assert "spent_broad" not in payload["parameters"]
     assert "capital_share" not in payload["parameters"]
 
 
@@ -224,15 +243,16 @@ def test_spending_policy_extracts_outlays_or_withholds_when_inseparable():
         [
             (2026, 0.0, 0.0, 12.5, 2.0, 0.5, 11.0),
             (2027, 0.0, 0.0, 12.5, 1.5, 1.0, 12.0),
-        ]
+        ],
+        money="purchases",
     )
     payload = derivation_payload(spending, conv, dyn)
     assert payload["module"] == "other"
     assert payload["behavior"] is None
     assert payload["checks"] == {"conventional_identity": True, "dynamic_identity": True}
     assert payload["totals"]["outlays"] == pytest.approx(25.0)
-    assert "spending_multiplier_y1" in payload["parameters"]
-    assert "tax_multiplier_y1" not in payload["parameters"]
+    assert {"output_in_two_years", "spent_purchases"} <= set(payload["parameters"])
+    assert not {"spent_broad", "output_from_hours"} & set(payload["parameters"])
     assert set(payload["parameters"]) <= _valid_registry_ids()
 
     # If revenue_effect is non-zero on a spending policy, outlays cannot be separated without guessing.
@@ -252,7 +272,8 @@ def test_module_and_parameter_routing_for_specialized_policies():
         rate_change=0.07,
         mode=CORPORATE_MODE_DERIVED,
     )
-    conv, dyn = _make_pair([(2026, 100.0, 22.4, -77.6, -15.0, -3.0, -65.6)])
+    figures = [(2026, 100.0, 22.4, -77.6, -15.0, -3.0, -65.6)]
+    conv, dyn = _make_pair(figures)
     payload = derivation_payload(corp_derived, conv, dyn)
     assert payload["module"] == "corporate"
     assert payload["behavior"] is None
@@ -260,8 +281,8 @@ def test_module_and_parameter_routing_for_specialized_policies():
     assert "corporate_credit_factor" in payload["parameters"]
     assert "corp_profit_shifting_semi_elasticity" in payload["parameters"]
     assert "corp_estimated_payment_same_fy" in payload["parameters"]
-    assert "capital_share" in payload["parameters"]
-    assert "labor_share" not in payload["parameters"]
+    assert {"capital_share", "c_corp_capital_share"} <= set(payload["parameters"])
+    assert not [name for name in payload["parameters"] if name.startswith("work_")]
     assert set(payload["parameters"]) <= valid_ids
 
     corp_reported = CorporateTaxPolicy(
@@ -296,6 +317,7 @@ def test_module_and_parameter_routing_for_specialized_policies():
     assert not [name for name in death_payload["parameters"] if name.startswith("cg_")]
 
     # What a tariff in force does to trade has been building since 2025. A new one starts now.
+    conv, dyn = _make_pair(figures, money="tariffs", work="tariffs")
     in_force, new = "tariff_response_2026", "tariff_response_first_year"
     for tariff, responses in (
         (create_trump_universal_10(), {new}),
@@ -307,6 +329,7 @@ def test_module_and_parameter_routing_for_specialized_policies():
         assert payload["behavior"] is None
         assert {in_force, new} & set(payload["parameters"]) == responses
         assert "tariff_elasticity_between_countries" in payload["parameters"]
+        assert payload["parameters"][-2:] == ["tariff_economy", "interest_on_added_debt"]
         assert set(payload["parameters"]) <= valid_ids
 
 
@@ -371,16 +394,16 @@ def test_a_tax_credit_scored_with_one_figure_is_not_called_spending(preset_id):
     assert payload["totals"]["conventional_deficit"] != 0.0
     assert payload["checks"]["conventional_identity"] is False
     assert payload["checks"]["dynamic_identity"] is True
-    assert "tax_multiplier_y1" in payload["parameters"]
-    assert "spending_multiplier_y1" not in payload["parameters"]
+    assert "spent_benefits" in payload["parameters"]
+    assert "spent_purchases" not in payload["parameters"]
 
 
 @pytest.mark.parametrize("preset_id", ["irs-enforcement-double", "irs-enforcement-high-income"])
-def test_money_for_the_irs_lists_both_multipliers(preset_id):
-    """The extra tax goes through one multiplier and the money for the IRS through the other."""
+def test_money_for_the_irs_lists_two_shares(preset_id):
+    """The IRS spends its own money in full, and high earners a part of the tax they pay."""
     payload = _payload_for(preset_id)
     assert payload["checks"]["conventional_identity"] is True
-    assert {"tax_multiplier_y1", "spending_multiplier_y1"} <= set(payload["parameters"])
+    assert {"spent_purchases", "spent_top_third"} <= set(payload["parameters"])
 
 
 def test_the_drug_pages_state_tax_and_spending_apart():

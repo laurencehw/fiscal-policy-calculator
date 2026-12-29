@@ -14,7 +14,7 @@ Three rules, implemented here and in
 2. **The headline is always the conventional score** (static + behavioral).
    Flipping dynamic scoring never moves it, so a calibrated preset keeps
    matching its official benchmark. Dynamic scoring adds a labeled
-   "Dynamic view" (revenue feedback, debt service, dynamic total) computed by
+   "Dynamic view" (revenue feedback, both kinds of interest, a total) computed by
    one function — ``dynamic_scoring.compute_dynamic_view`` — from the same
    macro adapter the Economic Effects tab runs.
 3. **Stale results are never displayed as current.** The panel recomputes the
@@ -31,6 +31,8 @@ from datetime import datetime, timezone
 from typing import Any
 
 import streamlit as _st
+
+from fiscal_model.dynamic_view import DEFAULT_MACRO_MODEL_SETTING
 
 #: Session-state key holding the current :class:`ScoredResult`. Registered in
 #: ``fiscal_model/ui/session_state.py`` as ``KEY_SCORED_RESULT``.
@@ -55,9 +57,9 @@ INVALIDATION_NOTICE = (
 
 DYNAMIC_TOGGLE_LABEL = "Dynamic scoring"
 DYNAMIC_TOGGLE_HELP = (
-    "Adds a labeled Dynamic view (revenue feedback, debt service, dynamic "
-    "total) using FRB/US-calibrated multipliers. The headline stays the "
-    "conventional score either way."
+    "Adds a labeled Dynamic view (revenue feedback, interest on existing and "
+    "on added debt, dynamic total) from responses that CBO has published. The "
+    "headline stays the conventional score either way."
 )
 _DYNAMIC_SCORING_KEY = "sidebar_setting_dynamic_scoring"
 
@@ -106,6 +108,7 @@ class ScoredResult:
     static: float
     behavioral: float
     feedback: float  # macro-adapter revenue feedback; 0.0 when conventional
+    interest_on_existing_debt: float
     debt_service: float
     dynamic_total: float
     per_year: list[float]
@@ -183,6 +186,7 @@ class ScoredResult:
             "static": self.static,
             "behavioral": self.behavioral,
             "feedback": self.feedback,
+            "interest_on_existing_debt": self.interest_on_existing_debt,
             "debt_service": self.debt_service,
             "dynamic_total": self.dynamic_total,
             "per_year": list(self.per_year),
@@ -394,7 +398,7 @@ def render_inline_dynamic_toggle(
     settings["dynamic_scoring"] = enabled
     if enabled and not settings.get("macro_model"):
         settings["macro_model"] = st_module.session_state.get(
-            "setting_macro_model", "FRB/US-Lite (recommended)"
+            "setting_macro_model", DEFAULT_MACRO_MODEL_SETTING
         )
     return enabled
 

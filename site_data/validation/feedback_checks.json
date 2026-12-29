@@ -1,0 +1,140 @@
+{
+  "laws": [
+    {
+      "id": "law_of_2025",
+      "law": "The 2025 tax and spending law, as the House passed it",
+      "years": "2025 to 2034",
+      "document": "CBO, dynamic estimate of H.R. 1, June 2025",
+      "url": "https://www.cbo.gov/system/files/2025-06/hr0001-dynamic-estimate.pdf",
+      "goes_in": "CBO's score of $2,416 billion and its change in hours",
+      "lines": [
+        {
+          "what": "What the changed economy returns to the budget",
+          "unit": "$B",
+          "cbo": 85.0,
+          "here": 232.2669471
+        },
+        {
+          "what": "Interest on the debt that is there anyway",
+          "unit": "$B",
+          "cbo": 441.0,
+          "here": 448.0509368
+        },
+        {
+          "what": "Added to the deficit by both",
+          "unit": "$B",
+          "cbo": 356.0,
+          "here": 215.7839897
+        },
+        {
+          "what": "Real GDP, average change",
+          "unit": "%",
+          "cbo": 0.5,
+          "here": 0.4291368051
+        },
+        {
+          "what": "10-year interest rate, average change",
+          "unit": "points",
+          "cbo": 0.14,
+          "here": 0.1714574564
+        }
+      ]
+    },
+    {
+      "id": "law_of_2017",
+      "law": "The 2017 tax law",
+      "years": "2018 to 2028",
+      "document": "CBO, The Budget and Economic Outlook: 2018 to 2028, appendix B",
+      "url": "https://www.cbo.gov/sites/default/files/115th-congress-2017-2018/reports/53651-outlook-appendixb.pdf",
+      "goes_in": "CBO's yearly score, $1,843 billion in all, its potential output and its hours",
+      "lines": [
+        {
+          "what": "What the changed economy returns to the budget",
+          "unit": "$B",
+          "cbo": 571.0,
+          "here": 365.0825201
+        },
+        {
+          "what": "Interest, less what the smaller deficit saves",
+          "unit": "$B",
+          "cbo": 110.0,
+          "here": 222.4460734
+        },
+        {
+          "what": "Added to the deficit by both",
+          "unit": "$B",
+          "cbo": -461.0,
+          "here": -142.6364467
+        },
+        {
+          "what": "Real GDP, average change",
+          "unit": "%",
+          "cbo": 0.7272727273,
+          "here": 0.7698733625
+        },
+        {
+          "what": "10-year interest rate, average change of the first five years",
+          "unit": "points",
+          "cbo": 0.22,
+          "here": 0.1581688465
+        }
+      ]
+    },
+    {
+      "id": "spending_caps_of_2023",
+      "law": "The spending caps of 2023",
+      "years": "2024 to 2033",
+      "document": "CBO, How Caps on Discretionary Funding Would Affect the Economy, July 2023",
+      "url": "https://www.cbo.gov/system/files/2023-07/59173-caps.pdf",
+      "goes_in": "CBO's yearly score, $3,194 billion of savings",
+      "lines": [
+        {
+          "what": "What the changed economy returns to the budget",
+          "unit": "$B",
+          "cbo": -13.0,
+          "here": -51.52993755
+        },
+        {
+          "what": "Interest, less what the smaller return costs",
+          "unit": "$B",
+          "cbo": -255.0,
+          "here": -471.6779851
+        },
+        {
+          "what": "Added to the deficit by both",
+          "unit": "$B",
+          "cbo": -242.0,
+          "here": -420.1480476
+        },
+        {
+          "what": "Real GDP in 2024",
+          "unit": "%",
+          "cbo": -0.5,
+          "here": -0.5012308525
+        },
+        {
+          "what": "Real GDP in 2033",
+          "unit": "%",
+          "cbo": 0.2,
+          "here": 0.1532350103
+        }
+      ]
+    }
+  ],
+  "work": {
+    "id": "work_under_the_law_of_2025",
+    "law": "Work under the 2025 law",
+    "years": "2025 to 2034",
+    "document": "CBO, working paper 2026-06, June 2026",
+    "url": "https://www.cbo.gov/system/files/2026-06/62267-Labor-Supply.pdf",
+    "goes_in": "CBO's change in the federal income tax in 2026: 2.7 points less on one more dollar of pay and 2.0 points less on all income",
+    "lines": [
+      {
+        "what": "Hours worked, average change",
+        "unit": "%",
+        "cbo": 0.56,
+        "here": 0.6015224074
+      }
+    ]
+  }
+}

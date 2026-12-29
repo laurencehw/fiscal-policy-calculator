@@ -23,6 +23,8 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from fiscal_model.dynamic_view import DEFAULT_MACRO_MODEL_SETTING
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -428,7 +430,7 @@ _SESSION_KEYS: tuple[_KeySpec, ...] = (
     # Model settings. ``setting_data_year`` defaults to None and is resolved
     # against the years actually shipped under data_files/irs_soi at render.
     _KeySpec(KEY_SETTING_DARK_MODE, False, bool),
-    _KeySpec(KEY_SETTING_MACRO_MODEL, "FRB/US-Lite (recommended)", str),
+    _KeySpec(KEY_SETTING_MACRO_MODEL, DEFAULT_MACRO_MODEL_SETTING, str),
     _KeySpec(KEY_SETTING_USE_REAL_DATA, True, bool),
     _KeySpec(KEY_SETTING_DATA_YEAR, None, (int, type(None))),
     _KeySpec(KEY_SETTING_USE_MICROSIM, False, bool),

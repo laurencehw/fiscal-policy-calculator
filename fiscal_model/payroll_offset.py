@@ -150,12 +150,14 @@ def everybody(projection: str, year: int) -> Payers:
     )
 
 
-class _Earners(NamedTuple):
+class Earners(NamedTuple):
     """Everybody with wages in 2023, from the household file."""
 
     #: How many people each row stands for.
     people: np.ndarray
     wages: np.ndarray
+    #: The row of the person's return in the file.
+    unit: np.ndarray
     #: The wages and the income on the person's return, which is one for a couple.
     wages_on_return: np.ndarray
     income: np.ndarray
@@ -164,7 +166,7 @@ class _Earners(NamedTuple):
 
 
 @lru_cache(maxsize=1)
-def _earners() -> _Earners:
+def the_earners() -> Earners:
     from .microsim.population import load_default_population
 
     returns = load_default_population()
@@ -181,9 +183,10 @@ def _earners() -> _Earners:
     def of_both(column: np.ndarray) -> np.ndarray:
         return np.tile(column, 2)[earns]
 
-    return _Earners(
+    return Earners(
         people=of_both(returns["weight"].to_numpy(dtype=float)),
         wages=wages[earns],
+        unit=of_both(np.arange(len(returns))),
         wages_on_return=of_both(together),
         income=of_both(returns["agi"].to_numpy(dtype=float)),
         status=of_both(status),
@@ -191,7 +194,7 @@ def _earners() -> _Earners:
 
 
 @lru_cache(maxsize=64)
-def _income_tax_on_the_last_dollar(edition: str, year: int) -> np.ndarray:
+def income_tax_on_the_last_dollar(edition: str, year: int) -> np.ndarray:
     """What a little less pay saves in income tax, per dollar, on the law of ``edition``.
 
     It has one rate for each income in ``returns_of_2023().income``. The rate is the
@@ -230,7 +233,7 @@ def _income_tax_on_the_last_dollar(edition: str, year: int) -> np.ndarray:
     return saved / (returns * income * _LESS)
 
 
-def _read_at(earners: _Earners, rates: np.ndarray) -> np.ndarray:
+def rate_of_each(earners: Earners, rates: np.ndarray) -> np.ndarray:
     """The rate at each earner's income, among returns of the same filing status."""
     who = returns_of_2023()
     found = np.zeros_like(earners.income)
@@ -268,7 +271,7 @@ def people_who_owe(
     if not in_social_security:
         owed[floors >= maximum] = 0.0
 
-    earners = _earners()
+    earners = the_earners()
     wages = earners.wages * average_wage_growth(FIT_YEAR, SSA_DISTRIBUTION_ANCHOR_YEAR, edition)
     reached = wages > bottom
     group = np.searchsorted(floors, wages[reached], side="right") - 1
@@ -294,7 +297,7 @@ def people_who_owe(
     half = (social_security + MEDICARE_PARAMS["rate_combined"]) / 2.0
     return Payers(
         share=owed / owed.sum(),
-        income_tax=average(_read_at(earners, _income_tax_on_the_last_dollar(edition, law_year))),
+        income_tax=average(rate_of_each(earners, income_tax_on_the_last_dollar(edition, law_year))),
         employee_tax=half
         + MEDICARE_PARAMS["additional_rate"] * average(together > more_medicare_from[couple]),
         employer_tax=half,
@@ -304,4 +307,14 @@ def people_who_owe(
     )
 
 
-__all__ = ["WAGES_IN_PAY", "Payers", "everybody", "lost_share", "people_who_owe"]
+__all__ = [
+    "WAGES_IN_PAY",
+    "Earners",
+    "Payers",
+    "everybody",
+    "income_tax_on_the_last_dollar",
+    "lost_share",
+    "people_who_owe",
+    "rate_of_each",
+    "the_earners",
+]

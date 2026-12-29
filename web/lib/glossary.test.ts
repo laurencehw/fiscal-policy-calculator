@@ -32,10 +32,14 @@ test("resolveGlossaryParameters joins entries to parameters.json display and sou
   const crowdEntry = file.entries.find((entry) => entry.id === "crowding-out");
   assert.ok(crowdEntry, "expected crowding-out entry");
   const joinedCrowd = resolveGlossaryParameters(crowdEntry, byId);
-  assert.equal(joinedCrowd.length, 1);
-  assert.equal(joinedCrowd[0].display, byId.crowding_out.display);
-  assert.equal(joinedCrowd[0].source, byId.crowding_out.source);
-  assert.equal(parameterSourceNote(joinedCrowd[0]), ". My assumption");
+  assert.deepEqual(joinedCrowd.map((item) => item.id), crowdEntry.parameter_ids);
+  assert.ok(joinedCrowd.some((item) => item.id === "investment_from_long_rate"));
+
+  // A parameter without a source is my assumption, and the glossary says so.
+  const unsourced = params.find((param) => !param.source);
+  assert.ok(unsourced, "expected a parameter without a source");
+  const [assumed] = resolveGlossaryParameters({ ...etiEntry, parameter_ids: [unsourced.id] }, byId);
+  assert.equal(parameterSourceNote(assumed), ". My assumption");
 
   let totalLinked = 0;
   for (const entry of file.entries) {

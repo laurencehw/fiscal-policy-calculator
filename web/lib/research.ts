@@ -87,6 +87,7 @@ export type SnapshotPreset = {
     dynamic_adjusted_impact?: Num;
     ten_year_deficit_impact?: Num;
     revenue_feedback?: Num;
+    interest_on_existing_debt?: Num;
     debt_service?: Num;
     gdp_effect?: Num;
     employment_effect?: Num;

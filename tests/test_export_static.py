@@ -299,6 +299,21 @@ def test_the_evidence_export_is_the_generated_report(exported: Path):
     )
 
 
+def test_cbos_estimates_beside_economic_feedback_are_exported(exported: Path):
+    from fiscal_model.validation.feedback_checks import check_on_work, feedback_checks
+
+    written = _read(exported / "validation" / "feedback_checks.json")
+    assert set(written) == {"laws", "work"}
+    for row, check in zip([*written["laws"], written["work"]], [*feedback_checks(), check_on_work()], strict=True):
+        assert {key: row[key] for key in row if key != "lines"} == {
+            key: value for key, value in check._asdict().items() if key != "lines"
+        }
+        for line, theirs in zip(row["lines"], check.lines, strict=True):
+            assert (line["what"], line["unit"]) == (theirs.what, theirs.unit)
+            assert line["cbo"] == pytest.approx(float(theirs.cbo), abs=1e-6)
+            assert line["here"] == pytest.approx(float(theirs.here), abs=1e-6)
+
+
 def test_the_miss_explanations_export_matches_approved_entries(exported: Path):
     from fiscal_model.validation.miss_explanations import approved_explanations
 

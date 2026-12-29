@@ -89,7 +89,7 @@ test("each LAB_PRESET_ID loads from site_data and builds a lab view matching Pre
     assert.deepEqual(v.quoteGuide, expectedGuide);
 
     if (v.dynamic) {
-      const sum = v.dynamic.conventional + v.dynamic.revenueFeedbackDeficit + v.dynamic.debtService;
+      const sum = v.dynamic.lines.reduce((total, line) => total + line.value, v.dynamic.conventional);
       assert.ok(
         Math.abs(sum - v.dynamic.total) <= 0.05,
         `${item.id}: dynamic parts (${sum}) differ from total (${v.dynamic.total})`,
@@ -310,7 +310,9 @@ test("buildLabPresetFromSnapshot replays the oldest snapshot and helpers resolve
     assert.equal(view.whoPays, null);
     assert.ok(view.firstYear, `${id}: expected firstYear in oldest snapshot`);
     assert.ok(view.dynamic, `${id}: expected dynamic in oldest snapshot`);
-    const sum = view.dynamic.conventional + view.dynamic.revenueFeedbackDeficit + view.dynamic.debtService;
+    // That version did not count the interest on existing debt.
+    assert.deepEqual(view.dynamic.lines.map((line) => line.key), ["feedback", "added"], id);
+    const sum = view.dynamic.lines.reduce((total, line) => total + line.value, view.dynamic.conventional);
     assert.ok(Math.abs(sum - view.dynamic.total) <= 0.05, `${id}: dynamic parts mismatch`);
     assert.ok(view.quoteGuide.sentence.includes(`v=${oldest.id}`), `${id}: quote sentence missing snapshot ref`);
   }

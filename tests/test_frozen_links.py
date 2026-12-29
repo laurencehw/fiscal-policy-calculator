@@ -77,7 +77,7 @@ def _frozen_params(**overrides: str) -> dict[str, str]:
         "dynamic": "0",
         "run": "1",
         "baseline": LIVE_BASELINE,
-        "engine": "frbus_lite",
+        "engine": "cbo_responses",
         "spec": "0123456789ab",
         "mode": "conventional",
         "frozen": "1",
@@ -109,12 +109,12 @@ def test_decode_reads_the_whole_lock():
 
     assert frozen == FrozenAssignment(
         baseline=LIVE_BASELINE,
-        engine="frbus_lite",
+        engine="cbo_responses",
         dynamic=True,
         spec="0123456789ab",
         mode="dynamic",
     )
-    assert frozen.engine_label == "FRB/US-Lite (recommended)"
+    assert frozen.engine_label == "CBO's published responses (recommended)"
     assert frozen.mode_label == "dynamic"
 
 
@@ -134,14 +134,14 @@ def test_freeze_url_adds_the_lock_and_keeps_everything_else():
         "https://example.com/explore?preset=tcja-full-extension&dynamic=0&run=1"
         f"&baseline={LIVE_BASELINE}&spec=abc123&mode=conventional"
     )
-    frozen_url = freeze_url(share, engine="FRB/US-Lite (recommended)")
+    frozen_url = freeze_url(share, engine="CBO's published responses (recommended)")
     params = {key: value[0] for key, value in parse_qs(urlparse(frozen_url).query).items()}
 
     assert urlparse(frozen_url).path == "/explore"
     assert params["preset"] == TCJA_ID
     assert params["run"] == "1"
     assert params["frozen"] == "1"
-    assert params["engine"] == "frbus_lite"
+    assert params["engine"] == "cbo_responses"
     # The provenance stamps the share link already carried are untouched.
     assert params["baseline"] == LIVE_BASELINE
     assert params["spec"] == "abc123"
@@ -151,9 +151,9 @@ def test_freeze_url_adds_the_lock_and_keeps_everything_else():
 @pytest.mark.parametrize(
     ("label", "expected"),
     [
-        ("FRB/US-Lite (recommended)", "frbus_lite"),
-        ("frbus_lite", "frbus_lite"),
-        ("FRB/US-Lite", "frbus_lite"),
+        ("CBO's published responses (recommended)", "cbo_responses"),
+        ("cbo_responses", "cbo_responses"),
+        ("CBO's published responses", "cbo_responses"),
         ("Simple Multiplier", "simple"),
         ("simple", "simple"),
         (None, None),
@@ -207,6 +207,16 @@ def test_a_link_pinning_an_engine_this_build_lacks_is_refused():
     assert "dsge-9000" in problem
 
 
+def test_a_link_from_before_the_new_economic_view_is_refused_only_if_it_used_one():
+    """``frbus_lite`` is gone since December 28, 2026. A conventional score never read it."""
+    old = _frozen_params(engine="frbus_lite")
+    assert frozen_refusal(decode_frozen_assignment(old)) is None
+
+    problem = frozen_refusal(decode_frozen_assignment({**old, "mode": "dynamic", "dynamic": "1"}))
+    assert problem is not None
+    assert "older calculation of economic feedback" in problem
+
+
 def test_the_lock_survives_the_legacy_url_shim():
     """An assignment issued in the pre-redesign URL shape stays an assignment.
 
@@ -221,7 +231,7 @@ def test_the_lock_survives_the_legacy_url_shim():
             "preset": LEGACY_TCJA_LABEL,
             "run": "1",
             "baseline": LIVE_BASELINE,
-            "engine": "frbus_lite",
+            "engine": "cbo_responses",
             "spec": "0123456789ab",
             "mode": "conventional",
             "frozen": "1",
@@ -233,7 +243,7 @@ def test_the_lock_survives_the_legacy_url_shim():
     assert params["preset"] == TCJA_ID
     assert decode_frozen_assignment(params) == FrozenAssignment(
         baseline=LIVE_BASELINE,
-        engine="frbus_lite",
+        engine="cbo_responses",
         dynamic=False,
         spec="0123456789ab",
         mode="conventional",
@@ -434,7 +444,7 @@ def test_the_emitted_assignment_link_round_trips_onto_the_same_lock(classroom_ex
         _state(at, "results"),
         scored,
         public_app_url="https://example.com",
-        engine="FRB/US-Lite (recommended)",
+        engine="CBO's published responses (recommended)",
     )
     assert url is not None
 
@@ -446,7 +456,7 @@ def test_the_emitted_assignment_link_round_trips_onto_the_same_lock(classroom_ex
     assert frozen.spec == scored.policy_spec_hash
     assert frozen.mode == scored.mode
     assert frozen.dynamic is (scored.mode == "dynamic")
-    assert frozen.engine == "frbus_lite"
+    assert frozen.engine == "cbo_responses"
     assert frozen_refusal(frozen) is None
     # The policy travels on the contract that already existed.
     assert params["preset"] == TCJA_ID
@@ -579,7 +589,7 @@ def _frozen_build_params(**overrides):
         "target": "3.0",
         "metric": "pct_gdp",
         "baseline": LIVE_BASELINE,
-        "engine": "frbus_lite",
+        "engine": "cbo_responses",
         "spec": build_package_spec_hash(PACKAGE_IDS, 3.0, "pct_gdp"),
         "mode": "conventional",
         "dynamic": "0",
@@ -675,7 +685,7 @@ def test_the_emitted_build_link_round_trips_onto_the_same_package_and_lock():
         PACKAGE_IDS,
         3.0,
         "pct_gdp",
-        engine="FRB/US-Lite (recommended)",
+        engine="CBO's published responses (recommended)",
         baseline=LIVE_BASELINE,
         public_app_url="https://example.com",
     )
@@ -691,7 +701,7 @@ def test_the_emitted_build_link_round_trips_onto_the_same_package_and_lock():
     frozen = decode_frozen_assignment(params)
     assert frozen == FrozenAssignment(
         baseline=LIVE_BASELINE,
-        engine="frbus_lite",
+        engine="cbo_responses",
         dynamic=False,
         spec=build_package_spec_hash(PACKAGE_IDS, 3.0, "pct_gdp"),
         mode="conventional",

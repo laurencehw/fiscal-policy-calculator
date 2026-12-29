@@ -68,17 +68,18 @@ lower from the fourth quarter on as interest rates respond
 
 ## What this calculator uses
 
-Each proposal page has an optional scenario with economic effects. It uses one
-fixed set of multipliers, set to resemble the Federal Reserve's FRB/US model:
-1.4 for spending and -0.7 for taxes in the first year. They do not change with
-the state of the economy, so the scenario can't tell a recession from an
+Each proposal page has an optional view with economic feedback. Since December
+2026 it takes its numbers for demand from the working paper above. They do not
+change with the state of the economy, so the view can't tell a recession from an
 expansion.
 
-- The effect fades. One dollar of one-time spending adds \$1.40 to output in the
-  first year, \$0.68 in the second and \$0.33 in the third.
-- One extra dollar of spending every year adds \$1.40, \$1.59 and \$1.37 in the
-  first three years, and \$0.11 by the tenth.
-- Borrowing reduces these effects by 15% for each \$1 trillion of added deficits.
-  Less borrowing works the other way: each \$1 trillion of deficit reduction makes
-  a loss of output 15% smaller. The 15% is an assumption with no source.
-- Each extra dollar of output brings in 25 cents of federal revenue.
+- Only money that is spent counts: all of what the government buys, 70% of
+  benefits, and 85%, 40% or 29% of a dollar to households in the lowest, middle
+  or top third by income.
+- One dollar that the government spends once, in the first year, adds \$1.13 to
+  output in that year, and takes away \$0.33 in the second and \$0.27 in the third.
+- One extra dollar spent every year adds \$1.13, \$0.81 and \$0.34 in the first
+  three years, and nothing from the seventh year on.
+- Borrowing lowers output through interest rates and investment, slowly and for
+  as long as the debt is there.
+- Each extra dollar of output brings in 17 cents for the federal budget.

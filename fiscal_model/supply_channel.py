@@ -1,4 +1,4 @@
-"""The capital channel in the dynamic view.
+"""The capital channel of two kinds of policy in the view with economic feedback.
 
 Two kinds of policy have it: a change in the corporate rate, which falls on all capital of
 corporations, and a change in how fast equipment is deducted, which falls on the property that
@@ -7,7 +7,7 @@ qualifies (:func:`own_stock_path`, at the end).
 Lane SUPPLY (``planning/lanes/SUPPLY_corporate_capital_channel.md``). For a
 ``CorporateTaxPolicy`` with a statutory rate change, the change in output that
 comes from the change in the C-corporation capital stock, as a share of GDP by
-year. FRB/US-Lite adds it to its demand path.
+year. ``economic_feedback.py`` adds it to what demand, work and interest rates do.
 
 Every input is a file or constant the repository already ships:
 
@@ -191,6 +191,11 @@ def corporate_supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
     return path
 
 
+def yearly_wear() -> float:
+    """The share of all capital that wears out in a year."""
+    return _capital_calibration()[1]
+
+
 def required_return() -> float:
     """What capital has to earn in a year before tax and after wear, ``alpha / (K/Y) - delta``."""
     alpha, delta, ky = _capital_calibration()
@@ -232,11 +237,10 @@ def supply_path(policy: Any, baseline: Any) -> np.ndarray | None:
 
 
 def supply_feedback_caption(macro_result: Any, policy: Any) -> str | None:
-    """Decision 6 caption for a dynamic view that carries the supply channel.
+    """The sentence for a view that carries this channel, or ``None`` when the run had none.
 
-    The feedback without the channel is computed from the same run (total minus
-    the supply part the adapter recorded), never stored. ``None`` when the run
-    had no supply channel.
+    The feedback without the channel is the same run's total minus the part of it that the
+    adapter recorded, never a stored figure.
     """
     from fiscal_model.ui.formatting import format_money
 
@@ -245,24 +249,22 @@ def supply_feedback_caption(macro_result: Any, policy: Any) -> str | None:
         return None
     total = float(np.sum(macro_result.revenue_feedback_billions))
     supply_total = float(np.sum(supply))
-    demand_only = total - supply_total
     if applies_to(policy):
         channel = (
-            "Changed 2026-11-25: the dynamic view now includes a supply-side channel "
-            "for corporate statutory rate changes, the change in the C-corporation "
-            "capital stock, built from CBO's own effective marginal tax rates."
+            "This view also counts how the tax rate changes the capital of C "
+            "corporations, worked out from CBO's effective marginal tax rates."
         )
     else:
         channel = (
-            "This dynamic view includes a supply-side channel: the change in the stock "
-            "of property that qualifies for the write-off, because deducting it later "
-            "or sooner changes what it costs to use."
+            "This view also counts the change in the stock of property that "
+            "qualifies for the write-off, because deducting it later or sooner "
+            "changes what it costs to use."
         )
     return (
-        f"{channel} It "
-        f"adds {format_money(supply_total, decimals=1, thousands=False)} of revenue "
-        "feedback; on demand alone the feedback would be "
-        f"{format_money(demand_only, decimals=1, thousands=False)}, against "
-        f"{format_money(total, decimals=1, thousands=False)} with it. The "
+        f"{channel} That is "
+        f"{format_money(supply_total, decimals=1, thousands=False)} of the revenue "
+        f"feedback of {format_money(total, decimals=1, thousands=False)}. Without it "
+        "the feedback would be "
+        f"{format_money(total - supply_total, decimals=1, thousands=False)}. The "
         "conventional score is unchanged."
     )

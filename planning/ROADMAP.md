@@ -14,19 +14,16 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
-   the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
-   is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
-   33 cents of private investment is a start
-   ([CBO, 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9).
-3. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
+2. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
    `policy_to_scenario`, which books a spending change as receipts. No page uses them.
-4. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
+3. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
    them. The household file could price them now that it has the right returns, itemizers and income in
    each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
    pensions and 34% of the business income that CBO counts, with wages in their place, and the
-   household calculator has no deduction for business income.
-5. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+   household calculator has no deduction for business income. CBO prints what the whole 2025 law does to
+   tax rates and work, which the result can be set beside
+   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7).
+4. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 
@@ -96,6 +93,13 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **How self-employed people's pay is spread.** Social Security prints how much they earn above the maximum,
   and no table by level was found. They are taken to be spread like wage earners. Ending the maximum does
   not depend on it, and the other two designs do.
+- **Interest in the view with economic feedback.** For the 2017 law and the spending caps of 2023 the
+  calculation makes interest about twice as large as CBO did, and nothing found so far explains it. For
+  the 2025 law it is close ([plan](lanes/REVIEW_economic_feedback.md)).
+- **Work on 38 pages.** The view with economic feedback counts a change in work only where the household
+  file can run both laws, or where CBO has studied the whole law. The other pages say that they count
+  none. CBO has published responses for some benefits as well (working paper 2026-06, table 3), and no
+  page uses them yet.
 - **"Who pays" for payroll taxes.** The tables take wages as 70% of income in every class. The household
   file has each person's own wages now.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in

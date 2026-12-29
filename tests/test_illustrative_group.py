@@ -421,7 +421,7 @@ def test_a_frozen_assignment_link_still_scores_a_demoted_preset():
         "dynamic": "0",
         "run": "1",
         "baseline": baseline_vintage_token(),
-        "engine": "frbus_lite",
+        "engine": "cbo_responses",
         "spec": "0123456789ab",
         "mode": "conventional",
         "frozen": "1",

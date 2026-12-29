@@ -1,22 +1,19 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
 import { comparisonYears, otherProjection, publishedWindow, sameYears, scopeSentence, yearsSentence } from "./comparisonYears";
+import { feedbackLines, interestIsJoined, type FeedbackLine } from "./economy";
 import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
 import type { JumpLink } from "./sectionNav";
 import { monthYear } from "./share";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
-import type { ClosestFigure, Credibility, PresetInfo, ScoreResult } from "./types";
+import type { ClosestFigure, Credibility, PresetInfo, ScoreResult, YearlyEffect } from "./types";
 
 /**
  * One row of the year table, every column in the deficit convention
- * (positive adds to the deficit), so that
- * ``conventional + macro + debt service = dynamic`` reads straight across.
- *
- * ``dynamic_feedback`` arrives in the revenue convention (positive is more
- * revenue), which is why it is negated here: a recession that costs revenue
- * shows as a positive, deficit-increasing number beside the conventional score.
+ * (positive adds to the deficit), so that the conventional deficit, the lines of
+ * the economic view and the deficit with economic feedback read straight across.
  */
 export type YearRow = {
   year: number;
@@ -35,8 +32,8 @@ export type YearRow = {
    */
   other: number;
   conventional: number;
-  macro: number;
-  debtService: number | null;
+  /** Revenue feedback and interest (lib/economy.ts), or none where the view did not run. */
+  lines: FeedbackLine[];
   dynamic: number | null;
 };
 
@@ -44,6 +41,14 @@ export type YearRow = {
 const ROUNDING = 0.005;
 
 export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResult, "year_by_year">): YearRow[] {
+  const total = (pick: (row: YearlyEffect) => number | null) => d.year_by_year.reduce((sum, row) => sum + (pick(row) ?? 0), 0);
+  const counted = d.year_by_year.some((row) => row.interest_on_existing_debt !== null);
+  const joined =
+    counted &&
+    interestIsJoined({
+      revenue_feedback: total((row) => row.dynamic_feedback),
+      interest_on_existing_debt: total((row) => row.interest_on_existing_debt),
+    });
   return c.year_by_year.map((row, i) => {
     const dyn = d.year_by_year[i];
     // The engine books the offset with the sign of the static effect it erodes,
@@ -56,8 +61,17 @@ export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResu
       behavioral,
       other: Math.abs(other) < ROUNDING ? 0 : other,
       conventional: row.final_effect,
-      macro: -(dyn?.dynamic_feedback ?? 0),
-      debtService: dyn?.debt_service ?? null,
+      lines:
+        !dyn || dyn.debt_service === null
+          ? []
+          : feedbackLines(
+              {
+                revenue_feedback: dyn.dynamic_feedback,
+                interest_on_existing_debt: dyn.interest_on_existing_debt,
+                debt_service: dyn.debt_service,
+              },
+              joined,
+            ),
       dynamic: dyn?.dynamic_effect ?? null,
     };
   });
