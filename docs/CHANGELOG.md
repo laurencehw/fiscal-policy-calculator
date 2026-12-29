@@ -3,6 +3,17 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — One calculation of economic feedback, and no second one in the library
+
+No score, no total with economic feedback and no comparison moves. The Python library had a second engine that no page used, and it is gone.
+
+- **What it was.** `score_policy(dynamic=True)` ran `EconomicModel`, with multipliers and elasticities that were round figures of its own. For 2.6 points more on income above $400,000 it gave -$397.3B where the site shows -$624.9B, because it lost twice as much revenue and counted no interest. The site, the API and Ask stopped using it in September 2026.
+- **What a caller gets now.** `score_policy`, `score_package` and `quick_score` give the conventional score, and `dynamic=True` stops with a message that names `fiscal_model.dynamic_view.run_dynamic_view(policy, result)`. An import of `EconomicModel`, `DynamicEffects`, `EconomicConditions` or `policy_to_scenario` stops with a message of the same kind. A result has no `dynamic_effects` any more, and `BudgetReport` prints no economic lines, because they were that engine's.
+- **`policy_to_scenario`.** This older step from a score to a macro model booked every change as receipts unless the policy's type had the word "spending" in its name. A change in the defense budget reached the model as a tax. Only the generational pilot in `compare_policy_models`, which is off by default, still used it. It now takes the step that every page uses, `build_macro_scenario`.
+- **In the older app.** Its spending form had a "Fiscal multiplier" slider that changed no number on the page since September. The slider is gone, and so are the multipliers in the descriptions of its programs, which the view does not use.
+- **`scripts/batch_score.py --dynamic`** gives the total that the site shows.
+- **Tests.** Those of the removed engine went with it. The rule they held, that a rate which few people pay changes the work of few people, is now tested on the view. The timing test of all pages gave another answer when it ran alone, because the first run works out every household's tax. It now times the second run, with a limit of 2 seconds in place of 5.
+
 ## 2026-12-28 — The view with economic feedback, from CBO's published estimates
 
 Plan and outcome: [`planning/lanes/REVIEW_economic_feedback.md`](../planning/lanes/REVIEW_economic_feedback.md). The second figure of all 73 pages moves, the total with economic feedback. No score and no comparison does. ERR-2026-045 is the correction notice.

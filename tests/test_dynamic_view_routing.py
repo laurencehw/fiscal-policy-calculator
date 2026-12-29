@@ -1,18 +1,14 @@
 """
 The API, the Ask assistant and every in-app surface report the app's dynamic view.
 
-Until 2026-09-29 ``POST /score`` and ``/score/preset`` with ``"dynamic": true``,
-Ask's ``score_hypothetical_policy`` and the Ask page's scoring context reported
-the scoring engine's ``EconomicModel`` feedback, while the result page showed
-FRB/US-Lite. For +2.6pp above $400,000 that was -$86.1B against -$338.9B. So
-did the Scoring Methods tab (under an "FRB/US-Lite" label), the side-by-side
-compare, the state tab, three captions under the headline, the cumulative
-chart's band and the CSV export's GDP columns.
+Until 2026-09-29 several of them reported an older engine of the library instead,
+``EconomicModel``, while the result page showed the view. For +2.6pp above $400,000
+that was -$86.1B against -$338.9B. The older engine has been gone since December 2026
+(``tests/test_economics.py``), and there is one view left to report.
 
 Every test here compares a surface with the app's own completion step
 (``calculation_controller.build_scored_result``, the function that builds what
-the result page renders) run on the same policy, or asserts that
-``EconomicModel`` is never consulted.
+the result page renders) run on the same policy.
 """
 
 from __future__ import annotations
@@ -43,7 +39,6 @@ from fiscal_model.dynamic_view import (
     policy_is_spending,
     run_dynamic_view,
 )
-from fiscal_model.economics import EconomicModel
 from fiscal_model.models.macro_adapter import PublishedResponsesAdapter
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset
@@ -99,16 +94,13 @@ def _recording_scorer_cls():
 
 def _app_run(policy, *, use_real_data: bool, start_year: int = APP_DEFAULT_START_YEAR,
              is_spending: bool = False) -> dict:
-    """A run as the app's calculation paths produce one with dynamic scoring on.
-
-    The app scores with the toggle's value, so ``EconomicModel`` runs here and
-    its figures sit on the result. That is the point: no surface may show them.
-    """
+    """A run as the app's calculation paths produce one with dynamic scoring on."""
     scorer = FiscalPolicyScorer(baseline=None, start_year=start_year, use_real_data=use_real_data)
     return {
         "policy": policy,
-        "result": scorer.score_policy(policy, dynamic=True),
+        "result": scorer.score_policy(policy),
         "scorer": scorer,
+        "dynamic": True,
         "is_spending": is_spending,
         "policy_name": policy.name,
     }
@@ -167,9 +159,6 @@ def test_api_score_returns_the_dynamic_view_the_app_shows(monkeypatch, app_deps)
     assert payload["debt_service"] == pytest.approx(scored.debt_service)
     assert payload["dynamic_adjusted_impact"] == pytest.approx(scored.dynamic_total)
     assert payload["dynamic_model"] == scored.macro_model == PUBLISHED_RESPONSES_MODEL_LABEL
-    # The same run carries EconomicModel's figure, which is far from the view.
-    engine_total = float(result_data["result"].total_10_year_cost)
-    assert abs(engine_total - payload["dynamic_adjusted_impact"]) > 100.0
 
 
 def test_api_score_preset_returns_the_dynamic_view_the_app_shows(app_deps):
@@ -223,33 +212,6 @@ def test_api_score_preset_returns_the_dynamic_view_the_app_shows(app_deps):
     assert payload["dynamic_model"] == scored.macro_model
 
 
-def test_economic_model_is_never_consulted_by_the_api_or_ask(monkeypatch):
-    def _forbidden(self, *args, **kwargs):
-        raise AssertionError("EconomicModel ran for a surface that reports the app's view")
-
-    monkeypatch.setattr(EconomicModel, "calculate_effects", _forbidden)
-
-    client = TestClient(api_module.app)
-    for path, body in (
-        ("/score", {**REFERENCE_REQUEST, "dynamic": True}),
-        ("/score/preset", {"preset_name": CORPORATE_PRESET, "dynamic": True}),
-    ):
-        response = client.post(path, json=body)
-        assert response.status_code == 200, response.text
-        assert response.json()["dynamic_adjusted_impact"] is not None
-
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=True)
-    out = _assistant_tools(scorer).tool_score_hypothetical_policy(
-        name="ref",
-        policy_type="income_tax",
-        rate_change=REFERENCE_REQUEST["rate_change"],
-        affected_income_threshold=REFERENCE_REQUEST["income_threshold"],
-        dynamic=True,
-    )
-    assert "error" not in out, out
-    assert out["is_dynamic"] is True
-
-
 def test_no_preset_is_an_outlay_impulse_so_every_path_agrees_on_the_scenario():
     """The app's preset path hard-codes ``is_spending: False``; the shared rule
     reads the policy. They agree on every preset, and this fails if a preset
@@ -273,8 +235,7 @@ def test_no_preset_is_an_outlay_impulse_so_every_path_agrees_on_the_scenario():
 # ---------------------------------------------------------------------------
 
 
-def test_methodology_compares_the_two_dynamic_engines_on_the_reference_policy():
-    """METHODOLOGY.md, "How far apart they are", prints both engines' answers."""
+def test_methodology_prints_the_view_of_the_reference_policy():
     methods = Path(__file__).parent.parent / "docs/METHODOLOGY.md"
     text = " ".join(
         methods.read_text(encoding="utf-8").replace("\\$", "$").replace("**", "").split()
@@ -291,12 +252,6 @@ def test_methodology_compares_the_two_dynamic_engines_on_the_reference_policy():
         f"smaller debt saves ${-view.debt_service:.1f}B of interest."
     ) in text
 
-    library = scorer.score_policy(_reference_policy(), dynamic=True)
-    assert (
-        f"`EconomicModel` gives -${-library.total_10_year_cost:.1f}B, because its revenue "
-        f"loss is ${-library.revenue_feedback_10yr:.1f}B"
-    ) in text
-
 
 def test_run_dynamic_view_defaults_to_cbos_responses_and_degrades_to_none(monkeypatch):
     policy = _reference_policy()
@@ -310,9 +265,6 @@ def test_run_dynamic_view_defaults_to_cbos_responses_and_degrades_to_none(monkey
     assert view.dynamic_total == pytest.approx(
         view.conventional - view.feedback + view.interest_on_existing_debt + view.debt_service
     )
-    # The view reads only the conventional path, so how the engine ran does
-    # not move it.
-    assert run_dynamic_view(policy, scorer.score_policy(policy, dynamic=True))[0] == view
 
     simple, _ = run_dynamic_view(policy, result, macro_model_name=SIMPLE_MULTIPLIER_SETTING)
     assert simple is not None
@@ -421,7 +373,6 @@ def test_the_ask_page_reports_the_figures_the_result_page_shows(app_deps):
 
     result_data = _app_run(_reference_policy(), use_real_data=True)
     scored = _app_scored_result(result_data, app_deps)
-    engine = result_data["result"]
 
     ctx = _scoring_context(result_data, scored=scored)
     assert ctx is not None
@@ -436,16 +387,10 @@ def test_the_ask_page_reports_the_figures_the_result_page_shows(app_deps):
     # The prompt drops a context with a field its schema does not know.
     assert coerce_scoring_context(ctx) is not None
     assert ctx["dynamic_total_10yr_billions"] == pytest.approx(scored.dynamic_total)
-    # Not the engine's EconomicModel figures, which this run also carries.
-    # (R9 weighted EconomicModel's supply channel, so its feedback here fell
-    # from $216.1B to $95.9B; $50B still separates the two by far more than
-    # approx's tolerance.)
-    assert abs(ctx["ten_year_deficit_impact_billions"] - float(engine.total_10_year_cost)) > 50.0
-    assert abs(ctx["revenue_feedback_10yr_billions"] - float(engine.revenue_feedback_10yr)) > 50.0
     assert f"{abs(scored.headline):,.0f}B" in _scoring_summary(result_data)
 
     # Without the page's object, or with one from another run, Ask reports no
-    # dynamic view rather than EconomicModel's.
+    # dynamic view.
     bare = _scoring_context(result_data)
     assert bare is not None
     assert bare["is_dynamic"] is False
@@ -493,7 +438,7 @@ def test_the_scoring_methods_dynamic_column_is_the_apps_dynamic_total(app_deps, 
     )
     result_data = {
         "policy": policy,
-        "result": scorer.score_policy(policy, dynamic=True),
+        "result": scorer.score_policy(policy),
         "is_spending": False,
         "policy_name": CORPORATE_PRESET,
     }
@@ -514,7 +459,7 @@ def test_side_by_side_keeps_conventional_totals_and_adds_the_dynamic_view(app_de
     scored = _app_scored_result(
         {
             "policy": policy,
-            "result": scorer.score_policy(policy, dynamic=True),
+            "result": scorer.score_policy(policy),
             "is_spending": False,
             "policy_name": CORPORATE_PRESET,
         },
@@ -533,7 +478,7 @@ def test_the_state_tab_prices_the_conventional_path():
 
     policy = _reference_policy()
     result = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=True).score_policy(
-        policy, dynamic=True
+        policy
     )
     metrics: list[tuple[str, str]] = []
 
@@ -559,63 +504,33 @@ def test_the_state_tab_prices_the_conventional_path():
     )
     share = _state_revenue_share("CA")
     expected = conventional_total(result) / len(result.years) * share
-    engine = float(np.sum(result.final_deficit_effect)) / len(result.years) * share
     # Sign before the ``$``; ``+`` only on an increase (``format_money``).
     sign = "+" if expected > 0 else ("-" if expected < 0 else "")
     assert metrics[0][1] == f"{sign}${abs(expected):.1f}B / yr"
-    assert f"{engine:.1f}" != f"{expected:.1f}"
 
 
-def test_captions_under_the_headline_quote_the_conventional_score_on_a_dynamic_run():
-    from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
-    from fiscal_model.ui.tabs.results_summary import (
-        salt_current_law_caption,
-        surtax_caption,
-    )
+def test_the_salt_caption_quotes_the_headline():
+    from fiscal_model.ui.tabs.results_summary import salt_current_law_caption
 
-    salt_policy = create_policy_from_preset(PRESET_POLICIES[SALT_PRESET])
-    salt_scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=False)
-    warren, use_real = _build_preset_policy(
-        "3-Point Surtax on Income Above $2M", PRESET_POLICIES["3-Point Surtax on Income Above $2M"]
-    )
-    cases = (
-        (salt_current_law_caption, salt_policy, salt_scorer),
-        (surtax_caption, warren, _scorer_for(warren, use_real)),
-    )
-    for caption, policy, scorer in cases:
-        static = scorer.score_policy(policy, dynamic=False)
-        dynamic = scorer.score_policy(policy, dynamic=True)
-        # The premise: EconomicModel moves ``final_deficit_effect`` here.
-        assert float(np.sum(dynamic.final_deficit_effect)) != pytest.approx(
-            conventional_total(dynamic), abs=1.0
-        ), caption.__name__
-        static_text = caption(policy, static)
-        assert static_text, caption.__name__
-        assert caption(policy, dynamic) == static_text, caption.__name__
+    policy = create_policy_from_preset(PRESET_POLICIES[SALT_PRESET])
+    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=False)
+    result = scorer.score_policy(policy)
+    quoted = f"this scores \\${conventional_total(result):,.0f}B"
+    assert quoted in salt_current_law_caption(policy, result)
 
 
 def test_the_band_and_the_csv_are_centred_on_the_conventional_path(app_deps):
     from fiscal_model.ui.tabs.results_summary import build_csv_export, conventional_bounds
 
-    policy = _reference_policy()
-    static_result = FiscalPolicyScorer(
-        baseline=None, start_year=APP_DEFAULT_START_YEAR, use_real_data=True
-    ).score_policy(policy, dynamic=False)
-    result_data = _app_run(policy, use_real_data=True)
+    result_data = _app_run(_reference_policy(), use_real_data=True)
     scored = _app_scored_result(result_data, app_deps)
-    dynamic_result = result_data["result"]
+    result = result_data["result"]
 
-    low, high = conventional_bounds(dynamic_result)
-    path = conventional_path(dynamic_result)
-    assert np.all(low <= path) and np.all(path <= high)
-    # The band a dynamic run draws is the band a conventional run draws; the
-    # engine's own arrays on the dynamic run are centred on EconomicModel's path.
-    np.testing.assert_allclose(low, static_result.low_estimate)
-    np.testing.assert_allclose(high, static_result.high_estimate)
-    assert not np.allclose(dynamic_result.low_estimate, static_result.low_estimate)
-    static_low, static_high = conventional_bounds(static_result)
-    np.testing.assert_array_equal(static_low, static_result.low_estimate)
-    np.testing.assert_array_equal(static_high, static_result.high_estimate)
+    low, high = conventional_bounds(result)
+    path = conventional_path(result)
+    assert np.all(low < path) and np.all(path < high)
+    np.testing.assert_array_equal(low, result.low_estimate)
+    np.testing.assert_array_equal(high, result.high_estimate)
 
     frame = pd.read_csv(io.StringIO(build_csv_export(scored, result_data)), comment="#")
     assert frame["Conventional Deficit Effect ($B)"].sum() == pytest.approx(scored.headline)
@@ -626,9 +541,7 @@ def test_the_band_and_the_csv_are_centred_on_the_conventional_path(app_deps):
     assert frame["Interest on Added Debt ($B)"].sum() == pytest.approx(scored.debt_service)
     assert frame["Dynamic Deficit Effect ($B)"].sum() == pytest.approx(scored.dynamic_total)
     np.testing.assert_allclose(frame["Low Estimate ($B)"], low)
-    # EconomicModel's dollar GDP path has no counterpart in the adapter.
-    assert "GDP Effect ($B)" not in frame.columns
-    _view, macro = run_dynamic_view(policy, dynamic_result)
+    _view, macro = run_dynamic_view(result_data["policy"], result)
     assert macro is not None
     np.testing.assert_allclose(frame["GDP Effect (%)"], macro.gdp_level_pct)
     np.testing.assert_allclose(

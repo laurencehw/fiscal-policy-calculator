@@ -903,9 +903,7 @@ def _scoring_context(scoring_result: Any, scored: Any = None) -> dict[str, Any] 
     The figures are the ones the result page shows. The ten-year impact is the
     conventional headline (static + behavioral) in every mode, and the dynamic
     figures are the page's own dynamic view, read off its ``ScoredResult``
-    (``scored``). Until 2026-09-29 this sent the engine's
-    ``total_10_year_cost`` and ``revenue_feedback_10yr``, which on a dynamic
-    run are ``EconomicModel`` figures the page never displays.
+    (``scored``).
     """
     if scoring_result is None:
         return None

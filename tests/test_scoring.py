@@ -142,10 +142,6 @@ class TestFiscalPolicyScorerInit:
         assert scorer.baseline is baseline, "Should use the provided baseline"
         assert scorer.baseline.start_year == 2026
 
-    def test_init_creates_economic_model(self, scorer):
-        """Scorer should create an economic model for dynamic scoring."""
-        assert scorer.economic_model is not None
-
     def test_start_year_default(self, scorer):
         """Default start year should be 2025."""
         assert scorer.start_year == 2025
@@ -356,93 +352,6 @@ class TestScoringEngineBranches:
 
 
 # =============================================================================
-# DYNAMIC SCORING
-# =============================================================================
-
-class TestDynamicScoring:
-    """Test dynamic scoring (macroeconomic feedback)."""
-
-    def test_dynamic_flag_produces_effects(self, scorer, income_tax_increase):
-        """Dynamic scoring should produce non-None dynamic_effects."""
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        assert result.dynamic_effects is not None, (
-            "Dynamic scoring should produce dynamic effects"
-        )
-        assert result.is_dynamic is True
-
-    def test_static_flag_no_dynamic(self, scorer, income_tax_increase):
-        """Static scoring should have None dynamic_effects."""
-        result = scorer.score_policy(income_tax_increase, dynamic=False)
-        assert result.dynamic_effects is None
-        assert result.is_dynamic is False
-
-    def test_dynamic_has_revenue_feedback(self, scorer, income_tax_increase):
-        """Dynamic scoring should produce nonzero revenue feedback."""
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        assert np.any(result.dynamic_effects.revenue_feedback != 0), (
-            "Dynamic scoring should produce revenue feedback"
-        )
-
-    def test_dynamic_changes_final_deficit(self, scorer, income_tax_increase):
-        """Dynamic scoring should change the final deficit vs static."""
-        static_result = scorer.score_policy(income_tax_increase, dynamic=False)
-        dynamic_result = scorer.score_policy(income_tax_increase, dynamic=True)
-        assert not np.allclose(
-            static_result.final_deficit_effect,
-            dynamic_result.final_deficit_effect,
-        ), "Dynamic scoring should produce different final deficit than static"
-
-    def test_dynamic_spending_policy(self, scorer, spending_policy):
-        """Dynamic scoring should also work for spending policies."""
-        result = scorer.score_policy(spending_policy, dynamic=True)
-        assert result.dynamic_effects is not None
-
-    def test_tax_cut_dynamic_signs(self):
-        """A large tax cut must show positive feedback and rising rates.
-
-        Pins the reviewer-reported bug where TCJA's dynamic run returned
-        all-zero GDP/feedback with *falling* interest rates because the
-        economic model read the scorer's deficit-convention series as
-        revenue-convention.
-        """
-        from fiscal_model import create_tcja_extension
-        from fiscal_model.scoring import FiscalPolicyScorer
-
-        scorer = FiscalPolicyScorer(start_year=2026, use_real_data=False)
-        policy = create_tcja_extension(extend_all=True, keep_salt_cap=True)
-        result = scorer.score_policy(policy, dynamic=True)
-
-        feedback = float(np.sum(result.dynamic_effects.revenue_feedback))
-        assert feedback > 0, "A stimulative tax cut should earn back revenue"
-        assert result.dynamic_effects.interest_rate_change[-1] > 0, (
-            "Cumulative deficits from a tax cut should push rates up"
-        )
-        conventional = float(
-            np.sum(result.static_deficit_effect + result.behavioral_offset)
-        )
-        final = float(np.sum(result.final_deficit_effect))
-        assert final < conventional, (
-            "Positive feedback should trim the dynamic cost below conventional"
-        )
-        # Feedback should be a modest share of the conventional cost, not a
-        # free lunch: demand-side feedback on a $3.9T cut is well under half.
-        assert feedback < 0.5 * abs(conventional)
-
-    def test_tax_increase_dynamic_signs(self, scorer, income_tax_increase):
-        """A revenue raiser drags on demand: negative feedback, rates ease."""
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        feedback = float(np.sum(result.dynamic_effects.revenue_feedback))
-        assert feedback < 0, "A tax increase should lose some revenue to demand drag"
-        conventional = float(
-            np.sum(result.static_deficit_effect + result.behavioral_offset)
-        )
-        final = float(np.sum(result.final_deficit_effect))
-        assert final > conventional, (
-            "Negative feedback should erode the raiser's deficit reduction"
-        )
-
-
-# =============================================================================
 # SCORING RESULT PROPERTIES
 # =============================================================================
 
@@ -461,19 +370,6 @@ class TestScoringResultProperties:
         expected = np.sum(scored_result.static_deficit_effect)
         assert scored_result.total_static_cost == pytest.approx(expected), (
             "total_static_cost should be sum of static_deficit_effect"
-        )
-
-    def test_revenue_feedback_10yr_static(self, scored_result):
-        """Revenue feedback should be 0 for static scoring."""
-        assert scored_result.revenue_feedback_10yr == 0.0, (
-            "Static scoring should have zero revenue feedback"
-        )
-
-    def test_revenue_feedback_10yr_dynamic(self, scorer, income_tax_increase):
-        """Revenue feedback should be nonzero for dynamic scoring."""
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        assert result.revenue_feedback_10yr != 0.0, (
-            "Dynamic scoring should have nonzero revenue feedback"
         )
 
     def test_average_annual_cost(self, scored_result):
@@ -511,15 +407,6 @@ class TestScoringResultMethods:
         effect = scored_result.get_year_effect(last_year)
         assert effect['year'] == last_year
 
-    def test_get_year_effect_dynamic_keys(self, scorer, income_tax_increase):
-        """Dynamic result should include GDP and employment in get_year_effect."""
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        effect = result.get_year_effect(result.years[0])
-        dynamic_keys = {'gdp_effect', 'gdp_pct', 'employment', 'revenue_feedback'}
-        assert dynamic_keys.issubset(effect.keys()), (
-            f"Dynamic get_year_effect missing keys: {dynamic_keys - effect.keys()}"
-        )
-
     def test_to_dataframe_columns(self, scored_result):
         """to_dataframe should return DataFrame with expected columns."""
         df = scored_result.to_dataframe()
@@ -541,20 +428,9 @@ class TestScoringResultMethods:
         df = scored_result.to_dataframe()
         assert len(df) == 10, "DataFrame should have 10 rows (one per year)"
 
-    def test_to_dataframe_dynamic_extra_columns(self, scorer, income_tax_increase):
-        """Dynamic result DataFrame should include GDP and feedback columns."""
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        df = result.to_dataframe()
-        assert 'GDP Effect ($B)' in df.columns
-        assert 'Revenue Feedback ($B)' in df.columns
-
-    def test_display_summary_dynamic_prints_economic_section(
-        self,
-        scorer,
-        income_tax_increase,
-        monkeypatch,
+    def test_display_summary_prints_the_totals_and_a_row_for_each_year(
+        self, scored_result, monkeypatch
     ):
-        """display_summary should print the dynamic summary section."""
         printed = []
 
         def fake_print(self, *args, **kwargs):
@@ -563,13 +439,13 @@ class TestScoringResultMethods:
 
         monkeypatch.setattr("rich.console.Console.print", fake_print)
 
-        result = scorer.score_policy(income_tax_increase, dynamic=True)
-        result.display_summary()
+        scored_result.display_summary()
 
         assert any(
-            isinstance(item, str) and "Economic Effects" in item
+            isinstance(item, str) and f"Final Cost: ${scored_result.total_10_year_cost:,.1f}" in item
             for item in printed
         )
+        assert printed[-1].row_count == len(scored_result.years) + 1
 
 
 # =============================================================================
@@ -620,51 +496,6 @@ class TestScorePackage:
         assert abs(result_half.total_static_cost) < abs(result_1x.total_static_cost), (
             "Interaction factor 0.5 should reduce magnitude of static cost"
         )
-
-    def test_package_dynamic(self, scorer, income_tax_increase, spending_policy):
-        """Package scoring should support dynamic mode."""
-        package = PolicyPackage(
-            name="Dynamic Package",
-            description="",
-            policies=[income_tax_increase, spending_policy],
-        )
-        result = scorer.score_package(package, dynamic=True)
-        assert result.dynamic_effects is not None
-
-    def test_package_dynamic_carries_every_path_and_the_interaction_factor(
-        self, scorer, income_tax_increase, spending_policy
-    ):
-        """Every dynamic path is the components' sum, scaled by the factor.
-
-        The labour, capital, investment and interest-rate paths used to come
-        back as zeros, and the feedback ignored ``interaction_factor`` while
-        the conventional total applied it (outside review, 23 Nov 2026).
-        """
-        policies = [income_tax_increase, spending_policy]
-        parts = [scorer.score_policy(policy, dynamic=True) for policy in policies]
-        fields = (
-            "gdp_level_change",
-            "gdp_percent_change",
-            "employment_change",
-            "hours_worked_change",
-            "labor_force_change",
-            "capital_stock_change",
-            "investment_change",
-            "interest_rate_change",
-            "revenue_feedback",
-        )
-        for factor in (1.0, 0.5):
-            package = PolicyPackage(
-                name="Dynamic Package",
-                description="",
-                policies=policies,
-                interaction_factor=factor,
-            )
-            effects = scorer.score_package(package, dynamic=True).dynamic_effects
-            for name in fields:
-                expected = factor * sum(getattr(r.dynamic_effects, name) for r in parts)
-                np.testing.assert_allclose(getattr(effects, name), expected, err_msg=name)
-        assert np.any(parts[0].dynamic_effects.interest_rate_change != 0)
 
 
 # =============================================================================
@@ -866,16 +697,6 @@ class TestQuickScore:
         """quick_score should return a ScoringResult."""
         result = quick_score(income_tax_increase)
         assert isinstance(result, ScoringResult)
-
-    def test_quick_score_static(self, income_tax_increase):
-        """quick_score with dynamic=False should produce static result."""
-        result = quick_score(income_tax_increase, dynamic=False)
-        assert result.is_dynamic is False
-
-    def test_quick_score_dynamic(self, income_tax_increase):
-        """quick_score with dynamic=True should produce dynamic result."""
-        result = quick_score(income_tax_increase, dynamic=True)
-        assert result.is_dynamic is True
 
     def test_quick_score_nonzero(self, income_tax_increase):
         """quick_score should produce nonzero effects."""

@@ -54,7 +54,6 @@ from .macro_adapter import (
     MonetaryPolicyRule,
     PublishedResponsesAdapter,
     SimpleMultiplierAdapter,
-    policy_to_scenario,
 )
 from .olg import OLGModel, OLGParameters, OLGPolicyResult, SimpleOLGModel
 
@@ -87,7 +86,6 @@ __all__ = [
     "compare_policy_models",
     "engine_support_matrix",
     "policy_family",
-    "policy_to_scenario",
     "support_label",
     "tpc_support",
 ]

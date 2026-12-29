@@ -21,8 +21,7 @@ work come from :mod:`fiscal_model.household_response`. Until December 2026 the d
 on existing debt (``planning/lanes/REVIEW_economic_feedback.md``).
 
 This module has no user interface, so the older app, the API (``POST /score`` and
-``/score/preset``) and Ask compute the view with the same code. ``EconomicModel``, which
-``score_policy(dynamic=True)`` runs, is a different and older path that no page uses.
+``/score/preset``) and Ask compute the view with the same code.
 """
 
 from __future__ import annotations
@@ -80,9 +79,7 @@ class DynamicView:
 def conventional_path(result: Any) -> np.ndarray:
     """Return the year-by-year conventional deficit effect, static + behavioral.
 
-    For a run scored with ``dynamic=False`` this equals
-    ``result.final_deficit_effect``. With ``dynamic=True`` it does not: the
-    engine subtracts ``EconomicModel`` feedback there.
+    It equals ``result.final_deficit_effect``.
     """
     return np.asarray(result.static_deficit_effect, dtype=float) + np.asarray(
         result.behavioral_offset, dtype=float
@@ -92,10 +89,7 @@ def conventional_path(result: Any) -> np.ndarray:
 def conventional_total(result: Any) -> float:
     """Return the conventional (static + behavioral) 10-year deficit effect.
 
-    This is the headline number on every surface, in every mode. It is
-    deliberately *not* ``result.final_deficit_effect``: with dynamic scoring on,
-    the engine subtracts its internal feedback there, which pushed calibrated
-    presets off their benchmark purely because a toggle was flipped.
+    This is the headline number on every surface, in every mode.
     """
     return float(conventional_path(result).sum())
 
@@ -298,8 +292,7 @@ def run_dynamic_view(
 ) -> tuple[DynamicView | None, Any]:
     """Run the macro adapter once and return ``(DynamicView, MacroResult)``.
 
-    ``result`` needs only its conventional path, so a run scored with
-    ``dynamic=False`` gives the same view as one scored with ``dynamic=True``.
+    ``result`` is what ``FiscalPolicyScorer.score_policy(policy)`` returned.
     ``is_spending`` defaults to :func:`policy_is_spending`, and
     ``macro_model_name`` to CBO's published responses.
 

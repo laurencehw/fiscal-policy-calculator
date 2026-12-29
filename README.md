@@ -243,7 +243,7 @@ print(f"Interest on added debt: ${view.debt_service:,.0f}B")
 print(f"With economic feedback: ${view.dynamic_total:,.0f}B")
 ```
 
-`score_policy(dynamic=True)` runs an older engine, `EconomicModel`, which gives a different answer and which no surface reports ([how the two compare](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which)).
+`score_policy(dynamic=True)` ran a second engine with other answers. It was removed in December 2026, and the call now stops with a message that names `run_dynamic_view` ([how the view works](docs/METHODOLOGY.md#dynamic-scoring)).
 
 ```python
 # Score a pre-built proposal
@@ -285,7 +285,6 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Economic Fe
 | `baseline.py` | CBO 10-year budget projections |
 | `dynamic_view.py` | The view with economic feedback that the website, the API and Ask report |
 | `economic_feedback.py`, `household_response.py` | The steps behind it: demand, work, interest rates, capital and the budget, and how much each household works and spends |
-| `economics.py` | The library's older dynamic engine, which no surface reports |
 | `distribution.py` | Public distribution facade over core, grouping, effects, engine, and reporting modules |
 | `trade.py`, `tariff_model.py` | Tariffs as proposals, and the method that prices them good by good (CBO's), average cost per household, retaliation |
 | `foreign_income.py` | Foreign profits and export income of American companies, from what today's two deductions cost |
@@ -396,7 +395,7 @@ The website explains how each kind of proposal is scored ([Methods](https://fisc
 | Economic feedback: revenue from a dollar of output | 17 cents | CBO's rules of thumb, April 2026 |
 | Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021 |
 
-The view with economic feedback works through demand, work, interest rates, capital and the budget with responses that CBO has published (`fiscal_model/economic_feedback.py`). It adds three lines to the conventional score, which stays the headline: the revenue that a changed economy brings in or loses, the interest on the debt that is there anyway, and the interest on the added debt. Tariff pages use CBO's own estimate instead. Beside CBO's estimates for three laws every line has the right sign, but what the economy does to the deficit is 39%, 69% and 74% away ([the comparison](docs/METHODOLOGY.md#beside-three-estimates-by-cbo)). The website, the API and the Ask assistant run the same code (`fiscal_model/dynamic_view.py`). The Streamlit app also offers a simple Keynesian multiplier under ⚙. The library's older `EconomicModel` is a different model that no surface reports; [METHODOLOGY](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which) compares the two.
+The view with economic feedback works through demand, work, interest rates, capital and the budget with responses that CBO has published (`fiscal_model/economic_feedback.py`). It adds three lines to the conventional score, which stays the headline: the revenue that a changed economy brings in or loses, the interest on the debt that is there anyway, and the interest on the added debt. Tariff pages use CBO's own estimate instead. Beside CBO's estimates for three laws every line has the right sign, but what the economy does to the deficit is 39%, 69% and 74% away ([the comparison](docs/METHODOLOGY.md#beside-three-estimates-by-cbo)). The website, the API and the Ask assistant run the same code (`fiscal_model/dynamic_view.py`). The Streamlit app also offers a simple Keynesian multiplier under ⚙.
 
 The **Multi-Model Comparison** pilot (Scoring Models tab) runs the same preset through **CBO-Style** and **TPC-Microsim** when the policy maps to microsim reforms (income-tax rates, CTC, EITC, SALT, AMT exemption). Specialized families such as corporate, OASDI payroll, and estate still score on CBO-Style; TPC reports **not representable** instead of inventing agreement. See `fiscal_model.models.capabilities`.
 

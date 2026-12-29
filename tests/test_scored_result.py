@@ -75,7 +75,7 @@ class _Session:
         self.session_state = _SessionState()
 
 
-def _generic_result_data(*, rate_change: float = 0.02, dynamic: bool = False):
+def _generic_result_data(*, rate_change: float = 0.02):
     policy = TaxPolicy(
         name="Custom top-rate surcharge",
         description=f"{rate_change * 100:+.1f}pp for AGI >= $400,000",
@@ -86,21 +86,21 @@ def _generic_result_data(*, rate_change: float = 0.02, dynamic: bool = False):
     scorer = FiscalPolicyScorer(use_real_data=False)
     return {
         "policy": policy,
-        "result": scorer.score_policy(policy, dynamic=dynamic),
+        "result": scorer.score_policy(policy),
         "scorer": scorer,
         "is_spending": False,
         "policy_name": "Custom Policy",
     }
 
 
-def _preset_result_data(dynamic: bool = False):
+def _preset_result_data():
     policy = create_policy_from_preset(PRESET_POLICIES[TCJA_PRESET])
     scorer = FiscalPolicyScorer(
         start_year=getattr(policy, "start_year", 2025), use_real_data=False
     )
     return {
         "policy": policy,
-        "result": scorer.score_policy(policy, dynamic=dynamic),
+        "result": scorer.score_policy(policy),
         "scorer": scorer,
         "is_spending": False,
         "policy_name": TCJA_PRESET,
@@ -157,19 +157,15 @@ def test_as_dict_is_serialisable_and_drops_the_live_credibility_object():
 # ---------------------------------------------------------------------------
 
 
-def test_headline_is_the_conventional_score_not_the_engine_final():
-    result_data = _generic_result_data(dynamic=True)
+def test_headline_is_the_conventional_score_with_the_view_switched_on():
+    result_data = _generic_result_data()
     scored = _build(result_data, dynamic_scoring=True)
     result = result_data["result"]
 
     conventional = float((result.static_deficit_effect + result.behavioral_offset).sum())
     assert scored.headline == pytest.approx(conventional, abs=1e-6)
     assert scored.headline == pytest.approx(scored.static + scored.behavioral, abs=1e-6)
-    # The engine still nets its own internal feedback into final_deficit_effect;
-    # the UI headline deliberately does not read it.
-    assert float(result.final_deficit_effect.sum()) != pytest.approx(
-        scored.headline, abs=1.0
-    )
+    assert scored.headline == pytest.approx(result.total_10_year_cost, abs=1e-6)
 
 
 def test_mode_and_feedback_follow_the_dynamic_flag():
@@ -189,9 +185,7 @@ def test_mode_and_feedback_follow_the_dynamic_flag():
         debt_service=5.0,
         dynamic_total=88.0,
     )
-    dynamic = _build(
-        _generic_result_data(dynamic=True), dynamic_scoring=True, dynamic_view=view
-    )
+    dynamic = _build(_generic_result_data(), dynamic_scoring=True, dynamic_view=view)
     assert dynamic.mode == "dynamic"
     assert dynamic.feedback == 20.0
     assert dynamic.interest_on_existing_debt == 3.0

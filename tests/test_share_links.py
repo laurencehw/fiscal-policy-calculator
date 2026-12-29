@@ -141,7 +141,7 @@ def test_apply_share_query_params_for_spending_clears_tax_state():
 def test_build_share_url_for_tax_preset_emits_the_stable_id_on_explore():
     result_data = {
         "policy_name": "Top Rate to 39.6% (Biden FY2025)",
-        "result": SimpleNamespace(dynamic_effects=object()),
+        "dynamic": True,
         "is_spending": False,
     }
 
@@ -169,7 +169,7 @@ def test_build_share_url_carries_baseline_spec_and_mode_from_the_result():
     share_url = build_share_url(
         result_data={
             "policy_name": "🏛️ TCJA Full Extension (CBO: $3.42T)",
-            "result": SimpleNamespace(dynamic_effects=object()),
+            "dynamic": True,
             "is_spending": False,
         },
         public_app_url="https://example.com",
@@ -197,7 +197,7 @@ def test_share_url_round_trips_back_onto_the_preset():
     share_url = build_share_url(
         result_data={
             "policy_name": label,
-            "result": SimpleNamespace(dynamic_effects=None),
+            "dynamic": False,
             "is_spending": False,
         },
         public_app_url="https://example.com",
@@ -214,7 +214,7 @@ def test_share_url_round_trips_back_onto_the_preset():
 def test_build_share_url_for_spending_preset_points_at_tailor():
     result_data = {
         "selected_spending_preset": "Infrastructure Investment ($100B/yr)",
-        "result": SimpleNamespace(dynamic_effects=None),
+        "dynamic": False,
         "is_spending": True,
     }
 
@@ -231,7 +231,7 @@ def test_build_share_url_for_spending_preset_points_at_tailor():
 
 def test_build_share_url_returns_none_for_custom_or_microsim_results():
     assert build_share_url(
-        result_data={"policy_name": "Custom Policy", "result": SimpleNamespace(dynamic_effects=None)},
+        result_data={"policy_name": "Custom Policy", "dynamic": False},
         public_app_url="https://example.com",
     ) is None
     assert build_share_url(
@@ -247,7 +247,7 @@ def test_build_share_url_returns_none_for_custom_or_microsim_results():
     assert build_share_url(
         result_data={
             "policy_name": "My own 3pp surtax",
-            "result": SimpleNamespace(dynamic_effects=None),
+            "dynamic": False,
         },
         public_app_url="https://example.com",
     ) is None
@@ -255,7 +255,7 @@ def test_build_share_url_returns_none_for_custom_or_microsim_results():
     assert build_share_url(
         result_data={
             "policy_name": "My own payroll change",
-            "result": SimpleNamespace(dynamic_effects=None),
+            "dynamic": False,
             "policy": _generic_policy(policy_type="payroll_tax"),
         },
         public_app_url="https://example.com",
@@ -285,7 +285,7 @@ def test_generic_tailor_run_emits_a_tailor_share_link():
     url = build_share_url(
         result_data={
             "policy_name": "My own 3pp surtax",
-            "result": SimpleNamespace(dynamic_effects=None),
+            "dynamic": False,
             "policy": _generic_policy(),
         },
         public_app_url="https://example.com",
@@ -315,7 +315,7 @@ def test_generic_tailor_share_link_round_trips():
     url = build_share_url(
         result_data={
             "policy_name": "Corporate rate to 28%",
-            "result": SimpleNamespace(dynamic_effects=object()),
+            "dynamic": True,
             "policy": _generic_policy(
                 policy_type="corporate_tax",
                 rate_change=0.07,

@@ -151,7 +151,7 @@ class TestValidateAll:
     """Run validate_all which exercises validate_policy for each target."""
 
     def test_validate_all_returns_results(self):
-        results = validate_all(dynamic=False, verbose=False)
+        results = validate_all(verbose=False)
         assert isinstance(results, list)
         assert len(results) > 0
         for r in results:
@@ -165,7 +165,7 @@ class TestValidateAll:
         assert "ratings" in summary
 
     def test_generate_report(self):
-        results = validate_all(dynamic=False, verbose=False)
+        results = validate_all(verbose=False)
         report = generate_validation_report(results)
         assert isinstance(report, str)
         assert "Validation" in report or "validation" in report.lower()

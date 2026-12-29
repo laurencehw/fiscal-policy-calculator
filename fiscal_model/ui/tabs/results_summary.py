@@ -35,7 +35,6 @@ from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE
 from fiscal_model.corporate import CORPORATE_MODE_REPORTED, CorporateTaxPolicy
 from fiscal_model.credits_core import CreditType, TaxCreditPolicy
 from fiscal_model.dynamic_view import (
-    conventional_path,
     conventional_total,
     macro_setting_for_label,
     path_with_feedback,
@@ -290,7 +289,7 @@ def summarize_result(
     # adapter run there is no feedback number, and claiming the mode anyway is
     # how Key Metrics used to assert $0.0B while another tab reported a figure.
     if dynamic_scoring is None:
-        dynamic_scoring = bool(getattr(result, "dynamic_effects", None))
+        dynamic_scoring = dynamic_view is not None
     is_dynamic = bool(dynamic_scoring) and dynamic_view is not None
 
     feedback = float(getattr(dynamic_view, "feedback", 0.0) or 0.0)
@@ -1000,7 +999,6 @@ def salt_current_law_caption(policy: Any, result: Any) -> str:
     first, last = scored_years[0], scored_years[-1]
 
     # The conventional score, the headline above in every mode.
-    # ``final_deficit_effect`` would carry EconomicModel feedback on a dynamic run.
     total = conventional_total(result)
     opening = salt_cap_schedule(first)
     reversion = next(
@@ -1124,12 +1122,8 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
     Two things this caption must not get wrong, one of them found in review:
 
     * **The figures it quotes are the conventional score**, ``static +
-      behavioral``, which is what the headline above it shows. On a static run
-      that array *is* ``final_deficit_effect``; on a **dynamic** run the final
-      path also carries ``revenue_feedback``, a function of the deficit path's
-      *level* that does not scale with the static projection factor. Reading it
-      would print a "now" figure disagreeing with the one being explained *and*
-      reconstruct a "before" this policy never printed.
+      behavioral``, which is what the headline above it shows, with the view
+      with economic feedback on or off.
     * **The counterfactual divides the scored path, it does not rebuild the
       base.** Every year's contribution was multiplied by that year's own
       factor, so dividing each year back out is exact — including on the
@@ -1427,10 +1421,7 @@ def cbo_baseline_transcription_caption(policy: Any, result: Any) -> str:
       literals the module still keeps as its fallback — so the "would have
       read" figure cannot drift away from the number above it.
     * **It quotes the conventional score**, ``static + behavioral``, because
-      that is the quantity the projection is linear in; on a dynamic run the
-      final path also carries revenue feedback, which does not scale with the
-      factor, and reading it would print a figure disagreeing with the
-      headline. PR #144's review found exactly that defect.
+      that is the quantity the projection is linear in, and the headline.
     * **Only ratios of the index are used**, so the FRED level the old rule
       anchored on cancels and the counterfactual is a pure function of the two
       growth paths.
@@ -1650,9 +1641,8 @@ def expenditure_offset_magnitude_caption(policy: Any, result: Any) -> str:
     cannot drift from the figure above it, and it reconstructs the previous
     headline from ``BEHAVIORAL_ELASTICITIES`` — the table that *was* the answer
     — rather than from a literal written here. The headline is the conventional
-    score, static plus behavioural, in both engine modes, so this is computed
-    from those two and never from ``final_deficit_effect``, which on a dynamic
-    run also carries revenue feedback.
+    score, static plus behavioural, with the view with economic feedback on or
+    off, so this is computed from those two.
 
     Returns ``""`` for any policy whose share is not sourced.
     """
@@ -2851,22 +2841,11 @@ def _export_metadata_lines(scored: Any, share_url: str | None) -> list[tuple[str
 
 
 def conventional_bounds(result: Any) -> tuple[np.ndarray, np.ndarray]:
-    """The engine's uncertainty band around the conventional path.
-
-    On a static run this is the engine's own ``low_estimate`` and
-    ``high_estimate``. On a dynamic run the engine centres those on
-    ``final_deficit_effect``, which carries EconomicModel feedback the app
-    does not display, so the band drew away from the conventional line it
-    surrounds. It is recomputed on that line with the engine's own rule.
-    """
-    if getattr(result, "dynamic_effects", None) is None:
-        return (
-            np.asarray(result.low_estimate, dtype=float),
-            np.asarray(result.high_estimate, dtype=float),
-        )
-    from fiscal_model.scoring_engine import uncertainty_bounds
-
-    return uncertainty_bounds(getattr(result, "policy", None), conventional_path(result))
+    """The engine's low and high estimates around the conventional path."""
+    return (
+        np.asarray(result.low_estimate, dtype=float),
+        np.asarray(result.high_estimate, dtype=float),
+    )
 
 
 def _dynamic_view_columns(scored: Any, result_data: dict[str, Any]) -> dict[str, Any]:

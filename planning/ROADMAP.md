@@ -14,16 +14,14 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
-   `policy_to_scenario`, which books a spending change as receipts. No page uses them.
-3. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
+2. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
    them. The household file could price them now that it has the right returns, itemizers and income in
    each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
    pensions and 34% of the business income that CBO counts, with wages in their place, and the
    household calculator has no deduction for business income. CBO prints what the whole 2025 law does to
    tax rates and work, which the result can be set beside
    ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7).
-4. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+3. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 

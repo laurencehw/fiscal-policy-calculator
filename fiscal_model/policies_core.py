@@ -2252,6 +2252,10 @@ class SpendingPolicy(Policy):
     provided - so an existing policy scores exactly as it did before spend-out
     existed. Callers that know the account type opt in; the validation shapes
     in ``validation/core.py`` do.
+
+    ``gdp_multiplier`` and ``employment_per_billion`` change nothing. Only the older
+    economic model read them, and it was removed in December 2026. They stay because the
+    fingerprint of a shared link is made from every field.
     """
 
     annual_spending_change_billions: float = 0.0
@@ -2366,7 +2370,11 @@ class SpendingPolicy(Policy):
 
 @dataclass
 class TransferPolicy(Policy):
-    """Transfer program policy."""
+    """Transfer program policy.
+
+    ``labor_force_participation_effect`` changes nothing, like the two unused fields of
+    :class:`SpendingPolicy`.
+    """
 
     benefit_change_percent: float = 0.0
     benefit_change_dollars: float = 0.0

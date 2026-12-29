@@ -1,7 +1,7 @@
 """The four-case regression: every surface must quote the same numbers.
 
 ``planning/redesign/NOTES.md`` §4.4 documented a three-way disagreement — the
-headline and Key Metrics used the engine's internal ``EconomicModel``, the
+headline and Key Metrics used an older engine that is gone since December 2026, the
 Economic Effects tab ran an independent macro adapter, only one of them charged
 debt service, and Copy Summary printed the static *deficit* effect under the
 label "Static Revenue Effect". Flipping the dynamic-scoring toggle also moved a
@@ -152,9 +152,9 @@ def _dollars(text: str) -> float:
     return float(match.group(1) + match.group(2).replace(",", ""))
 
 
-def _score(policy, *, dynamic: bool, policy_name: str, start_year: int = 2025):
+def _score(policy, *, policy_name: str, start_year: int = 2025):
     scorer = FiscalPolicyScorer(start_year=start_year, use_real_data=False)
-    result = scorer.score_policy(policy, dynamic=dynamic)
+    result = scorer.score_policy(policy)
     return {
         "policy": policy,
         "result": result,
@@ -192,7 +192,6 @@ def _tcja_run(dynamic: bool):
     policy = create_policy_from_preset(PRESET_POLICIES[TCJA_PRESET], start_year=2026)
     data = _score(
         policy,
-        dynamic=dynamic,
         policy_name=TCJA_PRESET,
         start_year=getattr(policy, "start_year", 2025),
     )
@@ -209,7 +208,7 @@ def _generic_run(dynamic: bool):
         duration_years=10,
         phase_in_years=1,
     )
-    data = _score(policy, dynamic=dynamic, policy_name="Custom Policy")
+    data = _score(policy, policy_name="Custom Policy")
     return data, _build(data, dynamic=dynamic)
 
 
@@ -370,10 +369,9 @@ def test_tcja_headline_still_matches_the_official_benchmark(runs, case):
 
 
 def test_dynamic_view_is_reported_separately_not_folded_into_the_headline(runs):
-    """The engine still nets feedback internally; the UI headline must not."""
     result_data, scored = runs["tcja_dynamic"]
     engine_final = float(result_data["result"].final_deficit_effect.sum())
-    assert engine_final != pytest.approx(scored.headline, abs=1.0)
+    assert engine_final == pytest.approx(scored.headline, abs=1e-6)
     assert scored.feedback > 0
     assert scored.dynamic_total != pytest.approx(scored.headline, abs=1.0)
 

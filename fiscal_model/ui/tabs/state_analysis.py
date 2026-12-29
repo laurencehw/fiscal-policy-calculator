@@ -206,9 +206,7 @@ def _render_policy_impact(
     # 0 and rendered "$0.0B/yr" for every state and policy).
     result = result_data.get("result")
     annual_effects = None
-    # The conventional path first: it is the headline in every mode, where
-    # ``final_deficit_effect`` on a dynamic run carries EconomicModel feedback
-    # that no other surface of the app displays.
+    # The conventional path first: it is the headline in every mode.
     if (
         getattr(result, "static_deficit_effect", None) is not None
         and getattr(result, "behavioral_offset", None) is not None

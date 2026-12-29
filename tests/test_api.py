@@ -4,8 +4,6 @@ Contract tests for FastAPI endpoints in api.py.
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -22,12 +20,7 @@ from fiscal_model.scoring_engine import FiscalPolicyScorer
 
 
 class _DummyScoringResult:
-    """A conventional run: static -$5B a year, behavioral +$1B, final -$4B.
-
-    It also carries ``dynamic_effects``, as a ``score_policy(dynamic=True)``
-    run would, with sentinel values: the engine's ``EconomicModel`` figures,
-    which the API must never report.
-    """
+    """A score: static -$5B a year, behavioral +$1B, final -$4B."""
 
     def __init__(self) -> None:
         self.years = np.arange(2026, 2036)
@@ -37,11 +30,6 @@ class _DummyScoringResult:
         self.behavioral_offset = np.full(10, 1.0)
         self.final_deficit_effect = np.full(10, -4.0)
         self.baseline = FiscalPolicyScorer(start_year=2026).baseline
-        self.dynamic_effects = SimpleNamespace(
-            revenue_feedback=np.full(10, 0.5),
-            gdp_percent_change=np.full(10, 0.02),
-            employment_change=np.full(10, 120.0),
-        )
 
 
 class _DummyScorer:
@@ -304,12 +292,10 @@ def test_summary_benchmark_issues_flatten_needs_improvement():
 
 
 def test_score_endpoint_success(monkeypatch):
-    """A dynamic request returns the app's dynamic view, not EconomicModel's.
+    """A dynamic request returns the app's dynamic view.
 
-    The engine is asked for a conventional run only, and every dynamic field
-    is the view the app computes on that run's conventional path.
-    The dummy result's ``dynamic_effects`` sentinels (feedback $5.0B, GDP
-    0.2, employment 120) are what the API returned before 2026-09-29.
+    The engine is asked for the score only, and every dynamic field is the view
+    the app computes on that score's yearly path.
     """
     from fiscal_model.dynamic_view import PUBLISHED_RESPONSES_MODEL_LABEL, run_dynamic_view
 
@@ -331,7 +317,6 @@ def test_score_endpoint_success(monkeypatch):
     assert payload["error_message"] is None
     assert payload["dynamic_scoring_enabled"] is True
     assert len(payload["year_by_year"]) == 10
-    # EconomicModel never runs for the API.
     assert _RecordingScorer.last_dynamic is False
 
     view, macro = run_dynamic_view(_RecordingScorer.last_policy, _DummyScoringResult())
@@ -642,7 +627,6 @@ def test_a_hand_built_projection_claims_no_vintage():
         behavioral_offset = np.zeros(10)
         final_deficit_effect = np.zeros(10)
         baseline = BaselineProjection()
-        dynamic_effects = None
         policy = None
 
     payload = serialize_scoring_result(

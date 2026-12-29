@@ -389,8 +389,8 @@ def test_calculate_spending_policy_result_mapping():
             self.start_year = start_year
             self.use_real_data = use_real_data
 
-        def score_policy(self, policy, dynamic):
-            return SimpleNamespace(policy_name=policy.name, dynamic=dynamic)
+        def score_policy(self, policy):
+            return SimpleNamespace(policy_name=policy.name)
 
     result = calculate_spending_policy_result(
         spending_inputs={
@@ -413,6 +413,7 @@ def test_calculate_spending_policy_result_mapping():
     assert result["policy"].name == "Test Program"
     assert result["policy"].policy_type == "disc_nondefense"
     assert result["result"].policy_name == "Test Program"
+    assert result["dynamic"] is False
     # Policy and scorer must open on the same year, and that year is the app's.
     # A spending policy one year behind its window is credited with nine of its
     # ten years of outlays under a "10-year" heading.
@@ -478,8 +479,8 @@ def test_calculate_tax_policy_result_simple_mapping():
         def __init__(self, **kwargs):
             self.kwargs = kwargs
 
-        def score_policy(self, policy, dynamic):
-            return SimpleNamespace(policy_name=policy.name, dynamic=dynamic)
+        def score_policy(self, policy):
+            return SimpleNamespace(policy_name=policy.name)
 
     result = calculate_tax_policy_result(
         preset_policies={"Custom Policy": {"description": "custom", "rate_change": 1.0, "threshold": 0}},

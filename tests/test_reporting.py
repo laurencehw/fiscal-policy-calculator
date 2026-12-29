@@ -67,18 +67,8 @@ def second_result(scorer, second_policy):
 
 
 @pytest.fixture
-def dynamic_result(scorer, simple_policy):
-    return scorer.score_policy(simple_policy, dynamic=True)
-
-
-@pytest.fixture
 def report(scoring_result):
     return BudgetReport(scoring_result)
-
-
-@pytest.fixture
-def dynamic_report(dynamic_result):
-    return BudgetReport(dynamic_result)
 
 
 @pytest.fixture
@@ -92,7 +82,6 @@ def zero_report(scoring_result):
         static_spending_effect=zeros.copy(),
         static_deficit_effect=zeros.copy(),
         behavioral_offset=zeros.copy(),
-        dynamic_effects=None,
         final_deficit_effect=zeros.copy(),
         low_estimate=zeros.copy(),
         high_estimate=zeros.copy(),
@@ -150,11 +139,6 @@ class TestGenerateTextReport:
         assert "the two estimates are not a confidence interval" in text
         assert text.count("confidence interval") == 1
 
-    def test_dynamic_report_contains_economic_effects(self, dynamic_report):
-        text = dynamic_report.generate_text_report()
-        assert "ECONOMIC EFFECTS" in text
-        assert "Economic Feedback" in text
-
 
 # =============================================================================
 # COMPARISON TABLE
@@ -193,12 +177,6 @@ class TestPlotBudgetEffects:
     def test_plot_returns_figure(self, report):
         import matplotlib.pyplot as plt
         fig = report.plot_budget_effects(show=False)
-        assert fig is not None
-        plt.close(fig)
-
-    def test_plot_budget_effects_dynamic_returns_figure(self, dynamic_report):
-        import matplotlib.pyplot as plt
-        fig = dynamic_report.plot_budget_effects(show=False)
         assert fig is not None
         plt.close(fig)
 
@@ -243,9 +221,20 @@ class TestPlotBudgetEffects:
         assert "Year" in csv_text
         assert "Final Deficit Effect ($B)" in csv_text
 
-    def test_export_to_excel_writes_expected_sheets(self, dynamic_report, tmp_path):
+    def test_export_to_excel_writes_expected_sheets(self, report, tmp_path):
         output = tmp_path / "budget-effects.xlsx"
-        dynamic_report.export_to_excel(str(output))
+        report.export_to_excel(str(output))
         assert output.exists()
         workbook = pd.ExcelFile(output)
-        assert set(workbook.sheet_names) == {"Budget Effects", "Summary", "Economic Effects"}
+        assert workbook.sheet_names == ["Budget Effects", "Summary"]
+        summary = workbook.parse("Summary").set_index("Metric")["Value ($ billions)"]
+        assert list(summary.index) == [
+            "10-Year Static Cost",
+            "Behavioral Offset",
+            "10-Year Net Cost",
+            "Low Estimate",
+            "High Estimate",
+        ]
+        assert summary["10-Year Net Cost"] == pytest.approx(
+            summary["10-Year Static Cost"] + summary["Behavioral Offset"]
+        )

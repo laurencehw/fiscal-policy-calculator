@@ -341,11 +341,11 @@ SURTAX_PRESETS = (
 )
 
 
-def _scored_preset(label: str, *, dynamic: bool = False):
+def _scored_preset(label: str):
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
 
     policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
-    return policy, _scorer_for(policy, use_real).score_policy(policy, dynamic=dynamic)
+    return policy, _scorer_for(policy, use_real).score_policy(policy)
 
 
 def test_the_surtaxes_are_the_presets_that_declare_all_income():
@@ -397,14 +397,6 @@ def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
     for amount in (before, gains, early, other):
         assert format_money(amount, escape=True) in caption
     assert "realized capital gains and qualified dividends included" in caption
-
-
-def test_the_caption_of_a_surtax_is_the_same_with_economic_feedback():
-    from fiscal_model.ui.tabs.results_summary import surtax_caption
-
-    policy, plain = _scored_preset(SURTAX_PRESETS[0])
-    _, with_feedback = _scored_preset(SURTAX_PRESETS[0], dynamic=True)
-    assert surtax_caption(policy, plain) == surtax_caption(policy, with_feedback) != ""
 
 
 def test_no_other_rate_change_carries_the_surtax_caption():

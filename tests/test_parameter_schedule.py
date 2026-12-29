@@ -623,14 +623,12 @@ def test_the_caption_is_silent_for_every_default_policy():
     assert statutory_threshold_caption(policy, result) == ""
 
 
-@pytest.mark.parametrize("dynamic", [False, True])
-def test_the_caption_fires_for_a_scheduled_policy_in_both_engine_modes(dynamic):
-    """A caption tested only on one engine mode is untested on the other."""
+def test_the_caption_fires_for_a_scheduled_policy():
     from fiscal_model.ui.tabs.results_summary import statutory_threshold_caption
 
     policy = create_policy_from_score(KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"])
     scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
-    result = scorer.score_policy(policy, dynamic=dynamic)
+    result = scorer.score_policy(policy)
     caption = statutory_threshold_caption(policy, result)
     assert "bracket 4" in caption
     # The substitution must surface, not hide in PROVENANCE.csv.

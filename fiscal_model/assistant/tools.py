@@ -272,8 +272,7 @@ def _income_level_note(policy: Any) -> str:
 def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dict[str, Any]:
     """The app's dynamic view of a conventional run, for a tool payload.
 
-    One run of the macro adapter that the pages use, through the same function. Before
-    2026-09-29 this tool returned the scoring engine's ``EconomicModel`` feedback instead.
+    One run of the macro adapter that the pages use, through the same function.
     """
     from fiscal_model.dynamic_view import run_dynamic_view, view_assumptions
 
@@ -991,8 +990,7 @@ class AssistantTools:
 
         try:
             # Always a conventional run. A dynamic request adds the app's own
-            # dynamic view below; ``score_policy(dynamic=True)`` would run
-            # ``EconomicModel``, a different model from the app's view.
+            # dynamic view below.
             result = self._scorer.score_policy(policy, dynamic=False)
         except Exception as exc:
             error = f"scoring failed: {exc}"

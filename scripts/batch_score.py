@@ -18,24 +18,25 @@ Output CSV columns:
     - eti: Input elasticity
     - static_10y: 10-year static revenue effect (billions)
     - behavioral_10y: Behavioral offset (billions)
-    - final_10y: Final 10-year revenue effect (billions)
+    - final_10y: 10-year effect on the deficit (billions, plus adds to it). With --dynamic
+      this is the total with economic feedback
     - marginal_rate: Effective marginal tax rate (percent)
     - affected_filers: Number of affected filers (millions)
 
 Usage:
     python scripts/batch_score.py --help                          # Show help
     python scripts/batch_score.py input.csv output.csv            # Score policies
-    python scripts/batch_score.py input.csv output.csv --dynamic  # With dynamic scoring
+    python scripts/batch_score.py input.csv output.csv --dynamic  # With economic feedback
     python scripts/batch_score.py --example                       # Create example input
 
 Examples:
     Create example input:
         python scripts/batch_score.py --example
 
-    Score with static analysis:
+    Give the conventional scores:
         python scripts/batch_score.py policies.csv results.csv
 
-    Score with dynamic effects (GDP feedback):
+    Score with economic feedback, as the website works it out:
         python scripts/batch_score.py policies.csv results.csv --dynamic
 """
 
@@ -49,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from fiscal_model import FiscalPolicyScorer, TaxPolicy
 from fiscal_model.data import IRSSOIData
+from fiscal_model.dynamic_view import run_dynamic_view
 from fiscal_model.policies import PolicyType
 
 
@@ -97,7 +99,7 @@ def score_policy(scorer, policy_dict, dynamic=False):
         )
 
         # Score it
-        result = scorer.score_policy(policy, dynamic=dynamic)
+        result = scorer.score_policy(policy)
 
         # Get affected filer count from IRS data
         irs = IRSSOIData()
@@ -112,6 +114,8 @@ def score_policy(scorer, policy_dict, dynamic=False):
         static_10y = float(np.sum(result.static_revenue_effect))
         behavioral_10y = float(np.sum(result.behavioral_offset))
         final_10y = float(np.sum(result.final_deficit_effect))
+        if dynamic:
+            final_10y = run_dynamic_view(policy, result)[0].dynamic_total
 
         return {
             'name': policy_dict['name'],
@@ -260,7 +264,7 @@ def main():
     parser.add_argument(
         '--dynamic',
         action='store_true',
-        help='Include dynamic scoring (GDP feedback effects)'
+        help='Give the total with economic feedback (fiscal_model.dynamic_view)'
     )
     parser.add_argument(
         '--verbose',
@@ -286,7 +290,7 @@ def main():
         print("    python scripts/batch_score.py --example")
         print("\n  Score policies:")
         print("    python scripts/batch_score.py policies.csv results.csv")
-        print("\n  Score with dynamic effects:")
+        print("\n  Score with economic feedback:")
         print("    python scripts/batch_score.py policies.csv results.csv --dynamic")
         return 1
 
@@ -300,7 +304,7 @@ def main():
     print("Batch Policy Scoring")
     print(f"Input:  {input_path}")
     print(f"Output: {output_path}")
-    print(f"Mode:   {'Dynamic' if args.dynamic else 'Static'}")
+    print(f"Mode:   {'With economic feedback' if args.dynamic else 'Conventional'}")
 
     try:
         # Load policies

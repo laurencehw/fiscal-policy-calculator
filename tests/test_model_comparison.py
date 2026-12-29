@@ -14,6 +14,7 @@ from fiscal_model.models.comparison import (
     compare_policy_models,
 )
 from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.scoring import FiscalPolicyScorer
 
 
 def _pilot_policy(rate_change: float = 0.02) -> TaxPolicy:
@@ -166,38 +167,35 @@ def test_tpc_microsim_model_rejects_unsupported_policy():
 
 
 def test_pwbm_scoring_model_combines_static_and_macro_paths():
-    class DummyScorer:
-        def __init__(self, use_real_data=False):
-            del use_real_data
-
-        def score_policy(self, policy, dynamic=False):
-            del policy, dynamic
-            return SimpleNamespace(
-                final_deficit_effect=np.array([10.0, 20.0]),
-            )
+    received = []
 
     class DummyMacroModel:
         name = "Dummy PWBM"
 
         def run(self, scenario):
-            del scenario
+            received.append(scenario)
             return SimpleNamespace(
-                revenue_feedback_billions=np.array([1.0, 2.0]),
-                interest_cost_billions=np.array([0.5, 0.25]),
+                revenue_feedback_billions=np.full(10, 1.0),
+                interest_cost_billions=np.full(10, 0.25),
                 confidence_label="wide uncertainty band",
                 olg_overrides={"tau_k": 0.31},
             )
 
     model = PWBMScoringModel(
-        DummyScorer,
+        FiscalPolicyScorer,
         macro_model=DummyMacroModel(),
         use_real_data=False,
     )
+    policy = _pilot_policy()
+    score = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False).score_policy(
+        policy
+    )
 
-    result = model.score(_pilot_policy())
+    result = model.score(policy)
 
-    assert result.annual_effects == pytest.approx([9.5, 18.25])
-    assert result.ten_year_cost == pytest.approx(27.75)
+    np.testing.assert_allclose(received[0].receipts_change, -score.final_deficit_effect)
+    np.testing.assert_allclose(result.annual_effects, score.final_deficit_effect - 1.0 + 0.25)
+    assert result.ten_year_cost == pytest.approx(score.total_10_year_cost - 7.5)
     assert result.metadata["macro_model"] == "Dummy PWBM"
     assert result.metadata["olg_overrides"] == {"tau_k": 0.31}
     assert "confidence_label" in result.metadata

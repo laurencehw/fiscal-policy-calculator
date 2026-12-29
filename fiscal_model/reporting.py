@@ -66,8 +66,6 @@ class BudgetReport:
         lines.append("-" * 40)
         lines.append(f"10-Year Static Cost:        {self.result.total_static_cost:>12,.1f}")
         lines.append(f"Behavioral Offset:          {np.sum(self.result.behavioral_offset):>12,.1f}")
-        if self.result.is_dynamic:
-            lines.append(f"Economic Feedback:          {self.result.revenue_feedback_10yr:>12,.1f}")
         lines.append(f"10-Year Net Cost:           {self.result.total_10_year_cost:>12,.1f}")
         lines.append("")
         lines.append(f"Low to High Estimate:       {np.sum(self.result.low_estimate):>12,.1f} to "
@@ -79,8 +77,6 @@ class BudgetReport:
         lines.append("-" * 70)
 
         header = f"{'Year':>6} {'Revenue':>10} {'Spending':>10} {'Static':>10} "
-        if self.result.is_dynamic:
-            header += f"{'Feedback':>10} "
         header += f"{'Final':>10} {'Low to High':>20}"
         lines.append(header)
         lines.append("-" * 70)
@@ -90,8 +86,6 @@ class BudgetReport:
             row += f"{self.result.static_revenue_effect[i]:>10,.1f} "
             row += f"{self.result.static_spending_effect[i]:>10,.1f} "
             row += f"{self.result.static_deficit_effect[i]:>10,.1f} "
-            if self.result.is_dynamic:
-                row += f"{self.result.dynamic_effects.revenue_feedback[i]:>10,.1f} "
             row += f"{self.result.final_deficit_effect[i]:>10,.1f} "
             row += f"{self.result.low_estimate[i]:>8,.1f} to {self.result.high_estimate[i]:>8,.1f}"
             lines.append(row)
@@ -101,23 +95,10 @@ class BudgetReport:
         total_row += f"{np.sum(self.result.static_revenue_effect):>10,.1f} "
         total_row += f"{np.sum(self.result.static_spending_effect):>10,.1f} "
         total_row += f"{self.result.total_static_cost:>10,.1f} "
-        if self.result.is_dynamic:
-            total_row += f"{self.result.revenue_feedback_10yr:>10,.1f} "
         total_row += f"{self.result.total_10_year_cost:>10,.1f} "
         total_row += f"{np.sum(self.result.low_estimate):>8,.1f} to {np.sum(self.result.high_estimate):>8,.1f}"
         lines.append(total_row)
         lines.append("")
-
-        # Economic effects if dynamic
-        if self.result.is_dynamic:
-            lines.append("ECONOMIC EFFECTS")
-            lines.append("-" * 40)
-            de = self.result.dynamic_effects
-            lines.append(f"Average GDP Effect:     {np.mean(de.gdp_percent_change):>10.2f}%")
-            lines.append(f"Peak GDP Effect:        {np.max(de.gdp_percent_change):>10.2f}%")
-            lines.append(f"Avg Employment Change:  {np.mean(de.employment_change):>10,.0f} thousand")
-            lines.append(f"Cumulative GDP Effect:  ${np.sum(de.gdp_level_change):>10,.0f}B")
-            lines.append("")
 
         # Notes
         lines.append("NOTES")
@@ -127,8 +108,6 @@ class BudgetReport:
         lines.append("- The low and high estimates add and subtract a set share of each year's effect, and")
         lines.append("  the share grows with time. The shares are the library's own assumption, so the")
         lines.append("  two estimates are not a confidence interval")
-        if self.result.is_dynamic:
-            lines.append("- Economic feedback includes GDP effects on revenues")
         lines.append("")
 
         return "\n".join(lines)
@@ -197,46 +176,26 @@ class BudgetReport:
         ax3.axhline(y=0, color='black', linestyle='-', linewidth=0.5)
         ax3.grid(True, alpha=0.3, axis='y')
 
-        # 4. Economic effects (if dynamic) or summary pie
+        # 4. Summary pie
         ax4 = axes[1, 1]
-        if self.result.is_dynamic:
-            ax4_twin = ax4.twinx()
+        labels = ['Static\nRevenue', 'Static\nSpending', 'Behavioral\nOffset']
+        values = [
+            abs(np.sum(self.result.static_revenue_effect)),
+            np.sum(self.result.static_spending_effect),
+            abs(np.sum(self.result.behavioral_offset))
+        ]
+        colors = ['green', 'red', 'blue']
 
-            ax4.bar(self.years, self.result.dynamic_effects.gdp_percent_change,
-                   color='purple', alpha=0.6, label='GDP Effect (%)')
-            ax4_twin.plot(self.years, self.result.dynamic_effects.employment_change,
-                         'o-', color='orange', linewidth=2, label='Employment')
-
-            ax4.set_xlabel('Year')
-            ax4.set_ylabel('GDP Effect (%)', color='purple')
-            ax4_twin.set_ylabel('Employment Change (thousands)', color='orange')
-            ax4.set_title('Economic Effects')
-            ax4.axhline(y=0, color='black', linestyle='-', linewidth=0.5)
-
-            # Combined legend
-            lines1, labels1 = ax4.get_legend_handles_labels()
-            lines2, labels2 = ax4_twin.get_legend_handles_labels()
-            ax4.legend(lines1 + lines2, labels1 + labels2, loc='best')
+        # Filter out zero values
+        non_zero = [(lbl, v, c) for lbl, v, c in zip(labels, values, colors, strict=False) if v > 0]
+        if non_zero:
+            labels, values, colors = zip(*non_zero, strict=False)
+            ax4.pie(values, labels=labels, colors=colors, autopct='%1.1f%%',
+                   startangle=90)
+            ax4.set_title('Cost Components')
         else:
-            # Summary breakdown
-            labels = ['Static\nRevenue', 'Static\nSpending', 'Behavioral\nOffset']
-            values = [
-                abs(np.sum(self.result.static_revenue_effect)),
-                np.sum(self.result.static_spending_effect),
-                abs(np.sum(self.result.behavioral_offset))
-            ]
-            colors = ['green', 'red', 'blue']
-
-            # Filter out zero values
-            non_zero = [(lbl, v, c) for lbl, v, c in zip(labels, values, colors, strict=False) if v > 0]
-            if non_zero:
-                labels, values, colors = zip(*non_zero, strict=False)
-                ax4.pie(values, labels=labels, colors=colors, autopct='%1.1f%%',
-                       startangle=90)
-                ax4.set_title('Cost Components')
-            else:
-                ax4.text(0.5, 0.5, 'No significant components',
-                        ha='center', va='center', transform=ax4.transAxes)
+            ax4.text(0.5, 0.5, 'No significant components',
+                    ha='center', va='center', transform=ax4.transAxes)
 
         plt.tight_layout()
 
@@ -340,7 +299,6 @@ class BudgetReport:
                 'Metric': [
                     '10-Year Static Cost',
                     'Behavioral Offset',
-                    'Revenue Feedback' if self.result.is_dynamic else 'N/A',
                     '10-Year Net Cost',
                     'Low Estimate',
                     'High Estimate',
@@ -348,24 +306,12 @@ class BudgetReport:
                 'Value ($ billions)': [
                     self.result.total_static_cost,
                     np.sum(self.result.behavioral_offset),
-                    self.result.revenue_feedback_10yr if self.result.is_dynamic else 0,
                     self.result.total_10_year_cost,
                     np.sum(self.result.low_estimate),
                     np.sum(self.result.high_estimate),
                 ]
             })
             summary.to_excel(writer, sheet_name='Summary', index=False)
-
-            # Economic effects if available
-            if self.result.is_dynamic:
-                econ = pd.DataFrame({
-                    'Year': self.years,
-                    'GDP Effect ($B)': self.result.dynamic_effects.gdp_level_change,
-                    'GDP Effect (%)': self.result.dynamic_effects.gdp_percent_change,
-                    'Employment (thousands)': self.result.dynamic_effects.employment_change,
-                    'Revenue Feedback ($B)': self.result.dynamic_effects.revenue_feedback,
-                })
-                econ.to_excel(writer, sheet_name='Economic Effects', index=False)
 
         print(f"Results exported to {filepath}")
 
@@ -377,15 +323,15 @@ def create_comparison_table(results: list[ScoringResult]) -> str:
     lines.append("=" * 80)
 
     # Header
-    header = f"{'Policy':<30} {'10-Yr Cost':>12} {'Avg/Year':>12} {'Dynamic':>8}"
+    header = f"{'Policy':<30} {'10-Yr Cost':>12} {'Avg/Year':>12}"
     lines.append(header)
     lines.append("-" * 80)
 
     for r in results:
         name = r.policy.name[:28] + ".." if len(r.policy.name) > 30 else r.policy.name
-        row = f"{name:<30} ${r.total_10_year_cost:>10,.1f}B ${r.average_annual_cost:>10,.1f}B "
-        row += "Yes" if r.is_dynamic else "No"
-        lines.append(row)
+        lines.append(
+            f"{name:<30} ${r.total_10_year_cost:>10,.1f}B ${r.average_annual_cost:>10,.1f}B"
+        )
 
     lines.append("-" * 80)
 

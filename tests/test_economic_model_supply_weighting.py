@@ -1,6 +1,10 @@
-"""R9: EconomicModel's labour-supply channel is weighted by the share it reaches.
+"""A rate that few people pay changes the hours worked by few people.
 
-See ``planning/lanes/R9_economic_model_supply_weighting.md``.
+The older library engine once lowered everybody's work for a higher rate that reached only
+the top. Lane R9 found it (``planning/lanes/R9_economic_model_supply_weighting.md``) and
+weighted the response by the share of income above the threshold. That engine is gone since
+December 2026. The view with economic feedback works out each household's own rate on the
+household file, and this file holds it to the same rule.
 """
 
 from __future__ import annotations
@@ -11,17 +15,14 @@ import numpy as np
 import pytest
 
 from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy
-from fiscal_model.data.irs_soi import IRSSOIData
-from fiscal_model.economics import (
-    AFFECTED_SHARE_SOI_YEAR,
-    EconomicModel,
-    labor_supply_affected_share,
-)
+from fiscal_model.dynamic_view import run_dynamic_view
+from fiscal_model.household_response import Response, respond
 
 #: The figures below were worked out on CBO's February 2026 projection.
 pytestmark = pytest.mark.usefixtures("february_2026")
 #: First year of the ten they are for.
 FIRST_YEAR = 2026
+THRESHOLDS = (0, 50_000, 100_000, 400_000, 1_000_000)
 
 
 def _tax(rate: float, threshold: float, policy_type=PolicyType.INCOME_TAX) -> TaxPolicy:
@@ -35,77 +36,40 @@ def _tax(rate: float, threshold: float, policy_type=PolicyType.INCOME_TAX) -> Ta
     )
 
 
-def test_the_share_is_soi_agi_above_the_threshold_over_all_agi():
-    soi = IRSSOIData()
-    total = soi.get_filers_by_bracket(AFFECTED_SHARE_SOI_YEAR, 0)["total_agi_billions"]
-    above = soi.get_filers_by_bracket(AFFECTED_SHARE_SOI_YEAR, 400_000)["total_agi_billions"]
-    assert labor_supply_affected_share(_tax(0.026, 400_000)) == pytest.approx(above / total)
-    # 0.3133 until the income-class split was corrected: the shipped rule put
-    # 6.23 million returns above $400,000 instead of 3.82 million
-    # (planning/lanes/REVIEW_income_class_split.md).
-    assert labor_supply_affected_share(_tax(0.026, 400_000)) == pytest.approx(0.2806, abs=1e-4)
+def _response(policy: TaxPolicy) -> Response:
+    years = list(range(FIRST_YEAR, FIRST_YEAR + 10))
+    return respond(policy, np.full(10, -100.0), np.zeros(10), years, "cbo_feb_2026")
 
 
-def test_the_share_falls_with_the_threshold_and_is_one_at_zero():
-    shares = [labor_supply_affected_share(_tax(0.01, t)) for t in (0, 50_000, 400_000, 1_000_000, 2_000_000)]
-    assert shares[0] == 1.0
-    assert all(a > b for a, b in pairwise(shares))
+def test_the_higher_the_threshold_the_less_work_changes():
+    """A rise of 2.6 points. In percent of all hours worked, once people have adjusted."""
+    changes = [_response(_tax(0.026, threshold)).hours[-1] for threshold in THRESHOLDS]
+    assert all(lower < higher < 0 for lower, higher in pairwise(changes))
+    assert changes == pytest.approx([-0.683, -0.571, -0.442, -0.161, -0.083], abs=0.002)
+
+
+def test_a_cut_for_everybody_raises_work_by_about_as_much():
+    rise, cut = (_response(_tax(rate, 0)).hours[-1] for rate in (0.026, -0.026))
+    assert cut == pytest.approx(-rise, rel=0.05)
 
 
 @pytest.mark.parametrize(
     "policy_type",
     [PolicyType.CORPORATE_TAX, PolicyType.CAPITAL_GAINS_TAX, PolicyType.ESTATE_TAX],
 )
-def test_capital_side_rates_have_no_labour_margin(policy_type):
-    assert labor_supply_affected_share(_tax(0.07, 0, policy_type)) == 0.0
+def test_a_rate_on_capital_is_not_a_rate_on_pay(policy_type):
+    found = _response(_tax(0.07, 0, policy_type))
+    assert found.work == "not_counted"
+    assert not found.hours.any()
 
 
-def test_other_types_keep_the_economy_wide_weight():
-    assert labor_supply_affected_share(_tax(0.01, 400_000, PolicyType.EXCISE_TAX)) == 1.0
-
-
-def test_hours_scale_by_the_share():
+def test_the_feedback_of_a_rate_that_few_people_pay_is_smaller():
+    """The whole view, where a smaller score alone would also make the feedback smaller."""
     scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
-    model = EconomicModel(scorer.baseline)
-    policy = _tax(0.026, 400_000)
-    effects = model.calculate_effects(policy, np.zeros(len(scorer.baseline.years)))
-    expected = -0.026 * model.params["labor_supply_elasticity"] * 0.2806 * 100
-    assert effects.hours_worked_change == pytest.approx(np.full(10, expected), abs=1e-3)
-
-
-def test_the_reference_policy_lands_on_its_preregistered_figures():
-    """+2.6pp above $400K: final -$86.1B -> -$206.4B, feedback -$216.1B -> -$95.9B.
-
-    Re-pinned after lane B2a aged the SOI base on CBO's taxable-income path
-    (+2.49% on the static path): final -$213.0B, feedback -$96.7B, static -$354.0B.
-
-    Re-pinned after lane SSG (planning/lanes/SSG_bracket_behavioural_offset.md)
-    gave the behavioural offset a bracket-specific weight (w = 1.385 above a
-    uniform $400K floor, against a flat 0.5): the static path is unchanged,
-    the conventional total falls with the larger offset, and the feedback
-    falls with it. Final -$145.3B, feedback -$86.1B.
-
-    Re-pinned after lane REVIEW_income_class_split gave the filers above
-    $400,000 incomes above $400,000: static -$354.0B -> -$550.4B, w 1.385 ->
-    0.962, final -$312.4B, feedback -$105.6B.
-
-    Re-pinned after lane REVIEW_income_tax_timing: 30% of a tax year arrives in the
-    next fiscal year, and people below the top bracket respond less. Static
-    -$530.8B, final -$326.9B, feedback -$105.9B.
-
-    Re-pinned after lane REVIEW_income_above_threshold: the income above $400,000 comes
-    from CBO's own tax brackets. Static -$630.9B, final -$397.3B, feedback -$116.2B.
-    """
-    scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
-    result = scorer.score_policy(_tax(0.026, 400_000), dynamic=True)
-    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-397.27, abs=0.1)
-    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-116.24, abs=0.1)
-    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-630.87, abs=0.1)
-
-
-def test_a_zero_threshold_rate_change_is_unweighted():
-    scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
-    model = EconomicModel(scorer.baseline)
-    effects = model.calculate_effects(_tax(-0.05, 0), np.zeros(10))
-    expected = 0.05 * model.params["labor_supply_elasticity"] * 100
-    assert effects.hours_worked_change == pytest.approx(np.full(10, expected))
+    views = []
+    for threshold in (0, 400_000):
+        policy = _tax(0.026, threshold)
+        views.append(run_dynamic_view(policy, scorer.score_policy(policy))[0])
+    everybody, few = views
+    assert everybody.feedback < few.feedback < 0
+    assert few.conventional == pytest.approx(-513.5, abs=0.1)

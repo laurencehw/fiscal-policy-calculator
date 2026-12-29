@@ -14,7 +14,6 @@ from .session_state import (
     KEY_TAILOR_SPEND_CATEGORY,
     KEY_TAILOR_SPEND_DURATION,
     KEY_TAILOR_SPEND_GROWTH_RATE,
-    KEY_TAILOR_SPEND_MULTIPLIER,
     KEY_TAILOR_SPEND_ONE_TIME,
     KEY_TAILOR_SPEND_OUTLAY_CLASS,
     KEY_TAILOR_SPEND_OUTLAY_SEEDED_FROM,
@@ -56,8 +55,7 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 10,
         "is_one_time": False,
         "description": (
-            "Roads, bridges, broadband, water systems. High multiplier (\\~1.5) due to direct "
-            "job creation and long-run productivity gains (CBO 2015)."
+            "Roads, bridges, broadband, water systems."
         ),
     },
     "Defense Spending Increase (+10%)": {
@@ -71,8 +69,7 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 10,
         "is_one_time": False,
         "description": (
-            "\\~10% increase in base defense budget (\\~$900B FY2026). Moderate multiplier (\\~1.0) — "
-            "less labor-intensive than civilian infrastructure."
+            "\\~10% increase in base defense budget (\\~$900B FY2026)."
         ),
     },
     "Universal Pre-K ($40B/yr)": {
@@ -86,8 +83,7 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 10,
         "is_one_time": False,
         "description": (
-            "Federal funding for universal preschool access. Moderate-to-high multiplier due to "
-            "labor intensity and increased parental workforce participation."
+            "Federal funding for universal preschool access."
         ),
     },
     "R&D Investment ($50B/yr)": {
@@ -101,8 +97,8 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 10,
         "is_one_time": False,
         "description": (
-            "Federal R&D across NIH, NSF, DARPA, DOE. Moderate short-run multiplier but strong "
-            "long-run productivity effects. Growth rate reflects expansion of research capacity."
+            "Federal R&D across NIH, NSF, DARPA, DOE. Growth rate reflects expansion of "
+            "research capacity."
         ),
     },
     "Discretionary Spending Cut (−$50B/yr)": {
@@ -116,13 +112,12 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 10,
         "is_one_time": False,
         "description": (
-            "Across-the-board discretionary spending reduction. Multiplier of \\~0.9 implies modest GDP drag per dollar saved."
+            "Across-the-board discretionary spending reduction."
         ),
     },
     "Disaster Relief ($30B one-time)": {
-        # Public-assistance and individual-assistance awards. The "rapid" in the
-        # description is about the multiplier, not the account: relief awards are
-        # drawn down over several years even when obligated at once.
+        # Public-assistance and individual-assistance awards, which are drawn down
+        # over several years even when obligated at once.
         "outlay_account_class": "grants_and_procurement",
         "annual_spending": 30.0,
         "category": "Non-Defense Discretionary",
@@ -131,8 +126,7 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 1,
         "is_one_time": True,
         "description": (
-            "One-time emergency appropriation. Very high multiplier (\\~1.7) because spending is rapid, "
-            "targeted, and enters the economy during a period of slack."
+            "One-time emergency appropriation."
         ),
     },
     "Student Debt Forgiveness ($400B one-time)": {
@@ -147,9 +141,7 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "duration": 1,
         "is_one_time": True,
         "description": (
-            "One-time \\$10k-per-borrower federal loan cancellation affecting \\~40M borrowers. "
-            "Low multiplier (\\~0.5) because the spending flows to future-year consumption smoothing "
-            "rather than immediate output (CBO Aug 2022 methodology)."
+            "One-time \\$10k-per-borrower federal loan cancellation affecting \\~40M borrowers."
         ),
     },
     "Universal Childcare ($100B/yr)": {
@@ -164,7 +156,6 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "is_one_time": False,
         "description": (
             "Federal subsidy capping childcare at 7% of family income for households <\\$300k. "
-            "Moderate-to-high multiplier (\\~1.3) via labor-force participation of primary caregivers. "
             "Build Back Better-style (\\$381B/10yr in 2021 estimate, inflation-adjusted to \\~\\$100B/yr)."
         ),
     },
@@ -195,8 +186,7 @@ SPENDING_PRESETS: dict[str, dict[str, Any]] = {
         "is_one_time": False,
         "description": (
             "Federal matching grants for regional high-speed rail corridors (e.g. Northeast, "
-            "California, Texas Central). Infrastructure-grade multiplier (\\~1.4) and long-horizon "
-            "productivity effects."
+            "California, Texas Central)."
         ),
     },
 }
@@ -361,7 +351,6 @@ def render_spending_policy_inputs(
             KEY_TAILOR_SPEND_CATEGORY: preset_category,
             KEY_TAILOR_SPEND_DURATION: int(preset["duration"]),
             KEY_TAILOR_SPEND_GROWTH_RATE: float(preset["growth_rate"]) * 100,
-            KEY_TAILOR_SPEND_MULTIPLIER: float(preset["multiplier"]),
             KEY_TAILOR_SPEND_ONE_TIME: bool(preset["is_one_time"]),
         },
     )
@@ -391,7 +380,7 @@ def render_spending_policy_inputs(
         "Category",
         all_categories,
         key=KEY_TAILOR_SPEND_CATEGORY,
-        help="Affects fiscal multiplier defaults and baseline projections.",
+        help="Sets the spend-out profile under Economic parameters.",
     )
 
     # The spend-out profile is a classification of the account being funded, so
@@ -429,18 +418,6 @@ def render_spending_policy_inputs(
             help="How fast spending grows each year after the first.",
         ) / 100
 
-        multiplier = st_module.slider(
-            "Fiscal multiplier",
-            min_value=0.0,
-            max_value=2.0,
-            step=0.1,
-            key=KEY_TAILOR_SPEND_MULTIPLIER,
-            help=(
-                "GDP impact per dollar spent. Typical values: infrastructure \\~1.5, defense \\~1.0, "
-                "transfers \\~0.8. ([CBO 2015 estimates](https://www.cbo.gov/publication/49958))"
-            ),
-        )
-
         is_one_time = st_module.checkbox(
             "One-time expenditure",
             key=KEY_TAILOR_SPEND_ONE_TIME,
@@ -468,7 +445,10 @@ def render_spending_policy_inputs(
         "spending_category": spending_category,
         "duration": duration,
         "growth_rate": growth_rate,
-        "multiplier": multiplier,
+        # No control and no effect: the view with economic feedback takes CBO's response of
+        # output to a dollar of spending, whatever it buys. It stays among the inputs
+        # because the fingerprint in a saved link is made from them.
+        "multiplier": float(preset["multiplier"]),
         "is_one_time": is_one_time,
         "outlay_account_class": outlay_account_class,
     }
@@ -509,12 +489,13 @@ def calculate_spending_policy_result(
     scorer = fiscal_policy_scorer_cls(
         baseline=None, start_year=APP_DEFAULT_START_YEAR, use_real_data=use_real_data
     )
-    result = scorer.score_policy(policy, dynamic=dynamic_scoring)
+    result = scorer.score_policy(policy)
 
     return {
         "policy": policy,
         "result": result,
         "scorer": scorer,
+        "dynamic": bool(dynamic_scoring),
         "is_spending": True,
         "policy_name": spending_inputs.get("selected_preset", spending_inputs["program_name"]),
         "selected_spending_preset": spending_inputs.get("selected_preset"),

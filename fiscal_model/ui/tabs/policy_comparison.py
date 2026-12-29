@@ -98,8 +98,7 @@ def _score_model(
     The engine always runs conventionally. The dynamic column adds the app's
     dynamic view to that path, year by year (conventional - revenue feedback
     + both kinds of interest), so its total is the dynamic total the result page
-    shows. Until 2026-09-29 this column ran ``score_policy(dynamic=True)``, which is
-    ``EconomicModel``.
+    shows.
     """
     result = scorer.score_policy(policy, dynamic=False)
     annual_effects = _extract_annual_effects(result, policy)
