@@ -43,10 +43,10 @@ mypy $(grep -v '^#' mypy.gate.txt | grep -v '^[[:space:]]*$')
 npm ci && npm test && npm run typecheck && npm run build
 
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
-python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 38
+python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 41
 python scripts/cold_holdout.py --max-class-mean-error \
-  agi_inclusive_surtax=15 ordinary_rate_change=16 capital_gains=18 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=24 tax_expenditure=9
+  agi_inclusive_surtax=15 ordinary_rate_change=10 capital_gains=18 corporate=11 \
+  enacted_law_spending=6 discretionary_spending=6 payroll=14 tax_expenditure=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
@@ -117,7 +117,7 @@ These are today's figures. A script writes them here, in the README and in `docs
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 11.8% | 8.6% | 34 | 39 |
+| Option checks (`out_of_sample`) | 45 | 9.3% | 7.7% | 39 | 42 |
 | Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
@@ -129,11 +129,11 @@ These are today's figures. A script writes them here, in the README and in `docs
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Payroll tax changes | 8 | 18.6% | 34.6% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
-| Income tax rate changes | 11 | 13.0% | 40.0% |
-| Income surtaxes | 5 | 11.6% | 40.9% |
+| Income surtaxes | 5 | 12.9% | 47.9% |
+| Payroll tax changes | 8 | 10.7% | 15.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
+| Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
@@ -152,7 +152,8 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - On the day CBO publishes, follow `docs/BASELINE_ROLLOVER.md`. The tables come from
   `US-CBO/cbo-data` on GitHub, pinned by commit and SHA-256, because cbo.gov refuses scripts.
 
-**Comparisons** (`REVIEW_older_figures.md`, `REVIEW_source_labels.md`, `REVIEW_comparison_years.md`)
+**Comparisons** (`REVIEW_older_figures.md`, `REVIEW_source_labels.md`, `REVIEW_comparison_years.md`,
+`REVIEW_older_projections.md`)
 - A row is a test only when its amount is worked out from data or published inputs. A copied amount
   sets `carried_from_published`. An amount chosen to reach a figure makes the row fitted, and a new
   target does not undo that.
@@ -163,8 +164,9 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
   the next. A row is withdrawn for want of a document, or because another row makes the same check,
   and never for its error. The ids in `validation/holdout.py` keep their targets.
 - A row runs on the ten years of its figure, and its record names them. The carbon tax is the one
-  exception (`tests/test_comparison_years.py`). The projection can still differ, so check before you
-  write that two are on the same terms. If a figure covers a slightly different policy, fill in
+  exception (`tests/test_comparison_years.py`). An option from before 2024 takes the wages, incomes and
+  prices CBO projected when it was priced (`projections_by_date.py`). The projection can still differ
+  elsewhere, so check before you write that two are on the same terms. If a figure covers a slightly different policy, fill in
   `scope_differs`. Every place that shows the gap then says so.
 - A design with no rate change gets no error band until three such designs in its class are tested.
 
@@ -269,7 +271,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 |---|---|
 | Scoring | `scoring.py` (`FiscalPolicyScorer`), `scoring_engine.py`, `policies.py`, `policies_core.py`, `behavioral_weight.py`, `parameter_registry.py` |
 | Proposals | `app_data.py` (the presets), `preset_ids.py`, `policy_status.py`, `current_law_view.py`, `preset_handler.py` |
-| CBO's projection | `edition.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
+| CBO's projection | `edition.py`, `projections_by_date.py`, `baseline.py`, `cbo_baseline_data.py`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` |
 | Income taxes | `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |

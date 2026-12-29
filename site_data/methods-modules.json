@@ -75,8 +75,8 @@
           "key": "ordinary_rate_change",
           "label": "ordinary rate change",
           "n": 11,
-          "mean_abs_error": 13.0,
-          "within_15pct": 8
+          "mean_abs_error": 7.8,
+          "within_15pct": 10
         }
       ]
     },
@@ -194,7 +194,7 @@
           "key": "agi_inclusive_surtax",
           "label": "AGI-inclusive surtax",
           "n": 5,
-          "mean_abs_error": 11.6,
+          "mean_abs_error": 12.9,
           "within_15pct": 4
         }
       ]
@@ -586,8 +586,8 @@
           "key": "payroll",
           "label": "payroll",
           "n": 8,
-          "mean_abs_error": 18.6,
-          "within_15pct": 4
+          "mean_abs_error": 10.7,
+          "within_15pct": 7
         }
       ]
     },

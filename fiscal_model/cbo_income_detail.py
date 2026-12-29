@@ -45,6 +45,8 @@ SERIES_BY_INCOME_MEASURE: dict[str, str] = {
     "agi": "rev_iit_agi",
 }
 DEFAULT_SERIES = "rev_iit_taxable_income"
+#: The number of tax returns, in millions.
+RETURNS = "rev_iit_returns_total"
 
 
 def _data_lines(path: Path):

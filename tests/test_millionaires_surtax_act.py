@@ -18,7 +18,6 @@ import pytest
 import api
 from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy, surtax
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
-from fiscal_model.baseline import BaselineVintage
 from fiscal_model.cbo_income_detail import income_per_return_growth, series
 from fiscal_model.distribution_laws import first_year_in_force
 from fiscal_model.microsim.engine import MicroTaxCalculator
@@ -30,9 +29,9 @@ from fiscal_model.surtax import create_budget_lab_agi_surtax, create_millionaire
 from fiscal_model.validation import cached_default_scorecard
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import (
-    build_scorer_for_vintage,
     create_policy_from_score,
     score_built_policy,
+    scorer_for,
 )
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import SURTAX_VALIDATION_SCENARIOS_COMPARE
@@ -205,10 +204,7 @@ def test_the_methods_document_gives_todays_figures():
 
 def test_most_of_what_the_2021_surcharge_would_raise_is_lost_to_responses():
     record = KNOWN_SCORES["jct2021_bbba_high_income_surcharge"]
-    run = score_built_policy(
-        build_scorer_for_vintage(BaselineVintage(record.scoring_vintage), start_year=2022),
-        create_policy_from_score(record),
-    )
+    run = score_built_policy(scorer_for(record), create_policy_from_score(record))
     share = float(run.behavioral_offset.sum() / run.static_revenue_effect.sum())
     assert share > 0.5
     path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"

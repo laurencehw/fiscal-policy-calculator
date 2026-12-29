@@ -552,18 +552,15 @@ def test_methodologys_notes_under_the_option_checks_average_match_the_report(rep
         f"of {without['n']} within 15% and {without['within_25pct']} of {without['n']} within 25%."
     ) in text
 
-    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:5]
-    assert [row["policy_id"] for row in worst] == [
-        "cbo_opt51_gains_at_death",
+    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:4]
+    assert [row["policy_id"] for row in worst[:3]] == [
         "jct2021_bbba_high_income_surcharge",
+        "cbo_opt51_gains_at_death",
         "biden_high_income_tax",
-        "cbo2021_opt15_hi_payroll_2pp",
-        "cbo2021_opt15_hi_payroll_1pp",
     ]
     assert (
-        "The largest gaps are CBO's option to tax gains at death ({}%), the House's 2021 surcharge "
-        "above $10 million ({}%), Treasury's 39.6% top rate ({}%) and CBO's 2020 options for a higher "
-        "Medicare payroll tax ({}% and {}%)."
+        "The largest gaps are the House's 2021 surcharge above $10 million ({}%), CBO's option to "
+        "tax gains at death ({}%) and Treasury's 39.6% top rate ({}%). The next one is {}%."
     ).format(*(row["error"] for row in worst)) in text
 
 
@@ -573,13 +570,12 @@ def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_r
         row for row in report["out_of_sample_rows"] if row["class"] == "agi_inclusive_surtax"
     ]
     mean = report["out_of_sample_classes"]["agi_inclusive_surtax"]["mean_abs_error"]
-    over = [row for row in rows if abs(row["model"]) > abs(row["published"])]
-    under = [row["error"] for row in rows if row not in over]
-    assert len(rows) == 5 and len(over) == 1
+    assert len(rows) == 5
+    assert all(abs(row["model"]) < abs(row["published"]) for row in rows)
+    gaps = [row["error"] for row in rows]
     assert (
-        f"The five option checks on surtaxes are {mean}% off on average. One is "
-        f"{over[0]['error']}% over its figure, and the other four are under theirs, by "
-        f"{min(under)}% to {max(under)}%."
+        f"The five option checks on surtaxes are {mean}% off on average. All five are under "
+        f"their figures, by {min(gaps)}% to {max(gaps)}%."
     ) in text
 
     budget_lab = scorecard_rows["yale2025_agi_surtax_10pp"]

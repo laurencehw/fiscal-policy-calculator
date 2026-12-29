@@ -327,13 +327,15 @@ def response_in_year(
     growth: float,
     soi_year: int,
     year: int,
+    gains_factor: float = 1.0,
 ) -> SurtaxResponse:
     """What a surtax loses to people's response in one scored year.
 
     ``steps`` has the thresholds of that year in the dollars of ``soi_year``, each with
     the points it adds. ``growth`` takes the IRS tables' income to the scored year and
     carries the policy's phase-in. Gains have a projection of their own, the one that
-    the capital gains pages use.
+    the capital gains pages use. ``gains_factor`` moves it where a run follows the
+    incomes of an older projection, because the gains are part of those incomes.
     """
     elasticity = float(policy.taxable_income_elasticity)
     if elasticity <= 0.0 or not steps:
@@ -378,7 +380,9 @@ def response_in_year(
         if since_start == 0:
             early = gains.tax_on_early_sales() * phase
     return SurtaxResponse(
-        other_income=other_income * growth, gains=lost_on_gains, tax_on_early_sales=early
+        other_income=other_income * growth,
+        gains=lost_on_gains * gains_factor,
+        tax_on_early_sales=early * gains_factor,
     )
 
 

@@ -71,5 +71,6 @@ def test_the_two_readings():
     # 450.9 and -4.2% until 27 December 2026, on imports held at their 2024 level.
     assert tariff["model_10yr_billions"] == pytest.approx(457.1, abs=0.05)
     assert tariff["gap_percent"] == pytest.approx(-2.9, abs=0.05)
-    assert comp["model_48_2_10yr_billions"] == pytest.approx(3602.8, abs=0.1)
-    assert comp["difference_gap_percent"] == pytest.approx(-33.2, abs=0.1)
+    # 3,602.8 and -33.2% until 28 December 2026, on the wages CBO projected in February 2024.
+    assert comp["model_48_2_10yr_billions"] == pytest.approx(3640.9, abs=0.1)
+    assert comp["difference_gap_percent"] == pytest.approx(-32.5, abs=0.1)

@@ -305,6 +305,51 @@ FRA_AUTHORITY_PATH_RULE = (
     "else."
 )
 
+#: Commit that entered :data:`OLDER_PROJECTION_RULE` and :data:`OLDER_PROJECTIONS`. No
+#: target and no window moves, so no row gets a new version. The two-commit protocol of
+#: the inputs above: the rule and the list are added here, and ``incomes_vintage`` goes
+#: onto the records in :data:`OLDER_PROJECTION_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_older_projections.md``.
+OLDER_PROJECTION_ENTERED_COMMIT = "b9e86944a1e4c8b1160c25c5a8a668250513874c"
+OLDER_PROJECTION_ENTERED_DATE = "2026-12-28"
+
+#: Commit in which those rows were first scored on the projection of their source.
+OLDER_PROJECTION_FIRST_SCORED_COMMIT = "08d2a645e6a37c11431fc1d58dcc2333a73df547"
+
+#: What a row from an older volume takes from the projection its source rests on, fixed
+#: before any of them was scored that way.
+OLDER_PROJECTION_RULE = (
+    "An option check whose figure rests on a CBO projection that is not on file, and whose "
+    "base is wages, adjusted gross income or taxable income, takes that base as the older "
+    "projection had it: the amount on file, times the growth the older projection had from "
+    "its last completed year, over the growth CBO's projection of 2024 has from the same "
+    "year. Wages follow wages, incomes follow GDP, and the dollar amounts in the law follow "
+    "the consumer prices of the year before. The source names the projection. For the "
+    "surcharge of 2021 it is the one that the Joint Committee's analysis of the same bill "
+    "names. No rate, response or share changes."
+)
+
+#: The rows that rule covers, each with the projection its source rests on.
+OLDER_PROJECTIONS: dict[str, str] = {
+    "cbo2019_opt1_all_rates_1pp": "cbo_apr_2018",
+    "cbo2019_opt1_top4_brackets_1pp": "cbo_apr_2018",
+    "cbo2019_opt1_top2_brackets_1pp": "cbo_apr_2018",
+    "cbo2019_opt18_hi_payroll_1pp": "cbo_apr_2018",
+    "cbo2019_opt18_hi_payroll_2pp": "cbo_apr_2018",
+    "cbo2021_opt1_all_rates_1pp": "cbo_sep_2020",
+    "cbo2021_opt1_top4_brackets_1pp": "cbo_sep_2020",
+    "cbo2021_opt1_top2_brackets_1pp": "cbo_sep_2020",
+    "cbo2021_opt15_hi_payroll_1pp": "cbo_sep_2020",
+    "cbo2021_opt15_hi_payroll_2pp": "cbo_sep_2020",
+    "jct2021_bbba_high_income_surcharge": "cbo_jul_2021",
+    "illustrative_1pp_all": "cbo_may_2022",
+    "cbo2023_opt13_top4_brackets_2pp": "cbo_may_2022",
+    "cbo2023_opt13_agi_surtax_1pp_stdded": "cbo_may_2022",
+    "cbo2023_opt13_agi_surtax_2pp_bracket4": "cbo_may_2022",
+    "cbo2023_opt15_new_payroll_1pct": "cbo_may_2022",
+    "cbo2023_opt15_new_payroll_2pct": "cbo_may_2022",
+}
+
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
 #: notes because a per-case choice of law, year or bracket would be a knob.
@@ -1507,6 +1552,9 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
     # (``scoring_window_first_year``) and on ``CBO_FEB_2024``, the oldest
     # baseline vintage this repository carries; the mismatch with the volume's
     # own baseline is recorded per row below rather than silently absorbed.
+    # Those sentences are the record of September 2026. Since then the corporate
+    # rows read their volume's corporate receipts, and since December 2026 the rows
+    # in ``OLDER_PROJECTIONS`` read its wages, incomes and prices.
     PreregisteredCase(
         case_id="cbo2019_opt1_all_rates_1pp.v1",
         policy_id="cbo2019_opt1_all_rates_1pp",
@@ -2157,6 +2205,8 @@ def manifest_problems(scorecard: Any) -> list[str]:
     * Every live row's target equals the ``KNOWN_SCORES`` value — a changed
       target must be a *new* row, never an edit.
     * Every ``superseded_by`` points at an existing row.
+    * Every record that follows an older CBO projection is in
+      :data:`OLDER_PROJECTIONS` with that projection, and the other way round.
     * Every Generic (out-of-sample) scorecard entry has a live row, and the
       entry's official value matches it.
     """
@@ -2208,6 +2258,18 @@ def manifest_problems(scorecard: Any) -> list[str]:
                 f"{case.official_10yr_billions:+.1f}B != KNOWN_SCORES "
                 f"{score.ten_year_cost:+.1f}B — a changed target must be a NEW row "
                 f"with a new case_id, with the old one marked superseded_by."
+            )
+
+    followed = {
+        policy_id: score.incomes_vintage
+        for policy_id, score in KNOWN_SCORES.items()
+        if score.incomes_vintage
+    }
+    for policy_id in sorted(followed.keys() | OLDER_PROJECTIONS.keys()):
+        runs, entered = followed.get(policy_id), OLDER_PROJECTIONS.get(policy_id)
+        if runs != entered:
+            problems.append(
+                f"{policy_id}: runs on the incomes of {runs}, and was registered with {entered}"
             )
 
     registered = live_cases()
@@ -2270,6 +2332,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "own_years_first_scored_commit": OWN_YEARS_FIRST_SCORED_COMMIT,
         "fra_authority_path_entered_commit": FRA_AUTHORITY_PATH_ENTERED_COMMIT,
         "fra_authority_path_first_scored_commit": FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
+        "older_projection_entered_commit": OLDER_PROJECTION_ENTERED_COMMIT,
+        "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,

@@ -350,10 +350,7 @@ GAINS_OPTIONS = {
 @pytest.mark.parametrize("volume", GAINS_OPTIONS)
 def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(volume):
     record = KNOWN_SCORES[GAINS_OPTIONS[volume]]
-    scorer = core.build_scorer_for_vintage(
-        core._resolve_vintage(record),
-        start_year=record.effective_start_year or core._resolve_window_start(record),
-    )
+    scorer = core.scorer_for(record)
 
     def total(elasticity: float) -> float:
         policy = core.create_policy_from_score(record)

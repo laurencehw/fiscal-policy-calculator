@@ -803,10 +803,9 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
   [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
   outside the ten years.
 
-**How far from the published figures.** The five option checks on surtaxes are 11.6% off on
-average. One is 1.9% over its figure, and the other four are under theirs, by 0.6% to 40.9%.
-The largest gap is the surcharge the House passed in 2021, of 5% above $10 million and 8%
-above $25 million, where the two responses take 73% of what the calculator says the tax would
+**How far from the published figures.** The five option checks on surtaxes are 12.9% off on
+average. All five are under their figures, by 0.1% to 47.9%. The largest gap is the surcharge the House passed in 2021, of 5% above $10 million and 8%
+above $25 million, where the two responses take 74% of what the calculator says the tax would
 raise before them. The Joint Committee does not print its own response. The Budget Lab at Yale
 has $1.5 trillion for a surtax of 10 points above $1 million, and the calculator has $788.3B
 for the same design. With the response of gains in the Budget Lab's
@@ -1301,7 +1300,7 @@ year's demand effect. The step takes away or gives back at most the whole effect
 reaches at \$6.7 trillion. Two examples, over FY2026–2035:
 
 - **Ending the Social Security cap**, the largest tax increase on the site: lower output would
-  cost \$160.9B of revenue over ten years without this step and costs \$144.4B with it.
+  cost \$161.0B of revenue over ten years without this step and costs \$144.5B with it.
 - **Extending the whole 2017 law**: higher output would bring in \$287.0B without the step and
   brings in \$229.0B with it.
 
@@ -2007,7 +2006,7 @@ score(y)              = receipts(y) × (1 − 0.3122)
 ```
 
 - **The wage distribution.** `W_2025` is the Social Security Administration's 2025 table of workers by net compensation (netcomp.cgi, the latest year published).
-- **The maximum.** `cap(y)` is CBO's projected maximum (publication 53724). Its growth also gives `awi_growth`, the growth in average wages since 2025. `other_growth` is the rest of the growth in the module's covered-earnings path.
+- **The maximum.** `cap(y)` is CBO's projected maximum (publication 53724). Its growth also gives `awi_growth`, the growth in average wages since 2025. `other_growth` is the rest of the growth in covered earnings, which follow CBO's wages and salaries on the projection in use (`projections_by_date.py`).
 - **The 90% level.** CBO's option states it: \$305,100 in 2024, by the Joint Committee on Taxation's estimate, against a maximum of \$168,600, and indexed as the maximum is. That fixes the ratio of 1.80961.
 - **The threshold is not indexed.** The donut closes once the maximum passes \$250,000, in 2035 on CBO's February 2026 path.
 - **The offset.** 31.2% of the receipts comes off for lower income and payroll taxes, from the module's rule for a tax half paid by employers. CBO applies an offset too and does not print its size.
@@ -2021,7 +2020,7 @@ Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 | 90% maximum, FY2025–2034 | −\$804.1B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 10.5% over |
 | Tax above \$250,000, FY2025–2034 | −\$1,670.5B | −\$1,426.8B (Option 62) | 17.1% over |
 
-On the app's window, FY2026–2035, they score −\$2,023.2B, −\$835.8B and −\$1,794.7B.
+On the app's window, FY2026–2035, they score −\$2,023.4B, −\$835.8B and −\$1,794.7B.
 
 **What these replaced.** Until 2026-11-19 (the donut) and 2026-12-23 (the other two), each score was a typed annual equal to its target divided by ten: \$270B, \$320B and \$80B a year. They reproduced the targets exactly, and two of the targets were credited to the Social Security Trustees, who publish no ten-year dollar figure for either design. The actuaries score them in percent of taxable payroll. The search is in [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud), and the lanes are `planning/lanes/B3_ss_donut_mechanism.md` and `planning/lanes/REVIEW_social_security_cap.md`.
 
@@ -3558,8 +3557,8 @@ No fitting to the official target — the genuine test of predictive accuracy.
 Every case is pre-registered in `fiscal_model/validation/preregistered.py`, in a
 commit that lands *before* the commit that first scores it.
 
-**45 pre-registered cases, mean absolute error 11.8% (median 8.6%); 34 of 45
-within 15%, 39 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
+**45 pre-registered cases, mean absolute error 9.3% (median 7.7%); 39 of 45
+within 15%, 42 of 45 within 25%** (`python scripts/cold_holdout.py`). The website calls them
 option checks. They are 38 options from four of CBO's *Options for Reducing the Deficit*
 volumes (2018, 2020, 2022 and 2024), three Treasury proposals, a surcharge that the House
 passed in 2021 and parts of three enacted laws.
@@ -3571,24 +3570,23 @@ every gap of 15% or more. [VALIDATION.md](VALIDATION.md) has the full record.
 | Spending laws | 3 | 4.2% | 9.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
+| Income tax rate changes | 11 | 7.8% | 40.0% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Income surtaxes | 5 | 11.6% | 40.9% |
-| Income tax rate changes | 11 | 13.0% | 40.0% |
+| Payroll tax changes | 8 | 10.7% | 15.2% |
+| Income surtaxes | 5 | 12.9% | 47.9% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
-| Payroll tax changes | 8 | 18.6% | 34.6% |
 
 What to know before quoting the average:
 
 - **The 45 cases are 23 different designs**, because CBO prices the same option again in later
-  volumes. Averaged by design the error is 12.5%. The four corporate cases are one reform, a
+  volumes. Averaged by design the error is 11.2%. The four corporate cases are one reform, a
   one-point rise, from four volumes.
 - **None of the 45 is a tax cut.**
 - **The corporate cases use a factor set from Tax Foundation's and Penn Wharton's estimates**
-  ([Corporate Tax](#corporate-tax)). Without it the average is 14.6%, with 30 of 45 within 15%
-  and 36 of 45 within 25%.
-- **The largest gaps** are CBO's option to tax gains at death (43.9%), the House's 2021 surcharge
-  above $10 million (40.9%), Treasury's 39.6% top rate (40.0%) and CBO's 2020 options for a higher
-  Medicare payroll tax (34.6% and 33.7%).
+  ([Corporate Tax](#corporate-tax)). Without it the average is 12.1%, with 35 of 45 within 15%
+  and 39 of 45 within 25%.
+- **The largest gaps** are the House's 2021 surcharge above $10 million (47.9%), CBO's option to
+  tax gains at death (43.9%) and Treasury's 39.6% top rate (40.0%). The next one is 16.8%.
 - **The base follows the source's own words.** Changes to ordinary brackets are scored on
   ordinary taxable income, without long-term gains and dividends. Surtaxes are scored on the
   income their source names. The choice is never made to fit.
@@ -3616,14 +3614,51 @@ Four cases went through it.
 - `iija_2021_discretionary.v3` is scored on the same ten years and is 0.3% off. Two larger
   differences nearly cancel in it. The calculator spends 4.5% more in total than CBO does, and
   $19.8B of that falls after the window.
-- `illustrative_1pp_all.v3`, one more point on every rate, is scored on FY2023–2032 and on CBO's
-  projection of February 2024, like the option's two other alternatives in CBO's volume of
-  December 2022. It is 5.6% under, where it was 23.4% over on FY2025–2034 and today's law.
+- `illustrative_1pp_all.v3`, one more point on every rate, is scored on FY2023–2032, like the
+  option's other alternatives in CBO's volume of December 2022. That took it from 23.4% over, on
+  FY2025–2034 and today's law, to 5.6% under. On the incomes CBO projected at the time, which the
+  next section is about, it is 7.6% under.
 - `fra_2023_discretionary_caps.v3`, the budget caps of 2023, is scored on FY2024–2033 and starts
   from the budget authority that CBO prints for each year, as the infrastructure law does. It is
   2.5% under and tests only how fast money is spent. On those years with the first year's cut
   carried forward at 2% a year (`.v2`) it was 17.5% under, because the law cuts more in 2025
   ([plan](../planning/lanes/REVIEW_comparison_years.md)).
+
+#### The projection each case is scored on
+
+A published figure rests on what CBO projected when it was made. Most cases run on CBO's
+projection of February 2024, the one behind the 2024 volume. Cases from older documents take the
+part that matters to them from the projection of their own time:
+
+- The three corporate options from the volumes of 2018, 2020 and 2022 take corporate receipts from
+  the projections of April 2018, September 2020 and May 2022 (since September 2026).
+- The 16 options on income tax rates, surtaxes and payroll taxes in the same volumes take wages,
+  incomes and the dollar amounts in the law (since December 28, 2026). So does the House's
+  surcharge of 2021, from the projection of July 2021. The Joint Committee on Taxation's estimate
+  names none, and its analysis of what the same bill does to the economy counts from that one.
+
+CBO printed its older projections of wages, of the economy and of consumer prices, and the tables of
+incomes that went with them are not on file. So a payroll tax reads the older projection's wages. For
+an income tax, the income of each year is the one in CBO's 2024 projection, times the growth of the
+economy that the older projection had since its last completed year, over the growth that the 2024
+projection has since the same year. The brackets and the other amounts in the law move the same way
+with prices, and an amount fixed in dollars stays. `fiscal_model/projections_by_date.py` has the
+rule, and `scripts/build_projections_by_date.py` makes its table from CBO's files and reports.
+
+Before that, these 17 cases ran on wages and incomes from 2024, after the inflation of 2021 to 2023.
+Fourteen of them came closer and three moved away: the House's surcharge (40.9% to 47.9% under), one
+more point on every rate in 2022 (5.6% to 7.6% under) and one of CBO's two surtaxes of 2022 (0.6% to
+2.0% under). Their average gap went from 15.3% to 8.6%.
+
+CBO's own tables give a check on the rule that uses nothing of this calculator. Before anybody
+responds, one more point on every rate raises 1% of ordinary taxable income. CBO's published score
+of its 2024 option is 12.4% below that amount. On the incomes of 2024 the scores of its 2022 and 2020
+options were 14.8% and 25.1% below it. On the incomes of their own projections they are 12.9% and
+13.1% below (`scripts/ordinary_base_decomposition.py`).
+
+The three options on capital gains and the one on employer health coverage in the older volumes
+still run on 2024's amounts, because CBO's older projections of gains and premiums are not on file
+([plan](../planning/lanes/REVIEW_older_projections.md)).
 
 #### How this tier changed
 
@@ -3654,6 +3689,7 @@ Four cases went through it.
 | Dec 27 | Gains inside a surtax respond as on the capital gains pages, a surtax's threshold follows its source, and the House's 2021 surcharge joins (#434) | 45 | 12.7% |
 | Dec 27 | Income-tax money counts in the fiscal year it arrives in, most people respond less to a rate change, the minimum tax takes its part back, and sales made a year early are taxed (#452) | 45 | 12.5% |
 | Dec 28 | Two cases move to the years of their own figure, and the budget caps start from CBO's amount for each year (#454) | 45 | 11.8% |
+| Dec 28 | 16 options from CBO's 2018, 2020 and 2022 volumes and the House's 2021 surcharge take the wages and incomes CBO projected at the time (#455) | 45 | 9.3% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the step to 44 raised the average because the new cases were harder. Several steps
@@ -4073,7 +4109,7 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 45 | **11.8%** | 8.6% |
+| 1 — out-of-sample, pre-registered | prediction | 45 | **9.3%** | 7.7% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.5%** | 4.3% |
 | 2b — unfitted module reconstructions | scores worked out from data and published inputs | 61 | **31.0%** | 23.5% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **40.8%** | 20.4% |

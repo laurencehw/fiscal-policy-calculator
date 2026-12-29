@@ -11,15 +11,15 @@ from __future__ import annotations
 import pytest
 
 from fiscal_model.baseline import BaselineVintage
+from fiscal_model.edition import EDITIONS, on_edition
 from fiscal_model.payroll import (
-    COVERED_EARNINGS_TO_WAGES,
     HI_COST_RATE_CY2023,
     HI_TOTAL_EXPENDITURES_CY2023_BILLIONS,
     LABOR_INCOME_MARGINAL_TAX_RATE,
-    NIPA_WAGES_CY2023_BILLIONS,
     PayrollTaxPolicy,
     PayrollTaxType,
     covered_earnings,
+    covered_earnings_to_wages,
     create_expand_niit,
     create_new_payroll_tax,
     create_ss_cap_90_percent,
@@ -28,6 +28,7 @@ from fiscal_model.payroll import (
     first_fiscal_year_share,
 )
 from fiscal_model.policies import PolicyType
+from fiscal_model.projections_by_date import ProjectionError, wages, wages_in_2023
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import build_scorer_for_vintage, create_policy_from_score
 
@@ -42,19 +43,19 @@ def _score(policy):
 # ---------------------------------------------------------------------------
 
 
-def test_covered_earnings_ratio_inverts_a_published_definition():
+@pytest.mark.parametrize("projection", EDITIONS)
+def test_covered_earnings_ratio_inverts_a_published_definition(projection):
     """k is expenditures / cost rate / wages, all three published for CY2023."""
     hi_taxable_payroll = (
         HI_TOTAL_EXPENDITURES_CY2023_BILLIONS / HI_COST_RATE_CY2023
     )
     assert hi_taxable_payroll == pytest.approx(12_178.2, abs=0.1)
-    assert COVERED_EARNINGS_TO_WAGES == pytest.approx(
-        hi_taxable_payroll / NIPA_WAGES_CY2023_BILLIONS
-    )
+    ratio = covered_earnings_to_wages(projection)
+    assert ratio == pytest.approx(hi_taxable_payroll / wages_in_2023(projection))
     # Covered earnings add self-employment income and drop non-covered
     # employment, so the ratio sits just above one. A value outside this band
     # would mean the two documents are being read against each other wrongly.
-    assert 1.00 < COVERED_EARNINGS_TO_WAGES < 1.08
+    assert 1.00 < ratio < 1.08
 
 
 def test_the_ratio_is_not_an_artifact_of_the_year_it_was_measured_in():
@@ -73,44 +74,55 @@ def test_the_ratio_is_not_an_artifact_of_the_year_it_was_measured_in():
     from +7.5% to -2.6% - which is exactly why the exclusion was written into
     the data file's header before the row was scored.
     """
-    ratio_2023 = COVERED_EARNINGS_TO_WAGES
+    ratio_2023 = covered_earnings_to_wages("cbo_feb_2024")
     ratio_2024 = (417.4 / 0.0330) / 12_375.8
     assert ratio_2024 == pytest.approx(ratio_2023, rel=0.015)
 
 
 def test_covered_earnings_follows_cbos_own_wage_path():
     """The base grows at the baseline's wage growth, not a module constant."""
-    assert covered_earnings(2025) == pytest.approx(13_210.3, abs=0.1)
-    assert covered_earnings(2034) == pytest.approx(18_789.0, abs=0.1)
-    growth = (covered_earnings(2034) / covered_earnings(2025)) ** (1 / 9) - 1
+
+    def base(year):
+        return covered_earnings(year, "cbo_feb_2024")
+
+    assert base(2025) == pytest.approx(13_210.3, abs=0.1)
+    assert base(2034) == pytest.approx(18_789.0, abs=0.1)
+    growth = (base(2034) / base(2025)) ** (1 / 9) - 1
     assert 0.035 < growth < 0.042  # CBO's Feb 2024 path, ~3.9%/yr
 
     # Monotone across the whole tabulated window.
-    values = [covered_earnings(y) for y in range(2025, 2035)]
+    values = [base(y) for y in range(2025, 2035)]
     assert values == sorted(values)
 
 
-def test_covered_earnings_extrapolates_outside_the_window():
-    """Years the baseline does not project continue the nearest growth rate."""
-    last_growth = covered_earnings(2034) / covered_earnings(2033)
-    assert covered_earnings(2035) == pytest.approx(
-        covered_earnings(2034) * last_growth
+def test_a_policy_that_names_no_projection_reads_the_edition_in_use():
+    for edition in EDITIONS:
+        with on_edition(edition):
+            assert covered_earnings(2028) == covered_earnings(2028, edition)
+    assert covered_earnings(2028, "cbo_feb_2026") != covered_earnings(2028, "cbo_feb_2024")
+
+
+def test_covered_earnings_goes_on_after_the_last_year_and_stops_before_the_first():
+    """A later year continues the last growth rate. CBO's history has the earlier ones."""
+    path = wages("cbo_feb_2024")
+    last_growth = path[2034] / path[2033]
+    assert covered_earnings(2036, "cbo_feb_2024") == pytest.approx(
+        covered_earnings(2034, "cbo_feb_2024") * last_growth**2
     )
-    first_growth = covered_earnings(2026) / covered_earnings(2025)
-    assert covered_earnings(2024) == pytest.approx(
-        covered_earnings(2025) / first_growth
-    )
+    assert covered_earnings(2019, "cbo_feb_2024") == pytest.approx(9_212.1 * 1.03139, rel=1e-4)
+    with pytest.raises(ProjectionError, match="2016"):
+        covered_earnings(2016, "cbo_feb_2024")
 
 
 def test_no_constant_in_the_branch_is_a_target_over_ten():
     """Anti-leakage: -1281.5/10 and -2540.0/10 appear nowhere in the mechanism."""
     forbidden = (128.15, 254.0)
     for value in (
-        COVERED_EARNINGS_TO_WAGES,
+        covered_earnings_to_wages("cbo_feb_2024"),
         LABOR_INCOME_MARGINAL_TAX_RATE,
         HI_TOTAL_EXPENDITURES_CY2023_BILLIONS,
         HI_COST_RATE_CY2023,
-        NIPA_WAGES_CY2023_BILLIONS,
+        wages_in_2023("cbo_feb_2024"),
     ):
         for target_annual in forbidden:
             assert value != pytest.approx(target_annual, rel=1e-6)

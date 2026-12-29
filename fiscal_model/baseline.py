@@ -485,6 +485,10 @@ class BaselineProjection:
     #: reads CBO's own income-base projection by. Empty on a hand-built
     #: projection, which makes :meth:`income_base_index` return 0.0.
     baseline_vintage_key: str = ""
+    #: An older CBO projection whose incomes this run follows (``"cbo_apr_2018"``,
+    #: :mod:`fiscal_model.projections_by_date`). Only a comparison with a score that was
+    #: made on that projection names one.
+    incomes_vintage: str = ""
 
     @property
     def total_revenues(self) -> np.ndarray:
@@ -595,16 +599,16 @@ class BaselineProjection:
         maps to. Like :meth:`nominal_income_index` it is used only as a ratio
         between two years, so its level cancels.
 
-        A year the edition does not publish (the 2018 Options window reaches
-        CY2019-2020; the 2024-06 edition starts at CY2021) is chain-linked to
-        the nearest published year with this vintage's own nominal-income
-        growth: ``index(first) * gdp(year) / gdp(first)``.
+        The windows of CBO's 2018 and 2020 options open before the first year
+        the edition publishes. Income in such a year follows CBO's history of
+        GDP, and the number of returns stays at the first year's. A year after
+        the last one follows this vintage's own nominal-income growth.
 
         Returns ``0.0`` - the signal to fall back to :meth:`nominal_income_index`
         - when the projection has no vintage, the vintage has no transcribed
-        edition or series, or the chain link has no GDP path to use.
+        edition or series, or a later year has no GDP path to use.
         """
-        from . import cbo_income_detail
+        from . import cbo_income_detail, projections_by_date
 
         if not self.baseline_vintage_key:
             return 0.0
@@ -614,7 +618,11 @@ class BaselineProjection:
         year = int(year)
         if year in path:
             return float(path[year])
-        edge = min(path) if year < min(path) else max(path)
+        first, edge = min(path), max(path)
+        if year < first:
+            if series == cbo_income_detail.RETURNS:
+                return float(path[first])
+            return float(path[first]) * projections_by_date.gdp_history_ratio(first, year)
         gdp_year = self.nominal_income_index(year)
         gdp_edge = self.nominal_income_index(edge)
         if gdp_year <= 0 or gdp_edge <= 0:
@@ -1310,6 +1318,7 @@ class CBOBaseline:
             published_nominal_gdp=dict(baseline.published_nominal_gdp),
             baseline_vintage_date=baseline.baseline_vintage_date,
             baseline_vintage_key=baseline.baseline_vintage_key,
+            incomes_vintage=baseline.incomes_vintage,
         )
 
         # Apply changes

@@ -124,9 +124,10 @@ def test_the_rows_that_moved_run_on_the_years_of_their_figure(rows):
     for policy_id, window in MOVED_TO_THEIR_OWN_YEARS.items():
         assert rows[policy_id].scored_window == window, policy_id
         assert _years(_benchmark_window(policy_id)) == _years(window), policy_id
-    # Two of them needed another projection for those years, and say which.
+    # Two of them needed another projection for those years, and say which. The second
+    # said February 2024 until later that day, when it took the incomes of May 2022.
     assert rows["biden_corporate_28_fy2022"].scored_baseline == "February 2021"
-    assert rows["illustrative_1pp_all"].scored_baseline == "February 2024"
+    assert rows["illustrative_1pp_all"].scored_baseline == "May 2022"
 
 
 def test_a_proposal_page_carries_both_sets_of_years(rows):

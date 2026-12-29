@@ -394,11 +394,10 @@ def income_rows_on_both_bases() -> dict:
     """
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES, validation_shape
     from fiscal_model.validation.core import (
-        _resolve_vintage,
-        _resolve_window_start,
-        build_scorer_for_vintage,
         create_policy_from_score,
         score_built_policy,
+        scorer_for,
+        scorer_key,
     )
 
     scorers: dict = {}
@@ -415,9 +414,9 @@ def income_rows_on_both_bases() -> dict:
         without_gains = create_policy_from_score(score, ordinary_income_base=True)
         if with_gains is None or without_gains is None:
             continue
-        key = (_resolve_vintage(score), _resolve_window_start(score))
+        key = scorer_key(score)
         if key not in scorers:
-            scorers[key] = build_scorer_for_vintage(key[0], start_year=key[1])
+            scorers[key] = scorer_for(score)
 
         official = e["official_10yr_billions"]
         row = {

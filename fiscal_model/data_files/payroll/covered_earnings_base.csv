@@ -1,5 +1,12 @@
 # Covered earnings (the Medicare / HI payroll tax base), FY2025-2034.
 #
+# Since December 28, 2026 the calculator reads its wages from
+# data_files/cbo_baseline/cbo_projections_by_date.csv, which has them for every
+# projection on file. This file stays as the record of how the ratio below was
+# measured, and tests/test_projections_by_date.py holds its ten years of wages
+# against the newer table. The ratio is now taken on each projection's own wages
+# of 2023 (planning/lanes/REVIEW_older_projections.md).
+#
 # Why this file exists
 # --------------------
 # A flat payroll tax on "all earnings" is levied on the base CBO names in its

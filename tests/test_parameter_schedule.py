@@ -424,15 +424,11 @@ def test_create_policy_from_score_carries_the_index_and_the_vintage():
 
 
 def _score(policy_id: str) -> float:
-    score = KNOWN_SCORES[policy_id]
-    from fiscal_model.validation.core import _resolve_vintage, _resolve_window_start
+    from fiscal_model.validation.core import scorer_for
 
-    policy = create_policy_from_score(score)
-    scorer = build_scorer_for_vintage(
-        _resolve_vintage(score),
-        start_year=score.effective_start_year or _resolve_window_start(score),
-    )
-    return float(sum(scorer.score_policy(policy, dynamic=False).final_deficit_effect))
+    score = KNOWN_SCORES[policy_id]
+    result = scorer_for(score).score_policy(create_policy_from_score(score), dynamic=False)
+    return float(sum(result.final_deficit_effect))
 
 
 @pytest.mark.parametrize(
@@ -448,9 +444,10 @@ def _score(policy_id: str) -> float:
         # REVIEW_income_tax_timing: the minimum tax takes 23% of the first back
         # and almost nothing of the second, which ran on today's law. The second
         # was -1334.67 until lane REVIEW_comparison_years put it on its figure's
-        # own ten years and on the law of their day.
+        # own ten years and on the law of their day, and -1021.18 until lane
+        # REVIEW_older_projections gave it the incomes CBO projected at the time.
         ("cbo_opt45_all_rates_1pp", -1054.86),
-        ("illustrative_1pp_all", -1021.18),
+        ("illustrative_1pp_all", -999.49),
     ],
 )
 def test_bracket_one_scores_to_the_cent(policy_id, expected):

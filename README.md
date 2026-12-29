@@ -142,7 +142,7 @@ A score is set beside a published one wherever a document prints one for the pol
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 11.8% | 8.6% | 34 | 39 |
+| Option checks (`out_of_sample`) | 45 | 9.3% | 7.7% | 39 | 42 |
 | Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
@@ -154,11 +154,11 @@ A score is set beside a published one wherever a document prints one for the pol
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Payroll tax changes | 8 | 18.6% | 34.6% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
-| Income tax rate changes | 11 | 13.0% | 40.0% |
-| Income surtaxes | 5 | 11.6% | 40.9% |
+| Income surtaxes | 5 | 12.9% | 47.9% |
+| Payroll tax changes | 8 | 10.7% | 15.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
+| Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |

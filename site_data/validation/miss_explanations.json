@@ -171,100 +171,20 @@
         "economics"
       ]
     },
-    "cbo2019_opt18_hi_payroll_1pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO's 2018 option covers FY2019-2028, while this calculator prices that decade on CBO's February 2024 covered-earnings path projected backward.",
-          "share_note": null
-        },
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "CBO splits the rate increase evenly between employers and employees, while I book it entirely on employees and apply the compensation-shifting offset only to the employee side.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "economics",
-        "data"
-      ]
-    },
-    "cbo2019_opt18_hi_payroll_2pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO scores this option over FY2019-2028, while this calculator projects its covered-earnings base backward from a February 2024 vintage to cover that earlier window.",
-          "share_note": null
-        },
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "CBO splits the rate increase evenly between employers and employees, while this calculator books the entire increase on employees.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "economics",
-        "data"
-      ]
-    },
-    "cbo2021_opt15_hi_payroll_1pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO scored this option on its pandemic-depressed September 2020 baseline over FY2021-2030, while this calculator projects covered earnings from CBO's February 2024 wage path, which rises steadily.",
-          "share_note": "CBO priced this 2020 edition at $877.5 billion, below its own 2018 edition at $898.3 billion even though the window is two years later."
-        }
-      ],
-      "gap_kinds": [
-        "data"
-      ]
-    },
     "cbo2021_opt15_hi_payroll_2pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO scored this 2020 option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018 volume, while this calculator uses CBO's steadily rising February 2024 wage path.",
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "CBO splits the increase evenly between employers and employees. An employer who pays more tax pays lower wages, which lowers income taxes. The calculator prices the option as a tax that employees pay in full, so it leaves that loss out.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "data"
-      ]
-    },
-    "cbo2021_opt1_top4_brackets_1pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-22",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO priced this option on its pandemic-depressed September 2020 baseline, which this calculator does not carry. The row uses CBO's June 2024 income projection, the nearest edition on hand.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "data"
+        "economics"
       ]
     },
     "cbo2023_opt37_ltcg_qdiv_2pp": {
@@ -275,7 +195,7 @@
           "code": "baseline_vintage",
           "label": "Older or newer baseline data",
           "gap_kind": "data",
-          "summary": "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window.",
+          "summary": "CBO priced this option on its projection of May 2022. The calculator does not have the gains in that projection, so the row runs on those of February 2024, over the same FY2023-2032 window.",
           "share_note": null
         }
       ],
@@ -562,14 +482,14 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "Most of the gap is the response, which takes 73 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.",
+          "summary": "Most of the gap is the response, which takes 74 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.7B more and $1.2B less.",
+          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.4B more and $1.5B less.",
           "share_note": null
         },
         {

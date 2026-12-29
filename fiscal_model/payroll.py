@@ -26,11 +26,12 @@ import itertools
 import math
 from dataclasses import dataclass
 from enum import Enum
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
 
 import numpy as np
 
+from . import projections_by_date
 from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 
@@ -102,34 +103,16 @@ NIIT_PARAMS = {
 # Deficit, 2023 to 2032 — Volume I*, pub. 58164, option "Impose a New Payroll
 # Tax", https://www.cbo.gov/budget-options/58636).
 #
-# The path is CBO's own baseline wage projection and the level is that path
-# times one ratio measured on completed history. Both, and the reason CY2022 is
-# excluded from the measurement, are documented in the data file's header.
-
-COVERED_EARNINGS_DATA_FILE = (
-    Path(__file__).resolve().parent
-    / "data_files"
-    / "payroll"
-    / "covered_earnings_base.csv"
-)
+# The path is CBO's own projection of wages and salaries, on the edition a run is
+# scored on (``projections_by_date``). The level is that path times one ratio
+# measured on completed history. The ratio's sources, and the reason CY2022 is
+# excluded from the measurement, are in ``data_files/payroll/covered_earnings_base.csv``.
 
 #: HI taxable payroll for CY2023, in billions: total HI expenditures divided by
 #: the HI cost rate, which is *defined* as expenditures over taxable payroll.
 #: 2024 Medicare Trustees Report, Table III.B4 (p. 56) and Table III.B7 (p. 63).
 HI_TOTAL_EXPENDITURES_CY2023_BILLIONS = 403.1
 HI_COST_RATE_CY2023 = 0.0331
-
-#: NIPA wages and salaries for CY2023, from the same CBO February 2024 file the
-#: fiscal-year path below is transcribed from (sheet "2. Calendar Year").
-NIPA_WAGES_CY2023_BILLIONS = 11_807.6
-
-#: Covered earnings as a multiple of NIPA wages and salaries. Above one because
-#: the HI base adds self-employment net earnings; below what that alone would
-#: imply because some employment is not HI-covered. Measured once, on the last
-#: completed year both source documents cover, and never on a projection year.
-COVERED_EARNINGS_TO_WAGES = (
-    HI_TOTAL_EXPENDITURES_CY2023_BILLIONS / HI_COST_RATE_CY2023
-) / NIPA_WAGES_CY2023_BILLIONS
 
 #: Economywide marginal federal tax rate on labor income — individual income
 #: tax plus payroll tax, on the last dollar of *taxable* compensation. CBO,
@@ -146,46 +129,37 @@ COVERED_EARNINGS_TO_WAGES = (
 LABOR_INCOME_MARGINAL_TAX_RATE = 0.31
 
 
-@lru_cache(maxsize=1)
-def _wages_by_fiscal_year() -> tuple[tuple[int, float], ...]:
-    """CBO's February 2024 fiscal-year wage-and-salary path, as read from disk."""
-    with COVERED_EARNINGS_DATA_FILE.open(newline="", encoding="utf-8") as handle:
-        lines = [line for line in handle if not line.startswith("#")]
-    rows = [
-        (int(row["fiscal_year"]), float(row["wages_and_salaries_billions"]))
-        for row in csv.DictReader(lines)
-    ]
-    if len(rows) < 2:
-        raise ValueError(
-            f"{COVERED_EARNINGS_DATA_FILE.name} needs at least two years to "
-            f"extrapolate from; found {len(rows)}"
-        )
-    return tuple(sorted(rows))
+def covered_earnings_to_wages(projection: str | None = None) -> float:
+    """Covered earnings as a multiple of all wages and salaries.
+
+    Above one because the HI base adds self-employment net earnings, and below what that
+    alone would imply because some employment is not HI-covered. It is measured once, on
+    2023, the last completed year that both source documents cover. Each projection states
+    the wages of 2023 a little differently, and the ratio takes its own.
+    """
+    wages = projections_by_date.wages_in_2023(projection or current_edition())
+    return HI_TOTAL_EXPENDITURES_CY2023_BILLIONS / HI_COST_RATE_CY2023 / wages
 
 
-def covered_earnings(year: int) -> float:
+def covered_earnings(year: int, projection: str | None = None) -> float:
     """
     Covered (HI-taxable) earnings for a fiscal ``year``, in billions.
 
-    ``COVERED_EARNINGS_TO_WAGES`` times CBO's own baseline wage path. Outside
-    the tabulated window the nearest observed growth rate is continued, so a
-    caller that asks for a year the baseline does not project gets an
-    extrapolation rather than a silent clamp.
+    CBO's wages and salaries on ``projection``, or on the edition in use, times
+    :func:`covered_earnings_to_wages`. A year after the projection's last one continues its
+    last growth rate, so the caller gets an extrapolation rather than a silent clamp. A year
+    before its first one is an error, because CBO's history has it.
     """
-    table = _wages_by_fiscal_year()
-    first_year, first_wages = table[0]
-    last_year, last_wages = table[-1]
-
-    if year < first_year:
-        growth = (table[1][1] / first_wages) - 1.0
-        wages = first_wages / ((1 + growth) ** (first_year - year))
-    elif year > last_year:
-        growth = (last_wages / table[-2][1]) - 1.0
-        wages = last_wages * ((1 + growth) ** (year - last_year))
-    else:
-        wages = dict(table)[year]
-
-    return wages * COVERED_EARNINGS_TO_WAGES
+    projection = projection or current_edition()
+    path = projections_by_date.wages(projection)
+    last = max(path)
+    if year < min(path):
+        raise projections_by_date.ProjectionError(
+            f"{projection} has no wages for fiscal year {year}; its first is {min(path)}"
+        )
+    beyond = max(year - last, 0)
+    wages = path[min(year, last)] * (path[last] / path[last - 1]) ** beyond
+    return wages * covered_earnings_to_wages(projection)
 
 
 def first_fiscal_year_share(effective_month: int) -> float:
@@ -324,7 +298,7 @@ def covered_wages_above_level(
     """
     anchor = SSA_DISTRIBUTION_ANCHOR_YEAR
     awi_growth = taxable_maximum(year + 2, vintage) / taxable_maximum(anchor + 2, vintage)
-    earnings_growth = covered_earnings(year) / covered_earnings(anchor)
+    earnings_growth = covered_earnings(year, vintage) / covered_earnings(anchor, vintage)
     other_growth = earnings_growth / awi_growth
     return other_growth * awi_growth * ssa_wages_above(level / awi_growth, anchor)
 
@@ -442,10 +416,12 @@ class PayrollTaxPolicy(TaxPolicy):
     employer_share: float = 0.0
     #: Calendar month the tax takes effect, used only for the first fiscal year.
     effective_month: int = 1
-    #: Which CBO vintage's taxable-maximum path a donut or a cap change reads
-    #: (``"cbo_feb_2024"``, ``"cbo_jan_2025"``, ``"cbo_feb_2026"``). ``None``
-    #: takes the edition in use, as ``threshold_schedule_vintage`` does, so a
-    #: preset reads the cap path of the baseline the app scores against.
+    #: Which CBO projection the wages come from, and the path of the taxable
+    #: maximum that a donut or a cap change reads (``"cbo_feb_2024"``,
+    #: ``"cbo_jan_2025"``, ``"cbo_feb_2026"``). ``None`` takes the edition in use,
+    #: as ``threshold_schedule_vintage`` does, so a preset reads the paths of the
+    #: baseline the app scores against. A new tax on all wages can also name one
+    #: of the older projections in :mod:`fiscal_model.projections_by_date`.
     cap_schedule_vintage: str | None = None
     #: OCACT provision whose income-rate path prices this policy (lane BL2,
     #: ``fiscal_model/social_security/options.py``), and how many years sooner
@@ -461,7 +437,7 @@ class PayrollTaxPolicy(TaxPolicy):
     annual_revenue_change_billions: float | None = None
 
     def own_edition(self) -> str | None:
-        """The path of the taxable maximum that a change to it reads."""
+        """The projection whose wages and taxable maximum this policy reads."""
         return self.cap_schedule_vintage
 
     def __post_init__(self):
@@ -644,7 +620,7 @@ class PayrollTaxPolicy(TaxPolicy):
         :meth:`estimate_behavioral_offset` so that the static and behavioural
         legs stay separable on the result object.
         """
-        base = covered_earnings(year)
+        base = covered_earnings(year, self.cap_schedule_vintage)
         share = (
             first_fiscal_year_share(self.effective_month)
             if year == self.start_year

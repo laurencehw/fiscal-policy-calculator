@@ -271,7 +271,7 @@ CORPORATE_RECEIPTS_BLOCK_DOCUMENT: dict[str, str] = {
 #: The fiscal/tax year on which the base-to-receipts ratio is measured: the last
 #: completed year covered by both IRS SOI's Table 11 and Treasury's Monthly
 #: Treasury Statement. Measured once, on history, never on a projection year —
-#: the rule ``payroll.COVERED_EARNINGS_TO_WAGES`` follows.
+#: the rule ``payroll.covered_earnings_to_wages`` follows.
 RECEIPTS_ANCHOR_YEAR = 2022
 
 #: Semi-elasticity of reported pre-tax corporate profits with respect to the

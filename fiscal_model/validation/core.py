@@ -412,6 +412,37 @@ _REPEATS_PUBLISHED_TCJA_AMOUNTS = (
     "for each part of the 2017 law."
 )
 
+
+
+def _on_the_incomes_of(when: str) -> str:
+    return (
+        f"CBO priced this option on its projection of {when}. That projection's tables of "
+        "incomes are not on file, so the row takes the incomes of CBO's 2024 projection and "
+        "moves each year by the growth that the two have for the economy. Its totals then "
+        f"follow {when}, and the way income is spread over the classes does not."
+    )
+
+
+def _on_the_wages_of(when: str) -> str:
+    return (
+        f"Wages are the ones CBO projected in {when}, the projection it priced this option "
+        "on. The share of them that the tax covers is the one of 2023."
+    )
+
+
+_SPLIT_WITH_EMPLOYERS = (
+    "CBO's option raises the basic Medicare tax, and the increase is split evenly between "
+    "employers and employees. The calculator prices it as a new tax that employees pay in "
+    "full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are "
+    "the same. An employer who pays more tax pays lower wages, which lowers income taxes, "
+    "and the calculator leaves that out here."
+)
+
+_FLOORS_BEFORE_2021 = (
+    "CBO's schedule of the amounts in the law (publication 53724) starts in 2021 here. The "
+    "bracket floors of 2019 and 2020 are the ones of 2021, taken back with consumer prices."
+)
+
 _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # ---- Lane R3: the 2018, 2020 and 2022 Options volumes ----------------
     "cbo2019_opt24_corporate_rate_1pp": [
@@ -427,69 +458,54 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         *_CORPORATE_MULTI_VOLUME_LIMITATIONS,
         *_CORPORATE_MARGINAL_SHARE_LEVEL,
     ],
-    "cbo2019_opt1_top4_brackets_1pp": [
-        "CBO's parameter schedule on file (publication 53724) starts in CY2021, "
-        "so the row applies CBO's CY2021 bracket floors in 2019 and 2020. From "
-        "2021 on, each year and filing status has its own floor.",
-    ],
-    "cbo2019_opt1_top2_brackets_1pp": [
-        "As the four-bracket alternative: the floors for 2019 and 2020 are "
-        "CBO's CY2021 ones, the first year the schedule on file covers.",
-    ],
+    "cbo2019_opt1_all_rates_1pp": [_on_the_incomes_of("April 2018")],
+    "cbo2019_opt1_top4_brackets_1pp": [_on_the_incomes_of("April 2018"), _FLOORS_BEFORE_2021],
+    "cbo2019_opt1_top2_brackets_1pp": [_on_the_incomes_of("April 2018"), _FLOORS_BEFORE_2021],
     "cbo2019_opt18_hi_payroll_1pp": [
-        "CBO's 2018 option raises the *basic HI rate* and says the increase "
-        "'would be evenly split between employers and employees'; the runnable "
-        "payroll shape sets employer_share=0.0, which is CBO Option 61's own "
-        "words for a different design ('the new tax would be paid entirely by "
-        "employees'). The base and the rate are identical; the statutory "
-        "incidence is not, and the compensation-shifting offset is applied to "
-        "the employee side only.",
-        "The model's base is CBO's February 2024 covered-earnings path, so an "
-        "FY2019-2028 window is priced on a wage path projected back past its "
-        "own vintage - the residual grows the further the target's decade is "
-        "from the model's anchor (20.1% here, 33.7% on the 2020 volume, 12.1% "
-        "on the 2022 volume, 7.5% on the 2024 volume).",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("April 2018"),
+        "Until December 2026 this row and the ones of 2020 and 2022 ran on the wages CBO "
+        "projected in February 2024, after the inflation of 2021 to 2023. They were 20.1%, "
+        "33.7% and 12.1% over. On the wages of their own time they are 12.2%, 14.5% and "
+        "7.8% over, and the row of 2024 is 7.5% over.",
     ],
     "cbo2019_opt18_hi_payroll_2pp": [
-        "As the 1pp alternative: CBO splits the rate increase evenly between "
-        "employers and employees while the runnable shape books it entirely on "
-        "employees, and the covered-earnings base is projected back past its "
-        "February 2024 vintage.",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("April 2018"),
     ],
+    "cbo2023_opt15_new_payroll_1pct": [_on_the_wages_of("May 2022")],
+    "cbo2023_opt15_new_payroll_2pct": [_on_the_wages_of("May 2022")],
+    "cbo2023_opt13_agi_surtax_1pp_stdded": [_on_the_incomes_of("May 2022")],
+    "cbo2023_opt13_agi_surtax_2pp_bracket4": [_on_the_incomes_of("May 2022")],
     "cbo2023_opt13_top4_brackets_2pp": [
         "The same reform as cbo_opt45_top4_brackets_2pp, priced two years "
         "earlier, so the two rows are not independent predictions. The bracket "
         "floors are CBO's own for each year, including the change that the 2017 "
         "law's expiry would have made in 2026.",
+        _on_the_incomes_of("May 2022"),
     ],
     "cbo2021_opt15_hi_payroll_1pp": [
-        "The 2020 volume is scored on CBO's September 2020 baseline, whose "
-        "wage path is depressed by the pandemic: CBO prices this reform "
-        "*below* its own 2018 edition ($877.5B against $898.3B) though the "
-        "decade is two years later, and five of the six options this battery "
-        "repeats across those two volumes fall the same way. The model's base "
-        "is CBO's February 2024 wage path times the Trustees' covered-earnings "
-        "ratio and grows monotonically, so it cannot reproduce a baseline that "
-        "went backwards.",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("September 2020"),
+        "The pandemic had lowered that projection. CBO prices this option below its own "
+        "2018 edition ($877.5B against $898.3B), though the decade is two years later. On "
+        "the wages of each projection the calculator falls as well, from $1,007.6B to "
+        "$1,004.4B. On the wages of February 2024 it rose, and this row was 33.7% over.",
     ],
     "cbo2021_opt15_hi_payroll_2pp": [
-        "As the 1pp alternative: the 2020 volume's pandemic-depressed wage "
-        "path is below the 2018 volume's for the same reform two years later, "
-        "and the model's monotonic February 2024 wage path cannot reproduce "
-        "that.",
+        _SPLIT_WITH_EMPLOYERS,
+        _on_the_wages_of("September 2020"),
     ],
+    "cbo2021_opt1_all_rates_1pp": [_on_the_incomes_of("September 2020")],
     "cbo2021_opt1_top4_brackets_1pp": [
-        "CBO's 2020 edition prices this reform below its 2018 edition ($203.3B "
-        "against $222.9B), on the pandemic-depressed September 2020 baseline. "
-        "The row's incomes follow CBO's June 2024 income projection, the nearest "
-        "edition on file to the February 2024 baseline it is scored on, and "
-        "cannot reproduce that.",
+        _on_the_incomes_of("September 2020"),
+        "The pandemic had lowered that projection. CBO prices this option below its 2018 "
+        "edition ($203.3B against $222.9B), though the decade is two years later. The "
+        "calculator falls as well, from $236.1B to $214.1B. On the incomes of 2024 alone it "
+        "rose, and this row was 25.4% over.",
     ],
     "cbo2021_opt1_top2_brackets_1pp": [
-        "CBO priced this option on its September 2020 baseline, which the "
-        "pandemic had lowered and which is not on file here. The row uses the "
-        "February 2024 baseline, and its incomes follow CBO's June 2024 "
-        "projection, the nearest edition on file.",
+        _on_the_incomes_of("September 2020"),
         "The window opens in FY2021, two years before the tax year of the IRS "
         "returns the base is read from (2023), so for those years the base is "
         "carried backwards.",
@@ -579,12 +595,11 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "Taxation'. In September 2026 it replaced a rule of thumb of -$960.0B "
         "that is in no JCT publication.",
         "Since December 2026 the row runs on its figure's own years, FY2023-2032, "
-        "and on CBO's projection of February 2024, like the option's two other "
-        "alternatives. That is the oldest projection here with incomes by class. CBO "
-        "priced the option on its projection of May 2022. Until then the row ran on "
-        "FY2025-2034 and on the projection of February 2026, and it was 23.4% over.",
-        "In the first four years the calculator is within 3% of CBO. After that "
-        "CBO's amount grows faster. In 2032 the calculator has $114.7B and CBO "
+        "like the option's other alternatives. Until then it ran on FY2025-2034 and "
+        "on the projection of February 2026, and it was 23.4% over.",
+        _on_the_incomes_of("May 2022"),
+        "In the first four years the calculator is within 5% of CBO. After that "
+        "CBO's amount grows faster. In 2032 the calculator has $112.3B and CBO "
         "$127.9B.",
         "The same reform is in four Options volumes, each with a row of its own "
         "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
@@ -892,9 +907,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
         "$18.7B less in 2023, show gains that people sell in 2021, before the "
         "surcharge begins. The model has such sales too, and far fewer of them: "
-        "$8.7B more and $1.2B less.",
-        "The rest is mostly the response, which takes 73% of the amount in the "
+        "$8.4B more and $1.5B less.",
+        "The rest is mostly the response, which takes 74% of the amount in the "
         "model. The Joint Committee does not print its own.",
+        "The estimate names no projection. The committee's analysis of what the same bill "
+        "does to the economy counts from CBO's projection of July 2021, so since December "
+        "2026 the row takes the incomes of 2024's projection and moves each year by the "
+        "growth that the two have for the economy. That made the gap larger. On 2024's "
+        "incomes alone the row was 40.9% under.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The realizations base is projected across the window from its IRS SOI "
@@ -1292,10 +1312,11 @@ def run_edition(result: ScoringResult) -> str:
     """Key of the CBO projection a run starts from.
 
     The policy's own where it names one: a corporate row from an older *Options*
-    volume reads the receipts that volume was priced on. Otherwise the
-    baseline's.
+    volume reads the receipts that volume was priced on. Otherwise the one whose
+    incomes the run follows, and otherwise the baseline's.
     """
-    return result.policy.own_edition() or result.baseline.baseline_vintage_key
+    baseline = result.baseline
+    return result.policy.own_edition() or baseline.incomes_vintage or baseline.baseline_vintage_key
 
 
 def build_validation_result(
@@ -1389,6 +1410,7 @@ def build_scorer_for_vintage(
     *,
     start_year: int = DEFAULT_VALIDATION_START_YEAR,
     use_real_data: bool = True,
+    incomes_vintage: str | None = None,
 ) -> FiscalPolicyScorer:
     """
     Build a scorer on a specific baseline vintage.
@@ -1398,14 +1420,38 @@ def build_scorer_for_vintage(
     site is on. A record that names one - the CBO Options battery names ``cbo_feb_2024``,
     the vintage its targets were published against - is scored against that
     baseline instead, which removes baseline drift from its error.
+
+    ``incomes_vintage`` is an older projection whose incomes and prices the run follows
+    (:mod:`fiscal_model.projections_by_date`). :func:`scorer_for` reads it from a record.
     """
     if vintage is None:
-        return FiscalPolicyScorer(start_year=start_year, use_real_data=use_real_data)
-    baseline = CBOBaseline(
-        start_year=start_year, use_real_data=use_real_data, vintage=vintage
-    ).generate()
-    return FiscalPolicyScorer(
-        baseline=baseline, start_year=start_year, use_real_data=use_real_data
+        scorer = FiscalPolicyScorer(start_year=start_year, use_real_data=use_real_data)
+    else:
+        baseline = CBOBaseline(
+            start_year=start_year, use_real_data=use_real_data, vintage=vintage
+        ).generate()
+        scorer = FiscalPolicyScorer(
+            baseline=baseline, start_year=start_year, use_real_data=use_real_data
+        )
+    if incomes_vintage:
+        scorer.baseline.incomes_vintage = incomes_vintage
+    return scorer
+
+
+#: What decides a record's scorer: its baseline, its first year and its incomes.
+ScorerKey = tuple[BaselineVintage | None, int, str | None]
+
+
+def scorer_key(score: CBOScore) -> ScorerKey:
+    """Records with the same key can share a scorer."""
+    return _resolve_vintage(score), _resolve_window_start(score), score.incomes_vintage
+
+
+def scorer_for(score: CBOScore) -> FiscalPolicyScorer:
+    """The scorer that a record asks for."""
+    vintage, start_year, incomes_vintage = scorer_key(score)
+    return build_scorer_for_vintage(
+        vintage, start_year=start_year, incomes_vintage=incomes_vintage
     )
 
 
@@ -1636,6 +1682,8 @@ def create_policy_from_score(
             effective_month=1,
             start_year=start_year,
             duration_years=10,
+            # The wages of the projection the estimate rests on.
+            cap_schedule_vintage=score.incomes_vintage or score.scoring_vintage,
         )
 
     if shape == "tariff":
@@ -1882,9 +1930,7 @@ def validate_policy(
         policy.calendar_years = True
 
     if scorer is None:
-        scorer = build_scorer_for_vintage(
-            _resolve_vintage(score), start_year=_resolve_window_start(score)
-        )
+        scorer = scorer_for(score)
 
     try:
         result = score_built_policy(scorer, policy, dynamic=dynamic)
@@ -1936,24 +1982,24 @@ def validate_all(dynamic: bool = False, verbose: bool = True) -> list[Validation
         print(f"\nRunning validation against {len(targets)} policies...")
         print("=" * 70)
 
-    # One scorer per (baseline vintage, window). Records that name no vintage
-    # keep the model's current default baseline (the historical behaviour);
-    # records that name one - the CBO Options battery names the Feb 2024
-    # baseline its targets were published against - are scored on it, so
+    # One scorer per (baseline vintage, window, older projection). Records that
+    # name no vintage keep the model's current default baseline (the historical
+    # behaviour); records that name one - the CBO Options battery names the Feb
+    # 2024 baseline its targets were published against - are scored on it, so
     # baseline drift is not folded into their error. The window is keyed
     # alongside it because a record may name the decade its own source
     # published (:func:`_resolve_window_start`), and a scorer carries its window
     # in the baseline it was built on.
-    scorers: dict[tuple[BaselineVintage | None, int], FiscalPolicyScorer] = {}
+    scorers: dict[ScorerKey, FiscalPolicyScorer] = {}
 
     results = []
     for score in targets:
         if verbose:
             print(f"\nValidating: {score.name}...")
 
-        key = (_resolve_vintage(score), _resolve_window_start(score))
+        key = scorer_key(score)
         if key not in scorers:
-            scorers[key] = build_scorer_for_vintage(key[0], start_year=key[1])
+            scorers[key] = scorer_for(score)
 
         result = validate_policy(score, scorer=scorers[key], dynamic=dynamic)
         if result:

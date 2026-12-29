@@ -90,13 +90,12 @@ STILL_DRAFT: frozenset[str] = frozenset(
     {
         "biden_corporate_28_fy2022",
         "cap_charitable",
-        "cbo2021_opt1_top2_brackets_1pp",
         "cbo_2pp_all_brackets",
     }
 )
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
-#: rows and lane BL2's two. The next two passed 15% when the income-class fix
+#: rows and lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The other
 #: twenty-two were quoted in pull requests 402, 404, 405, 406, 407, 412, 413, 418,
 #: 421, 426, 434, 440, 448 and 450, and the owner's merge approved them.
@@ -110,7 +109,6 @@ APPROVED_LATER = {
     "ss_chained_cpi_cola": "2026-12-21",
     "ss_cover_state_local": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
-    "cbo2021_opt1_top4_brackets_1pp": "2026-12-22",
     "amt_repeal_current_law": "2026-12-23",
     "biden_estate_reform": "2026-12-23",
     "corporate_15_current_law": "2026-12-23",
@@ -712,8 +710,10 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # pl119_21_estate_gift_exemption were approved with five others, and twelve
     # until 2026-12-26, when the note on illustrative_1pp_all was corrected. Thirteen until
     # 2026-12-27, when the gap of cbo2021_opt1_all_rates_1pp closed and its note came out,
-    # and twelve until 2026-12-28, when the same happened to illustrative_1pp_all.
-    assert codes.count("baseline_vintage") == 11
+    # and twelve until 2026-12-28, when the same happened to illustrative_1pp_all. Six since
+    # later that day, when the rows from CBO's older volumes took the wages and incomes that
+    # CBO projected at the time: four notes came out, and a fifth names another cause.
+    assert codes.count("baseline_vintage") == 6
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten.
     assert codes.count("baseline_law") == 2

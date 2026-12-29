@@ -713,7 +713,7 @@ class ModelComparison:
 | Source | Read by | Used for |
 |--------|---------|----------|
 | IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData` | The income above a threshold, for rate changes and surtaxes |
-| CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` | Deficits, debt and GDP, the growth of incomes and receipts, and tax brackets |
+| CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, and tax brackets |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()` | "Who pays" tables, Build's overlaps, and the child credit and childless-worker credit pages |
 | CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages |
 | Published inputs by policy area (`fiscal_model/data_files/`) | The policy modules | For example Social Security wages, the Joint Committee on Taxation's tax expenditures and Census trade data |

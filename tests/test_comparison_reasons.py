@@ -40,10 +40,7 @@ def _published_by_year(policy_id: str, after: str) -> list[float]:
 def _option_run(policy_id: str, **changes):
     score = dataclasses.replace(KNOWN_SCORES[policy_id], **changes)
     policy = core.create_policy_from_score(score)
-    scorer = core.build_scorer_for_vintage(
-        core._resolve_vintage(score), start_year=core._resolve_window_start(score)
-    )
-    return core.score_built_policy(scorer, policy)
+    return core.score_built_policy(core.scorer_for(score), policy)
 
 
 @pytest.fixture(scope="module")
@@ -108,6 +105,61 @@ def test_the_gain_taxed_at_death_raises_more_in_every_later_year(gains_runs) -> 
     ) in text
 
 
+PAYROLL_ROWS = {
+    "2018": "cbo2019_opt18_hi_payroll_1pp",
+    "2020": "cbo2021_opt15_hi_payroll_1pp",
+    "2022": "cbo2023_opt15_new_payroll_1pct",
+    "2024": "cbo_opt61_new_payroll_tax_1pct",
+}
+
+
+def _over(policy_id: str, **changes) -> float:
+    model = _option_run(policy_id, **changes).total_10_year_cost
+    return model / KNOWN_SCORES[policy_id].ten_year_cost - 1
+
+
+def test_the_payroll_rows_read_the_wages_of_their_own_time() -> None:
+    text = _text(PAYROLL_ROWS["2018"])
+    now = {volume: _over(policy_id) for volume, policy_id in PAYROLL_ROWS.items()}
+    assert (
+        f"On the wages of their own time they are {now['2018']:.1%}, {now['2020']:.1%} and "
+        f"{now['2022']:.1%} over, and the row of 2024 is {now['2024']:.1%} over."
+    ) in text
+
+
+@pytest.mark.parametrize(
+    "earlier, later, ending",
+    [
+        ("cbo2019_opt18_hi_payroll_1pp", "cbo2021_opt15_hi_payroll_1pp", "wages"),
+        ("cbo2019_opt1_top4_brackets_1pp", "cbo2021_opt1_top4_brackets_1pp", "incomes"),
+    ],
+)
+def test_the_calculator_falls_from_the_2018_volume_to_the_2020_one_as_cbo_does(
+    earlier, later, ending
+) -> None:
+    def pair(kind) -> list[float]:
+        return [kind(earlier), kind(later)]
+
+    cbo = pair(lambda policy_id: -KNOWN_SCORES[policy_id].ten_year_cost)
+    ours = pair(lambda policy_id: -_option_run(policy_id).total_10_year_cost)
+    without = pair(lambda pid: -_option_run(pid, incomes_vintage=None).total_10_year_cost)
+    assert cbo[1] < cbo[0] and ours[1] < ours[0] and without[1] > without[0], ending
+    text = _text(later)
+    assert f"${cbo[1]:,.1f}B against ${cbo[0]:,.1f}B" in text
+    assert f"from ${ours[0]:,.1f}B to ${ours[1]:,.1f}B" in text
+
+
+def test_the_2021_surcharge_names_what_its_years_and_its_projection_show() -> None:
+    surcharge = "jct2021_bbba_high_income_surcharge"
+    text = _text(surcharge)
+    run = _option_run(surcharge)
+    first, second = -run.final_deficit_effect[:2]
+    assert f"${first:.1f}B more and ${-second:.1f}B less." in text
+    share = run.behavioral_offset.sum() / run.static_revenue_effect.sum()
+    assert f"the response, which takes {share:.0%} of the amount in the model" in text
+    assert f"On 2024's incomes alone the row was {-_over(surcharge, incomes_vintage=None):.1%} under" in text
+
+
 def test_one_more_point_on_every_rate_falls_behind_after_four_years() -> None:
     text = _text("illustrative_1pp_all")
     ours = -_option_run("illustrative_1pp_all").final_deficit_effect
@@ -115,8 +167,8 @@ def test_one_more_point_on_every_rate_falls_behind_after_four_years() -> None:
     assert ours.sum() == pytest.approx(-row_for("illustrative_1pp_all").model_10yr_billions)
     assert published.sum() == pytest.approx(1081.3, abs=0.1)
     gaps = np.abs(ours / published - 1)
-    assert "In the first four years the calculator is within 3% of CBO." in text
-    assert gaps[:4].max() < 0.03 < gaps[4:].min()
+    assert "In the first four years the calculator is within 5% of CBO." in text
+    assert gaps[:4].max() < 0.05 < gaps[4:].min()
     assert (
         f"In 2032 the calculator has ${ours[-1]:.1f}B and CBO ${published[-1]:.1f}B." in text
     )
@@ -129,6 +181,7 @@ def test_one_more_point_on_every_rate_was_further_off_on_other_years() -> None:
         effective_start_year=None,
         scoring_window_first_year=None,
         scoring_vintage=None,
+        incomes_vintage=None,
     )
     over = before.total_10_year_cost / KNOWN_SCORES["illustrative_1pp_all"].ten_year_cost - 1
     assert f"on the projection of February 2026, and it was {over:.1%} over." in text

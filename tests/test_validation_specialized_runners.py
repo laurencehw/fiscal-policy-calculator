@@ -35,7 +35,7 @@ def _scorer_factory(total_10yr: float, annual: list[float] | None = None):
                 final_deficit_effect=annual_path,
                 years=years,
                 policy=SimpleNamespace(own_edition=lambda: None),
-                baseline=SimpleNamespace(baseline_vintage_key="cbo_feb_2026"),
+                baseline=SimpleNamespace(baseline_vintage_key="cbo_feb_2026", incomes_vintage=""),
             )
 
     return DummyScorer

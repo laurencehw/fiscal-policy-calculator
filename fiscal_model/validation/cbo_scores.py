@@ -194,6 +194,12 @@ class CBOScore:
     # column. A pre-registered shape input, never a knob turned to close a gap.
     # See ``planning/lanes/CORP_outlook_vintages.md``.
     corporate_receipts_vintage: str | None = None
+    # The CBO projection the source's estimate rests on, where it is older than
+    # the ones on file ("cbo_apr_2018"; ``projections_by_date``). The wages of a
+    # payroll row, and the incomes and the law's dollar amounts of an income tax
+    # row, then follow that projection from its last completed year. The source
+    # names it. See ``planning/lanes/REVIEW_older_projections.md``.
+    incomes_vintage: str | None = None
     # Capital gains: whether the reform also eliminates step-up basis at death.
     eliminate_step_up: bool = False
     # Capital gains: per-decedent exclusion under a step-up-elimination reform.
@@ -639,6 +645,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         notes=(
             "CBO, Options for Reducing the Deficit: 2023 to 2032, Volume I: "
             "Larger Reductions (December 2022, publication 58164), Option 13 - "
@@ -1531,6 +1538,10 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     # February 2024 is the oldest it has, hence the nearest to all three. The
     # mismatch is recorded on each manifest row exactly as it is for
     # ``biden_corporate_28_fy2022`` and for the Options-2024 spending rows.
+    # ``incomes_vintage`` takes most of it out for a tax on wages or incomes:
+    # the run follows the wages, incomes and prices of the volume's own
+    # projection (``fiscal_model/projections_by_date.py``). The corporate rows
+    # have ``corporate_receipts_vintage`` for the same purpose.
     #
     # A WINDOW IS NOT A VINTAGE. No shape here reads a budget level off the
     # baseline object, which is what makes scoring an FY2019 decade on a
@@ -1559,6 +1570,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_apr_2018",
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 1, first "
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income by 1 percentage point', +$905.4B over FY2019-2028. "
@@ -1598,6 +1610,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_apr_2018",
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 1, second "
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income in the top four brackets (24 percent and over from 2018 "
@@ -1627,6 +1640,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_apr_2018",
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 1, third "
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income in the top two brackets (35 percent and over) by 1 "
@@ -1679,6 +1693,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_apr_2018",
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 18, first "
               "alternative (report p. 251): +$898.3B over FY2019-2028. Scored "
               "on the same shape as CBO 2024 Option 61 because CBO states the "
@@ -1707,6 +1722,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_apr_2018",
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 18, second "
               "alternative (report p. 251): +$1,786.5B over FY2019-2028.",
     ),
@@ -1759,12 +1775,12 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_sep_2020",
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, first "
               "alternative (report p. 204): +$884.0B over FY2021-2030, 'Data "
               "source: Staff of the Joint Committee on Taxation.' CBO priced it "
-              "on its September 2020 baseline; this repository carries no "
-              "September 2020 vintage, so the row is scored on the February "
-              "2024 baseline over the same FY2021-2030 window.",
+              "on its projection of September 2020, and the row follows that "
+              "projection's growth and prices over the same ten years.",
     ),
 
     "cbo2021_opt1_top4_brackets_1pp": CBOScore(
@@ -1792,6 +1808,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_sep_2020",
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, second "
               "alternative (report p. 204): +$203.3B over FY2021-2030. The "
               "amounts are CBO's own CY2021 bracket-4 floors from the "
@@ -1821,6 +1838,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_sep_2020",
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, third "
               "alternative (report p. 204): +$113.8B over FY2021-2030. The "
               "same reform is cbo2019_opt1_top2_brackets_1pp in the 2018 "
@@ -1866,6 +1884,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_sep_2020",
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 15, first "
               "alternative (report p. 285): +$877.5B over FY2021-2030. Same "
               "base as CBO 2024 Option 61 and as the 2018 edition's option 18: "
@@ -1888,6 +1907,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_sep_2020",
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 15, second "
               "alternative (report p. 285): +$1,736.3B over FY2021-2030.",
     ),
@@ -1944,6 +1964,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 13, second "
               "alternative (report p. 72): -$501.9B over FY2023-2032. The same "
               "reform cbo_opt45_top4_brackets_2pp scores on the 2024 volume's "
@@ -1987,6 +2008,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         agi_inclusive_base=True,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 13, third "
               "alternative (report p. 72): -$1,329.1B over FY2023-2032. The "
@@ -2030,6 +2052,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         agi_inclusive_base=True,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 13, fourth "
               "alternative (report p. 72): -$773.8B over FY2023-2032. This is "
@@ -2064,6 +2087,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2022,
         scoring_window_first_year=2022,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_jul_2021",
         agi_inclusive_base=True,
         income_base_column="agi",
         agi_base_source_sentence=(
@@ -2095,6 +2119,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 15, first "
               "alternative (report p. 76): -$1,135.7B over FY2023-2032. The "
               "same reform as CBO 2024 Option 61 alternative 1 on the previous "
@@ -2116,6 +2141,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
+        incomes_vintage="cbo_may_2022",
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 15, second "
               "alternative (report p. 76): -$2,252.7B over FY2023-2032.",
     ),
@@ -2175,9 +2201,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "(cbo_opt47_ltcg_qdiv_2pp) carries -$103.3B on the next decade: "
               "CBO's own two editions differ by 1.2% for one unchanged reform, "
               "where the individual-rate option's differ by 9.6%. CBO priced "
-              "it on its May 2022 baseline; this repository carries no May "
-              "2022 vintage, so the row is scored on the February 2024 "
-              "baseline over the same FY2023-2032 window.",
+              "it on its projection of May 2022. The gains in that projection "
+              "are not on file, so the row is scored on those of February 2024 "
+              "over the same FY2023-2032 window.",
     ),
 
     "cbo2023_opt50_corporate_rate_1pp": CBOScore(

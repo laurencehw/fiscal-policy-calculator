@@ -28,7 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from fiscal_model.payroll import COVERED_EARNINGS_TO_WAGES  # noqa: E402
+from fiscal_model.payroll import covered_earnings_to_wages  # noqa: E402
 from fiscal_model.validation.blind_cbo2027 import blind_cases, not_blind_scores  # noqa: E402
 from fiscal_model.validation.core import (  # noqa: E402
     _resolve_vintage,
@@ -84,7 +84,8 @@ def compensation_reading() -> dict[str, object]:
     years = [int(y) for y in result.years]
     wages, compensation = _cbo_series("wages_and_salaries"), _cbo_series("compensation")
     by_year = [-float(v) for v in result.final_deficit_effect]
-    covered = [wages[y] * COVERED_EARNINGS_TO_WAGES for y in years]
+    # The factor of the day of this reading, on the wages of February 2024.
+    covered = [wages[y] * covered_earnings_to_wages("cbo_feb_2024") for y in years]
     supplements = [compensation[y] - wages[y] for y in years]
     scaled = [m * (c + s) / c for m, c, s in zip(by_year, covered, supplements, strict=True)]
     model_48_1, model_48_2 = sum(by_year), sum(scaled)
