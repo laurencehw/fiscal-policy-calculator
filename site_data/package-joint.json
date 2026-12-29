@@ -372,7 +372,7 @@
       "a": "charitable-deduction-cap",
       "b": "mortgage-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.01338799649,
+      "share": -0.01271794817,
       "reference": "mortgage-deduction-eliminate",
       "method": "microsim"
     },
@@ -380,7 +380,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-40k-permanent",
       "kind": "interacting",
-      "share": 0.0003929247687,
+      "share": 0.0005099471381,
       "reference": "salt-cap-40k-permanent",
       "method": "microsim"
     },
@@ -388,7 +388,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.01234236354,
+      "share": -0.007165186623,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },
@@ -396,7 +396,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.00643912154,
+      "share": -0.006189885799,
       "reference": "salt-deduction-eliminate",
       "method": "microsim"
     },
@@ -404,7 +404,7 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.04508930485,
+      "share": 0.04574639459,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -620,7 +620,7 @@
       "a": "mortgage-deduction-eliminate",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.01004043321,
+      "share": 0.01003779194,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -644,7 +644,7 @@
       "a": "salt-cap-40k-permanent",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -8.8511544e-05,
+      "share": -0.0001193097536,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -660,7 +660,7 @@
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -0.1619683791,
+      "share": -0.1405814573,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -676,7 +676,7 @@
       "a": "salt-deduction-eliminate",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.004325090338,
+      "share": 0.004685685931,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
