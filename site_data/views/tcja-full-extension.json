@@ -19,7 +19,7 @@
         "scaled_to_score": true,
         "own_total_billions": -382.1,
         "counts_measured": false,
-        "total_tax_change_billions": -308.135414,
+        "total_tax_change_billions": -308.2397441,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -28,65 +28,65 @@
             "floor": 0.0,
             "ceiling": 31462.0,
             "returns_millions": 37.12857143,
-            "avg_tax_change": -102.9063626,
-            "pct_of_income": -0.6310429058,
+            "avg_tax_change": -102.9412052,
+            "pct_of_income": -0.6312565674,
             "share_of_total": 0.01230044491,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": -0.0286,
-            "new_etr": -0.03487081695
+            "new_etr": -0.03487294015
           },
           {
             "name": "Second Quintile",
             "floor": 31462.0,
             "ceiling": 59312.0,
             "returns_millions": 38.1375,
-            "avg_tax_change": -338.499141,
-            "pct_of_income": -0.8318475217,
+            "avg_tax_change": -338.6137517,
+            "pct_of_income": -0.8321291728,
             "share_of_total": 0.04187385501,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.06795588235,
-            "new_etr": 0.05965627169
+            "new_etr": 0.05965346156
           },
           {
             "name": "Middle Quintile",
             "floor": 59312.0,
             "ceiling": 96782.0,
             "returns_millions": 38.1375,
-            "avg_tax_change": -523.5346808,
-            "pct_of_income": -0.8503235103,
+            "avg_tax_change": -523.7119418,
+            "pct_of_income": -0.8506114171,
             "share_of_total": 0.06490447527,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.1243043478,
-            "new_etr": 0.116989503
+            "new_etr": 0.1169870263
           },
           {
             "name": "Fourth Quintile",
             "floor": 96782.0,
             "ceiling": 157722.0,
             "returns_millions": 38.1375,
-            "avg_tax_change": -1250.088917,
-            "pct_of_income": -1.23224916,
+            "avg_tax_change": -1250.512179,
+            "pct_of_income": -1.232666381,
             "share_of_total": 0.1549332635,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.1752487047,
-            "new_etr": 0.164443373
+            "new_etr": 0.1644397145
           },
           {
             "name": "Top Quintile",
             "floor": 157722.0,
             "ceiling": null,
             "returns_millions": 38.1375,
-            "avg_tax_change": -5845.204765,
-            "pct_of_income": -2.102247086,
+            "avg_tax_change": -5847.183863,
+            "pct_of_income": -2.102958875,
             "share_of_total": 0.7246794033,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.2752824302,
-            "new_etr": 0.2599852433
+            "new_etr": 0.2599800639
           }
         ],
         "reading": "Each group holds a fifth of families, including those that do not file a return, ranked by cash income adjusted for family size. For a family of two, the highest fifth starts at $157,722 in 2025. Families with negative income are in the total and in no group. Tax rates cover all federal taxes, as a share of cash income."
@@ -102,7 +102,7 @@
         "scaled_to_score": true,
         "own_total_billions": -382.1,
         "counts_measured": false,
-        "total_tax_change_billions": -308.135414,
+        "total_tax_change_billions": -308.2397441,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -111,130 +111,130 @@
             "floor": 0.0,
             "ceiling": 16758.0,
             "returns_millions": 18.05982143,
-            "avg_tax_change": -4.795737534,
-            "pct_of_income": -0.07647337742,
+            "avg_tax_change": -4.797361299,
+            "pct_of_income": -0.07649927016,
             "share_of_total": 0.0002617115938,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.001,
-            "new_etr": 0.0002352662258
+            "new_etr": 0.0002350072984
           },
           {
             "name": "2nd Decile",
             "floor": 16758.0,
             "ceiling": 31462.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -195.8259493,
-            "pct_of_income": -0.7647337742,
+            "avg_tax_change": -195.892253,
+            "pct_of_income": -0.7649927016,
             "share_of_total": 0.01203873332,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": -0.036,
-            "new_etr": -0.04364733774
+            "new_etr": -0.04364992702
           },
           {
             "name": "3rd Decile",
             "floor": 31462.0,
             "ceiling": 44613.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -335.7016274,
-            "pct_of_income": -0.9176805291,
+            "avg_tax_change": -335.8152909,
+            "pct_of_income": -0.9179912419,
             "share_of_total": 0.02067521591,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.041,
-            "new_etr": 0.03182319471
+            "new_etr": 0.03182008758
           },
           {
             "name": "4th Decile",
             "floor": 44613.0,
             "ceiling": 59312.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -341.2966545,
-            "pct_of_income": -0.7647337742,
+            "avg_tax_change": -341.4122124,
+            "pct_of_income": -0.7649927016,
             "share_of_total": 0.0211986391,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.088,
-            "new_etr": 0.08035266226
+            "new_etr": 0.08035007298
           },
           {
             "name": "5th Decile",
             "floor": 59312.0,
             "ceiling": 76567.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -418.8277446,
-            "pct_of_income": -0.7647337742,
+            "avg_tax_change": -418.9695534,
+            "pct_of_income": -0.7649927016,
             "share_of_total": 0.02590944779,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.113,
-            "new_etr": 0.106117396
+            "new_etr": 0.1061150657
           },
           {
             "name": "6th Decile",
             "floor": 76567.0,
             "ceiling": 96782.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -628.241617,
-            "pct_of_income": -0.9176805291,
+            "avg_tax_change": -628.4543302,
+            "pct_of_income": -0.9179912419,
             "share_of_total": 0.03899502748,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.133,
-            "new_etr": 0.1253526623
+            "new_etr": 0.125350073
           },
           {
             "name": "7th Decile",
             "floor": 96782.0,
             "ceiling": 121919.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -1020.692805,
-            "pct_of_income": -1.147100661,
+            "avg_tax_change": -1021.038396,
+            "pct_of_income": -1.147489052,
             "share_of_total": 0.06333420571,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.16,
-            "new_etr": 0.1500584609
+            "new_etr": 0.1500550949
           },
           {
             "name": "8th Decile",
             "floor": 121919.0,
             "ceiling": 157722.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -1479.485029,
-            "pct_of_income": -1.300047416,
+            "avg_tax_change": -1479.985961,
+            "pct_of_income": -1.300487593,
             "share_of_total": 0.09159905784,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.187,
-            "new_etr": 0.1755289934
+            "new_etr": 0.1755251095
           },
           {
             "name": "9th Decile",
             "floor": 157722.0,
             "ceiling": 228060.0,
             "returns_millions": 19.06875,
-            "avg_tax_change": -2084.547248,
-            "pct_of_income": -1.376520794,
+            "avg_tax_change": -2085.253045,
+            "pct_of_income": -1.376986863,
             "share_of_total": 0.1292855273,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.216,
-            "new_etr": 0.2052937272
+            "new_etr": 0.2052901022
           },
           {
             "name": "10th Decile",
             "floor": 228060.0,
             "ceiling": null,
             "returns_millions": 19.06875,
-            "avg_tax_change": -9605.862281,
-            "pct_of_income": -2.3706747,
+            "avg_tax_change": -9609.114682,
+            "pct_of_income": -2.371477375,
             "share_of_total": 0.5953938759,
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": 0.295,
-            "new_etr": 0.278175857
+            "new_etr": 0.2781701606
           }
         ],
         "reading": "Each group holds a tenth of families, including those that do not file a return, ranked by cash income adjusted for family size. For a family of two, the highest tenth starts at $228,060 in 2025. Families with negative income are in the total and in no group. Tax rates cover all federal taxes, as a share of cash income."
@@ -253,12 +253,12 @@
   "economic": {
     "available": true,
     "model": "CBO's published responses",
-    "conventional_billions": 3358.476111,
-    "revenue_feedback_billions": 163.4034836,
-    "interest_on_existing_debt_billions": 409.7661618,
-    "debt_service_billions": 664.8469719,
-    "dynamic_total_billions": 4269.685761,
-    "gdp_percent_years": 2.559212947,
+    "conventional_billions": 3359.65625,
+    "revenue_feedback_billions": 163.4069874,
+    "interest_on_existing_debt_billions": 409.8934782,
+    "debt_service_billions": 665.0929255,
+    "dynamic_total_billions": 4271.235667,
+    "gdp_percent_years": 2.55932283,
     "years": [
       2026,
       2027,
@@ -272,24 +272,24 @@
       2035
     ],
     "gdp_level_pct": [
-      0.2127350235,
-      0.5875443655,
-      0.4074986644,
-      0.3231434321,
-      0.2603268814,
-      0.1944848307,
-      0.1665873307,
-      0.1511940542,
-      0.1356420747,
-      0.1200562896
+      0.2128405514,
+      0.587659776,
+      0.4075451772,
+      0.3231657178,
+      0.2603266762,
+      0.1944622186,
+      0.1665555283,
+      0.1511573394,
+      0.1356003474,
+      0.1200094977
     ],
     "gdp_from_demand_pct": [
-      0.1537280385,
-      0.4555275788,
-      0.2020580407,
-      0.110991862,
-      0.06343988255,
-      0.01270276043,
+      0.1538361849,
+      0.4556507959,
+      0.202117367,
+      0.1110317554,
+      0.06346198055,
+      0.01270715733,
       0.0,
       0.0,
       0.0,
@@ -308,88 +308,88 @@
       0.27
     ],
     "gdp_from_capital_pct": [
-      -0.008493015066,
-      -0.02548321338,
-      -0.04205937633,
-      -0.05784842991,
-      -0.0731130011,
-      -0.08821792972,
-      -0.1034126693,
-      -0.1188059458,
-      -0.1343579253,
-      -0.1499437104
+      -0.008495633553,
+      -0.02549101999,
+      -0.04207218978,
+      -0.05786603755,
+      -0.07313530433,
+      -0.08824493877,
+      -0.1034444717,
+      -0.1188426606,
+      -0.1343996526,
+      -0.1499905023
     ],
     "employment_millions": [
-      0.3129649518,
-      0.8456847046,
-      0.7458232579,
-      0.6919401409,
-      0.6408737764,
-      0.5850704196,
+      0.3130876925,
+      0.8458254687,
+      0.7458913585,
+      0.6919861624,
+      0.6408993984,
+      0.5850755425,
       0.572967,
       0.57543075,
       0.577675125,
       0.5797845
     ],
     "unemployment_rate_ppts": [
-      -0.1014605054,
-      -0.300648202,
-      -0.1333583069,
-      -0.07325462891,
-      -0.04187032248,
-      -0.008383821882,
+      -0.101531882,
+      -0.3007295253,
+      -0.1333974622,
+      -0.07328095855,
+      -0.04188490716,
+      -0.008386723835,
       0.0,
       0.0,
       0.0,
       0.0
     ],
     "long_rate_ppts": [
-      0.135844481,
-      0.1451426885,
-      0.1476896555,
-      0.1505705626,
-      0.1564626544,
-      0.1646090292,
-      0.1743175679,
-      0.1843006185,
-      0.1935878192,
-      0.2017456596
+      0.1358863633,
+      0.1451866357,
+      0.1477342774,
+      0.1506165506,
+      0.1565109103,
+      0.1646602848,
+      0.1743723383,
+      0.1843589881,
+      0.1936495318,
+      0.2018103116
     ],
     "revenue_feedback_by_year": [
-      11.83252921,
-      34.12744454,
-      24.62907469,
-      20.28799521,
-      16.97083811,
-      13.16077264,
-      11.69807421,
-      11.01765256,
-      10.25740655,
-      9.421695893
+      11.83839878,
+      34.13414815,
+      24.63188591,
+      20.28939438,
+      16.97082473,
+      13.15924248,
+      11.69584099,
+      11.01497713,
+      10.25425109,
+      9.418023787
     ],
     "interest_on_existing_debt_by_year": [
-      5.106179617,
-      15.49755516,
-      26.93164905,
-      34.9886018,
-      40.5367115,
-      45.38313748,
-      50.65186852,
-      56.92259656,
-      63.48542546,
-      70.26243665
+      5.108113309,
+      15.50302479,
+      26.94044167,
+      34.99955497,
+      40.54918062,
+      45.3970517,
+      50.66735154,
+      56.93999,
+      63.50481004,
+      70.2839595
     ],
     "debt_service_by_year": [
-      1.412825738,
-      10.07156916,
-      23.14902695,
-      37.21949212,
-      52.56035263,
-      69.21272278,
-      87.2478906,
-      106.6475667,
-      127.4834652,
-      149.84206
+      1.413822135,
+      10.07625722,
+      23.1581841,
+      37.23364344,
+      52.5799712,
+      69.23828564,
+      87.27989051,
+      106.6865082,
+      127.5298718,
+      149.8964912
     ],
     "assumptions": {
       "whose_money": "broad",
@@ -402,18 +402,18 @@
     "results": [
       {
         "model": "CBO-Style",
-        "ten_year_billions": 3358.476111,
+        "ten_year_billions": 3359.65625,
         "annual_billions": [
-          103.0300816,
-          347.2436445,
-          329.0095741,
-          337.3685168,
-          346.173281,
-          357.0969494,
-          368.5618141,
-          378.7856227,
-          390.0183765,
-          401.1882501
+          103.1025624,
+          347.3503831,
+          329.1202148,
+          337.4831658,
+          346.292019,
+          357.2195235,
+          368.6887711,
+          378.9171074,
+          390.1537772,
+          401.328726
         ],
         "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
@@ -436,72 +436,72 @@
     "rows": [
       {
         "name": "Lower tax rates",
-        "ten_year": 2293.203964,
+        "ten_year": 2293.398132,
         "published": [
           2158.7
         ],
         "same_years": [
-          1942.255536
+          1942.416878
         ]
       },
       {
         "name": "Larger child credit",
-        "ten_year": 751.8650369,
+        "ten_year": 751.8762749,
         "published": [
           735.3
         ],
         "same_years": [
-          665.2398554
+          665.2475257
         ]
       },
       {
         "name": "Smaller minimum tax",
-        "ten_year": 1632.527146,
+        "ten_year": 1632.526761,
         "published": [
           1357.1
         ],
         "same_years": [
-          1325.848844
+          1325.848597
         ]
       },
       {
         "name": "Larger standard deduction",
-        "ten_year": 1106.351605,
+        "ten_year": 1106.396951,
         "published": [
           1251.0
         ],
         "same_years": [
-          1005.997132
+          1006.037487
         ]
       },
       {
         "name": "Limits on itemized deductions",
-        "ten_year": -1273.278958,
+        "ten_year": -1273.291469,
         "published": [
           -1244.3
         ],
         "same_years": [
-          -1023.375727
+          -1023.385888
         ]
       },
       {
         "name": "No personal exemptions",
-        "ten_year": -2144.649477,
+        "ten_year": -2143.707194,
         "published": [
           -1717.5
         ],
         "same_years": [
-          -1858.909527
+          -1858.091458
         ]
       },
       {
         "name": "Deduction for business income",
-        "ten_year": 834.1416629,
+        "ten_year": 834.1416628,
         "published": [
           684.2
         ],
         "same_years": [
-          699.9236513
+          699.9236512
         ]
       },
       {

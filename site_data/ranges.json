@@ -112,7 +112,7 @@
   },
   "tcja-full-extension": {
     "policy_id": "tcja_full_extension",
-    "model_billions": 3358.476111,
+    "model_billions": 3359.65625,
     "subject": "Published scores of this reform",
     "window": "FY2025-2034",
     "basis": "conventional ten-year scores, as each house printed them",
