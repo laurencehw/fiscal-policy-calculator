@@ -40,6 +40,7 @@ from fiscal_model.tax_expenditures_core import (
 )
 from fiscal_model.tax_expenditures_factory import create_eliminate_mortgage_deduction
 from fiscal_model.validation.benchmark_sources import source_for
+from fiscal_model.validation.scenarios import TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE
 from scripts import build_homeowner_interest
 from scripts.fit_salt_itemizers import read_classes
 
@@ -191,6 +192,12 @@ def test_the_cost_is_under_the_joint_committees():
     assert gaps == pytest.approx([-0.23, -0.22, -0.21, -0.19, -0.06], abs=0.006)
     # All of one sign, so the comparison with Tax Foundation no longer speaks of gaps that cancel.
     assert source_for("eliminate_mortgage").offsetting_gaps == ""
+    # The record of the comparison quotes these gaps.
+    record = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE["eliminate_mortgage"]
+    limits = " ".join(record["limitations"])
+    smallest, *_, largest = sorted(round(-100 * gap) for gap in gaps[:4])
+    assert f"is {smallest}% to {largest}% under JCT's" in limits
+    assert f"and {round(-100 * gaps[4])}% under it for fiscal 2030" in limits
 
 
 def test_as_many_returns_deduct_interest_as_the_joint_committee_counts():

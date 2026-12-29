@@ -1463,12 +1463,11 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The small gap says less about the method than it seems to. The "
-            "calculator's yearly cost of the deduction is 10% to 16% under JCT's "
+            "The calculator's yearly cost of the deduction is 19% to 23% under JCT's "
             "(JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local "
-            "taxes is above $40,000, and 5% over it for fiscal 2030, when the cap is "
-            "$10,000 again. Over ten years the two partly cancel. Treasury's FY2027 "
-            "edition has costs of half of JCT's and less on the same law.",
+            "taxes is above $40,000, and 6% under it for fiscal 2030, when the cap is "
+            "$10,000 again. Treasury's FY2027 edition has costs of half of JCT's and "
+            "less on the same law.",
         ],
     },
     "repeal_salt_cap": {
