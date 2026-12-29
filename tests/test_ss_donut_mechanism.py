@@ -146,7 +146,7 @@ def test_the_donut_is_declared_unfitted():
 def test_the_shipped_preset_on_the_app_window():
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
-    assert result.total_10_year_cost == pytest.approx(-1_745.2, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-1_745.1, abs=0.05)
     # A path, not a flat annual: it ramps every year.
     path = list(result.final_deficit_effect)
     assert all(a > b for a, b in itertools.pairwise(path))

@@ -155,9 +155,14 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The American Family Act's page.** It is 9.9% over the Tax Policy Center, which also pays families
   without a Social Security number. The same steps come within 3% of what the IRS paid in 2021, so the
   families in the file don't explain it ([plan](lanes/REVIEW_children_on_returns.md)).
-- **Mortgage interest.** The calculator's cost of the deduction is 10% under the Joint Committee's for
-  fiscal 2026 to 2030, and 30% under it for the law of 2024. No document was found that says why
-  ([plan](lanes/REVIEW_mortgage_deduction.md)).
+- **What the two largest itemized deductions cost.** The calculator is 16% under the Joint Committee for
+  state and local taxes and 19% under it for mortgage interest, both for fiscal 2026 to 2030, and 20%
+  under the Treasury for state and local taxes in 2031 to 2035. CBO projects 22.6 million returns that
+  itemize in 2030, and the calculator has 12.8 million. No document was found that says why
+  ([plan](lanes/REVIEW_gift_rules.md)).
+- **The limit on what a gift is worth.** The page on a 28% limit repeats an amount that was set from a
+  figure nobody has traced. The tax returns behind the pages on state and local taxes know gifts now, so
+  the limit can be worked out on them.
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

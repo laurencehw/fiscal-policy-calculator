@@ -31,6 +31,8 @@ import numpy as np
 
 from .edition import current_edition
 from .salt_itemizers import (
+    GIFT_LIMITS,
+    GIFT_RULES_FROM,
     STATUSES,
     Returns,
     by_group,
@@ -61,10 +63,7 @@ ON_PAY_AND_CARS = ("tips", "overtime", "car_loan")
 #: others: 26 U.S.C. 224(b). Fixed in dollars.
 PAY_DEDUCTIONS_END = (550_000.0, 400_000.0)
 
-#: 26 U.S.C. 170(p): the most that couples and others may deduct. Fixed in dollars.
-GIFT_LIMITS = (2_000.0, 1_000.0)
-GIFTS_FROM = 2026
-#: What that deduction costs in fiscal 2027, most of it on the income of 2026, in dollars.
+#: What the deduction for the gifts of people who do not itemize costs in fiscal 2027, most of it on the income of 2026, in dollars.
 #: Joint Committee on Taxation, JCX-35-25 (July 1, 2025), read on December 27, 2026 at
 #: https://americansfortaxfairness.org/wp-content/uploads/x-35-25.pdf
 GIFTS_COST = 7.791e9
@@ -133,8 +132,12 @@ def pay_and_car_deductions(year: int, who: Returns, older: np.ndarray) -> np.nda
 def gifts_without_itemizing(
     year: int, income: np.ndarray, joint: np.ndarray, share: float
 ) -> np.ndarray | float:
-    """The deduction for gifts of ``share`` of income, for who takes the standard deduction."""
-    if year < GIFTS_FROM or share <= 0.0:
+    """The deduction for gifts of ``share`` of income, for who takes the standard deduction.
+
+    It is for people who would not itemize anyway. Those who would give as itemizers do:
+    ``WhoItemizes.gifts_beside`` of :mod:`fiscal_model.salt_itemizers`.
+    """
+    if year < GIFT_RULES_FROM or share <= 0.0:
         return 0.0
     return np.asarray(np.minimum(share * income, by_group(np.where(joint, *GIFT_LIMITS))))
 

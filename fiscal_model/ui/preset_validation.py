@@ -222,7 +222,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-tax-cut": (
         "runner_shape",
-        "app 1,416.4 vs row 1,467.7 (3.5%), measured 2026-12-29: the row counts ten "
+        "app 1,419.6 vs row 1,471.0 (3.5%), measured 2026-12-29: the row counts ten "
         "calendar years, 2026-2035, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and 30% of the last year's tax cut arrives after them. See "
         "planning/lanes/REVIEW_income_tax_timing.md.",
@@ -235,7 +235,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "keep-your-pay-act": (
         "runner_shape",
-        "app 5,767.1 vs row 5,929.4 (2.7%), measured 2026-12-29: the same difference in "
+        "app 5,807.0 vs row 5,970.5 (2.7%), measured 2026-12-29: the same difference in "
         "years as working-americans-tax-cut.",
     ),
     "eitc-childless-expansion": (
@@ -354,7 +354,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "top-rate-39-6": (
         "baseline",
-        "app -513.5 vs row -171.0: the preset scores 2.6 points above $400,000 "
+        "app -513.4 vs row -171.0: the preset scores 2.6 points above $400,000 "
         "against today's law, which keeps the top rate at 37%. The row scores "
         "Treasury's proposal against the law it was written under, where the top "
         "rate returned to 39.6% in 2026, so from then on the proposal only moved "
@@ -379,7 +379,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-donut-250k": (
         "runner_shape",
-        "app -1,745.2 vs row -1,562.8 (11.7%), measured 2026-12-29: the row "
+        "app -1,745.1 vs row -1,562.8 (11.7%), measured 2026-12-29: the row "
         "scores CBO Option 62's own FY2025-2034 window on February 2024's "
         "projection and the app scores FY2026-2035 on February 2026's. The "
         "window is -118.3 of it (a ramping path one year later) and the "
@@ -388,14 +388,14 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-cap-90pct": (
         "runner_shape",
-        "app -1,022.5 vs row -955.2 (7.0%), measured 2026-12-29: the row scores "
+        "app -1,022.3 vs row -955.2 (7.0%), measured 2026-12-29: the row scores "
         "CBO Option 62's own FY2025-2034 window on February 2024's projection "
         "and the app scores FY2026-2035 on February 2026's. See "
         "planning/lanes/REVIEW_pay_above_maximum.md.",
     ),
     "ss-cap-eliminate": (
         "runner_shape",
-        "app -2,004.0 vs row -2,091.2 (4.2%), measured 2026-12-29: the row "
+        "app -2,003.7 vs row -2,091.0 (4.2%), measured 2026-12-29: the row "
         "scores CBO Option 49's own FY2027-2036 window and the app scores "
         "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
         "of it is one year of a growing path. See "
@@ -403,7 +403,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "salt-cap-repeal": (
         "runner_shape",
-        "app +1,109.5 vs row +1,278.7 (13.2%), measured 2026-12-27: the same repeal on "
+        "app +1,050.6 vs row +1,207.6 (13.0%), measured 2026-12-29: the same repeal on "
         "the law in force, fiscal years 2026-2035 for the page and calendar years "
         "2027-2036 for the row, as in Tax Foundation's estimate. The cap is $40,400 in "
         "2026 and $10,000 from 2030, so the later window has one more year of the "

@@ -1379,7 +1379,7 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
     "pl119_21_salt_cap_40k": {
         "baseline": "lapsed_cap",
         "incomes": "cbo_jan_2025",
-        "rest_of_law": "today",
+        "rest_of_law": "today_before_gift_rules",
         "first_year": 2025,
         "document": (
             "Joint Committee on Taxation, JCX-35-25 (July 1, 2025), line 20, "
@@ -1387,8 +1387,9 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
             "taxes', effective for tax years beginning after December 31, 2024, "
             "against CBO's January 2025 baseline. Before the law, the $10,000 cap "
             "ended after 2025. The table's lines add up to its total for the whole "
-            "law, so this one is measured with the law's other changes in place, "
-            "the larger standard deduction among them."
+            "law, so this one is measured with the changes counted before it in place, "
+            "the larger standard deduction among them. The two rules on gifts come in a "
+            "later chapter of the table and are left out."
         ),
     },
 }
@@ -1462,12 +1463,11 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The small gap says less about the method than it seems to. The "
-            "calculator's yearly cost of the deduction is 10% to 16% under JCT's "
+            "The calculator's yearly cost of the deduction is 19% to 23% under JCT's "
             "(JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local "
-            "taxes is above $40,000, and 5% over it for fiscal 2030, when the cap is "
-            "$10,000 again. Over ten years the two partly cancel. Treasury's FY2027 "
-            "edition has costs of half of JCT's and less on the same law.",
+            "taxes is above $40,000, and 6% under it for fiscal 2030, when the cap is "
+            "$10,000 again. Treasury's FY2027 edition has costs of half of JCT's and "
+            "less on the same law.",
         ],
     },
     "repeal_salt_cap": {
@@ -1664,10 +1664,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             SALT_METHOD_NOTE,
-            "Two rules of P.L. 119-21 on gifts to charity are left out. People "
-            "who itemize may deduct only gifts above 0.5% of income, and other "
-            "people may deduct up to $1,000, or $2,000 for a couple. With both, "
-            "the calculator's cost would be 1% to 6% lower.",
+            "How unequal itemizers' gifts to charity are is an assumption. It "
+            "matters because they count only above 0.5% of income since 2026, and "
+            "it moves the calculator's cost by less than 1%.",
             "The calculator is within 6% of two other published estimates of "
             "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
             "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
@@ -2445,7 +2444,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,416.4B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,419.6B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },
@@ -2474,7 +2473,7 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
             "calculator $1,396B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,458B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,498B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

@@ -19,9 +19,12 @@ silently trade JCT's zero-effect 2025 column for a tenth year of effect in 2035.
 
 import pytest
 
+from fiscal_model import FiscalPolicyScorer
 from fiscal_model.law_of_2017 import JOINT_COMMITTEE_ORDER
+from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.law_of_2025_lines import (
     EnactedEstateExemption,
+    EnactedGiftFloor,
     EnactedIncomeTaxPart,
 )
 from fiscal_model.validation.provenance import LINE_ITEM, LINE_ITEM_DIFFERS
@@ -143,7 +146,7 @@ def test_entries_declare_line_item_provenance():
 def test_every_row_is_priced_and_none_repeats_a_published_amount():
     """Agreeing with a figure you copied proves nothing, so no row may go back to that."""
     results = validate_all_pl119_21(verbose=False)
-    assert len(results) == 9
+    assert len(results) == 10
     for result in results:
         assert not result.model_parameters.get("carried_from_published"), result.policy_id
         assert result.model_parameters["calibrated_to_target"] is False, result.policy_id
@@ -164,19 +167,19 @@ def test_entries_are_scored_over_jcts_own_window():
     scorer at 2026 would silently trade JCT's zero-effect 2025 column for a
     tenth year of effect in 2035 and inflate every row in the block.
 
-    The estate tax exemption changes in 2026. The other parts are measured from tax year
-    2025, when some of the law's amounts start.
+    The estate tax exemption changes in 2026, and the floor under gifts starts then. The other
+    parts are measured from tax year 2025, when some of the law's amounts start.
     """
     from fiscal_model.validation.specialized_pl119_21 import _SCORER_START_YEAR
 
     assert _SCORER_START_YEAR == 2025
-    start_in_2026 = {"pl119_21_estate_gift_exemption"}
+    start_in_2026 = {"pl119_21_estate_gift_exemption", "pl119_21_gift_floor"}
     for result in validate_all_pl119_21(verbose=False):
         assert result.model_parameters["scoring_window"] == "FY2025-2034"
         assert result.model_parameters["policy_effective_year"] == (
             2026 if result.policy_id in start_in_2026 else 2025
         )
-    # For that one FY2025 is outside the active window, so the first year of the model
+    # For these two FY2025 is outside the active window, so the first year of the model
     # path must be exactly zero - the column JCT prints as "---".
     for item in mapped_line_items():
         policy = build_provision_policy(item.provision_id)
@@ -226,11 +229,40 @@ def test_directions_match_jct():
 
 
 def test_each_row_is_one_part_of_the_law():
-    """Each part in the Committee's order has one row, and the estate tax has a row of its own."""
+    """Each part in the Committee's order has one row. The estate tax and the floor under gifts
+    have rows of their own."""
     policies = [build_provision_policy(item.provision_id) for item in mapped_line_items()]
     parts = [policy.part for policy in policies if isinstance(policy, EnactedIncomeTaxPart)]
     assert sorted(parts) == sorted(JOINT_COMMITTEE_ORDER)
-    assert sum(isinstance(policy, EnactedEstateExemption) for policy in policies) == 1
+    for alone in (EnactedEstateExemption, EnactedGiftFloor):
+        assert sum(isinstance(policy, alone) for policy in policies) == 1
+
+
+#: JCX-35-25, chapter 4, item C.5, page 4: revenue in fiscal 2026 to 2034, in billions of dollars.
+FLOOR_UNDER_GIFTS = (1.346, 7.083, 7.212, 7.364, 7.568, 7.791, 8.017, 8.238, 8.488)
+
+
+def test_the_floor_under_gifts_is_close_because_two_gaps_cancel():
+    """The comparison says so, on the Audit page and in docs/VALIDATION.md."""
+    item = _by_id()["pl119_21_gift_floor"]
+    assert sum(FLOOR_UNDER_GIFTS) * 1e3 == pytest.approx(item.revenue_effect_2025_34_millions, abs=1)
+    scorer = FiscalPolicyScorer(start_year=2025, use_real_data=False)
+    scored = scorer.score_policy(build_provision_policy(item.provision_id))
+    ours = [-float(effect) for effect in scored.final_deficit_effect][1:]
+    assert sum(ours) == pytest.approx(62.1, abs=0.05)
+    early = sum(ours[:4]) / sum(FLOOR_UNDER_GIFTS[:4]) - 1
+    late = sum(ours[4:]) / sum(FLOOR_UNDER_GIFTS[4:]) - 1
+    assert (
+        f"The calculator is {early:.0%} higher than the Joint Committee for fiscal 2026 to 2029 "
+        f"and {-late:.0%} lower for 2030 to 2034"
+    ) in source_for(item.provision_id).offsetting_gaps
+
+
+def test_the_line_that_sets_an_input_is_never_scored():
+    """The deduction for people who do not itemize costs in fiscal 2027 what JCT says it does."""
+    item = _by_id()["pl119_21_gifts_without_itemizing"]
+    assert item.mapping_status == "out_of_scope"
+    assert "GIFTS_COST" in item.note
 
 
 def test_scoring_an_unmapped_provision_is_refused():

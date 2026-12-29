@@ -72,4 +72,4 @@ def test_the_feedback_of_a_rate_that_few_people_pay_is_smaller():
         views.append(run_dynamic_view(policy, scorer.score_policy(policy))[0])
     everybody, few = views
     assert everybody.feedback < few.feedback < 0
-    assert few.conventional == pytest.approx(-513.5, abs=0.1)
+    assert few.conventional == pytest.approx(-513.4, abs=0.1)

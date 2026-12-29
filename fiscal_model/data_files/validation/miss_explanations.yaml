@@ -160,6 +160,10 @@
 # note came out.
 # 2026-12-29, lane REVIEW-who-can-claim: both credits ask for a Social Security number now. The gap
 # on biden_eitc_childless rose to 15.8 percent, so it has a new draft.
+# 2026-12-29, lane REVIEW-gift-rules: the calculator has the 2025 law's two rules on gifts now. The
+# approved note on salt_cap_repeal_current_law named them as left out, so it is corrected in place,
+# with the old words kept in a comment. The owner's merge of that change is the approval of the new
+# words.
 
 schema_version: 1
 entries:
@@ -829,11 +833,17 @@ entries:
     approved_at: "2026-12-26"
     # Approved on 2026-12-26 with "within 4% of two other published estimates". One of the
     # two gaps went from 1.2 to 5.4 percent with the lane named in the header.
+    # Until 2026-12-29 the note said (interaction_omitted): "This calculator leaves out two
+    # rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts
+    # above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple.
+    # With both, its cost would be 1% to 6% lower." and "That is a small part of the gap, and I
+    # found no reason for the rest. The calculator is within 6% of two other published
+    # estimates of this cap." The calculator has both rules now.
     needs: null
     causes:
-      - code: interaction_omitted
-        summary: "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower."
-        share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 6% of two other published estimates of this cap."
+      - code: base_definition_gap
+        summary: "Tax Foundation finds less money under this cap than others do. For what the cap in the July 2025 law raises, its figure is 14% below the Joint Committee on Taxation's, and this calculator is within 6% of the Joint Committee."
+        share_note: "That is part of the gap, and I found no reason for the rest."
         drawn_from:
           - known_limitations
 

@@ -62,15 +62,15 @@ const onPageYears = (summary: string | null) =>
       : null,
   })!;
 
-test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 39.5% bound to the matched pair", () => {
+test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 31.8% bound to the matched pair", () => {
   const d = forPreset("salt-cap-repeal")!;
   assert.ok(d);
-  assert.deepEqual(d.steps.map((s) => r1(s.value)), [1109.5, 1278.7, 916.3]);
-  assert.equal(d.matchedPct!.toFixed(1), "39.5");
-  assert.equal(d.visiblePct!.toFixed(1), "21.1");
+  assert.deepEqual(d.steps.map((s) => r1(s.value)), [1050.6, 1207.6, 916.3]);
+  assert.equal(d.matchedPct!.toFixed(1), "31.8");
+  assert.equal(d.visiblePct!.toFixed(1), "14.7");
   // The step to the published years is a judgment, not an error.
   assert.deepEqual(d.steps[1].sources, ["values"]);
-  assert.ok(Math.abs(d.steps[1].change! - 169.18) < 0.05, `${d.steps[1].change}`);
+  assert.ok(Math.abs(d.steps[1].change! - 156.96) < 0.05, `${d.steps[1].change}`);
   assert.equal(d.steps[1].label, "Calculator on the published estimate's terms: calendar 2027-2036");
   assert.match(d.steps[1].why, /its years, the law it starts from/);
   // The last step's reason is the row's approved note.

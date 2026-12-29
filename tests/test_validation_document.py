@@ -103,7 +103,7 @@ def test_a_figure_for_another_policy_says_so_under_its_table(entries) -> None:
 
 def test_a_small_gap_made_of_larger_ones_says_so_under_its_table(entries) -> None:
     named = [entry for entry in entries if entry.offsetting_gaps]
-    assert [entry.policy_id for entry in named] == ["eliminate_mortgage"]
+    assert [entry.policy_id for entry in named] == ["pl119_21_gift_floor"]
     for entry in named:
         assert entry.abs_percent_difference < 15, entry.policy_id
         note = f"- **{entry.policy_name}.** {' '.join(entry.offsetting_gaps.split())}"

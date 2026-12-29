@@ -17,7 +17,7 @@ How it works
    part of a larger one back.
 3. The deductions that the 2025 law put beside the standard one stay as they are
    (:mod:`fiscal_model.additional_deductions`). People who stop itemizing get the one for
-   gifts of people who do not itemize.
+   gifts of people who do not itemize, on the gifts of the IRS's itemizers.
 4. Credits other than the child credit take the same share of the tax that is left as they
    do today, and the refundable part of them is paid out when the tax falls. The same goes
    for :mod:`fiscal_model.tax_exemption`, where both shares are explained.
@@ -211,10 +211,17 @@ def compare_laws(
         laid_out = who_itemizes(
             laid_out_laws[0], these, income, rest.cap, return_growth=return_growth
         )
-        standard = [
-            income_tax(law, these, income, taxes=0.0, others=0.0, below_the_line=beside + gifts)[0]
-            for law in laid_out_laws
-        ]
+        #: The tax with the standard deduction, for people who take it today and for those who
+        #: itemize today and give more.
+        standard, standard_instead = (
+            [
+                income_tax(
+                    law, these, income, taxes=0.0, others=0.0, below_the_line=beside + given
+                )[0]
+                for law in laid_out_laws
+            ]
+            for given in (gifts, laid_out.gifts_beside)
+        )
         # Returns are ranked by their other deductions. Between two of these ranks, the
         # deductions that people compare fall on the same side under every law.
         ranks = [
@@ -227,8 +234,12 @@ def compare_laws(
                 continue
             others, returns = other_deductions(these, laid_out, low, high, _POINTS)
             returns = returns * by_group(share)
+            itemizes_today = low >= laid_out.take_standard
             taxes = []
-            for number, (law, its_standard) in enumerate(zip(without, standard, strict=True)):
+            for number, law in enumerate(without):
+                its_standard = np.where(
+                    itemizes_today, standard_instead[number], standard[number]
+                )
                 itemized, _ = income_tax(
                     law,
                     no_extra,

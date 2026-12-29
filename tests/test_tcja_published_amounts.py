@@ -133,7 +133,8 @@ def test_penn_whartons_yearly_amounts_add_to_its_printed_totals():
 #: ``planning/lanes/REVIEW_congress_bonus_depreciation.md`` section 12. The SALT cap's money
 #: has counted when it arrives since ``planning/lanes/REVIEW_income_tax_timing.md``. It was
 #: -957.3 by tax year. The AMT's row was 626.4 while it priced the relief alone
-#: (``planning/lanes/REVIEW_minimum_tax_inside_law.md``).
+#: (``planning/lanes/REVIEW_minimum_tax_inside_law.md``). The floor under gifts came with
+#: ``planning/lanes/REVIEW_gift_rules.md``.
 REPORTED_ROWS = {
     "tcja_full_extension": (2883.0, 3423.0),
     "tcja_no_salt_cap": (4696.0, 5100.0),
@@ -148,6 +149,7 @@ REPORTED_ROWS = {
     "pl119_21_amt_exemption": (1447.5, 1362.8),
     "pl119_21_salt_cap_40k": (-895.2, -946.2),
     "pl119_21_full_expensing": (487.3, 362.65),
+    "pl119_21_gift_floor": (-62.1, -63.1),
 }
 
 

@@ -23,11 +23,11 @@ What it leaves out
 ------------------
 * The limit of $750,000 on the loan does not rise with prices, so it will hold back more
   interest every year.
-* Since 2026 premiums for mortgage insurance count as interest, and gifts count only above
-  0.5% of income.
+* Since 2026 premiums for mortgage insurance count as interest.
 
 The response of homeowners is in ``tax_expenditures_core``. The plan, the checks against the
-Joint Committee's costs and what missed are in ``planning/lanes/REVIEW_mortgage_deduction.md``.
+Joint Committee's costs and what missed are in ``planning/lanes/REVIEW_mortgage_deduction.md``,
+and what the two rules on gifts of 2026 changed is in ``planning/lanes/REVIEW_gift_rules.md``.
 """
 
 from __future__ import annotations
@@ -115,14 +115,27 @@ def price_interest(
     ):
         others, group = other_deductions(who, laid_out, low, high, steps)
         group = group * chance
-        with_interest, _ = income_tax(law, who, income, taxes=laid_out.allowed, others=others)
-        share_below = _share_below(others, middle)
+        with_interest, _ = income_tax(
+            law,
+            who,
+            income,
+            taxes=laid_out.allowed,
+            others=others,
+            beside_standard=laid_out.gifts_beside,
+        )
+        # The list that the interest is a part of has all gifts in it.
+        share_below = _share_below(others + laid_out.gifts_lost, middle)
         returns += float(group.sum())
         for rank, part in zip((position + 1.0) / 2.0, weight / 2.0, strict=True):
             interest = middle * np.exp(INTEREST_SPREAD * ndtri(rank * share_below))
             lost = np.maximum(interest - limit, 0.0)
             without, _ = income_tax(
-                law, who, income, taxes=laid_out.allowed, others=others - lost
+                law,
+                who,
+                income,
+                taxes=laid_out.allowed,
+                others=np.maximum(others - lost, 0.0),
+                beside_standard=laid_out.gifts_beside,
             )
             cost += part * float((group * (without - with_interest)).sum())
             deducted += part * float((group * interest).sum())
@@ -144,7 +157,7 @@ def interest_deduction_in(
     The arguments are read as in :func:`fiscal_model.salt_itemizers.deduction_in`.
     """
     incomes = incomes or current_edition()
-    law_from = current_edition() if law is RestOfLaw.TODAY else incomes
+    law_from = current_edition() if law.is_todays else incomes
     return _interest_deduction(year, cap, limit, incomes, law, law_from)
 
 

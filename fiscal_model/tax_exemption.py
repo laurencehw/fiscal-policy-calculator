@@ -51,7 +51,6 @@ import numpy as np
 
 from .additional_deductions import (
     GIFTS_COST,
-    GIFTS_FROM,
     gifts_without_itemizing,
     pay_and_car_deductions,
     refundable_share_by_class,
@@ -67,6 +66,7 @@ from .policies_core import PolicyType, TaxPolicy
 from .receipts_timing import RATES, TimedPart
 from .salt_itemizers import (
     FIT_YEAR,
+    GIFT_RULES_FROM,
     STATUSES,
     RestOfLaw,
     Returns,
@@ -523,7 +523,7 @@ def share_given_to_charity(edition: str) -> float:
 
     # Who itemizes deducts gifts there, so those returns are the same with any share.
     def collected(share: float) -> float:
-        run = _run(GIFTS_FROM, None, others, share, itemizers=False)
+        run = _run(GIFT_RULES_FROM, None, others, share, itemizers=False)
         return (sum(run.tax_after_credits) - run.child_credit_refunds) * 1e9
 
     without = collected(0.0)

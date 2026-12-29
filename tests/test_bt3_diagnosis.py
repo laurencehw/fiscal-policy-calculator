@@ -44,7 +44,7 @@ def test_the_gap_at_the_top_is_the_response(ranges):
     brackets, and there the calculator is 1.6% and 1.4% over.
     """
     top = ranges["top two brackets (6-7)"]
-    assert round(top["total_gap_percent"], 1) == 27.2
+    assert round(top["total_gap_percent"], 1) == 27.1
     assert round(top["published_over_cbo_static"], 3) == 0.624
     assert round(1.0 - top["model_offset_share"], 3) == 0.824
 

@@ -18,6 +18,9 @@ How it works
    count. Taxes and other deductions keep their share of income.
 3. Each year, every group of returns takes the larger deduction under that year's
    law and pays income tax on what is left, the AMT included.
+4. Since 2026 people who itemize deduct only gifts above 0.5% of income, and people
+   who do not may deduct up to $1,000 of gifts, couples up to $2,000. How many
+   itemizers give, and how much, comes from the IRS too, by income class.
 
 The cost of the deduction is the tax without it less the tax with it. A return
 that would stop itemizing without it falls back on the standard deduction. The
@@ -31,12 +34,12 @@ Limits
 ------
 * Taxes in the 2023 tables leave out what businesses pay for their owners, which
   is a way around the cap.
-* Since 2026 itemizers deduct only gifts above 0.5% of income, and people who do
-  not itemize may deduct a small amount of gifts. Both rules are left out.
+* Gifts are taken to be as unequal as the other deductions of a group.
 * CBO expects many more itemizers after 2029 than this gives.
 
 ``planning/lanes/REVIEW_salt_method.md`` has the checks against IRS counts and the
-Joint Committee's cost of the deduction.
+Joint Committee's cost of the deduction, ``planning/lanes/REVIEW_gift_rules.md`` the
+two rules on gifts.
 """
 
 from __future__ import annotations
@@ -100,6 +103,15 @@ AMT_RATES = (0.26, 0.28)
 #: 26 U.S.C. 68, as amended by P.L. 119-21, sec. 70111.
 TOP_BRACKET_LIMIT = 2 / 37
 
+#: The first tax year of the 2025 law's two rules on gifts.
+GIFT_RULES_FROM = 2026
+#: Itemized gifts count above this share of income. 26 U.S.C. 170(b)(1)(I), P.L. 119-21,
+#: sec. 70425.
+GIFT_FLOOR = 0.005
+#: The most that couples and others may deduct beside the standard deduction. Fixed in
+#: dollars. 26 U.S.C. 170(p), P.L. 119-21, sec. 70424.
+GIFT_LIMITS = (2_000.0, 1_000.0)
+
 #: People on a return, for the older law's personal exemptions. Fitted to the
 #: dependents, joint returns and heads of household of 2017 in
 #: ``soi_2017_state_itemizers.csv``.
@@ -116,10 +128,17 @@ class RestOfLaw(Enum):
     """The income tax around the deduction: rates, standard deduction, AMT, limits."""
 
     TODAY = "today"
+    #: Today's without the two rules on gifts, which the Joint Committee's table on the 2025
+    #: law counts after the cap on state and local taxes.
+    TODAY_BEFORE_GIFT_RULES = "today_before_gift_rules"
     #: The 2017 law's individual provisions end after 2025, as it was written.
     ACT_OF_2017_ENDS = "act_of_2017_ends"
     #: They stay after 2025 as they were, rising with prices.
     ACT_OF_2017_STAYS = "act_of_2017_stays"
+
+    @property
+    def is_todays(self) -> bool:
+        return self in (RestOfLaw.TODAY, RestOfLaw.TODAY_BEFORE_GIFT_RULES)
 
 
 @dataclass(frozen=True)
@@ -147,6 +166,9 @@ class Returns:
     taxes_spread: np.ndarray
     others_center: np.ndarray
     others_spread: np.ndarray
+    #: Among itemizers, the share who deduct gifts and what those deduct, over income.
+    gift_chance: np.ndarray
+    gift_share: np.ndarray
 
     @property
     def is_separate(self) -> np.ndarray:
@@ -178,6 +200,10 @@ class YearLaw:
     exemption: float
     exemption_phaseout_floor: np.ndarray
     itemized_limit_floor: np.ndarray
+    #: Itemized gifts count above this share of income, and this many dollars of gifts
+    #: may go beside the standard deduction.
+    gift_floor: float
+    gift_limit: np.ndarray
 
     def of(self, status: np.ndarray) -> YearLaw:
         """The same law with its amounts on the axes of :class:`Returns`."""
@@ -265,6 +291,8 @@ def returns_of_2023() -> Returns:
         taxes_spread=column("taxes_spread"),
         others_center=column("others_center"),
         others_spread=column("others_spread"),
+        gift_chance=column("gift_chance"),
+        gift_share=column("gift_share"),
     )
 
 
@@ -283,7 +311,8 @@ def law_in(year: int, edition: str, law: RestOfLaw) -> YearLaw:
     """The income tax of one year, from CBO's table of tax parameters."""
     after_2025 = year > 2025
     older_law = after_2025 and law is RestOfLaw.ACT_OF_2017_ENDS
-    todays_law = after_2025 and law is RestOfLaw.TODAY
+    todays_law = after_2025 and law.is_todays
+    gift_rules = year >= GIFT_RULES_FROM and law is RestOfLaw.TODAY
     source_year, prices = year, 1.0
     if after_2025 and law is RestOfLaw.ACT_OF_2017_STAYS:
         source_year, prices = 2025, price_factor(edition, 2025, year)
@@ -308,6 +337,7 @@ def law_in(year: int, edition: str, law: RestOfLaw) -> YearLaw:
     )
     married, unmarried = age_amount_growth("mfj_mfs"), age_amount_growth("single_hoh")
     no_limit = np.full(len(STATUSES), np.inf)
+    couples, others = GIFT_LIMITS
     return YearLaw(
         rates=tuple(ordinary_rate(edition, i, source_year) for i in range(1, BRACKET_COUNT + 1)),
         brackets=brackets,
@@ -329,6 +359,11 @@ def law_in(year: int, edition: str, law: RestOfLaw) -> YearLaw:
         exemption=parameter(edition, "tp_personal_exemption", source_year) if older_law else 0.0,
         exemption_phaseout_floor=amounts("pep_threshold") if older_law else no_limit,
         itemized_limit_floor=amounts("itemized_limit") if older_law else no_limit,
+        gift_floor=GIFT_FLOOR if gift_rules else 0.0,
+        gift_limit=np.array(
+            [couples if status == "joint" else others for status in STATUSES]
+        )
+        * gift_rules,
     )
 
 
@@ -350,13 +385,20 @@ def income_tax(
     taxes: np.ndarray | float,
     others: np.ndarray | float,
     below_the_line: np.ndarray | float = 0.0,
+    beside_standard: np.ndarray | float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """``(income tax before credits, AMT in it)`` for returns that take the larger deduction.
 
     The arguments are those of :func:`both_taxes`.
     """
     _, regular, minimum = both_taxes(
-        law, who, income, taxes=taxes, others=others, below_the_line=below_the_line
+        law,
+        who,
+        income,
+        taxes=taxes,
+        others=others,
+        below_the_line=below_the_line,
+        beside_standard=beside_standard,
     )
     amt = _above(minimum, regular)
     regular += amt
@@ -371,16 +413,20 @@ def both_taxes(
     taxes: np.ndarray | float,
     others: np.ndarray | float,
     below_the_line: np.ndarray | float = 0.0,
+    beside_standard: np.ndarray | float = 0.0,
 ) -> BothTaxes:
     """The regular tax and the AMT's own calculation for returns that take the larger deduction.
 
     ``law`` is laid out by :meth:`YearLaw.of`. ``taxes`` is what the cap leaves of
     state and local taxes, and ``others`` the other itemized deductions.
-    ``below_the_line`` is a deduction that everybody may take beside either one.
+    ``below_the_line`` is a deduction that everybody may take beside either one, and
+    ``beside_standard`` one that goes with the standard deduction only.
     """
     business = who.business_share * income if law.business_deduction else 0.0
     before_deductions = income - business - below_the_line
-    standard = law.standard_deduction + who.age_amount * law.age_amount_growth
+    standard = (
+        law.standard_deduction + who.age_amount * law.age_amount_growth + beside_standard
+    )
     itemized = others + taxes
     if law.exemption:
         width = _EXEMPTION_PHASEOUT_WIDTH * np.where(who.is_separate, 0.5, 1.0)
@@ -403,7 +449,8 @@ def both_taxes(
 
     # The AMT allows neither the standard deduction nor state and local taxes. Gains
     # keep the brackets that they reach under the regular tax, 26 U.S.C. 55(b)(3).
-    amt_income = income - business - below_the_line - np.where(itemized > standard, others, 0.0)
+    allowed_there = np.where(itemized > standard, others, beside_standard)
+    amt_income = income - business - below_the_line - allowed_there
     phased_out = _above(amt_income, law.amt_phaseout_floor)
     phased_out *= law.amt_phaseout_rate
     amt_base = _above(amt_income, _above(law.amt_exemption, phased_out))
@@ -465,6 +512,24 @@ class WhoItemizes(NamedTuple):
     #: would without the state and local taxes.
     take_standard: np.ndarray
     would_take_standard: np.ndarray
+    #: For returns that itemize or would: the gifts under the floor, which they lose, and
+    #: the gifts that they may deduct beside the standard deduction.
+    gifts_lost: np.ndarray
+    gifts_beside: np.ndarray
+
+
+def gifts_below(who: Returns, income: np.ndarray, line: np.ndarray | float) -> np.ndarray:
+    """How much of its gifts an itemizer gives below ``line`` dollars, on average over its group.
+
+    A return gives by the chance, and the average amount, of the IRS's itemizers. No table was
+    found of how unequal gifts are, so they are taken to be as unequal as the group's other
+    deductions.
+    """
+    average, spread = who.gift_share * income, who.others_spread
+    with np.errstate(divide="ignore"):
+        distance = np.log(line / average) / spread + spread / 2.0
+    given = average * ndtr(distance - spread) + line * ndtr(-distance)
+    return np.asarray(who.gift_chance * given)
 
 
 def who_itemizes(
@@ -497,21 +562,27 @@ def who_itemizes(
     # Below the first line a return takes the standard deduction. Between the two
     # it itemizes because of its state and local taxes. Above the second it would
     # itemize without them too.
-    standard = law.standard_deduction + who.age_amount * law.age_amount_growth
-    first = share_below(standard - allowed)
-    second = np.broadcast_to(share_below(standard), first.shape)
-    return WhoItemizes(returns, paid, allowed, log_others, first, second)
+    lost = gifts_below(who, income, law.gift_floor * income)
+    beside = gifts_below(who, income, law.gift_limit)
+    standard = law.standard_deduction + who.age_amount * law.age_amount_growth + beside
+    first = share_below(standard + lost - allowed)
+    second = np.broadcast_to(share_below(standard + lost), first.shape)
+    return WhoItemizes(returns, paid, allowed, log_others, first, second, lost, beside)
 
 
 def other_deductions(
     who: Returns, laid_out: WhoItemizes, low: np.ndarray, high: np.ndarray, points: int
 ) -> tuple[np.ndarray, np.ndarray]:
-    """``(other deductions, returns)`` at ``points`` ranks between two shares of a cell."""
+    """``(other deductions, returns)`` at ``points`` ranks between two shares of a cell.
+
+    Gifts are in them without the part under the floor.
+    """
     position, weight = np.polynomial.legendre.leggauss(points)
     rank = low + (high - low) * (position + 1.0) / 2.0
     others = np.exp(
         laid_out.log_others + who.others_spread * ndtri(np.clip(rank, 1e-15, 1 - 1e-15))
     )
+    np.maximum(others - laid_out.gifts_lost, 0.0, out=others)
     return others, laid_out.returns * (high - low) * weight / 2.0
 
 
@@ -534,7 +605,7 @@ def price_deduction(
     laid_out = who_itemizes(
         law, who, income, cap, return_growth=return_growth, others_factor=others_factor
     )
-    returns, paid, allowed, log_others, first, second = laid_out
+    returns, paid, allowed, log_others, first, second, lost, beside = laid_out
 
     cost = amt = amt_returns = 0.0
     for low, high, points in (
@@ -543,8 +614,12 @@ def price_deduction(
         (second, np.ones_like(first), 8),
     ):
         others, group = other_deductions(who, laid_out, low, high, points)
-        with_taxes, amt_owed = income_tax(law, who, income, taxes=allowed, others=others)
-        without_taxes, _ = income_tax(law, who, income, taxes=0.0, others=others)
+        with_taxes, amt_owed = income_tax(
+            law, who, income, taxes=allowed, others=others, beside_standard=beside
+        )
+        without_taxes, _ = income_tax(
+            law, who, income, taxes=0.0, others=others, beside_standard=beside
+        )
         cost += float((group * (without_taxes - with_taxes)).sum())
         amt += float((group * amt_owed).sum())
         amt_returns += float(group[amt_owed > 1.0].sum())
@@ -558,10 +633,50 @@ def price_deduction(
         itemizers=float(itemizing.sum()) / 1e6,
         taxes_paid=float((itemizing * paid).sum()) / 1e9,
         taxes_allowed=float((itemizing * allowed).sum()) / 1e9,
-        other_deductions=float((returns * others_of_itemizers).sum()) / 1e9,
+        other_deductions=float((returns * others_of_itemizers - itemizing * lost).sum()) / 1e9,
         amt=amt / 1e9,
         amt_returns=amt_returns / 1e6,
     )
+
+
+def gift_floor_in(year: int, cap: SaltCapYear | None, incomes: str) -> float:
+    """What the floor under itemized gifts raises in one tax year, in billions of dollars.
+
+    The rest of the law is today's, with the deduction for the gifts of people who do not
+    itemize in it. ``incomes`` is one of CBO's projections.
+    """
+    who = returns_of_2023()
+    income_growth, return_growth = growth_since_2023(incomes, year)
+    income = who.income * income_growth
+    with_floor = law_in(year, current_edition(), RestOfLaw.TODAY).of(who.status)
+    without = replace(with_floor, gift_floor=0.0)
+    laid_out = who_itemizes(without, who, income, cap, return_growth=return_growth)
+    after = who_itemizes(with_floor, who, income, cap, return_growth=return_growth)
+
+    raised = 0.0
+    for low, high, points in (
+        (laid_out.take_standard, after.take_standard, 2),
+        (after.take_standard, np.ones_like(after.take_standard), 8),
+    ):
+        others, group = other_deductions(who, laid_out, low, high, points)
+        before, _ = income_tax(
+            without,
+            who,
+            income,
+            taxes=laid_out.allowed,
+            others=others,
+            beside_standard=laid_out.gifts_beside,
+        )
+        now, _ = income_tax(
+            with_floor,
+            who,
+            income,
+            taxes=laid_out.allowed,
+            others=np.maximum(others - after.gifts_lost, 0.0),
+            beside_standard=laid_out.gifts_beside,
+        )
+        raised += float((group * (now - before)).sum())
+    return raised / 1e9
 
 
 def deduction_in(
@@ -577,7 +692,7 @@ def deduction_in(
     come from the edition the incomes are from.
     """
     incomes = incomes or current_edition()
-    law_from = current_edition() if law is RestOfLaw.TODAY else incomes
+    law_from = current_edition() if law.is_todays else incomes
     return _deduction(year, cap, incomes, law, law_from)
 
 

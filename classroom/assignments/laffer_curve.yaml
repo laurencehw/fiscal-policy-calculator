@@ -143,12 +143,12 @@ exercises:
       A threshold you enter is in 2023 dollars and rises with incomes, so $400,000
       stands for $476,000 in 2026. CBO's income by tax bracket, spread as on IRS
       returns, gives for that year:
-        people in the top bracket: $2,432 billion of income, τ = 0.370
-        people below it: $854 billion of income, τ = 0.343
+        people in the top bracket: $2,430 billion of income, τ = 0.370
+        people below it: $861 billion of income, τ = 0.343
         income of both above the threshold: $2,013 billion
-        weight = (0.587 × 2,432 + 0.12 × 0.523 × 854) / 2,013 = 0.736
+        weight = (0.587 × 2,430 + 0.12 × 0.523 × 861) / 2,013 = 0.736
       The model does this for every year. Over the ten years the weight averages
-      0.744, which is the one to use here.
+      0.745, which is the one to use here.
       Worked figures on this page are at the February 2026 baseline and will move
       when the baseline is updated; the checker always uses the live model.
 
@@ -183,9 +183,9 @@ exercises:
       - level: 1
         text: >
           For +2pp above $400,000 at ETI = 0.25, the model's static effect is
-          −$485.3B and the weight is 0.744. The offset share is
-          0.25 × 0.744 = 18.6%, so the behavioral offset is
-          +(0.25 × 0.744 × $485.3B) ≈ +$90.3B (positive, shrinking the revenue
+          −$485.3B and the weight is 0.745. The offset share is
+          0.25 × 0.745 = 18.6%, so the behavioral offset is
+          +(0.186 × $485.3B) ≈ +$90.3B (positive, shrinking the revenue
           gain). Net 10-year effect = −$485.3B + $90.3B = −$395.0B.
       - level: 2
         text: >
@@ -197,7 +197,7 @@ exercises:
           and for +2pp at ETI = 0.25 the weight is 0.504 (12.6% offset; static
           −$759.3B, net −$663.6B). Above $1,000,000 everybody is in the top
           bracket, and the weight is 0.919 (τ = 0.370, a = 1.564; 23.0% offset;
-          static −$273.3B, net −$210.5B).
+          static −$273.1B, net −$210.4B).
     validation:
       method: relative_to_model
       policy_type: income_tax
@@ -211,10 +211,10 @@ exercises:
       tolerance: 0.02
     expected_insight: >
       For +2pp above $400,000, the behavioral offset shrinks the static gain by
-      18.6% (0.25 × 0.744), moving the 10-year score from −$485.3B at ETI = 0 to
+      18.6% (0.25 × 0.745), moving the 10-year score from −$485.3B at ETI = 0 to
       −$395.0B at ETI = 0.25. Raising ETI to 0.40 lifts the offset to 29.8%
-      (+$144.4B, net −$340.8B). At ETI = 1.0 the offset reaches +$361.1B, 74.4%
-      of the static gain, and the increase raises only $124.2B. The ETI you enter
+      (+$144.5B, net −$340.8B). At ETI = 1.0 the offset reaches +$361.3B, 74.5%
+      of the static gain, and the increase raises only $124.0B. The ETI you enter
       is the one at the top, and the model moves the other group's in proportion.
       The net effect changes sign once ETI × weight passes 1, which at this
       threshold takes an ETI of about 1.34. Because the model measures the income of
@@ -285,8 +285,8 @@ exercises:
       - level: 1
         text: >
           Above $1,000,000 at ETI = 0.25 (February 2026 baseline): +1pp gives
-          static −$136.6B and net −$105.3B; +5pp gives static −$683.2B and net
-          −$526.3B; +10pp gives static −$1,366.3B and net −$1,052.6B. At every rate
+          static −$136.5B and net −$105.2B; +5pp gives static −$682.7B and net
+          −$525.9B; +10pp gives static −$1,365.3B and net −$1,051.8B. At every rate
           change, the behavioral offset is 23.0% of the static gain and net
           revenue scales linearly with the rate change.
       - level: 2
@@ -302,7 +302,7 @@ exercises:
           ≈ 71.9%, compared with 73% when a = 1.5. Because the model holds τ fixed
           at the baseline rate, net revenue never turns down as you raise the rate.
           At the default +10pp rate change ($1,000,000 threshold, ETI = 0.25), the
-          net 10-year effect is −$1,052.6B, so enter roughly −1,052.6.
+          net 10-year effect is −$1,051.8B, so enter roughly −1,051.8.
     validation:
       method: relative_to_model
       policy_type: income_tax

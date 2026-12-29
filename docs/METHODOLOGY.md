@@ -150,12 +150,12 @@ income above L = Σ over the brackets k of  factor_k × Σ over the returns of
 | Its growth from 2023 to 2035 | 52% | 57% | 67% | 93% | 104% | 112% | 91% | 69% |
 | Factor for 2023 | 1.00 | 0.99 | 0.97 | 0.96 | 0.96 | 0.96 | 1.08 | 0.99 |
 | Factor for 2026 | 0.97 | 0.92 | 0.87 | 0.92 | 0.93 | 0.96 | 1.04 | 0.93 |
-| Factor for 2035 | 0.99 | 0.95 | 0.90 | 0.97 | 0.99 | 1.06 | 1.11 | 0.98 |
+| Factor for 2035 | 0.99 | 0.95 | 0.90 | 0.97 | 0.99 | 1.05 | 1.11 | 0.97 |
 
 The returns are of 2023, and for that year they come close to CBO without any factor. The factors of
 2025 to 2028 are lower mostly because these returns leave out what the 2025 law lets older people and
-people with tips, overtime or a new car deduct in those years. In 2026 the returns have $889 billion
-more income than CBO and in 2029 $310 billion more, and CBO counts $432 billion of these deductions in
+people with tips, overtime or a new car deduct in those years. In 2026 the returns have $911 billion
+more income than CBO and in 2029 $333 billion more, and CBO counts $432 billion of these deductions in
 2026 and none in 2029.
 
 **A typed threshold** is in 2023 dollars and rises with CBO's adjusted gross income per return, as the
@@ -277,8 +277,8 @@ the threshold, and the higher of the two taxes is taken again. The share of the 
 multiplies the static effect of the year.
 
 The 2025 tax law leaves almost nobody on the AMT, so on today's law it takes nothing from a rate
-increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,055.3B over
-ten tax years, out of $7,656.9B, and $27.0B of the two-point cut above $50,000, out of $1,791.5B.
+increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,091.0B over
+ten tax years, out of $7,656.9B, and $29.7B of the two-point cut above $50,000, out of $1,791.6B.
 
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
 it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
@@ -596,7 +596,8 @@ the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
   car loans end after 2028 and are what people claimed for 2025, by income band, in
   Treasury's data. The one for gifts of people who do not itemize is a share of income, set
   so that it costs what the Joint Committee on Taxation expects for fiscal 2027, $7.8B
-  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)).
+  ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). People who itemize deduct
+  only gifts above 0.5% of income, as in the scores of the [SALT cap](#salt-cap).
 - **Income** under the limit counts the Social Security benefits that are not taxed. The IRS
   tables say which returns belong to someone of 65 or over, and the Census Bureau's survey
   says what they receive. The number of returns with benefits is set so that the taxed part
@@ -613,14 +614,14 @@ the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
   ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
   part IV).
 
-**Checks.** Today's tax before credits comes within 0.7% of CBO's projection in every year.
+**Checks.** Today's tax before credits comes within 0.6% of CBO's projection in every year.
 The child credit of 2026 comes to $122.5B, of which $32.6B is paid as a refund. The Joint
 Committee has $127.6B and $46.6B for fiscal 2026
 ([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
 With 50% more children on the returns of single parents, the limit costs $0.5B a year less.
 
-**The score.** The limit costs $1,416.4B over FY2026–2035. In 2026 it lowers the tax of 65.5
-million returns. Over calendar years 2026 to 2035 it costs $1,467.7B, and that is the figure
+**The score.** The limit costs $1,419.6B over FY2026–2035. In 2026 it lowers the tax of 65.6
+million returns. Over calendar years 2026 to 2035 it costs $1,471.0B, and that is the figure
 to set beside Tax Foundation's, which has whole calendar years. Tax Foundation has
 [$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
 and Penn Wharton
@@ -628,11 +629,11 @@ and Penn Wharton
 The first score was $1,505.7B, written down before either figure was opened. It left out the
 credits that are paid out and four of the five deductions. The correction was planned in
 writing before it was made. It and the [new household file](#the-household-file) take the score
-further from Tax Foundation's, from 3.7% under it to 6.1%.
+further from Tax Foundation's, from 3.7% under it to 5.9%.
 
 **The bill's surtax** raises $781.3B here, $1,476.7B by Tax Foundation's estimate and
 $1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
-the section above. So the whole bill adds $635.1B to the deficit by these scores and $86.4B
+the section above. So the whole bill adds $638.3B to the deficit by these scores and $86.4B
 by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
 
 **What is left out.** Returns with less than $15,000 of income in 2023, which owe almost
@@ -653,8 +654,9 @@ and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
 - **The returns** and today's tax are those of the section above, with the same deductions
   beside the standard one. Each group of returns takes the standard deduction or itemizes,
   whichever leaves the lower tax, under today's law and under the bill. Of the returns with
-  at least $15,000 of income in 2023, 24.1 million itemize in 2026 under today's law and 4.4
-  million under the bill.
+  at least $15,000 of income in 2023, 22.8 million itemize in 2026 under today's law and 4.1
+  million under the bill. Those who stop may deduct up to $1,000 of their gifts beside the
+  larger deduction, or $2,000 for a couple.
 - **The alternative minimum tax** allows no standard deduction, so it takes part of a larger
   one back from the people who owe it.
 - **The order.** Today's child credit ends first. The deduction is priced on the tax before
@@ -663,7 +665,7 @@ and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
   credit, and the total stays the same.
 - **Other credits** take the same share of the tax that is left as they do today, and part of
   them is paid out, as in the section above. If nobody lost any of them, the deduction would
-  cost 4.0% more, and the limit in the section above 10.6% more.
+  cost 4.0% more, and the limit in the section above 10.5% more.
 - **The two credits** are worked out for each family in the Census Bureau's survey, like
   [the credit of 2021](#the-2021-credit-for-workers-without-children-against-todays). The
   monthly child credit has the bill's later base years, so $300 is the amount for 2026. A
@@ -679,30 +681,31 @@ and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
   monthly child credit nine months, and of the credit for workers without children a tenth
   ([shares](#when-the-money-arrives)).
 
-**Checks.** Today's tax before credits is between 0.8% under and 0.2% over CBO's projection
-in every year. The same code gives $1,156.7B for the larger deduction in the 2025 law, over tax
+**Checks.** Today's tax before credits is within 0.6% of CBO's projection in every year. The
+same code gives $1,156.7B for the larger deduction in the 2025 law, over tax
 years 2025 to 2034, where the Joint Committee has $1,424.7B
 ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). That is 18.8% under, and the plan
 had allowed 15%. Two things explain it. The committee's amounts fit an order in which the
 relief from the alternative minimum tax comes before the deduction, which would give
 $1,328.2B. If nobody lost any other credit either, the result would be $1,434.1B.
 
-**The score.** The bill costs $5,767.1B over FY2026–2035: $5,496.6B for the deduction, $1,397.5B
-for the child credit and $71.4B for workers without children, less $1,198.3B from the higher
+**The score.** The bill costs $5,807.0B over FY2026–2035: $5,539.3B for the deduction, $1,397.5B
+for the child credit and $71.4B for workers without children, less $1,201.1B from the higher
 rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
 has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
 about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
 $4,985.0B. The calculator's first score, $6,118.3B, was written down before any of the three was
 opened. It moved with the change in [when the money arrives](#when-the-money-arrives) and in how
 much people below the top bracket respond, with the [household file](#the-household-file) four times,
-and with [the income above a threshold](#the-income-above-a-threshold).
+with [the income above a threshold](#the-income-above-a-threshold) and with the floor under
+itemized gifts.
 
 Tax Foundation's estimate has whole calendar years. Over calendar years 2026 to 2035 it costs
-$5,929.4B here. That is 11.7% under Tax Foundation's, mostly because of the child credit, where Tax
-Foundation is 29% over the calculator and 42% over Penn Wharton. The deduction is 3.0% under Tax
-Foundation's, and the higher rates raise 16.2% more. More than half of the distance to Penn Wharton
+$5,970.5B here. That is 11.1% under Tax Foundation's, mostly because of the child credit, where Tax
+Foundation is 29% over the calculator and 42% over Penn Wharton. The deduction is 2.3% under Tax
+Foundation's, and the higher rates raise 16.5% more. More than half of the distance to Penn Wharton
 is timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
-timing the calculator's three tax cuts come to $6,457.6B, and Penn Wharton has $6,430.8B.
+timing the calculator's three tax cuts come to $6,498.0B, and Penn Wharton has $6,430.8B.
 
 **The table of who pays** adds up the families of the [household file](#the-household-file), before
 people respond. The survey does not say who itemizes, so what the deduction gives and the rates
@@ -895,7 +898,7 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.5B**. The dynamic view gives **-\$624.7B**: lower output
+window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$624.6B**: lower output
 costs \$54.3B of revenue, lower interest rates save \$67.4B on the debt that is there anyway, and
 the smaller debt saves \$98.1B of interest.
 
@@ -1870,11 +1873,11 @@ Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 
 | Proposal | Calculator | CBO | Gap |
 |---|--:|--:|--:|
-| Remove the maximum, FY2027–2036 | −\$2,091.2B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 10.5% over |
+| Remove the maximum, FY2027–2036 | −\$2,091.0B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 10.4% over |
 | 90% maximum, FY2025–2034 | −\$955.2B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 31.3% over |
 | Tax above \$250,000, FY2025–2034 | −\$1,562.8B | −\$1,426.8B (Option 62) | 9.5% over |
 
-On the app's window, FY2026–2035, they score −\$2,004.0B, −\$1,022.5B and −\$1,745.2B.
+On the app's window, FY2026–2035, they score −\$2,003.7B, −\$1,022.3B and −\$1,745.1B.
 
 **CBO's first years are half as large.** For removing the maximum CBO has \$54.4B in the first year and the calculator \$104.0B, for the tax above \$250,000 \$35.7B and \$68.0B, and for the 90% maximum \$22.5B and \$47.4B. CBO gives no reason. Its tax of 1% on all wages, which has no maximum, starts more slowly than the calculator's too. A delay of a quarter would fit that tax, and it would bring the other three first years to \$48.6B, \$32.3B and \$20.5B, 9% to 11% below CBO's. No document was found that describes one, and CBO's estimates for one more point of the payroll taxes that exist already come close to nine months, so the calculator has none.
 
@@ -1933,7 +1936,7 @@ What this takes off, over FY2026–2035:
 | Proposal | Share of the new tax |
 |---|--:|
 | Tax above \$250,000 | 40.5% |
-| Remove the maximum | 39.9% |
+| Remove the maximum | 40.0% |
 | 90% maximum | 25.7% |
 | Rate to 13.4% | 18.6% |
 | New state and local workers | 18.5% |
@@ -2209,15 +2212,20 @@ counts both groups:
    that and within 2% above it.
 2. Incomes, taxes paid and other deductions grow with CBO's projection of income per return,
    and the number of returns with its projection of returns.
-3. In each year every return takes the larger deduction under that year's law. Its income tax
+3. Since 2026 people who itemize deduct only gifts to charity above 0.5% of their income, and
+   other people may deduct up to $1,000 of gifts, or $2,000 for a couple. Table 2.1 has the
+   share of itemizers who give and what they give, by income class. How unequal the gifts are
+   is an assumption: as unequal as the other deductions of the same returns. With gifts a
+   quarter less unequal or a third more, the two scores on today's law move by less than 1%.
+4. In each year every return takes the larger deduction under that year's law. Its income tax
    is worked out with the deduction for state and local taxes and again without it. The tax
    includes the AMT, the lower rates on gains and dividends, and the limit on itemized
    deductions in the top bracket. Each year's amounts come from CBO's table of tax parameters.
 
 The difference between the two taxes, added up over returns, is what the deduction costs in
 that year. **A score is the difference between two such costs,** one for each cap. Today's
-deduction costs $58.2B in 2026, and $21.4B in 2030, when the cap is $10,000 again. With no cap
-it would cost $128.6B and $149.9B.
+deduction costs $50.6B in 2026, and $18.5B in 2030, when the cap is $10,000 again. With no cap
+it would cost $118.8B and $138.9B.
 
 **No input was set to reach a published score.** The method was checked against counts and
 costs that are not scores of a proposal. The calculator's costs in this table are for tax years:
@@ -2227,29 +2235,33 @@ costs that are not scores of a proposal. The calculator's costs in this table ar
 | Returns that itemized in 2017, worked out from 2023 | 47.4 million | 47.1 million (IRS) |
 | Their state and local taxes | $617B | $624B (IRS) |
 | Returns that would itemize in 2026 if the 2017 law had ended | 58.4 million | 57.8 million (CBO, June 2024) |
-| Cost of today's deduction, fiscal 2026–2030 | $271B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
-| Returns that itemize in 2030 on today's law | 14.8 million | 22.6 million (CBO, February 2026) |
 | Cost if the 2017 law had ended, fiscal 2026–2028 | $463B | $550B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
-| Cost of today's deduction, fiscal 2031–2035 | $114B | $123B ([Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)) |
+| Returns that itemize in 2026 on today's law | 22.4 million | 21.9 million (CBO, February 2026) |
+| The same in 2030 | 12.8 million | 22.6 million (the same) |
+| What the floor under gifts raises, fiscal 2025–2034 | $62B | $63B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), chapter 4) |
+| Cost of today's deduction, fiscal 2026–2030 | $237B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| The same, fiscal 2031–2035 | $99B | $123B ([Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)) |
 
-The last two were opened after the method was fixed, each with a range written down first. The
-Joint Committee's figure was inside its range and the Treasury's was not: the calculator was
-expected above it and came out below. The checks and the full list of weak spots are in
-[`planning/lanes/REVIEW_salt_method.md`](../planning/lanes/REVIEW_salt_method.md).
+Today's deduction costs 16% less here than on the Joint Committee's list and 20% less than on
+the Treasury's. No document was found that says why. The floor under gifts comes out close
+because the calculator is 20% above the Joint Committee up to 2029 and 14% below it after that,
+when the calculator has fewer people itemizing. The checks and the full list of weak spots are in
+[`planning/lanes/REVIEW_salt_method.md`](../planning/lanes/REVIEW_salt_method.md) and
+[`planning/lanes/REVIEW_gift_rules.md`](../planning/lanes/REVIEW_gift_rules.md).
 
 **Each score runs on its own document's law, incomes and years**
 (`scenarios.SALT_SCORING_BASELINES`):
 
 | Score | Years | Rest of the income tax | Calculator | Published |
 |---|---|---|---:|---:|
-| End the cap (a page) | FY2026–2035 | today's law | +$1,109.5B | |
-| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$265.3B | none found |
-| End the cap (`salt_cap_repeal_current_law`) | calendar 2027–2036 | today's law | +$1,278.7B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
-| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law | −$895.2B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
+| End the cap (a page) | FY2026–2035 | today's law | +$1,050.6B | |
+| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$233.0B | none found |
+| End the cap (`salt_cap_repeal_current_law`) | calendar 2027–2036 | today's law | +$1,207.6B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
+| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law without the two rules on gifts, which that table counts later | −$895.2B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
 | End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,147.9B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
 | End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,641.4B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
 
-The score beside the live page is **39.5% over** Tax Foundation's, and most of that gap is
+The score beside the live page is **31.8% over** Tax Foundation's, and most of that gap is
 unexplained. The other three are 5.4% under, 1.8% under and 1.3% over.
 
 **What the scores leave out.**
@@ -2257,11 +2269,8 @@ unexplained. The other three are 5.4% under, 1.8% under and 1.3% over.
 - *Responses.* States might raise taxes once people can deduct more of them, which would raise
   the cost. CBO describes this and gives no size, so none is counted.
 - *Itemizers after 2029.* CBO expects itemized deductions to grow faster than incomes once the
-  cap falls. On its amounts, ending the cap would cost about 4% more and keeping the raised one
-  about 13% more.
-- *Two rules on gifts to charity.* Since 2026 itemizers deduct only gifts above 0.5% of income,
-  and other people may deduct up to $1,000, or $2,000 for a couple. With both rules the cost of
-  ending the cap would be 1% to 6% lower.
+  cap falls. On its amounts, ending the cap would cost about 5% more and keeping the raised one
+  about 19% more.
 - *Taxes that businesses pay for their owners.* That is a way around the cap, and the 2023
   tables don't show it. For lifting the cap it is right to leave them out, because they are
   deducted already. It makes the score for ending the deduction too small.
@@ -2332,7 +2341,8 @@ state and local taxes, where mortgage interest is one of the other deductions:
    (`scripts/build_homeowner_interest.py`).
 3. **Later years.** Interest keeps its share of income. That is an assumption.
 4. **The change.** Each group pays the year's tax with its interest and without it. A return
-   takes the standard deduction once that is the larger one.
+   takes the standard deduction once that is the larger one. Gifts count as in the scores of the
+   [SALT cap](#salt-cap).
 
 From the sum comes off the 14.5% that Poterba and Sinai (NBER working paper 14253) find is
 lost when homeowners sell other assets to pay down their mortgages.
@@ -2342,26 +2352,25 @@ before that response:
 
 | Check | Calculator | Published |
 |---|---:|---:|
-| Cost, fiscal 2026–2029, with the higher cap on state and local taxes | $188B | $215B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
-| Cost, fiscal 2030, when that cap is $10,000 again | $39.5B | $37.5B (the same) |
-| Returns that deduct mortgage interest in 2026 | 19.7 million | 17.8 million (the same) |
+| Cost, fiscal 2026–2029, with the higher cap on state and local taxes | $170B | $215B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| Cost, fiscal 2030, when that cap is $10,000 again | $35.1B | $37.5B (the same) |
+| Returns that deduct mortgage interest in 2026 | 17.4 million | 17.8 million (the same) |
 | Cost if the 2017 law had ended, fiscal 2026–2028 | $232B | $332B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
-| What a limit of $10,000 of interest raises, as a share of ending the deduction | 62% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
-| The same for a limit of $20,000 | 33% | 48% (the same) |
+| What a limit of $10,000 of interest raises, as a share of ending the deduction | 63% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
+| The same for a limit of $20,000 | 35% | 48% (the same) |
 
-So the calculator is too low when many people itemize. In 2026 more people deduct mortgage
-interest than the Joint Committee counts, and each of them saves less. No document was found
-that says why.
+So the calculator is too low when many people itemize. In 2026 about as many people deduct
+mortgage interest as the Joint Committee counts, and each of them saves a fifth less. No
+document was found that says why.
 
-**The score is −$369.8B over calendar 2027–2036, 0.5% over Tax Foundation's −$367.9B. The
-method is not that close.** The calculator is about 11% under the Joint Committee's cost for
-2027 to 2029 and 14% over it for 2030, and over ten years the two partly cancel. The site has
-no page for this proposal. Build lists it at the published figure.
+**The score is −$329.0B over calendar 2027–2036, 10.6% under Tax Foundation's −$367.9B.** The
+calculator is about 20% under the Joint Committee's cost for 2027 to 2029 and close to it for
+2030. The site has no page for this proposal. Build lists it at the published figure.
 
-The score leaves out three rules. The $750,000 limit on the loan does not rise with prices, so
+The score leaves out two rules. The $750,000 limit on the loan does not rise with prices, so
 it will hold back more interest every year. Since 2026 premiums for mortgage insurance count
-as interest, and gifts count only above 0.5% of income. The checks, the ranges written down
-before the first run and four runs with other assumptions are in
+as interest. The checks, the ranges written down before the first run and four runs with other
+assumptions are in
 [`planning/lanes/REVIEW_mortgage_deduction.md`](../planning/lanes/REVIEW_mortgage_deduction.md).
 
 ### Step-Up Basis

@@ -301,6 +301,7 @@ _JCX_CH1 = (
 _JCX_CH3 = (
     "Ch.3: Establishing Certainty and Competitiveness for American Job Creators"
 )
+_JCX_CH4 = "Ch.4: Investing in American Families, Communities, and Small Businesses"
 #: JCT's chapter headings verbatim, as the CSV carries them since PR #76 replaced
 #: the truncated "Ch.1 Permanent Tax Relief". The two are pinned to each other by
 #: ``test_pl119_21_sources_match_the_transcribed_csv``.
@@ -2930,12 +2931,6 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "and Treasury published no FY2027 Green Book."
         ),
         window="CY2027-2036 (anchor); FY2026-2035 (the other bound)",
-        offsetting_gaps=(
-            "The small gap says less than it seems to. Beside the Joint Committee's "
-            "yearly cost of the deduction, the calculator is 10% to 16% lower for "
-            "fiscal 2026 to 2029 and 5% higher for fiscal 2030, so errors of both "
-            "signs cancel over the ten years."
-        ),
         searched=(
             "No CBO budget option scores outright repeal of the mortgage "
             "interest deduction post-TCJA; the 2016 volume's nearest option "
@@ -3973,6 +3968,32 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "January 2025 the Budget Lab at Yale put a permanent full write-off from "
             "2025 at $456 billion over the same years (publication 337, table 1, "
             "option 3). Scored by ``bonus_depreciation.create_enacted_full_write_off``."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="pl119_21_gift_floor",
+        provenance=LINE_ITEM,
+        document=_JCX_35_25,
+        publisher=_JCT,
+        url=_JCX_35_25_URL,
+        date=_JCX_35_25_DATE,
+        table=_jcx_table(_JCX_CH4),
+        row="0.5 percent floor on deduction of contributions made by individuals (item C.5)",
+        page="PDF p. 4",
+        window=_JCX_35_25_WINDOW,
+        published_10yr_billions=-63.107,
+        note=(
+            "JCT prints +63,107M of revenue over FY2025-2034, which is "
+            "$-63.107B of deficit effect in this repository's sign convention. By "
+            "fiscal year from 2026: 1.3, 7.1, 7.2, 7.4, 7.6, 7.8, 8.0, 8.2, 8.5. The "
+            "calculator's score was in the repository before this line was opened "
+            "(planning/lanes/REVIEW_gift_rules.md). Scored by "
+            "``validation.law_of_2025_lines.enacted_part``."
+        ),
+        offsetting_gaps=(
+            "The small gap says less than it seems to. The calculator is 20% higher than "
+            "the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, "
+            "so errors of both signs cancel over the ten years."
         ),
     ),
 )

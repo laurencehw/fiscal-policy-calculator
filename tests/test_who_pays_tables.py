@@ -81,7 +81,7 @@ SCORED_FAMILY_PAGES = {
     ),
     "ctc-expansion-2021": ([0.152, 0.345, 0.194, 0.202, 0.107], "$2,200 a child in 2026"),
     "eitc-childless-expansion": ([0.318, 0.682, 0.0, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.041, 0.123, 0.204, 0.349, 0.282], "today's law in 2026"),
+    "keep-your-pay-act": ([0.041, 0.122, 0.203, 0.347, 0.287], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {

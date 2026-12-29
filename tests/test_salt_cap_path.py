@@ -265,7 +265,7 @@ def test_repealing_the_cap_costs_less_only_while_the_raised_cap_lasts():
             assert today[year] < 0.85 * always[year], year
         else:
             assert today[year] == pytest.approx(always[year]), year
-    assert sum(today.values()) == pytest.approx(1175.4, abs=0.1)
+    assert sum(today.values()) == pytest.approx(1112.6, abs=0.1)
 
 
 def test_the_cost_of_ending_the_cap_jumps_when_the_raised_cap_ends():

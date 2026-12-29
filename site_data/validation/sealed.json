@@ -41,7 +41,7 @@
         "Tax Foundation measures the response of people in the top bracket against federal and state tax rates together, which takes more off a rise. The model uses the federal rate alone (taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf).",
         "The model takes the same share off any rise in the rate, however large. Tax Foundation's page gives no amount before people respond, so the part of the gap that comes from the base is not known."
       ],
-      "model_10yr_billions": -2041.1,
+      "model_10yr_billions": -2040.9,
       "abs_percent_error": 27.3,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/"

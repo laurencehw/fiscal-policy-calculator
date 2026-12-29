@@ -34,16 +34,17 @@ test("a cell names the calculator's figure on the model's years and the size of 
   assert.equal(ownFigure(byNumber.get(1)!, "tax_simulator"), "mine -$489.0B, 6.4% larger");
   assert.equal(ownFigure(byNumber.get(1)!, "tax_calculator"), "mine -$507.6B, 9.2% larger");
   // The money of the last of the four years arrives by fiscal 2030, so both kinds of year have all of it.
-  assert.equal(ownFigure(byNumber.get(6)!, "tax_simulator"), "mine -$158.6B, 2.0% larger");
-  assert.equal(ownFigure(byNumber.get(6)!, "tax_calculator"), "mine -$158.6B, 3.2% smaller");
-  assert.equal(ownFigure(byNumber.get(2)!, "tax_calculator"), "mine +$3,010.1B, 2.8% larger");
-  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,004.0B after responses, 16.6% smaller");
+  // It was -$158.6B until the calculator had the two rules on gifts to charity (REVIEW_gift_rules.md).
+  assert.equal(ownFigure(byNumber.get(6)!, "tax_simulator"), "mine -$138.9B, 10.6% smaller");
+  assert.equal(ownFigure(byNumber.get(6)!, "tax_calculator"), "mine -$138.9B, 15.3% smaller");
+  assert.equal(ownFigure(byNumber.get(2)!, "tax_calculator"), "mine +$3,005.1B, 2.7% larger");
+  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,003.7B after responses, 16.6% smaller");
 });
 
 test("the sentences say what the table shows", () => {
   assert.equal(
     closeSentence(data),
-    "On three of the five options the calculator, before its responses, is within 10% of both models.",
+    "On two of the five options the calculator, before its responses, is within 10% of both models.",
   );
   const gains = gainsNotes(data, scorecardEntries());
   assert.match(gains[0], /80% apart/);

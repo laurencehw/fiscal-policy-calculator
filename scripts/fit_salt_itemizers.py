@@ -31,6 +31,9 @@ Mortgage interest is a part of the other deductions. The share of itemizers who 
 comes from Table 2.1, class by class. The script then finds the middle of the interest that
 gives the class's published amount, with the spread in ``fiscal_model/mortgage_interest.py``.
 
+Gifts to charity are another part. The share of itemizers who deduct gifts, and what those
+deduct on average as a share of income, come from Table 2.1 as they are, class by class.
+
     python scripts/fit_salt_itemizers.py           # write the file
     python scripts/fit_salt_itemizers.py --check   # compare it with a new fit
 
@@ -115,7 +118,7 @@ _AMOUNTS = {"agi", "itemized", "standard", "taxable"}
 COLUMNS = (
     "agi_lower", "agi_upper", "status", "returns", "mean_agi", "age_amount", "gains_share",
     "business_share", "taxes_center", "taxes_spread", "others_center", "others_spread",
-    "interest_chance", "interest_middle",
+    "interest_chance", "interest_middle", "gift_chance", "gift_share",
 )
 HEADER = """\
 # Who itemizes in 2023: distributions fitted to IRS tables, by income class and filing status.
@@ -124,7 +127,7 @@ HEADER = """\
 # Tables for tax year 2023, in this repository:
 #   Table 1.2 (irs_soi/table_1_2_2023.csv), returns, income and deductions by filing status
 #   Table 2.1 (tax_expenditures/soi_2023_itemized_deductions_by_agi.csv), taxes paid and allowed,
-#     and home mortgage interest
+#     home mortgage interest and gifts
 #   Table 3.5 (capital_gains/soi_capital_gains_by_rate_bracket.csv), gains and dividends
 # mean_agi: dollars. age_amount: what the average standard deduction claimed is above the basic
 #   amount, in dollars. Age and blindness raise it. Dependents with little income lower it.
@@ -135,6 +138,8 @@ HEADER = """\
 # interest_chance: the share of itemizers who deduct mortgage interest.
 # interest_middle: dollars, the middle of the interest of those who do, before it is cut off at
 #   the return's own other deductions.
+# gift_chance: the share of itemizers who deduct gifts to charity.
+# gift_share: the average gifts of those who do, over the average income of itemizers.
 """
 
 
@@ -152,6 +157,9 @@ class IncomeClass:
     #: The share of itemizers who deduct mortgage interest, and what they deduct.
     interest_chance: float
     interest: float
+    #: The share of itemizers who deduct gifts, and their average gifts over itemizers' income.
+    gift_chance: float
+    gift_share: float
 
 
 @dataclass(frozen=True)
@@ -206,6 +214,10 @@ def read_classes() -> list[IncomeClass]:
             }
             for name, first in first_column.items()
         }
+        itemizing = _within(itemizers, "returns", floor, ceiling)
+        givers = _within(itemizers, "charitable_returns", floor, ceiling)
+        gifts = _within(itemizers, "charitable_amount", floor, ceiling)
+        income = _within(itemizers, "agi_less_deficit", floor, ceiling)
         classes.append(
             IncomeClass(
                 floor=floor,
@@ -215,8 +227,10 @@ def read_classes() -> list[IncomeClass]:
                 taxes_allowed=_within(itemizers, "salt_limited_amount", floor, ceiling),
                 gains=_within(gains, "income_taxed_at_rate_thousands", floor, ceiling),
                 interest_chance=_within(itemizers, "mortgage_interest_returns", floor, ceiling)
-                / _within(itemizers, "returns", floor, ceiling),
+                / itemizing,
                 interest=_within(itemizers, "mortgage_interest_amount", floor, ceiling),
+                gift_chance=givers / itemizing,
+                gift_share=(gifts / givers) / (income / itemizing),
             )
         )
     return classes
@@ -389,6 +403,8 @@ def table(classes: list[IncomeClass], fits: list[Fit]) -> list[dict[str, str | f
                     "others_spread": spread,
                     "interest_chance": income_class.interest_chance,
                     "interest_middle": middle,
+                    "gift_chance": income_class.gift_chance,
+                    "gift_share": income_class.gift_share,
                 }
             )
     return rows

@@ -466,8 +466,8 @@ def test_no_other_row_left_the_fitted_tier():
     # Lane REVIEW-congress-exemption added two, REVIEW-congress-child-credit one,
     # REVIEW-congress-keep-your-pay one, REVIEW-congress-bonus-depreciation one and
     # REVIEW-congress-buyback-tax one. Lane REVIEW-law-of-2017-from-returns brought ten
-    # over from the fitted rows.
-    assert len(reconstructions) == 74, len(reconstructions)
+    # over from the fitted rows, and lane REVIEW-gift-rules added one.
+    assert len(reconstructions) == 75, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved one more that is back among the fitted
     # rows: ``repeal_ira_credits`` still carries the amount set from the old one.

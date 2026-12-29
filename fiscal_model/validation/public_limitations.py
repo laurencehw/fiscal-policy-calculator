@@ -290,9 +290,15 @@ _CLAIMS = (
 )
 _SALT_ITEMIZERS = (
     "After 2029, when the cap falls back to $10,000, the calculator has far fewer "
-    "people itemizing than CBO expects: 14.8 million in 2030 against 22.6 million. "
-    "Its cost of today's deduction for fiscal 2031 to 2035 is $114B, and the "
-    "Treasury has $123B."
+    "people itemizing than CBO expects: 12.8 million in 2030 against 22.6 million. "
+    "It puts the cost of today's deduction at $237B for fiscal 2026 to 2030, where "
+    "the Joint Committee on Taxation has $281B, and at $99B for 2031 to 2035, where "
+    "the Treasury has $123B."
+)
+_ITEMIZED_GIFTS = (
+    "Since 2026 people who itemize may deduct only gifts to charity above 0.5% of "
+    "income. The IRS counts how much they give. How unequal those gifts are is an "
+    "assumption, and it moves this score by less than 1%."
 )
 _SALT_RESPONSE = (
     "States might raise taxes once people can deduct more of them, and that would "
@@ -338,14 +344,14 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "do. The one tax cut among the blind tests on the Audit page is a cut in "
         "the top rate to 35%, and there the calculator gives 50% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
-        _MINIMUM_TAX.format(billions="1,055"),
+        _MINIMUM_TAX.format(billions="1,091"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (
         _NO_ROW,
         _THRESHOLD,
-        _MINIMUM_TAX.format(billions="27"),
+        _MINIMUM_TAX.format(billions="30"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),
@@ -383,7 +389,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "band I spread them by income, which is an assumption.",
         "Credits such as those for education and child care are worth nothing to a family that "
         "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
-        "them, the tax cut would cost 10.6% more.",
+        "them, the tax cut would cost 10.5% more.",
         "I count 70% of a year's tax cut in the same fiscal year, as the Joint Committee did "
         "for the 2017 law's lower rates, because people would have less tax taken out of "
         "their pay. Penn Wharton counts more of it in the year after. It has $13B in fiscal "
@@ -397,10 +403,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "year's tax cut in the year after, when families file: $71B in fiscal 2026 and $579B in "
         "2027 for the three tax cuts. I count 70% of the larger deduction in the same fiscal "
         "year, because people would have less tax taken out of their pay, and nine months of "
-        "the monthly credit. That makes $459B and $618B. On Penn Wharton's timing my three tax "
-        "cuts would come to $6.46 trillion over the ten years, and Penn Wharton has $6.43 "
+        "the monthly credit. That makes $462B and $623B. On Penn Wharton's timing my three tax "
+        "cuts would come to $6.50 trillion over the ten years, and Penn Wharton has $6.43 "
         "trillion.",
-        "People respond to the higher rates as on the pages about tax rates, which takes $256B "
+        "People respond to the higher rates as on the pages about tax rates, which takes $257B "
         "off what the rates would raise. Penn Wharton names no response and has more. I count no "
         "response to the larger deduction. The Joint Committee on Taxation puts it close to zero "
         "at the incomes it reaches.",
@@ -830,7 +836,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "salt-cap-repeal": (
         "The published estimates of this cap are far apart, and the calculator is "
         "above them. Tax Foundation put the cost of ending today's cap at $916B over "
-        "2027 to 2036. For those years the calculator gives $1,279B, and I found no "
+        "2027 to 2036. For those years the calculator gives $1,208B, and I found no "
         "explanation for most of the difference.",
         "On two close relatives of this proposal the calculator is near a published "
         "figure. For what today's cap raises over fiscal 2025 to 2034, compared with "
@@ -838,10 +844,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$946B, though Tax Foundation has $817B. For ending a $10,000 cap that would "
         "otherwise be permanent, it gives $1,148B and Penn Wharton $1,169B.",
         _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
-        "would be about 4% larger.",
+        "would be about 5% larger.",
         _SALT_RESPONSE,
-        "Two rules on gifts to charity in the July 2025 law are left out. With them the "
-        "score would be 1% to 6% lower.",
+        _ITEMIZED_GIFTS,
     ),
     "salt-cap-40k-permanent": (
         _NO_ROW,
@@ -849,10 +854,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "to 2034, compared with letting the cap expire. It gives $895B, the Joint "
         "Committee on Taxation $946B and Tax Foundation $817B.",
         _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
-        "would be about 13% larger.",
+        "would be about 19% larger.",
         _SALT_RESPONSE,
-        "Two rules on gifts to charity in the July 2025 law are left out. With them the "
-        "score would be 6% to 14% lower.",
+        _ITEMIZED_GIFTS,
     ),
     "cap-employer-health-exclusion": (
         "The score counts health insurance premiums. CBO also counts what goes "
