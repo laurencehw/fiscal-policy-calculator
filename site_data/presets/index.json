@@ -679,6 +679,48 @@
       }
     },
     {
+      "id": "salt-deduction-eliminate",
+      "name": "📋 Eliminate SALT Deduction (-$207B)",
+      "display_name": "Eliminate SALT Deduction",
+      "description": "End the deduction for state and local taxes for people who itemize. Today's law caps it at \\$40,400 for 2026, with less for incomes above \\$505,000, raises the cap 1% a year through 2029 and returns it to \\$10,000 in 2030. The score is measured against that law. Businesses would still deduct the taxes they pay. Published estimate: raises \\$207B over 2027-2036 (Tax Foundation, July 2026).",
+      "cbo_score": -207.2,
+      "cbo_published": true,
+      "cbo_range": null,
+      "cbo_source": "Tax Foundation (Options 3.0, Option 27, calendar 2027-2036)",
+      "cbo_date": "2026-07",
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "An end to this deduction was among the options that the House Budget Committee circulated in January 2025. The July 2025 law (P.L. 119-21) kept the deduction and raised its cap to $40,000 for 2025, with 1% more each year through 2029 and $10,000 from 2030. The score is measured against that.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "starts_from": null,
+        "as_of": "2026-12-29",
+        "current_law": null
+      }
+    },
+    {
+      "id": "mortgage-deduction-eliminate",
+      "name": "📋 Eliminate Mortgage Deduction (-$368B)",
+      "display_name": "Eliminate Mortgage Deduction",
+      "description": "End the deduction for interest on home mortgages. Today people who itemize can deduct the interest on up to \\$750,000 of the loans on their homes. The score is measured against today's law and counts homeowners who would sell other assets to pay down their mortgage. Published estimate: raises \\$368B over 2027-2036 (Tax Foundation, July 2026).",
+      "cbo_score": -367.9,
+      "cbo_published": true,
+      "cbo_range": null,
+      "cbo_source": "Tax Foundation (Options 3.0, Option 25, calendar 2027-2036)",
+      "cbo_date": "2026-07",
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "An end to this deduction was among the options that the House Budget Committee circulated in January 2025. The July 2025 law (P.L. 119-21) kept the deduction and made its limit permanent: the interest on up to $750,000 of home loans. The score is measured against that.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "starts_from": null,
+        "as_of": "2026-12-29",
+        "current_law": null
+      }
+    },
+    {
       "id": "step-up-basis-eliminate",
       "name": "📋 Tax Gains at Death (-$758B)",
       "display_name": "Tax Gains at Death",
@@ -1673,5 +1715,5 @@
       }
     }
   ],
-  "count": 73
+  "count": 75
 }

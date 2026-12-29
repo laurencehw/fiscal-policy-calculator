@@ -25,16 +25,16 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 26.9,
-      "median_abs_error": 17.4,
-      "n": 72,
+      "mean_abs_error": 27.1,
+      "median_abs_error": 17.9,
+      "n": 73,
       "within_15pct": 32,
       "within_25pct": 44
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.3,
-      "median_abs_error": 16.3,
-      "n": 78,
+      "mean_abs_error": 26.5,
+      "median_abs_error": 16.8,
+      "n": 79,
       "within_15pct": 36,
       "within_25pct": 48
     },
@@ -54,24 +54,24 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 21.8,
-        "median_abs_error": 15.8,
-        "n": 69,
+        "mean_abs_error": 22.2,
+        "median_abs_error": 16.3,
+        "n": 70,
         "within_15pct": 32,
         "within_25pct": 44
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 27.0,
-      "median_abs_error": 16.3,
-      "n": 70,
+      "mean_abs_error": 27.2,
+      "median_abs_error": 16.8,
+      "n": 71,
       "within_15pct": 32,
       "within_25pct": 42
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 36.6,
-      "median_abs_error": 17.9,
-      "n": 75,
+      "mean_abs_error": 36.7,
+      "median_abs_error": 19.0,
+      "n": 76,
       "within_15pct": 32,
       "within_25pct": 45
     },
@@ -448,6 +448,154 @@
       "source": "U.S. Treasury, Office of Tax Analysis",
       "source_document": "Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes",
       "source_url": "https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf"
+    },
+    {
+      "analysis_year": 2026,
+      "average_gap_pp": 1.6,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Under $15,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$15,000 to $30,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$30,000 to $40,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.1,
+          "group": "$40,000 to $50,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.2,
+          "group": "$50,000 to $60,000",
+          "published_pct": 0.2
+        },
+        {
+          "calculated_pct": 1.0,
+          "group": "$60,000 to $80,000",
+          "published_pct": 0.7
+        },
+        {
+          "calculated_pct": 1.2,
+          "group": "$80,000 to $100,000",
+          "published_pct": 1.5
+        },
+        {
+          "calculated_pct": 7.1,
+          "group": "$100,000 to $150,000",
+          "published_pct": 7.9
+        },
+        {
+          "calculated_pct": 7.2,
+          "group": "$150,000 to $200,000",
+          "published_pct": 9.7
+        },
+        {
+          "calculated_pct": 54.4,
+          "group": "$200,000 to $500,000",
+          "published_pct": 60.1
+        },
+        {
+          "calculated_pct": 23.3,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 17.3
+        },
+        {
+          "calculated_pct": 5.5,
+          "group": "$1,000,000 and over",
+          "published_pct": 2.3
+        }
+      ],
+      "in_another_group_pct": 9.4,
+      "largest_gap_group": "$500,000 to $1,000,000",
+      "largest_gap_pp": 5.9,
+      "policy_id": "jct_salt_deduction_2026",
+      "policy_name": "End the deduction for state and local taxes",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3",
+      "source_url": "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
+    },
+    {
+      "analysis_year": 2026,
+      "average_gap_pp": 1.1,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Under $15,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$15,000 to $30,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$30,000 to $40,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$40,000 to $50,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.1,
+          "group": "$50,000 to $60,000",
+          "published_pct": 0.2
+        },
+        {
+          "calculated_pct": 0.9,
+          "group": "$60,000 to $80,000",
+          "published_pct": 0.7
+        },
+        {
+          "calculated_pct": 1.4,
+          "group": "$80,000 to $100,000",
+          "published_pct": 1.6
+        },
+        {
+          "calculated_pct": 7.7,
+          "group": "$100,000 to $150,000",
+          "published_pct": 8.1
+        },
+        {
+          "calculated_pct": 8.4,
+          "group": "$150,000 to $200,000",
+          "published_pct": 9.6
+        },
+        {
+          "calculated_pct": 48.2,
+          "group": "$200,000 to $500,000",
+          "published_pct": 52.4
+        },
+        {
+          "calculated_pct": 21.1,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 17.8
+        },
+        {
+          "calculated_pct": 12.2,
+          "group": "$1,000,000 and over",
+          "published_pct": 9.3
+        }
+      ],
+      "in_another_group_pct": 6.4,
+      "largest_gap_group": "$200,000 to $500,000",
+      "largest_gap_pp": -4.2,
+      "policy_id": "jct_mortgage_interest_2026",
+      "policy_name": "End the deduction for mortgage interest",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3",
+      "source_url": "https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf"
     }
   ],
   "generated_by": "scripts/build_current_evidence.py",
@@ -457,7 +605,7 @@
     "mean_abs_error": 40.4,
     "median_abs_error": 20.7,
     "n": 18,
-    "not_cross_validatable": 11,
+    "not_cross_validatable": 12,
     "within_15pct": 7
   },
   "out_of_sample": {
@@ -1121,13 +1269,13 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 26.0,
-            "designs": 36,
+            "design_weighted_mean_abs_error": 26.5,
+            "designs": 37,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 26.0,
-            "median_abs_error": 21.8,
-            "n": 36,
+            "mean_abs_error": 26.5,
+            "median_abs_error": 22.9,
+            "n": 37,
             "within_15pct": 15,
             "worst_abs_error": 144.2,
             "worst_policy_id": "pwbm_39_no_stepup"
@@ -1159,13 +1307,13 @@
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 21.8,
-            "designs": 26,
+            "design_weighted_mean_abs_error": 22.6,
+            "designs": 27,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 21.8,
-            "median_abs_error": 20.4,
-            "n": 26,
+            "mean_abs_error": 22.6,
+            "median_abs_error": 20.6,
+            "n": 27,
             "within_15pct": 12,
             "worst_abs_error": 72.5,
             "worst_policy_id": "amt_repeal_current_law"
@@ -1221,13 +1369,13 @@
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 29.0,
-            "designs": 31,
+            "design_weighted_mean_abs_error": 29.5,
+            "designs": 32,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 29.0,
-            "median_abs_error": 10.6,
-            "n": 31,
+            "mean_abs_error": 29.5,
+            "median_abs_error": 10.8,
+            "n": 32,
             "within_15pct": 17,
             "worst_abs_error": 167.5,
             "worst_policy_id": "pwbm_39_with_stepup"
@@ -1245,7 +1393,7 @@
             "worst_policy_id": "repeal_ptc"
           }
         ],
-        "n": 72,
+        "n": 73,
         "n_unsigned": 0
       }
     }
