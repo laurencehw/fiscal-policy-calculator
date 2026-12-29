@@ -133,7 +133,10 @@ def test_what_a_page_assumes(preset_id):
         assert found.share_spent == published(response.SHARES[found.money])
         assert found.demand == pytest.approx(np.full(10, 100 * found.share_spent))
     elif found.money == "households":
-        assert published("spent_top_third") <= found.share_spent <= published("spent_lowest_third")
+        # A page can take everything from the top third. The average then is that third's share, give or take
+        # the last digit, which differs between processors.
+        low, high = published("spent_top_third"), published("spent_lowest_third")
+        assert low - 1e-9 <= found.share_spent <= high + 1e-9
     else:
         assert found.share_spent is None
     if found.work in ("same_pay", "not_counted", "tariffs"):
