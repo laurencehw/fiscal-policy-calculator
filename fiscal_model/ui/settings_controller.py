@@ -210,10 +210,10 @@ def render_settings_tab(
                 "Microsimulation mode for revenue scoring (experimental)",
                 key=KEY_SETTING_USE_MICROSIM,
                 help=(
-                    "Score revenue via individual tax units (JCT-style) instead of "
-                    "bracket averages. More accurate for phase-outs, but requires "
-                    "CPS microdata and is slower. Leave off for the validated "
-                    "aggregate revenue path."
+                    "Score revenue on the families of the household file instead of "
+                    "averages by bracket. It follows phase-outs that averages can't, and "
+                    "it is slower. Leave it off for the calculation that is compared with "
+                    "published scores."
                 ),
             )
 

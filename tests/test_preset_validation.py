@@ -9,6 +9,7 @@ breaks on a rename that is not a defect.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -20,13 +21,18 @@ from fiscal_model.ui.preset_validation import (
     PRESET_ID_TO_SCORECARD_ID,
     PRESET_TO_SCORECARD_ID,
     TIER_FITTED,
+    TIER_LABELS,
+    TIER_NO_ROW,
     TIER_OUT_OF_SAMPLE,
     TIER_RECONSTRUCTION,
+    WITHDRAWN_LABEL,
     badge_tier,
     get_validation_badge,
     is_calibrated_reference,
     reset_scorecard_cache,
 )
+
+REPO = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(autouse=True)
@@ -107,7 +113,7 @@ def test_get_validation_badge_unknown_preset_returns_none():
     assert get_validation_badge("nonexistent") is None
 
 
-def test_a_fitted_badge_says_calibrated_rather_than_excellent():
+def test_a_fitted_badge_says_tuned_rather_than_excellent():
     """The rating on a fitted row is measuring arithmetic — the constant was set
     to the target. "Estate: n=3, 0.0%, Excellent" is the failure mode.
 
@@ -121,7 +127,7 @@ def test_a_fitted_badge_says_calibrated_rather_than_excellent():
     assert badge is not None
     assert badge["tier"] == TIER_FITTED
     assert badge["rating"] == "Excellent"  # the underlying figure is unchanged
-    assert badge["rating_label"] == "Calibrated"
+    assert badge["tier_label"] == "Tuned to match"
     assert "Excellent" not in badge["caption"]
     assert "is not a test of the calculator" in badge["caption"]
     assert is_calibrated_reference("niit-expand")
@@ -133,7 +139,7 @@ def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_constructi
 
     entry = preset_validation._scorecard_row("repeal_corporate_amt")
     caption = preset_validation._caption({**entry, "abs_pct": 0.4}, TIER_FITTED)
-    assert "Calibrated to reproduce" in caption and "by construction" in caption
+    assert "Tuned to match $" in caption and "by construction" in caption
 
 
 @pytest.mark.parametrize(
@@ -147,14 +153,14 @@ def test_an_amount_that_gives_its_figure_back_says_that_it_does_so_by_constructi
     ],
 )
 def test_a_calibrated_badge_with_a_gap_prints_it(preset_id, gap):
-    """"Calibrated to reproduce $632B" is false of a page 44% away from it. Its
+    """"Tuned to match $632B" alone would be false of a page 44% away from it. Its
     amount was set to an older figure, so the caption gives the gap and says why
     that is not a test."""
     badge = get_validation_badge(preset_id)
     assert badge["tier"] == TIER_FITTED
-    assert badge["rating_label"] == "Calibrated"
-    assert f"Calibrated, {gap} from" in badge["caption"]
-    assert "to reproduce" not in badge["caption"]
+    assert badge["tier_label"] == "Tuned to match"
+    assert f"Tuned to match, {gap} from" in badge["caption"]
+    assert "by construction" not in badge["caption"]
     assert "is not a test of the calculator" in badge["caption"]
 
 
@@ -174,20 +180,44 @@ def test_the_result_page_calls_only_set_amounts_calibrated():
     assert tier("middle-class-rate-cut-2pp") == "generic"
 
 
-def test_a_reconstruction_badge_says_it_is_unfitted_and_prints_its_error():
-    badge = get_validation_badge("drug-reference-pricing")
+def test_a_real_policy_badge_prints_its_gap_and_says_that_nothing_is_fitted():
+    badge = get_validation_badge("stock-buyback-tax-4pct")
     assert badge is not None
     assert badge["tier"] == TIER_RECONSTRUCTION
-    assert badge["rating_label"] == "Poor"
-    assert "Unfitted reconstruction" in badge["caption"]
-    assert "512.9%" in badge["caption"]
-    assert not is_calibrated_reference("drug-reference-pricing")
+    assert badge["tier_label"] == "Real-policy check"
+    assert "Real-policy check, 115.6% from" in badge["caption"]
+    assert "no constant is fitted to this figure" in badge["caption"]
+    assert not is_calibrated_reference("stock-buyback-tax-4pct")
 
 
-def test_a_tier_1_row_is_reported_as_out_of_sample_not_as_fitted():
+def test_a_withdrawn_comparison_is_called_one():
+    """No document prints a score of the policy, so no average counts the row. The
+    caption called it a reconstruction like any other until December 2026."""
+    for preset_id, gap in (
+        ("drug-reference-pricing", "512.9%"),
+        ("drug-negotiation-expand", "87.8%"),
+    ):
+        badge = get_validation_badge(preset_id)
+        assert badge["tier_label"] == "Withdrawn comparison"
+        assert f"Withdrawn comparison, {gap} from" in badge["caption"]
+        assert not is_calibrated_reference(preset_id)
+
+
+def test_the_kinds_of_check_have_the_names_that_the_website_gives_them():
+    """``web/lib/tiers.ts`` has the words a reader meets on the site."""
+    text = (REPO / "web" / "lib" / "tiers.ts").read_text(encoding="utf-8")
+    on_the_site = dict(re.findall(r'key: "(\w+)".*?singular: "([^"]+)"', text, flags=re.DOTALL))
+    names = {
+        "none" if tier == TIER_NO_ROW else tier: label for tier, label in TIER_LABELS.items()
+    }
+    names["retired"] = WITHDRAWN_LABEL
+    for key, label in names.items():
+        assert on_the_site[key].lower().startswith(label.lower()), key
+
+
+def test_an_option_check_is_not_reported_as_fitted():
     """A ``Generic`` row carries ``calibrated_to_target=True`` by default, so a
-    tier resolved off the flag alone would report the repository's only
-    out-of-sample predictions as fitted ones.
+    tier resolved off the flag alone would report the option checks as fitted rows.
 
     ``medicare-surcharge-2pp`` was this test's subject until lane R2 retired
     its row: Treasury's FY2025 Green Book prices a **1.2pp** surcharge at
@@ -200,7 +230,8 @@ def test_a_tier_1_row_is_reported_as_out_of_sample_not_as_fitted():
     assert badge["category"] == "Generic"
     assert badge["calibrated_to_target"] is True
     assert badge["tier"] == TIER_OUT_OF_SAMPLE
-    assert "Out-of-sample prediction" in badge["caption"]
+    assert badge["tier_label"] == "Option check"
+    assert "Option check, 30.5% from" in badge["caption"]
     assert "recorded before the calculator was run on it" in badge["caption"]
 
 
@@ -208,7 +239,7 @@ def test_a_range_target_reports_containment_rather_than_a_percentage(monkeypatch
     inside = get_validation_badge("pillar-two-adoption")
     assert inside is not None
     assert inside["within_range"] is True
-    assert inside["rating_label"] == "Within published range"
+    assert inside["icon"] == "🟢"
     assert "inside it, so the percentage is only its distance" in inside["caption"]
 
     # No page is compared with a range it falls outside since the 15% corporate
@@ -277,7 +308,7 @@ def test_the_april_2025_tariffs_are_outside_their_published_range():
     badge = get_validation_badge("tariff-reciprocal")
     assert badge is not None
     assert badge["within_range"] is False
-    assert badge["rating_label"] == "Poor"
+    assert badge["icon"] == "🔴"
     assert "Published range -$1.40T to -$1.80T" in badge["caption"], badge["caption"]
     assert "is outside it by $510B" in badge["caption"], badge["caption"]
 

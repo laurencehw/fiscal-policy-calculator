@@ -1,9 +1,8 @@
 """
-Validation tab: the scorecard of model accuracy against published
-agency and think-tank revenue scores.
+The table of comparisons on the older app's Methodology page.
 
-Shows the same rows as the website's Audit page, so users can see in the
-app what has been compared and how far apart the figures are.
+It shows the rows of the website's Audit page, by kind of check, so a reader of the
+app can see what has been compared and how far apart the figures are.
 """
 
 from __future__ import annotations
@@ -11,14 +10,18 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
+from statistics import mean, median
 from typing import Any
 
 from fiscal_model.validation.provenance import UNCLASSIFIED
+from fiscal_model.validation.reporting import KINDS_OF_CHECK
 from fiscal_model.validation.scorecard import (
+    TIER_RETIRED,
     ScorecardEntry,
     ScorecardSummary,
     cached_default_scorecard,
     scorecard_from_rows,
+    tier_of,
 )
 
 _logger = logging.getLogger(__name__)
@@ -26,13 +29,7 @@ _logger = logging.getLogger(__name__)
 #: The rows of the last export (``scripts/export_static.py``), which the website shows.
 _EXPORTED_ROWS = Path(__file__).resolve().parents[3] / "site_data" / "validation" / "scorecard.json"
 
-_RATING_COLOR = {
-    "Excellent": "🟢",
-    "Good": "🟢",
-    "Acceptable": "🟡",
-    "Poor": "🔴",
-    "Error": "⚫",
-}
+_KIND_NAMES = {tier: name for tier, name, _ in KINDS_OF_CHECK}
 
 
 def _format_signed_billions(value: float) -> str:
@@ -41,8 +38,9 @@ def _format_signed_billions(value: float) -> str:
 
 
 def _format_pct(value: float) -> str:
-    sign = "+" if value > 0 else ""
-    return f"{sign}{value:.1f}%"
+    """``+3.2%``, and a gap that rounds to nothing without a sign."""
+    text = f"{value:+.1f}%"
+    return "0.0%" if text in ("+0.0%", "-0.0%") else text
 
 
 _PROVENANCE_LABEL = {
@@ -55,10 +53,10 @@ _PROVENANCE_LABEL = {
 
 
 def _entry_to_row(entry: ScorecardEntry) -> dict[str, Any]:
-    # "Target moved from" is empty for almost every row, and that is the
-    # point: where it is filled in, the number in "Official ($B)" is not the
-    # one this app used to score against, and a reader comparing against an
-    # older screenshot needs to see that before they read the Δ%.
+    # "Figure moved from" is empty for almost every row, and that is the
+    # point: where it is filled in, the number in "Published ($B)" is not the
+    # one this app used to compare with, and a reader comparing against an
+    # older screenshot needs to see that before they read the gap.
     revised = (
         f"{_format_signed_billions(entry.superseded_10yr_billions)} "
         f"({entry.target_revision_id})"
@@ -66,21 +64,20 @@ def _entry_to_row(entry: ScorecardEntry) -> dict[str, Any]:
         else ""
     )
     return {
-        "Status": _RATING_COLOR.get(entry.rating, "⚪"),
+        "Kind of check": _KIND_NAMES[tier_of(entry)],
         "Category": entry.category,
         "Policy": entry.policy_name,
-        "Official ($B)": _format_signed_billions(entry.official_10yr_billions),
-        "Model ($B)": _format_signed_billions(entry.model_10yr_billions),
-        "Δ%": _format_pct(entry.percent_difference),
-        "Rating": entry.rating,
+        "Published ($B)": _format_signed_billions(entry.official_10yr_billions),
+        "Calculator ($B)": _format_signed_billions(entry.model_10yr_billions),
+        "Gap": _format_pct(entry.percent_difference),
         "Source": entry.official_source,
-        "Target provenance": _PROVENANCE_LABEL.get(entry.provenance, entry.provenance),
-        "Target moved from": revised,
+        "How the source has it": _PROVENANCE_LABEL.get(entry.provenance, entry.provenance),
+        "Figure moved from": revised,
     }
 
 
 def published_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
-    """Entries whose target is a published figure — the benchmarks.
+    """Entries whose target is a published figure.
 
     Must stay row-for-row consistent with
     :attr:`ScorecardSummary.published_entries`, which is the number the footer
@@ -109,83 +106,37 @@ def unsourced_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
     return [e for e in summary.entries if e.provenance == UNCLASSIFIED]
 
 
-def _median(values: list[float]) -> float:
-    if not values:
-        return 0.0
-    ordered = sorted(values)
-    mid = len(ordered) // 2
-    if len(ordered) % 2:
-        return ordered[mid]
-    return (ordered[mid - 1] + ordered[mid]) / 2.0
-
-
-def _render_summary(st_module: Any, summary: ScorecardSummary) -> None:
-    # Every headline statistic is computed over the *published* benchmarks
-    # only. The other rows would move a number captioned "against published
-    # estimates" with a distance from a figure nobody published.
-    entries = published_entries(summary)
-    n = len(entries)
-    within_15 = sum(1 for e in entries if e.abs_percent_difference <= 15.0)
-    direction = sum(1 for e in entries if e.direction_match)
-    cols = st_module.columns(4)
-    cols[0].metric("Benchmarked policies", n)
-    cols[1].metric(
-        "Within 15%",
-        f"{within_15}/{n}",
-        f"{(within_15 / n * 100):.0f}%" if n else None,
-    )
-    cols[2].metric(
-        "Direction match",
-        f"{direction}/{n}",
-        f"{(direction / n * 100):.0f}%" if n else None,
-    )
-    cols[3].metric(
-        "Median |Δ%|",
-        f"{_median([e.abs_percent_difference for e in entries]):.1f}%",
-    )
-    unpublished = summary.unpublished_entries
-    transcribed = summary.transcribed_entries
-    revised = summary.revised_target_entries
-    st_module.caption(
-        f"{n} benchmarks against a published figure "
-        f"({transcribed} transcribed from a primary document, "
-        f"{summary.line_item_differs_entries} of those disagreeing with the "
-        f"target this app carries, {revised} where the target has since been "
-        "moved to the published figure and the module was deliberately not "
-        f"retuned) · {unpublished} rows are listed separately below and are "
-        "excluded from every number above, because nobody published their "
-        "figure or because the comparison was withdrawn."
-    )
-
-
-def _render_category_table(st_module: Any, summary: ScorecardSummary) -> None:
-    st_module.subheader("Accuracy by category")
-    rows = []
-    for cat, sub in summary.by_category.items():
-        n = sub["n"]
-        if n == 0:
+def _render_by_kind(st_module: Any, summary: ScorecardSummary) -> None:
+    """The averages, one row for each kind of check and none over all of them."""
+    rows, meanings = [], []
+    for tier, name, meaning in KINDS_OF_CHECK:
+        gaps = [e.abs_percent_difference for e in summary.entries if tier_of(e) == tier]
+        if tier == TIER_RETIRED or not gaps:
             continue
-        within = sub["within_15pct"]
-        ratings = sub.get("ratings", {})
-        rows.append({
-            "Category": cat,
-            "n": n,
-            "Within 15%": f"{within}/{n}",
-            "Mean |Δ%|": f"{sub['mean_abs_percent_difference']:.1f}%",
-            "Excellent": ratings.get("Excellent", 0),
-            "Good": ratings.get("Good", 0),
-            "Acceptable": ratings.get("Acceptable", 0),
-            "Poor": ratings.get("Poor", 0),
-        })
-    if rows:
-        st_module.dataframe(rows, hide_index=True, width="stretch")
+        rows.append(
+            {
+                "Kind of check": name,
+                "Comparisons": len(gaps),
+                "Average gap": f"{mean(gaps):.1f}%",
+                "Median gap": f"{median(gaps):.1f}%",
+                "Within 15%": sum(1 for gap in gaps if gap <= 15.0),
+                "Within 25%": sum(1 for gap in gaps if gap <= 25.0),
+            }
+        )
+        meanings.append(f"- **{name}.** {meaning}")
+    st_module.subheader("By kind of check")
+    st_module.dataframe(rows, hide_index=True, width="stretch")
+    st_module.markdown(
+        "The kinds answer different questions, so there is no average over all of them.\n\n"
+        + "\n".join(meanings)
+    )
 
 
 def _render_entry_table(st_module: Any, summary: ScorecardSummary) -> None:
-    st_module.subheader("Per-policy detail")
+    st_module.subheader("Every comparison with a published score")
     sort_options = {
-        "By |Δ%| (worst first)": lambda e: -e.abs_percent_difference,
-        "By |Δ%| (best first)": lambda e: e.abs_percent_difference,
+        "Widest gap first": lambda e: -e.abs_percent_difference,
+        "Smallest gap first": lambda e: e.abs_percent_difference,
         "By category": lambda e: (e.category, e.abs_percent_difference),
     }
     choice = st_module.radio(
@@ -203,41 +154,33 @@ def _render_entry_table(st_module: Any, summary: ScorecardSummary) -> None:
 
 
 def _render_illustrations_table(st_module: Any, summary: ScorecardSummary) -> None:
-    """Rows whose figure nobody published and withdrawn rows, visible but never counted.
+    """Rows whose figure no document prints for the policy, and withdrawn rows.
 
-    Plan §5.2. Deleting them would hide model behaviour a user can still
-    trigger from the app; counting them as "validated" would claim agreement
-    with an agency that never scored the policy. So they are shown here,
-    under their own heading.
+    Leaving them out would hide what the calculator does on policies that a reader can
+    still open. Listing them with the others would claim a published score that was
+    never found. So they are shown here, under their own heading.
     """
     rows = illustration_entries(summary)
     if not rows:
         return
-    st_module.subheader("Not counted")
-    repeats = sum(1 for e in rows if e.target_is_published)
+    st_module.subheader("Without a published score, or withdrawn")
+    withdrawn = sum(1 for e in rows if tier_of(e) == TIER_RETIRED)
     st_module.caption(
-        "These rows are excluded from every count and every accuracy statistic "
-        "on this page. No published score of the policy was found, so the "
-        "reference figure is an estimate or a secondhand number, and the Δ% is "
-        "the distance from it."
-        + (
-            f" The exception is {repeats} with a published figure, withdrawn "
-            "because another row makes the same comparison."
-            if repeats
-            else ""
-        )
+        f"No document that prints a score of the policy was found for {len(rows) - withdrawn} "
+        "of these rows, so the gap is the distance from another estimate. The averages above "
+        f"count them, as the Audit page does. The other {withdrawn} were withdrawn, and no "
+        "average counts them."
     )
     st_module.dataframe(
         [
             {
+                "Kind of check": _KIND_NAMES[tier_of(e)],
                 "Category": e.category,
                 "Policy": e.policy_name,
-                "Reference figure ($B)": _format_signed_billions(
-                    e.official_10yr_billions
-                ),
-                "Model ($B)": _format_signed_billions(e.model_10yr_billions),
-                "Δ% from it": _format_pct(e.percent_difference),
-                "Stated source": e.official_source,
+                "Figure ($B)": _format_signed_billions(e.official_10yr_billions),
+                "Calculator ($B)": _format_signed_billions(e.model_10yr_billions),
+                "Gap": _format_pct(e.percent_difference),
+                "Where the figure comes from": e.official_source,
             }
             for e in sorted(rows, key=lambda e: (e.category, e.policy_name))
         ],
@@ -269,9 +212,9 @@ def _render_unsourced_table(st_module: Any, summary: ScorecardSummary) -> None:
             {
                 "Category": e.category,
                 "Policy": e.policy_name,
-                "Target ($B)": _format_signed_billions(e.official_10yr_billions),
-                "Model ($B)": _format_signed_billions(e.model_10yr_billions),
-                "Δ%": _format_pct(e.percent_difference),
+                "Figure ($B)": _format_signed_billions(e.official_10yr_billions),
+                "Calculator ($B)": _format_signed_billions(e.model_10yr_billions),
+                "Gap": _format_pct(e.percent_difference),
                 "Stated source": e.official_source,
             }
             for e in sorted(rows, key=lambda e: (e.category, e.policy_name))
@@ -282,28 +225,23 @@ def _render_unsourced_table(st_module: Any, summary: ScorecardSummary) -> None:
 
 
 def _render_caveats(st_module: Any, summary: ScorecardSummary) -> None:
-    flagged = [
-        e for e in summary.entries
-        if e.known_limitations or e.rating in {"Poor", "Error"}
-    ]
+    flagged = [e for e in summary.entries if e.known_limitations]
     if not flagged:
         return
-    st_module.subheader("Known limitations & outliers")
+    st_module.subheader("What limits each comparison")
     for e in flagged:
-        title = f"{_RATING_COLOR.get(e.rating, '⚪')} {e.policy_name} ({e.percent_difference:+.1f}%)"
-        with st_module.expander(title, expanded=False):
+        with st_module.expander(f"{e.policy_name} ({_format_pct(e.percent_difference)})", expanded=False):
             st_module.markdown(
                 f"**Source:** {e.official_source}"
                 + (f"  \n**Date:** {e.benchmark_date}" if e.benchmark_date else "")
             )
             if e.benchmark_url:
-                st_module.markdown(f"[Official document]({e.benchmark_url})")
+                st_module.markdown(f"[The source's document]({e.benchmark_url})")
             if e.notes:
                 st_module.markdown(f"**Notes:** {e.notes}")
-            if e.known_limitations:
-                st_module.markdown("**Modeling limitations:**")
-                for lim in e.known_limitations:
-                    st_module.markdown(f"- {lim}")
+            st_module.markdown("**Limitations:**")
+            for lim in e.known_limitations:
+                st_module.markdown(f"- {lim}")
 
 
 def _comparisons() -> ScorecardSummary:
@@ -318,35 +256,30 @@ def _comparisons() -> ScorecardSummary:
 
 
 def render_validation_scorecard_tab(st_module: Any) -> None:
-    """Render the Validation tab with model-vs-official comparisons."""
-    st_module.header("Validation scorecard")
+    """Render the comparisons with published scores."""
+    st_module.header("Comparisons with published scores")
     st_module.markdown(
-        "This model's revenue scores beside published estimates from CBO, JCT, "
+        "The calculator's scores beside published ones from CBO, JCT, "
         "Treasury, SSA, TPC, PWBM and the Tax Foundation. The rows are those of "
         "the [Audit page](https://fiscal.lwilsesamson.com/audit) of the new "
-        "site.\n\n"
-        "Ratings: 🟢 **Excellent** ≤5%, 🟢 **Good** ≤10%, 🟡 **Acceptable** ≤20%, "
-        "🔴 **Poor** >20%. The **Generic** category uses raw "
-        "rate/threshold parameters and is expected to drift — calibrated "
-        "specialized paths drive the headline accuracy."
+        "site."
     )
 
     try:
         summary = _comparisons()
     except Exception:
-        _logger.exception("Failed to compute validation scorecard")
+        _logger.exception("Failed to compute the comparisons")
         st_module.error(
-            "Could not compute the validation scorecard. "
+            "The comparisons could not be worked out. "
             "Please reload the page or check the deployment logs."
         )
         return
 
     if summary.total_entries == 0:
-        st_module.info("No validation entries available.")
+        st_module.info("There are no comparisons to show.")
         return
 
-    _render_summary(st_module, summary)
-    _render_category_table(st_module, summary)
+    _render_by_kind(st_module, summary)
     _render_entry_table(st_module, summary)
     _render_illustrations_table(st_module, summary)
     _render_unsourced_table(st_module, summary)

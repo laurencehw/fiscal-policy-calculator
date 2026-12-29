@@ -241,7 +241,8 @@ class BuildOption:
 
     build_id: str
     label: str
-    #: 10-year official score, deficit convention (+ increases the deficit).
+    #: 10-year published score, deficit convention (+ increases the deficit). A few
+    #: rows carry a reference figure that nobody published, and their source says so.
     score: float
     area: str
     source: str
@@ -274,7 +275,7 @@ class BuildOption:
 def build_catalog(cbo_score_map: Mapping[str, Mapping[str, Any]]) -> dict[str, BuildOption]:
     """Index the checkable Build options by stable build id, in catalog order.
 
-    Driven by ``CBO_SCORE_MAP`` — the Build page quotes *official* scores
+    Driven by ``CBO_SCORE_MAP`` — the Build page quotes *published* scores
     ("list prices"), not live model output — and enriched from the catalog
     schema in ``fiscal_model.app_data`` / ``fiscal_model.preset_ids``.
     """
@@ -698,7 +699,7 @@ def export_header_lines(
         f"Window: {window_label}",
         f"Deficit target: {target_label}",
         "Sign convention: + increases the deficit, - reduces it",
-        f"Scores are official {report.label}",
+        f"Scores are published {report.label}",
     ]
     lines += [
         f"Measured interaction: {describe_measurement(report, finding)}"
@@ -942,7 +943,7 @@ def render_deficit_target_tab(
     st_module.subheader("Build a package")
     st_module.markdown(
         "Check policies to include; totals update as you go. Scores are "
-        f"official {_interaction_sentence(interaction)}. " + SIGN_CONVENTION
+        f"published {_interaction_sentence(interaction)}. " + SIGN_CONVENTION
     )
 
     strip_metric, strip_target, strip_search = st_module.columns([2, 3, 3])
@@ -1426,7 +1427,7 @@ def _render_interactions(
         return
     with st_module.expander("How these policies overlap", expanded=False):
         st_module.caption(
-            "The package total is the sum of the official list prices. This "
+            "The package total is the sum of the published list prices. This "
             "says where that sum is, and is not, a joint score."
         )
         measured = [f for f in report.measurable if f.measurement is not None]

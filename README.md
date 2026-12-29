@@ -514,7 +514,7 @@ For an artifact-friendly report, run `python scripts/check_public_app.py --json`
 
 ```bash
 pip install 'ruff==0.15.8'
-ruff check fiscal_model/ tests/ app.py api.py app_pages/ components/ classroom_app.py
+ruff check bill_tracker classroom engine fiscal_model scripts tests app.py api.py app_pages components classroom_app.py
 ```
 
 ### Reproducibility (dependency lock strategy)

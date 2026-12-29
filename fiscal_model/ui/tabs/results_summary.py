@@ -112,79 +112,54 @@ def _window_label(result: Any) -> tuple[int, int, str]:
 
 
 def _resolve_tier(policy_name: str | None, cbo_score_map: dict | None) -> tuple[str, str]:
-    """Classify a run into the maturity tier the app promises to report.
+    """What a run can be compared with, for the code and in the page's words.
 
     ``calibrated`` — the amount was set from an existing figure for the policy
     or repeats published amounts, so how close it comes is not a test.
-    ``benchmarked`` — the calculator works the policy out, and a published
-    figure exists to compare it with.
-    ``generic`` — bottom-up from SOI with no official counterpart; the
-    genuinely out-of-sample tier.
+    ``benchmarked`` — the calculator works the policy out, and there is a figure
+    to compare it with.
+    ``generic`` — there is none, as for every policy that a reader makes up.
     """
-    try:
-        from fiscal_model.ui.preset_validation import is_calibrated_reference
+    from fiscal_model.ui.preset_validation import (
+        TIER_FITTED,
+        TIER_LABELS,
+        TIER_NO_ROW,
+        get_validation_badge,
+    )
 
-        if policy_name and is_calibrated_reference(policy_name):
-            return "calibrated", "Calibrated reference"
-    except Exception:
-        pass
+    badge = get_validation_badge(policy_name) if policy_name else None
+    if badge and badge["tier"] == TIER_FITTED:
+        return "calibrated", badge["tier_label"]
     if policy_name and cbo_score_map and policy_name in cbo_score_map:
-        return "benchmarked", "Benchmarked preset"
-    return "generic", "Generic · uncalibrated"
+        published = badge and badge["target_is_published"]
+        return "benchmarked", badge["tier_label"] if published else TIER_LABELS[TIER_NO_ROW]
+    return "generic", TIER_LABELS[TIER_NO_ROW]
 
 
 def _is_published(benchmark: dict) -> bool:
     return benchmark.get("source") != UNPUBLISHED_FIGURE_SOURCE
 
 
-def _nearest_benchmark(
-    headline: float,
-    policy_name: str | None,
-    cbo_score_map: dict | None,
-) -> dict[str, Any] | None:
-    """Exact benchmark for this policy, else the nearest validated one.
+def _published_score(policy_name: str | None, cbo_score_map: dict | None) -> dict[str, Any] | None:
+    """The published score of this very policy, or ``None``.
 
-    "Nearest" is the same-signed official score closest in magnitude: a
-    deficit-reducing custom policy is anchored against deficit-reducing
-    benchmarks, never against a $4.6T tax cut that happens to be numerically
-    close in absolute distance.
-
-    A reference figure that nobody published is never a benchmark. The accuracy
-    block says why such a policy has no score and names the closest published ones.
+    Until December 2026 a policy without one was set beside the published score
+    closest to it in size, which could be of anything: a defense program was
+    compared with ending the SALT cap. A reference figure that nobody published is
+    no score either. The accuracy card says why such a policy has none and names
+    the closest published ones.
     """
-    if not cbo_score_map:
+    data = (cbo_score_map or {}).get(policy_name)
+    if not data or not _is_published(data):
         return None
-    if policy_name in cbo_score_map and not _is_published(cbo_score_map[policy_name]):
-        return None
-
-    def _entry(name: str, data: dict, *, exact: bool) -> dict[str, Any]:
-        return {
-            "name": name,
-            "official_billions": float(data.get("official_score", 0.0)),
-            "source": str(data.get("source", "")),
-            "source_date": str(data.get("source_date", "")),
-            "source_url": data.get("source_url"),
-            "notes": str(data.get("notes", "")),
-            "is_exact": exact,
-        }
-
-    if policy_name and policy_name in cbo_score_map:
-        return _entry(policy_name, cbo_score_map[policy_name], exact=True)
-
-    if headline == 0:
-        return None
-    same_sign = [
-        (name, data)
-        for name, data in cbo_score_map.items()
-        if float(data.get("official_score", 0.0)) * headline > 0 and _is_published(data)
-    ]
-    if not same_sign:
-        return None
-    name, data = min(
-        same_sign,
-        key=lambda item: abs(abs(float(item[1].get("official_score", 0.0))) - abs(headline)),
-    )
-    return _entry(name, data, exact=False)
+    return {
+        "name": policy_name,
+        "official_billions": float(data.get("official_score", 0.0)),
+        "source": str(data.get("source", "")),
+        "source_date": str(data.get("source_date", "")),
+        "source_url": data.get("source_url"),
+        "notes": str(data.get("notes", "")),
+    }
 
 
 #: Narrower than this ($B over the whole window) is not a range, it is the
@@ -215,10 +190,9 @@ def _sensitivity_band(
     and pharma, 45.6% for estate, credits and payroll, 46.8–47.1% for TCJA, AMT
     and PTC. A restatement of a parameter is not a statement about error.
 
-    What is drawn instead is the **observed out-of-sample error distribution of
-    the policy's own class** — the class's mean as the typical miss, its worst
-    row as the outer bound, both read off the 44 pre-registered Tier 1 rows and
-    nothing else. ``fiscal_model/validation/credibility.py`` holds the band and
+    What is drawn instead is **how far the option checks on the policy's own class
+    missed** — the class's mean as the typical miss, its worst row as the outer
+    bound, both read off those checks and nothing else. ``fiscal_model/validation/credibility.py`` holds the band and
     ``validation/policy_classes.py`` the routing, which is the same routing the
     CI per-class gate uses.
 
@@ -300,7 +274,7 @@ def summarize_result(
 
     window_start, window_end, window = _window_label(result)
     tier, tier_label = _resolve_tier(policy_name, cbo_score_map)
-    benchmark = _nearest_benchmark(headline, policy_name, cbo_score_map)
+    benchmark = _published_score(policy_name, cbo_score_map)
     sensitivity, sensitivity_note = _sensitivity_band(
         result,
         policy,
@@ -332,9 +306,8 @@ def summarize_result(
             policy=policy,
         )
         if credibility is not None:
-            # ``None`` where the policy's class has no out-of-sample row, and it
-            # must stay ``None``: ``or 0.0`` would put "± 0.0%" on the tier chip
-            # above the headline, which reads as perfect accuracy where the
+            # ``None`` where no option check is on the policy's class, and it must
+            # stay ``None``: ``or 0.0`` would read as perfect accuracy where the
             # truth is that nothing has been measured.
             raw_accuracy = getattr(credibility, "mean_abs_pct_error", None)
             accuracy_pct = None if raw_accuracy is None else float(raw_accuracy)
@@ -438,12 +411,12 @@ def _build_interpretation_html(
 def _build_credibility_html(credibility: Any) -> str:
     """Build a compact accuracy-evidence card for a result.
 
-    Two facts, kept apart on purpose. The **band** is what the out-of-sample
-    tier says about policies of this class; the **row** is what this particular
-    policy's own scorecard entry says, with the tier it sits in. Collapsing
+    Two facts, kept apart on purpose. The **band** is what the option checks
+    say about policies of this class; the **row** is what this particular
+    policy's own scorecard entry says, with the kind of check it is. Collapsing
     them is exactly the "validated within X%" claim CLAUDE.md forbids, and the
     card the H4 lane replaced did collapse them — it printed one category mean
-    blended across fitted bookkeeping and unfitted reconstructions, under a
+    blended across rows tuned to match and rows worked out from data, under a
     single rating word.
     """
     if credibility is None:
@@ -489,23 +462,20 @@ def _build_credibility_html(credibility: Any) -> str:
     else:
         chips.append("<strong>No error range</strong> for this kind of policy")
 
-    row_tier_label = getattr(credibility, "own_row_tier_label", None)
     row_caption = str(getattr(credibility, "own_row_caption", "") or "")
-    if row_tier_label:
+    if row_caption:
         row_html = (
             f'<p style="margin:0.35rem 0 0 0; color:#3d4654;">'
-            f"<strong>This policy&#39;s own scorecard row</strong> "
-            f"({escape(str(row_tier_label))}): {escape(row_caption)}</p>"
+            f"<strong>This policy&#39;s own comparison:</strong> {escape(row_caption)}</p>"
         )
     else:
         reason = getattr(credibility, "no_score_reason", None)
         row_html = (
             '<p style="margin:0.35rem 0 0 0; color:#526071;">'
-            f"{escape(reason or 'No scorecard row scores this exact policy.')}</p>"
+            f"{escape(reason or 'No published score of this exact policy is on file.')}</p>"
         )
 
     caption = escape(str(getattr(credibility, "caption", "")))
-    holdout = escape(str(getattr(credibility, "holdout_status", "unknown")).replace("_", " "))
     limitations = [
         escape(str(item))
         for item in list(getattr(credibility, "limitations", []) or [])[:3]
@@ -529,11 +499,11 @@ def _build_credibility_html(credibility: Any) -> str:
         </p>
         {row_html}
         <p style="margin:0.25rem 0; color:#526071;">
-            Holdout status: <strong>{holdout}</strong>. This is a model-accuracy
-            band, not an official CBO/JCT score. Fitted reference models, unfitted
-            reconstructions and out-of-sample predictions are three different
-            tiers — only the third is a skill claim, and they never collapse into
-            one accuracy number.
+            The option checks say how far off the calculator was on policies of the
+            same kind. They are no statistical interval, and the range is no score by
+            CBO or the Joint Committee on Taxation. Option checks, real-policy checks
+            and figures tuned to match answer different questions and are never
+            averaged together.
         </p>
         <details style="margin-top:0.45rem;">
             <summary style="cursor:pointer; color:#334155; font-weight:600;">Known caveats</summary>
@@ -556,13 +526,9 @@ def _dataframe(st_module: Any, frame: Any, **kwargs: Any) -> None:
 
 
 def _tier_badge_html(scored: Any) -> str:
-    """Render the wireframe's tier chip: tier · calibration · accuracy."""
+    """The chip above the headline: the kind of check and the kind of score."""
     tier = getattr(scored, "tier", "generic")
-    label = escape(str(getattr(scored, "tier_label", tier)).upper())
-    accuracy = getattr(scored, "accuracy_pct", None)
-    parts = [label]
-    if accuracy is not None:
-        parts.append(f"±{float(accuracy):.1f}%")
+    parts = [escape(str(getattr(scored, "tier_label", tier)).upper())]
     mode = str(getattr(scored, "mode", "conventional"))
     parts.append("DYNAMIC VIEW ON" if mode == "dynamic" else "CONVENTIONAL")
     background = "#eef6ee" if tier == "calibrated" else "#f4f2ec"
@@ -2366,20 +2332,15 @@ def render_headline_block(st_module: Any, scored: Any, result_data: dict[str, An
         st_module.caption(note)
 
     benchmark = getattr(scored, "benchmark", None)
-    if benchmark and benchmark.get("is_exact"):
-        official = benchmark["official_billions"]
-        error_pct = ((headline - official) / abs(official) * 100) if official else 0.0
+    if benchmark:
+        # No percentage here: the figure has years of its own, and the comparison in
+        # the accuracy card is made on those.
+        official = format_money(benchmark["official_billions"], decimals=0)
         st_module.markdown(
-            f"<p><small>📌 <b>{escape(benchmark['source'])} estimate:</b> "
-            f"{format_money(official, decimals=0)} &nbsp;·&nbsp; <b>Model:</b> {format_money(headline, decimals=0)} "
-            f"&nbsp;·&nbsp; <b>Difference:</b> {error_pct:+.1f}%</small></p>",
+            f"<p><small>📌 <b>{escape(benchmark['source'])} estimate, on its own years:</b> "
+            f"{official} &nbsp;·&nbsp; <b>This page, {escape(str(scored.window))}:</b> "
+            f"{format_money(headline, decimals=0)}</small></p>",
             unsafe_allow_html=True,
-        )
-    elif benchmark:
-        st_module.caption(
-            "No official score exists for this exact policy — nearest validated "
-            f"benchmark: {benchmark['name']} , {format_money(benchmark['official_billions'], decimals=0)} "
-            f"({benchmark['source']}, {benchmark['source_date']})."
         )
 
     st_module.caption(
@@ -2582,46 +2543,32 @@ def render_context_block(
     result_data: dict[str, Any],
     cbo_score_map: dict[str, dict[str, Any]],
 ) -> None:
-    """Official benchmark card, or the distribution-context fallback."""
+    """The published score of the policy, or whom the policy reaches."""
     policy = result_data["policy"]
     benchmark = getattr(scored, "benchmark", None)
-    headline = float(scored.headline)
 
-    if benchmark and benchmark.get("is_exact"):
-        st_module.subheader("🏛️ Official Benchmark")
-        official = benchmark["official_billions"]
-        error_pct = ((headline - official) / abs(official) * 100) if official else 0.0
-        abs_error = abs(error_pct)
-
-        if abs_error <= 5:
-            icon, rating = "🎯", "Excellent"
-        elif abs_error <= 10:
-            icon, rating = "✅", "Good"
-        elif abs_error <= 15:
-            icon, rating = "⚠️", "Acceptable"
-        else:
-            icon, rating = "❌", "Needs Review"
+    if benchmark:
+        st_module.subheader("🏛️ Published score")
 
         c1, c2 = st_module.columns(2)
         with c1:
             st_module.metric(
-                f"Official ({benchmark['source']})",
-                format_money(official, decimals=0),
-                delta=f"{error_pct:+.1f}% error",
-                delta_color="off",
+                str(benchmark["source"]),
+                format_money(benchmark["official_billions"], decimals=0),
             )
         with c2:
-            st_module.markdown(f"**Accuracy:** {icon} {rating}")
+            st_module.markdown(f"**Kind of check:** {getattr(scored, 'tier_label', '')}")
             st_module.caption(benchmark.get("notes", ""))
             if getattr(scored, "tier", "") == "calibrated":
                 st_module.caption(
                     "ℹ️ The amount was set from an existing figure for this "
-                    "policy, so how close it comes is not an independent test. "
-                    "The Methodology page has the out-of-sample tier."
+                    "policy, so how close it comes is not a test. The Methodology "
+                    "page has the checks that are."
                 )
             st_module.caption(
-                "Compared against the conventional score, so the comparison is "
-                "unchanged by the dynamic-scoring toggle."
+                "The accuracy card gives the gap on the ten years that this figure "
+                "covers, which can differ from the ten years of this page. It takes the "
+                "conventional score, so the dynamic-scoring toggle doesn't change it."
             )
     else:
         st_module.subheader("👥 Distribution Context")
@@ -2828,7 +2775,7 @@ def _export_metadata_lines(scored: Any, share_url: str | None) -> list[tuple[str
         ("Policy status", str(scored.policy_status)),
         ("Baseline vintage", str(scored.baseline_vintage)),
         ("Window", str(scored.window)),
-        ("Tier", f"{scored.tier} ({scored.tier_label})"),
+        ("Kind of check", str(scored.tier_label)),
         ("Mode", str(scored.mode)),
     ]
     if str(scored.mode) == "dynamic" and scored.macro_model:
@@ -2952,9 +2899,9 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
     text += "\nAssumptions:\n"
     if _responds_through_eti(policy):
         text += f"  Elasticity of Taxable Income (ETI): {policy.taxable_income_elasticity}\n"
-    if hasattr(policy, "rate_change"):
+    if getattr(policy, "rate_change", 0):
         text += f"  Rate Change: {policy.rate_change * 100:+.2f}pp\n"
-    if hasattr(policy, "affected_income_threshold"):
+    if getattr(policy, "affected_income_threshold", 0):
         text += f"  Income Threshold: ${policy.affected_income_threshold:,.0f}\n"
     band = getattr(scored, "sensitivity", None)
     if band and abs(band[1] - band[0]) >= _MIN_BAND_WIDTH_BILLIONS:
@@ -2967,9 +2914,8 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
 
     benchmark = getattr(scored, "benchmark", None)
     if benchmark:
-        kind = "Official benchmark" if benchmark["is_exact"] else "Nearest validated benchmark"
         text += (
-            f"\n{kind}: {benchmark['name']} = {format_money(benchmark['official_billions'], decimals=0)} "
+            f"\nPublished score: {benchmark['name']} = {format_money(benchmark['official_billions'], decimals=0)} "
             f"({benchmark['source']}, {benchmark['source_date']})\n"
         )
 

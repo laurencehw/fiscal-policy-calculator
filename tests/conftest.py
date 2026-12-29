@@ -3,6 +3,7 @@ Pytest fixtures for fiscal policy calculator tests.
 """
 
 import shutil
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -27,6 +28,19 @@ def tmp_path():
         yield temp_dir
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def _requests_of_other_tests_do_not_count():
+    """Start each test with an empty count of requests to the API.
+
+    The limit of requests a minute is kept for the whole process, and every test
+    client is the same caller to it. Without this, a test that asks the API for
+    something is refused when enough other tests did so in the minute before.
+    """
+    security = sys.modules.get("fiscal_model.api_security")
+    if security is not None:
+        security.reset_limiter()
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 """Which of a Build package's list prices can be added, and which cannot.
 
-The Build page quotes **official list prices** and sums them. That sum is exact
+The Build page quotes **published list prices** and sums them. That sum is exact
 only when the selected policies do not touch each other's tax base, and the
 page used to say so with one blanket sentence ("interactions are not modeled")
 that read the same for a package of two unrelated items and for a package whose
@@ -23,7 +23,7 @@ Three honest tiers of claim, in the order the evidence runs out:
     is a rate on taxable income). Those can be priced jointly on the CPS
     microsim and the interaction reported as a **share** of each member's own
     standalone yield. Shares, not dollars: the microsim's levels sit 3-4x
-    below the official list prices (it is a CPS file, with the SOI top tail
+    below the published list prices (it is a CPS file, with the SOI top tail
     appended), so a dollar interaction from it would be quoted beside a list
     price it is not on the scale of.
 

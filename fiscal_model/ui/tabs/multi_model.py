@@ -147,12 +147,11 @@ def render_multi_model_tab(
     """
     st_module.header("🔀 Multi-Model Comparison")
     st_module.markdown(
-        "Run the same policy through **structurally different scoring models** "
-        "and see where they agree and disagree. This is the CBO × TPC "
-        "side-by-side view — a pilot today, with the PWBM-OLG adapter held "
-        "out of the default UI until it clears feasibility sanity bounds.\n\n"
-        "- **CBO-Style** — the calculator's default static + ETI path "
-        "(specialized modules: corporate, credits, payroll, estate, …).\n"
+        "Run the same policy through **two methods of this calculator** and see "
+        "where they agree and disagree. Each is named after the organization whose "
+        "approach it follows. Neither is a score by CBO or the Tax Policy Center.\n\n"
+        "- **CBO-Style** — the calculator's own method for this kind of policy, the "
+        "one behind every other page.\n"
         "- **TPC-Microsim Pilot** — return-level microsim for policies that "
         "map to reforms (income-tax rates, CTC, EITC, SALT, AMT exemption). "
         "Corporate / OASDI payroll / estate / TCJA composites are reported as "

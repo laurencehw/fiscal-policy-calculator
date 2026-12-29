@@ -119,10 +119,10 @@ def test_build_interpretation_html_avoids_markdown_currency_markup():
 def test_build_credibility_html_keeps_the_band_and_the_row_apart():
     """Two facts, two places. Collapsing them is the claim CLAUDE.md forbids.
 
-    The card H4 replaced printed one category mean — blended across fitted
-    bookkeeping and unfitted reconstructions — under a single rating word. What
-    prints now is the policy class's out-of-sample distribution *and*, beside
-    it, this policy's own scorecard row with the tier that row sits in.
+    The card H4 replaced printed one category mean — blended across rows tuned to
+    match and rows worked out from data — under a single rating word. What prints now
+    is how far the option checks on the policy's class missed *and*, beside it, this
+    policy's own comparison with the kind of check it is.
     """
     html = _build_credibility_html(
         SimpleNamespace(
@@ -142,9 +142,9 @@ def test_build_credibility_html_keeps_the_band_and_the_row_apart():
             no_band_reason="",
             own_row_policy_id="ss_donut_250k",
             own_row_tier="reconstruction",
-            own_row_tier_label="Unfitted reconstruction",
+            own_row_tier_label="Real-policy check",
             own_row_abs_pct_error=89.2,
-            own_row_caption="Unfitted reconstruction, 89.2% from -$1.43T (CBO).",
+            own_row_caption="Real-policy check, 89.2% from -$1.43T (CBO).",
             holdout_status="post_lock_holdout",
             caption="The 2 option checks on payroll tax changes miss their published scores.",
             limitations=["Known limitation <must escape>"],
@@ -158,9 +158,11 @@ def test_build_credibility_html_keeps_the_band_and_the_row_apart():
     assert "Typical: <strong>-$1,040B to -$960B</strong>" in html
     assert "Worst row: <strong>-$1,200B to -$800B</strong>" in html
     assert "<strong>1 of 2</strong> inside the mean" in html
-    assert "Unfitted reconstruction" in html
+    # The caption begins with the kind of check, so the card doesn't say it twice.
+    assert html.count("Real-policy check,") == 1
     assert "89.2% from -$1.43T" in html
-    assert "not an official CBO/JCT score" in html
+    assert "no score by" in html
+    assert "practice set" not in html and "skill claim" not in html
     assert "Known limitation &lt;must escape&gt;" in html
     assert "Known limitation <must escape>" not in html
     # A single blended accuracy word is exactly what this replaced.
@@ -186,9 +188,9 @@ def test_build_credibility_html_says_when_there_is_no_band():
             no_band_reason="none of the option checks is on a bundle",
             own_row_policy_id="tcja_full_extension",
             own_row_tier="fitted",
-            own_row_tier_label="Calibrated reference",
+            own_row_tier_label="Tuned to match",
             own_row_abs_pct_error=0.4,
-            own_row_caption="Calibrated to reproduce $4.60T (CBO).",
+            own_row_caption="Tuned to match $4.60T (CBO).",
             holdout_status="not_applicable_calibrated",
             caption="No error range: none of the option checks is on a bundle.",
             limitations=[],
@@ -196,8 +198,7 @@ def test_build_credibility_html_says_when_there_is_no_band():
     )
 
     assert "<strong>No error range</strong> for this kind of policy" in html
-    assert "Calibrated reference" in html
-    assert "Calibrated to reproduce $4.60T" in html
+    assert "Tuned to match $4.60T" in html
     assert "Mean error" not in html
 
 
@@ -224,12 +225,12 @@ def test_build_credibility_html_says_when_there_is_no_row_either():
             own_row_abs_pct_error=None,
             own_row_caption="",
             holdout_status="not_applicable_generic",
-            caption="Out-of-sample accuracy, ordinary rate change.",
+            caption="The option checks on ordinary rate changes.",
             limitations=[],
         )
     )
 
-    assert "No scorecard row scores this exact policy." in html
+    assert "No published score of this exact policy is on file." in html
     assert "Policy class: <strong>ordinary rate change</strong>" in html
 
 

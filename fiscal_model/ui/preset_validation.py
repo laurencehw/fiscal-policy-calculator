@@ -8,12 +8,13 @@ and must never be collapsed into one "validated within X%" claim (CLAUDE.md,
 
 * **fitted** — the row's amount was typed in or set by hand to reach an existing
   figure for the policy, the one it is compared with or an older one, or it
-  repeats published amounts. How close it comes is not a test, so the badge says
-  *calibrated* and never "Excellent".
+  repeats published amounts. How close it comes is not a test, and the badge says
+  so.
 * **reconstruction** — worked out from data and published inputs, so the gap to
   the published figure is a finding.
-* **out-of-sample** — a pre-registered Tier 1 row, entered before it was ever
-  scored. The only genuine skill claim in the set.
+* **out_of_sample** — an option check: a row written down with its source before
+  it was first scored. Its misses were studied afterward to improve the model, so
+  it is no blind test, and no page calls it "out-of-sample".
 
 How many rows sit in each tier and how far off they are is in the generated
 report, ``fiscal_model/data_files/validation/current_evidence.json``.
@@ -498,36 +499,19 @@ TIER_RECONSTRUCTION = "reconstruction"
 TIER_OUT_OF_SAMPLE = "out_of_sample"
 TIER_NO_ROW = "no_row"
 
-#: Short label per tier, for a surface with room for three words.
+#: What a page calls each kind of check: the website's names (``web/lib/tiers.ts``).
 TIER_LABELS: dict[str, str] = {
-    TIER_FITTED: "Calibrated reference",
-    TIER_RECONSTRUCTION: "Unfitted reconstruction",
-    TIER_OUT_OF_SAMPLE: "Out-of-sample prediction",
-    TIER_NO_ROW: "Exploratory — not validated",
+    TIER_FITTED: "Tuned to match",
+    TIER_RECONSTRUCTION: "Real-policy check",
+    TIER_OUT_OF_SAMPLE: "Option check",
+    TIER_NO_ROW: "No published benchmark",
 }
 
-#: One sentence per tier, with no figure in it. The figures go in the caption.
-TIER_NOTES: dict[str, str] = {
-    TIER_FITTED: (
-        "its amount was set from an existing figure for this policy "
-        "(calibrated), so how close it comes is not an independent test"
-    ),
-    TIER_RECONSTRUCTION: (
-        "an unfitted reconstruction: no constant in the model is fitted to this "
-        "published figure"
-    ),
-    TIER_OUT_OF_SAMPLE: (
-        "a pre-registered out-of-sample prediction, entered before it was scored"
-    ),
-    TIER_NO_ROW: (
-        "exploratory — no published benchmark is scored against this policy"
-    ),
-}
+#: And a row that no average counts any more, because its figure was withdrawn.
+WITHDRAWN_LABEL = "Withdrawn comparison"
 
-#: A fitted row does not get the rating's green tick: the rating is measuring
-#: arithmetic there, and "Estate: n=3, 0.0%, Excellent" is the failure mode this
-#: replaces (HIGH_STAKES_ACCURACY.md §2). Every other tier keeps the rating's own
-#: icon, which does carry information about the error.
+#: A fitted row does not get the rating's green mark, because its gap is no test.
+#: Every other tier keeps the rating's own icon, which says how wide the gap is.
 _TIER_ICON = {TIER_FITTED: "🎯"}
 
 _RATING_ICON = {
@@ -598,6 +582,7 @@ def _scorecard_row(policy_id: str) -> dict | None:
         "category": row.category,
         "provenance": row.provenance,
         "target_is_published": row.target_is_published,
+        "target_retired": row.target_retired,
         "calibrated_to_target": row.calibrated_to_target,
         "declared_calibrated_to_target": row.declared_calibrated_to_target,
         "carried_from_published": row.carried_from_published,
@@ -701,10 +686,16 @@ def _provenance_clause(entry: dict) -> str:
 _REPRODUCES_WITHIN_PCT = 1.0
 
 
+def _label(entry: dict, tier: str) -> str:
+    """What a page calls the check behind a row."""
+    return WITHDRAWN_LABEL if entry.get("target_retired") else TIER_LABELS[tier]
+
+
 def _caption(entry: dict, tier: str) -> str:
     """One short, tier-correct sentence. Never a "validated within X%" claim."""
     source = _source(entry)
     official = _money(entry["official"])
+    label = _label(entry, tier)
     if entry.get("carried_from_published"):
         head = (
             f"Repeats published amounts, so matching {official} ({source}) is not a "
@@ -712,24 +703,23 @@ def _caption(entry: dict, tier: str) -> str:
         )
     elif tier == TIER_FITTED and entry["abs_pct"] <= _REPRODUCES_WITHIN_PCT:
         head = (
-            f"Calibrated to reproduce {official} ({source}) — agreement is by "
+            f"{label} {official} ({source}) — agreement is by "
             "construction, not an independent test."
         )
-    elif tier == TIER_FITTED:
-        head = (
-            f"Calibrated, {entry['abs_pct']:.1f}% from {official} ({source}) — the "
-            "amount was set from an existing figure for this policy, so the gap is "
-            "not a test of the calculator."
-        )
-    elif tier == TIER_OUT_OF_SAMPLE:
-        head = (
-            f"Out-of-sample prediction, {entry['abs_pct']:.1f}% from {official} "
-            f"({source}) — recorded before the calculator was run on it."
-        )
     else:
+        # The website shows the part after the dash (``checkedExtraNote`` in
+        # ``web/lib/scoreparts.ts``), because its own line has the rest already.
+        why = {
+            TIER_FITTED: (
+                "the amount was set from an existing figure for this policy, so the "
+                "gap is not a test of the calculator."
+            ),
+            TIER_OUT_OF_SAMPLE: "recorded before the calculator was run on it.",
+            TIER_RECONSTRUCTION: "no constant is fitted to this figure.",
+        }[tier]
         head = (
-            f"Unfitted reconstruction, {entry['abs_pct']:.1f}% from {official} "
-            f"({source}) — no constant is fitted to this figure."
+            f"{label}, {entry['abs_pct']:.1f}% from {official} "
+            f"({source}) — {why}"
         )
     return head + _provenance_clause(entry) + _range_clause(entry)
 
@@ -737,11 +727,10 @@ def _caption(entry: dict, tier: str) -> str:
 def get_validation_badge(preset_name: str) -> dict | None:
     """Validation info for a preset label **or** stable id; ``None`` if untracked.
 
-    The dict carries the scorecard row's rating and figures, the **tier** the
-    row sits in (``tier`` / ``tier_label`` / ``tier_note``), a ready-made
+    The dict carries the scorecard row's figures, the **tier** the row sits in
+    (``tier``) and what a page calls it (``tier_label``), a ready-made
     ``caption`` for a markdown sink, and the published range when the target is
-    one. ``rating`` stays the scorecard's own word; ``rating_label`` is what a
-    surface should print, because a fitted row's "Excellent" is arithmetic.
+    one. ``rating`` is the scorecard's own word for the gap. No page prints it.
     """
     score_id = BADGE_SCORECARD_ID_BY_LABEL.get(preset_name)
     if score_id is None:
@@ -757,21 +746,16 @@ def get_validation_badge(preset_name: str) -> dict | None:
     if entry is None:
         return None
     tier = tier_for_entry(entry)
-    rating_label = entry["rating"]
     icon = _TIER_ICON.get(tier) or _RATING_ICON.get(entry["rating"], "⚪")
-    if tier == TIER_FITTED:
-        rating_label = "Calibrated"
-    elif entry.get("within_range"):
+    if tier != TIER_FITTED and entry.get("within_range"):
         # The rating is computed against an in-range anchor, so it can read
         # "Poor" for a model the publisher's own range contains.
-        rating_label, icon = "Within published range", "🟢"
+        icon = "🟢"
     return {
         **entry,
         "policy_id": score_id,
         "tier": tier,
-        "tier_label": TIER_LABELS[tier],
-        "tier_note": TIER_NOTES[tier],
-        "rating_label": rating_label,
+        "tier_label": _label(entry, tier),
         "caption": _caption(entry, tier),
         "icon": icon,
     }
@@ -790,8 +774,8 @@ def get_validation_badge(preset_name: str) -> dict | None:
 #: the tier and says where the figure is; Explore, which already calls
 #: ``get_validation_badge`` for its badge caption, prints the figure itself.
 ILLUSTRATIVE_ROW_NOTE_NO_FIGURE = (
-    "↳ Illustrative — an unfitted reconstruction, not a validated score. "
-    "What it can be compared with is on its Explore page."
+    "↳ Illustrative. Read the figure as a rough sketch. What it was compared "
+    "with is on its Explore page."
 )
 
 
@@ -814,7 +798,7 @@ def illustrative_note(preset: str) -> str:
     if preset_id not in PRESET_ID_TO_SCORECARD_ID:
         from fiscal_model.app_data import ILLUSTRATIVE_NO_ROW_NOTE
 
-        return f"↳ Illustrative — {ILLUSTRATIVE_NO_ROW_NOTE}"
+        return f"↳ Illustrative. {ILLUSTRATIVE_NO_ROW_NOTE}"
     return ILLUSTRATIVE_ROW_NOTE_NO_FIGURE
 
 
@@ -874,7 +858,6 @@ __all__ = [
     "PRESET_TO_SCORECARD_ID",
     "TIER_FITTED",
     "TIER_LABELS",
-    "TIER_NOTES",
     "TIER_NO_ROW",
     "TIER_OUT_OF_SAMPLE",
     "TIER_RECONSTRUCTION",

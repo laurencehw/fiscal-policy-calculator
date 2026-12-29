@@ -51,7 +51,7 @@ deficit target, not one score — through :class:`FrozenBuildPackage` and the
 ``render_frozen_build_*`` renderers below. Three things differ there and are
 worth stating once:
 
-* Build quotes **official list prices**, not model output, so no scoring engine
+* Build quotes **published list prices**, not model output, so no scoring engine
   and no dynamic setting enters its numbers. The stamps still travel and are
   still enforced (an ``engine=`` this build lacks is a link from another
   version of the app), and the banner says plainly what does the pinning.
@@ -888,7 +888,7 @@ def render_frozen_build_provenance(
     """
     st_module.caption(
         f"Scored against CBO {vintage or _live_vintage_name()} baseline · "
-        "official list prices · frozen by your instructor"
+        "published list prices · frozen by your instructor"
     )
     spec_hash = build_package_spec_hash(applied_ids, target, metric)
     if frozen.spec and frozen.spec != spec_hash:

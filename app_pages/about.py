@@ -36,20 +36,19 @@ tax and spending proposals — what a policy costs, who bears it, and how
 confident anyone should be in that number. It grew out of teaching public
 economics: the official scores from CBO, JCT and Treasury are the gold
 standard, but they arrive as finished verdicts, and the machinery behind them
-stays out of view. This tool opens the machinery. Every number links back to
-the data vintage, the method and the nearest official benchmark, and every
-result says plainly which tier it belongs to: calibrated to an existing score,
-worked out and then compared with one, or a genuine out-of-sample prediction. It is also a
+stays out of view. This tool opens the machinery. Every result names its data
+and its method and says what stands beside it: a published score that played no
+part in the estimate, one that the amount was set from, or none. It is also a
 companion to the *Public Economics* textbook, and, through
 **Build → Start from your values**, an attempt at a bridge between public
-finance as practised and everyone who arrives thinking in commitments rather
+finance as practiced and everyone who arrives thinking in commitments rather
 than instruments."""
 
 _WHO_MADE_IT = f"""### Who made it
 
 Laurence Wilse-Samson. I am an economist (PhD, Columbia) at NYU's Wagner
 School of Public Service, based in New York. This is a personal research
-project; the views and the modelling choices are my own and do not represent
+project; the views and the modeling choices are my own and do not represent
 the positions of any employer. Also by me: [SA Policy Space]({SA_POLICY_SPACE_URL}),
 a tracker of policy ideas in the South African parliament, and the
 [Public Economics]({TEXTBOOK_HOME}) textbook this app accompanies."""
@@ -58,47 +57,48 @@ def _how_to_read() -> str:
     """The accuracy section, with figures read from the generated evidence report.
 
     The figures used to be typed here and went stale when PR #173 moved the
-    out-of-sample tier (this page kept printing 18.0% and "35/44" after the tier
-    read 15.2% and 36/44). They now come from
+    option checks (this page kept printing 18.0% and "35/44" after they read
+    15.2% and 36/44). They now come from
     ``fiscal_model/data_files/validation/current_evidence.json``, which a test
     recomputes; if it cannot be read the section says less rather than guess.
 
     Exact percents, no leading tilde: an unescaped ``~`` before a number pairs
     with the next one and strikes the paragraph through.
     """
-    oos = current_evidence.out_of_sample()
-    fitted = current_evidence.calibrated("fitted")
+    options = current_evidence.out_of_sample()
+    tuned = current_evidence.calibrated("fitted")
     worked_out = current_evidence.calibrated("reconstruction")
     span = current_evidence.class_mean_range()
-    if oos and fitted and worked_out and span:
+    if options and tuned and worked_out and span:
         lowest, highest = span
-        fitted_clause = (
-            f" ({fitted['mean_abs_error']}% mean over {fitted['n']} fitted benchmarks)"
-        )
+        tuned_clause = f" ({tuned['mean_abs_error']}% off on average over {tuned['n']})"
         worked_out_clause = (
-            f" ({worked_out['mean_abs_error']}% mean over {worked_out['n']} benchmarks)"
+            f" ({worked_out['mean_abs_error']}% off on average over {worked_out['n']})"
         )
-        oos_clause = (
-            f" ({oos['mean_abs_error']}% mean / {oos['median_abs_error']}% median "
-            f"over {oos['n']} cases; {oos['within_15pct']}/{oos['n']} within 15%, "
-            f"{oos['within_25pct']}/{oos['n']} within 25%; and by policy class "
+        options_clause = (
+            f" ({options['mean_abs_error']}% off on average and "
+            f"{options['median_abs_error']}% in the middle case over {options['n']}; "
+            f"{options['within_15pct']}/{options['n']} within 15%, "
+            f"{options['within_25pct']}/{options['n']} within 25%; and by kind of policy "
             f"from {lowest['mean_abs_error']}% for {lowest['label']} to "
             f"{highest['mean_abs_error']}% for {highest['label']})"
         )
     else:
-        fitted_clause = worked_out_clause = ""
-        oos_clause = " (its error varies by policy class; the Methodology page lists it)"
+        tuned_clause = worked_out_clause = ""
+        options_clause = " (the gap differs by kind of policy, and the Methodology page lists it)"
     return f"""### How to read the numbers
 
-Three tiers, never collapsed into one accuracy claim. *Calibrated reference
-models* take their amount from an existing figure for the policy, so how close
-they come is not a test{fitted_clause}. *Reconstructions* are worked out from
-data and published inputs and then compared with a published
-score{worked_out_clause}. *Out-of-sample predictions* were entered before they
-were scored and are the honest test{oos_clause}. The **Methodology** page
-documents parameters, elasticities and validation; the data-status pill at the
-top of every page shows the CBO and IRS vintages behind the current session.
-Treat every figure as an estimate with a stated source, not a score."""
+The comparisons with published scores come in three kinds that are never averaged
+together. *Option checks* are standard options and parts of laws, written down with
+their source before the calculator first scored them{options_clause}. Their misses
+were studied to improve it, so they are a practice set and no blind test.
+*Real-policy checks* are worked out from data and published inputs and then compared
+with a score of the same policy{worked_out_clause}. Figures *tuned to match* take
+their amount from an existing figure for the policy, so how close they come is not a
+test{tuned_clause}. The **Methodology** page has the parameters, the elasticities and
+the comparisons, and the data-status pill at the top of every page shows the CBO and
+IRS vintages behind the current session. Treat every figure as an estimate with a
+stated source. None of them is an official score."""
 
 
 _HOW_TO_READ = _how_to_read()

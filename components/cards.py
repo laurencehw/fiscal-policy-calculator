@@ -116,8 +116,8 @@ def render_doorway_cards(st_module: Any) -> None:
             "label": "Open Tailor",
             "heading": "Tailor a policy",
             "blurb": (
-                "Set the rate, threshold and timing yourself. Scored with "
-                "tier-labeled confidence and a sensitivity band."
+                "Set the rate, threshold and timing yourself, and see how far off "
+                "the calculator was on similar options."
             ),
         },
     )

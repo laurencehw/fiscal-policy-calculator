@@ -166,8 +166,8 @@ PRESET_POLICY_PACKAGES = {
         "description": (
             "Expand Medicare negotiation and boost IRS enforcement. "
             "Contains one **illustrative** policy (Expand Drug Negotiation): "
-            "an unfitted reconstruction with no published score, so this "
-            "package's total is not a validated score."
+            "a rough sketch with no published score to compare it with, and this "
+            "package's total rests on it."
         ),
         "policies": [
             "💊 Expand Drug Negotiation",

@@ -133,39 +133,39 @@ def render_input_guardrails(st_module: Any, tax_inputs: dict[str, Any]) -> None:
         )
 
 
-#: Headline per tier. Keyed to which *kind* of benchmark row stands behind the
-#: number, never to membership of ``CBO_SCORE_MAP`` — a fitted 0.0% and a 701%
-#: reconstruction are both "in the score map" and mean opposite things
+#: What each kind of check says about the number. Keyed to the row behind the
+#: number, never to membership of ``CBO_SCORE_MAP``: a tuned 0.0% and a check that
+#: misses by its whole figure are both "in the score map" and mean opposite things
 #: (``planning/HIGH_STAKES_ACCURACY.md`` §1.3(d)).
-_CONFIDENCE_BY_TIER: dict[str, str] = {
-    "fitted": "Calibrated — set from an existing figure, so not a test",
-    "reconstruction": "Unfitted reconstruction — read the error, not the tier",
-    "out_of_sample": "Out-of-sample prediction",
-    "no_row": "Exploratory — not validated",
+_WHAT_THE_CHECK_SAYS: dict[str, str] = {
+    "fitted": "The amount was set from an existing figure, so how close it comes is not a test.",
+    "reconstruction": "The amount is worked out from data and then compared, so the gap says how far off it is.",
+    "out_of_sample": "The option was written down, with its source, before the calculator first scored it.",
+    "no_row": "Nothing published was found to compare it with.",
 }
 
 
-def _tier_size() -> str:
-    """`` (26 cases)`` for the out-of-sample tier, or ``""`` if it cannot be read.
+def _option_checks() -> str:
+    """``the 45 option checks``, or without the count if it cannot be read.
 
     Read from the generated ``headline_counts.json`` rather than typed, because
-    a battery grows: H2 and H10 both add rows, and a hard-coded "26 cases" goes
-    silently wrong the day one lands. Read from *that* artifact rather than from
+    the list grows, and a typed count goes silently wrong the day a row joins.
+    Read from *that* artifact rather than from
     the scorecard, because this branch is the one a **custom** policy takes, and
     ``get_validation_badge`` returns ``None`` for it without working out a
     comparison. A count is no reason to work out all of them.
 
-    The tier's *errors* are deliberately not derived and not printed: they are
-    eight populations spanning a tight core and a long tail, and any single
-    number for them would be the "validated within X%" claim CLAUDE.md forbids.
+    Their *gaps* are deliberately not printed: they differ from one kind of
+    policy to the next, and any single number for them would be the "validated
+    within X%" claim CLAUDE.md forbids.
     """
     try:
         from fiscal_model.ui.validation_headline import pinned_out_of_sample_entries
 
         count = pinned_out_of_sample_entries()
     except Exception:
-        return ""
-    return f" ({count} cases)" if count else ""
+        count = None
+    return f"the {count} option checks" if count else "the option checks"
 
 
 def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
@@ -173,29 +173,31 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
     Generate a markdown string with confidence notes about the result.
 
     Returns:
-    - A confidence headline keyed to the **tier** of the benchmark row behind
-      the policy: fitted (calibrated, bookkeeping), unfitted reconstruction,
-      pre-registered out-of-sample, or no row at all.
+    - What kind of check stands behind the policy, and what it can tell
     - The ETI used and the range of the best long-run estimates
     - The baseline vintage
-    - The badge's own one-line validation note, with the figures
+    - The badge's own one-line note on the comparison, with the figures
 
-    The three tiers are never collapsed into one "validated within X%" claim
+    The kinds of check are never collapsed into one "validated within X%" claim
     (CLAUDE.md, "What may be said about accuracy"). The lookup shares the preset
     badge's cache, so it works out no comparison a second time.
     """
     try:
-        from fiscal_model.ui.preset_validation import TIER_NO_ROW, get_validation_badge
+        from fiscal_model.ui.preset_validation import (
+            TIER_LABELS,
+            TIER_NO_ROW,
+            get_validation_badge,
+        )
 
         policy_name = getattr(policy, "name", "Unknown Policy")
         badge = get_validation_badge(policy_name)
         tier = badge["tier"] if badge else TIER_NO_ROW
-        confidence = _CONFIDENCE_BY_TIER.get(tier, _CONFIDENCE_BY_TIER["no_row"])
+        label = badge["tier_label"] if badge else TIER_LABELS[TIER_NO_ROW]
 
         eti = getattr(policy, "taxable_income_elasticity", 0.25)
 
         context = f"""
-**Confidence:** {confidence}
+**{label}.** {_WHAT_THE_CHECK_SAYS[tier]}
 
 - **Elasticity (ETI):** {eti:.2f} (best long-run estimates: 0.12–0.40)
 - **Baseline:** CBO {edition_label(short=True)} economic assumptions
@@ -207,20 +209,19 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
             from fiscal_model.ui.helpers import escape_markdown_dollars
 
             caption = escape_markdown_dollars(badge["caption"])
-            context += f"\n- **Validation:** {caption}"
+            context += f"\n- **Comparison:** {caption}"
         else:
             context += (
-                "\n- **Validation:** No published benchmark is scored against this "
-                "policy. It is bottom-up and uncalibrated — directional only. The "
-                f"closest measured claim is the pre-registered out-of-sample tier{_tier_size()}, "
-                "whose error is reported per policy class rather than as one "
-                "number — see the Methodology page."
+                "\n- **Comparison:** No published score of this policy is on file, so "
+                "read the figure for its direction. The closest evidence is how far off "
+                f"{_option_checks()} are, which the Methodology page gives by kind of "
+                "policy."
             )
 
         return context
     except Exception:
         # Fallback if anything fails
         return (
-            "**Confidence:** Unable to determine\n\n"
-            "See methodology tab for scoring assumptions."
+            "The comparison with published scores could not be read.\n\n"
+            "The Methodology page has the assumptions behind a score."
         )

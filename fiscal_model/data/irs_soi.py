@@ -4,15 +4,13 @@ IRS SOI data loader utilities.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
-import re
 
 import pandas as pd
 
 from fiscal_model.data.class_density import shares_above
-
 
 #: The four filing statuses IRS SOI Table 1.2 reports separately. These are the
 #: keys of every per-status threshold mapping in the model; "joint" is SOI's
@@ -69,7 +67,7 @@ class TaxBracketData:
 
     year: int
     agi_floor: float
-    agi_ceiling: Optional[float]
+    agi_ceiling: float | None
     # Whole returns off Table 1.1; fractional once a class has been apportioned
     # across filing statuses by ``get_bracket_distribution_by_status``, where a
     # share of a sample-based estimate is not an integer and rounding it would
@@ -153,7 +151,7 @@ class IRSSOIData:
         "extra_medicare": "Total additional Medicare tax",
     }
 
-    def __init__(self, data_dir: Optional[Path] = None):
+    def __init__(self, data_dir: Path | None = None):
         default_dir = Path(__file__).resolve().parent.parent / "data_files" / "irs_soi"
         self.data_dir = Path(data_dir) if data_dir else default_dir
         self._read = _Read() if data_dir else _SHIPPED
@@ -626,7 +624,7 @@ class IRSSOIData:
         after_start = [int(i) for i in candidates if int(i) > start_idx]
         return min(after_start) if after_start else len(df)
 
-    def _parse_bracket_label(self, label: str) -> Optional[tuple[float, Optional[float]]]:
+    def _parse_bracket_label(self, label: str) -> tuple[float, float | None] | None:
         if not label or label == "Size of adjusted gross income":
             return None
         # Table 1.1 writes "No adjusted gross income"; Table 1.2 writes the same

@@ -98,7 +98,7 @@ from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from itertools import pairwise
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import pandas as pd
 
@@ -215,7 +215,7 @@ class CapitalGainsBaseline:
     #: rate-change base while remaining in the file.
     RATE_CHANGE_BRACKETS = (0.00, 0.15, 0.20)
 
-    def __init__(self, data_dir: Optional[Path] = None):
+    def __init__(self, data_dir: Path | None = None):
         default_dir = Path(__file__).resolve().parent.parent / "data_files" / "capital_gains"
         self.data_dir = Path(data_dir) if data_dir else default_dir
         # The size distribution does not depend on the year being scored, and
@@ -640,7 +640,7 @@ class CapitalGainsBaseline:
         return self.household_net_worth_billions(year) * share
 
     def decedent_size_slices(
-        self, slices_per_region: Optional[int] = None
+        self, slices_per_region: int | None = None
     ) -> list[tuple[float, float, str]]:
         """The decedent population as ``(population share, mean estate $M, group)``.
 
@@ -730,7 +730,7 @@ class CapitalGainsBaseline:
         return slices
 
     def decedent_classes(
-        self, year: int, slices_per_region: Optional[int] = None
+        self, year: int, slices_per_region: int | None = None
     ) -> list[DecedentClass]:
         """Gains at death split across the fitted estate-size distribution.
 

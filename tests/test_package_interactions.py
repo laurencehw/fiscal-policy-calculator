@@ -1,6 +1,6 @@
 """Package-interaction classification: pure, cheap, and never touches a total.
 
-The Build page quotes official list prices and sums them. These tests pin the
+The Build page quotes published list prices and sums them. These tests pin the
 *disclosure* that replaced the blanket "interactions are not modeled" sentence:
 which pairs a package holds, how each is classed, and that nothing here can
 move ``sum(catalog[bid].score ...)``. The CPS-microsim measurements are in

@@ -17,22 +17,22 @@ from fiscal_model.validation import current_evidence
 #: The new site, which documents the methods in full.
 _SITE = "https://fiscal.lwilsesamson.com"
 
-#: The validation tables' rows: (policy id, label, source). The figures in each
-#: row come from the generated evidence report, never from this file — they
-#: were typed here once, and the headline sentence under the first table kept
-#: printing 18.0% after PR #173 had moved the tier to 15.2%.
-_OUT_OF_SAMPLE_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
+#: The rows of the comparison tables: (policy id, label, source). The figures in
+#: each row come from the generated evidence report, never from this file. They
+#: were typed here once, and the sentence under the first table kept printing
+#: 18.0% after PR #173 had moved the average to 15.2%.
+_OPTION_CHECK_ROWS: tuple[tuple[str, str, str], ...] = (
     ("cbo_opt45_all_rates_1pp", "All ordinary rates +1pp", "CBO Options #45"),
     ("cbo_opt46_agi_surtax_2pp_100k", "AGI surtax 2pp (>\\$100K)", "CBO Options #46"),
     ("biden_high_income_tax", "Biden top rate 39.6% (\\$400K+)", "Treasury FY2025"),
     ("cbo_opt64_corporate_rate_1pp", "Corporate rate +1pp (21%→22%)", "CBO Options #64"),
 )
-_CALIBRATED_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
+_TUNED_ROWS: tuple[tuple[str, str, str], ...] = (
     ("biden_ctc_2021", "Biden CTC 2021", "CBO (pub. 57673)"),
     ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
     ("extend_enhanced_ptc", "Restore ACA Enhanced PTCs", "CBO and JCT (pub. 61734)"),
 )
-_RECONSTRUCTION_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
+_REAL_POLICY_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tcja_full_extension", "TCJA Full Extension", "CBO"),
     ("ss_donut_250k", "SS Donut Hole \\$250K", "CBO (Option 62 alt 2)"),
     ("corporate_28_current_law", "Raise the corporate rate to 28%", "Tax Foundation"),
@@ -88,9 +88,9 @@ def _evidence_table(
     *,
     bold_error: bool = False,
 ) -> str:
-    """A validation table from the evidence report; rows it lacks are left out."""
+    """A table of comparisons from the evidence report; rows it lacks are left out."""
     lines = [
-        f"| {header} | Official | Model | Error | Source |",
+        f"| {header} | Published | Calculator | Gap | Source |",
         "|--------|---------:|------:|------:|--------|",
     ]
     for policy_id, label, source in rows:
@@ -107,28 +107,23 @@ def _evidence_table(
     return "\n".join(lines) + "\n"
 
 
-def _out_of_sample_note() -> str:
-    """The sentence under the out-of-sample table, from the evidence report."""
-    oos = current_evidence.out_of_sample()
-    fitted = current_evidence.calibrated("fitted")
+def _option_check_note() -> str:
+    """The sentence under the table of option checks, from the evidence report."""
+    checks = current_evidence.out_of_sample()
     span = current_evidence.class_mean_range()
-    if not (oos and fitted and span):
-        return (
-            "*The live battery is printed by `python scripts/cold_holdout.py`. "
-            "Treat uncalibrated custom policies as directional.*\n"
-        )
+    if not (checks and span):
+        return "*`python scripts/cold_holdout.py` prints all of them.*\n"
     lowest, highest = span
-    n = oos["n"]
+    n = checks["n"]
     return (
-        f"*{n} out-of-sample cases, mean abs error {oos['mean_abs_error']}% / "
-        f"median {oos['median_abs_error']}%; {oos['within_15pct']}/{n} within 15%, "
-        f"{oos['within_25pct']}/{n} within 25% (`python scripts/cold_holdout.py`), "
-        f"and eight policy classes running {lowest['mean_abs_error']}% "
-        f"({lowest['label']}) to {highest['mean_abs_error']}% ({highest['label']}). "
-        "The rows above are a sample of the live battery, not the battery. Fitted "
-        f"calibrated reconstructions ({fitted['mean_abs_error']}% over "
-        f"{fitted['n']}) are a different tier and are not mixed in. Treat "
-        "uncalibrated custom policies as directional.*\n"
+        f"*These are four of {n}. All {n} miss their published scores by "
+        f"{checks['mean_abs_error']}% on average, and half of them by less than "
+        f"{checks['median_abs_error']}%. {checks['within_15pct']} are within 15% and "
+        f"{checks['within_25pct']} within 25%. By kind of policy the average runs from "
+        f"{lowest['mean_abs_error']}% ({lowest['label']}) to "
+        f"{highest['mean_abs_error']}% ({highest['label']}). "
+        "`python scripts/cold_holdout.py` prints all of them. None is a tax cut, and "
+        "none is a policy that a reader makes up, so read those for their direction.*\n"
     )
 
 
@@ -162,8 +157,8 @@ def render_methodology_tab(st_module: Any) -> None:
         f"({_SITE}/methods) of the new site has the details for each kind of proposal."
     )
 
-    # ── Validation scorecard (formerly a top-level tab) ───────────────────
-    with st_module.expander("✅ Validation scorecard", expanded=False):
+    # ── The comparisons (formerly a top-level tab) ────────────────────────
+    with st_module.expander("Every comparison with a published score", expanded=False):
         from fiscal_model.ui.tabs.validation_scorecard import (
             render_validation_scorecard_tab,
         )
@@ -321,8 +316,8 @@ def render_methodology_tab(st_module: Any) -> None:
         st_module.markdown("#### Step 3 — The score")
         st_module.markdown(
             "The score is the two added up over ten years. The first table under "
-            "*Validation against official scores* below compares the calculator with "
-            "Treasury's estimate of a 39.6% top rate, on the law Treasury used."
+            "*How close the scores come to published ones* below compares the calculator "
+            "with Treasury's estimate of a 39.6% top rate, on the law Treasury used."
         )
 
     # ── Example 2: extending the 2017 tax law ─────────────────────────────
@@ -482,49 +477,39 @@ def render_methodology_tab(st_module: Any) -> None:
 
     # ── Validation ───────────────────────────────────────────────────────
     st_module.markdown("---")
-    st_module.subheader("Validation against official scores")
+    st_module.subheader("How close the scores come to published ones")
 
     st_module.markdown(
-        "Revenue validation comes in **two epistemically different kinds**, reported "
-        "separately so calibration isn't mistaken for prediction. Reproduce both live "
-        "with `python scripts/cold_holdout.py`."
+        "The comparisons come in **three kinds that answer different questions**, so "
+        f"they are never averaged together. The [Audit page]({_SITE}/audit) of the new "
+        "site has every one of them."
     )
 
-    st_module.markdown("**1. Out-of-sample predictions** — scored bottom-up from IRS SOI "
-                       "with *no fitting to the official target*. This is the genuine test.")
     st_module.markdown(
-        _evidence_table("Policy (uncalibrated)", _OUT_OF_SAMPLE_SAMPLE_ROWS)
-        + "\n"
-        + _out_of_sample_note()
+        "**Option checks.** Standard options from CBO and Treasury and parts of enacted "
+        "laws, each written down with its source before the calculator first scored it. "
+        "No amount was set to reach their figures. Their misses were studied to improve "
+        "the calculator, so they are a practice set and no blind test."
+    )
+    st_module.markdown(
+        _evidence_table("Option check", _OPTION_CHECK_ROWS) + "\n" + _option_check_note()
     )
 
-    st_module.markdown("**2. Calibrated reference models** — the amount was set from an "
-                       "existing figure for the policy, or repeats published amounts. How "
-                       "close these come *says nothing about accuracy*.")
     st_module.markdown(
-        _evidence_table("Policy (calibrated)", _CALIBRATED_SAMPLE_ROWS)
+        "**Real-policy checks.** Proposals, tariffs and laws that are worked out from "
+        "data and published inputs and then compared with a published score, so the gap "
+        "says something about the calculator."
     )
-    st_module.markdown(r"""
-*The SS donut row left this table on 2026-09-11.* Its target, -\$2,700B, came
-from a Peter G. Peterson Foundation explainer and not from the Trustees. The
-target is now CBO's own, **-\$1,426.8B** over FY2025-2034 (*Options for Reducing
-the Deficit: 2025 to 2034*, Option 62 alternative 2, report p. 73), and the
-model works the figure out from Social Security's wage statistics, so the row is
-listed below as a reconstruction.
-""")
+    st_module.markdown(
+        _evidence_table("Real-policy check", _REAL_POLICY_ROWS, bold_error=True)
+    )
 
     st_module.markdown(
-        "**2b. Reconstructions** — worked out from data and published inputs "
-        "and then compared with a published score, so the gap is a finding. Two "
-        "of these rows used to be calibrated: the Social Security row, and the "
-        "estate row, which now prices the 2021 bill that JCT scored, on that "
-        "bill's own years, with no constant fitted to JCT's figure."
+        "**Tuned to match.** The amount was set from an existing figure for the policy, "
+        "or repeats published amounts. How close these come *says nothing about "
+        "accuracy*."
     )
-    st_module.markdown(
-        _evidence_table(
-            "Policy (reconstruction)", _RECONSTRUCTION_SAMPLE_ROWS, bold_error=True
-        )
-    )
+    st_module.markdown(_evidence_table("Tuned to match", _TUNED_ROWS))
 
     # ── The "Who pays" calculation ────────────────────────────────────────
     st_module.markdown('#### The "Who pays" calculation against published tables')
@@ -545,12 +530,14 @@ listed below as a reconstruction.
     st_module.markdown(
         "1. **Scores use grouped IRS data**, not individual tax returns, so "
         "interactions between provisions (e.g., AMT + SALT + CTC phase-outs) "
-        "are approximated. The \"Who pays\" tables do use a household file.\n"
+        "are approximated. The \"Who pays\" tables and the scores of the child credit "
+        "and the earned income credit do use a household file.\n"
         "2. **Corporate tax** — businesses that would change to or from the "
         "corporate form are left out, and so are differences between companies.\n"
         "3. **States** — ten states are covered, without local income taxes, state "
         "credits or most state adjustments.\n"
-        "4. **Tariffs** — a score is the change from the tariffs of 2024.\n"
+        "4. **Tariffs** — the list of the tariffs in force is kept by hand. The "
+        "archived proposals are a change from the tariffs of 2024 instead.\n"
         "5. **The wider economy** — a chain of published responses stands in for a full "
         "model. Beside three of CBO's own estimates it has the right sign each time, but "
         "it misses their size.\n"

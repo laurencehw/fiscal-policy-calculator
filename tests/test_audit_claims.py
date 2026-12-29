@@ -88,7 +88,7 @@ def test_credibility_for_band_and_no_band_policies_uses_honest_tier_wording():
     )
     assert own_row is not None
     assert own_row.own_row_tier == "out_of_sample"
-    assert own_row.own_row_tier_label == "Pre-registered prediction"
+    assert own_row.own_row_tier_label == "Option check"
     _assert_clean(own_row.own_row_tier_label, context="own_row.own_row_tier_label")
     _assert_clean(own_row.own_row_caption, context="own_row.own_row_caption")
     _assert_plain(own_row.caption, context="own_row.caption")

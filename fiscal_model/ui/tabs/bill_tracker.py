@@ -526,19 +526,19 @@ def _render_bill_calibration_band(
     auto_score: dict,
     total_billions: float,
 ) -> None:
-    """Surface the out-of-sample accuracy band for a bill's dominant provision.
+    """How far the option checks missed on policies like a bill's main provision.
 
-    The band is the observed error distribution of that policy **class** across
-    the 44 pre-registered Tier 1 rows, not a mean over the calibrated tiers —
-    see ``fiscal_model/validation/credibility.py`` for why the category band it
-    replaces carried no information about accuracy. Most extracted provision
-    types have no Tier 1 class at all (a tariff, a drug-pricing change, an
-    estate reform), and those now get **no band** rather than a borrowed one.
+    The figures are those of that policy **class** alone, and no average with the
+    other kinds of check; ``fiscal_model/validation/credibility.py`` says why the
+    range by category that came before carried no information about accuracy. Most
+    extracted provisions have no option check of their class at all (a tariff, a
+    drug-pricing change, an estate reform), and those get **no range**.
     Falls back silently when the scorecard fails or no provisions are
     available — never breaks the bill card.
     """
     try:
         from fiscal_model.validation.credibility import band_for_bill_reading
+        from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS
     except Exception:
         return
 
@@ -553,17 +553,21 @@ def _render_bill_calibration_band(
         return
 
     half = abs(total_billions) * (band.mean_abs_pct_error / 100.0)
+    words = POLICY_CLASS_WORDS[band.policy_class]
     if band.is_single_row:
-        detail = f"the one pre-registered {band.class_label} row (n=1)"
+        missed = (
+            f"The one option check on {words} missed its published score by "
+            f"{band.mean_abs_pct_error:.1f}%"
+        )
     else:
-        detail = (
-            f"{band.n} pre-registered {band.class_label} rows, "
-            f"worst {band.max_abs_pct_error:.1f}%"
+        missed = (
+            f"The {band.n} option checks on {words} missed their published scores by "
+            f"{band.mean_abs_pct_error:.1f}% on average and by "
+            f"{band.max_abs_pct_error:.1f}% at worst"
         )
     st_module.caption(
-        f"Out-of-sample band: ±{band.mean_abs_pct_error:.1f}% mean error across "
-        f"{detail} — implies ±{_format_cost(half)} on this $-amount. "
-        "It describes the model, not the extraction, which is demo-grade."
+        f"{missed}. On this amount the average would be ±{_format_cost(half)}. That is about "
+        "the calculator. How well the bill's text was read has not been checked."
     )
 
 

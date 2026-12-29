@@ -244,8 +244,8 @@ _STARTER_CHIP_LABELS: dict[str, str] = {
 
 HERO_TITLE = "Ask a public-finance question"
 HERO_SUBTITLE = (
-    "Answers grounded in this calculator's validated scoring engine plus CBO, "
-    "JCT, PWBM, TPC, SSA and FRED — every claim cited."
+    "Answers use this calculator's own scores and published sources such as CBO, "
+    "JCT, PWBM, TPC, SSA and FRED, and they name the source."
 )
 HERO_PLACEHOLDER = "e.g. What did extending the TCJA cost, and who benefits?"
 
@@ -928,10 +928,10 @@ def _scoring_context(scoring_result: Any, scored: Any = None) -> dict[str, Any] 
                 getattr(engine, "total_static_cost", 0.0)
             ),
             **_dynamic_context(scored, headline),
-            # Since Wave C's H4 these are the policy's own out-of-sample class,
-            # not a category mean over the calibrated tiers, and every figure
-            # can be ``None`` — two thirds of the catalog prices a reform the
-            # pre-registered battery does not score. ``no_band_reason`` is
+            # Since Wave C's H4 these are the option checks on the policy's own
+            # class, not a category mean over every kind of check, and every figure
+            # can be ``None``: two thirds of the catalog prices a reform that no
+            # option check is on. ``no_band_reason`` is
             # carried so the assistant can say that rather than infer a number.
             "credibility": {
                 "evidence_type": getattr(cred, "evidence_type", None),
