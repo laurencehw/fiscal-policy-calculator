@@ -3,6 +3,26 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — The relief from the minimum tax, compared inside its law
+
+One comparison is worked out another way. No proposal's score moves.
+
+- **What was wrong.** The 2025 law kept the larger exemptions from the alternative minimum tax (AMT). The
+  Joint Committee counted what they cost with the law's lower tax rates in place, and those push many more
+  people into this tax. The calculator priced the exemptions alone, as if the rest of the law had ended. It
+  had $626B beside the Committee's $1,363B, 54% under.
+- **What it is now.** The line is counted on top of the rates, on the same tax returns as the law's other
+  lines. It comes to $1,447B, 6% over the Committee.
+- **The averages.** The real-policy checks go from 28.4% to 27.8% on average, over the same 71 comparisons.
+  30 of them are within 15% and 42 within 25%, one more each. That is because a row is compared with a figure for
+  the same thing now. No proposal is estimated any better for it.
+- **The archived page.** "Extend the TCJA's AMT relief" prices the relief alone, and its comparison stays 51%
+  under CBO. The page says how much of that is the rest of the law: on one set of tax returns the relief
+  comes to $456B on its own and to $1,326B inside the law, where CBO has $1,357B.
+- **What the plan got wrong.** It expected the new line between 10% under and 3% over the Committee, and the
+  relief alone between $480B and $640B. Both came out elsewhere, and nothing was changed because of it
+  (`planning/lanes/REVIEW_minimum_tax_inside_law.md`).
+
 ## 2026-12-28 — Where the response of capital gains comes from
 
 Two numbers get the right names. Neither changes, and no score, comparison or limit moves.

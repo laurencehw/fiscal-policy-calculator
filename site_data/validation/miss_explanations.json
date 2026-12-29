@@ -585,22 +585,6 @@
         "calculator_limit"
       ]
     },
-    "pl119_21_amt_exemption": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-23",
-      "causes": [
-        {
-          "code": "interaction_omitted",
-          "label": "Interaction left out",
-          "gap_kind": "calculator_limit",
-          "summary": "JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more. This calculator measures the change alone, as if all of the 2017 law had ended.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit"
-      ]
-    },
     "pl119_21_estate_gift_exemption": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",

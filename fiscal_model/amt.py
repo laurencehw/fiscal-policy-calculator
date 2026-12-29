@@ -1480,9 +1480,11 @@ def create_pl119_21_amt(
     (JCX-35-25, +$1,362.810B over FY2025-2034) is not the same quantity as a
     naive TCJA extension.
 
-    Scores the ``pl119_21_amt_exemption`` validation row since 2026-12-23. See
-    ``planning/lanes/W4_amt_phaseouts.md`` §4 for the mechanism and
-    ``planning/lanes/REVIEW_tcja_extension_scope.md`` for the row.
+    This prices the relief alone, as if the rest of the 2017 law had ended. JCT
+    counted it on top of the law's tax rates, so the comparison with its line is
+    worked out on tax returns instead (``validation/law_of_2025_lines.py``,
+    ``planning/lanes/REVIEW_minimum_tax_inside_law.md``). See
+    ``planning/lanes/W4_amt_phaseouts.md`` §4 for the mechanism.
     """
     return AMTPolicy(
         name="P.L. 119-21 AMT Provision",

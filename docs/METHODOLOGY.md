@@ -1965,10 +1965,13 @@ was set to reach a published figure, so it tests nothing. It is still the defaul
 without a mode.
 
 The archived page on extending the 2017 law's relief uses `derived` and gives **+\$776.2B**. On the years
-of CBO's figure, FY2025–2034, it gives +\$669.1B, 50.7% under CBO's \$1,357.1B. CBO scores the higher
-exemption inside a full extension of the law, where lower regular rates push more filers into the AMT, and
-this page scores it alone. The pages on the whole law work it out inside the law
-([TCJA Extension](#tcja-extension)).
+of CBO's figure, FY2025–2034, it gives +\$669.1B, 50.7% under CBO's \$1,357.1B. The page scores the relief
+alone. CBO counted it inside a full extension of the law, where lower regular rates push more filers into
+the AMT. The tax returns behind the pages on the whole law ([TCJA Extension](#tcja-extension)) show what
+that adds: over the same years the relief comes to \$455.7B alone and to \$1,325.8B once the lower rates
+are in place. The difference is larger than the page's whole gap, because the Tax Policy Center's
+projection has more of this tax than those returns have. The comparison stays on the relief alone, because
+it is the only test of the page.
 
 **The phase-out is modeled.** The exemption shrinks by 25 cents for each dollar of income above
 a threshold, and by 50 cents from 2026 under the July 2025 law. `AMTPolicy` takes
@@ -2403,8 +2406,8 @@ the official estimate is higher.
 **What is weak or left out.**
 
 - The older minimum tax comes to $62B for 2026 here and to $76B in CBO's projection of January
-  2025. The method knows only the state and local taxes, the work costs and the personal
-  exemptions that this tax adds back.
+  2025. Of what this tax adds back to income, the method has the standard deduction, personal
+  exemptions, state and local taxes and work costs, and nothing else.
 - The limit on the losses of business owners is left out, and so are the smaller changes to the
   deductions for mortgages, casualty losses, moving costs and gifts.
 - Nobody turns pay or a company's profits into business income to get the deduction for it.
@@ -2420,13 +2423,19 @@ CRFB's published figure for the same package and years is $5.1 trillion.
 
 ### The 2025 law's own lines
 
-Six comparisons with the Joint Committee's table on the 2025 law (JCX-35-25) use the same method
+Seven comparisons with the Joint Committee's table on the 2025 law (JCX-35-25) use the same method
 with that law's amounts (`validation/law_of_2025_lines.py`): a larger deduction and child credit, a
-deduction for older people, and an estate tax exemption of $15 million. The table does not say how
+deduction for older people, an exemption from the minimum tax that high incomes lose sooner and faster,
+and an estate tax exemption of $15 million. The table does not say how
 its lines were stacked. Their sizes show that the larger exemption from the minimum tax was counted
 right after the rates, as in the estimate of 2024, so the comparisons count it there. That was
 settled after a first run in the order in which the table lists them, when the deduction came out
 37% too low and the exemptions 25%.
+
+The relief from the minimum tax comes to $1,447.4B in that order, 6.2% over the Committee's
+$1,362.8B. Alone it would come to $474.4B. Between CBO's projections of February 2024 and January 2025 the
+2017 law's relief grows by 7.2% on these returns. The two official estimates, one on each projection, are
+0.4% apart, and the reason is not known.
 
 ---
 

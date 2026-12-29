@@ -126,7 +126,6 @@ APPROVED_LATER = {
     "insulin_private_2022": "2026-12-26",
     "jct2021_bbba_high_income_surcharge": "2026-12-27",
     "jct2024_buyback_tax_4pct": "2026-12-27",
-    "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "pl119_21_full_expensing": "2026-12-27",
     "reciprocal_tariffs": "2026-12-27",

@@ -19,6 +19,7 @@ silently trade JCT's zero-effect 2025 column for a tenth year of effect in 2035.
 
 import pytest
 
+from fiscal_model.law_of_2017 import JOINT_COMMITTEE_ORDER
 from fiscal_model.validation.law_of_2025_lines import (
     EnactedEstateExemption,
     EnactedIncomeTaxPart,
@@ -128,13 +129,13 @@ def test_all_mapped_provisions_score():
 
 
 def test_entries_declare_line_item_provenance():
-    """Every target is a printed row, and two of them cover something a little different.
+    """Every target is a printed row, and one of them covers something a little different.
 
-    The AMT row was scored inside the whole law. The one for business income also has a
-    smallest deduction of $400 and a wider range in which the deduction phases out.
+    The one for business income also has a smallest deduction of $400 and a wider range in
+    which the deduction phases out. The AMT's row was the other one while the calculator
+    priced the relief alone.
     """
     labels = {r.policy_id: r.model_parameters["provenance"] for r in validate_all_pl119_21(verbose=False)}
-    assert labels.pop("pl119_21_amt_exemption") == LINE_ITEM_DIFFERS
     assert labels.pop("pl119_21_qbi_199a") == LINE_ITEM_DIFFERS
     assert set(labels.values()) == {LINE_ITEM}
 
@@ -163,23 +164,19 @@ def test_entries_are_scored_over_jcts_own_window():
     scorer at 2026 would silently trade JCT's zero-effect 2025 column for a
     tenth year of effect in 2035 and inflate every row in the block.
 
-    The estate tax exemption and the AMT exemption change in 2026. The other parts are
-    measured from tax year 2025, when some of the law's amounts start.
+    The estate tax exemption changes in 2026. The other parts are measured from tax year
+    2025, when some of the law's amounts start.
     """
-    from fiscal_model.validation.specialized_pl119_21 import (
-        _POLICY_EFFECTIVE_YEAR,
-        _SCORER_START_YEAR,
-    )
+    from fiscal_model.validation.specialized_pl119_21 import _SCORER_START_YEAR
 
     assert _SCORER_START_YEAR == 2025
-    assert _POLICY_EFFECTIVE_YEAR == 2026
-    start_in_2026 = {"pl119_21_amt_exemption", "pl119_21_estate_gift_exemption"}
+    start_in_2026 = {"pl119_21_estate_gift_exemption"}
     for result in validate_all_pl119_21(verbose=False):
         assert result.model_parameters["scoring_window"] == "FY2025-2034"
         assert result.model_parameters["policy_effective_year"] == (
             2026 if result.policy_id in start_in_2026 else 2025
         )
-    # For those two FY2025 is outside the active window, so the first year of the model
+    # For that one FY2025 is outside the active window, so the first year of the model
     # path must be exactly zero - the column JCT prints as "---".
     for item in mapped_line_items():
         policy = build_provision_policy(item.provision_id)
@@ -229,10 +226,10 @@ def test_directions_match_jct():
 
 
 def test_each_row_is_one_part_of_the_law():
-    """No two rows price the same part, and the estate tax has a row of its own."""
+    """Each part in the Committee's order has one row, and the estate tax has a row of its own."""
     policies = [build_provision_policy(item.provision_id) for item in mapped_line_items()]
     parts = [policy.part for policy in policies if isinstance(policy, EnactedIncomeTaxPart)]
-    assert len(set(parts)) == len(parts) == 5
+    assert sorted(parts) == sorted(JOINT_COMMITTEE_ORDER)
     assert sum(isinstance(policy, EnactedEstateExemption) for policy in policies) == 1
 
 

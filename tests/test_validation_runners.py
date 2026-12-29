@@ -775,7 +775,6 @@ def test_confirmed_line_items_agree_with_their_source(scorecard):
 ADDED_ON_THE_PRINTED_FIGURE = {
     "jct2021_bbba_high_income_surcharge",
     "jct2024_buyback_tax_4pct",
-    "pl119_21_amt_exemption",
     "pl119_21_qbi_199a",
     "tariffs_in_force",
 }

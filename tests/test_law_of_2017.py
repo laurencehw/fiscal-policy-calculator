@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 from collections.abc import Iterator
 from itertools import pairwise
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -31,6 +32,7 @@ from fiscal_model.law_of_2017 import (
 )
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.receipts_timing import into_fiscal_years
 from fiscal_model.result_views import bill_parts_view
 from fiscal_model.salt_itemizers import STATUSES, Returns, both_taxes, by_group
 from fiscal_model.scoring import FiscalPolicyScorer
@@ -41,26 +43,36 @@ from fiscal_model.tcja import (
     create_tcja_extension,
     create_tcja_repeal_salt_cap,
 )
+from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.bill_parts import LIST_PATH
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
+from fiscal_model.validation.scenarios import AMT_VALIDATION_SCENARIOS_COMPARE
 
+ROOT = Path(__file__).resolve().parents[1]
 FEB_2024, JAN_2025, FEB_2026 = "cbo_feb_2024", "cbo_jan_2025", "cbo_feb_2026"
 PAGE_YEARS = range(2026, 2036)
 PUBLISHED_YEARS = range(2025, 2035)
 
 
-def _rates_only(start_year: int = 2026) -> TCJAExtensionPolicy:
-    return create_tcja_extension(
-        extend_all=False,
-        extend_rate_cuts=True,
-        extend_standard_deduction=False,
-        keep_exemption_elimination=False,
-        extend_passthrough=False,
-        extend_ctc=False,
-        extend_estate=False,
-        extend_amt=False,
-        keep_salt_cap=False,
-        start_year=start_year,
+def _only(*switches: str, start_year: int = 2026) -> TCJAExtensionPolicy:
+    """These parts of the law and no other."""
+    every = (
+        "extend_rate_cuts",
+        "extend_standard_deduction",
+        "keep_exemption_elimination",
+        "extend_passthrough",
+        "extend_ctc",
+        "extend_estate",
+        "extend_amt",
+        "keep_salt_cap",
     )
+    assert set(switches) <= set(every)
+    chosen = {switch: switch in switches for switch in every}
+    return create_tcja_extension(extend_all=False, start_year=start_year, **chosen)
+
+
+def _rates_only(start_year: int = 2026) -> TCJAExtensionPolicy:
+    return _only("extend_rate_cuts", start_year=start_year)
 
 
 # ---------------------------------------------------------------------------
@@ -360,6 +372,60 @@ def test_each_part_beside_the_congressional_research_service():
         if row["preset_id"] == "tcja-full-extension"
     }
     assert sorted(published.values()) == sorted(cost for _, cost in BESIDE_THE_SERVICE.values())
+
+
+def test_the_minimum_tax_relief_is_worth_more_inside_the_law_than_alone():
+    """The archived page prices it alone, and CBO counted it inside the law.
+
+    The texts that say so quote both amounts, so they have to change with them.
+    """
+    with on_edition(FEB_2024):
+        alone, after_the_rates = (
+            _only(*switches, start_year=2025).parts_over(PUBLISHED_YEARS)["amt_relief"]
+            for switches in (("extend_amt",), ("extend_amt", "extend_rate_cuts"))
+        )
+    inside, published = BESIDE_THE_SERVICE["amt_relief"]
+    assert round(alone, 1) == 455.7
+    # The lower rates are all of the difference.
+    assert after_the_rates == pytest.approx(inside, abs=0.1)
+
+    row = AMT_VALIDATION_SCENARIOS_COMPARE["extend_tcja_amt"]
+    assert row["expected_10yr"] == published
+    assert f"${alone:,.1f}B on its own and to ${inside:,.1f}B inside the whole law" in " ".join(
+        row["limitations"]
+    )
+    record = source_for("extend_tcja_amt")
+    assert record is not None
+    assert f"${alone:,.0f}B alone and to ${inside:,.0f}B inside the law" in record.scope_differs
+    page = " ".join(PUBLIC_LIMITATIONS["amt-extend-tcja-relief"])
+    assert f"gives ${inside:,.0f}B, where CBO has ${published:,.0f}B." in page
+    assert f"the relief comes to ${alone:,.0f}B on its own" in page
+
+
+def _relief_of_2025(parts: tuple[str, ...]) -> float:
+    """What the 2025 law's relief from the minimum tax costs over the published years."""
+    by_year = [
+        (dict(parts_in(JAN_2025, year, parts, Target.ACT_OF_2025))["amt_relief"],)
+        for year in PUBLISHED_YEARS
+    ]
+    static, response = into_fiscal_years(by_year, in_force_before=False)
+    return float((response - static).sum())
+
+
+def test_the_relief_grows_more_between_two_projections_than_the_official_estimates_did():
+    """What ``docs/METHODOLOGY.md`` says about the line of the 2025 law."""
+    with on_edition(JAN_2025):
+        newer = create_tcja_extension(start_year=2025).parts_over(PUBLISHED_YEARS)["amt_relief"]
+        alone, line = _relief_of_2025(("amt_relief",)), _relief_of_2025(JOINT_COMMITTEE_ORDER)
+    older, cbo = BESIDE_THE_SERVICE["amt_relief"]
+    committee = 1362.81
+    text = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+    assert (
+        f"The relief from the minimum tax comes to ${line:,.1f}B in that order, {line / committee - 1:.1%} over "
+        f"the Committee's ${committee:,.1f}B. Alone it would come to ${alone:,.1f}B."
+    ) in text
+    assert f"the 2017 law's relief grows by {newer / older - 1:.1%} on these returns" in text
+    assert f"are {committee / cbo - 1:.1%} apart" in text
 
 
 def test_the_column_on_the_services_years_stays_when_the_page_moves_a_year():

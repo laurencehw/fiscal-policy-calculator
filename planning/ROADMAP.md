@@ -14,10 +14,12 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **The minimum tax relief, inside its law.** Two comparisons set the relief from the minimum tax by
-   itself beside figures that CBO and the Joint Committee counted inside a whole law, and read about half
-   of them. The calculation on tax returns can price it inside the law. The archived page uses another
-   method, and its comparison has to keep testing that one.
+2. **Ending the mortgage interest deduction.** The page starts from a yearly cost of $25 billion from
+   before the July 2025 law, and its comparison is 33% under. It can be worked out on tax returns like the
+   SALT pages, with today's law and the people who would stop itemizing.
+3. **Workers without children and large families in the household file.** The file has too little of the
+   earned income credit for the first and too much for the second. The two gaps are described below.
+   Matching the IRS's numbers moves the pages on credits.
 
 ## On a date
 
@@ -76,8 +78,11 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   estimate. CBO's own tables of the tax under both laws point to the smaller figure, and no document
   found so far explains the difference. The older law's minimum tax comes to $62 billion for 2026 where
   CBO projects $76 billion ([plan](lanes/REVIEW_law_of_2017_from_returns.md)).
-- **The AMT relief of the 2017 law.** Its comparison prices the relief alone, and CBO counted it inside
-  the whole law. `law_of_2017.py` could price it there now.
+- **The relief from the minimum tax.** The archived page prices it alone, and its comparison stays with
+  that, although CBO counted it inside the whole law. The 2025 law's line is counted inside its law and
+  comes out 6% over the Joint Committee. From CBO's projection of 2024 to the one of 2025 it grows by 7%
+  on the tax returns, and the official estimates hardly moved
+  ([plan](lanes/REVIEW_minimum_tax_inside_law.md)).
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
@@ -115,9 +120,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   file can run both laws, or where CBO has studied the whole law. The other pages say that they count
   none. CBO has published responses for some benefits as well (working paper 2026-06, table 3), and no
   page uses them yet.
-- **Ending the mortgage deduction.** The page starts from a yearly cost of $25 billion from before the
-  July 2025 law, and its comparison is 33% under. It could be worked out on tax returns like the SALT
-  pages, with the people who would stop itemizing.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in
   November 2026 to keep it.
 - **The first money of a tax change.** For one step from a deduction to a cap, CBO's own yearly amounts

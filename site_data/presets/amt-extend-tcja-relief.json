@@ -145,12 +145,13 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
-      "own_row_scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone.",
+      "own_row_scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone. On one set of tax returns, the relief comes to $456B alone and to $1,326B inside the law.",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The calculator comes out more than 40% below the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
-        "The calculator starts from the Tax Policy Center's April 2025 projection of how many people would have paid the AMT, and how much, once the relief ended.",
-        "CBO's figure covers FY2025-2034, and the relief costs next to nothing in the first of those years. Over them the calculator would give $669B."
+        "The calculator comes out at about half the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
+        "The page on extending the whole law counts the relief as CBO did, on tax returns. Over the years of CBO's figure that gives $1,326B, where CBO has $1,357B. On the same returns the relief comes to $456B on its own.",
+        "This page starts from the Tax Policy Center's April 2025 projection of how many people would have paid the AMT, and how much, once the relief ended. That projection has more of this tax than those returns have, so the relief costs more here than $456B.",
+        "CBO's figure covers FY2025-2034, and the relief costs next to nothing in the first of those years. Over them the calculator would give $669B the way this page scores it."
       ],
       "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -315,12 +316,13 @@
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2025-2034",
       "own_row_scored_baseline": "February 2026",
-      "own_row_scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone.",
+      "own_row_scope_differs": "The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone. On one set of tax returns, the relief comes to $456B alone and to $1,326B inside the law.",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The calculator comes out more than 40% below the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
-        "The calculator starts from the Tax Policy Center's April 2025 projection of how many people would have paid the AMT, and how much, once the relief ended.",
-        "CBO's figure covers FY2025-2034, and the relief costs next to nothing in the first of those years. Over them the calculator would give $669B."
+        "The calculator comes out at about half the published score. CBO counted the relief as part of extending the whole 2017 law, and that law's lower regular rates push more people into the AMT, so the relief is worth more there than on its own.",
+        "The page on extending the whole law counts the relief as CBO did, on tax returns. Over the years of CBO's figure that gives $1,326B, where CBO has $1,357B. On the same returns the relief comes to $456B on its own.",
+        "This page starts from the Tax Policy Center's April 2025 projection of how many people would have paid the AMT, and how much, once the relief ended. That projection has more of this tax than those returns have, so the relief costs more here than $456B.",
+        "CBO's figure covers FY2025-2034, and the relief costs next to nothing in the first of those years. Over them the calculator would give $669B the way this page scores it."
       ],
       "caption": "No error range: none of the option checks is on the alternative minimum tax. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,

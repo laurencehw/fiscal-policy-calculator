@@ -67,10 +67,10 @@ LOO_MODULES = {
 DIRECTIONS: tuple[tuple[str, tuple[str, ...], str], ...] = (
     (
         "The minimum tax",
-        ("extend_tcja_amt", "amt_repeal_current_law", "pl119_21_amt_exemption"),
-        "Two of the figures count the relief inside a whole law, whose lower tax rates push more "
-        "people into this tax. The third is Tax Foundation's, for ending a tax that CBO expects "
-        "to raise far less.",
+        ("extend_tcja_amt", "amt_repeal_current_law"),
+        "One figure counts the relief inside a whole law, whose lower tax rates push more people "
+        "into this tax. The other is Tax Foundation's, for ending a tax that CBO expects to raise "
+        "far less.",
     ),
     (
         "Surtaxes on the highest incomes",

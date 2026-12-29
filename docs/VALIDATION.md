@@ -20,12 +20,12 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 71 | 28.4% | 20.6% | 29 | 41 |
+| Real-policy checks (`reconstruction`) | 71 | 27.8% | 20.1% | 30 | 42 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 38.3% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 27.7% over 77.
-- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.4%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 28.6% (69 of them) and the tuned ones 13.3% (8).
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.6% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 27.1% over 77.
+- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.7%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.9% (69 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.
 - **"Who pays".** Against six published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
@@ -182,7 +182,7 @@ Published for a slightly different policy:
 <!-- real-policy checks by area: written by scripts/build_current_evidence.py, not by hand -->
 | Area | Comparisons | Average gap | Largest gap | Calculator's figure larger | Smaller |
 |---|--:|--:|--:|--:|--:|
-| The 2017 and 2025 tax laws | 12 | 15.8% | 54.0% | 2 | 10 |
+| The 2017 and 2025 tax laws | 12 | 11.8% | 34.4% | 3 | 9 |
 | Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.5% | 80.6% | 1 | 7 |
 | Tax credits | 6 | 10.9% | 23.6% | 1 | 5 |
 | Tax breaks | 6 | 25.3% | 55.0% | 2 | 4 |
@@ -196,7 +196,7 @@ Published for a slightly different policy:
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
 | Energy and climate | 1 | 25.3% | 25.3% | 1 | 0 |
 
-All 71 have the published sign, and 62 of the 71 are within a factor of two of the published figure.
+All 71 have the published sign, and 63 of the 71 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
 
 ### Which way the gaps go
@@ -204,7 +204,7 @@ All 71 have the published sign, and 62 of the 71 are within a factor of two of t
 <!-- which way the gaps go: written by scripts/build_current_evidence.py, not by hand -->
 The calculator's figure is the smaller one for:
 
-- **The minimum tax**: 51% to 72% in 3 rows. Two of the figures count the relief inside a whole law, whose lower tax rates push more people into this tax. The third is Tax Foundation's, for ending a tax that CBO expects to raise far less.
+- **The minimum tax**: 51% to 72% in 2 rows. One figure counts the relief inside a whole law, whose lower tax rates push more people into this tax. The other is Tax Foundation's, for ending a tax that CBO expects to raise far less.
 - **Surtaxes on the highest incomes**: 47% to 48% in 3 rows. Capital gains respond more here than in the Budget Lab at Yale's model, which accounts for nearly all of the gap to its figure.
 - **Gains at death, without a new tax rate**: 44% to 55% in 2 rows. Estimates of how much gain there is to tax at death are far apart, and the calculator adds nothing for assets that people would sell earlier.
 - **Ending the mortgage interest deduction**: 33%. The calculator starts from a yearly cost from before the July 2025 law.
@@ -233,7 +233,7 @@ It is the larger one for:
 | P.L. 119-21: Extension and enhancement of increased child tax credit | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +816.8 | +850.3 | 4.1% larger |
 | P.L. 119-21: Extension and enhancement of deduction for qualified business income | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +736.5 | +715.5 | 2.9% smaller |
 | P.L. 119-21: Extension and enhancement of increased estate and gift tax exemption amounts | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +211.7 | +146.2 | 30.9% smaller |
-| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +626.4 | 54.0% smaller |
+| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +1,447.4 | 6.2% larger |
 | P.L. 119-21: Limitation on individual deductions for certain State and local taxes | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -946.2 | -895.2 | 5.4% smaller |
 | P.L. 119-21: Full expensing for certain business property | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +362.6 | +487.3 | 34.4% larger |
 
@@ -241,7 +241,6 @@ Published for a slightly different policy:
 
 - **Full TCJA extension (individual and estate provisions).** CBO's figure also covers a few smaller provisions for individuals that the calculator leaves out. The Congressional Research Service's table of the major parts leaves them out too, and its parts add up to $32B less.
 - **P.L. 119-21: Extension and enhancement of deduction for qualified business income.** The law also lets the deduction phase out over a wider range of income and sets a minimum of $400. The calculator leaves both out.
-- **P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate.** The Joint Committee's figure is one line in its total for the whole 2025 law, so it probably has that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone, as if all of the 2017 law had ended.
 
 #### Surtaxes, larger deductions and a limit on the tax people owe
 
@@ -294,7 +293,7 @@ Published for a slightly different policy:
 
 Published for a slightly different policy:
 
-- **Extend TCJA AMT relief.** The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone.
+- **Extend TCJA AMT relief.** The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone. On one set of tax returns, the relief comes to $456B alone and to $1,326B inside the law.
 
 #### The estate tax
 
@@ -720,8 +719,8 @@ Not scored:
 <!-- sources of the figures: written by scripts/build_current_evidence.py, not by hand -->
 | The figure it is compared with | Comparisons |
 |---|--:|
-| A document prints it for this policy | 108 |
-| A document prints it for a slightly different policy | 10 |
+| A document prints it for this policy | 109 |
+| A document prints it for a slightly different policy | 9 |
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 

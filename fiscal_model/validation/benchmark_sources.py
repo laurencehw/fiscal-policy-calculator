@@ -830,7 +830,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         scope_differs=(
             "The published figure is one part of a full extension of the 2017 law, "
             "with that law's lower tax rates in place, which push more people into "
-            "the AMT. The calculator scores the AMT relief alone."
+            "the AMT. The calculator scores the AMT relief alone. On one set of tax "
+            "returns, the relief comes to $456B alone and to $1,326B inside the law."
         ),
         note=(
             "The largest disagreement the sourcing pass found, and the owner "
@@ -3889,7 +3890,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="pl119_21_amt_exemption",
-        provenance=LINE_ITEM_DIFFERS,
+        provenance=LINE_ITEM,
         document=_JCX_35_25,
         publisher=_JCT,
         url=_JCX_35_25_URL,
@@ -3902,17 +3903,14 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="PDF p. 1",
         window=_JCX_35_25_WINDOW,
         published_10yr_billions=1362.81,
-        scope_differs=(
-            "The Joint Committee's figure is one line in its total for the whole 2025 "
-            "law, so it probably has that law's lower tax rates in place, which push "
-            "more people into the AMT. The calculator scores the AMT relief alone, as "
-            "if all of the 2017 law had ended."
-        ),
         note=(
             "JCT prints -1,362,810M of revenue over FY2025-2034, which is "
             "$+1,362.810B of deficit effect in this repository's sign "
-            "convention. Scored by ``amt.create_pl119_21_amt``, which holds the "
-            "enacted exemption, phaseout thresholds and phaseout rate."
+            "convention. The figure is one line in the total for the whole law. "
+            "From 23 to 28 December 2026 the calculator priced the relief alone "
+            "here, so the record said that the two covered something different. "
+            "Since then it is counted on top of the law's tax rates, like the "
+            "other lines (planning/lanes/REVIEW_minimum_tax_inside_law.md)."
         ),
     ),
     BenchmarkSource(

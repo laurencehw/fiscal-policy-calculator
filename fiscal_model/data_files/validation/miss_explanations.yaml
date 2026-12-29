@@ -144,6 +144,9 @@
 # 2026-12-28, lane REVIEW-children-on-returns: the household file is matched to the returns that
 # have children, and it has fewer workers without them. biden_eitc_childless passes 15 percent for
 # the first time and arrives as a draft.
+# 2026-12-28, lane REVIEW-minimum-tax-inside-law: the 2025 law's relief from the AMT is counted on
+# top of that law's tax rates, as JCT counted it. The gap on pl119_21_amt_exemption fell below 15
+# percent and the reason its approved note gave is gone, so the note came out.
 
 schema_version: 1
 entries:
@@ -701,18 +704,6 @@ entries:
           - known_limitations
           - source_note
           - target_reason
-
-  pl119_21_amt_exemption:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-23"
-    needs: null
-    causes:
-      - code: interaction_omitted
-        summary: "JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more. This calculator measures the change alone, as if all of the 2017 law had ended."
-        share_note: null
-        drawn_from:
-          - known_limitations
 
   pl119_21_estate_gift_exemption:
     tier: reconstruction

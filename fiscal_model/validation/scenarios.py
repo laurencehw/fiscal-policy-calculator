@@ -1058,9 +1058,13 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
             "$1,357.1B.",
             "CBO scores the provision inside a full extension of the 2017 law, "
             "where lower regular tax rates push more filers into the AMT. The "
-            "calculator scores the higher exemptions on their own. The two "
-            "answer different questions, and the row does not split the gap "
-            "between them.",
+            "calculator scores the higher exemptions on their own. On one set of "
+            "tax returns, over the same years, the relief comes to $455.7B on its "
+            "own and to $1,325.8B inside the whole law. The difference is larger "
+            "than this row's whole gap, because the Tax Policy Center's "
+            "projection has more of this tax than those returns have.",
+            "The row stays on the relief alone because it is the only test of the "
+            "archived page, which is scored that way.",
         ],
     },
     "repeal_individual_amt": {
