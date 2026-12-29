@@ -92,12 +92,15 @@ def test_the_reference_policy_lands_on_its_preregistered_figures():
     Re-pinned after lane REVIEW_income_tax_timing: 30% of a tax year arrives in the
     next fiscal year, and people below the top bracket respond less. Static
     -$530.8B, final -$326.9B, feedback -$105.9B.
+
+    Re-pinned after lane REVIEW_income_above_threshold: the income above $400,000 comes
+    from CBO's own tax brackets. Static -$630.9B, final -$397.3B, feedback -$116.2B.
     """
     scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
     result = scorer.score_policy(_tax(0.026, 400_000), dynamic=True)
-    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-326.88, abs=0.1)
-    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-105.89, abs=0.1)
-    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-530.83, abs=0.1)
+    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-397.27, abs=0.1)
+    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-116.24, abs=0.1)
+    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-630.87, abs=0.1)
 
 
 def test_a_zero_threshold_rate_change_is_unweighted():

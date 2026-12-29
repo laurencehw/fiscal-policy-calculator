@@ -320,14 +320,17 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         module="individual_income",
         unit="formula",
         provenance="literature",
-        source="Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724; IRS SOI Table 1.1",
-        notes=(
-            "Computed per policy from CBO's statutory ordinary rate schedule "
-            "and IRS SOI Table 1.1 above the threshold. People below the top bracket count "
-            "at 12%, because their elasticity is 0.03 beside 0.25."
+        source=(
+            "Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724 and its income by "
+            "tax bracket; IRS tax returns"
         ),
-        source_file="fiscal_model/behavioral_weight.py",
-        source_symbol="ssg_weight",
+        notes=(
+            "Computed for each proposal and year from CBO's tax rates and its projection of the "
+            "income in each bracket. IRS returns say how that income is spread. People below "
+            "the top bracket count at 12%, because their elasticity is 0.03 beside 0.25."
+        ),
+        source_file="fiscal_model/rate_base.py",
+        source_symbol="base_above",
         in_methods_table=True,
         reader=_read_formula,
         formatter=_fmt_text(

@@ -424,6 +424,7 @@
       "conventional_identity": true,
       "dynamic_identity": true
     },
+    "base": null,
     "tax_years": {
       "total": -677.6505396,
       "minimum_tax": 0.0,

@@ -236,7 +236,8 @@ def test_methods_with_a_timing_of_their_own_skip_the_step(preset_id):
 
 
 def test_the_response_of_ordinary_income_is_what_the_document_prints():
-    """The table under "Elasticity of Taxable Income (ETI)"."""
+    """The table under "Elasticity of Taxable Income (ETI)", for tax years 2026 to 2035."""
+    scorer = FiscalPolicyScorer(start_year=2026)
     for threshold, name in (
         (0, "$0"),
         (50_000, "$50,000"),
@@ -244,7 +245,8 @@ def test_the_response_of_ordinary_income_is_what_the_document_prints():
         (400_000, "$400,000"),
         (1_000_000, "$1,000,000"),
     ):
-        taken = 100 * 0.25 * _one_point(threshold).behavioral_erosion_weight()
+        years = scorer.score_policy(_one_point(threshold), dynamic=False).tax_years
+        taken = 100 * float(years.response.sum() / years.static.sum())
         row = re.search(rf"\| {re.escape(name)} \| ([\d.]+)%", METHODS)
         assert row, name
         assert float(row[1]) == pytest.approx(taken, abs=0.051), name
@@ -369,7 +371,7 @@ def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(volume
 
 @pytest.mark.parametrize(
     ("preset_id", "before"),
-    [("across-the-board-rate-cut-5pp", 7_525.7), ("middle-class-rate-cut-2pp", 1_683.7)],
+    [("across-the-board-rate-cut-5pp", 7_656.9), ("middle-class-rate-cut-2pp", 1_791.5)],
 )
 def test_what_the_minimum_tax_takes_from_a_cut_is_what_the_page_says(preset_id, before):
     policy, scorer, result = _page(preset_id)

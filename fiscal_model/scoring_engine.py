@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from . import amt_on_rate_changes, cbo_income_detail, projections_by_date
+from . import amt_on_rate_changes, cbo_income_detail, projections_by_date, rate_base
 from .amt import AMTPolicy
 from .baseline import BaselineProjection, CBOBaseline
 from .constants import (
@@ -35,7 +35,9 @@ from .policies import (
     TaxPolicy,
     TransferPolicy,
 )
+from .policies_core import INCOME_MEASURE_AGI
 from .ptc import PremiumTaxCreditPolicy
+from .rate_base import RateBase
 from .receipts_timing import EarlySales, TaxYears, TimedPart
 from .scoring_result import ScoringResult
 from .tax_expenditures import TaxExpenditurePolicy
@@ -404,6 +406,8 @@ class FiscalPolicyScorer:
         """
         if getattr(policy, "calendar_years", False):
             return None
+        if policy.changes_ordinary_rates() and not self.use_real_data:
+            return None
         parts: list[tuple[TimedPart, ...]] = []
         for idx, year in enumerate(self.baseline.years):
             of_year: tuple[TimedPart, ...] | None = ()
@@ -431,8 +435,8 @@ class FiscalPolicyScorer:
         revenue = np.zeros(n_years)
         behavioral = np.zeros(n_years)
 
-        bracket_income = self._cbo_bracket_income_by_year(policy)
         policy.incomes_vintage = getattr(self.baseline, "incomes_vintage", "")
+        on_ordinary_income = self.use_real_data and policy.changes_ordinary_rates()
 
         for idx, year in enumerate(self.baseline.years):
             if not policy.is_active(year):
@@ -440,13 +444,11 @@ class FiscalPolicyScorer:
 
             phase = policy.get_phase_in_factor(year)
 
-            if bracket_income is not None:
-                # Lane BT5, opt-in only: the static effect is the rate change
-                # times CBO's own projected income in the brackets it reaches.
-                # The response is the policy's usual one, on that figure.
-                revenue[idx] = policy.rate_change * bracket_income[int(year)] * phase
+            if on_ordinary_income:
+                base = self.base_of_rate_change(policy, year)
+                revenue[idx] = policy.rate_change * base.income * phase
                 revenue[idx] *= self.share_after_amt(policy, year)
-                behavioral[idx] = policy.estimate_behavioral_offset(revenue[idx])
+                behavioral[idx] = revenue[idx] * policy.taxable_income_elasticity * base.weight
                 continue
 
             growth_scored = self._score_growth_tax_policy_year(
@@ -523,14 +525,15 @@ class FiscalPolicyScorer:
         return amt_on_rate_changes.share_after_amt(
             self.baseline.baseline_vintage_key or current_edition(),
             int(year),
-            [(step.rate_change, self._floors_in_year(step, year)) for step in steps],
+            [(step.rate_change, self.floors_in_year(step, year)) for step in steps],
         )
 
-    def _floors_in_year(self, policy: TaxPolicy, year: int) -> dict[str, float]:
+    def floors_in_year(self, policy: TaxPolicy, year: int) -> dict[str, float]:
         """A rate change's floor for each filing status, in the dollars of ``year``.
 
-        One that rises with incomes goes from the IRS tables' year to ``year`` with income
-        per return.
+        One that rises with incomes goes from the IRS tables' year to ``year`` with adjusted
+        gross income per return, as the returns themselves do. So it keeps its place among
+        them.
         """
         if policy.reindexes_threshold():
             return policy.statutory_thresholds_for_year(year)
@@ -538,44 +541,36 @@ class FiscalPolicyScorer:
             self.baseline,
             int(policy.resolve_soi_base_tax_year() or year),
             year,
-            getattr(policy, "income_measure", None),
+            INCOME_MEASURE_AGI,
         )
         return {
             status: amount * growth
             for status, amount in policy.resolved_filing_status_thresholds().items()
         }
 
-    def _cbo_bracket_income_by_year(self, policy: TaxPolicy) -> dict[int, float] | None:
-        """CBO's ordinary taxable income in the brackets a rate change reaches.
+    def base_of_rate_change(self, policy: TaxPolicy, year: int) -> RateBase:
+        """The income that a change of the ordinary rates applies to in one tax year.
 
-        ``None`` - today's path, to the cent - unless the policy opts in with
-        ``static_base_source="cbo_bracket_income"`` AND the scored vintage's
-        edition publishes all of the brackets for every active year of the
-        window. A window the series only partly covers is not patched year by
-        year: the row keeps the SOI base whole (lane BT5, scope rule 2). A run on an
-        older projection takes the same factor here as on the IRS tables.
+        On an older projection both the law's amounts and incomes are those of that time.
         """
-        if getattr(policy, "static_base_source", "soi") != "cbo_bracket_income":
-            return None
-        vintage_key = getattr(self.baseline, "baseline_vintage_key", None)
-        if not vintage_key:
-            return None
-        first = int(getattr(policy, "threshold_bracket_index", None) or 1)
-        levels = [
-            cbo_income_detail.series(vintage_key, f"rev_iit_bracket_{k}")
-            for k in range(first, 8)
-        ]
+        edition = self.baseline.baseline_vintage_key or current_edition()
+        on_file = rate_base.nearest_year(edition, year)
+        floors = self.floors_in_year(policy, year)
+        law_factor = 1.0
         older = getattr(self.baseline, "incomes_vintage", "")
-        out: dict[int, float] = {}
-        for year in self.baseline.years:
-            if not policy.is_active(year):
-                continue
-            if any(int(year) not in level for level in levels):
-                return None
-            total = sum(level[int(year)] for level in levels)
-            factor = projections_by_date.income_factor(older, int(year)) if older else 1.0
-            out[int(year)] = total * factor
-        return out
+        if older:
+            law_factor = projections_by_date.law_factor(older, int(year), on_file)
+            if policy.reindexes_threshold():
+                factor = policy.threshold_factor(older, year)
+                floors = {status: amount * factor for status, amount in floors.items()}
+        return rate_base.base_above(
+            edition,
+            on_file,
+            rate_base.by_status(floors),
+            growth=income_base_ratio(self.baseline, on_file, year),
+            growth_per_return=income_per_return_ratio(self.baseline, on_file, year),
+            law_factor=law_factor,
+        )
 
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
         """Growth of the generic income-tax base from its SOI year to ``year``.
@@ -634,12 +629,10 @@ class FiscalPolicyScorer:
         boundary to a 2023 income.
 
         The growth in that is of two kinds, more returns and more income on each,
-        and only the second moves a return across a threshold. A surtax is
-        deflated by income per return (:func:`income_per_return_ratio`). A
-        statutory bracket of an ordinary rate still takes the whole ratio, which
-        puts its floor too low by the growth in returns: 9% between 2023 and
-        2035. That correction moves other pages and belongs to a lane of its own
-        (``planning/ROADMAP.md``).
+        and only the second moves a return across a threshold. So the threshold is
+        divided by the growth of income per return (:func:`income_per_return_ratio`).
+        A surtax is what uses this. A change of the ordinary rates takes its income
+        in the dollars of each year (:meth:`base_of_rate_change`).
 
         On an older projection the law's own amounts differ as well, because prices
         rose more slowly in it, and the ratio is divided by that difference.
@@ -655,10 +648,7 @@ class FiscalPolicyScorer:
         if soi_year is None:
             return 1.0
         measure = getattr(policy, "income_measure", None)
-        if policy.is_surtax():
-            growth = income_per_return_ratio(self.baseline, int(soi_year), year, measure)
-        else:
-            growth = self._nominal_income_ratio(int(soi_year), year, measure)
+        growth = income_per_return_ratio(self.baseline, int(soi_year), year, measure)
         older = getattr(self.baseline, "incomes_vintage", "")
         return growth / policy.threshold_factor(older, year) if older else growth
 

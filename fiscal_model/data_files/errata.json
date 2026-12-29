@@ -2,6 +2,38 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-043",
+      "date_logged": "2026-12-28",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/compare",
+        "/tailor",
+        "/audit",
+        "/methods",
+        "/data",
+        "/classroom",
+        "/ask"
+      ],
+      "affected_presets": [
+        "top-rate-39-6",
+        "top-rate-45",
+        "middle-class-rate-cut-2pp",
+        "across-the-board-rate-cut-5pp",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "A change of an income tax rate is worth its points times the income above the threshold, and that income was wrong in two ways. The calculator picked tax returns by their total income and then set their taxable income against the threshold, which counted $1,479B above $400,000 in 2023 where the IRS's returns have $1,605B. It also let the income of 2023 grow at the one rate of all taxable income, 69% by 2035, while CBO has the income of the top bracket growing by 91% and that of the three brackets below it by 93% to 112%. The income now comes from CBO's own amounts for each of the seven brackets and each year, and tax returns only say how it is spread inside a bracket. A 39.6% top rate raises $513.5B over 2026 to 2035 (it was $432.8B) and a 45% one $1,149.0B ($961.1B). The two-point cut costs $1,596.2B ($1,491.3B), the five-point cut $6,131.4B ($5,992.5B) and the Keep Your Pay Act, whose higher rates raise more, $5,736.2B ($5,837.4B). Of the twelve comparisons that moved, five came closer to their published figure and seven moved away, by 3.5 points at most. Treasury's own 39.6% proposal went from 40.0% to 30.5% under, and the average of the eleven option checks on rates from 7.8% to 6.0%.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_income_above_threshold.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_income_above_threshold.md",
+        "quote": "All income grows at one rate."
+      }
+    },
+    {
       "id": "ERR-2026-042",
       "date_logged": "2026-12-28",
       "severity": "substantive",

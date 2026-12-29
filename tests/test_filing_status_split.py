@@ -238,20 +238,8 @@ def test_uniform_split_scores_like_the_pooled_policy(scorer):
         _policy(threshold_by_filing_status={status: 103_350 for status in FILING_STATUSES}),
         dynamic=False,
     )
-    # $103,350 is inside the $100,000 to $200,000 class, so close and not equal.
-    assert uniform.total_10_year_cost == pytest.approx(pooled.total_10_year_cost, rel=5e-4)
-
-    boundary = scorer.score_policy(_policy(affected_income_threshold=100_000), dynamic=False)
-    uniform_boundary = scorer.score_policy(
-        _policy(
-            affected_income_threshold=100_000,
-            threshold_by_filing_status=dict.fromkeys(FILING_STATUSES, 100_000),
-        ),
-        dynamic=False,
-    )
-    assert uniform_boundary.total_10_year_cost == pytest.approx(
-        boundary.total_10_year_cost, rel=1e-8
-    )
+    # Every return has a floor of its own status, so the two are one calculation.
+    assert uniform.total_10_year_cost == pytest.approx(pooled.total_10_year_cost, rel=1e-12)
 
 
 def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
@@ -268,11 +256,14 @@ def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
     way it was always meant: divide each year's own factor back out and ten
     identical annuals must remain. A silent revert to the pooled formula would
     still break it, because the pooled formula returns a different level.
+
+    The policy is a surtax on all income, because a change of the ordinary rates no
+    longer reads the IRS tables here (``planning/lanes/REVIEW_income_above_threshold.md``).
     """
-    policy = _policy(threshold_by_filing_status={"joint": 206_700})
+    policy = _policy(threshold_by_filing_status={"joint": 206_700}, ordinary_income_base=False)
     result = scorer.score_policy(policy, dynamic=False)
     # By tax year: a fiscal year also holds part of the tax year before.
-    annual = result.tax_years.response - result.tax_years.static
+    annual = result.tax_years.static
     assert annual[0] != 0.0
 
     # Each year's own factor is the scorer's base-growth ratio (CBO's own
@@ -285,9 +276,7 @@ def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
             for year in result.years
         ]
     )
-    # And what the minimum tax leaves of each year's change.
-    left = np.array([scorer.share_after_amt(policy, int(year)) for year in result.years])
-    unprojected = annual / factors / left
+    unprojected = annual / factors
     assert unprojected.max() == pytest.approx(unprojected.min(), abs=1e-9)
 
 

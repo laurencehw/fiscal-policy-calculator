@@ -147,21 +147,21 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "In FY2027-2034 I have $96.1B where Treasury has $139.3B. The alternative minimum tax takes back $32.9B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.",
+          "summary": "In FY2027-2034 I have $111.1B where Treasury has $139.3B. The alternative minimum tax takes back $30.0B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $51.5B in those two years.",
+          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $60.0B in those two years.",
           "share_note": null
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "People's response to the higher rates takes another $6.1B off in those years. Treasury does not print its own.",
+          "summary": "People's response to the higher rates takes another $3.3B off in those years. Treasury does not print its own.",
           "share_note": null
         }
       ],
@@ -825,7 +825,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "Most of the gap is the tax base. Even with no change in behavior, the calculator finds a little over half as much revenue in each point of the top rate as Tax Foundation does.",
+          "summary": "Most of the gap is the tax base. Before anyone responds, the calculator has $204.6B for each point of the top rate, from the income CBO projects for that bracket. That is about two-thirds of the $312.7B Tax Foundation has for each point of this cut.",
           "share_note": null
         }
       ],
@@ -841,7 +841,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The gap is small. Tax Foundation measures the response against federal and state tax rates together, which takes more off a rise. This calculator uses the federal rate alone.",
+          "summary": "Tax Foundation measures the response against federal and state tax rates together, which takes more off a rise. This calculator uses the federal rate alone and takes the same share off any rise. Tax Foundation prints no amount before people respond, so the part that the tax base plays is not known.",
           "share_note": null
         }
       ],

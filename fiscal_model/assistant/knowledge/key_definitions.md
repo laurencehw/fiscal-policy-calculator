@@ -20,7 +20,7 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
   elasticity of taxable income of 0.25
   ([Saez, Slemrod and Giertz, 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
   for people in the top bracket and 0.03 for everybody else.
-  It is applied as final = static × (1 − 0.25 × w), where w is about 0.17 for a change
+  It is applied as final = static × (1 − 0.25 × w), where w is about 0.15 for a change
   to every bracket, about 0.74 from \$400K and about 0.9 from \$600K up.
 - **Dynamic score**: a conventional score plus the effects of changes in output and
   interest rates. The site shows one as an optional scenario.

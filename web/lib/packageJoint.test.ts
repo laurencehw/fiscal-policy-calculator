@@ -37,9 +37,10 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // Both scores have counted their money in the fiscal year it arrives in since 27
   // December 2026, and fewer dollars respond to the rate, which made it +$747.5B. The new
   // household file of 28 December 2026 has more income in the top bracket, so about the same
-  // overlap is 10.4% of what the rate raises there (16.3% before), and the total is +$721.8B.
+  // overlap is 10.4% of what the rate raises there (16.3% before), and the total was +$721.8B.
+  // The 39.6% rate raises $513.5B since its income comes from CBO's brackets, the same day.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 721.8);
+  assert.equal(Math.round(t.value * 10) / 10, 649.5);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
   assert.match(notes[0], /about 10% of the standalone effect of Top Rate/);
@@ -52,7 +53,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 852.9);
+  assert.equal(Math.round(t.value * 10) / 10, 780.5);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

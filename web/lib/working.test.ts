@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parameters, preset, presets } from "./data";
-import { indexParameters, stepOfParameter, workingIntro, workingSteps } from "./working";
+import { indexParameters, rateBaseNote, stepOfParameter, workingIntro, workingSteps } from "./working";
 import type { Derivation } from "./types";
 
 const paramsById = indexParameters(parameters());
@@ -113,6 +113,55 @@ test("a score worked out by tax year starts from the tax years and says what fal
   const only = workingSteps(alone, paramsById).find((s) => s.id === "static")!;
   assert.deepEqual(only.terms.map((term) => term.label), ["Tax years 2026 to 2035"]);
   assert.doesNotMatch(only.note, /minimum tax/);
+});
+
+test("a change of the ordinary rates says what income it falls on, in its first year", () => {
+  const sources =
+    "CBO projects how much income each tax bracket holds, and tax returns say how it is spread inside a bracket.";
+  const base = {
+    year: 2026,
+    threshold: 476372.6,
+    returns_millions: 2.909,
+    income_billions: 2013.3,
+    points: 2.6,
+    amount_billions: 52.3458,
+  };
+  assert.equal(
+    rateBaseNote(base),
+    "In 2026, 2.9 million tax returns have more than $476,000 of taxable income besides long-term gains and most dividends, and $2,013.3B of it lies above. " +
+      `That is the threshold after incomes have grown since 2023. 2.6 points of the income is $52.3B. ${sources}`,
+  );
+  // A cut is described by its size, and one point in the singular.
+  assert.match(rateBaseNote({ ...base, points: -1, amount_billions: -20.133 }), / One point of the income is \$20\.1B\. /);
+  // No threshold: everybody with such income, and no sentence on how the threshold moves.
+  assert.equal(
+    rateBaseNote({ ...base, threshold: 0, returns_millions: 132.4, income_billions: 12400.4, points: -5, amount_billions: -620.02 }),
+    `In 2026, 132.4 million tax returns have taxable income besides long-term gains and most dividends, $12,400.4B in all. 5 points of the income is $620.0B. ${sources}`,
+  );
+  // A bracket of the law starts at another amount for each filing status.
+  assert.match(
+    rateBaseNote({ ...base, threshold: null }),
+    /^In 2026, 2\.9 million tax returns have taxable income besides long-term gains and most dividends above the threshold for their filing status, and \$2,013\.3B of it lies above\. 2\.6 points/,
+  );
+});
+
+test("the pages on a change of the ordinary rates show that income, and other pages don't", () => {
+  const shown = presets()
+    .map((info) => ({ id: info.id, derivation: preset(info.id)?.derivation }))
+    .filter(({ derivation }) => derivation?.base);
+  assert.deepEqual(shown.map(({ id }) => id).sort(), [
+    "across-the-board-rate-cut-5pp",
+    "middle-class-rate-cut-2pp",
+    "top-rate-39-6",
+    "top-rate-45",
+  ]);
+  for (const { id, derivation } of shown) {
+    const { base } = derivation!;
+    assert.ok(Math.abs((base!.points / 100) * base!.income_billions - base!.amount_billions) < 1e-6, id);
+    const step = workingSteps(derivation, paramsById).find((s) => s.id === "static")!;
+    assert.ok(step.note.includes(rateBaseNote(base!)), id);
+    assert.doesNotMatch(step.note, /does not yet show/, id);
+  }
 });
 
 test("a policy with no revenue side shows its deficit figure, never a zero static revenue", () => {

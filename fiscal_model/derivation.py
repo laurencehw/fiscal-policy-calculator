@@ -194,6 +194,8 @@ class _Run(NamedTuple):
 
     tax_years: TaxYears
     after_minimum_tax: list[float]
+    #: For a change of the ordinary rates, what it falls on in its first tax year.
+    base: dict[str, float | None] | None = None
 
 
 def _run_by_tax_year(policy: Any, first_year: int) -> _Run | None:
@@ -213,9 +215,48 @@ def _run_by_tax_year(policy: Any, first_year: int) -> _Run | None:
             scorer.share_after_amt(policy, int(year)) if amount else 1.0
             for year, amount in amounts
         ]
-        return _Run(result.tax_years, shares)
+        return _Run(result.tax_years, shares, _base_in_first_year(scorer, policy, result))
     except Exception:
         return None
+
+
+def _base_in_first_year(scorer: Any, policy: Any, result: Any) -> dict[str, float | None] | None:
+    """The income above the threshold in the first tax year, and what the change is worth on it.
+
+    ``threshold`` is in the dollars of that year, and ``None`` when it differs by filing status.
+    """
+    if not policy.changes_ordinary_rates():
+        return None
+    first = next(int(year) for year in result.years if policy.is_active(int(year)))
+    base = scorer.base_of_rate_change(policy, first)
+    floors = set(scorer.floors_in_year(policy, first).values())
+    return {
+        "year": first,
+        "threshold": floors.pop() if len(floors) == 1 else None,
+        "returns_millions": base.returns,
+        "income_billions": base.income,
+        "points": policy.rate_change * 100,
+        "amount_billions": policy.rate_change * base.income,
+    }
+
+
+def _share_given_back(run: _Run | None, years: list[dict[str, Any]]) -> float | None:
+    """The part of a rate change that the response takes over the window.
+
+    It differs a little from year to year with the incomes the change reaches. ``None`` when
+    the run does not add up to the exported years.
+    """
+    if run is None:
+        return None
+    static, response = run.tax_years.fiscal_years()
+    for row, revenue, offset in zip(years, static, response, strict=True):
+        if (
+            abs(row["static_revenue"] - revenue) > IDENTITY_TOLERANCE
+            or abs(row["behavioral_offset"] - offset) > IDENTITY_TOLERANCE
+        ):
+            return None
+    total = float(static.sum())
+    return float(response.sum()) / total if abs(total) > _ZERO_TOL else None
 
 
 def _tax_year_steps(run: _Run | None, years: list[dict[str, Any]]) -> dict[str, float] | None:
@@ -281,7 +322,7 @@ def _behavior_block(
         if module == "buyback_tax":
             return _buyback_behavior(policy, years)
 
-        from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
+        from fiscal_model.behavioral_weight import LEGACY_WEIGHT
         from fiscal_model.policies_core import PolicyType, TaxPolicy
 
         if isinstance(policy, TaxPolicy) and policy.is_surtax():
@@ -294,46 +335,28 @@ def _behavior_block(
             return None
 
         elasticity = _finite_float(getattr(policy, "taxable_income_elasticity", None))
-        weight = _finite_float(policy.behavioral_erosion_weight())
-        if elasticity is None or weight is None:
+        if not elasticity or not any(abs(row["static_revenue"]) > _ZERO_TOL for row in years):
             return None
 
-        nonzero_static = [row for row in years if abs(row["static_revenue"]) > _ZERO_TOL]
-        if not nonzero_static:
-            return None
-
-        share = elasticity * weight
-        for row in years:
-            static_year = row["static_revenue"]
-            offset_year = row["behavioral_offset"]
-            if abs(static_year) > _ZERO_TOL:
-                if abs(static_year * share - offset_year) > IDENTITY_TOLERANCE:
-                    return None
-            elif abs(offset_year) > IDENTITY_TOLERANCE:
+        weight_param: str | None
+        if policy.changes_ordinary_rates():
+            lost = _share_given_back(run, years)
+            if lost is None:
                 return None
-
-        weight_param: str | None = None
-        if not getattr(policy, "rate_change", 0.0):
-            if abs(float(LEGACY_WEIGHT) - weight) <= 1e-12:
-                weight_param = "eti_weight_other"
+            share, weight, weight_param = lost, lost / elasticity, "eti_weight"
         else:
-            try:
-                year = policy.resolve_soi_base_tax_year() or 0
-                measured = ssg_weight(
-                    policy.resolved_filing_status_thresholds(),
-                    policy.income_measure,
-                    int(year),
-                )
-            except Exception:
-                measured = None
-            if measured is not None and abs(float(measured) - weight) <= 1e-12:
-                weight_param = "eti_weight"
-            elif measured is None and abs(float(LEGACY_WEIGHT) - weight) <= 1e-12:
-                weight_param = "eti_weight_other"
+            share, weight, weight_param = (
+                elasticity * LEGACY_WEIGHT, float(LEGACY_WEIGHT), "eti_weight_other"
+            )
+            if any(
+                abs(row["static_revenue"] * share - row["behavioral_offset"]) > IDENTITY_TOLERANCE
+                for row in years
+            ):
+                return None
 
         if "eti" not in _VALID_PARAMETER_IDS:
             return None
-        if weight_param is not None and weight_param not in _VALID_PARAMETER_IDS:
+        if weight_param not in _VALID_PARAMETER_IDS:
             weight_param = None
 
         return {
@@ -527,6 +550,7 @@ def _empty_payload() -> dict[str, Any]:
             "conventional_identity": False,
             "dynamic_identity": False,
         },
+        "base": None,
         "tax_years": None,
         "behavior": None,
         "parameters": [],
@@ -685,6 +709,7 @@ def derivation_payload(
                 "conventional_identity": conv_ok,
                 "dynamic_identity": dyn_ok,
             },
+            "base": run.base if run else None,
             "tax_years": _tax_year_steps(run, years),
             "behavior": behavior,
             "parameters": parameters,

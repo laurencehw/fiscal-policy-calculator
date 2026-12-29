@@ -10,7 +10,9 @@ caveats of three *other* presets' targets.
 from __future__ import annotations
 
 import dataclasses
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -26,6 +28,7 @@ from fiscal_model.validation import public_limitations
 from fiscal_model.validation.credibility import get_credibility_for_result
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 CODE = re.compile(
     r"`|\*|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b|"
     r"planning/|scripts/|\.py\b|PR #|\bWave\b|\bmoved\s+-?\$?[0-9.]+%?\s+to\b|->|→"
@@ -126,8 +129,8 @@ def test_the_threshold_sentences_describe_what_the_model_does():
         fixed = _ten_year(rate, threshold, "nominal", ordinary)
         assert abs(fixed) > abs(rising), preset_id
         if preset_id == "top-rate-39-6":
-            # "by about a fifth" on that page.
-            assert 0.15 <= abs(fixed) / abs(rising) - 1.0 <= 0.25
+            # "by about a quarter" on that page.
+            assert 0.22 <= abs(fixed) / abs(rising) - 1.0 <= 0.30
 
 
 def test_the_surtax_sentences_name_the_income_column_the_model_reads():
@@ -309,3 +312,14 @@ def test_the_salt_pages_quote_the_checks_of_their_method():
     for text in (repeal, keep):
         assert f"{itemizers:.1f} million in 2030 against {cbo:.1f} million" in text
         assert f"for fiscal 2031 to 2035 is ${fiscal:.0f}B" in text
+
+
+def test_the_five_point_cut_quotes_the_blind_tax_cut_as_it_reads_today():
+    """The page gives the gap on the one tax cut among the blind tests. It said 58% until
+    the income above a threshold came from CBO's own brackets."""
+    sealed = json.loads((REPO_ROOT / "site_data" / "validation" / "sealed.json").read_text(encoding="utf-8"))
+    cuts = [row for row in sealed["rows"] if row["direction"] == "cut"]
+    assert [row["case_id"] for row in cuts] == ["tf3_opt1_top_rate_35"]
+    assert cuts[0]["model_10yr_billions"] < cuts[0]["published_10yr_billions"]
+    page = " ".join(PUBLIC_LIMITATIONS["across-the-board-rate-cut-5pp"])
+    assert f"the calculator gives {cuts[0]['abs_percent_error']:.0f}% less than Tax Foundation" in page

@@ -178,6 +178,11 @@ SEALED_CASES: tuple[SealedCase, ...] = (
         income_threshold=TOP_BRACKET_SINGLE_2027,
         income_threshold_by_filing_status=_TOP_RATE_THRESHOLDS,
         statutory_bracket_index=TOP_BRACKET_INDEX,
+        limitations=(
+            "Before anyone responds, the model has $204.6B for each point of the top "
+            "rate over the ten years, from the income CBO projects for that bracket. Tax "
+            "Foundation has $312.7B for each point of this cut, after people respond.",
+        ),
     ),
     _tf_row(
         case_id="tf3_opt4_top_rate_50",
@@ -198,6 +203,9 @@ SEALED_CASES: tuple[SealedCase, ...] = (
             "against federal and state tax rates together, which takes more off a "
             "rise. The model uses the federal rate alone "
             "(taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf).",
+            "The model takes the same share off any rise in the rate, however large. Tax "
+            "Foundation's page gives no amount before people respond, so the part of the "
+            "gap that comes from the base is not known.",
         ),
     ),
     _tf_row(

@@ -23,6 +23,7 @@ from fiscal_model.policies_core import (
 )
 from fiscal_model.policies_factory import create_gains_at_death_tax
 from fiscal_model.preset_ids import resolve_preset
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.trade import (
     create_all_imports_2_points,
     create_end_metals_tariffs,
@@ -115,17 +116,20 @@ def test_tax_policy_identities_and_eti_behavior_fill_cleanly():
         affected_income_threshold=400_000,
         taxable_income_elasticity=0.25,
     )
-    weight = policy.behavioral_erosion_weight()
-    share = policy.taxable_income_elasticity * weight
+    # The panel shows a response only when scoring the policy again gives the exported years,
+    # so the rows are a real run. Feedback and interest are made up.
+    result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
+    static, behavior_effect = result.static_revenue_effect, result.behavioral_offset
+    share = float(behavior_effect.sum() / static.sum())
 
     rows = []
-    for year, static_rev in ((2026, 30.0), (2027, 40.0)):
-        behav = static_rev * share
+    for index, year in enumerate(result.years):
+        static_rev, behav = float(static[index]), float(behavior_effect[index])
         conv_def = -(static_rev - behav)
         rev_fb = -2.0
         debt_svc = -1.5
         dyn_def = conv_def - rev_fb + debt_svc
-        rows.append((year, static_rev, behav, conv_def, rev_fb, debt_svc, dyn_def))
+        rows.append((int(year), static_rev, behav, conv_def, rev_fb, debt_svc, dyn_def))
 
     conv, dyn = _make_pair(rows)
     payload = derivation_payload(policy, conv, dyn)
@@ -134,13 +138,14 @@ def test_tax_policy_identities_and_eti_behavior_fill_cleanly():
     assert payload["module"] == "individual_income"
     assert payload["checks"] == {"conventional_identity": True, "dynamic_identity": True}
     assert payload["totals"]["outlays"] is None
-    assert payload["totals"]["static_revenue"] == pytest.approx(70.0)
-    assert payload["totals"]["behavioral_offset"] == pytest.approx(70.0 * share)
-    assert payload["totals"]["conventional_deficit"] == pytest.approx(-(70.0 - 70.0 * share))
-    assert payload["totals"]["revenue_feedback"] == pytest.approx(-4.0)
-    assert payload["totals"]["debt_service"] == pytest.approx(-3.0)
+    total = float(static.sum())
+    assert payload["totals"]["static_revenue"] == pytest.approx(total)
+    assert payload["totals"]["behavioral_offset"] == pytest.approx(total * share)
+    assert payload["totals"]["conventional_deficit"] == pytest.approx(-(total - total * share))
+    assert payload["totals"]["revenue_feedback"] == pytest.approx(-20.0)
+    assert payload["totals"]["debt_service"] == pytest.approx(-15.0)
     assert payload["totals"]["dynamic_deficit"] == pytest.approx(
-        payload["totals"]["conventional_deficit"] - (-4.0) + (-3.0)
+        payload["totals"]["conventional_deficit"] - (-20.0) + (-15.0)
     )
 
     behavior = payload["behavior"]
@@ -148,8 +153,8 @@ def test_tax_policy_identities_and_eti_behavior_fill_cleanly():
     assert behavior["kind"] == "eti_rate_change"
     assert behavior["elasticity"] == pytest.approx(0.25)
     assert behavior["elasticity_param"] == "eti"
-    assert behavior["weight"] == pytest.approx(weight)
-    assert behavior["weight_param"] in {"eti_weight", "eti_weight_other"}
+    assert behavior["weight"] == pytest.approx(share / 0.25)
+    assert behavior["weight_param"] == "eti_weight"
     assert behavior["share"] == pytest.approx(share)
 
     assert set(payload["parameters"]) <= _valid_registry_ids()

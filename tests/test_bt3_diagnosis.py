@@ -21,34 +21,32 @@ def ranges():
         logging.disable(logging.NOTSET)
 
 
-def test_the_base_matches_cbos_bracket_income_once_a_class_is_split_by_dollars(ranges):
-    """BT3 found -29.8%, +10.3% and +2.6% and recorded no cause.
+def test_the_base_is_cbos_in_every_range_and_year(ranges):
+    """BT3 found the ranges 29.8% under, 10.3% over and 2.6% over.
 
-    The cause was ``IRSSOIData._shares_above_threshold``, which gave filers
-    above a threshold their whole class's average income
-    (planning/lanes/REVIEW_income_class_split.md).
+    A class of incomes split by dollars (planning/lanes/REVIEW_income_class_split.md)
+    left 8.1%, 0.6% and 0.7% under. Since planning/lanes/REVIEW_income_above_threshold.md
+    whole brackets have CBO's own income.
     """
-    gaps = {label: round(r["static_gap_percent"], 1) for label, r in ranges.items()}
-    assert gaps == {"top two brackets (6-7)": -8.1, "next two (4-5)": -0.6, "remaining three (1-3)": -0.7}
+    for label, found in ranges.items():
+        assert abs(found["static_gap_percent"]) < 1e-6, label
+        for row in found["by_year"]:
+            assert row["model_over_cbo"] == pytest.approx(1.0, abs=1e-9), (label, row["year"])
 
 
-def test_what_is_left_at_the_top_is_a_level_and_not_a_growth_rate(ranges):
-    by_year = ranges["top two brackets (6-7)"]["by_year"]
-    ratios = [row["model_over_cbo"] for row in by_year]
-    assert 0.89 < min(ratios) and max(ratios) < 0.935
+def test_the_gap_at_the_top_is_the_response(ranges):
+    """The published figure is 62.4% of CBO's base before anybody responds, and the
+    calculator keeps 82.4%.
 
-
-def test_the_current_gap_at_the_top_is_the_response(ranges):
-    """JCT keeps 62.4% of CBO's static base and the calculator keeps 80.3% of its own.
-
-    With the base short by 30% the two nearly cancelled into BT3's 16.7% low. The
-    calculator kept 76.0% until people in the bracket below the top one were given
-    their own response (planning/lanes/REVIEW_income_tax_timing.md).
+    With the base short by 30% the two nearly cancelled into BT3's 16.7% low. Nothing
+    hides the difference now: two points on the top two brackets score 27% over the
+    December 2026 volume. The volumes of 2018 and 2020 have one point on the same
+    brackets, and there the calculator is 1.6% and 1.4% over.
     """
     top = ranges["top two brackets (6-7)"]
-    assert round(top["total_gap_percent"], 1) == 13.8
+    assert round(top["total_gap_percent"], 1) == 27.2
     assert round(top["published_over_cbo_static"], 3) == 0.624
-    assert round(1.0 - top["model_offset_share"], 3) == 0.803
+    assert round(1.0 - top["model_offset_share"], 3) == 0.824
 
 
 def test_the_gains_and_dividends_base_matches_and_the_response_does_not():

@@ -108,6 +108,15 @@ export type DerivationYear = DerivationTotals & {
   year: number;
 };
 
+export type RateBase = {
+  year: number;
+  threshold: number | null;
+  returns_millions: number;
+  income_billions: number;
+  points: number;
+  amount_billions: number;
+};
+
 export type DerivationBehavior =
   | {
       kind: "eti_rate_change";
@@ -151,6 +160,13 @@ export type Derivation = {
    * year. `total` less the other two is the static total. Not in exports before 27 Dec 2026.
    */
   tax_years?: { total: number; minimum_tax: number; after_window: number } | null;
+  /**
+   * What a change of the ordinary income tax rates falls on in its first tax year, before the
+   * minimum tax: the returns with income above the threshold, that income, and the amount the
+   * points come to. `threshold` is in that year's dollars, and null when it differs by filing
+   * status. Not in exports before 28 Dec 2026.
+   */
+  base?: RateBase | null;
   behavior: DerivationBehavior | null;
   parameters: string[];
 };

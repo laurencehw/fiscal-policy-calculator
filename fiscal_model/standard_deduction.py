@@ -51,6 +51,7 @@ from .additional_deductions import (
 from .cbo_tax_parameters import price_factor
 from .credits_core import CTC_CURRENT_LAW
 from .edition import current_edition
+from .rate_base import bracket_factors, nearest_year
 from .salt_itemizers import (
     STATUSES,
     RestOfLaw,
@@ -283,7 +284,16 @@ def compare_laws(
 def _priced(year: int, reform: DeductionAndRates, edition: str) -> DeductionYear:
     today = law_in(year, edition, RestOfLaw.TODAY)
     larger = replace(today, standard_deduction=reform.deductions(year, edition))
-    higher = replace(larger, rates=reform.rates or today.rates)
+    # A point in a bracket is worth CBO's income there, as on the pages about rates. The
+    # returns have a little more or less of it, so the points added are raised or lowered.
+    rates = today.rates
+    if reform.rates:
+        factors = bracket_factors(edition, nearest_year(edition, year))
+        rates = tuple(
+            now + (new - now) * factor
+            for now, new, factor in zip(today.rates, reform.rates, factors, strict=True)
+        )
+    higher = replace(larger, rates=rates)
     return compare_laws(
         year, (today, larger, higher), RestOfTheReturn.today(year), child_credit_ends=True
     )

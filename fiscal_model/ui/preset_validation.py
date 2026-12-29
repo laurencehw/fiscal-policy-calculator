@@ -228,7 +228,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "keep-your-pay-act": (
         "runner_shape",
-        "app 5,837.4 vs row 6,003.3 (2.8%), measured 2026-12-28: the same difference in "
+        "app 5,736.2 vs row 5,897.6 (2.8%), measured 2026-12-28: the same difference in "
         "years as working-americans-tax-cut.",
     ),
     "eitc-childless-expansion": (
@@ -347,15 +347,15 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "top-rate-39-6": (
         "baseline",
-        "app -432.8 vs row -147.6: the preset scores 2.6 points above $400,000 "
+        "app -513.5 vs row -171.0: the preset scores 2.6 points above $400,000 "
         "against today's law, which keeps the top rate at 37%. The row scores "
         "Treasury's proposal against the law it was written under, where the top "
         "rate returned to 39.6% in 2026, so from then on the proposal only moved "
         "income between its own floors and the scheduled top bracket. The row also "
         "uses the four floors Treasury prints and FY2025-2034. Measured "
-        "2026-12-22 (planning/lanes/REVIEW_income_class_split.md, section 4); "
-        "until then the row was priced on a 2.6-point rise in every year, which "
-        "is not what Treasury scored.",
+        "2026-12-28. Until 2026-12-22 the row was priced on a 2.6-point rise in "
+        "every year, which is not what Treasury scored "
+        "(planning/lanes/REVIEW_income_class_split.md, section 4).",
     ),
     "corporate-28pct": (
         "runner_shape",

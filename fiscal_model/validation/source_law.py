@@ -43,10 +43,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .. import cbo_tax_parameters as schedule
-from ..cbo_income_detail import DEFAULT_SERIES
-from ..cbo_income_detail import series as income_series
 from ..data.irs_soi import FILING_STATUSES
 from ..policies import PolicyPackage, PolicyType, TaxPolicy
+from ..policies_core import THRESHOLD_INDEXATION_NOMINAL
 from .cbo_scores import CBOScore
 
 #: CBO's name for the price index the statute adjusts brackets by, and the one
@@ -131,23 +130,6 @@ def rate_level_legs(score: CBOScore, vintage: str, tax_year: int) -> list[RateLe
     return [leg for leg in legs if abs(leg.rate_change) > 1e-12]
 
 
-def taxable_income_growth(vintage: str, from_year: int, to_year: int) -> float:
-    """CBO's own growth of taxable income between two tax years, on one edition.
-
-    The ratio the engine projects the IRS base by
-    (:func:`fiscal_model.scoring_engine.income_base_ratio`), read here because a
-    floor has to be divided by it before the policy is built. A year the edition
-    does not publish raises: a validation row is not patched year by year.
-    """
-    path = income_series(vintage, DEFAULT_SERIES)
-    try:
-        return float(path[int(to_year)]) / float(path[int(from_year)])
-    except KeyError as exc:
-        raise ValueError(
-            f"CBO's {vintage!r} edition publishes no taxable income for {exc.args[0]}"
-        ) from exc
-
-
 def build_rate_level_package(
     score: CBOScore,
     *,
@@ -157,11 +139,8 @@ def build_rate_level_package(
 ) -> PolicyPackage:
     """The one-year rate changes that price ``score``'s level on its own law.
 
-    There is one set of changes for each tax year from ``first_fiscal_year`` on.
-
-    Each floor is divided by CBO's taxable-income growth since the IRS tax year
-    the base is read from, because the engine measures the base in that year's
-    dollars and then multiplies it by the same growth.
+    There is one set of changes for each tax year from ``first_fiscal_year`` on, with the
+    floors in that year's dollars.
     """
     if score.raises_rate_to is None:
         raise ValueError(f"{score.policy_id}: the record states no rate level")
@@ -183,6 +162,7 @@ def build_rate_level_package(
             rate_change=rate_change,
             affected_income_threshold=floors[ANCHOR_STATUS],
             threshold_by_filing_status=floors,
+            threshold_indexation=THRESHOLD_INDEXATION_NOMINAL,
             ordinary_income_base=ordinary_income_base,
             start_year=tax_year,
             duration_years=1,
@@ -191,16 +171,10 @@ def build_rate_level_package(
             sunset=True,
         )
 
-    base_year = _soi_base_year()
     package = PolicyPackage(name=f"Validation: {score.name}", description=score.description)
     for tax_year in range(first_fiscal_year, first_fiscal_year + fiscal_years):
-        growth = taxable_income_growth(vintage, base_year, tax_year)
         steps = tuple(
-            one_year_change(
-                tax_year,
-                leg.rate_change,
-                {status: floor / growth for status, floor in leg.floors.items()},
-            )
+            one_year_change(tax_year, leg.rate_change, dict(leg.floors))
             for leg in rate_level_legs(score, vintage, tax_year)
         )
         for step in steps:
@@ -215,20 +189,6 @@ def build_rate_level_package(
     return package
 
 
-def _soi_base_year() -> int:
-    """The IRS tax year a generic rate change reads its base from today."""
-    probe = TaxPolicy(
-        name="probe",
-        description="asks which IRS tax year the base comes from",
-        policy_type=PolicyType.INCOME_TAX,
-        rate_change=0.01,
-    )
-    year = probe.resolve_soi_base_tax_year()
-    if year is None:
-        raise ValueError("no IRS income data on file, so a rate level cannot be priced")
-    return int(year)
-
-
 __all__ = [
     "ANCHOR_STATUS",
     "BRACKET_PRICE_INDEX",
@@ -237,5 +197,4 @@ __all__ = [
     "points_added_by_bracket",
     "rate_level_legs",
     "source_amounts",
-    "taxable_income_growth",
 ]

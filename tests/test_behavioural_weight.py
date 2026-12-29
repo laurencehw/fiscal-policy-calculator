@@ -5,7 +5,8 @@ these checks: the weight reads no scorecard target and types in no rate, a $0 fl
 ``a = 1``, the weight rises from the all-brackets case to the $400K case, and every policy
 outside a plain income-tax rate change keeps 0.5. Since December 2026 only people in the
 top bracket respond with the policy's elasticity
-(``planning/lanes/REVIEW_income_tax_timing.md``).
+(``planning/lanes/REVIEW_income_tax_timing.md``), and the people are the returns behind
+the base, year by year (``planning/lanes/REVIEW_income_above_threshold.md``).
 """
 
 from __future__ import annotations
@@ -24,14 +25,21 @@ from fiscal_model.behavioral_weight import (
     OTHER_ELASTICITY,
     TOP_BRACKET_ELASTICITY,
     income_above,
-    ssg_weight,
     top_bracket,
 )
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
 from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.formatting import format_money
 
 SOI_YEAR = 2023
+
+
+def _ten_year_weight(floor: float) -> float:
+    """The weight over 2026 to 2035, from what a run loses of one more point."""
+    policy = _tax(affected_income_threshold=floor, start_year=2026)
+    years = FiscalPolicyScorer(start_year=2026).score_policy(policy, dynamic=False).tax_years
+    return float(years.response.sum() / years.static.sum() / policy.taxable_income_elasticity)
 
 
 def _uniform(floor: float) -> dict[str, float]:
@@ -67,23 +75,21 @@ def test_the_two_groups_are_everybody_above_the_floor():
     assert _groups(max(floors.values()))[1].income == 0.0
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_the_weight_rises_from_all_brackets_to_the_top():
     broad, middle, top, million = (
-        ssg_weight(_uniform(floor), "taxable_income", SOI_YEAR)
-        for floor in (0.0, 50_000.0, 400_000.0, 1_000_000.0)
+        _ten_year_weight(floor) for floor in (0.0, 50_000.0, 400_000.0, 1_000_000.0)
     )
     assert broad < middle < LEGACY_WEIGHT < top < million
     # While everybody responded like people at the top they were 0.345, 0.670, 0.962 and
-    # 0.904 (planning/lanes/REVIEW_income_tax_timing.md).
-    assert (broad, middle, top, million) == pytest.approx((0.169, 0.270, 0.739, 0.904), abs=0.001)
+    # 0.904 (planning/lanes/REVIEW_income_tax_timing.md). Read from the IRS's classes of
+    # income for 2023 they were 0.169, 0.270, 0.739 and 0.904.
+    assert (broad, middle, top, million) == pytest.approx((0.147, 0.247, 0.745, 0.919), abs=0.001)
 
 
 def test_people_below_the_top_bracket_count_at_their_own_elasticity():
-    in_top, below = _groups(400_000.0)
-    lost = in_top.lost(TOP_BRACKET_ELASTICITY) + below.lost(OTHER_ELASTICITY)
-    weight = ssg_weight(_uniform(400_000.0), "taxable_income", SOI_YEAR)
-    assert TOP_BRACKET_ELASTICITY * weight == pytest.approx(lost / (in_top.above + below.above))
     assert TOP_BRACKET_ELASTICITY == TaxPolicy.taxable_income_elasticity
+    assert BELOW_THE_TOP * TOP_BRACKET_ELASTICITY == pytest.approx(OTHER_ELASTICITY)
     assert BELOW_THE_TOP == pytest.approx(0.12)
 
 
@@ -114,8 +120,14 @@ def _tax(**kwargs) -> TaxPolicy:
     return TaxPolicy(**base)
 
 
-def test_a_plain_income_tax_rate_change_uses_the_ssg_weight():
-    assert _tax().behavioral_erosion_weight() == pytest.approx(0.739, abs=0.001)
+def test_a_plain_income_tax_rate_change_has_a_weight_of_its_own():
+    """Outside a run it is that of the IRS tables' year. A run has one for each year."""
+    policy = _tax()
+    assert policy.behavioral_erosion_weight() == pytest.approx(0.714, abs=0.001)
+    scorer = FiscalPolicyScorer(start_year=2026)
+    by_year = [scorer.base_of_rate_change(policy, year).weight for year in (2026, 2030, 2035)]
+    assert by_year == sorted(by_year)
+    assert by_year[0] > policy.behavioral_erosion_weight()
 
 
 @pytest.mark.parametrize(
@@ -151,8 +163,8 @@ def test_the_offset_is_linear_in_the_weight():
 #: Decision 6: each moved preset names the figure 0.5 would give it. The
 #: caption works that out from the scored result, so both figures move with it.
 MOVED = {
-    "Top Rate to 39.6% (Biden FY2025)": -464.5,
-    "2-Point Rate Cut on Income Above $50K": 1399.2,
+    "Top Rate to 39.6% (Biden FY2025)": -552.0,
+    "2-Point Rate Cut on Income Above $50K": 1488.3,
 }
 
 
@@ -207,7 +219,7 @@ def test_asks_reference_notes_quote_the_live_score():
         return float(match.group(1))
 
     assert quoted(r"Static effect: about \*\*-\\\$(\d+)B") == pytest.approx(static, abs=5.0)
-    assert quoted(r"Weight w = ([\d.]+)") == pytest.approx(share / 0.25, abs=0.001)
+    assert quoted(r"Weight w averages ([\d.]+)") == pytest.approx(share / 0.25, abs=0.001)
     assert quoted(r"the offset is about (\d+)% of the static") == pytest.approx(100 * share, abs=0.5)
     assert quoted(r"Final: about \*\*-\\\$(\d+)B") == pytest.approx(net, abs=0.5)
 
@@ -217,7 +229,7 @@ def test_asks_reference_notes_quote_the_live_score():
     assert quoted(r"B\*\*, (\d+)% below") == pytest.approx(row["error"], abs=0.5)
 
     every, high, *top = (
-        ssg_weight(_uniform(floor), "taxable_income", SOI_YEAR)
+        _ten_year_weight(floor)
         for floor in (0.0, 400_000.0, 600_000.0, 1_000_000.0, 2_000_000.0)
     )
     assert all(round(weight, 1) == 0.9 for weight in top), top

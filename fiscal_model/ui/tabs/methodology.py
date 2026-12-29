@@ -198,7 +198,7 @@ def render_methodology_tab(st_module: Any) -> None:
             "Taxation 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2"
             "-b583-23217d5ac433/x-2-17-4967.pdf)). The "
             "weight *w* depends on the tax rate, on how far incomes reach past the "
-            "threshold and on how many people are in the top bracket: about 0.17 for a "
+            "threshold and on how many people are in the top bracket: about 0.15 for a "
             "change at every income, and 0.74 above \\$400,000. Other kinds of proposal "
             "have rules of their own."
         )
@@ -289,8 +289,8 @@ def render_methodology_tab(st_module: Any) -> None:
             r"Here $\Delta\tau$ is the rate change, $T$ is the threshold, $N$ is the "
             r"number of filers above it, and $\bar{Y}$ is their average taxable income, "
             r"without the capital gains and dividends that are taxed at lower rates. "
-            r"The counts and incomes come from the latest IRS tables. CBO's projection "
-            r"of taxable income then carries them forward to each year of the window."
+            r"CBO projects how much income each tax bracket holds in each year of the "
+            r"window. The latest IRS returns say how that income is spread inside a bracket."
         )
 
         st_module.markdown("#### Step 2 — Response")

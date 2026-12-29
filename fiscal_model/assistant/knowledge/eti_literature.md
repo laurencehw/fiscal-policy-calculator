@@ -95,9 +95,9 @@ final = static × (1 − 0.25 × w)
 - **τ** is the federal rate the affected income already faces, by filing status,
   from CBO's table of tax parameters.
 - **a** is the income of the people affected divided by the part of it above the
-  floor, from IRS tables. With no floor, a is 1.
+  floor, from CBO's income by tax bracket and IRS returns. With no floor, a is 1.
 
-The weight w is about 0.17 for a change to every bracket, about 0.74 from \$400K
+The weight w is about 0.15 for a change to every bracket, about 0.74 from \$400K
 and about 0.9 from \$600K up. Capital gains, corporate, payroll and credit
 proposals use their own responses.
 
@@ -106,9 +106,9 @@ proposals use their own responses.
 With one floor for every filing status, over FY2026-2035 (a minus sign means a
 smaller deficit):
 
-- Static effect: about **-\$531B** over 10 years.
-- Weight w = 0.739, so the offset is about 18% of the static effect.
-- Final: about **-\$433B**.
+- Static effect: about **-\$631B** over 10 years.
+- Weight w averages 0.744, so the offset is about 19% of the static effect.
+- Final: about **-\$514B**.
 
 Treasury's **-\$245.9B** over FY2025-2034
 ([FY2025 Green Book, March 2024](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf))
@@ -116,11 +116,11 @@ is not a score of the same change. Treasury measured it against early-2024 law,
 under which the top rate was going back to 39.6% in 2026 by itself. From then on
 the proposal reached only income between its own floors (\$400,000 single,
 \$450,000 joint) and the scheduled top bracket. Asked that question,
-the model gives **-\$147.6B**, 40% below Treasury.
+the model gives **-\$171.0B**, 30% below Treasury.
 
 ## Why the assumption matters
 
 Doubling the ETI from 0.25 to 0.50 doubles the revenue lost to the response. In
-the example above it would go from 18% of the static estimate to 37%. The site's
+the example above it would go from 19% of the static estimate to 37%. The site's
 [Laffer curve exercise](https://fiscal.lwilsesamson.com/classroom/laffer_curve)
 lets students change the elasticity and see the result.

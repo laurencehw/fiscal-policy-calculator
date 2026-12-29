@@ -285,9 +285,16 @@ jobs:
       #   ceiling  ceil(9.3 x 1.25) = 12 -> nearest 5 = 15. Unchanged.
       #   floor    42 - 1 = 41. Raised 38 -> 41.
       # Forced by test_no_gate_is_looser_than_the_workflow_rule_derives.
+      #
+      # CEILING LOWERED, 15 -> 10. Lane REVIEW_income_above_threshold takes the
+      # income that a rate change falls on from CBO's own tax brackets, and took the
+      # battery 8.3% -> 7.9%. As many rows are within 25% as before, 42.
+      #   ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10.
+      #   floor    42 - 1 = 41. Unchanged.
+      # Forced by the same test.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
-          python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 41 --max-design-mean-error 15
+          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 41 --max-design-mean-error 15
 
       # The sealed battery (fiscal_model/validation/sealed.py): published scores
       # the model had never been run against when they were entered, tax cuts
@@ -520,10 +527,16 @@ jobs:
       # older Medicare options, as CBO's pages say:
       #   payroll               ceil(5.0 x 1.25)  = 7, lowered 14 -> 7.
       # Forced by the same two tests.
+      #
+      # Lane REVIEW_income_above_threshold takes the income that a change of the ordinary
+      # rates falls on from CBO's own tax brackets:
+      #   ordinary_rate_change  ceil(6.0 x 1.25)  = 8, lowered 10 -> 8.
+      # Forced by the same two tests. Five of its eleven rows came closer and six moved
+      # away, by 3.5 points at most.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
-            agi_inclusive_surtax=15 ordinary_rate_change=10 \
+            agi_inclusive_surtax=15 ordinary_rate_change=8 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
             payroll=7 tax_expenditure=9

@@ -318,10 +318,12 @@ def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
     16 was what the rule gave and no more, so the next change that worsened the
     class would have been stopped again. The class went to 7.8% on 2026-12-28, when
     the rows of CBO's older volumes took the incomes CBO projected at the time, and
-    the rule brought the ceiling down to 10.
+    to 6.0% when the income in each tax bracket came from CBO. The rule brought the
+    ceiling down to 10 and then to 8.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 10
+    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 8
+    assert "ordinary_rate_change  ceil(6.0 x 1.25)  = 8, lowered 10 -> 8" in workflow
     assert "ordinary_rate_change  ceil(7.8 x 1.25)  = 10, lowered 16 -> 10" in workflow
     assert "ordinary_rate_change  ceil(12.6 x 1.25) = 16, raised 12 -> 16" in workflow
     assert "by the owner's decision of 2026-12-22" in workflow
@@ -470,7 +472,10 @@ def test_the_pooled_gate_records_the_battery_that_shrank():
     #   floor    39 - 1 = 38. Lowered 40 -> 38.
     # Lane REVIEW_older_projections then took it 39 -> 42 on the same 45 rows:
     #   floor    42 - 1 = 41. Raised 38 -> 41.
-    assert "--max-mean-error 15 --min-within-25pct 41" in workflow
+    # Lane REVIEW_income_above_threshold then took the mean 8.3% -> 7.9%:
+    #   ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10.
+    assert "--max-mean-error 10 --min-within-25pct 41" in workflow
+    assert "ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10" in workflow
     assert "floor    42 - 1 = 41. Raised 38 -> 41" in workflow
     assert "floor    39 - 1 = 38. Lowered 40 -> 38" in workflow
     assert "FLOOR LOWERED, 40 -> 38, by the owner's decision of 2026-12-27" in workflow

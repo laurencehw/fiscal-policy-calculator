@@ -60,6 +60,7 @@ from fiscal_model.ptc import (
     PTC_EXTENSION_NET_10YR_BILLIONS,
     PremiumTaxCreditPolicy,
 )
+from fiscal_model.rate_base import RateBase
 from fiscal_model.receipts_timing import is_at_death, is_on_gains
 from fiscal_model.spending_outlays import IMMEDIATE, account_class_label
 from fiscal_model.tax_expenditures_core import (
@@ -1076,6 +1077,36 @@ def _total_on_other_bases(result: Any, factors: np.ndarray) -> float:
     return float(np.sum(path * factors))
 
 
+def _first_rate_base(policy: Any, result: Any) -> tuple[RateBase, int] | None:
+    """The income a change of the ordinary rates falls on in its first tax year, or ``None``."""
+    if not isinstance(policy, TaxPolicy) or not policy.changes_ordinary_rates():
+        return None
+    if getattr(result, "tax_years", None) is None:
+        return None
+    from fiscal_model.scoring_engine import FiscalPolicyScorer
+
+    year = next((int(y) for y in result.years if policy.is_active(int(y))), None)
+    if year is None:
+        return None
+    scorer = FiscalPolicyScorer(baseline=result.baseline)
+    return scorer.base_of_rate_change(policy, year), year
+
+
+def rate_base_caption(policy: Any, result: Any) -> str:
+    """What a change of the ordinary rates is priced on. ``""`` for any other policy."""
+    first = _first_rate_base(policy, result)
+    if first is None:
+        return ""
+    base, year = first
+    return (
+        f"Income base: in {year}, {base.returns:.1f} million tax returns have income above the "
+        f"threshold besides long-term gains and most dividends, and "
+        rf"{format_money(base.income, escape=True)} of it lies above. CBO projects how much "
+        f"income each tax bracket holds in each year, and IRS returns say how it is spread "
+        f"inside a bracket."
+    )
+
+
 def income_base_projection_caption(policy: Any, result: Any) -> str:
     """One line saying the generic base is priced in the years being scored.
 
@@ -1103,7 +1134,8 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
       ``(avg − threshold) × filers`` does not hold.
 
     Returns ``""`` for every policy whose base did not come from SOI, and for a
-    baseline carrying no GDP path.
+    baseline carrying no GDP path. A change of the ordinary rates has its base
+    from CBO's brackets, which :func:`rate_base_caption` describes.
     """
     # One share of the amount taxed does not describe a surtax: see surtax_caption.
     if _is_surtax(policy):
@@ -1163,11 +1195,10 @@ def income_base_projection_caption(policy: Any, result: Any) -> str:
 def statutory_threshold_caption(policy: Any, result: Any) -> str:
     """Decision 6 for R4: say when the threshold under this score is the law's.
 
-    A generic rate change is normally priced above a threshold that **rides the
-    nominal-income index**, because the base does and scaling a base by ``g`` is
-    the same as indexing the threshold by ``g``. That is the default and it is
-    unstated on the surface, which is exactly why the two policies that do
-    something else have to say so:
+    A generic rate change is normally priced above a threshold that rises with
+    CBO's adjusted gross income per return, as people's incomes do. That is the
+    default and it is unstated on the surface, which is exactly why the two
+    policies that do something else have to say so:
 
     * ``"statutory"`` reads the four per-filing-status floors of one
       ordinary-income bracket out of CBO's own published parameter schedule
@@ -1211,10 +1242,9 @@ def statutory_threshold_caption(policy: Any, result: Any) -> str:
         )
         return (
             f"Threshold: held at {amounts} in the dollars of each year being "
-            f"scored, so it buys less income every year. That is the literal "
-            f"reading of the amount and it is not this app's default — normally "
-            f"the threshold rises with the same nominal-income index the base "
-            f"does, reaching a higher figure by FY{last}."
+            f"scored, so more income passes it every year. That is the literal "
+            f"reading of the amount and it is not this app's default. Normally "
+            f"the threshold rises with incomes, and is higher by FY{last}."
         )
 
     from fiscal_model import cbo_tax_parameters
@@ -1251,6 +1281,12 @@ def statutory_threshold_caption(policy: Any, result: Any) -> str:
             )
     except Exception:  # pragma: no cover - rates are optional colour here
         reverted = ""
+    measured = (
+        "The income above each year's floors is what CBO projects for these brackets."
+        if policy.changes_ordinary_rates()
+        else "Each year's floor is converted into the dollars of the IRS tables before the "
+        "base is measured above it."
+    )
 
     return (
         f"Threshold: the statutory floor of bracket {bracket}, read per filing "
@@ -1258,10 +1294,7 @@ def statutory_threshold_caption(policy: Any, result: Any) -> str:
         rf"— joint returns \${joint_open:,.0f} in FY{first} to "
         rf"\${joint_close:,.0f} in FY{last}, unmarried returns "
         rf"\${single_open:,.0f} to \${single_close:,.0f}. The four do not move "
-        f"together and need not.{reverted} Each year's floor is converted into "
-        f"the dollars of the SOI base year before the base is measured above "
-        f"it, which is the other half of the base projection rather than a "
-        f"second growth term."
+        f"together and need not.{reverted} {measured}"
     )
 
 
@@ -1328,47 +1361,37 @@ def cbo_income_path_caption(policy: Any, result: Any) -> str:
 def behavioural_weight_caption(policy: Any, result: Any) -> str:
     """How the response to a change in the ordinary rates is measured.
 
-    A plain ``INCOME_TAX`` rate change keeps ``ETI x w`` of its static effect, with
+    A plain ``INCOME_TAX`` rate change loses ``ETI x w`` of its static effect, with
     ``w = tau/(1-tau) x a`` from Saez, Slemrod and Giertz (2012, eq. 3) and people below
-    the top bracket at 12% (``fiscal_model.behavioral_weight``). Every other income tax
-    change keeps ``ETI x 0.5``, and the caption gives the score with that weight too.
+    the top bracket at 12% (:mod:`fiscal_model.rate_base`). Every other income tax change
+    loses ``ETI x 0.5``, and the caption gives the score with that weight too.
 
-    That figure is **computed**, never stored: the conventional total times
-    ``(1 - e x 0.5) / (1 - e x w)``, which is exact because the offset is the static path
-    times one constant. Returns ``""`` when the policy uses 0.5 or the weight could not be
-    computed.
+    ``w`` here is the average over the ten years. The figure with 0.5 is computed, never
+    stored: the conventional total times ``(1 - e x 0.5) / (1 - e x w)``. Returns ``""`` for
+    a policy that uses 0.5.
     """
     from fiscal_model.behavioral_weight import BELOW_THE_TOP, LEGACY_WEIGHT, OTHER_ELASTICITY
 
-    # One share of the amount taxed does not describe a surtax: see surtax_caption.
-    if _is_surtax(policy):
-        return ""
-    if not isinstance(policy, TaxPolicy):
-        return ""
-    weight_of = getattr(policy, "behavioral_erosion_weight", None)
-    if weight_of is None:
-        return ""
-    weight = float(weight_of())
-    if abs(weight - LEGACY_WEIGHT) < 1e-9:
+    if not isinstance(policy, TaxPolicy) or not policy.changes_ordinary_rates():
         return ""
     e = float(getattr(policy, "taxable_income_elasticity", 0.0) or 0.0)
-    if e == 0.0:
+    tax_years = getattr(result, "tax_years", None)
+    if e == 0.0 or tax_years is None:
         return ""
-    now = 1.0 - e * weight
-    then = 1.0 - e * LEGACY_WEIGHT
-    if now == 0.0:
-        return ""
+    static, response = (float(part.sum()) for part in tax_years.fiscal_years())
     total = conventional_total(result)
-    if total == 0.0:
+    if static == 0.0 or response == static or total == 0.0:
         return ""
-    with_flat_weight = total * then / now
+    weight = response / static / e
+    with_flat_weight = total * (1.0 - e * LEGACY_WEIGHT) / (1.0 - e * weight)
     return (
         f"Behavioural response: the share of this rate change lost to the "
         f"taxable-income response is measured for the incomes it reaches, "
         f"ETI {e:.2f} × {weight:.3f}. The {weight:.3f} is Saez, Slemrod and Giertz's (2012) "
-        f"τ/(1−τ) × a: τ is the statutory rate this income already faces "
-        f"(CBO's tax-parameter schedule) and a is how far the average income "
-        f"above the floor sits above it (IRS SOI Table 1.1). People below the top "
+        f"τ/(1−τ) × a, averaged over the ten years: τ is the statutory rate this income "
+        f"already faces (CBO's tax-parameter schedule) and a is all the income of the people "
+        f"above the threshold over the part above it (CBO's income by tax bracket, spread as "
+        f"on IRS returns). People below the top "
         f"bracket count at {BELOW_THE_TOP:.0%}, because the Joint Committee on Taxation "
         f"measured an elasticity of about {OTHER_ELASTICITY:.2f} at ordinary incomes. The weight is "
         f"larger at the top and smaller for broad changes. With the flat 0.5 of other "
@@ -2271,7 +2294,9 @@ def render_headline_block(st_module: Any, scored: Any, result_data: dict[str, An
     surtax_note = surtax_caption(policy, result)
     if surtax_note:
         st_module.caption(surtax_note)
-    base_year_note = income_base_projection_caption(policy, result)
+    base_year_note = rate_base_caption(policy, result) or income_base_projection_caption(
+        policy, result
+    )
     if base_year_note:
         st_module.caption(base_year_note)
     threshold_note = statutory_threshold_caption(policy, result)
@@ -2600,7 +2625,14 @@ def render_context_block(
     else:
         st_module.subheader("👥 Distribution Context")
         affected = getattr(policy, "affected_taxpayers_millions", 0) or 0
-        if affected > 0:
+        reached = _first_rate_base(policy, result_data["result"])
+        if reached is not None:
+            base, first_year = reached
+            st_module.metric("Affected Taxpayers", f"{base.returns:.2f} Million")
+            st_module.metric(
+                f"Their Income Above the Threshold, {first_year}", f"${base.income:,.0f} Billion"
+            )
+        elif affected > 0:
             st_module.metric("Affected Taxpayers", f"{affected:.2f} Million")
             if hasattr(policy, "avg_taxable_income_in_bracket"):
                 st_module.metric(

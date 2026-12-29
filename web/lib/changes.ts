@@ -399,6 +399,21 @@ for (const [id, text] of Object.entries(PAYROLL_REASONS)) {
   CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/457` };
 }
 
+const BY_BRACKET = "The income that a rate change falls on now comes from CBO's own projection for each tax bracket";
+const UPPER_GROW = "CBO expects the income of the upper brackets to grow faster than the rest";
+const ABOVE_A_THRESHOLD = `${BY_BRACKET}. The old figure counted too little income above the threshold in 2023 and let it grow like all other income, while ${UPPER_GROW}`;
+const RATE_BASE_REASONS: Record<string, string> = {
+  "top-rate-39-6": ABOVE_A_THRESHOLD,
+  "top-rate-45": ABOVE_A_THRESHOLD,
+  "middle-class-rate-cut-2pp": ABOVE_A_THRESHOLD,
+  "across-the-board-rate-cut-5pp": `${BY_BRACKET}. The old figure took the IRS's amounts for 2023 and let all of them grow at one rate. CBO has more income there from 2027 on, so the cut costs more`,
+  // This page moved twice that day, for the household file first.
+  "keep-your-pay-act": `${HOUSEHOLD_FILE_REASONS["keep-your-pay-act"]}. The bill's higher rates also raise more, because the income they fall on now comes from CBO's own projection for each tax bracket, and ${UPPER_GROW}`,
+};
+for (const [id, text] of Object.entries(RATE_BASE_REASONS)) {
+  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/458` };
+}
+
 /**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.

@@ -419,7 +419,7 @@ def _on_the_incomes_of(when: str) -> str:
         f"CBO priced this option on its projection of {when}. That projection's tables of "
         "incomes are not on file, so the row takes the incomes of CBO's 2024 projection and "
         "moves each year by the growth that the two have for the economy. Its totals then "
-        f"follow {when}, and the way income is spread over the classes does not."
+        f"follow {when}, and the way income is spread over people does not."
     )
 
 
@@ -442,8 +442,9 @@ def _split_with_employers(was_over: str) -> str:
 
 
 _FLOORS_BEFORE_2021 = (
-    "CBO's schedule of the amounts in the law (publication 53724) starts in 2021 here. The "
-    "bracket floors of 2019 and 2020 are the ones of 2021, taken back with consumer prices."
+    "CBO's amounts in the law (publication 53724) and its incomes by bracket start in 2021 "
+    "here. For 2019 and 2020 the row takes the ones of 2021 back, the floors with consumer "
+    "prices and the incomes with their own growth."
 )
 
 _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
@@ -503,15 +504,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         _on_the_incomes_of("September 2020"),
         "The pandemic had lowered that projection. CBO prices this option below its 2018 "
         "edition ($203.3B against $222.9B), though the decade is two years later. The "
-        "calculator falls as well, from $236.1B to $214.1B. On the incomes of 2024 alone it "
-        "rose, and this row was 25.4% over.",
+        "calculator falls as well, from $236.1B to $214.8B. On the incomes of 2024 alone it "
+        "would rise, and this row would be 26.9% over.",
     ],
-    "cbo2021_opt1_top2_brackets_1pp": [
-        _on_the_incomes_of("September 2020"),
-        "The window opens in FY2021, two years before the tax year of the IRS "
-        "returns the base is read from (2023), so for those years the base is "
-        "carried backwards.",
-    ],
+    "cbo2021_opt1_top2_brackets_1pp": [_on_the_incomes_of("September 2020")],
     "ss_cap_90_pct": [
         "Wages come from SSA's published distribution by earnings band, not from "
         "worker-level earnings records.",
@@ -573,13 +569,13 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "bracket. The row is priced that way: 2.6 points in the top bracket in "
         "2025 and none there afterwards, and 4.6 to 7.6 points in the brackets "
         "below it (planning/lanes/REVIEW_income_class_split.md section 4).",
-        "It raises $147.6B against Treasury's $245.9B. Treasury's yearly figures "
+        "It raises $171.0B against Treasury's $245.9B. Treasury's yearly figures "
         "(Budget FY2025, Table S-6) show where the gap is. In FY2025-2026 "
         "Treasury books $106.6B, because the proposal reached back to the start "
-        "of tax year 2024, and the row books $51.5B, because its first tax year "
-        "is 2025. In FY2027-2034 Treasury books $139.3B and the row $96.1B. The "
-        "row would have $135.1B there without two things: the alternative "
-        "minimum tax of that law takes back $32.9B and people's response $6.1B. "
+        "of tax year 2024, and the row books $60.0B, because its first tax year "
+        "is 2025. In FY2027-2034 Treasury books $139.3B and the row $111.1B. The "
+        "row would have $144.3B there without two things: the alternative "
+        "minimum tax of that law takes back $30.0B and people's response $3.3B. "
         "Treasury prints neither.",
         "Until December 2026 the row read 1.3% from its target. A base that was "
         "too small above $400,000 was offsetting a rate change applied in all "
@@ -598,10 +594,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "that is in no JCT publication.",
         "Since December 2026 the row runs on its figure's own years, FY2023-2032, "
         "like the option's other alternatives. Until then it ran on FY2025-2034 and "
-        "on the projection of February 2026, and it was 23.4% over.",
+        "on the projection of February 2026. Scored that way today it would be 25.9% over.",
         _on_the_incomes_of("May 2022"),
-        "In the first four years the calculator is within 5% of CBO. After that "
-        "CBO's amount grows faster. In 2032 the calculator has $112.3B and CBO "
+        "In the first six years the calculator is within 5% of CBO. After that "
+        "CBO's amount grows faster. In 2032 the calculator has $117.5B and CBO "
         "$127.9B.",
         "The same reform is in four Options volumes, each with a row of its own "
         "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
@@ -862,10 +858,9 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # Out-of-sample battery. Every miss below is kept and explained; none of
     # these cases had a parameter moved to close its gap.
     "cbo_opt45_all_rates_1pp": [
-        "The base is ordinary income on IRS returns for tax year 2023, carried "
-        "forward with CBO's June 2024 projection of taxable income. The elasticity "
-        "of taxable income is 0.25 for people in the top bracket and 0.03 for "
-        "everybody else.",
+        "The base is the ordinary income that CBO projected for each tax bracket in "
+        "June 2024. The elasticity of taxable income is 0.25 for people in the top "
+        "bracket and 0.03 for everybody else.",
         "illustrative_1pp_all scores the same reform against CBO's 2022 volume, "
         "which covers FY2023-2032. CBO's two figures are -$1,185.3B here and "
         "-$1,081.3B there, so the two rows are one reform priced twice.",
@@ -880,9 +875,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "tax brackets and rates would still take effect in 2026'. The change is "
         "not uniform: bracket 4's joint floor falls 3.5% in 2026, its single "
         "floor rises 15.9% and its head-of-household floor rises 65.5%.",
-        "The floors are boundaries on taxable income and the IRS income classes "
-        "are by adjusted gross income, so the base counts the returns whose AGI "
-        "clears the floor and their taxable income above it.",
+        "The base is the ordinary income that CBO projected for the four brackets in "
+        "June 2024. IRS returns only say who is in the top one and responds more.",
     ],
     "cbo_opt46_agi_surtax_1pp_20k": [
         "The base is adjusted gross income, which is what the option taxes: 'a "
@@ -1834,7 +1828,27 @@ def score_built_policy(
     return scorer.score_policy(built, dynamic=dynamic)
 
 
-def _model_parameters_for(policy: Policy | PolicyPackage) -> dict:
+def _income_reached(policy: TaxPolicy, scorer: FiscalPolicyScorer | None) -> dict:
+    """How many taxpayers a rate change reaches, and with how much income.
+
+    A change of the ordinary rates has both from CBO's brackets, and the report shows the
+    run's first year. Any other change has them on the policy.
+    """
+    if scorer is not None and policy.changes_ordinary_rates():
+        base = scorer.base_of_rate_change(policy, int(scorer.baseline.years[0]))
+        return {
+            "taxpayers_millions": base.returns,
+            "income_above_threshold_billions": base.income,
+        }
+    return {
+        "taxpayers_millions": policy.affected_taxpayers_millions,
+        "avg_income": policy.avg_taxable_income_in_bracket,
+    }
+
+
+def _model_parameters_for(
+    policy: Policy | PolicyPackage, scorer: FiscalPolicyScorer | None = None
+) -> dict:
     """Record the parameters that actually drove a shape's score.
 
     Each shape reports its own drivers. In particular ``CorporateTaxPolicy``
@@ -1882,8 +1896,7 @@ def _model_parameters_for(policy: Policy | PolicyPackage) -> dict:
     params = {
         "rate_change": policy.rate_change,
         "threshold": policy.affected_income_threshold,
-        "taxpayers_millions": policy.affected_taxpayers_millions,
-        "avg_income": policy.avg_taxable_income_in_bracket,
+        **_income_reached(policy, scorer),
     }
     resolve_status_thresholds = getattr(policy, "resolved_filing_status_thresholds", None)
     if getattr(policy, "threshold_by_filing_status", None) and resolve_status_thresholds:
@@ -1962,7 +1975,7 @@ def validate_policy(
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
         run=result,
-        model_parameters=_model_parameters_for(policy),
+        model_parameters=_model_parameters_for(policy, scorer),
         notes=score.notes or "",
         benchmark_date=score.source_date,
         benchmark_url=score.source_url,
@@ -2097,8 +2110,7 @@ def quick_validate(
         model_parameters={
             "rate_change": rate_change,
             "threshold": income_threshold,
-            "taxpayers_millions": policy.affected_taxpayers_millions,
-            "avg_income": policy.avg_taxable_income_in_bracket,
+            **_income_reached(policy, scorer),
         },
         direction_match=direction_match,
         benchmark_kind="User-supplied target",

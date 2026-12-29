@@ -18,15 +18,26 @@ business provisions, and to add a corporate rate cut that never expired
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
+import numpy as np
 import pytest
 
 from classroom.engine import AssignmentLoader, RelativeValidator
-from fiscal_model.behavioral_weight import BELOW_THE_TOP, IncomeAbove, income_above, ssg_weight
-from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
+from fiscal_model import cbo_tax_parameters
+from fiscal_model.amt_on_rate_changes import returns_in
+from fiscal_model.behavioral_weight import BELOW_THE_TOP
+from fiscal_model.data.irs_soi import IRSSOIData
+from fiscal_model.edition import current_edition
+from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.rate_base import base_above, bracket_factors
+from fiscal_model.salt_itemizers import STATUSES
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tcja import part_cost
 
 SOI_YEAR = 2023
+#: The first of the ten years, which the response exercise works through.
+FIRST_YEAR = 2026
 MINUS = "\N{MINUS SIGN}"
 LOADER = AssignmentLoader()
 LAFFER = {exercise.id: exercise for exercise in LOADER.load("laffer_curve").exercises}
@@ -54,24 +65,69 @@ def _net(rate: float, threshold: float, eti: float = 0.25) -> float:
     return _answer("laffer_ug_ex2", rate, threshold, eti)
 
 
-def _groups(threshold: float) -> tuple[IncomeAbove, IncomeAbove]:
-    """The people above ``threshold``: in the top bracket, and below it."""
-    key = tuple(sorted((status, float(threshold)) for status in FILING_STATUSES))
-    groups = income_above(key, "taxable_income", SOI_YEAR)
-    assert groups is not None
-    return groups
-
-
 def _weight(threshold: float) -> float:
-    weight = ssg_weight(
-        {status: float(threshold) for status in FILING_STATUSES}, "taxable_income", SOI_YEAR
+    """The weight over the ten years, from what the response takes at an ETI of 1."""
+    return 1.0 - _net(0.02, threshold, 1.0) / _static(0.02, threshold)
+
+
+def _floor(threshold: float) -> float:
+    """What an entered threshold is in the first of the ten years."""
+    policy = TaxPolicy(
+        name="floor", description="", policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.02, affected_income_threshold=threshold, start_year=FIRST_YEAR,
     )
-    assert weight is not None
-    return weight
+    floors = FiscalPolicyScorer(start_year=FIRST_YEAR).floors_in_year(policy, FIRST_YEAR)
+    assert len(set(floors.values())) == 1
+    return next(iter(floors.values()))
 
 
-def _kept(group: IncomeAbove) -> float:
-    return group.marginal_rate / (1.0 - group.marginal_rate)
+class Group(NamedTuple):
+    income: float
+    above: float
+    rate: float
+    kept: float
+
+
+def _groups(threshold: float) -> tuple[Group, Group]:
+    """The people above ``threshold`` in 2026: in the top bracket, and below it.
+
+    Worked out on the returns here, bracket by bracket, and not by the module that prices
+    the change.
+    """
+    edition, floor = current_edition(), _floor(threshold)
+    returns = returns_in(edition, FIRST_YEAR)
+    income = returns.ordinary.astype(float)
+    whole, above, top = np.zeros_like(income), np.zeros_like(income), np.zeros(len(income), bool)
+    rate = np.zeros_like(income)
+    for index, factor in enumerate(bracket_factors(edition, FIRST_YEAR)):
+        floors = cbo_tax_parameters.bracket_floors_by_status(edition, index + 1, FIRST_YEAR)
+        start = np.array([floors[status] for status in STATUSES])[returns.status]
+        end = np.full_like(income, np.inf)
+        if index < 6:
+            following = cbo_tax_parameters.bracket_floors_by_status(edition, index + 2, FIRST_YEAR)
+            end = np.array([following[status] for status in STATUSES])[returns.status]
+        inside = np.minimum(income, end)
+        whole += factor * np.maximum(inside - start, 0.0)
+        above += factor * np.maximum(inside - np.maximum(start, floor), 0.0)
+        here = income >= start
+        rate[here] = cbo_tax_parameters.ordinary_rate(edition, index + 1, FIRST_YEAR)
+        top = here
+
+    def group(members: np.ndarray) -> Group:
+        weights = returns.count[members] * whole[members]
+        total = float(weights.sum())
+        if not total:
+            return Group(0.0, 0.0, 0.0, 0.0)
+        rates = rate[members]
+        return Group(
+            income=total / 1e9,
+            above=float(returns.count[members] @ above[members]) / 1e9,
+            rate=float(weights @ rates) / total,
+            kept=float(weights @ (rates / (1.0 - rates))) / total,
+        )
+
+    reached = income > floor
+    return group(reached & top), group(reached & ~top)
 
 
 def _money(value: float) -> str:
@@ -105,25 +161,19 @@ def test_the_static_exercise_describes_the_data_it_uses():
     assert by_hand == pytest.approx(465, abs=1)
     assert "~$465 billion over 10 years" in text
 
-    from fiscal_model.policies import PolicyType, TaxPolicy
-    from fiscal_model.scoring import FiscalPolicyScorer
-
-    result = FiscalPolicyScorer(start_year=2026).score_policy(
+    ordinary = base_above(current_edition(), SOI_YEAR, (400_000.0,) * len(STATUSES)).income
+    share = 0.02 * ordinary * 10 / by_hand
+    assert f"about {share:.0%} of the taxable income above $400,000" in text
+    # The growth is that of the tax years, before the last of them is paid for.
+    result = FiscalPolicyScorer(start_year=FIRST_YEAR).score_policy(
         TaxPolicy(
-            name="whole base",
-            description="the same change on all income",
-            policy_type=PolicyType.INCOME_TAX,
-            rate_change=0.02,
-            affected_income_threshold=400_000,
-            ordinary_income_base=False,
-            start_year=2026,
+            name="two points", description="", policy_type=PolicyType.INCOME_TAX,
+            rate_change=0.02, affected_income_threshold=400_000, start_year=FIRST_YEAR,
         )
     )
-    ordinary_share = _static(0.02, 400_000) / result.total_static_cost
-    # The growth is that of the tax years, before the last of them is paid for.
-    growth = float(result.tax_year_revenue_effect.sum()) / by_hand
-    assert f"about {ordinary_share:.0%} of the taxable income above $400,000" in text
-    assert f"about {growth - 1:.0%} higher" in text
+    growth = float(result.tax_years.static.sum()) / (0.02 * ordinary * 10)
+    assert f"averages about {growth - 1:.0%} more than in 2023" in text
+    assert f"$465B × {share:.2f} × {growth:.2f} ≈ ${465 * round(share, 2) * round(growth, 2):.0f}B" in text
     assert f"leaves about ${abs(_static(0.02, 400_000)):,.0f}B" in text
 
 
@@ -139,22 +189,30 @@ def test_the_response_exercise_prints_the_models_weights_and_scores(threshold):
 
 def test_the_response_exercise_works_out_the_weight_from_the_two_groups():
     text = _text(LAFFER["laffer_ug_ex2"])
+    assert f"stands for ${round(_floor(400_000), -3):,.0f} in {FIRST_YEAR}" in text
     top, below = _groups(400_000)
     both = top.above + below.above
-    assert f"${top.income:,.0f} billion of income, τ = {top.marginal_rate:.3f}" in text
-    # The prompt rounds $1,015.5 billion up.
-    assert below.income == pytest.approx(1016, abs=0.6)
-    assert f"$1,016 billion of income, τ = {below.marginal_rate:.3f}" in text
-    assert f"income of both above $400,000: ${both:,.0f} billion" in text
+    assert f"${top.income:,.0f} billion of income, τ = {top.rate:.3f}" in text
+    assert f"${below.income:,.0f} billion of income, τ = {below.rate:.3f}" in text
+    assert f"income of both above the threshold: ${both:,.0f} billion" in text
+    weight = (top.kept * top.income + BELOW_THE_TOP * below.kept * below.income) / both
     line = (
-        f"weight = ({_kept(top):.3f} × {top.income:,.0f} "
-        f"+ {BELOW_THE_TOP:.2f} × {_kept(below):.3f} × 1,016) / {both:,.0f} = {_weight(400_000):.3f}"
+        f"weight = ({top.kept:.3f} × {top.income:,.0f} "
+        f"+ {BELOW_THE_TOP:.2f} × {below.kept:.3f} × {below.income:,.0f}) / {both:,.0f} = {weight:.3f}"
     )
     assert line in text
+    scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
+    policy = TaxPolicy(
+        name="two points", description="", policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.02, affected_income_threshold=400_000, start_year=FIRST_YEAR,
+    )
+    assert scorer.base_of_rate_change(policy, FIRST_YEAR).weight == pytest.approx(weight, rel=1e-9)
+    assert f"Over the ten years the weight averages {_weight(400_000):.3f}" in text
     # Above a million everybody is in the top bracket, and the paper's formula is enough.
     alone, nobody = _groups(1_000_000)
     assert nobody.income == 0.0
-    assert f"τ = {alone.marginal_rate:.3f}, a = {alone.income / alone.above:.3f}" in text
+    assert alone.rate == pytest.approx(0.37)
+    assert f"τ = 0.370, a = {_weight(1_000_000) / alone.kept:.3f}" in text
 
 
 def test_the_response_exercise_prints_the_models_offsets():
@@ -175,7 +233,10 @@ def test_the_graduate_exercise_prints_the_models_figures():
         assert _printed(_net(rate, 1_000_000)) in text
     top, below = _groups(1_000_000)
     assert below.income == 0.0
-    a = top.income / top.above
+    # The one the ten years imply. In 2026 the income of these people is 1.564 times the
+    # part above the threshold as well.
+    a = _weight(1_000_000) / top.kept
+    assert a == pytest.approx(top.income / top.above, abs=0.002)
     assert f"a = {a:.3f}" in text
     assert f"{1 / (1 + a * 0.25):.1%}" in text
     assert f"the offset there is {0.25 * _weight(400_000):.1%}" in text
@@ -209,9 +270,10 @@ def test_the_flat_tax_assignment_uses_the_same_income_above_400k():
     answer = RelativeValidator()._compute_model_answer(
         exercise.validation, {"rate_change_top": 0.026}
     )
-    # The hint walks to "about $433B"; the checker accepts 5 percent either way.
-    assert "leaves about $433B" in text
-    assert abs(433 + answer) <= 0.01 * abs(answer)
+    # The hint walks to the model's own answer; the checker accepts 5 percent either way.
+    assert f"leaves about ${-answer:.0f}B" in text
+    before = -_static(0.026, 400_000)
+    assert f"takes off {1 + answer / before:.0%} for" in text
 
 
 # ---------------------------------------------------------------------------
@@ -265,8 +327,8 @@ def test_the_extension_exercise_aims_at_the_cost_the_page_shows(extension):
     assert sum(policy.fiscal_year_cost(year) for year in range(2025, 2035)) == pytest.approx(3423)
 
     first_point = _rate_cut_cost(-0.01)
-    assert first_point == pytest.approx(1389, abs=1)
-    assert "The first point off every rate costs about $1,389 billion over 2026-2035" in text
+    assert first_point == pytest.approx(1421, abs=1)
+    assert "The first point off every rate costs about $1,421 billion over 2026-2035" in text
     # The minimum tax takes back more of each further point, so a division falls short.
     assert _rate_cut_cost(-0.02) < 1.98 * first_point
     assert cost / first_point < 2.9

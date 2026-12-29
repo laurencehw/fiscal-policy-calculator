@@ -4,25 +4,25 @@
     {
       "id": "individual_income",
       "title": "Individual income tax",
-      "summary": "I score a change in the income tax rates in four steps. The first is the change on the income above the threshold, from IRS Statistics of Income data, before anybody responds. Long-term capital gains and qualified dividends stay out of it, because they have tax rates of their own. The second is the alternative minimum tax. A return pays the higher of two taxes, so after a large cut in the rates some people pay the other one and keep only part of the cut. The third is how people respond. Reported income falls when a rate goes up, clearly for people in the top bracket and very little for everybody else. The last step counts the money in the fiscal years it arrives in. A surtax on all income has its own section below.",
+      "summary": "I score a change in the income tax rates in four steps. The first is the change on the income above the threshold, before anybody responds. The Congressional Budget Office projects how much income each tax bracket holds, and IRS returns say how it is spread inside a bracket. Long-term capital gains and qualified dividends stay out of it, because they have tax rates of their own. The second is the alternative minimum tax. A return pays the higher of two taxes, so after a large cut in the rates some people pay the other one and keep only part of the cut. The third is how people respond. Reported income falls when a rate goes up, clearly for people in the top bracket and very little for everybody else. The last step counts the money in the fiscal years it arrives in. A surtax on all income has its own section below.",
       "equations": [
         {
-          "text": "static_revenue = rate_change * marginal_income * ordinary_share * num_filers",
-          "where": "rate_change is the change in the marginal tax rate, marginal_income is average income above the threshold, ordinary_share removes preferentially taxed gains on ordinary rate changes, and num_filers is the IRS SOI filer count above the floor. Where the floor falls inside an income class, a Pareto curve fitted to that class's own filers and dollars divides both.",
-          "source_symbol": "_estimate_from_irs_data"
+          "text": "static_revenue = rate_change * sum(factor * returns_income_above)",
+          "where": "rate_change is the change in the marginal tax rate. The sum runs over the seven brackets. returns_income_above is the income that the returns have in a bracket and above the threshold, and factor makes their whole income in the bracket equal to what the budget office projects for the year.",
+          "source_symbol": "base_of_rate_change"
         },
         {
           "text": "after_minimum_tax = static_revenue * share_left",
           "where": "share_left is worked out on groups of tax returns, in every year. Each group gets the change on its own income above the threshold, and the higher of its two taxes is taken again. A surtax is added to both taxes, so it keeps its whole amount.",
-          "source_symbol": "changes_ordinary_rates"
+          "source_symbol": "share_after_amt"
         },
         {
           "text": "offset = after_minimum_tax * sum(elasticity * tau / (1 - tau) * income) / income_above",
           "where": "The sum has two groups. People whose next dollar falls in the top bracket respond with an elasticity of 0.25 and everybody else with 0.03. tau is the rate a group pays today and income is all its income. income_above is what everybody has above the threshold. This is equation three of Saez, Slemrod and Giertz (2012).",
-          "source_symbol": "estimate_behavioral_offset"
+          "source_symbol": "taxable_income_elasticity"
         }
       ],
-      "source_file": "fiscal_model/policies_core.py",
+      "source_file": "fiscal_model/scoring_engine.py",
       "parameter_modules": [
         "individual_income"
       ],
@@ -34,15 +34,15 @@
         "The small response was measured near the middle of the income range. For people in the brackets just below the top one it is an assumption.",
         "The returns behind the minimum tax stand for groups of people, and they pay less of that tax than the budget office projects.",
         "Other non-rate income tax changes fall back to a flat half-weight on the elasticity rather than a bracket-specific weight.",
-        "The preferential-income adjustment is measured on the pooled base rather than separately by filing status because the capital-gains series has no filing-status dimension.",
+        "IRS returns of one year say how income is spread inside a bracket in every year of the score.",
         "A threshold is read in the dollars of the latest IRS year and rises with incomes, so the change reaches about the same share of filers every year. A threshold fixed in dollars would reach more of them over time."
       ],
       "drawn_from": [
         "web/app/methods/page.tsx",
-        "fiscal_model/policies_core.py",
+        "fiscal_model/rate_base.py",
+        "fiscal_model/scoring_engine.py",
         "fiscal_model/behavioral_weight.py",
-        "fiscal_model/amt_on_rate_changes.py",
-        "fiscal_model/data/class_density.py"
+        "fiscal_model/amt_on_rate_changes.py"
       ],
       "parameters": [
         {
@@ -61,7 +61,7 @@
           "id": "eti_weight",
           "name": "Weight on the elasticity, rate changes",
           "display": "old rate / (1 − old rate) × all income of the people above the threshold / their income above it",
-          "source": "Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724; IRS SOI Table 1.1"
+          "source": "Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724 and its income by tax bracket; IRS tax returns"
         },
         {
           "id": "eti_weight_other",
@@ -75,7 +75,7 @@
           "key": "ordinary_rate_change",
           "label": "ordinary rate change",
           "n": 11,
-          "mean_abs_error": 7.8,
+          "mean_abs_error": 6.0,
           "within_15pct": 10
         }
       ]
