@@ -400,8 +400,8 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     Coverage grows organically as policy classes gain microsim-relevant
     attributes. Today:
 
-    - ``rate_change`` on income-tax policies → the engine's ordinary-rate
-      adder above the policy's threshold; with no threshold, every bracket
+    - ``rate_change`` on income-tax policies → points on the engine's ordinary
+      rates above the policy's threshold; with no threshold, on every bracket
     - CTC and EITC policies → the policy's **own** reform schedule
       (``TaxCreditPolicy.credit_schedules``), which is the same object the
       revenue path scores. One definition, so a distributional table and a
@@ -433,8 +433,8 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     ):
         rate_change = getattr(policy, "rate_change", 0.0)
         if rate_change:
-            # One mapping at every threshold: the engine's ordinary-rate adder,
-            # Δ × max(0, ordinary taxable income − threshold). At threshold 0
+            # One mapping at every threshold: Δ points on the ordinary rates
+            # above it, before the credits and the minimum tax. At threshold 0
             # that is every bracket, which is what the revenue path prices. It
             # used to map to ``new_top_rate = 0.37 + Δ``, so a "+1pp on every
             # bracket" distribution table changed only the 37% bracket

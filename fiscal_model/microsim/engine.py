@@ -1,5 +1,8 @@
 
-from typing import NamedTuple
+import math
+from bisect import bisect_right
+from collections.abc import Mapping
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -162,6 +165,8 @@ class MicroTaxCalculator:
         "mortgage_interest_limit",
         "income_tax_limit",
         "monthly_child_credit",
+        "ordinary_rate_changes",
+        "gains_rate_change",
     )
 
     #: The most a dollar of itemized gifts may be worth (None: no limit). Only
@@ -178,6 +183,12 @@ class MicroTaxCalculator:
     #: A credit by the month in place of the child credit (None: there is none). Only a
     #: reform sets it.
     monthly_child_credit: MonthlyChildCredit | None = None
+
+    #: Changes of the ordinary rates by points, (threshold, points) for each, and one of the
+    #: rates on gains and dividends. They are part of the regular tax, so the credits and the
+    #: minimum tax come after them. Only a reform sets them.
+    ordinary_rate_changes: tuple[tuple[float, float], ...] = ()
+    gains_rate_change: tuple[float, float] | None = None
 
     #: Rules on deductions that :func:`fiscal_model.microsim.year_law.calculator_in` sets for the
     #: years that have them. Without it none applies. They are the share of income that itemized
@@ -411,7 +422,6 @@ class MicroTaxCalculator:
         self,
         pop: pd.DataFrame,
         salt_cap: int | None = None,
-        rate_adder: tuple[float, float] = (0.0, 0.0),
     ) -> pd.DataFrame:
         """
         Calculate tax liability for the population.
@@ -421,8 +431,6 @@ class MicroTaxCalculator:
                  Optional: itemized_deductions, investment_income
             salt_cap: Override SALT cap. None = no cap, 10000 = $10K cap (TCJA),
                 or an object whose ``caps_at(agi)`` returns one limit per return.
-            rate_adder: (threshold, rate) that ``apply_reform`` adds after this
-                call. Only the limit on the value of gifts reads it.
         """
         df = pop.copy()
 
@@ -488,10 +496,12 @@ class MicroTaxCalculator:
         # 3. Taxable Income
         df.loc[:, 'taxable_income'] = np.maximum(0, before_deductions - df['deduction'])
 
-        # 4. Income Tax (Vectorized Progressive Calculation)
-        tax = self._calculate_income_tax_vectorized(df)
+        # 4. Income Tax (Vectorized Progressive Calculation). A change of the rates belongs
+        #    here: what comes later has to see it.
+        more_on_gains = self._gains_rate_change_tax(df)
+        tax = self._calculate_income_tax_vectorized(df) + more_on_gains
         if self.charitable_value_cap is not None:
-            tax = tax + self._charitable_limit_tax(df, rate_adder)
+            tax = tax + self._charitable_limit_tax(df)
         if self.income_tax_limit is not None:
             tax = np.minimum(tax, self._most_owed(df, self.income_tax_limit))
         df.loc[:, 'income_tax_before_credits'] = tax
@@ -509,7 +519,7 @@ class MicroTaxCalculator:
         df.loc[:, 'rebate_value'] = rebate
 
         # 6. AMT, then gross tax = higher of regular vs AMT (both >= 0).
-        amt = self._calculate_amt(df)
+        amt = self._calculate_amt(df, more_on_gains)
         df.loc[:, 'amt_tax'] = amt
         gross_tax = np.maximum(df['income_tax_before_credits'].values, amt)
 
@@ -618,15 +628,32 @@ class MicroTaxCalculator:
         )
         return np.array(floors)[status]
 
+    def _ordinary_schedule(self, status: int) -> list[tuple[float, float, float]]:
+        """The ordinary brackets of one filing status, as (floor, end, rate).
+
+        A change of the rates adds its points to every rate above its threshold. No rate
+        goes below zero.
+        """
+        floors = (self.brackets_single, self.brackets_mfj, self.brackets_head)[status]
+        starts = sorted({*floors, *(threshold for threshold, _ in self.ordinary_rate_changes)})
+        schedule = []
+        for start, end in zip(starts, [*starts[1:], math.inf], strict=True):
+            rate = self.rates_single[bisect_right(floors, start) - 1]
+            points = [more for threshold, more in self.ordinary_rate_changes if start >= threshold]
+            schedule.append((start, end, max(0.0, rate + sum(points)) if points else rate))
+        return schedule
+
     def _ordinary_bracket_tax(self, income: np.ndarray, status: np.ndarray) -> np.ndarray:
         """Ordinary progressive tax on an income array."""
         status = np.asarray(status).astype(int)
         tax = np.zeros(len(income))
-        last = len(self.rates_single) - 1
-        for i, rate in enumerate(self.rates_single):
-            lower = self._bracket_floor(status, i)
-            width = np.inf if i == last else self._bracket_floor(status, i + 1) - lower
-            tax += np.clip(income - lower, 0, width) * rate
+        for which in (SINGLE, MARRIED, HEAD_OF_HOUSEHOLD):
+            here = status == which
+            amounts = income[here]
+            owed = np.zeros(len(amounts))
+            for floor, end, rate in self._ordinary_schedule(which):
+                owed += np.clip(amounts - floor, 0, end - floor) * rate
+            tax[here] = owed
         return tax
 
     def _ltcg_tax(
@@ -642,15 +669,16 @@ class MicroTaxCalculator:
         amt_20 = np.clip(top - np.maximum(ordinary_ti, thr1), 0, None)
         return amt_15 * self.ltcg_rates[1] + amt_20 * self.ltcg_rates[2]
 
-    def _gains_rate_change_tax(
-        self, df: pd.DataFrame, threshold: float, change: float
-    ) -> np.ndarray:
-        """Extra tax when the gains and dividends rates move by ``change``.
+    def _gains_rate_change_tax(self, df: pd.DataFrame) -> np.ndarray:
+        """Extra tax from ``gains_rate_change``, points on the gains and dividends rates.
 
         Gains sit on top of ordinary taxable income, so the part that counts as
-        above ``threshold`` is the part stacked above it. A cut stops at zero:
+        above the threshold is the part stacked above it. A cut stops at zero:
         gains already taxed at 0% cannot be cut further.
         """
+        if self.gains_rate_change is None:
+            return np.zeros(len(df))
+        threshold, change = self.gains_rate_change
         status = filing_status(df)
         taxable = np.maximum(0, df['taxable_income'].values)
         pref = np.minimum(self.preferential_income(df), taxable)
@@ -678,9 +706,7 @@ class MicroTaxCalculator:
             ordinary_ti, pref, status
         )
 
-    def _charitable_limit_tax(
-        self, df: pd.DataFrame, rate_adder: tuple[float, float]
-    ) -> np.ndarray:
+    def _charitable_limit_tax(self, df: pd.DataFrame) -> np.ndarray:
         """Tax owed because itemized gifts are worth at most the capped rate.
 
         An itemizer whose marginal ordinary rate is above the cap repays the
@@ -693,10 +719,9 @@ class MicroTaxCalculator:
         ordinary = taxable - np.minimum(self.preferential_income(df), taxable)
         status = filing_status(df)
         rate = np.zeros(len(df))
-        for i, bracket_rate in enumerate(self.rates_single):
-            rate = np.where(ordinary > self._bracket_floor(status, i), bracket_rate, rate)
-        threshold, extra = rate_adder
-        rate = rate + np.where(ordinary > threshold, extra, 0.0)
+        for which in (SINGLE, MARRIED, HEAD_OF_HOUSEHOLD):
+            for floor, _, bracket_rate in self._ordinary_schedule(which):
+                rate = np.where((status == which) & (ordinary > floor), bracket_rate, rate)
         itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
         gifts = np.where(itemizing, self._gifts_that_count(df)[0], 0.0)
         worth = rate * (1.0 - df['share_of_deduction_lost'].to_numpy(dtype=float))
@@ -876,8 +901,10 @@ class MicroTaxCalculator:
             remaining = remaining * (df['claimed'].to_numpy() == 0)
         return self.rebate_per_person * self.household_persons(df) * remaining
 
-    def _calculate_amt(self, df: pd.DataFrame) -> np.ndarray:
+    def _calculate_amt(self, df: pd.DataFrame, more_on_gains: np.ndarray) -> np.ndarray:
         """Tentative minimum tax under IRC §55, with this calculator's amounts.
+
+        ``more_on_gains`` is what a change of the rates on gains adds to the regular tax.
 
         - AMTI (§56(b)(1)): AGI less the itemized deductions the AMT allows, for a
           return that itemizes. Those are all but state and local taxes, without the
@@ -889,7 +916,8 @@ class MicroTaxCalculator:
         - Rates (§55(b)(1)): 26% up to ``amt_threshold``, 28% above.
         - §55(b)(3): net capital gain and qualified dividends are taxed at the
           capital-gains rates inside the AMT, and the result may not exceed the
-          flat 26/28% schedule on the whole base.
+          flat 26/28% schedule on the whole base. So a change of those rates moves
+          this tax too, and a change of the ordinary rates does not.
 
         Before R6c this was 26/28% on AGI minus an unphased exemption, which
         taxed gains at 28% and so bound on every return above $1.5M in the
@@ -919,7 +947,7 @@ class MicroTaxCalculator:
 
         pref = np.minimum(self.preferential_income(df), base)
         ordinary = base - pref
-        with_pref_rates = flat(ordinary) + self._ltcg_tax(ordinary, pref, status)
+        with_pref_rates = flat(ordinary) + self._ltcg_tax(ordinary, pref, status) + more_on_gains
         return np.asarray(np.minimum(flat(base), with_pref_rates))
 
     def _calculate_niit(self, df: pd.DataFrame) -> np.ndarray:
@@ -954,21 +982,40 @@ class MicroTaxCalculator:
 
         return niit
 
-    def _rate_change_base(self, df: pd.DataFrame, base: str) -> np.ndarray:
-        """The income an added rate applies to, before its threshold.
+    @staticmethod
+    def _changes_of_ordinary_rates(reforms: Mapping[str, Any]) -> tuple[tuple[float, float], ...]:
+        """The changes of the ordinary rates that ``reforms`` names, as (threshold, points)."""
+        changes = tuple(reforms.get('ordinary_rate_changes', ()))
+        if (
+            'income_rate_change' in reforms
+            and reforms.get('income_rate_change_base', 'ordinary') == 'ordinary'
+        ):
+            threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
+            changes += ((threshold, float(reforms['income_rate_change'])),)
+        return changes
 
-        A bracket-rate change does not touch gains and dividends taxed at
-        preferential rates, so ``'ordinary'`` leaves them out. A surtax written
-        on taxable income or AGI reaches them.
+    @staticmethod
+    def _added_tax(df: pd.DataFrame, reforms: Mapping[str, Any]) -> np.ndarray:
+        """The taxes in ``reforms`` that come on top of the income tax.
+
+        They are on all taxable income or on AGI, gains and dividends included. No credit
+        reduces them, and the minimum tax does not count them.
         """
-        if base == 'agi':
-            return np.maximum(0, df['agi'].values)
-        taxable = np.maximum(0, df['taxable_income'].values)
-        if base == 'taxable':
-            return taxable
-        if base != 'ordinary':
+        income = {
+            'taxable': np.maximum(0, df['taxable_income'].values),
+            'agi': np.maximum(0, df['agi'].values),
+        }
+        added = np.zeros(len(df))
+        base = reforms.get('income_rate_change_base', 'ordinary')
+        if base not in ('ordinary', *income):
             raise ValueError(f"Unknown income_rate_change_base {base!r}")
-        return np.maximum(0, taxable - np.minimum(self.preferential_income(df), taxable))
+        if 'income_rate_change' in reforms and base != 'ordinary':
+            threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
+            added += np.maximum(0, income[base] - threshold) * float(reforms['income_rate_change'])
+        for points, joint, other in reforms.get('income_surtax_steps', ()):
+            floor = np.where(df['married'].values == 1, joint, other)
+            added += points * np.maximum(0, income['agi'] - floor)
+        return added
 
     def apply_reform(self, pop: pd.DataFrame, reforms: dict) -> pd.DataFrame:
         """
@@ -1011,9 +1058,12 @@ class MicroTaxCalculator:
                 - 'new_top_rate': override top marginal rate
                 - 'income_rate_change': rate change above income_rate_change_threshold
                 - 'income_rate_change_threshold': threshold for that change
-                - 'income_rate_change_base': the income it applies to: 'ordinary'
-                  taxable income (the default), all 'taxable' income including
-                  gains and dividends, or 'agi'
+                - 'income_rate_change_base': the income it applies to. 'ordinary'
+                  taxable income (the default) changes the rates of the brackets. All
+                  'taxable' income including gains and dividends, or 'agi', makes it an
+                  added tax, which the credits and the minimum tax leave alone
+                - 'ordinary_rate_changes': the changes of the ordinary rates of several
+                  proposals, (threshold, points) for each
                 - 'income_surtax_steps': points added on AGI above a threshold, one
                   (points, threshold of a married couple, threshold of anybody
                   else) for each step
@@ -1189,46 +1239,22 @@ class MicroTaxCalculator:
             if 'monthly_child_credit' in reforms:
                 self.monthly_child_credit = reforms['monthly_child_credit']
 
+            self.ordinary_rate_changes = self._changes_of_ordinary_rates(reforms)
+            if 'capital_gains_rate_change' in reforms:
+                self.gains_rate_change = (
+                    float(reforms.get('capital_gains_rate_change_threshold', 0.0) or 0.0),
+                    float(reforms['capital_gains_rate_change']),
+                )
+
             # Calculate with reforms
-            result = self.calculate(
-                pop,
-                salt_cap=self.salt_cap,
-                rate_adder=(
-                    float(reforms.get('income_rate_change_threshold', 0.0) or 0.0),
-                    float(reforms.get('income_rate_change', 0.0) or 0.0),
-                ),
-            )
-            if reforms.keys() & {
-                'income_rate_change', 'income_surtax_steps', 'capital_gains_rate_change'
-            }:
-                adjustment = np.zeros(len(result))
-                if 'income_rate_change' in reforms:
-                    threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
-                    base = self._rate_change_base(
-                        result, reforms.get('income_rate_change_base', 'ordinary')
-                    )
-                    adjustment = (
-                        np.maximum(0, base - threshold) * float(reforms['income_rate_change'])
-                    )
-                for points, joint, other in reforms.get('income_surtax_steps', ()):
-                    above = self._rate_change_base(result, 'agi') - np.where(
-                        result['married'].values == 1, joint, other
-                    )
-                    adjustment = adjustment + points * np.maximum(0, above)
-                if 'capital_gains_rate_change' in reforms:
-                    adjustment = adjustment + self._gains_rate_change_tax(
-                        result,
-                        float(reforms.get('capital_gains_rate_change_threshold', 0.0) or 0.0),
-                        float(reforms['capital_gains_rate_change']),
-                    )
-                result.loc[:, 'income_rate_change_adjustment'] = adjustment
-                # Do NOT floor at zero: the adjustment is zero below the
+            result = self.calculate(pop, salt_cap=self.salt_cap)
+            added = self._added_tax(result, reforms)
+            if added.any():
+                # Do NOT floor at zero: the added tax is zero below its
                 # threshold, so this must not wipe out refundable-credit refunds
                 # for low earners (the bug that made a $400K+ increase appear to
                 # raise taxes on the bottom quintile).
-                result.loc[:, 'income_tax_final'] = (
-                    result['income_tax_final'].values + adjustment
-                )
+                result.loc[:, 'income_tax_final'] = result['income_tax_final'].values + added
                 result.loc[:, 'final_tax'] = (
                     result['income_tax_final'].values + result['niit_tax'].values
                 )

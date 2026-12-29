@@ -28,6 +28,7 @@ from fiscal_model.package_interactions import (
 
 RATE_400K = {"income_rate_change": 0.026, "income_rate_change_threshold": 400_000.0}
 SURTAX_1M = {"income_rate_change": 0.05, "income_rate_change_threshold": 1_000_000.0}
+ALL_RATES_CUT = {"income_rate_change": -0.05}
 SALT_REPEAL = {"salt_cap": None}
 AMT_PLUS = {"amt_exemption_adjustment": 100_000.0}
 STD_PLUS = {"std_deduction_bonus": 10_000}
@@ -48,7 +49,8 @@ def _measure(a: str, reform_a: dict, b: str, reform_b: dict):
 # ---------------------------------------------------------------------------
 
 
-def test_two_overlapping_rate_policies_are_exactly_additive():
+def test_two_higher_rates_at_the_top_are_exactly_additive():
+    """Nobody in the file above the second threshold owes the minimum tax."""
     m = _measure("a-rate", RATE_400K, "b-surtax", SURTAX_1M)
     assert m is not None
     assert abs(m.interaction) < 1e-9
@@ -61,13 +63,22 @@ def test_ctc_and_eitc_are_exactly_additive():
     assert abs(m.interaction) < 1e-9
 
 
-@pytest.mark.parametrize("other", [AMT_PLUS, CTC_3K, EITC_CHILDLESS])
-def test_rate_changes_are_additive_by_construction_with_amt_and_credits(other):
-    # True because apply_reform adds the rate change after calculate() -- a fact
-    # about the code. The classifier labels these "structurally additive" and
-    # never "measured zero"; this test is the evidence the label is not wrong.
+@pytest.mark.parametrize("other", [CTC_3K, EITC_CHILDLESS])
+def test_a_rate_for_the_top_adds_up_with_the_credits(other):
+    """Whoever pays that rate owes far more tax than the credits come to."""
     m = _measure("a-rate", RATE_400K, "b-other", other)
     assert m is not None and abs(m.interaction) < 1e-9
+
+
+def test_a_cut_of_every_rate_overlaps_with_a_larger_child_credit():
+    """Part of a child credit only lowers the tax, and after the cut there is less of it.
+
+    The rates come before the credits (planning/lanes/REVIEW_rates_before_credits.md), so
+    the two together cost less than the sum of the two.
+    """
+    m = _measure("a-cut", ALL_RATES_CUT, "b-credit", CTC_3K)
+    assert m is not None and m.joint < 0
+    assert m.interaction == pytest.approx(5.8, abs=0.05)
 
 
 # ---------------------------------------------------------------------------
@@ -87,7 +98,7 @@ def test_salt_repeal_with_the_top_rate_item_is_negative_and_in_a_sane_band():
     assert m.standalone_a < 0 < m.standalone_b or m.standalone_b < 0 < m.standalone_a
 
 
-def test_a_surtax_above_one_million_loses_about_a_fifth_to_salt_repeal():
+def test_a_higher_rate_above_one_million_loses_an_eighth_to_salt_repeal():
     m = _measure("a-surtax", SURTAX_1M, "b-salt", SALT_REPEAL)
     assert m is not None
     assert m.share is not None and -0.35 < m.share < -0.10
@@ -96,6 +107,15 @@ def test_a_surtax_above_one_million_loses_about_a_fifth_to_salt_repeal():
     # absorbed the top tail's benefit. With the statutory AMT the repeal is
     # -$85B and both are negative.
     assert m.joint < 0
+
+
+def test_a_cut_of_every_rate_and_a_larger_amt_exemption_do_much_more_together():
+    """The cut brings the minimum tax back for many families, and a larger exemption is worth
+    something only to those who owe it. For a higher rate at the top it hardly matters."""
+    cut = _measure("a-cut", ALL_RATES_CUT, "b-amt", AMT_PLUS)
+    assert cut is not None and cut.interaction == pytest.approx(-87.4, abs=0.1)
+    top = _measure("a-rate", RATE_400K, "b-amt", AMT_PLUS)
+    assert top is not None and 0 < top.interaction < 0.05
 
 
 @pytest.mark.parametrize(
@@ -144,9 +164,20 @@ def test_two_reforms_of_one_instrument_family_clash_even_with_different_keys():
     # ctc_amount_under_6 would silently win over it.
     with pytest.raises(ReformClashError):
         merge_reforms([CTC_3K, {"ctc_amount_under_6": 2_500.0}])
-    # ...but different instruments, and rate tranches, compose.
-    merged, extra = merge_reforms([CTC_3K, EITC_CHILDLESS, RATE_400K, SURTAX_1M])
-    assert merged["income_rate_change"] == 0.026 and extra == [(1_000_000.0, 0.05)]
+    # ...but different instruments compose, and so do two changes of the rates.
+    merged = merge_reforms([CTC_3K, EITC_CHILDLESS, SURTAX_1M, RATE_400K])
+    assert merged["ordinary_rate_changes"] == ((400_000.0, 0.026), (1_000_000.0, 0.05))
+
+
+def test_a_surtax_keeps_its_own_income_beside_a_change_of_the_rates():
+    """Both have the same keys. The surtax is on all income and comes after the income tax."""
+    surtax = {**SURTAX_1M, "income_rate_change_base": "agi"}
+    assert merge_reforms([surtax, ALL_RATES_CUT]) == {
+        **surtax,
+        "ordinary_rate_changes": ((0.0, -0.05),),
+    }
+    with pytest.raises(ReformClashError):
+        merge_reforms([surtax, {**surtax, "income_rate_change": 0.02}])
 
 
 def test_merge_is_order_invariant():

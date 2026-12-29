@@ -3,6 +3,30 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — A change of the tax rates comes before the credits and the minimum tax
+
+The calculation behind "Who pays" first worked out a family's tax, with the minimum tax and the credits, and then added what a
+change of the rates does to it. So a cut also gave people what the minimum tax takes back, or what a credit had covered
+already. The rates now come first, as in the law. No score has moved, and none of the comparisons. The plan with its ranges
+and the outcome is `planning/lanes/REVIEW_rates_before_credits.md`, and the correction notice is ERR-2026-054.
+
+- **The cut of 5 points in every bracket.** Its table is worked out from $553.0B for 2026 ($647.9B before), where the score
+  has $528.8B. The highest fifth gets 67.5% of the gain (72.0% before), the fourth 21.7% (18.6%) and the middle one 9.2%
+  (7.9%).
+- **The other pages on rates.** For the cut of 2 points above $50,000 and the top rates of 39.6% and 45%, no fifth moves by
+  more than 0.2 points.
+- **Work.** A couple on the minimum tax pays its rates on the last dollar, so a cut of the ordinary rates gives it no reason to
+  work more. The five-point cut raises hours by 1.0% (1.3% before), and its total with economic feedback is +$7,665.2B
+  (+$7,574.1B before).
+- **The second estimate**, which is the table's own total for ten years, is +$5,530.3B for that page (+$6,479.0B before) and
+  +$1,493.4B for the cut above $50,000 (+$1,527.1B).
+- **Build.** Beside an end to the cap on state and local taxes the 39.6% rate loses 14.1% of what it raises (10.4% before).
+  The other measured overlaps stay where they were.
+- **A check of the score.** Its part for the minimum tax rests on the IRS's tables of returns, and the household file starts
+  from a Census survey. For 2026 the minimum tax takes 14.7% of the five-point cut in the score and 14.4% in the file, and 2.1%
+  and 2.2% of the cut above $50,000. The score leaves out that a lower tax leaves less for some credits. In the file the child
+  credit loses $1.6B of the five-point cut that way. Both pages now say how much.
+
 ## 2026-12-29 — "Who pays" on the tax law and the incomes of the year it shows
 
 Twenty-one of the "Who pays" tables are worked out on families from a survey of 2023 incomes, and most of them set the tax

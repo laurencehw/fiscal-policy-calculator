@@ -20,11 +20,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
    request of their own. With them the changes to deductions and exclusions average about 16% over four
    checks. Their limit is 9%, and only the owner can raise it.
-3. **A change of all tax rates, inside the credits.** The calculation behind "Who pays" adds a change of
-   the rates after the credits and the minimum tax. Five points less in every bracket come to $648 billion
-   for 2026 that way, and to $555 billion when the points are taken off the brackets themselves. The score
-   has $529 billion ([plan](lanes/REVIEW_who_pays_year.md), section 7). The tables, the second estimates
-   and the change in work on the pages about rates would move.
+3. **Incomes on the household file after 2023.** All of them grow at one rate. For 2026 that gives $1.3
+   trillion of gains and dividends in taxable income, where CBO projects $1.8 trillion, and too much of
+   everything else ([plan](lanes/REVIEW_who_pays_year.md), section 7). CBO prints a path for each kind of
+   income, so each could follow its own. The "Who pays" tables, the second estimates, the change in work
+   and Build's overlaps would move.
 
 ## On a date
 
@@ -111,10 +111,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   The IRS and the Census Bureau print
   [who claimed one of them](https://irs.gov/pub/irs-soi/24rpeitcunderclaimsty2021census.pdf)
   ([plan](lanes/REVIEW_workers_without_children.md)).
-- **Incomes on the household file after 2023.** All of them grow at one rate. For 2026 that gives $1.3
-  trillion of gains and dividends in taxable income, where CBO projects $1.8 trillion, and too much of
-  everything else. The 3.8% tax on investment income comes to $51 billion for 2023, where CBO has $36
-  billion ([plan](lanes/REVIEW_who_pays_year.md), section 7).
+- **The 3.8% tax on investment income.** On the household file it comes to $51 billion for 2023, where CBO
+  has $36 billion ([plan](lanes/REVIEW_who_pays_year.md), section 7).
 - **What the four temporary deductions save.** The scores of the pages on tips, overtime, car loans and
   older people take the tax saved by a deducted dollar from the calculator's own amounts for 2025 and the
   incomes of 2023 (`scripts/build_deduction_inputs.py`). "Who pays" has the law and the incomes of each

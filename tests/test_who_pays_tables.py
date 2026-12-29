@@ -52,10 +52,10 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: Pages whose split comes from the household file, and that file's own total
 #: for the table's year, in billions. Its incomes and its law of that year are CBO's.
 HOUSEHOLD_PAGES = {
-    "across-the-board-rate-cut-5pp": -647.9,
+    "across-the-board-rate-cut-5pp": -553.0,
     "ctc-extension": -75.2,
     "medicare-surcharge-2pp": 58.2,
-    "middle-class-rate-cut-2pp": -152.7,
+    "middle-class-rate-cut-2pp": -149.3,
     "millionaire-surtax-5pp": 91.8,
     "millionaires-surtax-act": 189.0,
     "mortgage-deduction-eliminate": 40.9,

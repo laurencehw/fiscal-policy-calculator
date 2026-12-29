@@ -19,7 +19,7 @@ from fiscal_model.tax_expenditures import create_repeal_salt_cap
 
 
 def test_tax_policy_with_no_threshold_changes_every_bracket():
-    """R7b: threshold 0 is the ordinary-rate adder from $0, not a top-rate swap.
+    """R7b: threshold 0 adds the points to every bracket. It is not a top-rate swap.
 
     It used to emit ``new_top_rate = 0.37 + 0.026``, which changed only the
     37% bracket while the revenue path priced every bracket.
