@@ -383,7 +383,7 @@ def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(volume
 
 @pytest.mark.parametrize(
     ("preset_id", "before"),
-    [("across-the-board-rate-cut-5pp", 7_656.9), ("middle-class-rate-cut-2pp", 1_791.5)],
+    [("across-the-board-rate-cut-5pp", 7_656.9), ("middle-class-rate-cut-2pp", 1_791.6)],
 )
 def test_what_the_minimum_tax_takes_from_a_cut_is_what_the_page_says(preset_id, before):
     policy, scorer, result = _page(preset_id)

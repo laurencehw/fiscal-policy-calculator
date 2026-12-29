@@ -107,8 +107,8 @@ With one floor for every filing status, over FY2026-2035 (a minus sign means a
 smaller deficit):
 
 - Static effect: about **-\$631B** over 10 years.
-- Weight w averages 0.744, so the offset is about 19% of the static effect.
-- Final: about **-\$514B**.
+- Weight w averages 0.745, so the offset is about 19% of the static effect.
+- Final: about **-\$513B**.
 
 Treasury's **-\$245.9B** over FY2025-2034
 ([FY2025 Green Book, March 2024](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf))

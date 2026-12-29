@@ -28,6 +28,8 @@ the $40,000 cap after 2029 costs +$233.0B (+$265.3B). The plan with its ranges a
 - **Further from the official lists.** For fiscal 2026 to 2030 the deduction for state and local taxes costs 15.6% less here
   than in the Joint Committee's list (3.4% before) and the one for mortgage interest 19.0% less (9.8%). The rules belong
   in the law, so they stay. No document was found that says why the lists are higher, and no input was changed for it.
+- **Beside two open-source models.** A SALT cap of $10,000 in 2026 to 2029 raises $138.9B here ($158.6B before). In CRS's
+  report Tax-Simulator has $155.4B and Tax-Calculator $163.9B, so this gap grew from at most 3% to 11% and 15%.
 - **A gap note.** The approved note on ending the cap named the two rules as left out. It is corrected in place, and the pull
   request quotes the new words.
 

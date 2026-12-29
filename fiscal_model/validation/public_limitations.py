@@ -344,14 +344,14 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "do. The one tax cut among the blind tests on the Audit page is a cut in "
         "the top rate to 35%, and there the calculator gives 50% less than Tax "
         "Foundation. Read cuts with more caution than rises.",
-        _MINIMUM_TAX.format(billions="1,055"),
+        _MINIMUM_TAX.format(billions="1,091"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (
         _NO_ROW,
         _THRESHOLD,
-        _MINIMUM_TAX.format(billions="27"),
+        _MINIMUM_TAX.format(billions="30"),
         _CREDITS_AND_A_LOWER_TAX,
         _ETI,
     ),

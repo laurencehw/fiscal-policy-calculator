@@ -150,12 +150,12 @@ income above L = Σ over the brackets k of  factor_k × Σ over the returns of
 | Its growth from 2023 to 2035 | 52% | 57% | 67% | 93% | 104% | 112% | 91% | 69% |
 | Factor for 2023 | 1.00 | 0.99 | 0.97 | 0.96 | 0.96 | 0.96 | 1.08 | 0.99 |
 | Factor for 2026 | 0.97 | 0.92 | 0.87 | 0.92 | 0.93 | 0.96 | 1.04 | 0.93 |
-| Factor for 2035 | 0.99 | 0.95 | 0.90 | 0.97 | 0.99 | 1.06 | 1.11 | 0.98 |
+| Factor for 2035 | 0.99 | 0.95 | 0.90 | 0.97 | 0.99 | 1.05 | 1.11 | 0.97 |
 
 The returns are of 2023, and for that year they come close to CBO without any factor. The factors of
 2025 to 2028 are lower mostly because these returns leave out what the 2025 law lets older people and
-people with tips, overtime or a new car deduct in those years. In 2026 the returns have $889 billion
-more income than CBO and in 2029 $310 billion more, and CBO counts $432 billion of these deductions in
+people with tips, overtime or a new car deduct in those years. In 2026 the returns have $911 billion
+more income than CBO and in 2029 $333 billion more, and CBO counts $432 billion of these deductions in
 2026 and none in 2029.
 
 **A typed threshold** is in 2023 dollars and rises with CBO's adjusted gross income per return, as the
@@ -277,8 +277,8 @@ the threshold, and the higher of the two taxes is taken again. The share of the 
 multiplies the static effect of the year.
 
 The 2025 tax law leaves almost nobody on the AMT, so on today's law it takes nothing from a rate
-increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,055.3B over
-ten tax years, out of $7,656.9B, and $27.0B of the two-point cut above $50,000, out of $1,791.5B.
+increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,091.0B over
+ten tax years, out of $7,656.9B, and $29.7B of the two-point cut above $50,000, out of $1,791.6B.
 
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
 it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
@@ -1936,7 +1936,7 @@ What this takes off, over FY2026–2035:
 | Proposal | Share of the new tax |
 |---|--:|
 | Tax above \$250,000 | 40.5% |
-| Remove the maximum | 39.9% |
+| Remove the maximum | 40.0% |
 | 90% maximum | 25.7% |
 | Rate to 13.4% | 18.6% |
 | New state and local workers | 18.5% |

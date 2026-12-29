@@ -406,7 +406,7 @@ How people respond is the least certain part of a score. Each row changes one as
 
 | Assumption | Proposal | Weaker response | Used | Stronger response |
 |---|---|---:|---:|---:|
-| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$575B | -\$514B | -\$443B |
+| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$574B | -\$513B | -\$443B |
 | Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$166B | -\$101B | -\$20B |
 | Profit shifting: 0.4, 0.8, 1.2 | Corporate rate raised to 28% | -\$1,029B | -\$900B | -\$770B |
 
