@@ -93,6 +93,16 @@ test("splitSitePaths links internal site paths without swallowing trailing punct
   );
 });
 
+test("splitSitePaths keeps the dots and commas of a list of Social Security options", () => {
+  assert.deepEqual(splitSitePaths("Open /social-security?options=A3,B1.2,C1.4. Then /social-security?options=E2.1, too."), [
+    { text: "Open " },
+    { text: "/social-security?options=A3,B1.2,C1.4", href: "/social-security?options=A3,B1.2,C1.4" },
+    { text: ". Then " },
+    { text: "/social-security?options=E2.1", href: "/social-security?options=E2.1" },
+    { text: ", too." },
+  ]);
+});
+
 test("splitSitePaths leaves fractions, slash words, external URLs, file paths, placeholders and plain text unlinked", () => {
   for (const plain of [
     "$2.2T / $10.0T",

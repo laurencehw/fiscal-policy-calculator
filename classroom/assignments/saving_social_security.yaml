@@ -1,0 +1,358 @@
+# The figures from the Social Security page that this file types are worked out
+# again in tests/test_classroom_social_security.py, from the same ledger the page runs.
+#
+# Values framing: values_ug_ex3 and the description below use plain words
+# (fact, choice of measure, value judgment). When the course textbook's passage
+# on values is to be used, replace the three definitions in values_ug_ex3's
+# prompt, and the sentence in the description that names them, with its terms.
+id: saving_social_security
+title: "How Should We Save Social Security? Taxes, Benefit Cuts or Both"
+description: >
+  An exercise on a public exchange from December 2026. Jessica Riedl argued in
+  The New York Times (December 26, 2026) that taxing all wages, or cutting
+  defense, would not be enough to put Social Security and Medicare on a sound
+  footing, and that full benefits for retirees who are well off may not be the
+  best use of the money. Matt Bruenig replied for the People's Policy Project
+  (December 28, 2026) that taxing all wages keeps full benefits paid until
+  2058. The two disagree less about the numbers than about which number
+  matters, and about who should bear the cost. You will use the calculator's
+  Social Security page, which runs the Trustees' 2026 projection with the
+  options that the program's actuaries have priced, to sort what is a fact,
+  what is a choice of measure and what is a value judgment, and then to say
+  plainly what you would do and why. Read both pieces in full before you start.
+  Where this exercise quotes Riedl, it quotes her as Bruenig's reply does.
+complexity_levels:
+  - undergraduate
+  - graduate
+  - advanced
+estimated_minutes: 60
+tags:
+  - social_security
+  - trust_funds
+  - normative_economics
+  - values
+  - payroll_tax
+baseline_mode: current_law
+learning_objectives:
+  - "Tell apart three measures of Social Security's finances: the yearly cash balance, the year the trust funds run out, and the 75-year actuarial balance"
+  - "Show that a plan can look better or worse depending on which of the three measures you choose"
+  - "Sort claims in a policy debate into facts, choices of measure and value judgments"
+  - "Compare closing the gap with higher taxes, with lower benefits, and with both, and say who bears each"
+  - "State the values behind your own plan before you defend it"
+
+exercises:
+  - id: ss_ug_ex1
+    title: "One Plan, Three Measures"
+    type: parameter_exploration
+    complexity: undergraduate
+    prompt: >
+      Open /social-security?options=E2.1. It applies the 12.4% Social Security
+      tax to all wages from 2027, with no benefits for the newly taxed wages.
+      This is the plan both authors argue about.
+
+      Record the four figures the page shows: the year the funds run out, the
+      share of the 75-year shortfall closed, the 75-year balance, and the
+      benefit cut when the funds run out. Then open the actuaries' own table for the same option
+      (https://www.ssa.gov/OACT/solvency/provisions/tables/table_run137.html)
+      and record the yearly balance, in percent of taxable payroll, in 2027,
+      2035, 2050 and 2075.
+
+      Say which of these figures supports Riedl's sentence that the change
+      "would still leave the system running annual cash deficits", and which
+      supports Bruenig's that it pays full benefits until 2058. Can both be
+      true at once?
+
+      Enter the share of the 75-year shortfall that the plan closes, in
+      percent.
+    parameters:
+      - name: share_closed_pct
+        label: "Share of the 75-year shortfall closed (%)"
+        min: 0.0
+        max: 100.0
+        step: 1.0
+        default: 50.0
+        unit: "%"
+    hints:
+      - level: 1
+        text: >
+          The page gives the share of the shortfall closed in its first box.
+          On current law the funds run out in 2034 and the 75-year balance is
+          -4.42% of taxable payroll.
+      - level: 2
+        text: >
+          The plan moves the 75-year balance from -4.42% to -1.87% of taxable
+          payroll, and 2.55 divided by 4.42 is about 58%. In the actuaries'
+          table the yearly balance is -0.30% in 2027, -0.08% in 2035, -1.08% in
+          2050 and -3.85% in 2075. The trust funds cover those deficits until
+          2058.
+    validation:
+      answer_unit: "%"
+      method: range_check
+      min_acceptable: 55.0
+      max_acceptable: 60.0
+    expected_insight: >
+      Both authors are right about the numbers. Costs exceed income in every
+      year, so there are yearly deficits, and the reserves cover them until
+      2058. The plan closes a little over half of the 75-year gap, and the
+      yearly deficit at the end of the period is larger than the one today.
+      The disagreement is over which measure counts as "solved".
+
+  - id: ss_ug_ex2
+    title: "The Mirror Image: A Plan of Benefit Cuts"
+    type: comparison
+    complexity: undergraduate
+    prompt: >
+      Open /social-security?options=A3,B1.2,C1.4. This plan raises no tax. It
+      uses the chained CPI for the cost-of-living adjustment, slows the growth
+      of initial benefits for workers above the 30th percentile of earnings,
+      and raises the full retirement age to 69 before tying it to longevity.
+
+      Record the same four figures as in the last exercise. Then put the two
+      plans side by side. Which plan looks better if you judge by the year the
+      funds run out? Which looks better if you judge by the 75-year balance?
+      Who gives something up under each plan: today's retirees, workers who
+      retire later, or workers with high pay?
+
+      Enter the share of the 75-year shortfall that the plan of cuts closes,
+      in percent.
+    parameters:
+      - name: share_closed_pct
+        label: "Share of the 75-year shortfall closed (%)"
+        min: 0.0
+        max: 100.0
+        step: 1.0
+        default: 50.0
+        unit: "%"
+    hints:
+      - level: 1
+        text: >
+          The cuts reach new retirees a little more each year, so they save
+          little at first and a great deal later. The page adds the three
+          options together without interactions, as its note under the figures
+          says.
+      - level: 2
+        text: >
+          The plan of cuts closes about 85% of the 75-year shortfall, much more
+          than taxing all wages, yet the funds still run out in 2035, one year
+          after current law. Taxing all wages closes about 58% and keeps the
+          funds paying until 2058.
+    validation:
+      answer_unit: "%"
+      method: range_check
+      min_acceptable: 82.0
+      max_acceptable: 88.0
+    expected_insight: >
+      Each measure favors a different plan. A tax that starts at once moves
+      the date the funds run out a long way, while cuts that grow over time do
+      more for the 75-year balance and little for the date. Someone who
+      prefers cuts can point to the balance, and someone who prefers taxes to
+      the date. Choosing the measure is already part of the argument.
+
+  - id: ss_ug_ex3
+    title: "Fact, Measure or Value?"
+    type: open_analysis
+    complexity: undergraduate
+    prompt: >
+      Sort each claim below into one of three kinds. A fact can be checked
+      against a source and would be true whatever you want the policy to be.
+      A choice of measure picks one way to count among several that are each
+      correct. A value judgment says what ought to happen, or whose interest
+      counts more.
+
+        (a) "The tax that feeds the Social Security system is restricted to
+            the first $192,300 of annual wages" (Riedl), against Bruenig's
+            reply that the limit is $184,500.
+        (b) "Washington already spends $6 on seniors for every $1 on
+            Americans under 26" (Riedl, from the Penn Wharton Budget Model),
+            against Bruenig's reply that adding state and local spending on
+            schools makes it about $2 to $1.
+        (c) Taxing all wages is "insufficient" (Riedl).
+        (d) Taxing all wages means Social Security "is solved for 32 years"
+            (Bruenig).
+        (e) Full benefits for retirees, "many of whom are financially
+            comfortable, may not be the best use of this money" (Riedl).
+        (f) Benefits have never been fixed forever, so adjusting the program
+            every few decades is normal (Bruenig).
+        (g) The title of Bruenig's reply, which calls Riedl a hack.
+
+      Then rewrite each author's case in three sentences that begin with the
+      values behind it, for example "I think the people who should bear the
+      cost are..." or "I care most about...". Finish with one piece of
+      evidence that would change each author's mind, and one that would
+      change yours.
+    parameters: []
+    hints:
+      - level: 1
+        text: >
+          Look up both limits on the Social Security Administration's page of
+          yearly figures. One claim can mix two kinds: a correct number,
+          reported on one measure, in support of a value.
+      - level: 2
+        text: >
+          The limit is $184,500 for 2026 and $192,300 for 2027, so the first
+          claim is two correct facts about different years. In the second, both
+          ratios can be right, and the choice is whether to count federal
+          spending alone. The third and fourth judge the same figures by
+          different measures. The fifth and sixth are value judgments. The last
+          is about a person's motives rather than the policy, and it tells you
+          nothing about which plan is better.
+    validation:
+      method: none
+    expected_insight: >
+      Very little of the dispute is about facts. Most of it is about which
+      measure to report and about what the program is for: a pension that
+      people have earned and are owed, or a transfer that should go where the
+      need is greatest. Saying the value first makes the disagreement easier
+      to see, and it is harder to call the other side dishonest once you can
+      see they hold a different value.
+
+  - id: ss_grad_ex1
+    title: "Taxes, Cuts or Both: Build a Plan"
+    type: target_finding
+    complexity: graduate
+    prompt: >
+      On /social-security, build a plan that closes at least all of the
+      75-year shortfall. Use at least one option that raises revenue and at
+      least one that lowers benefits, unless your values rule one kind out,
+      in which case say which value does.
+
+      For your plan, record the year the funds run out, the 75-year balance,
+      and how much of the closing comes from revenue and how much from
+      benefits. Then compare two plans that each close a little more than all
+      of the shortfall: /social-security?options=A3,C1.4,E2.1 and
+      /social-security?options=A3,B1.2,C1.4,E3.1. Why do two plans with the
+      same 75-year balance run out decades apart?
+
+      Enter the share of the 75-year shortfall that your own plan closes, in
+      percent.
+    parameters:
+      - name: share_closed_pct
+        label: "Share of the 75-year shortfall closed (%)"
+        min: 0.0
+        max: 150.0
+        step: 1.0
+        default: 100.0
+        unit: "%"
+    hints:
+      - level: 1
+        text: >
+          Each option shows the share it closes on its own. Options in the same
+          group, such as two ways of raising the limit on taxed wages, replace
+          each other. Ask when each option starts to save money, as well as
+          how much it saves.
+      - level: 2
+        text: >
+          The first of the two plans closes about 105% of the shortfall and the
+          funds last through 2100. The second closes about 104%, but the
+          funds run out in 2040, because raising the limit to cover 90% of
+          wages phases in over ten years and the benefit cuts grow slowly.
+          A 75-year balance counts a surplus in the 2080s against a deficit in
+          the 2030s, and the reserves cannot.
+    validation:
+      answer_unit: "%"
+      method: range_check
+      min_acceptable: 100.0
+      max_acceptable: 150.0
+    expected_insight: >
+      Reaching a 75-year balance is a weaker test than staying solvent along
+      the way. The mix of taxes and cuts decides who pays, and the timing of
+      each option decides whether the funds last. A plan that is balanced over
+      75 years can still need another reform in the 2030s.
+
+  - id: ss_grad_ex2
+    title: "Should the Newly Taxed Wages Earn Benefits?"
+    type: comparison
+    complexity: graduate
+    prompt: >
+      Social Security pays benefits on the wages it taxes. Taxing all wages can
+      either keep that link, so that high earners get somewhat larger
+      benefits, or break it. Open /social-security?options=E2.1 (no benefits
+      for the newly taxed wages) and /social-security?options=E2.2 (with
+      benefits), and record the share of the shortfall that each closes and
+      the year the funds run out.
+
+      Bruenig's reply and the actuaries' table both use the version without
+      benefits. Say what each version implies about what Social Security is:
+      an earned pension, a tax and transfer program, or a mix.
+
+      Enter how many more percentage points of the shortfall the version
+      without benefits closes.
+    parameters:
+      - name: difference_pp
+        label: "Extra share closed without benefits (pp)"
+        min: 0.0
+        max: 30.0
+        step: 0.5
+        default: 5.0
+        unit: "pp"
+    hints:
+      - level: 1
+        text: >
+          Both versions bring in the same tax. The one with benefits pays some
+          of it back later, so it does less for the later years.
+      - level: 2
+        text: >
+          Without benefits the plan closes about 58% of the shortfall and the
+          funds last until 2058. With benefits it closes about 45% and they
+          last until 2055, a difference of about 13 percentage points.
+    validation:
+      answer_unit: "pp"
+      method: range_check
+      min_acceptable: 11.0
+      max_acceptable: 15.0
+    expected_insight: >
+      The extra revenue costs something either way. Without benefits the plan
+      saves more, but the program becomes more of a tax and transfer and less
+      of a pension that people earn, which matters to anyone whose support
+      for it rests on that link. The choice between the two versions is a
+      value judgment that the 58% figure hides.
+
+  - id: ss_adv_ex1
+    title: "Which Gap, and Which Money?"
+    type: open_analysis
+    complexity: advanced
+    prompt: >
+      Riedl also argues that cutting defense to 2% of GDP, NATO's
+      traditional minimum, would not be enough. Bruenig puts defense at 3.06%
+      of GDP and the 75-year shortfall of Social Security at 1.5% of GDP, and
+      says the savings would keep full benefits paid until 2066. Riedl's
+      sentence is about Social Security and Medicare together.
+
+      Write a memo of 800 words to a member of Congress. It must:
+
+      1. Work out the savings from the defense cut as a share of GDP, put them
+         beside the shortfall of Social Security alone, and then beside the
+         shortfall of Social Security and Medicare's hospital insurance fund
+         together. Take Medicare's figure from the 2026 Trustees Reports and
+         cite the page.
+      2. Say what it means to pay for Social Security from general revenue,
+         when today it is paid from its own payroll tax, and whether that
+         matters to you.
+      3. Propose a plan on /social-security, with its link, and give its
+         year of depletion, its 75-year balance and the share of the closing
+         that comes from revenue.
+      4. Open with two or three sentences that state your values: whom the
+         program is for, who should bear the cost, and how you weigh today's
+         retirees against later ones.
+      5. End with what evidence would change your plan.
+    parameters: []
+    hints:
+      - level: 1
+        text: >
+          Both a share of GDP and a share of taxable payroll are used for the
+          shortfall, and taxable payroll is about a third of GDP. Make sure
+          the two figures you compare use the same one.
+      - level: 2
+        text: >
+          A cut from 3.06% to 2% of GDP saves about 1.06% of GDP, which is a
+          large share of a 1.5% gap for Social Security alone and a smaller
+          share of a gap that adds Medicare. Whether that is "enough" depends
+          on which gap the money has to cover, and on whether defense savings
+          should go to retirees at all, which is a value judgment.
+    validation:
+      method: none
+    expected_insight: >
+      The answer to "is it enough?" depends first on which gap and which
+      source of money, and only then on arithmetic. A memo that states its
+      values at the start lets a reader who disagrees see exactly where the
+      disagreement lies, and lets a reader who shares them check the numbers.
