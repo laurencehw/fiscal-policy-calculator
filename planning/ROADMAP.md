@@ -14,13 +14,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Two more option checks.** One of CBO's options of December 2026 ends all itemized deductions, and
-   another version limits what they are worth to 22% of their amount. Both were scored before CBO's
-   amounts were opened: the first is 5% under CBO and the second 44%
-   ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
-   request of their own. With them the changes to deductions and exclusions average about 16% over four
-   checks. Their limit is 9%, and only the owner can raise it.
-3. **"Who pays" on the law of its year.** Most tables from the household file compare two laws with the
+2. **"Who pays" on the law of its year.** Most tables from the household file compare two laws with the
    rates and the standard deduction of 2025 on incomes of 2023. For the two deductions the Joint
    Committee's table for 2026 is closer to the calculation on the law of 2026, with the rules on gifts
    that began that year ([plan](lanes/REVIEW_end_two_deductions.md), section 14). All pages on rates and
@@ -58,7 +52,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **The first version.** The Streamlit app is about 26,000 lines, and about 100 test files read it. The
   site still takes some functions from `fiscal_model/ui/`, so they would have to move before the rest
   could go.
-- **Outside figures.** 46 entries in `data_files/published_estimates/` wait for a check
+- **Outside figures.** 51 entries in `data_files/published_estimates/` wait for a check
   (`pending_check`) and stay off the site until then.
 - **Smaller questions.**
   - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's.

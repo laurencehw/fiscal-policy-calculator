@@ -87,7 +87,11 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
 STILL_DRAFT: frozenset[str] = frozenset(
-    {"biden_eitc_childless", "salt_deduction_repeal_current_law"}
+    {
+        "biden_eitc_childless",
+        "cbo2027_opt40_itemized_worth_22pct",
+        "salt_deduction_repeal_current_law",
+    }
 )
 
 #: Everything else was approved on 2026-12-07. The first five are lane BL1's four

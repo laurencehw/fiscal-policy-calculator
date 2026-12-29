@@ -3,6 +3,27 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Two of CBO's designs for itemized deductions join the option checks
+
+CBO's volume of December 2026 has an option that ends all itemized deductions and a version that limits what they are
+worth to 22% of their amount. The calculator had scored both before CBO's amounts were opened. Both now stand beside
+CBO's figures in the option checks, and no page's score moves. The plan with its expectations and the outcome is
+`planning/lanes/REVIEW_option_40_checks.md`.
+
+- **The two checks.** Over fiscal 2027 to 2036 an end to itemized deductions raises $1,183.1B here and $1,242.1B at CBO,
+  so the calculator is 4.8% under. The limit raises $397.0B here and $711.2B at CBO, 44.2% under. I found no document that
+  explains the second gap, and nothing in the calculation was changed because of it.
+- **The averages.** The 47 option checks average 8.6%, after 7.9% over 45. The 45 have not moved. The new pair brings the
+  average up, because one of them is a large miss. The four checks on changes to deductions and exclusions average 15.8%,
+  after 7.1% over two.
+- **Three pages show an error range for the first time.** The site shows one when a kind of policy has option checks of at
+  least three designs, and these are the second and the third. The page on a 28% limit for gifts now reads −$142B to
+  −$195B around its −$168.8B, the page on mortgage interest −$265B to −$364B around −$314.2B, and the page on state and
+  local taxes −$269B to −$370B around −$319.2B.
+- **The page on tax-free health insurance** still shows no range, and it now says which two checks use an older method.
+- **An accuracy limit.** The checks on GitHub allow this kind of policy an average gap of 9%, and it is now 15.8%. Only
+  the owner can raise the limit.
+
 ## 2026-12-29 — Pages for ending the deductions for mortgage interest and for state and local taxes
 
 Build listed both proposals at Tax Foundation's figures, and neither had a page. The calculator can work them out on tax
