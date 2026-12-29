@@ -165,3 +165,20 @@ under the official lists, and CBO has nearly twice as many itemizers after 2029.
 **The order from here.** This section is committed. Then the code and both scores are committed, with the second reading. Only then do I open
 the amounts. The rows stay whatever they read. The limit of 9% on the average of this kind of check may well break: it stands at 7.1% over
 two rows, so two more that are 20% off would bring it to 14%. Then the rows stay, the pull request says so, and the owner decides about the limit.
+
+## 10. Both scores, before CBO's amounts are opened (December 29, 05:42 UTC)
+
+The code is [`itemized_deductions.py`](../../fiscal_model/itemized_deductions.py). A simulation of single returns gives the same within 2%
+(`tests/test_itemized_deductions.py`). In billions of dollars over fiscal 2027 to 2036, on CBO's projection of February 2026:
+
+| | the score | first five years | on CBO's amounts of itemized deductions | expected in section 9 |
+|---|--:|--:|--:|---|
+| 1. an end to itemizing | **−1,183.1** | −568.5 | −1,711.4 | −1,150 to −1,400 |
+| 3. a limit of 22% | **−397.0** | −187.1 | −516.0 | −550 to −950 |
+
+**The limit is outside my range, and the range was wrong.** I had put about $450B of deductions on returns above $500,000. In the IRS's table for 2023,
+gifts, interest and capped taxes there come to $154B, and the calculation has $281B of all deductions there in 2027. They save 33 cents on the
+dollar, as I had assumed. Eleven cents on $281B and three on the $400B between $200,000 and $500,000 make $42B a year, which is what the code finds.
+
+The scores are committed with this section. I open CBO's amounts after that and change nothing because of them. From section 9 I expect them 5% to 35%
+larger than mine: $1,240B to $1,600B for the first, and $415B to $535B for the second.

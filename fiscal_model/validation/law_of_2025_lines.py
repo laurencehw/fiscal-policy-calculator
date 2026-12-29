@@ -29,6 +29,7 @@ from ..policies import PolicyType, TaxPolicy
 from ..receipts_timing import ITEMIZED_DEDUCTIONS, TimedPart
 from ..salt_itemizers import GIFT_RULES_FROM, gift_floor_in
 from ..tax_expenditures_core import salt_cap_schedule
+from ..yearly_policy import YearlyTaxPolicy
 
 ESTATE_LINE = "estate_exemption"
 GIFT_FLOOR_LINE = "gift_floor"
@@ -39,43 +40,11 @@ FIRST_TAX_YEAR = 2025
 FIRST_YEAR_OF_DEATHS = 2026
 
 
-class _EnactedByYear(TaxPolicy):
-    """A part of the law that is worked out for each tax year, on the projection before it."""
+class _EnactedByYear(YearlyTaxPolicy):
+    """A part of the law, worked out on the projection before it."""
 
     def own_edition(self) -> str | None:
         return LAST_EDITION
-
-    def scores_by_year(self) -> bool:
-        return True
-
-    def _in(self, year: int) -> TimedPart:
-        """One tax year of this part. Here plus raises revenue."""
-        raise NotImplementedError
-
-    def timed_parts(self, year: int, static: float, response: float) -> tuple[TimedPart, ...]:
-        return (self._in(year),)
-
-    def estimate_static_revenue_effect(
-        self, baseline_revenue: float, use_real_data: bool = True
-    ) -> float:
-        """The first year. The engine asks for each year separately."""
-        return self._in(self.start_year).static
-
-    def estimate_static_revenue_effect_for_year(
-        self,
-        baseline_revenue: float,
-        *,
-        use_real_data: bool = True,
-        year: int | None = None,
-        threshold_deflator: float = 1.0,
-    ) -> float:
-        return self._in(self.start_year if year is None else int(year)).static
-
-    def estimate_behavioral_offset(self, static_effect: float) -> float:
-        return self._in(self.start_year).response
-
-    def estimate_behavioral_offset_for_year(self, static_effect: float, year: int) -> float:
-        return self._in(int(year)).response
 
 
 @dataclass
@@ -90,7 +59,7 @@ class EnactedIncomeTaxPart(_EnactedByYear):
         if self.part not in JOINT_COMMITTEE_ORDER:
             raise ValueError(f"part must be one of {JOINT_COMMITTEE_ORDER}, got {self.part!r}")
 
-    def _in(self, year: int) -> TimedPart:
+    def in_tax_year(self, year: int) -> TimedPart:
         parts = parts_in(LAST_EDITION, year, JOINT_COMMITTEE_ORDER, Target.ACT_OF_2025)
         return dict(parts)[self.part]
 
@@ -99,7 +68,7 @@ class EnactedIncomeTaxPart(_EnactedByYear):
 class EnactedGiftFloor(_EnactedByYear):
     """Itemized gifts count above 0.5% of income only."""
 
-    def _in(self, year: int) -> TimedPart:
+    def in_tax_year(self, year: int) -> TimedPart:
         raised = gift_floor_in(year, salt_cap_schedule(year), LAST_EDITION)
         return TimedPart(ITEMIZED_DEDUCTIONS, raised, 0.0)
 
