@@ -259,22 +259,6 @@
         "economics"
       ]
     },
-    "eliminate_mortgage": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_law",
-          "label": "Different law in the baseline",
-          "gap_kind": "scoring_rules",
-          "summary": "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion.",
-          "share_note": "Published post-P.L. 119-21 repeal estimates span -$367.9 billion from Tax Foundation (CY2027-2036) to -$495 billion from CRS (FY2026-2035)."
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules"
-      ]
-    },
     "employer_health_limit_median": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",

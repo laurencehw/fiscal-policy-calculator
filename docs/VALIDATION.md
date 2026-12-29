@@ -20,13 +20,13 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 71 | 27.8% | 20.1% | 30 | 42 |
+| Real-policy checks (`reconstruction`) | 71 | 27.3% | 17.9% | 31 | 43 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.6% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 27.1% over 77.
-- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.7%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.9% (69 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.7% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.2% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 77.
+- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.4% (69 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.9% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.5%.
 - **"Who pays".** Against six published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -185,7 +185,7 @@ Published for a slightly different policy:
 | The 2017 and 2025 tax laws | 12 | 11.8% | 34.4% | 3 | 9 |
 | Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.5% | 80.6% | 1 | 7 |
 | Tax credits | 6 | 10.9% | 23.6% | 1 | 5 |
-| Tax breaks | 6 | 25.3% | 55.0% | 2 | 4 |
+| Tax breaks | 6 | 19.8% | 55.0% | 3 | 3 |
 | Capital gains | 2 | 155.8% | 167.5% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
 | The estate tax | 3 | 15.5% | 22.9% | 0 | 3 |
@@ -207,7 +207,6 @@ The calculator's figure is the smaller one for:
 - **The minimum tax**: 51% to 72% in 2 rows. One figure counts the relief inside a whole law, whose lower tax rates push more people into this tax. The other is Tax Foundation's, for ending a tax that CBO expects to raise far less.
 - **Surtaxes on the highest incomes**: 47% to 48% in 3 rows. Capital gains respond more here than in the Budget Lab at Yale's model, which accounts for nearly all of the gap to its figure.
 - **Gains at death, without a new tax rate**: 44% to 55% in 2 rows. Estimates of how much gain there is to tax at death are far apart, and the calculator adds nothing for assets that people would sell earlier.
-- **Ending the mortgage interest deduction**: 33%. The calculator starts from a yearly cost from before the July 2025 law.
 - **The estate tax with another exemption**: 22% to 31% in 3 rows. The counts of estates by size probably have too little wealth between $7 million and $15 million, and the other rules of the 2021 bill are not scored.
 - **The 2017 tax law, worked out on tax returns**: 8% to 16% in 3 rows. The Budget Lab at Yale also works from tax returns and gets about the same total for the whole law. No document was found that says why CBO's estimate is higher.
 
@@ -270,12 +269,16 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -245.0 | 33.4% smaller, $122.9B outside the range |
+| Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -369.8 | 0.5% larger, inside the range |
 | Repeal SALT $10K cap | [Penn Wharton Budget Model, Table 3 (Feb 2024)](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect) | FY2025-2034 (February 2024) | +1,169.0 | +1,147.9 | 1.8% smaller |
 | Eliminate SALT deduction entirely | [CBO pub. 60557, Option 49 (report p. 59)](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,621.0 | -1,641.4 | 1.3% larger |
 | Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -656.0 | 20.6% smaller |
 | Tax gains at death with no exemption | [CBO, Options 2027-2036, Option 47, second alternative](https://www.cbo.gov/budget-options/62994) | FY2027-2036 (February 2026) | -757.5 | -340.6 | 55.0% smaller |
 | Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,278.7 | 39.5% larger |
+
+Close because larger gaps cancel:
+
+- **Eliminate mortgage interest deduction.** The small gap says less than it seems to. Beside the Joint Committee's yearly cost of the deduction, the calculator is 10% to 16% lower for fiscal 2026 to 2029 and 5% higher for fiscal 2030, so errors of both signs cancel over the ten years.
 
 #### Capital gains
 
@@ -431,12 +434,12 @@ the figure is the same as above, and only the ones with a star show what this te
 | Estate tax | 3 | 15.5% | Extend TCJA estate exemption (~$14M) 22.3%; 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%) 22.9%; Eliminate the estate and gift taxes 1.1% |
 | Minimum tax | 2 | 71.1% | Extend TCJA AMT relief 50.7%; Repeal individual AMT (post-2025) 91.5%* |
 | Tax credits | 3 | 14.4% | Biden 2021 ARP-style CTC (permanent) 18.2%*; Extend current CTC beyond 2025 6.9%; Biden childless EITC expansion 17.9% |
-| Tax breaks | 5 | 31.3% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 33.4%; Repeal SALT $10K cap 1.8%; Eliminate SALT deduction entirely 1.3%; Cap charitable deduction at 28% 26.9%* |
+| Tax breaks | 5 | 24.7% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 0.5%; Repeal SALT $10K cap 1.8%; Eliminate SALT deduction entirely 1.3%; Cap charitable deduction at 28% 26.9%* |
 | Capital gains | 2 | 155.8% | 39.6% capital gains rate with step-up at death (Penn Wharton) 167.5%; 39.6% capital gains rate without step-up (Penn Wharton) 144.2% |
 
 \* These had a typed-in amount to take away.
 
-Over all 18 the average gap is 41.7% and the median 22.6%, and 6 are within 15%. Another 11 policies can't be worked out this way.
+Over all 18 the average gap is 39.9% and the median 20.3%, and 7 are within 15%. Another 11 policies can't be worked out this way.
 <!-- end of one amount left out -->
 
 ## "Who pays"

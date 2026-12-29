@@ -535,6 +535,8 @@ export type ScorecardEntry = {
   notes?: string | null;
   /** How the policy behind the published figure differs from the one scored, or ""; absent in exports before 27 Dec 2026. */
   scope_differs?: string;
+  /** What a small gap hides, where larger ones of both signs cancel in it, or ""; absent in exports before 28 Dec 2026. */
+  offsetting_gaps?: string;
 };
 
 /** site_data/validation/sealed.json: the sealed battery, never pooled with the 44 rows. */

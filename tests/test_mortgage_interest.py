@@ -1,0 +1,284 @@
+"""
+What the deduction for home mortgage interest is worth.
+
+The module learns from tax year 2023 and from a survey how unequal homeowners' interest is.
+The first tests hold it to that. The others set it beside what it was not told: the Joint
+Committee's costs and the limits that the Congressional Research Service priced. They are the
+checks of ``planning/lanes/REVIEW_mortgage_deduction.md``. Where the method is off, a test
+holds the size of the gap, so that the texts that name it stay true.
+"""
+
+from __future__ import annotations
+
+import csv
+import os
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from fiscal_model.mortgage_interest import (
+    INTEREST_SPREAD,
+    average_interest,
+    interest_deduction_in,
+    price_interest,
+)
+from fiscal_model.salt_itemizers import (
+    FIT_PATH,
+    RestOfLaw,
+    fitted_column,
+    growth_since_2023,
+    law_in,
+)
+from fiscal_model.tax_expenditures_core import (
+    CapUnit,
+    SaltCapBaseline,
+    TaxExpenditurePolicy,
+    TaxExpenditureType,
+    salt_cap_in_year,
+)
+from fiscal_model.tax_expenditures_factory import create_eliminate_mortgage_deduction
+from fiscal_model.validation.benchmark_sources import source_for
+from scripts import build_homeowner_interest
+from scripts.fit_salt_itemizers import read_classes
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
+FEBRUARY_2026 = "cbo_feb_2026"
+JUNE_2024 = "cbo_feb_2024"
+
+
+def _today(year: int, limit: float = 0.0):
+    path = SaltCapBaseline.CURRENT_LAW if year > 2024 else SaltCapBaseline.PERMANENT_10K
+    return interest_deduction_in(
+        year, salt_cap_in_year(path, year), limit=limit, incomes=FEBRUARY_2026
+    )
+
+
+def _if_the_2017_law_had_ended(year: int):
+    """The law of 2024, in which the older rates and standard deduction return in 2026."""
+    if year < 2026:
+        cap = salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, year)
+        return interest_deduction_in(year, cap, incomes=JUNE_2024)
+    cap = salt_cap_in_year(SaltCapBaseline.LAPSED_CAP, year)
+    return interest_deduction_in(year, cap, incomes=JUNE_2024, law=RestOfLaw.ACT_OF_2017_ENDS)
+
+
+def _by_fiscal_year(cost: Callable[[int], float], first: int, last: int) -> list[float]:
+    """A quarter of a tax year's income tax is paid after the fiscal year ends."""
+    return [0.25 * cost(year - 1) + 0.75 * cost(year) for year in range(first, last + 1)]
+
+
+# ---------------------------------------------------------------------------
+# What it was told
+# ---------------------------------------------------------------------------
+
+
+def test_2023_comes_out_as_the_irs_counted_it():
+    """IRS Table 2.1 for 2023: 11.5 million returns deduct $169.5 billion of interest."""
+    classes = read_classes()
+    interest = sum(income_class.interest for income_class in classes)
+    returns = sum(
+        income_class.interest_chance * income_class.table_1_2["all"]["itemizing"]
+        for income_class in classes
+    )
+    ours = _today(2023)
+    assert interest / 1e9 == pytest.approx(169.5, abs=0.05)
+    assert ours.interest == pytest.approx(interest / 1e9, rel=0.002)
+    assert ours.returns == pytest.approx(returns / 1e6, rel=0.002)
+    assert ours.returns == pytest.approx(11.5, abs=0.05)
+
+
+def test_the_fit_has_a_chance_and_a_middle_for_every_income_class():
+    chance = fitted_column("interest_chance")[..., 0, 0, 0].reshape(-1, 4)
+    middle = fitted_column("interest_middle")[..., 0, 0, 0].reshape(-1, 4)
+    assert chance.shape == middle.shape == (15, 4)
+    # One figure for a class, whatever the filing status.
+    assert (chance == chance[:, :1]).all()
+    assert (middle == middle[:, :1]).all()
+    assert (0.2 < chance).all() and (chance < 0.9).all()
+    # Middles are near each other above $75,000 of income, where gifts and taxes are not.
+    upper = middle[7:, 0]
+    assert upper.max() / upper.min() < 4
+    assert FIT_PATH.exists()
+
+
+def test_the_spread_is_what_the_housing_survey_has():
+    """The middle half of homeowners, in the classes from $50,000 to $500,000 of income."""
+    with build_homeowner_interest.OUT_PATH.open(encoding="utf-8") as fh:
+        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+    spreads = [
+        float(row["spread"])
+        for row in rows
+        if float(row["income_lower"]) >= 50_000 and float(row["income_upper"] or 1e9) <= 500_000
+    ]
+    assert len(spreads) == 4
+    assert np.mean(spreads) == pytest.approx(INTEREST_SPREAD, abs=0.015)
+    assert max(spreads) - min(spreads) < 0.04
+
+
+def test_the_survey_file_comes_from_the_survey(tmp_path):
+    """Needs the survey's zip file: AHS_2023_ZIP=<file> (``--source-file`` of the script)."""
+    source = os.environ.get("AHS_2023_ZIP")
+    if not source:
+        pytest.skip("the American Housing Survey's file is not here")
+    raw = build_homeowner_interest.read_source(Path(source))
+    text = build_homeowner_interest.render(build_homeowner_interest.build(raw))
+    assert text == build_homeowner_interest.OUT_PATH.read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# How the calculation behaves
+# ---------------------------------------------------------------------------
+
+
+def test_nobody_deducts_more_interest_than_other_deductions():
+    others = np.array([2_000.0, 10_000.0, 40_000.0, 1e6])
+    average = average_interest(others, 12_000.0)
+    assert (average < others).all()
+    assert (np.diff(average) > 0).all()
+    # Without a list to cut it off, the average is that of the whole distribution.
+    assert average_interest(np.array([1e9]), 12_000.0)[0] == pytest.approx(
+        12_000 * np.exp(INTEREST_SPREAD**2 / 2)
+    )
+
+
+def test_finer_steps_change_nothing():
+    income_growth, return_growth = growth_since_2023(FEBRUARY_2026, 2026)
+    finer = price_interest(
+        law_in(2026, FEBRUARY_2026, RestOfLaw.TODAY),
+        salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, 2026),
+        income_growth=income_growth,
+        return_growth=return_growth,
+        points=24,
+    )
+    assert _today(2026).cost == pytest.approx(finer.cost, rel=1e-3)
+    assert _today(2026).interest == pytest.approx(finer.interest, rel=1e-3)
+
+
+def test_a_higher_limit_raises_less():
+    costs = [_today(2027, limit).cost for limit in (0.0, 5_000.0, 10_000.0, 20_000.0, 50_000.0)]
+    assert costs == sorted(costs, reverse=True)
+    assert _today(2027, 1_000_000.0).cost == pytest.approx(0.0, abs=0.01)
+
+
+def test_the_cost_follows_the_cap_on_state_and_local_taxes():
+    """The cap is $10,000 again in 2030, so fewer people itemize and interest is worth less."""
+    assert _today(2025).cost > 1.4 * _today(2024).cost
+    assert _today(2030).cost < 0.75 * _today(2029).cost
+    assert _today(2030).returns < 0.6 * _today(2029).returns
+    assert _today(2036).cost > _today(2030).cost
+
+
+# ---------------------------------------------------------------------------
+# What others say about the deduction
+# ---------------------------------------------------------------------------
+
+
+def test_the_cost_is_under_the_joint_committees_while_the_cap_is_raised():
+    """JCX-56-26, Table 1, p. 25, fiscal years 2026-2030."""
+    joint_committee = [52.9, 53.4, 54.0, 54.8, 37.5]
+    ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
+    assert sum(ours) == pytest.approx(227.8, abs=0.05)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.098, abs=0.0005)
+    gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
+    assert gaps == pytest.approx([-0.16, -0.13, -0.12, -0.10, 0.05], abs=0.006)
+    # The comparison with Tax Foundation says so, on the Audit page and in docs/VALIDATION.md.
+    assert (
+        f"{-gaps[3]:.0%} to {-gaps[0]:.0%} lower for fiscal 2026 to 2029 and "
+        f"{gaps[4]:.0%} higher for fiscal 2030"
+    ) in source_for("eliminate_mortgage").offsetting_gaps
+
+
+def test_more_returns_deduct_interest_than_the_joint_committee_counts():
+    """JCX-56-26, Table 3: 17.8 million returns save $53.0 billion in 2026."""
+    ours = _today(2026)
+    assert ours.returns == pytest.approx(19.7, abs=0.05)
+    assert 1e3 * ours.cost / ours.returns == pytest.approx(2_296, abs=1)
+    assert ours.cost / ours.returns < 0.8 * 53.0 / 17.8
+
+
+def test_the_cost_on_the_law_of_2024():
+    """JCX-48-24 (December 2024), Table 1, p. 31: fiscal 2024, and 2026-2028."""
+    first, *last = (
+        _by_fiscal_year(lambda year: _if_the_2017_law_had_ended(year).cost, 2024, 2024)
+        + _by_fiscal_year(lambda year: _if_the_2017_law_had_ended(year).cost, 2026, 2028)
+    )
+    assert first / 24.8 - 1 == pytest.approx(0.109, abs=0.0005)
+    assert sum(last) == pytest.approx(231.6, abs=0.05)
+    assert sum(last) / (94.4 + 117.8 + 119.5) - 1 == pytest.approx(-0.302, abs=0.0005)
+
+
+@pytest.mark.parametrize(
+    ("limit", "ours", "published"),
+    [(10_000.0, 0.616, 368 / 495), (20_000.0, 0.330, 240 / 495)],
+)
+def test_a_limit_keeps_less_of_the_money_than_the_budget_labs_model_says(limit, ours, published):
+    """CRS IF13190, Table 2, fiscal 2026-2035, from the Budget Lab at Yale's public model."""
+
+    def ten_years(amount: float) -> float:
+        return sum(_by_fiscal_year(lambda year: _today(year, amount).cost, 2026, 2035))
+
+    share = ten_years(limit) / ten_years(0.0)
+    assert share == pytest.approx(ours, abs=0.001)
+    assert share < published
+
+
+# ---------------------------------------------------------------------------
+# The policy
+# ---------------------------------------------------------------------------
+
+
+def test_ending_the_deduction_raises_what_it_costs_each_year():
+    policy = create_eliminate_mortgage_deduction(start_year=2027)
+    assert policy.scores_by_year()
+    assert policy.own_edition() == FEBRUARY_2026
+    for year in (2027, 2030, 2036):
+        assert policy.estimate_static_revenue_effect(0.0, year=year) == _today(year).cost
+
+
+def test_the_score_is_close_to_tax_foundations_because_two_gaps_cancel():
+    """The ten tax years 2027 to 2036, less the share that Poterba and Sinai find is lost."""
+    policy = create_eliminate_mortgage_deduction(start_year=2027)
+    raised = [policy.estimate_static_revenue_effect(0.0, year=year) for year in range(2027, 2037)]
+    score = sum(raised) - policy.estimate_behavioral_offset(sum(raised))
+    assert score == pytest.approx(369.8, abs=0.05)
+    assert score / 367.9 - 1 == pytest.approx(0.005, abs=0.0005)
+
+    # The Joint Committee's fiscal years turned into tax years, from its $53.0 billion for 2026.
+    theirs = [53.0]
+    for cost in (53.4, 54.0, 54.8, 37.5):
+        theirs.append((cost - 0.25 * theirs[-1]) / 0.75)
+    ours = [_today(year).cost for year in range(2026, 2031)]
+    assert sum(ours[1:4]) / sum(theirs[1:4]) - 1 == pytest.approx(-0.11, abs=0.005)
+    assert ours[4] / theirs[4] - 1 == pytest.approx(0.14, abs=0.005)
+
+
+def _limit_on_interest(**kwargs) -> TaxExpenditurePolicy:
+    return TaxExpenditurePolicy(
+        name="A limit on mortgage interest",
+        description="",
+        policy_type=create_eliminate_mortgage_deduction().policy_type,
+        expenditure_type=TaxExpenditureType.MORTGAGE_INTEREST,
+        action="cap",
+        start_year=2027,
+        **kwargs,
+    )
+
+
+def test_a_limit_in_dollars_of_interest_is_worked_out_on_returns_too():
+    policy = _limit_on_interest(cap_amount=10_000)
+    assert policy.takes_away_mortgage_interest() and policy.scores_by_year()
+    for year in (2027, 2033):
+        assert policy.estimate_static_revenue_effect(0.0, year=year) == _today(year, 10_000).cost
+
+
+@pytest.mark.parametrize(
+    "kwargs", [{"cap_rate": 0.28}, {"cap_amount": 1_000, "cap_unit": CapUnit.BENEFIT_DOLLARS}, {}]
+)
+def test_other_limits_are_other_reforms(kwargs):
+    policy = _limit_on_interest(**kwargs)
+    assert not policy.takes_away_mortgage_interest()
+    assert policy.own_edition() is None

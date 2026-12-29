@@ -2246,13 +2246,52 @@ $31.2B a year. Its own premium data gives $54.1B over ten years for that cap. No
 
 ### Mortgage Interest Deduction
 
-Ending the deduction raises what the deduction costs: $25.0B a year on the law before July
-2025, grown 3% a year. From that comes off the 14.5% that Poterba and Sinai
-(NBER working paper 14253) find is lost when homeowners sell
-other assets to pay down their mortgages. It scores −$245.0B over FY2026–2035, 33.4% under
-Tax Foundation's −$367.9B. JCT's newest cost is about twice as large, $53.0B in 2026
-([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)), and is not used yet. The
-site has no page for this proposal. Build lists it at the published figure.
+Ending the deduction raises what it costs in each year.
+`fiscal_model/mortgage_interest.py` works that out on the tax returns behind the scores for
+state and local taxes, where mortgage interest is one of the other deductions:
+
+1. **Who has a mortgage.** The IRS says how many itemizers in each class of income deduct
+   mortgage interest. In 2023 it was 82% between $100,000 and $200,000 and 46% above
+   $10 million. Every group of itemizers in a class gets that chance.
+2. **How much interest they pay.** Each class has one lognormal curve, cut off at the
+   return's own other deductions. Its middle is the one that gives the interest the IRS
+   counted in the class, $169.5B in all classes together. Its spread is 0.75, from the
+   Census Bureau's [American Housing Survey for
+   2023](https://www.census.gov/programs-surveys/ahs/data/2023/ahs-2023-public-use-file--puf-/ahs-2023-national-public-use-file--puf-.html)
+   (`scripts/build_homeowner_interest.py`).
+3. **Later years.** Interest keeps its share of income. That is an assumption.
+4. **The change.** Each group pays the year's tax with its interest and without it. A return
+   takes the standard deduction once that is the larger one.
+
+From the sum comes off the 14.5% that Poterba and Sinai (NBER working paper 14253) find is
+lost when homeowners sell other assets to pay down their mortgages.
+
+**No input was set to reach a published figure.** The calculator's costs in this table are
+before that response:
+
+| Check | Calculator | Published |
+|---|---:|---:|
+| Cost, fiscal 2026–2029, with the higher cap on state and local taxes | $188B | $215B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| Cost, fiscal 2030, when that cap is $10,000 again | $39.5B | $37.5B (the same) |
+| Returns that deduct mortgage interest in 2026 | 19.7 million | 17.8 million (the same) |
+| Cost if the 2017 law had ended, fiscal 2026–2028 | $232B | $332B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
+| What a limit of $10,000 of interest raises, as a share of ending the deduction | 62% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
+| The same for a limit of $20,000 | 33% | 48% (the same) |
+
+So the calculator is too low when many people itemize. In 2026 more people deduct mortgage
+interest than the Joint Committee counts, and each of them saves less. No document was found
+that says why.
+
+**The score is −$369.8B over calendar 2027–2036, 0.5% over Tax Foundation's −$367.9B. The
+method is not that close.** The calculator is about 11% under the Joint Committee's cost for
+2027 to 2029 and 14% over it for 2030, and over ten years the two partly cancel. The site has
+no page for this proposal. Build lists it at the published figure.
+
+The score leaves out three rules. The $750,000 limit on the loan does not rise with prices, so
+it will hold back more interest every year. Since 2026 premiums for mortgage insurance count
+as interest, and gifts count only above 0.5% of income. The checks, the ranges written down
+before the first run and four runs with other assumptions are in
+[`planning/lanes/REVIEW_mortgage_deduction.md`](../planning/lanes/REVIEW_mortgage_deduction.md).
 
 ### Step-Up Basis
 
@@ -2277,10 +2316,9 @@ Table 1, fiscal 2024), most do not match it:
 | State and local taxes, with the $10,000 cap | $25B | $21.7B |
 | Like-kind exchanges | $7B | $10.9B |
 
-Three compared rows read one of these amounts. The mortgage row uses the $25B. The two option
-checks on the employer health exclusion apply the $250B in the option's own first year, where
-JCT's list has $256.3B for 2028 and $237.7B for 2026. No other amount in the table moves a
-compared row. The site's employer health page starts from a newer list ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/):
+Two compared rows read one of these amounts. They are the option checks on the employer health
+exclusion, which apply the $250B in the option's own first year, where JCT's list has $256.3B
+for 2028 and $237.7B for 2026. No other amount in the table moves a compared row. The site's employer health page starts from a newer list ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/):
 $255.1B in 2026, rising to $327.3B in 2030).
 
 ---

@@ -234,13 +234,15 @@ def class_floors() -> list[float]:
     return [float(row["agi_lower"]) for row in _fitted_rows()]
 
 
+def fitted_column(name: str) -> np.ndarray:
+    """One column of the fitted file, on the axes of :class:`Returns`."""
+    return by_group(np.array([float(row[name]) for row in _fitted_rows()]))
+
+
 def returns_of_2023() -> Returns:
     """The fitted returns, from the file that ``scripts/fit_salt_itemizers.py`` writes."""
     rows = _fitted_rows()
-
-    def column(name: str) -> np.ndarray:
-        return np.array([float(row[name]) for row in rows])[:, None, None, None]
-
+    column = fitted_column
     status = np.array([STATUSES.index(row["status"]) for row in rows])
     slices = [
         income_slices(

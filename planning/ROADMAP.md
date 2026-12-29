@@ -14,12 +14,14 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Ending the mortgage interest deduction.** The page starts from a yearly cost of $25 billion from
-   before the July 2025 law, and its comparison is 33% under. It can be worked out on tax returns like the
-   SALT pages, with today's law and the people who would stop itemizing.
-3. **Workers without children and large families in the household file.** The file has too little of the
+2. **Workers without children and large families in the household file.** The file has too little of the
    earned income credit for the first and too much for the second. The two gaps are described below.
    Matching the IRS's numbers moves the pages on credits.
+3. **Pages for ending two deductions.** Build lists an end to the deduction for mortgage interest and one
+   to the deduction for state and local taxes at Tax Foundation's figures. Both can be worked out on tax
+   returns now, so each could have a page with "Who pays", and Build could measure where they overlap. For
+   the second an early test gave $344 billion where Tax Foundation has $207 billion
+   ([section 4.4](lanes/REVIEW_salt_method.md)), so its page has to explain the gap.
 
 ## On a date
 
@@ -141,6 +143,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The American Family Act's page.** It is 8.1% over the Tax Policy Center. The same steps come within
   4% of what the IRS paid in 2021, so the families in the file don't explain it
   ([plan](lanes/REVIEW_children_on_returns.md)).
+- **Mortgage interest.** The calculator's cost of the deduction is 10% under the Joint Committee's for
+  fiscal 2026 to 2030, and 30% under it for the law of 2024. No document was found that says why
+  ([plan](lanes/REVIEW_mortgage_deduction.md)).
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

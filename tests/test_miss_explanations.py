@@ -720,8 +720,10 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # pl119_21_estate_gift_exemption was corrected.
     assert codes.count("baseline_vintage") == 5
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
-    # budget's money for the IRS and on ending the SALT deduction were rewritten.
-    assert codes.count("baseline_law") == 2
+    # budget's money for the IRS and on ending the SALT deduction were rewritten. Two until
+    # 2026-12-28, when ending the mortgage interest deduction was worked out on today's law
+    # and its note came out.
+    assert codes.count("baseline_law") == 1
     # Five on 2026-12-24, when the note on extending the 2017 law's AMT relief was
     # rewritten, and six again when the one on extending the 2017 child credit was
     # approved the next day. Five on 2026-12-27, when the note on the 60% China tariff

@@ -18,6 +18,7 @@ from __future__ import annotations
 import pytest
 
 from fiscal_model.microsim.engine import MicroTaxCalculator
+from fiscal_model.mortgage_interest import interest_deduction_in
 from fiscal_model.policies import PolicyType
 from fiscal_model.salt_itemizers import deduction_in
 from fiscal_model.tax_expenditure_distributions import (
@@ -47,7 +48,7 @@ from fiscal_model.tax_expenditures import (
     create_eliminate_step_up_basis,
     create_repeal_salt_cap,
 )
-from fiscal_model.tax_expenditures_core import salt_cap_in_year
+from fiscal_model.tax_expenditures_core import EXPENDITURE_MODES, salt_cap_in_year
 
 # ---------------------------------------------------------------------------
 # The transcription
@@ -242,20 +243,20 @@ def test_ending_the_salt_deduction_raises_what_it_costs_in_that_year():
     assert uncapped > 1.5 * capped
 
 
-def test_eliminate_without_a_limitation_is_unchanged():
+@pytest.mark.parametrize("mode", EXPENDITURE_MODES)
+def test_ending_the_mortgage_deduction_reads_neither_yearly_amount(mode, monkeypatch):
     """
-    Mortgage interest carries `annual_cost_no_limit`, and nothing reads it.
-
-    That field names no statute and no expiry, and
-    eliminating the deduction still prices `annual_cost`. Wiring it in would
-    move this row by a factor of four on an unsourced constant.
+    It is worked out on tax returns. The record keeps two amounts of older laws, the cost
+    in 2024 and Treasury's cost before the 2017 act, and neither may reach a score.
     """
-    policy = create_eliminate_mortgage_deduction(mode=EXPENDITURE_MODE_DERIVED)
+    policy = create_eliminate_mortgage_deduction(mode=mode)
+    before = policy.estimate_static_revenue_effect(0.0)
     record = JCT_TAX_EXPENDITURES["mortgage_interest"]
-    assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(
-        record["annual_cost"]
-    )
-    assert "limitation" not in record
+    for name in ("annual_cost", "annual_cost_no_limit"):
+        monkeypatch.setitem(record, name, 10 * record[name])
+    assert policy.estimate_static_revenue_effect(0.0) == before
+    cap = salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, policy.start_year)
+    assert before == interest_deduction_in(policy.start_year, cap).cost
 
 
 def test_ending_the_salt_cap_costs_what_the_cap_holds_back_each_year():

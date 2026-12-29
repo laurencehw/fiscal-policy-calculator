@@ -147,6 +147,9 @@
 # 2026-12-28, lane REVIEW-minimum-tax-inside-law: the 2025 law's relief from the AMT is counted on
 # top of that law's tax rates, as JCT counted it. The gap on pl119_21_amt_exemption fell below 15
 # percent and the reason its approved note gave is gone, so the note came out.
+# 2026-12-28, lane REVIEW-mortgage-deduction: ending the mortgage interest deduction is worked out on
+# tax returns, on today's law. The gap on eliminate_mortgage fell below 15 percent and the reason its
+# approved note gave is gone, so the note came out.
 
 schema_version: 1
 entries:
@@ -415,21 +418,6 @@ entries:
         share_note: "On the budget's $104.3B of new money, it expects $3.27 of tax for each dollar where this calculator has $2.59."
         drawn_from:
           - known_limitations
-
-  eliminate_mortgage:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm whether the budget window difference (CY2027-2036 and FY2026-2035 versus my FY2025-2034 window) should also be stated explicitly. Since 2026-12-28 the row runs on Tax Foundation's 2027 to 2036, so there is none.
-    needs: null
-    causes:
-      - code: baseline_law
-        summary: "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion."
-        share_note: "Published post-P.L. 119-21 repeal estimates span -$367.9 billion from Tax Foundation (CY2027-2036) to -$495 billion from CRS (FY2026-2035)."
-        drawn_from:
-          - known_limitations
-          - target_reason
-          - target_note
 
   employer_health_limit_median:
     tier: reconstruction
