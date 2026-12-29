@@ -311,6 +311,7 @@ class _Families(NamedTuple):
 
 @lru_cache(maxsize=1)
 def _families() -> _Families:
+    from .microsim import engine
     from .microsim.population import load_filed_returns
 
     file = load_filed_returns()
@@ -318,11 +319,11 @@ def _families() -> _Families:
     children = (file["dependents_under_6"] + file["dependents_6_to_16"]).to_numpy(int)
     dependents = file["dependent_count"].to_numpy(float)
     claimed = file["claimed"].to_numpy(float) > 0
-    couple = file["married"].to_numpy(float) > 0
+    status_on_file = engine.filing_status(file)
     with_status = {
-        _JOINT: couple,
-        _HEAD: ~couple & (dependents > 0),
-        _SINGLE: ~couple & (dependents == 0),
+        _JOINT: status_on_file == engine.MARRIED,
+        _HEAD: status_on_file == engine.HEAD_OF_HOUSEHOLD,
+        _SINGLE: status_on_file == engine.SINGLE,
     }
 
     who = returns_of_2023()

@@ -195,7 +195,7 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     "tcja-full-extension": (
         "runner_shape",
-        "app 3,350.4 vs row 2,879.7 (16.3%), measured 2026-12-28 when lane "
+        "app 3,358.5 vs row 2,886.7 (16.3%), measured 2026-12-28 when lane "
         "REVIEW-law-of-2017-from-returns worked the law out on tax returns: the "
         "row scores CBO's own FY2025-2034 window on CBO's projection of February "
         "2024, and its first year costs nothing because the provisions last "
@@ -204,7 +204,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "tcja-rates-only": (
         "runner_shape",
-        "app 2,294.8 vs row 1,943.6 (18.1%), measured 2026-12-28: the same "
+        "app 2,293.2 vs row 1,942.3 (18.1%), measured 2026-12-28: the same "
         "difference in years and projection as tcja-full-extension.",
     ),
     "estate-extend-tcja": (
@@ -221,7 +221,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-tax-cut": (
         "runner_shape",
-        "app 1,409.8 vs row 1,460.8 (3.5%), measured 2026-12-28: the row counts ten "
+        "app 1,418.0 vs row 1,469.4 (3.5%), measured 2026-12-28: the row counts ten "
         "calendar years, 2026-2035, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and 30% of the last year's tax cut arrives after them. See "
         "planning/lanes/REVIEW_income_tax_timing.md.",
@@ -234,12 +234,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "keep-your-pay-act": (
         "runner_shape",
-        "app 5,736.2 vs row 5,897.6 (2.8%), measured 2026-12-28: the same difference in "
+        "app 5,746.2 vs row 5,906.9 (2.8%), measured 2026-12-28: the same difference in "
         "years as working-americans-tax-cut.",
     ),
     "eitc-childless-expansion": (
         "runner_shape",
-        "app 131.0 vs row 145.0 (9.6%), measured 2026-12-28: the row counts ten "
+        "app 122.0 vs row 135.1 (9.7%), measured 2026-12-28: the row counts ten "
         "calendar years, 2027-2036, as Tax Foundation's estimate does. The page counts "
         "fiscal years, and nine tenths of a year's credit is paid the year after, "
         "when families file. See planning/lanes/REVIEW_income_tax_timing.md.",
@@ -411,7 +411,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ctc-extension": (
         "runner_shape",
-        "app +700.6 vs row +626.6 (11.8%), measured 2026-12-28: only the years "
+        "app +721.0 vs row +644.9 (11.8%), measured 2026-12-28: only the years "
         "differ. The page scores FY2026-2035. The row scores its figure's own "
         "FY2025-2034, and in FY2025 the old credit was still the law. See "
         "planning/lanes/REVIEW_comparison_years.md.",
@@ -425,7 +425,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ctc-expansion-2021": (
         "runner_shape",
-        "app +649.6 vs row +547.2 (18.7%), measured 2026-12-28: the page scores "
+        "app +638.9 vs row +535.8 (19.2%), measured 2026-12-28: the page scores "
         "FY2026-2035 and pays the credit for 17-year-olds, as the 2021 law did. "
         "The row counts calendar years 2027-2036 without them, as Tax Foundation's "
         "estimate does. See planning/lanes/REVIEW_todays_law.md.",

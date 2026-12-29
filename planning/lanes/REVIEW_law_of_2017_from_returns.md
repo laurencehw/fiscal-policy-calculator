@@ -357,3 +357,9 @@ exemption went from 19.2% over to 22.3% under, and four typed-in amounts are lef
 - The comparison `extend_tcja_amt` still prices the relief from the minimum tax alone, and CBO counted it inside the whole
   law. This module could price it there. That is a change of its own.
 - The household file has too few children in returns below $25,000 of income and too many between $75,000 and $200,000.
+
+**Correction (December 28, 2026, later the same day).** Section 8 says that the method gives $313B for 2026. That sum
+added the response to the lower rates, which makes them cost less, where it should have taken it off. The method gives
+$294B, and $303B before people respond. CBO's own tables point to $280B to $290B. No score, comparison or page used the
+wrong sum. It was found while the children in the household file were matched to tax returns
+([plan](REVIEW_children_on_returns.md)).

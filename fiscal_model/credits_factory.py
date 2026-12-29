@@ -58,8 +58,9 @@ def create_biden_ctc_2021() -> TaxCreditPolicy:
     The ARP's actual design, as ARPA sec. 9611 wrote it: $3,600 per child
     under 6 and $3,000 for ages 6 through 17, fully refundable, with the
     *increment* over the pre-existing $2,000 phasing down at 5% from
-    $75,000 / $150,000 while the $2,000 itself keeps the $200,000 /
-    $400,000 thresholds. This used to be modelled as a flat $3,300 credit
+    $75,000 for a single filer, $112,500 for a head of household and $150,000
+    for a couple, while the $2,000 itself keeps the $200,000 / $400,000
+    thresholds. This used to be modelled as a flat $3,300 credit
     phasing out in one tier from $75,000 - a shape that both overstates the
     phase-out on the base credit and cannot see the age-17 expansion. Neither
     the amount nor the thresholds are fitted: every one is in the statute.
@@ -80,7 +81,8 @@ def create_biden_ctc_2021() -> TaxCreditPolicy:
         credit_change_per_unit=avg_credit - CTC_CURRENT_LAW["credit_per_child"],
         units_affected_millions=CREDIT_RECIPIENT_COUNTS["ctc_children"],
         has_phase_out=True,
-        phase_out_threshold_single=75000.0,
+        # A head of household's. A single filer has half of the couple's.
+        phase_out_threshold_single=112_500.0,
         phase_out_threshold_married=150000.0,
         phase_out_rate=0.05,
         make_fully_refundable=True,
@@ -101,8 +103,9 @@ def create_restore_2021_child_credit(
 
     ARPA sec. 9611: $3,600 for a child under 6 and $3,000 for an older one, up
     to age 17, paid in full to families that owe little or no tax. The part above
-    the older $2,000 shrinks from $112,500 for an unmarried parent and $150,000
-    for a couple. The amounts are not indexed, as in that law.
+    the older $2,000 shrinks from $150,000 for a couple, $112,500 for a head of
+    household and $75,000 for a single filer. The amounts are not indexed, as in
+    that law.
 
     ``include_age_17=False`` leaves 17-year-olds on today's $500 credit, the
     design Tax Foundation scored in December 2026.

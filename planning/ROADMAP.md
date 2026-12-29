@@ -76,9 +76,16 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
-- **Where the household file puts children.** Too few of its returns with children have less than $25,000
-  of income, and too many have between $75,000 and $200,000. From $15,000 to $20,000 there are 1.7
-  million, where the IRS counts 2.4 million child credits with a refund.
+- **Workers without children in the household file.** 5.1 million of its returns get the earned income
+  credit for them, and the IRS counts 6.8 million, so the file has 22% too little of that credit.
+  Matching the number would need its own plan, because the page on a larger credit rests on it
+  ([plan](lanes/REVIEW_children_on_returns.md)).
+- **Large families and older children in the household file.** Families with three or more children get
+  20% more of the earned income credit than the IRS paid them. The file has 3.8 million children of 17,
+  and CBO counts 4.4 million. The credit pages give those families more weight and the file does not.
+- **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
+  child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
+  children in 2035 than in 2026. With that the second would cost about 1% less.
 - **Deductions of the 2025 law in the tax returns.** The returns behind a change of the income tax rates
   leave out what older people and people with tips, overtime or a new car deduct until 2028. CBO's income
   by bracket corrects the base for it. The part that the minimum tax takes back is still worked out
@@ -121,12 +128,11 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so the surtax
   pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
-- **Children in the Working Americans' Tax Cut Act.** Its page keeps the survey's number of children per
-  return in every year. With CBO's falling number the cost would be about 1% lower.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
-- **The American Family Act's page.** It is 8.6% over the Tax Policy Center, and too little of today's
-  credit in the file no longer explains that ([plan](lanes/REVIEW_household_file.md)).
+- **The American Family Act's page.** It is 8.1% over the Tax Policy Center. The same steps come within
+  4% of what the IRS paid in 2021, so the families in the file don't explain it
+  ([plan](lanes/REVIEW_children_on_returns.md)).
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

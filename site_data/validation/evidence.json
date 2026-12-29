@@ -25,17 +25,17 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 28.3,
+      "mean_abs_error": 28.4,
       "median_abs_error": 20.6,
       "n": 71,
-      "within_15pct": 30,
+      "within_15pct": 29,
       "within_25pct": 41
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 27.6,
+      "mean_abs_error": 27.7,
       "median_abs_error": 20.1,
       "n": 77,
-      "within_15pct": 34,
+      "within_15pct": 33,
       "within_25pct": 45
     },
     "reconstruction_over_100pct": {
@@ -54,25 +54,25 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 23.2,
-        "median_abs_error": 18.9,
+        "mean_abs_error": 23.4,
+        "median_abs_error": 19.0,
         "n": 68,
-        "within_15pct": 30,
+        "within_15pct": 29,
         "within_25pct": 41
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 28.4,
+      "mean_abs_error": 28.6,
       "median_abs_error": 20.1,
       "n": 69,
-      "within_15pct": 30,
+      "within_15pct": 29,
       "within_25pct": 39
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 38.1,
+      "mean_abs_error": 38.3,
       "median_abs_error": 21.4,
       "n": 74,
-      "within_15pct": 30,
+      "within_15pct": 29,
       "within_25pct": 42
     },
     "retired_targets": {
@@ -194,7 +194,7 @@
           "published_pct": 6.2
         },
         {
-          "calculated_pct": 8.3,
+          "calculated_pct": 8.2,
           "group": "$75,000 to $100,000",
           "published_pct": 7.4
         },
@@ -230,7 +230,7 @@
     },
     {
       "analysis_year": 2019,
-      "average_gap_pp": 1.5,
+      "average_gap_pp": 1.4,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -238,42 +238,42 @@
           "published_pct": 0.1
         },
         {
-          "calculated_pct": 0.3,
+          "calculated_pct": 0.4,
           "group": "$10,000 to $20,000",
           "published_pct": 1.5
         },
         {
-          "calculated_pct": 3.4,
+          "calculated_pct": 4.8,
           "group": "$20,000 to $30,000",
           "published_pct": 3.7
         },
         {
-          "calculated_pct": 6.5,
+          "calculated_pct": 7.3,
           "group": "$30,000 to $40,000",
           "published_pct": 5.3
         },
         {
-          "calculated_pct": 6.5,
+          "calculated_pct": 7.1,
           "group": "$40,000 to $50,000",
           "published_pct": 6.5
         },
         {
-          "calculated_pct": 13.9,
+          "calculated_pct": 14.8,
           "group": "$50,000 to $75,000",
           "published_pct": 14.8
         },
         {
-          "calculated_pct": 12.2,
+          "calculated_pct": 11.8,
           "group": "$75,000 to $100,000",
           "published_pct": 11.6
         },
         {
-          "calculated_pct": 42.5,
+          "calculated_pct": 39.5,
           "group": "$100,000 to $200,000",
           "published_pct": 36.1
         },
         {
-          "calculated_pct": 14.6,
+          "calculated_pct": 14.2,
           "group": "$200,000 to $500,000",
           "published_pct": 20.4
         },
@@ -288,9 +288,9 @@
           "published_pct": 0.0
         }
       ],
-      "in_another_group_pct": 8.4,
-      "largest_gap_group": "$100,000 to $200,000",
-      "largest_gap_pp": 6.5,
+      "in_another_group_pct": 7.5,
+      "largest_gap_group": "$200,000 to $500,000",
+      "largest_gap_pp": -6.2,
       "policy_id": "jct_2017_child_credit_2019",
       "policy_name": "The 2017 law's child tax credit",
       "source": "Joint Committee on Taxation",
@@ -302,34 +302,34 @@
       "average_gap_pp": 2.8,
       "groups": [
         {
-          "calculated_pct": 29.4,
+          "calculated_pct": 28.2,
           "group": "Lowest fifth",
           "published_pct": 23.6
         },
         {
-          "calculated_pct": 25.0,
+          "calculated_pct": 26.2,
           "group": "Second fifth",
           "published_pct": 23.7
         },
         {
-          "calculated_pct": 22.3,
+          "calculated_pct": 22.6,
           "group": "Middle fifth",
           "published_pct": 22.6
         },
         {
-          "calculated_pct": 20.0,
+          "calculated_pct": 19.8,
           "group": "Fourth fifth",
           "published_pct": 21.1
         },
         {
-          "calculated_pct": 3.5,
+          "calculated_pct": 3.2,
           "group": "Highest fifth",
           "published_pct": 8.9
         }
       ],
-      "in_another_group_pct": 7.0,
-      "largest_gap_group": "Lowest fifth",
-      "largest_gap_pp": 5.7,
+      "in_another_group_pct": 7.1,
+      "largest_gap_group": "Highest fifth",
+      "largest_gap_pp": -5.7,
       "policy_id": "tpc_rescue_plan_2021",
       "policy_name": "The American Rescue Plan's payments and credits",
       "source": "Urban-Brookings Tax Policy Center",
@@ -339,13 +339,13 @@
   ],
   "generated_by": "scripts/build_current_evidence.py",
   "leave_one_out": {
-    "held_out_mean_abs_error": 58.3,
+    "held_out_mean_abs_error": 57.5,
     "held_out_n": 4,
     "mean_abs_error": 41.7,
     "median_abs_error": 22.6,
     "n": 18,
     "not_cross_validatable": 11,
-    "within_15pct": 7
+    "within_15pct": 6
   },
   "out_of_sample": {
     "by_design": {
@@ -865,8 +865,8 @@
       "tier": "reconstruction"
     },
     "tcja_full_extension": {
-      "abs_percent_error": 15.9,
-      "model_10yr_billions": 2879.7,
+      "abs_percent_error": 15.7,
+      "model_10yr_billions": 2886.7,
       "official_10yr_billions": 3423.0,
       "tier": "reconstruction"
     }
@@ -1020,37 +1020,37 @@
             "worst_policy_id": "pwbm_39_no_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 29.1,
+            "design_weighted_mean_abs_error": 29.5,
             "designs": 36,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 29.1,
-            "median_abs_error": 15.8,
+            "mean_abs_error": 29.5,
+            "median_abs_error": 16.8,
             "n": 36,
-            "within_15pct": 17,
+            "within_15pct": 16,
             "worst_abs_error": 167.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           }
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 44.1,
+            "design_weighted_mean_abs_error": 44.7,
             "designs": 21,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 44.1,
-            "median_abs_error": 28.2,
+            "mean_abs_error": 44.7,
+            "median_abs_error": 28.6,
             "n": 21,
-            "within_15pct": 6,
+            "within_15pct": 5,
             "worst_abs_error": 167.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 23.0,
+            "design_weighted_mean_abs_error": 23.1,
             "designs": 26,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 23.0,
+            "mean_abs_error": 23.1,
             "median_abs_error": 21.8,
             "n": 26,
             "within_15pct": 11,
@@ -1058,11 +1058,11 @@
             "worst_policy_id": "amt_repeal_current_law"
           },
           {
-            "design_weighted_mean_abs_error": 20.1,
+            "design_weighted_mean_abs_error": 20.0,
             "designs": 24,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 20.1,
+            "mean_abs_error": 20.0,
             "median_abs_error": 11.2,
             "n": 24,
             "within_15pct": 13,
@@ -1072,11 +1072,11 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 28.0,
+            "design_weighted_mean_abs_error": 28.1,
             "designs": 22,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 28.0,
+            "mean_abs_error": 28.1,
             "median_abs_error": 21.5,
             "n": 22,
             "within_15pct": 8,
@@ -1084,36 +1084,36 @@
             "worst_policy_id": "keep_car_loan_deduction"
           },
           {
-            "design_weighted_mean_abs_error": 26.4,
+            "design_weighted_mean_abs_error": 26.7,
             "designs": 12,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 26.4,
-            "median_abs_error": 20.3,
+            "mean_abs_error": 26.7,
+            "median_abs_error": 20.4,
             "n": 12,
             "within_15pct": 5,
             "worst_abs_error": 115.6,
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
           {
-            "design_weighted_mean_abs_error": 23.6,
+            "design_weighted_mean_abs_error": 25.2,
             "designs": 4,
             "key": "treasury",
             "label": "Treasury",
-            "mean_abs_error": 23.6,
+            "mean_abs_error": 25.2,
             "median_abs_error": 26.5,
             "n": 4,
-            "within_15pct": 1,
+            "within_15pct": 0,
             "worst_abs_error": 29.9,
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 30.0,
+            "design_weighted_mean_abs_error": 30.1,
             "designs": 31,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 30.0,
-            "median_abs_error": 12.1,
+            "mean_abs_error": 30.1,
+            "median_abs_error": 12.0,
             "n": 31,
             "within_15pct": 16,
             "worst_abs_error": 167.5,

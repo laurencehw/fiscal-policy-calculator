@@ -571,12 +571,12 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
             "Both figures have nothing in FY2025, before the credit would have "
-            "lapsed. In FY2026 the calculator has $34.8B and the published table "
-            "$38.8B. In the eight years after that the calculator has $74.0B a "
+            "lapsed. In FY2026 the calculator has $35.8B and the published table "
+            "$38.8B. In the eight years after that the calculator has $76.1B a "
             "year and the table $81.8B on average. Until December 2026 the row "
-            "ran on FY2026-2035, where it came out 1.1% over.",
+            "ran on FY2026-2035, where it came out 4.1% over.",
             "On returns with less than $25,000 of income the survey file has "
-            "$8.2B of the credit of 2023, where the IRS has $13.6B.",
+            "$12.8B of the credit of 2023, where the IRS has $13.6B.",
             "Everyone who qualifies is counted as claiming the credit, and "
             "nobody changes how much they work because of it.",
             "The $500 credit for other dependents is in neither figure. The "
@@ -602,6 +602,8 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "Full-time students under 24 are left out, as most students were in "
             "2021. The budget does not say how it treats them.",
+            "The survey file has $1.9B of today's credit for these workers in "
+            "2023, where the IRS has $2.5B.",
             "Everyone who qualifies is counted as claiming the credit, which "
             "makes the figure larger, and nobody changes how much they work "
             "because of it.",
@@ -629,16 +631,16 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "fitted."
         ),
         "limitations": [
-            "In 2026 about 18% of the cost goes to families that file no tax "
+            "In 2026 about 6% of the cost goes to families that file no tax "
             "return today.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "Four smaller options in the same table agree less well: $229.6B "
+            "The same table has four smaller options. Two agree: $207.9B "
             "against $205.5B for paying today's credit in full to every family, "
-            "$11.4B against $14.8B for paying it from the first dollar of "
-            "earnings, $11.7B against $22.7B for removing the limit on the "
-            "refundable part, and $25.5B against $42.7B for the last two "
-            "together.",
+            "and $15.8B against $14.8B for paying it from the first dollar of "
+            "earnings. Two do not: $12.6B against $22.7B for removing the limit "
+            "on the refundable part, and $31.7B against $42.7B for that and the "
+            "first dollar together.",
         ],
     },
     "eitc_childless_2021_indexed": {
@@ -663,11 +665,13 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The law of 2021 left out students under 24 who study at least half "
             "time. The file says who studies full time, and they are left out. "
-            "With them the calculator would give $172.2B. The published page "
+            "With them the calculator would give $160.9B. The published page "
             "does not say how it treats them.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "The same method gives $73.3B for the cheaper version in the same "
+            "The survey file has $1.9B of today's credit for these workers in "
+            "2023, where the IRS has $2.5B.",
+            "The same method gives $69.4B for the cheaper version in the same "
             "table, which keeps the 2021 dollar amounts until 2027. The "
             "published figure is $80.1B.",
         ],
@@ -694,11 +698,11 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "fitted."
         ),
         "limitations": [
-            "The survey file has $1,336.7B of today's credits for children and other "
+            "The survey file has $1,357.7B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
-            "the calculator would give $1,459.2B, 7.8% over the estimate.",
+            "the calculator would give $1,474.3B, 8.9% over the estimate.",
             "Nobody changes how much they work because of the credit, and everyone who "
-            "qualifies claims it. In 2026 about 14% of the cost goes to families that file no "
+            "qualifies claims it. In 2026 about 5% of the cost goes to families that file no "
             "tax return today, and the brief does not say how many of them the center counts.",
             "The center used its model of March 2025, so its incomes and prices come from an "
             "older projection. The brief does not say how it raises the $300 with prices.",
@@ -2406,7 +2410,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,409.8B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,418.0B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },
@@ -2432,10 +2436,10 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the "
-            "calculator $1,376B and Penn Wharton Budget Model $1,262B.",
+            "calculator $1,371B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,429B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,437B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

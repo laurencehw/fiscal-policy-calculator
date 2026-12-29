@@ -408,8 +408,8 @@ _CORPORATE_COVID_DENOMINATOR = [
 ]
 
 _THE_2017_LAW_ON_TAX_RETURNS = [
-    "The returns leave out people with less than $15,000 of income and have too few children "
-    "below $25,000. Both make the extension a little cheaper than it would be.",
+    "The returns leave out people with less than $15,000 of income, which makes the extension "
+    "a little cheaper than it would be.",
     "The older minimum tax is smaller on these returns than in CBO's projection, so the split "
     "between the tax rates and the minimum tax is less certain than the total.",
     "Only the lower tax rates change how much income people report. The other parts are scored "

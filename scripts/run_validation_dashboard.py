@@ -37,12 +37,9 @@ from fiscal_model.data.cps_asec import describe_microdata, load_tax_microdata  #
 from fiscal_model.health import check_health  # noqa: E402
 from fiscal_model.microsim.population import (  # noqa: E402
     load_filed_returns,
-    survey_weight_that_files,
+    match_filers,
 )
-from fiscal_model.microsim.soi_calibration import (  # noqa: E402
-    calibrate_cells_to_soi,
-    calibrate_to_soi,
-)
+from fiscal_model.microsim.soi_calibration import calibrate_to_soi  # noqa: E402
 from fiscal_model.microsim.top_tail import augment_top_tail  # noqa: E402
 from fiscal_model.validation.benchmark_runners import default_model_runner  # noqa: E402
 from fiscal_model.validation.cbo_distributions import (  # noqa: E402
@@ -112,10 +109,7 @@ def collect_microdata(
             augmented, augmentation_report = augment_top_tail(
                 raw, year=calibration_year, by_status=True
             )
-            filers = augmented.assign(weight=survey_weight_that_files(augmented, calibration_year))
-            _, diagnostics = calibrate_cells_to_soi(
-                filers[filers["weight"] > 0], year=calibration_year
-            )
+            _, diagnostics = match_filers(augmented, calibration_year)
             cell_calibration = {
                 "raw_summary": raw_summary,
                 "diagnostics": diagnostics,
@@ -158,7 +152,8 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     diag = block["diagnostics"]
     raw = block["raw_summary"]
     print_banner("The match to the IRS's returns, by class of income and filing status")
-    print("  Targets: IRS SOI Table 1.2 only. Nothing is fitted to a benchmark.")
+    print("  Targets: IRS SOI Table 1.2, and the returns with a child credit in Table 3.3.")
+    print("  Nothing is fitted to a benchmark.")
     print(f"  {'':<28} {'survey':>10} {'who files':>10} {'matched':>11}")
     print(
         f"  {'returns coverage':<28} {_fmt_pct(raw['returns_coverage_pct']):>10} "
@@ -173,6 +168,10 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     print(
         f"  cells: {len(diag.cells)} total, {diag.cells_hit} hit on returns and AGI, "
         f"{diag.cells_count_only} count-only fallback, {diag.cells_empty} empty"
+    )
+    print(
+        f"  returns with a child credit: {len(diag.counts) - len(diag.missed_counts)} of "
+        f"{len(diag.counts)} numbers met"
     )
     print(
         f"  effective sample size: {diag.effective_sample_size_before / 1e3:.0f}k -> "

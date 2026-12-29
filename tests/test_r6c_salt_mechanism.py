@@ -133,7 +133,7 @@ def _itemizers_the_irs_counts() -> pd.DataFrame:
 def test_as_many_returns_itemize_as_the_irs_counts():
     """Under the law of 2023, in every class of income. The old file had 77.7 million."""
     mine, irs = _itemizers_of_2023(), _itemizers_the_irs_counts()
-    assert mine["itemize"].sum() == pytest.approx(15.25, abs=0.05)
+    assert mine["itemize"].sum() == pytest.approx(15.2, abs=0.05)
     assert irs["itemize"].sum() == pytest.approx(14.9, abs=0.05)
     assert mine["itemize"].to_numpy() == pytest.approx(irs["itemize"].to_numpy(), rel=0.10)
     assert mine["taxes"].to_numpy() == pytest.approx(irs["taxes"].to_numpy(), rel=0.10)

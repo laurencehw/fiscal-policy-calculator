@@ -3,7 +3,9 @@
 The survey's own returns are swapped in for the matched ones, and both answers are recorded.
 The test does not say that the match makes anything better. If a number here moves, a module
 upstream changed: record the new one and say why, and never change the match to get an old one
-back. The figures are those of ``planning/lanes/REVIEW_household_file.md``.
+back. All four figures are of December 28, 2026, when the file got fewer heads of household and the
+match the IRS's number of returns with a child credit
+(``planning/lanes/REVIEW_children_on_returns.md``).
 """
 
 from __future__ import annotations
@@ -34,8 +36,8 @@ class TestCreditsRows:
     @pytest.mark.parametrize(
         ("factory", "raw_10yr", "calibrated_10yr"),
         [
-            (create_biden_ctc_2021, -1469.2, -1501.8),
-            (create_ctc_permanent_extension, -767.6, -739.8),
+            (create_biden_ctc_2021, -1485.4, -1566.7),
+            (create_ctc_permanent_extension, -768.9, -761.3),
         ],
     )
     def test_derived_credits_score_on_the_two_populations(

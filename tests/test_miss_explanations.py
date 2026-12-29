@@ -89,6 +89,7 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 STILL_DRAFT: frozenset[str] = frozenset(
     {
         "biden_corporate_28_fy2022",
+        "biden_eitc_childless",
         "cap_charitable",
         "cbo_2pp_all_brackets",
         "extend_tcja_exemption",

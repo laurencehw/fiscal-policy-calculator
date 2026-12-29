@@ -329,14 +329,10 @@ def over_families(year: int, reform: DeductionAndRates, families: pd.DataFrame) 
     today = law_in(year, edition, RestOfLaw.TODAY)
     larger = replace(today, standard_deduction=reform.deductions(year, edition))
     higher = replace(larger, rates=reform.rates or today.rates)
-    status = np.where(
-        families["married"].to_numpy(float) > 0,
-        STATUSES.index("joint"),
-        np.where(
-            families["dependent_count"].to_numpy(float) > 0,
-            STATUSES.index("head_of_household"),
-            STATUSES.index("single"),
-        ),
+    status = np.select(
+        [families["married"].to_numpy() == 1, families["head_of_household"].to_numpy() == 1],
+        [STATUSES.index("joint"), STATUSES.index("head_of_household")],
+        default=STATUSES.index("single"),
     )
     income, weight = (families[column].to_numpy(float) for column in ("agi", "weight"))
     owed = [_on_the_standard_deduction(law, status, income) for law in (today, larger, higher)]

@@ -1,13 +1,13 @@
 """
-Tests for the opt-in SOI cell calibration (AGI class x filing status).
+Tests for the match to the IRS's returns (income class x filing status).
 
-``calibrate_cells_to_soi`` and the ``by_status`` top-tail path are additive:
-nothing in the default data path calls them. These tests pin both halves of
-that sentence: the calibration hits the Table 1.2 cell targets it claims to
-hit, and the default path (``augment_top_tail`` without ``by_status``,
-``collect_microdata`` without ``--calibrate-cells``) is untouched.
+The household file behind every page is matched this way
+(:func:`fiscal_model.microsim.population.match_to_returns`), with the high incomes that
+``augment_top_tail(by_status=True)`` adds. The weights have to meet the numbers of Table 1.2
+that they are matched to, and the numbers of returns with a child credit in Table 3.3. The
+older ways to call the two functions keep their results.
 
-Targets are IRS SOI Table 1.2 only; no test here reads a benchmark target.
+No test here reads a benchmark target.
 """
 
 from __future__ import annotations
@@ -18,9 +18,11 @@ import pytest
 
 from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.data.irs_soi import IRSSOIData
+from fiscal_model.microsim.population import match_filers, returns_with_child_credits
 from fiscal_model.microsim.soi_calibration import (
     CELL_MODE_COUNT_ONLY,
     CELL_MODE_HIT,
+    ReturnsToCount,
     calibrate_cells_to_soi,
     calibrate_to_soi,
     filing_status_cells,
@@ -185,6 +187,84 @@ class TestEmptyAndFallbackCells:
     def test_status_rule(self):
         df = pd.DataFrame({"married": [1, 0, 0], "dependent_count": [2, 1, 0]})
         assert list(filing_status_cells(df)) == ["married", "hoh", "single"]
+        # The file's own mark comes first: a single filer can have a dependent.
+        marked = df.assign(head_of_household=[0, 0, 0])
+        assert list(filing_status_cells(marked)) == ["married", "single", "single"]
+
+
+# ---------------------------------------------------------------------------
+# More numbers of returns in a class
+# ---------------------------------------------------------------------------
+
+#: The class from $50,000 to $75,000 in the IRS's tables.
+CLASS_9 = 9
+
+
+def _couples(with_a_child: int, without: int) -> pd.DataFrame:
+    """Couples with incomes all over the class, the same for both kinds."""
+    incomes = [np.linspace(50_100.0, 74_900.0, n) for n in (with_a_child, without)]
+    return pd.DataFrame(
+        {
+            "agi": np.concatenate(incomes),
+            "weight": 10_000.0,
+            "married": 1,
+            "dependent_count": [1] * with_a_child + [0] * without,
+        }
+    )
+
+
+def _parents(df: pd.DataFrame, share: float) -> list[ReturnsToCount]:
+    """Ask for ``share`` of the IRS's couples of the class to have a child."""
+    couples = IRSSOIData().get_bracket_distribution_by_status(YEAR)["joint"]
+    published = np.zeros(len(couples))
+    published[CLASS_9] = share * couples[CLASS_9].num_returns
+    return [ReturnsToCount("with a child", df["dependent_count"].to_numpy() > 0, published)]
+
+
+class TestNumbersOfReturns:
+    def test_the_file_has_the_irss_returns_with_a_child_credit(self, augmented):
+        """In every class of income, and beside the counts and incomes by filing status."""
+        weights, diag = match_filers(augmented, YEAR)
+        assert len(diag.counts) == 21
+        assert not diag.missed_counts
+        floors = [row.agi_floor for row in IRSSOIData().get_family_credits(YEAR)]
+        income_class = np.searchsorted(floors, augmented["agi"].to_numpy(), side="right") - 1
+        rows = {count.name: count.rows for count in returns_with_child_credits(augmented, YEAR)}
+        for count in diag.counts:
+            here = rows[count.name] & (income_class == count.agi_class)
+            assert weights[here].sum() == pytest.approx(count.target_returns, rel=REL), count
+        hit = [cell for cell in diag.cells if cell.mode == CELL_MODE_HIT]
+        assert len(hit) == 49
+        for cell in hit:
+            assert cell.returns_after == pytest.approx(cell.target_returns, rel=REL), cell
+            assert cell.agi_billions_after == pytest.approx(cell.target_agi_billions, rel=REL), cell
+        # The plan's own limit is 15 times the survey's weight.
+        assert 10.0 < diag.max_weight_ratio < 15.0
+
+    def test_a_number_is_met_beside_the_status(self):
+        df = _couples(with_a_child=30, without=30)
+        out, diag = calibrate_cells_to_soi(df, YEAR, counts=_parents(df, share=0.3))
+        couples = next(c for c in diag.cells if (c.agi_class, c.status) == (CLASS_9, "married"))
+        parents = out.loc[out["dependent_count"] > 0, "weight"].sum()
+        assert [count.met for count in diag.counts] == [True]
+        assert parents == pytest.approx(0.3 * couples.target_returns, rel=REL)
+        assert out["weight"].sum() == pytest.approx(couples.target_returns, rel=REL)
+        income = (out["weight"] * out["agi"]).sum() / 1e9
+        assert income == pytest.approx(couples.target_agi_billions, rel=REL)
+
+    def test_a_class_without_an_answer_stays_as_it_was(self):
+        """More parents than couples cannot be."""
+        df = _couples(with_a_child=30, without=30)
+        without, _ = calibrate_cells_to_soi(df, YEAR)
+        out, diag = calibrate_cells_to_soi(df, YEAR, counts=_parents(df, share=1.5))
+        assert [count.met for count in diag.counts] == [False]
+        assert diag.missed_counts == diag.counts
+        pd.testing.assert_series_equal(out["weight"], without["weight"])
+
+    def test_a_few_rows_are_not_asked_to_stand_for_a_class(self):
+        df = _couples(with_a_child=19, without=30)
+        _, diag = calibrate_cells_to_soi(df, YEAR, counts=_parents(df, share=0.3))
+        assert diag.counts == []
 
 
 # ---------------------------------------------------------------------------

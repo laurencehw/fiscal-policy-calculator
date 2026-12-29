@@ -175,8 +175,10 @@ def test_the_number_of_children_is_cbos(year):
     )
     childless = survey[CHILD_BANDS].sum(axis=1) == 0
     assert (families["weight"] == survey["weight"])[childless].all()
+    # The match to the IRS's returns leaves too few children of 17, so their families gain most
+    # (section 5 of planning/lanes/REVIEW_children_on_returns.md).
     change = (families["weight"] / survey["weight"])[~childless]
-    assert 0.8 < change.min() <= change.max() < 1.2
+    assert 0.8 < change.min() <= change.max() < 1.35
 
 
 def test_the_size_of_a_family_does_not_change_its_weight():
@@ -194,12 +196,12 @@ def test_the_size_of_a_family_does_not_change_its_weight():
 
 def test_the_score_is_the_one_in_the_plan():
     result = _score()
-    by_tax_year = [141.7, 141.3, 147.2, 140.1, 146.0, 147.7, 153.3, 146.8, 152.1, 152.4]
+    by_tax_year = [141.0, 140.8, 146.6, 139.5, 145.3, 147.1, 152.5, 146.1, 151.3, 151.7]
     assert list(-result.tax_year_revenue_effect) == pytest.approx(by_tax_year, abs=0.06)
-    # On the household file of planning/lanes/REVIEW_household_file.md, 1,472.5 before it.
-    expected = [139.9, 142.5, 145.4, 142.9, 144.2, 148.2, 151.7, 149.3, 150.5, 153.2]
+    # On the household file of planning/lanes/REVIEW_children_on_returns.md, 1,467.6 before it.
+    expected = [140.0, 141.9, 144.8, 142.3, 143.5, 147.5, 151.0, 148.5, 149.7, 152.5]
     assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.06)
-    assert result.total_10_year_cost == pytest.approx(1467.6, abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(1461.9, abs=0.1)
     assert float(np.abs(result.behavioral_offset).sum()) == 0.0
 
 
@@ -235,7 +237,7 @@ def test_the_policy_answers_for_itself():
     families = policy.changes_by_family(2026)
     total = (families["tax_change"] * families["weight"]).sum() / 1e9
     # The sign of a tax: a credit lowers it.
-    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-141.7, abs=0.1)
+    assert total == pytest.approx(policy.annual_effect(2026)) == pytest.approx(-141.0, abs=0.1)
     today, proposal = policy.laws_in(2026)
     assert today["ctc_amount"] == 2_200
     assert proposal["monthly_child_credit"].amount == 310
@@ -269,13 +271,13 @@ def test_what_the_page_says_about_todays_credit():
     in_cbo = sum(projected[year] for year in YEARS)
     assert f"${in_file:,.0f}B over the ten years this way, and CBO projects ${in_cbo:,.0f}B" in text
     score = _score().total_10_year_cost
-    lower = score - (in_cbo - in_file)
-    assert f"about ${5 * round((score - lower) / 5)}B lower" in text
-    assert f"{lower / 1353.5 - 1:.0%} above the Tax Policy Center's" in text
+    with_cbos = score - (in_cbo - in_file)
+    assert f"about ${with_cbos - score:.0f}B higher" in text
+    assert f"{with_cbos / 1353.5 - 1:.0%} above the Tax Policy Center's" in text
     limitations = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[ROW_ID]["limitations"])
     assert f"${in_file:,.1f}B" in limitations
     assert f"${in_cbo:,.1f}B" in limitations
-    assert f"${lower:,.1f}B, {lower / 1353.5 - 1:.1%} over" in limitations
+    assert f"${with_cbos:,.1f}B, {with_cbos / 1353.5 - 1:.1%} over" in limitations
 
 
 def test_what_the_page_says_about_families_that_get_less():

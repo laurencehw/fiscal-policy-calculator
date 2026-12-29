@@ -360,7 +360,7 @@ for (const [id, text] of Object.entries(TIMING_REASONS)) {
 
 /**
  * The file of families from the Census survey, made anew. The American Family Act's page moved by
- * 0.3%, which is too little for this list.
+ * 0.3% then and by 0.4% in the second step below, which is too little for this list both times.
  */
 const NEW_FAMILIES =
   "The families behind this score come from a file that I made anew by CBO's published rules, with every kind of income that the Census survey asks about";
@@ -429,6 +429,18 @@ const LAW_OF_2017_REASONS: Record<string, string> = {
 };
 for (const [id, text] of Object.entries(LAW_OF_2017_REASONS)) {
   CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/462` };
+}
+
+/** The file of families matched to the returns that have children, the second step of that day for these pages. */
+const WITH_CHILDREN =
+  "In every income class the file now has as many returns with a child credit as the IRS counts";
+const CHILDREN_REASONS: Record<string, string> = {
+  "ctc-expansion-2021": `${HOUSEHOLD_FILE_REASONS["ctc-expansion-2021"]}. ${WITH_CHILDREN}`,
+  "ctc-extension": `${HOUSEHOLD_FILE_REASONS["ctc-extension"]}. ${WITH_CHILDREN}. That puts more children on tax returns and takes back a part of the change`,
+  "eitc-childless-expansion": `${HOUSEHOLD_FILE_REASONS["eitc-childless-expansion"]}. ${WITH_CHILDREN}, so fewer workers there have no child`,
+};
+for (const [id, text] of Object.entries(CHILDREN_REASONS)) {
+  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/464` };
 }
 
 /**

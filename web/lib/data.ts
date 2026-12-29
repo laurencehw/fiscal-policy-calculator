@@ -12,7 +12,7 @@ import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ILLUSTRATIVE_AREA } from "./areas";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import type { BuildRow, Cbo2027Blind, CrossCheck, ErrataEntry, ErrataFile, EstimatesFile, Evidence, FeedbackChecks, GlossaryFile, Manifest, MethodsModulesFile, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, Cbo2027Blind, CrossCheck, ErrataEntry, ErrataFile, EstimatesFile, Evidence, FeedbackChecks, GlossaryFile, HouseholdChecks, Manifest, MethodsModulesFile, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -167,6 +167,12 @@ export function crossCheck(): CrossCheck | null {
 export function feedbackChecks(): FeedbackChecks | null {
   const file = path.join(DATA_DIR, "validation", "feedback_checks.json");
   return fs.existsSync(file) ? read<FeedbackChecks>("validation", "feedback_checks.json") : null;
+}
+
+/** What the IRS paid to families beside the household file, or null before the first export that writes it. */
+export function householdChecks(): HouseholdChecks | null {
+  const file = path.join(DATA_DIR, "validation", "household_checks.json");
+  return fs.existsSync(file) ? read<HouseholdChecks>("validation", "household_checks.json") : null;
 }
 
 /** Owner-approved benchmark miss explanations, or null when the file is missing or malformed. */

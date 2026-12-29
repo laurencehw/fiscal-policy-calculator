@@ -338,14 +338,18 @@ class TaxCreditPolicy(TaxPolicy):
             params["ctc_phaseout_start_low_married"] = high_married
         else:
             # Two tiers: the protected amount keeps current law's high
-            # thresholds, the increment phases from the policy's own.
+            # thresholds, the increment phases from the policy's own. Its
+            # threshold without a spouse is that of a head of household. A single
+            # filer has half of a couple's, as in the 2021 law: $150,000,
+            # $112,500 and $75,000 (26 U.S.C. 24(i)(4)(B)).
             params["ctc_phaseout_start_single"] = CTC_CURRENT_LAW[
                 "phase_out_start_single"
             ]
             params["ctc_phaseout_start_married"] = CTC_CURRENT_LAW[
                 "phase_out_start_married"
             ]
-            params["ctc_phaseout_start_low_single"] = high_single
+            params["ctc_phaseout_start_low_single"] = min(high_single, high_married / 2.0)
+            params["ctc_phaseout_start_low_head"] = high_single
             params["ctc_phaseout_start_low_married"] = high_married
 
         return params

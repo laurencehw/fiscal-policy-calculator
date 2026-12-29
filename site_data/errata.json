@@ -2,6 +2,45 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-047",
+      "date_logged": "2026-12-28",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/classroom",
+        "/ask"
+      ],
+      "affected_presets": [
+        "american-family-act-child-credit",
+        "car-loan-interest-deduction-permanent",
+        "ctc-expansion-2021",
+        "ctc-extension",
+        "eitc-childless-expansion",
+        "keep-your-pay-act",
+        "overtime-deduction-permanent",
+        "senior-deduction-permanent",
+        "tcja-extension-no-salt-cap",
+        "tcja-full-extension",
+        "tcja-rates-only",
+        "tips-deduction-permanent",
+        "working-americans-tax-cut"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The file of families behind the credits for families had too few children in families with low incomes. Below $25,000 of income the IRS counts 7.4 million returns with a refunded child credit for 2023, and the file had 4.7 million. Nothing in the match to the IRS's returns asked how many of them have children, and a single parent who lives in somebody else's home counted as a head of household. In every class of income the file now has as many returns with a child credit as the IRS counts. Set beside what the IRS paid, it comes closer: every income group of the 2021 child credit is within 7% (some were 17% off), and the earned income credit of 2023 is 3% too high in all (it was 16% too low). Workers without children still get 22% less of that credit than the IRS paid them. Making the 2021 child credit permanent costs $638.9B over 2026 to 2035 (it was $649.6B), the larger credit for workers without children $122.0B ($131.0B), and the archived extension of the 2017 child credit $721.0B ($700.6B). Ten other scores move by less than 1%. Eighteen comparisons move. Seven come closer to their published figures and eleven go further away, most of all the one with the Treasury's estimate for workers without children, from 11.8% to 18.0% too low.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_children_on_returns.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_children_on_returns.md",
+        "quote": "Too few returns with children have low incomes"
+      }
+    },
+    {
       "id": "ERR-2026-046",
       "date_logged": "2026-12-28",
       "severity": "methodological",

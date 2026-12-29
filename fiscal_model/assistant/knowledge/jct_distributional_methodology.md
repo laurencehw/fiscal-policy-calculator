@@ -67,7 +67,7 @@ less a corporate tax increase looks like a tax on high incomes.
   those returns bear 31.6%
   ([JCT, August 2021](https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf)).
 - The household calculation is compared with four published tables. The average
-  gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8
+  gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8
   for the 2021 payments and credits, and 3.6 for ending the SALT cap. For the SALT
   cap it gives returns of \$1 million and over 41% of the tax cut, and JCT gives
   them 52%

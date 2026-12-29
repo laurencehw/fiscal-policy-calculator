@@ -159,7 +159,7 @@ def _the_2025_laws_deduction(*, amt_relief_first: bool) -> float:
     return total
 
 
-@pytest.mark.parametrize(("amt_relief_first", "expected"), [(False, 1_148.1), (True, 1_319.8)])
+@pytest.mark.parametrize(("amt_relief_first", "expected"), [(False, 1_158.6), (True, 1_330.1)])
 def test_the_2025_laws_own_deduction_beside_jcts(amt_relief_first, expected):
     """The second check, which allowed 15%. It fails as registered.
 

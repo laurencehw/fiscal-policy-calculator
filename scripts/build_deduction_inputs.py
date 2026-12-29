@@ -91,8 +91,8 @@ def tax_values() -> dict[tuple[str, str], tuple[float, float]]:
     return out
 
 
-def write_marginal_values() -> None:
-    path = OUT_DIR / "marginal_values.csv"
+def write_marginal_values(folder: Path = OUT_DIR) -> Path:
+    path = folder / "marginal_values.csv"
     with path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "# Income tax saved per dollar of deduction, 2025 law. Written by\n"
@@ -106,7 +106,8 @@ def write_marginal_values() -> None:
         writer.writerow(["deduction", "band", "microsim_value", "share_with_taxable_income"])
         for (key, band), (value, share) in tax_values().items():
             writer.writerow([key, band, f"{value:.4f}", f"{share:.4f}"])
-    print(f"wrote {path.relative_to(PROJECT_ROOT)}")
+    print(f"wrote {path}")
+    return path
 
 
 def write_population() -> None:

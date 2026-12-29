@@ -53,7 +53,7 @@ TCJA_PRESET = next(name for name in PRESET_POLICIES if "TCJA Full Extension" in 
 TCJA_OFFICIAL = CBO_SCORE_MAP[TCJA_PRESET]["official_score"]
 #: The calculator's own score of the preset on the app's fiscal years
 #: (``fiscal_model/law_of_2017.py``). ``TCJA_OFFICIAL`` is CBO's, for 2025 to 2034.
-TCJA_ON_APP_WINDOW = 3_350.4
+TCJA_ON_APP_WINDOW = 3_358.5
 
 
 # ---------------------------------------------------------------------------

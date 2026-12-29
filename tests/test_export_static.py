@@ -314,6 +314,23 @@ def test_cbos_estimates_beside_economic_feedback_are_exported(exported: Path):
             assert line["here"] == pytest.approx(float(theirs.here), abs=1e-6)
 
 
+def test_what_the_irs_paid_to_families_is_exported(exported: Path):
+    from fiscal_model.validation.household_checks import household_checks
+
+    written = _read(exported / "validation" / "household_checks.json")
+    assert set(written) == {"checks"}
+    for row, check in zip(written["checks"], household_checks(), strict=True):
+        assert [(group["group"], group["irs"], group["here"]) for group in row["rows"]] == [
+            (group.group, pytest.approx(group.irs, abs=1e-6), pytest.approx(group.here, abs=1e-6))
+            for group in check.rows
+        ]
+        assert row["irs"] == pytest.approx(check.irs, abs=1e-6)
+        assert row["here"] == pytest.approx(check.here, abs=1e-6)
+        assert (row["id"], row["credit"], row["groups"], row["url"]) == (
+            check.id, check.credit, check.groups, check.url
+        )
+
+
 def test_the_miss_explanations_export_matches_approved_entries(exported: Path):
     from fiscal_model.validation.miss_explanations import approved_explanations
 

@@ -1,7 +1,7 @@
 """Who files a return: the law's limits for 2023, and how the household file is matched to the IRS.
 
 The limits are in tables 1 to 3 of IRS Publication 501 for 2023, and the reasons for the match
-in ``planning/lanes/REVIEW_household_file.md``.
+in ``planning/lanes/REVIEW_household_file.md`` and ``REVIEW_children_on_returns.md`` beside it.
 """
 
 from __future__ import annotations
@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from fiscal_model import cbo_population
+from fiscal_model.credits_current_law import CHILD_BANDS
 from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.microsim.filing_threshold import likely_files, must_file
 from fiscal_model.microsim.population import (
@@ -128,9 +130,15 @@ def test_the_filed_returns_match_the_irs_and_nobody_is_lost():
     for status, returns in returns_by_cell(2023)[1].items():
         wanted = np.asarray(returns, dtype=float)[1:]
         assert _by_class(filed, status)[1:] == pytest.approx(wanted, rel=1e-3, abs=6_000)
-    # A family that files nothing keeps its weight, whatever the match does to the filers.
+    # Whatever the match does to the filers, the families that file nothing stay in.
     assert (everybody["weight"] >= everybody["filing_weight"] - 1e-6).all()
     families = without_dependents(everybody)
     nothing = (families["weight"] - families["filing_weight"]).sum()
-    assert nothing / 1e6 == pytest.approx(26.3, abs=0.1)
-    assert families["weight"].sum() / 1e6 == pytest.approx(175.4, abs=0.1)
+    assert nothing / 1e6 == pytest.approx(25.0, abs=0.1)
+    assert families["weight"].sum() / 1e6 == pytest.approx(174.5, abs=0.1)
+    # Those with children stay as far as CBO's number of children goes.
+    counted = cbo_population.children(2023)
+    children = float(everybody[CHILD_BANDS].sum(axis=1) @ everybody["weight"])
+    assert children == pytest.approx(
+        counted.under_6 + counted.age_6_to_16 + counted.age_17, rel=1e-6
+    )

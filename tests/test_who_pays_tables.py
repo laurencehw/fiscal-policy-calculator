@@ -39,32 +39,32 @@ pytestmark = pytest.mark.usefixtures("february_2026")
 #: Pages whose split comes from the household file, and that file's own total
 #: for one year, in billions. None of these moves with a new CBO baseline.
 HOUSEHOLD_PAGES = {
-    "across-the-board-rate-cut-5pp": -545.2,
-    "ctc-extension": -67.4,
+    "across-the-board-rate-cut-5pp": -544.9,
+    "ctc-extension": -69.1,
     "medicare-surcharge-2pp": 49.4,
     "middle-class-rate-cut-2pp": -130.0,
     "millionaire-surtax-5pp": 78.5,
     "millionaires-surtax-act": 148.7,
     "salt-cap-40k-permanent": -30.4,
     "salt-cap-repeal": -56.0,
-    "tcja-rates-only": -270.3,
+    "tcja-rates-only": -270.2,
     "top-rate-39-6": 45.2,
     "top-rate-45": 105.4,
     "ultra-millionaire-surtax-3pp": 38.4,
     "working-americans-surtax": 157.1,
-    "working-americans-tax-cut": -125.7,
+    "working-americans-tax-cut": -124.2,
 }
 #: Pages whose score adds up families, so the table is the score itself.
 #: For each: how the change divides among the five income groups, and the credit
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
     "american-family-act-child-credit": (
-        [0.186, 0.235, 0.194, 0.218, 0.166],
+        [0.128, 0.304, 0.204, 0.213, 0.150],
         "$2,200 a child in 2026",
     ),
-    "ctc-expansion-2021": ([0.241, 0.264, 0.184, 0.201, 0.111], "$2,200 a child in 2026"),
-    "eitc-childless-expansion": ([0.274, 0.726, 0.0, 0.0, 0.0], "at most $664 in 2026"),
-    "keep-your-pay-act": ([0.060, 0.104, 0.199, 0.351, 0.286], "today's law in 2026"),
+    "ctc-expansion-2021": ([0.165, 0.342, 0.193, 0.197, 0.103], "$2,200 a child in 2026"),
+    "eitc-childless-expansion": ([0.327, 0.673, 0.0, 0.0, 0.0], "at most $664 in 2026"),
+    "keep-your-pay-act": ([0.044, 0.123, 0.204, 0.348, 0.280], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -83,7 +83,7 @@ BRACKET_PAGES = {
 PUBLISHED_PAGES = {
     "corporate-15pct": -68.0,
     "corporate-28pct": 68.0,
-    "tcja-extension-no-salt-cap": -518.1,
+    "tcja-extension-no-salt-cap": -517.7,
     "tcja-full-extension": -382.1,
 }
 PAGES = sorted({*HOUSEHOLD_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
@@ -168,9 +168,10 @@ class TestSiteTables:
             assert total == pytest.approx(effect[table["year"]])
             groups = table["groups"]
             # A published table's averages and dollars are each rounded, and the
-            # Treasury's leaves families with negative income out of its groups.
+            # Treasury's leaves families with negative income out of its groups. The others
+            # count whole returns, which matters by a millionth in a group of a million.
             published = table["engine"] == "published"
-            near = {"rel": 4e-3, "abs": 0.1} if published else {"rel": 1e-6, "abs": 1e-6}
+            near = {"rel": 4e-3, "abs": 0.1} if published else {"rel": 2e-6, "abs": 1e-6}
             assert sum(
                 g["avg_tax_change"] * g["returns_millions"] / 1e3 for g in groups
             ) == pytest.approx(total, **near)
@@ -214,8 +215,8 @@ class TestSiteTables:
         assert "do not file a tax return" in view["notes"][1]
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
         assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
-        # The note says that they fill almost half of the lowest fifth.
-        assert 0.42 < nothing_taxed / fifths[0]["returns_millions"] < 0.5
+        # The note says that they make up about 40% of the lowest fifth.
+        assert nothing_taxed / fifths[0]["returns_millions"] == pytest.approx(0.40, abs=0.03)
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
@@ -264,7 +265,7 @@ class TestSiteTables:
         # Few people pay more than today's cap, and many would pay more than $10,000.
         assert _fifths("salt-cap-repeal")["pct_with_decrease"] == pytest.approx(1.9, abs=0.05)
         kept = _fifths("salt-cap-40k-permanent")
-        assert kept["pct_with_decrease"] == pytest.approx(8.0, abs=0.05)
+        assert kept["pct_with_decrease"] == pytest.approx(8.1, abs=0.05)
         top_rate = _fifths("top-rate-39-6")
         assert 0 < top_rate["groups"][-1]["pct_with_increase"] < 100
         assert top_rate["groups"][0]["pct_with_increase"] == 0

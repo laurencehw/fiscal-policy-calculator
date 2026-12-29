@@ -6,8 +6,6 @@ published score, so these tests pin the inputs, the timing and the misses.
 
 from __future__ import annotations
 
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -26,6 +24,7 @@ from fiscal_model.temporary_deductions import (
     load_claims,
     marginal_value,
 )
+from scripts.build_deduction_inputs import write_marginal_values
 
 #: The figures below were worked out on CBO's February 2026 projection.
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -35,9 +34,9 @@ DEDUCTIONS = ("tips", "overtime", "senior", "car_loan")
 
 #: (FY2025-2034 cost, FY2026-2035 cost, CBO 61466), $ billions.
 EXPECTED = {
-    "tips": (37.3, 45.2, 52.0),
-    "overtime": (81.6, 97.9, 137.0),
-    "senior": (185.2, 220.0, 129.0),
+    "tips": (37.1, 44.9, 52.0),
+    "overtime": (81.3, 97.5, 137.0),
+    "senior": (187.0, 222.1, 129.0),
     "car_loan": (12.8, 15.2, 66.0),
 }
 
@@ -129,18 +128,11 @@ def test_who_gets_it_adds_up_and_nobody_pays_more(deduction):
     assert all(r.pct_with_increase == 0.0 for r in table.results)
 
 
-def test_the_generated_marginal_values_rebuild():
-    """The committed file is what the script writes from the committed inputs."""
+def test_the_generated_marginal_values_rebuild(tmp_path):
+    """The committed file is what the script writes from the committed inputs.
+
+    It writes to a folder of its own, because other tests read the committed file meanwhile.
+    """
     path = ROOT / "fiscal_model" / "data_files" / "deductions" / "marginal_values.csv"
-    before = path.read_bytes()
-    try:
-        subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "build_deduction_inputs.py"), "--offline"],
-            check=True,
-            capture_output=True,
-            cwd=ROOT,
-        )
-        after = path.read_bytes()
-    finally:
-        path.write_bytes(before)
-    assert after.replace(b"\r\n", b"\n") == before.replace(b"\r\n", b"\n")
+    rebuilt = write_marginal_values(tmp_path).read_text(encoding="utf-8")
+    assert rebuilt == path.read_text(encoding="utf-8")

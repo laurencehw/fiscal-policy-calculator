@@ -141,6 +141,9 @@
 # arrive as drafts (extend_tcja_exemption, pl119_21_standard_deduction and
 # tcja_full_extension). The note on pl119_21_estate_gift_exemption said that the calculator
 # repeats a published amount, so it is corrected in place, with the old words kept in a comment.
+# 2026-12-28, lane REVIEW-children-on-returns: the household file is matched to the returns that
+# have children, and it has fewer workers without them. biden_eitc_childless passes 15 percent for
+# the first time and arrives as a draft.
 
 schema_version: 1
 entries:
@@ -198,6 +201,23 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  biden_eitc_childless:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "My household file has too few workers who get this credit. Under the law of 2023 it gives them $1.9B, and the IRS has $2.5B. A larger credit for the same workers then comes out too low as well."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: scope_mismatch
+        summary: "I leave out full-time students under 24. The budget does not say how it treats them, and counting them would raise the figure."
         share_note: null
         drawn_from:
           - known_limitations

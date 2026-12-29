@@ -618,8 +618,7 @@ class MicroTaxCalculator:
     def _most_owed(self, df: pd.DataFrame, limit: IncomeTaxLimit) -> np.ndarray:
         """What the limit leaves of the income tax at most; no bound above its reach.
 
-        Income is AGI plus the Social Security benefits that are not taxed. An unmarried
-        person with a dependent is a head of household.
+        Income is AGI plus the Social Security benefits that are not taxed.
         """
         from fiscal_model.tax_exemption import untaxed_benefits
 
@@ -627,9 +626,9 @@ class MicroTaxCalculator:
         married = df['married'].to_numpy() == 1
         benefits = df['social_security'].to_numpy(dtype=float)
         income = agi + untaxed_benefits(agi, benefits, couple=married)
-        parent = df['dependent_count'].to_numpy() > 0
+        head = filing_status(df) == HEAD_OF_HOUSEHOLD
         exemption = np.where(
-            married, limit.joint, np.where(parent, limit.head_of_household, limit.other)
+            married, limit.joint, np.where(head, limit.head_of_household, limit.other)
         )
         most = limit.rate * np.maximum(0.0, income - exemption)
         return np.asarray(np.where(income < limit.reach * exemption, most, np.inf))
@@ -1015,8 +1014,8 @@ class MicroTaxCalculator:
                 if key in reforms:
                     setattr(self, key, float(reforms[key]))
             if 'ctc_phaseout_start_low_head' not in reforms:
-                # Every parent without a spouse is a head of household, so a credit that
-                # names one amount for the unmarried means theirs.
+                # A credit that names one amount for the unmarried means it for heads of
+                # household too.
                 self.ctc_phaseout_start_low_head = float(
                     reforms.get('ctc_phaseout_start_low_single', self.ctc_phaseout_start_low_head)
                 )
