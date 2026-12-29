@@ -169,6 +169,11 @@
 # salt_deduction_repeal_current_law has a draft.
 # 2026-12-29: the owner approved the draft on biden_eitc_childless by merging pull request #475,
 # which quotes it in full.
+# 2026-12-29, lane REVIEW-option-40-checks: two designs of CBO's option on itemized deductions join
+# the option checks. The limit of 22 percent is 44.2 percent under CBO's amount, so
+# cbo2027_opt40_itemized_worth_22pct has a draft.
+# 2026-12-29: the owner approved the draft on salt_deduction_repeal_current_law by merging pull
+# request #477, which quotes it in full.
 
 schema_version: 1
 entries:
@@ -358,6 +363,18 @@ entries:
         share_note: null
         drawn_from:
           - notes
+
+  cbo2027_opt40_itemized_worth_22pct:
+    tier: out_of_sample
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and grows with average income. Penn Wharton's estimates of two such limits are also far above this calculator's, and its table for the one of 24% puts the difference in the top 5% of incomes."
+        share_note: "I found no document that says why the Joint Committee on Taxation's amount is so much higher."
+        drawn_from:
+          - known_limitations
 
   cbo_2pp_all_brackets:
     tier: retired
@@ -854,8 +871,8 @@ entries:
 
   salt_deduction_repeal_current_law:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-29"
     needs: null
     causes:
       - code: base_definition_gap

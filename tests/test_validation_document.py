@@ -180,14 +180,15 @@ def test_every_who_pays_table_and_blind_test_is_there(tables) -> None:
 
 def test_the_sentence_on_what_the_option_checks_are_adds_up(entries, text) -> None:
     rows = in_tier(entries, "out_of_sample")
-    # December 2018, December 2020, the two volumes of December 2022, December 2024.
-    volumes = ("54667", "56783", "58163", "58164", "60557")
-    options = [row for row in rows if row.benchmark_url.rpartition("/publication/")[2] in volumes]
+    # December 2018, December 2020, the two volumes of December 2022, December 2024, and
+    # option 40 of December 2026.
+    volumes = ("54667", "56783", "58163", "58164", "60557", "62987")
+    options = [row for row in rows if row.benchmark_url.rpartition("/")[2] in volumes]
     treasury = [row for row in rows if "treasury.gov" in row.benchmark_url]
     surcharge = [row for row in rows if row.policy_id == "jct2021_bbba_high_income_surcharge"]
     laws = [row for row in rows if row not in [*options, *treasury, *surcharge]]
     assert (len(treasury), len(surcharge), len(laws)) == (3, 1, 3)
-    assert f"They are {len(options)} options from four editions of CBO's" in text
+    assert f"They are {len(options)} options from five editions of CBO's" in text
     assert "three Treasury proposals, a surcharge that the House passed in 2021 and parts of three" in text
 
 

@@ -88,16 +88,18 @@ test("no such page quotes the figure nobody published, or a gap from it", () => 
   }
 });
 
-test("the tag beside such a score gives the reason, and the class's own reason where a range was withheld", () => {
+test("the tag beside such a score gives the reason, and says where a range comes from or why there is none", () => {
   for (const info of unscored) {
     const c = preset(info.id)!.conventional;
     const reason = c.credibility!.no_score_reason!;
+    const checks = c.credibility!.n_tier1_rows ?? 0;
     const identity = estimateIdentity(c, "model");
-    assert.equal(identity.tier, "none", info.id);
+    assert.equal(identity.tier, checks > 0 ? "out_of_sample" : "none", info.id);
     const badge = tierBadge(identity)!;
     assert.equal(badge.label, "No benchmark", info.id);
     assert.ok(badge.title.startsWith(reason), `${info.id}: ${badge.title}`);
-    assert.equal(badge.title === reason, !c.credibility!.withheld_class, info.id);
+    assert.equal(badge.title === reason, !c.credibility!.withheld_class && checks === 0, info.id);
+    if (checks > 0) assert.match(badge.title, new RegExp(` On ${checks} CBO, JCT and Treasury options of this kind `), info.id);
   }
 });
 
