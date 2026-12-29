@@ -1,17 +1,17 @@
 {
-  "total_entries": 133,
-  "within_5pct": 46,
-  "within_10pct": 72,
-  "within_15pct": 81,
-  "within_20pct": 90,
-  "direction_match": 133,
-  "poor": 43,
+  "total_entries": 135,
+  "within_5pct": 47,
+  "within_10pct": 73,
+  "within_15pct": 82,
+  "within_20pct": 91,
+  "direction_match": 135,
+  "poor": 44,
   "by_tier": {
     "out_of_sample": {
-      "n": 45,
-      "mean_abs_percent_difference": 7.854930046,
+      "n": 47,
+      "mean_abs_percent_difference": 8.561872853,
       "median_abs_percent_difference": 5.590270275,
-      "within_15pct": 40
+      "within_15pct": 41
     },
     "fitted": {
       "n": 12,
@@ -33,17 +33,17 @@
     }
   },
   "calibrated_entries": 88,
-  "generic_entries": 45,
+  "generic_entries": 47,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Acceptable": 18,
     "Good": 26,
-    "Poor": 43,
-    "Excellent": 46
+    "Poor": 44,
+    "Excellent": 47
   },
   "provenance_breakdown": {
-    "line_item": 113,
+    "line_item": 115,
     "line_item_differs": 13,
     "secondhand": 5,
     "model_estimate": 2,
@@ -58,10 +58,10 @@
   },
   "calibrated_published_entries": 79,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 124,
+  "published_entries": 126,
   "unpublished_entries": 9,
   "model_estimate_entries": 2,
-  "transcribed_entries": 87,
+  "transcribed_entries": 89,
   "line_item_differs_entries": 13,
   "revised_target_entries": 32,
   "retired_target_entries": 3,
@@ -259,13 +259,13 @@
       }
     },
     "Generic": {
-      "n": 45,
-      "mean_abs_percent_difference": 7.854930046,
-      "within_15pct": 40,
+      "n": 47,
+      "mean_abs_percent_difference": 8.561872853,
+      "within_15pct": 41,
       "ratings": {
-        "Poor": 3,
+        "Poor": 4,
         "Acceptable": 7,
-        "Excellent": 22,
+        "Excellent": 23,
         "Good": 13
       }
     }
@@ -6486,6 +6486,103 @@
       "transcribed": false,
       "evidence_type": "generic_parameterized_estimate",
       "holdout_status": "generic_reference"
+    },
+    {
+      "category": "Generic",
+      "policy_id": "cbo2027_opt40_end_itemized_deductions",
+      "policy_name": "CBO 2026 Option 40: End All Itemized Deductions",
+      "official_10yr_billions": -1242.1,
+      "official_source": "Joint Committee on Taxation",
+      "benchmark_kind": "Official budget score",
+      "benchmark_date": "2026-12",
+      "benchmark_url": "https://www.cbo.gov/budget-options/62987",
+      "model_10yr_billions": -1183.069702,
+      "difference_billions": 59.03029757,
+      "percent_difference": 4.752459349,
+      "abs_percent_difference": 4.752459349,
+      "rating": "Excellent",
+      "direction_match": true,
+      "known_limitations": [
+        "Both scores of this option were committed before CBO's amounts were opened.",
+        "In fiscal 2027 the calculator has 17% less than CBO, because less of a year's tax arrives in the year in which the change starts. In every other year it is within 7%.",
+        "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $1,711.4B, 38% more than CBO's figure for this option.",
+        "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% off the part on mortgage interest. No response is counted for state and local taxes or for gifts."
+      ],
+      "notes": "CBO Options 2027-2036 (pub. 62259), option 40, first alternative: -$1,242.1B over FY2027-2036, estimated by the staff of the Joint Committee on Taxation. The second alternative also ends the deduction of state taxes that a business pays for its owners. The tax returns behind this score don't show those, so it is not scored.",
+      "scored_window": "FY2027-2036",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": true,
+      "declared_calibrated_to_target": true,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 40 table, column 2027-2036 — Eliminate itemized deductions (option page 62987)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-29, after the calculator's score was committed. The staff of the Joint Committee on Taxation made the estimate. By year, FY2027-2036: 92.6, 130.1, 133.9, 114.5, 113.8, 120.8, 126.1, 131.1, 136.7, 142.6. It starts in January 2027.",
+      "scope_differs": "",
+      "offsetting_gaps": "",
+      "budget_window": "FY2027-2036",
+      "transcribed": true,
+      "evidence_type": "generic_parameterized_estimate",
+      "holdout_status": "generic_reference"
+    },
+    {
+      "category": "Generic",
+      "policy_id": "cbo2027_opt40_itemized_worth_22pct",
+      "policy_name": "CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%",
+      "official_10yr_billions": -711.2,
+      "official_source": "Joint Committee on Taxation",
+      "benchmark_kind": "Official budget score",
+      "benchmark_date": "2026-12",
+      "benchmark_url": "https://www.cbo.gov/budget-options/62987",
+      "model_10yr_billions": -396.9654354,
+      "difference_billions": 314.2345646,
+      "percent_difference": 44.18371268,
+      "abs_percent_difference": 44.18371268,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "Both scores of this option were committed before CBO's amounts were opened. This one is 41% to 47% under CBO's in every year, and no document was found that explains it.",
+        "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and grows with average income.",
+        "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the calculator has $67.5B and $297.6B. Tax Foundation has $169.0B for one of 28% over calendar 2027 to 2036, where the calculator has $188.3B.",
+        "Beside Penn Wharton's table for 2027 the calculator takes 40% less from the top tenth of a percent and 27% less from the rest of the top 5%.",
+        "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $516.0B."
+      ],
+      "notes": "CBO Options 2027-2036 (pub. 62259), option 40, third alternative: -$711.2B over FY2027-2036, estimated by the staff of the Joint Committee on Taxation. The fourth alternative adds the same change for businesses as the second and is not scored.",
+      "scored_window": "FY2027-2036",
+      "scored_baseline": "February 2026",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": true,
+      "declared_calibrated_to_target": true,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 40 table, column 2027-2036 — Limit the tax benefit of itemized deductions to 22 percent of their total value (option page 62987)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-29, after the calculator's score was committed. The staff of the Joint Committee on Taxation made the estimate. By year, FY2027-2036: 47.3, 71.9, 73.8, 68.1, 67.8, 70.7, 73.5, 76.4, 79.3, 82.4. It starts in January 2027.",
+      "scope_differs": "",
+      "offsetting_gaps": "",
+      "budget_window": "FY2027-2036",
+      "transcribed": true,
+      "evidence_type": "generic_parameterized_estimate",
+      "holdout_status": "generic_reference"
     }
   ],
   "issues": [
@@ -7324,6 +7421,27 @@
           "The Joint Committee's first two years, $40.0B more in fiscal 2022 and $18.7B less in 2023, show gains that people sell in 2021, before the surcharge begins. The model has such sales too, and far fewer of them: $8.4B more and $1.5B less.",
           "The rest is mostly the response, which takes 74% of the amount in the model. The Joint Committee does not print its own.",
           "The estimate names no projection. The committee's analysis of what the same bill does to the economy counts from CBO's projection of July 2021, so since December 2026 the row takes the incomes of 2024's projection and moves each year by the growth that the two have for the economy. That made the gap larger. On 2024's incomes alone the row was 40.9% under."
+        ],
+        "holdout_status": "generic_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "cbo2027_opt40_itemized_worth_22pct",
+      "category": "Generic",
+      "rating": "Poor",
+      "message": "cbo2027_opt40_itemized_worth_22pct has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 44.18371268,
+        "known_limitations": [
+          "Both scores of this option were committed before CBO's amounts were opened. This one is 41% to 47% under CBO's in every year, and no document was found that explains it.",
+          "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and grows with average income.",
+          "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the calculator has $67.5B and $297.6B. Tax Foundation has $169.0B for one of 28% over calendar 2027 to 2036, where the calculator has $188.3B.",
+          "Beside Penn Wharton's table for 2027 the calculator takes 40% less from the top tenth of a percent and 27% less from the rest of the top 5%.",
+          "What people deduct grows with their incomes here. CBO projects that it grows faster. With CBO's amounts of itemized deductions the calculator would have $516.0B."
         ],
         "holdout_status": "generic_reference"
       }

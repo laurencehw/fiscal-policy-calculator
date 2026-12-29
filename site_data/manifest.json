@@ -8,7 +8,7 @@
   ],
   "presets": 75,
   "build_catalog_rows": 78,
-  "scorecard_entries": 133,
+  "scorecard_entries": 135,
   "tracker_bills": 21,
   "tracker_last_update": "2026-12-29",
   "values_archetypes": 5,
@@ -18,6 +18,6 @@
   "parameters": 68,
   "errata": 52,
   "sign_convention": "Billions of dollars over the budget window; positive increases the deficit, negative reduces it.",
-  "scores_fingerprint": "325e79c51018",
+  "scores_fingerprint": "6162772d6676",
   "scores_date": "2026-12-29"
 }
