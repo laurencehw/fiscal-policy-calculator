@@ -359,7 +359,7 @@ GAINS_PROJECTION_ENTERED_COMMIT = "3a6d89cda219ece54bf3e251af169ab8360e4e6b"
 GAINS_PROJECTION_ENTERED_DATE = "2026-12-29"
 
 #: Commit in which those rows were first scored on the gains of that projection.
-GAINS_PROJECTION_FIRST_SCORED_COMMIT = ""
+GAINS_PROJECTION_FIRST_SCORED_COMMIT = "9bf24b4d5720b0b4a80c3f26f33b3248c8c50213"
 
 #: Which gains a comparison of a change in the rates on capital gains rests on, fixed before
 #: any of them was scored that way.

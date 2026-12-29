@@ -127,12 +127,12 @@ def _over_tax_years(preset_id: str) -> float:
 
 
 def test_the_scores_are_those_of_the_plan():
-    """The surtax: ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``, section 8. The tax cut:
+    """The surtax: ``planning/lanes/REVIEW_gains_on_cbo_path.md``, section 8. The tax cut:
     ``planning/lanes/REVIEW_gift_rules.md``."""
     assert _over_tax_years(TAX_CUT) == pytest.approx(1_471.0, abs=0.1)
-    assert _over_tax_years(SURTAX) == pytest.approx(-802.9, abs=0.05)
+    assert _over_tax_years(SURTAX) == pytest.approx(-788.4, abs=0.05)
     assert _ten_years(TAX_CUT) == pytest.approx(1_419.6, abs=0.05)
-    assert _ten_years(SURTAX) == pytest.approx(-816.1, abs=0.05)
+    assert _ten_years(SURTAX) == pytest.approx(-802.5, abs=0.05)
 
 
 @pytest.mark.parametrize("preset_id", [TAX_CUT, SURTAX])
@@ -153,11 +153,11 @@ def test_what_the_two_parts_come_to_together():
     """Both pages give the bill's total, which no single page can show."""
     mine = _ten_years(TAX_CUT) + _ten_years(SURTAX)
     published = sum(CBO_SCORE_MAP[LABEL_BY_PRESET_ID[i]]["official_score"] for i in (TAX_CUT, SURTAX))
-    assert round(mine, -1) == 600
+    assert round(mine, -1) == 620
     for preset_id in (TAX_CUT, SURTAX):
         said = _text(preset_id)
         assert "This is one part of the bill." in said
-        assert "add about $600B to the deficit" in said
+        assert "add about $620B to the deficit" in said
         assert f"Tax Foundation has ${published:.0f}B" in said
 
 

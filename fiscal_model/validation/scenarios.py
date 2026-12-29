@@ -172,7 +172,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "limitations": [
             "Withdrawn on December 28, 2026, because the option check "
             "`cbo2019_opt2_ltcg_qdiv_2pp` is the same option. That row reads the "
-            "IRS's gains by tax rate on CBO's own ten years and gives $67.8B, where "
+            "IRS's gains by tax rate on CBO's own ten years and gives $59.2B, where "
             "CBO has $69.6B.",
             "This row takes one typed-in amount of gains, $955B a year, taxed at one "
             "rate of 15%, and runs on FY2025-2034. It is 16.9% over CBO's figure.",
@@ -198,17 +198,20 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "a larger loss. Until September 2026 the row carried a 5.3x lock-in "
             "multiplier that had been chosen after seeing this target.",
             "Most of the gap is in the first two years, when people hold back sales "
-            "that they can time. In FY2022 and FY2023 the calculator loses $69.3B "
+            "that they can time. In FY2022 and FY2023 the calculator loses $87.8B "
             "and Penn Wharton $22B. In the eight years after that the calculator "
-            "loses $19.0B and Penn Wharton about $12B.",
+            "loses $18.0B and Penn Wharton about $12B.",
             "The published figure is a small difference between two large amounts. "
-            "Over the ten years the higher rate would bring in $1,437B on unchanged "
-            "sales, and people's response takes $1,525B away. So a gap of $55.3B is "
+            "Over the ten years the higher rate would bring in $1,305B on unchanged "
+            "sales, and people's response takes $1,411B away. So a gap of $72.8B is "
             "large in percent of Penn Wharton's $33B.",
             "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
-            "$638.6B in 2023, carried to the other years at 5.8% a year as in the "
-            "option checks. Until December 2026 the row had a typed-in $100B a year "
-            "and ran on FY2025-2034. It was 43.4% under Penn Wharton's figure then.",
+            "$638.6B in 2023. They go to the other years as CBO projected them in "
+            "February 2021, two months before Penn Wharton's page. In that projection "
+            "2022 has more gains than any later year of the ten but the last, and 2022 "
+            "is the year when people hold back most. The row was 167.5% over with "
+            "gains that grew 5.8% a year, as until December 2026. Before that it had a "
+            "typed-in $100B a year, ran on FY2025-2034 and was 43.4% under.",
         ],
     },
     "pwbm_39_no_stepup": {
@@ -237,14 +240,16 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "been chosen after seeing this target.",
             "PWBM's own estimate embeds threshold timing and business-form "
             "shifting that survive step-up elimination; neither is modeled.",
-            "From FY2024 on the calculator raises between $27.7B and $48.2B a year, "
+            "From FY2024 on the calculator raises between $29.0B and $37.5B a year, "
             "and Penn Wharton between $11B and $16B. In the first two years, when "
-            "people hold back sales, the calculator loses $22.7B, and Penn Wharton "
+            "people hold back sales, the calculator loses $32.7B, and Penn Wharton "
             "has a gain of $3B.",
             "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
-            "$638.6B in 2023, carried to the other years at 5.8% a year as in the "
-            "option checks. Until December 2026 the row had a typed-in $100B a year "
-            "and ran on FY2025-2034. It was 74.6% under Penn Wharton's figure then.",
+            "$638.6B in 2023. They go to the other years as CBO projected them in "
+            "February 2021, two months before Penn Wharton's page. The row was 144.2% "
+            "over with gains that grew 5.8% a year, as until December 2026. Before "
+            "that it had a typed-in $100B a year, ran on FY2025-2034 and was 74.6% "
+            "under.",
         ],
     },
 }
@@ -2442,7 +2447,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "respond as on its pages about capital gains, and other income as on every page "
             "that changes a rate. The Budget Lab names a weaker response of gains and none "
             "of other income. With the response from its public code in place of the "
-            "calculator's, the score is -$1,432B.",
+            "calculator's, the score is -$1,431B.",
             "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
             "not say what the tax would raise before anybody responds.",
         ],
@@ -2466,7 +2471,7 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. "
             "With the response of gains that the Budget Lab publishes and none of other "
-            "income, the calculator gives -$1,528B.",
+            "income, the calculator gives -$1,526B.",
             "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
             "that do not rise with prices.",
         ],

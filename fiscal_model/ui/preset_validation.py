@@ -224,7 +224,7 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "working-americans-surtax": (
         "runner_shape",
-        "app -816.1 vs row -802.9 (1.6%), measured 2026-12-29: calendar years for the "
+        "app -802.5 vs row -788.4 (1.8%), measured 2026-12-29: calendar years for the "
         "row and fiscal years for the page, as for working-americans-tax-cut. The "
         "page also has the tax on gains that people sell the year before.",
     ),

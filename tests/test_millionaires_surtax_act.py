@@ -138,8 +138,8 @@ def test_a_page_with_its_own_amounts_is_not():
 def test_the_score_of_the_page_and_of_the_comparison():
     """The results in ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``, section 8. They were
     -779.0 and -788.3 while all income grew at one rate."""
-    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-827.7, abs=0.05)
-    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-819.7, abs=0.05)
+    assert _ten_years(_scored(create_millionaires_surtax_act)[1]) == pytest.approx(-818.1, abs=0.05)
+    assert _ten_years(_scored(create_budget_lab_agi_surtax)[1]) == pytest.approx(-807.7, abs=0.05)
 
 
 def test_the_comparison_runs_the_budget_labs_own_design():

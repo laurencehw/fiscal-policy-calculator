@@ -736,9 +736,12 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "Treasury's estimate is lower, which points to a stronger response or a "
         "smaller base than the model's. The elasticity is the same published one "
         "for every row and was not set from this target.",
-        "The projected base is the gains and dividends above $1,000,000 in tax "
-        "year 2023, carried forward. Incomes that grow faster than the threshold "
-        "would bring more gains above it, and the base leaves that out.",
+        "The gains are those of people above $1,000,000 in tax year 2023, with "
+        "each class of income grown as CBO projected in June 2024. Incomes that "
+        "grow faster than the threshold would bring more people above it, and the "
+        "base leaves that out. Until December 2026 the gains grew 5.8% a year with "
+        "household wealth, and the row was 15.4% over "
+        "(planning/lanes/REVIEW_gains_on_cbo_path.md).",
     ],
     "treasury_capgains_39_plus_stepup_elim": [
         "The same two changes as biden_capital_gains_39, with a $1,000,000 "
@@ -746,16 +749,24 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "row. It is scored on the ten fiscal years that document covers, "
         "FY2022-2031 (planning/memos/FY2022_TARGET_WINDOW.md).",
         "The ten-year total hides a difference in timing. Treasury books $66.0B "
-        "in FY2022-2024 and $256.5B in FY2025-2031. The model books $6.2B in the "
+        "in FY2022-2024 and $256.5B in FY2025-2031. The model loses $2.4B in the "
         "first three years, because it takes a large one-time drop in gains in the "
-        "first year of the higher rate, and $280.4B in the other seven. Read the "
-        "yearly path, not only the total.",
+        "first year of the higher rate, and books $238.8B in the other seven. Read "
+        "the yearly path, not only the total.",
+        "The gains are those that CBO projected in February 2021, three months "
+        "before Treasury's document. They are high in 2022, the first of the ten "
+        "years, and fall for the next three. Until "
+        "December 2026 they grew 5.8% a year with household wealth, which gave a "
+        "tenth more gains over the ten years and fewer in the first of them, and the "
+        "row was 11.0% under (planning/lanes/REVIEW_gains_on_cbo_path.md).",
         "Treasury's own answer for this row is not stable: $322,485M, $174,488M, "
         "$213,855M and $288,583M in four consecutive Green Books.",
-        "The main difference between this row and biden_capital_gains_39 is the "
+        "The designs of this row and of biden_capital_gains_39 differ mainly in the "
         "exclusion. The model prices that step at less than a third of the "
         "$33.4B between the two published rows, which also cover different "
-        "decades (planning/lanes/HSC_h5_decedent_headcount.md section 8).",
+        "decades (planning/lanes/HSC_h5_decedent_headcount.md section 8). Their "
+        "projections differ more: this row has $7,083B of gains above $1,000,000 in "
+        "its ten years and the other one $9,291B.",
     ],
     "cbo_opt56_employer_health_income_only": [
         "The limit rises with prices while premiums grow with health costs, as "
@@ -902,7 +913,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The base is adjusted gross income by filing status, as for the 1-point "
         "alternative, and the thresholds rise with inflation after 2025.",
         "The model's response is larger than CBO's figure leaves room for. In 2034 "
-        "the model taxes $160.9B before any response and loses $21.0B on gains and "
+        "the model taxes $160.9B before any response and loses $21.2B on gains and "
         "$16.7B on other income, and CBO's figure for that year is $133.9B.",
     ],
     "jct2021_bbba_high_income_surcharge": [
@@ -911,7 +922,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The Joint Committee's first two years, $40.0B more in fiscal 2022 and "
         "$18.7B less in 2023, show gains that people sell in 2021, before the "
         "surcharge begins. The model has such sales too, and far fewer of them: "
-        "$8.3B more and $7.3B less.",
+        "$8.3B more and $7.4B less.",
         "The rest is mostly the response, which takes 76% of the amount in the "
         "model. The Joint Committee does not print its own.",
         "The estimate names no projection. The committee's analysis of what the same bill "
@@ -921,29 +932,26 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "incomes alone the row was 39.8% under.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
-        "The realizations base is projected across the window from its IRS SOI "
-        "tax year at the accrued-gains stock's own growth rate (5.80%/yr, Federal "
-        "Reserve DFA 1998-2024), on the identity that realizations are a flow off "
-        "that stock at the observed hazard. Until Wave 5 it was held flat, which "
-        "was most of a 44.8% under-prediction. The rate is a net-worth CAGR "
-        "carried forward, not a realizations projection - CBO's own baseline has "
-        "realizations returning toward a historical share of GDP - and tax year "
-        "2023 is a trough: the vendored aggregate reads $1,283.6B (2022), $943.4B "
-        "(2023), $1,368.1B (2024). So the level anchor is probably low and the "
-        "growth possibly high, in opposite directions, and neither is corrected.",
+        "The gains and dividends of each class of income go from the IRS's tables "
+        "for 2023 to each year as CBO projected them in June 2024, $1,489B in 2025 "
+        "and $1,833B in 2034 for all classes. Until December 2026 they grew 5.8% a "
+        "year with household wealth. That gave a sixth less in 2025, the year that "
+        "takes the extra response of the first year, and more from 2029 on, and the "
+        "row was 7.9% under (planning/lanes/REVIEW_gains_on_cbo_path.md).",
         "The second year is the gap. In the first year of a higher rate the model "
-        "takes realizations down 14.9%, because many people sell a year early, and "
-        "55% of that tax year arrives in FY2026. So the model has -$5.3B there, "
-        "where CBO has +$8.3B. For FY2025 it has +$4.5B, most of it the tax on the "
-        "early sales, and CBO has +$2.4B. CBO's path shows no such drop, and its "
-        "page does not mention early sales. Until December 2026 the model counted "
-        "each tax year in the fiscal year of the same number and left the tax on "
-        "early sales out (planning/lanes/REVIEW_income_tax_timing.md).",
+        "takes realizations down 15.6%, because many people sell a year early, and "
+        "55% of that tax year arrives in FY2026. So the model has -$8.3B there, "
+        "where CBO has +$8.3B. For FY2025 it has +$5.4B, which is the tax on the "
+        "early sales less the first months of that drop, and CBO has +$2.4B. CBO's "
+        "path shows no such drop, and its page does not mention early sales. "
+        "Without the extra response of the first year, which is an assumption, the "
+        "row would be at -$103.7B.",
         "The later years are a check on the elasticity. Over FY2028-2034 CBO has "
-        "$84.3B and the model $87.5B. CBO's sum implies a semi-log coefficient of "
-        "3.34, against the 3.27 used here (an elasticity of 0.72 at a 22% tax rate, "
-        "the one the Treasury uses) and JCT's own working 3.1. Year by "
-        "year it rises from 3.0 to 3.6, so the base grows faster here than CBO's.",
+        "$84.3B and the model $82.1B. CBO's sum implies a semi-log coefficient of "
+        "3.22, against the 3.27 used here (an elasticity of 0.72 at a 22% tax rate, "
+        "the one the Treasury uses) and JCT's own working 3.1. CBO's amounts grow "
+        "by 24% from FY2028 to FY2034, as its gains do. The model's grow by 51%, "
+        "because the gains that people put off selling add to later sales.",
         "The +2pp does apply to the 0% bracket ($80.7B, 7.29% of the base), and "
         "that is the option's own design - it raises all three preferential "
         "rates. An earlier note here claimed the opposite and used it to explain "

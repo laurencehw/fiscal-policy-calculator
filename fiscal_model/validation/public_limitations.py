@@ -201,7 +201,7 @@ _SURTAX_RESPONSE = (
 #: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
 #: to its scores.
 _WORKING_AMERICANS_TOTAL = (
-    "By my scores the two parts together add about $600B to the deficit over ten years, "
+    "By my scores the two parts together add about $620B to the deficit over ten years, "
     "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
     "$264B, and the Budget Lab at Yale has it paying for itself."
 )
@@ -383,7 +383,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$1.43 trillion.",
         _SURTAX_INCOMES,
         _SURTAX_RESPONSE,
-        "For this bill the sales that people make early, in 2026, bring $69B of tax in fiscal "
+        "For this bill the sales that people make early, in 2026, bring $70B of tax in fiscal "
         "2026 and 2027. The same sales are then missing in 2027.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",

@@ -137,6 +137,7 @@ NAMES_AN_EDITION = {
     "fiscal_model/economic_feedback.py": "the projection behind each of CBO's published examples",
     "fiscal_model/law_of_2017.py": "the projection that has 2023's returns and the 2025 law's amounts",
     "fiscal_model/microsim/population.py": "the law of 2023, the year of the household file",
+    "fiscal_model/projections_by_date.py": "CBO's count of the gains of 2023, which are past",
     "fiscal_model/ptc.py": "CBO and JCT publish the table of health subsidies on its own schedule",
     "fiscal_model/validation/blind_cbo2027.py": "a finished test keeps its edition",
     "fiscal_model/validation/household_checks.py": "the law and the pay of 2023, which are past",

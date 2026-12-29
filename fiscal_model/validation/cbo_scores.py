@@ -507,9 +507,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "exclusion for gains at death (FY2022 said $1M per person). Nothing was "
               "tuned; only the published definition was copied in. "
               "Gains above $1M and the rate they pay today come from IRS data, and the "
-              "response is the module's default, the same for every row. The three "
-              "CapitalGains scenarios are separate rows: they use the same response on "
-              "amounts of gains typed in by hand.",
+              "response is the module's default, the same for every row. The gains go "
+              "from the IRS's year to those of the score as CBO projected them in 2024. "
+              "Penn Wharton's two scenarios are separate rows with the same response.",
         eliminate_step_up=True,  # "realization events" at gift/death is half the proposal
         step_up_exemption=5_000_000.0,  # FY2025 Green Book, report p. 89
     ),
@@ -606,7 +606,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "per-donor exclusion ($1M here against the FY2025 volume's $5M), and PR #126 "
               "moved this row onto its own document's FY2022-2031 decade "
               "(scoring_window_first_year below), so the two differ in both the death "
-              "channel and the window.",
+              "channel and the window. Since December 2026 they also differ in the "
+              "projection that the gains come from.",
         eliminate_step_up=True,
         # The window this row's own document published its total over, and the
         # decade the model is therefore scored on. Same fiscal years on both
@@ -2215,9 +2216,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "(cbo_opt47_ltcg_qdiv_2pp) carries -$103.3B on the next decade: "
               "CBO's own two editions differ by 1.2% for one unchanged reform, "
               "where the individual-rate option's differ by 9.6%. CBO priced "
-              "it on its projection of May 2022. The gains in that projection "
-              "are not on file, so the row is scored on those of February 2024 "
-              "over the same FY2023-2032 window.",
+              "it on its projection of May 2022. The row takes the gains of "
+              "that projection since December 2026, and took those of February "
+              "2024 before, over the same FY2023-2032 window.",
     ),
 
     "cbo2023_opt50_corporate_rate_1pp": CBOScore(

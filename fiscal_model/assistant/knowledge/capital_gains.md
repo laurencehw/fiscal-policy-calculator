@@ -33,6 +33,9 @@ than the rate times today's gains.
   year.
 - Sales that people make early to beat a higher rate are counted in the year
   before it starts, at the rate of that year.
+- The gains start from the IRS's tables for 2023. In each class of income, gains
+  and dividends then go to each year as CBO projects them. CBO has them well
+  above 2023 in the first years, because 2023 was a weak year for gains.
 
 ## Gains held until death
 
