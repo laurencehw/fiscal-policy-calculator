@@ -272,3 +272,7 @@ depends on them. They count among the children on returns.
 
 **What I expect.** No more children in families without a return than the old file had (1.55 million), and probably fewer, because the made-up records now bring about 0.6 million. The two credits come back into their ranges or close to them. This brings the first one closer to the Tax Policy Center's
 estimate too, which is not the reason for it: the count of children is wrong without it. The ranges of section 5 stay as they are. The IRS's table sets nothing. It checks the result.
+
+**Whole children** (written on December 29, 2026, 19:11 UTC, after the last change was run, and before this one is). With an average number of children, 1.14 dependents for each couple, the page on the 2017 law's rates fell by a fifth and the deduction for business income by half.
+The calculation of that law sorts families into those with no, one, two, and three or more children, and fractions fit none of these. So the families with the highest incomes dropped out of it. Now each made-up record has the children of one of the
+survey's families of its status from $500,000 up, taken in even steps from all of them, so that the average stays the same. The pages on the 2017 law should come back to within 0.5% of step 3.
