@@ -24,7 +24,7 @@ gains that are taxed. Five scores and seven comparisons moved, and no others. Th
   of the Budget Lab at Yale is 45.4% under (47.4%), and the one of S. 4083 is 45.6% under Tax Foundation's (47.8%).
 - **A test on years that are over.** From the IRS's tables for 2021 and 2022 the method misses the income above $1 million,
   $2 million and $10 million that the IRS counted later by 6.9% on average, and one rate for all income by 38.4%. Its
-  misses are too high, mostly because the pay of people with high incomes fell in 2022 while all wages rose.
+  misses are too high, mostly because of pay: in 2022 returns with $1 million or more had less of it, while all wages rose.
 - **What it still misses.** CBO expects the share of all income that the top 1% of returns have to rise by 0.7 points from
   2023 to 2030, and by this method it rises by 0.2. So the scores are probably somewhat low. The pages say so.
 - **Other steps of the same change.** The start of the top bracket and the rates below it are those of each year, where they

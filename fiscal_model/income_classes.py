@@ -21,8 +21,8 @@ file that did not.
 What stays as in the year of the tables: how a class divides by filing status, at which rates
 its gains are taxed, and how incomes are spread inside it (:mod:`fiscal_model.data.class_density`).
 A kind of income grows alike in every class and for everybody in it, which is a simplification: from
-2021 to 2022 the pay of people with high incomes fell while pay in general rose, and people who live
-on gains can cross a threshold that this leaves them under.
+2021 to 2022 returns with $1 million or more lost pay while all wages rose, and people who live on
+gains can cross a threshold that this leaves them under.
 
 Plan, sources and checks: ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``.
 """
