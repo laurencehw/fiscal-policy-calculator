@@ -292,9 +292,16 @@ jobs:
       #   ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10.
       #   floor    42 - 1 = 41. Unchanged.
       # Forced by the same test.
+      #
+      # FLOOR RAISED, 41 -> 42. Lane REVIEW_option_40_checks added two designs of
+      # option 40 in CBO's volume of December 2026, 4.8% and 44.2% off. The 45 rows
+      # at 7.9% became 47 at 8.6%, and 43 of them are within 25%.
+      #   ceiling  ceil(8.6 x 1.25) = 11 -> nearest 5 = 15. Kept at 10.
+      #   floor    43 - 1 = 42. Raised 41 -> 42.
+      # Forced by the same test.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
-          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 41 --max-design-mean-error 15
+          python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42 --max-design-mean-error 15
 
       # The sealed battery (fiscal_model/validation/sealed.py): published scores
       # the model had never been run against when they were entered, tax cuts

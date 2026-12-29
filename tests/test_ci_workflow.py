@@ -482,7 +482,10 @@ def test_the_pooled_gate_records_the_battery_that_shrank():
     #   floor    42 - 1 = 41. Raised 38 -> 41.
     # Lane REVIEW_income_above_threshold then took the mean 8.3% -> 7.9%:
     #   ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10.
-    assert "--max-mean-error 10 --min-within-25pct 41" in workflow
+    # Lane REVIEW_option_40_checks then added two rows, one of them within 25%:
+    #   floor    43 - 1 = 42. Raised 41 -> 42.
+    assert "--max-mean-error 10 --min-within-25pct 42" in workflow
+    assert "floor    43 - 1 = 42. Raised 41 -> 42" in workflow
     assert "ceiling  ceil(7.9 x 1.25) = 10 -> nearest 5 = 10. Lowered 15 -> 10" in workflow
     assert "floor    42 - 1 = 41. Raised 38 -> 41" in workflow
     assert "floor    39 - 1 = 38. Lowered 40 -> 38" in workflow

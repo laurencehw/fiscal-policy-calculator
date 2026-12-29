@@ -765,7 +765,7 @@ Not scored:
    table also says how far the calculator is from the nearer end of the range.
 9. **Limits stop a change that makes the checks worse.** The workflow
    [`validation-dashboard.yml`](../.github/workflows/validation-dashboard.yml) runs
-   `python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 41` as a blocking step, then a
+   `python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42` as a blocking step, then a
    limit for each kind of policy, and one for the policies with an amount left out. For the option
    checks, a limit on an average is at most a quarter above it, rounded up, and the one on the number
    within 25% is one below it. A limit is never loosened without the site's owner.
