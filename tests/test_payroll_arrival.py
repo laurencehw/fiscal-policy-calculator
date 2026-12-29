@@ -242,6 +242,10 @@ def test_a_change_of_the_maximum_begins_in_january():
 # ── Beside CBO, year by year ─────────────────────────────────
 
 
+def _methods() -> str:
+    return " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+
+
 def _cbo_by_year() -> dict[str, list[float]]:
     def rows(name: str) -> list[dict[str, str]]:
         with (OPTIONS / name).open(encoding="utf-8", newline="") as handle:
@@ -288,15 +292,27 @@ def test_the_pages_say_how_the_later_years_compare(years_beside_cbo):
         case: (ours[1] / cbo[1] - 1.0, ours[-1] / cbo[-1] - 1.0, ours[1:].sum() / cbo[1:].sum() - 1.0)
         for case, (ours, cbo) in years_beside_cbo.items()
     }
-    assert gaps["ss_eliminate_cap"] == pytest.approx((0.013, 0.140, 0.080), abs=0.0006)
-    assert gaps["ss_donut_250k"] == pytest.approx((-0.010, 0.138, 0.075), abs=0.0006)
-    assert gaps["ss_cap_90_pct"] == pytest.approx((0.176, 0.410, 0.288), abs=0.0006)
+    assert gaps["ss_eliminate_cap"] == pytest.approx((0.012, 0.139, 0.080), abs=0.0006)
+    assert gaps["ss_donut_250k"] == pytest.approx((-0.016, 0.131, 0.067), abs=0.0006)
+    assert gaps["ss_cap_90_pct"] == pytest.approx((0.174, 0.408, 0.285), abs=0.0006)
     for page in ("ss-cap-eliminate", "ss-donut-250k"):
         text = " ".join(public_limitations_for(page))
-        assert "within 2% of CBO's in the second year and 14% larger in the last" in text
-    assert "18% larger than CBO's in the second year and 41% larger in the last" in " ".join(
+        assert "within 2% of CBO's in the second year and 13% to 14% larger in the last" in text
+    assert "17% larger than CBO's in the second year and 41% larger in the last" in " ".join(
         public_limitations_for("ss-cap-90pct")
     )
+    methods = _methods()
+    assert (
+        "In the second year the calculator is 1% above CBO for removing the maximum, 2% below for "
+        "the tax above \\$250,000 and 17% above for the 90% maximum. In the tenth it is 14%, 13% "
+        "and 41% above."
+    ) in methods
+    for case, (ours, cbo) in years_beside_cbo.items():
+        assert f"\\${cbo[0]:.1f}B" in methods and f"\\${ours[0]:.1f}B" in methods, case
+        note = " ".join(PAYROLL_TAX_VALIDATION_SCENARIOS[case]["limitations"])
+        assert f"is ${ours[0]:.1f}B against CBO's ${cbo[0]:.1f}B." in note
+        for gap in gaps[case][:2]:
+            assert f"is {abs(gap):.0%} {'above' if gap > 0 else 'below'} " in note, case
 
 
 def test_cbo_takes_a_growing_share_off_the_new_tax():
@@ -317,9 +333,16 @@ def test_cbo_takes_a_growing_share_off_the_new_tax():
         theirs = np.asarray(cbo) / new_tax
         assert all(a > b for a, b in itertools.pairwise(theirs[1:]))
         left[case] = (theirs[1], theirs[-1], ours[1:].min(), ours[1:].max())
-    assert left["ss_eliminate_cap"] == pytest.approx((0.595, 0.524, 0.598, 0.603), abs=0.0006)
-    assert left["ss_donut_250k"] == pytest.approx((0.586, 0.506, 0.572, 0.579), abs=0.0006)
-    assert left["ss_cap_90_pct"] == pytest.approx((0.626, 0.511, 0.721, 0.736), abs=0.0006)
+        row = {
+            "ss_eliminate_cap": "Remove the maximum",
+            "ss_donut_250k": "Tax above \\$250,000",
+            "ss_cap_90_pct": "90% maximum",
+        }[case]
+        shares = (theirs[1], theirs[-1], ours[1], ours[-1])
+        assert f"| {row} | {' | '.join(f'{share:.1%}' for share in shares)} |" in _methods()
+    assert left["ss_eliminate_cap"] == pytest.approx((0.595, 0.524, 0.597, 0.602), abs=0.0006)
+    assert left["ss_donut_250k"] == pytest.approx((0.5855, 0.5065, 0.567, 0.576), abs=0.0006)
+    assert left["ss_cap_90_pct"] == pytest.approx((0.626, 0.511, 0.720, 0.735), abs=0.0006)
     text = " ".join(public_limitations_for("ss-cap-90pct"))
     assert "I take off 26% to 28% of the new tax" in text
     assert "37% in the second year and 49% in the last" in text

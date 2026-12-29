@@ -25,9 +25,18 @@ from fiscal_model.tax_expenditures_core import SaltCapYear
 pytestmark = pytest.mark.usefixtures("february_2026")
 
 EDITION = "cbo_feb_2026"
+ROOT = Path(__file__).resolve().parent.parent
 
 #: The file's columns in dollars.
-MONEY = (*KINDS, "wages_spouse", "investment_income", "social_security", "agi", *DEDUCTIONS)
+MONEY = (
+    *KINDS,
+    "wages_spouse",
+    "gains_at_lower_rates",
+    "investment_income",
+    "social_security",
+    "agi",
+    *DEDUCTIONS,
+)
 
 #: What stays the same when every dollar is multiplied by one number.
 NOT_DOLLARS = {
@@ -171,7 +180,7 @@ class TestTheLawOfAYear:
 
 class TestBesideCboAndTheIrs:
     @pytest.mark.parametrize(
-        ("year", "here"), [(2023, 2_272.2), (2026, 2_736.2), (2035, 3_999.6)]
+        ("year", "here"), [(2023, 2_269.1), (2026, 2_738.6), (2035, 3_999.0)]
     )
     def test_the_income_tax_before_credits(self, year, here):
         """The plan allows a tenth. A reading, not a target: nothing is set to come closer."""
@@ -184,7 +193,7 @@ class TestBesideCboAndTheIrs:
         )
 
     @pytest.mark.parametrize(
-        ("year", "here", "cbo"), [(2023, 15.2, 15.1), (2026, 21.9, 21.9), (2030, 12.3, 22.6)]
+        ("year", "here", "cbo"), [(2023, 14.9, 15.1), (2026, 21.6, 21.9), (2030, 12.0, 22.6)]
     )
     def test_the_returns_that_itemize(self, year, here, cbo):
         """CBO expects many more after 2029, when the cap falls. The deductions grow with
@@ -195,29 +204,65 @@ class TestBesideCboAndTheIrs:
         assert series(EDITION, "rev_iit_returns_itemized")[year] == pytest.approx(cbo, abs=0.05)
 
     def test_the_income_tax_of_2023_by_class_of_income(self):
-        """Above $50,000 every class of the IRS's Table 1.1 is within 7%, and none is under.
+        """The IRS's Table 3.3 prints the tax after the credits, and each credit.
 
-        The calculator leaves out the credits for education, energy and foreign taxes. Below
-        $50,000 it takes off the credits that are paid out, which the IRS's column does not.
+        The file has only two of the credits, so the tax is compared before them. The table has
+        no line for that. It is the tax after the credits and every credit that was taken off.
+        Neither side has the 3.8% tax on investment income, which the IRS adds later.
         """
-        families = households_in(2023)
-        tax = calculator_in(2023).calculate(families)
-        paid = (tax["final_tax"] * tax["filing_weight"]).to_numpy() / 1e9
+        credits_taken_off = {
+            "foreign_taxes": "Foreign tax credit",
+            "care": "Credit for child and dependent care",
+            "education": "Nonrefundable education credit",
+            "retirement": "Retirement savings contribution credit",
+            "children": "Nonrefundable child and other dependent tax credit",
+            "clean_energy": "Residential clean energy credit",
+            "home_energy": "Energy efficient home improvement credit",
+            "others": "Total [1]",
+        }
+        soi = IRSSOIData()
+        printed = soi._read_table_3_3(
+            2023, {"after": "Income tax after credits", **credits_taken_off}
+        )
+        tax = calculator_in(2023).calculate(households_in(2023))
+        weights = tax["filing_weight"].to_numpy() / 1e9
+        mine = np.maximum(tax["income_tax_before_credits"], tax["amt_tax"]).to_numpy() * weights
         income = tax["agi"].to_numpy()
-        gaps = {}
-        for row in IRSSOIData().get_bracket_distribution(2023):
-            if row.agi_floor >= 50_000:
-                here = (income >= row.agi_floor) & (income < (row.agi_ceiling or np.inf))
-                gaps[row.agi_floor] = paid[here].sum() / row.total_tax - 1
-        assert len(gaps) == 10
-        assert min(gaps.values()) > -0.005
-        assert max(gaps.values()) < 0.07
+        gaps, total = {}, 0.0
+        for row, columns in zip(soi.get_bracket_distribution(2023), printed, strict=True):
+            before = columns["after"] + sum(columns[name] for name in credits_taken_off)
+            here = (income >= row.agi_floor) & (income < (row.agi_ceiling or np.inf))
+            gaps[row.agi_floor] = mine[here].sum() / before - 1
+            total += before
+        assert mine.sum() == pytest.approx(2_269.1, abs=0.5)
+        assert total == pytest.approx(2_261.2, abs=0.5)
+        middle = [gap for floor, gap in gaps.items() if 50_000 <= floor < 10_000_000]
+        lower = [gap for floor, gap in gaps.items() if 15_000 <= floor < 50_000]
+        assert (len(middle), len(lower)) == (9, 5)
+        assert max(map(abs, middle)) < 0.006
+        assert 0.0095 < min(lower) <= max(lower) < 0.05
+        assert gaps[10_000_000] == pytest.approx(0.017, abs=0.001)
+        text = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+        assert (
+            "From $50,000 to $10 million of income it is within 0.6% in every class. It is 1.7% "
+            "too high above $10 million and 1% to 5% too high between $15,000 and $50,000."
+        ) in text
+
+    def test_the_tax_on_investment_income_is_too_high(self):
+        """The IRS counts $39 billion for 2023. The calculator's note says why it has more."""
+        tax = calculator_in(2023).calculate(households_in(2023))
+        found = float((tax["niit_tax"] * tax["filing_weight"]).sum()) / 1e9
+        printed = IRSSOIData()._read_table_3_3(2023, {"tax": "Net investment income tax"})
+        counted = sum(row["tax"] for row in printed)
+        text = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+        assert (
+            f"comes to ${found:.0f} billion for 2023, and the IRS counts ${counted:.0f} billion"
+        ) in text
 
 
 def test_the_methods_document_prints_the_law_and_the_check_with_cbo():
     """Its section "The Families and the Law of a Year" has a table of each."""
-    path = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
-    printed = path.read_text(encoding="utf-8").splitlines()
+    printed = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").splitlines()
 
     law = [calculator_in(year) for year in (2023, 2026, 2030)]
 

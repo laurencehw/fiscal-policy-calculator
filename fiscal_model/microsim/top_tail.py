@@ -195,11 +195,7 @@ def _augment_by_status(
     # Reference rows for the states and the children: the CPS rows at or above the
     # reference AGI that the synthetic cells do NOT replace. Taking them after
     # the drop keeps augmentation idempotent (a second call sees the same rows).
-    reference = (
-        base.loc[base["agi"].to_numpy(dtype=float) >= SYNTHETIC_STATE_REFERENCE_AGI]
-        if "state_fips" in base.columns and "weight" in base.columns
-        else base.iloc[0:0]
-    )
+    reference = base.loc[base["agi"].to_numpy(dtype=float) >= SYNTHETIC_STATE_REFERENCE_AGI]
 
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     rows: list[dict] = []
@@ -257,7 +253,7 @@ def _augment_by_status(
     synthetic = pd.DataFrame(rows)
     reference_weight = (
         reference["weight"].to_numpy(dtype=float)
-        if not reference.empty
+        if "state_fips" in reference.columns
         else np.zeros(0)
     )
     if len(synthetic) and reference_weight.sum() > 0:

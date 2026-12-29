@@ -153,13 +153,15 @@ def test_whom_the_bundled_file_marks():
 
 
 def test_families_without_a_number_have_as_many_returns_as_the_irs_counts():
+    """In every class but one. From $500,000 to $1 million 19 such records are left, and the match
+    asks a class for a number only where 20 have what is counted."""
     units = load_default_population()
     rows = families_without_number(units)
     returns = units.loc[rows, "filing_weight"].sum()
-    assert returns == pytest.approx(work_numbers.RETURNS_WITHOUT_NUMBER, rel=1e-4)
+    assert returns == pytest.approx(work_numbers.RETURNS_WITHOUT_NUMBER, rel=5e-4)
     assert returns / 1e6 == pytest.approx(2.76, abs=0.005)
     # Some file nothing and stay in the file.
-    assert units.loc[rows, "weight"].sum() / 1e6 == pytest.approx(3.43, abs=0.01)
+    assert units.loc[rows, "weight"].sum() / 1e6 == pytest.approx(3.67, abs=0.01)
 
 
 # ---------------------------------------------------------------- the law
@@ -254,7 +256,7 @@ def _credits(families: pd.DataFrame, year: int, *, child: bool, parent: bool) ->
 
 @pytest.mark.parametrize(
     ("year", "without", "childs", "parents"),
-    [(2026, 129.2, 0.64, 1.94), (2030, 134.6, 0.69, 2.08), (2035, 142.4, 0.75, 2.27)],
+    [(2026, 129.5, 0.65, 1.97), (2030, 135.1, 0.70, 2.11), (2035, 143.0, 0.763, 2.296)],
 )
 def test_what_the_rules_take_off_todays_credits(year, without, childs, parents):
     families = credits.with_projected_children(credits.families_in(year), year)
@@ -342,7 +344,7 @@ def test_the_page_on_the_2021_credit_says_what_either_number_would_cost():
     more = -scorer.score_policy(policy).total_10_year_cost
     policy.takes_any_number = True
     more += scorer.score_policy(policy).total_10_year_cost
-    assert more == pytest.approx(46.1, abs=0.05)
+    assert more == pytest.approx(45.6, abs=0.05)
     page = " ".join(PUBLIC_LIMITATIONS["ctc-expansion-2021"])
     assert f"If families without one could get it, it would cost ${more:.0f}B more." in page
     assert f"could get it, it would cost ${more:.0f}B more." in METHODS
@@ -411,7 +413,7 @@ def test_whom_the_survey_marks_and_the_houses_stricter_rule():
         parents = one - _credits(families, year, child=True, parent=True)
         with_mixed = one - _credits(neither, year, child=True, parent=True)
         saved += parents + work_numbers.SHARE_WITHOUT_NUMBER * (with_mixed - parents)
-    assert saved == pytest.approx(36.4, abs=0.1)
+    assert saved == pytest.approx(36.7, abs=0.1)
     assert abs(saved / 39.2 - 1) < 1 / 3
     assert f"That comes to ${saved:.1f}B here for the tax years 2026 to 2034." in METHODS
 

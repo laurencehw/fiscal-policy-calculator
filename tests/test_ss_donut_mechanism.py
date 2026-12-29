@@ -115,12 +115,16 @@ def test_the_taxable_maximum_is_cbos_schedule_and_extends_past_it():
 
 
 def test_the_battery_row_lands_in_its_preregistered_range():
-    """From 8.5% to 10.5% over CBO's figure (REVIEW_pay_above_maximum.md)."""
+    """From 8.5% to 10.5% over CBO's figure (REVIEW_pay_above_maximum.md).
+
+    The first run gave -1,562.8, before the household file had the IRS's mix of incomes
+    (REVIEW_income_mix.md).
+    """
     from fiscal_model.validation.specialized_household import validate_payroll_policy
 
     result = validate_payroll_policy("ss_donut_250k", verbose=False)
     assert result.official_10yr == -1_426.8, "no target is built from the option"
-    assert result.model_10yr == pytest.approx(-1_562.8, abs=0.05)
+    assert result.model_10yr == pytest.approx(-1_552.5, abs=0.05)
     assert 1.085 <= result.model_10yr / result.official_10yr <= 1.105
 
 
@@ -146,7 +150,7 @@ def test_the_donut_is_declared_unfitted():
 def test_the_shipped_preset_on_the_app_window():
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
-    assert result.total_10_year_cost == pytest.approx(-1_745.1, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-1_744.0, abs=0.05)
     # A path, not a flat annual: it ramps every year.
     path = list(result.final_deficit_effect)
     assert all(a > b for a, b in itertools.pairwise(path))
@@ -221,8 +225,8 @@ def test_the_caption_is_computed_from_the_scored_result():
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
     text = ss_wage_distribution_caption(policy, result)
     assert "until 2026-11-19" in text and "2,700.0B" in text
-    assert r"\$1,745B" in text  # the net computed from this run
+    assert r"\$1,744B" in text  # the net computed from this run
     assert r"\$2,934B gross" in text
-    assert "40.5%" in text
+    assert "40.6%" in text
     assert "In 2035" in text  # the donut closes inside the app's window
-    assert "9.5% higher" in text
+    assert "8.8% higher" in text

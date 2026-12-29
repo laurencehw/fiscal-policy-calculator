@@ -319,9 +319,9 @@ def test_a_tax_years_costs_are_the_parts_before_they_are_timed():
 @pytest.mark.parametrize(
     ("preset_id", "score"),
     [
-        ("tcja-full-extension", 3354.5),
-        ("tcja-extension-no-salt-cap", 4696.4),
-        ("tcja-rates-only", 2293.2),
+        ("tcja-full-extension", 3353.1),
+        ("tcja-extension-no-salt-cap", 4695.0),
+        ("tcja-rates-only", 2293.0),
         ("estate-extend-tcja", 158.3),
     ],
 )
@@ -350,12 +350,12 @@ def test_the_parts_beside_a_score_add_up_to_it_every_year(february_2026, build):
 #: The Congressional Research Service's order and years, on the projection its table used.
 #: Billions of dollars for 2025-2034: the calculator, then the Service.
 BESIDE_THE_SERVICE = {
-    "rate_cuts": (1942.2, 2158.7),
-    "ctc_expansion": (661.3, 735.3),
-    "amt_relief": (1325.9, 1357.1),
+    "rate_cuts": (1942.1, 2158.7),
+    "ctc_expansion": (661.1, 735.3),
+    "amt_relief": (1326.0, 1357.1),
     "standard_deduction": (1006.0, 1251.0),
-    "itemized_limits": (-1023.4, -1244.3),
-    "exemption_elimination": (-1858.7, -1717.5),
+    "itemized_limits": (-1023.3, -1244.3),
+    "exemption_elimination": (-1859.7, -1717.5),
     "passthrough_deduction": (699.9, 684.2),
     ESTATE_PART: (129.7, 166.9),
 }
@@ -376,6 +376,42 @@ def test_each_part_beside_the_congressional_research_service():
     assert sorted(published.values()) == sorted(cost for _, cost in BESIDE_THE_SERVICE.values())
 
 
+#: The rows of the table in ``docs/METHODOLOGY.md``, in its order.
+ROWS_OF_THE_METHODS_DOCUMENT = {
+    "rate_cuts": "Lower tax rates",
+    "ctc_expansion": "Larger child tax credit",
+    "amt_relief": "Higher AMT exemption",
+    "standard_deduction": "Larger standard deduction",
+    "itemized_limits": "Limits on itemized deductions, SALT cap included",
+    "exemption_elimination": "No personal exemptions",
+    "passthrough_deduction": "Business income deduction",
+    ESTATE_PART: "Larger estate and gift exemption",
+}
+
+
+def _whole(amount: float) -> str:
+    return f"{'-' if amount < 0 else ''}${abs(amount):,.0f}B"
+
+
+def test_the_methods_document_has_these_parts():
+    """The table with both spans of years, and what it sets the total beside."""
+    with on_edition(FEB_2024):
+        law = create_tcja_extension(start_year=2025)
+        here = law.parts_over(PUBLISHED_YEARS)
+        beside_yale = sum(
+            sum(cost for part, cost in law.parts_over((year,)).items() if part != ESTATE_PART)
+            for year in range(2028, 2033)
+        )
+    page = create_tcja_extension(start_year=2026).parts_over(range(2026, 2036))
+    document = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    for part, name in ROWS_OF_THE_METHODS_DOCUMENT.items():
+        row = [here[part], BESIDE_THE_SERVICE[part][1], page[part]]
+        assert f"| {name} | {' | '.join(map(_whole, row))} |" in document, part
+    totals_ = [sum(here.values()), sum(cost for _, cost in BESIDE_THE_SERVICE.values()), sum(page.values())]
+    assert f"| **Total** | {' | '.join(f'**{_whole(total)}**' for total in totals_)} |" in document
+    assert f"where this method has {_whole(beside_yale)}." in " ".join(document.split())
+
+
 def test_the_minimum_tax_relief_is_worth_more_inside_the_law_than_alone():
     """The archived page prices it alone, and CBO counted it inside the law.
 
@@ -387,7 +423,7 @@ def test_the_minimum_tax_relief_is_worth_more_inside_the_law_than_alone():
             for switches in (("extend_amt",), ("extend_amt", "extend_rate_cuts"))
         )
     inside, published = BESIDE_THE_SERVICE["amt_relief"]
-    assert round(alone, 1) == 455.7
+    assert round(alone, 1) == 455.8
     # The lower rates are all of the difference.
     assert after_the_rates == pytest.approx(inside, abs=0.1)
 
@@ -441,7 +477,7 @@ def test_the_column_on_the_services_years_stays_when_the_page_moves_a_year():
     assert [view["sources"][0]["starts"] for view in views] == [2026, 2026]
     now, later = ({row["name"]: row["same_years"] for row in view["rows"]} for view in views)
     assert now == later
-    assert sum(amount for (amount,) in now.values()) == pytest.approx(2883.0, abs=0.1)
+    assert sum(amount for (amount,) in now.values()) == pytest.approx(2881.8, abs=0.1)
 
 
 def _bill_parts() -> list[dict[str, str]]:

@@ -138,8 +138,10 @@ def test_the_page_scores_what_the_plan_says(result):
     file of ``planning/lanes/REVIEW_household_file.md``, and again with its children
     (``planning/lanes/REVIEW_children_on_returns.md``). The credit for workers without
     children came to 74.8 by tax year until the file had as many of them as the IRS
-    (``planning/lanes/REVIEW_workers_without_children.md``), and to 80.7 until it asked who has
-    a Social Security number (``planning/lanes/REVIEW_who_can_claim.md``). The deduction came to
+    (``planning/lanes/REVIEW_workers_without_children.md``), to 80.7 until it asked who has a
+    Social Security number (``planning/lanes/REVIEW_who_can_claim.md``), and to 78.6 until it had
+    the IRS's amount of each kind of income (``planning/lanes/REVIEW_income_mix.md``). The
+    deduction came to
     5,698.5 until people who itemize lost the gifts under the 2025 law's floor
     (``planning/lanes/REVIEW_gift_rules.md``). What arrives in the ten fiscal
     years, and a weaker response to the 41% rate, came with
@@ -150,14 +152,14 @@ def test_the_page_scores_what_the_plan_says(result):
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([78.6, 1_396.4, 5_742.4], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_807.0, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([89.2, 1_382.7, 5_741.4], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_802.4, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_539.3,
-            "child_credit": 1_397.5,
-            "childless_credit": 71.4,
+            "standard_deduction": 5_538.3,
+            "child_credit": 1_384.2,
+            "childless_credit": 81.0,
             "higher_rates": -1_201.1,
         },
         abs=0.1,

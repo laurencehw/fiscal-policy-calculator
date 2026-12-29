@@ -136,14 +136,14 @@ def test_penn_whartons_yearly_amounts_add_to_its_printed_totals():
 #: (``planning/lanes/REVIEW_minimum_tax_inside_law.md``). The floor under gifts came with
 #: ``planning/lanes/REVIEW_gift_rules.md``.
 REPORTED_ROWS = {
-    "tcja_full_extension": (2883.0, 3423.0),
-    "tcja_no_salt_cap": (4696.0, 5100.0),
-    "tcja_rates_only": (1942.2, 2158.7),
+    "tcja_full_extension": (2881.8, 3423.0),
+    "tcja_no_salt_cap": (4694.6, 5100.0),
+    "tcja_rates_only": (1942.1, 2158.7),
     "extend_tcja_exemption": (129.7, 167.0),
-    "pl119_21_rate_extension": (2095.3, 2193.4),
+    "pl119_21_rate_extension": (2095.1, 2193.4),
     "pl119_21_standard_deduction": (1169.4, 1424.7),
-    "pl119_21_personal_exemption_termination": (-1764.0, -1807.1),
-    "pl119_21_child_tax_credit": (826.5, 816.8),
+    "pl119_21_personal_exemption_termination": (-1765.0, -1807.1),
+    "pl119_21_child_tax_credit": (826.0, 816.8),
     "pl119_21_qbi_199a": (715.5, 736.5),
     "pl119_21_estate_gift_exemption": (146.2, 211.7),
     "pl119_21_amt_exemption": (1447.5, 1362.8),

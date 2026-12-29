@@ -20,6 +20,9 @@ from fiscal_model.edition import on_edition
 from fiscal_model.microsim.population import load_default_population
 from fiscal_model.microsim.tax_units import taxed_benefits
 from fiscal_model.microsim.year_law import (
+    _PARTS as PARTS,
+)
+from fiscal_model.microsim.year_law import (
     BENEFITS_PAID,
     DEDUCTIONS,
     KINDS,
@@ -126,8 +129,9 @@ class TestTheGrowthOfEachKind:
         assert growth["social_security"] == pytest.approx(cbo.pop("social_security"), abs=6e-4)
         factors = {name: growth[name] / grown for name, grown in cbo.items()}
         assert max(factors.values()) / min(factors.values()) == pytest.approx(1.0, abs=1.5e-3)
-        # The survey has too much pay and too few pensions and gains. Pay grows least.
-        assert 1.0 < factors["wages"] < 1.025
+        # In 2023 each class of income has the IRS's amount of each kind, so together they
+        # grow almost as the average income does (``REVIEW_income_mix.md``).
+        assert 0.997 < factors["wages"] < 1.004
         # CBO counts rents, estates and trusts as business income, and unemployment benefits
         # have no line that grows with them.
         assert growth["other_income"] == growth["self_employment"]
@@ -163,8 +167,8 @@ class TestTheGrowthOfEachKind:
         """CBO expected much less from gains in January 2025."""
         with on_edition("cbo_jan_2025"):
             older = growth_by_kind(2026)["capital_gains"]
-        assert older == pytest.approx(1.45, abs=0.01)
-        assert growth_by_kind(2026)["capital_gains"] == pytest.approx(1.72, abs=0.01)
+        assert older == pytest.approx(1.44, abs=0.01)
+        assert growth_by_kind(2026)["capital_gains"] == pytest.approx(1.69, abs=0.01)
 
     def test_a_projection_without_outlays_says_so(self):
         with on_edition("cbo_feb_2024"), pytest.raises(KeyError, match="no table of CBO's outlays"):
@@ -186,7 +190,7 @@ class TestTheWholeFile:
 
     def test_nothing_changes_in_2023(self):
         file, families = load_default_population(), households_in(2023)
-        incomes = [*KINDS, "wages_spouse", "investment_income", "social_security", "agi"]
+        incomes = [*KINDS, *PARTS, "investment_income", "social_security", "agi"]
         pd.testing.assert_frame_equal(families[incomes], file[incomes].astype(float))
 
     def test_an_income_is_the_sum_of_its_kinds(self):
@@ -206,9 +210,23 @@ class TestTheWholeFile:
         for name in WEIGHTS:
             np.testing.assert_allclose(families[name], file[name] * returns[2026] / returns[2023])
 
+    def test_a_part_of_an_income_grows_with_it(self):
+        """The second earner's pay with the couple's, and the gains at the lower rates with all."""
+        file, families = load_default_population(), households_in(2026)
+        assert set(PARTS) == {"wages_spouse", "gains_at_lower_rates"}
+        for part, kind in PARTS.items():
+            has = file[part] != 0
+            assert has.sum() > 1_000
+            for frame in (file, families):
+                assert (frame[part].abs() <= frame[kind].abs() + 1e-6).all()
+            np.testing.assert_allclose(
+                families.loc[has, part] / file.loc[has, part],
+                families.loc[has, kind] / file.loc[has, kind],
+            )
+
     def test_every_other_column_stays_as_it_is(self):
         file, families = load_default_population(), households_in(2026)
-        dollars = {*KINDS, *DEDUCTIONS, *WEIGHTS, "wages_spouse", "investment_income"}
+        dollars = {*KINDS, *PARTS, *DEDUCTIONS, *WEIGHTS, "investment_income"}
         same = [name for name in file if name not in {*dollars, "social_security", "agi"}]
         assert "children" in same
         pd.testing.assert_frame_equal(families[same], file[same])

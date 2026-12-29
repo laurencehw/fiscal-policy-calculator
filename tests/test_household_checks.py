@@ -102,10 +102,10 @@ def test_table_3_3_adds_up_to_its_line_for_all_returns():
 @pytest.mark.parametrize(
     ("check_id", "irs", "here"),
     [
-        ("child_credit_of_2021", 211.8, 217.0),
-        ("child_credit_of_2023", 119.0, 122.4),
-        ("earned_income_credit_of_2023", 66.3, 66.2),
-        ("workers_without_children_of_2021", 12.4, 13.3),
+        ("child_credit_of_2021", 211.8, 216.0),
+        ("child_credit_of_2023", 119.0, 122.6),
+        ("earned_income_credit_of_2023", 66.3, 67.1),
+        ("workers_without_children_of_2021", 12.4, 14.7),
     ],
 )
 def test_the_totals(checks, check_id, irs, here):
@@ -117,11 +117,11 @@ def test_what_the_pages_say_about_the_credit_of_2021(checks):
     check = checks["child_credit_of_2021"]
     said = f"They give ${check.here:.0f} billion, and the IRS's early count has ${check.irs:.0f} billion"
     furthest = max(abs(row.here / row.irs - 1) for row in check.rows)
-    assert 0.04 < furthest < 0.05
+    assert 0.05 < furthest < 0.06
     for preset_id in ("american-family-act-child-credit", "ctc-expansion-2021"):
         assert said in _limitations(preset_id)
-        assert "Every income group is within 5% of the IRS's." in _limitations(preset_id)
-    assert check.to_families_that_file_nothing == pytest.approx(4.9, abs=0.06)
+        assert "Every income group is within 6% of the IRS's." in _limitations(preset_id)
+    assert check.to_families_that_file_nothing == pytest.approx(3.6, abs=0.06)
 
 
 def test_what_the_page_on_the_extension_says_about_2023(checks):
@@ -159,7 +159,7 @@ def test_what_the_page_says_about_workers_without_children(checks):
         note = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[row]["limitations"])
         assert f"gives ${in_2021.here:.1f}B, where the IRS paid ${in_2021.irs:.1f}B" in note
     alone = checks["earned_income_credit_of_2023"].rows[0]
-    assert alone.here == pytest.approx(alone.irs, rel=0.02)
+    assert alone.here == pytest.approx(alone.irs, rel=0.03)
 
 
 def test_the_table_in_the_methods_document(checks):
@@ -180,11 +180,15 @@ def test_the_table_in_the_methods_document(checks):
     in_2021 = checks["workers_without_children_of_2021"]
     rest = " ".join(rest.split())
     assert f"get {large.here / large.irs - 1:.0%} too much of the earned income credit" in rest
-    small = {f"{1 - row.here / row.irs:.0%}" for row in (one, two)}
-    assert f"families with one or two children {small.pop()} too little" in rest and not small
+    small, middle = (1 - row.here / row.irs for row in (one, two))
+    assert f"families with one child {small:.0%} too little" in rest
+    assert f"families with two {middle:.0%} too little" in rest
     assert (
         f"workers without children comes out {in_2021.here / in_2021.irs - 1:.0%} too high" in rest
     )
+    assert "most of all for people of 65 and over" in rest
+    over = {row.group: row.here / row.irs for row in in_2021.rows}
+    assert max(over, key=over.__getitem__) == "65 and over"
 
 
 def test_what_the_methods_document_says_about_children_of_17():
@@ -195,8 +199,8 @@ def test_what_the_methods_document_says_about_children_of_17():
     assert f"The file also has {seventeen:.1f} million children of 17, where CBO counts {counted:.1f} million" in text
 
 
-def test_the_match_uses_numbers_of_returns_and_no_dollars():
-    """The dollars are only a check as long as no weight rests on them."""
+def test_the_match_uses_numbers_of_returns_and_no_dollars_of_credits():
+    """The dollars of the credits are only a check as long as no weight rests on them."""
     families = module._families()
     loader = IRSSOIData()
     published = loader.get_family_credits(2023)

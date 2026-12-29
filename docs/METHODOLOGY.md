@@ -1667,7 +1667,7 @@ and the IRS's brackets for gains of 2023 rise with prices:
 
 CBO expects [itemized deductions to grow faster than incomes](#salt-cap) after 2029, and here they
 grow with incomes. For 2023 the tax before credits is also set beside the IRS's, class by class (table
-3.3). From $50,000 to $10 million of income it is within 0.5% in every class. It is 1.7% too high above
+3.3). From $50,000 to $10 million of income it is within 0.6% in every class. It is 1.7% too high above
 $10 million and 1% to 5% too high between $15,000 and $50,000.
 
 Taxable income is the other check:

@@ -129,9 +129,9 @@ def _over_tax_years(preset_id: str) -> float:
 def test_the_scores_are_those_of_the_plan():
     """The surtax: ``planning/lanes/REVIEW_surtax_incomes_by_kind.md``, section 8. The tax cut:
     ``planning/lanes/REVIEW_gift_rules.md``."""
-    assert _over_tax_years(TAX_CUT) == pytest.approx(1_471.0, abs=0.1)
+    assert _over_tax_years(TAX_CUT) == pytest.approx(1_470.2, abs=0.1)
     assert _over_tax_years(SURTAX) == pytest.approx(-802.9, abs=0.05)
-    assert _ten_years(TAX_CUT) == pytest.approx(1_419.6, abs=0.05)
+    assert _ten_years(TAX_CUT) == pytest.approx(1_418.8, abs=0.05)
     assert _ten_years(SURTAX) == pytest.approx(-816.1, abs=0.05)
 
 

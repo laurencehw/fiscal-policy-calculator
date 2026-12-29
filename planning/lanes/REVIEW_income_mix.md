@@ -380,7 +380,7 @@ No input was changed because of these results. The two changes of section 8 on c
 
 **Added at 19:41 UTC, while the texts were rewritten.**
 
-- **A cleaner check of the tax of 2023.** The IRS's Table 3.3 lists every credit, so the two taxes can be compared before any credit is taken off. In all the file has $2,269 billion and the IRS $2,261 billion. In every class from $50,000 to $10 million the two are within 0.5% (0.6% under to 2.4% over before),
+- **A cleaner check of the tax of 2023.** The IRS's Table 3.3 lists every credit, so the two taxes can be compared before any credit is taken off. In all the file has $2,269 billion and the IRS $2,261 billion. In every class from $50,000 to $10 million the two are within 0.6% (0.6% under to 2.4% over before),
   and from $10 million up the file is 1.7% over (2.0% under before). Between $15,000 and $50,000 it is 1% to 5% over (1% under to 5% over before).
 - **More tables than section 4 lists.** Nine other pages have a table that rests on the file through their score or through `marginal_values.csv`: the American Family Act, the child credit of 2021, the credit for workers without children, S. 4042, the four deductions of the 2025 law and the 2017 law with no SALT cap.
   Most shares move by less than half a point. The lowest fifth gets 35.6% of the credit for workers without children (31.8 before), and the top fifth 45.7% of the deduction for older people (48.0 before).

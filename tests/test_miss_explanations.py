@@ -92,7 +92,7 @@ STILL_DRAFT: frozenset[str] = frozenset({"salt_deduction_repeal_current_law"})
 #: rows and one of lane BL2's two. The next passed 15% when the income-class fix
 #: landed (planning/lanes/REVIEW_income_class_split.md). The others were quoted in
 #: pull requests 402, 404, 405, 406, 407, 412, 413, 418, 421, 426, 434, 440, 448,
-#: 450, 452, 454, 459, 462 and 475, and the owner's merge approved them.
+#: 450, 452, 454, 459 and 462, and the owner's merge approved them.
 #: ``extend_tcja_amt`` had other words, approved on 2026-12-07, until the row began to be
 #: worked out instead of typed in.
 APPROVED_LATER = {
@@ -104,7 +104,6 @@ APPROVED_LATER = {
     "biden_high_income_tax": "2026-12-22",
     "amt_repeal_current_law": "2026-12-23",
     "biden_corporate_28_fy2022": "2026-12-29",
-    "biden_eitc_childless": "2026-12-29",
     "biden_estate_reform": "2026-12-23",
     "cap_charitable": "2026-12-29",
     "cbo_2pp_all_brackets": "2026-12-29",

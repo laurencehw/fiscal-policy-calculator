@@ -103,12 +103,12 @@ class TestCellTargets:
 
     def test_diagnostics_are_internally_consistent(self, calibrated):
         out, diag = calibrated
-        assert len(diag.cells) == 53
-        assert diag.cells_hit + diag.cells_count_only + diag.cells_empty + diag.cells_no_target == 53
+        assert len(diag.cells) == 52
+        assert diag.cells_hit + diag.cells_count_only + diag.cells_empty + diag.cells_no_target == 52
         assert diag.cells_empty == 0
         assert diag.effective_sample_size_after < diag.effective_sample_size_before
         assert diag.max_weight_ratio > 1.0 > diag.min_weight_ratio > 0.0
-        assert diag.collapse_unmarried_from_class == 15  # $1.5M, data-derived
+        assert diag.collapse_unmarried_from_class == 14  # $1M, data-derived
         assert diag.to_dict()["cells_hit"] == diag.cells_hit
         # Returns coverage before/after is the report's own number on the same frame.
         assert diag.returns_coverage_after_pct == pytest.approx(
@@ -260,8 +260,10 @@ class TestNumbersOfReturns:
         for cell in hit:
             assert cell.returns_after == pytest.approx(cell.target_returns, rel=REL), cell
             assert cell.agi_billions_after == pytest.approx(cell.target_agi_billions, rel=REL), cell
-        # The plan's own limit is 15 times the survey's weight.
-        assert 10.0 < diag.max_weight_ratio < 15.0
+        # The plans up to REVIEW_who_can_claim.md gave up a match with a weight above 15 times the
+        # survey's. With the amount of each kind of income three records are above it.
+        assert diag.max_weight_ratio == pytest.approx(19.1, abs=0.05)
+        assert (weights > 15.0 * units["weight"]).sum() == 3
 
     def test_a_number_is_met_beside_the_status(self):
         df = _couples(with_a_child=30, without=30)
@@ -296,14 +298,16 @@ class TestNumbersOfReturns:
 
 class TestByStatusTopTail:
     def test_floor_is_derived_from_the_data(self, raw):
+        """The class from $1 million has 201 rows of the survey, too few for its kinds of income."""
         brackets = IRSSOIData().get_bracket_distribution(YEAR)
-        assert derive_top_tail_floor(raw, brackets) == 1_500_000.0
+        assert derive_top_tail_floor(raw, brackets) == 1_000_000.0
         # A looser threshold moves the floor up the class ladder.
+        assert derive_top_tail_floor(raw, brackets, min_cps_rows=200) == 1_500_000.0
         assert derive_top_tail_floor(raw, brackets, min_cps_rows=1) > 1_500_000.0
 
     def test_synthetic_rows_survive_the_household_layer(self, augmented):
         synth = augmented[augmented["source"] == SYNTHETIC_SOURCE_LABEL]
-        assert len(synth) == 800  # 4 classes x 2 statuses x 100
+        assert len(synth) == 1_000  # 5 classes x 2 statuses x 100
         assert synth["household_id"].is_unique
         assert (synth["household_id"] >= SYNTHETIC_HOUSEHOLD_ID_BASE).all()
         assert (synth["household_weight"] > 0).all()
@@ -315,7 +319,7 @@ class TestByStatusTopTail:
     def test_cps_rows_in_augmented_classes_are_replaced(self, raw, augmented):
         cps = augmented[augmented["source"] != SYNTHETIC_SOURCE_LABEL]
         assert len(cps) < len(raw)
-        assert (cps["agi"] < 1_500_000.0).all()
+        assert (cps["agi"] < 1_000_000.0).all()
 
     def test_idempotent(self, augmented):
         again, _ = augment_top_tail(augmented, YEAR, by_status=True)
@@ -326,7 +330,7 @@ class TestByStatusTopTail:
         synth = augmented[augmented["source"] == SYNTHETIC_SOURCE_LABEL]
         married = synth.loc[synth["married"] == 1, "weight"].sum()
         unmarried = synth.loc[synth["married"] == 0, "weight"].sum()
-        top = range(15, 19)
+        top = range(14, 19)
         # A married person who files separately has a return of their own, as in the survey file.
         apart = ("head_of_household", "single", "separate")
         want_m = sum(by["joint"][i].num_returns for i in top)
