@@ -259,3 +259,11 @@ the Congressional Research Service on gains ([R41364](https://www.everycrsreport
 CBO's next projection, in which no comparison moves. The first typed change of the gains rates takes 52 milliseconds (12 before) and the next ones about 3.
 
 **What needs the owner.** The rule of section 8, two new draft notes on gaps (`cbo2021_opt2_ltcg_qdiv_2pp`, `cbo2023_opt37_ltcg_qdiv_2pp`), and seven approved notes whose amounts are corrected in place.
+
+## 10. The owner's answer on early sales
+
+Added on December 29, 2026, 20:40 UTC.
+
+The owner was asked whether the two comparisons of section 8 may leave out early sales, as their sources did. The choices were "Yes, match what the two sources assume" and "No, use one method for every
+check". The answer is yes. So `cbo2019_opt2_ltcg_qdiv_2pp` and `treasury_capgains_39_plus_stepup_elim` stay as section 9 reports them, and no accuracy limit moves. Every page and every other
+comparison keeps the one response with early sales.

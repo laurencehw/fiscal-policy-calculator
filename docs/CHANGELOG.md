@@ -27,8 +27,8 @@ the correction notice is ERR-2026-057.
 - **Two comparisons leave out early sales.** Before a higher rate people sell sooner, and the calculator counts that. CBO's
   figure of 2018 assumes that nobody can, and the Treasury's proposal of 2021 was to start on the day of its announcement. Without
   such sales the two are 0.1% and 3.0% under their figures. With them they would be 14.9% and 26.6% under. This rule was written
-  after the first run had shown the results, and it helps both rows, so the owner decides on it. What each document says is in
-  the plan's section 8.
+  after the first run had shown the results, and it helps both rows, so the owner decided on it, on December 29. What each
+  document says is in the plan's section 8.
 - **The averages.** All 45 option checks are 8.2% off on average (7.8%), and 41 of them are within 25% (42). The five on surtaxes
   are 12.7% off (12.6%), and the 73 real-policy checks 27.2% (27.0%). No limit was loosened.
 - **A blind test moved as well.** For Tax Foundation's top rate of 30% on gains and dividends the calculator now gives +$4.5B, where
