@@ -10,11 +10,13 @@ This is the one list of what comes next for the Fiscal Policy Calculator, last r
 Each item is one pull request. One that can move a score starts with a plan in [`lanes/`](lanes/) that
 is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rules.
 
-1. **Who pays more Medicare tax.** CBO's options of 2018 and 2020 split the increase between employers
-   and employees. Four option checks price it as a tax that employees pay in full, and leave out that
-   employers would pass their half on as lower wages, on which less income tax is paid. The payroll
-   module has that loss already, and CBO's words settle the split. The four are 12% to 15% over
-   ([plan](lanes/REVIEW_older_projections.md)).
+1. **When the tax above the Social Security maximum arrives.** The first fiscal year takes nine months
+   of a year's tax. Pay passes the maximum late in the calendar year, so that is more than twice what
+   CBO has for the first year. On two of the three proposals it hides that the later years are 5% to 7%
+   below CBO. Social Security's table of wages can say how much has arrived by the end of September. That
+   will not explain all of it, because CBO's tax of 1% on all wages, which has no maximum, starts slowly
+   too: its first year is 48% of its second, and the calculator's 73%
+   ([plan](lanes/REVIEW_payroll_offset.md)).
 2. **The carbon tax.** Both pages repeat one amount in all ten years, and its response was set by hand
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
@@ -83,7 +85,14 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 Each is described where it was found, in [`lanes/`](lanes/) or in a comment beside the code.
 
 - **Responses without a source.** Employer health insurance (0.20) and retirement contributions (0.30)
-  in `tax_expenditures_core.py`, and the shares for work and avoidance in `payroll.py`.
+  in `tax_expenditures_core.py`, and how strongly pay moves into untaxed benefits under a payroll tax
+  (0.25 in `payroll.py`). That one is the same for everybody, while an income tax moves people below the
+  top bracket much less (0.03).
+- **Wages above the Social Security maximum.** Social Security's table leaves out self-employment. Before
+  anything comes off, ending the maximum raises 8% less here in 2027 than in the actuaries' table, and
+  15% less in 2036 ([plan](lanes/REVIEW_payroll_offset.md)).
+- **"Who pays" for payroll taxes.** The tables take wages as 70% of income in every class. The household
+  file has each person's own wages now.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in
   November 2026 to keep it.
 - **The first money of a tax change.** For one step from a deduction to a cap, CBO's own yearly amounts

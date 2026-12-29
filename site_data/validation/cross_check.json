@@ -263,18 +263,18 @@
       "calculator": {
         "tax_simulator": {
           "before_response": -2942.02904,
-          "after_response": -2023.391132
+          "after_response": -1766.163804
         },
         "tax_calculator": {
           "before_response": -2942.02904,
-          "after_response": -2023.391132
+          "after_response": -1766.163804
         }
       },
       "models": {
         "tax_simulator": {
           "ten_year_billions": -2402.4,
           "faces": "after_response",
-          "gap_pct": -15.77625991
+          "gap_pct": -26.48335815
         },
         "tax_calculator": {
           "ten_year_billions": -2862.0,
@@ -294,7 +294,7 @@
     "lost_pct": {
       "tax_simulator": 14.62686567,
       "tax_calculator": 1.293326436,
-      "calculator": 31.22463768
+      "calculator": 39.96783242
     }
   }
 }

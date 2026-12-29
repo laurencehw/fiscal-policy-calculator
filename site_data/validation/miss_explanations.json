@@ -171,22 +171,6 @@
         "economics"
       ]
     },
-    "cbo2021_opt15_hi_payroll_2pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "CBO splits the increase evenly between employers and employees. An employer who pays more tax pays lower wages, which lowers income taxes. The calculator prices the option as a tax that employees pay in full, so it leaves that loss out.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "economics"
-      ]
-    },
     "cbo2023_opt37_ltcg_qdiv_2pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-07",
@@ -783,54 +767,6 @@
       ],
       "gap_kinds": [
         "data"
-      ]
-    },
-    "ss_cover_state_local": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-21",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "I take a fixed share off the new tax for lost income and payroll taxes, and CBO does not print the share it used.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit"
-      ]
-    },
-    "ss_donut_250k": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "I price the base from aggregate 2025 SSA net compensation scaled forward at about 7 percent a year and omitting self-employment earnings, whereas CBO's published revenue path grows at about 5.8 percent a year.",
-          "share_note": "CBO's path rises from $122.0 billion in 2026 to $192.0 billion in 2034."
-        },
-        {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "gap_kind": "economics",
-          "summary": "CBO applies an income-and-payroll tax offset without printing its size, while this calculator uses a 0.31 economy-wide marginal tax rate below top earners' own rate.",
-          "share_note": null
-        },
-        {
-          "code": "timing_or_phase_in",
-          "label": "Timing or phase-in",
-          "gap_kind": "scoring_rules",
-          "summary": "For the first fiscal year I book 0.75 of a full year starting in January, which overstates FY2025 against CBO's $35.7 billion because wages above $250,000 arrive late in the calendar year.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit",
-        "scoring_rules",
-        "economics"
       ]
     },
     "steel_tariff_25": {

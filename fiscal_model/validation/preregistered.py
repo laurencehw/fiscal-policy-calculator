@@ -350,6 +350,35 @@ OLDER_PROJECTIONS: dict[str, str] = {
     "cbo2023_opt15_new_payroll_2pct": "cbo_may_2022",
 }
 
+#: Commit that entered :data:`EMPLOYER_SHARE_RULE` and :data:`EMPLOYER_SHARES`. No target
+#: and no window moves, so no row gets a new version. The two-commit protocol of the inputs
+#: above: the rule and the list are added here, and ``employer_share`` goes onto the records
+#: in :data:`EMPLOYER_SHARE_FIRST_SCORED_COMMIT`, a *later* commit.
+#: ``planning/lanes/REVIEW_payroll_offset.md``.
+EMPLOYER_SHARE_ENTERED_COMMIT = "c4ee948fb6d0332cd6d99c1ee0f06ef034597366"
+EMPLOYER_SHARE_ENTERED_DATE = "2026-12-28"
+
+#: Commit in which those rows were first scored with the share their source states.
+EMPLOYER_SHARE_FIRST_SCORED_COMMIT = "d044d1c6a9aba3660c988557504b1601d0d35120"
+
+#: Who owes the tax in an option check of a payroll tax, fixed before any of them was scored
+#: that way.
+EMPLOYER_SHARE_RULE = (
+    "An option check of a payroll tax is run with the part of it that its document has "
+    "employers pay. CBO's options of 2018 and 2020 raise the Medicare tax by the same amount "
+    "for employers and employees, so employers owe half of it. Its options of 2022 and 2024 "
+    "are a new tax that employees owe alone. What the employers' part takes off other taxes "
+    "is the same rule for every payroll score (fiscal_model/payroll_offset.py)."
+)
+
+#: The rows with a part for employers. Every other payroll row has none.
+EMPLOYER_SHARES: dict[str, float] = {
+    "cbo2019_opt18_hi_payroll_1pp": 0.5,
+    "cbo2019_opt18_hi_payroll_2pp": 0.5,
+    "cbo2021_opt15_hi_payroll_1pp": 0.5,
+    "cbo2021_opt15_hi_payroll_2pp": 0.5,
+}
+
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
 #: notes because a per-case choice of law, year or bracket would be a knob.
@@ -2207,6 +2236,8 @@ def manifest_problems(scorecard: Any) -> list[str]:
     * Every ``superseded_by`` points at an existing row.
     * Every record that follows an older CBO projection is in
       :data:`OLDER_PROJECTIONS` with that projection, and the other way round.
+    * Every record with a part for employers is in :data:`EMPLOYER_SHARES` with that
+      part, and the other way round.
     * Every Generic (out-of-sample) scorecard entry has a live row, and the
       entry's official value matches it.
     """
@@ -2272,6 +2303,17 @@ def manifest_problems(scorecard: Any) -> list[str]:
                 f"{policy_id}: runs on the incomes of {runs}, and was registered with {entered}"
             )
 
+    split = {
+        policy_id: score.employer_share
+        for policy_id, score in KNOWN_SCORES.items()
+        if score.employer_share
+    }
+    if split != EMPLOYER_SHARES:
+        problems.append(
+            f"employers pay a part in {sorted(split.items())}, and were registered with "
+            f"{sorted(EMPLOYER_SHARES.items())}"
+        )
+
     registered = live_cases()
     for entry in getattr(scorecard, "entries", []):
         if getattr(entry, "category", None) != "Generic":
@@ -2334,6 +2376,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "fra_authority_path_first_scored_commit": FRA_AUTHORITY_PATH_FIRST_SCORED_COMMIT,
         "older_projection_entered_commit": OLDER_PROJECTION_ENTERED_COMMIT,
         "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
+        "employer_share_entered_commit": EMPLOYER_SHARE_ENTERED_COMMIT,
+        "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,

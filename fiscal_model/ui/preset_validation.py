@@ -372,24 +372,23 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "ss-donut-250k": (
         "runner_shape",
-        "app -1,794.7 vs row -1,670.5 (7.4%), measured 2026-11-19 when lane B3 "
-        "priced the donut from SSA's wage distribution: the row scores CBO "
-        "Option 62's own FY2025-2034 window on February 2024's taxable-maximum "
-        "path and the app scores FY2026-2035 on February 2026's. The window is "
-        "-119.5 of it (a ramping path one year later) and the cap path -4.7. "
-        "See planning/lanes/B3_ss_donut_mechanism.md.",
+        "app -1,552.5 vs row -1,397.4 (11.1%), measured 2026-12-28: the row "
+        "scores CBO Option 62's own FY2025-2034 window on February 2024's "
+        "projection and the app scores FY2026-2035 on February 2026's. The "
+        "window is -98.9 of it (a ramping path one year later) and the "
+        "projection -56.1. Income tax rates on high wages are lower in today's "
+        "law, so less is lost on them. See planning/lanes/REVIEW_payroll_offset.md.",
     ),
     "ss-cap-90pct": (
         "runner_shape",
-        "app -835.8 vs row -804.1 (3.9%), measured 2026-12-23 when lane "
-        "REVIEW-SS-cap priced the cap from SSA's wage distribution: the row "
-        "scores CBO Option 62's own FY2025-2034 window on February 2024's "
-        "taxable-maximum path and the app scores FY2026-2035 on February "
-        "2026's. See planning/lanes/REVIEW_social_security_cap.md.",
+        "app -902.8 vs row -847.5 (6.5%), measured 2026-12-28: the row scores "
+        "CBO Option 62's own FY2025-2034 window on February 2024's projection "
+        "and the app scores FY2026-2035 on February 2026's. See "
+        "planning/lanes/REVIEW_payroll_offset.md.",
     ),
     "ss-cap-eliminate": (
         "runner_shape",
-        "app -2,023.4 vs row -2,100.1 (3.7%), measured 2026-12-28: the row "
+        "app -1,766.2 vs row -1,831.6 (3.6%), measured 2026-12-28: the row "
         "scores CBO Option 49's own FY2027-2036 window and the app scores "
         "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
         "of it is one year of a growing path. See "

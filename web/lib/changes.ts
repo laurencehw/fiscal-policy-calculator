@@ -382,6 +382,20 @@ for (const [id, text] of Object.entries(HOUSEHOLD_FILE_REASONS)) {
   CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/453` };
 }
 
+const LOWER_PAY = "A payroll tax lowers taxed pay, so other taxes collect less.";
+const HIGHER_RATES = `${LOWER_PAY} I took that off with one average tax rate. It now comes from the rates of the people who would pay, and theirs are higher`;
+const COUNTED_TWICE = `${LOWER_PAY} The Social Security actuaries' amounts, which this score starts from, already leave out the Social Security tax that is lost, and I took it off a second time`;
+const PAYROLL_REASONS: Record<string, string> = {
+  "ss-cap-eliminate": HIGHER_RATES,
+  "ss-donut-250k": HIGHER_RATES,
+  "ss-cap-90pct": `${LOWER_PAY} I had everybody move some pay into untaxed benefits. People above the new maximum no longer do, because they owe a fixed amount and moving a dollar saves them none of it`,
+  "ss-cover-state-local": COUNTED_TWICE,
+  "ss-payroll-rate-13-4": COUNTED_TWICE,
+};
+for (const [id, text] of Object.entries(PAYROLL_REASONS)) {
+  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/456` };
+}
+
 /**
  * Why a score moved: the reason written for it, or the new CBO projection where
  * `items` show that the calculator moved to one on the same day.

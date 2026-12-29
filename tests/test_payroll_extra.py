@@ -176,11 +176,15 @@ def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
     the targets are -1,426.8 and -727.6. CBO's window for elimination and for the
     NIIT is FY2027-2036, so those rows are pinned in tests/test_ss_cap_mechanism.py
     and tests/test_niit_active_owners.py.
+
+    They were -1,670.4756 and -804.1347 until December 28, 2026, when the rate of 31% that
+    every payroll page lost to other taxes gave way to the rates of the people who owe the
+    tax (planning/lanes/REVIEW_payroll_offset.md).
     """
     scorer = FiscalPolicyScorer(use_real_data=False)
     cases = [
-        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1670.4756),
-        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -804.1347),
+        (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1397.4473),
+        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -847.4710),
     ]
     for policy, expected in cases:
         result = scorer.score_policy(policy)

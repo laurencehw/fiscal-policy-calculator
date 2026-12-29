@@ -514,13 +514,19 @@ jobs:
       # Forced by the same two tests. agi_inclusive_surtax went 11.6% -> 12.9%, because
       # the House's 2021 surcharge is further off on the incomes of July 2021. It passes
       # at 15, tighter than ceil(12.9 x 1.25) = 17.
+      #
+      # Lane REVIEW_payroll_offset works out what a payroll tax costs in other taxes from
+      # the tax rates of the people who pay it, and has employers owe half of the four
+      # older Medicare options, as CBO's pages say:
+      #   payroll               ceil(5.0 x 1.25)  = 7, lowered 14 -> 7.
+      # Forced by the same two tests.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
             agi_inclusive_surtax=15 ordinary_rate_change=10 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
-            payroll=14 tax_expenditure=9
+            payroll=7 tax_expenditure=9
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and
       # asks whether the module's structural machinery — calibrated on the others

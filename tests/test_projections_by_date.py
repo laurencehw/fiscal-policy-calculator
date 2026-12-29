@@ -369,7 +369,7 @@ def test_the_methods_document_has_the_gaps_of_the_rows_that_moved_away():
 
     rows = {policy_id: row_for(policy_id) for policy_id in OLDER_PROJECTIONS}
     average = np.mean([abs(row.percent_difference) for row in rows.values()])
-    assert f"Their average gap went from 15.3% to {average:.1f}%." in METHODS
+    assert f"Their average gap went from 15.3% to 8.6%. It is {average:.1f}% today." in METHODS
     for policy_id, before in {
         "jct2021_bbba_high_income_surcharge": 40.9,
         "illustrative_1pp_all": 5.6,

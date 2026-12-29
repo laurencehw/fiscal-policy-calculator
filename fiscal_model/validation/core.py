@@ -430,13 +430,16 @@ def _on_the_wages_of(when: str) -> str:
     )
 
 
-_SPLIT_WITH_EMPLOYERS = (
-    "CBO's option raises the basic Medicare tax, and the increase is split evenly between "
-    "employers and employees. The calculator prices it as a new tax that employees pay in "
-    "full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are "
-    "the same. An employer who pays more tax pays lower wages, which lowers income taxes, "
-    "and the calculator leaves that out here."
-)
+
+def _split_with_employers(was_over: str) -> str:
+    return (
+        "Employers and employees each owe half of the increase. Employers take their half out "
+        "of pay, and what income and payroll taxes lose on that is the calculator's own "
+        "amount, because CBO prints none. Until December 28, 2026 the calculator had "
+        f"employees owe all of it, and this row was {was_over} over."
+    )
+
+
 
 _FLOORS_BEFORE_2021 = (
     "CBO's schedule of the amounts in the law (publication 53724) starts in 2021 here. The "
@@ -462,15 +465,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     "cbo2019_opt1_top4_brackets_1pp": [_on_the_incomes_of("April 2018"), _FLOORS_BEFORE_2021],
     "cbo2019_opt1_top2_brackets_1pp": [_on_the_incomes_of("April 2018"), _FLOORS_BEFORE_2021],
     "cbo2019_opt18_hi_payroll_1pp": [
-        _SPLIT_WITH_EMPLOYERS,
+        _split_with_employers("12.2%"),
         _on_the_wages_of("April 2018"),
         "Until December 2026 this row and the ones of 2020 and 2022 ran on the wages CBO "
         "projected in February 2024, after the inflation of 2021 to 2023. They were 20.1%, "
-        "33.7% and 12.1% over. On the wages of their own time they are 12.2%, 14.5% and "
-        "7.8% over, and the row of 2024 is 7.5% over.",
+        "33.7% and 12.1% over, and on the wages of their own time 12.2%, 14.5% and 7.8%.",
     ],
     "cbo2019_opt18_hi_payroll_2pp": [
-        _SPLIT_WITH_EMPLOYERS,
+        _split_with_employers("12.3%"),
         _on_the_wages_of("April 2018"),
     ],
     "cbo2023_opt15_new_payroll_1pct": [_on_the_wages_of("May 2022")],
@@ -485,15 +487,15 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         _on_the_incomes_of("May 2022"),
     ],
     "cbo2021_opt15_hi_payroll_1pp": [
-        _SPLIT_WITH_EMPLOYERS,
+        _split_with_employers("14.5%"),
         _on_the_wages_of("September 2020"),
         "The pandemic had lowered that projection. CBO prices this option below its own "
         "2018 edition ($877.5B against $898.3B), though the decade is two years later. On "
-        "the wages of each projection the calculator falls as well, from $1,007.6B to "
-        "$1,004.4B. On the wages of February 2024 it rose, and this row was 33.7% over.",
+        "the wages of each projection the calculator falls as well, from $858.3B to "
+        "$850.1B. On the wages of February 2024 it rose.",
     ],
     "cbo2021_opt15_hi_payroll_2pp": [
-        _SPLIT_WITH_EMPLOYERS,
+        _split_with_employers("15.2%"),
         _on_the_wages_of("September 2020"),
     ],
     "cbo2021_opt1_all_rates_1pp": [_on_the_incomes_of("September 2020")],
@@ -990,7 +992,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "change leaves inert.",
     ],
     "cbo_opt61_new_payroll_tax_1pct": [
-        "A third of the residual is the first fiscal year alone: the option takes "
+        "Two fifths of the residual is the first fiscal year alone: the option takes "
         "effect in January 2025, so nine of FY2025's twelve months are inside it and "
         "the model books 0.75 of a year, where CBO's own FY2025 row is 0.48 of its "
         "FY2026 row. The volume's income-tax options run 0.77-0.85 and its other "
@@ -998,12 +1000,12 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "0.75 is the calendar rather than a fitted lag.",
         "The rest is base growth. The model prices covered earnings off CBO's own "
         "February 2024 wage path, which grows 3.9%/yr; the base implied by CBO's "
-        "published revenue row grows 3.45%/yr, so the model drifts from +3.2% in "
-        "FY2026 to +7.2% in FY2034. Nothing in the option text says why CBO's base "
+        "published revenue row grows 3.45%/yr, so the model drifts from +1.4% in "
+        "FY2026 to +4.9% in FY2034. Nothing in the option text says why CBO's base "
         "grows more slowly than CBO's wages.",
-        "The compensation-shifting response uses the repository's frozen ETI of 0.25 "
-        "against CBO's own 31% economywide marginal rate on labor income. Neither "
-        "was chosen against this target; an ETI of 0.40 would land the row at 0.9%.",
+        "Pay moves into untaxed benefits at an elasticity of 0.25, which is an "
+        "assumption, and each dollar that moves loses CBO's own rate on wages for the "
+        "year. With 0.40 this row would be 4.0% under.",
     ],
     "cbo_opt61_new_payroll_tax_2pct": [
         "Same base, incidence and shifting response as the 1% alternative, so the "
@@ -1513,12 +1515,9 @@ def create_policy_from_score(
         match that of the Medicare payroll tax"). The base is CBO's own
         baseline wage path times one covered-earnings ratio measured on
         completed history, not a receipts aggregate divided by a statutory
-        rate. Statutory incidence is taken from the source: CBO's own
-        alternatives are paid entirely by employees, so the employer-share
-        term - the one that would shrink the income and payroll bases - is
-        zero. Deliberately *not* the Social Security cap machinery: those
-        covered-wage bands are calibrated to reproduce the Trustees' own reform
-        annuals, so routing a target through them would leak the answer.
+        rate. Who owes the tax is taken from the source (``employer_share``):
+        half of the older Medicare options falls on employers, and employees owe
+        the new tax of 2022 and 2024 alone.
     ``spending``
         :class:`SpendingPolicy` from the source-stated annual level, growth,
         phase-in and one-time flag.
@@ -1676,8 +1675,7 @@ def create_policy_from_score(
             policy_type=PolicyType.PAYROLL_TAX,
             payroll_tax_type=PayrollTaxType.NEW_EARNINGS_TAX,
             new_payroll_tax_rate=score.rate_change,
-            # CBO: "The new tax would be paid entirely by employees."
-            employer_share=0.0,
+            employer_share=score.employer_share,
             # CBO: "This option would take effect in January 2025."
             effective_month=1,
             start_year=start_year,

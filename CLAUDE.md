@@ -46,7 +46,7 @@ npm ci && npm test && npm run typecheck && npm run build
 python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 41
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=10 capital_gains=18 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=14 tax_expenditure=9
+  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=9
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
@@ -117,24 +117,24 @@ These are today's figures. A script writes them here, in the README and in `docs
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 9.3% | 7.7% | 39 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
+| Option checks (`out_of_sample`) | 45 | 8.3% | 5.9% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 61 | 30.5% | 23.5% | 24 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.3% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.8% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.7%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.7% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.9% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 14.1% | 43.9% |
 | Income surtaxes | 5 | 12.9% | 47.9% |
-| Payroll tax changes | 8 | 10.7% | 15.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
+| Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
 <!-- end of the accuracy figures -->
@@ -197,7 +197,7 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - Each SALT score names its own document's law, incomes and years, and adds no response, because CBO
   describes one without giving its size (`REVIEW_salt_method.md`).
 
-**Taxes on companies, tariffs, drugs, the IRS**
+**Taxes on companies and payrolls, tariffs, drugs, the IRS**
 - Corporate rate changes follow CBO's receipts. The credit factor is not reset to a newer estimate,
   because the pages are compared with it (`REVIEW_corporate_receipts.md`).
 - `data_files/trade/tariffs_in_force.csv` is kept by hand, with a source for every line. A tariff
@@ -212,6 +212,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - What is already law is not a saving. This is how the drug pages went wrong
   (`REVIEW_drug_pages_todays_law.md`).
 - IRS money is compared only with figures after the cost of the money (`REVIEW_irs_funding.md`).
+- What a payroll tax costs in other taxes depends on whose pay it is taken from (`payroll_offset.py`).
+  A comparison is owed by whoever its page names, employers or employees. That pay moves into untaxed
+  benefits at 0.25 is an assumption. Two of the totals agree with CBO's better than their years do
+  (`REVIEW_payroll_offset.md`).
 
 **"Who pays" and the economy**
 - A split has a published table with its address in `data_files/distribution/`, or comes from the
@@ -275,7 +279,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Income taxes | `surtax.py`, `tax_exemption.py`, `standard_deduction.py`, `keep_your_pay.py`, `additional_deductions.py`, `tcja.py`, `amt.py`, `salt_itemizers.py`, `tax_expenditures_core.py`, `temporary_deductions.py`, `data/irs_soi.py`, `data/capital_gains.py` |
 | Credits, health, drugs | `credits_core.py`, `credits_current_law.py`, `monthly_child_credit.py`, `cbo_population.py`, `ptc.py`, `employer_health_limit.py`, `pharma.py` |
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
-| Payroll, estates, the IRS | `payroll.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
+| Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
 | Households | `microsim/`, `data/cps_asec.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `models/macro_adapter.py`, `supply_channel.py`, `models/olg/` |

@@ -19,24 +19,24 @@ checks Tier 1 and the other two Tier 2.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 9.3% | 7.7% | 39 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
+| Option checks (`out_of_sample`) | 45 | 8.3% | 5.9% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 61 | 30.5% | 23.5% | 24 | 33 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.3% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.8% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.7% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.7%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.7% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.9% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Capital gains changes | 7 | 14.1% | 43.9% |
 | Income surtaxes | 5 | 12.9% | 47.9% |
-| Payroll tax changes | 8 | 10.7% | 15.2% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
 | Income tax rate changes | 11 | 7.8% | 40.0% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
+| Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
 <!-- end of the accuracy figures -->
@@ -48,7 +48,7 @@ option checks are **pre-registered** (`fiscal_model/validation/preregistered.py`
 
 Policies scored **bottom-up** — IRS SOI filer counts and incomes via raw rate/threshold auto-population, the modules' own revenue identities, and spending levels stated by the source — with **no fitting to the official target** (and, for capital gains, one frozen elasticity set). This is the only tier that measures predictive accuracy.
 
-> Today's averages are in the summary above. On 2026-12-27 gains inside a surtax were given the response of the capital gains pages, which took the 44 rows of before from 11.5% to 12.0%, and a surcharge that the House passed in 2021 joined as the 45th, 44.6% under its figure (`planning/lanes/REVIEW_congress_surtax.md`). The same day the money of an income tax change began to count in the fiscal year it arrives in, and two other things about a change of rates were corrected, which took the 45 rows from 12.7% to 12.5% and one of them past 25% (`planning/lanes/REVIEW_income_tax_timing.md`). On 2026-12-28 two rows moved to the ten years of their own figure, 12.5% to 11.8% (`planning/lanes/REVIEW_comparison_years.md`). Then 17 rows from before 2024 took the wages and incomes that CBO projected when their figures were made, 11.8% to 9.3%. Fourteen of the 17 came closer and three moved away (`planning/lanes/REVIEW_older_projections.md`). Until 2026-12-22 the 44 rows read 10.5%, 34/44 and 41/44 (median 8.5%, mass 463.1). Nearly all of the step is one row. Treasury's proposal to raise the top rate to 39.6% had read 1.3% off because two errors cancelled: the model undercounted incomes between \$400,000 and \$500,000, and it priced the proposal as a 2.6-point rise in every year although the law Treasury scored it against already returned the rate to 39.6% in 2026. With both fixed the row is **38.8% under** (`planning/lanes/REVIEW_income_class_split.md`). The corporate credit-factor lane took the corporate class 40.3% → **8.7%** (4 of 4 within 15%) with a marginal-credit factor calibrated to Tax Foundation and PWBM, the two rate-only houses no scorecard row targets; the four JCT *Options* rows were held out, so the class is a cross-house transfer test rather than an independent one. Without that factor the pooled figure is 14.4%, 29/44 within 15%, 37/44 within 25%, and `cold_holdout.py` prints both. PR #173 gave the three pre-2024 corporate rows the CBO Outlook receipts path their own edition was priced on (April 2018, September 2020, May 2022) — 99.7% → 53.4%, 93.1% → 21.8%, 49.2% → 41.6%, the 2024 row byte-identical — taking the corporate class 71.6% → 40.3% and the tier 18.0% → 15.2% on the same rows; what remained on all four corporate rows after #173 was one quantity, the module's 80.8% implied marginal base against JCT's 52.6–57.1%. Before #173 the tier read **18.0%, 26/44 within 15%, 35/44 within 25%** (mass 793.8). Lane R3 (PR #169) added 22 rows from CBO's 2018, 2020 and 2022 *Options* volumes, each scored on its own volume's decade, with all 22 prior rows byte-identical — the mean rose because the battery grew, not because any score moved; per class it read (before #173) corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The 22-row reading before R3 was: **mean abs error 11.8%, 17/22 within 15%, 19/22 within 25%** (median 8.9%; error mass 258.9). The tier is **eight policy classes** and must never be quoted as one number. Right after R3 the classes read: corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The pre-R3 class list (corporate 44.5% n=1, AGI 5.2% n=2, ordinary 13.8% n=4) is not current. **Wave F moved one row and one class and nothing else**: PR #165 gave `cbo_opt45_top4_brackets_2pp` CBO's own year-indexed statutory bracket schedule and it went 14.3% → **17.9%**, a regression registered before the file was opened, which is the whole of 11.6% → 11.8% and of 12.9% → 13.8%.
+> Today's averages are in the summary above. On 2026-12-27 gains inside a surtax were given the response of the capital gains pages, which took the 44 rows of before from 11.5% to 12.0%, and a surcharge that the House passed in 2021 joined as the 45th, 44.6% under its figure (`planning/lanes/REVIEW_congress_surtax.md`). The same day the money of an income tax change began to count in the fiscal year it arrives in, and two other things about a change of rates were corrected, which took the 45 rows from 12.7% to 12.5% and one of them past 25% (`planning/lanes/REVIEW_income_tax_timing.md`). On 2026-12-28 two rows moved to the ten years of their own figure, 12.5% to 11.8% (`planning/lanes/REVIEW_comparison_years.md`). Then 17 rows from before 2024 took the wages and incomes that CBO projected when their figures were made, 11.8% to 9.3%. Fourteen of the 17 came closer and three moved away (`planning/lanes/REVIEW_older_projections.md`). Last, what a payroll tax costs in other taxes was worked out from the tax rates of the people who pay it, and employers took half of four Medicare options as CBO says they would, 9.3% to 8.3%. All eight payroll rows came closer (`planning/lanes/REVIEW_payroll_offset.md`). Until 2026-12-22 the 44 rows read 10.5%, 34/44 and 41/44 (median 8.5%, mass 463.1). Nearly all of the step is one row. Treasury's proposal to raise the top rate to 39.6% had read 1.3% off because two errors cancelled: the model undercounted incomes between \$400,000 and \$500,000, and it priced the proposal as a 2.6-point rise in every year although the law Treasury scored it against already returned the rate to 39.6% in 2026. With both fixed the row is **38.8% under** (`planning/lanes/REVIEW_income_class_split.md`). The corporate credit-factor lane took the corporate class 40.3% → **8.7%** (4 of 4 within 15%) with a marginal-credit factor calibrated to Tax Foundation and PWBM, the two rate-only houses no scorecard row targets; the four JCT *Options* rows were held out, so the class is a cross-house transfer test rather than an independent one. Without that factor the pooled figure is 14.4%, 29/44 within 15%, 37/44 within 25%, and `cold_holdout.py` prints both. PR #173 gave the three pre-2024 corporate rows the CBO Outlook receipts path their own edition was priced on (April 2018, September 2020, May 2022) — 99.7% → 53.4%, 93.1% → 21.8%, 49.2% → 41.6%, the 2024 row byte-identical — taking the corporate class 71.6% → 40.3% and the tier 18.0% → 15.2% on the same rows; what remained on all four corporate rows after #173 was one quantity, the module's 80.8% implied marginal base against JCT's 52.6–57.1%. Before #173 the tier read **18.0%, 26/44 within 15%, 35/44 within 25%** (mass 793.8). Lane R3 (PR #169) added 22 rows from CBO's 2018, 2020 and 2022 *Options* volumes, each scored on its own volume's decade, with all 22 prior rows byte-identical — the mean rose because the battery grew, not because any score moved; per class it read (before #173) corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The 22-row reading before R3 was: **mean abs error 11.8%, 17/22 within 15%, 19/22 within 25%** (median 8.9%; error mass 258.9). The tier is **eight policy classes** and must never be quoted as one number. Right after R3 the classes read: corporate 71.6% (n=4), payroll 18.6% (8), ordinary rate 15.3% (11), capital gains 14.4% (7), AGI surtax 7.2% (4), enacted-law 7.4% (3), tax expenditure 7.1% (2), discretionary 4.6% (5). The pre-R3 class list (corporate 44.5% n=1, AGI 5.2% n=2, ordinary 13.8% n=4) is not current. **Wave F moved one row and one class and nothing else**: PR #165 gave `cbo_opt45_top4_brackets_2pp` CBO's own year-indexed statutory bracket schedule and it went 14.3% → **17.9%**, a regression registered before the file was opened, which is the whole of 11.6% → 11.8% and of 12.9% → 13.8%.
 > **44 of the 45 rows are `line_item`.** The 2021 surcharge is `line_item_differs`, because its figure also covers estates and trusts. The tier's `secondhand` count is **0** and its `model_estimate` count is **0**, which is new in Wave E and still holds after R3.
 > **The battery got smaller before it got better and the two facts are the same fact**: lane R2 withdrew four rows whose targets are in no publication, so 26 → 22 and 13.8% → 11.3% is a *composition* change and not one cent of model improvement. Lane R1 then took the merged tier to **11.6%** by putting the baseline on CBO's own tables — which moved eleven rows in **both** directions. Read the count beside the mean, always, and read the **share** beside the count: within-25 fell **22 → 19** while its share rose **84.6% → 86.4%**, and only one of those two is comparable across a battery that changes size.
 > There is deliberately no single "validated within X%" number: the distribution has a tight core and a long tail, and collapsing it would hide the tail.
@@ -103,13 +103,13 @@ Policies scored **bottom-up** — IRS SOI filer counts and incomes via raw rate/
 | Cut selected nondefense discretionary | -$339B | -$333B | 1.7% | CBO Options 2025-2034 #42 (2024-12) | CBO June 2024 (scored on Feb 2024) | `752f0f1`, scored `36d683f` |
 | Fiscal Responsibility Act: discretionary caps | -$1,332B | -$1,299B | 2.5% | CBO, H.R. 3746 letter (2023-05) | CBO May 2023 (no vintage in repo), scored on its own FY2024-2033 decade and on CBO's budget authority for each year | `972fa6d9` (`.v3`, superseding `.v2`), scored `58b893f4` |
 | End national community service funding | -$10B | -$11B | 2.9% | CBO Options 2025-2034 #38 (2024-12) | CBO June 2024 (scored on Feb 2024) | `752f0f1`, scored `36d683f` |
+| New 1% payroll tax (all earnings) | -$1,282B | -$1,353B | 5.6% | CBO Options 2025-2034 #61 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
+| New 2% payroll tax (all earnings) | -$2,540B | -$2,695B | 6.1% | CBO Options 2025-2034 #61 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
 | AGI surtax 1pp (>$20K single) | -$1,440B | -$1,344B | 6.7% | CBO Options 2025-2034 #46 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
 | Corporate rate +1pp (21% to 22%) | -$136B | -$145B | 6.8% | CBO Options 2025-2034 #64 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
-| New 1% payroll tax (all earnings) | -$1,282B | -$1,378B | 7.5% | CBO Options 2025-2034 #61 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
 | 1pp all brackets | -$1,081B | -$999B | 7.6% | CBO Options 2023-2032 Vol. I #13 alt 1 (2022-12), JCT estimate | CBO May 2022 (scored on its incomes and prices since 2026-12-28), on its own FY2023-2032 decade | `a66ec4fd` (`.v3`, superseding `.v2`), scored `c1b9e33f` |
 | AGI surtax 2pp (>$100K single) | -$1,051B | -$970B | 7.7% | CBO Options 2025-2034 #46 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
 | LTCG + qualified dividends +2pp | -$103B | -$95B | 7.9% | CBO Options 2025-2034 #47 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
-| New 2% payroll tax (all earnings) | -$2,540B | -$2,745B | 8.1% | CBO Options 2025-2034 #61 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
 | Tighten Pell grant eligibility | -$22B | -$20B | 8.1% | CBO Options 2025-2034 #39 (2024-12) | CBO June 2024 (scored on Feb 2024) | `752f0f1`, scored `36d683f` |
 | Top four ordinary brackets +2pp | -$570B | -$521B | 8.6% | CBO Options 2025-2034 #45 (2024-12) | CBO Feb 2024 (matched) | `752f0f1`, scored `36d683f` |
 | Social Security Fairness Act: WEP/GPO repeal | +$196B | +$215B | 9.8% | CBO, H.R. 82 (2024-09) | CBO June 2024 (no vintage in repo) | `aed5318`, scored `dca3a50` |
@@ -314,6 +314,34 @@ The averages of the first two are in the summary at the top. The three withdrawn
 their targets on average on the day they were withdrawn. The dated notes below call the three the
 left, the middle and the right column.
 
+**What moved with the rule for payroll taxes, 2026-12-28.** What a payroll tax costs in other taxes
+comes from the tax rates of the people who pay it, and no longer from one typed-in rate
+(`planning/lanes/REVIEW_payroll_offset.md`). CBO splits four of its Medicare options between
+employers and employees, and the calculator had employees pay all of them. All twelve rows with a
+payroll tax moved, each inside the range written down before the first run:
+
+| Row | Compared with | Range written down before | Result | Gap before | Gap now |
+|---|---:|---:|---:|---:|---:|
+| End the Social Security maximum | -$1,893.3B | 3% over to 5% under | -$1,831.6B | 10.9% over | **3.3%** under |
+| Tax above $250,000 | -$1,426.8B | 4% over to 5% under | -$1,397.4B | 17.1% over | **2.1%** under |
+| Maximum at 90% of earnings | -$727.6B | 15% to 22% over | -$847.5B | 10.5% over | **16.5%** over |
+| New state and local workers | -$148.8B | 4% over to 4% under | -$147.4B | 16.5% under | **0.9%** under |
+| CBO 2018: Medicare tax, one point | -$898.3B | 3% to 6% under | -$858.3B | 12.2% over | **4.4%** under |
+| CBO 2018: Medicare tax, two points | -$1,786.5B | 3% to 6% under | -$1,700.6B | 12.3% over | **4.8%** under |
+| CBO 2020: Medicare tax, one point | -$877.5B | 2% to 5% under | -$850.1B | 14.5% over | **3.1%** under |
+| CBO 2020: Medicare tax, two points | -$1,736.3B | 2% to 5% under | -$1,684.1B | 15.2% over | **3.0%** under |
+| CBO 2022: new payroll tax of 1% | -$1,135.7B | 6% to 7% over | -$1,205.9B | 7.8% over | **6.2%** over |
+| CBO 2022: new payroll tax of 2% | -$2,252.7B | 6% to 7% over | -$2,402.0B | 8.2% over | **6.6%** over |
+| CBO 2024: new payroll tax of 1% | -$1,281.5B | 5% to 6.5% over | -$1,353.1B | 7.5% over | **5.6%** over |
+| CBO 2024: new payroll tax of 2% | -$2,540.0B | 5% to 6.5% over | -$2,695.1B | 8.1% over | **6.1%** over |
+
+- **The direction was known in advance** for nearly all of them, so eleven closer rows say little
+  about the method. The reasons for it are the definitions in CBO's report on tax rates and the
+  arithmetic of who pays.
+- **The 90% maximum got worse and stays that way.** Moving a dollar of pay into benefits saves nothing
+  for people above the new maximum, and the old rule had them do it.
+- **Two of the close totals hide larger gaps by year.** See [Payroll Tax](#6-payroll-tax) below.
+
 **What moved with the years of the comparisons, 2026-12-28.** Twelve comparisons with a published
 figure ran on another ten years than the figure covers, so a part of each gap was the years. Eleven
 run on its years now, and one is withdrawn, because an option check makes the same comparison
@@ -335,9 +363,9 @@ run on its years now, and one is withdrawn, because an option check makes the sa
 | The 2021 child credit, on 2021 law (tuned) | +$1,600.0B | no change | +$1,600.0B | 0.0% | **0.0%** |
 | CBO 2018: 2 points on gains, a second time | -$70.0B | withdrawn | -$81.8B | 16.9% over | withdrawn |
 
-- **The real-policy checks got worse, as the plan expected.** They average 31.0% over 61, from 27.1%
-  over 62. Three of them miss by more than their whole figure, where one did before, and without
-  those three the average is 25.2%.
+- **The real-policy checks got worse, as the plan expected.** They went from 27.1% over 62 to 31.0%
+  over 61. Three of them miss by more than their whole figure, where one did before, and without
+  those three the average was 25.2%.
 - **The two Penn Wharton rows had a typed-in amount of gains, $100 billion a year without a source.**
   They read the IRS's gains in the 20% bracket now, $638.6 billion in 2023. The calculator finds
   Penn Wharton's two directions with larger amounts. In the first two years people hold back more
@@ -1608,7 +1636,7 @@ The 8.5% above is a bookkeeping number, because every row in it repeats a publis
 
 | Module | Kind | n derivable | Mean abs error | Cases (LOO error) |
 |---|---|---|---|---|
-| **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **12.8%** | 90% maximum −10.5%; $250K donut −17.1%; eliminate the maximum −10.9% |
+| **Payroll** | structural (nothing fitted since 2026-12-23) | 3 | **7.3%** | 90% maximum −16.5%; $250K donut +2.1%; eliminate the maximum +3.3% |
 | **Estate** | structural | 3 | **14.4%** | extend the 2017 exemption +19.2%; the 2021 bill +22.9%; repeal −1.1%. The last two start from CBO's receipts and nothing is held out |
 | **AMT** | structural | 2 | **71.1%** | extend TCJA relief −50.7%; repeal individual AMT +91.5% |
 | **Credits** | structural (CPS ASEC per-unit) | 3 | **14.3%** | Biden CTC 2021 −21.6%; CTC extension −9.6%; childless EITC −11.8% |
@@ -1619,7 +1647,7 @@ The 8.5% above is a bookkeeping number, because every row in it repeats a publis
 |---|---|
 | Cases in aggregate | 18 |
 | Not cross-validatable | 11 (reported alongside, never folded in) |
-| Mean absolute error | **40.8%** |
+| Mean absolute error | **39.9%** |
 | Median absolute error | 20.4% |
 | Within 15% of official | 7/18 (39%) |
 | Mean over the five cases that still have an amount to take away | **50.5%** |
@@ -1988,17 +2016,17 @@ publish it, and the manifest is append-only.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **SS cap to 90%** | **-$728B** | **-$804B** | **10.5%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
-| **SS donut hole $250K** | **-$1,427B** | **-$1,671B** | **17.1%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
-| **Eliminate SS cap** | **-$1,893B** | **-$2,100B** | **10.9%** | **Acceptable** | CBO, December 2026, FY2027–2036 |
+| **SS cap to 90%** | **-$728B** | **-$847B** | **16.5%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
+| **SS donut hole $250K** | **-$1,427B** | **-$1,397B** | **2.1%** | **Excellent** | CBO, December 2024, FY2025–2034 |
+| **Eliminate SS cap** | **-$1,893B** | **-$1,832B** | **3.3%** | **Excellent** | CBO, December 2026, FY2027–2036 |
 | **Expand NIIT** | **-$342B** | **-$342B** | **0.0%** | **Excellent** | CBO, December 2026, FY2027–2036 (the calculator repeats this estimate) |
 
 **Methodology Notes**:
 - Current law: 12.4% on wages up to $184,500 (2026).
 - The first three rows read the wages that become taxable off SSA's 2025 distribution of net compensation, scaled forward on CBO's path for the taxable maximum and the module's covered-earnings path. Nothing is fitted to a target.
-- The income-and-payroll offset is 31.2% of the gross.
+- What other taxes lose comes from the tax rates of the people who pay (since December 28, 2026). It is 27.5% of the gross for the 90% maximum, 42.5% for the donut and 40.0% for elimination. CBO takes such an amount off and does not print its size.
 
-**Why all three read above CBO.** Two differences explain most of each gap. The calculator counts nine months of the tax in the first fiscal year, and pay above the maximum comes late in the calendar year: for elimination it books $135B in FY2027 where CBO books $54B. From the second year on, the calculator's path grows 3.8% a year where CBO's grows 2.6%. `planning/lanes/REVIEW_social_security_cap.md` has the comparison year by year.
+**Two of the totals agree better than their years do.** The calculator counts nine months of the tax in the first fiscal year, and pay above the maximum comes late in the calendar year: for elimination it books $119B in FY2027 where CBO books $54B. In each later year it is below CBO for elimination and for the donut, and the two differences nearly cancel. For the 90% maximum it is above CBO in every year, because its amounts grow 3.9% a year where CBO's grow 1.8%. `planning/lanes/REVIEW_payroll_offset.md` has the comparison year by year.
 
 ---
 
@@ -2424,7 +2452,7 @@ employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calcul
 | Lower all seven ordinary rates by 2 points | +2,893.7 | +2,853.0 (before) | -1.4% | +2,926.7 | +2,958.5 (before) | +1.1% | 1.1% |
 | Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +51.9 (after) | -76.4% | +122.3 | +210.0 (before) | +71.7% | 80.0% |
 | Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -158.6 (before) | +2.0% | -163.9 | -158.6 (before) | -3.2% | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,023.4 (after) | -15.8% | -2,862.0 | -2,942.0 (before) | +2.8% | 19.1% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -1,766.2 (after) | -26.5% | -2,862.0 | -2,942.0 (before) | +2.8% | 19.1% |
 
 Not scored:
 

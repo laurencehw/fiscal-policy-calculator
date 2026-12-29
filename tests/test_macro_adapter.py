@@ -666,7 +666,7 @@ def test_a_boost_is_cut_by_15_percent_for_each_trillion_added():
 
 
 def test_methodology_says_what_borrowing_is_worth_on_two_pages():
-    """The largest tax increase on the site and the extension of the 2017 law."""
+    """The largest tax increase on today's law and the extension of the 2017 law."""
     import json
 
     root = Path(__file__).parent.parent

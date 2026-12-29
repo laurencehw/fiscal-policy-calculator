@@ -200,6 +200,8 @@ class CBOScore:
     # row, then follow that projection from its last completed year. The source
     # names it. See ``planning/lanes/REVIEW_older_projections.md``.
     incomes_vintage: str | None = None
+    # Payroll tax: the part of it that the source has employers pay.
+    employer_share: float = 0.0
     # Capital gains: whether the reform also eliminates step-up basis at death.
     eliminate_step_up: bool = False
     # Capital gains: per-decedent exclusion under a step-up-elimination reform.
@@ -1694,6 +1696,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
         incomes_vintage="cbo_apr_2018",
+        employer_share=0.5,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 18, first "
               "alternative (report p. 251): +$898.3B over FY2019-2028. Scored "
               "on the same shape as CBO 2024 Option 61 because CBO states the "
@@ -1723,6 +1726,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
         incomes_vintage="cbo_apr_2018",
+        employer_share=0.5,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 18, second "
               "alternative (report p. 251): +$1,786.5B over FY2019-2028.",
     ),
@@ -1885,6 +1889,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
         incomes_vintage="cbo_sep_2020",
+        employer_share=0.5,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 15, first "
               "alternative (report p. 285): +$877.5B over FY2021-2030. Same "
               "base as CBO 2024 Option 61 and as the 2018 edition's option 18: "
@@ -1908,6 +1913,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
         incomes_vintage="cbo_sep_2020",
+        employer_share=0.5,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 15, second "
               "alternative (report p. 285): +$1,736.3B over FY2021-2030.",
     ),

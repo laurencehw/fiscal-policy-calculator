@@ -54,7 +54,7 @@ class _Compact(NamedTuple):
     minimum_above: np.ndarray
 
 
-def _law_behind(edition: str) -> tuple[RestOfLaw, SaltCapBaseline]:
+def law_behind(edition: str) -> tuple[RestOfLaw, SaltCapBaseline]:
     """The income tax of a projection: today's, or the one that ended the 2017 law in 2025."""
     top_rate = cbo_tax_parameters.ordinary_rate(edition, cbo_tax_parameters.BRACKET_COUNT, 2026)
     if top_rate > 0.38:
@@ -64,7 +64,7 @@ def _law_behind(edition: str) -> tuple[RestOfLaw, SaltCapBaseline]:
 
 @lru_cache(maxsize=40)
 def _returns_in(edition: str, year: int) -> _Compact:
-    rest, cap = _law_behind(edition)
+    rest, cap = law_behind(edition)
     who = returns_of_2023()
     law = law_in(year, edition, rest).of(who.status)
     income_growth, return_growth = growth_since_2023(edition, year)
@@ -128,4 +128,4 @@ def share_after_amt(
     return 1.0 + float(returns.count @ (after - before)) / whole if whole else 1.0
 
 
-__all__ = ["share_after_amt"]
+__all__ = ["law_behind", "share_after_amt"]

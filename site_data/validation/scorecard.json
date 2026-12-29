@@ -1,17 +1,17 @@
 {
   "total_entries": 131,
-  "within_5pct": 39,
-  "within_10pct": 65,
-  "within_15pct": 80,
+  "within_5pct": 46,
+  "within_10pct": 72,
+  "within_15pct": 82,
   "within_20pct": 89,
   "direction_match": 131,
   "poor": 42,
   "by_tier": {
     "out_of_sample": {
       "n": 45,
-      "mean_abs_percent_difference": 9.310605118,
-      "median_abs_percent_difference": 7.660445386,
-      "within_15pct": 39
+      "mean_abs_percent_difference": 8.291359962,
+      "median_abs_percent_difference": 5.902556182,
+      "within_15pct": 40
     },
     "fitted": {
       "n": 22,
@@ -21,9 +21,9 @@
     },
     "reconstruction": {
       "n": 61,
-      "mean_abs_percent_difference": 31.00696444,
+      "mean_abs_percent_difference": 30.47752643,
       "median_abs_percent_difference": 23.5,
-      "within_15pct": 23
+      "within_15pct": 24
     },
     "retired": {
       "n": 3,
@@ -37,9 +37,9 @@
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Excellent": 39,
+    "Excellent": 46,
     "Poor": 42,
-    "Acceptable": 24,
+    "Acceptable": 17,
     "Good": 26
   },
   "provenance_breakdown": {
@@ -104,11 +104,11 @@
     },
     "Payroll": {
       "n": 4,
-      "mean_abs_percent_difference": 9.630648937,
+      "mean_abs_percent_difference": 5.448332492,
       "within_15pct": 3,
       "ratings": {
-        "Acceptable": 3,
-        "Excellent": 1
+        "Acceptable": 1,
+        "Excellent": 3
       }
     },
     "AMT": {
@@ -205,11 +205,11 @@
     },
     "Social Security": {
       "n": 2,
-      "mean_abs_percent_difference": 18.29976961,
-      "within_15pct": 0,
+      "mean_abs_percent_difference": 10.51654304,
+      "within_15pct": 1,
       "ratings": {
         "Poor": 1,
-        "Acceptable": 1
+        "Excellent": 1
       }
     },
     "Surtaxes": {
@@ -257,13 +257,13 @@
     },
     "Generic": {
       "n": 45,
-      "mean_abs_percent_difference": 9.310605118,
-      "within_15pct": 39,
+      "mean_abs_percent_difference": 8.291359962,
+      "within_15pct": 40,
       "ratings": {
         "Poor": 3,
-        "Acceptable": 12,
+        "Acceptable": 8,
         "Good": 14,
-        "Excellent": 16
+        "Excellent": 20
       }
     }
   },
@@ -1060,10 +1060,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60955",
-      "model_10yr_billions": -804.1346619,
-      "difference_billions": -76.53466189,
-      "percent_difference": -10.51878256,
-      "abs_percent_difference": 10.51878256,
+      "model_10yr_billions": -847.4709897,
+      "difference_billions": -119.8709897,
+      "percent_difference": -16.4748474,
+      "abs_percent_difference": 16.4748474,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
@@ -1071,8 +1071,9 @@
         "On the record: until 2026-12-23 this row scored -$800.0B against a -$800B target, because the module's annual (80.0) was that target over ten. Both went in one lane (planning/lanes/REVIEW_social_security_cap.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: SSA net compensation, 2025, the latest year published, scaled forward with the shape of the wage distribution held at 2025.",
         "Self-employment earnings (taxable under SECA) are absent from net compensation, which understates the base.",
-        "The first fiscal year takes 0.75 of a year (effective January). Wages above the maximum arrive late in the calendar year, so this overstates FY2025: $51.9B against CBO's $22.5B. From the second year the path grows 4.0% a year against CBO's 1.8%.",
-        "Offset: the module's payroll rule (compensation shifting at ETI 0.25 plus incidence at the 50% employer share, tau = 0.31), 0.3122 of gross. CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
+        "The first fiscal year takes 0.75 of a year (effective January). Wages above the maximum arrive late in the calendar year, so this overstates FY2025: $56.7B against CBO's $22.5B. From the second year the path grows 3.9% a year against CBO's 1.8%.",
+        "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
+        "On the record: until 2026-12-28 the offset had everybody move pay into benefits, and this row was 10.5% over. It leaves out the people above the new maximum now. They owe more than half of the tax, and their next dollar owes none of it.",
         "CBO nets out the benefits that go with higher taxed earnings, which were $19.8B of $804.9B in its 2018 volume. The module leaves them out."
       ],
       "notes": "Raise the cap to the level that covers 90% of earnings, $305,100 in 2024 by the Joint Committee on Taxation's estimate, indexed to average wages. Priced since 2026-12-23 from SSA's 2025 wage distribution against each year's CBO taxable maximum, net of the module's income-and-payroll offset rule; nothing fitted.",
@@ -1110,19 +1111,19 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -1670.475588,
-      "difference_billions": -243.6755879,
-      "percent_difference": -17.07846845,
-      "abs_percent_difference": 17.07846845,
-      "rating": "Acceptable",
+      "model_10yr_billions": -1397.447284,
+      "difference_billions": 29.35271602,
+      "percent_difference": 2.057241101,
+      "abs_percent_difference": 2.057241101,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
         "Wages come from SSA's published distribution by earnings band, not from worker-level earnings records.",
         "On the record: from the target revision of 2026-09-11 until 2026-11-19 this row scored -$2,700.0B, 89.2% from CBO, because the module's annual (270.0) was the superseded untraceable -$2,700B over ten. That 89.2% was the size of the old target's error. Lane B3 replaced the annual with a mechanism (planning/lanes/B3_ss_donut_mechanism.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: SSA net compensation, 2025, the latest year published. Scaled forward uniformly (wage/AWI shape held at 2025); the same rule applied 2023 -> 2025 understates SSA's actual wages above $250K by 8.0%, because the top grew faster than the average.",
         "Self-employment earnings above $250K (taxable under SECA) are absent from net compensation, which understates the base.",
-        "The first fiscal year takes 0.75 of a year (effective January). Wages above $250K arrive late in the calendar year, so this overstates FY2025 against CBO's $35.7B.",
-        "Offset: the module's payroll rule (compensation shifting at ETI 0.25 plus incidence at the 50% employer share, tau = 0.31), 0.3122 of gross. CBO's table note says an income-and-payroll offset was applied; its size is not printed. tau is the economy-wide marginal rate, below top earners' own.",
+        "The first fiscal year takes 0.75 of a year (effective January). Wages above $250K arrive late in the calendar year, so this overstates FY2025: $78.4B against CBO's $35.7B. Each later year is below CBO's, so the two totals are closer than the years are.",
+        "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "The base grows about 7% a year against CBO's own path ($122.0B in 2026 to $192.0B in 2034, about 5.8%)."
       ],
       "notes": "Donut hole: tax current cap + above $250K. Priced since lane B3 (2026-11-19) from SSA's 2025 wage distribution against each year's CBO taxable maximum, net of the module's income-and-payroll offset rule; nothing fitted.",
@@ -1144,7 +1145,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Option 62 table, stub 'Decrease (-) in the deficit', column 2025-2034 — Subject earnings greater than $250,000 to payroll taxes (report p. 73 (PDF p. 79))",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Target revised 2026-09-09 (target_revisions.ss_donut_250k.v2) from an untraceable -$2,700B. CBO's own text matches the module's design twice: 'The second alternative would apply the 12.4 percent payroll tax to earnings over $250,000 in addition to earnings below the maximum taxable amount under current law... The taxable maximum would continue to grow with average wages, but the $250,000 threshold would not change, so the gap between the two would shrink', and 'The current-law taxable maximum would still be used for calculating benefits, so scheduled benefits would not change under this alternative' -- which is OCACT E2.5's 'do not provide benefit credit'. Two wedges stated rather than adjusted: CBO's table note reads 'An offset to reflect reduced income and payroll taxes has been applied to the estimates in this table' without printing its size, and the payroll module has taken its own since lane B3, 0.3122 of the gross; and footnote 'a', 'Estimates include increased outlays for additional payments of Social Security benefits', is attached to alternative 1 ONLY, because this alternative changes no scheduled benefit. cbo.gov returns HTTP 403 to scripted clients; the figure is independently in this repository, transcribed with its annual path by scripts/extract_cbo_options.py to data_files/validation/cbo_options_2025_2034_alternatives.csv (row 62.2).",
+      "sourcing_note": "Target revised 2026-09-09 (target_revisions.ss_donut_250k.v2) from an untraceable -$2,700B. CBO's own text matches the module's design twice: 'The second alternative would apply the 12.4 percent payroll tax to earnings over $250,000 in addition to earnings below the maximum taxable amount under current law... The taxable maximum would continue to grow with average wages, but the $250,000 threshold would not change, so the gap between the two would shrink', and 'The current-law taxable maximum would still be used for calculating benefits, so scheduled benefits would not change under this alternative' -- which is OCACT E2.5's 'do not provide benefit credit'. Two wedges stated rather than adjusted: CBO's table note reads 'An offset to reflect reduced income and payroll taxes has been applied to the estimates in this table' without printing its size, and the payroll module takes off its own, worked out from the tax rates of the people who pay; and footnote 'a', 'Estimates include increased outlays for additional payments of Social Security benefits', is attached to alternative 1 ONLY, because this alternative changes no scheduled benefit. cbo.gov returns HTTP 403 to scripted clients; the figure is independently in this repository, transcribed with its annual path by scripts/extract_cbo_options.py to data_files/validation/cbo_options_2025_2034_alternatives.csv (row 62.2).",
       "scope_differs": "",
       "budget_window": "FY2025-2034",
       "transcribed": true,
@@ -1160,19 +1161,19 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62996",
-      "model_10yr_billions": -2100.149552,
-      "difference_billions": -206.8495519,
-      "percent_difference": -10.92534474,
-      "abs_percent_difference": 10.92534474,
-      "rating": "Acceptable",
+      "model_10yr_billions": -1831.554915,
+      "difference_billions": 61.74508467,
+      "percent_difference": 3.261241466,
+      "abs_percent_difference": 3.261241466,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
         "Wages come from SSA's published distribution by earnings band, not from worker-level earnings records.",
         "On the record: until 2026-12-23 this row scored -$3,200.0B against a -$3,200B target, because the module's annual (320.0) was that target over ten. Both went in one lane (planning/lanes/REVIEW_social_security_cap.md); the row is a reconstruction scored for the first time, not a retuning.",
         "Base: SSA net compensation, 2025, the latest year published, scaled forward with the shape of the wage distribution held at 2025.",
         "Self-employment earnings (taxable under SECA) are absent from net compensation, which understates the base.",
-        "The first fiscal year takes 0.75 of a year (effective January). Wages above the maximum arrive late in the calendar year, so this overstates FY2027: $135.3B against CBO's $54.4B. From the second year the path grows 3.8% a year against CBO's 2.6%.",
-        "Offset: the module's payroll rule (compensation shifting at ETI 0.25 plus incidence at the 50% employer share, tau = 0.31), 0.3122 of gross. CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
+        "The first fiscal year takes 0.75 of a year (effective January). Wages above the maximum arrive late in the calendar year, so this overstates FY2027: $118.6B against CBO's $54.4B. Each later year is below CBO's, so the two totals are closer than the years are. From the second year the path grows 3.6% a year against CBO's 2.6%.",
+        "Offset: employers take their half of the tax out of wages, and pay moves into untaxed benefits at an elasticity of 0.25. What other taxes lose on both comes from the tax rates of the people who pay (planning/lanes/REVIEW_payroll_offset.md). CBO's table note says an income-and-payroll offset was applied; its size is not printed.",
         "Published scores of this design differ by far more than this row's gap: the Tax Policy Center puts it at about $2.5 trillion over 2026-2036 and the Tax Foundation at $3.2 trillion over 2027-2036, against CBO's $1.9 trillion."
       ],
       "notes": "Tax all wages at 12.4%, with benefits still computed on earnings up to the current-law maximum. Priced since 2026-12-23 from SSA's 2025 wage distribution against each year's CBO taxable maximum, net of the module's income-and-payroll offset rule; nothing fitted.",
@@ -3537,14 +3538,14 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/60952",
-      "model_10yr_billions": -124.2818596,
-      "difference_billions": 24.5181404,
-      "percent_difference": 16.47724489,
-      "abs_percent_difference": 16.47724489,
-      "rating": "Acceptable",
+      "model_10yr_billions": -147.4447419,
+      "difference_billions": 1.355258137,
+      "percent_difference": 0.9107917584,
+      "abs_percent_difference": 0.9107917584,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The income-and-payroll offset is the calculator's own rule, 31% of the new tax. CBO applies one and does not print its size.",
+        "What other taxes lose on lower pay is worked out here, as if the new workers earned what others below the maximum earn. CBO takes such an amount off and does not print its size.",
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll. CBO's figure rests on its 2024 projections."
       ],
       "notes": "OCACT provision F1 started two years early; planning/lanes/BL2_social_security_options.md.",
@@ -4676,16 +4677,16 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -1378.162508,
-      "difference_billions": -96.66250759,
-      "percent_difference": -7.542919047,
-      "abs_percent_difference": 7.542919047,
+      "model_10yr_billions": -1353.139314,
+      "difference_billions": -71.63931358,
+      "percent_difference": -5.590270275,
+      "abs_percent_difference": 5.590270275,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "A third of the residual is the first fiscal year alone: the option takes effect in January 2025, so nine of FY2025's twelve months are inside it and the model books 0.75 of a year, where CBO's own FY2025 row is 0.48 of its FY2026 row. The volume's income-tax options run 0.77-0.85 and its other payroll options 0.29-0.31, so there is no stated convention to read off and 0.75 is the calendar rather than a fitted lag.",
-        "The rest is base growth. The model prices covered earnings off CBO's own February 2024 wage path, which grows 3.9%/yr; the base implied by CBO's published revenue row grows 3.45%/yr, so the model drifts from +3.2% in FY2026 to +7.2% in FY2034. Nothing in the option text says why CBO's base grows more slowly than CBO's wages.",
-        "The compensation-shifting response uses the repository's frozen ETI of 0.25 against CBO's own 31% economywide marginal rate on labor income. Neither was chosen against this target; an ETI of 0.40 would land the row at 0.9%."
+        "Two fifths of the residual is the first fiscal year alone: the option takes effect in January 2025, so nine of FY2025's twelve months are inside it and the model books 0.75 of a year, where CBO's own FY2025 row is 0.48 of its FY2026 row. The volume's income-tax options run 0.77-0.85 and its other payroll options 0.29-0.31, so there is no stated convention to read off and 0.75 is the calendar rather than a fitted lag.",
+        "The rest is base growth. The model prices covered earnings off CBO's own February 2024 wage path, which grows 3.9%/yr; the base implied by CBO's published revenue row grows 3.45%/yr, so the model drifts from +1.4% in FY2026 to +4.9% in FY2034. Nothing in the option text says why CBO's base grows more slowly than CBO's wages.",
+        "Pay moves into untaxed benefits at an elasticity of 0.25, which is an assumption, and each dollar that moves loses CBO's own rate on wages for the year. With 0.40 this row would be 4.0% under."
       ],
       "notes": "CBO Options 2025-2034, option 61, alternative 1 (report p. 72). Scored on the Medicare base (all covered earnings, no taxable maximum), which is this option's base.",
       "scored_window": "FY2025-2034",
@@ -4722,10 +4723,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -2745.028601,
-      "difference_billions": -205.0286012,
-      "percent_difference": -8.071992173,
-      "abs_percent_difference": 8.071992173,
+      "model_10yr_billions": -2695.100145,
+      "difference_billions": -155.100145,
+      "percent_difference": -6.106304923,
+      "abs_percent_difference": 6.106304923,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -5261,16 +5262,16 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2018-12",
       "benchmark_url": "https://www.cbo.gov/publication/54667",
-      "model_10yr_billions": -1007.591904,
-      "difference_billions": -109.2919037,
-      "percent_difference": -12.16652607,
-      "abs_percent_difference": 12.16652607,
-      "rating": "Acceptable",
+      "model_10yr_billions": -858.3469346,
+      "difference_billions": 39.95306536,
+      "percent_difference": 4.447630565,
+      "abs_percent_difference": 4.447630565,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "CBO's option raises the basic Medicare tax, and the increase is split evenly between employers and employees. The calculator prices it as a new tax that employees pay in full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are the same. An employer who pays more tax pays lower wages, which lowers income taxes, and the calculator leaves that out here.",
+        "Employers and employees each owe half of the increase. Employers take their half out of pay, and what income and payroll taxes lose on that is the calculator's own amount, because CBO prints none. Until December 28, 2026 the calculator had employees owe all of it, and this row was 12.2% over.",
         "Wages are the ones CBO projected in April 2018, the projection it priced this option on. The share of them that the tax covers is the one of 2023.",
-        "Until December 2026 this row and the ones of 2020 and 2022 ran on the wages CBO projected in February 2024, after the inflation of 2021 to 2023. They were 20.1%, 33.7% and 12.1% over. On the wages of their own time they are 12.2%, 14.5% and 7.8% over, and the row of 2024 is 7.5% over."
+        "Until December 2026 this row and the ones of 2020 and 2022 ran on the wages CBO projected in February 2024, after the inflation of 2021 to 2023. They were 20.1%, 33.7% and 12.1% over, and on the wages of their own time 12.2%, 14.5% and 7.8%."
       ],
       "notes": "CBO Options 2019-2028 (pub. 54667), revenue option 18, first alternative (report p. 251): +$898.3B over FY2019-2028. Scored on the same shape as CBO 2024 Option 61 because CBO states the same base for both: 'Unlike the payroll tax for Social Security, which applies to earnings up to an annual maximum, the 2.9 percent HI tax is levied on total earnings.' A 1pp increase in the basic HI rate on total earnings and a new 1 percent tax on all covered earnings are the same base times the same rate; what differs is which trust fund receives it, which no revenue estimate turns on.",
       "scored_window": "FY2019-2028",
@@ -5307,14 +5308,14 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2018-12",
       "benchmark_url": "https://www.cbo.gov/publication/54667",
-      "model_10yr_billions": -2006.924857,
-      "difference_billions": -220.4248573,
-      "percent_difference": -12.33836313,
-      "abs_percent_difference": 12.33836313,
-      "rating": "Acceptable",
+      "model_10yr_billions": -1700.621424,
+      "difference_billions": 85.87857602,
+      "percent_difference": 4.80708514,
+      "abs_percent_difference": 4.80708514,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "CBO's option raises the basic Medicare tax, and the increase is split evenly between employers and employees. The calculator prices it as a new tax that employees pay in full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are the same. An employer who pays more tax pays lower wages, which lowers income taxes, and the calculator leaves that out here.",
+        "Employers and employees each owe half of the increase. Employers take their half out of pay, and what income and payroll taxes lose on that is the calculator's own amount, because CBO prints none. Until December 28, 2026 the calculator had employees owe all of it, and this row was 12.3% over.",
         "Wages are the ones CBO projected in April 2018, the projection it priced this option on. The share of them that the tax covers is the one of 2023."
       ],
       "notes": "CBO Options 2019-2028 (pub. 54667), revenue option 18, second alternative (report p. 251): +$1,786.5B over FY2019-2028.",
@@ -5573,16 +5574,16 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2020-12",
       "benchmark_url": "https://www.cbo.gov/publication/56783",
-      "model_10yr_billions": -1004.421392,
-      "difference_billions": -126.9213915,
-      "percent_difference": -14.46397624,
-      "abs_percent_difference": 14.46397624,
-      "rating": "Acceptable",
+      "model_10yr_billions": -850.0896416,
+      "difference_billions": 27.41035836,
+      "percent_difference": 3.123687562,
+      "abs_percent_difference": 3.123687562,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "CBO's option raises the basic Medicare tax, and the increase is split evenly between employers and employees. The calculator prices it as a new tax that employees pay in full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are the same. An employer who pays more tax pays lower wages, which lowers income taxes, and the calculator leaves that out here.",
+        "Employers and employees each owe half of the increase. Employers take their half out of pay, and what income and payroll taxes lose on that is the calculator's own amount, because CBO prints none. Until December 28, 2026 the calculator had employees owe all of it, and this row was 14.5% over.",
         "Wages are the ones CBO projected in September 2020, the projection it priced this option on. The share of them that the tax covers is the one of 2023.",
-        "The pandemic had lowered that projection. CBO prices this option below its own 2018 edition ($877.5B against $898.3B), though the decade is two years later. On the wages of each projection the calculator falls as well, from $1,007.6B to $1,004.4B. On the wages of February 2024 it rose, and this row was 33.7% over."
+        "The pandemic had lowered that projection. CBO prices this option below its own 2018 edition ($877.5B against $898.3B), though the decade is two years later. On the wages of each projection the calculator falls as well, from $858.3B to $850.1B. On the wages of February 2024 it rose."
       ],
       "notes": "CBO Options 2021-2030 (pub. 56783), revenue option 15, first alternative (report p. 285): +$877.5B over FY2021-2030. Same base as CBO 2024 Option 61 and as the 2018 edition's option 18: the HI tax on total earnings, with no taxable maximum.",
       "scored_window": "FY2021-2030",
@@ -5619,14 +5620,14 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2020-12",
       "benchmark_url": "https://www.cbo.gov/publication/56783",
-      "model_10yr_billions": -2000.609821,
-      "difference_billions": -264.3098208,
-      "percent_difference": -15.22258946,
-      "abs_percent_difference": 15.22258946,
-      "rating": "Acceptable",
+      "model_10yr_billions": -1684.122831,
+      "difference_billions": 52.1771694,
+      "percent_difference": 3.005078005,
+      "abs_percent_difference": 3.005078005,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "CBO's option raises the basic Medicare tax, and the increase is split evenly between employers and employees. The calculator prices it as a new tax that employees pay in full, which is the design of CBO's Option 61 of 2024. The wages taxed and the rate are the same. An employer who pays more tax pays lower wages, which lowers income taxes, and the calculator leaves that out here.",
+        "Employers and employees each owe half of the increase. Employers take their half out of pay, and what income and payroll taxes lose on that is the calculator's own amount, because CBO prints none. Until December 28, 2026 the calculator had employees owe all of it, and this row was 15.2% over.",
         "Wages are the ones CBO projected in September 2020, the projection it priced this option on. The share of them that the tax covers is the one of 2023."
       ],
       "notes": "CBO Options 2021-2030 (pub. 56783), revenue option 15, second alternative (report p. 285): +$1,736.3B over FY2021-2030.",
@@ -5890,10 +5891,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/publication/58164",
-      "model_10yr_billions": -1223.722436,
-      "difference_billions": -88.0224363,
-      "percent_difference": -7.750500687,
-      "abs_percent_difference": 7.750500687,
+      "model_10yr_billions": -1205.920096,
+      "difference_billions": -70.22009576,
+      "percent_difference": -6.182979287,
+      "abs_percent_difference": 6.182979287,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
@@ -5934,10 +5935,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/publication/58164",
-      "model_10yr_billions": -2437.414361,
-      "difference_billions": -184.7143608,
-      "percent_difference": -8.199687523,
-      "abs_percent_difference": 8.199687523,
+      "model_10yr_billions": -2401.997389,
+      "difference_billions": -149.2973887,
+      "percent_difference": -6.627486513,
+      "abs_percent_difference": 6.627486513,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [

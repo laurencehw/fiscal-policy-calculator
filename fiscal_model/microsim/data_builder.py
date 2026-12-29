@@ -9,6 +9,8 @@ One row per return
 ``wages``, ``self_employment`` (farms included), ``interest_income``, ``dividend_income``,
 ``capital_gains``, ``retirement_income`` (pensions, annuities and withdrawals), ``unemployment``
 and ``other_income`` (rents, estates and trusts, alimony) belong to the filer and the spouse.
+``wages_spouse`` is the spouse's part of ``wages``, because Social Security's maximum counts each
+person's wages alone.
 ``agi`` is their sum and the taxable part of ``social_security``. The deductions that come
 before that line on the tax form, about 1% of income, are left out.
 
@@ -165,6 +167,7 @@ OUTPUT_COLUMNS = [
     "age_spouse",
     "student_head",
     "student_spouse",
+    "wages_spouse",
     "state_fips",
     "agi",
 ]
@@ -210,6 +213,7 @@ def construct_tax_units(persons: pd.DataFrame, income_year: int = INCOME_YEAR) -
     spouse = people["status"] == tax_units.SPOUSE
     counts["age_spouse"] = people["a_age"].where(spouse, 0).groupby(by_unit).max()
     counts["student_spouse"] = (spouse & (people["a_ftpt"] == _FULL_TIME)).groupby(by_unit).max()
+    counts["wages_spouse"] = people["wage"].where(spouse, 0).groupby(by_unit).sum()
     family = _reported(people[filer], unit).join(pd.DataFrame(counts))
     family["claimed"] = 0
     family["head_of_household"] = (

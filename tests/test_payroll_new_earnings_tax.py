@@ -15,7 +15,6 @@ from fiscal_model.edition import EDITIONS, on_edition
 from fiscal_model.payroll import (
     HI_COST_RATE_CY2023,
     HI_TOTAL_EXPENDITURES_CY2023_BILLIONS,
-    LABOR_INCOME_MARGINAL_TAX_RATE,
     PayrollTaxPolicy,
     PayrollTaxType,
     covered_earnings,
@@ -27,6 +26,7 @@ from fiscal_model.payroll import (
     create_ss_eliminate_cap,
     first_fiscal_year_share,
 )
+from fiscal_model.payroll_offset import WAGES_IN_PAY
 from fiscal_model.policies import PolicyType
 from fiscal_model.projections_by_date import ProjectionError, wages, wages_in_2023
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
@@ -119,7 +119,7 @@ def test_no_constant_in_the_branch_is_a_target_over_ten():
     forbidden = (128.15, 254.0)
     for value in (
         covered_earnings_to_wages("cbo_feb_2024"),
-        LABOR_INCOME_MARGINAL_TAX_RATE,
+        WAGES_IN_PAY,
         HI_TOTAL_EXPENDITURES_CY2023_BILLIONS,
         HI_COST_RATE_CY2023,
         wages_in_2023("cbo_feb_2024"),
@@ -169,29 +169,35 @@ def test_offset_erodes_rather_than_magnifies():
 
 def test_the_response_scales_with_the_rate():
     """A flat share of the static effect would make these two equal."""
-    one_pp = create_new_payroll_tax(0.01).new_earnings_tax_offset_share()
-    two_pp = create_new_payroll_tax(0.02).new_earnings_tax_offset_share()
+    one_pp = create_new_payroll_tax(0.01).other_taxes_lost(2026)
+    two_pp = create_new_payroll_tax(0.02).other_taxes_lost(2026)
     assert two_pp > one_pp
-    assert one_pp == pytest.approx(
-        (0.01 + LABOR_INCOME_MARGINAL_TAX_RATE) * 0.25 / (1 - LABOR_INCOME_MARGINAL_TAX_RATE)
-    )
+    # The tax on wages rises in CBO's projection, and what is lost rises with it.
+    assert create_new_payroll_tax(0.01).other_taxes_lost(2034) > one_pp
 
 
-def test_employer_share_is_zero_for_cbos_alternatives_and_live_otherwise():
-    """The incidence rule is exercised, not dead code."""
-    employee_side = create_new_payroll_tax(0.01, employer_share=0.0)
+def test_a_tax_that_employers_share_raises_less():
+    """CBO's own conclusion about its option."""
+    employees_alone = create_new_payroll_tax(0.01, employer_share=0.0)
     split = create_new_payroll_tax(0.01, employer_share=0.5)
-    assert split.new_earnings_tax_offset_share() > employee_side.new_earnings_tax_offset_share()
-    assert split.new_earnings_tax_offset_share() - employee_side.new_earnings_tax_offset_share() == (
-        pytest.approx(LABOR_INCOME_MARGINAL_TAX_RATE * 0.5)
-    )
-    # CBO's own conclusion: an employer-side or split tax raises less.
+    assert split.other_taxes_lost(2026) > employees_alone.other_taxes_lost(2026)
     assert abs(float(_score(split).final_deficit_effect.sum())) < abs(
-        float(_score(employee_side).final_deficit_effect.sum())
+        float(_score(employees_alone).final_deficit_effect.sum())
     )
-    # And the shape the validation path builds is the employee-side one.
-    built = create_policy_from_score(KNOWN_SCORES["cbo_opt61_new_payroll_tax_1pct"])
-    assert built.employer_share == 0.0
+
+
+@pytest.mark.parametrize(
+    ("policy_id", "employers"),
+    [
+        ("cbo2019_opt18_hi_payroll_1pp", 0.5),
+        ("cbo2021_opt15_hi_payroll_2pp", 0.5),
+        ("cbo2023_opt15_new_payroll_1pct", 0.0),
+        ("cbo_opt61_new_payroll_tax_1pct", 0.0),
+    ],
+)
+def test_each_option_is_owed_by_the_people_its_page_names(policy_id, employers):
+    built = create_policy_from_score(KNOWN_SCORES[policy_id])
+    assert built.employer_share == employers
     assert built.payroll_tax_type is PayrollTaxType.NEW_EARNINGS_TAX
     assert built.effective_month == 1
 

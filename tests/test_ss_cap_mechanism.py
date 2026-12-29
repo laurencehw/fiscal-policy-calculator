@@ -54,11 +54,12 @@ def _score(policy) -> float:
 @pytest.mark.parametrize(
     ("case", "official", "registered", "gap_pct"),
     [
-        ("ss_eliminate_cap", -1_893.3, -2_100.1, 10.9),
-        ("ss_cap_90_pct", -727.6, -804.1, 10.5),
+        ("ss_eliminate_cap", -1_893.3, -1_831.6, -3.3),
+        ("ss_cap_90_pct", -727.6, -847.5, 16.5),
     ],
 )
 def test_each_row_lands_on_its_registered_figure(case, official, registered, gap_pct):
+    """The first run with the tax rates of the people who pay (REVIEW_payroll_offset.md)."""
     result = validate_payroll_policy(case, verbose=False)
     assert result.official_10yr == official
     assert result.model_10yr == pytest.approx(registered, abs=0.05)
@@ -91,20 +92,21 @@ def test_each_row_is_scored_on_its_sources_own_decade(case, start_year, vintage)
     [
         (
             "ss-cap-eliminate",
-            -2_023.4,
-            [129.4, 180.4, 187.8, 194.6, 201.9, 209.8, 217.6, 225.5, 233.9, 242.3],
+            -1_766.2,
+            [113.5, 158.2, 164.6, 170.4, 176.4, 183.2, 189.7, 196.2, 203.4, 210.6],
         ),
         (
             "ss-cap-90pct",
-            -835.8,
-            [53.5, 74.6, 77.6, 80.4, 83.4, 86.7, 89.9, 93.1, 96.6, 100.1],
+            -902.8,
+            [58.1, 81.0, 84.3, 87.2, 90.2, 93.7, 96.9, 100.2, 103.8, 107.5],
         ),
     ],
 )
 def test_each_proposal_lands_on_its_path(preset_id, total, path):
-    """The registered path, with the wages of the projection in use since December 28, 2026.
+    """What each year brings in, with the tax rates of the people who pay.
 
-    They grew as CBO projected in February 2024 before. No total moved by more than 0.2.
+    The scores were -2,023.4 and -835.8 while one rate stood for everybody
+    (``planning/lanes/REVIEW_payroll_offset.md``).
     """
     policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id), start_year=2026)
     assert policy.start_year == 2026
@@ -115,14 +117,15 @@ def test_each_proposal_lands_on_its_path(preset_id, total, path):
     assert [-float(x) for x in result.final_deficit_effect] == pytest.approx(path, abs=0.05)
 
 
-def test_the_offset_is_the_donuts():
-    """The income-and-payroll rule at the statutory split, on both signs."""
-    for policy in (create_ss_cap_90_percent(), create_ss_eliminate_cap()):
+def test_the_offset_goes_by_whose_next_dollar_owes_the_tax():
+    """Without a maximum everybody's does. With one at 90%, most of the tax is owed beyond it."""
+    raised, ended = create_ss_cap_90_percent(), create_ss_eliminate_cap()
+    for policy in (raised, ended):
         assert policy.employer_share == OASDI_EMPLOYER_SHARE
-        share = policy.new_earnings_tax_offset_share()
-        assert share == create_ss_donut_hole().new_earnings_tax_offset_share()
+        share = policy.other_taxes_lost(policy.start_year)
         assert policy.estimate_behavioral_offset(100.0) == pytest.approx(100.0 * share)
         assert policy.estimate_behavioral_offset(-100.0) == pytest.approx(-100.0 * share)
+    assert raised.other_taxes_lost(2030) < 0.7 * ended.other_taxes_lost(2030)
 
 
 # ── The new maximum ──────────────────────────────────────────────────────

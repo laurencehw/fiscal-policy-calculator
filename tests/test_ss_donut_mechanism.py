@@ -16,6 +16,7 @@ from fiscal_model.payroll import (
     PayrollTaxPolicy,
     covered_wages_above_level,
     create_ss_donut_hole,
+    create_ss_eliminate_cap,
     ssa_net_compensation,
     ssa_wages_above,
     taxable_maximum,
@@ -107,13 +108,14 @@ def test_the_taxable_maximum_is_cbos_schedule_and_extends_past_it():
 # ── The pre-registered figures ───────────────────────────────────────────
 
 
-def test_the_battery_row_lands_on_its_preregistered_central_and_band():
+def test_the_battery_row_lands_in_its_preregistered_range():
+    """From 5% under CBO's figure to 4% over it (REVIEW_payroll_offset.md)."""
     from fiscal_model.validation.specialized_household import validate_payroll_policy
 
     result = validate_payroll_policy("ss_donut_250k", verbose=False)
     assert result.official_10yr == -1_426.8, "no target is built from the option"
-    assert result.model_10yr == pytest.approx(-1_670.5, abs=0.05)
-    assert -1_750.0 <= result.model_10yr <= -1_590.0
+    assert result.model_10yr == pytest.approx(-1_397.4, abs=0.05)
+    assert 0.95 <= result.model_10yr / result.official_10yr <= 1.04
 
 
 def test_the_donut_is_declared_unfitted():
@@ -138,18 +140,24 @@ def test_the_donut_is_declared_unfitted():
 def test_the_shipped_preset_on_the_app_window():
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
-    assert result.total_10_year_cost == pytest.approx(-1_794.7, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-1_552.5, abs=0.05)
     # A path, not a flat annual: it ramps every year.
     path = list(result.final_deficit_effect)
     assert all(a > b for a, b in itertools.pairwise(path))
 
 
-def test_the_offset_is_the_modules_payroll_rule_at_the_statutory_split():
-    policy = create_ss_donut_hole()
-    assert policy.employer_share == OASDI_EMPLOYER_SHARE == 0.5
-    assert policy.new_earnings_tax_offset_share() == pytest.approx(0.3122, abs=1e-4)
-    assert policy.estimate_behavioral_offset(100.0) == pytest.approx(31.22, abs=0.01)
-    assert policy.estimate_behavioral_offset(-100.0) == pytest.approx(-31.22, abs=0.01)
+@pytest.mark.usefixtures("february_2026")
+def test_the_offset_is_that_of_ending_the_maximum_once_the_donut_has_closed():
+    """By 2035 the maximum has passed $250,000, and the two designs tax the same wages."""
+    donut, ended = create_ss_donut_hole(), create_ss_eliminate_cap()
+    assert donut.employer_share == OASDI_EMPLOYER_SHARE == 0.5
+    assert taxable_maximum(2034) < 250_000 < taxable_maximum(2035)
+    assert donut.other_taxes_lost(2035) == pytest.approx(ended.other_taxes_lost(2035))
+    # Until then the donut reaches people with higher tax rates.
+    assert donut.other_taxes_lost(2026) > ended.other_taxes_lost(2026)
+    offset = donut.estimate_behavioral_offset_for_year(100.0, 2030)
+    assert offset == pytest.approx(100.0 * donut.other_taxes_lost(2030))
+    assert donut.estimate_behavioral_offset_for_year(-100.0, 2030) == pytest.approx(-offset)
 
 
 def test_a_donut_with_another_component_reads_the_distribution_once():
@@ -207,8 +215,8 @@ def test_the_caption_is_computed_from_the_scored_result():
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
     text = ss_wage_distribution_caption(policy, result)
     assert "until 2026-11-19" in text and "2,700.0B" in text
-    assert r"\$1,795B" in text  # the net computed from this run
+    assert r"\$1,552B" in text  # the net computed from this run
     assert r"\$2,610B gross" in text
-    assert "31.2%" in text
+    assert "40.5%" in text
     assert "In 2035" in text  # the donut closes inside the app's window
-    assert "17.1% higher" in text
+    assert "2.1% lower" in text

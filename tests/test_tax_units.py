@@ -45,6 +45,15 @@ def test_the_bundled_file_has_cbos_people():
     assert families["weight"].sum() / 1e6 == pytest.approx(CBO_COUNTS[-1][1][0], abs=0.001)
 
 
+def test_a_spouses_wages_are_part_of_the_couples():
+    """Social Security's maximum is each person's, so the file has the spouse's part."""
+    returns, _ = load_tax_microdata()
+    couples = returns["married"] == 1
+    assert (returns["wages_spouse"] <= returns["wages"]).all()
+    assert (returns.loc[~couples, "wages_spouse"] == 0).all()
+    assert (returns.loc[couples, "wages_spouse"] > 0).mean() > 0.5
+
+
 @pytest.mark.skipif(not SURVEY, reason="CPS_ASEC_2024_DIR names no folder with the survey")
 def test_every_stage_finds_cbos_people():
     persons = tax_units.add_incomes(tax_units.read_persons(SURVEY, 2024))
@@ -108,7 +117,7 @@ def test_a_couple_with_a_child_and_a_student(tmp_path):
     assert len(family) == len(own) == 1
     family, own = family.iloc[0], own.iloc[0]
     assert (family["married"], family["head_of_household"]) == (1, 0)
-    assert (family["wages"], family["agi"]) == (120_000, 120_500)
+    assert (family["wages"], family["wages_spouse"], family["agi"]) == (120_000, 40_000, 120_500)
     assert (family["children"], family["dependents_19_and_over"]) == (1, 1)
     assert (family["member_count"], family["dependent_count"]) == (4, 2)
     assert (family["age_head"], family["age_spouse"]) == (45, 44)
