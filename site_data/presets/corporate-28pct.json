@@ -152,7 +152,7 @@
         "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue.",
         "The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out."
       ],
-      "caption": "No error range: the 4 option checks on corporate rate changes test changes of up to 1 point, and this one is 7 points. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 4 option checks on corporate rate changes test changes of up to 1 point, and this one is 7 points. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "corporate",
@@ -322,7 +322,7 @@
         "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue.",
         "The score starts from the corporate taxes CBO projected in February 2026. The only response it counts is companies reporting more or less profit in the United States. Businesses that would change to or from the corporate form are left out."
       ],
-      "caption": "No error range: the 4 option checks on corporate rate changes test changes of up to 1 point, and this one is 7 points. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: the 4 option checks on corporate rate changes test changes of up to 1 point, and this one is 7 points. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "corporate",

@@ -14,18 +14,12 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Two more option checks.** One of CBO's options of December 2026 ends all itemized deductions, and
-   another version limits what they are worth to 22% of their amount. Both were scored before CBO's
-   amounts were opened: the first is 5% under CBO and the second 44%
-   ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
-   request of their own. With them the changes to deductions and exclusions average about 16% over four
-   checks. Their limit is 9%, and only the owner can raise it.
-3. **The gains behind the capital gains pages.** They start from the IRS's gains of 2023, which then grow by
+2. **The gains behind the capital gains pages.** They start from the IRS's gains of 2023, which then grow by
    5.8% a year with household wealth. That gives $1.3 trillion for 2026, where CBO projects $1.8 trillion.
    Over the ten years the two paths add up to nearly the same, so the first years are too low and the last
    ones too high ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 7). Those pages would move, and so
    would the option checks on capital gains.
-4. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
+3. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
    2023, but 116% of the wages, 71% of the net gains and 63% of the pensions. Each kind now grows as CBO
    projects it, and still the file has $1.6 trillion of gains and dividends in taxable income for 2026,
    where CBO projects $1.8 trillion ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). The IRS's table

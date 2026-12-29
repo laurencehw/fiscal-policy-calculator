@@ -204,3 +204,6 @@ no reason. No input was changed because of any of it. Whether CBO's path of thes
 
 **What followed.** The Act's page and its comparison are now less than 1% apart, so the note that explained their difference is gone. The code that moved a threshold back to 2023 had no use left and went out, with every
 score the same to the last digit. Three gap notes got new figures. CBO's next projection was rehearsed with nothing missing, and the first score of a surtax takes 57 milliseconds, where it took 34.
+
+**After pull request #478 (21:02 UTC).** Two more option checks went in before this change, neither on a
+surtax. The option checks are now 47 and average 8.5%, and 8.6% without this change.

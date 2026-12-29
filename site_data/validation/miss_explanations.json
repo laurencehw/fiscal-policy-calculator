@@ -546,14 +546,14 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "Most of the gap is the response, which takes 76 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.",
+          "summary": "Most of the gap is the response, which takes 74 percent of what the calculator says the surcharge would bring in. The Joint Committee on Taxation does not print its own.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.3B less.",
+          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.4B more and $1.5B less.",
           "share_note": null
         },
         {
@@ -832,6 +832,22 @@
         "calculator_limit"
       ]
     },
+    "salt_deduction_repeal_current_law": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-29",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 16% under that list.",
+          "share_note": "I found no document that says why Tax Foundation is so much lower."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "ss_cap_90_pct": {
       "tier": "reconstruction",
       "approved_at": "2026-12-29",
@@ -943,8 +959,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,528 billion, close to Tax Foundation's figure.",
-          "share_note": "This accounts for the whole gap."
+          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,487 billion, close to Tax Foundation's figure.",
+          "share_note": "This accounts for nearly all of the gap."
         }
       ],
       "gap_kinds": [
@@ -1055,7 +1071,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,432 billion.",
+          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,404 billion.",
           "share_note": "This accounts for nearly all of the gap."
         }
       ],

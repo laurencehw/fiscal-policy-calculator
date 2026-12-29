@@ -90,7 +90,7 @@ def test_the_report_agrees_with_cold_holdouts_own_summary(live_payload) -> None:
 
 def test_out_of_sample_rows_are_the_blind_cohort(report) -> None:
     rows = report["out_of_sample_rows"]
-    assert len(rows) == report["out_of_sample"]["n"] == 45
+    assert len(rows) == report["out_of_sample"]["n"] == 47
     assert [row["policy_id"] for row in rows] == sorted(row["policy_id"] for row in rows)
     for row in rows:
         assert set(row) == {"policy_id", "class", "model", "published", "error"}

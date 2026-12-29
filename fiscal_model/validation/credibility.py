@@ -498,15 +498,18 @@ def band_decision(
     policy: Any, point_estimate: float | None = None
 ) -> BandDecision:
     """Single gate deciding whether ``policy`` may show a class error band."""
-    older = band_for_policy_class(ROWS_BY_OLDER_METHOD.get(type(policy).__name__))
+    older = ROWS_BY_OLDER_METHOD.get(type(policy).__name__)
     if older is not None:
         return BandDecision(
             band=None,
             reason_code="too_few_designs",
-            reason=f"{_checks_that(older, 'use')} an older method than this score",
+            reason=(
+                f"the {len(older.policy_ids)} option checks {older.words} use an older "
+                "method than this score"
+            ),
             policy_class=older.policy_class,
-            class_label=older.class_label,
-            class_rows=older.n,
+            class_label=POLICY_CLASS_LABELS[older.policy_class],
+            class_rows=len(older.policy_ids),
             class_designs=0,
         )
 

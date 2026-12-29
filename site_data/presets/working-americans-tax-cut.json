@@ -148,7 +148,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $600B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
+        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $640B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
         "The score counts nobody who would work more, or report other income, because of the tax cut. The Joint Committee on Taxation puts that response close to zero at these incomes.",
         "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How many children a family has comes from a survey. With 50% more children in families with one parent, the tax cut would cost about $0.5B a year less.",
         "Today's tax already has the 2025 law's deductions for older people, tips, overtime, car loans and gifts. Treasury counts most of them in broad income bands. Within a band I spread them by income, which is an assumption.",
@@ -156,7 +156,7 @@
         "I count 70% of a year's tax cut in the same fiscal year, as the Joint Committee did for the 2017 law's lower rates, because people would have less tax taken out of their pay. Penn Wharton counts more of it in the year after. It has $13B in fiscal 2026 and $125B in 2027, where I have $80B and $117B.",
         "The bill starts in January 2026, and so does the score. A new version in the next Congress would start later."
       ],
-      "caption": "No error range: none of the option checks is on a limit on the income tax. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a limit on the income tax. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -322,7 +322,7 @@
       "own_row_scope_differs": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $600B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
+        "This is one part of the bill. The other is a surtax on incomes above $1 million, with a page of its own. By my scores the two parts together add about $640B to the deficit over ten years, and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by $264B, and the Budget Lab at Yale has it paying for itself.",
         "The score counts nobody who would work more, or report other income, because of the tax cut. The Joint Committee on Taxation puts that response close to zero at these incomes.",
         "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How many children a family has comes from a survey. With 50% more children in families with one parent, the tax cut would cost about $0.5B a year less.",
         "Today's tax already has the 2025 law's deductions for older people, tips, overtime, car loans and gifts. Treasury counts most of them in broad income bands. Within a band I spread them by income, which is an assumption.",
@@ -330,7 +330,7 @@
         "I count 70% of a year's tax cut in the same fiscal year, as the Joint Committee did for the 2017 law's lower rates, because people would have less tax taken out of their pay. Penn Wharton counts more of it in the year after. It has $13B in fiscal 2026 and $125B in 2027, where I have $80B and $117B.",
         "The bill starts in January 2026, and so does the score. A new version in the next Congress would start later."
       ],
-      "caption": "No error range: none of the option checks is on a limit on the income tax. A range comes from how far the calculator has missed on 45 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
+      "caption": "No error range: none of the option checks is on a limit on the income tax. A range comes from how far the calculator has missed on 47 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

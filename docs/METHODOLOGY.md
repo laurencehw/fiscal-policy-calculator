@@ -68,7 +68,7 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 2. **Ten years**: the site scores **fiscal years 2026 to 2035**, the first ten years of CBO's February 2026 projection. One setting in `fiscal_model/edition.py` says which projection the site runs on, and so which ten years ([what happens when CBO publishes a new one](BASELINE_ROLLOVER.md)). A comparison runs on the ten years of its published figure instead, and its record names them and the projection it starts from (`ScorecardEntry.scored_window` and `scored_baseline`). The tax on carbon is the one exception ([the rules](VALIDATION.md#the-rules)). A policy made with the library and without a year starts in 2025. The IRS's figures are for calendar years and a score is for fiscal years ([When the Money Arrives](#when-the-money-arrives))
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional economic feedback, worked out from responses that CBO has published
-5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 45 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
+5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 47 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
 
@@ -2559,6 +2559,39 @@ it will hold back more interest every year. Since 2026 premiums for mortgage ins
 as interest. The checks, the ranges written down before the first run and four runs with other
 assumptions are in
 [`planning/lanes/REVIEW_mortgage_deduction.md`](../planning/lanes/REVIEW_mortgage_deduction.md).
+
+### All Itemized Deductions Together
+
+`fiscal_model/itemized_deductions.py` works out two changes to every itemized deduction at once, on
+the same tax returns. No page uses it. It is there for two option checks, both versions of
+[option 40](https://www.cbo.gov/budget-options/62987) in CBO's volume of December 2026:
+
+1. **An end to itemized deductions.** Whoever itemizes takes the standard deduction instead.
+2. **A limit of 22% on what they are worth.** What a return's deductions save is its tax without any
+   deduction less its tax today. Whatever is above 22% of the deductions is taken away. A return can
+   still take the standard deduction, which has no such limit, if that is cheaper then.
+
+Homeowners respond as in the section above. Nothing is counted for state and local taxes or for
+gifts. Both scores were committed before CBO's amounts were opened:
+
+| Fiscal 2027–2036 | Calculator | CBO | Gap |
+|---|---:|---:|---:|
+| End itemized deductions | −$1,183.1B | −$1,242.1B | 4.8% smaller |
+| Limit what they are worth to 22% | −$397.0B | −$711.2B | 44.2% smaller |
+
+No document was found that explains the second gap. The limit takes most from people with the
+highest incomes, and what they deduct comes from the IRS's table for 2023 and grows with average
+income. Penn Wharton's estimates of [two such limits](https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/)
+are also far above the calculator's, and its table for the one of 24% puts the difference in the top 5%
+of incomes. For [a limit of
+28%](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/)
+Tax Foundation's estimate is 10% below the calculator's.
+
+CBO projects that itemized deductions grow faster than incomes, and here they grow with them. With
+CBO's amounts the first score would be −$1,711.4B and the second −$516.0B. The designs, the ranges
+written down first and what was looked at afterward are in
+[`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
+sections 9 to 11.
 
 ### Step-Up Basis
 

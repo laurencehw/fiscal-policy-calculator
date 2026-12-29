@@ -326,7 +326,11 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
         if case.entered_commit == R3_MULTI_VOLUME_ENTERED_COMMIT and case.is_live
     }
     assert len(registered_by_r3) == 22
-    registered_later = {"jct2021_bbba_high_income_surcharge"}
+    registered_later = {
+        "jct2021_bbba_high_income_surcharge",
+        "cbo2027_opt40_end_itemized_deductions",
+        "cbo2027_opt40_itemized_worth_22pct",
+    }
     assert named == superseded_in | registered_by_r3 | registered_later
     for policy_id in named:
         score = KNOWN_SCORES[policy_id]

@@ -128,6 +128,7 @@ class TestHelperFunctions:
                 assert (
                     t.expenditure_cap_amount is not None
                     or t.expenditure_caps_by_tier is not None
+                    or t.expenditure_worth_at_most is not None
                     or t.expenditure_action != "cap"
                 )
             else:

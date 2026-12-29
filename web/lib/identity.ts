@@ -107,16 +107,17 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
     return { tier: own, tierLabel, limitation: limitationForTier(own, cred, publisher), benchId };
   }
   const n = cred.n_tier1_rows ?? 0;
+  const noScore = cred.no_score_reason?.trim() ?? "";
   if (n > 0) {
     return {
       tier: "out_of_sample",
       tierLabel: `option checks, n=${n}`,
-      limitation: classBandSentence(n, cred.class_label, cred.mean_abs_pct_error),
+      limitation: classBandSentence(n, cred.class_label, cred.mean_abs_pct_error, noScore || undefined),
       classBand: true,
+      ...(noScore ? { noScoreReason: true } : {}),
     };
   }
   const withheldClass = Boolean(cred.withheld_class);
-  const noScore = cred.no_score_reason?.trim() ?? "";
   const rawReason = cred.no_band_reason?.trim() ?? "";
   const bandReason = rawReason
     ? `${capitalized(rawReason.replace(/\.+$/, ""))}.`
@@ -133,12 +134,14 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
 /**
  * The tap note for a custom setting (Tailor, or any proposal no agency scored):
  * no exact published score, so the range comes from the option checks on the
- * same kind of policy. Same statistic as before, said for a reader.
+ * same kind of policy. Same statistic as before, said for a reader. A proposal
+ * whose record says why it has no published score opens with that reason.
  */
 export function classBandSentence(
   n: number,
   classLabel: string | null | undefined,
   meanAbsPctError?: number | null,
+  opening = "I have no published score for this exact setting.",
 ): string {
   const cls = classLabel?.trim();
   const options = n === 1 ? "option" : "options";
@@ -148,7 +151,7 @@ export function classBandSentence(
     typeof meanAbsPctError === "number" && Number.isFinite(meanAbsPctError)
       ? ` came within ${Math.round(meanAbsPctError)}% of the published score on average`
       : " set the range shown";
-  return `I have no published score for this exact setting. On ${n} ${similar}CBO, JCT and Treasury ${options}${kind}, my estimates${mean}. I studied those misses to improve the model, so treat this as a practice-set figure.`;
+  return `${opening} On ${n} ${similar}CBO, JCT and Treasury ${options}${kind}, my estimates${mean}. I studied those misses to improve the model, so treat this as a practice-set figure.`;
 }
 
 /**
@@ -271,7 +274,7 @@ export function tierBadge(identity: EstimateIdentity): TierBadge | null {
     return {
       key: "none",
       label: FIGURE_TIERS.none.badge,
-      title: CLASS_BAND_BADGE_TITLE,
+      title: identity.noScoreReason ? identity.limitation : CLASS_BAND_BADGE_TITLE,
       href: CLASS_BAND_HREF,
     };
   }
