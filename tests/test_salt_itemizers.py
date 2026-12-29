@@ -52,6 +52,7 @@ from fiscal_model.tax_expenditures_core import (
     salt_cap_in_year,
     salt_cap_schedule,
 )
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from scripts import fit_salt_itemizers
 from scripts.fit_salt_itemizers import (
     EXACT_FROM,
@@ -367,7 +368,8 @@ def test_itemizers_on_todays_law_beside_cbos():
 
 
 def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
-    """Both pages say it: about 5% for ending the cap and 19% for keeping the raised one.
+    """The pages say it: about 5% for ending the cap, 19% for keeping the raised one and 18%
+    for ending the deduction.
 
     CBO expects people to itemize more than this method does after 2029. Here everybody's
     other deductions are scaled, year by year, until all deductions grow as CBO projects.
@@ -391,18 +393,29 @@ def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
         today = scaled(year, salt_cap_schedule(year), scale)
         return deducted(today) / in_2023 - cbo[year] / cbo[2023]
 
-    page = {"ended": 0.0, "kept": 0.0}
+    page = {"ended": 0.0, "kept": 0.0, "no deduction": 0.0}
     on_cbos_deductions = dict(page)
     for year in range(2026, 2036):
         today = salt_cap_schedule(year)
         scale = newton(above_cbo, 1.0, args=(year,), x1=1.1, tol=1e-3)
         today_scaled = scaled(year, today, scale).cost
+        page["no deduction"] += deduction_in(year, today).cost
+        on_cbos_deductions["no deduction"] += today_scaled
         for name, cap in (("ended", None), ("kept", raised_cap_schedule(year))):
             page[name] += deduction_in(year, cap).cost - deduction_in(year, today).cost
             on_cbos_deductions[name] += scaled(year, cap, scale).cost - today_scaled
 
     larger = {name: on_cbos_deductions[name] / page[name] - 1 for name in page}
-    assert larger == pytest.approx({"ended": 0.051, "kept": 0.187}, abs=0.001)
+    assert larger == pytest.approx(
+        {"ended": 0.051, "kept": 0.187, "no deduction": 0.179}, abs=0.001
+    )
+    for preset_id, name in (
+        ("salt-cap-repeal", "ended"),
+        ("salt-cap-40k-permanent", "kept"),
+        ("salt-deduction-eliminate", "no deduction"),
+    ):
+        text = " ".join(PUBLIC_LIMITATIONS[preset_id])
+        assert f"this score would be about {100 * larger[name]:.0f}% larger" in text
 
 
 @pytest.mark.parametrize(

@@ -298,7 +298,7 @@ _SALT_ITEMIZERS = (
 _ITEMIZED_GIFTS = (
     "Since 2026 people who itemize may deduct only gifts to charity above 0.5% of "
     "income. The IRS counts how much they give. How unequal those gifts are is an "
-    "assumption, and it moves this score by less than 1%."
+    "assumption, and it moves this score by about 1% at most."
 )
 _SALT_RESPONSE = (
     "States might raise taxes once people can deduct more of them, and that would "
@@ -856,6 +856,42 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
         "would be about 19% larger.",
         _SALT_RESPONSE,
+        _ITEMIZED_GIFTS,
+    ),
+    "salt-deduction-eliminate": (
+        "The published estimates for today's law are far apart, and the calculator "
+        "is between them. Tax Foundation has $207B over 2027 to 2036, and for those "
+        "years the calculator gives $299B. The Committee for a Responsible Federal "
+        "Budget has $350B over ten years, from the Joint Committee on Taxation's list "
+        "of what the deduction costs each year. That list has $222B for fiscal 2027 to "
+        "2030 alone. I found no document that explains why Tax Foundation is so much "
+        "lower.",
+        _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
+        "would be about 18% larger.",
+        "States might move taxes from people, who could no longer deduct them, to "
+        "businesses, which still could. In many states the owners of a partnership "
+        "can already have the business pay their state income tax and deduct it. The "
+        "score counts no such move, so it may be too high.",
+        _ITEMIZED_GIFTS,
+    ),
+    "mortgage-deduction-eliminate": (
+        "The published estimates I found for today's law are higher. Tax Foundation "
+        "has $368B over 2027 to 2036, and for those years the calculator gives $329B. "
+        "The Congressional Research Service has $495B over fiscal 2026 to 2035, where "
+        "this page has $314B.",
+        "On the law before July 2025 the calculator is close to a published figure. "
+        "With the 2017 tax law extended it gives $327B for fiscal 2026 to 2035, and "
+        "Yale's Budget Lab has $323B. On today's law it is low while the higher cap on "
+        "state and local taxes lasts. For fiscal 2026 to 2029 it puts the cost of the "
+        "deduction about a fifth below the Joint Committee on Taxation, and for 2030 "
+        "6% below. I found no document that explains it.",
+        "After 2029 the calculator has far fewer people itemizing than CBO expects: "
+        "12.8 million in 2030 against 22.6 million. If mortgage interest and other "
+        "deductions rose as CBO expects, this score would be about 41% larger.",
+        "Some homeowners would use savings to pay down their loans, and those savings "
+        "then earn no taxable income. The score takes 14.5% off for this, from a study "
+        "of the law of 2003. It leaves out changes in house prices, in new loans and "
+        "in who buys a home.",
         _ITEMIZED_GIFTS,
     ),
     "cap-employer-health-exclusion": (

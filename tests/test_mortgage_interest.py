@@ -13,33 +13,43 @@ from __future__ import annotations
 import csv
 import os
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.optimize import newton
 
+from fiscal_model import mortgage_interest
+from fiscal_model.cbo_income_detail import series
+from fiscal_model.itemized_deductions import HOMEOWNERS_WIN_BACK
 from fiscal_model.mortgage_interest import (
     INTEREST_SPREAD,
     average_interest,
     interest_deduction_in,
     price_interest,
 )
+from fiscal_model.receipts_timing import ITEMIZED_DEDUCTIONS
 from fiscal_model.salt_itemizers import (
     FIT_PATH,
     RestOfLaw,
     fitted_column,
     growth_since_2023,
     law_in,
+    price_deduction,
 )
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures_core import (
     CapUnit,
     SaltCapBaseline,
     TaxExpenditurePolicy,
     TaxExpenditureType,
     salt_cap_in_year,
+    salt_cap_schedule,
 )
 from fiscal_model.tax_expenditures_factory import create_eliminate_mortgage_deduction
 from fiscal_model.validation.benchmark_sources import source_for
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE
 from scripts import build_homeowner_interest
 from scripts.fit_salt_itemizers import read_classes
@@ -269,6 +279,113 @@ def test_the_score_is_a_tenth_under_tax_foundations():
     ours = [_today(year).cost for year in range(2026, 2031)]
     assert sum(ours[1:4]) / sum(theirs[1:4]) - 1 == pytest.approx(-0.20, abs=0.005)
     assert ours[4] / theirs[4] - 1 == pytest.approx(0.005, abs=0.005)
+
+
+def _page() -> str:
+    return " ".join(PUBLIC_LIMITATIONS["mortgage-deduction-eliminate"])
+
+
+def test_the_page_quotes_the_published_scores_beside_its_own():
+    own = FiscalPolicyScorer(start_year=2026).score_policy(create_eliminate_mortgage_deduction())
+    record = source_for("eliminate_mortgage")
+    assert (
+        f"has ${-record.published_10yr_billions:.0f}B over fiscal 2026 to 2035, where this page "
+        f"has ${-own.final_deficit_effect.sum():.0f}B" in _page()
+    )
+    policy = create_eliminate_mortgage_deduction(start_year=2027)
+    raised = sum(policy.estimate_static_revenue_effect(0.0, year=y) for y in range(2027, 2037))
+    score = raised - policy.estimate_behavioral_offset(raised)
+    assert f"has $368B over 2027 to 2036, and for those years the calculator gives ${score:.0f}B" in _page()
+
+
+def test_on_the_2017_law_extended_it_is_close_to_the_budget_labs_figure():
+    """Yale's Budget Lab, June 6, 2025, Table 2: $323 billion over fiscal 2026 to 2035.
+
+    A reading and no comparison on the site: planning/lanes/REVIEW_end_two_deductions.md,
+    sections 15 and 16, where the range written down first missed it.
+    """
+    cost = {
+        year: interest_deduction_in(
+            year,
+            salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, year),
+            incomes="cbo_jan_2025",
+            law=RestOfLaw.ACT_OF_2017_STAYS,
+        ).cost
+        for year in range(2026, 2036)
+    }
+    # The change starts in January 2026, and part of 2035's money comes after the window.
+    before_the_response = sum(cost.values()) - (1 - ITEMIZED_DEDUCTIONS.share) * cost[2035]
+    assert before_the_response == pytest.approx(381.9, abs=0.05)
+    score = (1 - HOMEOWNERS_WIN_BACK) * before_the_response
+    assert score == pytest.approx(326.5, abs=0.05)
+    assert f"it gives ${score:.0f}B for fiscal 2026 to 2035, and Yale's Budget Lab has $323B" in _page()
+
+
+def test_the_page_says_how_far_todays_cost_is_under_the_joint_committees():
+    joint_committee = [52.9, 53.4, 54.0, 54.8, 37.5]
+    ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
+    to_2029 = sum(ours[:4]) / sum(joint_committee[:4]) - 1
+    assert to_2029 == pytest.approx(-0.2, abs=0.025)
+    assert "For fiscal 2026 to 2029 it puts the cost of the deduction about a fifth below" in _page()
+    assert f"and for 2030 {round(100 * (1 - ours[4] / joint_committee[4]))}% below" in _page()
+
+
+def test_how_much_larger_the_score_would_be_on_cbos_itemized_deductions(monkeypatch):
+    """The page says it: about 41%.
+
+    CBO expects itemized deductions to grow faster than incomes after 2029. Here everybody's
+    mortgage interest and other deductions are scaled, year by year, until all deductions grow
+    as CBO projects. No score is made this way.
+    """
+    cbo = series(FEBRUARY_2026, "rev_iit_itemized_deductions")
+
+    def all_deductions(year: int, scale: float) -> float:
+        incomes, returns = growth_since_2023(FEBRUARY_2026, year)
+        cap = salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, 2023) if year == 2023 else salt_cap_schedule(year)
+        result = price_deduction(
+            law_in(year, FEBRUARY_2026, RestOfLaw.TODAY),
+            cap,
+            income_growth=incomes,
+            return_growth=returns,
+            others_factor=scale,
+        )
+        return result.taxes_allowed + result.other_deductions
+
+    in_2023 = all_deductions(2023, 1.0)
+
+    def interest(year: int, scale: float) -> float:
+        incomes, returns = growth_since_2023(FEBRUARY_2026, year)
+        with monkeypatch.context() as patched:
+            patched.setattr(
+                mortgage_interest,
+                "who_itemizes",
+                partial(mortgage_interest.who_itemizes, others_factor=scale),
+            )
+            patched.setattr(
+                mortgage_interest,
+                "fitted_column",
+                lambda name: fitted_column(name) * (scale if name == "interest_middle" else 1.0),
+            )
+            return price_interest(
+                law_in(year, FEBRUARY_2026, RestOfLaw.TODAY),
+                salt_cap_schedule(year),
+                income_growth=incomes,
+                return_growth=returns,
+            ).cost
+
+    page = on_cbos_deductions = 0.0
+    for year in range(2026, 2036):
+        scale = newton(
+            lambda x, year=year: all_deductions(year, x) / in_2023 - cbo[year] / cbo[2023],
+            1.0,
+            x1=1.1,
+            tol=1e-3,
+        )
+        page += _today(year).cost
+        on_cbos_deductions += interest(year, scale)
+    larger = on_cbos_deductions / page - 1
+    assert larger == pytest.approx(0.406, abs=0.001)
+    assert f"this score would be about {100 * larger:.0f}% larger" in _page()
 
 
 def _limit_on_interest(**kwargs) -> TaxExpenditurePolicy:

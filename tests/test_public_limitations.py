@@ -284,7 +284,7 @@ def test_the_clean_energy_page_names_its_set_amount():
 
 
 def test_the_salt_pages_quote_the_checks_of_their_method():
-    """Every figure on the two pages that the calculator can move."""
+    """Every figure on the three pages that the calculator can move."""
     from fiscal_model.cbo_income_detail import series
     from fiscal_model.salt_itemizers import deduction_in
     from fiscal_model.tax_expenditures_core import salt_cap_schedule
@@ -293,6 +293,13 @@ def test_the_salt_pages_quote_the_checks_of_their_method():
     rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
     repeal = " ".join(PUBLIC_LIMITATIONS["salt-cap-repeal"])
     keep = " ".join(PUBLIC_LIMITATIONS["salt-cap-40k-permanent"])
+    end = " ".join(PUBLIC_LIMITATIONS["salt-deduction-eliminate"])
+
+    ended = rows["salt_deduction_repeal_current_law"]
+    assert f"Tax Foundation has ${-ended.official_10yr_billions:,.0f}B over 2027 to 2036" in end
+    assert f"for those years the calculator gives ${-ended.model_10yr_billions:,.0f}B" in end
+    # JCX-56-26, Table 1, fiscal 2027 to 2030.
+    assert f"has ${60.6 + 62.5 + 64.7 + 33.9:,.0f}B for fiscal 2027 to 2030 alone" in end
 
     today = rows["salt_cap_repeal_current_law"]
     assert f"cap at ${today.official_10yr_billions:,.0f}B over 2027 to 2036" in repeal
@@ -320,7 +327,7 @@ def test_the_salt_pages_quote_the_checks_of_their_method():
     cost = {year: deduction_in(year, salt_cap_schedule(year)).cost for year in range(2025, 2036)}
     fiscal = {year: 0.25 * cost[year - 1] + 0.75 * cost[year] for year in range(2026, 2036)}
     first, last = (sum(fiscal[year] for year in range(start, start + 5)) for start in (2026, 2031))
-    for text in (repeal, keep):
+    for text in (repeal, keep, end):
         assert f"{itemizers:.1f} million in 2030 against {cbo:.1f} million" in text
         assert f"at ${first:.0f}B for fiscal 2026 to 2030, where the Joint Committee" in text
         assert f"at ${last:.0f}B for 2031 to 2035, where the Treasury" in text
