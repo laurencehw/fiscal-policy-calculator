@@ -1085,10 +1085,9 @@ def run_tax_expenditure_loo() -> LOOReport:
 # ---------------------------------------------------------------------------
 
 #: The behavioural parameter set used by ``frozen`` mode: the
-#: ``CapitalGainsPolicy`` dataclass defaults, which come from the realizations
-#: literature (Dowd, McClelland & Muthitacharoen 2015 — persistent 0.72,
-#: transitory 1.2, both at the 22% reference rate CRS R48562 states its
-#: estimates are adjusted to) rather than from any of the three benchmarks.
+#: ``CapitalGainsPolicy`` dataclass defaults (persistent 0.72, and transitory
+#: 1.2 on top of it in the first year, both at a 22% reference rate). Its
+#: docstring says where they come from. None comes from the three benchmarks.
 #: Structural fields (baseline rate, realizations, whether step-up applies, the
 #: gains-at-death scope) stay at their scenario values — those define *what*
 #: the policy is. Since Wave 2's L1 the scenarios carry no behavioural fields
@@ -1110,7 +1109,7 @@ def run_capital_gains_loo() -> LOOReport:
     5.3; 0.8/0.4 with a 1.5x residual-avoidance multiplier). Each was the
     module's most-tuned parameter, and each was chosen after seeing its own
     target. Wave 2's L1 deleted them, so the scenarios now carry only
-    structural fields and this runner scores them on the one frozen literature
+    structural fields and this runner scores them on the one frozen
     set — which is what converted that parameter into a prediction. Since
     2026-12-28 two of the three count, because the third repeats an option check.
     """
@@ -1119,8 +1118,8 @@ def run_capital_gains_loo() -> LOOReport:
         mechanism=(
             "Semi-log realizations response R1 = R0 x exp(-b (t1 - t0)) with "
             "b = elasticity / reference rate, frozen at the CapitalGainsPolicy "
-            "dataclass defaults (Dowd, McClelland & Muthitacharoen 2015: persistent "
-            "0.72, transitory 1.2, at a 22% reference rate) instead of each "
+            "dataclass defaults (persistent 0.72, and transitory 1.2 on top of it in "
+            "the first year, at a 22% reference rate) instead of each "
             "scenario's hand-set tuple. Lock-in is the with/without-step-up price "
             "wedge implied by the accrued-gains stock, not a multiplier."
         ),
@@ -1172,7 +1171,7 @@ def run_capital_gains_loo() -> LOOReport:
                 percent_error=frozen.percent_difference,
                 included=True,
                 notes=(
-                    "Scored with the frozen literature elasticity set rather than this "
+                    "Scored with the one frozen elasticity set rather than this "
                     "scenario's hand-set tuple."
                 ),
             )

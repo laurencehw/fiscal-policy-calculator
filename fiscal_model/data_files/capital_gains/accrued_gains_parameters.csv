@@ -3,8 +3,8 @@
 # level of gains at death comes from Poterba & Weisbenner (2001) Table 8
 # over 1998 household net worth, the mortality weighting from the NCHS
 # 2022 life table against Federal Reserve DFA net worth by age, and the
-# realization elasticities from Dowd, McClelland & Muthitacharoen (2015)
-# with the reference rate CRS R48562 states they are adjusted to.
+# lasting realization elasticity from the Treasury (CRS R41364). The one for
+# the first year is an assumption.
 #
 # mortality_weighted_net_worth_share prices three things: the stock's
 # death exit, the lock-in wedge, and -- since Wave C -- the decedent
@@ -26,8 +26,8 @@ mortality_weighted_net_worth_share,0.02646831735981903,"NCHS United States Life 
 crude_adult_mortality_rate,0.01645579795805917,"NCHS United States Life Tables 2022 (NVSR 74-02) Table 1, the same band rates weighted by the stationary population aged 18+ (Lx) instead of by DFA net worth. CHECK ONLY - it is what the decedent count would be if the wealthy died at the population's own rate, and the gap to mortality_weighted_net_worth_share is the wealth-mortality gradient"
 size_graded_tail_mortality_rate,0.028399775327831316,"NCHS band rates at the top of the wealth distribution: age-band shares proportional to (adult population share) x (band mean net worth / average)^alpha, with alpha the fitted Pareto index of the top segment in decedent_size_distribution.csv. CHECK ONLY - it is the measurement that REFUSES a size-graded decedent count, because it exceeds mortality_weighted_net_worth_share: the wealthy are older and so die at a higher rate, so grading raises the top count rather than lowering it"
 accrued_gain_share_of_net_worth,0.3093238650132389,"Avery, Grodzicki & Moore (FEDS 2013-28) Figure 1 evaluated on Federal Reserve DFA net worth by percentile group, 2024:Q4"
-persistent_elasticity,0.72,"Dowd, McClelland & Muthitacharoen (2015), NTJ 68(3)"
-transitory_elasticity,1.2,"Dowd, McClelland & Muthitacharoen (2015), NTJ 68(3)"
+persistent_elasticity,0.72,"U.S. Treasury, as reported in CRS R41364 (2026), Table 1"
+transitory_elasticity,1.2,"Assumption: added to the persistent one in the first year. The size is the transitory elasticity of Dowd, McClelland & Muthitacharoen (2015), NTJ 68(3)"
 elasticity_reference_rate,0.22,CRS R48562 (2025) Table 4 note: estimates adjusted to a 22 percent tax rate; the semi-log coefficient is the elasticity over this rate
 mortality_rate_ageunder40,0.001088056289981779,NCHS United States Life Tables 2022 (NVSR 74-02) Table 1
 mortality_rate_age40to54,0.0039392355957177235,NCHS United States Life Tables 2022 (NVSR 74-02) Table 1

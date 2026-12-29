@@ -2,6 +2,26 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-049",
+      "date_logged": "2026-12-28",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/parameters",
+        "/methods",
+        "/audit"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The site credited two numbers on capital gains to a study that measures something else. When the tax on gains rises, people sell less. The calculator uses a lasting elasticity of 0.72 at a 22% tax rate and adds another 1.20 in the first year. The Parameters and Methods pages, a note on a blind test, Ask's note and the first version of the calculator named Dowd, McClelland and Muthitacharoen (2015) for both. That study prints 0.72 for the average tax rate in its own data, about 17%. At 22% its own is 0.98, and 0.72 is the one the Treasury uses. Its 1.2 is the whole response to a rate that changes for one year, and the calculator adds it to the lasting one. The pages now name the Treasury for the first number and call the second an assumption. Neither number changed, so no score moves.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_gains_response_source.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_gains_response_source.md",
+        "quote": "The study's own lasting elasticity is 0.98 at that rate."
+      }
+    },
+    {
       "id": "ERR-2026-048",
       "date_logged": "2026-12-28",
       "severity": "substantive",

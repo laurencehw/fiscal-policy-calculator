@@ -6,7 +6,7 @@ chosen after seeing that case's own target, and this file asserted that all
 three landed inside an acceptability band. That band measured the tuples, not
 the model. Wave 2's L1 deleted them (``planning/lanes/L1_capital_gains.md``),
 so what is left to test is that the scenarios are structural, that one frozen
-literature set scores all three, and that the mechanism gets the *sign* right
+set scores all three, and that the mechanism gets the *sign* right
 on the case the old calibration could only reach with a 5.3x multiplier.
 """
 

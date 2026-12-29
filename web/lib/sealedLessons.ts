@@ -66,7 +66,7 @@ export function gainsLesson(battery: SealedBattery): Lesson | null {
   return {
     title: "A large rise in the capital gains rate brings in close to nothing here.",
     text:
-      "The calculator's lasting elasticity is 0.72 at a 22% rate, from Dowd, McClelland and Muthitacharoen, and it grows with the rate. " +
+      "The calculator's lasting elasticity is 0.72 at a 22% rate, the one the Treasury uses, and it grows with the rate. " +
       "The combined rate that brings in the most is then near 31%, so taking the top rate from 23.8% to 33.8% raises almost nothing once " +
       `people sell less. Tax Foundation finds ${money(theirs)}. Its description of its model gives 0.79 as the lasting elasticity, so the ` +
       "size is not the reason. It does not say whether the elasticity grows with the rate. With the same one at every rate, the " +

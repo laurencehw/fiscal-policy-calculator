@@ -370,9 +370,9 @@ class ScorePolicyRequest(BaseModel):
         description=(
             "capital_gains_tax only: the persistent elasticity of realizations "
             "to the tax rate (semi-log, at the module's 22% reference rate). "
-            "Omit it for the module's frozen Dowd-McClelland-Muthitacharoen "
-            "0.72. The one-year timing response is scaled in the same "
-            "proportion (1.20 x value / 0.72). Rejected for other policy types."
+            "Omit it for 0.72, the one the Treasury uses. The extra response "
+            "of the first year is scaled in the same proportion "
+            "(1.20 x value / 0.72). Rejected for other policy types."
         ),
     )
     ordinary_income_base: bool = Field(
@@ -1092,7 +1092,7 @@ def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -
         # (validation.core.create_capital_gains_policy_from_score): 0.0 leaves
         # the baseline rate and the realizations base to the SOI
         # auto-population at the threshold, and the realization response is
-        # the module's frozen Dowd-McClelland-Muthitacharoen pair. The
+        # the module's one frozen pair (0.72, and 1.20 in the first year). The
         # ``elasticity`` field is the ETI and does not apply; a caller who wants a
         # different realization response sends ``realization_elasticity``.
         elasticity_overrides: dict[str, float] = {}

@@ -36,7 +36,7 @@ def test_a_poor_holdout_entry_must_carry_its_reason_to_be_tolerated():
     """The protocol was locked on 2026-05-02 over a scorecard in which every
     capital-gains scenario carried its own fitted elasticity/lock-in tuple.
     Wave 2's L1 deleted those tuples, so ``pwbm_39_with_stepup`` is now scored
-    by one frozen literature set and rates Poor - with the direction right,
+    by one frozen set and rates Poor - with the direction right,
     which the old calibration needed a 5.3x multiplier to achieve. It stays in
     the battery: removing it to go green is the failure mode the protocol
     exists to prevent. What it must do instead is say why, in

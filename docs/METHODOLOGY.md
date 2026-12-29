@@ -470,14 +470,25 @@ One set of values serves every proposal and every comparison:
 
 They give `b` = 3.27, and revenue peaks at a rate of 30.6%.
 
-**Where the two elasticities come from.** They are the ones that Dowd, McClelland and Muthitacharoen
-(2015) print. The study's belong to the lower average rate of its own data, though, about 17%. At 22% CRS
-puts its lasting elasticity at 0.98, after the authors corrected a coding error that moved 0.72 to 0.78. Read
-at 22%, 0.72 is what CRS reports for the Treasury. The Joint Committee's is 0.68, a `b` of 3.1, and a newer
-study by two of the same authors gives 0.71 (Dowd and McClelland, 2024). The eight studies in CRS's table
-run from 0.22 to 0.98. So the lasting response is in line with what the two agencies use, and smaller than
-the study it was taken from. The owner of the project fixed both values in September 2026 (Decision 3 in
-[`planning/MODELING_IMPROVEMENT.md`](../planning/MODELING_IMPROVEMENT.md)).
+**Where the lasting elasticity comes from.** It is the Treasury's. CRS prints 0.72 at a 22% rate for the
+Treasury and 0.68, a `b` of 3.1, for the Joint Committee
+([R41364](https://www.everycrsreport.com/reports/R41364.html), March 2026, Table 1). The eight studies that
+CRS converts to the same rate run from 0.22 to 0.98 (R48562, Table 4). The highest is Dowd, McClelland and
+Muthitacharoen (2015). That study prints 0.72 too, for the average rate in its own data, about 17%. Its
+authors have since corrected a coding error that moved it to 0.78, which is 0.98 at 22%. A newer study by two
+of them gives 0.71 at 22% (Dowd and McClelland, 2024).
+
+**The first-year elasticity is an assumption.** Its size, 1.2, is from the study of 2015. There it is the
+whole response to a rate that changes for one year. The calculator adds it to the lasting response, in the
+first year of a change that lasts. The study's equation has a separate term for a change since the year
+before, which is what the calculator's addition stands for. In the
+[working paper of 2012](https://www.cbo.gov/sites/default/files/112th-congress-2011-2012/workingpaper/43334-taxelasticitycapgains.pdf)
+(Table 5) that term is 5.3% of gains for each point of tax. The calculator's is 5.5%. CRS gives no first-year
+response for the Treasury or the Joint Committee.
+
+The owner of the project fixed both values in September 2026 (Decision 3 in
+[`planning/MODELING_IMPROVEMENT.md`](../planning/MODELING_IMPROVEMENT.md)). The sources are set side by side
+in [`REVIEW_gains_response_source.md`](../planning/lanes/REVIEW_gains_response_source.md).
 
 The first-year response is people moving a sale from one year to another. It applies in the first year
 only, and only to gains whose timing a taxpayer can choose: net long-term gains, 87.7% of the base (IRS
@@ -3389,8 +3400,8 @@ parameter with its source, from `fiscal_model/parameter_registry.py`. These are 
 |-----------|---------|--------|
 | Elasticity of taxable income, top bracket | 0.25, weighted by income (see [Behavioral Response](#behavioral-response)) | Saez, Slemrod and Giertz (2012) |
 | Elasticity of taxable income, everybody else | 0.03, weighted by income | Joint Committee on Taxation, JCX-2-17, part IV |
-| Capital gains elasticity, lasting | 0.72 at a 22% tax rate | Printed by Dowd, McClelland and Muthitacharoen (2015). At 22% it is the Treasury's ([why](#capital-gains-realizations-elasticity)) |
-| Capital gains elasticity, first year only | 1.20 at a 22% tax rate, on top of the lasting one | Printed by the same study for its own, lower tax rate |
+| Capital gains elasticity, lasting | 0.72 at a 22% tax rate | U.S. Treasury, as reported in CRS R41364 (2026), Table 1 |
+| Capital gains elasticity, first year only | 1.20 at a 22% tax rate, on top of the lasting one | An assumption, with its size from Dowd, McClelland and Muthitacharoen (2015) ([why](#capital-gains-realizations-elasticity)) |
 | Share of a tax year that arrives in its own fiscal year | 70% for rates, 45% for gains (see [When the Money Arrives](#when-the-money-arrives)) | Joint Committee on Taxation, JCX-67-17; CBO, letter of February 23, 2006 |
 | Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021, Table 4 |
 

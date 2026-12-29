@@ -371,7 +371,7 @@ class TestCapitalGainsElasticity:
         """e(t) = b*t, so the top bracket responds more than the 15% bracket."""
         coefficient = cap_gains_policy.semi_log_coefficient(1)
         assert coefficient * 0.15 < coefficient * 0.238
-        # DMM's 0.72 at 22% implies a revenue-maximizing rate of 1/b.
+        # 0.72 at 22% implies a revenue-maximizing rate of 1/b.
         assert 1.0 / coefficient == pytest.approx(0.3056, abs=0.001)
 
     def test_constant_elasticity_mode_drops_the_transitory_term(self):
@@ -404,8 +404,8 @@ class TestCapitalGainsLockIn:
         assert self._policy(False).lock_in_wedge() > 1.0
 
     def test_eliminating_step_up_damps_the_response(self):
-        """DMM estimated under current law, so the literature coefficient is the
-        with-step-up one; without step-up deferral saves less and the response
+        """Elasticities are measured under a law with step-up, so the coefficient is
+        the with-step-up one; without step-up deferral saves less and the response
         to a rate change is smaller."""
         with_step_up = self._policy(False).semi_log_coefficient(1)
         without = self._policy(True).semi_log_coefficient(1)

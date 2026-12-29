@@ -450,8 +450,8 @@ def render_tax_policy_inputs(
                         key=KEY_TAILOR_TAX_CG_PERSISTENT_ELASTICITY,
                         help=(
                             "Percent change in realizations per percent change in the "
-                            "tax rate. 0.72 is Dowd, McClelland and Muthitacharoen "
-                            "(2015); it implies a revenue-maximizing rate of 30.6%."
+                            "tax rate. 0.72 is the Treasury's; it implies a "
+                            "revenue-maximizing rate of 30.6%."
                         ),
                     )
                     _seed_widget_default(
@@ -462,9 +462,10 @@ def render_tax_policy_inputs(
                         step=0.05,
                         key=KEY_TAILOR_TAX_CG_TRANSITORY_ELASTICITY,
                         help=(
-                            "Retiming around the effective date, applied in the first "
-                            "year only and only to realized long-term gains. 1.2 is "
-                            "the same study."
+                            "Retiming around the effective date, added in the first "
+                            "year only and only for realized long-term gains. 1.2 is an "
+                            "assumption, with its size from Dowd, McClelland and "
+                            "Muthitacharoen (2015)."
                         ),
                     )
                     realization_elasticity = persistent_elasticity

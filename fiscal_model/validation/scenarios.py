@@ -140,8 +140,8 @@ def _starting_in(first_year: int, factory: Callable[..., Any]) -> Callable[..., 
 #: module's answer key. What is left is structural: what the policy *is* - its
 #: base, its baseline rate, whether step-up survives, whether the published
 #: figure covers the gains-at-death channel at all. The behaviour comes from
-#: one frozen literature set on ``CapitalGainsPolicy`` (Dowd, McClelland &
-#: Muthitacharoen 2015; owner Decision 3 of planning/MODELING_IMPROVEMENT.md).
+#: the one frozen set on ``CapitalGainsPolicy``, whose docstring names its
+#: sources (owner Decision 3 of planning/MODELING_IMPROVEMENT.md).
 CAPITAL_GAINS_VALIDATION_SCENARIOS = {
     "cbo_2pp_all_brackets": {
         # Withdrawn on 2026-12-28 (cbo_2pp_all_brackets.v1 in target_revisions.py),
@@ -180,8 +180,8 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "is PWBM's own result, reached here without a lock-in multiplier."
         ),
         "limitations": [
-            "Scored on the one elasticity set used for every row (Dowd, McClelland "
-            "& Muthitacharoen 2015). The calculator agrees with Penn Wharton that a "
+            "Scored on the one elasticity set used for every row (0.72 at a 22% tax "
+            "rate). The calculator agrees with Penn Wharton that a "
             "43.4% rate loses revenue while gains escape tax at death, and it shows "
             "a larger loss. Until September 2026 the row carried a 5.3x lock-in "
             "multiplier that had been chosen after seeing this target.",

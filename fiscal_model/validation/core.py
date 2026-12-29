@@ -941,8 +941,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "early sales out (planning/lanes/REVIEW_income_tax_timing.md).",
         "The later years are a check on the elasticity. Over FY2028-2034 CBO has "
         "$84.3B and the model $87.5B. CBO's sum implies a semi-log coefficient of "
-        "3.34, against the 3.27 used here (Dowd, McClelland & Muthitacharoen 2015 "
-        "at CRS R48562's 22% reference rate) and JCT's own working 3.1. Year by "
+        "3.34, against the 3.27 used here (an elasticity of 0.72 at a 22% tax rate, "
+        "the one the Treasury uses) and JCT's own working 3.1. Year by "
         "year it rises from 3.0 to 3.6, so the base grows faster here than CBO's.",
         "The +2pp does apply to the 0% bracket ($80.7B, 7.29% of the base), and "
         "that is the option's own design - it raises all three preferential "
@@ -1490,8 +1490,8 @@ def create_policy_from_score(
         share and the response are the same ones ``ordinary_rate`` uses.
     ``capital_gains``
         :class:`CapitalGainsPolicy` with the **module-default** elasticity set
-        (Dowd, McClelland & Muthitacharoen 2015, persistent 0.72 / transitory
-        1.2 at a 22% reference rate) and SOI auto-populated baseline
+        (persistent 0.72, and transitory 1.2 on top of it in the first year, both
+        at a 22% reference rate) and SOI auto-populated baseline
         realizations and rate. Deliberately *not* the per-case hand-set
         elasticity tuples in ``scenarios.py`` — this path is the uncalibrated
         prediction, so its behavioural parameters are frozen across cases. The
@@ -1787,11 +1787,11 @@ def create_capital_gains_policy_from_score(
     """
     Create a CapitalGainsPolicy from a score entry plus required extra inputs.
 
-    The elasticity defaults here are the module defaults: Dowd, McClelland &
-    Muthitacharoen (2015)'s persistent -0.72 and transitory -1.2 at a 22%
-    reference rate, stored as the magnitudes 0.72 and 1.20 because the sign
-    lives in the ``exp(-b * delta_tau)`` response itself. There is one frozen
-    set: no case supplies its own.
+    The elasticity defaults here are the module defaults: persistent -0.72, and
+    transitory -1.2 on top of it in the first year, at a 22% reference rate,
+    stored as the magnitudes 0.72 and 1.20 because the sign lives in the
+    ``exp(-b * delta_tau)`` response itself. :class:`CapitalGainsPolicy` says
+    where they come from. There is one frozen set: no case supplies its own.
     """
     if score.rate_change is None:
         raise ValueError("score.rate_change is required")

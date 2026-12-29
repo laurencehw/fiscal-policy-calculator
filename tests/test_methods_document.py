@@ -146,12 +146,25 @@ def test_the_response_and_the_base_of_capital_gains(text):
     assert f"| Total | ${sum(b.realizations_billions for b in brackets):,.1f}B |" in text
 
 
-def test_the_studies_own_tax_rate_follows_from_the_table_of_crs(text):
-    """CRS prints a coefficient of 4.48 for the study and the authors a corrected elasticity of 0.78."""
-    assert f"{4.48 * 0.22:.3f}" == "0.986"  # CRS prints 0.98
+def test_where_the_response_of_capital_gains_comes_from(text):
+    """CRS prints a coefficient of 3.25 for the Treasury, 3.1 for the Joint Committee and 4.48 for the study
+    of 2015, whose authors corrected their elasticity to 0.78. The study's working paper has a coefficient
+    for last year's tax rate, for this year's and for next year's."""
+    from fiscal_model.policies_core import CapitalGainsPolicy
+
+    for coefficient, elasticity in ((3.25, 0.72), (3.1, 0.68), (4.48, 0.98)):
+        assert coefficient * 0.22 == pytest.approx(elasticity, abs=0.006)
     assert 0.78 / 4.48 == pytest.approx(0.17, abs=0.005)
-    assert "the lower average rate of its own data, though, about 17%" in text
-    assert "At 22% CRS puts its lasting elasticity at 0.98" in text
+    assert "for the average rate in its own data, about 17%" in text
+    assert "moved it to 0.78, which is 0.98 at 22%" in text
+
+    last_year, this_year, next_year = 0.053, -0.061, -0.033
+    # The printed elasticities, 0.79 and 1.20, also count the decision whether to sell at all.
+    assert 0.71 < -(last_year + this_year + next_year) * 17.43 < 0.79
+    assert 1.06 < -this_year * 17.43 < 1.20
+    per_point = CapitalGainsPolicy.transitory_elasticity / CapitalGainsPolicy.elasticity_reference_rate / 100
+    assert f"that term is {last_year:.1%} of gains for each point of tax" in text
+    assert f"The calculator's is {per_point:.1%}." in text
 
 
 def test_the_figures_on_gains_at_death(text, rows):
