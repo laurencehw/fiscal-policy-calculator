@@ -211,3 +211,30 @@ income, and an end to itemizing depends on it much less.
 
 **Where the two rows go.** They join the option checks in a pull request of their own, after the one with the pages. The average for changes to deductions
 and exclusions then goes from 7.1% to about 16%, above its limit of 9%, so that pull request needs the owner's answer first. The pages don't have to wait for it.
+
+## 12. "Who pays" for mortgage interest, and what Build counts (December 29, 06:03 UTC, before either was run)
+
+**The interest of each family.** Every return in the household file gets two more numbers from its id. One says whether it has a mortgage, with the
+chance that the IRS's table gives its class of income. The other says where its interest stands in the distribution that the score uses, which is cut
+off at the return's own deductions other than taxes. Returns that don't itemize get both as well. That changes nothing for them, unless another
+proposal makes them itemize.
+
+**Which law the two tables use.** The one of the two pages about the cap: the file's incomes of 2023, the calculator's rates and standard deduction of
+2025 and the cap of 2026. The two rules on gifts are not in that calculation. The table only splits up the score of the page, so what counts is who
+pays and not how much.
+
+**A check before the tables.** Under the law of 2023 the file's itemizers should deduct as much interest as the IRS counts: within 10% in every class of
+income from $50,000 and within 5% in total. The chance and the middle of the distribution come from that same table, so this only checks the draw.
+
+**Build, and a change to section 3.** Section 3 has the household calculation count every overlap. That calculation knows one year and a cap of $10,000 for
+everybody, while the cap is $40,400 in 2026 and falls in 2030. So the mortgage deduction beside a change to the deduction for state and local taxes is
+counted on the returns behind the two scores: the mortgage page's score is worked out again with the other change in force, in every year. The pairs with
+the top rate and with the limit on gifts stay with the household calculation.
+
+| both together | expected | how |
+|---|---|---|
+| ending both deductions | the mortgage score shrinks by 40% to 80% | section 6 has 20% to 40% less than the sum, and the mortgage page is about half of it |
+| ending the mortgage deduction and the cap | the mortgage score grows by 10% to 35% | without the cap more people itemize, most of all after 2029 |
+| ending the mortgage deduction and keeping the $40,000 cap | it grows by 8% to 25% | the same, from 2030 on |
+| either deduction and the 39.6% rate | the rate raises 0.3% to 2% more | a deduction of $10,000 less at 2.6 points is $260 for each return in the top bracket |
+| either deduction and the limit on gifts | 0% to 5% less than the sum | fewer people itemize, so the limit reaches fewer gifts |
