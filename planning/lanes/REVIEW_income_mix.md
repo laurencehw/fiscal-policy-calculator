@@ -228,3 +228,19 @@ One commit for each step, and the tables after each: the even spread (4), the ma
 - **Returns with interest** are far too many in the survey, with small amounts, and those with a business profit far too few, with large ones.
 - Older people on returns are 2.3 million more than the IRS counts, because the survey's older people who report a pension stand in for those who don't.
 - Every made-up record has the average mix of its class, so two people with the same high income pay the same tax.
+
+## 8. After the first step: the deductions of the made-up records
+
+Written on December 29, 2026, 18:43 UTC, after step 4 of the method was run alone and before anything else was.
+
+**What the first step showed.** Nothing changed in it but how the made-up incomes are spread, and still the tax of returns with $10 million and more went from 5% to 11% above the IRS's.
+The reason is their gifts. Those returns gave $65.6 billion in the file before, give $41.0 billion after the step, and give $49.9 billion at the IRS. Every return draws its gifts, its state and
+local taxes and its interest from the distributions behind the SALT pages. These have such long tails that a few draws decide a total. In a class of 200 made-up records, 90 of 100 sets of draws give between 0.45
+and 2 times the fitted deductions other than taxes from $10 million up, and between 0.8 and 1.3 times the fitted taxes. One more made-up class gives all of them new draws. So the tables on
+high incomes would move by luck again.
+
+**What changes.** Every made-up record keeps its draw. But in each class and filing status, their state and local taxes and their other deductions are scaled so that they add up to the total of the fitted
+distribution. The survey's returns keep theirs, because hundreds or thousands of them share a class. This is a step of its own, after the first one.
+
+**What I expect.** Gifts of returns with $1 million and more come close to the IRS's $95.0 billion (106.4 before, 82.0 after the first step), and their state and local taxes to its $106.6 billion.
+The ranges of section 5 were written for average deductions, and they stay as they are.
