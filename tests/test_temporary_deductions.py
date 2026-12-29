@@ -36,7 +36,7 @@ DEDUCTIONS = ("tips", "overtime", "senior", "car_loan")
 EXPECTED = {
     "tips": (37.2, 45.0, 52.0),
     "overtime": (81.4, 97.6, 137.0),
-    "senior": (186.7, 221.8, 129.0),
+    "senior": (187.0, 222.1, 129.0),
     "car_loan": (12.8, 15.2, 66.0),
 }
 

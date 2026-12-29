@@ -7,7 +7,9 @@ Every surface that runs the household calculator on the bundled file reads it th
    Census survey could file.
 2. :func:`fiscal_model.microsim.top_tail.augment_top_tail` adds the high incomes that the survey
    misses, from the IRS's own classes.
-3. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income
+3. :func:`fiscal_model.microsim.work_numbers.in_two_copies` splits the returns of people who may
+   have no Social Security number into those who have one and those who do not.
+4. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income
    by class of income and filing status. By class of income it also meets the IRS's returns with
    a child credit and those with an earned income credit and no child. The people who file
    nothing stay in.
@@ -29,6 +31,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
+from .work_numbers import RETURNS_WITHOUT_NUMBER, in_two_copies, without_number
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .soi_calibration import CellCalibrationDiagnostics, ReturnsToCount
 
@@ -49,6 +53,9 @@ def survey_weight_that_files(
     returns as at the IRS. Where the IRS has more returns of a class and status than that, the
     same part of the other units with income there files too, up to all of them. Dependents
     without wages are not among those.
+
+    Of the families without a Social Security number the same part files everywhere, so that
+    they have as many returns as the IRS counts.
 
     The IRS also has 2.2 million returns without income, most of them with a business loss.
     The survey has almost none, so they are left out.
@@ -80,7 +87,15 @@ def survey_weight_that_files(
             missing, there = wanted - filing[here].sum(), survey[others].sum()
             if missing > 0 and there > 0:
                 filing[others] = survey[others] * min(1.0, missing / there)
+    unnumbered = families_without_number(units)
+    if unnumbered.any():
+        filing[unnumbered] *= min(1.0, RETURNS_WITHOUT_NUMBER / filing[unnumbered].sum())
     return filing
+
+
+def families_without_number(units: pd.DataFrame) -> np.ndarray:
+    """Which rows are families, not dependents, whose filer has no Social Security number."""
+    return without_number(units) & ~returns_of_dependents(units)
 
 
 def returns_of_dependents(units: pd.DataFrame) -> np.ndarray:
@@ -110,7 +125,7 @@ def returns_with_credits(
         law = credits.child_credit_today(year)
         calculator = credits.calculator_with_earned_income_credit(year)
         before = calculator.apply_reform(units, law)
-        others = before["dependent_count"] - before["children"]
+        others = before["dependent_count"] - credits.children_who_count(before, law)
         against_tax, paid_out = credits.credits_by_part(before, law, year, others)
     without_children = calculator.eitc_qualifying_children(units) == 0
     loader = IRSSOIData()
@@ -142,23 +157,27 @@ def match_filers(
     The weights of :func:`survey_weight_that_files` move as little as they can to meet the
     IRS's count and income in each class and status, and its returns with the credits of
     :func:`returns_with_credits` in each class. The dependents' returns of each class stay as
-    many as they are.
+    many as they are, and so do those of families without a Social Security number.
     """
     from .soi_calibration import ReturnsToCount, calibrate_cells_to_soi, returns_by_cell
 
     filing = survey_weight_that_files(units, year)
-    dependents = returns_of_dependents(units)
     floors, _ = returns_by_cell(year)
     income_class = np.searchsorted(floors, units["agi"].to_numpy(dtype=float), side="right") - 1
-    in_class = np.bincount(
-        np.maximum(income_class, 0), weights=filing * dependents, minlength=len(floors)
-    )
+
+    def as_they_are(name: str, rows: np.ndarray) -> ReturnsToCount:
+        in_class = np.bincount(
+            np.maximum(income_class, 0), weights=filing * rows, minlength=len(floors)
+        )
+        return ReturnsToCount(name, rows, in_class)
+
     files = filing > 0
     counts = [
         count._replace(rows=count.rows[files])
         for count in (
             *returns_with_credits(units, year),
-            ReturnsToCount("returns of dependents", dependents, in_class),
+            as_they_are("returns of dependents", returns_of_dependents(units)),
+            as_they_are("returns without a number", families_without_number(units)),
         )
     ]
     matched, diagnostics = calibrate_cells_to_soi(
@@ -216,7 +235,7 @@ def _calibrated(path: str | None, mtime_ns: int) -> pd.DataFrame:
     if source.is_synthetic:
         return raw.assign(filing_weight=raw["weight"])
     augmented, _ = augment_top_tail(raw, year=DEFAULT_CALIBRATION_YEAR, by_status=True)
-    return match_to_returns(augmented)
+    return match_to_returns(in_two_copies(augmented))
 
 
 def load_default_population(path: str | Path | None = None) -> pd.DataFrame:
@@ -255,6 +274,7 @@ def without_dependents(returns: pd.DataFrame) -> pd.DataFrame:
 
 __all__ = [
     "DEFAULT_CALIBRATION_YEAR",
+    "families_without_number",
     "load_default_population",
     "load_filed_returns",
     "match_filers",

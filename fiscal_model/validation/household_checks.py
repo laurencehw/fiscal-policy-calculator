@@ -39,6 +39,7 @@ from fiscal_model.credits_core import STUDENTS_QUALIFY_FROM
 from fiscal_model.credits_current_law import (
     calculator_with_earned_income_credit,
     child_credit_today,
+    children_who_count,
     credits_by_part,
     with_projected_children,
 )
@@ -172,7 +173,7 @@ def _credits_of_2023() -> tuple[Check, Check]:
         law = child_credit_today(2023)
         calculator = calculator_with_earned_income_credit(2023)
         returns = calculator.apply_reform(families, law)
-        others = returns["dependent_count"] - returns["children"]
+        others = returns["dependent_count"] - children_who_count(returns, law)
         against_tax, paid_out = (
             part.to_numpy(dtype=float) * weight
             for part in credits_by_part(returns, law, 2023, others)

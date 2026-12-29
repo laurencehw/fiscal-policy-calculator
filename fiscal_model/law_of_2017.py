@@ -9,7 +9,8 @@ How it works
 ------------
 1. The returns are those that price the deduction for state and local taxes
    (:mod:`fiscal_model.salt_itemizers`): the IRS's of 2023 in 15 income classes and 4 filing
-   statuses. The household file adds the children and other dependents of each class.
+   statuses. The household file adds the children and other dependents of each class, and how
+   many of the children count under each law's rule on Social Security numbers.
 2. Capital gains and dividends grow with CBO's projection of them, and other income with the
    rest of its adjusted gross income. Returns grow with its count, and children with its
    population.
@@ -57,6 +58,12 @@ from .cbo_tax_parameters import parameter, price_factor
 from .credits_core import CTC_CURRENT_LAW
 from .data.irs_soi import IRSSOIData
 from .edition import current_edition
+from .microsim.work_numbers import (
+    CHILD_NEEDS_NUMBER_FROM,
+    PARENT_NEEDS_NUMBER_FROM,
+    children_who_count,
+    number_rules,
+)
 from .receipts_timing import (
     BUSINESS_DEDUCTION,
     CHILD_CREDIT,
@@ -179,6 +186,9 @@ class ChildCredit:
     refund_above: float
     #: Where the credit starts to fall, along ``STATUSES``.
     phase_out: tuple[float, ...]
+    #: Whose Social Security number it asks for.
+    child_needs_number: bool
+    parent_needs_number: bool
 
     def split(
         self,
@@ -223,8 +233,14 @@ class FamilyLaw:
         return replace(self, tax=tax)
 
 
-def _child_credit(edition: str, year: int, *, older: bool, prices: float = 1.0) -> ChildCredit:
-    """The credit of ``year`` in one projection, with its refunds raised by ``prices``."""
+def _child_credit(
+    edition: str, year: int, *, older: bool, rules_of: int, prices: float = 1.0
+) -> ChildCredit:
+    """The credit of ``year`` in one projection, with its refunds raised by ``prices``.
+
+    Whose Social Security number it asks for is as in tax year ``rules_of``.
+    """
+    rules = number_rules(rules_of)
     prefix = "pre_tcja_phase_out" if older else "phase_out_start"
     single, joint = CTC_CURRENT_LAW[f"{prefix}_single"], CTC_CURRENT_LAW[f"{prefix}_married"]
     # Couples who file separately have half of a couple's line.
@@ -239,6 +255,8 @@ def _child_credit(edition: str, year: int, *, older: bool, prices: float = 1.0) 
         refund_rate=parameter(edition, "tp_ctc_refund_rate", year) / 100.0,
         refund_above=parameter(edition, "tp_ctc_refund_threshold", year),
         phase_out=tuple(lines.get(status, single) for status in STATUSES),
+        child_needs_number=rules["ctc_child_needs_number"],
+        parent_needs_number=rules["ctc_parent_needs_number"],
     )
 
 
@@ -255,7 +273,9 @@ def older_law(edition: str, year: int) -> FamilyLaw:
     ended = year > LAST_YEAR
     return FamilyLaw(
         tax=law_in(year, edition, RestOfLaw.ACT_OF_2017_ENDS),
-        child_credit=_child_credit(edition, year, older=ended),
+        child_credit=_child_credit(
+            edition, year, older=ended, rules_of=CHILD_NEEDS_NUMBER_FROM - ended
+        ),
         cap=salt_cap_in_year(SaltCapBaseline.LAPSED_CAP, year),
         work_costs=ended,
     )
@@ -267,7 +287,11 @@ def law_of_2017(edition: str, year: int) -> FamilyLaw:
     return FamilyLaw(
         tax=law_in(year, edition, RestOfLaw.ACT_OF_2017_STAYS),
         child_credit=_child_credit(
-            edition, source, older=False, prices=price_factor(edition, source, year)
+            edition,
+            source,
+            older=False,
+            rules_of=CHILD_NEEDS_NUMBER_FROM,
+            prices=price_factor(edition, source, year),
         ),
         cap=salt_cap_in_year(SaltCapBaseline.LAPSED_CAP, LAST_YEAR),
         work_costs=False,
@@ -283,7 +307,9 @@ def law_of_2025(edition: str, year: int) -> FamilyLaw:
     del edition
     return FamilyLaw(
         tax=law_in(year, _KNOWS_2023, RestOfLaw.TODAY),
-        child_credit=_child_credit(_KNOWS_2023, year, older=False),
+        child_credit=_child_credit(
+            _KNOWS_2023, year, older=False, rules_of=PARENT_NEEDS_NUMBER_FROM
+        ),
         cap=salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, year),
         work_costs=False,
         older_people=True,
@@ -304,6 +330,10 @@ class _Families(NamedTuple):
 
     share: np.ndarray
     children: np.ndarray
+    #: The part of the children who have a Social Security number, and the part who have one and
+    #: a parent with one.
+    with_number: np.ndarray
+    with_parents_number: np.ndarray
     other_dependents: np.ndarray
     #: The share of the returns whose filer is on somebody else's return too.
     claimed: np.ndarray
@@ -316,7 +346,14 @@ def _families() -> _Families:
 
     file = load_filed_returns()
     weight, income = file["weight"].to_numpy(float), file["agi"].to_numpy(float)
-    children = (file["dependents_under_6"] + file["dependents_6_to_16"]).to_numpy(int)
+
+    def counted(*, child: bool, parent: bool) -> np.ndarray:
+        bands = ("dependents_under_6", "dependents_6_to_16")
+        rules = {"child_needs_number": child, "parent_needs_number": parent}
+        return np.sum([children_who_count(file, band, **rules) for band in bands], axis=0)
+
+    children = counted(child=False, parent=False)
+    numbered, both_numbered = counted(child=True, parent=False), counted(child=True, parent=True)
     dependents = file["dependent_count"].to_numpy(float)
     claimed = file["claimed"].to_numpy(float) > 0
     status_on_file = engine.filing_status(file)
@@ -331,6 +368,7 @@ def _families() -> _Families:
     ceilings = {floor: ceiling for floor, ceiling in pairwise(floors) if ceiling > floor}
     groups = len(who.status)
     share, average, others = np.zeros((groups, 4)), np.zeros((groups, 4)), np.zeros((groups, 4))
+    with_number, with_parents = np.ones((groups, 4)), np.ones((groups, 4))
     share[:, 0] = 1.0
     on_another_return = np.zeros(groups)
     for group, status in enumerate(who.status):
@@ -342,7 +380,7 @@ def _families() -> _Families:
         if total <= 0.0 or (status != _SINGLE and not dependents[here].any()):
             # The file has no families of its own among the highest incomes. They are like the
             # class below, which is a full set of filing statuses back.
-            for amounts in (share, average, others, on_another_return):
+            for amounts in (share, average, with_number, with_parents, others, on_another_return):
                 amounts[group] = amounts[group - len(STATUSES)]
             continue
         on_another_return[group] = weight[here & claimed].sum() / total
@@ -351,10 +389,14 @@ def _families() -> _Families:
             share[group, column] = weight[these].sum() / total
             if these.any():
                 average[group, column] = np.average(children[these], weights=weight[these])
+                if column:
+                    of_these = weight[these] * children[these]
+                    for part, some in ((with_number, numbered), (with_parents, both_numbered)):
+                        part[group, column] = (weight[these] * some[these]).sum() / of_these.sum()
                 others[group, column] = np.average(
                     dependents[these] - children[these], weights=weight[these]
                 )
-    return _Families(share, average, others, on_another_return)
+    return _Families(share, average, with_number, with_parents, others, on_another_return)
 
 
 @lru_cache(maxsize=1)
@@ -402,6 +444,8 @@ class _Rows(NamedTuple):
     others: np.ndarray
     work_costs: np.ndarray
     children: np.ndarray
+    with_number: np.ndarray
+    with_parents_number: np.ndarray
     other_dependents: np.ndarray
     #: The 2025 law's deduction for people of 65 and over, where the rows are split by age.
     for_older_people: np.ndarray | float
@@ -495,6 +539,8 @@ def _rows(edition: str, year: int, by_age: bool = False) -> _Rows:
         others=income * _cells(who.others_center, who.others_spread),
         work_costs=income * work_costs,
         children=children,
+        with_number=by_group(families.with_number[group, column]),
+        with_parents_number=by_group(families.with_parents_number[group, column]),
         other_dependents=other_dependents,
         for_older_people=(
             senior_deduction(year, income, older_people, who.status == _JOINT) if by_age else 0.0
@@ -537,6 +583,23 @@ class YearTotals(NamedTuple):
     minimum_tax_returns: float
 
 
+def _credited(credit: ChildCredit, rows: _Rows, owed: np.ndarray) -> np.ndarray:
+    """The child credit of every return, off the tax and paid out.
+
+    Some returns have children who do not count for want of a Social Security number. Those
+    children bring the credit for other dependents.
+    """
+    phase_out = by_group(np.array(credit.phase_out)[rows.who.status])
+    dependents = (rows.children, rows.other_dependents)
+    amount = sum(credit.split(owed, rows.income, *dependents, phase_out))
+    if not credit.child_needs_number:
+        return np.asarray(amount)
+    counted = rows.with_parents_number if credit.parent_needs_number else rows.with_number
+    dependents = (np.zeros_like(rows.children), rows.children + rows.other_dependents)
+    without = sum(credit.split(owed, rows.income, *dependents, phase_out))
+    return np.asarray(counted * amount + (1.0 - counted) * without)
+
+
 def _law(edition: str, year: int, target: Target, parts: tuple[str, ...], lifted: bool) -> FamilyLaw:
     """The older law with some parts of ``target`` in place."""
     law = older_law(edition, year)
@@ -571,15 +634,8 @@ def totals(
     _, (_, regular, minimum) = _taxed(edition, year, target, of_the_tax, cap_lifted)
     owed = np.maximum(regular, minimum)
     credit = _law(edition, year, target, parts, cap_lifted).child_credit
-    used, refund = credit.split(
-        owed,
-        rows.income,
-        rows.children,
-        rows.other_dependents,
-        by_group(np.array(credit.phase_out)[rows.who.status]),
-    )
     before = float((rows.returns * owed).sum())
-    credited = float((rows.returns * (used + refund)).sum())
+    credited = float((rows.returns * _credited(credit, rows, owed)).sum())
     on_minimum = minimum > regular + 1.0
     return YearTotals(
         tax=(before - credited) / 1e9,

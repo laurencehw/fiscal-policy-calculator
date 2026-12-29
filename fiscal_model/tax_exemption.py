@@ -13,8 +13,9 @@ How it works
    filing statuses, with who itemizes, on incomes that grow with CBO's projection.
 2. Each return owes the smaller of today's tax and the limit.
 3. The child credit comes after that. Families whose tax is smaller than their credit get
-   part of it as a refund, so a lower tax takes the other part away. How many children
-   returns have comes from the Census Bureau's survey, by filing status and income class.
+   part of it as a refund, so a lower tax takes the other part away. How many children with
+   the Social Security numbers that the credit asks for the returns have comes from the
+   household file, by filing status and income class.
 4. Other credits take the same share of the tax that is left as they do today. The share
    is what brings the model's tax of 2023 to the IRS table's tax after credits. A part of
    them, such as the earned income credit, is paid out when the tax falls. The IRS says how
@@ -61,6 +62,7 @@ from .cbo_tax_parameters import CPI_U, parameter, price_factor
 from .credits_core import CTC_CURRENT_LAW
 from .data.irs_soi import IRSSOIData
 from .edition import current_edition
+from .microsim.work_numbers import children_who_count, number_rules
 from .policies_core import PolicyType, TaxPolicy
 from .receipts_timing import RATES, TimedPart
 from .salt_itemizers import (
@@ -143,26 +145,41 @@ class _Kind:
     benefits: np.ndarray
 
 
-@lru_cache(maxsize=1)
-def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """``(shares, children, with_benefits, benefits)`` from the household file's returns.
+def survey_families(year: int) -> tuple[np.ndarray, np.ndarray]:
+    """``(shares, children)`` from the household file's returns.
 
-    ``shares`` and ``children`` have a row for each group of returns and a column for no,
-    one, two, and three or more children under 17. ``with_benefits`` is the share of older
-    couples and of other older filers that get Social Security, and ``benefits`` the average
-    of each third of them.
+    Both have a row for each group of returns and a column for no, one, two, and three or more
+    children under 17. The children are those who bring the child credit of ``year``, which
+    asks for Social Security numbers.
     """
+    return _families_with_children(**number_rules(year))
+
+
+@lru_cache(maxsize=3)
+def _families_with_children(
+    ctc_child_needs_number: bool, ctc_parent_needs_number: bool
+) -> tuple[np.ndarray, np.ndarray]:
     from .microsim import engine
     from .microsim.population import load_filed_returns
 
     families = load_filed_returns()
     weight = families["weight"].to_numpy(float)
     income = families["agi"].to_numpy(float)
-    count = (families["dependents_under_6"] + families["dependents_6_to_16"]).to_numpy(int)
+    count = np.sum(
+        [
+            children_who_count(
+                families,
+                band,
+                child_needs_number=ctc_child_needs_number,
+                parent_needs_number=ctc_parent_needs_number,
+            )
+            for band in ("dependents_under_6", "dependents_6_to_16")
+        ],
+        axis=0,
+    )
     status_on_file = engine.filing_status(families)
-    couple = status_on_file == engine.MARRIED
     with_status = {
-        _JOINT: couple,
+        _JOINT: status_on_file == engine.MARRIED,
         _HEAD: status_on_file == engine.HEAD_OF_HOUSEHOLD,
         _SINGLE: status_on_file == engine.SINGLE,
     }
@@ -190,7 +207,22 @@ def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
             shares[group, column] = weight[these].sum() / total
             if column == 3 and these.any():
                 children[group, 3] = np.average(count[these], weights=weight[these])
+    return shares, children
 
+
+@lru_cache(maxsize=1)
+def survey_benefits() -> tuple[np.ndarray, np.ndarray]:
+    """``(with_benefits, benefits)`` from the household file's returns.
+
+    ``with_benefits`` is the share of older couples and of other older filers that get Social
+    Security, and ``benefits`` the average of each third of them.
+    """
+    from .microsim import engine
+    from .microsim.population import load_filed_returns
+
+    families = load_filed_returns()
+    weight = families["weight"].to_numpy(float)
+    couple = engine.filing_status(families) == engine.MARRIED
     amounts = families["social_security"].to_numpy(float)
     older = families["age_head"].to_numpy(float) >= 65
     with_benefits, benefits = np.zeros(2), np.zeros((2, 3))
@@ -203,7 +235,7 @@ def survey_families() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         for third in range(3):
             in_third = (rank > third / 3) & (rank <= (third + 1) / 3)
             benefits[row, third] = np.average(value[in_third], weights=size[in_third])
-    return shares, children, with_benefits, benefits
+    return with_benefits, benefits
 
 
 def older_returns(who: Returns) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -236,7 +268,7 @@ def _returns_with_benefits(year: int, edition: str) -> tuple[float, ...]:
     who = returns_of_2023()
     joint = who.status == _JOINT
     older, _, _ = older_returns(who)
-    _, _, with_benefits, benefits = survey_families()
+    with_benefits, benefits = survey_benefits()
     row = np.where(joint, 0, 1)
     share = older * with_benefits[row]
     income_growth, return_growth = growth_since_2023(edition, year)
@@ -267,7 +299,7 @@ def _kinds(who: Returns, year: int) -> Iterator[_Kind]:
 
     yield _Kind(1.0 - older - younger_receiving, if_younger, zero, zero)
     yield _Kind(older - older_receiving, if_older, people, zero)
-    _, _, _, benefits = survey_families()
+    _, benefits = survey_benefits()
     for amount in benefits[np.where(joint, 0, 1)].T:
         third = 1.0 / benefits.shape[1]
         yield _Kind(older_receiving * third, if_older, people, amount)
@@ -411,7 +443,7 @@ def _run(
             CTC_CURRENT_LAW["phase_out_start_single"],
         )
     )
-    family_shares, children, _, _ = survey_families()
+    family_shares, children = survey_families(year)
     keep = 1.0 - by_group(others_share)
     # What refundable credits no longer take off the tax is paid out.
     freed = np.minimum(keep + by_group(np.array(refundable_share_by_class())), 1.0)

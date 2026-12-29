@@ -41,6 +41,7 @@ from fiscal_model.microsim.population import (  # noqa: E402
 )
 from fiscal_model.microsim.soi_calibration import calibrate_to_soi  # noqa: E402
 from fiscal_model.microsim.top_tail import augment_top_tail  # noqa: E402
+from fiscal_model.microsim.work_numbers import in_two_copies  # noqa: E402
 from fiscal_model.validation.benchmark_runners import default_model_runner  # noqa: E402
 from fiscal_model.validation.cbo_distributions import (  # noqa: E402
     WITHDRAWN_BENCHMARKS,
@@ -109,7 +110,7 @@ def collect_microdata(
             augmented, augmentation_report = augment_top_tail(
                 raw, year=calibration_year, by_status=True
             )
-            _, diagnostics = match_filers(augmented, calibration_year)
+            _, diagnostics = match_filers(in_two_copies(augmented), calibration_year)
             cell_calibration = {
                 "raw_summary": raw_summary,
                 "diagnostics": diagnostics,
@@ -153,7 +154,8 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     raw = block["raw_summary"]
     print_banner("The match to the IRS's returns, by class of income and filing status")
     print("  Targets: IRS SOI Table 1.2, the returns with a child credit in Table 3.3, the workers")
-    print("  without children who get the earned income credit in Table 2.5, and dependents' returns.")
+    print("  without children who get the earned income credit in Table 2.5, dependents' returns, and")
+    print("  returns of people without a Social Security number (Taxpayer Advocate, 2024).")
     print("  Nothing is fitted to a benchmark.")
     print(f"  {'':<28} {'survey':>10} {'who files':>10} {'matched':>11}")
     print(
@@ -171,8 +173,8 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
         f"{diag.cells_count_only} count-only fallback, {diag.cells_empty} empty"
     )
     print(
-        f"  returns with a credit and dependents' returns: {len(diag.counts) - len(diag.missed_counts)} of "
-        f"{len(diag.counts)} numbers met"
+        f"  numbers of returns beside these: {len(diag.counts) - len(diag.missed_counts)} of "
+        f"{len(diag.counts)} met"
     )
     print(
         f"  effective sample size: {diag.effective_sample_size_before / 1e3:.0f}k -> "

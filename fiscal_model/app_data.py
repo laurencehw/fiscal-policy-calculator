@@ -135,7 +135,8 @@ CBO_SCORE_MAP = {
         "notes": (
             "Make the 2021 credit permanent: \\$3,600 a year for a child under 6 and "
             "\\$3,000 for an older child, fully refundable and not indexed to prices. "
-            "Tax Foundation's figure covers 2027-2036 and leaves out 17-year-olds"
+            "Tax Foundation's figure covers 2027-2036, leaves out 17-year-olds and "
+            "counts families without a Social Security number"
         ),
     },
     "👶 CTC Extension": {
@@ -1093,7 +1094,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Bring back the 2021 child tax credit for good: \\$3,600 a year for each child under 6 and \\$3,000 for each child aged 6 to 17, paid in full to families that owe little or no tax, and not indexed to prices. The score is the change from today's credit, which is \\$2,200 a child in 2026 and rises with prices. Published estimate: \\$553B over 2027-2036 (Tax Foundation, December 2026), which leaves out 17-year-olds."
+            "Bring back the 2021 child tax credit for good: \\$3,600 a year for each child under 6 and \\$3,000 for each child aged 6 to 17, paid in full to families that owe little or no tax, and not indexed to prices. The score is the change from today's credit, which is \\$2,200 a child in 2026 and rises with prices. Published estimate: \\$553B over 2027-2036 (Tax Foundation, December 2026), which leaves out 17-year-olds and counts families without a Social Security number."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1114,7 +1115,8 @@ PRESET_POLICIES = {
             "earn. It would shrink to \\$2,000 a year for each child for couples with incomes "
             "above \\$170,000 and single parents above \\$127,500, and then to nothing for "
             "incomes above \\$400,000 and \\$300,000. Today's credit is \\$2,200 a child in "
-            "2026, and families that owe little tax get only part of it."
+            "2026, and families that owe little tax get only part of it. It also needs a "
+            "Social Security number for the child and for one parent. The bill asks for none."
         ),
         "is_tcja": False,
         "is_corporate": False,

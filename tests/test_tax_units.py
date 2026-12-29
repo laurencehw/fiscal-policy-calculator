@@ -15,7 +15,7 @@ import pandas as pd
 import pytest
 
 from fiscal_model.data.cps_asec import load_tax_microdata
-from fiscal_model.microsim import tax_units
+from fiscal_model.microsim import tax_units, work_numbers
 from fiscal_model.microsim.data_builder import AGE_BANDS, construct_tax_units
 
 KINDS = ("head", "spouse", "qualifying child", "qualifying relative")
@@ -94,7 +94,10 @@ def write_survey(folder: Path, *people: dict) -> None:
         for p in persons
         if p["hhdfmx"] in (HOUSEHOLDER, ALONE, UNRELATED)
     ]
-    household = [{"h_seq": 1, "hsup_wgt": 150_000, "gestfips": 6, "h_numper": len(people)}]
+    household = [
+        dict.fromkeys(work_numbers.HOUSEHOLD_COLUMNS, 0)
+        | {"h_seq": 1, "hsup_wgt": 150_000, "gestfips": 6, "h_numper": len(people)}
+    ]
     for name, rows in (("pppub24", persons), ("ffpub24", families), ("hhpub24", household)):
         pd.DataFrame(rows).to_csv(folder / f"{name}.csv", index=False)
 

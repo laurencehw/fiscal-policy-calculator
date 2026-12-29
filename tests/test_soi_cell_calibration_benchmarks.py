@@ -36,8 +36,8 @@ class TestCreditsRows:
     @pytest.mark.parametrize(
         ("factory", "raw_10yr", "calibrated_10yr"),
         [
-            (create_biden_ctc_2021, -1485.4, -1566.7),
-            (create_ctc_permanent_extension, -768.9, -761.3),
+            (create_biden_ctc_2021, -1485.4, -1549.9),
+            (create_ctc_permanent_extension, -768.9, -754.8),
         ],
     )
     def test_derived_credits_score_on_the_two_populations(

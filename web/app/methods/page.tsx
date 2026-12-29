@@ -509,8 +509,9 @@ export default function Methods() {
             the survey into tax returns by CBO&apos;s{" "}
             <a href="https://github.com/US-CBO/CPS-tax-filing-units">published rules</a> and match the returns
             that are filed to IRS totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of
-            returns, {v.microdata_agi_coverage_pct}% of income), to the number of returns with a child credit and to the
-            number of workers without children who get the earned income credit. Families that file no return stay in.
+            returns, {v.microdata_agi_coverage_pct}% of income). I also match the number of returns with a child credit,
+            of workers without children who get the earned income credit, and of returns filed without a Social Security
+            number. Families that file no return stay in.
           </li>
           <li>
             <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own

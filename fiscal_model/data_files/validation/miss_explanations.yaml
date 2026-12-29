@@ -158,6 +158,8 @@
 # number of workers without children who get the earned income credit. The gap on
 # biden_eitc_childless fell below 15 percent and the reason its approved note gave is gone, so the
 # note came out.
+# 2026-12-29, lane REVIEW-who-can-claim: both credits ask for a Social Security number now. The gap
+# on biden_eitc_childless rose to 15.8 percent, so it has a new draft.
 
 schema_version: 1
 entries:
@@ -215,6 +217,18 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  biden_eitc_childless:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "The White House counted 19 million workers and couples who would gain from this credit. My household file has 15 million, so the cost comes out lower too. The average gain is about the same."
         share_note: null
         drawn_from:
           - known_limitations

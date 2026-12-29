@@ -444,8 +444,20 @@ for (const [id, text] of Object.entries(CHILDREN_REASONS)) {
 }
 /** The household file matched to the workers without children who get the earned income credit. */
 CHANGE_REASONS["2026-12-29:eitc-childless-expansion"] = {
-  text: "The survey behind this score had too few workers without children among people with low incomes. In every income class it now has as many who got today's credit in 2023 as the IRS counts. More of them would get the larger one, so it costs more",
-  href: `${REPO}/474`,
+  text: "The survey behind this score had too few workers without children among people with low incomes. In every income class it now has as many who got today's credit in 2023 as the IRS counts. More of them would get the larger one, so it costs more. The credit also asks for a Social Security number, and leaving out workers without one takes back half of that rise",
+  href: `${REPO}/475`,
+};
+CHANGE_REASONS["2026-12-29:american-family-act-child-credit"] = {
+  text: "Today's child credit needs a Social Security number for the child and for one parent, and this bill asks for none. The score used to count today's credit as already paid to families without a number. Most of them don't get it, so the bill adds more for them than the score said",
+  href: `${REPO}/475`,
+};
+CHANGE_REASONS["2026-12-29:ctc-expansion-2021"] = {
+  text: "Today's child credit needs a Social Security number for the child and for one parent, and I assume that the larger one would too. The score used to pay every family with children, and now it leaves out those without a number, so it costs less",
+  href: `${REPO}/475`,
+};
+CHANGE_REASONS["2026-12-29:ctc-extension"] = {
+  text: "The 2017 law's child credit needs a Social Security number for the child, and the one before it did not. The score now leaves out children without one, so the extension costs less",
+  href: `${REPO}/475`,
 };
 
 /**

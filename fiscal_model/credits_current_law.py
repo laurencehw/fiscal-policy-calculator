@@ -25,16 +25,23 @@ no return stay in, because a refundable credit reaches them.
 Published estimates put 28% of children in families that earn too little for the full
 credit. This file has 29% (``planning/lanes/REVIEW_children_on_returns.md``).
 
+**Who can claim.** Both credits ask for a Social Security number that is valid for work. The
+file marks the people who may lack one (:mod:`fiscal_model.microsim.work_numbers`). A proposal
+keeps today's rules unless its bill says otherwise. A child who fails them brings the $500
+credit for other dependents (``planning/lanes/REVIEW_who_can_claim.md``).
+
 **How many children.** For a child credit, families with children are reweighted so
 that the children under 6, from 6 to 16 and aged 17 are as many as CBO projects for
 the year. CBO expects 8% fewer children in 2035 than in 2026
 (``planning/lanes/REVIEW_congress_child_credit.md``).
 
 **What is left out.** Nobody works more or less because of the credit, and
-everyone who qualifies claims it. The survey reports a third of the business income
-and three fifths of the pension income that CBO counts, so some families look poorer
-than they are. Full-time students under 24 get no credit for workers without children.
-Half-time students, whom the 2021 law also left out, are counted as workers.
+everyone who qualifies claims it. The Treasury's rule of December 23, 2026, which ends
+refunds for some immigrants who have a number, is not counted while courts look at it.
+The survey reports a third of the business income and three fifths of the pension income
+that CBO counts, so some families look poorer than they are. Full-time students under 24
+get no credit for workers without children. Half-time students, whom the 2021 law also
+left out, are counted as workers.
 """
 
 from __future__ import annotations
@@ -57,6 +64,7 @@ from .cbo_tax_parameters import (
 from .credits_core import CTC_CURRENT_LAW, CreditType
 from .credits_microdata import INCOME_COLUMNS, CreditSchedule, credit_columns
 from .edition import current_edition
+from .microsim import work_numbers
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .credits_core import TaxCreditPolicy
@@ -84,12 +92,34 @@ def child_credit_today(year: int) -> Settings:
         "actc_max_per_child": parameter(edition, "tp_ctc_max_refundable", year),
         "actc_earned_threshold": parameter(edition, "tp_ctc_refund_threshold", year),
         "actc_phasein_rate": parameter(edition, "tp_ctc_refund_rate", year) / 100.0,
+        **work_numbers.number_rules(year),
     }
 
 
-def _at_least(proposal: Settings, today: Settings) -> Settings:
-    """``proposal`` with no amount per child below today's."""
-    kept = dict(proposal)
+def _who_count(families: pd.DataFrame, band: str, law: Settings) -> pd.Series:
+    """The children of one age ``band`` who meet ``law``'s rules on Social Security numbers."""
+    counted = work_numbers.children_who_count(
+        families,
+        band,
+        child_needs_number=law["ctc_child_needs_number"],
+        parent_needs_number=law["ctc_parent_needs_number"],
+    )
+    return pd.Series(counted, index=families.index)
+
+
+def children_who_count(families: pd.DataFrame, law: Settings) -> pd.Series:
+    """The children under 17 of each family who bring ``law``'s child credit."""
+    under_6 = _who_count(families, "dependents_under_6", law)
+    return under_6 + _who_count(families, "dependents_6_to_16", law)
+
+
+def _at_least(proposal: Settings, today: Settings, *, any_number: bool) -> Settings:
+    """``proposal`` with no amount per child below today's.
+
+    It keeps today's two rules on Social Security numbers, unless ``any_number`` drops them.
+    """
+    rules = {rule: today[rule] and not any_number for rule in work_numbers.RULES}
+    kept = {**proposal, **rules}
     for key in ("ctc_amount", "ctc_amount_under_6", "ctc_protected_amount"):
         kept[key] = max(kept[key], today["ctc_amount"])
     kept["actc_max_per_child"] = max(kept["actc_max_per_child"], today["actc_max_per_child"])
@@ -124,7 +154,9 @@ def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
         prices = price_factor(edition, stated_for, year)
         return _childless_credit_today(year), proposal.grown(prices).params
     today = child_credit_today(year)
-    return today, _at_least(policy.child_credit_parameters(), today)
+    return today, _at_least(
+        policy.child_credit_parameters(), today, any_number=policy.takes_any_number
+    )
 
 
 def income_growth(year: int) -> float:
@@ -225,7 +257,7 @@ def credits_by_part(
     the child credit, phases the two out together, and refunds an unused part up to
     the child credit's own limits (Schedule 8812).
     """
-    children = before["dependents_under_6"] + before["dependents_6_to_16"]
+    children = children_who_count(before, law)
     start = np.where(
         before["married"] == 1,
         law["ctc_phaseout_start_married"],
@@ -267,10 +299,13 @@ def _changes(today: Settings, proposal: Settings, year: int) -> pd.DataFrame:
     before = calculator.apply_reform(affected, today)
     after = calculator.apply_reform(affected, proposal)
     change = after["final_tax"] - before["final_tax"]
-    if child_credit and proposal["ctc_qualifying_age"] > today["ctc_qualifying_age"]:
-        # A 17-year-old who gets the child credit no longer brings the $500 one.
-        with_17 = credits_today(before, today, year, before["dependents_age_17"])
-        change = change + with_17 - credits_today(before, today, year, 0.0)
+    if child_credit:
+        # A child who is new to the child credit no longer brings the $500 one.
+        new = children_who_count(before, proposal) - children_who_count(before, today)
+        if proposal["ctc_qualifying_age"] > today["ctc_qualifying_age"]:
+            new = new + _who_count(before, "dependents_age_17", proposal)
+        change = change + credits_today(before, today, year, new)
+        change = change - credits_today(before, today, year, 0.0)
     return families[["agi", "weight"]].assign(
         tax_change=change.reindex(families.index, fill_value=0.0)
     )
@@ -316,6 +351,7 @@ __all__ = [
     "calculator_with_earned_income_credit",
     "changes_by_family",
     "child_credit_today",
+    "children_who_count",
     "credits_by_part",
     "credits_today",
     "families_in",

@@ -22,6 +22,7 @@ import pytest
 from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.data.irs_soi import IRSSOIData
 from fiscal_model.microsim.population import (
+    families_without_number,
     match_filers,
     returns_of_dependents,
     returns_with_credits,
@@ -41,6 +42,7 @@ from fiscal_model.microsim.top_tail import (
     augment_top_tail,
     derive_top_tail_floor,
 )
+from fiscal_model.microsim.work_numbers import in_two_copies
 
 YEAR = 2023
 REL = 1e-6
@@ -231,21 +233,25 @@ def _parents(df: pd.DataFrame, share: float) -> list[ReturnsToCount]:
 class TestNumbersOfReturns:
     def test_the_file_has_the_irss_returns_with_each_credit(self, augmented):
         """In every class of income, and beside the counts and incomes by filing status."""
-        weights, diag = match_filers(augmented, YEAR)
+        units = in_two_copies(augmented)
+        weights, diag = match_filers(units, YEAR)
         # Two child credits, the workers without children in the classes below $25,000, and the
-        # returns of dependents, wherever the survey has at least twenty of them.
+        # returns of dependents and of families without a Social Security number, wherever the
+        # survey has at least twenty of them.
         asked = Counter(count.name for count in diag.counts)
         assert asked == {
             "child credit against tax": 10,
             "child credit paid out": 11,
             "earned income credit without children": 5,
             "returns of dependents": 10,
+            "returns without a number": 12,
         }
         assert not diag.missed_counts
         floors = [row.agi_floor for row in IRSSOIData().get_family_credits(YEAR)]
-        income_class = np.searchsorted(floors, augmented["agi"].to_numpy(), side="right") - 1
-        rows = {count.name: count.rows for count in returns_with_credits(augmented, YEAR)}
-        rows["returns of dependents"] = returns_of_dependents(augmented)
+        income_class = np.searchsorted(floors, units["agi"].to_numpy(), side="right") - 1
+        rows = {count.name: count.rows for count in returns_with_credits(units, YEAR)}
+        rows["returns of dependents"] = returns_of_dependents(units)
+        rows["returns without a number"] = families_without_number(units)
         for count in diag.counts:
             here = rows[count.name] & (income_class == count.agi_class)
             assert weights[here].sum() == pytest.approx(count.target_returns, rel=REL), count

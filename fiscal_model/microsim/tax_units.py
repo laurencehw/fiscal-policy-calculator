@@ -23,6 +23,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import work_numbers
+
 HEAD, SPOUSE, CHILD, RELATIVE = 1, 2, 3, 4
 
 # A person's place in the household (HHDFMX in the survey). A subfamily is a family that
@@ -71,6 +73,7 @@ _PERSON_COLUMNS = (
     "dis_sc1", "dis_sc2", "dsab_val", "ss_val", "ssi_val", "vet_val", "vet_typ1", "uc_val",
     "cap_val", "prnlfsch", "pyrsn", "rsnnotw", "resnss1", "resnss2", "resnssi1", "resnssi2",
     "pedisdrs", "pedisear", "pediseye", "pedisout", "pedisphy", "pedisrem", "a_ftpt",
+    *work_numbers.PERSON_COLUMNS,
 )
 _FAMILY_COLUMNS = ("fh_seq", "ffpos", "ftype", "fheadidx")
 
@@ -91,7 +94,9 @@ def read_persons(folder: str | Path, survey_year: int) -> pd.DataFrame:
 
     persons = read("pppub", _PERSON_COLUMNS).rename(columns={"ph_seq": "h_seq", "phf_seq": "ffpos"})
     families = read("ffpub", _FAMILY_COLUMNS).rename(columns={"fh_seq": "h_seq"})
-    households = read("hhpub", ("h_seq", "hsup_wgt", "gestfips", "h_numper"))
+    households = read(
+        "hhpub", ("h_seq", "hsup_wgt", "gestfips", "h_numper", *work_numbers.HOUSEHOLD_COLUMNS)
+    )
     persons = persons.merge(families, on=["h_seq", "ffpos"], how="left", validate="m:1")
     persons = persons.merge(households, on="h_seq", how="inner", validate="m:1")
     if persons["fheadidx"].isna().any():

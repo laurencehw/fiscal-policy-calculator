@@ -1,5 +1,5 @@
 {
-  "built_on": "2026-12-28",
+  "built_on": "2026-12-29",
   "builder": "fiscal_model.microsim.data_builder",
   "source": "U.S. Census Bureau, Current Population Survey, Annual Social and Economic Supplement (ASEC), March 2024, public-use microdata",
   "source_url": "https://www.census.gov/data/datasets/2024/demo/cps/cps-asec-2024.html",
@@ -42,7 +42,13 @@
     "student_spouse",
     "wages_spouse",
     "state_fips",
-    "agi"
+    "agi",
+    "filer_may_lack_number",
+    "dependents_under_6_may_lack_number",
+    "dependents_6_to_16_may_lack_number",
+    "dependents_age_17_may_lack_number",
+    "dependents_age_18_may_lack_number",
+    "dependents_19_and_over_may_lack_number"
   ],
   "summary": {
     "records_created": 76904.0,

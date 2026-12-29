@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 28,
+This is the one list of what comes next for the Fiscal Policy Calculator, last reviewed on December 29,
 2026. The other documents in this folder are records of finished work. What has changed is in the
 [changelog](../docs/CHANGELOG.md), today's accuracy figures are in the
 [README](../README.md#how-close-the-estimates-come), and open pull requests are on GitHub.
@@ -14,13 +14,7 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Large families in the household file.** Those with three or more children get 20% more of the
-   earned income credit of 2023 than the IRS paid them. This credit asks everybody on a return for a
-   Social Security number, the child credit asks only the child, and the file does not know who has
-   one. Matching the IRS's returns by the number of children moves the child credit of 2021 away from
-   what the IRS paid. So a published method for who has a number has to come first
-   ([plan](lanes/REVIEW_workers_without_children.md)).
-3. **Pages for ending two deductions.** Build lists an end to the deduction for mortgage interest and one
+2. **Pages for ending two deductions.** Build lists an end to the deduction for mortgage interest and one
    to the deduction for state and local taxes at Tax Foundation's figures. Both can be worked out on tax
    returns now, so each could have a page with "Who pays", and Build could measure where they overlap. For
    the second an early test gave $344 billion where Tax Foundation has $207 billion
@@ -34,6 +28,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **January 3, 2027.** The 119th Congress ends. The Bill tracker marks its open bills as expired by
   itself. Bills of the new Congress join the list one at a time, after someone has opened CBO's
   estimate for each.
+- **January 15, 2027.** A court in Boston was asked to rule by this day on a Treasury rule that ends
+  refunds of the child credit and the earned income credit for some immigrants, from tax year 2026. A
+  second suit is in Washington. The four pages on these credits name the rule and leave it out. Once the
+  courts have ruled, its effect on today's credits needs a plan of its own
+  ([plan](lanes/REVIEW_who_can_claim.md)).
 - **Early in 2027.** CBO publishes its projections for 2027 to 2037. The steps are in
   [`docs/BASELINE_ROLLOVER.md`](../docs/BASELINE_ROLLOVER.md). Run `scripts/rehearse_new_edition.py`
   again in the weeks before.
@@ -91,12 +90,22 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
+- **Large families in the household file.** Those with three or more children get 16% more of the earned
+  income credit of 2023 than the IRS paid them, and those with one or two get 5% less. The rule on Social
+  Security numbers explains a fifth of the excess. Matching the IRS's returns by the number of children
+  moved the child credit of 2021 away from what the IRS paid. That was before the file knew who has a
+  number, so it can be tried again ([plan](lanes/REVIEW_workers_without_children.md)).
+- **Who has a Social Security number.** The file works it out from other answers
+  ([plan](lanes/REVIEW_who_can_claim.md)). The rule on the child's number saves $6 billion over nine tax
+  years here, where the Joint Committee and CBO expected $12 billion over ten years, so too few children
+  may be without one. Couples in which only one has a number are missing, and so is the rule on numbers for
+  the deductions for tips, overtime and older people.
 - **Who claims a credit.** The pages take everybody who qualifies to claim it. Two credits of 2021 come
-  out 3% and 10% above what the IRS paid that way, and closer if only people who file a return claim.
+  out 2% and 7% above what the IRS paid that way, and closer if only people who file a return claim.
   The IRS and the Census Bureau print
   [who claimed one of them](https://irs.gov/pub/irs-soi/24rpeitcunderclaimsty2021census.pdf)
   ([plan](lanes/REVIEW_workers_without_children.md)).
-- **Children of 17 in the household file.** It has 3.8 million, and CBO counts 4.4 million. The credit
+- **Children of 17 in the household file.** It has 3.7 million, and CBO counts 4.4 million. The credit
   pages give those families more weight and the file does not.
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
   child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
@@ -143,9 +152,9 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
-- **The American Family Act's page.** It is 8.1% over the Tax Policy Center. The same steps come within
-  4% of what the IRS paid in 2021, so the families in the file don't explain it
-  ([plan](lanes/REVIEW_children_on_returns.md)).
+- **The American Family Act's page.** It is 9.9% over the Tax Policy Center, which also pays families
+  without a Social Security number. The same steps come within 3% of what the IRS paid in 2021, so the
+  families in the file don't explain it ([plan](lanes/REVIEW_children_on_returns.md)).
 - **Mortgage interest.** The calculator's cost of the deduction is 10% under the Joint Committee's for
   fiscal 2026 to 2030, and 30% under it for the law of 2024. No document was found that says why
   ([plan](lanes/REVIEW_mortgage_deduction.md)).

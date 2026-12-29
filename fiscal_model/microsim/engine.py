@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from ..credits_core import CTC_CURRENT_LAW, EITC_CURRENT_LAW
+from .work_numbers import children_who_count, children_with_number, number_rules, without_number
 
 #: Dependent age-band columns the credit rules read when the microdata file
 #: carries them (:mod:`fiscal_model.microsim.data_builder`). When it does not
@@ -47,7 +48,8 @@ class MonthlyChildCredit(NamedTuple):
     ``amount`` is for a child aged 6 to 17. ``under_6`` and ``birth`` are multiples of it,
     for a child under 6 and for the month of birth. ``births`` is the number of births a
     year for each child under 6. The first phase-out leaves ``kept`` a child, and ``rate``
-    is the share of the income above a threshold that a phase-out takes in a year.
+    is the share of the income above a threshold that a phase-out takes in a year. The bills ask
+    for any taxpayer number, so every child counts, with a Social Security number or without.
     """
 
     amount: float
@@ -118,6 +120,8 @@ class MicroTaxCalculator:
         "ctc_amount",
         "ctc_amount_under_6",
         "ctc_qualifying_age",
+        "ctc_child_needs_number",
+        "ctc_parent_needs_number",
         "ctc_protected_amount",
         "ctc_phaseout_start_single",
         "ctc_phaseout_start_married",
@@ -203,6 +207,9 @@ class MicroTaxCalculator:
         # Exclusive upper age bound for a qualifying child: 17 under current
         # law (children *under* 17), 18 under the ARP.
         self.ctc_qualifying_age = int(CTC_CURRENT_LAW["qualifying_age"])
+        # Whose Social Security number the credit asks for (26 U.S.C. 24(h)(7)).
+        self.ctc_child_needs_number = number_rules(year)["ctc_child_needs_number"]
+        self.ctc_parent_needs_number = number_rules(year)["ctc_parent_needs_number"]
         self.ctc_phaseout_start_single = CTC_CURRENT_LAW["phase_out_start_single"]
         self.ctc_phaseout_start_married = CTC_CURRENT_LAW["phase_out_start_married"]
         self.ctc_phaseout_rate = CTC_CURRENT_LAW["phase_out_rate"]  # $50 per $1000
@@ -470,18 +477,27 @@ class MicroTaxCalculator:
     def ctc_qualifying_children(self, df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
         """Split CTC qualifying children into the under-6 and older bands.
 
-        Returns ``(under_6, older)``. Falls back to ``(zeros, children)`` when
+        Returns ``(under_6, older)``, without the children who fail the law's rules on
+        Social Security numbers. Falls back to ``(zeros, children)`` when
         the microdata carries no dependent age bands, which reproduces the
         engine's previous single-rate behaviour exactly.
         """
         children = df["children"].values.astype(float)
         if not all(band in df.columns for band in _CTC_AGE_BANDS):
             return np.zeros(len(df)), children
-        under_6 = df["dependents_under_6"].values.astype(float)
-        older = df["dependents_6_to_16"].values.astype(float)
+
+        def counted(band: str) -> np.ndarray:
+            return children_who_count(
+                df,
+                band,
+                child_needs_number=self.ctc_child_needs_number,
+                parent_needs_number=self.ctc_parent_needs_number,
+            )
+
+        older = counted("dependents_6_to_16")
         if self.ctc_qualifying_age > 17 and _CTC_AGE_17_BAND in df.columns:
-            older = older + df[_CTC_AGE_17_BAND].values.astype(float)
-        return under_6, older
+            older = older + counted(_CTC_AGE_17_BAND)
+        return counted("dependents_under_6"), older
 
     def eitc_qualifying_children(self, df: pd.DataFrame) -> np.ndarray:
         """Count EITC qualifying children — IRC sec. 32(c)(3).
@@ -489,13 +505,14 @@ class MicroTaxCalculator:
         A qualifying child is under 19, or under 24 and a full-time student.
         The engine used ``children`` (under 17), which undercounts the
         population by about 23% on the bundled CPS file. Falls back to
-        ``children`` when the age bands are absent.
+        ``children`` when the age bands are absent. A child without a Social
+        Security number does not count (sec. 32(c)(3)(D)).
         """
         if not all(band in df.columns for band in _EITC_AGE_BANDS):
             return df["children"].values.astype(float)
         total = np.zeros(len(df))
         for band in _EITC_AGE_BANDS:
-            total = total + df[band].values.astype(float)
+            total = total + children_with_number(df, band)
         return total
 
     def preferential_income(self, df: pd.DataFrame) -> np.ndarray:
@@ -679,9 +696,9 @@ class MicroTaxCalculator:
         married = df['married'].values
         earned = self.earned_income(df)
 
-        # Only available to workers with earned income, and never on the return
-        # of somebody's dependent.
-        has_earned_income = earned > 0
+        # Only available to workers with earned income and a Social Security number
+        # (sec. 32(m)), and never on the return of somebody's dependent.
+        has_earned_income = (earned > 0) & ~without_number(df)
         if 'claimed' in df.columns:
             has_earned_income &= df['claimed'].to_numpy() == 0
 
@@ -893,6 +910,8 @@ class MicroTaxCalculator:
                 - 'ctc_amount': new CTC amount
                 - 'ctc_amount_under_6': separate amount for children under 6
                 - 'ctc_qualifying_age': exclusive upper age bound (17 or 18)
+                - 'ctc_child_needs_number' / 'ctc_parent_needs_number': whether the child
+                  and the taxpayer (or one spouse) need a Social Security number
                 - 'ctc_protected_amount': per-child amount exempt from the
                   lower phase-out (the ARP's two-tier design)
                 - 'ctc_phaseout_start_single' / '_married': high-tier starts
@@ -994,6 +1013,8 @@ class MicroTaxCalculator:
                 'rebate_phaseout_start_head',
                 'rebate_phaseout_end_head',
                 'ctc_amount_under_6',
+                'ctc_child_needs_number',
+                'ctc_parent_needs_number',
                 'ctc_protected_amount',
                 'ctc_phaseout_start_single',
                 'ctc_phaseout_start_married',

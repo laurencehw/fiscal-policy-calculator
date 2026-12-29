@@ -120,7 +120,7 @@ def test_the_battery_row_lands_in_its_preregistered_range():
 
     result = validate_payroll_policy("ss_donut_250k", verbose=False)
     assert result.official_10yr == -1_426.8, "no target is built from the option"
-    assert result.model_10yr == pytest.approx(-1_562.9, abs=0.05)
+    assert result.model_10yr == pytest.approx(-1_562.8, abs=0.05)
     assert 1.085 <= result.model_10yr / result.official_10yr <= 1.105
 
 
@@ -146,7 +146,7 @@ def test_the_donut_is_declared_unfitted():
 def test_the_shipped_preset_on_the_app_window():
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
-    assert result.total_10_year_cost == pytest.approx(-1_745.1, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-1_745.2, abs=0.05)
     # A path, not a flat annual: it ramps every year.
     path = list(result.final_deficit_effect)
     assert all(a > b for a, b in itertools.pairwise(path))
