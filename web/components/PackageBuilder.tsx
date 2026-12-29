@@ -304,7 +304,7 @@ export function PackageBuilder({
                   <a href="https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf">
                     56% among families
                   </a>{" "}
-                  (Treasury, 2025) and about 61% among the tax returns in my own tables. A cost falls on higher-income
+                  (Treasury, 2025) and about 62% among the tax returns in my own tables. A cost falls on higher-income
                   households when the first share is at least five points larger. The five points are my own choice.
                 </p>
               </details>

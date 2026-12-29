@@ -174,119 +174,119 @@
     "static_revenue_effect": -714.7686903,
     "behavioral_offset": 0.0,
     "final_static_effect": -714.7686903,
-    "gdp_effect": 0.2759387147,
-    "employment_effect": 70.65163894,
-    "revenue_feedback": 16.2501438,
-    "interest_on_existing_debt": 85.45581256,
-    "debt_service": 152.4391722,
-    "dynamic_adjusted_impact": 936.4135312,
+    "gdp_effect": 0.2104118723,
+    "employment_effect": 55.89056151,
+    "revenue_feedback": 11.75549119,
+    "interest_on_existing_debt": 84.40281532,
+    "debt_service": 153.0779187,
+    "dynamic_adjusted_impact": 940.4939331,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {
       "whose_money": "households",
-      "share_spent": 0.4214009035,
+      "share_spent": 0.4290233884,
       "work_from": "households",
-      "hours_pct": 0.03982289439
+      "hours_pct": 0.02606465065
     },
     "year_by_year": [
       {
         "year": 2026,
         "revenue_effect": -35.47426446,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 3.187019406,
+        "dynamic_feedback": 3.126790528,
         "final_effect": 35.47426446,
-        "interest_on_existing_debt": 1.193271319,
-        "debt_service": 0.488035281,
-        "dynamic_effect": 33.96855165
+        "interest_on_existing_debt": 1.187376395,
+        "debt_service": 0.4888189244,
+        "dynamic_effect": 34.02366925
       },
       {
         "year": 2027,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 5.957176713,
+        "dynamic_feedback": 5.779913921,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 3.512033634,
-        "debt_service": 2.704619731,
-        "dynamic_effect": 75.73663508
+        "interest_on_existing_debt": 3.505788041,
+        "debt_service": 2.709340692,
+        "dynamic_effect": 75.91237324
       },
       {
         "year": 2028,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 3.467091804,
+        "dynamic_feedback": 3.065019388,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 5.883679193,
-        "debt_service": 5.716345785,
-        "dynamic_effect": 83.6100916
+        "interest_on_existing_debt": 5.868777393,
+        "debt_service": 5.731944707,
+        "dynamic_effect": 84.01286114
       },
       {
         "year": 2029,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 2.30921783,
+        "dynamic_feedback": 1.829895729,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 7.465351513,
-        "debt_service": 8.993632153,
-        "dynamic_effect": 89.62692426
+        "interest_on_existing_debt": 7.426013955,
+        "debt_service": 9.026439229,
+        "dynamic_effect": 90.09971588
       },
       {
         "year": 2030,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 1.441626614,
+        "dynamic_feedback": 0.9340430892,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 8.511294223,
-        "debt_service": 12.48495696,
-        "dynamic_effect": 95.03178299
+        "interest_on_existing_debt": 8.435435325,
+        "debt_service": 12.53582951,
+        "dynamic_effect": 95.51438017
       },
       {
         "year": 2031,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.5615530642,
+        "dynamic_feedback": 0.02531845029,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 9.4404717,
-        "debt_service": 16.18261379,
-        "dynamic_effect": 100.5386908
+        "interest_on_existing_debt": 9.32625196,
+        "debt_service": 16.25190199,
+        "dynamic_effect": 101.0299939
       },
       {
         "year": 2032,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": 0.1846974066,
+        "dynamic_feedback": -0.37130215,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 10.46300201,
-        "debt_service": 20.08719431,
-        "dynamic_effect": 105.8426573
+        "interest_on_existing_debt": 10.3122311,
+        "debt_service": 20.17514361,
+        "dynamic_effect": 106.3358353
       },
       {
         "year": 2033,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -0.03789078674,
+        "dynamic_feedback": -0.611308978,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 11.70298679,
-        "debt_service": 24.19491376,
-        "dynamic_effect": 111.4129498
+        "interest_on_existing_debt": 11.51796858,
+        "debt_service": 24.30155016,
+        "dynamic_effect": 111.9079861
       },
       {
         "year": 2034,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -0.2799275272,
+        "dynamic_feedback": -0.8716139059,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 12.98150854,
-        "debt_service": 28.5184507,
-        "dynamic_effect": 117.2570452
+        "interest_on_existing_debt": 12.76571517,
+        "debt_service": 28.64392864,
+        "dynamic_effect": 117.7584161
       },
       {
         "year": 2035,
         "revenue_effect": -75.47715842,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -0.5404207239,
+        "dynamic_feedback": -1.151264878,
         "final_effect": 75.47715842,
-        "interest_on_existing_debt": 14.30221364,
-        "debt_service": 33.06840971,
-        "dynamic_effect": 123.3882025
+        "interest_on_existing_debt": 14.0572574,
+        "debt_service": 33.21302128,
+        "dynamic_effect": 123.898702
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -345,10 +345,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 35.47426446,
-        "revenue_feedback": 3.187019406,
-        "interest_on_existing_debt": 1.193271319,
-        "debt_service": 0.488035281,
-        "dynamic_deficit": 33.96855165
+        "revenue_feedback": 3.126790528,
+        "interest_on_existing_debt": 1.187376395,
+        "debt_service": 0.4888189244,
+        "dynamic_deficit": 34.02366925
       },
       {
         "year": 2027,
@@ -356,10 +356,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": 5.957176713,
-        "interest_on_existing_debt": 3.512033634,
-        "debt_service": 2.704619731,
-        "dynamic_deficit": 75.73663508
+        "revenue_feedback": 5.779913921,
+        "interest_on_existing_debt": 3.505788041,
+        "debt_service": 2.709340692,
+        "dynamic_deficit": 75.91237324
       },
       {
         "year": 2028,
@@ -367,10 +367,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": 3.467091804,
-        "interest_on_existing_debt": 5.883679193,
-        "debt_service": 5.716345785,
-        "dynamic_deficit": 83.6100916
+        "revenue_feedback": 3.065019388,
+        "interest_on_existing_debt": 5.868777393,
+        "debt_service": 5.731944707,
+        "dynamic_deficit": 84.01286114
       },
       {
         "year": 2029,
@@ -378,10 +378,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": 2.30921783,
-        "interest_on_existing_debt": 7.465351513,
-        "debt_service": 8.993632153,
-        "dynamic_deficit": 89.62692426
+        "revenue_feedback": 1.829895729,
+        "interest_on_existing_debt": 7.426013955,
+        "debt_service": 9.026439229,
+        "dynamic_deficit": 90.09971588
       },
       {
         "year": 2030,
@@ -389,10 +389,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": 1.441626614,
-        "interest_on_existing_debt": 8.511294223,
-        "debt_service": 12.48495696,
-        "dynamic_deficit": 95.03178299
+        "revenue_feedback": 0.9340430892,
+        "interest_on_existing_debt": 8.435435325,
+        "debt_service": 12.53582951,
+        "dynamic_deficit": 95.51438017
       },
       {
         "year": 2031,
@@ -400,10 +400,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": 0.5615530642,
-        "interest_on_existing_debt": 9.4404717,
-        "debt_service": 16.18261379,
-        "dynamic_deficit": 100.5386908
+        "revenue_feedback": 0.02531845029,
+        "interest_on_existing_debt": 9.32625196,
+        "debt_service": 16.25190199,
+        "dynamic_deficit": 101.0299939
       },
       {
         "year": 2032,
@@ -411,10 +411,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": 0.1846974066,
-        "interest_on_existing_debt": 10.46300201,
-        "debt_service": 20.08719431,
-        "dynamic_deficit": 105.8426573
+        "revenue_feedback": -0.37130215,
+        "interest_on_existing_debt": 10.3122311,
+        "debt_service": 20.17514361,
+        "dynamic_deficit": 106.3358353
       },
       {
         "year": 2033,
@@ -422,10 +422,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": -0.03789078674,
-        "interest_on_existing_debt": 11.70298679,
-        "debt_service": 24.19491376,
-        "dynamic_deficit": 111.4129498
+        "revenue_feedback": -0.611308978,
+        "interest_on_existing_debt": 11.51796858,
+        "debt_service": 24.30155016,
+        "dynamic_deficit": 111.9079861
       },
       {
         "year": 2034,
@@ -433,10 +433,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": -0.2799275272,
-        "interest_on_existing_debt": 12.98150854,
-        "debt_service": 28.5184507,
-        "dynamic_deficit": 117.2570452
+        "revenue_feedback": -0.8716139059,
+        "interest_on_existing_debt": 12.76571517,
+        "debt_service": 28.64392864,
+        "dynamic_deficit": 117.7584161
       },
       {
         "year": 2035,
@@ -444,10 +444,10 @@
         "behavioral_offset": 0.0,
         "outlays": null,
         "conventional_deficit": 75.47715842,
-        "revenue_feedback": -0.5404207239,
-        "interest_on_existing_debt": 14.30221364,
-        "debt_service": 33.06840971,
-        "dynamic_deficit": 123.3882025
+        "revenue_feedback": -1.151264878,
+        "interest_on_existing_debt": 14.0572574,
+        "debt_service": 33.21302128,
+        "dynamic_deficit": 123.898702
       }
     ],
     "totals": {
@@ -455,10 +455,10 @@
       "behavioral_offset": 0.0,
       "outlays": null,
       "conventional_deficit": 714.7686903,
-      "revenue_feedback": 16.2501438,
-      "interest_on_existing_debt": 85.45581256,
-      "debt_service": 152.4391722,
-      "dynamic_deficit": 936.4135312
+      "revenue_feedback": 11.75549119,
+      "interest_on_existing_debt": 84.40281532,
+      "debt_service": 153.0779187,
+      "dynamic_deficit": 940.4939331
     },
     "checks": {
       "conventional_identity": true,

@@ -20,11 +20,11 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    ([plan](lanes/REVIEW_end_two_deductions.md), sections 9 to 11). They join the option checks in a pull
    request of their own. With them the changes to deductions and exclusions average about 16% over four
    checks. Their limit is 9%, and only the owner can raise it.
-3. **"Who pays" on the law of its year.** Most tables from the household file compare two laws with the
-   rates and the standard deduction of 2025 on incomes of 2023. For the two deductions the Joint
-   Committee's table for 2026 is closer to the calculation on the law of 2026, with the rules on gifts
-   that began that year ([plan](lanes/REVIEW_end_two_deductions.md), section 14). All pages on rates and
-   deductions should move there together, and Build's overlaps with them.
+3. **A change of all tax rates, inside the credits.** The calculation behind "Who pays" adds a change of
+   the rates after the credits and the minimum tax. Five points less in every bracket come to $648 billion
+   for 2026 that way, and to $555 billion when the points are taken off the brackets themselves. The score
+   has $529 billion ([plan](lanes/REVIEW_who_pays_year.md), section 7). The tables, the second estimates
+   and the change in work on the pages about rates would move.
 
 ## On a date
 
@@ -111,6 +111,14 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   The IRS and the Census Bureau print
   [who claimed one of them](https://irs.gov/pub/irs-soi/24rpeitcunderclaimsty2021census.pdf)
   ([plan](lanes/REVIEW_workers_without_children.md)).
+- **Incomes on the household file after 2023.** All of them grow at one rate. For 2026 that gives $1.3
+  trillion of gains and dividends in taxable income, where CBO projects $1.8 trillion, and too much of
+  everything else. The 3.8% tax on investment income comes to $51 billion for 2023, where CBO has $36
+  billion ([plan](lanes/REVIEW_who_pays_year.md), section 7).
+- **What the four temporary deductions save.** The scores of the pages on tips, overtime, car loans and
+  older people take the tax saved by a deducted dollar from the calculator's own amounts for 2025 and the
+  incomes of 2023 (`scripts/build_deduction_inputs.py`). "Who pays" has the law and the incomes of each
+  year.
 - **Children of 17 in the household file.** It has 3.7 million, and CBO counts 4.4 million. The credit
   pages give those families more weight and the file does not.
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
@@ -174,7 +182,7 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   deduct after 2023 is the first thing to look at ([plan](lanes/REVIEW_end_two_deductions.md), section 11).
 - **The limit on what a gift is worth.** The page on a 28% limit repeats an amount that was set from a
   figure nobody has traced. The tax returns behind the pages on state and local taxes know gifts now, so
-  the limit can be worked out on them.
+  the limit can be worked out on them. The household file gives about half of the page's amount.
 - **Corporate credits.** One factor set from published estimates stands for them. A calculation from
   the limit in the law (section 38(c)) could replace it.
 - **Spending.** CBO's own rates for how fast money is spent, account by account, have not been compared

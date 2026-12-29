@@ -65,21 +65,31 @@ def test_the_private_insulin_cap_works_through_employer_premiums(catalog):
 
 
 def test_microsim_measurable_ids_match_what_the_repository_can_express(catalog):
-    """The static set is pinned to ``policy_to_microsim_reforms`` itself, plus
+    """The static set is pinned to the laws of the "Who pays" tables, plus
     the reforms this module builds only to measure overlaps."""
-    expressible = {bid for bid in catalog if pi.microsim_reform(bid)}
+    assert set(catalog) <= set(INTERACTION_CHANNELS)
+    expressible = {bid for bid in INTERACTION_CHANNELS if pi.microsim_reforms(bid)}
     assert expressible == set(MICROSIM_MEASURABLE_IDS)
 
 
-def test_microsim_reform_is_exactly_the_repositorys_own_function(catalog):
+@pytest.mark.parametrize(
+    ("build_id", "first"), [("top-rate-39-6", 2026), ("salt-cap-40k-permanent", 2030)]
+)
+def test_a_members_reform_is_the_law_of_its_who_pays_table_year_by_year(build_id, first):
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
-    from fiscal_model.distribution_effects import policy_to_microsim_reforms
+    from fiscal_model.distribution_laws import policy_to_microsim_law
     from fiscal_model.preset_ids import preset_id_for_token
 
-    label = next(k for k in PRESET_POLICIES if preset_id_for_token(k) == "top-rate-39-6")
+    label = next(k for k in PRESET_POLICIES if preset_id_for_token(k) == build_id)
     policy, _ = _build_preset_policy(label, PRESET_POLICIES[label])
-    assert dict(pi.microsim_reform("top-rate-39-6")) == policy_to_microsim_reforms(policy)
+    reforms = pi.microsim_reforms(build_id)
+    assert list(reforms) == list(range(first, 2036))
+    for year, reform in reforms.items():
+        law = policy_to_microsim_law(policy, year)
+        assert (law.baseline, dict(law.reform)) == ({}, reform)
+    # A typed threshold and the cap both rise with the years.
+    assert reforms[first] != reforms[2035]
 
 
 # ---------------------------------------------------------------------------

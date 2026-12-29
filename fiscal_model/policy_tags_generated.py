@@ -233,14 +233,14 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
     },
     'salt-deduction-eliminate': {
         'direction': 'raise_revenue',
-        'progressivity': 'strong_progressive',
+        'progressivity': 'progressive',
         'govt_size': 'grow',
         'base': 'individual',
         'generational': 'current',
     },
     'mortgage-deduction-eliminate': {
         'direction': 'raise_revenue',
-        'progressivity': 'strong_progressive',
+        'progressivity': 'progressive',
         'govt_size': 'grow',
         'base': 'individual',
         'generational': 'current',

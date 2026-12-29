@@ -20,10 +20,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from fiscal_model.microsim.population import (  # noqa: E402
-    load_default_population,
-    without_dependents,
-)
+from fiscal_model.microsim.population import without_dependents  # noqa: E402
+from fiscal_model.microsim.year_law import FILE_YEAR, households_in  # noqa: E402
 from fiscal_model.validation.benchmark_runners import (  # noqa: E402
     default_model_runner,
     shares_by_count,
@@ -50,7 +48,8 @@ def _other_readings(benchmark: DistributionalBenchmark) -> list[str]:
     if benchmark.units_are_percent:
         return []
     units = [row.units for row in benchmark.rows]
-    in_file = float(without_dependents(load_default_population())["weight"].sum())
+    families = households_in(max(benchmark.analysis_year, FILE_YEAR))
+    in_file = float(without_dependents(families)["weight"].sum())
     by_share = [count * in_file / sum(units) for count in units]
     readings = [("Groups sized by share of units", by_share)]
     if benchmark.policy_id == "jct_salt_cap_2019":

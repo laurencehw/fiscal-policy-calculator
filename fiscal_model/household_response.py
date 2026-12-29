@@ -17,7 +17,12 @@ calculation does not know.
 
 State taxes and benefits that shrink with income are left out of what a worker keeps.
 
-Plan: ``planning/lanes/REVIEW_economic_feedback.md``, sections 2, 3 and 14.
+Families and earners are counted in the dollars of 2023, the household file's own. Only their
+income tax is worked out on a later year's incomes and law
+(:mod:`fiscal_model.microsim.year_law`), and the growth of incomes is taken off it again.
+
+Plans: ``planning/lanes/REVIEW_economic_feedback.md``, sections 2, 3 and 14, and
+``planning/lanes/REVIEW_who_pays_year.md``.
 """
 
 from __future__ import annotations
@@ -42,15 +47,14 @@ from .enforcement import IRSEnforcementPolicy
 from .estate import EstateTaxPolicy
 from .foreign_income import ForeignIncomePolicy
 from .international import InternationalTaxPolicy
-from .microsim.engine import MicroTaxCalculator
 from .microsim.population import load_default_population
-from .microsim.salt_imputation import impute_salt_and_itemized
+from .microsim.year_law import FILE_YEAR, calculator_in, households_in
 from .payroll import PayrollTaxPolicy, average_wage_growth
 from .payroll_offset import income_tax_on_the_last_dollar, rate_of_each, the_earners
 from .pharma import DrugPricingPolicy
 from .policies_core import CapitalGainsPolicy, SpendingPolicy, TransferPolicy
 from .ptc import PremiumTaxCreditPolicy
-from .salt_itemizers import FIT_YEAR
+from .salt_itemizers import growth_since_2023
 from .tax_expenditures_core import TaxExpenditurePolicy, TaxExpenditureType
 from .tcja import TCJAExtensionPolicy
 from .temporary_deductions import TemporaryDeductionPolicy
@@ -100,20 +104,8 @@ SHARES = {
 
 @cache
 def _file() -> pd.DataFrame:
-    """Every family with its deductions filled in, one row for each return."""
-    return impute_salt_and_itemized(load_default_population())
-
-
-@cache
-def _file_with_more_pay() -> pd.DataFrame:
-    """The same with every wage 1% higher."""
-    file = _file()
-    added = _MORE * file["wages"]
-    return file.assign(
-        wages=file["wages"] + added,
-        wages_spouse=(1.0 + _MORE) * file["wages_spouse"],
-        agi=file["agi"] + added,
-    )
+    """Every family, one row for each return."""
+    return load_default_population()
 
 
 @cache
@@ -210,8 +202,22 @@ def _on_the_return(each: np.ndarray) -> np.ndarray:
     return np.bincount(unit, weights=each, minlength=len(_file()))[unit]
 
 
-def _tax(year: int, file: pd.DataFrame, rules: dict[str, Any]) -> np.ndarray:
-    return MicroTaxCalculator(year=year).apply_reform(file, rules)["final_tax"].to_numpy(dtype=float)
+def _tax(year: int, rules: dict[str, Any], more_pay: float = 0.0) -> np.ndarray:
+    """Each return's income tax by the law of ``year`` with ``rules``, in the file's dollars.
+
+    Every wage is higher by the share ``more_pay``. What a family deducts stays the same.
+    """
+    year = max(year, FILE_YEAR)
+    families = households_in(year)
+    added = more_pay * families["wages"]
+    families = families.assign(
+        wages=families["wages"] + added,
+        wages_spouse=(1.0 + more_pay) * families["wages_spouse"],
+        agi=families["agi"] + added,
+    )
+    growth, _ = growth_since_2023(current_edition(), year)
+    tax = calculator_in(year).apply_reform(families, rules)["final_tax"]
+    return np.asarray(tax.to_numpy(dtype=float) / growth)
 
 
 def _income_before_tax() -> np.ndarray:
@@ -246,8 +252,8 @@ def _under_two_laws(laws: _TwoLaws, edition: str) -> _Households:
     earners = the_earners()
     taxes, kept = [], []
     for rules in (laws.law.baseline, laws.law.reform):
-        tax = _tax(year, _file(), rules)
-        more = (_tax(year, _file_with_more_pay(), rules) - tax)[earners.unit]
+        tax = _tax(year, rules)
+        more = (_tax(year, rules, _MORE) - tax)[earners.unit]
         on_the_last = more / (_MORE * earners.wages_on_return)
         taxes.append(tax)
         kept.append(1.0 - on_the_last)
@@ -267,14 +273,14 @@ def _under_another_payroll_tax(changes: _Bands, employers: float, edition: str) 
     earners = the_earners()
     before_tax = _income_before_tax()[earners.unit]
     # What people owe in income tax is taken from the first year for all of them.
-    income_tax = _tax(changes[0][0], _file(), {})[earners.unit]
+    income_tax = _tax(changes[0][0], {})[earners.unit]
     on_file = cbo_income_detail.series(edition, "rev_iit_returns_total")
     hours, new_tax = [], np.zeros(len(_file()))
     for year, bands in changes:
         if not bands:
             hours.append(0.0)
             continue
-        growth = average_wage_growth(FIT_YEAR, year, edition)
+        growth = average_wage_growth(FILE_YEAR, year, edition)
         wages = growth * earners.wages
         law_year = min(max(year, min(on_file)), max(on_file))
         income_rate = rate_of_each(earners, income_tax_on_the_last_dollar(edition, law_year))
@@ -316,8 +322,8 @@ def rates_on_pay(year: int) -> RatesOnPay:
     """What today's law takes from pay in ``year``, and CBO's response for all earners."""
     earners = the_earners()
     pay = earners.people * earners.wages
-    tax = _tax(year, _file(), {})
-    more = (_tax(year, _file_with_more_pay(), {}) - tax)[earners.unit]
+    tax = _tax(year, {})
+    more = (_tax(year, {}, _MORE) - tax)[earners.unit]
     before = _income_before_tax()
     average = np.divide(tax, before, out=np.full(len(tax), np.inf), where=before > 0)[earners.unit]
     # A few returns with next to no income get credits many times as large.

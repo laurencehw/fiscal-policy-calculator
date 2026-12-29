@@ -73,6 +73,15 @@ test("every preset move in the last export window carries a reason", () => {
   assert.deepEqual(missing, []);
 });
 
+test("a page whose score had moved earlier on 29 December gives both reasons, and the others the one", () => {
+  const reason = (id: string) => changeReason(item("2026-12-29", id))!.text;
+  const second = /\. The total with economic feedback moved for a second reason\. How much people would work now comes from /;
+  assert.match(reason("salt-cap-40k-permanent"), /^Since 2026 people who itemize /);
+  for (const id of ["salt-cap-40k-permanent", "ctc-expansion-2021", "eitc-childless-expansion"]) assert.match(reason(id), second);
+  for (const id of ["mortgage-deduction-eliminate", "salt-deduction-eliminate", "working-americans-tax-cut"])
+    assert.match(reason(id), /^The view with economic feedback counts how much more or less people would work\. .* The score itself did not move$/);
+});
+
 test("on the day of the new view with economic feedback, a score that moved still needs its own reason", () => {
   const moved = (id: string, extra: Partial<ChangeItem> = {}) =>
     item("2026-12-28", id, { old: -100, new: -100, old_dynamic: -110, new_dynamic: -120, ...extra });

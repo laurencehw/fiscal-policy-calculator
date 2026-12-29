@@ -198,9 +198,6 @@ def test_the_methods_document_gives_todays_figures():
     of_the_same_design = -_ten_years(_scored(create_budget_lab_agi_surtax)[1])
     assert f"the calculator has ${of_the_same_design:,.1f}B for the same design" in text
 
-    in_file = 1_000_000 / income_per_return_growth("cbo_feb_2026", 2023, 2027)
-    assert f"is about ${round(in_file, -3):,.0f} in the household file's 2023 incomes" in text
-
 
 def test_most_of_what_the_2021_surcharge_would_raise_is_lost_to_responses():
     record = KNOWN_SCORES["jct2021_bbba_high_income_surcharge"]

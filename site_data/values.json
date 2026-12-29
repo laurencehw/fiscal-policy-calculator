@@ -97,19 +97,6 @@
           }
         },
         {
-          "policy_id": "mortgage-deduction-eliminate",
-          "label": "Eliminate Mortgage Deduction",
-          "score": -367.9,
-          "why": "This closes 3% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "social-security-uniform-benefit",
           "label": "Set a Uniform Social Security Benefit for New Beneficiaries",
           "score": -664.0,
@@ -120,19 +107,6 @@
             "govt_size": "shrink",
             "base": "payroll",
             "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "salt-deduction-eliminate",
-          "label": "Eliminate SALT Deduction",
-          "score": -207.2,
-          "why": "This closes 2% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
           }
         },
         {
@@ -162,6 +136,19 @@
           }
         },
         {
+          "policy_id": "mortgage-deduction-eliminate",
+          "label": "Eliminate Mortgage Deduction",
+          "score": -367.9,
+          "why": "This closes 3% of the gap. It was picked because most of its cost falls on higher-income households.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
+          }
+        },
+        {
           "policy_id": "gilti-reform",
           "label": "Tax Foreign Profits at the Full Rate",
           "score": -467.6,
@@ -172,6 +159,19 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
+          }
+        },
+        {
+          "policy_id": "salt-deduction-eliminate",
+          "label": "Eliminate SALT Deduction",
+          "score": -207.2,
+          "why": "This closes 2% of the gap. It was picked because most of its cost falls on higher-income households.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         }
       ]
@@ -545,7 +545,7 @@
       ],
       "off_the_table": "The largest option off the table is Limit the Employer Health Exclusion, because you ruled out tax increases on the middle class.",
       "gap_billions": 5928.3865,
-      "total_billions": -6354.5,
+      "total_billions": -6147.3,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -613,32 +613,6 @@
           }
         },
         {
-          "policy_id": "mortgage-deduction-eliminate",
-          "label": "Eliminate Mortgage Deduction",
-          "score": -367.9,
-          "why": "This closes 6% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "salt-deduction-eliminate",
-          "label": "Eliminate SALT Deduction",
-          "score": -207.2,
-          "why": "This closes 3% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "corporate-28pct",
           "label": "Raise the Corporate Rate to 28%",
           "score": -1410.0,
@@ -656,6 +630,19 @@
           "label": "Tax Gains at Death",
           "score": -757.5,
           "why": "This closes 13% of the gap. It was picked because it raises revenue for the larger government you asked for.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "mortgage-deduction-eliminate",
+          "label": "Eliminate Mortgage Deduction",
+          "score": -367.9,
+          "why": "This closes 6% of the gap. It was picked because it raises revenue for the larger government you asked for.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "progressive",
@@ -776,32 +763,6 @@
           }
         },
         {
-          "policy_id": "mortgage-deduction-eliminate",
-          "label": "Eliminate Mortgage Deduction",
-          "score": -367.9,
-          "why": "This closes 3% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "salt-deduction-eliminate",
-          "label": "Eliminate SALT Deduction",
-          "score": -207.2,
-          "why": "This closes 2% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "cap-employer-health-exclusion",
           "label": "Limit the Employer Health Exclusion",
           "score": -825.7,
@@ -809,6 +770,19 @@
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "neutral",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "mortgage-deduction-eliminate",
+          "label": "Eliminate Mortgage Deduction",
+          "score": -367.9,
+          "why": "This closes 3% of the gap. It was picked because most of its cost falls on higher-income households.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"
@@ -838,6 +812,19 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
+          }
+        },
+        {
+          "policy_id": "salt-deduction-eliminate",
+          "label": "Eliminate SALT Deduction",
+          "score": -207.2,
+          "why": "This closes 2% of the gap. It was picked because most of its cost falls on higher-income households.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         }
       ]

@@ -179,6 +179,16 @@ class MicroTaxCalculator:
     #: reform sets it.
     monthly_child_credit: MonthlyChildCredit | None = None
 
+    #: Rules on deductions that :func:`fiscal_model.microsim.year_law.calculator_in` sets for the
+    #: years that have them. Without it none applies. They are the share of income that itemized
+    #: gifts have to pass before they count, the gifts that a couple and anybody else may deduct
+    #: beside the standard deduction, the share of itemized deductions that the top bracket takes
+    #: back, and whether people of 65 and over have the deduction of the 2025 law.
+    gift_floor: float = 0.0
+    gift_limits: tuple[float, float] = (0.0, 0.0)
+    top_bracket_limit: float = 0.0
+    has_senior_deduction: bool = False
+
     def __init__(self, year: int = 2025):
         self.year = year
 
@@ -365,6 +375,38 @@ class MicroTaxCalculator:
             deduction = deduction + older * each
         return deduction
 
+    def _beside_either(self, df: pd.DataFrame) -> np.ndarray:
+        """What a return deducts whether or not it itemizes, but for the one for older people.
+
+        A file of one year has the amounts in ``deductions_beside``
+        (:func:`fiscal_model.microsim.year_law.households_in`).
+        """
+        if 'deductions_beside' not in df.columns:
+            return np.zeros(len(df))
+        return np.asarray(df['deductions_beside'].to_numpy(dtype=float))
+
+    def _senior_deduction(self, df: pd.DataFrame) -> np.ndarray:
+        """The deduction for people of 65 and over, which shrinks as income rises."""
+        if not self.has_senior_deduction or 'age_spouse' not in df.columns:
+            return np.zeros(len(df))
+        from fiscal_model.additional_deductions import for_each_older_person
+
+        married = df['married'].to_numpy() == 1
+        older = (df['age_head'].to_numpy() >= 65).astype(float)
+        older = older + (married & (df['age_spouse'].to_numpy() >= 65))
+        agi = df['agi'].to_numpy(dtype=float)
+        return np.asarray(older * for_each_older_person(self.year, agi, married))
+
+    def _gifts_that_count(self, df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        """Each return's gifts as an itemized deduction and beside the standard deduction."""
+        if 'charitable_deductions' not in df.columns:
+            nothing = np.zeros(len(df))
+            return nothing, nothing
+        gifts = df['charitable_deductions'].to_numpy(dtype=float)
+        floor = self.gift_floor * np.maximum(df['agi'].to_numpy(dtype=float), 0.0)
+        limit = np.where(df['married'].to_numpy() == 1, *self.gift_limits)
+        return np.maximum(gifts - floor, 0.0), np.minimum(gifts, limit)
+
     def calculate(
         self,
         pop: pd.DataFrame,
@@ -389,8 +431,11 @@ class MicroTaxCalculator:
         else:
             active_salt_cap = self.salt_cap
 
-        # 1. Determine Standard Deduction
-        df.loc[:, 'std_deduction'] = self.standard_deduction(df)
+        # 1. Determine Standard Deduction. Since 2026 some gifts count beside it.
+        gifts_itemized, gifts_beside = self._gifts_that_count(df)
+        df.loc[:, 'gifts_beside_standard'] = gifts_beside
+        df.loc[:, 'std_deduction'] = self.standard_deduction(df) + gifts_beside
+        before_deductions = df['agi'] - self._beside_either(df) - self._senior_deduction(df)
 
         # 2. Handle Itemized vs Standard Deduction
         # ``itemized_deductions`` is the FULL itemized total (including uncapped
@@ -416,6 +461,24 @@ class MicroTaxCalculator:
                 df.loc[:, 'itemized_after_salt_cap'] -= np.maximum(
                     df['mortgage_interest'] - self.mortgage_interest_limit, 0.0
                 )
+            if 'charitable_deductions' in df.columns:
+                df.loc[:, 'itemized_after_salt_cap'] -= (
+                    df['charitable_deductions'] - gifts_itemized
+                )
+            # The minimum tax allows them all but the state and local taxes, and without the
+            # limit in the top bracket.
+            df.loc[:, 'itemized_in_amt'] = np.maximum(
+                0.0, df['itemized_after_salt_cap'] - df['state_and_local_taxes']
+            )
+            in_top_bracket = np.maximum(
+                before_deductions - self._bracket_floor(filing_status(df), -1), 0.0
+            )
+            df.loc[:, 'share_of_deduction_lost'] = np.where(
+                in_top_bracket > df['itemized_after_salt_cap'], self.top_bracket_limit, 0.0
+            )
+            df.loc[:, 'itemized_after_salt_cap'] -= self.top_bracket_limit * np.minimum(
+                df['itemized_after_salt_cap'], in_top_bracket
+            )
 
             # Take max of standard vs (SALT-adjusted) itemized
             df.loc[:, 'deduction'] = np.maximum(df['std_deduction'], df['itemized_after_salt_cap'])
@@ -423,7 +486,7 @@ class MicroTaxCalculator:
             df.loc[:, 'deduction'] = df['std_deduction']
 
         # 3. Taxable Income
-        df.loc[:, 'taxable_income'] = np.maximum(0, df['agi'] - df['deduction'])
+        df.loc[:, 'taxable_income'] = np.maximum(0, before_deductions - df['deduction'])
 
         # 4. Income Tax (Vectorized Progressive Calculation)
         tax = self._calculate_income_tax_vectorized(df)
@@ -621,9 +684,10 @@ class MicroTaxCalculator:
         """Tax owed because itemized gifts are worth at most the capped rate.
 
         An itemizer whose marginal ordinary rate is above the cap repays the
-        difference on each dollar given. The rate is the one on the last dollar
+        difference on each dollar that counts. The rate is the one on the last dollar
         of ordinary income, so a gift that crosses a bracket is slightly
-        overcharged.
+        overcharged. In the top bracket the limit on itemized deductions has taken
+        a part of the gift's worth already.
         """
         taxable = np.maximum(0, df['taxable_income'].values)
         ordinary = taxable - np.minimum(self.preferential_income(df), taxable)
@@ -634,8 +698,9 @@ class MicroTaxCalculator:
         threshold, extra = rate_adder
         rate = rate + np.where(ordinary > threshold, extra, 0.0)
         itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
-        gifts = np.where(itemizing, df['charitable_deductions'].values, 0.0)
-        return np.asarray(gifts * np.maximum(0.0, rate - float(self.charitable_value_cap or 0.0)))
+        gifts = np.where(itemizing, self._gifts_that_count(df)[0], 0.0)
+        worth = rate * (1.0 - df['share_of_deduction_lost'].to_numpy(dtype=float))
+        return np.asarray(gifts * np.maximum(0.0, worth - float(self.charitable_value_cap or 0.0)))
 
     def _most_owed(self, df: pd.DataFrame, limit: IncomeTaxLimit) -> np.ndarray:
         """What the limit leaves of the income tax at most; no bound above its reach.
@@ -812,12 +877,15 @@ class MicroTaxCalculator:
         return self.rebate_per_person * self.household_persons(df) * remaining
 
     def _calculate_amt(self, df: pd.DataFrame) -> np.ndarray:
-        """Tentative minimum tax under IRC §55 (2025 parameters).
+        """Tentative minimum tax under IRC §55, with this calculator's amounts.
 
-        - AMTI (§56(b)(1)): AGI less the itemized deductions the AMT allows,
-          i.e. every itemized deduction except state and local taxes, for a
-          return that itemizes. SALT and the standard deduction are added back.
-        - Exemption (§55(d)): phased out at 25% of AMTI above the threshold.
+        - AMTI (§56(b)(1)): AGI less the itemized deductions the AMT allows, for a
+          return that itemizes. Those are all but state and local taxes, without the
+          limit of §68. The standard deduction and the one for people of 65 and over
+          are not allowed. Gifts beside the standard deduction are, and so is what
+          either kind of return may deduct.
+        - Exemption (§55(d)): phased out by ``amt_phaseout_rate`` of AMTI above the
+          threshold, which the law of July 2025 raises from 25% to 50% in 2026.
         - Rates (§55(b)(1)): 26% up to ``amt_threshold``, 28% above.
         - §55(b)(3): net capital gain and qualified dividends are taxed at the
           capital-gains rates inside the AMT, and the result may not exceed the
@@ -830,16 +898,11 @@ class MicroTaxCalculator:
         agi = df['agi'].values.astype(float)
         status = filing_status(df)
 
-        amti = np.maximum(0.0, agi)
+        allowed = df['gifts_beside_standard'].to_numpy(dtype=float)
         if 'itemized_after_salt_cap' in df.columns:
             itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
-            salt = (
-                df['state_and_local_taxes'].values
-                if 'state_and_local_taxes' in df.columns
-                else np.zeros(len(df))
-            )
-            allowed = np.maximum(0.0, df['itemized_after_salt_cap'].values - salt)
-            amti = np.maximum(0.0, agi - np.where(itemizing, allowed, 0.0))
+            allowed = np.where(itemizing, df['itemized_in_amt'].to_numpy(dtype=float), allowed)
+        amti = np.maximum(0.0, agi - self._beside_either(df) - allowed)
 
         exemption = self._by_status(status, 'amt_exemption')
         phaseout_start = self._by_status(status, 'amt_phaseout_threshold')

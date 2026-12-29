@@ -42,8 +42,8 @@ from .distribution_laws import (
 )
 from .edition import current_edition
 from .microsim.population import without_dependents
-from .pay_by_income import changes_by_return
-from .payroll import PayrollTaxPolicy
+from .pay_by_income import PAY_YEAR, changes_by_return
+from .payroll import PayrollTaxPolicy, average_wage_growth
 from .policies import Policy
 from .published_distributions import PublishedSplit, published_split_for
 
@@ -53,40 +53,43 @@ logger = logging.getLogger(__name__)
 def tax_changes_by_record(
     policy: Policy, year: int | None = None, microdata: pd.DataFrame | None = None
 ) -> pd.DataFrame:
-    """Every tax unit's income tax under the two laws ``policy`` compares.
+    """Every tax unit's income tax of ``year`` under the two laws ``policy`` compares.
 
-    The household file with ``final_tax`` under the law the policy's score
-    starts from, ``reform_tax`` under the proposal, and ``tax_change`` between
-    them. The starting law is not always the calculator's own default law.
+    The household file at the incomes of ``year``, with ``final_tax`` under the law the
+    policy's score starts from, ``reform_tax`` under the proposal, and ``tax_change``
+    between them. The starting law is today's law of the year for all but two archived
+    proposals. ``year`` is the first one that the proposal changes unless the caller names
+    another. The file starts in 2023, so an earlier year is worked out on that one.
+    ``microdata`` in place of the file has to be in the dollars of the year.
 
     A payroll tax is no part of a tax unit's income tax. Its ``reform_tax`` is
     the income tax under today's law with the payroll tax change of ``year``
     added (:mod:`fiscal_model.pay_by_income`), and ``microdata`` is not read.
     """
-    from fiscal_model.microsim.engine import MicroTaxCalculator
-
-    # The CPS file lacks deduction detail; impute SALT + itemized so the
-    # engine can model SALT-cap policies (no-op if already present).
     from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
+    from fiscal_model.microsim.year_law import (
+        FILE_YEAR,
+        calculator_in,
+        households_in,
+        raised_to,
+    )
 
     if year is None:
         year = first_year_in_force(policy)
+    table_year = max(year, FILE_YEAR)
     if isinstance(policy, PayrollTaxPolicy):
-        returns = MicroTaxCalculator(year=first_year_in_force(policy)).calculate(
-            impute_salt_and_itemized(changes_by_return(policy, year))
+        # The tax is worked out on the pay of 2023, below limits lowered to its level.
+        pay = average_wage_growth(PAY_YEAR, table_year, policy.cap_schedule_vintage)
+        families = raised_to(changes_by_return(policy, year), table_year)
+        returns = calculator_in(table_year).calculate(
+            families.assign(tax_change=families["tax_change"] * pay)
         )
         return returns.assign(reform_tax=returns["final_tax"] + returns["tax_change"])
-    if microdata is None:
-        # The SOI-calibrated default population (R6c), the one every
-        # microsim surface reads.
-        from fiscal_model.microsim.population import load_default_population
 
-        microdata = load_default_population()
-
-    pop = impute_salt_and_itemized(microdata).copy()
-    law = policy_to_microsim_law(policy, year) or MicrosimLaw()
-    baseline = MicroTaxCalculator(year=year).apply_reform(pop, law.baseline)
-    reform = MicroTaxCalculator(year=year).apply_reform(pop, law.reform)
+    pop = households_in(table_year) if microdata is None else impute_salt_and_itemized(microdata)
+    law = policy_to_microsim_law(policy, table_year) or MicrosimLaw()
+    baseline = calculator_in(table_year).apply_reform(pop, law.baseline)
+    reform = calculator_in(table_year).apply_reform(pop, law.reform)
 
     merged = baseline.copy()
     merged.loc[:, "reform_tax"] = reform["final_tax"].values

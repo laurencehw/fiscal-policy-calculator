@@ -51,9 +51,12 @@ const LOW_CUTOFF = 1000;
 /** Groups moving against the total by less than this share of it are rounding. */
 const OPPOSITE_WAYS_SHARE = 0.005;
 
+/** The year of the survey behind the file of families. A table's incomes are raised from there. */
+const SURVEY_YEAR = 2023;
+
 /** The year of the incomes behind the split. Older payloads do not carry it. */
 function incomeYear(g: DistGrouping): number {
-  return g.income_year ?? (g.engine === "microsim" ? 2023 : 2022);
+  return g.income_year ?? (g.engine === "microsim" ? SURVEY_YEAR : 2022);
 }
 
 /**
@@ -96,14 +99,18 @@ export function methodText(g: DistGrouping, notes: readonly string[] = []): stri
     return ["The score adds up families one by one, so this table is the score itself, split by income.", ...notes].join(" ");
   }
   const microsim = g.engine === "microsim";
+  const year = incomeYear(g);
   const parts = [
     microsim
-      ? `The split comes from a separate calculation on a file of families with their ${incomeYear(g)} incomes, built from Census survey data and adjusted to match IRS totals. It includes families who file no tax return.`
-      : `This table is approximate. It splits the total across IRS income classes for ${incomeYear(g)} instead of calculating each return, so read it for the pattern.`,
+      ? `The split comes from a separate calculation on a file of families, built from Census survey data for ${SURVEY_YEAR} and adjusted to match IRS totals. It includes families who file no tax return.`
+      : `This table is approximate. It splits the total across IRS income classes for ${year} instead of calculating each return, so read it for the pattern.`,
   ];
+  if (microsim && year > SURVEY_YEAR) {
+    parts.push(`I raise their incomes to ${year} with the Congressional Budget Office's projection and use the tax law of ${year}.`);
+  }
   if (g.scaled_to_score && typeof g.own_total_billions === "number") {
     parts.push(
-      `On its own, at ${incomeYear(g)} incomes, ${microsim ? "that calculation" : "this method"} gives ${money(g.own_total_billions)}. ` +
+      `On its own, ${microsim ? "that calculation" : `at ${year} incomes, this method`} gives ${money(g.own_total_billions)}. ` +
         "I scale every group by the same factor so the table adds up to the score.",
     );
   }
