@@ -11,8 +11,8 @@ Every surface that runs the household calculator on the bundled file reads it th
    have no Social Security number into those who have one and those who do not.
 4. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income
    by class of income and filing status. By class of income it also meets the IRS's returns with
-   a child credit and those with an earned income credit and no child. The people who file
-   nothing stay in.
+   a child credit, those with an earned income credit and no child, and the amount of each kind
+   of income. The people who file nothing stay in.
 
 Each row has two weights. ``filing_weight`` counts the returns that are filed and adds up to
 the IRS's number. ``weight`` counts all such families, filing or not. A comparison with IRS
@@ -34,7 +34,7 @@ import pandas as pd
 from .work_numbers import RETURNS_WITHOUT_NUMBER, in_two_copies, without_number
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from .soi_calibration import CellCalibrationDiagnostics, ReturnsToCount
+    from .soi_calibration import CellCalibrationDiagnostics, IncomeToMeet, ReturnsToCount
 
 #: The year of the IRS tables, which is the year of the survey's incomes.
 DEFAULT_CALIBRATION_YEAR = 2023
@@ -149,15 +149,40 @@ def returns_with_credits(
     ]
 
 
+def incomes_by_kind(
+    units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
+) -> list[IncomeToMeet]:
+    """The IRS's business income, interest, dividends, gains, pensions and taxed benefits.
+
+    Wages are what these leave of a class's income, which is met already. The records added for
+    the highest incomes have the mix of their class to begin with, so nothing is asked of them
+    (``planning/lanes/REVIEW_income_mix.md``).
+    """
+    from .income_mix import counted_in, income_of_each_kind
+    from .soi_calibration import IncomeToMeet
+    from .top_tail import SYNTHETIC_SOURCE_LABEL
+
+    mix = counted_in(year)
+    income = units["agi"].to_numpy(dtype=float)
+    added = np.asarray(units["source"] == SYNTHETIC_SOURCE_LABEL)
+    from_the_survey = np.bincount(mix.class_of(income)[added], minlength=len(mix.floors)) == 0
+    return [
+        IncomeToMeet(kind, dollars, mix.share_of(kind) * mix.income * from_the_survey)
+        for kind, dollars in income_of_each_kind(units).items()
+        if kind != "wages"
+    ]
+
+
 def match_filers(
     units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
 ) -> tuple[np.ndarray, CellCalibrationDiagnostics]:
     """How many returns each unit stands for, and how the IRS's numbers were met.
 
     The weights of :func:`survey_weight_that_files` move as little as they can to meet the
-    IRS's count and income in each class and status, and its returns with the credits of
-    :func:`returns_with_credits` in each class. The dependents' returns of each class stay as
-    many as they are, and so do those of families without a Social Security number.
+    IRS's count and income in each class and status, and in each class its returns with the
+    credits of :func:`returns_with_credits` and its :func:`incomes_by_kind`. The dependents'
+    returns of each class stay as many as they are, and so do those of families without a Social
+    Security number.
     """
     from .soi_calibration import ReturnsToCount, calibrate_cells_to_soi, returns_by_cell
 
@@ -180,8 +205,11 @@ def match_filers(
             as_they_are("returns without a number", families_without_number(units)),
         )
     ]
+    incomes = [
+        kind._replace(dollars=kind.dollars[files]) for kind in incomes_by_kind(units, year)
+    ]
     matched, diagnostics = calibrate_cells_to_soi(
-        units[files].assign(weight=filing[files]), year=year, counts=counts
+        units[files].assign(weight=filing[files]), year=year, counts=counts, incomes=incomes
     )
     filing[files] = matched["weight"].to_numpy(dtype=float)
     return filing, diagnostics
@@ -229,7 +257,7 @@ def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) 
 @lru_cache(maxsize=4)
 def _calibrated(path: str | None, mtime_ns: int) -> pd.DataFrame:
     from fiscal_model.data.cps_asec import load_tax_microdata
-    from fiscal_model.microsim.top_tail import SYNTHETIC_SOURCE_LABEL, augment_top_tail
+    from fiscal_model.microsim.top_tail import augment_top_tail
 
     from .income_mix import with_gains_split
 
@@ -238,9 +266,6 @@ def _calibrated(path: str | None, mtime_ns: int) -> pd.DataFrame:
         return raw.assign(filing_weight=raw["weight"])
     augmented, _ = augment_top_tail(raw, year=DEFAULT_CALIBRATION_YEAR, by_status=True)
     units = with_gains_split(augmented, DEFAULT_CALIBRATION_YEAR)
-    units["gains_at_lower_rates"] = units["gains_at_lower_rates"].where(
-        units["source"] == SYNTHETIC_SOURCE_LABEL, units["capital_gains"]
-    )
     return match_to_returns(in_two_copies(units))
 
 

@@ -49,6 +49,8 @@ class IncomeMix(NamedTuple):
     """The IRS's classes of income in one year, lowest first."""
 
     floors: np.ndarray
+    #: The income of each class, in dollars.
+    income: np.ndarray
     #: The part of each class's income that is of each kind, in the order of
     #: :data:`fiscal_model.income_classes.KINDS`.
     shares: np.ndarray
@@ -77,7 +79,8 @@ def counted_in(year: int) -> IncomeMix:
     first = int(np.searchsorted(floors, SHARE_OF_GAINS_FROM))
     at_lower_rates = np.array([sum(by_rate.values()) for by_rate in classes.gains])[first:]
     part = (at_lower_rates / income[first:] - dividends[first:]) / gains[first:]
-    return IncomeMix(floors, shares, np.concatenate([np.full(first, part[0]), part]))
+    in_dollars = income * 1e9
+    return IncomeMix(floors, in_dollars, shares, np.concatenate([np.full(first, part[0]), part]))
 
 
 def columns_of_added_records(year: int) -> list[dict[str, float]]:
@@ -102,6 +105,17 @@ def columns_of_added_records(year: int) -> list[dict[str, float]]:
     ]
 
 
+def income_of_each_kind(units: pd.DataFrame) -> dict[str, np.ndarray]:
+    """What each row of the household file has of each kind of income, in dollars."""
+    dollars = {
+        kind: units[list(columns)].sum(axis=1).to_numpy(dtype=float)
+        for kind, columns in COLUMNS.items()
+    }
+    return dollars | {
+        "social_security": units["agi"].to_numpy(dtype=float) - np.sum(list(dollars.values()), axis=0)
+    }
+
+
 def with_gains_split(units: pd.DataFrame, year: int) -> pd.DataFrame:
     """``units`` with ``gains_at_lower_rates``, the part of ``capital_gains`` taxed at 0% to 20%."""
     mix = counted_in(year)
@@ -114,5 +128,6 @@ __all__ = [
     "IncomeMix",
     "columns_of_added_records",
     "counted_in",
+    "income_of_each_kind",
     "with_gains_split",
 ]
