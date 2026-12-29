@@ -224,3 +224,82 @@ off today's credits over these ten tax years, and under the proposal they take n
 | the page, if either number were enough | | $44 to $49 billion more than its score |
 
 I know that this brings the comparison closer, and by how much. The reason for it is the document's own table.
+
+## 9. The outcome, December 29
+
+**Every page and every comparison is inside its range.** The ten years are 2026 to 2035 on the pages, in billions of dollars.
+
+| page | before | now | expected |
+|---|--:|--:|--:|
+| `american-family-act-child-credit` | +1,462.0 | +1,485.4 | +1,478 to +1,500 |
+| `keep-your-pay-act` | +5,751.5 | +5,767.1 | +5,765 to +5,790 |
+| `ctc-expansion-2021` | +639.0 | +616.3 | +610 to +632 |
+| the same, if either number were enough | | +662.4 | $44 to $49 billion more |
+| `eitc-childless-expansion` | +129.0 | +125.4 | +121 to +127.5 |
+| `ctc-extension` (archived) | +721.0 | +714.8 | +708 to +722 |
+| `tcja-full-extension` (archived) | +3,359.7 | +3,354.5 | +3,345 to +3,362 |
+| `tcja-extension-no-salt-cap` (archived) | +4,701.6 | +4,696.4 | +4,686 to +4,705 |
+| `tcja-rates-only` (archived) | +2,293.4 | +2,293.2 | +2,289 to +2,297 |
+| `working-americans-tax-cut` | +1,417.9 | +1,416.4 | +1,412 to +1,424 |
+
+The deduction for older people moves by 0.15%, and no other page by more than 0.05%.
+
+| comparison | before | now | expected |
+|---|--:|--:|--:|
+| American Family Act, Tax Policy Center | 8.1% over | 9.9% over | 9% to 11% over |
+| credit of 2021, Tax Foundation, on its own terms (section 8) | 3.1% under | 1.5% over | 1% to 2% over |
+| workers without children, Tax Foundation | 0.1% under | 2.8% under | 1% to 6% under |
+| workers without children, Treasury | 13.5% under | 15.8% under | 14% to 19% under |
+| Keep Your Pay Act, Tax Foundation | 11.9% under | 11.7% under | 11.3% to 11.8% under |
+| child credit of the 2025 law, Joint Committee | 4.1% over | 1.2% over | 0.4% to 2.2% over |
+| extending the child credit of 2017 | 6.9% under | 7.7% under | 7% to 9% under |
+| the 2017 law, CBO | 15.6% under | 15.8% under | 15.6% to 16.3% under |
+
+The real-policy checks average 27.2% over the same 71, as before. 31 of them are within 15% (32 before), because the
+comparison with the Treasury passed that line. The option checks do not move.
+
+**One expectation was wrong.** I expected more of the money on the four credit pages to go to the lowest fifth of families.
+Its share fell: from 12.2% to 11.5% for the American Family Act, from 15.8% to 15.2% for the credit of 2021 and from 4.3% to
+4.1% for the Keep Your Pay Act. It stayed at 31.8% for workers without children. The match is the reason. The IRS's returns
+with a child credit now have to be met by children who have a number, so more of the other children end up on returns too:
+71.58 million are on returns (71.39 before) and 1.55 million are in families that file nothing (1.74 before), most of them in
+the lowest fifth. On the page for 2021 the rule for parents also takes out poor families. No share moved by more than 0.8
+points, which is inside the 1 point of the plan.
+
+**Beside the IRS's payments** the file reads as in section 5, with one difference. The child credit of 2021 comes to $217.0
+billion and not to the $218.7 billion of the trial, which had not yet taken off the children without a number. The IRS has $211.8
+billion. Five of the seven classes of income are closer than before and two are 0.2 and 0.4 points further away. The largest gap is
+5% (7% before).
+
+**Nothing in section 7 happened.** The match meets all 48 of its counts by class of income (36 before), and the largest weight
+is 12.9 times the survey's. The House's version of the rule is 7% away from the Joint Committee's.
+
+**How much the one assumption matters.** I scored the pages again with 50% and with 80% in place of 64%:
+
+| page | 50% | 64% | 80% |
+|---|--:|--:|--:|
+| `american-family-act-child-credit` | +1,485.1 | +1,485.4 | +1,485.7 |
+| `ctc-expansion-2021` | +618.1 | +616.3 | +614.2 |
+| `eitc-childless-expansion` | +126.0 | +125.4 | +124.9 |
+| `keep-your-pay-act` | +5,767.4 | +5,767.1 | +5,766.8 |
+
+**A sentence that had no basis.** The comparison with the Treasury's credit for workers without children said that the budget does
+not say how it treats students. It was written without opening the budget. Its
+[chapter on receipts](https://www.govinfo.gov/content/pkg/BUDGET-2025-PER/pdf/BUDGET-2025-PER-5-3.pdf) names the line as the
+return of the credit of 2021, which left most full-time students under 24 out, and so does the calculator. The sentence is gone.
+
+**Why that comparison is 15.8% under.** The White House
+[counted 19 million](https://bidenwhitehouse.archives.gov/omb/briefing-room/2024/03/11/fact-sheet-the-presidents-budget-for-fiscal-year-2025)
+workers and couples who would gain, by about $800 each on average. The file has 15.4 million for 2024, by $840. So the file has
+fewer people who would gain, and not smaller gains. A draft note on the gap says this and waits for the owner.
+
+**Also left out**, beside what section 4 names:
+
+- The payments of 2021 asked for a number too. The check of "Who pays" beside the Tax Policy Center's table on that law does not
+  count it.
+- The archived page `ctc-extension` prices the credit for children alone. The $500 credits that children without a number
+  bring under the 2017 law are not in it.
+
+**What is next.** The rule on the child saves half here of what the Joint Committee and CBO expected, so the file may have too few
+children without a number. And the match could now meet the IRS's returns by number of children, because the file knows who has
+a number. Families with three or more children still get 16% too much of the earned income credit.
