@@ -275,6 +275,9 @@ jobs:
       # 24.8% -> 25.4%.
       #   ceiling  ceil(12.5 x 1.25) = 16 -> nearest 5 = 20. Kept at 15.
       #   floor    39 - 1 = 38. Lowered 40 -> 38.
+      # Lane REVIEW_comparison_years put two of the 45 rows on the ten years of
+      # their own figure and took the battery 12.5% -> 11.8%. As many rows are
+      # within 25% as before, 39, so both limits stay.
       - name: Cold-holdout gate (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-mean-error 15 --min-within-25pct 38 --max-design-mean-error 15
@@ -489,12 +492,19 @@ jobs:
       # ceil(14.6 x 1.25) = 19. capital_gains stayed at 14.1%, on two changes that
       # nearly cancel: tax paid in the next year took it to 20.1%, and the tax on
       # sales made before a higher rate brought it back.
+      #
+      # Lane REVIEW_comparison_years ran the budget caps of 2023 on the years of
+      # CBO's figure and on the amount that CBO prints for each year:
+      #   enacted_law_spending  ceil(4.2 x 1.25) = 6, lowered 10 -> 6.
+      # Forced by the two one-sided tests named above, and not chosen. The same lane
+      # took ordinary_rate_change 14.6% -> 13.0%. Its limit of 16 is already tighter
+      # than ceil(13.0 x 1.25) = 17.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
             agi_inclusive_surtax=15 ordinary_rate_change=16 \
             capital_gains=18 corporate=11 \
-            enacted_law_spending=10 discretionary_spending=6 \
+            enacted_law_spending=6 discretionary_spending=6 \
             payroll=24 tax_expenditure=9
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and

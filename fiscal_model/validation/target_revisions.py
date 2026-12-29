@@ -68,6 +68,12 @@ state. Three rules keep it from becoming a way to go green:
 * ``retired_reason`` is required, and states what was searched and what would
   bring the target back.
 
+A comparison is also withdrawn when another one makes the same check. Its figure
+is a score of the policy, so nothing is wrong with the target. Keeping both would
+count one result twice. ``repeats`` names the comparison that stays, and the three
+rules above hold for the one that goes. The first is ``cbo_2pp_all_brackets``
+(``planning/lanes/REVIEW_comparison_years.md``).
+
 ``entered_commit`` note: a file cannot contain its own commit hash, so rows
 added in a change are stamped with that change's hash in the immediately
 following commit — the same two-commit protocol ``preregistered.py`` uses, and
@@ -259,6 +265,12 @@ TARIFFS_IN_FORCE_FIRST_SCORED_COMMIT = "7b9e7f373bacbcd6f3f7fd129b608ac8f1dc5d7c
 RETIREMENT_DECISION_COMMIT = "6f1c769b06edb9c5e0884ab18043dcc9420af621"
 RETIREMENT_DECISION_DATE = "2026-09-11"
 
+#: Commit that withdrew the comparison an option check already makes
+#: (``planning/lanes/REVIEW_comparison_years.md``, rule 5). Stamped in the commit
+#: that follows it.
+REPEATED_ROW_COMMIT = "a2c903e6222fef38a471035c28460a4338a275e4"
+REPEATED_ROW_DATE = "2026-12-28"
+
 
 @dataclass(frozen=True)
 class CalibratedTarget:
@@ -315,6 +327,8 @@ class CalibratedTarget:
             rather than quietly dropped from a mean.
         retired_reason: Why the target was withdrawn, including what was
             searched and what would bring it back. Required on a retired row.
+        repeats: The scorecard entry that makes the same check, on a row
+            withdrawn for that reason. Empty when the figure itself was at fault.
         reason: Why the row was superseded (on the old row) or why it replaces
             its predecessor (on the new one). Required on both halves of a
             supersession — a target that moves without a stated reason is
@@ -341,6 +355,7 @@ class CalibratedTarget:
     superseded_by: str | None = None
     retired: bool = False
     retired_reason: str = ""
+    repeats: str = ""
     reason: str = ""
     note: str = ""
 
@@ -2979,6 +2994,37 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
+    # One option of CBO's was compared twice
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="cbo_2pp_all_brackets.v1",
+        policy_id="cbo_2pp_all_brackets",
+        official_10yr_billions=-70.0,
+        source_name="CBO",
+        source_document="Options for Reducing the Deficit: 2019 to 2028",
+        source_url="https://www.cbo.gov/publication/54667",
+        source_date="2018-12",
+        source_row="Raise rates on long-term capital gains and dividends by 2 percentage points",
+        source_page="p. 207",
+        window="FY2019-2028",
+        entered_commit=REPEATED_ROW_COMMIT,
+        entered_date=REPEATED_ROW_DATE,
+        first_scoring_run_commit=REPEATED_ROW_COMMIT,
+        retired=True,
+        repeats="cbo2019_opt2_ltcg_qdiv_2pp",
+        retired_reason=(
+            "The first alternative of CBO's revenue option 2 of December 2018 "
+            "($69.6B, carried here as $70B) is also the option check "
+            "cbo2019_opt2_ltcg_qdiv_2pp. That row reads the IRS's gains by tax rate "
+            "on CBO's own ten years and gives $67.8B. This one took a typed-in "
+            "$955B of gains a year at one rate of 15% on FY2025-2034 and gave "
+            "$81.8B, 16.9% over. On the same gains and years the two are one "
+            "calculation, so keeping both would count one result twice, in two "
+            "kinds of check. The option check stays, because it was written down "
+            "with its source before it was first scored."
+        ),
+    ),
+    # ------------------------------------------------------------------
     # Owner decision (4): the two pharma targets are withdrawn
     # ------------------------------------------------------------------
     # The ledger's first two retirements. Neither figure is a score of
@@ -3437,6 +3483,13 @@ def target_revision_problems(entries: list[object] | None = None) -> list[str]:
             )
 
     for target in CALIBRATED_TARGETS:
+        if target.repeats and (
+            not target.is_retired or target.repeats == target.policy_id
+        ):
+            problems.append(
+                f"{target.revision_id}: repeats {target.repeats}, which only a "
+                "withdrawn row can do, and only of another entry"
+            )
         if not target.is_retired:
             continue
         if not target.retired_reason.strip():
@@ -3567,6 +3620,12 @@ def target_revision_problems(entries: list[object] | None = None) -> list[str]:
                     f"{policy_id}: the ledger retired its target but the "
                     "scorecard entry is not marked retired"
                 )
+            problems.extend(
+                f"{policy_id}: was withdrawn for repeating {row.repeats}, which "
+                "has no scorecard entry"
+                for row in rows
+                if row.repeats and row.repeats not in by_policy_entry
+            )
             continue
         carried = float(getattr(entry, "official_10yr_billions", float("nan")))
         if live.is_range:

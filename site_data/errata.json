@@ -2,6 +2,32 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-039",
+      "date_logged": "2026-12-28",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/audit",
+        "/explore",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "amt-extend-tcja-relief",
+        "amt-repeal-corporate",
+        "ctc-extension"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Twelve comparisons on the Accuracy page set the calculator's ten-year score beside a published figure for another ten years, so part of each gap was the years. Eleven run on the years of their figure now. One is withdrawn, because an option check makes the same comparison. The option checks go from 12.5% to 11.8% on average and the real-policy checks from 27.1% to 31.0%. Two of the twelve, Penn Wharton's scores of a 39.6% rate on capital gains, also had a typed-in $100 billion of gains a year without a source, and the record of one of them said that its figure is for the change of the rate alone, which Penn Wharton's page does not say. On the IRS's gains the two are 167.5% and 144.2% over, where the page had 43.4% and 74.6% under. No score on a proposal page moves.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_comparison_years.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_comparison_years.md",
+        "quote": "a part of each gap is then the years and says nothing about the method."
+      }
+    },
+    {
       "id": "ERR-2026-038",
       "date_logged": "2026-12-28",
       "severity": "provenance",

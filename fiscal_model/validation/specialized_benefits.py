@@ -49,7 +49,10 @@ def validate_amt_policy(
         policy.mode = resolved_mode
     expected_10yr = scenario["expected_10yr"]
     official_source = scenario.get("source", "CBO/JCT")
-    result = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False).score_policy(
+    # The policy's own first year, unless the published figure opens earlier.
+    result = FiscalPolicyScorer(
+        start_year=scenario.get("window_start", policy.start_year), use_real_data=False
+    ).score_policy(
         policy,
         dynamic=False,
     )

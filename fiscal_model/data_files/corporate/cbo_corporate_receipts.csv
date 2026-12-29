@@ -37,11 +37,12 @@
 # BASELINE. Keeping them separate is what lets a 2018-vintage receipts path be
 # scored without inventing a 2018 budget baseline nothing else could serve.
 #
-# Four blocks, one per CBO *Options* volume the Tier 1 corporate +1pp battery
-# scores (lane planning/lanes/CORP_outlook_vintages.md). Each *Options* volume
-# names the Outlook its revenue options were priced against, and that name is
-# already recorded in data_files/validation/corporate_rate_scores.csv's
-# `baseline_vintage` column:
+# Five blocks. Four are one per CBO *Options* volume the Tier 1 corporate +1pp
+# battery scores (lane planning/lanes/CORP_outlook_vintages.md). Each *Options*
+# volume names the Outlook its revenue options were priced against, and that
+# name is already recorded in data_files/validation/corporate_rate_scores.csv's
+# `baseline_vintage` column. The fifth, cbo_feb_2021, is for the 28 percent rate
+# in Treasury's book of May 2021 (planning/lanes/REVIEW_comparison_years.md):
 #
 #   cbo_apr_2018  FY2019-2028  CBO, The Budget and Economic Outlook: 2018 to
 #                 2028 (April 2018), publication 53651, Table 4-1. The revenue
@@ -55,6 +56,17 @@
 #                 marginal share computed against it is far too large. It is
 #                 still the right path for that row, because it is the path
 #                 JCT's estimate was priced on.
+#   cbo_feb_2021  FY2022-2031  CBO, The Budget and Economic Outlook: 2021 to
+#                 2031 (February 2021), publication 56970. Read on 2026-12-27
+#                 from CBO's own archive of its projections, the repository
+#                 US-CBO/eval-projections at commit
+#                 4e60aeb13d48d40519b82a9a5a62b8f2f279c1fb, file
+#                 input_data/baselines.csv (component revenue, category
+#                 Corporate Income Taxes, baseline_date 2021-02-01), which has
+#                 three decimals. The last projection before Treasury's book for
+#                 fiscal year 2022, which used the administration's own. CBO's
+#                 next one, of July 2021, is about a tenth higher over the same
+#                 years (3,856.5).
 #   cbo_may_2022  FY2023-2032  CBO, The Budget and Economic Outlook: 2022 to
 #                 2032 (May 2022), publication 57950, Table 1-1. The revenue
 #                 baseline for CBO's December 2022 Options volume (pub.
@@ -90,7 +102,8 @@
 # multiplying a 35 percent-era receipts path by it would price a base that does
 # not exist. This file is the set of blocks a SCORE may read; those two may not,
 # and keeping them out is the guard rail rather than an omission.
-# cbo_jul_2021, cbo_feb_2023, cbo_jan_2025 and cbo_feb_2026 are not here either:
+# cbo_jul_2021 is not here because nothing is scored on it. cbo_feb_2023,
+# cbo_jan_2025 and cbo_feb_2026 are not here either:
 # BASELINES carries a 10-year total for each and NO annual path, and
 # manufacturing a shape is exactly what the modelling plan's section 1.1
 # forbids. cbo.gov returns HTTP 403 to this environment on every URL and the
@@ -156,6 +169,16 @@ cbo_sep_2020,2027,355.6
 cbo_sep_2020,2028,368.1
 cbo_sep_2020,2029,377.6
 cbo_sep_2020,2030,386.6
+cbo_feb_2021,2022,251.985
+cbo_feb_2021,2023,303.996
+cbo_feb_2021,2024,328.433
+cbo_feb_2021,2025,355.434
+cbo_feb_2021,2026,365.297
+cbo_feb_2021,2027,360.977
+cbo_feb_2021,2028,368.625
+cbo_feb_2021,2029,377.49
+cbo_feb_2021,2030,385.486
+cbo_feb_2021,2031,392.954
 cbo_may_2022,2023,456.1
 cbo_may_2022,2024,478.0
 cbo_may_2022,2025,483.2

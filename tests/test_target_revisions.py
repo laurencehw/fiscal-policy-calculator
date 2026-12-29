@@ -152,7 +152,7 @@ _RANGE_REVISIONS = sorted(
 
 #: Revised onto the figure the document prints, although the document scores a
 #: broader reform than the calculator builds. The source record says how.
-_REVISED_WITH_A_SCOPE_VERDICT = frozenset({"biden_estate_reform"})
+_REVISED_WITH_A_SCOPE_VERDICT = frozenset({"biden_estate_reform", "extend_tcja_amt"})
 
 
 @pytest.mark.parametrize("policy_id", _POINT_REVISIONS)
@@ -443,9 +443,10 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     # Two rows per revision: a superseded one and its live replacement, plus
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
-    # Owner decision (4) added the first two; see tests/test_target_retirement.
+    # Owner decision (4) added the first two, and the third repeats an option
+    # check; see tests/test_target_retirement.
     assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 32
-    assert len(RETIRED_POLICY_IDS) == 2
+    assert len(RETIRED_POLICY_IDS) == 3
     # Plus one row per *second* revision of a policy already in the ledger, which
     # adds a live row without adding a policy, and one per row that replaced
     # nothing.
@@ -456,7 +457,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
         + len(RETIRED_POLICY_IDS)
         + len(SECOND_REVISIONS)
         + len(FIRST_ROWS)
-        == 70
+        == 71
     )
     for policy_id in FIRST_ROWS:
         assert live_target_for(policy_id).is_range, policy_id

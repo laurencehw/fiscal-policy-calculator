@@ -117,13 +117,13 @@ export const FIGURE_TIER_KEYS: readonly FigureTierKey[] = [
   "none",
 ];
 
-/** Ledger-only tier for benchmark targets withdrawn on closer reading. */
+/** Ledger-only tier for comparisons that no longer count. */
 export const RETIRED_TIER = {
   key: "retired" as const,
-  name: "Withdrawn targets",
-  singular: "Withdrawn target",
+  name: "Withdrawn comparisons",
+  singular: "Withdrawn comparison",
   description:
-    "On closer reading, the target turned out not to be a published score of this policy, so I withdrew it and keep the row on the record.",
+    "I withdrew these and keep them on the record. On closer reading, the published figure turned out not to be a score of the policy, or another comparison already makes the same check.",
   href: "/audit#ledger",
 };
 

@@ -795,9 +795,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "this row, which is what the module scores too. The table credits a "
             "Joint Committee on Taxation letter of 3 April 2025 and Tax Policy "
             "Center Table T25-0134 together, and does not say which of them "
-            "this row comes from. Adopted on 24 December 2026 "
-            "(``ctc_extension.v1`` -> ``.v2``) in place of a $600B credited to "
-            "CBO, which published no such figure."
+            "this row comes from. By fiscal year from 2025, in billions: 0.0, "
+            "38.8, 81.0, 81.6, 81.6, 82.1, 82.0, 81.9, 82.0 and 81.8. Adopted on 24 "
+            "December 2026 (``ctc_extension.v1`` -> ``.v2``) in place of a $600B "
+            "credited to CBO, which published no such figure."
         ),
         alternatives=(
             "CBO, May 2024 (CRS R48286, Table 1): $735.3B over FY2025-2034, "
@@ -812,7 +813,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="extend_tcja_amt",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=_CRS_TCJA_EXTENSION,
         publisher="Congressional Research Service (transcribing CBO)",
         url=_CRS_TCJA_EXTENSION_URL,
@@ -822,6 +823,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="Table 1 (FY2025-FY2034 column)",
         window="FY2025-2034",
         published_10yr_billions=1_357.1,
+        scope_differs=(
+            "The published figure is one part of a full extension of the 2017 law, "
+            "with that law's lower tax rates in place, which push more people into "
+            "the AMT. The calculator scores the AMT relief alone."
+        ),
         note=(
             "The largest disagreement the sourcing pass found, and the owner "
             "decision it left open is now taken: the target was **moved** to "
@@ -3218,18 +3224,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "source_name. Everything the manifest claimed for -$960B is true "
             "of this figure instead: the same reform, the same estimator, the "
             "same FY2023-2032 window, the same vintage. "
-            "**The row is not a duplicate of cbo_opt45_all_rates_1pp and it is "
-            "not scored on its own decade either.** That row is the identical "
-            "option in the 2025-2034 volume at -$1,185.3B, and CBO's two "
-            "editions differ by $104.0B (9.6%) for one unchanged reform. The "
-            "runner opens its window in FY2025, so part of this row's gap is "
-            "that difference. FY2022_TARGET_WINDOW_RULE would close that part "
-            "and would move a model output, so R2 published the number and left "
-            "the .v3 to the owner. Most of the rest is the CBO edition. This "
-            "record names none, so its incomes grow on the February 2026 "
-            "projection, in which most of the 2017 law continues. CBO's own path "
-            "for the option shows what the older law did: 111.3 in 2025 and "
-            "102.1 in 2026."
+            "**The row is not a duplicate of cbo_opt45_all_rates_1pp.** That row is "
+            "the identical option in the 2025-2034 volume at -$1,185.3B, and CBO's "
+            "two editions differ by $104.0B (9.6%) for one unchanged reform. Until "
+            "December 2026 this row ran on FY2025-2034 and on the projection of "
+            "February 2026, in which most of the 2017 law continues. Lane R2 left "
+            "the move to its own years, the .v3, to the owner. "
+            "illustrative_1pp_all.v3 in preregistered.py makes it."
         ),
         alternatives=(
             "CBO Options 2025-2034 Option 45 alternative 1: $1,185.3B "
@@ -3238,6 +3239,99 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "CBO Options 2020 (pub. 56783) Option 1 alternative 1: $884.0B "
             "over FY2021-2030 — the same reform a third time, and the third "
             "different figure.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="fra_2023_discretionary_caps",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO's Estimate of the Budgetary Effects of H.R. 3746, the Fiscal "
+            "Responsibility Act of 2023"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/system/files/2023-05/hr3746_Letter_McCarthy.pdf",
+        date="2023-05",
+        table=(
+            "Table 3. CBO's Projections of Discretionary Spending Under the Caps "
+            "Specified in Section 101 of H.R. 3746"
+        ),
+        row="Changes Under H.R. 3746, Total Changes, Outlays",
+        page="PDF p. 14",
+        window="FY2024-2033",
+        published_10yr_billions=-1_331.8,
+        note=(
+            "Outlays by fiscal year from 2024, in billions: -64.1, -106.7, -124.7, "
+            "-133.7, -141.1, -145.1, -148.6, -152.2, -155.9 and -159.7. The run "
+            "starts from the budget authority in the same table, -112.3, -135.9, "
+            "-139.1, -142.4, -145.6, -149.2, -152.8, -156.5, -160.2 and -164.2, so "
+            "the two sets of numbers are the question and the answer. CBO reposted "
+            "the table on 31 May 2023 with a corrected title."
+        ),
+    ),
+    # An option of CBO's and Penn Wharton's two scores of one rate. Until December
+    # 2026 none of the three had a record here, so no test saw that they ran on
+    # other years than their figures.
+    BenchmarkSource(
+        policy_id="cbo_2pp_all_brackets",
+        provenance=LINE_ITEM,
+        document="Options for Reducing the Deficit: 2019 to 2028",
+        publisher="Congressional Budget Office, with estimates by the Joint Committee on Taxation",
+        url="https://www.cbo.gov/publication/54667",
+        date="2018-12",
+        table="Revenues, Option 2",
+        row="Raise rates on long-term capital gains and dividends by 2 percentage points",
+        page="report p. 207",
+        window="FY2019-2028",
+        published_10yr_billions=-69.6,
+        note=(
+            "The first of the option's three alternatives, carried here as $70B. It is "
+            "also the option check ``cbo2019_opt2_ltcg_qdiv_2pp``, so this row was "
+            "withdrawn on 28 December 2026 and keeps the years that it ran on."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="pwbm_39_with_stepup",
+        provenance=LINE_ITEM,
+        document="Revenue Effects of President Biden's Capital Gains Tax Increase",
+        publisher="Penn Wharton Budget Model",
+        url=(
+            "https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/"
+            "revenue-effects-of-president-bidens-capital-gains-tax-increase"
+        ),
+        date="2021-04",
+        table="Table 1. Conventional Revenue Estimates",
+        row="39.6% with stepped-up basis @ death",
+        page="web page",
+        window="FY2022-2031",
+        published_10yr_billions=33.0,
+        note=(
+            "Revenue by fiscal year from 2022, in billions: -15, -7, -3, 0, -2, -2, "
+            "-2, -1, -1 and -1. They add up to -34 and the table prints -33. Its "
+            "title says 2022 to 2032, while its columns and the text stop at 2031. "
+            "The rate applies to people with more than $1 million of income, on top "
+            "of the 3.8% tax on net investment income. The page gives no elasticity."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="pwbm_39_no_stepup",
+        provenance=LINE_ITEM,
+        document="Revenue Effects of President Biden's Capital Gains Tax Increase",
+        publisher="Penn Wharton Budget Model",
+        url=(
+            "https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/"
+            "revenue-effects-of-president-bidens-capital-gains-tax-increase"
+        ),
+        date="2021-04",
+        table="Table 1. Conventional Revenue Estimates",
+        row="39.6%, no stepped-up basis",
+        page="web page",
+        window="FY2022-2031",
+        published_10yr_billions=-113.0,
+        note=(
+            "Revenue by fiscal year from 2022, in billions: -4, 7, 11, 14, 13, 13, "
+            "14, 14, 15 and 16. The same rate as in the row above it, under a rule "
+            "that taxes gains at death. The page does not say whether the amount "
+            "also counts that tax."
         ),
     ),
     BenchmarkSource(
@@ -3790,7 +3884,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="pl119_21_amt_exemption",
-        provenance=LINE_ITEM,
+        provenance=LINE_ITEM_DIFFERS,
         document=_JCX_35_25,
         publisher=_JCT,
         url=_JCX_35_25_URL,
@@ -3803,6 +3897,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="PDF p. 1",
         window=_JCX_35_25_WINDOW,
         published_10yr_billions=1362.81,
+        scope_differs=(
+            "The Joint Committee's figure is one line in its total for the whole 2025 "
+            "law, so it probably has that law's lower tax rates in place, which push "
+            "more people into the AMT. The calculator scores the AMT relief alone, as "
+            "if all of the 2017 law had ended."
+        ),
         note=(
             "JCT prints -1,362,810M of revenue over FY2025-2034, which is "
             "$+1,362.810B of deficit effect in this repository's sign "

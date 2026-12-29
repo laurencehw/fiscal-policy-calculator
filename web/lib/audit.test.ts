@@ -12,6 +12,7 @@ import {
   comparisonHeading,
   dollarGap,
   dollarGapText,
+  farOffNote,
   ledgerDivision,
   missFor,
   notPublishedNote,
@@ -109,6 +110,43 @@ test("a smaller real-policy group is shown beside its average with the untested 
   assert.ok(card.notes.includes(note), "the card carries the note");
 });
 
+test("a few rows far off are named as such beside the average they raise, and stay in it", () => {
+  const ev = evidence();
+  const without = { n: 58, mean_abs_error: 24.9, median_abs_error: 20.1, within_15pct: 24, within_25pct: 34 };
+  const at = (gaps: number[]) => ({
+    ...ev,
+    calibrated: {
+      ...ev.calibrated,
+      reconstruction: { ...ev.calibrated.reconstruction, n: 61 },
+      reconstruction_over_100pct: {
+        rows: gaps.map((gap, i) => ({ policy_id: `row-${i}`, abs_percent_error: gap })),
+        without_them: without,
+      },
+    },
+  });
+  const { reconstruction_over_100pct: _far, ...older } = ev.calibrated;
+  assert.equal(farOffNote({ ...ev, calibrated: older }), null, "an older export has no such block");
+  assert.equal(farOffNote(at([])), null);
+  assert.equal(
+    farOffNote(at([167.5])),
+    "1 of the 61 misses by more than its whole published figure and raises the average a lot. Without that row it is 24.9%.",
+  );
+  const note = farOffNote(at([167.5, 144.2, 115.6]));
+  assert.equal(
+    note,
+    "3 of the 61 miss by more than their whole published figure and raise the average a lot. Without them it is 24.9%.",
+  );
+  const names = new Map([["row-0", "One rate"], ["row-1", "Another rate"], ["row-2", "A tax on buybacks"]]);
+  assert.equal(
+    farOffNote(at([167.5, 144.2, 115.6]), names),
+    `${note} They are: One rate; Another rate; A tax on buybacks.`,
+  );
+  assert.match(farOffNote(at([167.5]), names)!, / Without that row it is 24\.9%\. It is: One rate\.$/);
+  assert.equal(farOffNote(at([167.5, 144.2, 115.6, 101.0]), names)!.includes("They are"), false, "one has no name");
+  const card = tierCards(at([167.5, 144.2, 115.6]), null).find((c) => c.id === "reconstruction");
+  assert.ok(card?.notes.includes(note!), "the card carries the note");
+});
+
 test("the stress test says how many rows still have a tuned amount to take away", () => {
   const loo = { n: 19, mean_abs_error: 31.5, median_abs_error: 22.9, within_15pct: 6, not_cross_validatable: 9 };
   const leftOut =
@@ -192,7 +230,9 @@ test("a group with rows nobody has scored prints its average over the others bes
     );
     const card = cards.find((c) => c.id === id)!;
     assert.equal(card.mean_abs_error, all.mean_abs_error, "the headline stays the average over every row");
-    assert.equal(card.notes[0], note, `${id}: said first`);
+    // Only what a few very large gaps do to the average comes before it.
+    const far = id === "reconstruction" ? farOffNote(ev) : null;
+    assert.deepEqual(card.notes.slice(0, far ? 2 : 1), far ? [far, note] : [note], `${id}: said first`);
   }
   // Nothing to say when every row has a published score, or when an older export does not tell.
   assert.equal(publishedOnlyNote(reconstruction, reconstruction), null);
@@ -396,6 +436,6 @@ test("the ledger's division handles one row of a kind, no blind tests and an abs
   );
   assert.equal(
     ledgerDivision(["reconstruction", "retired", "retired"], 1),
-    "The 3 rows are 1 real-policy check and 2 withdrawn targets. The blind test has its own section above.",
+    "The 3 rows are 1 real-policy check and 2 withdrawn comparisons. The blind test has its own section above.",
   );
 });

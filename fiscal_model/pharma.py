@@ -1151,11 +1151,11 @@ def create_private_insulin_cap(
         insulin_cap_first_year=first_year,
     )
 
-def create_insulin_cap_all() -> DrugPricingPolicy:
+def create_insulin_cap_all(first_year: int | None = None) -> DrugPricingPolicy:
     """The $35 cap CBO scored in March 2022 (H.R. 6833), Medicare and private.
 
     Kept for that comparison. Medicare's part has since become law, so no page
-    scores this design.
+    scores this design. ``first_year`` is the January in which the cap starts.
     """
     return DrugPricingPolicy(
         name="Universal Insulin Cap ($35)",
@@ -1169,6 +1169,7 @@ def create_insulin_cap_all() -> DrugPricingPolicy:
         reform_type=DrugPricingReformType.INSULIN_CAP,
         insulin_cap_monthly=35.0,
         extend_to_private=True,
+        insulin_cap_first_year=first_year,
     )
 
 def create_reference_pricing() -> DrugPricingPolicy:

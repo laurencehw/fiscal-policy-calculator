@@ -87,7 +87,7 @@ export default function AuditPage() {
   const hasMissNote =
     entries.some((e) => missFor(misses, e.policy_id) !== null) ||
     (sealed?.rows ?? []).some((r) => missFor(misses, r.case_id) !== null);
-  const cards = tierCards(ev, sealed);
+  const cards = tierCards(ev, sealed, new Map(entries.map((e) => [e.policy_id, e.policy_name])));
   const sources = benchSources(entries, sealed);
   const unpublished = entries.filter((e) => notPublishedNote(e) !== null).length;
   const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
@@ -107,6 +107,7 @@ export default function AuditPage() {
   const blindNote = blindPublisherNote(sealed);
   const bothTrue = bothTrueSentence(ev, sealed);
   const kindCounts = gapKindCounts(misses);
+  const withdrawn = entries.filter((e) => tierOf(e) === "retired").length;
   const history = historyItems(ev, sealed);
   const worked = workedRows();
   const spreads = presets().flatMap((info) => {
@@ -240,9 +241,9 @@ export default function AuditPage() {
           {gapKindSentence(kindCounts) ? <p>{gapKindSentence(kindCounts)}</p> : null}
           <p className="note">
             A fixed rule decides which rows get a note: every row whose gap is 15% or more, every blind test and every
-            withdrawn target.
-            {kindCounts.withdrawn
-              ? ` The ${kindCounts.withdrawn} withdrawn ${kindCounts.withdrawn === 1 ? "target is" : "targets are"} counted apart, because a wrong target is not a gap in the calculator.`
+            withdrawn comparison.
+            {withdrawn
+              ? ` The ${withdrawn} withdrawn ${withdrawn === 1 ? "comparison is" : "comparisons are"} counted apart, because ${withdrawn === 1 ? "it no longer tests" : "they no longer test"} the calculator.`
               : ""}
           </p>
         </section>

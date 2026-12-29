@@ -288,9 +288,11 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
     """Every other record keeps the runner's window, so the field cannot be a
     general lever on the tier.
 
-    Two cases carry one through a manifest **supersession** whose target did
-    not move: ``treasury_capgains_39_plus_stepup_elim.v2`` (PR #126) and
-    ``iija_2021_discretionary.v3`` (owner decision (3)). Lane R3's 22 rows
+    Four cases carry one through a manifest **supersession** whose target did
+    not move: ``treasury_capgains_39_plus_stepup_elim.v2`` (PR #126),
+    ``iija_2021_discretionary.v3`` (owner decision (3)), and since December 28,
+    2026 ``fra_2023_discretionary_caps.v2`` and ``illustrative_1pp_all.v3``
+    (``planning/lanes/REVIEW_comparison_years.md``). Lane R3's 22 rows
     carry one **from registration**, because each is an option CBO published on
     its own decade and scoring it on a later one would measure nominal growth
     between decades rather than the model (R2 finding 3). The surcharge of the
@@ -300,7 +302,7 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
     The stronger assertion is the second one — a window is not a number a lane
     may pick, it is the first year of the window the record's own
     ``budget_window`` states, which is :data:`FY2022_TARGET_WINDOW_RULE`
-    written as a test, and it holds for all 25.
+    written as a test, and it holds for all 27.
     """
     from fiscal_model.validation.preregistered import (
         PREREGISTERED_CASES,
@@ -315,6 +317,8 @@ def test_only_rows_the_manifest_superseded_name_their_own_window():
     superseded_in = {
         "treasury_capgains_39_plus_stepup_elim",
         "iija_2021_discretionary",
+        "fra_2023_discretionary_caps",
+        "illustrative_1pp_all",
     }
     registered_by_r3 = {
         case.policy_id

@@ -604,8 +604,8 @@ entries:
       Four plain labels used on audit miss notes to separate a calculator limit
       from different scoring rules, different economics or different data.
     plain_explanation: >-
-      Calculator limits are always listed first. Withdrawn targets are counted
-      apart, since a bad benchmark is not a calculator gap.
+      Calculator limits are always listed first. Withdrawn comparisons are counted
+      apart, since they no longer test the calculator.
     related:
       - /audit#read-a-gap
       - /audit#ledger

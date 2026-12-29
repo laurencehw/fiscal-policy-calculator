@@ -142,25 +142,26 @@ A score is set beside a published one wherever a document prints one for the pol
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 45 | 12.5% | 10.0% | 33 | 39 |
-| Real-policy checks (`reconstruction`) | 62 | 27.1% | 21.7% | 24 | 34 |
-| Tuned to match (`fitted`) | 22 | 8.3% | 4.3% | 18 | 20 |
+| Option checks (`out_of_sample`) | 45 | 11.8% | 8.6% | 34 | 39 |
+| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.5% | 23 | 33 |
+| Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 2 withdrawn ones put back at the gap they had, the average is 38.6% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.7% over 75.
-- **Published figures.** 123 of 131 comparisons use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.2% (60 of them) and the tuned ones 9.1% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 19 policies come out 28.0% off on average. Only 5 of them had a typed-in amount to take away, and those average 48.4%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.3% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.8% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
 | Payroll tax changes | 8 | 18.6% | 34.6% |
-| Income tax rate changes | 11 | 14.6% | 40.0% |
 | Capital gains changes | 7 | 14.1% | 43.9% |
+| Income tax rate changes | 11 | 13.0% | 40.0% |
 | Income surtaxes | 5 | 11.6% | 40.9% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Spending laws | 3 | 7.4% | 12.2% |
 | Changes to deductions and exclusions | 2 | 7.1% | 12.8% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
+| Spending laws | 3 | 4.2% | 9.8% |
 <!-- end of the accuracy figures -->
 
 There is no single accuracy figure for the calculator. The site's [Audit page](https://fiscal.lwilsesamson.com/audit) lists every comparison with both figures, the years each one covers, the source, and a note on what explains most gaps above 15%. [`docs/VALIDATION.md`](docs/VALIDATION.md) has the details, and `python scripts/run_validation_dashboard.py` and `python scripts/distribution_tests.py` print them all.

@@ -365,6 +365,20 @@ def build_report() -> dict:
         # these read each tier without them.
         "calibrated_reference_published_targets": _published_targets(cal),
         "uncalibrated_reconstruction_published_targets": _published_targets(recon),
+        # A few rows miss by more than their whole figure and carry a large part of
+        # the average. They count like every other row. This says which they are and
+        # what the average is without them, so it is not read as a fault everywhere.
+        "uncalibrated_reconstruction_over_100pct": {
+            "rows": [
+                {
+                    "policy_id": e.policy_id,
+                    "abs_percent_error": round(e.abs_percent_difference, 1),
+                }
+                for e in sorted(recon, key=lambda x: -x.abs_percent_difference)
+                if e.abs_percent_difference > 100.0
+            ],
+            "without_them": _agg([e for e in recon if e.abs_percent_difference <= 100.0]),
+        },
     }
 
 
@@ -568,7 +582,7 @@ def _print_human(report: dict) -> None:
         ]
         print()
         print("-" * 72)
-        print("RETIRED TARGETS (withdrawn: not a score of anything, no replacement)")
+        print("RETIRED TARGETS (withdrawn: no published score behind it, or counted twice)")
         print("-" * 72)
         print(
             f"  {rt['n']} row(s), carrying mean abs error {rt['mean_abs_error']}%"
@@ -582,9 +596,9 @@ def _print_human(report: dict) -> None:
                 f"{e['abs_percent_error']:>7.0f}%"
             )
         print(
-            "  These rows keep their scorecard entry and their model figure; what"
-            " they no\n  longer have is a target, so their error is not in the"
-            " reconstruction mean\n  above. Read the two together:"
+            "  These rows keep their scorecard entry and their model figure, and"
+            " their error\n  is not in the reconstruction mean above."
+            " Read the two together:"
             f" reconstructions {recon_summary['n']}"
             f" @ {recon_summary['mean_abs_error']}%"
             f" vs {held['n']} @ {held['mean_abs_error']}%\n  with the retired rows"

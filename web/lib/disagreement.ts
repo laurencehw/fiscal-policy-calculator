@@ -151,10 +151,12 @@ export function explainDisagreement(args: {
   // With no approved note the residual is how each model is built and what it reads.
   const found = new Set<Source>(causes.length ? causes.map((c) => CAUSE_SOURCE[c.code]) : ["modeling", "data"]);
   // An approved note on the difference in policy says it in its own words; without one the record's do.
-  const noted = causes.some((c) => c.code === "scope_mismatch");
-  const scope = noted ? "" : scopeDiffers(cred);
+  // Where the difference is an interaction that only the published figure counts, the note on that says it.
+  const declared = scopeDiffers(cred);
+  const noted = causes.some((c) => c.code === "scope_mismatch" || (declared && c.code === "interaction_omitted"));
+  const scope = noted ? "" : declared;
   // Which years to compare, and which policy, is a choice, so either difference belongs under values.
-  if (years.same === false || scope) found.add("values");
+  if (years.same === false || declared) found.add("values");
   const residualSources = order.filter((x) => found.has(x));
   const matchedPct = pctApart(matched, published);
   const small = `${years.same === false ? "the different years, " : ""}how each model is built and the data each reads.`;

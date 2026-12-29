@@ -35,6 +35,7 @@ from fiscal_model.validation.core import (
     create_policy_from_score,
     spending_outlay_class,
 )
+from fiscal_model.validation.scorecard import row_for
 
 #: Options the out-of-sample battery scores. Mirrors
 #: ``scripts.fit_outlay_rates.SCORED_OPTIONS``; duplicated deliberately so the
@@ -344,7 +345,7 @@ def test_classified_spending_cases_build_with_their_class():
 
 
 # --------------------------------------------------------------------------
-# 7. A source that states a schedule, not a level (IIJA)
+# 7. A source that states a schedule, not a level (two laws)
 # --------------------------------------------------------------------------
 
 
@@ -389,6 +390,30 @@ def test_iija_authority_path_beats_the_level_it_superseded():
     assert level_authority > 3.5 * path_authority
 
 
+def test_the_budget_caps_run_on_the_amounts_cbo_prints_for_each_year():
+    """Table 3 of CBO's letter on H.R. 3746, and the hand calculation of the plan.
+
+    ``planning/lanes/REVIEW_comparison_years.md`` section 6: the law's own amounts
+    go in, so all that this row tests is how fast the money is spent.
+    """
+    score = KNOWN_SCORES["fra_2023_discretionary_caps"]
+    policy = create_policy_from_score(score)
+    authority = [policy.get_budget_authority_in_year(year) for year in range(2024, 2034)]
+    assert authority == [
+        -112.3, -135.9, -139.1, -142.4, -145.6, -149.2, -152.8, -156.5, -160.2, -164.2,
+    ]
+    assert sum(authority) == pytest.approx(-1458.2)
+
+    shares = get_outlay_profile("operations_and_support").shares
+    by_hand = sum(
+        amount * sum(shares[: len(authority) - i]) for i, amount in enumerate(authority)
+    )
+    entry = row_for("fra_2023_discretionary_caps")
+    assert entry.model_10yr_billions == pytest.approx(by_hand, abs=0.01)
+    assert entry.model_10yr_billions == pytest.approx(-1299.0, abs=0.05)
+    assert entry.scored_window == "FY2024-2033"
+
+
 def test_only_a_score_that_states_a_schedule_gets_one():
     """Every other spending case keeps its level shape. A path silently
     appearing on a case whose source states a level would be a shape change
@@ -398,7 +423,7 @@ def test_only_a_score_that_states_a_schedule_gets_one():
         for policy_id in _SPENDING_OUTLAY_CLASS
         if KNOWN_SCORES[policy_id].annual_authority_path_billions is not None
     ]
-    assert with_paths == ["iija_2021_discretionary"]
+    assert with_paths == ["fra_2023_discretionary_caps", "iija_2021_discretionary"]
     for policy_id in _SPENDING_OUTLAY_CLASS:
         if policy_id in with_paths:
             continue

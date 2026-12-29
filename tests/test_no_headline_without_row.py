@@ -359,8 +359,9 @@ def _context(preset_id: str) -> str:
 
 
 def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
-    # Cap elimination until lane REVIEW-SS-cap took its constant away.
-    fitted = _context("amt-repeal-corporate")
+    # Cap elimination until lane REVIEW-SS-cap took its constant away, and corporate AMT
+    # repeal until its row moved to its figure's own years (REVIEW_comparison_years).
+    fitted = _context("estate-extend-tcja")
     reconstruction = _context("drug-reference-pricing")
     # Lane R2 retired medicare-surcharge-2pp's row, so the out-of-sample
     # exemplar is now the one Tier 1 preset whose target is a printed document

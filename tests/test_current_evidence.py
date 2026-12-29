@@ -301,11 +301,28 @@ def test_the_written_figures_are_the_reports(report, counts) -> None:
             f"(`{key}`) | {block['n']} | {block['mean_abs_error']}% | {block['median_abs_error']}% "
             f"| {block['within_15pct']} | {block['within_25pct']} |"
         ) in text
-    assert f"{counts['published_entries']} of {counts['total_entries']} comparisons" in text
+    counted = counts["total_entries"] - report["calibrated"]["retired_targets"]["n"]
+    assert f"Of the {counted} comparisons that count, {counts['published_entries']} use" in text
     # Every kind of policy has a row, and the rows add up to the option checks.
     rows = re.findall(r"^\| [^|]+ \| (\d+) \| [\d.]+% \| [\d.]+% \|$", text, flags=re.M)
     assert len(rows) == len(report["out_of_sample_classes"])
     assert sum(map(int, rows)) == report["out_of_sample"]["n"]
+
+
+def test_the_figures_name_the_rows_that_miss_by_more_than_their_whole_figure(report, counts) -> None:
+    """They stay in the average, which is printed with them and beside the one without."""
+    block = report["calibrated"]["reconstruction_over_100pct"]
+    tier = report["calibrated"]["reconstruction"]
+    gaps = [row["abs_percent_error"] for row in block["rows"]]
+    assert gaps == sorted(gaps, reverse=True) and min(gaps) > 100
+    assert block["without_them"]["n"] == tier["n"] - len(gaps)
+    # The average of all of them follows from the two parts.
+    whole = (sum(gaps) + block["without_them"]["mean_abs_error"] * block["without_them"]["n"]) / tier["n"]
+    assert whole == pytest.approx(tier["mean_abs_error"], abs=0.11)
+    text = render_figures(report, counts)
+    assert f"{len(gaps)} of the {tier['n']} real-policy checks miss by more than" in text
+    for row in block["rows"]:
+        assert f"`{row['policy_id']}` ({row['abs_percent_error']}%)" in text
 
 
 def _matches(relative: str, pattern: str) -> list[re.Match]:
@@ -582,19 +599,20 @@ def test_the_history_of_the_option_checks_average_ends_at_todays_figure(report) 
 
 def test_methodologys_count_of_the_years_the_cases_run_on(report) -> None:
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES
-    from tests.test_comparison_years import RUN_ON_OTHER_YEARS
+    from tests.test_comparison_years import OTHER_YEARS_IN_NAME_ONLY, RUN_ON_OTHER_YEARS
 
     cases = {row["policy_id"] for row in report["out_of_sample_rows"]}
     moved = {case for case in cases if KNOWN_SCORES[case].scoring_window_first_year}
-    other = cases & RUN_ON_OTHER_YEARS
-    assert not moved & other
+    in_name_only = cases & set(OTHER_YEARS_IN_NAME_ONLY)
+    assert not cases & RUN_ON_OTHER_YEARS
+    assert not moved & in_name_only
     text = _plain("docs/METHODOLOGY.md")
-    assert f"which is also the window of {len(cases - moved - other)} of the sources." in text
+    same_years = len(cases - moved - in_name_only)
+    assert f"which is also the window of {same_years} of the sources." in text
     assert f"and {len(moved)} cases use it to match their source." in text
-    assert (
-        "Three still run on years their source does not cover: "
-        + "{}, {} and {}.".format(*(f"`{case}`" for case in sorted(other)))
-    ) in text
+    (last,) = in_name_only
+    assert "The last one differs in name only:" in text
+    assert f"has nothing in that year (`{last}`)." in text
 
 
 def test_methodologys_income_base_quotes_todays_growth() -> None:
@@ -773,7 +791,7 @@ def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
             assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
             smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
             assert (gap.group(2) == "under") is smaller
-    assert len(checked) == 8, checked
+    assert len(checked) == 10, checked
 
 
 def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
@@ -792,6 +810,24 @@ def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
         assert [float(value) for value in outside.groups()] == pytest.approx(
             [row["distance_to_published_range_billions"], row["abs_percent_difference"]], abs=0.051
         ), policy_id
+
+
+def test_the_source_labels_are_counted_as_they_stand(scorecard_rows) -> None:
+    """The table that says how many published figures were found in their documents."""
+    from collections import Counter
+
+    text = _plain("docs/VALIDATION.md")
+    labels = ("line_item", "line_item_differs", "secondhand", "model_estimate", "unclassified")
+    everywhere = Counter(row["provenance"] for row in scorecard_rows.values())
+    beside = Counter(
+        row["provenance"] for row in scorecard_rows.values() if row["category"] != "Generic"
+    )
+    assert f"| Live ({sum(beside.values())}) |" in text
+    for label in labels:
+        printed = re.search(rf"\| `{label}` \|(?: [^|]+\|){{5}} (\d+) \|", text)
+        assert printed, label
+        assert int(printed.group(1)) == beside[label], label
+    assert f"labels read {' / '.join(str(everywhere[label]) for label in labels)}." in text
 
 
 def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:

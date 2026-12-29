@@ -10,9 +10,7 @@ from typing import Any
 
 import pytest
 
-from fiscal_model.data.capital_gains import CapitalGainsBaseline
 from fiscal_model.validation import miss_explanations as miss_mod
-from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.miss_explanations import (
     CAUSE_GAP_KIND,
     DATA_PATH,
@@ -36,6 +34,7 @@ from fiscal_model.validation.miss_explanations import (
     untraced_numbers,
 )
 from fiscal_model.validation.scenarios import CAPITAL_GAINS_VALIDATION_SCENARIOS
+from fiscal_model.validation.target_revisions import retired_targets
 
 
 def _valid_data() -> dict[str, Any]:
@@ -89,6 +88,7 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: approves it.
 STILL_DRAFT: frozenset[str] = frozenset(
     {
+        "biden_corporate_28_fy2022",
         "cap_charitable",
         "cbo2021_opt1_top2_brackets_1pp",
         "cbo_2pp_all_brackets",
@@ -247,8 +247,8 @@ def test_approved_explanations_raises_value_error_when_record_has_problem(
 # ---------------------------------------------------------------------------
 
 
-def test_miss_causes_and_definitions_have_same_nine_keys_in_order() -> None:
-    assert len(MISS_CAUSES) == 9
+def test_miss_causes_and_definitions_have_same_ten_keys_in_order() -> None:
+    assert len(MISS_CAUSES) == 10
     assert list(MISS_CAUSES.keys()) == list(MISS_CAUSE_DEFINITIONS.keys())
     assert list(MISS_CAUSES.keys()) == [
         "scope_mismatch",
@@ -260,6 +260,7 @@ def test_miss_causes_and_definitions_have_same_nine_keys_in_order() -> None:
         "timing_or_phase_in",
         "interaction_omitted",
         "target_withdrawn",
+        "repeats_another_row",
     ]
     for code, definition in MISS_CAUSE_DEFINITIONS.items():
         assert isinstance(definition, str) and definition.strip(), code
@@ -569,7 +570,7 @@ def test_every_cause_code_belongs_to_exactly_one_gap_kind() -> None:
         "Different scoring rules",
         "Different economics",
         "Different data",
-        "Target withdrawn",
+        "Comparison withdrawn",
     ]
 
 
@@ -663,42 +664,36 @@ def test_corporate_15_note_describes_a_point_of_cut_as_the_calculator_prices_it(
         assert f"${total / points:.1f} billion" in note["share_note"], total
 
 
-def test_the_two_penn_wharton_gains_notes_say_the_amount_of_gains_is_typed_in() -> None:
-    """A typed-in $100 billion a year sits where IRS data have several times as much.
+def test_the_two_penn_wharton_gains_notes_no_longer_blame_a_typed_in_amount() -> None:
+    """Both rows read the IRS's gains since 2026-12-28, so no cause may say otherwise.
 
-    When the two rows read the IRS data instead, both notes have to change.
+    The amounts by year that the notes give come from the rows' own texts, which
+    tests/test_comparison_reasons.py holds against a run.
     """
-    irs = CapitalGainsBaseline()
-    measured = {
-        year: sum(b.realizations_billions for b in irs.get_brackets_above_threshold(year, 1_000_000))
-        for year in (2022, 2023)
-    }
     for row_id in ("pwbm_39_with_stepup", "pwbm_39_no_stepup"):
-        typed_in = CAPITAL_GAINS_VALIDATION_SCENARIOS[row_id]["baseline_realizations_billions"]
-        summary = _cause(row_id, "base_definition_gap")["summary"]
-        assert f"typed in at ${typed_in:.0f} billion a year" in summary, row_id
-        for year, billions in measured.items():
-            assert f"${billions:.1f} billion in {year}" in summary, row_id
+        assert "baseline_realizations_billions" not in CAPITAL_GAINS_VALIDATION_SCENARIOS[row_id]
+        causes = explanation_for(row_id)["causes"]
+        assert "base_definition_gap" not in {cause["code"] for cause in causes}, row_id
+        for cause in causes:
+            assert "typed in" not in cause["summary"] + (cause["share_note"] or ""), row_id
 
 
-def test_the_one_point_note_names_the_projection_as_well_as_the_years() -> None:
-    """Two rows score one reform over the same ten years and differ by the projection.
-
-    The note gave the years as the only cause until 2026-12-26. CBO's own two
-    estimates put that part at $104.0 billion, less than half of the row's gap.
-    """
-    row = _scorecard_row("illustrative_1pp_all")
-    same_reform = _scorecard_row("cbo_opt45_all_rates_1pp")
-    assert row["scored_window"] == same_reform["scored_window"] == "FY2025-2034"
-    assert KNOWN_SCORES["illustrative_1pp_all"].scoring_vintage is None
-    assert KNOWN_SCORES["cbo_opt45_all_rates_1pp"].scoring_vintage == "cbo_feb_2024"
-
-    from_the_years = same_reform["official_10yr_billions"] - row["official_10yr_billions"]
-    from_the_projection = row["model_10yr_billions"] - same_reform["model_10yr_billions"]
-    assert f"${-from_the_years:.1f} billion" in _cause("illustrative_1pp_all", "window_shift")["share_note"]
-    assert from_the_projection < from_the_years < 0
-    assert -from_the_years < 0.5 * -row["difference_billions"]
-    _cause("illustrative_1pp_all", "baseline_vintage")
+def test_a_comparison_withdrawn_as_a_repeat_names_the_one_that_stays() -> None:
+    """Its note, its ledger row and the option check have to agree."""
+    repeats = {
+        target.policy_id: target.repeats for target in retired_targets() if target.repeats
+    }
+    assert repeats == {"cbo_2pp_all_brackets": "cbo2019_opt2_ltcg_qdiv_2pp"}
+    noted = {
+        row_id
+        for row_id, entry in load_miss_explanations()["entries"].items()
+        if any(cause["code"] == "repeats_another_row" for cause in entry["causes"])
+    }
+    assert noted == set(repeats)
+    summary = _cause("cbo_2pp_all_brackets", "repeats_another_row")["summary"]
+    stays = _scorecard_row("cbo2019_opt2_ltcg_qdiv_2pp")
+    assert f"${-stays['model_10yr_billions']:.1f}B" in summary
+    assert f"${-stays['official_10yr_billions']:.1f}B" in summary
 
 
 def test_baseline_law_and_vintage_are_separate_kinds() -> None:
@@ -716,8 +711,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # Ten until 2026-12-23, when the notes on amt_repeal_current_law and
     # pl119_21_estate_gift_exemption were approved with five others, and twelve
     # until 2026-12-26, when the note on illustrative_1pp_all was corrected. Thirteen until
-    # 2026-12-27, when the gap of cbo2021_opt1_all_rates_1pp closed and its note came out.
-    assert codes.count("baseline_vintage") == 12
+    # 2026-12-27, when the gap of cbo2021_opt1_all_rates_1pp closed and its note came out,
+    # and twelve until 2026-12-28, when the same happened to illustrative_1pp_all.
+    assert codes.count("baseline_vintage") == 11
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten.
     assert codes.count("baseline_law") == 2
@@ -725,5 +721,6 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # rewritten, and six again when the one on extending the 2017 child credit was
     # approved the next day. Five on 2026-12-27, when the note on the 60% China tariff
     # came out, and one later that day, when the one on the 2017 child credit did and the
-    # three on the blind tests lost a difference in years that is not there.
-    assert codes.count("window_shift") == 1
+    # three on the blind tests lost a difference in years that is not there. None since
+    # 2026-12-28, when illustrative_1pp_all moved to its own years and its note came out.
+    assert codes.count("window_shift") == 0

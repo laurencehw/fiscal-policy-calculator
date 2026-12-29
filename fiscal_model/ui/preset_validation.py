@@ -280,14 +280,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "amt-repeal-corporate": (
         "runner_shape",
-        "app 217.0 vs row 219.5 (1.1%), measured 2026-11-26 when lane REVIEW-5 "
-        "grew the constant on CBO's nominal GDP path instead of a flat 3%. The "
-        "row starts in 2025 and scores FY2025-2034; the app starts in 2026 and "
-        "scores FY2026-2035. The same ten-year growth path sums to 12.13 times "
-        "the first year from 2025 (GDP grows 5.2% into 2026) and 11.99 times "
-        "from 2026. A flat rate sums alike from any start, which is why the two "
-        "agreed before. All of it is the window; none of it is the policy "
-        "build.",
+        "app 217.0 vs row 226.6 (4.2%), measured 2026-12-28 when the row moved to "
+        "its figure's own FY2022-2031. The app scores FY2026-2035. Both start from "
+        "the same amount in the first year and let it grow with CBO's nominal GDP, "
+        "which grew faster after 2022. The ten years add up to 12.52 times the "
+        "first one from 2022 and to 11.99 times from 2026. All of it is the window; "
+        "none of it is the policy build.",
     ),
     "irs-enforcement-ira": (
         "runner_shape",
@@ -405,6 +403,20 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "2026 and $10,000 from 2030, so the later window has one more year of the "
         "larger cost, and 40% of a year's loss reaches the page a year later. See "
         "planning/lanes/REVIEW_salt_method.md and REVIEW_income_tax_timing.md.",
+    ),
+    "ctc-extension": (
+        "runner_shape",
+        "app +700.6 vs row +626.6 (11.8%), measured 2026-12-28: only the years "
+        "differ. The page scores FY2026-2035. The row scores its figure's own "
+        "FY2025-2034, and in FY2025 the old credit was still the law. See "
+        "planning/lanes/REVIEW_comparison_years.md.",
+    ),
+    "amt-extend-tcja-relief": (
+        "runner_shape",
+        "app +776.2 vs row +669.1 (16.0%), measured 2026-12-28: only the years "
+        "differ. The page scores FY2026-2035. The row scores its figure's own "
+        "FY2025-2034, and in FY2025 the relief was still the law. See "
+        "planning/lanes/REVIEW_comparison_years.md.",
     ),
     "ctc-expansion-2021": (
         "runner_shape",

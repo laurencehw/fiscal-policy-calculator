@@ -122,6 +122,22 @@ BASELINES: dict[str, dict] = {
             "measurement."
         ),
     },
+    "cbo_feb_2021": {
+        "document": "CBO, The Budget and Economic Outlook: 2021 to 2031 (February 2021), pub. 56970, Table 1-1",
+        "window": "FY2022-2031",
+        "start_year": 2022,
+        "statutory_rate": 0.21,
+        # Whole billions in CBO's table. The annuals, from CBO's archive of its
+        # projections, add up to 3,490.7.
+        "receipts_10yr": 3491.0,
+        # Scored. Filled from cbo_corporate_receipts.csv below.
+        "annual": None,
+        "note": (
+            "The last projection before Treasury's FY2022 Green Book of May 2021. "
+            "The comparison with that book's 28% rate is scored on it since "
+            "December 2026. The memo's tables below stay on July 2021."
+        ),
+    },
     "cbo_jul_2021": {
         "document": "CBO, An Update to the Budget and Economic Outlook: 2021 to 2031 (July 2021), pub. 57218, Table 1",
         "window": "FY2022-2031",

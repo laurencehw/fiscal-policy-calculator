@@ -3,7 +3,7 @@
 // node:test can check every sentence against the data it reads. No figure is
 // typed here: every number comes from evidence, sealed, miss notes or the
 // published estimates ledger, and no two groups are ever averaged together.
-import { gapPct, publishedOnlyNote } from "./audit";
+import { farOffNote, gapPct, publishedOnlyNote } from "./audit";
 import { sameYears, termsOfRun, yearsText } from "./comparisonYears";
 import { listOf, money, possessive, spokenSource, uncapitalized } from "./format";
 import { plottedRecords } from "./houses";
@@ -26,7 +26,7 @@ export const GAP_KIND_LABELS: Record<string, string> = {
   scoring_rules: "Different scoring rules",
   economics: "Different economics",
   data: "Different data",
-  withdrawn: "Target withdrawn",
+  withdrawn: "Comparison withdrawn",
 };
 
 /** "Calculator limit and different scoring rules" for a row's summary line. */
@@ -56,6 +56,7 @@ export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCar
   const oos = ev.out_of_sample;
   const rec = ev.calibrated.reconstruction;
   const recPublished = publishedOnlyNote(rec, ev.calibrated.reconstruction_published_targets);
+  const recFarOff = farOffNote(ev);
   const designs = oos.distinct_designs;
   const cards: PlainCard[] = [
     {
@@ -76,6 +77,7 @@ export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCar
       lines: [
         `This covers ${rec.n} real proposals, tariffs and enacted laws, and I never tuned a number to their answers.`,
         `${realPolicyTaxCutSentence(ev)}The set is more varied than the options, so its gaps are wider.`,
+        ...(recFarOff ? [recFarOff] : []),
         ...(recPublished ? [recPublished] : []),
       ],
       href: FIGURE_TIERS.reconstruction.href,
@@ -142,11 +144,11 @@ export function blindPublisherNote(sealed: SealedBattery | null): string | null 
   return `All ${sealed.rows.length} blind tests come from ${who}, an independent group with ${terms}. CBO and JCT are Congress's official scorekeepers. A gap here can come from my calculator or from a difference between the two models, and each row's note says which.`;
 }
 
-/** The kinds a reader is shown, in order; a withdrawn target is counted apart. */
+/** The kinds a reader is shown, in order; a withdrawn comparison is counted apart. */
 export const EXPLAINED_GAP_KINDS = ["calculator_limit", "scoring_rules", "economics", "data"] as const;
 
 export type GapKindCounts = {
-  /** Rows with an explained gap, excluding rows whose only cause is a withdrawn target. */
+  /** Rows with an explained gap, excluding withdrawn comparisons. */
   explained: number;
   calculator_limit: number;
   scoring_rules: number;

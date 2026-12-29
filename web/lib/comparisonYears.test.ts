@@ -91,8 +91,13 @@ test("no proposal page claims the published figure's own years unless the check 
     assert.doesNotMatch(said, /(score|estimate|figure)'s own|on matched terms|its years, the law|own years|once the question matches/i, info.id);
     if (years.same === false) assert.ok(said.includes(yearsSentence(years)), `${info.id}: ${said}`);
   }
-  assert.ok(apart.includes("ctc-extension") && apart.includes("amt-extend-tcja-relief"), apart.join());
-  assert.ok(!apart.includes("corporate-28pct") && !apart.includes("salt-cap-repeal"));
+  // The estate bill's table opens a year before anything happens. The other three documents print no years.
+  assert.deepEqual(apart.sort(), [
+    "estate-exemption-3-5m",
+    "irs-enforcement-double",
+    "tariff-auto-25pct",
+    "tariff-steel-aluminum-25pct",
+  ]);
 });
 
 test("a published figure for a slightly different policy is named only where the record says so", () => {
@@ -136,6 +141,7 @@ test("a page whose published figure covers another policy says so and never call
     assert.doesNotMatch(said, /own terms|matched terms|same question|question matches|estimate's terms/i, info.id);
   }
   assert.deepEqual(found.sort(), [
+    "amt-extend-tcja-relief",
     "estate-exemption-3-5m",
     "insulin-cap-universal",
     "stock-buyback-tax-4pct",
@@ -150,9 +156,11 @@ test("the Audit table and the pages have the same record of a difference in poli
     [
       "biden_corporate_28",
       "biden_estate_reform",
+      "extend_tcja_amt",
       "insulin_private_2022",
       "jct2021_bbba_high_income_surcharge",
       "jct2024_buyback_tax_4pct",
+      "pl119_21_amt_exemption",
       "tariffs_in_force",
     ],
   );

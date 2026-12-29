@@ -626,14 +626,19 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # Same reform and same words as cbo_opt45_all_rates_1pp in a different
         # Options volume - "Raise all tax rates on ordinary income by 1
         # percentage point" - so the boundary is bracket 1's $0 floor, and this
-        # row is the schedule path's second byte-identity check. It names no
-        # scoring_vintage, so it reads the schedule of the vintage it is scored
-        # on, which is the module default; bracket 1 is $0 on all three.
+        # row is the schedule path's second byte-identity check; bracket 1 is
+        # $0 on every projection.
         statutory_bracket_index=1,
         policy_type="income_tax",
         first_year_cost=-72.4,
         baseline_year=2022,
         budget_window="FY2023-2032",
+        # The terms of the other two alternatives of the same option 13, below.
+        # Until December 2026 this one ran on 2025-2034 and on the projection
+        # of February 2026. illustrative_1pp_all.v3 in preregistered.py.
+        effective_start_year=2023,
+        scoring_window_first_year=2023,
+        scoring_vintage="cbo_feb_2024",
         notes=(
             "CBO, Options for Reducing the Deficit: 2023 to 2032, Volume I: "
             "Larger Reductions (December 2022, publication 58164), Option 13 - "
@@ -2271,15 +2276,26 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         baseline_year=2023,
         budget_window="FY2024-2033",
         effective_start_year=2024,
+        # CBO's own ten years. Until December 2026 the run opened in 2025,
+        # which left out the outlays of 2024 and counted those of 2034.
+        # fra_2023_discretionary_caps.v2 in preregistered.py.
+        scoring_window_first_year=2024,
+        # The budget authority that the letter's Table 3 prints for each year.
+        # FRA_AUTHORITY_PATH_RULE in preregistered.py. Until v3 the run took
+        # the amount below and let it grow.
+        annual_authority_path_billions=(
+            -112.3, -135.9, -139.1, -142.4, -145.6, -149.2, -152.8, -156.5, -160.2, -164.2,
+        ),
         annual_amount_billions=-112.3,
         annual_growth_rate=0.02,
         spending_category="nondefense",
         notes="CBO, 'CBO's Estimate of the Budgetary Effects of H.R. 3746, the "
-              "Fiscal Responsibility Act of 2023' (30 May 2023), discretionary "
-              "table (PDF p. 14): total discretionary outlay change under the caps "
-              "= -$1,331.8B over FY2024-2033. Annual level = the FY2024 budget "
-              "authority reduction CBO states for section 101(a) (-$112.3B); FY2025 "
-              "is -$135.9B. This is the caps component only - the bill's -$1.5T "
+              "Fiscal Responsibility Act of 2023' (30 May 2023), Table 3 (PDF "
+              "p. 14): total discretionary outlay change under the caps = "
+              "-$1,331.8B over FY2024-2033. The run spends out the budget authority "
+              "that the same table prints for each year, -$112.3B in FY2024 and "
+              "-$135.9B in FY2025, the two years the law caps, up to -$164.2B in "
+              "FY2033. This is the caps component only - the bill's -$1.5T "
               "total also bundles the $45B Toxic Exposures Fund appropriation, "
               "student-loan payment resumption, an IRS rescission, administrative "
               "PAYGO and debt service, none of which this shape can express.",

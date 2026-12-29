@@ -446,9 +446,11 @@ def _score(policy_id: str) -> float:
         # (bracket-specific behavioural weight, 0.345 at a $0 floor):
         # -1132.00 -> -1182.15 and -1264.50 -> -1320.52. Re-pinned by lane
         # REVIEW_income_tax_timing: the minimum tax takes 23% of the first back
-        # and almost nothing of the second, which runs on today's law.
+        # and almost nothing of the second, which ran on today's law. The second
+        # was -1334.67 until lane REVIEW_comparison_years put it on its figure's
+        # own ten years and on the law of their day.
         ("cbo_opt45_all_rates_1pp", -1054.86),
-        ("illustrative_1pp_all", -1334.67),
+        ("illustrative_1pp_all", -1021.18),
     ],
 )
 def test_bracket_one_scores_to_the_cent(policy_id, expected):

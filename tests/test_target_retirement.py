@@ -14,9 +14,10 @@ recomputed as if it had stayed**. `planning/HIGH_STAKES_ACCURACY.md` §5's "no
 removing a case to go green" is the rule; these tests are what makes it
 checkable.
 
-Two drug targets have been withdrawn since PR #160. The first test pins exactly
-those two, so applying a retirement can never be an accident, and the rest of the
-state is exercised on synthetic ledger rows.
+Two drug targets have been withdrawn since PR #160, and one comparison since
+December 28, 2026, because an option check makes the same one. The first test pins
+exactly those three, so applying a retirement can never be an accident, and the rest
+of the state is exercised on synthetic ledger rows.
 """
 
 from __future__ import annotations
@@ -96,32 +97,33 @@ def _with_rows(monkeypatch, *rows):
 # ---------------------------------------------------------------------------
 
 
-def test_exactly_the_two_targets_the_owner_withdrew_are_retired():
-    """Owner decision (4), applied: the pharma pair and nothing else.
+def test_exactly_three_rows_are_withdrawn():
+    """The two drug rows (owner decision (4)) and the one that was counted twice.
 
     This test was ``test_nothing_is_retired_yet`` while the decision was open,
     and inverting it is the whole point of it — the set is pinned in both
-    states, so a third retirement cannot arrive without somebody editing this
+    states, so another retirement cannot arrive without somebody editing this
     line and saying why in a PR. Each row also has to state a reason and keep
     the withdrawn figure, because a retirement that carried neither would be a
     deletion wearing the state's name.
     """
-    assert RETIRED_POLICY_IDS == frozenset(
-        {"expand_drug_negotiation", "international_reference_pricing"}
-    )
+    drugs = {"expand_drug_negotiation", "international_reference_pricing"}
+    assert RETIRED_POLICY_IDS == drugs | {"cbo_2pp_all_brackets"}
     rows = {row.policy_id: row for row in retired_targets()}
     assert set(rows) == RETIRED_POLICY_IDS
     assert rows["expand_drug_negotiation"].official_10yr_billions == -500.0
     assert rows["international_reference_pricing"].official_10yr_billions == -100.0
-    for row in rows.values():
+    for policy_id in drugs:
         # The search, and what would bring the target back. Both verdicts name
         # the CBO document that scores the nearest published quantity.
-        assert "Searched on 2026-09-09" in row.retired_reason
-        assert "WHAT WOULD BRING IT BACK" in row.retired_reason
+        assert "Searched on 2026-09-09" in rows[policy_id].retired_reason
+        assert "WHAT WOULD BRING IT BACK" in rows[policy_id].retired_reason
+        assert not rows[policy_id].repeats
+    for row in rows.values():
         assert not row.is_live and row.superseded_by is None
 
     scorecard = cached_default_scorecard()
-    assert scorecard.retired_target_entries == 2
+    assert scorecard.retired_target_entries == 3
     withdrawn = [e for e in scorecard.entries if e.target_retired]
     assert {e.policy_id for e in withdrawn} == RETIRED_POLICY_IDS
     for entry in withdrawn:
@@ -355,13 +357,15 @@ def test_the_withdrawn_rows_go_back_at_the_error_they_had_that_day():
     assert ERROR_WHEN_WITHDRAWN == {
         "expand_drug_negotiation": 93.301,
         "international_reference_pricing": 701.047,
+        "cbo_2pp_all_brackets": 16.857,
     }
     assert set(ERROR_WHEN_WITHDRAWN) == {t.policy_id for t in retired_targets()}
 
     report = build_report()
     retired = report["retired_targets"]
     assert retired["summary"]["n"] == len(ERROR_WHEN_WITHDRAWN)
-    assert retired["summary"]["mean_abs_error"] == pytest.approx(397.2)
+    # 397.2% for the two drug rows alone.
+    assert retired["summary"]["mean_abs_error"] == pytest.approx(270.4)
 
     tier = report["uncalibrated_reconstruction"]["summary"]
     held = report["uncalibrated_reconstruction_retired_held_in_place"]["summary"]
@@ -471,6 +475,67 @@ def test_readiness_lists_a_retired_row_rather_than_blocking_on_it(monkeypatch):
     ]
     # A documented Poor on an unfitted row is a warning, never a strict block.
     assert scorecard_check.status in {"warn", "pass"}
+
+
+def test_the_row_that_was_counted_twice_names_the_check_that_stays():
+    """CBO's two points on gains and dividends, December 2018, option 2.
+
+    The row and the option check are one option of one document. Withdrawing the
+    row cannot flatter the average: its gap was under the average of its kind.
+    """
+    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+
+    row = retired_target_for("cbo_2pp_all_brackets")
+    assert row is not None
+    kept = KNOWN_SCORES[row.repeats]
+    gone = KNOWN_SCORES["cbo_capgains_2pp_all"]
+    assert row.repeats == "cbo2019_opt2_ltcg_qdiv_2pp"
+    assert (kept.rate_change, kept.budget_window) == (gone.rate_change, gone.budget_window)
+    assert kept.source_date == gone.source_date == row.source_date == "2018-12"
+    assert round(kept.ten_year_cost) == gone.ten_year_cost == row.official_10yr_billions
+
+    scorecard = cached_default_scorecard().entries
+    entries = {e.policy_id: e for e in scorecard}
+    assert entries[row.repeats].category == GENERIC_CATEGORY
+    counted = [
+        e.abs_percent_difference
+        for e in scorecard
+        if e.category != GENERIC_CATEGORY
+        and not e.calibrated_to_target
+        and not e.target_retired
+    ]
+    assert entries[row.policy_id].abs_percent_difference < sum(counted) / len(counted)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"retired": False, "retired_reason": "", "repeats": "somewhere_else"},
+        {"repeats": "synthetic_benchmark"},
+    ],
+)
+def test_only_a_withdrawn_row_can_repeat_and_only_another_one(monkeypatch, overrides):
+    from fiscal_model.validation import target_revisions as tr
+
+    row = _retired_row(**overrides)
+    monkeypatch.setattr(tr, "CALIBRATED_TARGETS", (*tr.CALIBRATED_TARGETS, row))
+    assert any(
+        "only a withdrawn row can do" in p for p in tr.target_revision_problems()
+    )
+
+
+def test_the_check_a_withdrawn_row_repeats_has_to_exist():
+    from fiscal_model.validation import target_revisions as tr
+
+    row = dataclasses.replace(
+        _entry("cbo_2pp_all_brackets", official=-70.0, model=-81.8), target_retired=True
+    )
+    kept = _entry(
+        "cbo2019_opt2_ltcg_qdiv_2pp", official=-69.6, model=-67.8, category=GENERIC_CATEGORY
+    )
+    named = [p for p in tr.target_revision_problems([row]) if "for repeating" in p]
+    assert named and "cbo2019_opt2_ltcg_qdiv_2pp" in named[0]
+    assert not [p for p in tr.target_revision_problems([row, kept]) if "for repeating" in p]
 
 
 def test_a_live_row_is_still_checked_for_equality(monkeypatch):

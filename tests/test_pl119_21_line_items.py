@@ -22,7 +22,7 @@ silently trade JCT's zero-effect 2025 column for a tenth year of effect in 2035.
 import pytest
 
 from fiscal_model.tcja import TCJAExtensionPolicy
-from fiscal_model.validation.provenance import LINE_ITEM
+from fiscal_model.validation.provenance import LINE_ITEM, LINE_ITEM_DIFFERS
 from fiscal_model.validation.specialized_pl119_21 import (
     PL119_21_LINE_ITEMS,
     PL119_21_VINTAGE,
@@ -128,8 +128,10 @@ def test_all_mapped_provisions_score():
 
 
 def test_entries_declare_line_item_provenance():
-    for result in validate_all_pl119_21(verbose=False):
-        assert result.model_parameters["provenance"] == LINE_ITEM
+    """Every target is a printed row. The AMT row was scored inside the whole law."""
+    labels = {r.policy_id: r.model_parameters["provenance"] for r in validate_all_pl119_21(verbose=False)}
+    assert labels.pop("pl119_21_amt_exemption") == LINE_ITEM_DIFFERS
+    assert set(labels.values()) == {LINE_ITEM}
 
 
 def test_only_the_rows_a_module_prices_are_still_tests():

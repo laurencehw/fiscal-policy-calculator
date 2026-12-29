@@ -112,23 +112,25 @@ def test_a_fitted_badge_says_calibrated_rather_than_excellent():
     to the target. "Estate: n=3, 0.0%, Excellent" is the failure mode.
 
     The example was the SS donut until H9 moved its target onto CBO Option 62
-    alternative 2, and cap elimination until lane REVIEW-SS-cap priced it from
-    SSA's wage distribution. Corporate AMT repeal still carries an annual set to
-    its target."""
-    badge = get_validation_badge("amt-repeal-corporate")
+    alternative 2, cap elimination until lane REVIEW-SS-cap priced it from SSA's
+    wage distribution, and corporate AMT repeal until its row moved to its figure's
+    own years, 3.0% from it. The estate exemption still carries an annual set to its
+    target."""
+    badge = get_validation_badge("estate-extend-tcja")
     assert badge is not None
     assert badge["tier"] == TIER_FITTED
     assert badge["rating"] == "Excellent"  # the underlying figure is unchanged
     assert badge["rating_label"] == "Calibrated"
     assert "Excellent" not in badge["caption"]
     assert "by construction" in badge["caption"]
-    assert is_calibrated_reference("amt-repeal-corporate")
+    assert is_calibrated_reference("estate-extend-tcja")
 
 
 @pytest.mark.parametrize(
     ("preset_id", "gap"),
     [
         ("aca-ptc-extend-enhanced", "4.5%"),
+        ("amt-repeal-corporate", "3.0%"),
         ("carbon-tax-50", "8.6%"),
         ("charitable-deduction-cap", "15.6%"),
         ("international-package", "44.1%"),

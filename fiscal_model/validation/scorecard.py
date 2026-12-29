@@ -103,14 +103,17 @@ ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "biden_full_international": 44.051,
 }
 
-#: What each row missed by, in percent, on the day its target was withdrawn
-#: (11 September 2026, ``planning/lanes/LEDGER_decisions_3_4.md``). The reports
-#: put these back for the same reason. A withdrawn row is still scored, so its
-#: live gap moves whenever its module does, and only this one says how much of
-#: the tier's average left with it.
+#: What each row missed by, in percent, on the day it was withdrawn: the two drug
+#: rows on 11 September 2026 (``planning/lanes/LEDGER_decisions_3_4.md``), the one
+#: that repeats an option check on 28 December
+#: (``planning/lanes/REVIEW_comparison_years.md``). The reports put these back for
+#: the same reason. A withdrawn row is still scored, so its live gap moves whenever
+#: its module does, and only this one says how much of the tier's average left with
+#: it.
 ERROR_WHEN_WITHDRAWN: dict[str, float] = {
     "expand_drug_negotiation": 93.301,
     "international_reference_pricing": 701.047,
+    "cbo_2pp_all_brackets": 16.857,
 }
 
 # Order matters — specialized runners first (they produce calibrated results
@@ -248,7 +251,8 @@ class ScorecardEntry:
     #: Why the old target was retired, quoted from the ledger's superseded row.
     target_revision_reason: str = ""
     #: True when :mod:`.target_revisions` has **withdrawn** this benchmark's
-    #: target with nothing to replace it. Distinct from a revision: there is no
+    #: target with nothing to replace it, or the whole comparison because another
+    #: entry makes the same check. Distinct from a revision: there is no
     #: live figure, so :attr:`official_10yr_billions` is the *withdrawn* one,
     #: kept only so the row still prints. Its error measures nothing, which is
     #: why a retired row leaves the reconstruction tier's mean — and why the
@@ -278,6 +282,15 @@ class ScorecardEntry:
     #: transcribed the row from it — and those are deliberately not counted as
     #: transcribed. The distinction is the whole subject of plan §5.1.
     transcribed: bool = False
+
+    @property
+    def counts_as_published(self) -> bool:
+        """Whether the row is one of the comparisons with a published figure.
+
+        A comparison withdrawn because another one makes the same check has a
+        published figure and is not counted a second time.
+        """
+        return self.target_is_published and not self.target_retired
 
     @property
     def set_from_older_figure(self) -> bool:
@@ -439,14 +452,14 @@ class ScorecardSummary:
     #: Calibrated entries scored against a model estimate rather than a
     #: published score. Kept as labelled illustrations, reported separately.
     calibrated_model_estimate_entries: int = 0
-    #: **The headline count.** Entries across both tiers whose target a document
-    #: prints for the policy (:mod:`.published_figures`). This is what the footer
-    #: and the README quote. ``total_entries`` also includes the rows below, which
-    #: must never be counted as "policies validated against CBO/JCT".
+    #: **The headline count.** Entries across both tiers that count and whose target
+    #: a document prints for the policy (:mod:`.published_figures`). This is what the
+    #: footer and the README quote. ``total_entries`` also includes the rows below,
+    #: which must never be counted as "policies validated against CBO/JCT".
     published_entries: int = 0
-    #: Entries across both tiers whose target nobody published for the policy: a
-    #: figure known only secondhand, one its source does not print, a withdrawn
-    #: one, or this repository's own estimate. The rest of ``total_entries``.
+    #: The rest of ``total_entries``. Nobody published the figure for the policy (one
+    #: known only secondhand, one its source does not print, or this repository's own
+    #: estimate), or the comparison was withdrawn.
     unpublished_entries: int = 0
     #: Entries across both tiers scored against a model estimate, which are some
     #: of :attr:`unpublished_entries`.
@@ -654,10 +667,10 @@ def _summarize(rows: Mapping[str, Sequence[ScorecardEntry]]) -> ScorecardSummary
         provenance_breakdown=provenance_breakdown,
         calibrated_provenance_breakdown=calibrated_provenance,
         calibrated_entries=len(calibrated),
-        calibrated_published_entries=sum(1 for e in calibrated if e.target_is_published),
+        calibrated_published_entries=sum(1 for e in calibrated if e.counts_as_published),
         calibrated_model_estimate_entries=calibrated_provenance[MODEL_ESTIMATE],
-        published_entries=sum(1 for e in entries if e.target_is_published),
-        unpublished_entries=sum(1 for e in entries if not e.target_is_published),
+        published_entries=sum(1 for e in entries if e.counts_as_published),
+        unpublished_entries=sum(1 for e in entries if not e.counts_as_published),
         model_estimate_entries=provenance_breakdown[MODEL_ESTIMATE],
         transcribed_entries=sum(1 for e in entries if e.transcribed),
         line_item_differs_entries=provenance_breakdown[LINE_ITEM_DIFFERS],
