@@ -177,10 +177,11 @@
 # that CBO projected when each figure was made. The approved note on biden_capital_gains_39 came
 # out because its gap fell below 15 percent. The reason in the approved note on
 # cbo2023_opt37_ltcg_qdiv_2pp is gone, so the row has a new draft, and so has
-# cbo2021_opt2_ltcg_qdiv_2pp, which passes 15 percent for the first time. The amounts in six
+# cbo2021_opt2_ltcg_qdiv_2pp, which passes 15 percent for the first time. The amounts in seven
 # approved notes are corrected in place, with the old ones in a comment (cbo_2pp_all_brackets,
 # jct2021_bbba_high_income_surcharge, pwbm_39_no_stepup, pwbm_39_with_stepup,
-# tf2026_agi_surtax_5_10_12 and yale2025_agi_surtax_10pp). The reasons in them stay.
+# tf2026_agi_surtax_5_10_12, tf3_opt8_cg_top_rate_30 and yale2025_agi_surtax_10pp). The
+# reasons in them stay.
 
 schema_version: 1
 entries:
@@ -1018,10 +1019,11 @@ entries:
     # Until 2026-12-27 a cause said "Tax Foundation scores this option over calendar years
     # 2027-2036, while this calculator scores fiscal years 2027-2036." Both count the same tax years.
     # The first cause below is new that day. Accuracy gave a wrong reason for this gap (ERR-2026-036).
+    # On 2026-12-29 "almost nothing" became "nothing" and "$236.5B" became "$210.9B", when gains began to grow as CBO projects them.
     needs: null
     causes:
       - code: behavioral_response
-        summary: "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in almost nothing. With the same elasticity at every rate it would bring in $236.5B."
+        summary: "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in nothing. With the same elasticity at every rate it would bring in $210.9B."
         share_note: null
         drawn_from:
           - sealed_limitations

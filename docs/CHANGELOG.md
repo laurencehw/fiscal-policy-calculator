@@ -31,6 +31,9 @@ the correction notice is ERR-2026-057.
   the plan's section 8.
 - **The averages.** All 45 option checks are 8.2% off on average (7.8%), and 41 of them are within 25% (42). The five on surtaxes
   are 12.7% off (12.6%), and the 73 real-policy checks 27.2% (27.0%). No limit was loosened.
+- **A blind test moved as well.** For Tax Foundation's top rate of 30% on gains and dividends the calculator now gives +$4.5B, where
+  it gave -$24.8B. Tax Foundation has -$362.5B. Blind tests are recorded and change nothing. The reason for the gap is the same:
+  the response grows with the rate, and a rise of ten points then brings in nothing.
 - **What stays on household wealth:** the gains that people hold and have not sold, the share of them sold in a year, and gains at
   death. CBO publishes no projection of those.
 

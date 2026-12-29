@@ -64,10 +64,10 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
 - **Smaller questions.**
   - Should the lasting response of capital gains stay at 0.72 at a 22% tax rate? That is the Treasury's.
     The Joint Committee's is 0.68, and the eight studies that CRS compares run from 0.22 to 0.98
-    ([sources](lanes/REVIEW_gains_response_source.md)). CBO's figure of 2018 for two more points on all gains
-    is the only one that says what it assumes about early sales, and it implies 0.72
-    ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 8).
-  - Should the extra response of the first year stay at 1.20? It is an assumption. CBO's three later figures
+    ([sources](lanes/REVIEW_gains_response_source.md)). CBO has priced two more points on all gains in
+    five volumes, with the Joint Committee's estimates. If nobody sells early they imply 0.66 to 0.72. The one
+    of 2018 says that nobody does, and it implies 0.72 ([plan](lanes/REVIEW_gains_on_cbo_path.md), sections 8 and 9).
+  - Should the extra response of the first year stay at 1.20? It is an assumption. CBO's four later figures
     for two more points are closer without it. The Treasury's figure of 2024 for a rate of 39.6% above $1
     million is closer with it (the same section).
   - Should a typed income threshold stay fixed in dollars, or rise with incomes as it does now? Fixed at

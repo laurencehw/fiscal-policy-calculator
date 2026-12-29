@@ -593,9 +593,9 @@ part and are 0.1% and 3.0% under their figures. With it they would be 14.9% and 
 comparison and every page counts early sales (`EARLY_SALES_RULE` in
 `fiscal_model/validation/preregistered.py`).
 
-**What CBO's figures imply.** CBO has priced two more points on every gain in four volumes, and the Joint
+**What CBO's figures imply.** CBO has priced two more points on every gain in five volumes, and the Joint
 Committee made those estimates. Only the volume of 2018 says what it assumes about early sales. On the
-gains that CBO projected each time, the four figures imply these lasting elasticities at a 22% rate:
+gains that CBO projected each time, the five figures imply these lasting elasticities at a 22% rate:
 
 | CBO's volume | If nobody sells early | With the first-year part |
 |---|--:|--:|
@@ -603,8 +603,12 @@ gains that CBO projected each time, the four figures imply these lasting elastic
 | 2020 | 0.69 | 0.64 |
 | 2022 | 0.66 | 0.59 |
 | 2024 | 0.72 | 0.66 |
+| 2026 | 0.68 | 0.62 |
 
-So the one figure that says what it assumes fits the 0.72 in use. The Treasury's figure of 2024 is for a rate
+So the one figure that says what it assumes fits the 0.72 in use. If nobody sells early, all five lie around the
+0.68 that the Congressional Research Service gives for the Joint Committee. The figure of 2026
+([page](https://www.cbo.gov/budget-options/62992)) was part of the blind test of that volume and is in no
+average. The calculator gives $98.4B where CBO has $129.0B, 23.7% under. The Treasury's figure of 2024 is for a rate
 of 39.6% above $1 million from the day the law is enacted, which leaves time to sell. There the calculator
 is 8.1% over, and would be 39% over without the first-year part. Neither value is set from these figures,
 which would then test nothing. `tests/test_receipts_timing.py` works them out again.

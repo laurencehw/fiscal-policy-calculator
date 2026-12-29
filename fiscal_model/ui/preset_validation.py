@@ -222,6 +222,13 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "fiscal years, and 30% of the last year's tax cut arrives after them. See "
         "planning/lanes/REVIEW_income_tax_timing.md.",
     ),
+    "millionaires-surtax-act": (
+        "runner_shape",
+        "app -818.1 vs row -807.7 (1.3%), measured 2026-12-29: the app scores the "
+        "bill, which starts in 2027 and fixes its thresholds in dollars. The row "
+        "runs the design the Budget Lab priced, which starts in 2026 with "
+        "thresholds that rise with prices.",
+    ),
     "working-americans-surtax": (
         "runner_shape",
         "app -802.5 vs row -788.4 (1.8%), measured 2026-12-29: calendar years for the "

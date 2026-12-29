@@ -39,6 +39,7 @@ from fiscal_model.receipts_timing import (
 )
 from fiscal_model.validation import cached_default_scorecard, core
 from fiscal_model.validation.benchmark_sources import source_for
+from fiscal_model.validation.blind_cbo2027 import RETIRED_FROM_BLIND, blind_cases
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.preregistered import NO_EARLY_SALES
 from fiscal_model.validation.public_limitations import public_limitations_for
@@ -353,12 +354,16 @@ def test_marking_a_policy_changes_nothing_else():
     assert marked == _gains(0.02, 2026)
 
 
-#: CBO's four published totals for two more points on every gain, by the year of the volume.
+#: CBO's five published totals for two more points on every gain, by the year of the volume.
+#: The last was part of the blind test of December 2026 and left it on the 11th.
 GAINS_OPTIONS = {
-    "2018": "cbo2019_opt2_ltcg_qdiv_2pp",
-    "2020": "cbo2021_opt2_ltcg_qdiv_2pp",
-    "2022": "cbo2023_opt37_ltcg_qdiv_2pp",
-    "2024": "cbo_opt47_ltcg_qdiv_2pp",
+    "2018": KNOWN_SCORES["cbo2019_opt2_ltcg_qdiv_2pp"],
+    "2020": KNOWN_SCORES["cbo2021_opt2_ltcg_qdiv_2pp"],
+    "2022": KNOWN_SCORES["cbo2023_opt37_ltcg_qdiv_2pp"],
+    "2024": KNOWN_SCORES["cbo_opt47_ltcg_qdiv_2pp"],
+    "2026": next(
+        case.score for case in blind_cases() if case.case_id == "cbo2027_opt45_ltcg_qdiv_2pp"
+    ),
 }
 
 
@@ -367,7 +372,7 @@ GAINS_OPTIONS = {
 def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(
     volume, column, first_year
 ):
-    record = KNOWN_SCORES[GAINS_OPTIONS[volume]]
+    record = GAINS_OPTIONS[volume]
     scorer = core.scorer_for(record)
 
     def total(elasticity: float) -> float:
@@ -381,6 +386,16 @@ def test_the_lasting_elasticity_that_reaches_cbos_figure_is_the_documents(
     stated = float(printed[column])
     # The published total lies between the totals half a hundredth on each side.
     assert total(stated - 0.006) < record.ten_year_cost < total(stated + 0.006)
+
+
+def test_the_document_gives_the_reading_for_cbos_newest_gains_option():
+    assert "cbo2027_opt45_ltcg_qdiv_2pp" in RETIRED_FROM_BLIND
+    record = GAINS_OPTIONS["2026"]
+    built = core.create_policy_from_score(record)
+    mine = core.score_built_policy(core.scorer_for(record), built).total_10_year_cost
+    under = 100 * (1 - mine / record.ten_year_cost)
+    said = f"The calculator gives ${-mine:.1f}B where CBO has ${-record.ten_year_cost:.1f}B, {under:.1f}% under."
+    assert said in METHODS
 
 
 def test_two_comparisons_leave_out_early_sales_and_the_others_count_them():
