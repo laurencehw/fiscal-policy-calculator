@@ -1,31 +1,51 @@
-"""The IRS's classes of income in a later year (``planning/lanes/REVIEW_surtax_incomes_by_kind.md``)."""
+"""The IRS's classes of income in a later year (``planning/lanes/REVIEW_incomes_of_each_year.md``).
+
+What these tests hold: a year has CBO's own number of returns, income, kinds of income and shares
+of the highest incomes, once the two sources' definitions are lined up; everybody who asks about a
+class gets the same income; and closed years come out near what the IRS counted.
+"""
 
 from __future__ import annotations
 
 import os
 from datetime import date
+from itertools import pairwise
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from fiscal_model import income_classes
+from fiscal_model import income_classes, rate_base
 from fiscal_model.baseline import BaselineVintage, CBOBaseline
 from fiscal_model.cbo_income_detail import series
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
 from fiscal_model.edition import EDITIONS, Edition
-from fiscal_model.income_classes import KINDS, Growth, classes_in, growth_to, income_by_kind
-from fiscal_model.validation import public_limitations
+from fiscal_model.income_classes import (
+    AT_PREFERENTIAL_RATES,
+    KINDS,
+    TOP_GROUPS,
+    Growth,
+    classes_in,
+    gains_in,
+    groups_in,
+    growth_by_class,
+    growth_on,
+    growth_to,
+    income_by_kind,
+)
+from fiscal_model.salt_itemizers import class_floors, income_over_2023, returns_of
 
 SOI = IRSSOIData()
 TABLES = 2023
-FEBRUARY_2026, JUNE_2024 = "cbo_feb_2026", "cbo_feb_2024"
+FEBRUARY_2026, JANUARY_2025, JUNE_2024 = "cbo_feb_2026", "cbo_jan_2025", "cbo_feb_2024"
+RETURNS, INCOME, TAXABLE = "rev_iit_returns_total", "rev_iit_agi", "rev_iit_taxable_income"
 METHODS = Path(__file__).parents[1] / "docs" / "METHODOLOGY.md"
-
-
-def _growth(year: int, edition: str = FEBRUARY_2026) -> Growth:
-    growth = growth_to(CBOBaseline(vintage=BaselineVintage(edition)).generate(), TABLES, year)
-    assert growth is not None
-    return growth
+#: A year right after the counted one, two that scores use, and the last year on file.
+YEARS = [
+    *((FEBRUARY_2026, year) for year in (2023, 2026, 2030, 2036)),
+    *((JANUARY_2025, year) for year in (2023, 2026, 2030, 2035)),
+    *((JUNE_2024, year) for year in (2022, 2026, 2030, 2034)),
+]
 
 
 def _totals(year: int) -> tuple[float, float, float, list[float]]:
@@ -87,6 +107,62 @@ class TestTheTable:
         assert shares == sorted(shares)
 
 
+def _cbos_over_the_irss(line: str, irs: float) -> float:
+    """The ratio between the two in 2022, the last year that CBO has as counted."""
+    return series(FEBRUARY_2026, line)[2022] / irs
+
+
+def _share_of_the_top(by_status, percent: float) -> float:
+    """Of all adjusted gross income, in percent."""
+    cells = [cell for of_status in by_status.values() for cell in of_status]
+    returns, income = sum(cell.num_returns for cell in cells), sum(cell.total_agi for cell in cells)
+    low, high = 10.0, 5e7
+    for _ in range(50):
+        line = (low * high) ** 0.5
+        above = sum(cell.num_returns * SOI._shares_above_threshold(cell, line)[0] for cell in cells)
+        low, high = (line, high) if above > returns * percent / 100 else (low, line)
+    return 100 * sum(cell.total_agi * SOI._shares_above_threshold(cell, low)[1] for cell in cells) / income
+
+
+class TestWhatCboHasAsCounted:
+    """CBO's file: "The first column is the most recent actual year"."""
+
+    def test_the_first_column_agrees_with_the_irs(self):
+        returns, income, _, _ = _totals(2022)
+        assert min(series(FEBRUARY_2026, INCOME)) == 2022
+        assert _cbos_over_the_irss(RETURNS, returns / 1e6) == pytest.approx(1.0, abs=0.001)
+        assert _cbos_over_the_irss(INCOME, income) == pytest.approx(1.0, abs=0.001)
+        shares = _share_of_the_top(classes_in(2022, Growth()).by_status, 1)
+        assert shares == pytest.approx(series(FEBRUARY_2026, "rev_iit_agi_share_top1_pct")[2022], abs=0.3)
+
+    def test_its_next_year_is_no_count(self):
+        """Growth was counted from here until December 2026."""
+        returns, _, _, kinds = _totals(2023)
+        assert series(FEBRUARY_2026, RETURNS)[2023] > 1.02 * returns / 1e6
+        business = kinds[list(KINDS).index("business")]
+        assert series(FEBRUARY_2026, KINDS["business"])[2023] > 1.10 * business
+
+    def test_the_methods_document_lists_the_two_sources_side_by_side(self):
+        """Its table shows why growth is not counted from CBO's 2023."""
+        text = METHODS.read_text(encoding="utf-8")
+        rows = {"Tax returns, in millions": (RETURNS, 1e-6, 1), "All income": (INCOME, 1.0, 0)}
+        for name, (line, scale, digits) in rows.items():
+            cells = []
+            for year in (2022, 2023):
+                irs = _totals(year)[0 if line == RETURNS else 1] * scale
+                cells += [f"{irs:,.{digits}f}", f"{series(FEBRUARY_2026, line)[year]:,.{digits}f}"]
+            assert f"| {name} | " + " | ".join(cells) + " |" in text
+        names = {"Wages": "wages", "Business income": "business", "Interest and ordinary dividends": "interest"}
+        for name, kind in names.items():
+            cells = []
+            for year in (2022, 2023):
+                cells += [
+                    f"{_totals(year)[3][list(KINDS).index(kind)]:,.0f}",
+                    f"{series(FEBRUARY_2026, KINDS[kind])[year]:,.0f}",
+                ]
+            assert f"| {name} | " + " | ".join(cells) + " |" in text
+
+
 class TestTheClasses:
     def test_without_growth_they_are_the_irs_tables(self):
         same = classes_in(TABLES, Growth())
@@ -97,49 +173,87 @@ class TestTheClasses:
                 assert after.total_agi == pytest.approx(before.total_agi)
                 assert after.taxable_income == pytest.approx(before.taxable_income)
 
-    @pytest.mark.parametrize("year", [2026, 2030, 2035])
-    def test_all_income_grows_as_cbo_projects_it(self, year):
-        growth = _growth(year)
+    def test_the_counted_year_of_cbo_has_the_irss_totals(self):
+        """The tables of 2023 taken to 2022, which CBO's file has as counted."""
+        in_2022 = classes_in(TABLES, growth_on(FEBRUARY_2026, TABLES, 2022))
+        cells = [cell for of_status in in_2022.by_status.values() for cell in of_status]
+        returns, income, taxable, _ = _totals(2022)
+        assert sum(cell.num_returns for cell in cells) == pytest.approx(returns)
+        assert sum(cell.total_agi for cell in cells) == pytest.approx(income)
+        assert sum(cell.taxable_income for cell in cells) == pytest.approx(taxable)
+        assert in_2022.all_gains == pytest.approx(classes_in(2022, Growth()).all_gains)
+
+    @pytest.mark.parametrize(("edition", "year"), YEARS)
+    def test_a_year_has_cbos_own_totals(self, edition, year):
+        """In the IRS's definitions, which are CBO's times their ratio in 2022."""
+        growth = growth_on(edition, TABLES, year)
         cells = [cell for of_status in classes_in(TABLES, growth).by_status.values() for cell in of_status]
-        returns, income, taxable, _ = _totals(TABLES)
-        path = {line: series(FEBRUARY_2026, line) for line in ("rev_iit_returns_total", "rev_iit_agi")}
-        assert sum(cell.num_returns for cell in cells) == pytest.approx(
-            returns * path["rev_iit_returns_total"][year] / path["rev_iit_returns_total"][TABLES]
-        )
-        assert sum(cell.total_agi for cell in cells) == pytest.approx(
-            income * path["rev_iit_agi"][year] / path["rev_iit_agi"][TABLES]
-        )
-        assert sum(cell.taxable_income for cell in cells) == pytest.approx(taxable * growth.taxable_income)
-
-    def test_one_factor_brings_the_classes_to_the_total(self):
-        """The mixes alone come within half a percent of all income in every year."""
-        # Everybody with $200,000 to $500,000, a class with every kind of income.
-        place = [cell.agi_floor for cell in SOI.get_bracket_distribution(TABLES)].index(200_000)
-        mix = income_classes.income_by_kind(TABLES)[place]
-
-        def income(growth: Growth) -> float:
-            return sum(of[place].total_agi for of in classes_in(TABLES, growth).by_status.values())
-
-        for year in range(2026, 2036):
-            growth = _growth(year)
-            own = sum(a * g for a, g in zip(mix, growth.kinds, strict=True)) / sum(mix)
-            factor = income(growth) / income(Growth()) / own
-            assert factor == pytest.approx(1.0, abs=0.005)
-
-    def test_the_highest_incomes_grow_most_to_2026(self):
-        growth = _growth(2026)
-        limits = [
-            after.agi_floor / before.agi_floor / growth.income_per_return
-            for before, after in zip(
-                SOI.get_bracket_distribution(TABLES)[1:],
-                classes_in(TABLES, growth).by_status["single"][1:],
-                strict=True,
+        returns, income, taxable, kinds_2022 = _totals(2022)
+        for total, line, irs, unit in (
+            (sum(cell.num_returns for cell in cells) / 1e6, RETURNS, returns / 1e6, 1.0),
+            (sum(cell.total_agi for cell in cells), INCOME, income, 1.0),
+            (sum(cell.taxable_income for cell in cells), TAXABLE, taxable, 1.0),
+        ):
+            assert total * unit == pytest.approx(
+                series(edition, line)[year] / _cbos_over_the_irss(line, irs)
             )
-        ]
-        assert limits[-1] == max(limits) == pytest.approx(1.14, abs=0.03)
+        # Each kind too. By class the module hands out two of them.
+        each = growth_by_class(TABLES, growth)
+        mixes = np.array(income_by_kind(TABLES))
+        for name, of_class in (("business", each.business), ("capital_gains", each.long_term)):
+            kind = list(KINDS).index(name)
+            wanted = series(edition, KINDS[name])[year] / _cbos_over_the_irss(KINDS[name], kinds_2022[kind])
+            assert mixes[:, kind] @ np.array(of_class) * each.returns == pytest.approx(wanted)
+            assert mixes[:, kind].sum() * growth.kinds[kind] == pytest.approx(wanted)
+
+    @pytest.mark.parametrize(("edition", "year"), YEARS)
+    def test_a_year_has_cbos_shares_of_the_highest_incomes(self, edition, year):
+        """Within half a point, because a class that lies in two groups takes the average factor."""
+        by_status = classes_in(TABLES, growth_on(edition, TABLES, year)).by_status
+        wanted = 100 * np.cumsum(groups_in(edition, year))
+        for percent, share in zip(TOP_GROUPS, wanted, strict=False):
+            assert _share_of_the_top(by_status, percent) == pytest.approx(share, abs=0.5)
+            raw = series(edition, f"rev_iit_agi_share_top{percent}_pct")[year]
+            assert share == pytest.approx(raw, abs=0.35)
+
+    def test_the_limits_of_the_classes_stay_in_order(self):
+        for edition, year in YEARS:
+            floors = [
+                cell.agi_floor
+                for cell in classes_in(TABLES, growth_on(edition, TABLES, year)).by_status["single"]
+            ]
+            assert all(low < high for low, high in pairwise(floors))
+
+    def test_everybody_gets_the_same_incomes(self):
+        """A surtax, a change of the rates on gains, and the returns behind the deductions."""
+        for edition, year in YEARS:
+            growth = growth_on(edition, TABLES, year)
+            each = growth_by_class(TABLES, growth)
+            floors = [cell.agi_floor for cell in SOI.get_bracket_distribution(TABLES)]
+            classes = classes_in(TABLES, growth).by_status["joint"]
+            of_returns = dict(
+                zip(class_floors(), income_over_2023(returns_of(edition, year)).ravel(), strict=True)
+            )
+            assert len(of_returns) == 15
+            for floor, grown in of_returns.items():
+                place = floors.index(floor)
+                assert grown == pytest.approx(each.income[place])
+                assert classes[place].agi_floor == pytest.approx(floor * grown)
+            gains = gains_in(TABLES, growth)
+            assert [one / each.returns for one in gains.by_class] == pytest.approx(list(each.gains))
+
+    def test_a_projection_without_the_line_on_taxed_gains(self):
+        assert not series(JUNE_2024, AT_PREFERENTIAL_RATES)
+        assert growth_on(JUNE_2024, TABLES, 2030).preferential == 0.0
+        assert growth_on(FEBRUARY_2026, TABLES, 2030).preferential > 1.0
+
+    def test_a_year_after_the_last_one_keeps_the_last_shares(self):
+        last = max(series(FEBRUARY_2026, INCOME))
+        assert groups_in(FEBRUARY_2026, last + 4) == groups_in(FEBRUARY_2026, last)
+        assert growth_on(FEBRUARY_2026, TABLES, last + 1).income > growth_on(FEBRUARY_2026, TABLES, last).income
 
     def test_at_one_rate_every_class_keeps_its_place(self):
-        """What the scores did until December 2026, and what a baseline without CBO's lines gets."""
+        """What a baseline without CBO's lines gets."""
         raised = classes_in(TABLES, income_classes.at_one_rate(1.3))
         for status, cells in SOI.get_bracket_distribution_by_status(TABLES).items():
             for before, after in zip(cells, raised.by_status[status], strict=True):
@@ -149,87 +263,65 @@ class TestTheClasses:
         assert raised.all_gains == pytest.approx(1.3 * classes_in(TABLES, Growth()).all_gains)
 
 
-def _misses_on_years_that_are_over() -> list[tuple[float, float]]:
+# ---------------------------------------------------------------------------
+# Two checks that need no published score
+# ---------------------------------------------------------------------------
+
+
+def _misses_on_years_that_are_over() -> list[tuple[float, float, float]]:
     """How far each way of growth is from the income above three lines that the IRS counted.
 
     The tables for one year are carried to a later one with the IRS's own national totals. The
-    first number of a pair is for one rate of growth, the second for growth kind by kind.
+    first number is for one rate of growth, the second for growth kind by kind, and the third for
+    the method: kind by kind, with the shares of the highest incomes.
     """
     misses = []
     for start, end in ((2021, 2022), (2022, 2023), (2021, 2023)):
         before, after = _totals(start), _totals(end)
         returns, income, taxable = (after[part] / before[part] for part in range(3))
         kinds = tuple(now / then for then, now in zip(before[3], after[3], strict=True))
-        by_kind = classes_in(start, Growth(returns, income, taxable, kinds)).by_status
-        one_rate = classes_in(start, Growth(returns, income, taxable, (income,) * len(KINDS))).by_status
+        ways = (
+            Growth(returns, income, taxable, (income,) * len(KINDS)),
+            Growth(returns, income, taxable, kinds),
+            Growth(returns, income, taxable, kinds, 0.0, income_classes._groups_in_the_tables(end)),
+        )
         counted = classes_in(end, Growth()).by_status
         for line in (1e6, 2e6, 1e7):
             truth = _above(counted, line)
-            misses.append((_above(one_rate, line) / truth - 1, _above(by_kind, line) / truth - 1))
+            misses.append(
+                tuple(_above(classes_in(start, way).by_status, line) / truth - 1 for way in ways)
+            )
     return misses
 
 
-def test_on_years_that_are_over_the_mix_beats_one_rate():
-    """The plan's own test, section 5. It uses no projection and no published score."""
+def test_on_years_that_are_over_the_method_beats_simpler_ones():
+    """It uses no projection and no published score."""
     misses = _misses_on_years_that_are_over()
-    assert all(0 < mix < one for one, mix in misses)
-    one, mix = (100 * sum(part) / len(misses) for part in zip(*misses, strict=True))
-
-    def rise_of_wages(floor: float) -> float:
-        before, after = (
-            sum(
-                kinds[list(KINDS).index("wages")]
-                for cell, kinds in zip(
-                    SOI.get_bracket_distribution(year), income_by_kind(year), strict=True
-                )
-                if cell.agi_floor >= floor
-            )
-            for year in (2021, 2022)
-        )
-        return 100 * (after / before - 1)
-
+    assert all(0 < method < by_kind < one_rate for one_rate, by_kind, method in misses)
+    one_rate, by_kind, method = (100 * sum(way) / len(misses) for way in zip(*misses, strict=True))
     text = " ".join(METHODS.read_text(encoding="utf-8").split())
     assert (
-        f"by {mix:.1f}% on average, and one rate of growth for all income misses it by {one:.1f}%. "
-        "All its misses are too high, mostly because of pay. Returns with $1 million or more had "
-        f"{-rise_of_wages(1e6):.0f}% less in wages in 2022 than in 2021 while all wages rose by "
-        f"{rise_of_wages(0):.0f}%, and the method lets a kind of income grow alike in every class."
+        f"by {method:.1f}% on average. Without the shares of the highest incomes it would miss by "
+        f"{by_kind:.1f}%, and one rate of growth for all income misses by {one_rate:.1f}%."
     ) in text
 
 
-def _share_of_the_top_1_pct(by_status) -> float:
-    """Of all adjusted gross income, in percent."""
-    cells = [cell for of_status in by_status.values() for cell in of_status]
-    returns, income = sum(cell.num_returns for cell in cells), sum(cell.total_agi for cell in cells)
-    low, high = 1e4, 5e7
-    for _ in range(60):
-        line = (low * high) ** 0.5
-        above = sum(cell.num_returns * SOI._shares_above_threshold(cell, line)[0] for cell in cells)
-        low, high = (line, high) if above > returns / 100 else (low, line)
-    return 100 * sum(cell.total_agi * SOI._shares_above_threshold(cell, low)[1] for cell in cells) / income
+def _spread_of_the_brackets(edition: str, year: int) -> float:
+    """How far the factors that tie the returns to CBO's brackets are from their average."""
+    cbo = np.array(rate_base.cbo_income_by_bracket(edition, year))
+    factors = np.array(rate_base.bracket_factors(edition, year))
+    everybody = cbo.sum() / (cbo / factors).sum()
+    return float(np.sqrt(cbo @ (factors / everybody - 1.0) ** 2 / cbo.sum()))
 
 
-def test_cbo_expects_a_larger_rise_of_the_top_incomes():
-    """The surtax pages give both rises and say what follows from them."""
-    cbo = series(FEBRUARY_2026, "rev_iit_agi_share_top1_pct")
-    now = _share_of_the_top_1_pct(classes_in(TABLES, Growth()).by_status)
-    rises = {
-        year: (
-            _share_of_the_top_1_pct(classes_in(TABLES, _growth(year)).by_status) - now,
-            cbo[year] - cbo[TABLES],
-        )
-        for year in range(2026, 2036)
-    }
-    assert all(0 < here < there for here, there in rises.values())
-    here, there = rises[2030]
-    page = public_limitations._SURTAX_INCOMES
-    assert f"By 2030 this adds {here:.1f} points to the share of all income" in page
-    assert f"CBO expects {there:.1f}, so my estimate is probably somewhat low." in page
-    soon, by_cbo = rises[2026]
+def test_the_returns_fit_cbos_income_by_tax_bracket():
+    """The check that decided on the method. At one rate of growth the spread was 5.2% in 2026."""
+    text = " ".join(METHODS.read_text(encoding="utf-8").split())
+    in_2026, in_2030, in_2035 = (_spread_of_the_brackets(FEBRUARY_2026, year) for year in (2026, 2030, 2035))
+    assert max(_spread_of_the_brackets(FEBRUARY_2026, year) for year in range(2024, 2036)) < 0.025
     assert (
-        f"It rises by {by_cbo:.1f} points from 2023 to 2026 and by {there:.1f} points to 2030. By this "
-        f"method it rises by {soon:.1f} and {here:.1f} points,"
-    ) in " ".join(METHODS.read_text(encoding="utf-8").split())
+        f"by {100 * in_2026:.1f}% in 2026, {100 * in_2030:.1f}% in 2030 and {100 * in_2035:.1f}% in 2035"
+    ) in text
 
 
 def test_the_methods_document_has_the_growth_of_each_kind():
@@ -247,7 +339,7 @@ def test_the_methods_document_has_the_growth_of_each_kind():
     highest = [index for index, one in enumerate(classes) if one.agi_floor >= 1_000_000]
     everybodys = sum(one.total_agi for one in classes)
     theirs = sum(classes[index].total_agi for index in highest)
-    growth = {year: _growth(year) for year in (2026, 2030, 2035)}
+    growth = {year: growth_on(FEBRUARY_2026, TABLES, year) for year in (2026, 2030, 2035)}
     for kind, name in enumerate(names[key] for key in KINDS):
         cells = [
             sum(mix[kind] for mix in mixes) / everybodys,
@@ -270,24 +362,30 @@ def test_the_methods_document_has_the_growth_of_each_kind():
 
 
 class TestWhereGrowthIsCountedFrom:
-    def test_the_projection_the_site_runs_on_knew_2023(self):
-        growth = _growth(2030)
-        income = series(FEBRUARY_2026, "rev_iit_agi")
-        assert growth.income == pytest.approx(income[2030] / income[TABLES])
-
-    def test_an_earlier_projection_starts_from_what_people_had(self):
-        growth = _growth(2030, JUNE_2024)
-        for value, line in zip(
-            (growth.income, *growth.kinds), ("rev_iit_agi", *KINDS.values()), strict=True
+    @pytest.mark.parametrize("edition", [FEBRUARY_2026, JUNE_2024])
+    def test_it_is_the_irss_count_and_not_what_cbo_expected(self, edition):
+        growth = growth_on(edition, TABLES, 2030)
+        counted, first = _totals(TABLES), _totals(2022)
+        for grown, line, now, then in (
+            (growth.returns, RETURNS, counted[0] / 1e6, first[0] / 1e6),
+            (growth.income, INCOME, counted[1], first[1]),
+            *zip(growth.kinds, KINDS.values(), counted[3], first[3], strict=True),
         ):
-            assert value == pytest.approx(series(JUNE_2024, line)[2030] / series(FEBRUARY_2026, line)[TABLES])
-        returns = series(JUNE_2024, "rev_iit_returns_total")
-        assert growth.returns == pytest.approx(returns[2030] / returns[TABLES])
+            assert grown == pytest.approx(
+                series(edition, line)[2030] / _cbos_over_the_irss(line, then) / now
+            )
+
+    def test_a_run_and_a_question_outside_one_get_the_same(self):
+        for edition in (FEBRUARY_2026, JUNE_2024):
+            baseline = CBOBaseline(vintage=BaselineVintage(edition)).generate()
+            for year in (2026, 2033):
+                assert growth_to(baseline, TABLES, year) == growth_on(edition, TABLES, year)
 
     def test_a_newer_projection_changes_no_older_score(self, monkeypatch):
-        before = _growth(2030, JUNE_2024)
+        before = growth_on(JUNE_2024, TABLES, 2030)
         monkeypatch.setitem(EDITIONS, "cbo_feb_2027", Edition(date(2027, 2, 10), 2027, "made up"))
-        assert _growth(2030, JUNE_2024) == before
+        growth_on.cache_clear()
+        assert growth_on(JUNE_2024, TABLES, 2030) == before
 
     def test_a_baseline_without_cbos_lines_has_none(self):
         assert growth_to(object(), TABLES, 2030) is None

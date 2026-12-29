@@ -196,6 +196,18 @@ def _as_the_irs_defines(line: str) -> float:
     return _in_the_tables(year)[line] / cbo_income_detail.series(projection, line)[year]
 
 
+def _gains_of_an_older_projection(older: str, year: int) -> float:
+    """Its net capital gains of a year, as the IRS defines them.
+
+    They come from another copy of CBO's figures, which differs a little from CBO's own line. The
+    ratio is therefore the one of that copy, in the same counted year.
+    """
+    projection, counted = LINED_UP_ON
+    in_the_copy = projections_by_date.gains_of(projection, counted)
+    by_the_irs = _in_the_tables(counted)[KINDS["capital_gains"]]
+    return projections_by_date.gains_of(older, year) * by_the_irs / in_the_copy
+
+
 def _income_of_the_highest(cell: TaxBracketData, returns: float) -> float:
     """The part of a class's income that its highest ``returns`` have, both as shares of it."""
     from .data.irs_soi import IRSSOIData
@@ -292,9 +304,8 @@ def _growth(
 
     kinds = [then * growth(line) for line in KINDS.values()]
     if projections_by_date.has_gains(older):
-        gains = KINDS["capital_gains"]
-        own = projections_by_date.gains_of(older, year)
-        kinds[_GAINS] = own * _as_the_irs_defines(gains) / before[gains]
+        own = _gains_of_an_older_projection(older, year)
+        kinds[_GAINS] = own / before[KINDS["capital_gains"]]
     found = Growth(
         returns=growth(cbo_income_detail.RETURNS),
         income=then * growth(_ALL_INCOME),

@@ -162,7 +162,7 @@ def has_gains(projection: str) -> bool:
 
 
 def gains_of(projection: str, year: int) -> float:
-    """Net capital gains of ``year`` in an older projection, in billions of dollars."""
+    """Net capital gains of ``year`` in one projection of this file, in billions of dollars."""
     path = net_gains(projection)
     if year not in path:
         raise ProjectionError(f"{projection} has no gains of {year} on file")

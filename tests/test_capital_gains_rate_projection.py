@@ -1,11 +1,12 @@
 """The gains behind a change of the gains rates, year by year.
 
 The IRS's tables have them for one tax year, and a score needs them for ten later ones. Each
-class of income has its gains and dividends grow as CBO projects the two kinds, and all of them
-together as CBO's own line (``planning/lanes/REVIEW_gains_on_cbo_path.md``). What these tests
-hold:
+class of income has its gains and dividends grow as CBO projects the two kinds and the shares of
+the highest incomes, and all of them together have the amount of CBO's own line
+(``planning/lanes/REVIEW_gains_on_cbo_path.md``, ``REVIEW_incomes_of_each_year.md``). What these
+tests hold:
 
-* all classes together follow CBO's line, on the projection that the engine scores on, and a
+* all classes together have CBO's amount, on the projection that the engine scores on, and a
   closed year comes out near what the IRS counted;
 * a surtax finds the same gains in the same year;
 * an amount that a caller supplies is left as given, because nobody says which year it is of;
@@ -80,11 +81,12 @@ def _all_gains(tables: int, growth: Growth | None = None) -> float:
 
 @pytest.mark.parametrize("edition", ["cbo_jan_2025", FEBRUARY_2026])
 @pytest.mark.parametrize("year", [2026, 2029, 2035])
-def test_all_classes_together_grow_as_cbos_own_line(edition, year):
-    """From what CBO counts for 2023 today. In January 2025 it did not know that year yet."""
-    line, counted = series(edition, OWN_LINE), series(FEBRUARY_2026, OWN_LINE)[TAX_YEAR]
+def test_all_classes_together_have_the_amount_of_cbos_own_line(edition, year):
+    """As the IRS counts it: 5.3% less than CBO in 2022, the last year that CBO has as counted."""
+    as_the_irs = _all_gains(2022) / series(FEBRUARY_2026, OWN_LINE)[2022]
+    assert as_the_irs == pytest.approx(0.947, abs=0.0005)
     assert _all_gains(TAX_YEAR, growth_on(edition, TAX_YEAR, year)) == pytest.approx(
-        _all_gains(TAX_YEAR) * line[year] / counted
+        as_the_irs * series(edition, OWN_LINE)[year]
     )
 
 
@@ -121,9 +123,10 @@ def test_a_class_grows_with_its_own_mix_of_the_two():
                 (mix[dividends] * growth.kinds[dividends] + mix[gains] * growth.kinds[gains]) / both,
                 factor,
             )
+    # They all lie in the top 1% of returns, so CBO's shares move them alike.
     ratios = [factor / mine for mine, factor in own.values()]
     assert len(ratios) >= 4
-    assert ratios == pytest.approx([ratios[0]] * len(ratios))
+    assert ratios == pytest.approx([ratios[0]] * len(ratios), rel=0.005)
 
 
 def test_all_income_at_one_rate_moves_all_gains_at_that_rate():
@@ -160,9 +163,10 @@ def test_the_part_that_people_can_time_follows_cbos_net_gains():
     after = source.timing_margin_share(TAX_YEAR, 0.0, grown=grown)
     together = _all_gains(TAX_YEAR, growth) / _all_gains(TAX_YEAR)
     net_gains = growth.kinds[list(income_classes.KINDS).index("capital_gains")]
-    assert after == pytest.approx(before * net_gains / together)
+    # Long-term gains lie a little lower among the classes than all net gains do.
+    assert after == pytest.approx(before * net_gains / together, rel=0.005)
     assert before == pytest.approx(0.877, abs=0.0005)
-    assert after == pytest.approx(0.936, abs=0.0005)
+    assert after == pytest.approx(0.974, abs=0.0005)
 
 
 # ---------------------------------------------------------------------------
@@ -193,9 +197,12 @@ def test_the_starting_year_is_that_of_the_tables_and_not_the_one_asked_for():
 
 
 def test_no_year_means_the_tables_own():
+    """The year of the tables is another question: it gets what CBO expected for that year."""
     policy = _policy()
-    assert _amount(policy.brackets_in(None)) == _amount(policy.get_brackets())
-    assert _amount(policy.brackets_in(TAX_YEAR)) == pytest.approx(_amount(policy.get_brackets()))
+    assert _amount(policy.brackets_in(None)) == _amount(policy.get_brackets()) == _all_gains(TAX_YEAR)
+    assert _amount(policy.brackets_in(TAX_YEAR)) == pytest.approx(
+        _all_gains(TAX_YEAR, growth_on(current_edition(), TAX_YEAR, TAX_YEAR))
+    )
 
 
 def test_a_run_leaves_nothing_on_the_policy_that_a_shared_link_would_see():
