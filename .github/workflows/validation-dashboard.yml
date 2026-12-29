@@ -59,7 +59,7 @@ jobs:
       # --- Gate the honest (out-of-sample) tier ----------------------------
       # The Generic tier is the only one that claims predictive skill, and it
       # was the only one with no numeric ceiling in CI. Thresholds are set from
-      # the *current* battery (see docs/VALIDATION.md Tier 1) by a fixed rule,
+      # the *current* battery (see docs/VALIDATION.md, The rules) by a fixed rule,
       # never by whatever the model happens to score:
       #   --max-mean-error  = ceil(current mean x 1.25) rounded up to the
       #                       nearest 5. Headroom for one new hard case, not

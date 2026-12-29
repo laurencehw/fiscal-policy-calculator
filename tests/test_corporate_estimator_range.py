@@ -378,8 +378,8 @@ def test_published_range_is_policy_agnostic() -> None:
 
 def test_scope_verdict_is_read_from_the_registry() -> None:
     biden = scope_verdict_for("biden_corporate_28")
-    assert "GILTI" in biden
-    assert "gilti_rate_change=0.0" in biden
+    assert "tax on companies' foreign income" in biden
+    assert "The calculator scores the higher corporate rate alone." in biden
     # The 15% preset is rate-only since 2026-12-12, so its scope now matches
     # both published estimates and the row carries no verdict.
     assert scope_verdict_for("trump_corporate_15") == ""
@@ -554,7 +554,7 @@ def test_biden_28_caption_reads_as_the_lane_predicted(monkeypatch) -> None:
     joined = " ".join(captions)
     # The scope verdict, read live from the benchmark registry.
     assert "price different reforms" in joined
-    assert "gilti_rate_change=0.0" in joined
+    assert "The calculator scores the higher corporate rate alone." in joined
     # ...and no published range, because this row's target is a point.
     assert "carries a published range" not in joined
 

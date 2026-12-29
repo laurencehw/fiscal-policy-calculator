@@ -411,7 +411,7 @@ The household calculation is compared with four published tables:
 | The 2017 law's child tax credit | JCT, JCX-10-19 | **1.7** | +7.8, \$100,000 to \$200,000 |
 | The American Rescue Plan's payments and credits | Tax Policy Center, T21-0039 | **3.3** | −4.8, highest fifth |
 
-`python scripts/distribution_tests.py` prints every group, and `GET /benchmarks` serves them. Until 2026-12-23 this section listed seven tables with gaps of 0.00 to 5.65 points. Six of the seven were not what they cited, so those figures are withdrawn (`ERR-2026-012`). See [`docs/VALIDATION.md`](../docs/VALIDATION.md#distributional-validation).
+`python scripts/distribution_tests.py` prints every group, and `GET /benchmarks` serves them. Until 2026-12-23 this section listed seven tables with gaps of 0.00 to 5.65 points. Six of the seven were not what they cited, so those figures are withdrawn (`ERR-2026-012`). See [`docs/VALIDATION.md`](../docs/VALIDATION.md#who-pays).
 
 ---
 

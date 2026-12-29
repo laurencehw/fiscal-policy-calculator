@@ -829,7 +829,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
             "number nobody published. The record is kept so the withdrawal is visible "
             "and so a future line item can revive it; see "
             "fiscal_model/validation/preregistered.py for the retirement reason and "
-            "docs/VALIDATION.md for the PWBM figures that bracket the plausible range."
+            "planning/VALIDATION_RECORD.md for the PWBM figures around the plausible range."
         ),
         runnable=False,
         not_runnable_reason=(

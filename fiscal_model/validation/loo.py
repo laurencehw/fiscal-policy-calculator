@@ -963,7 +963,7 @@ def derive_expenditure_annual(case_id: str) -> float | None:
     LOO can only mean: drop the calibrated constant and let the module's own
     reform-action rules run against ``JCT_TAX_EXPENDITURES``, the module's table
     of yearly costs. The amounts were typed in and credited to JCT's 2024 list,
-    which most of them do not match (docs/VALIDATION.md, section 9). The SALT
+    which most of them do not match (docs/METHODOLOGY.md, Tax Expenditures). The SALT
     rules don't read that table: ``salt_itemizers`` works their cost out.
 
     Returns ``None`` for a row that never had a fitted annual

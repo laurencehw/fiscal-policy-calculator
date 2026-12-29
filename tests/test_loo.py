@@ -57,6 +57,7 @@ from fiscal_model.validation.specialized_household import (
     validate_payroll_policy,
 )
 from fiscal_model.validation.target_revisions import target_was_revised
+from scripts.validation_tables import LOO_MODULES
 
 MODULES_WITH_THREE_PLUS = {
     "Payroll": PAYROLL_TAX_VALIDATION_SCENARIOS,
@@ -85,37 +86,22 @@ def suite() -> LOOSuite:
     return run_leave_one_out()
 
 
-def _table_after(document: str, header: str) -> list[list[str]]:
-    """The cells of one table of a document in ``docs/``, found by its header row."""
-    text = (Path(__file__).resolve().parents[1] / "docs" / document).read_text(encoding="utf-8")
-    table = text.split(header, 1)[1].split("\n\n", 1)[0]
-    lines = [line for line in table.splitlines() if line.startswith("| ")]
-    return [[cell.strip().strip("*") for cell in line.strip("|").split("|")] for line in lines]
-
-
-def test_the_documents_print_todays_average_for_each_module(suite):
-    """Both tables are kept by hand. One of them had an average that was a day old."""
-    average = {
-        report.module: f"{report.mean_abs_percent_error:.1f}%"
-        for report in suite.reports
-        if report.included_cases
+def test_the_document_prints_todays_average_for_each_module(suite):
+    """Every module that has a policy to work out has a row, and the rows add up."""
+    text = (Path(__file__).resolve().parents[1] / "docs/VALIDATION.md").read_text(encoding="utf-8")
+    table = text.split("| Part of the calculator | Policies | Average gap |", 1)[1].split("\n\n", 1)[0]
+    rows = [line.strip("| ").split(" | ") for line in table.splitlines()[2:]]
+    worked_out = [report for report in suite.reports if report.included_cases]
+    assert {report.module for report in worked_out} == set(LOO_MODULES)
+    assert {row[0]: (row[1], row[2]) for row in rows} == {
+        LOO_MODULES[report.module]: (
+            str(len(report.included_cases)),
+            f"{report.mean_abs_percent_error:.1f}%",
+        )
+        for report in worked_out
     }
-    taken = {r.module: str(len(r.included_cases)) for r in suite.reports if r.included_cases}
-    left_out = {r.module: str(len(r.excluded_cases)) for r in suite.reports if r.included_cases}
-
-    methods = _table_after(
-        "METHODOLOGY.md", "| Module | Kind | n | Not x-val | LOO mean abs error |"
-    )
-    assert {row[0]: row[4] for row in methods} == average
-    assert {row[0]: row[2] for row in methods} == taken
-    assert {row[0]: row[3] for row in methods} == left_out
-
-    names = {"Capital gains": "CapitalGains"}
-    validation = _table_after(
-        "VALIDATION.md", "| Module | Kind | n derivable | Mean abs error | Cases (LOO error) |"
-    )
-    assert {names.get(row[0], row[0]): row[3] for row in validation} == average
-    assert {names.get(row[0], row[0]): row[2] for row in validation} == taken
+    # A star marks the policies that had an amount to take away.
+    assert table.count("%*") == len(ROWS_WITH_A_TYPED_IN_AMOUNT)
 
 
 # ---------------------------------------------------------------------------

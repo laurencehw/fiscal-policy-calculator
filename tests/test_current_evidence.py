@@ -18,7 +18,8 @@ This file is what makes the report a measurement rather than a claim:
    script writes into them, and the **live** sentences elsewhere in ``docs/``
    agree with it. Dated history is deliberately not pinned: a sentence that
    says "PR #169 took the tier to 18.0%" is true forever, and only a sentence
-   that claims to be current can go stale.
+   that claims to be current can go stale. The tables of ``docs/VALIDATION.md``
+   have their own tests in ``tests/test_validation_document.py``.
 """
 
 from __future__ import annotations
@@ -30,7 +31,6 @@ from pathlib import Path
 import pytest
 
 from fiscal_model.validation import current_evidence as ce
-from fiscal_model.validation.target_revisions import REVISED_POLICY_IDS
 from scripts.build_current_evidence import COUNTS_PATH, DOCUMENTS, figures_in, render_figures
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -261,24 +261,6 @@ def test_no_surface_types_a_tier_figure(relative) -> None:
 # ---------------------------------------------------------------------------
 # 3. The live headline sentences in the docs agree with the report
 # ---------------------------------------------------------------------------
-#
-# Each pattern matches one sentence that claims to be current. Every match must
-# agree with the report, and each pattern must match at least once, so a
-# sentence that is rephrased has to be re-pinned rather than silently dropped.
-
-_N = r"(?P<n>\d+)"
-_MEAN = r"(?P<mean>[\d.]+)"
-_MEDIAN = r"(?P<median>[\d.]+)"
-
-_OUT_OF_SAMPLE_SENTENCES: tuple[tuple[str, str], ...] = (
-    (
-        "docs/METHODOLOGY.md",
-        rf"\*\*{_N} pre-registered cases, mean absolute error {_MEAN}% "
-        rf"\(median {_MEDIAN}%\); (?P<w15>\d+) of (?P<n15>\d+)\s+within 15%, "
-        rf"(?P<w25>\d+) of (?P<n25>\d+) within 25%\*\*",
-    ),
-)
-
 
 @pytest.fixture(scope="module")
 def counts() -> dict:
@@ -325,168 +307,10 @@ def test_the_figures_name_the_rows_that_miss_by_more_than_their_whole_figure(rep
         assert f"`{row['policy_id']}` ({row['abs_percent_error']}%)" in text
 
 
-def _matches(relative: str, pattern: str) -> list[re.Match]:
-    text = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
-    found = list(re.finditer(pattern, text))
-    assert found, (
-        f"{relative}: no sentence matches the pinned live headline pattern "
-        f"{pattern!r}. If the sentence was rephrased, update the pattern here too."
-    )
-    return found
-
-
-def _expected_out_of_sample(report: dict) -> dict[str, str]:
-    oos = report["out_of_sample"]
-    return {
-        "n": str(oos["n"]),
-        "n15": str(oos["n"]),
-        "n25": str(oos["n"]),
-        "mean": f"{oos['mean_abs_error']}",
-        "median": f"{oos['median_abs_error']}",
-        "w15": str(oos["within_15pct"]),
-        "w25": str(oos["within_25pct"]),
-    }
-
-
-@pytest.mark.parametrize(
-    "relative,pattern",
-    _OUT_OF_SAMPLE_SENTENCES,
-    ids=[f"{path}:{i}" for i, (path, _) in enumerate(_OUT_OF_SAMPLE_SENTENCES)],
-)
-def test_the_docs_live_out_of_sample_headline_matches_the_report(
-    report, relative, pattern
-) -> None:
-    expected = _expected_out_of_sample(report)
-    for match in _matches(relative, pattern):
-        for field, value in match.groupdict().items():
-            assert value == expected[field], (
-                f"{relative}: the live out-of-sample headline says {field}={value} "
-                f"where the generated report says {expected[field]}: "
-                f"{match.group(0)!r}"
-            )
-
-
 def _plain(relative: str) -> str:
     """A document as one line, without Markdown bold or dollar escapes."""
     text = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
     return " ".join(text.replace("**", "").replace("\\$", "$").split())
-
-
-_BLOCK_FIELDS = {
-    "mean": "mean_abs_error",
-    "median": "median_abs_error",
-    "n": "n",
-    "n15": "n",
-    "n25": "n",
-    "w15": "within_15pct",
-    "w25": "within_25pct",
-}
-
-# The longer sentences about the named-policy comparisons: (file, pattern, report block).
-# Matched against the document as one line without Markdown bold, so a rewrapped
-# paragraph still fits.
-_DETAILED_SENTENCES: tuple[tuple[str, str, str], ...] = (
-    (
-        "docs/METHODOLOGY.md",
-        r"(?P<n>\d+) fitted benchmarks, mean absolute error (?P<mean>[\d.]+)%, "
-        r"(?P<w15>\d+) of (?P<n15>\d+) within 15%",
-        "fitted",
-    ),
-    (
-        "docs/METHODOLOGY.md",
-        r"compared with a figure no document prints, and the other (?P<n>\d+) read (?P<mean>[\d.]+)%",
-        "fitted_published_targets",
-    ),
-    (
-        "docs/METHODOLOGY.md",
-        r"(?P<n>\d+) policies, mean absolute error (?P<mean>[\d.]+)%, median (?P<median>[\d.]+)%; "
-        r"(?P<w15>\d+) of (?P<n15>\d+) within 15%, (?P<w25>\d+) of (?P<n25>\d+) within 25%",
-        "reconstruction",
-    ),
-    (
-        "docs/METHODOLOGY.md",
-        r"held in at the error they carried, (?P<n>\d+) at (?P<mean>[\d.]+)%",
-        "reconstruction_retired_held_in_place",
-    ),
-    (
-        "docs/METHODOLOGY.md",
-        r"have a figure no document prints, and the other (?P<n>\d+) read (?P<mean>[\d.]+)%",
-        "reconstruction_published_targets",
-    ),
-    (
-        "docs/METHODOLOGY.md",
-        r"put back at the error they last had as tests, the tier reads (?P<n>\d+) at (?P<mean>[\d.]+)%",
-        "reconstruction_carried_put_back",
-    ),
-)
-
-
-@pytest.mark.parametrize(
-    "relative,pattern,block",
-    _DETAILED_SENTENCES,
-    ids=[f"{path}:{block}" for path, _, block in _DETAILED_SENTENCES],
-)
-def test_the_docs_longer_sentences_match_the_report(report, relative, pattern, block) -> None:
-    found = re.search(pattern, _plain(relative))
-    assert found, (
-        f"{relative}: no sentence matches {pattern!r}. If the sentence was rephrased, "
-        "update the pattern here too."
-    )
-    for group, value in found.groupdict().items():
-        expected = report["calibrated"][block][_BLOCK_FIELDS[group]]
-        assert value == str(expected), (relative, group, found.group(0))
-
-
-def test_the_docs_leave_one_out_figures_match_the_report(report) -> None:
-    """Most cases have no typed-in amount left to take away, so the few that do are quoted beside the suite."""
-    suite = report["leave_one_out"]
-    validation = _plain("docs/VALIDATION.md")
-    assert f"| Cases in aggregate | {suite['n']} |" in validation
-    assert f"| Not cross-validatable | {suite['not_cross_validatable']} (" in validation
-    assert f"| Mean absolute error | {suite['mean_abs_error']}% |" in validation
-    assert f"| Median absolute error | {suite['median_abs_error']}% |" in validation
-    assert f"| Within 15% of official | {suite['within_15pct']}/{suite['n']} (" in validation
-    assert (
-        "cases that still have an amount to take away "
-        f"| {suite['held_out_mean_abs_error']}% |"
-    ) in validation
-
-    methods = _plain("docs/METHODOLOGY.md")
-    assert (
-        f"{suite['n']} derivable cases, mean absolute error {suite['mean_abs_error']}%, "
-        f"median {suite['median_abs_error']}%, {suite['within_15pct']} of {suite['n']} within 15%"
-    ) in methods
-    in_words = {4: "four"}
-    assert (
-        f"Only {in_words[suite['held_out_n']]} of the {suite['n']} still have an amount to take "
-        f"away, and they average {suite['held_out_mean_abs_error']}%"
-    ) in methods
-
-
-def test_the_methodologys_table_of_tiers_matches_the_report(report) -> None:
-    calibrated = report["calibrated"]
-    expected = {
-        "1 ": report["out_of_sample"],
-        "2a": calibrated["fitted"],
-        "2b": calibrated["reconstruction"],
-        "2c": report["leave_one_out"],
-    }
-    rows = _methodology_rows("| Tier | What it measures | n | Mean | Median |")
-    assert [row[0][:2] for row in rows] == list(expected)
-    for (_, _, count, mean, median), figures in zip(rows, expected.values(), strict=True):
-        assert int(count) == figures["n"]
-        assert mean.strip("*") == f"{figures['mean_abs_error']}%"
-        assert median == f"{figures['median_abs_error']}%"
-
-
-def test_the_table_of_who_pays_gaps_matches_the_report(report) -> None:
-    text = _plain("docs/VALIDATION.md")
-    for test in report["distribution_tests"]:
-        row = re.search(rf"\| {re.escape(test['policy_name'])} \|[^|]+\| ([\d.]+) \| (\S)([\d.]+),", text)
-        assert row, f"docs/VALIDATION.md has no row for {test['policy_name']}"
-        average, sign, largest = row.groups()
-        assert float(average) == test["average_gap_pp"], test["policy_name"]
-        assert float(largest) * (1 if sign == "+" else -1) == test["largest_gap_pp"]
 
 
 @pytest.mark.parametrize(
@@ -506,64 +330,6 @@ def test_the_sentence_about_who_pays_gaps_matches_the_report(report, relative) -
         f"{gaps['treasury_payroll_taxes_2025']} for today's payroll taxes, and "
         f"{gaps['pwbm_social_security_maximum_2021']} for a higher Social Security maximum"
     ) in _plain(relative)
-
-
-def _methodology_rows(header: str) -> list[list[str]]:
-    """The cells of one table in the methodology, found by its header row."""
-    text = (PROJECT_ROOT / "docs/METHODOLOGY.md").read_text(encoding="utf-8")
-    assert text.count(header) == 1, header
-    lines = text.split(header, 1)[1].split("\n\n", 1)[0].strip().splitlines()[1:]
-    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
-
-
-def test_methodologys_table_by_kind_of_policy_matches_the_report(report) -> None:
-    from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS
-
-    largest: dict[str, float] = {}
-    for row in report["out_of_sample_rows"]:
-        largest[row["class"]] = max(largest.get(row["class"], 0.0), row["error"])
-    expected = {
-        POLICY_CLASS_WORDS[slug].capitalize(): [
-            str(block["n"]),
-            f"{block['mean_abs_error']}%",
-            f"{largest[slug]}%",
-        ]
-        for slug, block in report["out_of_sample_classes"].items()
-    }
-    printed = {
-        name: figures
-        for name, *figures in _methodology_rows(
-            "| Kind of policy | Cases | Average gap | Largest gap |"
-        )
-    }
-    assert printed == expected
-
-
-def test_methodologys_notes_under_the_option_checks_average_match_the_report(report) -> None:
-    text = _plain("docs/METHODOLOGY.md")
-    oos = report["out_of_sample"]
-    without = oos["without_corporate_credit_factor"]
-    assert oos["tax_cuts"] == 0 and f"None of the {oos['n']} is a tax cut." in text
-    assert (
-        f"The {oos['n']} cases are {oos['distinct_designs']} different designs, because CBO "
-        "prices the same option again in later volumes. Averaged by design the error is "
-        f"{oos['by_design']['mean_abs_error']}%."
-    ) in text
-    assert (
-        f"Without it the average is {without['mean_abs_error']}%, with {without['within_15pct']} "
-        f"of {without['n']} within 15% and {without['within_25pct']} of {without['n']} within 25%."
-    ) in text
-
-    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:4]
-    assert [row["policy_id"] for row in worst[:3]] == [
-        "jct2021_bbba_high_income_surcharge",
-        "cbo_opt51_gains_at_death",
-        "biden_high_income_tax",
-    ]
-    assert (
-        "The largest gaps are the House's 2021 surcharge above $10 million ({}%), CBO's option to "
-        "tax gains at death ({}%) and Treasury's 39.6% top rate ({}%). The next one is {}%."
-    ).format(*(row["error"] for row in worst)) in text
 
 
 def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_rows) -> None:
@@ -589,28 +355,12 @@ def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_r
 
 
 def test_the_history_of_the_option_checks_average_ends_at_todays_figure(report) -> None:
-    """A change that moves the average adds a row to the table in METHODOLOGY."""
-    last = _methodology_rows("| 2026 | What changed | Cases | Average gap |")[-1]
+    """A change that moves the average adds a row to the table, which is kept by hand."""
+    header = "| 2026 | What changed | Cases | Average gap |"
+    text = (PROJECT_ROOT / "docs/VALIDATION.md").read_text(encoding="utf-8")
+    last = text.split(header, 1)[1].split("\n\n", 1)[0].splitlines()[-1]
     oos = report["out_of_sample"]
-    assert last[-2:] == [str(oos["n"]), f"{oos['mean_abs_error']}%"], last
-
-
-def test_methodologys_count_of_the_years_the_cases_run_on(report) -> None:
-    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
-    from tests.test_comparison_years import OTHER_YEARS_IN_NAME_ONLY, RUN_ON_OTHER_YEARS
-
-    cases = {row["policy_id"] for row in report["out_of_sample_rows"]}
-    moved = {case for case in cases if KNOWN_SCORES[case].scoring_window_first_year}
-    in_name_only = cases & set(OTHER_YEARS_IN_NAME_ONLY)
-    assert not cases & RUN_ON_OTHER_YEARS
-    assert not moved & in_name_only
-    text = _plain("docs/METHODOLOGY.md")
-    same_years = len(cases - moved - in_name_only)
-    assert f"which is also the window of {same_years} of the sources." in text
-    assert f"and {len(moved)} cases use it to match their source." in text
-    (last,) = in_name_only
-    assert "The last one differs in name only:" in text
-    assert f"has nothing in that year (`{last}`)." in text
+    assert last.endswith(f" | {oos['n']} | {oos['mean_abs_error']}% |"), last
 
 
 def test_methodologys_income_base_quotes_todays_growth() -> None:
@@ -700,7 +450,7 @@ def test_the_documented_ci_gate_commands_are_the_workflows() -> None:
     }
     assert documented == ceilings
 
-    validation = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    validation = _plain("docs/VALIDATION.md")
     assert f"runs `python scripts/cold_holdout.py {pooled_args}` as a blocking step" in validation
 
 
@@ -749,7 +499,7 @@ def test_out_of_sample_carries_its_disclosures():
 
 
 # ---------------------------------------------------------------------------
-# docs/VALIDATION.md: figures about single rows
+# Figures about single rows and single modules
 # ---------------------------------------------------------------------------
 
 
@@ -758,230 +508,6 @@ def scorecard_rows() -> dict[str, dict]:
     path = PROJECT_ROOT / "site_data" / "validation" / "scorecard.json"
     entries = json.loads(path.read_text(encoding="utf-8"))["entries"]
     return {entry["policy_id"]: entry for entry in entries}
-
-
-def _billions(text: str) -> float:
-    """``−$1,654.7B`` -> -1654.7"""
-    return float(re.sub(r"[$,B+]", "", text).replace("−", "-"))
-
-
-#: The table of comparisons in docs/METHODOLOGY.md, row by row.
-METHODOLOGY_COMPARISONS = {
-    "2017 law, full extension": "tcja_full_extension",
-    "Corporate rate to 28%, on today's law": "corporate_28_current_law",
-    "Corporate rate to 15%, on today's law": "corporate_15_current_law",
-    "The 2025 law's write-off of equipment": "pl119_21_full_expensing",
-    "2021 child credit, on 2021 law": "biden_ctc_2021",
-    "2021 child credit, on today's law": "ctc_2021_current_law",
-    "The American Family Act's monthly child credit": "tpc2026_american_family_act",
-    "The Keep Your Pay Act": "tf2026_keep_your_pay_act",
-    "Estate: the 2021 bill": "biden_estate_reform",
-    "Repeal individual AMT, on today's law": "amt_repeal_current_law",
-    "SS Donut Hole $250K": "ss_donut_250k",
-    "Eliminate SS Cap": "ss_eliminate_cap",
-    "SS Cap to 90%": "ss_cap_90_pct",
-    "Repeal Corporate AMT": "repeal_corporate_amt",
-    "Limit the employer health exclusion": "employer_health_limit_median",
-    "Tax gains at death, no exemption": "gains_at_death_no_exemption",
-    "2021 credit for workers without children, on today's law": "eitc_childless_2021_indexed",
-    "Investment tax on active owners' profits": "expand_niit",
-    "Carbon tax, $50 a ton": "carbon_tax_50",
-    "Cap employer health at $50,000": "cap_employer_health",
-    "Repeal the SALT cap, on today's law": "salt_cap_repeal_current_law",
-    "Repeal the SALT cap, on a permanent $10,000 cap": "repeal_salt_cap",
-    "2017 child credit, extended": "ctc_extension",
-    "Extend the 2017 law's AMT relief": "extend_tcja_amt",
-    "Eliminate mortgage deduction": "eliminate_mortgage",
-    "2017 law, extended without the SALT cap": "tcja_no_salt_cap",
-    "2017 law, tax rates only": "tcja_rates_only",
-}
-
-
-def test_the_methodologys_table_of_comparisons_is_todays(scorecard_rows) -> None:
-    """The table is kept by hand. Four of its rows had figures of an earlier method."""
-    rows = _methodology_rows("| Policy | Official Score | Model Score | Error | Status |")
-    printed = {row[0].strip("*"): [cell.strip("*") for cell in row[1:4]] for row in rows}
-    assert list(printed) == list(METHODOLOGY_COMPARISONS)
-    for name, policy_id in METHODOLOGY_COMPARISONS.items():
-        row = scorecard_rows[policy_id]
-        official, model, gap = printed[name]
-        assert _billions(official) == pytest.approx(row["official_10yr_billions"], abs=0.51), name
-        assert _billions(model) == pytest.approx(row["model_10yr_billions"], abs=0.51), name
-        assert gap == f"{row['abs_percent_difference']:.1f}%", name
-
-
-#: The entries of "Known Systematic Biases" in docs/VALIDATION.md, and the comparisons each counts.
-KNOWN_BIASES = {
-    "AMT": ("extend_tcja_amt", "amt_repeal_current_law", "pl119_21_amt_exemption"),
-    "Surtaxes on the highest incomes": (
-        "jct2021_bbba_high_income_surcharge",
-        "yale2025_agi_surtax_10pp",
-        "tf2026_agi_surtax_5_10_12",
-    ),
-    "Gains at death": ("cbo_opt51_gains_at_death", "gains_at_death_no_exemption"),
-    "Mortgage interest deduction": ("eliminate_mortgage",),
-    "Estate tax with another exemption": (
-        "extend_tcja_exemption",
-        "biden_estate_reform",
-        "pl119_21_estate_gift_exemption",
-    ),
-    "The 2017 tax law, worked out on tax returns": (
-        "tcja_full_extension",
-        "tcja_no_salt_cap",
-        "tcja_rates_only",
-    ),
-    "Social Security taxes above the maximum": (
-        "ss_cap_90_pct",
-        "ss_donut_250k",
-        "ss_eliminate_cap",
-    ),
-    "A new tax on all wages": (
-        "cbo2023_opt15_new_payroll_1pct",
-        "cbo2023_opt15_new_payroll_2pct",
-        "cbo_opt61_new_payroll_tax_1pct",
-        "cbo_opt61_new_payroll_tax_2pct",
-    ),
-}
-
-
-def test_the_known_biases_are_todays(scorecard_rows) -> None:
-    """The list is kept by hand. Two of its entries described an older method for a day."""
-    section = _plain("docs/VALIDATION.md").split("## Known Systematic Biases", 1)[1]
-    lists = section.split("### Close, and no evidence", 1)[0].split("### Underestimates", 1)[1]
-    under, over = lists.split("### Overestimates", 1)
-    printed = {
-        name: (sign, int(low), int(high or low))
-        for sign, part in ((-1, under), (1, over))
-        for name, low, high in re.findall(r"\d\. ([^()]+?) \((\d+)%(?: to (\d+)%)?", part)
-    }
-    assert list(printed) == list(KNOWN_BIASES)
-    for name, policy_ids in KNOWN_BIASES.items():
-        gaps = [
-            100
-            * (
-                scorecard_rows[row]["model_10yr_billions"]
-                / scorecard_rows[row]["official_10yr_billions"]
-                - 1
-            )
-            for row in policy_ids
-        ]
-        sign, low, high = printed[name]
-        assert all(gap * sign > 0 for gap in gaps), (name, gaps)
-        sizes = [round(abs(gap)) for gap in gaps]
-        assert (min(sizes), max(sizes)) == (low, high), (name, gaps)
-
-    close = section.split("### Close, and no evidence", 1)[1].split("---", 1)[0]
-    for name, policy_id in (
-        ("investment tax on active owners' profits", "expand_niit"),
-        ("repeal of the corporate AMT", "repeal_corporate_amt"),
-        ("the enhanced premium credits", "extend_enhanced_ptc"),
-    ):
-        row = scorecard_rows[policy_id]
-        assert row["calibrated_to_target"], policy_id
-        assert f"{name} ({row['abs_percent_difference']:.1f}%)" in close, policy_id
-
-
-def test_the_counts_of_corrected_and_differing_targets_are_todays(scorecard_rows) -> None:
-    """It read "6 of the 72" for months after rows had joined and records had changed."""
-    rows = [
-        row
-        for row in scorecard_rows.values()
-        if row["category"] != "Generic" and not row["target_retired"]
-    ]
-    differ = [row for row in rows if row["provenance"] == "line_item_differs"]
-    corrected = [row for row in rows if row["policy_id"] in REVISED_POLICY_IDS]
-    text = _plain("docs/VALIDATION.md")
-    assert (
-        f"{len(differ)} of the {len(rows)} rows of the specialized modules are set beside a "
-        "figure for a slightly different policy"
-    ) in text
-    assert f"{len(corrected)} of the {len(rows)} targets have been corrected" in text
-
-
-def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
-    """Each verdict quotes the calculator's figure. They had gone stale by December 2026."""
-    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
-    table = text.split("| Row | Carried | Published | Verdict |", 1)[1].split("\n\n", 1)[0]
-    checked = []
-    for line in table.splitlines():
-        model = re.search(r"Model ([+−]\$[\d,.]+B)", line)
-        if model is None:
-            continue
-        row = scorecard_rows[re.match(r"\| `(\w+)`", line).group(1)]
-        checked.append(row["policy_id"])
-        assert _billions(model.group(1)) == pytest.approx(row["model_10yr_billions"], abs=0.051)
-        distance = re.search(r"\*\*inside\*\*, distance \$(0\.0)B|\*\*\$([\d.]+)B outside\*\*", line)
-        gap = re.search(r"([\d.]+)% (under|over)", line)
-        assert distance or gap, line
-        if distance:
-            assert row["within_published_range"] is (distance.group(1) is not None)
-            assert float(distance.group(1) or distance.group(2)) == pytest.approx(
-                row["distance_to_published_range_billions"], abs=0.051
-            )
-        else:
-            assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
-            smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
-            assert (gap.group(2) == "under") is smaller
-    assert len(checked) == 10, checked
-
-
-def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
-    text = _plain("docs/VALIDATION.md")
-    inside = re.search(r"`pillar_two_adoption` reports ([\d.]+)% and sits inside its bounds", text)
-    assert inside
-    pillar_two = scorecard_rows["pillar_two_adoption"]
-    assert pillar_two["within_published_range"] is True
-    assert float(inside.group(1)) == pytest.approx(pillar_two["abs_percent_difference"], abs=0.051)
-    for policy_id in ("trump_corporate_15", "reciprocal_tariffs"):
-        outside = re.search(
-            rf"`{policy_id}` sits \$([\d.]+)B outside its bounds and reports ([\d.]+)%", text
-        )
-        assert outside, policy_id
-        row = scorecard_rows[policy_id]
-        assert [float(value) for value in outside.groups()] == pytest.approx(
-            [row["distance_to_published_range_billions"], row["abs_percent_difference"]], abs=0.051
-        ), policy_id
-
-
-def test_the_source_labels_are_counted_as_they_stand(scorecard_rows) -> None:
-    """The table that says how many published figures were found in their documents."""
-    from collections import Counter
-
-    text = _plain("docs/VALIDATION.md")
-    labels = ("line_item", "line_item_differs", "secondhand", "model_estimate", "unclassified")
-    everywhere = Counter(row["provenance"] for row in scorecard_rows.values())
-    beside = Counter(
-        row["provenance"] for row in scorecard_rows.values() if row["category"] != "Generic"
-    )
-    assert f"| Live ({sum(beside.values())}) |" in text
-    for label in labels:
-        printed = re.search(rf"\| `{label}` \|(?: [^|]+\|){{5}} (\d+) \|", text)
-        assert printed, label
-        assert int(printed.group(1)) == beside[label], label
-    assert f"labels read {' / '.join(str(everywhere[label]) for label in labels)}." in text
-
-
-def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:
-    text = _plain("docs/VALIDATION.md")
-    assert "Every row on the scorecard has the published sign" in text
-    close, total = map(
-        int,
-        re.search(r"(\d+) of the (\d+) tested rows are within a factor of two", text).groups(),
-    )
-    rows = scorecard_rows.values()
-    assert all(row["direction_match"] for row in rows)
-    tested = [
-        row
-        for row in rows
-        if row["category"] == "Generic" or not (row["calibrated_to_target"] or row["target_retired"])
-    ]
-    assert len(tested) == report["out_of_sample"]["n"] + report["calibrated"]["reconstruction"]["n"]
-    far = [
-        row["policy_id"]
-        for row in tested
-        if not 0.5 <= row["model_10yr_billions"] / row["official_10yr_billions"] <= 2.0
-    ]
-    assert (close, total) == (len(tested) - len(far), len(tested)), far
 
 
 def test_the_tax_expenditure_table_prints_the_modules_amounts() -> None:
@@ -999,7 +525,7 @@ def test_the_tax_expenditure_table_prints_the_modules_amounts() -> None:
         "State and local taxes, with the $10,000 cap": "salt",
         "Like-kind exchanges": "like_kind_exchange",
     }
-    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    text = (PROJECT_ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
     table = text.split("| Expenditure | Module | JCT, fiscal 2024 |", 1)[1].split("\n\n", 1)[0]
     printed = {
         name: float(amount)
@@ -1009,25 +535,20 @@ def test_the_tax_expenditure_table_prints_the_modules_amounts() -> None:
     assert set(keys.values()) == set(JCT_TAX_EXPENDITURES)
 
 
-def test_the_premium_credit_paragraph_quotes_the_module() -> None:
+def test_the_premium_credit_chapter_quotes_the_module() -> None:
     from fiscal_model import ptc
 
-    text = _plain("docs/VALIDATION.md")
-    extension, share, this_year, last_year = re.search(
-        r"typed-in \$([\d.]+)B for fiscal 2026 .* less ([\d.]+)% for the employer plans and Medicaid "
-        r".* CBO projects ([\d.]+) million people with subsidized coverage in 2026, "
-        r"against ([\d.]+) million in 2025",
-        text,
-    ).groups()
-    assert float(extension) == -ptc.create_extend_enhanced_ptc().annual_revenue_change_billions
-    assert float(share) == round(ptc.repeal_offsetting_share(2026, 10, "cbo_feb_2026") * 100, 1)
-    assert float(this_year) == ptc.subsidized_enrollment(2026, "cbo_feb_2026")
-    assert float(last_year) == ptc.subsidized_enrollment(2025, "cbo_feb_2026")
+    text = _plain("docs/METHODOLOGY.md")
+    extension = -ptc.create_extend_enhanced_ptc().annual_revenue_change_billions
+    assert f"It carries ${extension}B for the first year" in text
+    share = ptc.repeal_offsetting_share(2026, 10, "cbo_feb_2026")
+    assert f"The resulting share is {share:.2%}" in text
+    assert f"{ptc.subsidized_enrollment(2026, 'cbo_feb_2026')}M in 2026" in text
 
 
 def test_the_custom_validation_sample_prints_what_the_document_says(capsys) -> None:
     text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
-    sample = text.split("### Custom Policy Validation", 1)[1].split("```python\n", 1)[1].split("```", 1)[0]
+    sample = text.split("\n## Running the checks\n", 1)[1].split("```python\n", 1)[1].split("```", 1)[0]
     code, printed = sample.split("print(result.get_summary())\n# ", 1)
     exec(code + "print(result.get_summary())", {})
     assert capsys.readouterr().out.strip() == printed.strip()

@@ -13,9 +13,10 @@ computations the validation reports run, the surfaces read the file, and
 It also writes the figures into the documents in ``DOCUMENTS``, between two
 comments, so nobody edits them there by hand. The count of published figures
 comes from ``scripts/build_validation_headline.py``: run that one first when
-the list of comparisons has changed. ``docs/VALIDATION.md`` has a second table
-written the same way, the calculator beside two open-source models
-(``fiscal_model/validation/cross_check.py``). It enters no average.
+the list of comparisons has changed. The other tables of ``docs/VALIDATION.md``
+are written the same way: every comparison (``scripts/validation_tables.py``) and
+the calculator beside two open-source models, which enters no average
+(``fiscal_model/validation/cross_check.py``).
 
 Run it whenever a change moves a validation tier -- the test says so by name
 when you forget -- and then update the sentences in ``docs/`` that the test
@@ -47,15 +48,18 @@ from fiscal_model.validation.current_evidence import (  # noqa: E402
     write_payload,
 )
 from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS  # noqa: E402
+from scripts.validation_tables import DOCUMENT, document_tables  # noqa: E402
 
 #: The documents that print the figures, each once, between the two comments below.
 DOCUMENTS = ("README.md", "CLAUDE.md", "docs/VALIDATION.md")
 FIGURES_START = "<!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->"
 FIGURES_END = "<!-- end of the accuracy figures -->"
 
-CROSS_CHECK_DOCUMENT = "docs/VALIDATION.md"
 CROSS_CHECK_START = "<!-- two other models: written by scripts/build_current_evidence.py, not by hand -->"
 CROSS_CHECK_END = "<!-- end of the two other models -->"
+#: The two comments around each table of ``scripts/validation_tables.py``.
+TABLE_START = "<!-- {}: written by scripts/build_current_evidence.py, not by hand -->"
+TABLE_END = "<!-- end of {} -->"
 
 COUNTS_PATH = PROJECT_ROOT / "fiscal_model/data_files/validation/headline_counts.json"
 
@@ -203,7 +207,12 @@ def figures_in(relative: str) -> str:
 
 def cross_check_in_document() -> str:
     """The table of the two other models as the document prints it today."""
-    return _between(CROSS_CHECK_DOCUMENT, CROSS_CHECK_START, CROSS_CHECK_END)
+    return _between(DOCUMENT, CROSS_CHECK_START, CROSS_CHECK_END)
+
+
+def table_in_document(name: str) -> str:
+    """One table of ``docs/VALIDATION.md`` as the document prints it today."""
+    return _between(DOCUMENT, TABLE_START.format(name), TABLE_END.format(name))
 
 
 def blocks(payload: dict[str, Any], counts: dict[str, Any]) -> list[tuple[str, str, str, str]]:
@@ -213,11 +222,10 @@ def blocks(payload: dict[str, Any], counts: dict[str, Any]) -> list[tuple[str, s
     figures = render_figures(payload, counts)
     return [
         *((relative, FIGURES_START, FIGURES_END, figures) for relative in DOCUMENTS),
-        (
-            CROSS_CHECK_DOCUMENT,
-            CROSS_CHECK_START,
-            CROSS_CHECK_END,
-            render_cross_check(cross_check()),
+        (DOCUMENT, CROSS_CHECK_START, CROSS_CHECK_END, render_cross_check(cross_check())),
+        *(
+            (DOCUMENT, TABLE_START.format(name), TABLE_END.format(name), table)
+            for name, table in document_tables(payload).items()
         ),
     ]
 

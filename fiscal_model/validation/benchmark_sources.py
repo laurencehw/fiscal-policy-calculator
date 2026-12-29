@@ -317,15 +317,14 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="report p. 239; PDF p. 247; chapter report p. 2",
         window="FY2025-2034",
         published_10yr_billions=-1_349.9,
+        # The rate-only factory (``create_biden_corporate_rate_only``) leaves the
+        # tax on foreign income as it is. Treasury's row has had both since the
+        # FY2023 edition.
         scope_differs=(
-            "Treasury's row is not a rate-only row and has not been one since "
-            "the FY2023 edition: the chapter states 'The effective global "
-            "intangible low-taxed income (GILTI) rate would increase to 14 "
-            "percent under the proposal' (report p. 2), so the printed "
-            "$1,349,941M prices a statutory-rate increase AND a GILTI "
-            "effective-rate step, while `create_biden_corporate_rate_only` "
-            "sets `gilti_rate_change=0.0` and says 'No international changes "
-            "- just rate'."
+            "Treasury's figure also counts what the higher rate does to the tax on "
+            "companies' foreign income, whose effective rate would rise to 14 percent "
+            "(report p. 2), and prints no amount without that part. The calculator scores "
+            "the higher corporate rate alone."
         ),
         note=(
             "Published $1,349,941 million of revenue over FY2025-2034; the "
