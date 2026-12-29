@@ -4,7 +4,7 @@ The household file has every return that people could file, and the IRS counts t
 filed. A return is due above an income that depends on the filing status and on age, for a
 dependent above much less, and for anybody who earns $400 from work for themselves. Most
 people below that who have wages file too, to get back what their employer withheld or to get
-a refundable credit.
+a refundable credit. Not all dependents do, and the IRS counts their returns.
 
 The limits are in tables 1 to 3 of IRS Publication 501 for 2023
 (https://www.irs.gov/pub/irs-prior/p501--2023.pdf).
@@ -33,6 +33,11 @@ DEPENDENT_ABOVE_EARNINGS = 400
 #: Net earnings from self-employment.
 SELF_EMPLOYMENT_FLOOR = 400
 
+#: The returns of 2023 without the ones that dependents file for themselves (IRS, Statistics of
+#: Income, table 4.1, as printed in
+#: https://taxfoundation.org/data/all/federal/who-pays-federal-income-taxes-tax-year-2023/).
+RETURNS_EXCEPT_DEPENDENTS_2023 = 153_076_443
+
 
 def must_file(returns: pd.DataFrame) -> np.ndarray:
     """Whether the law asks for each return of the household file."""
@@ -59,13 +64,14 @@ def must_file(returns: pd.DataFrame) -> np.ndarray:
 
 
 def likely_files(returns: pd.DataFrame) -> np.ndarray:
-    """Whether a return is due, or is worth filing because somebody on it has wages."""
+    """Whether a return is due, or may be worth filing because somebody on it has wages."""
     return np.asarray(must_file(returns) | (returns["wages"].to_numpy() > 0))
 
 
 __all__ = [
     "FILING_THRESHOLDS_2023",
     "FILING_YEAR",
+    "RETURNS_EXCEPT_DEPENDENTS_2023",
     "likely_files",
     "must_file",
 ]

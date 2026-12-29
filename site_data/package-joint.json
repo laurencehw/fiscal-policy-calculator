@@ -369,7 +369,7 @@
       "a": "charitable-deduction-cap",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": -0.007210518169,
+      "share": -0.007210701985,
       "reference": "salt-cap-repeal",
       "method": "microsim"
     },

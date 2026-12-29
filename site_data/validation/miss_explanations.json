@@ -99,30 +99,6 @@
         "data"
       ]
     },
-    "biden_eitc_childless": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-29",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "My household file has too few workers who get this credit. Under the law of 2023 it gives them $1.9B, and the IRS has $2.5B. A larger credit for the same workers then comes out too low as well.",
-          "share_note": null
-        },
-        {
-          "code": "scope_mismatch",
-          "label": "Different policy scope",
-          "gap_kind": "scoring_rules",
-          "summary": "I leave out full-time students under 24. The budget does not say how it treats them, and counting them would raise the figure.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit",
-        "scoring_rules"
-      ]
-    },
     "biden_estate_reform": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",

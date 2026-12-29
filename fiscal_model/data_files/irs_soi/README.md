@@ -68,6 +68,18 @@ divided around its own average income.
 The `.xls` workbooks are **not** tracked (`.gitignore` excludes `*.xls`); the
 CSVs are the auditable artefacts and the build script re-downloads the source.
 
+### Tax Year 2023 — the earned income credit by number of children
+
+- Saved as: `earned_income_credit_by_children_2023.csv`, copied by hand from the
+  Congressional Research Service's print of Table 2.5
+  ([R43805](https://www.everycrsreport.com/files/2026-09-14_R43805_98db5efec04e335c27966dc3c98d56cdc45fc1ee.html),
+  table A-2). Its returns without income come from the IRS's
+  [Historic Table 2](https://www.irs.gov/pub/irs-soi/23in55cmcsv.csv).
+- Contains: returns with the credit and its amount, by class of income and by
+  number of children. The lines of the file say which classes the IRS joins.
+- Read by: `IRSSOIData.get_workers_without_children`, for the match of the
+  household file. `tests/test_household_checks.py` adds it up.
+
 ## Download Instructions
 
 ### Step 1: Navigate to IRS SOI Website

@@ -2,7 +2,8 @@
 
 ``fiscal_model/validation/household_checks.py`` works them out. The IRS's dollars set no weight
 of the file, so a new file or a new match moves these gaps, and the pages, the comparison notes
-and ``docs/METHODOLOGY.md`` quote them. Plan: ``planning/lanes/REVIEW_children_on_returns.md``.
+and ``docs/METHODOLOGY.md`` quote them. Plans: ``planning/lanes/REVIEW_children_on_returns.md`` and
+``REVIEW_workers_without_children.md`` beside it.
 """
 
 from __future__ import annotations
@@ -12,13 +13,14 @@ import re
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from fiscal_model import cbo_population
 from fiscal_model import credits_current_law as current_law
 from fiscal_model.data.irs_soi import IRSSOIData
 from fiscal_model.edition import on_edition
-from fiscal_model.microsim.population import load_filed_returns, returns_with_child_credits
+from fiscal_model.microsim.population import load_filed_returns, returns_with_credits
 from fiscal_model.validation import household_checks as module
 from fiscal_model.validation.household_checks import Check, household_checks
 from fiscal_model.validation.public_limitations import public_limitations_for
@@ -49,6 +51,28 @@ def test_the_irs_tables_add_up_to_the_totals_that_it_prints():
     of_2023 = module._printed("earned_income_credit_2023.csv")
     assert sum(row["returns"] for row in of_2023) == 24_439_936
     assert sum(row["credit_thousands"] for row in of_2023) == 66_269_998
+    without_children = module._printed("workers_without_children_2021.csv")
+    assert sum(row["returns"] for row in without_children) == 15_108_515
+    assert sum(row["credit_thousands"] for row in without_children) == 12_427_886
+
+
+def test_the_earned_income_credit_by_income_adds_up_to_the_one_by_children():
+    """Both are the IRS's table 2.5 for 2023. The match reads the first, and the check the second."""
+    path = ROOT / "fiscal_model" / "data_files" / "irs_soi" / "earned_income_credit_by_children_2023.csv"
+    by_income = pd.read_csv(path, comment="#")
+    here = by_income.groupby("children")[["returns", "credit_thousands"]].sum()
+    printed = module._printed("earned_income_credit_2023.csv")
+    assert here.to_numpy(dtype=float).tolist() == [
+        [row["returns"], row["credit_thousands"]] for row in printed
+    ]
+    alone = by_income[by_income["children"] == 0]
+    matched = IRSSOIData().get_workers_without_children(2023)
+    # The returns without income are left out, and nobody without children gets the credit above.
+    assert sum(matched) == alone["returns"].sum() - alone["without_income"].sum()
+    floors = [row.agi_floor for row in IRSSOIData().get_family_credits(2023)]
+    assert [floor for floor, returns in zip(floors, matched, strict=True) if returns] == [
+        1, 5_000, 10_000, 15_000, 20_000
+    ]
 
 
 def test_table_3_3_adds_up_to_its_line_for_all_returns():
@@ -80,7 +104,8 @@ def test_table_3_3_adds_up_to_its_line_for_all_returns():
     [
         ("child_credit_of_2021", 211.8, 218.7),
         ("child_credit_of_2023", 119.0, 122.7),
-        ("earned_income_credit_of_2023", 66.3, 68.3),
+        ("earned_income_credit_of_2023", 66.3, 68.7),
+        ("workers_without_children_of_2021", 12.4, 13.7),
     ],
 )
 def test_the_totals(checks, check_id, irs, here):
@@ -96,7 +121,7 @@ def test_what_the_pages_say_about_the_credit_of_2021(checks):
     for preset_id in ("american-family-act-child-credit", "ctc-expansion-2021"):
         assert said in _limitations(preset_id)
         assert "Every income group is within 7% of the IRS's." in _limitations(preset_id)
-    assert check.to_families_that_file_nothing == pytest.approx(5.5, abs=0.06)
+    assert check.to_families_that_file_nothing == pytest.approx(5.6, abs=0.06)
 
 
 def test_what_the_page_on_the_extension_says_about_2023(checks):
@@ -122,14 +147,19 @@ def test_what_the_page_on_the_extension_says_about_2023(checks):
 
 
 def test_what_the_page_says_about_workers_without_children(checks):
-    alone = checks["earned_income_credit_of_2023"].rows[0]
-    amounts = f"${alone.here:.1f}B", f"${alone.irs:.1f}B"
+    """The credit it brings back was paid in 2021. The one of 2023 follows from the match."""
+    in_2021 = checks["workers_without_children_of_2021"]
     said = _limitations("eitc-childless-expansion")
-    assert f"it has {amounts[0]} of today's credit for workers without children" in said
-    assert f"the IRS has {amounts[1]}" in said
+    assert (
+        f"I get ${in_2021.here:.1f} billion for it, and the IRS paid ${in_2021.irs:.1f} billion."
+    ) in said
+    assert in_2021.here > in_2021.irs
+    assert "The cost of this proposal may be too high." in said
     for row in ("biden_eitc_childless", "eitc_childless_2021_indexed"):
         note = " ".join(TAX_CREDIT_VALIDATION_SCENARIOS[row]["limitations"])
-        assert f"{amounts[0]} of today's credit for these workers in 2023, where the IRS has {amounts[1]}" in note
+        assert f"gives ${in_2021.here:.1f}B, where the IRS paid ${in_2021.irs:.1f}B" in note
+    alone = checks["earned_income_credit_of_2023"].rows[0]
+    assert alone.here == pytest.approx(alone.irs, rel=0.01)
 
 
 def test_the_table_in_the_methods_document(checks):
@@ -146,10 +176,13 @@ def test_the_table_in_the_methods_document(checks):
         for line in (check, *check.rows)
     ]
     assert printed == expected
-    alone, *_, large = checks["earned_income_credit_of_2023"].rows
+    large = checks["earned_income_credit_of_2023"].rows[-1]
+    in_2021 = checks["workers_without_children_of_2021"]
     rest = " ".join(rest.split())
     assert f"get {large.here / large.irs - 1:.0%} too much of the earned income credit" in rest
-    assert f"workers without children get {1 - alone.here / alone.irs:.0%} too little" in rest
+    assert (
+        f"workers without children comes out {in_2021.here / in_2021.irs - 1:.0%} too high" in rest
+    )
 
 
 def test_what_the_methods_document_says_about_children_of_17():
@@ -163,11 +196,13 @@ def test_what_the_methods_document_says_about_children_of_17():
 def test_the_match_uses_numbers_of_returns_and_no_dollars():
     """The dollars are only a check as long as no weight rests on them."""
     families = module._families()
-    published = IRSSOIData().get_family_credits(2023)
+    loader = IRSSOIData()
+    published = loader.get_family_credits(2023)
     numbers = [
         [row.against_tax_returns for row in published],
         [row.refunded_returns for row in published],
+        loader.get_workers_without_children(2023),
     ]
-    counts = returns_with_child_credits(families)
+    counts = returns_with_credits(families)
     assert [list(count.published) for count in counts] == numbers
     assert all(count.rows.dtype == np.bool_ for count in counts)

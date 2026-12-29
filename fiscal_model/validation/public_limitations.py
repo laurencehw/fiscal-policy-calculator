@@ -722,16 +722,20 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "eitc-childless-expansion": (
         "I work the credit out for each family in the Census Bureau's survey, on "
-        "2023 incomes grown with CBO's projection of wages. For 2023 it has $1.9B of "
-        "today's credit for workers without children, and the IRS has $2.5B. So the cost "
-        "may be too low.",
+        "2023 incomes grown with CBO's projection of wages. The survey is weighted to the "
+        "IRS's number of workers without children who got today's credit in 2023.",
+        "The larger credit was in force in 2021, so that year is a check. I get $13.7 "
+        "billion for it, and the IRS paid $12.4 billion. One reason is unemployment pay, "
+        "which many people had in 2021. It counts as income and not as earnings, so it "
+        "lowers this credit, and the survey's incomes are those of 2023. The cost of this "
+        "proposal may be too high.",
         "The 2021 credit left out most students under 24. The survey says who "
         "studies full time, and I leave them out. Those who study half time also "
         "had to wait until 24, and I count them, which raises the cost.",
         "The calculator assumes that everyone who qualifies claims the credit, and "
         "that nobody works more or less because of it.",
-        f"{_tax_foundation_years()} {_on_those_years()} the calculator gives $135 "
-        "billion, about 6% below it.",
+        f"{_tax_foundation_years()} {_on_those_years()} the calculator gives $143 "
+        "billion, within 1% of it.",
     ),
     "aca-ptc-extend-enhanced": (
         "The yearly cost was set so that the ten years come to about $350B, the "

@@ -134,13 +134,13 @@ def test_penn_whartons_yearly_amounts_add_to_its_printed_totals():
 #: -957.3 by tax year. The AMT's row was 626.4 while it priced the relief alone
 #: (``planning/lanes/REVIEW_minimum_tax_inside_law.md``).
 REPORTED_ROWS = {
-    "tcja_full_extension": (2886.7, 3423.0),
-    "tcja_no_salt_cap": (4700.0, 5100.0),
-    "tcja_rates_only": (1942.3, 2158.7),
+    "tcja_full_extension": (2887.7, 3423.0),
+    "tcja_no_salt_cap": (4701.2, 5100.0),
+    "tcja_rates_only": (1942.4, 2158.7),
     "extend_tcja_exemption": (129.7, 167.0),
-    "pl119_21_rate_extension": (2095.3, 2193.4),
+    "pl119_21_rate_extension": (2095.5, 2193.4),
     "pl119_21_standard_deduction": (1169.4, 1424.7),
-    "pl119_21_personal_exemption_termination": (-1764.1, -1807.1),
+    "pl119_21_personal_exemption_termination": (-1763.3, -1807.1),
     "pl119_21_child_tax_credit": (850.3, 816.8),
     "pl119_21_qbi_199a": (715.5, 736.5),
     "pl119_21_estate_gift_exemption": (146.2, 211.7),

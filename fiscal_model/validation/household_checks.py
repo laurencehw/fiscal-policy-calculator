@@ -2,7 +2,7 @@
 The household file beside what the IRS paid out to families.
 
 The pages on credits for families rest on the household file, and so do their answers to "Who
-pays". Two credits that were really paid test the file:
+pays". Credits that were really paid test the file:
 
 - **The child credit of 2021.** It went to nearly every family with a child, whatever the family
   earned. It is worked out here the way the pages work out a proposal: every family that
@@ -10,13 +10,18 @@ pays". Two credits that were really paid test the file:
   the file's of 2023, taken back by CBO's pay per return.
 - **The credits of 2023**, the year of the file's incomes: the child credit, and the earned
   income credit by the number of children.
+- **The earned income credit of 2021 for workers without children**, by age. For that year alone
+  it was nearly three times as large, and open from 19 on with no upper limit. It is worked out
+  like the child credit of 2021. The IRS paid less than this gives, and one reason is known: 15.8
+  million returns had unemployment pay in 2021 and 4.7 million in 2023 (IRS, table 1.4). That pay
+  is income but not earnings, so it lowers this credit, and the file has the incomes of 2023.
 
 What the file is matched to is not a test of it. In every class of income it has the IRS's number
-of returns, their income, and the number that get a child credit
-(:mod:`fiscal_model.microsim.population`). The dollars below set no weight. They are still not a
-blind test, because I had seen them when I chose the method
-(``planning/lanes/REVIEW_children_on_returns.md``). They are never averaged with the comparisons
-of scores.
+of returns, their income, the number that get a child credit, and the number of workers without
+children who get their earned income credit (:mod:`fiscal_model.microsim.population`). The dollars
+below set no weight. They are still not a blind test, because I had seen them when I chose the
+methods (``planning/lanes/REVIEW_children_on_returns.md``, ``REVIEW_workers_without_children.md``).
+They are never averaged with the comparisons of scores.
 """
 
 from __future__ import annotations
@@ -30,9 +35,9 @@ import numpy as np
 import pandas as pd
 
 from fiscal_model.cbo_income_detail import series
-from fiscal_model.cbo_tax_parameters import parameter
+from fiscal_model.credits_core import STUDENTS_QUALIFY_FROM
 from fiscal_model.credits_current_law import (
-    calculator_for,
+    calculator_with_earned_income_credit,
     child_credit_today,
     credits_by_part,
     with_projected_children,
@@ -50,6 +55,19 @@ DATA = Path(__file__).resolve().parents[1] / "data_files" / "household_checks"
 #: so they do not follow the projection that the site runs on.
 _KNOWS_2021 = "cbo_feb_2024"
 _KNOWS_2023 = "cbo_feb_2026"
+
+#: The earned income credit of 2021 for workers without children (P.L. 117-2, sec. 9621, with the
+#: amounts in https://www.everycrsreport.com/reports/IN11823.html).
+_WORKERS_WITHOUT_CHILDREN_2021 = {
+    "eitc_childless_max_credit": 1_502.0,
+    "eitc_childless_phasein_rate": 0.153,
+    "eitc_childless_phaseout_rate": 0.153,
+    "eitc_childless_phaseout_start_single": 11_610.0,
+    "eitc_childless_phaseout_start_married": 17_560.0,
+    "eitc_childless_min_age": 19,
+    "eitc_childless_min_age_student": STUDENTS_QUALIFY_FROM,
+    "eitc_childless_max_age": 200,
+}
 
 
 class Row(NamedTuple):
@@ -99,20 +117,10 @@ def _pay_per_return(edition: str, year: int) -> float:
     return series(edition, "rev_iit_wages")[year] / series(edition, "rev_iit_returns_total")[year]
 
 
-def calculator_of_2023() -> MicroTaxCalculator:
-    """The household calculator on the law of 2023, with that year's earned income credit."""
-    calculator = calculator_for(2023)
-    for children, name in (("0", "0_children"), ("1", "1_child"), ("2", "2_children"),
-                           ("3plus", "3plus_children")):
-        for ours, cbos, unit in (("max", "max_credit", 1), ("phasein", "phasein_rate", 100),
-                                 ("phaseout_rate", "phaseout_rate", 100)):
-            amount = parameter(_KNOWS_2023, f"tp_eitc_{cbos}_{children}", 2023) / unit
-            setattr(calculator, f"eitc_{ours}_{name}", amount)
-    for ours, cbos in (("single", "single"), ("married", "mfj")):
-        for name, children in (("0_children", "0"), ("with_children", "1")):
-            start = parameter(_KNOWS_2023, f"tp_eitc_phaseout_{cbos}_{children}", 2023)
-            setattr(calculator, f"eitc_phaseout_start_{ours}_{name}", start)
-    return calculator
+def _incomes_of_2021(families: pd.DataFrame) -> pd.DataFrame:
+    """``families`` with their incomes of 2023 taken back to 2021."""
+    growth = _pay_per_return(_KNOWS_2021, 2021) / _pay_per_return(_KNOWS_2023, 2023)
+    return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
 
 
 def _income_class(floor: float, above: float | None) -> str:
@@ -127,10 +135,7 @@ def _child_credit_of_2021() -> Check:
     The credit was paid in full whatever the family's tax, so the brackets of 2021 don't matter.
     """
     families = _families()
-    growth = _pay_per_return(_KNOWS_2021, 2021) / _pay_per_return(_KNOWS_2023, 2023)
-    then = with_projected_children(
-        families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS}), 2021
-    )
+    then = with_projected_children(_incomes_of_2021(families), 2021)
     law = create_restore_2021_child_credit().child_credit_parameters()
     credit = MicroTaxCalculator(year=2021).apply_reform(then, law)["ctc_value"].to_numpy(dtype=float)
     dollars = credit * then["weight"].to_numpy(dtype=float) / 1e9
@@ -165,7 +170,7 @@ def _credits_of_2023() -> tuple[Check, Check]:
     files = (families["filing_weight"] / families["weight"]).to_numpy(dtype=float)
     with on_edition(_KNOWS_2023):
         law = child_credit_today(2023)
-        calculator = calculator_of_2023()
+        calculator = calculator_with_earned_income_credit(2023)
         returns = calculator.apply_reform(families, law)
         others = returns["dependent_count"] - returns["children"]
         against_tax, paid_out = (
@@ -208,8 +213,46 @@ def _credits_of_2023() -> tuple[Check, Check]:
     return child_credit, earned_income_credit
 
 
+def _workers_without_children_of_2021() -> Check:
+    """The larger credit of 2021 for workers without children, for everybody who qualified."""
+    then = _incomes_of_2021(_families())
+    calculator = MicroTaxCalculator(year=2021)
+    credit = calculator.apply_reform(then, _WORKERS_WITHOUT_CHILDREN_2021)["eitc_value"]
+    without_children = calculator.eitc_qualifying_children(then) == 0
+    dollars = np.where(without_children, credit * then["weight"], 0.0) / 1e9
+    # The IRS's groups go by the spouse who is of the usual age, from 25 to 64, if there is one.
+    head = then["age_head"].to_numpy(dtype=float)
+    spouse = np.where(then["married"] == 1, then["age_spouse"], head)
+    usual = ((head >= 25) & (head < 65)) | ((spouse >= 25) & (spouse < 65))
+    group = np.where(usual, 1, np.where(np.maximum(head, spouse) < 25, 0, 2))
+    files = (then["filing_weight"] / then["weight"]).to_numpy(dtype=float)
+    return Check(
+        id="workers_without_children_of_2021",
+        credit="The earned income credit of 2021 for workers without children",
+        year=2021,
+        groups="by age",
+        document="IRS data for 2021, as printed by the Tax Policy Center in September 2024, table 2A",
+        url="https://taxpolicycenter.org/sites/default/files/2024-10/Final_2021_expanded_EITC_brief%20reformatted%2009052024.pdf",
+        rows=tuple(
+            Row(name, row["credit_thousands"] / 1e6, float(dollars[group == i].sum()))
+            for i, (name, row) in enumerate(
+                zip(
+                    ("19 to 24", "25 to 64", "65 and over"),
+                    _printed("workers_without_children_2021.csv"),
+                    strict=True,
+                )
+            )
+        ),
+        to_families_that_file_nothing=float((dollars * (1.0 - files)).sum()),
+    )
+
+
 def household_checks() -> list[Check]:
-    return [_child_credit_of_2021(), *_credits_of_2023()]
+    return [
+        _child_credit_of_2021(),
+        *_credits_of_2023(),
+        _workers_without_children_of_2021(),
+    ]
 
 
-__all__ = ["Check", "Row", "calculator_of_2023", "household_checks"]
+__all__ = ["Check", "Row", "household_checks"]

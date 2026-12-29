@@ -2,6 +2,33 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-050",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "eitc-childless-expansion",
+        "keep-your-pay-act"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on a larger credit for workers without children cost too little, because the file of families behind it had too few of these workers with low incomes. Below $25,000 of income the IRS counts 6.7 million of them who got their earned income credit for 2023, and the file had 5.1 million. It also had 8.9 million returns of dependents, where the IRS has 7.5 million, and each one too many took the place of somebody else. The file now has the IRS's number of both. Bringing back the credit of 2021 costs $129.0B over 2026 to 2035 (it was $122.0B), and the Keep Your Pay Act, which has a smaller increase, costs $5,751.5B ($5,746.2B). No other score moves by more than 0.2%. The page used to say that its cost might be too low. Now it may be too high: for the credit that was paid in 2021 the same steps give $13.7B, and the IRS paid $12.4B. One reason is that many people had unemployment pay that year, which lowers this credit.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_workers_without_children.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_workers_without_children.md",
+        "quote": "Too few workers without children have low incomes."
+      }
+    },
+    {
       "id": "ERR-2026-049",
       "date_logged": "2026-12-28",
       "severity": "provenance",

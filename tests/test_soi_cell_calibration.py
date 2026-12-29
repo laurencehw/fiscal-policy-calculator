@@ -4,13 +4,16 @@ Tests for the match to the IRS's returns (income class x filing status).
 The household file behind every page is matched this way
 (:func:`fiscal_model.microsim.population.match_to_returns`), with the high incomes that
 ``augment_top_tail(by_status=True)`` adds. The weights have to meet the numbers of Table 1.2
-that they are matched to, and the numbers of returns with a child credit in Table 3.3. The
-older ways to call the two functions keep their results.
+that they are matched to, the numbers of returns with a child credit in Table 3.3, and those of
+workers without children who get the earned income credit in Table 2.5. The older ways to call
+the two functions keep their results.
 
 No test here reads a benchmark target.
 """
 
 from __future__ import annotations
+
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -18,7 +21,11 @@ import pytest
 
 from fiscal_model.data.cps_asec import load_tax_microdata
 from fiscal_model.data.irs_soi import IRSSOIData
-from fiscal_model.microsim.population import match_filers, returns_with_child_credits
+from fiscal_model.microsim.population import (
+    match_filers,
+    returns_of_dependents,
+    returns_with_credits,
+)
 from fiscal_model.microsim.soi_calibration import (
     CELL_MODE_COUNT_ONLY,
     CELL_MODE_HIT,
@@ -222,14 +229,23 @@ def _parents(df: pd.DataFrame, share: float) -> list[ReturnsToCount]:
 
 
 class TestNumbersOfReturns:
-    def test_the_file_has_the_irss_returns_with_a_child_credit(self, augmented):
+    def test_the_file_has_the_irss_returns_with_each_credit(self, augmented):
         """In every class of income, and beside the counts and incomes by filing status."""
         weights, diag = match_filers(augmented, YEAR)
-        assert len(diag.counts) == 21
+        # Two child credits, the workers without children in the classes below $25,000, and the
+        # returns of dependents, wherever the survey has at least twenty of them.
+        asked = Counter(count.name for count in diag.counts)
+        assert asked == {
+            "child credit against tax": 10,
+            "child credit paid out": 11,
+            "earned income credit without children": 5,
+            "returns of dependents": 10,
+        }
         assert not diag.missed_counts
         floors = [row.agi_floor for row in IRSSOIData().get_family_credits(YEAR)]
         income_class = np.searchsorted(floors, augmented["agi"].to_numpy(), side="right") - 1
-        rows = {count.name: count.rows for count in returns_with_child_credits(augmented, YEAR)}
+        rows = {count.name: count.rows for count in returns_with_credits(augmented, YEAR)}
+        rows["returns of dependents"] = returns_of_dependents(augmented)
         for count in diag.counts:
             here = rows[count.name] & (income_class == count.agi_class)
             assert weights[here].sum() == pytest.approx(count.target_returns, rel=REL), count

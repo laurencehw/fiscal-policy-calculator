@@ -317,9 +317,9 @@ def test_a_tax_years_costs_are_the_parts_before_they_are_timed():
 @pytest.mark.parametrize(
     ("preset_id", "score"),
     [
-        ("tcja-full-extension", 3358.5),
-        ("tcja-extension-no-salt-cap", 4700.4),
-        ("tcja-rates-only", 2293.2),
+        ("tcja-full-extension", 3359.7),
+        ("tcja-extension-no-salt-cap", 4701.6),
+        ("tcja-rates-only", 2293.4),
         ("estate-extend-tcja", 158.3),
     ],
 )
@@ -348,12 +348,12 @@ def test_the_parts_beside_a_score_add_up_to_it_every_year(february_2026, build):
 #: The Congressional Research Service's order and years, on the projection its table used.
 #: Billions of dollars for 2025-2034: the calculator, then the Service.
 BESIDE_THE_SERVICE = {
-    "rate_cuts": (1942.3, 2158.7),
+    "rate_cuts": (1942.4, 2158.7),
     "ctc_expansion": (665.2, 735.3),
     "amt_relief": (1325.8, 1357.1),
     "standard_deduction": (1006.0, 1251.0),
     "itemized_limits": (-1023.4, -1244.3),
-    "exemption_elimination": (-1858.9, -1717.5),
+    "exemption_elimination": (-1858.1, -1717.5),
     "passthrough_deduction": (699.9, 684.2),
     ESTATE_PART: (129.7, 166.9),
 }
@@ -439,7 +439,7 @@ def test_the_column_on_the_services_years_stays_when_the_page_moves_a_year():
     assert [view["sources"][0]["starts"] for view in views] == [2026, 2026]
     now, later = ({row["name"]: row["same_years"] for row in view["rows"]} for view in views)
     assert now == later
-    assert sum(amount for (amount,) in now.values()) == pytest.approx(2886.7, abs=0.1)
+    assert sum(amount for (amount,) in now.values()) == pytest.approx(2887.7, abs=0.1)
 
 
 def _bill_parts() -> list[dict[str, str]]:

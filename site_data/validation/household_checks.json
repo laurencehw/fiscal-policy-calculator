@@ -11,42 +11,42 @@
         {
           "group": "Under $15,000",
           "irs": 26.146915,
-          "here": 27.8911119
+          "here": 27.88427772
         },
         {
           "group": "$15,000 to $30,000",
           "irs": 37.69903,
-          "here": 39.63423285
+          "here": 39.6396434
         },
         {
           "group": "$30,000 to $50,000",
           "irs": 41.717903,
-          "here": 40.73040753
+          "here": 40.73003877
         },
         {
           "group": "$50,000 to $100,000",
           "irs": 53.614998,
-          "here": 56.61599917
+          "here": 56.6167058
         },
         {
           "group": "$100,000 to $200,000",
           "irs": 40.973589,
-          "here": 42.0943081
+          "here": 42.09496438
         },
         {
           "group": "$200,000 to $250,000",
           "irs": 4.779274,
-          "here": 4.910693817
+          "here": 4.910814399
         },
         {
           "group": "$250,000 and more",
           "irs": 6.854918,
-          "here": 6.812928755
+          "here": 6.813030793
         }
       ],
-      "to_families_that_file_nothing": 5.452729751,
+      "to_families_that_file_nothing": 5.609711672,
       "irs": 211.786627,
-      "here": 218.6896821
+      "here": 218.6894753
     },
     {
       "id": "child_credit_of_2023",
@@ -59,17 +59,17 @@
         {
           "group": "Taken off the tax",
           "irs": 84.418365,
-          "here": 90.1232806
+          "here": 90.12054005
         },
         {
           "group": "Paid out",
           "irs": 34.533253,
-          "here": 32.59086717
+          "here": 32.59197295
         }
       ],
-      "to_families_that_file_nothing": 0.01033306323,
+      "to_families_that_file_nothing": 0.009837464778,
       "irs": 118.951618,
-      "here": 122.7141478
+      "here": 122.712513
     },
     {
       "id": "earned_income_credit_of_2023",
@@ -82,27 +82,55 @@
         {
           "group": "None",
           "irs": 2.459375,
-          "here": 1.92634787
+          "here": 2.447745883
         },
         {
           "group": "One",
           "irs": 23.426707,
-          "here": 22.90191148
+          "here": 22.85640931
         },
         {
           "group": "Two",
           "irs": 24.902552,
-          "here": 24.82035335
+          "here": 24.81491008
         },
         {
           "group": "Three or more",
           "irs": 15.481364,
-          "here": 18.60957305
+          "here": 18.60683029
         }
       ],
-      "to_families_that_file_nothing": 0.4291213563,
+      "to_families_that_file_nothing": 0.3458992243,
       "irs": 66.269998,
-      "here": 68.25818574
+      "here": 68.72589557
+    },
+    {
+      "id": "workers_without_children_of_2021",
+      "credit": "The earned income credit of 2021 for workers without children",
+      "year": 2021,
+      "groups": "by age",
+      "document": "IRS data for 2021, as printed by the Tax Policy Center in September 2024, table 2A",
+      "url": "https://taxpolicycenter.org/sites/default/files/2024-10/Final_2021_expanded_EITC_brief%20reformatted%2009052024.pdf",
+      "rows": [
+        {
+          "group": "19 to 24",
+          "irs": 3.705461,
+          "here": 3.624194097
+        },
+        {
+          "group": "25 to 64",
+          "irs": 7.510578,
+          "here": 8.524245079
+        },
+        {
+          "group": "65 and over",
+          "irs": 1.211847,
+          "here": 1.507143295
+        }
+      ],
+      "to_families_that_file_nothing": 0.6984914093,
+      "irs": 12.427886,
+      "here": 13.65558247
     }
   ]
 }

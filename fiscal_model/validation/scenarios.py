@@ -602,8 +602,9 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "Full-time students under 24 are left out, as most students were in "
             "2021. The budget does not say how it treats them.",
-            "The survey file has $1.9B of today's credit for these workers in "
-            "2023, where the IRS has $2.5B.",
+            "For the credit that was paid in 2021 the same method gives $13.7B, where the "
+            "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
+            "which lowers this credit. The file has the incomes of 2023.",
             "Everyone who qualifies is counted as claiming the credit, which "
             "makes the figure larger, and nobody changes how much they work "
             "because of it.",
@@ -635,7 +636,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "return today.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "The same table has four smaller options. Two agree: $207.9B "
+            "The same table has four smaller options. Two agree: $208.0B "
             "against $205.5B for paying today's credit in full to every family, "
             "and $15.8B against $14.8B for paying it from the first dollar of "
             "earnings. Two do not: $12.6B against $22.7B for removing the limit "
@@ -665,13 +666,14 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "limitations": [
             "The law of 2021 left out students under 24 who study at least half "
             "time. The file says who studies full time, and they are left out. "
-            "With them the calculator would give $160.9B. The published page "
+            "With them the calculator would give $167.9B. The published page "
             "does not say how it treats them.",
             "Nobody changes how much they work because of the credit, and "
             "everyone who qualifies claims it.",
-            "The survey file has $1.9B of today's credit for these workers in "
-            "2023, where the IRS has $2.5B.",
-            "The same method gives $69.4B for the cheaper version in the same "
+            "For the credit that was paid in 2021 the same method gives $13.7B, where the "
+            "IRS paid $12.4B. One reason is that many people had unemployment pay in 2021, "
+            "which lowers this credit. The file has the incomes of 2023.",
+            "The same method gives $75.2B for the cheaper version in the same "
             "table, which keeps the 2021 dollar amounts until 2027. The "
             "published figure is $80.1B.",
         ],
@@ -698,7 +700,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "fitted."
         ),
         "limitations": [
-            "The survey file has $1,357.7B of today's credits for children and other "
+            "The survey file has $1,357.6B of today's credits for children and other "
             "dependents over the ten years, where CBO projects $1,345.2B. With CBO's amount "
             "the calculator would give $1,474.3B, 8.9% over the estimate.",
             "Nobody changes how much they work because of the credit, and everyone who "
@@ -2414,7 +2416,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,418.0B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,417.9B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },
@@ -2440,10 +2442,10 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Most of the gap is the child credit. Tax Foundation has $1,795B for it, the "
-            "calculator $1,371B and Penn Wharton Budget Model $1,262B.",
+            "calculator $1,372B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,437B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,443B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

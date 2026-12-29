@@ -8,8 +8,9 @@ Every surface that runs the household calculator on the bundled file reads it th
 2. :func:`fiscal_model.microsim.top_tail.augment_top_tail` adds the high incomes that the survey
    misses, from the IRS's own classes.
 3. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income
-   by class of income and filing status, and to its returns with a child credit by class of
-   income. The people who file nothing stay in.
+   by class of income and filing status. By class of income it also meets the IRS's returns with
+   a child credit and those with an earned income credit and no child. The people who file
+   nothing stay in.
 
 Each row has two weights. ``filing_weight`` counts the returns that are filed and adds up to
 the IRS's number. ``weight`` counts all such families, filing or not. A comparison with IRS
@@ -43,14 +44,16 @@ def survey_weight_that_files(
 ) -> np.ndarray:
     """How much of each unit's survey weight files a return.
 
-    Whoever has to file or has wages counts as a filer. Where the IRS has more returns of a
-    class and status than that, the same part of the other units with income there files too,
-    up to all of them.
+    Whoever has to file or has wages counts as a filer. Dependents who have wages and need not
+    file are the exception: the same part of them all files, so that dependents have as many
+    returns as at the IRS. Where the IRS has more returns of a class and status than that, the
+    same part of the other units with income there files too, up to all of them. Dependents
+    without wages are not among those.
 
     The IRS also has 2.2 million returns without income, most of them with a business loss.
     The survey has almost none, so they are left out.
     """
-    from .filing_threshold import likely_files
+    from .filing_threshold import RETURNS_EXCEPT_DEPENDENTS_2023, likely_files, must_file
     from .soi_calibration import filing_status_cells, returns_by_cell
 
     income = units["agi"].to_numpy(dtype=float)
@@ -59,27 +62,43 @@ def survey_weight_that_files(
     files = likely_files(units) & earns
     filing = np.where(files, survey, 0.0)
     floors, published = returns_by_cell(year)
+
+    dependents = returns_of_dependents(units)
+    due = must_file(units)
+    may = dependents & files & ~due
+    if may.any():
+        everybody = float(sum(returns.sum() for returns in published.values()))
+        wanted = everybody - RETURNS_EXCEPT_DEPENDENTS_2023 - survey[dependents & files & due].sum()
+        filing[may] *= min(1.0, max(0.0, wanted / survey[may].sum()))
+
     income_class = np.searchsorted(floors, income, side="right") - 1
     status = filing_status_cells(units)
     for name, returns in published.items():
         for i, wanted in enumerate(returns):
             here = earns & (income_class == i) & (status == name)
-            others = here & ~files
+            others = here & ~files & ~dependents
             missing, there = wanted - filing[here].sum(), survey[others].sum()
             if missing > 0 and there > 0:
                 filing[others] = survey[others] * min(1.0, missing / there)
     return filing
 
 
-def returns_with_child_credits(
+def returns_of_dependents(units: pd.DataFrame) -> np.ndarray:
+    """Which rows are returns that somebody's dependents file for themselves."""
+    return np.asarray(units["claimed"].to_numpy() == 1)
+
+
+def returns_with_credits(
     units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
 ) -> list[ReturnsToCount]:
-    """The returns that take a child credit off their tax and those that are paid one.
+    """The returns that get a child credit, and workers without children who get theirs.
 
-    Who gets which is worked out on each return with the law of ``year``. The first credit has
-    the $500 for other dependents in it, as in the IRS's table. The numbers of returns are the
-    IRS's. Its dollars and the earned income credit are left to check the file with
-    (``planning/lanes/REVIEW_children_on_returns.md``).
+    Three numbers: the returns that take a child credit off their tax, those that are paid one,
+    and those with an earned income credit and no child. Who gets which is worked out on each
+    return with the law of ``year``. The first credit has the $500 for other dependents in it, as
+    in the IRS's table. The numbers of returns are the IRS's. Its dollars, and the earned income
+    credit of families with children, are left to check the file with
+    (``planning/lanes/REVIEW_children_on_returns.md``, ``REVIEW_workers_without_children.md``).
     """
     from fiscal_model import credits_current_law as credits
     from fiscal_model.data.irs_soi import IRSSOIData
@@ -89,10 +108,13 @@ def returns_with_child_credits(
 
     with on_edition(_KNOWS_2023):
         law = credits.child_credit_today(year)
-        before = credits.calculator_for(year).apply_reform(units, law)
+        calculator = credits.calculator_with_earned_income_credit(year)
+        before = calculator.apply_reform(units, law)
         others = before["dependent_count"] - before["children"]
         against_tax, paid_out = credits.credits_by_part(before, law, year, others)
-    published = IRSSOIData().get_family_credits(year)
+    without_children = calculator.eitc_qualifying_children(units) == 0
+    loader = IRSSOIData()
+    published = loader.get_family_credits(year)
     return [
         ReturnsToCount(
             "child credit against tax",
@@ -104,6 +126,11 @@ def returns_with_child_credits(
             paid_out.to_numpy(dtype=float) >= 1,
             np.array([income_class.refunded_returns for income_class in published]),
         ),
+        ReturnsToCount(
+            "earned income credit without children",
+            without_children & (before["eitc_value"].to_numpy(dtype=float) >= 1),
+            np.array(loader.get_workers_without_children(year)),
+        ),
     ]
 
 
@@ -113,15 +140,26 @@ def match_filers(
     """How many returns each unit stands for, and how the IRS's numbers were met.
 
     The weights of :func:`survey_weight_that_files` move as little as they can to meet the
-    IRS's count and income in each class and status, and its returns with a child credit in
-    each class.
+    IRS's count and income in each class and status, and its returns with the credits of
+    :func:`returns_with_credits` in each class. The dependents' returns of each class stay as
+    many as they are.
     """
-    from .soi_calibration import calibrate_cells_to_soi
+    from .soi_calibration import ReturnsToCount, calibrate_cells_to_soi, returns_by_cell
 
     filing = survey_weight_that_files(units, year)
+    dependents = returns_of_dependents(units)
+    floors, _ = returns_by_cell(year)
+    income_class = np.searchsorted(floors, units["agi"].to_numpy(dtype=float), side="right") - 1
+    in_class = np.bincount(
+        np.maximum(income_class, 0), weights=filing * dependents, minlength=len(floors)
+    )
     files = filing > 0
     counts = [
-        count._replace(rows=count.rows[files]) for count in returns_with_child_credits(units, year)
+        count._replace(rows=count.rows[files])
+        for count in (
+            *returns_with_credits(units, year),
+            ReturnsToCount("returns of dependents", dependents, in_class),
+        )
     ]
     matched, diagnostics = calibrate_cells_to_soi(
         units[files].assign(weight=filing[files]), year=year, counts=counts
@@ -221,7 +259,8 @@ __all__ = [
     "load_filed_returns",
     "match_filers",
     "match_to_returns",
-    "returns_with_child_credits",
+    "returns_of_dependents",
+    "returns_with_credits",
     "survey_weight_that_files",
     "without_dependents",
 ]

@@ -7,7 +7,7 @@ import { apart, familyGap, familySentences, paid } from "./familyChecks";
 
 const WEB_DIR = path.resolve(import.meta.dirname, "..");
 
-test("the export has the three credits, and each adds up to its rows", () => {
+test("the export has the four credits, and each adds up to its rows", () => {
   const file = householdChecks();
   assert.ok(file, "expected site_data/validation/household_checks.json");
   assert.deepEqual(
@@ -16,6 +16,12 @@ test("the export has the three credits, and each adds up to its rows", () => {
       ["child_credit_of_2021", "The child credit of 2021", "by income", 7],
       ["child_credit_of_2023", "The child credit of 2023", "by how it is paid", 2],
       ["earned_income_credit_of_2023", "The earned income credit of 2023", "by number of children", 4],
+      [
+        "workers_without_children_of_2021",
+        "The earned income credit of 2021 for workers without children",
+        "by age",
+        3,
+      ],
     ],
   );
   for (const check of file.checks) {
@@ -42,7 +48,8 @@ test("the sentences under the table are worked out from it", () => {
   assert.deepEqual(familySentences(file), [
     "The child credit of 2021 comes out 3% above the IRS, and every group of incomes is within 7% of the IRS's figure.",
     "The child credit of 2023 comes out 3% above the IRS. The part that is paid out, to families whose tax is too small for all of it, is 6% below the IRS's figure.",
-    "The earned income credit comes out 3% above the IRS. For people without children it is 22% below the IRS's figure, and for families with three or more 20% above it.",
+    "The earned income credit of 2023 comes out 4% above the IRS. For workers without children, whose number I match, it is level with the IRS's figure, and for families with three or more 20% above it.",
+    "The larger credit that workers without children had in 2021 comes out 10% above the IRS. One reason is unemployment pay. It counts as income and not as earnings, so it lowers this credit, and many more people had it in 2021 than in 2023, the year of the incomes in my file.",
   ]);
 });
 

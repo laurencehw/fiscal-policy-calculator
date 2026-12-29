@@ -27,8 +27,9 @@ Three flows are supported:
    numbers of returns, such as those with a child credit. The household file
    that every page reads is matched this way
    (:func:`fiscal_model.microsim.population.match_to_returns`). See
-   ``planning/lanes/R6_microdata_cell_calibration.md`` and
-   ``planning/lanes/REVIEW_children_on_returns.md``.
+   ``planning/lanes/R6_microdata_cell_calibration.md``,
+   ``planning/lanes/REVIEW_children_on_returns.md`` and
+   ``planning/lanes/REVIEW_workers_without_children.md``.
 """
 
 from __future__ import annotations
@@ -380,7 +381,7 @@ class ReturnsToCount(NamedTuple):
     name: str
     #: Which rows of the file count.
     rows: np.ndarray
-    #: The IRS's number in each of its classes.
+    #: The number to meet in each of the IRS's classes.
     published: np.ndarray
 
 
