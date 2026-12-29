@@ -9,8 +9,10 @@ Models Social Security and Medicare payroll tax policy changes including:
 - Net Investment Income Tax (NIIT) expansion
 
 Key data sources:
-- SSA: wage earners by level of net compensation (netcomp.cgi)
-- CBO: the taxable-maximum path, baseline wages, and the Options volumes
+- CBO: wages, the taxable maximum and the share of earnings below it, for every year of a
+  projection, and the Options volumes
+- SSA: earnings covered in 2023 (Annual Statistical Supplement), and wage earners by level
+  of net compensation (netcomp.cgi)
 - CBO, December 2026, Option 56: the NIIT on active owners' profits, repeated
   year by year (:func:`niit_on_active_owners`)
 
@@ -138,15 +140,53 @@ def covered_earnings(year: int, projection: str | None = None) -> float:
     before its first one is an error, because CBO's history has it.
     """
     projection = projection or current_edition()
-    path = projections_by_date.wages(projection)
+    wages = _continued(projections_by_date.wages(projection), year, f"{projection} fiscal")
+    return wages * covered_earnings_to_wages(projection)
+
+
+def _continued(path: dict[int, float], year: int, name: str) -> float:
+    """``year`` of a projected path, which goes on at its last growth rate after its last year."""
     last = max(path)
     if year < min(path):
         raise projections_by_date.ProjectionError(
-            f"{projection} has no wages for fiscal year {year}; its first is {min(path)}"
+            f"{name} wages do not go back to {year}; the first year is {min(path)}"
         )
-    beyond = max(year - last, 0)
-    wages = path[min(year, last)] * (path[last] / path[last - 1]) ** beyond
-    return wages * covered_earnings_to_wages(projection)
+    return path[min(year, last)] * (path[last] / path[last - 1]) ** max(year - last, 0)
+
+
+# =============================================================================
+# SOCIAL SECURITY'S EARNINGS, below and above its maximum
+# =============================================================================
+#
+# Fewer jobs are in Social Security than in Medicare, because some state and local
+# workers have a pension of their own instead. CBO prints the share of the covered
+# earnings that is below the maximum for every year, in its long-term projections
+# (publication 57054). Plan: planning/lanes/REVIEW_pay_above_maximum.md.
+
+#: What Social Security covered in 2023, in billions: the earnings of employees and of the
+#: self-employed, below and above the maximum. Social Security Administration, *Annual
+#: Statistical Supplement, 2025*, table 4.B1, a preliminary figure.
+#: https://www.ssa.gov/policy/docs/statcomps/supplement/2025/4b.html
+SOCIAL_SECURITY_EARNINGS_CY2023_BILLIONS = 11_755.901
+
+
+def social_security_earnings(year: int, projection: str | None = None) -> float:
+    """The earnings that Social Security covers in calendar ``year``, in billions.
+
+    CBO's wages of the year, times what Social Security covered in 2023 over CBO's wages of
+    that year. The ratio was between 0.989 and 1.006 in every year from 2010 to 2024.
+    """
+    projection = projection or current_edition()
+    path = projections_by_date.calendar_wages(projection)
+    wages = _continued(path, year, f"{projection} calendar")
+    return wages * SOCIAL_SECURITY_EARNINGS_CY2023_BILLIONS / path[2023]
+
+
+def earnings_above_maximum(year: int, projection: str | None = None) -> float:
+    """The part of them above the Social Security maximum, in billions, on CBO's share."""
+    projection = projection or current_edition()
+    below = projections_by_date.share_below_maximum(projection)
+    return (1.0 - below[min(year, max(below))]) * social_security_earnings(year, projection)
 
 
 def first_fiscal_year_share(effective_month: int) -> float:
@@ -177,8 +217,9 @@ def first_fiscal_year_share(effective_month: int) -> float:
 #
 # Lane B3 (planning/lanes/B3_ss_donut_mechanism.md). SSA's own table of wage
 # earners by level of net compensation, read off netcomp.cgi for 2023 and
-# 2025; provenance and checks are in the data file's header. Only the 2025
-# table prices a score; 2023 is kept for the back-test the lane reports.
+# 2025; provenance and checks are in the data file's header. The 2025 table says
+# how the pay above the maximum and the pay below it are spread. CBO's projection
+# says how much there is of each. 2023 is kept for the back-test the lane reports.
 
 SSA_NET_COMPENSATION_DATA_FILE = (
     Path(__file__).resolve().parent
@@ -288,22 +329,26 @@ def average_wage_growth(start: int, end: int, vintage: str | None = None) -> flo
     return taxable_maximum(end + 2, vintage) / taxable_maximum(start + 2, vintage)
 
 
-def covered_wages_above_level(
-    year: int, level: float, vintage: str | None = None
-) -> float:
-    """Wages above ``level`` dollars in calendar ``year``, $B.
+def covered_pay_above(year: int, level: float, vintage: str | None = None) -> float:
+    """What people in Social Security earn above ``level`` dollars in calendar ``year``, $B.
 
-    ``E * a * W_2025(level / a)``, where ``W_2025`` is :func:`ssa_wages_above`
-    on SSA's anchor year, ``a`` is CBO's projected growth of the average wage
-    since 2025 and ``E = G / a`` is the rest of the growth in the module's
-    covered-earnings path ``G``, read as more earners at the same distribution
-    of ``wage / AWI``.
+    CBO's projection sets the amount above the maximum and the amount below it. SSA's table
+    spreads each over the levels on its side, with the levels moved by the growth of the
+    average wage since the table's year. It has wages alone, so the self-employed are taken
+    to be spread like wage earners.
     """
-    anchor = SSA_DISTRIBUTION_ANCHOR_YEAR
-    awi_growth = average_wage_growth(anchor, year, vintage)
-    earnings_growth = covered_earnings(year, vintage) / covered_earnings(anchor, vintage)
-    other_growth = earnings_growth / awi_growth
-    return other_growth * awi_growth * ssa_wages_above(level / awi_growth, anchor)
+    growth = average_wage_growth(SSA_DISTRIBUTION_ANCHOR_YEAR, year, vintage)
+
+    def in_table(dollars: float) -> float:
+        return ssa_wages_above(dollars / growth)
+
+    maximum = taxable_maximum(year, vintage)
+    above_maximum = earnings_above_maximum(year, vintage)
+    if level >= maximum:
+        return above_maximum * in_table(level) / in_table(maximum)
+    below_maximum = social_security_earnings(year, vintage) - above_maximum
+    part = (in_table(level) - in_table(maximum)) / (in_table(0.0) - in_table(maximum))
+    return above_maximum + below_maximum * part
 
 
 #: How much of a year's pay a worker has been paid by the end of September. Pay is taken to
@@ -315,20 +360,20 @@ PAID_BY_SEPTEMBER = first_fiscal_year_share(effective_month=1)
 def arrival_between(
     year: int, low: float, high: float = math.inf, vintage: str | None = None
 ) -> Arrival:
-    """How much of a year's tax on the wages between two levels is paid by the end of September.
+    """How much of a year's tax on the pay between two levels is paid by the end of September.
 
     The Social Security maximum counts a worker's pay from January on. When three quarters of
     the year's pay has been paid, a worker has passed a level only if the whole year's pay is
     more than four thirds of it. So the tax above a maximum is paid late in the year and the
-    tax below it early. The shares come from the table of workers by pay that prices these
-    wages. ``planning/lanes/REVIEW_payroll_arrival.md`` has the sources and the checks.
+    tax below it early. ``planning/lanes/REVIEW_payroll_arrival.md`` has the sources and the
+    checks.
     """
 
     def paid(part: float) -> float:
-        """Wages between the levels once ``part`` of every worker's pay has been paid, $B."""
-        above_low = covered_wages_above_level(year, low / part, vintage)
+        """Pay between the levels once ``part`` of everybody's year has been paid, $B."""
+        above_low = covered_pay_above(year, low / part, vintage)
         above_high = (
-            0.0 if math.isinf(high) else covered_wages_above_level(year, high / part, vintage)
+            0.0 if math.isinf(high) else covered_pay_above(year, high / part, vintage)
         )
         return part * (above_low - above_high)
 
@@ -519,7 +564,7 @@ class PayrollTaxPolicy(TaxPolicy):
         whether to apply its own growth rate: the covered-earnings path already
         carries CBO's wage growth, so growing it again would double-count.
         Four branches have a path of their own: a new flat tax on covered
-        earnings, a donut or a cap change priced from SSA's wage distribution
+        earnings, a donut or a cap change priced from the pay above a level
         (:meth:`uses_wage_distribution`), since lane BL2 a policy priced on an
         OCACT provision's path, and the NIIT on active owners' profits, which
         repeats CBO's (:meth:`repeats_cbo_niit_estimate`).
@@ -621,11 +666,11 @@ class PayrollTaxPolicy(TaxPolicy):
             )
 
         # What is left combines payroll changes, or changes only a rate. A cap
-        # change or a donut in such a policy is read off SSA's distribution in
+        # change or a donut in such a policy is read off the pay above it in
         # the first year and grown by the engine after it.
         total_revenue = 0.0
         if self.ss_donut_hole_start is not None or self.changes_taxable_maximum():
-            total_revenue += self.newly_taxed_wages(
+            total_revenue += self.newly_taxed_pay(
                 year if year is not None else self.start_year
             ) * SOCIAL_SECURITY_PARAMS["rate_combined"]
 
@@ -666,20 +711,20 @@ class PayrollTaxPolicy(TaxPolicy):
         )
         return self.new_payroll_tax_rate * base * share
 
-    def newly_taxed_wages(self, year: int) -> float:
-        """Wages the policy adds to the OASDI base in calendar ``year``, $B.
+    def newly_taxed_pay(self, year: int) -> float:
+        """Pay that the policy adds to Social Security's tax base in calendar ``year``, $B.
 
-        Negative for a lower maximum, which takes wages out.
+        Negative for a lower maximum, which takes pay out.
         """
         return sum(sign * wages for _, _, sign, wages in self._changed_bands(year))
 
     def _changed_bands(self, year: int) -> list[tuple[float, float, int, float]]:
-        """The bands of wages whose Social Security tax changes in calendar ``year``.
+        """The bands of pay whose Social Security tax changes in calendar ``year``.
 
-        Each is ``(from, to, sign, wages in it, $B)``, with the limits in that
-        year's dollars. A new maximum taxes the wages between the current one
-        and itself, and a lower one stops taxing them, with a minus sign. A
-        donut taxes the wages above its threshold, which is not indexed, or
+        Each is ``(from, to, sign, pay in it, $B)``, with the limits in that
+        year's dollars. A new maximum taxes the pay between the current one
+        and itself, and a lower one stops taxing it, with a minus sign. A
+        donut taxes the pay above its threshold, which is not indexed, or
         above the policy's own maximum once that is higher: the donut has
         closed by then.
         """
@@ -693,18 +738,18 @@ class PayrollTaxPolicy(TaxPolicy):
             limits.append((max(float(self.ss_donut_hole_start), new), math.inf, 1))
 
         def above(level: float) -> float:
-            return 0.0 if math.isinf(level) else covered_wages_above_level(year, level, vintage)
+            return 0.0 if math.isinf(level) else covered_pay_above(year, level, vintage)
 
         return [(low, high, sign, above(low) - above(high)) for low, high, sign in limits]
 
     def _wage_distribution_revenue(self, year: int) -> float:
         """Gross OASDI tax from a donut or a cap change for calendar ``year``.
 
-        ``12.4% x newly_taxed_wages``. :meth:`timed_parts` says how much of it arrives in
+        ``12.4% x newly_taxed_pay``. :meth:`timed_parts` says how much of it arrives in
         the fiscal year of the same number. Gross of the offset, which
         :meth:`estimate_behavioral_offset` takes off.
         """
-        return SOCIAL_SECURITY_PARAMS["rate_combined"] * self.newly_taxed_wages(year)
+        return SOCIAL_SECURITY_PARAMS["rate_combined"] * self.newly_taxed_pay(year)
 
     def counts_calendar_years(self) -> bool:
         """True when the yearly amounts are for calendar years.
@@ -881,7 +926,7 @@ def create_ss_cap_90_percent(
     Option 62 alternative 1, report p. 73 -- -$727.6B over FY2025-2034.
 
     Priced since 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md) as
-    :func:`create_ss_donut_hole` is, on the wages between the two maximums.
+    :func:`create_ss_donut_hole` is, on the pay between the two maximums.
     Nothing is fitted to the target. Until then this factory carried
     ``annual_revenue_change_billions=80.0``, CBO's 2018 figure rounded and
     divided by ten.
@@ -924,10 +969,9 @@ def create_ss_donut_hole(
     CBO's own "Decrease (-) in the deficit" stub, for the same design (no
     benefit credit above the current-law taxable maximum).
 
-    Priced since lane B3 (planning/lanes/B3_ss_donut_mechanism.md) from SSA's
-    2025 wage distribution against each year's taxable maximum
-    (:meth:`PayrollTaxPolicy.newly_taxed_wages`), net of the module's
-    income-and-payroll offset rule at the statutory employer share. Nothing is
+    Priced from the pay above the threshold in each year
+    (:func:`covered_pay_above`), net of what other taxes lose
+    (:meth:`PayrollTaxPolicy.other_taxes_lost`). Nothing is
     fitted to the target. Until 2026-11-19 this factory carried
     ``annual_revenue_change_billions=270.0``, the superseded -$2,700B over ten,
     and scored 89.2% from CBO's figure; that reading stays on the record in
@@ -966,7 +1010,7 @@ def create_ss_eliminate_cap(
     (https://www.cbo.gov/budget-options/62996).
 
     Priced since 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md) as
-    :func:`create_ss_donut_hole` is, on all wages above the maximum. Nothing is
+    :func:`create_ss_donut_hole` is, on all pay above the maximum. Nothing is
     fitted to the target. Until then this factory carried
     ``annual_revenue_change_billions=320.0``, a tenth of a -$3,200B target that
     appears in no Trustees Report.

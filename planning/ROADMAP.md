@@ -14,25 +14,19 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Pay above the Social Security maximum.** Three proposals tax it, and all start from Social
-   Security's table of wages for 2025. The table leaves out self-employment, and its shape is held as it
-   was. For ending the maximum the calculator has 8% less to tax in 2027 than the actuaries' own table,
-   and 15% less in 2036 ([plan](lanes/REVIEW_payroll_offset.md)). For two of the three designs its
-   later years are 8% below CBO's. CBO's first years are at least 40% below the calculator's,
-   and nothing found so far says why ([plan](lanes/REVIEW_payroll_arrival.md)).
-3. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
+2. **The view with economic feedback.** The tax rate on extra output (25%), the interest rate (4%) and
    the size of the economy ($28 trillion) in `models/macro_adapter_frbus.py` have no source, and there
    is no long-run effect of borrowing and work together. CBO's estimate that each dollar borrowed takes
    33 cents of private investment is a start
    ([CBO, 2023](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), p. 9).
-4. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
+3. **The older library engine.** Remove `EconomicModel`, `score_policy(dynamic=True)` and
    `policy_to_scenario`, which books a spending change as receipts. No page uses them.
-5. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
+4. **The 2017 law from households.** Its parts carry CBO's and CRS's amounts, so no comparison tests
    them. The household file could price them now that it has the right returns, itemizers and income in
    each class ([plan](lanes/REVIEW_household_file.md)). Two things are in the way. It has 61% of the
    pensions and 34% of the business income that CBO counts, with wages in their place, and the
    household calculator has no deduction for business income.
-6. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
+5. **Shorter documents.** `docs/VALIDATION.md` and `docs/METHODOLOGY.md` are each over 200 KB, because
    they mix today's method with the record of how it got there. The record can move out, as it did
    from `CLAUDE.md` and the README.
 
@@ -94,9 +88,14 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   claims worth $262 billion (`data_files/deductions/claims_ty2025.csv`). The number comes from the
   average standard deduction in each class of income, and why it is so low has not been worked out. With
   Treasury's amount the two pages would cost 0.5% and 0.2% less.
-- **Wages above the Social Security maximum.** Social Security's table leaves out self-employment. Before
-  anything comes off, ending the maximum raises 8% less here in 2027 than in the actuaries' table, and
-  15% less in 2036 ([plan](lanes/REVIEW_payroll_offset.md)).
+- **What CBO takes off a tax on high pay.** On the pay that CBO itself projects, its amounts for ending the
+  Social Security maximum leave 59.5% of the new tax in the second year and 52.4% in the tenth. For a
+  maximum at 90% of earnings they leave 62.6% and 51.1%. The calculator keeps 60% and 72% to 74%. Its
+  first years are also twice as large as CBO's. Those two things are the gap for all three designs, and
+  nothing found so far explains either ([plan](lanes/REVIEW_pay_above_maximum.md)).
+- **How self-employed people's pay is spread.** Social Security prints how much they earn above the maximum,
+  and no table by level was found. They are taken to be spread like wage earners. Ending the maximum does
+  not depend on it, and the other two designs do.
 - **"Who pays" for payroll taxes.** The tables take wages as 70% of income in every class. The household
   file has each person's own wages now.
 - **Gains at death.** The yearly amount is well below what CBO's option implies. The owner decided in

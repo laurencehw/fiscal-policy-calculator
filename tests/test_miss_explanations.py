@@ -91,6 +91,7 @@ STILL_DRAFT: frozenset[str] = frozenset(
         "biden_corporate_28_fy2022",
         "cap_charitable",
         "cbo_2pp_all_brackets",
+        "ss_cap_90_pct",
     }
 )
 

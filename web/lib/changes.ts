@@ -386,17 +386,21 @@ const LOWER_PAY = "A payroll tax lowers taxed pay, so other taxes collect less."
 const HIGHER_RATES = `${LOWER_PAY} I took that off with one average tax rate. It now comes from the rates of the people who would pay, and theirs are higher`;
 const COUNTED_TWICE = `${LOWER_PAY} The Social Security actuaries' amounts, which this score starts from, already leave out the Social Security tax that is lost, and I took it off a second time`;
 CHANGE_REASONS["2026-12-28:ss-cover-state-local"] = { text: COUNTED_TWICE, href: `${REPO}/456` };
-/** Four of these pages moved twice that day, and the list shows one step a day. This is the second reason. */
+/** Four of these pages moved more than once that day, and the list shows one step a day. This is the second reason. */
 const PAID_LATE =
   "The tax is also counted when it is paid. Pay reaches levels this high late in the year, so more of each year's tax falls in the next fiscal year";
+/** The third one, for the three pages that tax pay above the maximum. It pulls the other way for two of them. */
+const MORE_PAY =
+  "The pay above the maximum now comes from CBO's own projection, which has more of it. The self-employed are in it, and high pay grows faster than the rest";
 const PAYROLL_REASONS: Record<string, string> = {
-  "ss-cap-eliminate": `${HIGHER_RATES}. ${PAID_LATE}`,
-  "ss-donut-250k": `${HIGHER_RATES}. ${PAID_LATE}`,
-  "ss-cap-90pct": `${LOWER_PAY} I had everybody move some pay into untaxed benefits. People above the new maximum no longer do, because they owe a fixed amount and moving a dollar saves them none of it. ${PAID_LATE}`,
+  "ss-cap-eliminate": `${HIGHER_RATES}. ${PAID_LATE}. ${MORE_PAY}`,
+  "ss-donut-250k": `${HIGHER_RATES}. ${PAID_LATE}. ${MORE_PAY}`,
+  "ss-cap-90pct": `${LOWER_PAY} I had everybody move some pay into untaxed benefits. People above the new maximum no longer do, because they owe a fixed amount and moving a dollar saves them none of it. ${PAID_LATE}. ${MORE_PAY}`,
   "ss-payroll-rate-13-4": `${COUNTED_TWICE}. The tax is also counted when it is paid. Pay below the maximum comes early in the year, so less of each year's tax falls in the next fiscal year`,
 };
 for (const [id, text] of Object.entries(PAYROLL_REASONS)) {
-  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/457` };
+  const pull = text.includes(MORE_PAY) ? 459 : 457;
+  CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/${pull}` };
 }
 
 const BY_BRACKET = "The income that a rate change falls on now comes from CBO's own projection for each tax bracket";

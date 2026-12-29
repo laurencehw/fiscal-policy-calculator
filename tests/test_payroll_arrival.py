@@ -1,6 +1,7 @@
 """When the tax above and below the Social Security maximum is paid (REVIEW_payroll_arrival.md)."""
 
 import csv
+import itertools
 import math
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from fiscal_model.payroll import (
     PayrollTaxPolicy,
     PayrollTaxType,
     arrival_between,
-    covered_wages_above_level,
+    covered_pay_above,
     create_new_payroll_tax,
     create_ss_donut_hole,
     create_ss_eliminate_cap,
@@ -57,7 +58,7 @@ def test_a_worker_passes_a_level_only_after_enough_pay(monkeypatch):
     workers = [90_000, 200_000, 240_000, 300_000, 1_000_000]
     monkeypatch.setattr(
         payroll,
-        "covered_wages_above_level",
+        "covered_pay_above",
         lambda year, level, vintage=None: sum(max(pay - level, 0.0) for pay in workers),
     )
     low, high = 184_500, 334_000
@@ -75,7 +76,7 @@ def test_a_worker_passes_a_level_only_after_enough_pay(monkeypatch):
 @pytest.mark.parametrize("year", [2026, 2030, 2035])
 @pytest.mark.parametrize("level", [184_500, 250_000, 1_000_000])
 def test_above_and_below_any_level_make_three_quarters(year, level):
-    above, everything = (covered_wages_above_level(year, x) for x in (level, 0.0))
+    above, everything = (covered_pay_above(year, x) for x in (level, 0.0))
     paid = (
         arrival_between(year, 0.0, level).share * (everything - above)
         + arrival_between(year, level).share * above
@@ -96,12 +97,12 @@ def test_tax_above_the_maximum_comes_late_and_tax_below_it_early():
         "above": 0.576,
         "up to 90%": 0.561,
         "above 250": 0.582,
-        "below": 0.783,
+        "below": 0.785,
     }
     text = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
     assert "57.6% for the tax above the maximum, 56.1% between" in text
     assert "58.2% above \\$250,000 in 2026" in text
-    assert "| 78.3% |" in text
+    assert "| 78.5% |" in text
 
 
 def test_the_share_follows_the_tables_own_power_in_its_open_class():
@@ -215,7 +216,7 @@ def test_a_comparison_with_calendar_years_has_twelve_months_of_the_first():
     policy = create_ss_eliminate_cap(start_year=2026)
     policy.calendar_years = True
     result = _score(policy)
-    assert result.static_revenue_effect[0] == pytest.approx(0.124 * policy.newly_taxed_wages(2026))
+    assert result.static_revenue_effect[0] == pytest.approx(0.124 * policy.newly_taxed_pay(2026))
 
 
 def test_a_change_of_the_maximum_begins_in_january():
@@ -277,26 +278,51 @@ def test_the_first_year_is_nearer_to_cbos_and_still_above_it(years_beside_cbo, c
     # Nine months of the first calendar year, which was the rule until December 28, 2026.
     nine_months = ours[0] * 0.75 / {"ss_cap_90_pct": 0.561}.get(case, 0.58)
     assert cbo[0] < ours[0] < nine_months
-    # The pages say that CBO's first year is at least 40% lower.
-    assert 0.40 < 1.0 - cbo[0] / ours[0] < 0.50
+    # The pages say that CBO's first year is about half of the calculator's.
+    assert cbo[0] / ours[0] == pytest.approx(0.5, abs=0.03)
 
 
 def test_the_pages_say_how_the_later_years_compare(years_beside_cbo):
-    gaps = {case: ours[1:].sum() / cbo[1:].sum() - 1.0 for case, (ours, cbo) in years_beside_cbo.items()}
-    assert gaps == pytest.approx(
-        {"ss_eliminate_cap": -0.082, "ss_donut_250k": -0.079, "ss_cap_90_pct": 0.105}, abs=0.0006
-    )
+    """The second and the last of CBO's ten years, and the nine years after the first."""
+    gaps = {
+        case: (ours[1] / cbo[1] - 1.0, ours[-1] / cbo[-1] - 1.0, ours[1:].sum() / cbo[1:].sum() - 1.0)
+        for case, (ours, cbo) in years_beside_cbo.items()
+    }
+    assert gaps["ss_eliminate_cap"] == pytest.approx((0.013, 0.140, 0.080), abs=0.0006)
+    assert gaps["ss_donut_250k"] == pytest.approx((-0.010, 0.138, 0.075), abs=0.0006)
+    assert gaps["ss_cap_90_pct"] == pytest.approx((0.176, 0.410, 0.288), abs=0.0006)
     for page in ("ss-cap-eliminate", "ss-donut-250k"):
         text = " ".join(public_limitations_for(page))
-        assert "the nine years after the first come to about 8% less than CBO's" in text
-    ours, cbo = years_beside_cbo["ss_cap_90_pct"]
-    growth = [(path[-1] / path[1]) ** (1 / 8) - 1.0 for path in (ours, cbo)]
-    assert growth == pytest.approx([0.036, 0.018], abs=0.0006)
-    assert "my amounts grow about 4% a year and CBO's about 2%" in " ".join(
+        assert "within 2% of CBO's in the second year and 14% larger in the last" in text
+    assert "18% larger than CBO's in the second year and 41% larger in the last" in " ".join(
         public_limitations_for("ss-cap-90pct")
     )
-    # Most of the gap between the two totals comes from the nine later years.
-    assert (ours[1:].sum() - cbo[1:].sum()) / (ours.sum() - cbo.sum()) > 0.75
+
+
+def test_cbo_takes_a_growing_share_off_the_new_tax():
+    """What is left of the new tax in CBO's amounts and here, on the same pay and timing.
+
+    CBO prints no such share. These come from its yearly amounts and its projection of the
+    pay above the maximum, so they are the calculator's reading of CBO.
+    """
+    left = {}
+    for case, cbo in _cbo_by_year().items():
+        scenario = PAYROLL_TAX_VALIDATION_SCENARIOS[case]
+        policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
+        result = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False).score_policy(
+            policy, dynamic=False
+        )
+        new_tax = np.asarray(result.static_revenue_effect, dtype=float)
+        ours = -np.asarray(result.final_deficit_effect, dtype=float) / new_tax
+        theirs = np.asarray(cbo) / new_tax
+        assert all(a > b for a, b in itertools.pairwise(theirs[1:]))
+        left[case] = (theirs[1], theirs[-1], ours[1:].min(), ours[1:].max())
+    assert left["ss_eliminate_cap"] == pytest.approx((0.595, 0.524, 0.598, 0.603), abs=0.0006)
+    assert left["ss_donut_250k"] == pytest.approx((0.586, 0.506, 0.572, 0.579), abs=0.0006)
+    assert left["ss_cap_90_pct"] == pytest.approx((0.626, 0.511, 0.721, 0.736), abs=0.0006)
+    text = " ".join(public_limitations_for("ss-cap-90pct"))
+    assert "I take off 26% to 28% of the new tax" in text
+    assert "37% in the second year and 49% in the last" in text
 
 
 def test_the_nine_months_of_a_flat_tax_are_cbos_own_rule():

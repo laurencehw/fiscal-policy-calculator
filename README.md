@@ -143,13 +143,13 @@ A score is set beside a published one wherever a document prints one for the pol
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 61 | 30.6% | 23.5% | 25 | 33 |
+| Real-policy checks (`reconstruction`) | 61 | 31.0% | 23.6% | 24 | 32 |
 | Tuned to match (`fitted`) | 22 | 8.5% | 4.3% | 18 | 20 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 41.8% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.5% over 74.
-- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 24.8%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 30.8% (59 of them) and the tuned ones 9.2% (18).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.1% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 42.2% over 64. Another 13 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 29.9% over 74.
+- **Gaps above 100%.** 3 of the 61 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 25.2%.
+- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 31.2% (59 of them) and the tuned ones 9.2% (18).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 41.5% off on average. Only 5 of them had a typed-in amount to take away, and those average 50.5%.
 - **"Who pays".** Against four published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.5 for its child credit, 2.8 for the 2021 payments and credits, and 3.6 for ending the SALT cap.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -316,7 +316,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 
 - **IRS Statistics of Income** — Returns and income by size of income and filing status (Tables 1.1, 1.2 and 3.3), itemized deductions (Table 2.1), capital gains by tax rate (Table 3.5), deductions by state (Historic Table 2), and the corporate and estate tax tables
 - **Census Bureau** — The household survey (CPS ASEC, March 2024) behind the "Who pays" tables and the credits, matched to IRS totals for 2023
-- **Social Security Administration** — Workers by wage level, for proposals on the taxable maximum
+- **Social Security Administration** — Covered earnings and workers by wage level, for proposals on the taxable maximum. How much pay is above it comes from CBO
 - **JCT and Treasury** — Estimates of what tax breaks cost, where a proposal starts from one
 - **FRED** — Holders of the federal debt for the site's Budget page, and look-ups by the Ask assistant (St. Louis Fed). No score uses it: GDP comes from CBO's tables
 - **CBO Baseline** — 10-year revenue, spending, and deficit projections, **transcribed from CBO's own tables** in the [`US-CBO/cbo-data`](https://github.com/US-CBO/cbo-data) repository, pinned by commit and verified by SHA-256 per file. The default February 2026 vintage is [publication 61882](https://www.cbo.gov/publication/61882), *The Budget and Economic Outlook: 2026 to 2036*, through CBO's 51118 data release; it reproduces that report's own headlines (FY2026 -\$1,852.7B, FY2027-2036 -\$24,406.0B, FY2036 -\$3,115.4B). The app quotes **-\$23,143.3B** because it sums the same table over its own **FY2026-2035** window — CBO's headline ten-year window is FY2027-2036, so the two are different decades of one table rather than a disagreement. `VINTAGE_SOURCING` grades every vintage **per line**: February 2024's economic path is transcribed but CBO publishes no `ten_year_budget` file for that edition, so its budget levels remain a reconstruction and **its debt/GDP ratio is a mixture that should not be quoted**.

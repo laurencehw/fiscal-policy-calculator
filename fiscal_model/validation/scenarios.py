@@ -805,9 +805,15 @@ ESTATE_TAX_VALIDATION_SCENARIOS = {
 
 
 #: Limitations the Social Security cap rows share.
-_SSA_BASE_LIMITATION = (
-    "Base: SSA net compensation, 2025, the latest year published, scaled "
-    "forward with the shape of the wage distribution held at 2025."
+_PAY_ABOVE_MAXIMUM_LIMITATION = (
+    "Base: CBO prints the share of covered earnings below the maximum for each "
+    "year, with the self-employed in it. Covered earnings are CBO's wages at "
+    "the ratio that Social Security counted in 2023, 1.002."
+)
+_SPREAD_ABOVE_MAXIMUM_LIMITATION = (
+    "SSA's table of 2025 wages says how that pay is spread over the levels "
+    "above the maximum. It has no self-employment, so the self-employed are "
+    "taken to be spread like wage earners."
 )
 _SS_OFFSET_LIMITATION = (
     "Offset: employers take their half of the tax out of wages, and pay moves "
@@ -834,9 +840,9 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
         "notes": (
             "Raise the cap to the level that covers 90% of earnings, $305,100 "
             "in 2024 by the Joint Committee on Taxation's estimate, indexed to "
-            "average wages. Priced since 2026-12-23 from SSA's 2025 wage "
-            "distribution against each year's CBO taxable maximum, net of the "
-            "module's income-and-payroll offset rule; nothing fitted."
+            "average wages. Priced from the pay between each year's CBO taxable "
+            "maximum and the new one, net of the module's income-and-payroll "
+            "offset rule; nothing fitted."
         ),
         "limitations": [
             "On the record: until 2026-12-23 this row scored -$800.0B against "
@@ -844,13 +850,19 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "target over ten. Both went in one lane "
             "(planning/lanes/REVIEW_social_security_cap.md); the row is a "
             "reconstruction scored for the first time, not a retuning.",
-            _SSA_BASE_LIMITATION,
-            "Self-employment earnings (taxable under SECA) are absent from net "
-            "compensation, which understates the base.",
+            _PAY_ABOVE_MAXIMUM_LIMITATION,
+            _SPREAD_ABOVE_MAXIMUM_LIMITATION,
+            "On the record: until 2026-12-28 the table alone set the pay above the "
+            "maximum, without self-employment and with the spread of 2025 in every "
+            "year. This row was 13.0% over then, with less pay to tax "
+            "(planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above the maximum are paid, with "
             "pay even over the year: 56% of a year's tax falls in its own fiscal "
-            "year. FY2025 is $42.4B against CBO's $22.5B. From the second year "
-            "the path grows 3.6% a year against CBO's 1.8%.",
+            "year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 18% above "
+            "CBO's amount and FY2034 is 41% above it.",
+            "The calculator keeps 72% to 75% of the new tax after the offset. On the "
+            "same pay CBO's amounts are 62.6% of it in FY2026 and 51.1% in FY2034. "
+            "CBO does not say why that share falls.",
             _SS_OFFSET_LIMITATION,
             "On the record: until 2026-12-28 the offset had everybody move pay "
             "into benefits, and this row was 10.5% over. It leaves out the "
@@ -886,8 +898,8 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
         "calibrated_to_target": False,
         "notes": (
             "Donut hole: tax current cap + above $250K. Priced since lane B3 "
-            "(2026-11-19) from SSA's 2025 wage distribution against each "
-            "year's CBO taxable maximum, net of the module's "
+            "(2026-11-19) from the pay above $250K, or above each year's CBO "
+            "taxable maximum once that is higher, net of the module's "
             "income-and-payroll offset rule; nothing fitted."
         ),
         "limitations": [
@@ -898,19 +910,20 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "error. Lane B3 replaced the annual with a mechanism "
             "(planning/lanes/B3_ss_donut_mechanism.md); the row is a "
             "reconstruction scored for the first time, not a retuning.",
-            "Base: SSA net compensation, 2025, the latest year published. "
-            "Scaled forward uniformly (wage/AWI shape held at 2025); the same "
-            "rule applied 2023 -> 2025 understates SSA's actual wages above "
-            "$250K by 8.0%, because the top grew faster than the average.",
-            "Self-employment earnings above $250K (taxable under SECA) are "
-            "absent from net compensation, which understates the base.",
+            _PAY_ABOVE_MAXIMUM_LIMITATION,
+            _SPREAD_ABOVE_MAXIMUM_LIMITATION,
+            "On the record: until 2026-12-28 the table alone set the pay above "
+            "$250K, without self-employment and with the spread of 2025 in every "
+            "year. This row was 5.9% under then: too little pay to tax hid part of "
+            "what CBO takes off (planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above $250K are paid, with pay "
             "even over the year: 58% of a year's tax falls in its own fiscal "
-            "year. FY2025 is $60.9B against CBO's $35.7B. Each later year is "
-            "below CBO's, so the two totals are closer than the years are.",
+            "year. FY2025 is $68.0B against CBO's $35.7B. FY2026 is 1% below "
+            "CBO's amount and FY2034 is 14% above it.",
+            "The calculator keeps 57% to 59% of the new tax after the offset. On the "
+            "same pay CBO's amounts are 58.6% of it in FY2026 and 50.6% in FY2034. "
+            "CBO does not say why that share falls.",
             _SS_OFFSET_LIMITATION,
-            "The base grows about 7% a year against CBO's own path "
-            "($122.0B in 2026 to $192.0B in 2034, about 5.8%).",
         ],
     },
     "ss_eliminate_cap": {
@@ -931,10 +944,9 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
         "calibrated_to_target": False,
         "notes": (
             "Tax all wages at 12.4%, with benefits still computed on earnings "
-            "up to the current-law maximum. Priced since 2026-12-23 from SSA's "
-            "2025 wage distribution against each year's CBO taxable maximum, "
-            "net of the module's income-and-payroll offset rule; nothing "
-            "fitted."
+            "up to the current-law maximum. Priced from the pay above each "
+            "year's CBO taxable maximum, net of the module's income-and-payroll "
+            "offset rule; nothing fitted."
         ),
         "limitations": [
             "On the record: until 2026-12-23 this row scored -$3,200.0B "
@@ -942,14 +954,19 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "was that target over ten. Both went in one lane "
             "(planning/lanes/REVIEW_social_security_cap.md); the row is a "
             "reconstruction scored for the first time, not a retuning.",
-            _SSA_BASE_LIMITATION,
-            "Self-employment earnings (taxable under SECA) are absent from net "
-            "compensation, which understates the base.",
+            _PAY_ABOVE_MAXIMUM_LIMITATION,
+            "On the record: until 2026-12-28 SSA's table of 2025 wages alone set the "
+            "pay above the maximum, without self-employment and with the spread of "
+            "2025 in every year. This row was 6.1% under then: too little pay to tax "
+            "hid part of what CBO takes off "
+            "(planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above the maximum are paid, with "
             "pay even over the year: 58% of a year's tax falls in its own fiscal "
-            "year. FY2027 is $91.2B against CBO's $54.4B. Each later year is "
-            "below CBO's, so the two totals are closer than the years are. From "
-            "the second year the path grows 3.6% a year against CBO's 2.6%.",
+            "year. FY2027 is $104.0B against CBO's $54.4B. FY2028 is 1% above "
+            "CBO's amount and FY2036 is 14% above it.",
+            "The calculator keeps 60% of the new tax after the offset. On the same "
+            "pay CBO's amounts are 59.5% of it in FY2028 and 52.4% in FY2036. CBO "
+            "does not say why that share falls.",
             _SS_OFFSET_LIMITATION,
             "Published scores of this design differ by far more than this "
             "row's gap: the Tax Policy Center puts it at about $2.5 trillion "

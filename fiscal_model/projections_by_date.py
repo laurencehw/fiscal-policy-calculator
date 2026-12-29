@@ -13,8 +13,11 @@ expected::
 in the law. Growth is counted from ``h``, so what was later corrected in the past does not
 enter.
 
+The projections on file also say how much of all covered earnings is below the Social Security
+maximum (:func:`share_below_maximum`), which prices the taxes on pay above it.
+
 The table is written by ``scripts/build_projections_by_date.py``, which names every source.
-Plan: ``planning/lanes/REVIEW_older_projections.md``.
+Plans: ``planning/lanes/REVIEW_older_projections.md`` and ``REVIEW_pay_above_maximum.md``.
 """
 
 from __future__ import annotations
@@ -150,18 +153,37 @@ def wages(projection: str) -> dict[int, float]:
     }
 
 
+def calendar_wages(projection: str) -> dict[int, float]:
+    """Wages and salaries by calendar year, in billions. For the projections on file."""
+    return _read(projection, "wages_calendar")
+
+
 def wages_in_2023(projection: str) -> float:
     """Wages and salaries of calendar year 2023, in billions of dollars."""
     source = WAGES_ON_FILE if projection in LAST_COMPLETED_YEAR else projection
-    return _read(source, "wages_calendar")[2023]
+    return calendar_wages(source)[2023]
+
+
+@cache
+def share_below_maximum(projection: str) -> dict[int, float]:
+    """The part of covered earnings below the Social Security maximum, by calendar year.
+
+    CBO prints it with its long-term projections, for the past and for thirty years ahead.
+    The self-employed are in it.
+    """
+    return {
+        year: percent / 100 for year, percent in _read(projection, "share_below_maximum").items()
+    }
 
 
 __all__ = [
     "LAST_COMPLETED_YEAR",
     "ProjectionError",
+    "calendar_wages",
     "gdp_history_ratio",
     "income_factor",
     "law_factor",
+    "share_below_maximum",
     "wages",
     "wages_in_2023",
 ]

@@ -1,7 +1,8 @@
-"""Lane B3: the Social Security $250K donut priced from SSA's wage distribution.
+"""Lane B3: the Social Security $250K donut priced from the pay above it.
 
 Pre-registration: ``planning/lanes/B3_ss_donut_mechanism.md``. These tests pin
-what that file predicted and what it said must not move.
+what that file predicted and what it said must not move. The amount of pay comes
+from CBO since ``planning/lanes/REVIEW_pay_above_maximum.md``.
 """
 
 from __future__ import annotations
@@ -14,9 +15,10 @@ from fiscal_model import FiscalPolicyScorer
 from fiscal_model.payroll import (
     OASDI_EMPLOYER_SHARE,
     PayrollTaxPolicy,
-    covered_wages_above_level,
+    covered_pay_above,
     create_ss_donut_hole,
     create_ss_eliminate_cap,
+    earnings_above_maximum,
     ssa_net_compensation,
     ssa_wages_above,
     taxable_maximum,
@@ -74,12 +76,16 @@ def test_the_backtest_the_lane_reported():
 
 
 def _donut_wages(year: int, vintage: str) -> float:
-    return create_ss_donut_hole(cap_schedule_vintage=vintage).newly_taxed_wages(year)
+    return create_ss_donut_hole(cap_schedule_vintage=vintage).newly_taxed_pay(year)
 
 
-def test_the_anchor_year_reads_the_table_unscaled():
+def test_the_table_spreads_cbos_amount_above_the_maximum():
+    """In the table's own year the levels are not moved."""
     assert _donut_wages(2025, "cbo_feb_2024") == pytest.approx(
-        ssa_wages_above(250_000.0), rel=1e-12
+        earnings_above_maximum(2025, "cbo_feb_2024")
+        * ssa_wages_above(250_000.0)
+        / ssa_wages_above(176_100.0),
+        rel=1e-12,
     )
 
 
@@ -89,12 +95,12 @@ def test_a_closed_donut_taxes_wages_above_the_cap():
     cap = taxable_maximum(year, "cbo_feb_2026")
     assert cap > 250_000.0
     assert _donut_wages(year, "cbo_feb_2026") == pytest.approx(
-        covered_wages_above_level(year, cap, "cbo_feb_2026"), rel=1e-12
+        covered_pay_above(year, cap, "cbo_feb_2026"), rel=1e-12
     )
     # One year earlier it is still open, and wages above $250,000 are the base.
     assert taxable_maximum(year - 1, "cbo_feb_2026") < 250_000.0
     assert _donut_wages(year - 1, "cbo_feb_2026") == pytest.approx(
-        covered_wages_above_level(year - 1, 250_000.0, "cbo_feb_2026"), rel=1e-12
+        covered_pay_above(year - 1, 250_000.0, "cbo_feb_2026"), rel=1e-12
     )
 
 
@@ -109,13 +115,13 @@ def test_the_taxable_maximum_is_cbos_schedule_and_extends_past_it():
 
 
 def test_the_battery_row_lands_in_its_preregistered_range():
-    """From 5.3% to 6.5% under CBO's figure (REVIEW_payroll_arrival.md)."""
+    """From 8.5% to 10.5% over CBO's figure (REVIEW_pay_above_maximum.md)."""
     from fiscal_model.validation.specialized_household import validate_payroll_policy
 
     result = validate_payroll_policy("ss_donut_250k", verbose=False)
     assert result.official_10yr == -1_426.8, "no target is built from the option"
-    assert result.model_10yr == pytest.approx(-1_342.9, abs=0.05)
-    assert 0.935 <= result.model_10yr / result.official_10yr <= 0.947
+    assert result.model_10yr == pytest.approx(-1_562.9, abs=0.05)
+    assert 1.085 <= result.model_10yr / result.official_10yr <= 1.105
 
 
 def test_the_donut_is_declared_unfitted():
@@ -140,7 +146,7 @@ def test_the_donut_is_declared_unfitted():
 def test_the_shipped_preset_on_the_app_window():
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
-    assert result.total_10_year_cost == pytest.approx(-1_491.4, abs=0.05)
+    assert result.total_10_year_cost == pytest.approx(-1_745.1, abs=0.05)
     # A path, not a flat annual: it ramps every year.
     path = list(result.final_deficit_effect)
     assert all(a > b for a, b in itertools.pairwise(path))
@@ -173,9 +179,9 @@ def test_a_donut_with_another_component_reads_the_distribution_once():
     )
     assert not combined.uses_wage_distribution()
     assert not combined.uses_covered_earnings_base()
-    # 12.4% of the wages above $250,000 in the first year, and $90B for the point.
+    # 12.4% of the pay above $250,000 in the first year, and $90B for the point.
     assert combined.estimate_static_revenue_effect(0.0) == pytest.approx(
-        0.124 * ssa_wages_above(250_000.0) + 90.0
+        0.124 * covered_pay_above(combined.start_year, 250_000.0) + 90.0
     )
 
 
@@ -215,8 +221,8 @@ def test_the_caption_is_computed_from_the_scored_result():
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
     text = ss_wage_distribution_caption(policy, result)
     assert "until 2026-11-19" in text and "2,700.0B" in text
-    assert r"\$1,491B" in text  # the net computed from this run
-    assert r"\$2,508B gross" in text
+    assert r"\$1,745B" in text  # the net computed from this run
+    assert r"\$2,934B gross" in text
     assert "40.5%" in text
     assert "In 2035" in text  # the donut closes inside the app's window
-    assert "5.9% lower" in text
+    assert "9.5% higher" in text

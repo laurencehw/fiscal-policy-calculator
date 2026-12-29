@@ -76,7 +76,7 @@ def test_the_pinned_record_matches_the_scorecard_and_the_ledger(case_id):
     [
         (
             "ss_donut_250k",
-            (r"until 2026-11-19 this preset printed -\$2,700.0B", r"wages above \$250,000"),
+            (r"until 2026-11-19 this preset printed -\$2,700.0B", r"pay above \$250,000"),
         ),
         (
             "ss_cap_90_pct",
@@ -85,7 +85,7 @@ def test_the_pinned_record_matches_the_scorecard_and_the_ledger(case_id):
                 "CBO's estimate from 2018",
                 r"between the taxable maximum (\$191,100 that year) and the new one (\$345,816)",
                 r"\$727.6B over FY2025-2034",
-                "13.0% higher",
+                "31.3% higher",
             ),
         ),
         (
@@ -93,9 +93,9 @@ def test_the_pinned_record_matches_the_scorecard_and_the_ledger(case_id):
             (
                 r"until 2026-12-23 this preset printed -\$3,200.0B",
                 "an unpublished figure",
-                r"wages above the taxable maximum (\$191,100 that year)",
+                r"pay above the taxable maximum (\$191,100 that year)",
                 r"\$1,893.3B over FY2027-2036",
-                "6.1% lower",
+                "10.4% higher",
             ),
         ),
     ],

@@ -31,7 +31,7 @@ def test_build_validation_result_infers_benchmark_metadata_and_limitations():
 
     assert result.benchmark_kind == "Published actuarial estimate"
     assert result.needs_follow_up is True  # known_limitations still attached
-    assert any("SSA-aligned" in limitation or "SSA" in limitation for limitation in result.known_limitations)
+    assert any("no earnings records of single workers" in text for text in result.known_limitations)
 
 
 def test_generate_validation_report_surfaces_manuscript_sections():

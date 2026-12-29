@@ -227,19 +227,24 @@ def _july_2026_tariffs_stay_off(billions: str) -> str:
 
 
 _PAYROLL_BASE = (
-    "Covered earnings come from Social Security Administration wage tables by "
-    "earnings band, not from worker-level earnings records. The tables leave "
-    "out self-employment."
+    "The pay above today's cap is CBO's projection for each year. If high pay grows "
+    "faster or slower than CBO expects, the score moves with it."
+)
+_PAYROLL_SPREAD = (
+    "How that pay is spread above the cap comes from Social Security's table of 2025 "
+    "wages. The table leaves out the self-employed, so I take their pay to be spread "
+    "like wages."
 )
 _PAYROLL_FIRST_YEAR = (
     "Pay passes the cap late in the calendar year. I take pay to be even over the "
     "year, so a little over half of a year's tax arrives by the end of September. "
-    "CBO's first year is still at least 40% lower than mine, and I found no reason "
-    "for that."
+    "CBO's first year is still only about half of mine, and I found no reason for "
+    "that."
 )
-_PAYROLL_YEARS_CANCEL = (
-    "On CBO's own ten years, the nine years after the first come to about 8% less "
-    "than CBO's. The higher first year makes up for some of that."
+_PAYROLL_LATER_YEARS = (
+    "On CBO's own ten years, my amount is within 2% of CBO's in the second year and "
+    "14% larger in the last. CBO's amounts grow more slowly than the pay does here, "
+    "and CBO does not say why."
 )
 _SS_OPTION_BASE = (
     "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
@@ -589,17 +594,21 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Payroll / Social Security ----------------------------------------
     "ss-cap-90pct": (
-        _PAYROLL_BASE,
+        "On CBO's own ten years, my amount is 18% larger than CBO's in the second "
+        "year and 41% larger in the last. I take off 26% to 28% of the new tax for "
+        "lower income and payroll taxes. CBO seems to take off 37% in the second year "
+        "and 49% in the last, for those taxes and for added benefits. It does not say "
+        "why that share grows.",
         _PAYROLL_FIRST_YEAR,
         "Workers who pay on more earnings would later collect somewhat higher "
         "benefits. CBO subtracts that cost, and I leave it out.",
-        "After the first year my amounts grow about 4% a year and CBO's about "
-        "2%. That is most of the gap between the two totals.",
+        _PAYROLL_BASE,
+        _PAYROLL_SPREAD,
     ),
     "ss-cap-eliminate": (
         _PAYROLL_BASE,
         _PAYROLL_FIRST_YEAR,
-        _PAYROLL_YEARS_CANCEL,
+        _PAYROLL_LATER_YEARS,
         "Published estimates of this change run from CBO's $1.9 trillion to the "
         "Tax Foundation's $3.2 trillion. One thing that can separate them is the "
         "offset for lower income and payroll taxes. It takes about 40% off my "
@@ -608,8 +617,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "ss-donut-250k": (
         _PAYROLL_BASE,
+        _PAYROLL_SPREAD,
         _PAYROLL_FIRST_YEAR,
-        _PAYROLL_YEARS_CANCEL,
+        _PAYROLL_LATER_YEARS,
         "CBO takes something off for lower income and payroll taxes and does not "
         "print how much. I take off about 40%, from the tax rates of the people "
         "who would pay.",

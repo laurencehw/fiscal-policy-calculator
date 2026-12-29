@@ -11,8 +11,8 @@ Two kinds of source:
 
 * CBO's data repository on GitHub, at a pinned commit, each file with its SHA-256. The
   quarterly files hold history and projection together. A year is the average of its four
-  quarters, which is what CBO prints. For a new edition, add its file to ``DIGESTS`` and
-  its month to ``WAGES_BY_QUARTER``.
+  quarters, which is what CBO prints. For a new edition, add its files to ``DIGESTS`` and
+  their months to ``WAGES_BY_QUARTER`` and ``SHARE_BELOW_MAXIMUM``.
 * Tables in reports, for the projections that the repository does not have. They are typed
   below with the table and the page.
 
@@ -56,6 +56,12 @@ DIGESTS = {
         "2776f4abe4de5582ba1baf626f0ac6efa2ad897967a1009b465d732fa1a5d391",
     "economic_projections/calendar_2025-01.csv":
         "dfe6699335b84dfaaca1ae92ee2671b4e1ed766cf0e7eedfc780897c1ee653e4",
+    "long_term_economic/rates_2024-03.csv":
+        "e73c334b8ebfa9f41191ce7b3c422fa0396c67e649be101c24f2ac5414491e15",
+    "long_term_economic/rates_2025-03.csv":
+        "036b02e4834ddeb98780b96452ecdcd77c75b0b41ca32b03aa3b1c2b9d0ffa64",
+    "long_term_economic/rates_2026-02.csv":
+        "780988645288d40dbb7d4e595f058f89b971cea86c60021be93f35c5257e92f8",
 }
 
 #: The first year of the table. Growth is counted from 2017 at the earliest.
@@ -63,6 +69,15 @@ FIRST_YEAR = 2017
 
 #: The editions whose wages come from a quarterly file, with the month in its name.
 WAGES_BY_QUARTER = {"cbo_feb_2024": "2024-02", "cbo_feb_2026": "2026-02"}
+
+#: The month of the long-term projections (publication 57054) that belong to each edition.
+#: Those of 2024 and 2025 came out in March, on the ten-year projections of the winter
+#: before. When a new edition has none yet, name the last month there is.
+SHARE_BELOW_MAXIMUM = {
+    "cbo_feb_2024": "2024-03",
+    "cbo_jan_2025": "2025-03",
+    "cbo_feb_2026": "2026-02",
+}
 
 
 def _from(first_year: int, values: list[float]) -> dict[int, float]:
@@ -128,10 +143,13 @@ HEADER = f"""\
 #   gdp_fiscal          billions of dollars, fiscal year
 #   gdp_growth          percent, from the calendar year before
 #   wages_fiscal        wages and salaries, billions of dollars, fiscal year
-#   wages_calendar      the same for a calendar year. Only 2023 is needed
+#   wages_calendar      the same for a calendar year
 #   wages_share_of_gdp  percent
 #   prices              consumer price index (CPI-U), average of the calendar year
 #   price_growth        percent, from the calendar year before
+#   share_below_maximum percent of the earnings that Social Security covers which are below its
+#                       taxable maximum, calendar year. From CBO's long-term projections of
+#                       March 2024, March 2025 and February 2026 (publication 57054)
 """
 
 
@@ -195,17 +213,22 @@ def build(raw: dict[str, bytes]) -> dict[tuple[str, str], dict[int, float]]:
     for projection, month in WAGES_BY_QUARTER.items():
         wages = _long(raw[f"historical_economic/quarterly_{month}.csv"])["wages_and_salaries"]
         table[projection, "wages_fiscal"] = _years(wages, FIRST_YEAR, fiscal=True, digits=1)
-        in_2023 = _year_of_quarters(wages, 2023, fiscal=False)
-        assert in_2023 is not None
-        table[projection, "wages_calendar"] = {2023: round(in_2023, 1)}
+        table[projection, "wages_calendar"] = _years(wages, FIRST_YEAR, fiscal=False, digits=1)
 
     # The repository has no quarterly file of January 2025, only its yearly tables.
-    fiscal = _long(raw["economic_projections/fiscal_2025-01.csv"])["wages_and_salaries"]
-    calendar = _long(raw["economic_projections/calendar_2025-01.csv"])["wages_and_salaries"]
-    table["cbo_jan_2025", "wages_fiscal"] = {
-        int(year): round(value, 1) for year, value in fiscal.items()
-    }
-    table["cbo_jan_2025", "wages_calendar"] = {2023: round(calendar["2023"], 1)}
+    for variable, kind in (("wages_fiscal", "fiscal"), ("wages_calendar", "calendar")):
+        yearly = _long(raw[f"economic_projections/{kind}_2025-01.csv"])["wages_and_salaries"]
+        table["cbo_jan_2025", variable] = {
+            int(year): round(value, 1) for year, value in yearly.items()
+        }
+
+    for projection, month in SHARE_BELOW_MAXIMUM.items():
+        rates = _long(raw[f"long_term_economic/rates_{month}.csv"])
+        table[projection, "share_below_maximum"] = {
+            int(year): value
+            for year, value in rates["earnings_below_taxable_max_share"].items()
+            if int(year) >= FIRST_YEAR
+        }
     return table
 
 
@@ -218,6 +241,10 @@ def problems_in(table: dict[tuple[str, str], dict[int, float]]) -> list[str]:
             problems.append(f"{projection} {variable}: a year is missing")
         if variable not in ("gdp_growth", "price_growth") and min(values.values()) <= 0:
             problems.append(f"{projection} {variable}: an amount is not positive")
+        if variable == "share_below_maximum" and not (
+            78 < min(values.values()) <= max(values.values()) < 86
+        ):
+            problems.append(f"{projection} {variable}: outside every year since 2000")
     # Months apart, the history that both files hold differs by corrections of a few dollars
     # in ten thousand.
     old, new = table["cbo_feb_2024", "wages_fiscal"], table["cbo_feb_2026", "wages_fiscal"]
