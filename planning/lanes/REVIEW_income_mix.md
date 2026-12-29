@@ -244,3 +244,8 @@ distribution. The survey's returns keep theirs, because hundreds or thousands of
 
 **What I expect.** Gifts of returns with $1 million and more come close to the IRS's $95.0 billion (106.4 before, 82.0 after the first step), and their state and local taxes to its $106.6 billion.
 The ranges of section 5 were written for average deductions, and they stay as they are.
+
+**Step 5 of the method, more exactly** (written on December 29, 2026, 18:48 UTC, before it was run). Section 2 gives the part of net gains at the lower rates as 83% to 88%. That counts the gains with limits of 25% and 28%, which its own next
+sentence puts with the rest. And the kinds of Table 1.4 add up to 1% to 4% less than the income of the classes from $1 million up, so as shares of income they are a little larger than printed, and so would
+be the gains at the lower rates. The file should have what Table 3.5 prints at the rates of 0%, 15% and 20% in each class. So the part is that amount less the file's dividends, over the file's net gains:
+78% to 89% in the classes from $50,000 up.
