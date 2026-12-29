@@ -19,6 +19,7 @@ from fiscal_model.microsim.salt_imputation import (
     _with_ceiling,
     impute_salt_and_itemized,
 )
+from fiscal_model.microsim.top_tail import SYNTHETIC_SOURCE_LABEL
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -183,6 +184,21 @@ def test_a_class_keeps_its_total_when_a_draw_is_cut():
     # Nothing changes where nothing is above the ceiling.
     below = np.array([0.05, 0.10, 0.55])
     assert _with_ceiling(below, 0.6 * one, one) is below
+
+
+def test_the_luck_of_the_draw_does_not_decide_what_added_records_deduct():
+    """There are 100 of them in a class and status, and one draw can be a third of all gifts."""
+    columns = ["state_and_local_taxes", "itemized_deductions", "charitable_deductions"]
+
+    def total(source: str, first_id: int) -> np.ndarray:
+        returns = _alike(100, agi=20e6, source=source)
+        out = impute_salt_and_itemized(returns.assign(id=returns["id"] + first_id))
+        return out[columns].sum().to_numpy()
+
+    added = [total(SYNTHETIC_SOURCE_LABEL, first_id) for first_id in (0, 1_000, 2_000)]
+    assert added[1] == pytest.approx(added[0]) and added[2] == pytest.approx(added[0])
+    survey = [total("cps", first_id) for first_id in (0, 1_000, 2_000)]
+    assert np.ptp([amounts[2] for amounts in survey]) > 0.2 * added[0][2]
 
 
 def test_a_state_with_high_taxes_draws_more():
