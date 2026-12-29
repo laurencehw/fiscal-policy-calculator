@@ -38,6 +38,7 @@ from fiscal_model.policies import CapitalGainsPolicy, Policy, PolicyType, TaxPol
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.tax_expenditures import create_keep_raised_salt_cap, create_repeal_salt_cap
 from fiscal_model.ui.tabs import multi_model
+from fiscal_model.yearly_policy import YearlyTaxPolicy
 
 
 def test_income_tax_is_comparable_across_default_pilots():
@@ -126,8 +127,9 @@ def test_every_proposal_the_pilot_skips_says_why_in_one_plain_sentence():
 def _policy_classes() -> set[type]:
     """Every kind of proposal.
 
-    A name with a leading underscore is part of another kind's method, and a class in
-    ``validation/`` prices a comparison that has no page.
+    A name with a leading underscore is part of another kind's method, a class in
+    ``validation/`` prices a comparison that has no page, and ``YearlyTaxPolicy`` is what
+    others build on and scores nothing by itself.
     """
     for module in pkgutil.iter_modules(fiscal_model.__path__):
         if not module.ispkg:
@@ -144,6 +146,7 @@ def _policy_classes() -> set[type]:
         cls
         for cls in found
         if not cls.__name__.startswith("_")
+        and cls is not YearlyTaxPolicy
         and not cls.__module__.startswith("fiscal_model.validation.")
     }
 

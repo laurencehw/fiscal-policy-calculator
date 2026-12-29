@@ -466,8 +466,9 @@ def test_no_other_row_left_the_fitted_tier():
     # Lane REVIEW-congress-exemption added two, REVIEW-congress-child-credit one,
     # REVIEW-congress-keep-your-pay one, REVIEW-congress-bonus-depreciation one and
     # REVIEW-congress-buyback-tax one. Lane REVIEW-law-of-2017-from-returns brought ten
-    # over from the fitted rows, and lane REVIEW-gift-rules added one.
-    assert len(reconstructions) == 75, len(reconstructions)
+    # over from the fitted rows, and lanes REVIEW-gift-rules and
+    # REVIEW-end-two-deductions added one each.
+    assert len(reconstructions) == 76, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved one more that is back among the fitted
     # rows: ``repeal_ira_credits`` still carries the amount set from the old one.
@@ -499,7 +500,11 @@ def test_no_other_row_left_the_fitted_tier():
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
     } <= reconstruction_ids
-    assert {"ctc_extension", "salt_cap_repeal_current_law"} <= reconstruction_ids
+    assert {
+        "ctc_extension",
+        "salt_cap_repeal_current_law",
+        "salt_deduction_repeal_current_law",
+    } <= reconstruction_ids
     assert {"insulin_private_2022", "medicare_negotiation_2022_law"} <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {

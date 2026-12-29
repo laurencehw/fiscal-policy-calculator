@@ -825,6 +825,10 @@ class OffsetMagnitudeRule:
             )
 
 
+#: The part of what an end to the deduction for mortgage interest raises that homeowners win
+#: back by paying down their loans. The source is in the first of the rules below.
+HOMEOWNERS_WIN_BACK = 1.0 - 61.9 / 72.4
+
 #: The **size** of the behavioural response, per reform, each entry carrying
 #: the document that sizes it -- the magnitude half of what
 #: :data:`OFFSET_DIRECTIONS` does for the sign.
@@ -840,7 +844,7 @@ class OffsetMagnitudeRule:
 OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
     (TaxExpenditureType.MORTGAGE_INTEREST, "eliminate"): OffsetMagnitudeRule(
         kind=OffsetMagnitudeKind.PUBLISHED_SHARE,
-        share=1.0 - 61.9 / 72.4,
+        share=HOMEOWNERS_WIN_BACK,
         source=(
             "Poterba and Sinai, Income Tax Provisions Affecting Owner-Occupied "
             "Housing: Revenue Costs and Incentive Effects, NBER Working Paper "

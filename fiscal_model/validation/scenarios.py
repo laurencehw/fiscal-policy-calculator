@@ -1708,6 +1708,18 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             SALT_METHOD_NOTE,
+            "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) "
+            "puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, "
+            "more than Tax Foundation has for ending it over calendar 2027 to 2036. The "
+            "calculator is 16% under that list for fiscal 2026 to 2030. The Committee "
+            "for a Responsible Federal Budget prints savings of $350B over ten years "
+            "and links to the same list.",
+            "In many states the owners of a partnership can have the business pay their "
+            "state income tax and deduct it. That stays possible when people lose the "
+            "deduction, and the calculator does not count more of them doing it.",
+            "How unequal itemizers' gifts to charity are is an assumption. It "
+            "matters because they count only above 0.5% of income since 2026, and "
+            "it moves the calculator's score by about 1% at most.",
         ],
     },
 }

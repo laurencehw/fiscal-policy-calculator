@@ -131,13 +131,15 @@ def test_benchmarks_endpoint_lists_distributional_accuracy():
         "tpc_rescue_plan_2021",
         "pwbm_social_security_maximum_2021",
         "treasury_payroll_taxes_2025",
+        "jct_salt_deduction_2026",
+        "jct_mortgage_interest_2026",
     ]
 
     for entry in payload["benchmarks"]:
         assert entry["rating"] in {"excellent", "good", "acceptable", "needs_improvement"}
         assert entry["source_document"]
         assert entry["source_url"].startswith("https://")
-        assert entry["analysis_year"] in {2019, 2021, 2025}
+        assert entry["analysis_year"] in {2019, 2021, 2025, 2026}
         assert entry["ranking_universe"] == "tax_unit"
         # The reader can redo the averages from the groups.
         gaps = [

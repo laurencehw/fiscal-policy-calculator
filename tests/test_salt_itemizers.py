@@ -53,6 +53,7 @@ from fiscal_model.tax_expenditures_core import (
     salt_cap_schedule,
 )
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
+from fiscal_model.validation.scenarios import TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE
 from scripts import fit_salt_itemizers
 from scripts.fit_salt_itemizers import (
     EXACT_FROM,
@@ -321,12 +322,18 @@ def _by_fiscal_year(cost: Callable[[int], float], first: int, last: int) -> list
 def test_the_cost_of_todays_deduction_is_under_the_joint_committees():
     """JCX-56-26, Table 1, p. 33: nonbusiness state and local taxes, fiscal years 2026-2030.
 
-    It was 3.4% under while the calculator left out the two rules on gifts.
+    It was 3.4% under while the calculator left out the two rules on gifts. The record of the
+    comparison for ending the deduction quotes the list and the gap.
     """
     joint_committee = [59.1, 60.6, 62.5, 64.7, 33.9]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
     assert sum(ours) == pytest.approx(237.1, abs=0.05)
-    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.156, abs=0.0005)
+    under = 1 - sum(ours) / sum(joint_committee)
+    assert under == pytest.approx(0.156, abs=0.0005)
+    record = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE["salt_deduction_repeal_current_law"]
+    told = " ".join(record["limitations"])
+    assert f"${sum(joint_committee[1:]):.1f}B for fiscal 2027 to 2030 alone" in told
+    assert f"{under:.0%} under that list for fiscal 2026 to 2030" in told
     gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
     assert gaps == pytest.approx([-0.13, -0.15, -0.16, -0.17, -0.19], abs=0.006)
 

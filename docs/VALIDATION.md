@@ -445,11 +445,14 @@ Over all 18 the average gap is 40.4% and the median 20.7%, and 7 are within 15%.
 
 ## "Who pays"
 
-Six published tables split a tax, or a change of one, that the household calculation can run by itself.
+Eight published tables split a tax, or a change of one, that the household calculation can run by itself.
 The calculator runs the two laws that a table compares and sets the two splits side by side. Nothing in
 it is set to match them. The laws, the way groups are matched and the gaps expected were written down
 before the first run ([the first four](../planning/lanes/REVIEW_distribution_sources.md),
-[the two on payroll taxes](../planning/lanes/REVIEW_who_pays_payroll.md)).
+[the two on payroll taxes](../planning/lanes/REVIEW_who_pays_payroll.md)). For the two on the deductions
+of 2026 the calculator's own split was written down first and the table was opened afterwards. They
+joined the list once the gaps were known
+([sections 13 and 14](../planning/lanes/REVIEW_end_two_deductions.md)).
 
 <!-- who pays: written by scripts/build_current_evidence.py, not by hand -->
 | Tax change | Published table | Average gap | Largest gap | In a different group |
@@ -467,7 +470,7 @@ average gap falls as a table is cut into more groups. The last column does not: 
 change that would have to move to another group for the two splits to match.
 
 Groups are matched by counting down from the highest incomes, because the published tables are for 2019
-to 2025 and the household file is for 2023, so one dollar cutoff would hold different people in each.
+to 2026 and the household file is for 2023, so one dollar cutoff would hold different people in each.
 The two tables on payroll taxes name their groups by shares of all families and are matched that way.
 
 - **The SALT cap is the weakest.** The calculation puts too much of the change below $200,000 of income
@@ -476,15 +479,22 @@ The two tables on payroll taxes name their groups by shares of all families and 
   [most states](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)
   began to let owners of a business pay their state tax through the business, where the cap does not
   apply. The two SALT pages on the site say so beside their tables.
+- **The two deductions of 2026 go too far up.** The 4.3 million returns with the highest incomes have 29%
+  of what the deduction for state and local taxes is worth here and 20% in the committee's table. For
+  mortgage interest they have 33% and 27%. The committee works with the law and the incomes of 2026.
+  The household calculation has the file's incomes of 2023, the rates and the standard deduction of 2025
+  and the cap of 2026, without the two rules on gifts that began that year. On the law of 2026 in the
+  file's dollars both gaps would be smaller
+  ([section 14](../planning/lanes/REVIEW_end_two_deductions.md)).
 - **The higher Social Security maximum is the other weak one.** The calculation sees the tax higher up.
   Penn Wharton does not say what it counts as income or how it ranks people. The household file ranks
   families by adjusted gross income.
 - **Not tested.** Four pages show a published split and not a calculated one: the 2017-law extension
-  with and without the SALT cap, and the corporate rate at 28% and at 15%. The tables for single
-  deductions share the total out by IRS income class, and the one for the investment tax on active
-  owners goes by the IRS's count of S corporation profits. Neither kind has been compared with a
-  published table. A credit, rate or capital gains change that looks like none of the six is untested
-  too.
+  with and without the SALT cap, and the corporate rate at 28% and at 15%. The tables for the four
+  temporary deductions and for the limit on gifts share the total out by IRS income class, and the one
+  for the investment tax on active owners goes by the IRS's count of S corporation profits. Neither kind
+  has been compared with a published table. A credit, rate or capital gains change that looks like none
+  of the eight is untested too.
 
 ### Each table, group by group
 

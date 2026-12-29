@@ -3,6 +3,33 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Pages for ending the deductions for mortgage interest and for state and local taxes
+
+Build listed both proposals at Tax Foundation's figures, and neither had a page. The calculator can work them out on tax
+returns now. Over 2026 to 2035 an end to the deduction for state and local taxes raises $319.2B, and an end to the one for
+mortgage interest raises $314.2B. The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_end_two_deductions.md`.
+
+- **State and local taxes beside published figures.** For calendar 2027 to 2036 the calculator has $298.8B, 44.2% over Tax
+  Foundation's $207.2B. The Committee for a Responsible Federal Budget has $350B over ten years, from the Joint Committee's
+  list of what the deduction costs. I found no document that says why the two are so far apart.
+- **Mortgage interest.** For the same years it has $329.0B, 10.6% under Tax Foundation's $367.9B. With the 2017 law extended,
+  the law that Yale's Budget Lab used in June 2025, it has $326.5B for fiscal 2026 to 2035 and Yale has $323B.
+- **"Who pays".** Every return in the household file that itemizes now has a chance of a mortgage and an amount of interest,
+  from the IRS's table for 2023. In each class of income the result is within a tenth of what the IRS counts. The highest
+  fifth pays 88% of the tax on state and local taxes and 87% of the one on mortgage interest.
+- **Two more published tables.** The Joint Committee splits both deductions by income for 2026. The average gap is 1.6 and
+  1.1 share points. The calculator gives too much of both to the 4.3 million returns at the top.
+- **Build.** With one of the deductions gone fewer people itemize, so the other is worth less. Ending both raises 20% less
+  than the two pages add up to. The overlaps with the two pages on the SALT cap are measured too.
+- **Two of CBO's designs, scored before its amounts were opened.** An end to all itemized deductions raises $1,183.1B over
+  fiscal 2027 to 2036, 4.8% under CBO. A limit of 22% on what they are worth raises $397.0B, 44.2% under. I found no
+  document that explains the second, and no input was changed for it. Both join the option checks in the next pull request.
+- **The averages.** The comparison for state and local taxes joins the real-policy checks. They average 27.1% over 73, after
+  26.9% over 72. The 72 have not moved: the new row is a large miss and brings the average up.
+- **A sentence on the two SALT cap pages.** How unequal gifts are moves these scores by about 1% at most. The pages said by
+  less than 1%.
+
 ## 2026-12-29 — Two rules on gifts to charity that began in 2026
 
 Under the law of July 2025 people who itemize deduct only their gifts above 0.5% of income, and people who don't may

@@ -339,7 +339,7 @@ which is 40% to 50% more than Tax Foundation has and lies inside the published r
 from the yearly costs of section 13 for 2030 and later, when the cap is $10,000, carried back at 4.5% a year. It is not made a comparison on the site: the page already has one on today's
 law. It can show whether the calculator is low for the same reason on both laws.
 
-## 16. The comparison and the reading beside Yale's figure (December 29, 06:58 UTC)
+## 16. The comparison and the reading beside Yale's figure (December 29, 06:45 UTC)
 
 **State and local taxes, calendar 2027 to 2036: −$298.8 billion, 44.2% more than Tax Foundation's −$207.2 billion.** That is inside the range of sections 8 and 15. It also lies between
 Tax Foundation's figure and the $350 billion of the Committee for a Responsible Federal Budget.

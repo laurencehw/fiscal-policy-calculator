@@ -54,7 +54,7 @@ _KIND_NAMES = {tier: name for tier, name, _ in KINDS_OF_CHECK}
 
 _MANUSCRIPT_EVIDENCE_BOUNDARIES = [
     "The averages belong to separate kinds of check and should not be combined. The rows tuned to match test nothing.",
-    "The household calculation behind the \"Who pays\" tables is compared with six published tables, three from the Joint Committee on Taxation and one each from the Tax Policy Center, the Treasury and the Penn Wharton Budget Model (scripts/distribution_tests.py).",
+    "The household calculation behind the \"Who pays\" tables is compared with eight published tables, five from the Joint Committee on Taxation and one each from the Tax Policy Center, the Treasury and the Penn Wharton Budget Model (scripts/distribution_tests.py).",
     "Income tax rate changes are priced on IRS totals by income class rather than on individual returns. Tax credits are worked out on the Census Bureau's household survey, and Social Security taxes above the maximum on CBO's projection of the pay above it.",
     "A paper should print each point error with the row's known limitations. The table of comparisons is not an uncertainty interval.",
 ]

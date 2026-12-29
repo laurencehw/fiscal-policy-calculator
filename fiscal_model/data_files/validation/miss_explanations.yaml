@@ -164,6 +164,9 @@
 # approved note on salt_cap_repeal_current_law named them as left out, so it is corrected in place,
 # with the old words kept in a comment. The owner's merge of that change is the approval of the new
 # words.
+# 2026-12-29, lane REVIEW-end-two-deductions: the page on ending the deduction for state and local
+# taxes is compared with Tax Foundation's score. The gap is 44.2 percent, so
+# salt_deduction_repeal_current_law has a draft.
 
 schema_version: 1
 entries:
@@ -844,6 +847,18 @@ entries:
       - code: base_definition_gap
         summary: "Tax Foundation finds less money under this cap than others do. For what the cap in the July 2025 law raises, its figure is 14% below the Joint Committee on Taxation's, and this calculator is within 6% of the Joint Committee."
         share_note: "That is part of the gap, and I found no reason for the rest."
+        drawn_from:
+          - known_limitations
+
+  salt_deduction_repeal_current_law:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 16% under that list."
+        share_note: "I found no document that says why Tax Foundation is so much lower."
         drawn_from:
           - known_limitations
 

@@ -54,10 +54,16 @@ def test_the_table_in_the_methods_document(filed):
         return series(EDITION, f"rev_iit_{name}")[2023] / 1e3
 
     millions, trillions = "{:.1f} million".format, "${:.1f}T".format
+    billions = "${:.0f}B".format
+    itemizers, irs = _itemizers_of_2023().sum(), _itemizers_the_irs_counts().sum()
     expected = {
         "Returns that itemize, above $15,000 of income": (
-            millions(_itemizers_of_2023()["itemize"].sum()),
-            millions(_itemizers_the_irs_counts()["itemize"].sum()),
+            millions(itemizers["itemize"]),
+            millions(irs["itemize"]),
+        ),
+        "Mortgage interest they deduct": (
+            billions(itemizers["interest"]),
+            billions(irs["interest"]),
         ),
         "Adjusted gross income": (trillions(income("agi")), trillions(published("agi"))),
         "Wages": (trillions(income("wages")), trillions(published("wages"))),

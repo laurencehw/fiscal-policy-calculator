@@ -66,9 +66,10 @@ less a corporate tax increase looks like a tax on high incomes.
   million bear 23.1% of it. For 2022 JCT puts all of it on owners of capital, and
   those returns bear 31.6%
   ([JCT, August 2021](https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf)).
-- The household calculation is compared with six published tables. The average
+- The household calculation is compared with eight published tables. The average
   gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8
-  for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's
+  for the 2021 payments and credits, 3.6 for ending the SALT cap, 1.6 for ending
+  the SALT deduction, 1.1 for ending the one for mortgage interest, 0.8 for today's
   payroll taxes, and 3.5 for a higher Social Security maximum. For the SALT
   cap it gives returns of \$1 million and over 41% of the tax cut, and JCT gives
   them 52%

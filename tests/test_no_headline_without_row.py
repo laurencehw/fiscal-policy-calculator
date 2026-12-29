@@ -119,10 +119,12 @@ def test_the_two_sets_are_the_same_58_presets():
     REVIEW-congress-bonus-depreciation added a page without a published score, whose
     method is checked on the 2025 law: 58 of 72. Lane REVIEW-congress-buyback-tax added
     the 4% tax on stock buybacks, with the Joint Committee's figure and a row: 59 of 73.
+    Lane REVIEW-end-two-deductions gave a page to ending the deductions for mortgage
+    interest and for state and local taxes, each with Tax Foundation's figure: 61 of 75.
     """
-    assert len(_presets_with_an_official_score()) == 59
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 59
-    assert len(_catalog_ids()) == 73
+    assert len(_presets_with_an_official_score()) == 61
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 61
+    assert len(_catalog_ids()) == 75
 
 
 def test_every_badge_names_its_tier():
@@ -198,13 +200,13 @@ def test_the_tier_composition_is_what_the_lane_registered():
     lane REVIEW-congress-keep-your-pay one more: 11 / 46. Lane REVIEW-congress-buyback-tax
     added the tax on stock buybacks: 11 / 47. Lane REVIEW-law-of-2017-from-returns
     works out the four pages on the 2017 law, which had repeated published amounts:
-    7 / 51.
+    7 / 51. Lane REVIEW-end-two-deductions added two pages: 7 / 53.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 7, "reconstruction": 51, "out_of_sample": 1}
+    assert counts == {"fitted": 7, "reconstruction": 53, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

@@ -2969,6 +2969,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "limit alone is worth about $4B/yr (JCX-35-25, +$39,532M over "
             "FY2025-2034)."
         ),
+        alternatives=(
+            "The Budget Lab at Yale (June 6, 2025, https://budgetlab.yale.edu/"
+            "research/mortgage-interest-deduction-options-reform), Table 2: $323B "
+            "over FY2026-2035 with the 2017 law extended, and so with a $10,000 cap "
+            "on state and local taxes in every year.",
+            "Committee for a Responsible Federal Budget, Budget Offsets Bank "
+            "(December 15, 2026, https://www.crfb.org/Offsets): $360B, rounded and "
+            "marked as taken over from the bank's previous version, for 2026-2035.",
+        ),
     ),
     BenchmarkSource(
         policy_id="salt_cap_repeal_current_law",
@@ -3021,7 +3030,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         date="2026-07",
         table="Option 27, 'Topline Estimates'",
         row="Conventional Primary Deficit Change (10-Yr)",
-        page="the option's topline table",
+        page="printed p. 40",
         window="CY2027-2036",
         published_10yr_billions=-207.2,
         note=(

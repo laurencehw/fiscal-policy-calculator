@@ -41,11 +41,8 @@ from .salt_itemizers import (
     returns_of_2023,
     who_itemizes,
 )
-from .tax_expenditures_core import OFFSET_MAGNITUDES, TaxExpenditureType, salt_cap_schedule
+from .tax_expenditures_core import HOMEOWNERS_WIN_BACK, salt_cap_schedule
 from .yearly_policy import YearlyTaxPolicy
-
-#: The part of what the change raises on mortgage interest that homeowners win back.
-HOMEOWNERS_WIN_BACK = OFFSET_MAGNITUDES[(TaxExpenditureType.MORTGAGE_INTEREST, "eliminate")].share
 
 
 def raised_in(

@@ -129,20 +129,20 @@ test("deductions that end below the top rate get no overlap note", () => {
 });
 
 test("mixed set: a score-only row is named as left out with its list price", () => {
-  const s = ["top-rate-39-6", "mortgage-deduction-eliminate"];
-  assert.equal(calculator["mortgage-deduction-eliminate"], undefined);
+  const s = ["top-rate-39-6", "medicaid-matching-floor"];
+  assert.equal(calculator["medicaid-matching-floor"], undefined);
   const t = calculatorTotal(rows, s, calculator, joint, tiers);
   assert.ok(t);
   assert.deepEqual(t.scored, ["top-rate-39-6"]);
   assert.equal(t.excluded.length, 1);
-  assert.equal(t.excluded[0].id, "mortgage-deduction-eliminate");
+  assert.equal(t.excluded[0].id, "medicaid-matching-floor");
   assert.equal(t.value, calculator["top-rate-39-6"]);
   assert.match(interactionNotes(rows, s, joint).join(" "), /not modeled/);
 });
 
 test("nothing to show under two policies or when none is scored", () => {
   assert.equal(calculatorTotal(rows, ["top-rate-39-6"], calculator, joint, tiers), null);
-  assert.equal(calculatorTotal(rows, ["mortgage-deduction-eliminate", "salt-deduction-eliminate"], calculator, joint, tiers), null);
+  assert.equal(calculatorTotal(rows, ["medicaid-matching-floor", "medicare-part-b-premiums"], calculator, joint, tiers), null);
   assert.deepEqual(interactionNotes(rows, ["top-rate-39-6"], joint), []);
 });
 

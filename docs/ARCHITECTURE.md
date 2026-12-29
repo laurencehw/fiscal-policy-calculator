@@ -171,6 +171,10 @@ fiscal_model/
 ├── tax_expenditures.py   # Public tax-expenditure facade
 ├── tax_expenditures_core.py
 ├── tax_expenditures_factory.py
+├── salt_itemizers.py     # Who itemizes, on the IRS's returns of 2023 carried to later years
+├── mortgage_interest.py  # What the deduction for mortgage interest is worth, on the same returns
+├── itemized_deductions.py  # An end to all itemized deductions, or a limit on what they are worth
+├── yearly_policy.py      # What a change builds on when each tax year has an answer of its own
 │
 ├── data/                 # Data integration layer
 │   ├── __init__.py

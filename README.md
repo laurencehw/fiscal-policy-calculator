@@ -19,7 +19,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 2. **Behavioral adjustment** — Taxpayer response via the Elasticity of Taxable Income (ETI = 0.25, [Saez et al. 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))
 3. **Economic feedback** *(optional)* — What the proposal does to output, jobs and interest rates, and what that does to the budget, with responses that CBO has published
 
-### 73 pre-built proposals across 13 policy areas, plus an illustrative group
+### 75 pre-built proposals across 13 policy areas, plus an illustrative group
 
 | Category | Examples | Count |
 |----------|----------|-------|
@@ -32,7 +32,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
 | ACA / Healthcare | Extend enhanced PTCs, repeal all PTCs | 2 |
-| Tax Expenditures | SALT cap, employer health limit (-\$525B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 9 |
+| Tax Expenditures | SALT cap, an end to the SALT deduction (-\$319B) and to the one for mortgage interest (-\$314B), employer health limit (-\$525B), gains taxed at death (-\$320B), charitable, tips, overtime, senior and car-loan deductions after 2028 | 11 |
 | IRS Enforcement | \$5B a year more for audits (-\$85B after its cost), the 2022 law's IRS money (archived) | 2 |
 | Trade / Tariffs | End the tariffs added since January 2025 (+\$1.54T), only the July 2026 ones on 60 economies, only those on metals or on cars, two more points on all imports; five older tariffs (archived) | 10 |
 | Climate / Energy | IRA clean-energy credit repeal, carbon tax (\$25 and \$50/ton), EV credit repeal, IRA credit extension | 5 |
@@ -202,7 +202,7 @@ Key routes:
 - `POST /ask/stream` streams the same response as Server-Sent Events: `event: token` frames carry the answer chunks and a terminal `event: done` frame carries the metadata payload.
 - Score responses include a `credibility` block: the published figure the policy is compared with and the gap, how far the calculator has missed on policies of the same kind, an error range where there are enough tests to give one, the known limitations, and a `holdout_status` from the locked holdout list.
 - `GET /validation/scorecard` exposes the consolidated revenue benchmark table, calibrated/generic/holdout counts, and a flattened `issues` list for material revenue benchmark problems.
-- `GET /benchmarks` lists the six published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
+- `GET /benchmarks` lists the eight published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
 - `GET /summary` combines health, distributional benchmarks, microdata coverage, auth status, and a flattened `issues` list for dashboards.
 - `GET /readiness` (cached for 60 seconds; public output carries repo-relative paths only, never the server's absolute paths or interpreter) combines runtime, health, distribution benchmark, and revenue scorecard checks into one machine-readable verdict: `ready`, `ready_with_warnings`, or `not_ready`.
 - `GET /health` exposes Python runtime compatibility, baseline vintage, IRS/FRED freshness, microdata coverage, fallback status, and a flattened health `issues` list.
@@ -430,9 +430,9 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. In each class of income they also match the number of returns with a child credit, and of workers without children who get the earned income credit. Families that file nothing stay in. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
-4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 73 pages the calculator can't work out how much more or less people would work, and counts no change
+4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 75 pages the calculator can't work out how much more or less people would work, and counts no change
 5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
-6. **Distributional tests are still narrow** — Six published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. Single deductions are shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table
+6. **Distributional tests are still narrow** — Eight published tables, with average gaps of 0.2 to 3.6 share points. The SALT cap is the weak one: returns above \$1 million get 41% of the tax cut here and 52% in the Joint Committee's table. The four temporary deductions and the limit on gifts are shared out by IRS income class, and the investment tax on active owners goes by the IRS's count of S corporation profits. Neither has been compared with a published table
 
 ### Data freshness
 

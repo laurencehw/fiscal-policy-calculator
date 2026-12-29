@@ -58,11 +58,32 @@ are added together.
   the same limit over FY2027-2036 (December 2026, Option 41).
 - **Gains held until death.** The proposal is `step-up-basis-eliminate`. See
   the note on capital gains taxes.
-- **State and local taxes and charitable gifts.** The proposals are
-  `salt-cap-repeal`, `salt-cap-40k-permanent` and `charitable-deduction-cap`. No
-  page covers the mortgage interest deduction.
+- **Itemized deductions.** `salt-deduction-eliminate` and
+  `mortgage-deduction-eliminate` end one, and the next section has what they
+  raise. `salt-cap-repeal`, `salt-cap-40k-permanent` and
+  `charitable-deduction-cap` change a limit.
 - Fetch a proposal's live score with `get_preset`, and how close the app comes
   to published scores with `get_validation_scorecard`.
 
 > Cite JCT for what a tax break costs. Cite CBO or JCT scores of a proposal
 > for what ending or limiting it would raise.
+
+## What ending the deduction for mortgage interest, or for state and local taxes, would raise
+
+- **Mortgage interest.** This calculator gives \$314 billion over fiscal 2026-2035
+  (`mortgage-deduction-eliminate`). Two published estimates on today's law are
+  higher: \$368 billion over 2027-2036
+  ([Tax Foundation, July 2026](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/))
+  and \$495 billion over fiscal 2026-2035
+  ([Congressional Research Service, March 2026](https://www.everycrsreport.com/reports/IF13190.html)).
+- **State and local taxes.** This calculator gives \$319 billion over fiscal 2026-2035
+  (`salt-deduction-eliminate`). Published estimates on today's law are far apart:
+  \$207 billion over 2027-2036
+  ([Tax Foundation, July 2026](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/))
+  and \$350 billion over ten years
+  ([Committee for a Responsible Federal Budget, December 2026](https://www.crfb.org/Offsets)).
+- **Both together** raise about 20% less than the sum of the two in this calculator,
+  because fewer people itemize once one of the deductions is gone.
+- Larger amounts are for the law before July 2025, when the \$10,000 cap was due to end
+  after 2025. CBO had \$1,621 billion for state and local taxes over 2025-2034
+  ([CBO, December 2024](https://www.cbo.gov/budget-options/60939)).

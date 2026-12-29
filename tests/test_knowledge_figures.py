@@ -39,6 +39,7 @@ from fiscal_model.economic_feedback import (
 )
 from fiscal_model.employer_health_limit import INCOME_TAX, published_costs
 from fiscal_model.models.olg.parameters import OLGParameters
+from fiscal_model.package_interactions import measured_interaction_share
 from fiscal_model.policies import (
     CapitalGainsPolicy,
     PolicyType,
@@ -49,6 +50,7 @@ from fiscal_model.policy_status import get_policy_status
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import PRESET_ID_BY_LABEL, label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.feedback_checks import feedback_checks
 from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_sectoral import validate_sectoral_policy
@@ -249,6 +251,35 @@ def test_the_state_and_local_note_quotes_the_live_salt_score(scorer: FiscalPolic
     row = rows["salt_cap_repeal_current_law"]
     assert on_their_years == pytest.approx(row.model_10yr_billions, abs=0.5)
     assert f"${row.official_10yr_billions:,.0f} billion over 2027-2036" in note
+
+
+def test_the_note_on_tax_breaks_quotes_the_scores_of_ending_two_deductions(scorer: FiscalPolicyScorer):
+    note = _note("jct_tax_expenditures.md")
+    window = f"{APP_DEFAULT_START_YEAR}-{APP_DEFAULT_START_YEAR + 9}"
+    rows = {row.policy_id: row for row in cached_default_scorecard().entries}
+    pages = {
+        "mortgage-deduction-eliminate": "eliminate_mortgage",
+        "salt-deduction-eliminate": "salt_deduction_repeal_current_law",
+    }
+    for preset_id, policy_id in pages.items():
+        (raises,) = _figures(
+            note, rf"This calculator gives \$([\d,]+) billion over fiscal {window} \(`{preset_id}`\)"
+        )
+        assert raises == pytest.approx(-_live_score(preset_id, scorer), abs=0.5)
+        assert f"${-rows[policy_id].official_10yr_billions:,.0f} billion over 2027-2036" in note
+
+    assert "-$495.0B" in source_for("eliminate_mortgage").note and "$495 billion over fiscal 2026-2035" in note
+    others = " ".join(source_for("salt_deduction_repeal_current_law").alternatives)
+    assert "$350B of savings over ten years" in others and "$350 billion over ten years" in note
+    older = rows["eliminate_salt"].official_10yr_billions
+    assert f"${-older:,.0f} billion for state and local taxes over 2025-2034" in note
+
+    both = measured_interaction_share(*pages)
+    assert both is not None and both.share_of_a is not None
+    lost = abs(both.share_of_a * _live_score("mortgage-deduction-eliminate", scorer))
+    alone = sum(-_live_score(preset_id, scorer) for preset_id in pages)
+    assert both.a == "mortgage-deduction-eliminate"
+    assert f"raise about {100 * lost / alone:.0f}% less than the sum of the two" in note
 
 
 def test_no_note_still_says_the_2017_provisions_are_due_to_expire():

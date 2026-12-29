@@ -62,6 +62,8 @@ QUESTIONS: list[tuple[str, list[str]]] = [
     ("What is the difference between TPC and JCT income measures?", ["How each one measures income"]),
     ("Which tax breaks cost the most?", ["The tax breaks that cost the most"]),
     ("Would repealing a tax expenditure raise the amount listed?", ["Why repealing a break"]),
+    ("What would ending the mortgage interest deduction raise?", ["What ending the deduction for"]),
+    ("How much would eliminating the SALT deduction raise?", ["What ending the deduction for", "The SALT cap"]),
     ("What is a refundable credit?", ["Tax terms"]),
     ("What are the 2027 tax brackets?", ["Tax brackets, deductions and"]),
     ("What is the SALT cap in 2026?", ["The SALT cap"]),

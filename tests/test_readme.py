@@ -46,7 +46,12 @@ CATALOG_SCORES = {
         "eitc-childless-expansion",
     ],
     "Payroll / SS": ["niit-expand"],
-    "Tax Expenditures": ["cap-employer-health-exclusion", "step-up-basis-eliminate"],
+    "Tax Expenditures": [
+        "salt-deduction-eliminate",
+        "mortgage-deduction-eliminate",
+        "cap-employer-health-exclusion",
+        "step-up-basis-eliminate",
+    ],
     "IRS Enforcement": ["irs-enforcement-high-income"],
     "Trade / Tariffs": ["tariffs-end-added-since-2025"],
 }
