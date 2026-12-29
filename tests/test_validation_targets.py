@@ -12,6 +12,7 @@ import pytest
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.policies import CapitalGainsPolicy, SpendingPolicy, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.surtax import create_millionaires_surtax_act
 from fiscal_model.validation.cbo_scores import (
     KNOWN_SCORES,
     MIN_GENERIC_BASELINE_YEAR,
@@ -302,6 +303,12 @@ def test_model_parameters_report_each_shapes_real_drivers():
     # a rise of every rate.
     first = scorer.score_policy(ordinary, dynamic=False).tax_years.static[0]
     assert 0.02 * reported["income_above_threshold_billions"] == pytest.approx(first, rel=1e-4)
+
+    surtax = create_millionaires_surtax_act()
+    of_surtax = _model_parameters_for(surtax, scorer)
+    in_2027 = scorer.score_policy(surtax, dynamic=False).tax_years.static[1]
+    assert 0.10 * of_surtax["income_above_threshold_billions"] == pytest.approx(in_2027)
+    assert 0.5 < of_surtax["taxpayers_millions"] < 1.0
 
 
 def test_create_policy_returns_none_without_a_shape():

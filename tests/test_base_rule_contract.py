@@ -399,6 +399,29 @@ def test_the_caption_of_a_surtax_names_the_parts_of_its_score(label):
     assert "realized capital gains and qualified dividends included" in caption
 
 
+@pytest.mark.parametrize("label", [*SURTAX_PRESETS, "Top Rate to 39.6% (Biden FY2025)"])
+def test_the_older_app_says_whom_a_change_reaches_in_its_first_year(label):
+    """The returns and the income are the ones behind the score of that year."""
+    from fiscal_model.ui.tabs.results_summary import _people_reached
+
+    policy, result = _scored_preset(label)
+    returns, income, year = _people_reached(policy, result)
+    owed = dict(zip(map(int, result.years), result.tax_years.static, strict=True))
+    assert year == next(first for first, amount in owed.items() if amount)
+    assert 0.2 < returns < 6.0
+    # The Working Americans' surtax adds more points on higher incomes.
+    assert owed[year] >= policy.rate_change * income * (1 - 1e-9)
+    if not getattr(policy, "further_steps", ()):
+        assert owed[year] == pytest.approx(policy.rate_change * income)
+
+
+def test_the_older_app_counts_no_people_for_a_corporate_rate():
+    from fiscal_model.preset_ids import LABEL_BY_PRESET_ID
+    from fiscal_model.ui.tabs.results_summary import _people_reached
+
+    assert _people_reached(*_scored_preset(LABEL_BY_PRESET_ID["corporate-28pct"])) is None
+
+
 def test_no_other_rate_change_carries_the_surtax_caption():
     from fiscal_model.ui.tabs.results_summary import surtax_caption
 

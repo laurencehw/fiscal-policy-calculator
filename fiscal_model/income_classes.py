@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from . import cbo_income_detail, cbo_tax_parameters, projections_by_date
-from .edition import EDITIONS, current_edition
+from .edition import EDITIONS
 
 if TYPE_CHECKING:
     from .data.irs_soi import IRSSOIData, TaxBracketData
@@ -153,12 +153,13 @@ def at_one_rate(growth: float) -> Growth:
     return Growth(1.0, growth, growth, (growth,) * len(KINDS))
 
 
-def law_of(baseline: Any, year: int) -> Law:
-    """The law of ``year`` in the projection of ``baseline``, or of the nearest year on file."""
-    edition = getattr(baseline, "baseline_vintage_key", "") or current_edition()
+def law_in(edition: str, year: int, older: str = "") -> Law:
+    """The law of ``year`` in one projection, or of the nearest year on file.
+
+    ``older`` names an older projection whose prices the law's amounts follow.
+    """
     on_file = cbo_tax_parameters.years_available(edition)
     read = min(max(int(year), on_file[0]), on_file[-1]) if on_file else int(year)
-    older = getattr(baseline, "incomes_vintage", "")
     return Law(edition, read, projections_by_date.law_factor(older, int(year), read) if older else 1.0)
 
 
@@ -363,5 +364,5 @@ __all__ = [
     "classes_in",
     "growth_to",
     "income_by_kind",
-    "law_of",
+    "law_in",
 ]

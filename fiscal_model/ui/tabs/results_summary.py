@@ -1044,19 +1044,42 @@ def _total_on_other_bases(result: Any, factors: np.ndarray) -> float:
     return float(np.sum(path * factors))
 
 
+def _first_tax_year(policy: Any, result: Any) -> int | None:
+    """The first tax year of a change that is worked out by tax year, or ``None``."""
+    if getattr(result, "tax_years", None) is None:
+        return None
+    return next((int(y) for y in result.years if policy.is_active(int(y))), None)
+
+
 def _first_rate_base(policy: Any, result: Any) -> tuple[RateBase, int] | None:
     """The income a change of the ordinary rates falls on in its first tax year, or ``None``."""
     if not isinstance(policy, TaxPolicy) or not policy.changes_ordinary_rates():
         return None
-    if getattr(result, "tax_years", None) is None:
+    year = _first_tax_year(policy, result)
+    if year is None:
         return None
     from fiscal_model.scoring_engine import FiscalPolicyScorer
 
-    year = next((int(y) for y in result.years if policy.is_active(int(y))), None)
-    if year is None:
+    return FiscalPolicyScorer(baseline=result.baseline).base_of_rate_change(policy, year), year
+
+
+def _people_reached(policy: Any, result: Any) -> tuple[float, float, int] | None:
+    """Whom a change of the rates or a surtax reaches in its first tax year, or ``None``.
+
+    The returns above the threshold in millions, their income above it in billions of
+    dollars, and the year.
+    """
+    rates = _first_rate_base(policy, result)
+    if rates is not None:
+        base, year = rates
+        return base.returns, base.income, year
+    first = _first_tax_year(policy, result) if _is_surtax(policy) else None
+    if first is None:
         return None
-    scorer = FiscalPolicyScorer(baseline=result.baseline)
-    return scorer.base_of_rate_change(policy, year), year
+    from fiscal_model.scoring_engine import FiscalPolicyScorer
+
+    in_year = FiscalPolicyScorer(baseline=result.baseline).surtax_in_year(policy, first)
+    return in_year.returns_millions, in_year.income, first
 
 
 def rate_base_caption(policy: Any, result: Any) -> str:
@@ -2574,12 +2597,12 @@ def render_context_block(
     else:
         st_module.subheader("👥 Distribution Context")
         affected = getattr(policy, "affected_taxpayers_millions", 0) or 0
-        reached = _first_rate_base(policy, result_data["result"])
+        reached = _people_reached(policy, result_data["result"])
         if reached is not None:
-            base, first_year = reached
-            st_module.metric("Affected Taxpayers", f"{base.returns:.2f} Million")
+            returns, income, first_year = reached
+            st_module.metric("Affected Taxpayers", f"{returns:.2f} Million")
             st_module.metric(
-                f"Their Income Above the Threshold, {first_year}", f"${base.income:,.0f} Billion"
+                f"Their Income Above the Threshold, {first_year}", f"${income:,.0f} Billion"
             )
         elif affected > 0:
             st_module.metric("Affected Taxpayers", f"{affected:.2f} Million")

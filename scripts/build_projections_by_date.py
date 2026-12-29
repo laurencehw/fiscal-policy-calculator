@@ -116,13 +116,15 @@ PRINTED: dict[tuple[str, str], dict[int, float]] = {
         43.4, 44.3, 43.8, 43.7, 43.7, 43.7, *[43.7] * 6,
     ]),
     # CBO, An Update to the Budget and Economic Outlook: 2021 to 2031 (July 2021, publication
-    # 57218). Table 1, p. 2: GDP by fiscal year. Table 2, p. 4: nominal GDP, change from year
-    # to year, which prints 2021, 2022 and 2023 alone.
+    # 57218). Table 1, p. 2: GDP by fiscal year. Table 2, p. 4: nominal GDP and the consumer
+    # price index, change from year to year. It prints 2021, 2022 and 2023 alone and averages
+    # for 2024 to 2025 and for 2026 to 2031.
     ("cbo_jul_2021", "gdp_fiscal"): _from(2020, [
         21_000, 22_401, 24_323, 25_356, 26_191, 27_076, 28_033, 29_103, 30_195, 31_305,
         32_449, 33_670,
     ]),
     ("cbo_jul_2021", "gdp_growth"): _from(2021, [9.7, 7.2, 3.8]),
+    ("cbo_jul_2021", "price_growth"): _from(2021, [3.3, 2.5, 2.3, 2.4, 2.4, *[2.4] * 6]),
 }
 
 HEADER = f"""\

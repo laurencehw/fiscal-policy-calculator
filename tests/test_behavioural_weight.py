@@ -28,11 +28,14 @@ from fiscal_model.behavioral_weight import (
     top_bracket,
 )
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
+from fiscal_model.income_classes import law_in
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.formatting import format_money
 
 SOI_YEAR = 2023
+#: The brackets of the tables' own year.
+LAW = law_in("cbo_feb_2026", SOI_YEAR)
 
 
 def _ten_year_weight(floor: float) -> float:
@@ -51,7 +54,8 @@ def _key(floors: dict[str, float]) -> tuple[tuple[str, float], ...]:
 
 
 def _groups(floor: float):
-    groups = income_above(_key(_uniform(floor)), "taxable_income", SOI_YEAR)
+    classes = IRSSOIData().get_bracket_distribution_by_status(SOI_YEAR)
+    groups = income_above(classes, _key(_uniform(floor)), "taxable_income", LAW)
     assert groups is not None
     return groups
 
@@ -68,7 +72,7 @@ def test_the_two_groups_are_everybody_above_the_floor():
     split = IRSSOIData().get_bracket_distribution_by_status(SOI_YEAR)
     in_table = sum(bracket.taxable_income for status in split.values() for bracket in status)
     assert in_top.income + below.income == pytest.approx(in_table, rel=1e-9)
-    floors, rate = top_bracket(SOI_YEAR, "taxable_income")
+    floors, rate = top_bracket(LAW, "taxable_income")
     assert in_top.marginal_rate == pytest.approx(rate)
     assert below.marginal_rate < 0.25 < rate
     # From the top bracket's highest floor up nobody is left in the second group.

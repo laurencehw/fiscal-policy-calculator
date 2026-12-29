@@ -1836,15 +1836,23 @@ def score_built_policy(
 def _income_reached(policy: TaxPolicy, scorer: FiscalPolicyScorer | None) -> dict:
     """How many taxpayers a rate change reaches, and with how much income.
 
-    A change of the ordinary rates has both from CBO's brackets, and the report shows the
-    run's first year. Any other change has them on the policy.
+    The engine has both for each year of a change of the ordinary rates and of a surtax, and
+    the report shows the first year of the change. Any other change has them on the policy.
     """
-    if scorer is not None and policy.changes_ordinary_rates():
-        base = scorer.base_of_rate_change(policy, int(scorer.baseline.years[0]))
-        return {
-            "taxpayers_millions": base.returns,
-            "income_above_threshold_billions": base.income,
-        }
+    if scorer is not None and policy.resolve_soi_base_tax_year() is not None:
+        first = max(int(scorer.baseline.years[0]), policy.first_taxed_year())
+        if policy.changes_ordinary_rates():
+            base = scorer.base_of_rate_change(policy, first)
+            return {
+                "taxpayers_millions": base.returns,
+                "income_above_threshold_billions": base.income,
+            }
+        if policy.is_surtax():
+            in_year = scorer.surtax_in_year(policy, first)
+            return {
+                "taxpayers_millions": in_year.returns_millions,
+                "income_above_threshold_billions": in_year.income,
+            }
     return {
         "taxpayers_millions": policy.affected_taxpayers_millions,
         "avg_income": policy.avg_taxable_income_in_bracket,

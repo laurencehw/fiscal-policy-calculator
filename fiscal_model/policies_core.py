@@ -14,8 +14,9 @@ from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
 if TYPE_CHECKING:
+    from .income_classes import TaxYear
     from .rate_base import RateBase
-    from .surtax import SurtaxResponse
+    from .surtax import SurtaxResponse, SurtaxYear
 
 logger = logging.getLogger(__name__)
 
@@ -648,16 +649,16 @@ class TaxPolicy(Policy):
         if use_real_data and self.changes_ordinary_rates():
             return self.rate_change * self._base_in_table_year().income
 
+        if use_real_data and self.is_surtax() and self.resolve_soi_base_tax_year() is not None:
+            return self._surtax_in_table_year().amount
+
         if use_real_data and self._should_use_irs_data():
             try:
-                annual = self._estimate_from_irs_data(
+                return self._estimate_from_irs_data(
                     baseline_revenue,
                     scored_year=scored_year,
                     threshold_deflator=threshold_deflator,
                 )
-                if self.is_surtax():
-                    self._remember_surtax_year(scored_year, threshold_deflator, annual)
-                return annual
             except Exception as exc:
                 logger.warning(f"Could not use IRS data for auto-population: {exc}")
                 logger.warning("Falling back to manual parameters or heuristics")
@@ -870,11 +871,6 @@ class TaxPolicy(Policy):
             )
         return vintage, read_year
 
-    #: The older CBO projection whose incomes the current run follows, or "". The engine
-    #: sets it from its baseline before each run. Not a dataclass field: it belongs to a
-    #: run, and a field would change the hash in every shared link.
-    incomes_vintage = ""
-
     def threshold_factor(self, older_projection: str, year: int) -> float:
         """This threshold in ``year`` under an older CBO projection, over the one on file.
 
@@ -968,22 +964,13 @@ class TaxPolicy(Policy):
         """
         if self.changes_ordinary_rates():
             return (TimedPart(RATES, static, response),)
-        if (
-            type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
-            or self.policy_type != PolicyType.INCOME_TAX
-            or self._soi_base_tax_year is None
-        ):
-            return None
         kept = self._kept_surtax_year(year)
         surtax = self.surtax_response(static, year)
         if kept is None or surtax is None:
-            return (TimedPart(RATES, static, response),)
-        from fiscal_model.surtax import as_floors, share_from_gains
+            return None
+        from fiscal_model.surtax import share_from_gains
 
-        steps = [(as_floors(floors), rate) for floors, rate in kept[0]]
-        on_gains = static * share_from_gains(
-            steps, self.income_measure, int(self._soi_base_tax_year)
-        )
+        on_gains = static * share_from_gains(kept)
         return (
             TimedPart(GAINS, on_gains, surtax.gains),
             TimedPart(RATES, static - on_gains, surtax.other_income),
@@ -1000,33 +987,67 @@ class TaxPolicy(Policy):
         surtax = self.surtax_response(static_effect, self.first_taxed_year())
         return 0.0 if surtax is None else surtax.tax_on_early_sales
 
-    def _surtax_steps(
-        self, scored_year: int | None, threshold_deflator: float
+    def start_run(self) -> None:
+        """What the engine calls before it scores: nothing that an earlier run kept holds any more."""
+        self.__dict__["_surtax_years"] = {}
+
+    def steps_in_year(
+        self, year: int, *, raised: float = 1.0, older_projection: str = ""
     ) -> list[tuple[dict[str, float], float]]:
-        """The thresholds of one scored year in the SOI year's dollars, and what each adds."""
-        floors = self._deflated_thresholds(scored_year, threshold_deflator)
-        return [(floors or self.resolved_filing_status_thresholds(), self.rate_change)]
+        """The thresholds of a surtax in ``year``, in its own dollars, and the points each adds.
 
-    def _remember_surtax_year(
-        self, scored_year: int | None, threshold_deflator: float, annual: float
-    ) -> None:
-        """Keep the thresholds behind one year's amount, which its response needs.
-
-        A threshold that rises with incomes gives every year the same answer, so
-        it is kept once. Not a dataclass field: these are results of a run.
+        ``raised`` is how far income per return has risen since the year of the IRS tables. A
+        threshold that rises with incomes is in the dollars of that year. ``older_projection``
+        names an older projection whose prices the amounts in the law follow.
         """
-        key = scored_year if self.reindexes_threshold() else None
-        self.__dict__.setdefault("_surtax_years", {})[key] = (
-            self._surtax_steps(scored_year, threshold_deflator),
-            float(annual),
-        )
+        factor = self._factor_on_thresholds(year, raised, older_projection)
+        floors = self.statutory_thresholds_for_year(year)
+        return [({status: factor * floor for status, floor in floors.items()}, self.rate_change)]
 
-    def _kept_surtax_year(
-        self, year: int
-    ) -> tuple[list[tuple[dict[str, float], float]], float] | None:
-        """The steps and the amount that the last run kept for ``year``."""
-        remembered = self.__dict__.get("_surtax_years", {})
-        return remembered.get(int(year) if self.reindexes_threshold() else None)
+    def _factor_on_thresholds(self, year: int, raised: float, older_projection: str) -> float:
+        if not self.reindexes_threshold():
+            return raised
+        return self.threshold_factor(older_projection, year) if older_projection else 1.0
+
+    def surtax_in_year(
+        self, year: int, tax_year: "TaxYear", older_projection: str = ""
+    ) -> "SurtaxYear":
+        """This surtax on the incomes and the law of one tax year, kept for its response.
+
+        What is kept is a result of a run and no field, because a field would change the hash
+        in every shared link.
+        """
+        return self._keep_surtax_year(int(year), int(year), tax_year, older_projection)
+
+    def _surtax_in_table_year(self) -> "SurtaxYear":
+        """This surtax in the year of the IRS tables, for a question asked outside a run."""
+        from fiscal_model.edition import current_edition
+        from fiscal_model.income_classes import Growth, TaxYear, law_in
+
+        tables = int(self.resolve_soi_base_tax_year() or 0)
+        tax_year = TaxYear(tables, Growth(), law_in(current_edition(), tables))
+        return self._keep_surtax_year(None, tables, tax_year, "")
+
+    def _keep_surtax_year(
+        self, key: int | None, year: int, tax_year: "TaxYear", older_projection: str
+    ) -> "SurtaxYear":
+        from fiscal_model.surtax import SurtaxYear, as_floors
+
+        steps = self.steps_in_year(
+            year, raised=tax_year.growth.income_per_return, older_projection=older_projection
+        )
+        found = SurtaxYear(
+            steps=tuple((as_floors(floors), points) for floors, points in steps),
+            income_measure=self.income_measure,
+            tax_year=tax_year,
+        )
+        self.__dict__.setdefault("_surtax_years", {})[key] = found
+        return found
+
+    def _kept_surtax_year(self, year: int) -> "SurtaxYear | None":
+        """The surtax in ``year`` as the last run had it, or the one asked for outside a run."""
+        kept = self.__dict__.get("_surtax_years", {})
+        return kept.get(int(year)) or kept.get(None)
 
     def surtax_response(self, static_effect: float, year: int) -> "SurtaxResponse | None":
         """What one scored year loses, on gains and on other income, or ``None``.
@@ -1034,22 +1055,13 @@ class TaxPolicy(Policy):
         ``None`` for a policy that is not a surtax, and for one whose base did
         not come from the IRS tables, which say who has the gains.
         """
-        if not self.is_surtax() or self._soi_base_tax_year is None:
-            return None
         kept = self._kept_surtax_year(year)
         if kept is None:
             return None
-        from fiscal_model.surtax import as_floors, response_in_year
+        from fiscal_model.surtax import response_in_year
 
-        steps, annual = kept
-        older = self.incomes_vintage
         return response_in_year(
-            self,
-            steps=[(as_floors(floors), rate) for floors, rate in steps],
-            growth=static_effect / annual if annual else 0.0,
-            soi_year=int(self._soi_base_tax_year),
-            year=int(year),
-            gains_factor=projections_by_date.income_factor(older, int(year)) if older else 1.0,
+            self, kept, year=int(year), scale=static_effect / kept.amount if kept.amount else 0.0
         )
 
     def _estimate_from_irs_data(
@@ -1419,51 +1431,17 @@ class IncomeSurtaxPolicy(TaxPolicy):
                 raise ValueError("each step of a surtax needs a higher threshold than the one before")
             below = above
 
-    def steps_in_year(self, year: int) -> list[tuple[dict[str, float], float]]:
-        """The thresholds of ``year``, in its own dollars, and the points each adds."""
-        return self._surtax_steps(int(year), 1.0)
-
-    def _surtax_steps(
-        self, scored_year: int | None, threshold_deflator: float
+    def steps_in_year(
+        self, year: int, *, raised: float = 1.0, older_projection: str = ""
     ) -> list[tuple[dict[str, float], float]]:
-        steps = super()._surtax_steps(scored_year, threshold_deflator)
+        steps = super().steps_in_year(year, raised=raised, older_projection=older_projection)
+        factor = self._factor_on_thresholds(year, raised, older_projection)
         for step in self.further_steps:
-            floors = step.thresholds()
-            if self.reindexes_threshold() and scored_year is not None:
-                deflator = threshold_deflator if threshold_deflator > 0 else 1.0
-                floors = {
-                    status: amount / deflator
-                    for status, amount in self._amounts_in_year(floors, scored_year).items()
-                }
-            steps.append((floors, step.rate_change))
-        return steps
-
-    def _estimate_from_irs_data(
-        self,
-        baseline_revenue: float,
-        *,
-        scored_year: int | None = None,
-        threshold_deflator: float = 1.0,
-    ) -> float:
-        annual = super()._estimate_from_irs_data(
-            baseline_revenue, scored_year=scored_year, threshold_deflator=threshold_deflator
-        )
-        from fiscal_model.data import IRSSOIData
-
-        irs_data = IRSSOIData()
-        for floors, rate in self._surtax_steps(scored_year, threshold_deflator)[1:]:
-            above = irs_data.get_filers_by_status_thresholds(
-                year=int(self._soi_base_tax_year or 0),
-                thresholds=floors,
-                income_measure=self.income_measure,
+            floors = self._amounts_in_year(step.thresholds(), year)
+            steps.append(
+                ({status: factor * floor for status, floor in floors.items()}, step.rate_change)
             )
-            annual += rate * above["marginal_income_dollars"] / 1e9
-        # Where the first year's answer serves the later ones, it has every step.
-        if self._split_annual_revenue_billions is not None:
-            self._split_annual_revenue_billions = annual
-        if self._agi_annual_revenue_billions is not None:
-            self._agi_annual_revenue_billions = annual
-        return annual
+        return steps
 
 
 @dataclass
@@ -1868,6 +1846,16 @@ class CapitalGainsPolicy(TaxPolicy):
         )
         return math.exp(-coefficient * delta)
 
+    def _national_realizations(self) -> float:
+        """Everybody's gains and dividends at the preferential rates, in the brackets' own year."""
+        source = self._baseline_source()
+        return sum(
+            bracket.realizations_billions
+            for bracket in source.get_brackets_above_threshold(
+                self._data_year(source), 0.0, with_timing_share=False
+            )
+        )
+
     def stock_ratio(self, years_since_start: int, use_real_data: bool = True) -> float:
         """Reform accrued-gains stock over the baseline stock, in ``t`` years.
 
@@ -1905,12 +1893,7 @@ class CapitalGainsPolicy(TaxPolicy):
         # gains outside the slice keep realizing at the baseline rate, and the
         # slice's share of national realizations stands in for its share of the
         # stock, which SOI does not report.
-        national = sum(
-            bracket.realizations_billions
-            for bracket in source.get_brackets_above_threshold(
-                year, 0.0, with_timing_share=False
-            )
-        )
+        national = self._national_realizations()
         affected_share = min(1.0, realized / national) if national > 0 else 1.0
         response = reform_realized / realized
         reform_hazard = hazard * (1.0 - affected_share + affected_share * response)

@@ -8,7 +8,13 @@ from typing import Any
 
 import numpy as np
 
-from . import amt_on_rate_changes, cbo_income_detail, projections_by_date, rate_base
+from . import (
+    amt_on_rate_changes,
+    cbo_income_detail,
+    income_classes,
+    projections_by_date,
+    rate_base,
+)
 from .amt import AMTPolicy
 from .baseline import BaselineProjection, CBOBaseline
 from .constants import (
@@ -38,6 +44,7 @@ from .ptc import PremiumTaxCreditPolicy
 from .rate_base import RateBase
 from .receipts_timing import EarlySales, TaxYears, TimedPart
 from .scoring_result import ScoringResult
+from .surtax import SurtaxYear
 from .tax_expenditures import TaxExpenditurePolicy
 
 logger = logging.getLogger(__name__)
@@ -431,8 +438,13 @@ class FiscalPolicyScorer:
         revenue = np.zeros(n_years)
         behavioral = np.zeros(n_years)
 
-        policy.incomes_vintage = getattr(self.baseline, "incomes_vintage", "")
+        policy.start_run()
         on_ordinary_income = self.use_real_data and policy.changes_ordinary_rates()
+        on_all_income = (
+            self.use_real_data
+            and policy.is_surtax()
+            and policy.resolve_soi_base_tax_year() is not None
+        )
 
         for idx, year in enumerate(self.baseline.years):
             if not policy.is_active(year):
@@ -445,6 +457,11 @@ class FiscalPolicyScorer:
                 revenue[idx] = policy.rate_change * base.income * phase
                 revenue[idx] *= self.share_after_amt(policy, year)
                 behavioral[idx] = revenue[idx] * policy.taxable_income_elasticity * base.weight
+                continue
+
+            if on_all_income:
+                revenue[idx] = self.surtax_in_year(policy, year).amount * phase
+                behavioral[idx] = policy.estimate_behavioral_offset_for_year(revenue[idx], year)
                 continue
 
             growth_scored = self._score_growth_tax_policy_year(
@@ -567,6 +584,21 @@ class FiscalPolicyScorer:
             growth_per_return=income_per_return_ratio(self.baseline, on_file, year),
             law_factor=law_factor,
         )
+
+    def surtax_in_year(self, policy: TaxPolicy, year: int) -> SurtaxYear:
+        """What a surtax falls on in one tax year: all income above its thresholds.
+
+        Each kind of income goes from the IRS tables' year to ``year`` as CBO projects it. A
+        baseline without CBO's lines moves all income at one rate.
+        """
+        tables = int(policy.resolve_soi_base_tax_year() or year)
+        growth = income_classes.growth_to(self.baseline, tables, year) or income_classes.at_one_rate(
+            income_base_ratio(self.baseline, tables, year, policy.income_measure)
+        )
+        older = getattr(self.baseline, "incomes_vintage", "")
+        edition = self.baseline.baseline_vintage_key or current_edition()
+        law = income_classes.law_in(edition, year, older)
+        return policy.surtax_in_year(year, income_classes.TaxYear(tables, growth, law), older)
 
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
         """Growth of the generic income-tax base from its SOI year to ``year``.
