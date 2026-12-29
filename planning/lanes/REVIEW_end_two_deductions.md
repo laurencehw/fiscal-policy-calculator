@@ -315,3 +315,26 @@ instead of 20% of the first, and 33% instead of 27% of the second.
 **How many itemize.** The committee's Table 2 has 23.0 million itemized returns for 2026, and Table 3 has 17.8 million that gain from deducting mortgage interest. The
 returns behind the scores have 22.4 million and 17.4 million. So the scores are lower than the committee's costs because each of these returns saves less here,
 not because fewer itemize. I still have no document that explains it.
+
+## 15. Other published figures (December 29, 06:42 UTC, before the comparison with Tax Foundation's figure was run)
+
+I searched for other estimates of ending either deduction and found three that this plan did not know. Each was read on the page that prints it.
+
+- **State and local taxes, on today's law: $350 billion over ten years.** The Committee for a Responsible Federal Budget has it in its
+  [Budget Offsets Bank](https://www.crfb.org/Offsets), updated on December 15, 2026. The entry links to the Joint Committee's list of yearly costs (JCX-56-26), so it
+  rests on that list and is no separate model of the change. The page does not say which ten years its estimates without a mark cover.
+- **Mortgage interest, on the 2017 law extended: $323 billion over fiscal 2026 to 2035.** [Yale's Budget Lab](https://budgetlab.yale.edu/research/mortgage-interest-deduction-options-reform),
+  June 6, 2025, a month before the 2025 law. The same page has $1,179 billion on the law of that day, which let the 2017 law end after 2025.
+- **Mortgage interest, on the 2017 law extended: $360 billion over fiscal 2026 to 2035.** The same committee's
+  [list of December 2024](https://www.crfb.org/blogs/options-reducing-revenue-loss-tcja-extension), which it now marks as out of date and still repeats in the bank. That list had
+  $240 billion for the deduction for state and local taxes on the law of that time, with its $10,000 cap.
+
+**The comparison for state and local taxes.** Its target stays what section 6 names, Tax Foundation's −$207.2 billion over calendar 2027 to 2036, because it is the one figure
+that comes from a model of the change on today's law. The $350 billion is kept beside it as the other end of a published range, as the Congressional Research Service's
+$495 billion is for mortgage interest. The gap is still measured from Tax Foundation's figure. The range I expect for the calculator is unchanged: −$290 billion to −$310 billion,
+which is 40% to 50% more than Tax Foundation has and lies inside the published range.
+
+**A reading beside Yale's figure.** The calculator can end the mortgage deduction on the 2017 law extended, with a $10,000 cap in every year and without the two rules on gifts. I expect
+−$255 billion to −$285 billion over fiscal 2026 to 2035, and −$300 billion to −$330 billion before the part that homeowners win back by paying down their loans. I reckoned this
+from the yearly costs of section 13 for 2030 and later, when the cap is $10,000, carried back at 4.5% a year. It is not made a comparison on the site: the page already has one on today's
+law. It can show whether the calculator is low for the same reason on both laws.
