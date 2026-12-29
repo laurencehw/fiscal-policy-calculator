@@ -1665,10 +1665,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             SALT_METHOD_NOTE,
-            "Two rules of P.L. 119-21 on gifts to charity are left out. People "
-            "who itemize may deduct only gifts above 0.5% of income, and other "
-            "people may deduct up to $1,000, or $2,000 for a couple. With both, "
-            "the calculator's cost would be 1% to 6% lower.",
+            "How unequal itemizers' gifts to charity are is an assumption. It "
+            "matters because they count only above 0.5% of income since 2026, and "
+            "it moves the calculator's cost by less than 1%.",
             "The calculator is within 6% of two other published estimates of "
             "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
             "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
@@ -2446,7 +2445,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,416.4B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,419.6B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },
@@ -2475,7 +2474,7 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
             "calculator $1,396B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,458B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,498B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

@@ -20,13 +20,13 @@ calculator has 84.3% of the published amount.
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
 | Option checks (`out_of_sample`) | 45 | 7.9% | 5.6% | 40 | 42 |
-| Real-policy checks (`reconstruction`) | 71 | 27.2% | 17.9% | 31 | 43 |
+| Real-policy checks (`reconstruction`) | 72 | 26.9% | 17.4% | 32 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
-- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 37.1% over 74. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 77.
-- **Gaps above 100%.** 3 of the 71 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 22.1%.
-- **Published figures.** Of the 128 comparisons that count, 122 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (69 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 39.9% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
+- **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.6% over 75. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.3% over 78.
+- **Gaps above 100%.** 3 of the 72 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (167.5%), `pwbm_39_no_stepup` (144.2%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 21.8%.
+- **Published figures.** Of the 129 comparisons that count, 123 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.0% (70 of them) and the tuned ones 13.3% (8).
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.7%.
 - **"Who pays".** Against six published tables, the average gap is 0.2 share points for the 2017 law's rates, 1.4 for its child credit, 2.8 for the 2021 payments and credits, 3.6 for ending the SALT cap, 0.8 for today's payroll taxes, and 3.5 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
@@ -182,10 +182,10 @@ Published for a slightly different policy:
 <!-- real-policy checks by area: written by scripts/build_current_evidence.py, not by hand -->
 | Area | Comparisons | Average gap | Largest gap | Calculator's figure larger | Smaller |
 |---|--:|--:|--:|--:|--:|
-| The 2017 and 2025 tax laws | 12 | 11.6% | 34.4% | 3 | 9 |
-| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.5% | 80.6% | 1 | 7 |
+| The 2017 and 2025 tax laws | 13 | 10.8% | 34.4% | 3 | 10 |
+| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 38.4% | 80.6% | 1 | 7 |
 | Tax credits | 6 | 10.2% | 23.6% | 2 | 4 |
-| Tax breaks | 6 | 19.8% | 55.0% | 3 | 3 |
+| Tax breaks | 6 | 20.2% | 55.0% | 2 | 4 |
 | Capital gains | 2 | 155.8% | 167.5% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
 | The estate tax | 3 | 15.5% | 22.9% | 0 | 3 |
@@ -196,7 +196,7 @@ Published for a slightly different policy:
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
 | Energy and climate | 1 | 25.3% | 25.3% | 1 | 0 |
 
-All 71 have the published sign, and 63 of the 71 are within a factor of two of the published figure.
+All 72 have the published sign, and 64 of the 72 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
 
 ### Which way the gaps go
@@ -235,11 +235,16 @@ It is the larger one for:
 | P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +1,447.5 | 6.2% larger |
 | P.L. 119-21: Limitation on individual deductions for certain State and local taxes | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -946.2 | -895.2 | 5.4% smaller |
 | P.L. 119-21: Full expensing for certain business property | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +362.6 | +487.3 | 34.4% larger |
+| P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -63.1 | -62.1 | 1.5% smaller |
 
 Published for a slightly different policy:
 
 - **Full TCJA extension (individual and estate provisions).** CBO's figure also covers a few smaller provisions for individuals that the calculator leaves out. The Congressional Research Service's table of the major parts leaves them out too, and its parts add up to $32B less.
 - **P.L. 119-21: Extension and enhancement of deduction for qualified business income.** The law also lets the deduction phase out over a wider range of income and sets a minimum of $400. The calculator leaves both out.
+
+Close because larger gaps cancel:
+
+- **P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals.** The small gap says less than it seems to. The calculator is 20% higher than the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, so errors of both signs cancel over the ten years.
 
 #### Surtaxes, larger deductions and a limit on the tax people owe
 
@@ -251,8 +256,8 @@ Published for a slightly different policy:
 | Keep the car-loan interest deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +66.0 | +12.8 | 80.6% smaller |
 | 10% surtax on income above $1 million, as the Budget Lab priced it | [The Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf) | FY2026-2035 (February 2026) | -1,500.0 | -788.3 | 47.4% smaller |
 | Surtax of 5% to 12% on income above $1 million, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | -1,476.7 | -771.1 | 47.8% smaller |
-| No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,467.7 | 6.1% smaller |
-| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,929.4 | 11.7% smaller |
+| No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,471.0 | 5.9% smaller |
+| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,970.5 | 11.1% smaller |
 
 #### Tax credits
 
@@ -269,16 +274,12 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -369.8 | 0.5% larger, inside the range |
+| Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -329.0 | 10.6% smaller, $38.9B outside the range |
 | Repeal SALT $10K cap | [Penn Wharton Budget Model, Table 3 (Feb 2024)](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect) | FY2025-2034 (February 2024) | +1,169.0 | +1,147.9 | 1.8% smaller |
 | Eliminate SALT deduction entirely | [CBO pub. 60557, Option 49 (report p. 59)](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,621.0 | -1,641.4 | 1.3% larger |
 | Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -656.0 | 20.6% smaller |
 | Tax gains at death with no exemption | [CBO, Options 2027-2036, Option 47, second alternative](https://www.cbo.gov/budget-options/62994) | FY2027-2036 (February 2026) | -757.5 | -340.6 | 55.0% smaller |
-| Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,278.7 | 39.5% larger |
-
-Close because larger gaps cancel:
-
-- **Eliminate mortgage interest deduction.** The small gap says less than it seems to. Beside the Joint Committee's yearly cost of the deduction, the calculator is 10% to 16% lower for fiscal 2026 to 2029 and 5% higher for fiscal 2030, so errors of both signs cancel over the ten years.
+| Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,207.6 | 31.8% larger |
 
 #### Capital gains
 
@@ -316,7 +317,7 @@ Published for a slightly different policy:
 |---|---|---|--:|--:|--:|
 | SS cap to cover 90% of wages | [CBO, Options 2025-2034, Option 62 alternative 1](https://www.cbo.gov/budget-options/60955) | FY2025-2034 (February 2024) | -727.6 | -955.2 | 31.3% larger |
 | SS tax on wages above $250K | [CBO, Options 2025-2034, Option 62 alternative 2](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,426.8 | -1,562.8 | 9.5% larger |
-| Eliminate SS wage cap | [CBO, Options 2027-2036, Option 49 (no additional benefits)](https://www.cbo.gov/budget-options/62996) | FY2027-2036 (February 2026) | -1,893.3 | -2,091.2 | 10.5% larger |
+| Eliminate SS wage cap | [CBO, Options 2027-2036, Option 49 (no additional benefits)](https://www.cbo.gov/budget-options/62996) | FY2027-2036 (February 2026) | -1,893.3 | -2,091.0 | 10.4% larger |
 | Social Security COLA on the chained CPI | [CBO (pub. 60557), Option 27, Social Security line](https://www.cbo.gov/budget-options/60919) | FY2025-2034 (February 2026) | -204.2 | -245.3 | 20.1% larger |
 | Cover newly hired state and local workers | [CBO/JCT (pub. 60557), Option 63](https://www.cbo.gov/budget-options/60952) | FY2025-2034 (February 2026) | -148.8 | -147.5 | 0.9% smaller |
 
@@ -430,16 +431,16 @@ the figure is the same as above, and only the ones with a star show what this te
 <!-- one amount left out: written by scripts/build_current_evidence.py, not by hand -->
 | Part of the calculator | Policies | Average gap | Each of them |
 |---|--:|--:|---|
-| Payroll taxes | 3 | 17.1% | SS cap to cover 90% of wages 31.3%; SS tax on wages above $250K 9.5%; Eliminate SS wage cap 10.5% |
+| Payroll taxes | 3 | 17.1% | SS cap to cover 90% of wages 31.3%; SS tax on wages above $250K 9.5%; Eliminate SS wage cap 10.4% |
 | Estate tax | 3 | 15.5% | Extend TCJA estate exemption (~$14M) 22.3%; 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%) 22.9%; Eliminate the estate and gift taxes 1.1% |
 | Minimum tax | 2 | 71.1% | Extend TCJA AMT relief 50.7%; Repeal individual AMT (post-2025) 91.5%* |
 | Tax credits | 3 | 14.2% | Biden 2021 ARP-style CTC (permanent) 19.1%*; Extend current CTC beyond 2025 7.7%; Biden childless EITC expansion 15.8% |
-| Tax breaks | 5 | 24.7% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 0.5%; Repeal SALT $10K cap 1.8%; Eliminate SALT deduction entirely 1.3%; Cap charitable deduction at 28% 26.9%* |
+| Tax breaks | 5 | 26.7% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 10.6%; Repeal SALT $10K cap 1.8%; Eliminate SALT deduction entirely 1.3%; Cap charitable deduction at 28% 26.9%* |
 | Capital gains | 2 | 155.8% | 39.6% capital gains rate with step-up at death (Penn Wharton) 167.5%; 39.6% capital gains rate without step-up (Penn Wharton) 144.2% |
 
 \* These had a typed-in amount to take away.
 
-Over all 18 the average gap is 39.9% and the median 20.7%, and 7 are within 15%. Another 11 policies can't be worked out this way.
+Over all 18 the average gap is 40.4% and the median 20.7%, and 7 are within 15%. Another 11 policies can't be worked out this way.
 <!-- end of one amount left out -->
 
 ## "Who pays"
@@ -583,7 +584,7 @@ below are all from Tax Foundation's options for tax reform.
 | Policy | Published by | Years | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
 | Tax Foundation Option 1: Lower the Top Marginal Individual Income Tax Rate to 35 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/) | CY2027-2036 | +625.3 | +314.0 | 49.8% smaller |
-| Tax Foundation Option 4: Raise the Top Marginal Individual Income Tax Rate to 50 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/) | CY2027-2036 | -1,603.8 | -2,041.1 | 27.3% larger |
+| Tax Foundation Option 4: Raise the Top Marginal Individual Income Tax Rate to 50 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/) | CY2027-2036 | -1,603.8 | -2,040.9 | 27.3% larger |
 | Tax Foundation Option 8: Raise the Top Tax Rate on Capital Gains and Dividends to 30 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-tax-rate-on-capital-gains-and-dividends-to-30/) | CY2027-2036 | -362.5 | -24.8 | 93.2% smaller |
 <!-- end of blind tests -->
 
@@ -662,10 +663,10 @@ employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calcul
 | Option | Tax-Simulator, fiscal years 2026 to 2035 | Calculator, same years | Gap | Tax-Calculator, calendar years 2026 to 2035 | Calculator, same years | Gap | The two models apart |
 |---|--:|--:|--:|--:|--:|--:|--:|
 | Raise the top rate from 37% to 39.6% | -459.4 | -489.0 (before) | +6.4% | -465.0 | -507.6 (before) | +9.2% | 1.2% |
-| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,902.0 (before) | +0.3% | +2,926.7 | +3,010.1 (before) | +2.8% | 1.1% |
+| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,897.2 (before) | +0.1% | +2,926.7 | +3,005.1 (before) | +2.7% | 1.1% |
 | Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +51.9 (after) | -76.4% | +122.3 | +210.0 (before) | +71.7% | 80.0% |
-| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -158.6 (before) | +2.0% | -163.9 | -158.6 (before) | -3.2% | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,004.0 (after) | -16.6% | -2,862.0 | -3,514.9 (before) | +22.8% | 19.1% |
+| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -138.9 (before) | -10.6% | -163.9 | -138.9 (before) | -15.3% | 5.5% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,003.7 (after) | -16.6% | -2,862.0 | -3,514.9 (before) | +22.8% | 19.1% |
 
 Not scored:
 
@@ -725,12 +726,12 @@ Not scored:
 <!-- sources of the figures: written by scripts/build_current_evidence.py, not by hand -->
 | The figure it is compared with | Comparisons |
 |---|--:|
-| A document prints it for this policy | 109 |
+| A document prints it for this policy | 110 |
 | A document prints it for a slightly different policy | 9 |
 | Documents print several for this policy, and it is one of them | 4 |
 | No document prints it, and it is an older reference amount | 6 |
 
-For 32 of these 128 comparisons, the figure has been corrected since it was first entered.
+For 32 of these 129 comparisons, the figure has been corrected since it was first entered.
 <!-- end of sources of the figures -->
 
 ## How the option checks' average has changed

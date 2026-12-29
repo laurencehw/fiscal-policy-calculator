@@ -315,13 +315,15 @@ def test_the_salt_pages_quote_the_checks_of_their_method():
 
     itemizers = deduction_in(2030, salt_cap_schedule(2030)).itemizers
     cbo = series("cbo_feb_2026", "rev_iit_returns_itemized")[2030]
-    # Treasury's timing, as in the test of its table: a quarter of a tax year reaches
-    # the next fiscal year.
-    cost = {year: deduction_in(year, salt_cap_schedule(year)).cost for year in range(2030, 2036)}
-    fiscal = sum(0.25 * cost[year - 1] + 0.75 * cost[year] for year in range(2031, 2036))
+    # The timing of both official lists, as in the tests of their tables: a quarter of a tax
+    # year reaches the next fiscal year.
+    cost = {year: deduction_in(year, salt_cap_schedule(year)).cost for year in range(2025, 2036)}
+    fiscal = {year: 0.25 * cost[year - 1] + 0.75 * cost[year] for year in range(2026, 2036)}
+    first, last = (sum(fiscal[year] for year in range(start, start + 5)) for start in (2026, 2031))
     for text in (repeal, keep):
         assert f"{itemizers:.1f} million in 2030 against {cbo:.1f} million" in text
-        assert f"for fiscal 2031 to 2035 is ${fiscal:.0f}B" in text
+        assert f"at ${first:.0f}B for fiscal 2026 to 2030, where the Joint Committee" in text
+        assert f"at ${last:.0f}B for 2031 to 2035, where the Treasury" in text
 
 
 def test_the_five_point_cut_quotes_the_blind_tax_cut_as_it_reads_today():

@@ -3,6 +3,34 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — Two rules on gifts to charity that began in 2026
+
+Under the law of July 2025 people who itemize deduct only their gifts above 0.5% of income, and people who don't may
+deduct up to $1,000 of gifts, couples up to $2,000. The calculator works out who itemizes, and it left both rules out
+there. Over 2026 to 2035 ending the cap on state and local taxes now costs +$1,050.6B (+$1,109.5B before), and keeping
+the $40,000 cap after 2029 costs +$233.0B (+$265.3B). The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_gift_rules.md`, and the correction notice is ERR-2026-052.
+
+- **What changed.** How many itemizers give to charity, and how much, comes from the IRS's table for 2023 by class of
+  income. I found no table of how unequal those gifts are. They are taken to be as unequal as the same people's other
+  deductions, which is an assumption and moves a page's score by less than 1%. Every calculation that asks who itemizes
+  under today's law has both rules now.
+- **Other pages.** The Keep Your Pay Act costs +$5,807.0B (+$5,767.1B before), a cut of five points in all rates
+  +$6,098.3B (+$6,131.4B), and the tax cut of S. 4083 +$1,419.6B (+$1,416.4B). No other score moves by more than 0.2%.
+- **A new comparison.** On its own the floor under gifts raises $62.1B over fiscal 2025 to 2034, and the Joint Committee has
+  $63.1B. The $62.1B was worked out and committed before that line was opened. The small gap says less than it seems to:
+  the calculator is 20% higher for 2026 to 2029 and 14% lower after that.
+- **One comparison got worse.** Ending the mortgage interest deduction raises 10.6% less than Tax Foundation says, where it
+  was 0.5% more. The close match had come from two gaps that cancelled, and the audit page said so.
+- **Others.** Ending the cap on state and local taxes is 31.8% over Tax Foundation (39.5% before), the Keep Your Pay Act
+  11.1% under (11.7%). No comparison on an older law moved. The real-policy checks average 26.9% over 72. They were at
+  27.2% over 71, and the 71 are still at 27.2%: the new row brings the average down.
+- **Further from the official lists.** For fiscal 2026 to 2030 the deduction for state and local taxes costs 15.6% less here
+  than in the Joint Committee's list (3.4% before) and the one for mortgage interest 19.0% less (9.8%). The rules belong
+  in the law, so they stay. No document was found that says why the lists are higher, and no input was changed for it.
+- **A gap note.** The approved note on ending the cap named the two rules as left out. It is corrected in place, and the pull
+  request quotes the new words.
+
 ## 2026-12-29 — Who can claim the child credit and the earned income credit
 
 Both credits ask for a Social Security number that is valid for work, and the calculator took everybody to have one.

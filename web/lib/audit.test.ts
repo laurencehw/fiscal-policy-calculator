@@ -442,7 +442,7 @@ test("the ledger's division handles one row of a kind, no blind tests and an abs
 
 test("a small gap that hides larger ones says so in its row", () => {
   const named = scorecardEntries().filter((row) => row.offsetting_gaps);
-  assert.deepEqual(named.map((row) => row.policy_id), ["eliminate_mortgage"]);
+  assert.deepEqual(named.map((row) => row.policy_id), ["pl119_21_gift_floor"]);
   for (const row of named) {
     assert.ok(row.abs_percent_difference < 15, row.policy_id);
     assert.match(row.offsetting_gaps ?? "", /^The small gap says less than it seems to\. .+\.$/);

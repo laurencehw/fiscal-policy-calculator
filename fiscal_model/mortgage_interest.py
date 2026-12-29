@@ -26,7 +26,8 @@ What it leaves out
 * Since 2026 premiums for mortgage insurance count as interest.
 
 The response of homeowners is in ``tax_expenditures_core``. The plan, the checks against the
-Joint Committee's costs and what missed are in ``planning/lanes/REVIEW_mortgage_deduction.md``.
+Joint Committee's costs and what missed are in ``planning/lanes/REVIEW_mortgage_deduction.md``,
+and what the two rules on gifts of 2026 changed is in ``planning/lanes/REVIEW_gift_rules.md``.
 """
 
 from __future__ import annotations

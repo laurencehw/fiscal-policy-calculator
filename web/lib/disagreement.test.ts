@@ -62,12 +62,12 @@ const onPageYears = (summary: string | null) =>
       : null,
   })!;
 
-test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 39.5% bound to the matched pair", () => {
+test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 31.8% bound to the matched pair", () => {
   const d = forPreset("salt-cap-repeal")!;
   assert.ok(d);
-  assert.deepEqual(d.steps.map((s) => r1(s.value)), [1109.5, 1278.7, 916.3]);
-  assert.equal(d.matchedPct!.toFixed(1), "39.5");
-  assert.equal(d.visiblePct!.toFixed(1), "21.1");
+  assert.deepEqual(d.steps.map((s) => r1(s.value)), [1050.6, 1207.6, 916.3]);
+  assert.equal(d.matchedPct!.toFixed(1), "31.8");
+  assert.equal(d.visiblePct!.toFixed(1), "14.7");
   // The step to the published years is a judgment, not an error.
   assert.deepEqual(d.steps[1].sources, ["values"]);
   assert.ok(Math.abs(d.steps[1].change! - 169.18) < 0.05, `${d.steps[1].change}`);

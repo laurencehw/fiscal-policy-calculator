@@ -134,6 +134,8 @@ def _couple(income: float) -> tuple[Returns, np.ndarray]:
         taxes_spread=nothing,
         others_center=nothing,
         others_spread=nothing,
+        gift_chance=nothing,
+        gift_share=nothing,
     )
     return who, who.income
 

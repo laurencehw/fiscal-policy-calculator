@@ -459,6 +459,18 @@ CHANGE_REASONS["2026-12-29:ctc-extension"] = {
   text: "The 2017 law's child credit needs a Social Security number for the child, and the one before it did not. The score now leaves out children without one, so the extension costs less",
   href: `${REPO}/475`,
 };
+/** Today's law with its two rules on gifts to charity, wherever the calculator works out who itemizes. */
+const GIFT_RULES =
+  "Since 2026 people who itemize may deduct only gifts to charity above 0.5% of their income, and people who don't may deduct up to $1,000 of gifts, couples $2,000. The score left both rules out";
+const GIFT_RULE_REASONS: Record<string, string> = {
+  "salt-cap-repeal": `${GIFT_RULES}. They make itemizing worth less, so fewer people would use a higher deduction for state and local taxes, and ending the cap costs less`,
+  "salt-cap-40k-permanent": `${GIFT_RULES}. They make itemizing worth less, so fewer people would use the higher cap after 2029, and keeping it costs less`,
+  "keep-your-pay-act": `${GIFT_RULES}. The first rule makes today's taxes a little higher. Most people who itemize today would take this bill's larger standard deduction instead, so the bill cuts their taxes by that much more`,
+  "across-the-board-rate-cut-5pp": `${GIFT_RULES}. With smaller deductions more people would owe the alternative minimum tax after this cut, and it takes back a little more of it`,
+};
+for (const [id, text] of Object.entries(GIFT_RULE_REASONS)) {
+  CHANGE_REASONS[`2026-12-29:${id}`] = { text, href: `${REPO}/476` };
+}
 
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no

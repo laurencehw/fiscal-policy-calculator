@@ -177,27 +177,31 @@ def test_the_cost_follows_the_cap_on_state_and_local_taxes():
 # ---------------------------------------------------------------------------
 
 
-def test_the_cost_is_under_the_joint_committees_while_the_cap_is_raised():
-    """JCX-56-26, Table 1, p. 25, fiscal years 2026-2030."""
+def test_the_cost_is_under_the_joint_committees():
+    """JCX-56-26, Table 1, p. 25, fiscal years 2026-2030.
+
+    It was 9.8% under while the calculator left out the two rules on gifts, and above the
+    Committee's in the last year.
+    """
     joint_committee = [52.9, 53.4, 54.0, 54.8, 37.5]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
-    assert sum(ours) == pytest.approx(227.8, abs=0.05)
-    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.098, abs=0.0005)
+    assert sum(ours) == pytest.approx(204.6, abs=0.05)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.190, abs=0.0005)
     gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
-    assert gaps == pytest.approx([-0.16, -0.13, -0.12, -0.10, 0.05], abs=0.006)
-    # The comparison with Tax Foundation says so, on the Audit page and in docs/VALIDATION.md.
-    assert (
-        f"{-gaps[3]:.0%} to {-gaps[0]:.0%} lower for fiscal 2026 to 2029 and "
-        f"{gaps[4]:.0%} higher for fiscal 2030"
-    ) in source_for("eliminate_mortgage").offsetting_gaps
+    assert gaps == pytest.approx([-0.23, -0.22, -0.21, -0.19, -0.06], abs=0.006)
+    # All of one sign, so the comparison with Tax Foundation no longer speaks of gaps that cancel.
+    assert source_for("eliminate_mortgage").offsetting_gaps == ""
 
 
-def test_more_returns_deduct_interest_than_the_joint_committee_counts():
-    """JCX-56-26, Table 3: 17.8 million returns save $53.0 billion in 2026."""
+def test_as_many_returns_deduct_interest_as_the_joint_committee_counts():
+    """JCX-56-26, Table 3: 17.8 million returns save $53.0 billion in 2026.
+
+    Here each of them saves a fifth less.
+    """
     ours = _today(2026)
-    assert ours.returns == pytest.approx(19.7, abs=0.05)
-    assert 1e3 * ours.cost / ours.returns == pytest.approx(2_296, abs=1)
-    assert ours.cost / ours.returns < 0.8 * 53.0 / 17.8
+    assert ours.returns == pytest.approx(17.4, abs=0.05)
+    assert 1e3 * ours.cost / ours.returns == pytest.approx(2_322, abs=1)
+    assert (ours.cost / ours.returns) / (53.0 / 17.8) - 1 == pytest.approx(-0.22, abs=0.005)
 
 
 def test_the_cost_on_the_law_of_2024():
@@ -213,7 +217,7 @@ def test_the_cost_on_the_law_of_2024():
 
 @pytest.mark.parametrize(
     ("limit", "ours", "published"),
-    [(10_000.0, 0.616, 368 / 495), (20_000.0, 0.330, 240 / 495)],
+    [(10_000.0, 0.635, 368 / 495), (20_000.0, 0.350, 240 / 495)],
 )
 def test_a_limit_keeps_less_of_the_money_than_the_budget_labs_model_says(limit, ours, published):
     """CRS IF13190, Table 2, fiscal 2026-2035, from the Budget Lab at Yale's public model."""
@@ -239,21 +243,25 @@ def test_ending_the_deduction_raises_what_it_costs_each_year():
         assert policy.estimate_static_revenue_effect(0.0, year=year) == _today(year).cost
 
 
-def test_the_score_is_close_to_tax_foundations_because_two_gaps_cancel():
-    """The ten tax years 2027 to 2036, less the share that Poterba and Sinai find is lost."""
+def test_the_score_is_a_tenth_under_tax_foundations():
+    """The ten tax years 2027 to 2036, less the share that Poterba and Sinai find is lost.
+
+    It was 0.5% over while the calculator left out the two rules on gifts, because a gap up to
+    2029 and one of the other sign after it cancelled.
+    """
     policy = create_eliminate_mortgage_deduction(start_year=2027)
     raised = [policy.estimate_static_revenue_effect(0.0, year=year) for year in range(2027, 2037)]
     score = sum(raised) - policy.estimate_behavioral_offset(sum(raised))
-    assert score == pytest.approx(369.8, abs=0.05)
-    assert score / 367.9 - 1 == pytest.approx(0.005, abs=0.0005)
+    assert score == pytest.approx(329.0, abs=0.05)
+    assert score / 367.9 - 1 == pytest.approx(-0.106, abs=0.0005)
 
     # The Joint Committee's fiscal years turned into tax years, from its $53.0 billion for 2026.
     theirs = [53.0]
     for cost in (53.4, 54.0, 54.8, 37.5):
         theirs.append((cost - 0.25 * theirs[-1]) / 0.75)
     ours = [_today(year).cost for year in range(2026, 2031)]
-    assert sum(ours[1:4]) / sum(theirs[1:4]) - 1 == pytest.approx(-0.11, abs=0.005)
-    assert ours[4] / theirs[4] - 1 == pytest.approx(0.14, abs=0.005)
+    assert sum(ours[1:4]) / sum(theirs[1:4]) - 1 == pytest.approx(-0.20, abs=0.005)
+    assert ours[4] / theirs[4] - 1 == pytest.approx(0.005, abs=0.005)
 
 
 def _limit_on_interest(**kwargs) -> TaxExpenditurePolicy:

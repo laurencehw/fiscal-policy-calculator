@@ -2,6 +2,37 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-052",
+      "date_logged": "2026-12-29",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "salt-cap-repeal",
+        "salt-cap-40k-permanent",
+        "keep-your-pay-act",
+        "working-americans-tax-cut",
+        "across-the-board-rate-cut-5pp",
+        "middle-class-rate-cut-2pp"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Since 2026 people who itemize may deduct only their gifts to charity above 0.5% of income, and people who don't itemize may deduct up to $1,000 of gifts, couples up to $2,000. Several pages rest on a calculation of who itemizes, and it left both rules out. Ending the cap on state and local taxes costs $1,050.6B over 2026 to 2035 (it was $1,109.5B), and keeping the $40,000 cap after 2029 costs $233.0B ($265.3B). The Keep Your Pay Act costs $5,807.0B ($5,767.1B), a cut of five points in all rates $6,098.3B ($6,131.4B), the tax cut of S. 4083 $1,419.6B ($1,416.4B) and a cut of two points for middle incomes $1,593.8B ($1,596.2B). No other score moves by more than 0.1%. The two pages on the cap said that these rules were missing and gave a rough size for them. The other four pages did not say it. With the rules, ending the mortgage interest deduction raises 10.6% less than Tax Foundation says, where the two had been within 1%. That close match came from two gaps that cancelled.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_gift_rules.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_gift_rules.md",
+        "quote": "That calculation leaves out the floor under itemized gifts."
+      }
+    },
+    {
       "id": "ERR-2026-051",
       "date_logged": "2026-12-29",
       "severity": "methodological",
