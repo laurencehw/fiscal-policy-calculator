@@ -173,3 +173,14 @@ others there don't rest on the ranking and stay.
 | | Second fifth, % | 7.0 | 6.9 to 7.5 |
 
 The first change alone moves the total with economic feedback of a page by less than 0.3%.
+
+## 7. The thirds of households go by the year's incomes
+
+Written on December 29, 2026, 12:36 UTC, after the first run with the new incomes and before this change.
+
+The view with economic feedback sorts households into thirds by income before tax, and each third spends its own share of a change in tax. The code
+sorts them by their incomes of 2023. As long as every income grew at one rate, that gave the same order as the incomes of the year of the tax
+change. Now it doesn't, so the households are sorted by the incomes of that year. Earners are sorted by their own pay, which grows at one
+rate for everybody, so their groups stay.
+
+I expect the total with economic feedback of every page to move by less than 0.1% because of it.
