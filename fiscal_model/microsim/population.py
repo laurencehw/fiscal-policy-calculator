@@ -233,42 +233,52 @@ def match_filers(
     return filing, diagnostics
 
 
-def _share_of_children_left(
+def _who_files_nothing(
     units: pd.DataFrame, filing: np.ndarray, left_over: np.ndarray, year: int
-) -> float:
-    """What part of the families with children that the returns leave over are really there.
+) -> np.ndarray:
+    """How many families each unit stands for that file nothing.
 
-    The returns have their children first. With the rest, the children under 18 are as many as
-    CBO counts in ``year``.
+    They are what the returns leave over, in the same proportions, but only so many as there
+    are. With the returns' own, the children under 18 are as many as CBO counts in ``year``. The
+    families without a child are as many as the survey's, once for those with a filer or spouse
+    of 65 or more and once for the others. The returns take more older people than their share of
+    the survey, and without this the families that file nothing would not make up for it.
     """
     from fiscal_model import cbo_population
     from fiscal_model.credits_current_law import CHILD_BANDS
 
     counted = cbo_population.children(year)
-    everywhere = counted.under_6 + counted.age_6_to_16 + counted.age_17
+    under_18 = counted.under_6 + counted.age_6_to_16 + counted.age_17
     children = units[CHILD_BANDS].sum(axis=1).to_numpy(dtype=float)
-    on_returns, on_none = float(children @ filing), float(children @ left_over)
-    return max(everywhere - on_returns, 0.0) / on_none if on_none > 0 else 1.0
+    survey = units["weight"].to_numpy(dtype=float)
+    older = units[["age_head", "age_spouse"]].max(axis=1).to_numpy() >= 65
+    childless = (children == 0) & ~returns_of_dependents(units)
+    nothing = left_over.copy()
+    for these, one_each, there_are in (
+        (children > 0, children, under_18),
+        (childless & older, np.ones(len(units)), survey[childless & older].sum()),
+        (childless & ~older, np.ones(len(units)), survey[childless & ~older].sum()),
+    ):
+        left = float((left_over * one_each)[these].sum())
+        missing = max(float(there_are) - float((filing * one_each)[these].sum()), 0.0)
+        nothing[these] *= missing / left if left > 0 else 1.0
+    return nothing
 
 
 def match_to_returns(units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR) -> pd.DataFrame:
     """``units`` with the weights of those who file set to the IRS's returns.
 
     What :func:`match_filers` leaves of a unit's survey weight stays in ``weight`` as people
-    who file nothing, unless the law asks for their return. Families with children stay in
-    only as far as CBO's number of children goes.
+    who file nothing, unless the law asks for their return, as far as
+    :func:`_who_files_nothing` goes.
     """
-    from fiscal_model.credits_current_law import CHILD_BANDS
-
     from .filing_threshold import must_file
 
     survey = units["weight"].to_numpy(dtype=float)
     filing, _ = match_filers(units, year)
     due = must_file(units) & (units["agi"].to_numpy(dtype=float) >= 1)
     left_over = np.where(due, 0.0, np.maximum(survey - filing, 0.0))
-    with_children = units[CHILD_BANDS].sum(axis=1).to_numpy(dtype=float) > 0
-    kept = _share_of_children_left(units, filing, left_over, year)
-    everybody = filing + left_over * np.where(with_children, kept, 1.0)
+    everybody = filing + _who_files_nothing(units, filing, left_over, year)
     return units.assign(weight=everybody, filing_weight=filing)
 
 
