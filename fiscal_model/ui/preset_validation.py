@@ -75,6 +75,8 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "aca-ptc-repeal": "repeal_ptc",
     "cap-employer-health-exclusion": "employer_health_limit_median",
     "salt-cap-repeal": "salt_cap_repeal_current_law",
+    "salt-deduction-eliminate": "salt_deduction_repeal_current_law",
+    "mortgage-deduction-eliminate": "eliminate_mortgage",
     "step-up-basis-eliminate": "gains_at_death_no_exemption",
     "charitable-deduction-cap": "cap_charitable",
     # Lane BL2: OCACT's paths in dollars.

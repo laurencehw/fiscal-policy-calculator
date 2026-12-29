@@ -3006,6 +3006,41 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="salt_deduction_repeal_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 27, 'Eliminate the State and Local Tax Deduction'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction/"
+        ),
+        date="2026-07",
+        table="Option 27, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="the option's topline table",
+        window="CY2027-2036",
+        published_10yr_billions=-207.2,
+        note=(
+            "Read 2026-12-29. Measured against the cap in force since P.L. "
+            "119-21, as Option 28 on ending the cap is. The two options add up "
+            "to $1,123.5B, what the deduction would cost with no cap at all. "
+            "`eliminate_salt` is the same change against the law of 2024, when "
+            "the cap ended after 2025."
+        ),
+        alternatives=(
+            "Committee for a Responsible Federal Budget, Budget Offsets Bank "
+            "(December 15, 2026, https://www.crfb.org/Offsets): $350B of savings "
+            "over ten years, rounded, with a link to the Joint Committee's list of "
+            "what each deduction costs a year (JCX-56-26). It is no separate model "
+            "of the change, and the page does not say which years it covers.",
+            "The same option's dynamic figures: -$23.0B primary, -$40.0B total.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="repeal_salt_cap",
         provenance=LINE_ITEM,
         document=(

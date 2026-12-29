@@ -153,6 +153,7 @@ NEVER_FITTED_CASES: frozenset[str] = frozenset(
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
         "salt_cap_repeal_current_law",
+        "salt_deduction_repeal_current_law",
         "tpc2026_american_family_act",
     }
 )
