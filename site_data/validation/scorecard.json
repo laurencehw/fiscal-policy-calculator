@@ -9,8 +9,8 @@
   "by_tier": {
     "out_of_sample": {
       "n": 47,
-      "mean_abs_percent_difference": 8.561872853,
-      "median_abs_percent_difference": 5.590270275,
+      "mean_abs_percent_difference": 8.529300686,
+      "median_abs_percent_difference": 5.491966098,
       "within_15pct": 41
     },
     "fitted": {
@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 73,
-      "mean_abs_percent_difference": 27.10768986,
+      "mean_abs_percent_difference": 27.04952965,
       "median_abs_percent_difference": 17.91519289,
       "within_15pct": 32
     },
@@ -217,7 +217,7 @@
     },
     "Surtaxes": {
       "n": 2,
-      "mean_abs_percent_difference": 47.61464781,
+      "mean_abs_percent_difference": 45.49180011,
       "within_15pct": 0,
       "ratings": {
         "Poor": 2
@@ -260,7 +260,7 @@
     },
     "Generic": {
       "n": 47,
-      "mean_abs_percent_difference": 8.561872853,
+      "mean_abs_percent_difference": 8.529300686,
       "within_15pct": 41,
       "ratings": {
         "Poor": 4,
@@ -3725,14 +3725,14 @@
       "benchmark_kind": "Published benchmark",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf",
-      "model_10yr_billions": -788.2912611,
-      "difference_billions": 711.7087389,
-      "percent_difference": 47.44724926,
-      "abs_percent_difference": 47.44724926,
+      "model_10yr_billions": -819.6741317,
+      "difference_billions": 680.3258683,
+      "percent_difference": 45.35505788,
+      "abs_percent_difference": 45.35505788,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "How much people respond accounts for the gap. The calculator lets capital gains respond as on its pages about capital gains, and other income as on every page that changes a rate. The Budget Lab names a weaker response of gains and none of other income. With the response from its public code in place of the calculator's, the score is -$1,404B.",
+        "How much people respond accounts for the gap. The calculator lets capital gains respond as on its pages about capital gains, and other income as on every page that changes a rate. The Budget Lab names a weaker response of gains and none of other income. With the response from its public code in place of the calculator's, the score is -$1,432B.",
         "The Budget Lab prints one rounded figure. It gives no yearly amounts and does not say what the tax would raise before anybody responds."
       ],
       "notes": "10 points on adjusted gross income above $1M, or $2M on a joint return, from 2026, with thresholds that rise with prices. The Millionaires Surtax Act starts in 2027 and its thresholds stay the same.",
@@ -3771,14 +3771,14 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2026-03",
       "benchmark_url": "https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/",
-      "model_10yr_billions": -771.1025216,
-      "difference_billions": 705.5974784,
-      "percent_difference": 47.78204635,
-      "abs_percent_difference": 47.78204635,
+      "model_10yr_billions": -802.9033155,
+      "difference_billions": 673.7966845,
+      "percent_difference": 45.62854233,
+      "abs_percent_difference": 45.62854233,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,487B.",
+        "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,528B.",
         "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
       ],
       "notes": "Section 3 of S. 4083: 5% of adjusted gross income above $1M, 10% above $2M and 12% above $5M, with lines half as high again on a joint return, from 2026 and rising with prices.",
@@ -4699,14 +4699,14 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -1343.627582,
-      "difference_billions": 96.47241781,
-      "percent_difference": 6.69900825,
-      "abs_percent_difference": 6.69900825,
+      "model_10yr_billions": -1361.010196,
+      "difference_billions": 79.08980377,
+      "percent_difference": 5.491966098,
+      "abs_percent_difference": 5.491966098,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The base is adjusted gross income, which is what the option taxes: 'a surtax of 1 percentage point would be imposed on AGI above $20,000 for single filers and $40,000 for joint filers'. It comes from IRS SOI Tables 1.1 and 1.2, by filing status, and grows with CBO's June 2024 projection of AGI. The thresholds rise with inflation after 2025, as the option says.",
+        "The base is adjusted gross income, which is what the option taxes: 'a surtax of 1 percentage point would be imposed on AGI above $20,000 for single filers and $40,000 for joint filers'. It comes from the IRS's classes of income for 2023, by filing status, and each kind of income in them grows with CBO's June 2024 projection. The thresholds rise with inflation after 2025, as the option says.",
         "Gains and dividends in the base respond as they do on the capital gains pages, and other income responds with the elasticity of taxable income: 0.25 for people in the top bracket and 0.03 for everybody else. CBO does not print the response in its own figure."
       ],
       "notes": "CBO Options 2025-2034, option 46, alternative 1 (report p. 56). Thresholds are the option's own and the base is AGI by filing status.",
@@ -4745,15 +4745,15 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -970.488719,
-      "difference_billions": 80.51128101,
-      "percent_difference": 7.660445386,
-      "abs_percent_difference": 7.660445386,
+      "model_10yr_billions": -975.5126809,
+      "difference_billions": 75.4873191,
+      "percent_difference": 7.182428078,
+      "abs_percent_difference": 7.182428078,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
         "The base is adjusted gross income by filing status, as for the 1-point alternative, and the thresholds rise with inflation after 2025.",
-        "The model's response is larger than CBO's figure leaves room for. In 2034 the model taxes $157.9B before any response and loses $23.5B on gains and $13.1B on other income, and CBO's figure for that year is $133.9B."
+        "The model's response is larger than CBO's figure leaves room for. In 2034 the model taxes $160.9B before any response and loses $21.0B on gains and $16.7B on other income, and CBO's figure for that year is $133.9B."
       ],
       "notes": "CBO Options 2025-2034, option 46, alternative 2 (report p. 56).",
       "scored_window": "FY2025-2034",
@@ -5990,10 +5990,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/publication/58164",
-      "model_10yr_billions": -1327.644527,
-      "difference_billions": 1.455473001,
-      "percent_difference": 0.1095081635,
-      "abs_percent_difference": 0.1095081635,
+      "model_10yr_billions": -1338.758059,
+      "difference_billions": -9.658058755,
+      "percent_difference": -0.7266615571,
+      "abs_percent_difference": 0.7266615571,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -6035,10 +6035,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-12",
       "benchmark_url": "https://www.cbo.gov/publication/58164",
-      "model_10yr_billions": -758.5484568,
-      "difference_billions": 15.25154316,
-      "percent_difference": 1.970992913,
-      "abs_percent_difference": 1.970992913,
+      "model_10yr_billions": -755.9024851,
+      "difference_billions": 17.89751492,
+      "percent_difference": 2.312938088,
+      "abs_percent_difference": 2.312938088,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
@@ -6080,17 +6080,17 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2021-11",
       "benchmark_url": "https://www.jct.gov/publications/2021/jcx-46-21/",
-      "model_10yr_billions": -118.6652079,
-      "difference_billions": 109.1057921,
-      "percent_difference": 47.90152922,
-      "abs_percent_difference": 47.90152922,
+      "model_10yr_billions": -120.4986073,
+      "difference_billions": 107.2723927,
+      "percent_difference": 47.09659821,
+      "abs_percent_difference": 47.09659821,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "The published figure includes estates and trusts, which pay from $200,000 and $500,000. The model has only people.",
-        "The Joint Committee's first two years, $40.0B more in fiscal 2022 and $18.7B less in 2023, show gains that people sell in 2021, before the surcharge begins. The model has such sales too, and far fewer of them: $8.4B more and $1.5B less.",
-        "The rest is mostly the response, which takes 74% of the amount in the model. The Joint Committee does not print its own.",
-        "The estimate names no projection. The committee's analysis of what the same bill does to the economy counts from CBO's projection of July 2021, so since December 2026 the row takes the incomes of 2024's projection and moves each year by the growth that the two have for the economy. That made the gap larger. On 2024's incomes alone the row was 40.9% under."
+        "The Joint Committee's first two years, $40.0B more in fiscal 2022 and $18.7B less in 2023, show gains that people sell in 2021, before the surcharge begins. The model has such sales too, and far fewer of them: $8.3B more and $7.3B less.",
+        "The rest is mostly the response, which takes 76% of the amount in the model. The Joint Committee does not print its own.",
+        "The estimate names no projection. The committee's analysis of what the same bill does to the economy counts from CBO's projection of July 2021, so since December 2026 the row takes the incomes of 2024's projection and moves each year by the growth that the two have for the economy. That made the gap larger. On 2024's incomes alone the row was 39.8% under."
       ],
       "notes": "JCT, JCX-46-21 (November 19, 2021), Subtitle H, Part 2, item 3: $227,771 million over FY2022-2031, for section 138206 of H.R. 5376 as the House passed it. Estates and trusts pay it from $200,000 and $500,000 and are part of the figure; the calculator reads individual returns only. JCT's first two years, +$40.0B and -$18.7B, show sales brought forward into 2021. The calculator has them too, but far fewer. The estimate is made on top of the bill's wider net investment income tax.",
       "scored_window": "FY2022-2031",
@@ -7283,9 +7283,9 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 47.44724926,
+        "abs_percent_difference": 45.35505788,
         "known_limitations": [
-          "How much people respond accounts for the gap. The calculator lets capital gains respond as on its pages about capital gains, and other income as on every page that changes a rate. The Budget Lab names a weaker response of gains and none of other income. With the response from its public code in place of the calculator's, the score is -$1,404B.",
+          "How much people respond accounts for the gap. The calculator lets capital gains respond as on its pages about capital gains, and other income as on every page that changes a rate. The Budget Lab names a weaker response of gains and none of other income. With the response from its public code in place of the calculator's, the score is -$1,432B.",
           "The Budget Lab prints one rounded figure. It gives no yearly amounts and does not say what the tax would raise before anybody responds."
         ],
         "holdout_status": "calibration_reference"
@@ -7301,9 +7301,9 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 47.78204635,
+        "abs_percent_difference": 45.62854233,
         "known_limitations": [
-          "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,487B.",
+          "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. With the response of gains that the Budget Lab publishes and none of other income, the calculator gives -$1,528B.",
           "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds that do not rise with prices."
         ],
         "holdout_status": "calibration_reference"
@@ -7415,12 +7415,12 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 47.90152922,
+        "abs_percent_difference": 47.09659821,
         "known_limitations": [
           "The published figure includes estates and trusts, which pay from $200,000 and $500,000. The model has only people.",
-          "The Joint Committee's first two years, $40.0B more in fiscal 2022 and $18.7B less in 2023, show gains that people sell in 2021, before the surcharge begins. The model has such sales too, and far fewer of them: $8.4B more and $1.5B less.",
-          "The rest is mostly the response, which takes 74% of the amount in the model. The Joint Committee does not print its own.",
-          "The estimate names no projection. The committee's analysis of what the same bill does to the economy counts from CBO's projection of July 2021, so since December 2026 the row takes the incomes of 2024's projection and moves each year by the growth that the two have for the economy. That made the gap larger. On 2024's incomes alone the row was 40.9% under."
+          "The Joint Committee's first two years, $40.0B more in fiscal 2022 and $18.7B less in 2023, show gains that people sell in 2021, before the surcharge begins. The model has such sales too, and far fewer of them: $8.3B more and $7.3B less.",
+          "The rest is mostly the response, which takes 76% of the amount in the model. The Joint Committee does not print its own.",
+          "The estimate names no projection. The committee's analysis of what the same bill does to the economy counts from CBO's projection of July 2021, so since December 2026 the row takes the incomes of 2024's projection and moves each year by the growth that the two have for the economy. That made the gap larger. On 2024's incomes alone the row was 39.8% under."
         ],
         "holdout_status": "generic_reference"
       }

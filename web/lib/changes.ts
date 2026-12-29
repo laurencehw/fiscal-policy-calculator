@@ -472,6 +472,22 @@ for (const [id, text] of Object.entries(GIFT_RULE_REASONS)) {
   CHANGE_REASONS[`2026-12-29:${id}`] = { text, href: `${REPO}/476` };
 }
 
+/** What lies above a surtax's threshold, with each kind of income on CBO's path. */
+const SURTAX_INCOMES =
+  "The score starts from the income that the IRS counted above the threshold in 2023. All of it used to grow at one rate, and now each kind grows as CBO projects it. CBO expects capital gains to grow much faster than pay until 2026, and people with the highest incomes have most of the gains";
+for (const id of [
+  "millionaire-surtax-5pp",
+  "ultra-millionaire-surtax-3pp",
+  "millionaires-surtax-act",
+  "working-americans-surtax",
+]) {
+  CHANGE_REASONS[`2026-12-29:${id}`] = { text: `${SURTAX_INCOMES}, so there is more to tax`, href: `${REPO}/482` };
+}
+CHANGE_REASONS["2026-12-29:medicare-surcharge-2pp"] = {
+  text: `${SURTAX_INCOMES}. On this page the threshold is lower and gains are a smaller part of the income. What people do to avoid the tax on gains takes back a little more than the faster growth adds`,
+  href: `${REPO}/482`,
+};
+
 /**
  * How much people would work, on the tax law and the incomes of a proposal's first year. It moved the second
  * figure of these pages and no score. A page whose score had moved earlier that day keeps the reason and the

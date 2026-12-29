@@ -503,7 +503,8 @@ export default function Methods() {
           <li>
             <b>IRS Statistics of Income, tax years {v.irs_soi_tax_years.join(", ")}.</b> Filer counts, income and tax by
             income class and filing status. The latest year, {v.irs_soi_latest_tax_year}, says how income is spread
-            inside a tax bracket and sets the base of a surtax.
+            inside a tax bracket. It also says how much of each kind of income people had above the threshold of a
+            surtax, and I let each kind grow as CBO projects it.
           </li>
           <li>
             <b>Census CPS household survey.</b> Families for the who-pays tables and the credits. I sort the people in

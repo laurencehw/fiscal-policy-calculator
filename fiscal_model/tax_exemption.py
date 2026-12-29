@@ -584,7 +584,6 @@ class IncomeTaxLimitPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
         return -tax_cut(self.start_year if year is None else year, self.limit).cost
 

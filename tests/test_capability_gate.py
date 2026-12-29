@@ -619,10 +619,9 @@ class TestTheTool:
 
     @pytest.mark.parametrize("ordinary", [True, False])
     def test_the_stated_gap_between_the_two_bases_is_the_models_own(self, tools, ordinary):
-        """At $400,000 a surtax on all income reaches roughly 1.3x the income that
-        an ordinary-rate change does (1.6x until that income came from CBO's own
-        brackets). A few points raise about a tenth less on all income, and ten points
-        about a quarter less."""
+        """At $400,000 a surtax on all income reaches about a third more income than
+        an ordinary-rate change does. A few points raise about a tenth less on all
+        income, and ten points about a quarter less."""
 
         def raised(rate: float, base: bool) -> dict:
             return ask(
@@ -642,17 +641,18 @@ class TestTheTool:
                 rate_change=0.02,
                 affected_income_threshold=400_000,
                 ordinary_income_base=base,
+                start_year=2026,
             )
             scored = FiscalPolicyScorer(start_year=2026).score_policy(policy)
             reached[base] = float(scored.static_revenue_effect.sum())
-        assert reached[False] / reached[True] == pytest.approx(1.3, abs=0.05)
+        assert reached[False] / reached[True] == pytest.approx(4 / 3, abs=0.03)
 
         figure = "raw_engine_estimate_billions"
         answers = {base: raised(0.02, base) for base in (True, False)}
         assert answers[False][figure] / answers[True][figure] == pytest.approx(0.9, abs=0.03)
         assert raised(0.10, False)[figure] / raised(0.10, True)[figure] == pytest.approx(0.75, abs=0.03)
         note = answers[ordinary]["income_base_note"]
-        assert ("roughly 1.3x" if ordinary else "roughly three quarters") in note
+        assert ("about a third more income" if ordinary else "roughly three quarters") in note
         assert "about a tenth" in note
 
     def test_a_short_change_has_no_published_score_beside_it(self, tools):

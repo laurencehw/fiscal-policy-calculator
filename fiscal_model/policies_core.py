@@ -14,8 +14,9 @@ from .receipts_timing import GAINS, GAINS_AT_DEATH, RATES, TimedPart
 from .spending_outlays import IMMEDIATE, OutlayProfile, get_outlay_profile
 
 if TYPE_CHECKING:
+    from .income_classes import TaxYear
     from .rate_base import RateBase
-    from .surtax import SurtaxResponse
+    from .surtax import SurtaxResponse, SurtaxYear
 
 logger = logging.getLogger(__name__)
 
@@ -297,22 +298,14 @@ class Policy:
         ``False`` means one annual answers the whole window, and the engine
         applies its growth and phase factors to that single figure. ``True``
         means the quantity genuinely differs by year - a base that is a path
-        rather than a level, a cap whose bite moves against what it caps, a
-        statutory boundary the law re-indexes - and the engine passes ``year``
-        into :meth:`estimate_static_revenue_effect`.
+        rather than a level, a cap whose bite moves against what it caps, two
+        laws worked out for each year - and the engine asks
+        :meth:`TaxPolicy.estimate_static_revenue_effect_for_year`.
 
-        This exists because the engine had **two** year-indexed policy classes
-        and no general concept, each bolted on as six lines of ``isinstance``
-        (``planning/MODELING_IMPROVEMENT.md`` section 6.2 item 27, which names
-        ``Policy.scores_by_year()`` as the remedy the third case should build
-        rather than a third special case). Two classes in this module implement
-        it: :class:`CapitalGainsPolicy`, whose realizations base is a flow off a
-        projected stock, and :class:`TaxPolicy` with a re-indexed threshold.
-        The five ``isinstance`` branches in
-        :meth:`fiscal_model.scoring_engine.FiscalPolicyScorer._score_growth_tax_policy_year`
-        live in five other modules and are a mechanical follow-up, not a
-        different idea - see ``planning/lanes/R4_parameter_schedule.md``
-        section 5.
+        The engine asks this of the policy and not of its type
+        (``planning/MODELING_IMPROVEMENT.md`` section 6.2 item 27). A change of the
+        ordinary rates and a surtax don't use it: the engine works out the income they
+        fall on in each year itself.
         """
         return False
 
@@ -399,39 +392,6 @@ class TaxPolicy(Policy):
     # of the ordinary rates has now (:mod:`fiscal_model.rate_base`). The field stays because
     # the hash in every shared link is taken over it.
     static_base_source: str = "soi"
-    # Cache for the per-status path only. The pooled path re-derives its
-    # marginal income on years 2-10 from ``avg_taxable_income_in_bracket``
-    # minus one threshold, a quantity that does not exist once the four
-    # statuses face different floors, so the first year's answer is carried
-    # instead of silently recomputed the pooled way.
-    _split_annual_revenue_billions: float | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
-    # Same cache, same reason, for the *pooled* AGI path. Years 2-10 of any SOI
-    # policy fall out of ``_should_use_irs_data`` (year one populates
-    # ``affected_taxpayers_millions``) and into the fallback branch, which
-    # re-derives marginal income from ``avg_taxable_income_in_bracket`` - a
-    # taxable-income quantity. Overwriting that field with an AGI average would
-    # make the fallback right and every other reader of it wrong, including the
-    # shipped caption that reconstructs what a preset used to print, so the
-    # field keeps meaning taxable income and the AGI annual is carried instead.
-    _agi_annual_revenue_billions: float | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
-    # Average AGI above the threshold, from the same SOI read, set only on the
-    # pooled AGI path. It is the base actually priced there, and nothing else
-    # records it: ``avg_taxable_income_in_bracket`` deliberately does not.
-    _soi_avg_agi_in_bracket: float | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
-    # Total marginal income the last scoring run priced, in dollars. Recorded
-    # by the per-status path only, whose total is a sum over four populations
-    # facing four floors and therefore *cannot* be re-derived from a single
-    # ``avg_taxable_income_in_bracket`` minus a single threshold. See
-    # :meth:`marginal_income_dollars`.
-    _split_marginal_income_dollars: float | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
     # The IRS SOI **tax year** the base was actually read from, set only where
     # it was read. It is the anchor a ten-year score projects the base off:
     # SOI reports a dated year and the window prices ten later ones, so the
@@ -555,6 +515,23 @@ class TaxPolicy(Policy):
                             f"threshold_by_filing_status['{status}'] must be >= 0, got {value}"
                         )
 
+        if (
+            type(self) is TaxPolicy
+            and self.policy_type != PolicyType.INCOME_TAX
+            and (
+                self.threshold_by_filing_status is not None
+                or self.reindexes_threshold()
+                or self.income_measure != DEFAULT_INCOME_MEASURE
+            )
+        ):
+            # Any other tax is priced on taxable income above one threshold
+            # (:meth:`_estimate_from_irs_data`), so these would be read by nobody.
+            raise ValueError(
+                "thresholds by filing status, a threshold that follows the law or prices, "
+                "and adjusted gross income as the measure are for income taxes, got "
+                f"policy_type={self.policy_type.value!r}"
+            )
+
         if self.affected_income_threshold > 10_000_000:
             logger.warning(
                 f"Very high income threshold ${self.affected_income_threshold:,.0f} - few taxpayers affected"
@@ -581,104 +558,21 @@ class TaxPolicy(Policy):
         is additive: a subclass that does not need it inherits it and nothing
         else has to change.
         """
-        return self._estimate_static(
-            baseline_revenue, use_real_data, scored_year=None, threshold_deflator=1.0
-        )
-
-    def estimate_static_revenue_effect_for_year(
-        self,
-        baseline_revenue: float,
-        *,
-        use_real_data: bool = True,
-        year: int | None = None,
-        threshold_deflator: float = 1.0,
-    ) -> float:
-        """Static revenue effect for one scored year, for a :meth:`scores_by_year` policy.
-
-        The engine calls this instead of :meth:`estimate_static_revenue_effect`
-        where the policy says the answer genuinely differs by year. On this
-        class that means a re-indexed threshold; ``CapitalGainsPolicy``
-        overrides it to forward ``year`` into its own realizations projection.
-        Every other subclass inherits the default, which is the year-agnostic
-        answer, so adding the concept broke no override.
-
-        ``threshold_deflator`` converts a threshold stated in the dollars of
-        ``year`` into the dollars of the SOI tax year the base is measured in.
-        It is **not** a second growth factor and must not be read as one: the
-        engine multiplies the returned annual by the same ratio afterwards, so
-        a threshold divided by ``g`` here and a base multiplied by ``g`` there
-        are the two halves of one unit conversion. See
-        ``planning/lanes/R4_parameter_schedule.md`` section 1.2, which records
-        that omitting the deflation scores the one moving benchmark at 3.61%
-        against the correct 17.86% - a number that looks right because two
-        things are wrong.
-        """
-        return self._estimate_static(
-            baseline_revenue,
-            use_real_data,
-            scored_year=year,
-            threshold_deflator=threshold_deflator,
-        )
-
-    def outlay_effect_for_year(self, year: int) -> float:
-        """Money the policy spends in one fiscal year, $ billions.
-
-        Zero for a change in tax law. ``IRSEnforcementPolicy`` spends money to
-        collect more.
-        """
-        return 0.0
-
-    def _estimate_static(
-        self,
-        baseline_revenue: float,
-        use_real_data: bool,
-        *,
-        scored_year: int | None,
-        threshold_deflator: float,
-    ) -> float:
-        """The body both public entry points share.
-
-        Private, so a subclass overriding the public method keeps overriding the
-        thing callers reach, and so adding a parameter here can never change a
-        signature anything else has to match.
-        """
         if self.annual_revenue_change_billions is not None:
             return self.annual_revenue_change_billions
 
         if use_real_data and self.changes_ordinary_rates():
             return self.rate_change * self._base_in_table_year().income
 
+        if use_real_data and self.is_surtax() and self.resolve_soi_base_tax_year() is not None:
+            return self._surtax_in_table_year().amount
+
         if use_real_data and self._should_use_irs_data():
             try:
-                annual = self._estimate_from_irs_data(
-                    baseline_revenue,
-                    scored_year=scored_year,
-                    threshold_deflator=threshold_deflator,
-                )
-                if self.is_surtax():
-                    self._remember_surtax_year(scored_year, threshold_deflator, annual)
-                return annual
+                return self._estimate_from_irs_data()
             except Exception as exc:
                 logger.warning(f"Could not use IRS data for auto-population: {exc}")
                 logger.warning("Falling back to manual parameters or heuristics")
-
-        if (
-            self.threshold_by_filing_status is not None
-            and self._split_annual_revenue_billions is not None
-        ):
-            # Years 2-10 of a per-status policy: carry year one's answer. The
-            # branch below cannot reproduce it, because it re-derives the base
-            # from a single threshold.
-            return self._split_annual_revenue_billions
-
-        if (
-            self.income_measure == INCOME_MEASURE_AGI
-            and self._agi_annual_revenue_billions is not None
-        ):
-            # Years 2-10 of a pooled AGI policy, for the same reason: the branch
-            # below re-derives marginal income from
-            # ``avg_taxable_income_in_bracket``, which is the other column.
-            return self._agi_annual_revenue_billions
 
         if (
             self.rate_change != 0
@@ -733,6 +627,29 @@ class TaxPolicy(Policy):
 
         return 0.0
 
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+    ) -> float:
+        """Static revenue effect for one scored year, for a :meth:`scores_by_year` policy.
+
+        The engine calls this instead of :meth:`estimate_static_revenue_effect`
+        where the policy says the answer genuinely differs by year. The default is
+        the answer that every year shares.
+        """
+        return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
+
+    def outlay_effect_for_year(self, year: int) -> float:
+        """Money the policy spends in one fiscal year, $ billions.
+
+        Zero for a change in tax law. ``IRSEnforcementPolicy`` spends money to
+        collect more.
+        """
+        return 0.0
+
     @property
     def soi_base_tax_year(self) -> int | None:
         """IRS SOI tax year this policy's base was read from, if it was read.
@@ -748,27 +665,13 @@ class TaxPolicy(Policy):
         """Whether the threshold moves across the window on something other than income."""
         return self.threshold_indexation != THRESHOLD_INDEXATION_INCOME
 
-    def scores_by_year(self) -> bool:
-        """A re-indexed threshold is a per-year quantity; an income-indexed one is not.
-
-        Under ``"income"`` the threshold rides the same index the base does, so
-        one annual times that index answers every year and the engine takes the
-        cheaper path. Under ``"statutory"`` or ``"nominal"`` the floor moves
-        against the base, so the SOI read has to be repeated at a new threshold
-        in each year being scored. A change of the ordinary rates reads CBO's
-        brackets of every year whatever this says (:mod:`fiscal_model.rate_base`).
-        """
-        return self.reindexes_threshold()
-
     def resolve_soi_base_tax_year(self) -> int | None:
         """The SOI tax year this policy's base will be, or was, read from.
 
         :attr:`soi_base_tax_year` answers the same question only **after** a
-        scoring run; the engine needs the answer *before* one, because the
-        threshold deflator it passes into the first scored year is a ratio
-        anchored on that year. Returns ``None`` where no SOI read will happen -
-        a caller-supplied base, an explicit annual, or no SOI data on disk - so
-        the caller's projection factor stays 1.0 exactly as it does today.
+        scoring run, and only for a policy that keeps its base. The engine needs the
+        answer *before* one. Returns ``None`` where no SOI read will happen: a
+        caller-supplied base, an explicit annual, or no SOI data on disk.
         """
         if self._soi_base_tax_year is not None:
             return int(self._soi_base_tax_year)
@@ -789,18 +692,10 @@ class TaxPolicy(Policy):
         Threshold of 0 (all brackets) is allowed — that path scores a uniform
         rate change against total SOI taxable income rather than the legacy
         ``baseline × Δrate / 0.18`` heuristic.
-
-        A **re-indexed** threshold keeps returning ``True`` after the first
-        scored year, because the floor the base is measured above moves and the
-        read has to be repeated. ``__post_init__`` refuses that combination with
-        a caller-supplied filer count, so the only way to reach it is a base
-        this class populated itself.
         """
         if self.rate_change == 0 or self.affected_income_threshold < 0:
             return False
-        if self.affected_taxpayers_millions == 0:
-            return True
-        return self.reindexes_threshold() and self._soi_base_tax_year is not None
+        return self.affected_taxpayers_millions == 0
 
     def statutory_thresholds_for_year(self, year: int) -> dict[str, float]:
         """The four per-status floors this policy applies in ``year``, nominal.
@@ -870,11 +765,6 @@ class TaxPolicy(Policy):
             )
         return vintage, read_year
 
-    #: The older CBO projection whose incomes the current run follows, or "". The engine
-    #: sets it from its baseline before each run. Not a dataclass field: it belongs to a
-    #: run, and a field would change the hash in every shared link.
-    incomes_vintage = ""
-
     def threshold_factor(self, older_projection: str, year: int) -> float:
         """This threshold in ``year`` under an older CBO projection, over the one on file.
 
@@ -911,19 +801,6 @@ class TaxPolicy(Policy):
             vintage, first_year, max(read_year, first_year), index=index
         )
         return {status: amount * factor for status, amount in amounts.items()}
-
-    def _deflated_thresholds(
-        self, year: int | None, threshold_deflator: float
-    ) -> dict[str, float] | None:
-        """Per-status floors in SOI-base-year dollars, or ``None`` to keep today's path."""
-        if not self.reindexes_threshold() or year is None:
-            return None
-        if threshold_deflator <= 0:
-            # A degraded baseline carries no index. Fall back to the nominal
-            # amounts rather than dividing by zero or silently scoring nothing.
-            threshold_deflator = 1.0
-        nominal = self.statutory_thresholds_for_year(int(year))
-        return {status: value / threshold_deflator for status, value in nominal.items()}
 
     def is_surtax(self) -> bool:
         """Whether this is a rate change on all income above a threshold.
@@ -968,22 +845,13 @@ class TaxPolicy(Policy):
         """
         if self.changes_ordinary_rates():
             return (TimedPart(RATES, static, response),)
-        if (
-            type(self) not in (TaxPolicy, IncomeSurtaxPolicy)
-            or self.policy_type != PolicyType.INCOME_TAX
-            or self._soi_base_tax_year is None
-        ):
-            return None
         kept = self._kept_surtax_year(year)
         surtax = self.surtax_response(static, year)
         if kept is None or surtax is None:
-            return (TimedPart(RATES, static, response),)
-        from fiscal_model.surtax import as_floors, share_from_gains
+            return None
+        from fiscal_model.surtax import share_from_gains
 
-        steps = [(as_floors(floors), rate) for floors, rate in kept[0]]
-        on_gains = static * share_from_gains(
-            steps, self.income_measure, int(self._soi_base_tax_year)
-        )
+        on_gains = static * share_from_gains(kept)
         return (
             TimedPart(GAINS, on_gains, surtax.gains),
             TimedPart(RATES, static - on_gains, surtax.other_income),
@@ -1000,33 +868,67 @@ class TaxPolicy(Policy):
         surtax = self.surtax_response(static_effect, self.first_taxed_year())
         return 0.0 if surtax is None else surtax.tax_on_early_sales
 
-    def _surtax_steps(
-        self, scored_year: int | None, threshold_deflator: float
+    def start_run(self) -> None:
+        """What the engine calls before it scores: nothing that an earlier run kept holds any more."""
+        self.__dict__["_surtax_years"] = {}
+
+    def steps_in_year(
+        self, year: int, *, raised: float = 1.0, older_projection: str = ""
     ) -> list[tuple[dict[str, float], float]]:
-        """The thresholds of one scored year in the SOI year's dollars, and what each adds."""
-        floors = self._deflated_thresholds(scored_year, threshold_deflator)
-        return [(floors or self.resolved_filing_status_thresholds(), self.rate_change)]
+        """The thresholds of a surtax in ``year``, in its own dollars, and the points each adds.
 
-    def _remember_surtax_year(
-        self, scored_year: int | None, threshold_deflator: float, annual: float
-    ) -> None:
-        """Keep the thresholds behind one year's amount, which its response needs.
-
-        A threshold that rises with incomes gives every year the same answer, so
-        it is kept once. Not a dataclass field: these are results of a run.
+        ``raised`` is how far income per return has risen since the year of the IRS tables. A
+        threshold that rises with incomes is in the dollars of that year. ``older_projection``
+        names an older projection whose prices the amounts in the law follow.
         """
-        key = scored_year if self.reindexes_threshold() else None
-        self.__dict__.setdefault("_surtax_years", {})[key] = (
-            self._surtax_steps(scored_year, threshold_deflator),
-            float(annual),
-        )
+        factor = self._factor_on_thresholds(year, raised, older_projection)
+        floors = self.statutory_thresholds_for_year(year)
+        return [({status: factor * floor for status, floor in floors.items()}, self.rate_change)]
 
-    def _kept_surtax_year(
-        self, year: int
-    ) -> tuple[list[tuple[dict[str, float], float]], float] | None:
-        """The steps and the amount that the last run kept for ``year``."""
-        remembered = self.__dict__.get("_surtax_years", {})
-        return remembered.get(int(year) if self.reindexes_threshold() else None)
+    def _factor_on_thresholds(self, year: int, raised: float, older_projection: str) -> float:
+        if not self.reindexes_threshold():
+            return raised
+        return self.threshold_factor(older_projection, year) if older_projection else 1.0
+
+    def surtax_in_year(
+        self, year: int, tax_year: "TaxYear", older_projection: str = ""
+    ) -> "SurtaxYear":
+        """This surtax on the incomes and the law of one tax year, kept for its response.
+
+        What is kept is a result of a run and no field, because a field would change the hash
+        in every shared link.
+        """
+        return self._keep_surtax_year(int(year), int(year), tax_year, older_projection)
+
+    def _surtax_in_table_year(self) -> "SurtaxYear":
+        """This surtax in the year of the IRS tables, for a question asked outside a run."""
+        from fiscal_model.edition import current_edition
+        from fiscal_model.income_classes import Growth, TaxYear, law_in
+
+        tables = int(self.resolve_soi_base_tax_year() or 0)
+        tax_year = TaxYear(tables, Growth(), law_in(current_edition(), tables))
+        return self._keep_surtax_year(None, tables, tax_year, "")
+
+    def _keep_surtax_year(
+        self, key: int | None, year: int, tax_year: "TaxYear", older_projection: str
+    ) -> "SurtaxYear":
+        from fiscal_model.surtax import SurtaxYear, as_floors
+
+        steps = self.steps_in_year(
+            year, raised=tax_year.growth.income_per_return, older_projection=older_projection
+        )
+        found = SurtaxYear(
+            steps=tuple((as_floors(floors), points) for floors, points in steps),
+            income_measure=self.income_measure,
+            tax_year=tax_year,
+        )
+        self.__dict__.setdefault("_surtax_years", {})[key] = found
+        return found
+
+    def _kept_surtax_year(self, year: int) -> "SurtaxYear | None":
+        """The surtax in ``year`` as the last run had it, or the one asked for outside a run."""
+        kept = self.__dict__.get("_surtax_years", {})
+        return kept.get(int(year)) or kept.get(None)
 
     def surtax_response(self, static_effect: float, year: int) -> "SurtaxResponse | None":
         """What one scored year loses, on gains and on other income, or ``None``.
@@ -1034,39 +936,22 @@ class TaxPolicy(Policy):
         ``None`` for a policy that is not a surtax, and for one whose base did
         not come from the IRS tables, which say who has the gains.
         """
-        if not self.is_surtax() or self._soi_base_tax_year is None:
-            return None
         kept = self._kept_surtax_year(year)
         if kept is None:
             return None
-        from fiscal_model.surtax import as_floors, response_in_year
+        from fiscal_model.surtax import response_in_year
 
-        steps, annual = kept
-        older = self.incomes_vintage
         return response_in_year(
-            self,
-            steps=[(as_floors(floors), rate) for floors, rate in steps],
-            growth=static_effect / annual if annual else 0.0,
-            soi_year=int(self._soi_base_tax_year),
-            year=int(year),
-            gains_factor=projections_by_date.income_factor(older, int(year)) if older else 1.0,
+            self, kept, year=int(year), scale=static_effect / kept.amount if kept.amount else 0.0
         )
 
-    def _estimate_from_irs_data(
-        self,
-        baseline_revenue: float,
-        *,
-        scored_year: int | None = None,
-        threshold_deflator: float = 1.0,
-    ) -> float:
-        """Auto-populate parameters from IRS SOI data and estimate revenue effect.
+    def _estimate_from_irs_data(self) -> float:
+        """The rate on the taxable income above one threshold, in the year of the IRS tables.
 
-        ``year`` below is the IRS SOI **tax year** the base is read from;
-        ``scored_year`` is the fiscal year being scored. The two are years of
-        different things and the distinction is load-bearing, which is why they
-        do not share a name.
+        The older app's payroll tax on a typed threshold is what is left on this path. A change
+        of the ordinary rates and a surtax have their income from :mod:`fiscal_model.rate_base`
+        and :mod:`fiscal_model.surtax`.
         """
-        _ = baseline_revenue
         from fiscal_model.data import IRSSOIData
 
         irs_data = IRSSOIData()
@@ -1077,80 +962,22 @@ class TaxPolicy(Policy):
                 "See fiscal_model/data_files/irs_soi/README.md for download instructions."
             )
 
-        year = self.data_year if self.data_year else max(available_years)
-        logger.info(f"Auto-populating tax policy parameters from {year} IRS SOI data")
+        year = int(self.data_year or max(available_years))
+        threshold = self.affected_income_threshold
+        above = irs_data.get_filers_by_bracket(year=year, threshold=threshold)
 
-        # Whether this is the first scored year, captured before the line below
-        # makes it look otherwise. A re-indexed policy runs this method once per
-        # scored year, and the fields it records describe the policy's base
-        # rather than one year of it, so they are written once.
-        first_read = self._soi_base_tax_year is None
+        # The engine projects the base from this year to each year it scores.
+        self._soi_base_tax_year = year
+        self.affected_taxpayers_millions = above["num_filers"] / 1e6
+        self.avg_taxable_income_in_bracket = above["avg_taxable_income"]
 
-        # Record the vintage of the base before it is used, so the engine can
-        # project it onto the years actually being scored. Set on both branches
-        # below, which is why it is set once here.
-        self._soi_base_tax_year = int(year)
-
-        deflated = self._deflated_thresholds(scored_year, threshold_deflator)
-        if deflated is not None:
-            # A re-indexed threshold always takes the per-status path, even
-            # where the four floors are equal: the schedule states four amounts,
-            # and the split agrees with the pooled path when they are the same
-            # (exactly at a class boundary, within 0.2% inside a class), so this
-            # keeps one code path.
-            return self._estimate_from_irs_data_by_status(
-                irs_data, year, thresholds=deflated, record=first_read
-            )
-
-        if self.threshold_by_filing_status is not None:
-            return self._estimate_from_irs_data_by_status(irs_data, year)
-
-        bracket_info = irs_data.get_filers_by_bracket(
-            year=year,
-            threshold=self.affected_income_threshold,
-        )
-
+        marginal_income = max(0, above["avg_taxable_income"] - threshold)
+        revenue_change = self.rate_change * marginal_income * above["num_filers"] / 1e9
         logger.info(
-            f"  Affected filers: {bracket_info['num_filers']/1e6:.2f}M "
-            f"(threshold: ${self.affected_income_threshold:,.0f})"
+            f"IRS tables for {year}: {above['num_filers'] / 1e6:.2f}M filers above "
+            f"${threshold:,.0f}, ${marginal_income:,.0f} above it on average, "
+            f"${revenue_change:,.1f}B for {self.rate_change * 100:+.1f}pp"
         )
-        logger.info(f"  Avg taxable income: ${bracket_info['avg_taxable_income']:,.0f}")
-
-        self.affected_taxpayers_millions = bracket_info["num_filers"] / 1e6
-        self.avg_taxable_income_in_bracket = bracket_info["avg_taxable_income"]
-
-        # SOI Table 1.1's rows are AGI size classes and it publishes both
-        # columns, so a return is selected by its AGI on either path; what the
-        # source decides is which quantity is measured *above* the floor. An
-        # AGI-stated surtax subtracts an AGI threshold from an AGI average
-        # rather than from an average of taxable income, which is the unit
-        # mismatch this branch used to carry.
-        if self.income_measure == INCOME_MEASURE_AGI:
-            self._soi_avg_agi_in_bracket = bracket_info["avg_agi"]
-            avg_income = bracket_info["avg_agi"]
-        else:
-            avg_income = bracket_info["avg_taxable_income"]
-
-        marginal_income = max(0, avg_income - self.affected_income_threshold)
-
-        if self.affected_income_threshold == 0:
-            marginal_income = avg_income
-
-        logger.info(f"  Avg total income ({self.income_measure}): ${avg_income:,.0f}")
-        logger.info(
-            f"  Marginal income above ${self.affected_income_threshold:,.0f}: ${marginal_income:,.0f}"
-        )
-
-        revenue_change = self.rate_change * marginal_income * bracket_info["num_filers"] / 1e9
-
-        if self.income_measure == INCOME_MEASURE_AGI:
-            self._agi_annual_revenue_billions = revenue_change
-
-        logger.info(
-            f"  Estimated revenue change: ${revenue_change:,.1f}B "
-            f"({self.rate_change*100:+.1f}pp rate change)"
-        )
-
         return revenue_change
 
     def resolved_filing_status_thresholds(self) -> dict[str, float]:
@@ -1167,85 +994,6 @@ class TaxPolicy(Policy):
             status: float(declared.get(status, self.affected_income_threshold))
             for status in FILING_STATUSES
         }
-
-    def _estimate_from_irs_data_by_status(
-        self,
-        irs_data,
-        year: int,
-        *,
-        thresholds: dict[str, float] | None = None,
-        record: bool = True,
-    ) -> float:
-        """Static revenue effect with the SOI base split by filing status.
-
-        ``thresholds`` overrides the policy's own floors, and is how a
-        re-indexed threshold enters: the caller has already read the schedule
-        for the year being scored and deflated it into this SOI tax year's
-        dollars. ``record=False`` suppresses the fields that describe *the
-        policy's* base rather than one year of it, so a policy scored ten times
-        reports its first year's filer count instead of its tenth.
-        """
-        if thresholds is None:
-            thresholds = self.resolved_filing_status_thresholds()
-        # The income measure is applied INSIDE the split - each status's own
-        # marginal AGI above its own floor - not to the pooled aggregate
-        # afterwards. The two are not the same number and they do not even move
-        # the same way: at Option 46's floors the split AGI ratio is 1.4052
-        # where the pooled one is 1.3820, and at the 2pp alternative's it is
-        # 1.2535 where the pooled one is 1.3094.
-        split = irs_data.get_filers_by_status_thresholds(
-            year=year, thresholds=thresholds, income_measure=self.income_measure
-        )
-        marginal_income = split["marginal_income_dollars"]
-
-        revenue_change = self.rate_change * marginal_income / 1e9
-
-        if record:
-            self.affected_taxpayers_millions = split["num_filers"] / 1e6
-            self.avg_taxable_income_in_bracket = split["avg_taxable_income"]
-            # A sum over four populations facing four floors, so it is not
-            # ``(avg - threshold) x filers`` and must be carried rather than
-            # re-derived. See :meth:`marginal_income_dollars`.
-            self._split_marginal_income_dollars = float(marginal_income)
-            self._split_annual_revenue_billions = revenue_change
-
-        logger.info(
-            "  Filing-status split: %s",
-            ", ".join(
-                f"{status} >${thresholds[status]:,.0f}: "
-                f"{split['by_status'][status]['num_filers'] / 1e6:.2f}M filers, "
-                f"${split['by_status'][status]['marginal_income_dollars'] / 1e9:,.1f}B"
-                for status in thresholds
-            ),
-        )
-        logger.info(
-            f"  Estimated revenue change: ${revenue_change:,.1f}B "
-            f"({self.rate_change*100:+.1f}pp rate change, filing-status split)"
-        )
-        return revenue_change
-
-    def marginal_income_dollars(self) -> float:
-        """Total marginal income this rate change is priced on, in dollars.
-
-        The pooled identity is ``(avg_taxable_income_in_bracket − threshold) ×
-        filers``, with the threshold dropping out at zero — the same arithmetic
-        the three scoring branches perform. The **per-status** path cannot be
-        written that way: four populations face four floors, so its total is a
-        sum rather than a difference of averages, and it records that total
-        during scoring for this method to return (see
-        ``planning/lanes/W7_filing_status_split.md``).
-
-        Zero before the policy has been scored, when neither the filer count
-        nor the average income has been auto-populated yet.
-        """
-        if self._split_marginal_income_dollars is not None:
-            return float(self._split_marginal_income_dollars)
-        avg = float(self.avg_taxable_income_in_bracket)
-        threshold = float(self.affected_income_threshold)
-        if avg <= 0:
-            return 0.0
-        per_return = avg if threshold == 0 else max(0.0, avg - threshold)
-        return per_return * float(self.affected_taxpayers_millions) * 1e6
 
     def _base_in_table_year(self) -> "RateBase":
         """The income a change of the ordinary rates applies to, in the year of the IRS tables.
@@ -1419,51 +1167,17 @@ class IncomeSurtaxPolicy(TaxPolicy):
                 raise ValueError("each step of a surtax needs a higher threshold than the one before")
             below = above
 
-    def steps_in_year(self, year: int) -> list[tuple[dict[str, float], float]]:
-        """The thresholds of ``year``, in its own dollars, and the points each adds."""
-        return self._surtax_steps(int(year), 1.0)
-
-    def _surtax_steps(
-        self, scored_year: int | None, threshold_deflator: float
+    def steps_in_year(
+        self, year: int, *, raised: float = 1.0, older_projection: str = ""
     ) -> list[tuple[dict[str, float], float]]:
-        steps = super()._surtax_steps(scored_year, threshold_deflator)
+        steps = super().steps_in_year(year, raised=raised, older_projection=older_projection)
+        factor = self._factor_on_thresholds(year, raised, older_projection)
         for step in self.further_steps:
-            floors = step.thresholds()
-            if self.reindexes_threshold() and scored_year is not None:
-                deflator = threshold_deflator if threshold_deflator > 0 else 1.0
-                floors = {
-                    status: amount / deflator
-                    for status, amount in self._amounts_in_year(floors, scored_year).items()
-                }
-            steps.append((floors, step.rate_change))
-        return steps
-
-    def _estimate_from_irs_data(
-        self,
-        baseline_revenue: float,
-        *,
-        scored_year: int | None = None,
-        threshold_deflator: float = 1.0,
-    ) -> float:
-        annual = super()._estimate_from_irs_data(
-            baseline_revenue, scored_year=scored_year, threshold_deflator=threshold_deflator
-        )
-        from fiscal_model.data import IRSSOIData
-
-        irs_data = IRSSOIData()
-        for floors, rate in self._surtax_steps(scored_year, threshold_deflator)[1:]:
-            above = irs_data.get_filers_by_status_thresholds(
-                year=int(self._soi_base_tax_year or 0),
-                thresholds=floors,
-                income_measure=self.income_measure,
+            floors = self._amounts_in_year(step.thresholds(), year)
+            steps.append(
+                ({status: factor * floor for status, floor in floors.items()}, step.rate_change)
             )
-            annual += rate * above["marginal_income_dollars"] / 1e9
-        # Where the first year's answer serves the later ones, it has every step.
-        if self._split_annual_revenue_billions is not None:
-            self._split_annual_revenue_billions = annual
-        if self._agi_annual_revenue_billions is not None:
-            self._agi_annual_revenue_billions = annual
-        return annual
+        return steps
 
 
 @dataclass
@@ -1868,6 +1582,16 @@ class CapitalGainsPolicy(TaxPolicy):
         )
         return math.exp(-coefficient * delta)
 
+    def _national_realizations(self) -> float:
+        """Everybody's gains and dividends at the preferential rates, in the brackets' own year."""
+        source = self._baseline_source()
+        return sum(
+            bracket.realizations_billions
+            for bracket in source.get_brackets_above_threshold(
+                self._data_year(source), 0.0, with_timing_share=False
+            )
+        )
+
     def stock_ratio(self, years_since_start: int, use_real_data: bool = True) -> float:
         """Reform accrued-gains stock over the baseline stock, in ``t`` years.
 
@@ -1905,12 +1629,7 @@ class CapitalGainsPolicy(TaxPolicy):
         # gains outside the slice keep realizing at the baseline rate, and the
         # slice's share of national realizations stands in for its share of the
         # stock, which SOI does not report.
-        national = sum(
-            bracket.realizations_billions
-            for bracket in source.get_brackets_above_threshold(
-                year, 0.0, with_timing_share=False
-            )
-        )
+        national = self._national_realizations()
         affected_share = min(1.0, realized / national) if national > 0 else 1.0
         response = reform_realized / realized
         reform_hazard = hazard * (1.0 - affected_share + affected_share * response)
@@ -1944,18 +1663,8 @@ class CapitalGainsPolicy(TaxPolicy):
         *,
         use_real_data: bool = True,
         year: int | None = None,
-        threshold_deflator: float = 1.0,
     ) -> float:
-        """Forward the scored year into this class's own realizations projection.
-
-        ``threshold_deflator`` is accepted and ignored: this class prices a rate
-        change over published bracket rows rather than a base measured above a
-        threshold, so there is no statutory floor to re-index. It is in the
-        signature because the engine asks every :meth:`scores_by_year` policy
-        the same question, and a class that narrowed the signature would fail
-        on the call rather than on a claim.
-        """
-        _ = threshold_deflator
+        """Forward the scored year into this class's own realizations projection."""
         return self.estimate_static_revenue_effect(
             baseline_revenue, use_real_data=use_real_data, year=year
         )

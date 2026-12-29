@@ -80,6 +80,17 @@ CSVs are the auditable artefacts and the build script re-downloads the source.
 - Read by: `IRSSOIData.get_workers_without_children`, for the match of the
   household file. `tests/test_household_checks.py` adds it up.
 
+### Tax Years 2021 to 2023 — what the income of each class consists of
+
+- Saved as: `income_by_kind.csv`
+- Written by: `python scripts/build_income_by_kind.py`, from a public copy of the
+  IRS's Table 1.4. The script says which copy, checks its SHA-256, and compares
+  the copy's Table 1.1 with the files here.
+- Contains: wages, business income, interest, qualified dividends, capital gains,
+  pensions and taxed Social Security in each class of income, after losses.
+- Read by: `fiscal_model/income_classes.py`, which lets each kind grow as CBO
+  projects it.
+
 ## Download Instructions
 
 ### Step 1: Navigate to IRS SOI Website
@@ -114,7 +125,12 @@ df = pd.read_excel('downloaded_table_3_3_2021.xlsx', skiprows=3)
 df.to_csv('table_3_3_2021.csv', index=False)
 ```
 
-### Step 4: Verify File Format
+### Step 4: Add the Kinds of Income
+A surtax needs to know what the income of each class consists of. Every year with a
+`table_1_1_YYYY.csv` therefore needs its lines in `income_by_kind.csv` too: add the year to
+`YEARS` in `scripts/build_income_by_kind.py` and run the script.
+
+### Step 5: Verify File Format
 The CSV files should have columns similar to:
 - **Table 1.1:** Size of adjusted gross income, Number of returns, Amount of AGI, Amount of taxable income, etc.
 - **Table 3.3:** Size of adjusted gross income, Number of returns, Income tax after credits, Effective tax rate, etc.

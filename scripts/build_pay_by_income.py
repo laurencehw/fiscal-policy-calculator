@@ -83,14 +83,14 @@ def read_source(source_file: Path | None) -> bytes:
 
 
 def by_class(
-    rows: list[dict[str, str]], table: str, variable: str, count: bool
+    rows: list[dict[str, str]], table: str, variable: str, count: bool, year: int = YEAR
 ) -> tuple[dict[float, float], float]:
     """One column of the copy: a value for the lowest income of each class, and the total."""
     classes: dict[float, float] = {}
     total = math.nan
     for row in rows:
         if (
-            row["Year"] == str(YEAR)
+            row["Year"] == str(year)
             and row["SOI table"] == table
             and row["Variable"] == variable
             and row["Count"] == str(count)
@@ -105,13 +105,13 @@ def by_class(
     return classes, total
 
 
-def same_returns_as_on_file(rows: list[dict[str, str]]) -> None:
+def same_returns_as_on_file(rows: list[dict[str, str]], year: int = YEAR) -> None:
     """Stop unless the copy's table 1.1 is the IRS's file in this repository."""
     from fiscal_model.data.irs_soi import IRSSOIData
 
-    returns, _ = by_class(rows, "Table 1.1", "count", True)
-    income, _ = by_class(rows, "Table 1.1", "adjusted_gross_income", False)
-    for bracket in IRSSOIData().get_bracket_distribution(YEAR):
+    returns, _ = by_class(rows, "Table 1.1", "count", True, year)
+    income, _ = by_class(rows, "Table 1.1", "adjusted_gross_income", False, year)
+    for bracket in IRSSOIData().get_bracket_distribution(year):
         floor = float(bracket.agi_floor)
         if floor <= 0:
             continue
@@ -119,7 +119,7 @@ def same_returns_as_on_file(rows: list[dict[str, str]]) -> None:
             income[floor], bracket.total_agi * 1e9, rel_tol=1e-6
         )
         if not same:
-            raise SystemExit(f"Table 1.1 differs in the class from ${floor:,.0f}.")
+            raise SystemExit(f"Table 1.1 for {year} differs in the class from ${floor:,.0f}.")
 
 
 def build(raw: bytes) -> list[list[str]]:

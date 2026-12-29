@@ -3,6 +3,38 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — The income that a surtax reaches, kind by kind
+
+The five pages on surtaxes start from the income that the IRS counted above a threshold in 2023. All of it grew at one rate
+from there, although CBO projects each kind of income, and to 2026 capital gains grow by 69% a return and wages by 12%. The
+gains in people's response followed a path of their own. Now each kind grows as CBO projects it, and the response has the
+gains that are taxed. Five scores and seven comparisons moved, and no others. The plan with its ranges and the outcome is
+`planning/lanes/REVIEW_surtax_incomes_by_kind.md`, and the correction notice is ERR-2026-056.
+
+- **The scores, over ten years.** The Millionaires Surtax Act raises $827.7B ($779.0B before), the surtax of the Working
+  Americans' Tax Cut Act $816.1B ($781.3B), 5 points above $1 million $420.3B ($402.6B), 3 points above $2 million $246.3B
+  ($235.6B), and 2 points above $400,000 $356.4B ($358.0B).
+- **Why they rise by so little.** The tax rises by 2% to 5% before anybody responds, most of it in the first years, and what
+  people's response takes off it rises by 1% to 6%. After 2030 gains grow more slowly by CBO's projection than on the old
+  path. On the page for 2 points above $400,000 the response takes back a little more than the growth adds. In fiscal 2027
+  the four pages that start in 2026 bring in $6B to $23B less than before, and what the scores gain comes after 2028.
+- **The comparisons.** The five option checks on surtaxes are 12.6% off on average (12.9% before), and all 47 option checks
+  8.5% (8.6%). Five of the seven comparisons came closer to their figures. Two moved away by less than one point, and one of
+  those, CBO's surtax of 1 point above the standard deduction, went from just under its figure to 0.7% over it. The surtax
+  of the Budget Lab at Yale is 45.4% under (47.4%), and the one of S. 4083 is 45.6% under Tax Foundation's (47.8%).
+- **A test on years that are over.** From the IRS's tables for 2021 and 2022 the method misses the income above $1 million,
+  $2 million and $10 million that the IRS counted later by 6.9% on average, and one rate for all income by 38.4%. Its
+  misses are too high, mostly because of pay: in 2022 returns with $1 million or more had less of it, while all wages rose.
+- **What it still misses.** CBO expects the share of all income that the top 1% of returns have to rise by 0.7 points from
+  2023 to 2030, and by this method it rises by 0.2. So the scores are probably somewhat low. The pages say so.
+- **Other steps of the same change.** The start of the top bracket and the rates below it are those of each year, where they
+  were those of 2023. Deductions grow by one factor in every class. A typed threshold on taxable income rises with adjusted
+  gross income per return, as on the pages about rates.
+- **New on file.** `fiscal_model/data_files/irs_soi/income_by_kind.csv` has seven kinds of income by class for 2021 to 2023,
+  from the IRS's Table 1.4, and `cbo_projections_by_date.csv` has the consumer prices that CBO projected in July 2021.
+- **In the library** the old way of moving a threshold back to 2023 is gone, and with it the argument `threshold_deflator`
+  of the tax policies. No score depended on it any more.
+
 ## 2026-12-29 — Two of CBO's designs for itemized deductions join the option checks
 
 CBO's volume of December 2026 has an option that ends all itemized deductions and a version that limits what they are

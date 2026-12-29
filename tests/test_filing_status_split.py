@@ -17,7 +17,6 @@ See ``planning/lanes/W7_filing_status_split.md``.
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
@@ -242,42 +241,24 @@ def test_uniform_split_scores_like_the_pooled_policy(scorer):
     assert uniform.total_10_year_cost == pytest.approx(pooled.total_10_year_cost, rel=1e-12)
 
 
-def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
-    """Years 2-10 must be year 1, projected and nothing else.
+def test_a_surtax_keeps_its_four_floors_in_every_year(scorer):
+    """Each year has its own incomes, and its own four thresholds beside them.
 
-    The pooled path re-derives its base on later years from
-    ``avg_taxable_income_in_bracket`` minus one threshold, which is meaningless
-    once the statuses face different floors. If the cache regresses, this test
-    catches a policy that silently reverts to the pooled formula after year one.
-
-    Until 2026-09-09 the observable was that the path was **flat**. The base is
-    now projected onto each scored year
-    (``planning/lanes/HSB_h2_base_growth.md``), so the invariant is stated the
-    way it was always meant: divide each year's own factor back out and ten
-    identical annuals must remain. A silent revert to the pooled formula would
-    still break it, because the pooled formula returns a different level.
-
-    The policy is a surtax on all income, because a change of the ordinary rates no
-    longer reads the IRS tables here (``planning/lanes/REVIEW_income_above_threshold.md``).
+    A threshold that is not said to follow a law or prices rises with income per return, so
+    each status keeps its place among the returns.
     """
     policy = _policy(threshold_by_filing_status={"joint": 206_700}, ordinary_income_base=False)
     result = scorer.score_policy(policy, dynamic=False)
+    typed = policy.resolved_filing_status_thresholds()
+    assert typed["joint"] == 206_700 != typed["single"]
     # By tax year: a fiscal year also holds part of the tax year before.
-    annual = result.tax_years.static
-    assert annual[0] != 0.0
-
-    # Each year's own factor is the scorer's base-growth ratio (CBO's own
-    # taxable-income path since lane B2a, planning/lanes/B2a_cbo_income_path.md).
-    factors = np.array(
-        [
-            scorer._nominal_income_ratio(
-                int(policy.soi_base_tax_year), int(year), policy.income_measure
-            )
-            for year in result.years
-        ]
-    )
-    unprojected = annual / factors
-    assert unprojected.max() == pytest.approx(unprojected.min(), abs=1e-9)
+    for year, amount in zip(result.years, result.tax_years.static, strict=True):
+        in_year = scorer.surtax_in_year(policy, int(year))
+        ((floors, points),) = in_year.steps
+        raised = in_year.tax_year.growth.income_per_return
+        assert raised > 1.0
+        assert dict(floors) == pytest.approx({s: raised * floor for s, floor in typed.items()})
+        assert amount == pytest.approx(points * in_year.income)
 
 
 def test_raising_the_joint_floor_shrinks_the_base(scorer):

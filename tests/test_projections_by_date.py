@@ -131,8 +131,8 @@ def test_the_last_completed_year_is_history(projection):
     """Growth is counted from that year, so its incomes and wages are the actual ones."""
     start = by_date.LAST_COMPLETED_YEAR[projection]
     assert by_date.income_factor(projection, start) == 1.0
+    assert by_date.law_factor(projection, start + 1, start + 1) == 1.0
     if projection != "cbo_jul_2021":
-        assert by_date.law_factor(projection, start + 1, start + 1) == 1.0
         history = by_date.wages("cbo_feb_2024")
         path = by_date.wages(projection)
         assert all(path[year] == history[year] for year in range(2017, start + 1))
@@ -151,7 +151,7 @@ def test_a_projection_or_a_year_that_is_not_on_file_is_an_error():
     with pytest.raises(by_date.ProjectionError, match="cbo_jan_1999"):
         by_date.wages("cbo_jan_1999")
     with pytest.raises(by_date.ProjectionError, match="cbo_jul_2021"):
-        by_date.law_factor("cbo_jul_2021", 2025, 2025)
+        by_date.wages("cbo_jul_2021")
     with pytest.raises(by_date.ProjectionError, match="2029"):
         by_date.income_factor("cbo_apr_2018", 2029)
 
@@ -227,24 +227,34 @@ def test_income_per_return_follows_incomes_because_returns_do_not_change():
 def test_a_floor_in_the_law_follows_prices_and_a_fixed_one_stays():
     now, then = _scorer(), _scorer(OLDER_2022)
     in_the_law = _one_point(
+        ordinary_income_base=False,
         affected_income_threshold=578_125,
         threshold_indexation="statutory",
         threshold_bracket_index=7,
         threshold_schedule_vintage="cbo_feb_2024",
     )
-    fixed = _one_point(affected_income_threshold=10_000_000, threshold_indexation="nominal")
+    fixed = _one_point(
+        ordinary_income_base=False,
+        affected_income_threshold=10_000_000,
+        threshold_indexation="nominal",
+    )
     for year in (2024, 2032):
-        incomes = by_date.income_factor(OLDER_2022, year)
         prices = by_date.law_factor(OLDER_2022, year, year)
-        for policy, amount in ((in_the_law, prices), (fixed, 1.0)):
-            ratio = then._threshold_deflator(policy, year) / now._threshold_deflator(policy, year)
-            assert ratio == pytest.approx(incomes / amount)
+        assert prices != 1.0
+        for policy, factor in ((in_the_law, prices), (fixed, 1.0)):
+            today, older = (dict(run.surtax_in_year(policy, year).steps[0][0]) for run in (now, then))
+            assert older == pytest.approx({status: factor * floor for status, floor in today.items()})
 
 
-def test_a_floor_that_rises_with_prices_from_a_later_year_has_no_older_path():
-    policy = _one_point(affected_income_threshold=1_000_000, threshold_indexation="prices")
+@pytest.mark.parametrize("asked", ["surtax_in_year", "base_of_rate_change"])
+def test_a_floor_that_rises_with_prices_from_a_later_year_has_no_older_path(asked):
+    policy = _one_point(
+        ordinary_income_base=asked == "base_of_rate_change",
+        affected_income_threshold=1_000_000,
+        threshold_indexation="prices",
+    )
     with pytest.raises(ValueError, match="no path in an older projection"):
-        _scorer(OLDER_2022)._threshold_deflator(policy, 2025)
+        getattr(_scorer(OLDER_2022), asked)(policy, 2025)
 
 
 def _surtax_responses(incomes_vintage: str | None, policy: TaxPolicy) -> dict:

@@ -16,10 +16,11 @@ from fiscal_model.baseline import BaselineVintage, CBOBaseline
 from fiscal_model.behavioral_weight import income_above
 from fiscal_model.data.capital_gains import CapitalGainsBaseline
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
+from fiscal_model.income_classes import Growth, TaxYear, classes_in, law_in
 from fiscal_model.policies import CapitalGainsPolicy, IncomeSurtaxPolicy, SurtaxStep
 from fiscal_model.scoring_engine import income_base_ratio, income_per_return_ratio
 from fiscal_model.surtax import (
-    _classes_by_status,
+    SurtaxYear,
     as_floors,
     lost_per_dollar,
     people_above,
@@ -27,6 +28,8 @@ from fiscal_model.surtax import (
 )
 
 YEAR = 2023
+#: The IRS's tables as they are, under the law of their own year.
+AS_COUNTED = TaxYear(YEAR, Growth(), law_in("cbo_feb_2026", YEAR))
 
 
 def _surtax(rate: float = 0.02, threshold: float = 1_000_000.0, **changes) -> TaxPolicy:
@@ -53,6 +56,22 @@ def _by_tax_year(policy: TaxPolicy):
     return _score(policy).tax_years
 
 
+def _in(year: int, policy: TaxPolicy) -> SurtaxYear:
+    """What the surtax falls on in one tax year."""
+    return FiscalPolicyScorer(start_year=2026, use_real_data=True).surtax_in_year(policy, year)
+
+
+def _two_points_on_gains() -> CapitalGainsPolicy:
+    return CapitalGainsPolicy(
+        name="gains",
+        description="two points on every gains rate",
+        policy_type=PolicyType.CAPITAL_GAINS_TAX,
+        rate_change=0.02,
+        start_year=2026,
+        duration_years=10,
+    )
+
+
 def _floors(threshold: float, **by_status: float):
     return as_floors({status: by_status.get(status, threshold) for status in FILING_STATUSES})
 
@@ -63,7 +82,7 @@ def _floors(threshold: float, **by_status: float):
 
 
 def test_everyone_is_above_a_threshold_of_zero():
-    people = people_above(_floors(0.0), "agi", YEAR)
+    people = people_above(_floors(0.0), "agi", AS_COUNTED)
     agi = sum(cell.total_agi for cell in IRSSOIData().get_bracket_distribution(YEAR))
     gains = sum(
         bracket.realizations_billions
@@ -76,7 +95,7 @@ def test_everyone_is_above_a_threshold_of_zero():
 @pytest.mark.parametrize("threshold", [20_000.0, 100_000.0, 1_000_000.0, 10_000_000.0])
 def test_gains_above_a_class_boundary_are_those_of_the_gains_pages(threshold):
     """At a boundary of the IRS tables no class is split, so nothing is estimated."""
-    here = dict(people_above(_floors(threshold), "agi", YEAR).gains)
+    here = dict(people_above(_floors(threshold), "agi", AS_COUNTED).gains)
     there = {
         (bracket.statutory_rate, bracket.niit_rate): bracket.realizations_billions
         for bracket in CapitalGainsBaseline().get_brackets_above_threshold(YEAR, threshold)
@@ -93,15 +112,15 @@ def test_all_the_income_of_the_people_above_is_counted():
     expected = split["marginal_income_dollars"] + sum(
         floors[status] * row["num_filers"] for status, row in split["by_status"].items()
     )
-    assert people_above(as_floors(floors), "agi", YEAR).income == pytest.approx(
+    assert people_above(as_floors(floors), "agi", AS_COUNTED).income == pytest.approx(
         expected / 1e9, rel=1e-6
     )
 
 
 def test_a_higher_threshold_for_couples_leaves_their_gains_below_it_out():
-    pooled = people_above(_floors(1_000_000.0), "agi", YEAR)
-    couples_from_two = people_above(_floors(1_000_000.0, joint=2_000_000.0), "agi", YEAR)
-    everyone_from_two = people_above(_floors(2_000_000.0), "agi", YEAR)
+    pooled = people_above(_floors(1_000_000.0), "agi", AS_COUNTED)
+    couples_from_two = people_above(_floors(1_000_000.0, joint=2_000_000.0), "agi", AS_COUNTED)
+    everyone_from_two = people_above(_floors(2_000_000.0), "agi", AS_COUNTED)
     assert everyone_from_two.total_gains < couples_from_two.total_gains < pooled.total_gains
 
 
@@ -128,22 +147,39 @@ def test_no_response_without_an_elasticity():
 
 
 def test_gains_respond_as_on_the_capital_gains_pages():
-    """Two points on all income and two points on every gain move the same sales."""
-    surtax = _surtax(0.02, 0.0)
-    _score(surtax)
-    gains_page = CapitalGainsPolicy(
-        name="gains",
-        description="two points on every gains rate",
-        policy_type=PolicyType.CAPITAL_GAINS_TAX,
-        rate_change=0.02,
-        start_year=2026,
-        duration_years=10,
-    )
+    """Of the same gains, two points on all income and two points on every gain lose as much."""
+    surtax, gains_page = _surtax(0.02, 0.0), _two_points_on_gains()
+    # Outside a run a surtax falls on the IRS's tables as they are.
+    amount = surtax.estimate_static_revenue_effect(0.0)
     for year in (2026, 2027, 2035):
-        response = surtax.surtax_response(1.0, year)
+        response = surtax.surtax_response(amount, year)
         assert response is not None
+        lost = gains_page.estimate_behavioral_offset(0.0, years_since_start=year - 2026)
         assert response.gains == pytest.approx(
-            gains_page.estimate_behavioral_offset(0.0, years_since_start=year - 2026), rel=1e-6
+            lost / gains_page.realizations_projection_factor(year), rel=1e-6
+        )
+
+
+def test_the_gains_that_respond_are_the_ones_that_are_taxed():
+    """Until December 2026 the response had its own path for gains, and it ran below CBO's at first."""
+    surtax = _surtax(0.02, 0.0)
+    result = _by_tax_year(surtax)
+    for year in (2027, 2030, 2035):
+        in_year = _in(year, surtax)
+        classes = classes_in(YEAR, in_year.tax_year.growth)
+        taxed = 0.02 * classes.all_gains
+        static = float(result.static[year - 2026])
+        # A surtax from the first dollar leaves out the losses of the class without income.
+        assert static * share_from_gains(in_year) == pytest.approx(taxed, rel=5e-3)
+        # A dollar of gains loses what it does on the gains pages, year by year.
+        page = _two_points_on_gains()
+        everybodys = sum(
+            bracket.realizations_billions
+            for bracket in CapitalGainsBaseline().get_brackets_above_threshold(YEAR, 0.0)
+        ) * page.realizations_projection_factor(year)
+        per_dollar = page.estimate_behavioral_offset(0.0, years_since_start=year - 2026) / everybodys
+        assert surtax.surtax_response(static, year).gains / classes.all_gains == pytest.approx(
+            per_dollar, rel=0.02
         )
 
 
@@ -155,10 +191,13 @@ def test_other_income_keeps_the_response_it_had_on_its_own_part():
     static = float(_by_tax_year(surtax).static[year - 2026])
     response = surtax.surtax_response(static, year)
     assert response is not None
-    floors = _floors(1_000_000.0)
-    gains = share_from_gains([(floors, points)], "agi", YEAR)
+    in_year = _in(year, surtax)
+    gains = share_from_gains(in_year)
     # Everybody up there is in the top bracket, so the paper's formula is enough.
-    in_top, below = income_above(floors, "agi", YEAR)
+    classes = classes_in(YEAR, in_year.tax_year.growth)
+    in_top, below = income_above(
+        classes.by_status, in_year.steps[0][0], "agi", in_year.tax_year.law
+    )
     assert below.income == 0.0
     kept = in_top.marginal_rate / (1 - in_top.marginal_rate)
     weight = kept * in_top.income / in_top.above
@@ -168,8 +207,9 @@ def test_other_income_keeps_the_response_it_had_on_its_own_part():
 
 def test_the_share_of_gains_counts_every_step_with_its_own_rate():
     lower, higher = _floors(10_000_000.0), _floors(25_000_000.0)
-    first, second = (people_above(floors, "agi", YEAR) for floors in (lower, higher))
-    assert share_from_gains([(lower, 0.05), (higher, 0.03)], "agi", YEAR) == pytest.approx(
+    first, second = (people_above(floors, "agi", AS_COUNTED) for floors in (lower, higher))
+    both = SurtaxYear(((lower, 0.05), (higher, 0.03)), "agi", AS_COUNTED)
+    assert share_from_gains(both) == pytest.approx(
         (0.05 * first.total_gains + 0.03 * second.total_gains)
         / (0.05 * first.income + 0.03 * second.income)
     )
@@ -188,21 +228,15 @@ def test_the_first_year_loses_the_most_on_gains():
 
 def test_the_tax_on_sales_brought_forward_is_that_of_the_capital_gains_pages():
     """The first year only, at today's rates, and none of it in the first year's own response."""
-    surtax = _surtax(0.02, 0.0)
-    _score(surtax)
-    gains_page = CapitalGainsPolicy(
-        name="gains",
-        description="two points on every gains rate",
-        policy_type=PolicyType.CAPITAL_GAINS_TAX,
-        rate_change=0.02,
-        start_year=2026,
-        duration_years=10,
+    surtax, gains_page = _surtax(0.02, 0.0), _two_points_on_gains()
+    amount = surtax.estimate_static_revenue_effect(0.0)
+    first = surtax.surtax_response(amount, 2026)
+    assert first.tax_on_early_sales == pytest.approx(
+        gains_page.tax_on_early_sales() / gains_page.realizations_projection_factor(2026), rel=1e-6
     )
-    first = surtax.surtax_response(1.0, 2026)
-    assert first.tax_on_early_sales == pytest.approx(gains_page.tax_on_early_sales(), rel=1e-6)
     assert first.tax_on_early_sales > 0
     assert first.total == first.gains + first.other_income
-    assert surtax.surtax_response(1.0, 2027).tax_on_early_sales == 0.0
+    assert surtax.surtax_response(amount, 2027).tax_on_early_sales == 0.0
 
 
 def test_the_two_parts_add_up_to_the_offset_in_the_result():
@@ -229,9 +263,8 @@ def test_every_year_of_irs_data_can_be_scored(year):
     # Gains were a larger part of these incomes in some years than in others.
     assert 0.3 < kept < 0.6
 
-    soi = IRSSOIData()
-    split = _classes_by_status(soi, year)
-    for index, pooled in enumerate(soi.get_bracket_distribution(year)):
+    split = classes_in(year, Growth()).by_status
+    for index, pooled in enumerate(IRSSOIData().get_bracket_distribution(year)):
         cells = [split[status][index] for status in FILING_STATUSES]
         assert sum(cell.total_agi for cell in cells) == pytest.approx(pooled.total_agi)
         assert sum(cell.num_returns for cell in cells) == pytest.approx(pooled.num_returns)
@@ -302,7 +335,7 @@ def test_what_a_stepped_surtax_taxes_is_the_sum_of_its_steps(indexation):
     )
     # The share that is gains, which arrive later, comes from a second count of the same people.
     assert both.static_revenue_effect == pytest.approx(
-        sum(step.static_revenue_effect for step in apart), rel=1e-5
+        sum(step.static_revenue_effect for step in apart), rel=1e-4
     )
 
 

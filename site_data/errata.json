@@ -2,6 +2,36 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-056",
+      "date_logged": "2026-12-29",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/build",
+        "/audit",
+        "/methods",
+        "/data",
+        "/ask"
+      ],
+      "affected_presets": [
+        "medicare-surcharge-2pp",
+        "millionaire-surtax-5pp",
+        "millionaires-surtax-act",
+        "ultra-millionaire-surtax-3pp",
+        "working-americans-surtax"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The five pages on surtaxes start from the income that the IRS counted above a threshold in 2023. All of it grew at one rate from there, although the Congressional Budget Office projects each kind of income. It expects capital gains to grow much faster than pay until 2026, and people with the highest incomes have most of the gains. So the scores had too little income to tax, above all in the first years. People who would sell less because of the tax were counted on yet another path of the same gains. Each kind of income now grows as projected, and the response has the gains that are taxed. Over ten years the Millionaires Surtax Act raises $827.7B (it was $779.0B), the surtax of the Working Americans' Tax Cut Act $816.1B ($781.3B), 5 points above $1 million $420.3B ($402.6B), 3 points above $2 million $246.3B ($235.6B) and 2 points above $400,000 $356.4B ($358.0B). The five option checks on surtaxes are 12.6% off on average (12.9% before), and the two real-policy checks 45.4% and 45.6% (47.4% and 47.8%). No other score and no other comparison moved. A surtax typed on Tailor had the same fault.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_surtax_incomes_by_kind.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_surtax_incomes_by_kind.md",
+        "quote": "All income above a threshold grows at one rate."
+      }
+    },
+    {
       "id": "ERR-2026-055",
       "date_logged": "2026-12-29",
       "severity": "methodological",

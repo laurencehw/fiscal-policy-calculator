@@ -8,9 +8,10 @@ must **not** do: read anything fitted, reach a base the caller supplied, or
 disturb the filing-status split PR #127 built.
 
 Since ``planning/lanes/REVIEW_income_above_threshold.md`` a change of the ordinary rates
-takes its income from CBO's brackets (``tests/test_rate_base.py``). What is left on this
-path is a surtax on all income and the older app's payroll tax on a typed threshold, so
-the policies here are of those two kinds.
+takes its income from CBO's brackets (``tests/test_rate_base.py``), and since
+``planning/lanes/REVIEW_surtax_incomes_by_kind.md`` a surtax lets each kind of income grow on
+its own (``tests/test_income_classes.py``). What is left on this path is the older app's
+payroll tax on a typed threshold. What holds for a surtax as well is asked of both.
 """
 
 from __future__ import annotations
@@ -61,6 +62,14 @@ def _policy(**kwargs) -> TaxPolicy:
     )
     params.update(kwargs)
     return TaxPolicy(**params)
+
+
+def _payroll(**kwargs) -> TaxPolicy:
+    """The older app's payroll tax on a typed threshold."""
+    return _policy(policy_type=PolicyType.PAYROLL_TAX, **kwargs)
+
+
+both_kinds = pytest.mark.parametrize("make", [_policy, _payroll], ids=["surtax", "payroll"])
 
 
 # --------------------------------------------------------------------------
@@ -147,8 +156,9 @@ def test_index_returns_zero_on_a_hand_built_projection():
 # --------------------------------------------------------------------------
 
 
-def test_the_generic_path_is_no_longer_flat():
-    result = _scorer().score_policy(_policy(), dynamic=False)
+@both_kinds
+def test_the_generic_path_is_no_longer_flat(make):
+    result = _scorer().score_policy(make(), dynamic=False)
     path = result.final_deficit_effect
     assert path[0] != path[-1]
     assert abs(path[-1]) > abs(path[0])
@@ -156,7 +166,7 @@ def test_the_generic_path_is_no_longer_flat():
 
 def test_each_year_carries_its_own_factor_off_the_scored_baseline():
     scorer = _scorer(vintage=BaselineVintage.CBO_FEB_2024)
-    policy = _policy()
+    policy = _payroll()
     result = scorer.score_policy(policy, dynamic=False)
     assert policy.soi_base_tax_year == SOI_TAX_YEAR
 
@@ -167,30 +177,28 @@ def test_each_year_carries_its_own_factor_off_the_scored_baseline():
             for year in result.years
         ]
     )
-    # Dividing each tax year's factor back out leaves ten identical annuals - the
+    # Dividing each year's factor back out leaves ten identical annuals - the
     # flat path the lane replaced, reconstructed from the run itself.
-    unprojected = result.tax_years.static / factors
+    unprojected = result.static_revenue_effect / factors
     assert unprojected == pytest.approx(np.full(len(unprojected), unprojected[0]))
 
 
-def test_the_vintage_decides_the_factor():
+@both_kinds
+def test_the_vintage_decides_the_factor(make):
     """Two vintages over the same window give two different projections."""
     totals = {}
     for vintage in (BaselineVintage.CBO_FEB_2024, BaselineVintage.CBO_JAN_2025):
-        result = _scorer(vintage=vintage).score_policy(_policy(), dynamic=False)
+        result = _scorer(vintage=vintage).score_policy(make(), dynamic=False)
         totals[vintage] = result.total_10_year_cost
     assert totals[BaselineVintage.CBO_FEB_2024] != pytest.approx(
         totals[BaselineVintage.CBO_JAN_2025]
     )
 
 
-def test_a_later_window_projects_further():
-    early = _scorer(start_year=2025).score_policy(
-        _policy(start_year=2025), dynamic=False
-    )
-    late = _scorer(start_year=FIRST_YEAR).score_policy(
-        _policy(start_year=FIRST_YEAR), dynamic=False
-    )
+@both_kinds
+def test_a_later_window_projects_further(make):
+    early = _scorer(start_year=2025).score_policy(make(start_year=2025), dynamic=False)
+    late = _scorer(start_year=FIRST_YEAR).score_policy(make(start_year=FIRST_YEAR), dynamic=False)
     assert abs(late.total_10_year_cost) > abs(early.total_10_year_cost)
 
 
@@ -199,17 +207,19 @@ def test_a_later_window_projects_further():
 # --------------------------------------------------------------------------
 
 
-def test_a_caller_supplied_annual_is_used_exactly_as_given():
-    policy = _policy(annual_revenue_change_billions=-100.0)
+@both_kinds
+def test_a_caller_supplied_annual_is_used_exactly_as_given(make):
+    policy = make(annual_revenue_change_billions=-100.0)
     result = _scorer().score_policy(policy, dynamic=False)
     assert policy.soi_base_tax_year is None
     static = np.asarray(result.static_revenue_effect, dtype=float)
     assert static == pytest.approx(np.full(len(static), static[0]))
 
 
-def test_a_caller_supplied_population_is_used_exactly_as_given():
+@both_kinds
+def test_a_caller_supplied_population_is_used_exactly_as_given(make):
     """A hand-set base carries a vintage this class has no field for."""
-    policy = _policy(
+    policy = make(
         affected_taxpayers_millions=5.0,
         avg_taxable_income_in_bracket=1_000_000.0,
         affected_income_threshold=400_000.0,
@@ -220,14 +230,15 @@ def test_a_caller_supplied_population_is_used_exactly_as_given():
     assert static == pytest.approx(np.full(len(static), static[0]))
 
 
-def test_soi_base_tax_year_is_none_before_the_policy_is_scored():
-    assert _policy().soi_base_tax_year is None
+@both_kinds
+def test_soi_base_tax_year_is_none_before_the_policy_is_scored(make):
+    assert make().soi_base_tax_year is None
 
 
 def test_the_data_year_a_caller_names_is_the_anchor():
     scorer = _scorer(vintage=BaselineVintage.CBO_FEB_2024)
-    older = _policy(data_year=2021)
-    newer = _policy(data_year=SOI_TAX_YEAR)
+    older = _payroll(data_year=2021)
+    newer = _payroll(data_year=SOI_TAX_YEAR)
     a = scorer.score_policy(older, dynamic=False)
     b = scorer.score_policy(newer, dynamic=False)
     assert older.soi_base_tax_year == 2021
@@ -306,11 +317,6 @@ def test_the_split_path_grows_year_by_year_too():
 # --------------------------------------------------------------------------
 
 
-def _payroll(**kwargs) -> TaxPolicy:
-    """The older app's payroll tax on a typed threshold, which this caption is for."""
-    return _policy(policy_type=PolicyType.PAYROLL_TAX, start_year=FIRST_YEAR, **kwargs)
-
-
 def _with_a_flat_base(result, factors) -> float:
     """The ten years with every year at the size of the base's own year."""
     conventional = result.static_deficit_effect + result.behavioral_offset
@@ -321,7 +327,7 @@ def test_the_caption_reconstructs_the_figure_the_app_used_to_print():
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
     scorer = _scorer(start_year=FIRST_YEAR)
-    policy = _payroll()
+    policy = _payroll(start_year=FIRST_YEAR)
     result = scorer.score_policy(policy, dynamic=False)
     caption = income_base_projection_caption(policy, result)
 
@@ -338,10 +344,11 @@ def test_the_caption_reconstructs_the_figure_the_app_used_to_print():
     assert format_money(result.total_10_year_cost, escape=True) in caption
 
 
-def test_the_caption_is_silent_where_no_number_moved():
+@both_kinds
+def test_the_caption_is_silent_where_no_number_moved(make):
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
-    policy = _policy(annual_revenue_change_billions=-100.0)
+    policy = make(annual_revenue_change_billions=-100.0)
     result = _scorer().score_policy(policy, dynamic=False)
     assert income_base_projection_caption(policy, result) == ""
 
@@ -365,7 +372,7 @@ def test_the_caption_quotes_the_score_with_and_without_the_growth_of_the_base():
     from fiscal_model.ui.tabs.results_summary import income_base_projection_caption
 
     scorer = _scorer(start_year=FIRST_YEAR)
-    policy = _payroll()
+    policy = _payroll(start_year=FIRST_YEAR)
     result = scorer.score_policy(policy)
     caption = income_base_projection_caption(policy, result)
     assert caption

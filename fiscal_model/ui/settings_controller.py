@@ -185,10 +185,9 @@ def render_settings_tab(
                 help=(
                     "The year whose dollars an income threshold is in. For a surtax "
                     "on all income it is also the year of the IRS Statistics of "
-                    "Income tables that the income comes from. Options are "
-                    "discovered from fiscal_model/data_files/irs_soi/, so "
-                    "dropping in a new table_1_1_<year>.csv makes it available "
-                    "here without a code change."
+                    "Income tables that the income comes from. Options are the "
+                    "years with a Table 1.1 in fiscal_model/data_files/irs_soi/. "
+                    "The README there says what a new year needs."
                 ),
             )
 

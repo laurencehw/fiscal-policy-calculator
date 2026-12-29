@@ -1,42 +1,50 @@
-"""How the people above a surtax's threshold respond to it.
+"""What a surtax falls on, and how the people above its threshold respond.
 
 A surtax falls on all income above a threshold. Part of that income is wages and
-business profits, and part is long-term capital gains and qualified dividends. Until
-December 2026 the calculator gave the whole amount the response of wages, while the
-capital gains pages use a far stronger one for the same sales. This module gives each
-part its own response:
+business profits, and part is long-term capital gains and qualified dividends.
 
-* **Gains and dividends** respond as on the capital gains pages. The brackets, the
+**The income** comes from the IRS's classes of income in 2023, carried to the year
+that is scored (:mod:`fiscal_model.income_classes`). Each kind of income grows as CBO
+projects it, so the highest incomes, which have most gains, grow with the gains. The
+threshold is in dollars of the same year. Until December 2026 all income grew at one
+rate, and the gains in the response followed another path than those in the tax.
+
+**The response** has two parts:
+
+* **Gains and dividends** respond as on the capital gains pages. The rates, the
   elasticities, the first-year response and the effect of unsold gains on later sales
-  are those of :class:`~fiscal_model.policies_core.CapitalGainsPolicy`.
+  are those of :class:`~fiscal_model.policies_core.CapitalGainsPolicy`. The amount is
+  the one that the surtax itself falls on.
 * **Other income** responds with the policy's elasticity where the next dollar is in the
   top ordinary bracket, and with the far smaller one of :mod:`fiscal_model.behavioral_weight`
-  below it. That module measures both marginal rates. The loss is worked out in full and not
-  for a small change, because a surtax can be ten points.
+  below it. That module measures both marginal rates, in the law of the year. The loss is
+  worked out in full and not for a small change, because a surtax can be ten points.
 
 Both responses are about *all* the income of the people above the threshold and not
 only the part above it: the last dollar of each of them is taxed at the higher rate.
 In both, a dollar that is no longer reported loses today's rate plus the surtax.
 
-People above a threshold are counted from the IRS tables, by income class and filing
-status. The IRS table on gains has no filing status, so the gains of a class are shared
-by the income of each status in it. A surtax with steps is handled band by band, and
-the people in the highest band respond to the whole added rate.
+People above a threshold are counted by income class and filing status. The IRS table on
+gains has no filing status, so the gains of a class are shared by the income of each status
+in it. A surtax with steps is handled band by band, and the people in the highest band
+respond to the whole added rate.
 
 Nothing here is typed in and no published score is read. The rules were fixed before
-the first run: ``planning/lanes/REVIEW_congress_surtax.md`` sections 3 and 9, and
-``planning/lanes/REVIEW_income_tax_timing.md`` for the two groups.
+the first run: ``planning/lanes/REVIEW_congress_surtax.md`` sections 3 and 9,
+``planning/lanes/REVIEW_income_tax_timing.md`` for the two groups, and
+``planning/lanes/REVIEW_surtax_incomes_by_kind.md`` for the income of each year.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from fiscal_model.behavioral_weight import BELOW_THE_TOP, Floors, income_above, top_bracket
-from fiscal_model.data.capital_gains import GainsBracket, shipped_gains
+from fiscal_model.data.capital_gains import GainsBracket
+from fiscal_model.income_classes import IncomeClasses, TaxYear, classes_in
 from fiscal_model.policies_core import (
     CapitalGainsPolicy,
     IncomeSurtaxPolicy,
@@ -45,17 +53,19 @@ from fiscal_model.policies_core import (
 )
 
 if TYPE_CHECKING:
-    from fiscal_model.data.irs_soi import IRSSOIData, TaxBracketData
     from fiscal_model.policies_core import TaxPolicy
 
 #: The highest combined rate the formulas are asked about. A typed surtax can add up
 #: to more than the whole of the next dollar, and nothing is defined there.
 MAX_RATE = 0.99
 
+#: The thresholds of a surtax, each with the points that it adds.
+Steps = Sequence[tuple[Floors, float]]
+
 
 @dataclass(frozen=True)
 class PeopleAbove:
-    """The people above a set of thresholds in the IRS tables' year. $ billions.
+    """The people above a set of thresholds in one tax year. $ billions.
 
     ``income`` is all the income of these people on the surtax's own measure (AGI or
     taxable income). ``gains`` is the part of it taxed at the preferential rates, by
@@ -89,6 +99,34 @@ class PeopleAbove:
 
 
 @dataclass(frozen=True)
+class SurtaxYear:
+    """One tax year of a surtax before anybody responds."""
+
+    #: The thresholds are in dollars of the year.
+    steps: tuple[tuple[Floors, float], ...]
+    income_measure: str
+    tax_year: TaxYear
+
+    @property
+    def returns_millions(self) -> float:
+        """The returns above the lowest threshold."""
+        return income_over(self.steps[0][0], self.income_measure, self.tax_year)[0]
+
+    @property
+    def income(self) -> float:
+        """Their income above it, in billions of dollars."""
+        return income_over(self.steps[0][0], self.income_measure, self.tax_year)[1]
+
+    @property
+    def amount(self) -> float:
+        """What the steps are worth together, in billions of dollars. Negative for a cut."""
+        return sum(
+            points * income_over(floors, self.income_measure, self.tax_year)[1]
+            for floors, points in self.steps
+        )
+
+
+@dataclass(frozen=True)
 class SurtaxResponse:
     """What one year of a surtax loses to people's response. $ billions, signed.
 
@@ -115,112 +153,53 @@ class SurtaxedGains(GainsBracket):
 
 
 class _GainsUnderSurtax(CapitalGainsPolicy):
-    """The response of the capital gains pages, for gains that a surtax reaches."""
+    """The response of the capital gains pages, for the gains of one year that a surtax reaches."""
+
+    #: Everybody's gains in the same year, in billions of dollars.
+    everybodys_gains = 0.0
 
     def _reform_rate(self, bracket) -> float:
         return min(MAX_RATE, max(0.0, bracket.effective_rate + bracket.added_rate))
+
+    def realizations_projection_factor(self, year: int | None) -> float:
+        return 1.0
+
+    def _national_realizations(self) -> float:
+        return self.everybodys_gains
 
 
 def as_floors(thresholds: dict[str, float]) -> Floors:
     return tuple(sorted((status, float(value)) for status, value in thresholds.items()))
 
 
-@lru_cache(maxsize=8)
-def _gains_by_income_class(
-    year: int, classes: tuple[tuple[float, float], ...]
-) -> tuple[tuple[dict[tuple[float, float], float], float], ...]:
-    """The IRS tables on gains, put into the classes of the table on income.
+@lru_cache(maxsize=1024)
+def income_over(floors: Floors, income_measure: str, tax_year: TaxYear) -> tuple[float, float]:
+    """Returns above the thresholds, in millions, and their income above them, in $ billions."""
+    from fiscal_model.data.irs_soi import IRSSOIData
 
-    For each class, the gains at each preferential rate and the net long-term gain.
-    From $20,000 up the tables have the same classes. Below that the table by rate
-    has narrower ones, and each goes to the class that contains its midpoint.
-    """
-    source = shipped_gains()
-    resolved = source._resolve_year(year)
-    by_rate: list[dict[tuple[float, float], float]] = [{} for _ in classes]
-    long_term = [0.0 for _ in classes]
-
-    def place(lower: float, upper: float) -> int:
-        middle = lower if upper == float("inf") else (lower + upper) / 2
-        for index, (floor, ceiling) in enumerate(classes):
-            if floor <= middle < ceiling:
-                return index
-        return 0
-
-    rates = source._brackets[source._brackets["tax_year"] == resolved]
-    for _, row in rates.iterrows():
-        statutory = float(row["statutory_rate"])
-        if statutory not in source.RATE_CHANGE_BRACKETS:
-            continue
-        cell = by_rate[place(float(row["agi_lower"]), float(row["agi_upper"]))]
-        key = (statutory, float(row["niit_rate"]))
-        cell[key] = cell.get(key, 0.0) + float(row["income_taxed_at_rate_thousands"]) / 1e6
-
-    holding = source._holding[source._holding["tax_year"] == resolved]
-    for _, row in holding.iterrows():
-        index = place(float(row["agi_lower"]), float(row["agi_upper"]))
-        long_term[index] += float(row["net_long_term_gain_thousands"]) / 1e6
-
-    return tuple(zip(by_rate, long_term, strict=True))
-
-
-def _classes_by_status(soi: IRSSOIData, year: int) -> dict[str, list[TaxBracketData]]:
-    """The income classes of ``year``, divided between couples and other filers.
-
-    The repository holds the IRS table by filing status for some years only. For any
-    other year the newest one says how each class divides, and that year's own table
-    says how many returns and how much income the class has.
-    """
-    years = soi.get_filing_status_years_available()
-    if year in years:
-        return soi.get_bracket_distribution_by_status(year)
-    newest = max(years)
-    own = soi.get_bracket_distribution(year)
-    known = soi.get_bracket_distribution(newest)
-
-    def scaled(amount: float, now: float, then: float) -> float:
-        return amount * now / then if then else 0.0
-
-    return {
-        status: [
-            replace(
-                cell,
-                year=year,
-                num_returns=scaled(cell.num_returns, now.num_returns, then.num_returns),
-                total_agi=scaled(cell.total_agi, now.total_agi, then.total_agi),
-                taxable_income=scaled(cell.taxable_income, now.taxable_income, then.taxable_income),
-                total_tax=scaled(cell.total_tax, now.total_tax, then.total_tax),
-            )
-            for cell, now, then in zip(cells, own, known, strict=True)
-        ]
-        for status, cells in soi.get_bracket_distribution_by_status(newest).items()
-    }
+    classes = classes_in(tax_year.tables, tax_year.growth)
+    above = IRSSOIData.above_status_thresholds(
+        classes.by_status, dict(floors), income_measure=income_measure
+    )
+    return above["num_filers_millions"], above["marginal_income_dollars"] / 1e9
 
 
 def _income_and_gains(
-    floors: Floors, income_measure: str, year: int
+    floors: Floors, income_measure: str, classes: IncomeClasses
 ) -> tuple[float, dict[tuple[float, float], float], float]:
     """All the income of the people above the thresholds, their gains, and the long-term part."""
     from fiscal_model.data.irs_soi import FILING_STATUSES, INCOME_MEASURE_AGI, IRSSOIData
 
-    soi = IRSSOIData()
-    split = _classes_by_status(soi, year)
     threshold = dict(floors)
-    cells = split[FILING_STATUSES[0]]
-    classes = tuple(
-        (cell.agi_floor, cell.agi_ceiling if cell.agi_ceiling is not None else float("inf"))
-        for cell in cells
-    )
-
     income = 0.0
     long_term = 0.0
     gains: dict[tuple[float, float], float] = {}
-    for index, (class_gains, class_long_term) in enumerate(_gains_by_income_class(year, classes)):
+    for index, class_gains in enumerate(classes.gains):
         class_agi = 0.0
         agi_above = 0.0
         for status in FILING_STATUSES:
-            cell = split[status][index]
-            _, share = soi._shares_above_threshold(cell, max(0.0, threshold[status]))
+            cell = classes.by_status[status][index]
+            _, share = IRSSOIData._shares_above_threshold(cell, max(0.0, threshold[status]))
             column = cell.total_agi if income_measure == INCOME_MEASURE_AGI else cell.taxable_income
             income += column * share
             class_agi += max(cell.total_agi, 0.0)
@@ -230,21 +209,23 @@ def _income_and_gains(
         else:
             # The class without any AGI: above a threshold only where there is none.
             kept = 1.0 if all(amount <= 0.0 for amount in threshold.values()) else 0.0
-        long_term += class_long_term * kept
+        long_term += classes.long_term_gains[index] * kept
         for rates, amount in class_gains.items():
             gains[rates] = gains.get(rates, 0.0) + amount * kept
     return income, {rates: amount for rates, amount in gains.items() if amount > 0.0}, long_term
 
 
-@lru_cache(maxsize=512)
-def people_above(floors: Floors, income_measure: str, year: int) -> PeopleAbove:
-    """The people above the thresholds, from the IRS tables for ``year``."""
-    income, gains, long_term = _income_and_gains(floors, income_measure, year)
+@lru_cache(maxsize=1024)
+def people_above(floors: Floors, income_measure: str, tax_year: TaxYear) -> PeopleAbove:
+    """The people above the thresholds in one tax year."""
+    classes = classes_in(tax_year.tables, tax_year.growth)
+    income, gains, long_term = _income_and_gains(floors, income_measure, classes)
     in_top_bracket = top_rate = rate_below = 0.0
-    top, groups = top_bracket(year, income_measure), income_above(floors, income_measure, year)
+    top = top_bracket(tax_year.law, income_measure)
+    groups = income_above(classes.by_status, floors, income_measure, tax_year.law)
     if top is not None and groups is not None:
         start_of_top = as_floors({status: max(floor, top[0][status]) for status, floor in floors})
-        top_income, top_gains, _ = _income_and_gains(start_of_top, income_measure, year)
+        top_income, top_gains, _ = _income_and_gains(start_of_top, income_measure, classes)
         in_top_bracket = max(0.0, top_income - sum(top_gains.values()))
         top_rate, rate_below = top[1], groups[1].marginal_rate
     return PeopleAbove(
@@ -271,17 +252,17 @@ def lost_per_dollar(marginal_rate: float, added_rate: float, elasticity: float) 
     return after * (1.0 - reported)
 
 
-def _bands(
-    steps: Sequence[tuple[Floors, float]], income_measure: str, year: int
-) -> list[tuple[PeopleAbove, float]]:
+def _bands(surtax: SurtaxYear) -> list[tuple[PeopleAbove, float]]:
     """People between one threshold and the next, with the whole rate added there."""
-    people = [people_above(floors, income_measure, year) for floors, _ in steps]
+    people = [
+        people_above(floors, surtax.income_measure, surtax.tax_year) for floors, _ in surtax.steps
+    ]
     bands: list[tuple[PeopleAbove, float]] = []
     added = 0.0
-    for index, (_, rate) in enumerate(steps):
+    for index, (_, rate) in enumerate(surtax.steps):
         added += rate
         here = people[index]
-        if index + 1 == len(steps):
+        if index + 1 == len(surtax.steps):
             bands.append((here, added))
             continue
         higher = people[index + 1]
@@ -305,45 +286,33 @@ def _bands(
     return bands
 
 
-def share_from_gains(
-    steps: Sequence[tuple[Floors, float]], income_measure: str, year: int
-) -> float:
+def share_from_gains(surtax: SurtaxYear) -> float:
     """Gains and dividends as a share of what a surtax raises before anyone responds.
 
     With several steps, each one's gains and income count with the points it adds.
     """
     on_gains = on_income = 0.0
-    for floors, rate in steps:
-        people = people_above(floors, income_measure, year)
+    for floors, rate in surtax.steps:
+        people = people_above(floors, surtax.income_measure, surtax.tax_year)
         on_gains += rate * people.total_gains
         on_income += rate * people.income
     return min(1.0, on_gains / on_income) if on_income else 0.0
 
 
 def response_in_year(
-    policy: TaxPolicy,
-    *,
-    steps: Sequence[tuple[Floors, float]],
-    growth: float,
-    soi_year: int,
-    year: int,
-    gains_factor: float = 1.0,
+    policy: TaxPolicy, surtax: SurtaxYear, *, year: int, scale: float = 1.0
 ) -> SurtaxResponse:
     """What a surtax loses to people's response in one scored year.
 
-    ``steps`` has the thresholds of that year in the dollars of ``soi_year``, each with
-    the points it adds. ``growth`` takes the IRS tables' income to the scored year and
-    carries the policy's phase-in. Gains have a projection of their own, the one that
-    the capital gains pages use. ``gains_factor`` moves it where a run follows the
-    incomes of an older projection, because the gains are part of those incomes.
+    ``surtax`` has the year in full, and ``scale`` is the part of it that is in force.
     """
     elasticity = float(policy.taxable_income_elasticity)
-    if elasticity <= 0.0 or not steps:
+    if elasticity <= 0.0:
         return SurtaxResponse(0.0, 0.0)
 
     other_income = 0.0
     brackets: list[SurtaxedGains] = []
-    for people, added in _bands(steps, policy.income_measure, soi_year):
+    for people, added in _bands(surtax):
         other_income += people.lost_on_other_income(added, elasticity)
         if people.total_gains <= 0.0:
             continue
@@ -363,26 +332,25 @@ def response_in_year(
 
     lost_on_gains = early = 0.0
     if brackets:
+        tables, growth, _ = surtax.tax_year
         gains = _GainsUnderSurtax(
             name=f"{policy.name}: gains",
             description="Gains and dividends of the people above the threshold",
             policy_type=PolicyType.CAPITAL_GAINS_TAX,
             start_year=policy.first_taxed_year(),
             duration_years=policy.duration_years,
-            data_year=soi_year,
+            data_year=tables,
         )
         gains._bracket_cache = brackets
+        gains.everybodys_gains = classes_in(tables, growth).all_gains
         since_start = int(year) - int(policy.first_taxed_year())
-        phase = policy.get_phase_in_factor(year)
         lost_on_gains = gains.estimate_behavioral_offset(
-            0.0, years_since_start=since_start, phase=phase
+            0.0, years_since_start=since_start, phase=scale
         )
         if since_start == 0:
-            early = gains.tax_on_early_sales() * phase
+            early = gains.tax_on_early_sales() * scale
     return SurtaxResponse(
-        other_income=other_income * growth,
-        gains=lost_on_gains * gains_factor,
-        tax_on_early_sales=early * gains_factor,
+        other_income=other_income * scale, gains=lost_on_gains, tax_on_early_sales=early
     )
 
 

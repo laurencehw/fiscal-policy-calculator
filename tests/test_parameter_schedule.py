@@ -16,6 +16,7 @@ import pytest
 from fiscal_model import cbo_tax_parameters as tp
 from fiscal_model.baseline import BaselineVintage
 from fiscal_model.data.irs_soi import FILING_STATUSES
+from fiscal_model.income_classes import Growth, TaxYear, at_one_rate, law_in
 from fiscal_model.policies import (
     DEFAULT_THRESHOLD_INDEXATION,
     THRESHOLD_INDEXATION_INCOME,
@@ -26,6 +27,7 @@ from fiscal_model.policies import (
     PolicyType,
     TaxPolicy,
 )
+from fiscal_model.surtax import as_floors, income_over
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import (
     STATUTORY_BRACKET_SCHEDULE_RULE,
@@ -298,16 +300,17 @@ def test_the_per_year_entry_point_is_inherited_not_overridden_everywhere():
     # Inherited, and reachable: a class that never scores by year still has the
     # method, which is why adding the concept needed no edit in its module.
     assert hasattr(CorporateTaxPolicy, "estimate_static_revenue_effect_for_year")
-    # It inherits TaxPolicy's scores_by_year - not Policy's, since it is a
-    # TaxPolicy - and that one reads threshold_indexation, which defaults to
-    # "income". So it answers False without the module declaring anything.
+    # And it answers False without the module declaring anything.
     assert "scores_by_year" not in CorporateTaxPolicy.__dict__
-    assert CorporateTaxPolicy.scores_by_year is TaxPolicy.scores_by_year
-    assert CorporateTaxPolicy.threshold_indexation == THRESHOLD_INDEXATION_INCOME
+    assert CorporateTaxPolicy.scores_by_year is Policy.scores_by_year
 
 
-def test_scores_by_year_has_two_implementers_in_this_module():
-    """Item 27 asked for the concept, not a third special case."""
+def test_who_is_asked_for_each_year():
+    """Item 27 asked for the concept, not a third special case.
+
+    A change of the ordinary rates and a surtax are not asked, whatever their threshold
+    follows, because the engine works out the income they fall on in each year.
+    """
     assert Policy.scores_by_year(
         Policy(name="x", description="x", policy_type=PolicyType.INCOME_TAX)
     ) is False
@@ -316,13 +319,30 @@ def test_scores_by_year_has_two_implementers_in_this_module():
         rate_change=0.05,
     )
     assert gains.scores_by_year() is True
-    scheduled = TaxPolicy(
-        name="s", description="s", policy_type=PolicyType.INCOME_TAX,
-        rate_change=0.02, affected_income_threshold=103_350.0,
-        threshold_indexation=THRESHOLD_INDEXATION_STATUTORY,
-        threshold_bracket_index=4,
-    )
-    assert scheduled.scores_by_year() is True
+    for on_ordinary_income in (True, False):
+        scheduled = TaxPolicy(
+            name="s", description="s", policy_type=PolicyType.INCOME_TAX,
+            rate_change=0.02, affected_income_threshold=103_350.0,
+            threshold_indexation=THRESHOLD_INDEXATION_STATUTORY,
+            threshold_bracket_index=4, ordinary_income_base=on_ordinary_income,
+        )
+        assert scheduled.scores_by_year() is False
+
+
+@pytest.mark.parametrize(
+    "unread",
+    [
+        {"threshold_by_filing_status": {"joint": 450_000.0}},
+        {"threshold_indexation": THRESHOLD_INDEXATION_NOMINAL},
+        {"income_measure": "agi", "ordinary_income_base": False},
+    ],
+)
+def test_only_an_income_tax_has_more_than_one_threshold(unread):
+    """Any other tax is priced on taxable income above one threshold that rises with incomes."""
+    fields = {"name": "x", "description": "x", "rate_change": 0.01, **unread}
+    TaxPolicy(policy_type=PolicyType.INCOME_TAX, affected_income_threshold=400_000.0, **fields)
+    with pytest.raises(ValueError, match="are for income taxes"):
+        TaxPolicy(policy_type=PolicyType.PAYROLL_TAX, affected_income_threshold=400_000.0, **fields)
 
 
 def test_statutory_thresholds_come_from_the_declared_vintage():
@@ -482,12 +502,13 @@ def test_the_unmoved_generic_rows_are_unmoved():
     reads the schedule now, and tests/test_source_law.py pins it.
 
     Re-pinned once more when gains inside a surtax began to respond like gains and
-    thresholds to rise with prices (planning/lanes/REVIEW_congress_surtax.md), and
+    thresholds to rise with prices (planning/lanes/REVIEW_congress_surtax.md),
     again when people below the top bracket were given a weaker response
-    (planning/lanes/REVIEW_income_tax_timing.md).
+    (planning/lanes/REVIEW_income_tax_timing.md), and again when each kind of income
+    began to grow as CBO projects it (planning/lanes/REVIEW_surtax_incomes_by_kind.md).
     """
-    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1343.63, abs=0.01)
-    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-970.49, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1361.01, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-975.51, abs=0.01)
 
 
 def test_a_uniform_schedule_threshold_equals_the_fixed_one():
@@ -524,64 +545,55 @@ def test_a_uniform_schedule_threshold_equals_the_fixed_one():
     assert abs(float(sum(nominal_path))) > abs(float(sum(fixed_path)))
 
 
-def test_the_deflation_is_not_optional():
+def test_a_threshold_stands_beside_the_incomes_of_its_own_year():
     """R4 section 1.2: the unit error scores better, and must not be reachable.
 
-    Applying a year-t nominal floor to a TY2023 income scores the Option 45
-    row at about 3.6% where the correct conversion scores 17.9%. Nothing in the
-    scoring path may produce the first number, so the deflated threshold must
-    be strictly below the nominal one in every year the index exceeds 1.
+    Applying a year-t nominal floor to a TY2023 income scored the Option 45 row at about
+    3.6% where the correct conversion scored 17.9%. The engine carries the incomes to the
+    year of the floor: for a change of the rates in ``rate_base``, for a surtax here. With
+    one growth rate for all income, a floor that grows with it keeps the same people above
+    it, and they have that much more income there.
     """
-    score = KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"]
-    policy = create_policy_from_score(score)
+    law = law_in("cbo_feb_2024", 2023)
+    then = TaxYear(2023, Growth(), law)
+    later = TaxYear(2023, at_one_rate(1.25), law)
+    fixed = as_floors(dict.fromkeys(FILING_STATUSES, 150_000.0))
+    raised = as_floors(dict.fromkeys(FILING_STATUSES, 1.25 * 150_000.0))
+    for measure in ("agi", "taxable_income"):
+        people, dollars = income_over(fixed, measure, then)
+        assert income_over(raised, measure, later) == pytest.approx((people, 1.25 * dollars))
+        assert income_over(fixed, measure, later)[1] > 1.25 * dollars
+
+    policy = create_policy_from_score(KNOWN_SCORES["cbo_opt46_agi_surtax_1pp_20k"])
     scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
-    for year in scorer.baseline.years:
-        year = int(year)
-        deflator = scorer._threshold_deflator(policy, year)
-        assert deflator > 1.0, f"index below 1 in FY{year}"
-        nominal = policy.statutory_thresholds_for_year(year)
-        deflated = policy._deflated_thresholds(year, deflator)
-        for status in FILING_STATUSES:
-            assert deflated[status] < nominal[status]
+    for year in map(int, scorer.baseline.years):
+        in_year = scorer.surtax_in_year(policy, year)
+        ((floors, _),) = in_year.steps
+        assert dict(floors) == policy.statutory_thresholds_for_year(year)
+        assert in_year.tax_year.growth.income_per_return > 1.0
 
 
-def test_the_base_grows_by_more_returns_and_by_more_income_on_each():
-    """Two halves of one unit conversion, so they may not drift apart.
+def test_a_typed_threshold_rises_by_the_income_on_each_return_alone():
+    """All income grows by more returns and by more income on each.
 
-    Only the second half moves a return across a threshold, so the threshold is divided
-    by that one alone. Until planning/lanes/REVIEW_income_above_threshold.md it was
-    divided by both for a statutory bracket.
+    Only the second half moves a return across a threshold, so a threshold that rises with
+    incomes rises by that one.
     """
-    from fiscal_model.scoring_engine import income_base_ratio, income_per_return_ratio
-
-    score = KNOWN_SCORES["cbo_opt46_agi_surtax_1pp_20k"]
-    scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
-    policy = create_policy_from_score(score)
-    scorer.score_policy(policy, dynamic=False)
-    returns = []
-    for year in scorer.baseline.years:
-        year = int(year)
-        whole = scorer._income_base_projection_factor(policy, year)
-        assert whole == pytest.approx(income_base_ratio(scorer.baseline, 2023, year, "agi"))
-        returns.append(whole / income_per_return_ratio(scorer.baseline, 2023, year, "agi"))
-    assert returns == sorted(returns)
-    assert 1.0 < returns[0] < returns[-1] < 1.15
-
-    statutory = create_policy_from_score(KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"])
-    for year in (2026, 2034):
-        assert scorer._threshold_deflator(statutory, year) == pytest.approx(
-            income_per_return_ratio(scorer.baseline, 2023, year, statutory.income_measure)
-        )
-
-
-def test_an_income_indexed_policy_gets_no_deflator():
     policy = TaxPolicy(
         name="x", description="x", policy_type=PolicyType.INCOME_TAX,
-        rate_change=0.01, affected_income_threshold=400_000.0,
+        rate_change=0.01, affected_income_threshold=400_000.0, ordinary_income_base=False,
         start_year=2025, duration_years=10,
     )
     scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
-    assert scorer._threshold_deflator(policy, 2030) == 1.0
+    returns = []
+    for year in map(int, scorer.baseline.years):
+        in_year = scorer.surtax_in_year(policy, year)
+        growth = in_year.tax_year.growth
+        ((floors, _),) = in_year.steps
+        assert dict(floors)["single"] == pytest.approx(400_000 * growth.income / growth.returns)
+        returns.append(growth.returns)
+    assert returns == sorted(returns)
+    assert 1.0 < returns[0] < returns[-1] < 1.15
 
 
 def test_scoring_a_change_of_the_rates_leaves_the_policy_as_it_was():

@@ -5,6 +5,7 @@ IRS SOI data loader utilities.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -441,6 +442,21 @@ class IRSSOIData:
         cases, which is what SOI publishes; an AGI-stated reform is the one
         where the quantity subtracted from it is then measured the same way.
         """
+        return self.above_status_thresholds(
+            self.get_bracket_distribution_by_status(year),
+            thresholds,
+            income_measure=income_measure,
+        )
+
+    @classmethod
+    def above_status_thresholds(
+        cls,
+        split: Mapping[str, Sequence[TaxBracketData]],
+        thresholds: Mapping[str, float],
+        *,
+        income_measure: str = DEFAULT_INCOME_MEASURE,
+    ) -> dict:
+        """:meth:`get_filers_by_status_thresholds` for any classes, such as a later year's."""
         if income_measure not in INCOME_MEASURES:
             raise ValueError(
                 f"unknown income_measure {income_measure!r}; "
@@ -449,8 +465,6 @@ class IRSSOIData:
         missing = [status for status in FILING_STATUSES if status not in thresholds]
         if missing:
             raise ValueError(f"threshold missing for filing status(es): {', '.join(missing)}")
-
-        split = self.get_bracket_distribution_by_status(year)
 
         totals = {"filers": 0.0, "agi": 0.0, "taxable": 0.0, "tax": 0.0, "marginal": 0.0}
         by_status: dict[str, dict] = {}
@@ -463,7 +477,7 @@ class IRSSOIData:
             tax_dollars = 0.0
 
             for bracket in split[status]:
-                share, income_share = self._shares_above_threshold(bracket, threshold)
+                share, income_share = cls._shares_above_threshold(bracket, threshold)
                 if share <= 0.0:
                     continue
                 filers += bracket.num_returns * share
