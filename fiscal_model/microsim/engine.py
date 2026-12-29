@@ -320,7 +320,7 @@ class MicroTaxCalculator:
         single filer's, as with the minimum tax and the tax on investment income."""
         single = getattr(self, f'{name}_single')
         married = getattr(self, f'{name}_married')
-        return np.choose(status, (single, married, getattr(self, f'{name}_head', single)))
+        return np.array((single, married, getattr(self, f'{name}_head', single)))[status]
 
     @staticmethod
     def earned_income(df: pd.DataFrame) -> np.ndarray:
@@ -517,21 +517,17 @@ class MicroTaxCalculator:
 
     def _bracket_floor(self, status: np.ndarray, index: int) -> np.ndarray:
         """Where the bracket ``index`` starts for each return."""
-        return np.choose(
-            status,
-            (self.brackets_single[index], self.brackets_mfj[index], self.brackets_head[index]),
-        )
+        floors = self.brackets_single[index], self.brackets_mfj[index], self.brackets_head[index]
+        return np.array(floors)[status]
 
     def _gains_floor(self, status: np.ndarray, index: int) -> np.ndarray:
         """Where the rate ``index`` on gains and dividends starts for each return."""
-        return np.choose(
-            status,
-            (
-                self.ltcg_thresholds_single[index],
-                self.ltcg_thresholds_married[index],
-                self.ltcg_thresholds_head[index],
-            ),
+        floors = (
+            self.ltcg_thresholds_single[index],
+            self.ltcg_thresholds_married[index],
+            self.ltcg_thresholds_head[index],
         )
+        return np.array(floors)[status]
 
     def _ordinary_bracket_tax(self, income: np.ndarray, status: np.ndarray) -> np.ndarray:
         """Ordinary progressive tax on an income array."""

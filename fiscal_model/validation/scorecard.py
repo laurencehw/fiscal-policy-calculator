@@ -20,7 +20,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, fields
 from functools import cache, lru_cache
-from typing import Any
+from typing import Any, NamedTuple
 
 from ..edition import edition_label
 from .benchmark_sources import BenchmarkSource, source_for
@@ -598,6 +598,18 @@ def category_of(policy_id: str) -> str:
     return _category_by_row().get(policy_id, GENERIC_CATEGORY)
 
 
+class ListedRow(NamedTuple):
+    """A row as the runners' lists name it."""
+
+    policy_id: str
+    category: str
+
+
+def listed_in(category: str) -> list[ListedRow]:
+    """One category's rows, read from the same lists. The option checks are on none of them."""
+    return [ListedRow(row, name) for row, name in _category_by_row().items() if name == category]
+
+
 def _run(
     category: str, runner: Callable[..., list[ValidationResult]]
 ) -> list[ScorecardEntry]:
@@ -737,6 +749,7 @@ __all__ = [
     "cached_default_scorecard",
     "category_of",
     "compute_scorecard",
+    "listed_in",
     "reset_scorecard_cache",
     "row_for",
     "rows_in",

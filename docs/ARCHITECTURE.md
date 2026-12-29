@@ -1072,6 +1072,7 @@ Rough times on a machine with four cores, December 2026:
 |-----------|------|-------|
 | One score | about 0.2 seconds | The dynamic view adds almost nothing |
 | First request after the engine has been idle | about 3 seconds | The data files are loaded, and the comparisons that belong to the answer are worked out, once |
+| "Who pays" and the economic view of a change typed into Tailor | about 0.8 seconds | The tax of every family in the household file is worked out under two laws. The tables by income share one run |
 | All comparisons with published figures | 10 to 25 seconds | In a fresh process. An answer asks only for the categories it shows (`rows_in` in `validation/scorecard.py`) |
 
 ### Future Optimization

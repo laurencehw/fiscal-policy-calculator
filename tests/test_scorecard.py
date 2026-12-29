@@ -192,6 +192,16 @@ def test_a_rows_category_is_known_before_it_is_scored():
     assert row_for("no such row") is None
 
 
+@pytest.mark.parametrize("category", [*DEFAULT_RUNNERS, "no such category"])
+def test_the_lists_say_which_categories_have_a_locked_row(category):
+    """An answer names that status, and working the rows out for it takes seconds."""
+    from fiscal_model.validation.credibility import _category_holdout_status
+    from fiscal_model.validation.holdout import category_holdout_status
+
+    worked_out = category_holdout_status(category, cached_default_scorecard().entries)
+    assert _category_holdout_status(category) == worked_out
+
+
 def test_an_answer_works_out_only_the_comparisons_it_needs(monkeypatch):
     """Working out all of them takes many seconds in a fresh process, and the live
     engine starts one after every quiet spell."""
@@ -230,6 +240,18 @@ def test_an_answer_works_out_only_the_comparisons_it_needs(monkeypatch):
     )
     assert note.band_eligible
     assert ran == ["Generic"]
+
+    # One proposal is compared among the option checks, and the other has no comparison.
+    for preset_id, row in (
+        ("top-rate-39-6", "biden_high_income_tax"),
+        ("salt-cap-40k-permanent", None),
+    ):
+        note = credibility.get_credibility_for_result(
+            point_estimate=-500.0, policy_name=label_for_preset_id(preset_id)
+        )
+        assert note.own_row_policy_id == row
+        assert note.category != "Generic"
+        assert ran == ["Generic"]
 
     note = credibility.get_credibility_for_result(
         point_estimate=400.0, policy_name=label_for_preset_id("amt-repeal-corporate")
