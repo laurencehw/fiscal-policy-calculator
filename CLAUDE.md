@@ -310,5 +310,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Texts kept as data | `data_files/glossary.yaml`, `methods_modules.yaml`, `errata.json`, `validation/miss_explanations.yaml` there |
 
 `docs/ARCHITECTURE.md` has the design and `docs/METHODOLOGY.md` the methods, the parameters and
-their sources. `docs/VALIDATION.md` lists every comparison and its rules. How they got there is in
-`planning/VALIDATION_RECORD.md`, which is not updated.
+their sources, all as of today: what a change replaces is told in its plan
+(`tests/test_methods_document.py`). `docs/VALIDATION.md` lists every comparison and its rules. How both
+got there is in `planning/METHODOLOGY_RECORD.md` and `planning/VALIDATION_RECORD.md`, which are not
+updated.

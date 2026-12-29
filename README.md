@@ -587,7 +587,7 @@ For production deployments, set `FISCAL_API_KEYS=label1:secret1,label2:secret2` 
 - [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — three-stage scoring, parameter citations, behavioral and dynamic assumptions
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module layout, dependency graph, extensibility patterns
 - [`docs/VALIDATION.md`](docs/VALIDATION.md) — every comparison with a published estimate, and the rules for them
-- [`planning/VALIDATION_RECORD.md`](planning/VALIDATION_RECORD.md) — how the comparisons got where they are, a record
+- [`planning/METHODOLOGY_RECORD.md`](planning/METHODOLOGY_RECORD.md) and [`planning/VALIDATION_RECORD.md`](planning/VALIDATION_RECORD.md) — how the methods and the comparisons got where they are, two records
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Streamlit Cloud + custom deployment notes
 - [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — material changes to features and the API
 - [`planning/ROADMAP.md`](planning/ROADMAP.md) — what comes next. The plan and the outcome of each finished piece of work are in [`planning/lanes/`](planning/lanes/)

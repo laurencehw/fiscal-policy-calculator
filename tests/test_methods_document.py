@@ -1,0 +1,239 @@
+"""The chapters of ``docs/METHODOLOGY.md`` that say only what the calculator does today.
+
+They were rewritten on December 28, 2026, and what they said before is in
+``planning/METHODOLOGY_RECORD.md``. Each figure and each list below is worked out again from the code
+or read from the export, so a change that makes a sentence untrue fails here.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site_data"
+
+
+@pytest.fixture(scope="module")
+def document() -> str:
+    return (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def text(document) -> str:
+    """The document on one line, without the marks for bold and for a dollar sign."""
+    return " ".join(document.replace("**", "").replace("\\$", "$").split())
+
+
+@pytest.fixture(scope="module")
+def rows() -> dict[str, dict]:
+    entries = json.loads((SITE / "validation" / "scorecard.json").read_text(encoding="utf-8"))["entries"]
+    return {row["policy_id"]: row for row in entries}
+
+
+def page_total(preset_id: str) -> float:
+    page = json.loads((SITE / "presets" / f"{preset_id}.json").read_text(encoding="utf-8"))
+    return page["conventional"]["ten_year_deficit_impact"]
+
+
+def presets() -> dict[str, object]:
+    """Every proposal on the website, as the export builds it."""
+    import api
+    from fiscal_model.preset_ids import label_for_preset_id
+
+    index = json.loads((SITE / "presets" / "index.json").read_text(encoding="utf-8"))["presets"]
+    return {
+        item["id"]: api._build_preset_policy(label_for_preset_id(item["id"]), start_year=2026)[0]
+        for item in index
+    }
+
+
+def signed(value: float) -> str:
+    return f"{'−' if value < 0 else '+'}${abs(value):,.1f}B"
+
+
+# --- CBO's projections -------------------------------------------------------
+
+
+def test_the_table_of_projections_has_the_deficits_of_the_copies(document):
+    from fiscal_model.baseline import VINTAGE_SOURCING, BaselineVintage, CBOBaseline
+
+    for label, vintage in (("January 2025", BaselineVintage.CBO_JAN_2025), ("February 2026", BaselineVintage.CBO_FEB_2026)):
+        line = next(row for row in document.splitlines() if row.startswith("|") and label in row)
+        amounts = [
+            f"${CBOBaseline(start_year=year, vintage=vintage).generate().get_cumulative_deficit():,.1f}B"
+            for year in (2025, 2026)
+        ]
+        assert re.findall(r"\$[\d,.]+B", line) == amounts, label
+        assert set(VINTAGE_SOURCING[vintage].values()) == {"transcribed"}, label
+    older = VINTAGE_SOURCING[BaselineVintage.CBO_FEB_2024]
+    assert older == {"economic": "transcribed", "budget": "reconstructed"}
+    assert "| February 2024 | copied | put together here | not CBO's | not CBO's |" in document
+
+
+# --- The base of a surtax ----------------------------------------------------
+
+
+def test_every_way_a_threshold_can_move_is_in_the_table(document):
+    from fiscal_model.policies_core import THRESHOLD_INDEXATIONS
+
+    section = document.split("#### How a threshold moves", 1)[1].split("\n#", 1)[0]
+    assert tuple(re.findall(r'^\| `"(\w+)"` \|', section, re.M)) == THRESHOLD_INDEXATIONS
+
+
+def test_which_pages_leave_the_default_and_which_read_agi(text):
+    from fiscal_model.policies_core import THRESHOLD_INDEXATION_INCOME
+
+    pages = presets()
+    moved = {
+        key: policy.threshold_indexation
+        for key, policy in pages.items()
+        if getattr(policy, "threshold_indexation", THRESHOLD_INDEXATION_INCOME) != THRESHOLD_INDEXATION_INCOME
+    }
+    assert moved == {"millionaires-surtax-act": "nominal", "working-americans-surtax": "cpi_u"}
+    on_agi = {key for key, policy in pages.items() if getattr(policy, "income_measure", "") == "agi"}
+    assert on_agi == {"millionaires-surtax-act", "working-americans-surtax", "ultra-millionaire-surtax-3pp"}
+    assert (
+        "On the website the Millionaires Surtax Act, the surtax of the Working Americans' Tax Cut Act and "
+        "the 3-point surtax above $2 million read AGI, and the other two surtaxes read taxable income."
+    ) in text
+
+
+# --- The sign and the size of a response -------------------------------------
+
+
+def test_the_sizes_of_the_responses_to_a_changed_tax_break(text):
+    from fiscal_model import tax_expenditures_core as core
+
+    pages = presets()
+    ours = {key: policy for key, policy in pages.items() if isinstance(policy, core.TaxExpenditurePolicy)}
+    assert set(ours) == {"salt-cap-repeal", "salt-cap-40k-permanent", "charitable-deduction-cap"}
+    assert -ours["charitable-deduction-cap"].estimate_behavioral_offset(100.0) == pytest.approx(22.1, abs=0.05)
+    assert "| 22.1%, enlarges it |" in text
+    assert f"{1 - 61.9 / 72.4:.1%}" == "14.5%"
+    assert "| 14.5%, shrinks the score |" in text
+    assumed = {kind.value: share for kind, share in core.BEHAVIORAL_ELASTICITIES.items()}
+    assert assumed == {
+        "charitable": 0.40, "mortgage_interest": 0.10, "retirement_contrib": 0.30, "employer_health": 0.20, "salt": 0.0,
+    }
+    assert "gifts 40%, mortgage interest 10%, retirement saving 30%" in text
+
+
+# --- Capital gains -----------------------------------------------------------
+
+
+def test_the_response_and_the_base_of_capital_gains(text):
+    from fiscal_model.data.capital_gains import shipped_gains
+    from fiscal_model.policies import PolicyType
+    from fiscal_model.policies_core import CapitalGainsPolicy
+
+    policy = CapitalGainsPolicy(name="x", description="x", policy_type=PolicyType.CAPITAL_GAINS_TAX, rate_change=0.02)
+    slope = policy.persistent_elasticity / policy.elasticity_reference_rate
+    assert (policy.persistent_elasticity, policy.transitory_elasticity) == (0.72, 1.20)
+    assert f"They give `b` = {slope:.2f}, and revenue peaks at a rate of {1 / slope:.1%}." in text
+
+    gains = shipped_gains()
+    assert f"net long-term gains, {gains.timing_margin_share(2023, 0.0):.1%} of the base" in text
+    assert f"It grows by {gains.realizations_growth_rate():.2%} a year." in text
+    brackets = gains.get_brackets_above_threshold(2023, 0.0)
+    for bracket in brackets:
+        amount = f"${bracket.realizations_billions:,.1f}B"
+        assert f"| {amount} | {bracket.effective_rate:.1%} |" in text
+    assert f"| Total | ${sum(b.realizations_billions for b in brackets):,.1f}B |" in text
+
+
+def test_the_studies_own_tax_rate_follows_from_the_table_of_crs(text):
+    """CRS prints a coefficient of 4.48 for the study and the authors a corrected elasticity of 0.78."""
+    assert f"{4.48 * 0.22:.3f}" == "0.986"  # CRS prints 0.98
+    assert 0.78 / 4.48 == pytest.approx(0.17, abs=0.005)
+    assert "the lower average rate of its own data, though, about 17%" in text
+    assert "At 22% CRS puts its lasting elasticity at 0.98" in text
+
+
+def test_the_figures_on_gains_at_death(text, rows):
+    from fiscal_model.data.capital_gains import shipped_gains
+    from fiscal_model.policies import PolicyType
+    from fiscal_model.policies_core import CapitalGainsPolicy
+
+    gains = shipped_gains()
+    estates = gains.decedent_classes(2025)
+    count = sum(estate.decedents_per_year for estate in estates)
+    large = sum(estate.decedents_per_year for estate in estates if estate.net_worth_millions_usd >= 12.92)
+    flow = gains.gains_at_death_billions(2025)
+    assert f"which gives ${flow:,.1f} billion of gain in 2025" in text
+    assert f"It is {count:,.0f} a year: {gains.death_exit_rate():.3%} of the households" in text
+    assert f"The count also puts {large:,.0f} households a year above $12.92 million" in text
+    assert f"It is {flow / gains.accrued_gains_stock_billions(2025):.2%} of all the gains people hold" in text
+
+    policy = CapitalGainsPolicy(name="x", description="x", policy_type=PolicyType.CAPITAL_GAINS_TAX, rate_change=0.0)
+    sold, dying = gains.realization_hazard(2023), gains.death_exit_rate()
+    assert f"The response is then divided by {policy.lock_in_wedge():.2f} (" in text
+    assert f"| Gains sold in a year, `h` | {sold:.2%} of all the gains people hold |" in text
+    assert f"| Share that is never taxed, `ω` | {dying / (sold + dying):.0%} |" in text
+    assert f"| Years until one or the other | {1 / (sold + dying):.0f} |" in text
+
+    newer, older = rows["gains_at_death_no_exemption"], rows["cbo_opt51_gains_at_death"]
+    assert f"It scores {signed(page_total('step-up-basis-eliminate'))} over FY2026–2035." in text
+    assert (
+        f"the calculator has {signed(newer['model_10yr_billions'])} and CBO "
+        f"{signed(newer['official_10yr_billions'])}, so it reads {newer['abs_percent_difference']:.1f}% under"
+    ) in text
+    assert (
+        f"The calculator reads {older['abs_percent_difference']:.1f}% under CBO's older option and "
+        f"{newer['abs_percent_difference']:.1f}% under the newer one."
+    ) in text
+
+
+# --- The minimum tax and the credits -----------------------------------------
+
+
+def test_the_archived_page_on_the_minimum_tax(text, rows):
+    row = rows["extend_tcja_amt"]
+    assert f"uses `derived` and gives {signed(page_total('amt-extend-tcja-relief'))}." in text
+    assert (
+        f"FY2025–2034, it gives {signed(row['model_10yr_billions'])}, {row['abs_percent_difference']:.1f}% under "
+        f"CBO's ${row['official_10yr_billions']:,.1f}B."
+    ) in text
+
+
+def test_the_archived_page_on_the_child_credit(text, rows):
+    row, total = rows["ctc_extension"], page_total("ctc-extension")
+    published = row["official_10yr_billions"]
+    assert f"it scores {signed(total)}, beside the Tax Policy Center's {signed(published)}, {total / published - 1:.1%} over." in text
+    assert f"the calculator has ${row['model_10yr_billions']:,.1f}B, {row['abs_percent_difference']:.1f}% under." in text
+
+
+def test_the_figures_on_ending_the_premium_credits(text):
+    from fiscal_model import ptc
+
+    share = ptc.repeal_offsetting_share(2026, 10)
+    assert f"The resulting share is {share:.2%}" in text
+    assert f"Ending the credits comes to {signed(page_total('aca-ptc-repeal'))} over FY2026–2035." in text
+    # The letter's own lines, over its own numbers of people: an extension of ten years.
+    assert math.isclose((101 + 3) / 3.5e-2, 2971.43, abs_tol=0.01)
+    assert "untaxed premiums | $2,971 |" in text
+
+
+# --- The record --------------------------------------------------------------
+
+
+def test_the_old_text_is_in_the_record_and_not_in_the_document(document):
+    record = (ROOT / "planning" / "METHODOLOGY_RECORD.md").read_text(encoding="utf-8")
+    assert "(../planning/METHODOLOGY_RECORD.md)" in document
+    for passage in (
+        "Until September 2026 the generic path returned the same 2023 amount ten times.",
+        "A 2026-09 sweep (PR #119) probed all fifteen implementations at the function",
+        "Until Wave 2 it applied",
+    ):
+        assert passage in record, passage
+        assert passage not in document, passage
+
+
+def test_the_document_says_what_is_and_not_what_was(document):
+    """A step of the past belongs in a plan or in the record. A date in a link or a table is no step."""
+    history = re.compile(r"\bUntil (?:[A-Z][a-z]+ )?(?:\d{1,2}, )?20\d\d|\bWave [0-9A-Z]\b|\bPR #\d+|What (?:this|these) replaced")
+    assert [line[:90] for line in document.splitlines() if history.search(line)] == []

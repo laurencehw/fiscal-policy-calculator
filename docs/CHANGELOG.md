@@ -3,6 +3,26 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-28 — The document on methods says what the calculator does today
+
+`docs/METHODOLOGY.md` has 227 KB where it had 268. No score, comparison or limit moves.
+
+- **What was wrong.** Its older chapters mixed today's method with every step that led to it: the base of a
+  surtax, the response to a tax change, capital gains, gains at death, the older corporate and minimum tax
+  methods, the child credit and the premium credits. Some statements had fallen behind. It said that 17
+  comparisons were not on the years of their figure, and only the carbon tax is not. It gave a ten-year
+  deficit for the February 2024 projection that the code no longer gives, and that was never CBO's. It
+  listed four ways in which an income threshold can move, and there are five. It left one of the three
+  surtaxes on adjusted gross income out, and it counted the 2017 law among the policies without a response.
+- **What it is now.** Those chapters are written anew, shorter and in plain words, from the code as it is. A
+  new test, `tests/test_methods_document.py`, works out their figures and lists again.
+- **Where the rest went.** The old text is in `planning/METHODOLOGY_RECORD.md` word for word: what each method
+  replaced, what was tried and not taken, and what each step did to the scores.
+- **What came up.** The response of capital gains, 0.72 at a 22% tax rate, is credited to a study of 2015.
+  The Congressional Research Service puts that study at 0.98 at that rate, after its authors corrected a
+  coding error, and reports 0.72 for the Treasury. The chapter says so now. The name on the site's pages is
+  the next piece of work.
+
 ## 2026-12-28 — One short document on accuracy
 
 `docs/VALIDATION.md` lists every comparison with a published estimate again, in 70 KB where it had 337.
