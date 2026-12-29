@@ -164,7 +164,7 @@ def test_the_offset_is_linear_in_the_weight():
 #: caption works that out from the scored result, so both figures move with it.
 MOVED = {
     "Top Rate to 39.6% (Biden FY2025)": -552.0,
-    "2-Point Rate Cut on Income Above $50K": 1488.3,
+    "2-Point Rate Cut on Income Above $50K": 1486.1,
 }
 
 

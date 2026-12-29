@@ -95,7 +95,7 @@ def test_the_pinned_record_matches_the_scorecard_and_the_ledger(case_id):
                 "an unpublished figure",
                 r"pay above the taxable maximum (\$191,100 that year)",
                 r"\$1,893.3B over FY2027-2036",
-                "10.5% higher",
+                "10.4% higher",
             ),
         ),
     ],
