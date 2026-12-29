@@ -620,6 +620,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # The gains that CBO projected before the document, three months earlier.
         scoring_vintage="cbo_feb_2024",
         incomes_vintage="cbo_feb_2021",
+        no_early_sales=True,
     ),
 
     # -------------------------------------------------------------------------
@@ -1679,6 +1680,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
         incomes_vintage="cbo_apr_2018",
+        no_early_sales=True,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 2, first "
               "alternative (report p. 207): 'Raise rates on long-term capital "
               "gains and dividends by 2 percentage points', +$69.6B over "

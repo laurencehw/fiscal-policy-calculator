@@ -1502,7 +1502,9 @@ def create_policy_from_score(
         at a 22% reference rate) and SOI auto-populated baseline
         realizations and rate. Deliberately *not* the per-case hand-set
         elasticity tuples in ``scenarios.py`` — this path is the uncalibrated
-        prediction, so its behavioural parameters are frozen across cases. The
+        prediction, so its behavioural parameters are frozen across cases. A
+        case whose source says that nobody could sell before the change leaves
+        out the first-year part (``preregistered.EARLY_SALES_RULE``). The
         death channel's *design* — whether the family-owned-business deferral
         applies — comes from the record's own document under
         :data:`GREEN_BOOK_DEATH_DESIGN_RULE`.
@@ -1644,6 +1646,7 @@ def create_policy_from_score(
             step_up_exemption=score.step_up_exemption,
             defer_family_business_gains=uses_green_book_death_design(score),
             start_year=start_year,
+            **({"transitory_elasticity": 0.0} if score.no_early_sales else {}),
         )
 
     if shape == "corporate_rate":
@@ -1799,7 +1802,9 @@ def create_capital_gains_policy_from_score(
     transitory -1.2 on top of it in the first year, at a 22% reference rate,
     stored as the magnitudes 0.72 and 1.20 because the sign lives in the
     ``exp(-b * delta_tau)`` response itself. :class:`CapitalGainsPolicy` says
-    where they come from. There is one frozen set: no case supplies its own.
+    where they come from. There is one frozen set: no case supplies its own. A
+    comparison whose source rules out sales before the change has a zero for the
+    first-year part (``preregistered.EARLY_SALES_RULE``).
     """
     if score.rate_change is None:
         raise ValueError("score.rate_change is required")

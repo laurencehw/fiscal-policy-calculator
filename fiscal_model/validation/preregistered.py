@@ -391,7 +391,7 @@ GAINS_PROJECTIONS: dict[str, str] = {
 #: list are added here, and the reasons go onto the records in
 #: :data:`EARLY_SALES_FIRST_SCORED_COMMIT`, a *later* commit. The results were known before the
 #: rule was written, and section 8 of ``planning/lanes/REVIEW_gains_on_cbo_path.md`` says so.
-EARLY_SALES_ENTERED_COMMIT = ""
+EARLY_SALES_ENTERED_COMMIT = "23c486774f5832843a0750b705da72d1ce3c561b"
 EARLY_SALES_ENTERED_DATE = "2026-12-29"
 
 #: Commit in which those rows were first scored without early sales.
@@ -2310,6 +2310,7 @@ def manifest_problems(scorecard: Any) -> list[str]:
       and the other way round.
     * Every record with a part for employers is in :data:`EMPLOYER_SHARES` with that
       part, and the other way round.
+    * The records without early sales are those of :data:`NO_EARLY_SALES`.
     * Every Generic (out-of-sample) scorecard entry has a live row, and the
       entry's official value matches it.
     """
@@ -2391,6 +2392,13 @@ def manifest_problems(scorecard: Any) -> list[str]:
             f"{sorted(EMPLOYER_SHARES.items())}"
         )
 
+    without = {policy_id for policy_id, score in KNOWN_SCORES.items() if score.no_early_sales}
+    if without != NO_EARLY_SALES.keys():
+        problems.append(
+            f"early sales are left out in {sorted(without)}, and the rule covers "
+            f"{sorted(NO_EARLY_SALES)}"
+        )
+
     registered = live_cases()
     for entry in getattr(scorecard, "entries", []):
         if getattr(entry, "category", None) != "Generic":
@@ -2455,6 +2463,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "older_projection_first_scored_commit": OLDER_PROJECTION_FIRST_SCORED_COMMIT,
         "gains_projection_entered_commit": GAINS_PROJECTION_ENTERED_COMMIT,
         "gains_projection_first_scored_commit": GAINS_PROJECTION_FIRST_SCORED_COMMIT,
+        "early_sales_entered_commit": EARLY_SALES_ENTERED_COMMIT,
+        "early_sales_first_scored_commit": EARLY_SALES_FIRST_SCORED_COMMIT,
         "employer_share_entered_commit": EMPLOYER_SHARE_ENTERED_COMMIT,
         "employer_share_first_scored_commit": EMPLOYER_SHARE_FIRST_SCORED_COMMIT,
         "rows": [
