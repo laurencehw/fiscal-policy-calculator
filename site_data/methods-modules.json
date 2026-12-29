@@ -166,7 +166,7 @@
     {
       "id": "surtax",
       "title": "Surtaxes on all income",
-      "summary": "A surtax falls on wages, business income, gains and dividends alike, so I start from all the income above the threshold and split the response in two. Gains and dividends respond as they do to a change in the capital gains rates, because the surtax raises the tax on a sale. Other income responds with the elasticity of taxable income, and each dollar that is no longer reported loses today's rate plus the surtax. Where a surtax has several steps, people above the highest one respond to the whole added rate.",
+      "summary": "A surtax falls on wages, business income, gains and dividends alike, so I start from all the income above the threshold. It comes from the IRS's classes of income, in which I let each kind of income grow as the Congressional Budget Office projects it. Then I split the response in two. Gains and dividends respond as they do to a change in the capital gains rates, because the surtax raises the tax on a sale. Other income responds with the elasticity of taxable income, and each dollar that is no longer reported loses today's rate plus the surtax. Where a surtax has several steps, people above the highest one respond to the whole added rate.",
       "equations": [
         {
           "text": "lost_per_dollar = (tau + s) * (1 - ((1 - tau - s) / (1 - tau)) ^ elasticity)",
@@ -187,12 +187,15 @@
       "worked_example": "millionaires-surtax-act",
       "shortcuts": [
         "Most surtaxes also reach estates and trusts. I count the returns of people only.",
-        "The IRS tables on gains do not separate couples from single people, so I share each income class's gains among them by their income.",
+        "I assume that everybody in a class of income has the same growth. The budget office expects the highest incomes to grow a little more than they do that way, so the scores are probably somewhat low.",
+        "The IRS tables on kinds of income do not separate couples from single people, so I share each income class's gains among them by their income.",
         "A bill's own threshold stays fixed or rises with prices, whichever the bill says. The thresholds of the surtaxes made for this calculator rise with incomes."
       ],
       "drawn_from": [
         "fiscal_model/surtax.py",
-        "planning/lanes/REVIEW_congress_surtax.md"
+        "fiscal_model/income_classes.py",
+        "planning/lanes/REVIEW_congress_surtax.md",
+        "planning/lanes/REVIEW_surtax_incomes_by_kind.md"
       ],
       "parameters": [],
       "validation": [
@@ -200,7 +203,7 @@
           "key": "agi_inclusive_surtax",
           "label": "AGI-inclusive surtax",
           "n": 5,
-          "mean_abs_error": 12.9,
+          "mean_abs_error": 12.6,
           "within_15pct": 4
         }
       ]
