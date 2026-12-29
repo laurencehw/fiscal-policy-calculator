@@ -151,7 +151,7 @@ class TestTheGrowthOfEachKind:
         assert {year: paid[year] for year in BENEFITS_PAID} == BENEFITS_PAID
 
     def test_no_year_is_missing_between_them_and_the_projection(self):
-        """When this fails, a new projection is live: add the last year's actual amount."""
+        """When this fails, a new projection is live: add the year before its table begins."""
         from fiscal_model.cbo_baseline_data import budget_tables
         from fiscal_model.edition import LIVE_EDITION
 

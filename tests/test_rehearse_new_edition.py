@@ -201,6 +201,28 @@ def test_what_the_export_goes_on_without_is_listed():
     ]
 
 
+def test_a_table_that_falls_back_from_the_household_file_is_listed(monkeypatch, caplog):
+    """The engine logs it without a traceback, and the page gets a rougher table."""
+    from fiscal_model import PolicyType, TaxPolicy
+    from fiscal_model.distribution import DistributionalEngine
+
+    def fails(*_args, **_kwargs):
+        raise KeyError(2023)
+
+    monkeypatch.setattr(DistributionalEngine, "analyze_policy_microsim", fails)
+    policy = TaxPolicy(
+        name="A higher top rate",
+        description="",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.01,
+        affected_income_threshold=400_000,
+        start_year=2026,
+    )
+    DistributionalEngine().analyze_policy(policy)
+    (line,) = rehearsal.left_out(caplog.text)
+    assert "'A higher top rate' (2023)" in line
+
+
 def test_failures_are_counted_by_test():
     output = (
         "FAILED tests/test_a.py::TestOne::test_x[1 - 2] - no\n"
