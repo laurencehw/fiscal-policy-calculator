@@ -19,8 +19,9 @@ parameters, so they rise with prices.
 **Who is counted.** Every family of the household file behind the "Who pays" tables,
 with its 2023 income grown by CBO's wages per return. The file sorts the people of the
 Census Bureau's survey (CPS ASEC 2024) into returns by CBO's published rules and weights
-the returns that are filed to the IRS's totals, its number of returns with a child credit
-among them. Families that file no return stay in, because a refundable credit reaches them.
+the returns that are filed to the IRS's totals. Among those are its returns with a child
+credit and its workers without children who get the earned income credit. Families that file
+no return stay in, because a refundable credit reaches them.
 Published estimates put 28% of children in families that earn too little for the full
 credit. This file has 29% (``planning/lanes/REVIEW_children_on_returns.md``).
 
@@ -195,6 +196,26 @@ def calculator_for(year: int) -> MicroTaxCalculator:
     return calculator
 
 
+def calculator_with_earned_income_credit(year: int) -> MicroTaxCalculator:
+    """:func:`calculator_for` with ``year``'s earned income credit, whatever the number of children."""
+    edition = current_edition()
+    calculator = calculator_for(year)
+    for children, name in (
+        ("0", "0_children"), ("1", "1_child"), ("2", "2_children"), ("3plus", "3plus_children")
+    ):
+        for ours, cbos, unit in (
+            ("max", "max_credit", 1), ("phasein", "phasein_rate", 100),
+            ("phaseout_rate", "phaseout_rate", 100),
+        ):
+            amount = parameter(edition, f"tp_eitc_{cbos}_{children}", year) / unit
+            setattr(calculator, f"eitc_{ours}_{name}", amount)
+    for ours, cbos in (("single", "single"), ("married", "mfj")):
+        for name, children in (("0_children", "0"), ("with_children", "1")):
+            start = parameter(edition, f"tp_eitc_phaseout_{cbos}_{children}", year)
+            setattr(calculator, f"eitc_phaseout_start_{ours}_{name}", start)
+    return calculator
+
+
 def credits_by_part(
     before: pd.DataFrame, law: Settings, year: int, others: pd.Series | float
 ) -> tuple[pd.Series, pd.Series]:
@@ -292,6 +313,7 @@ __all__ = [
     "Settings",
     "annual_effect",
     "calculator_for",
+    "calculator_with_earned_income_credit",
     "changes_by_family",
     "child_credit_today",
     "credits_by_part",

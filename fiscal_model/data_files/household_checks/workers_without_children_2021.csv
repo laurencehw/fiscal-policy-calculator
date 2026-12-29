@@ -1,0 +1,10 @@
+# Earned income credit of 2021 for workers without qualifying children, by age, credit in thousands of dollars.
+# IRS data, as printed in Crandall-Hollick, Airi and Auxier, "How the American Rescue Plan's
+# Temporary EITC Expansion Impacted Workers Without Children", Tax Policy Center, September 6, 2024, table 2A.
+# https://taxpolicycenter.org/sites/default/files/2024-10/Final_2021_expanded_EITC_brief%20reformatted%2009052024.pdf
+# A couple is 25 to 64 if either spouse is, and 65 or over if both are. The parts add up to 15,108,515 returns and
+# $12,427,886 thousand. Opened December 28, 2026.
+age_from,returns,credit_thousands
+19,4277903,3705461
+25,9227345,7510578
+65,1603267,1211847

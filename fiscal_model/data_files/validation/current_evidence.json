@@ -25,17 +25,17 @@
       "repeal_ira_credits"
     ],
     "reconstruction": {
-      "mean_abs_error": 27.3,
+      "mean_abs_error": 27.2,
       "median_abs_error": 17.9,
       "n": 71,
-      "within_15pct": 31,
+      "within_15pct": 32,
       "within_25pct": 43
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 26.7,
-      "median_abs_error": 17.9,
+      "mean_abs_error": 26.6,
+      "median_abs_error": 16.8,
       "n": 77,
-      "within_15pct": 35,
+      "within_15pct": 36,
       "within_25pct": 47
     },
     "reconstruction_over_100pct": {
@@ -54,25 +54,25 @@
         }
       ],
       "without_them": {
-        "mean_abs_error": 22.2,
-        "median_abs_error": 17.4,
+        "mean_abs_error": 22.1,
+        "median_abs_error": 16.2,
         "n": 68,
-        "within_15pct": 31,
+        "within_15pct": 32,
         "within_25pct": 43
       }
     },
     "reconstruction_published_targets": {
-      "mean_abs_error": 27.4,
-      "median_abs_error": 17.9,
+      "mean_abs_error": 27.3,
+      "median_abs_error": 16.8,
       "n": 69,
-      "within_15pct": 31,
+      "within_15pct": 32,
       "within_25pct": 41
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 37.2,
+      "mean_abs_error": 37.0,
       "median_abs_error": 19.0,
       "n": 74,
-      "within_15pct": 31,
+      "within_15pct": 32,
       "within_25pct": 44
     },
     "retired_targets": {
@@ -263,7 +263,7 @@
           "published_pct": 14.8
         },
         {
-          "calculated_pct": 11.8,
+          "calculated_pct": 11.9,
           "group": "$75,000 to $100,000",
           "published_pct": 11.6
         },
@@ -299,10 +299,10 @@
     },
     {
       "analysis_year": 2021,
-      "average_gap_pp": 2.8,
+      "average_gap_pp": 2.9,
       "groups": [
         {
-          "calculated_pct": 28.2,
+          "calculated_pct": 28.4,
           "group": "Lowest fifth",
           "published_pct": 23.6
         },
@@ -312,12 +312,12 @@
           "published_pct": 23.7
         },
         {
-          "calculated_pct": 22.6,
+          "calculated_pct": 22.5,
           "group": "Middle fifth",
           "published_pct": 22.6
         },
         {
-          "calculated_pct": 19.8,
+          "calculated_pct": 19.7,
           "group": "Fourth fifth",
           "published_pct": 21.1
         },
@@ -327,7 +327,7 @@
           "published_pct": 8.9
         }
       ],
-      "in_another_group_pct": 7.1,
+      "in_another_group_pct": 7.2,
       "largest_gap_group": "Highest fifth",
       "largest_gap_pp": -5.7,
       "policy_id": "tpc_rescue_plan_2021",
@@ -338,7 +338,7 @@
     },
     {
       "analysis_year": 2021,
-      "average_gap_pp": 3.4,
+      "average_gap_pp": 3.5,
       "groups": [
         {
           "calculated_pct": 0.0,
@@ -351,17 +351,17 @@
           "published_pct": 1.0
         },
         {
-          "calculated_pct": 1.7,
+          "calculated_pct": 1.6,
           "group": "80th to 90th percentile",
           "published_pct": 6.0
         },
         {
-          "calculated_pct": 13.4,
+          "calculated_pct": 13.2,
           "group": "90th to 95th percentile",
           "published_pct": 20.0
         },
         {
-          "calculated_pct": 60.5,
+          "calculated_pct": 60.8,
           "group": "95th to 99th percentile",
           "published_pct": 53.0
         },
@@ -376,9 +376,9 @@
           "published_pct": 2.0
         }
       ],
-      "in_another_group_pct": 11.9,
+      "in_another_group_pct": 12.2,
       "largest_gap_group": "95th to 99th percentile",
-      "largest_gap_pp": 7.5,
+      "largest_gap_pp": 7.8,
       "policy_id": "pwbm_social_security_maximum_2021",
       "policy_name": "Raise the Social Security maximum to $300,000",
       "source": "Penn Wharton Budget Model",
@@ -405,12 +405,12 @@
           "published_pct": 3.9
         },
         {
-          "calculated_pct": 4.3,
+          "calculated_pct": 4.2,
           "group": "Fourth tenth",
           "published_pct": 4.7
         },
         {
-          "calculated_pct": 6.3,
+          "calculated_pct": 6.2,
           "group": "Fifth tenth",
           "published_pct": 5.7
         },
@@ -430,17 +430,17 @@
           "published_pct": 13.2
         },
         {
-          "calculated_pct": 19.4,
+          "calculated_pct": 19.5,
           "group": "Ninth tenth",
           "published_pct": 19.0
         },
         {
-          "calculated_pct": 34.6,
+          "calculated_pct": 34.7,
           "group": "Highest tenth",
           "published_pct": 34.0
         }
       ],
-      "in_another_group_pct": 3.9,
+      "in_another_group_pct": 4.0,
       "largest_gap_group": "Second tenth",
       "largest_gap_pp": -1.7,
       "policy_id": "treasury_payroll_taxes_2025",
@@ -454,11 +454,11 @@
   "leave_one_out": {
     "held_out_mean_abs_error": 57.5,
     "held_out_n": 4,
-    "mean_abs_error": 39.9,
+    "mean_abs_error": 39.7,
     "median_abs_error": 20.3,
     "n": 18,
     "not_cross_validatable": 11,
-    "within_15pct": 7
+    "within_15pct": 8
   },
   "out_of_sample": {
     "by_design": {
@@ -978,8 +978,8 @@
       "tier": "reconstruction"
     },
     "tcja_full_extension": {
-      "abs_percent_error": 15.7,
-      "model_10yr_billions": 2886.7,
+      "abs_percent_error": 15.6,
+      "model_10yr_billions": 2887.7,
       "official_10yr_billions": 3423.0,
       "tier": "reconstruction"
     }
@@ -1133,28 +1133,28 @@
             "worst_policy_id": "pwbm_39_no_stepup"
           },
           {
-            "design_weighted_mean_abs_error": 28.1,
+            "design_weighted_mean_abs_error": 27.9,
             "designs": 36,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 28.1,
-            "median_abs_error": 15.6,
+            "mean_abs_error": 27.9,
+            "median_abs_error": 14.6,
             "n": 36,
-            "within_15pct": 17,
+            "within_15pct": 18,
             "worst_abs_error": 167.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           }
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 44.7,
+            "design_weighted_mean_abs_error": 44.2,
             "designs": 21,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 44.7,
+            "mean_abs_error": 44.2,
             "median_abs_error": 28.6,
             "n": 21,
-            "within_15pct": 5,
+            "within_15pct": 6,
             "worst_abs_error": 167.5,
             "worst_policy_id": "pwbm_39_with_stepup"
           },
@@ -1209,23 +1209,23 @@
             "worst_policy_id": "jct2024_buyback_tax_4pct"
           },
           {
-            "design_weighted_mean_abs_error": 25.2,
+            "design_weighted_mean_abs_error": 24.1,
             "designs": 4,
             "key": "treasury",
             "label": "Treasury",
-            "mean_abs_error": 25.2,
+            "mean_abs_error": 24.1,
             "median_abs_error": 26.5,
             "n": 4,
-            "within_15pct": 0,
+            "within_15pct": 1,
             "worst_abs_error": 29.9,
             "worst_policy_id": "fdii_repeal"
           },
           {
-            "design_weighted_mean_abs_error": 29.0,
+            "design_weighted_mean_abs_error": 28.8,
             "designs": 31,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 29.0,
+            "mean_abs_error": 28.8,
             "median_abs_error": 9.5,
             "n": 31,
             "within_15pct": 17,

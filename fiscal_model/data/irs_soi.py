@@ -133,7 +133,8 @@ class IRSSOIData:
     Table 1.2 - the same AGI size classes split by filing status - is read too,
     but only for its *composition*: see
     :meth:`get_bracket_distribution_by_status`. The credits for families come from
-    Table 3.3, by the same classes: see :meth:`get_family_credits`.
+    Table 3.3, by the same classes: see :meth:`get_family_credits`. Table 2.5 splits one of
+    them by children: see :meth:`get_workers_without_children`.
     """
 
     _NO_AGI_LABEL = "No adjusted gross income"
@@ -228,6 +229,32 @@ class IRSSOIData:
                 for values in self._read_table_3_3(year, self._FAMILY_CREDIT_HEADINGS)
             ]
         return list(self._read.family_credits[year])
+
+    def get_workers_without_children(self, year: int) -> list[float]:
+        """The returns with an earned income credit and no child, by the classes of Table 1.1.
+
+        Returns without income are left out. The first class, which holds them, has none.
+        """
+        path = self.data_dir / f"earned_income_credit_by_children_{year}.csv"
+        if not path.exists():
+            raise FileNotFoundError(f"IRS SOI Table 2.5 not found: {path}")
+        table = pd.read_csv(path, comment="#")
+        table = table[table["children"] == 0]
+        # Table 1.1 has the returns without income in a class of their own, up to $1.
+        by_floor = dict(
+            zip(
+                table["agi_floor"].clip(lower=1),
+                table["returns"] - table["without_income"],
+                strict=True,
+            )
+        )
+        classes = [
+            float(by_floor.pop(income_class.agi_floor, 0))
+            for income_class in self.get_bracket_distribution(year)
+        ]
+        if any(by_floor.values()):
+            raise ValueError(f"IRS SOI Tables 1.1 and 2.5 for {year} have different classes")
+        return classes
 
     def get_taxes_on_pay(self, year: int) -> list[TaxesOnPayData]:
         """The self-employment tax and the extra Medicare tax, by the classes of Table 1.1."""

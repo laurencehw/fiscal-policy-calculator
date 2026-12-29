@@ -132,7 +132,9 @@ def _whole_bill_over_tax_years() -> float:
 def test_the_page_scores_what_the_plan_says(result):
     """The tax cuts by tax year moved a little from the bill's own plan with the household
     file of ``planning/lanes/REVIEW_household_file.md``, and again with its children
-    (``planning/lanes/REVIEW_children_on_returns.md``). What arrives in the ten fiscal
+    (``planning/lanes/REVIEW_children_on_returns.md``). The credit for workers without
+    children came to 74.8 by tax year until the file had as many of them as the IRS
+    (``planning/lanes/REVIEW_workers_without_children.md``). What arrives in the ten fiscal
     years, and a weaker response to the 41% rate, came with
     ``planning/lanes/REVIEW_income_tax_timing.md``. The higher rates raised 1,097.1 until
     they took CBO's income in the two brackets
@@ -141,14 +143,14 @@ def test_the_page_scores_what_the_plan_says(result):
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([74.8, 1_371.5, 5_704.7], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_746.2, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([80.7, 1_371.6, 5_704.7], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_751.5, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_502.7,
-            "child_credit": 1_373.9,
-            "childless_credit": 67.9,
+            "standard_deduction": 5_502.6,
+            "child_credit": 1_374.0,
+            "childless_credit": 73.2,
             "higher_rates": -1_198.3,
         },
         abs=0.1,
@@ -180,7 +182,7 @@ def test_the_comparison_runs_the_page():
     assert entry.scored_window == "CY2026-2035"
     assert entry.model_10yr_billions == pytest.approx(_whole_bill_over_tax_years())
     assert entry.official_10yr_billions == 6712.5
-    assert entry.percent_difference == pytest.approx(-12.1, abs=0.1)
+    assert entry.percent_difference == pytest.approx(-11.9, abs=0.1)
     assert tier_of(entry) == "reconstruction"
 
 

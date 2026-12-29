@@ -745,11 +745,11 @@ rules for who files with whom. From there:
    return that the people in the survey could file, 184.6 million with those of dependents.
 2. `load_default_population()` in `fiscal_model/microsim/population.py` adds the top of the income
    distribution, which a survey misses, and adjusts the weights of the returns that are filed until
-   they match the IRS's returns and income for 2023 by income class and filing status, and its
-   returns with a child credit by income class. Families that file nothing keep their place, those
-   with children up to CBO's number of children. `load_filed_returns()` leaves them out, for a
-   comparison with IRS tables. `validation/household_checks.py` sets the credits of the file beside
-   what the IRS paid.
+   they match the IRS's returns and income for 2023 by income class and filing status. By income
+   class they also match its returns with a child credit, and its workers without children who get
+   the earned income credit. Families that file nothing keep their place, those with children up to
+   CBO's number of children. `load_filed_returns()` leaves them out, for a comparison with IRS
+   tables. `validation/household_checks.py` sets the credits of the file beside what the IRS paid.
 3. `impute_salt_and_itemized()` in `fiscal_model/microsim/salt_imputation.py` draws state and local
    taxes and other deductions, which the survey does not ask about.
 4. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two

@@ -154,6 +154,10 @@
 # requests that quote them in full: #452 (cap_charitable), #454 (biden_corporate_28_fy2022 and
 # cbo_2pp_all_brackets), #459 (ss_cap_90_pct), #462 (extend_tcja_exemption,
 # pl119_21_standard_deduction and tcja_full_extension) and #464 (biden_eitc_childless).
+# 2026-12-29, lane REVIEW-workers-without-children: the household file is matched to the IRS's
+# number of workers without children who get the earned income credit. The gap on
+# biden_eitc_childless fell below 15 percent and the reason its approved note gave is gone, so the
+# note came out.
 
 schema_version: 1
 entries:
@@ -211,23 +215,6 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  biden_eitc_childless:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-29"
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "My household file has too few workers who get this credit. Under the law of 2023 it gives them $1.9B, and the IRS has $2.5B. A larger credit for the same workers then comes out too low as well."
-        share_note: null
-        drawn_from:
-          - known_limitations
-      - code: scope_mismatch
-        summary: "I leave out full-time students under 24. The budget does not say how it treats them, and counting them would raise the figure."
         share_note: null
         drawn_from:
           - known_limitations

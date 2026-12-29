@@ -442,6 +442,11 @@ const CHILDREN_REASONS: Record<string, string> = {
 for (const [id, text] of Object.entries(CHILDREN_REASONS)) {
   CHANGE_REASONS[`2026-12-28:${id}`] = { text, href: `${REPO}/464` };
 }
+/** The household file matched to the workers without children who get the earned income credit. */
+CHANGE_REASONS["2026-12-29:eitc-childless-expansion"] = {
+  text: "The survey behind this score had too few workers without children among people with low incomes. In every income class it now has as many who got today's credit in 2023 as the IRS counts. More of them would get the larger one, so it costs more",
+  href: `${REPO}/474`,
+};
 
 /**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no

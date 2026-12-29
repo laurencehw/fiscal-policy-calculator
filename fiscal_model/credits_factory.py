@@ -279,7 +279,7 @@ def create_restore_2021_childless_credit(
     """The 2021 earned income credit for workers without children, against today's.
 
     ARPA sec. 9621 paid 15.3 cents a dollar up to $9,820 of earnings in 2021 and
-    took the credit back at the same rate from $11,610 of income ($17,550 for a
+    took the credit back at the same rate from $11,610 of income ($17,560 for a
     couple). It covered ages 19 and up. These are those amounts after six years
     of indexing, as Tax Foundation states them for 2027 in its December 2026
     estimate. In that year today's credit is at most $681.

@@ -1,0 +1,47 @@
+# Earned income credit for tax year 2023 by adjusted gross income and number of qualifying children (3 is three or more).
+# IRS, Statistics of Income, table 2.5, as printed by the Congressional Research Service in R43805 (September 14, 2026),
+# table A-2. The last class is $45,000 and more. Opened December 28, 2026.
+# https://www.everycrsreport.com/files/2026-09-14_R43805_98db5efec04e335c27966dc3c98d56cdc45fc1ee.html
+# The IRS joins two classes for no child ($20,000 to $30,000) and for three or more ($25,000 to $35,000). The number of
+# both stands at the lower class, and the upper one is left out.
+# without_income: how many of the returns have no income, from the IRS's Historic Table 2 for 2023, line for the United
+# States (https://www.irs.gov/pub/irs-soi/23in55cmcsv.csv), rounded there to ten returns.
+agi_floor,children,returns,without_income,credit_thousands
+0,0,1346391,83170,281522
+0,1,300835,23680,369901
+0,2,114094,15230,182569
+0,3,49356,9400,106400
+5000,0,2006156,0,1072833
+5000,1,577635,0,1481479
+5000,2,220559,0,689056
+5000,3,107048,0,373094
+10000,0,2127644,0,885018
+10000,1,1451767,0,5597871
+10000,2,425811,0,2130123
+10000,3,191836,0,1098579
+15000,0,1136274,0,196759
+15000,1,1070264,0,4216016
+15000,2,949337,0,6149720
+15000,3,489768,0,3548288
+20000,0,160909,0,23243
+20000,1,1048096,0,3963800
+20000,2,741595,0,4682050
+20000,3,407149,0,2919017
+25000,1,958331,0,2978715
+25000,2,645858,0,3574403
+25000,3,635160,0,3812252
+30000,0,0,0,0
+30000,1,1024692,0,2406097
+30000,2,629271,0,2844637
+35000,0,0,0,0
+35000,1,1006865,0,1566767
+35000,2,594078,0,2099425
+35000,3,312506,0,1408203
+40000,0,0,0,0
+40000,1,838531,0,678121
+40000,2,569605,0,1459645
+40000,3,267071,0,943575
+45000,0,0,0,0
+45000,1,406926,0,167940
+45000,2,895374,0,1090924
+45000,3,733144,0,1271956

@@ -420,10 +420,10 @@ export default function Methods() {
           </div>
           <p>{familySentences(families).join(" ")}</p>
           <p>
-            I count every family that qualifies, whether or not it would claim. The file is matched to the number of
-            returns with a child credit in each group of incomes, and the dollars play no part in that. I had read the
-            IRS&apos;s amounts before I settled on the method, so this is not a blind test, and the gaps enter none of my
-            averages.
+            I count every family that qualifies, whether or not it would claim. In each group of incomes the file is
+            matched to the number of returns with a child credit, and to the number of workers without children who got
+            the earned income credit, both for 2023. The dollars play no part in that. I had read the IRS&apos;s amounts
+            before I settled on the method, so this is not a blind test, and the gaps enter none of my averages.
           </p>
           <p>
             The proposals that rest on these steps most are the{" "}
@@ -509,8 +509,8 @@ export default function Methods() {
             the survey into tax returns by CBO&apos;s{" "}
             <a href="https://github.com/US-CBO/CPS-tax-filing-units">published rules</a> and match the returns
             that are filed to IRS totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of
-            returns, {v.microdata_agi_coverage_pct}% of income) and to the number of returns with a child credit.
-            Families that file no return stay in.
+            returns, {v.microdata_agi_coverage_pct}% of income), to the number of returns with a child credit and to the
+            number of workers without children who get the earned income credit. Families that file no return stay in.
           </li>
           <li>
             <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own

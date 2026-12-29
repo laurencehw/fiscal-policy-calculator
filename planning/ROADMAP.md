@@ -14,9 +14,12 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
-2. **Workers without children and large families in the household file.** The file has too little of the
-   earned income credit for the first and too much for the second. The two gaps are described below.
-   Matching the IRS's numbers moves the pages on credits.
+2. **Large families in the household file.** Those with three or more children get 20% more of the
+   earned income credit of 2023 than the IRS paid them. This credit asks everybody on a return for a
+   Social Security number, the child credit asks only the child, and the file does not know who has
+   one. Matching the IRS's returns by the number of children moves the child credit of 2021 away from
+   what the IRS paid. So a published method for who has a number has to come first
+   ([plan](lanes/REVIEW_workers_without_children.md)).
 3. **Pages for ending two deductions.** Build lists an end to the deduction for mortgage interest and one
    to the deduction for state and local taxes at Tax Foundation's figures. Both can be worked out on tax
    returns now, so each could have a page with "Who pays", and Build could measure where they overlap. For
@@ -88,13 +91,13 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
-- **Workers without children in the household file.** 5.1 million of its returns get the earned income
-  credit for them, and the IRS counts 6.8 million, so the file has 22% too little of that credit.
-  Matching the number would need its own plan, because the page on a larger credit rests on it
-  ([plan](lanes/REVIEW_children_on_returns.md)).
-- **Large families and older children in the household file.** Families with three or more children get
-  20% more of the earned income credit than the IRS paid them. The file has 3.8 million children of 17,
-  and CBO counts 4.4 million. The credit pages give those families more weight and the file does not.
+- **Who claims a credit.** The pages take everybody who qualifies to claim it. Two credits of 2021 come
+  out 3% and 10% above what the IRS paid that way, and closer if only people who file a return claim.
+  The IRS and the Census Bureau print
+  [who claimed one of them](https://irs.gov/pub/irs-soi/24rpeitcunderclaimsty2021census.pdf)
+  ([plan](lanes/REVIEW_workers_without_children.md)).
+- **Children of 17 in the household file.** It has 3.8 million, and CBO counts 4.4 million. The credit
+  pages give those families more weight and the file does not.
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
   child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
   children in 2035 than in 2026. With that the second would cost about 1% less.

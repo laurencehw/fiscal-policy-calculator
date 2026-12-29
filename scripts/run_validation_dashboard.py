@@ -152,7 +152,8 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
     diag = block["diagnostics"]
     raw = block["raw_summary"]
     print_banner("The match to the IRS's returns, by class of income and filing status")
-    print("  Targets: IRS SOI Table 1.2, and the returns with a child credit in Table 3.3.")
+    print("  Targets: IRS SOI Table 1.2, the returns with a child credit in Table 3.3, the workers")
+    print("  without children who get the earned income credit in Table 2.5, and dependents' returns.")
     print("  Nothing is fitted to a benchmark.")
     print(f"  {'':<28} {'survey':>10} {'who files':>10} {'matched':>11}")
     print(
@@ -170,7 +171,7 @@ def print_cell_calibration(block: dict[str, Any]) -> None:
         f"{diag.cells_count_only} count-only fallback, {diag.cells_empty} empty"
     )
     print(
-        f"  returns with a child credit: {len(diag.counts) - len(diag.missed_counts)} of "
+        f"  returns with a credit and dependents' returns: {len(diag.counts) - len(diag.missed_counts)} of "
         f"{len(diag.counts)} numbers met"
     )
     print(

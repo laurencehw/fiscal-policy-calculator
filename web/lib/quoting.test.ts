@@ -113,7 +113,7 @@ test("pre-2025 law with a published score", () => {
 
   assert.equal(
     guide.sentence,
-    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,358.5B to federal deficits over FY2026-2035. CBO\'s published score is +$3,423.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,359.7B to federal deficits over FY2026-2035. CBO\'s published score is +$3,423.0B over FY2025-2034. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, PRE_2025_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 

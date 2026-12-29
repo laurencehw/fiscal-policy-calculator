@@ -1,10 +1,13 @@
 """Who files a return: the law's limits for 2023, and how the household file is matched to the IRS.
 
 The limits are in tables 1 to 3 of IRS Publication 501 for 2023, and the reasons for the match
-in ``planning/lanes/REVIEW_household_file.md`` and ``REVIEW_children_on_returns.md`` beside it.
+in ``planning/lanes/REVIEW_household_file.md``, and in ``REVIEW_children_on_returns.md`` and
+``REVIEW_workers_without_children.md`` beside it.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -13,14 +16,21 @@ import pytest
 from fiscal_model import cbo_population
 from fiscal_model.credits_current_law import CHILD_BANDS
 from fiscal_model.data.cps_asec import load_tax_microdata
-from fiscal_model.microsim.filing_threshold import likely_files, must_file
+from fiscal_model.microsim.filing_threshold import (
+    RETURNS_EXCEPT_DEPENDENTS_2023,
+    likely_files,
+    must_file,
+)
 from fiscal_model.microsim.population import (
     load_default_population,
     load_filed_returns,
+    returns_of_dependents,
     survey_weight_that_files,
     without_dependents,
 )
 from fiscal_model.microsim.soi_calibration import filing_status_cells, returns_by_cell
+
+ROOT = Path(__file__).resolve().parents[1]
 
 #: A single person of 45 without income, whom each case changes.
 NOBODY = {
@@ -93,6 +103,33 @@ def _by_class(returns: pd.DataFrame, status: str) -> np.ndarray:
     return np.bincount(income_class, here["weight"], minlength=len(floors))
 
 
+def test_dependents_have_as_many_returns_as_at_the_irs():
+    """Those who owe one file it. Of the others with wages the same part files, and nobody else."""
+    units, _ = load_tax_microdata()
+    dependents = returns_of_dependents(units)
+    survey = units["weight"].to_numpy(float)
+    filing = survey_weight_that_files(units)
+    all_returns = sum(sum(returns) for returns in returns_by_cell(2023)[1].values())
+    wanted = all_returns - RETURNS_EXCEPT_DEPENDENTS_2023
+    assert wanted == 7_525_665
+    assert filing[dependents].sum() == pytest.approx(wanted, rel=1e-6)
+
+    income = units["agi"].to_numpy(float) >= 1
+    due = dependents & income & must_file(units)
+    may = dependents & income & likely_files(units) & ~due
+    assert np.allclose(filing[due], survey[due])
+    share = filing[may] / survey[may]
+    assert share.max() - share.min() < 1e-9
+    text = " ".join((ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8").split())
+    assert f"with wages who owe no return, {share.mean():.0%} file one" in text
+    assert f"That makes {wanted / 1e6:.1f} million returns of dependents" in text
+    assert filing[dependents & ~due & ~may].sum() == 0
+    # The match keeps their number.
+    filed = load_filed_returns()
+    after = filed.loc[returns_of_dependents(filed), "weight"].sum()
+    assert after == pytest.approx(wanted, rel=1e-3)
+
+
 def test_the_law_and_wages_leave_out_returns_only_below_25_000():
     """That is where people file who don't have to, so the match has to add some of them."""
     units, _ = load_tax_microdata()
@@ -114,11 +151,13 @@ def test_more_people_file_where_the_irs_has_more_returns():
     filing = survey_weight_that_files(units)
     survey = units["weight"].to_numpy(float)
     rule = likely_files(units) & (units["agi"].to_numpy(float) >= 1)
+    dependents = returns_of_dependents(units)
     assert (filing <= survey + 1e-6).all()
-    assert np.allclose(filing[rule], survey[rule])
+    assert np.allclose(filing[rule & ~dependents], survey[rule & ~dependents])
     # Nobody without income files, and some of the others do.
     assert filing[units["agi"].to_numpy(float) < 1].sum() == 0
     assert 3e6 < filing[~rule].sum() < 12e6
+    assert filing[~rule & dependents].sum() == 0
 
 
 def test_the_filed_returns_match_the_irs_and_nobody_is_lost():
@@ -134,8 +173,10 @@ def test_the_filed_returns_match_the_irs_and_nobody_is_lost():
     assert (everybody["weight"] >= everybody["filing_weight"] - 1e-6).all()
     families = without_dependents(everybody)
     nothing = (families["weight"] - families["filing_weight"]).sum()
-    assert nothing / 1e6 == pytest.approx(25.0, abs=0.1)
-    assert families["weight"].sum() / 1e6 == pytest.approx(174.5, abs=0.1)
+    assert nothing / 1e6 == pytest.approx(24.4, abs=0.1)
+    text = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    assert f"- **Families that file nothing** stay in, {nothing / 1e6:.1f} million of them" in text
+    assert families["weight"].sum() / 1e6 == pytest.approx(175.3, abs=0.1)
     # Those with children stay as far as CBO's number of children goes.
     counted = cbo_population.children(2023)
     children = float(everybody[CHILD_BANDS].sum(axis=1) @ everybody["weight"])
