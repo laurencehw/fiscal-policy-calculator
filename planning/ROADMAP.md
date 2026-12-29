@@ -14,6 +14,12 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    to give a round total. The amount should come from emissions data instead, and the clean-energy
    credits typed into `climate.py` need a source. Its comparison is the last one that runs on other
    years than its published figure (`tests/test_comparison_years.py`).
+2. **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
+   a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
+   included. The household file and the surtax pages have a rate for each kind
+   ([plan](lanes/REVIEW_incomes_by_kind.md)). On CBO's projection of 2024 their growth is also counted from
+   what that projection expected for 2023, and not from what people had
+   ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 1).
 
 ## On a date
 
@@ -170,11 +176,6 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
   at the time is not on file ([plan](lanes/REVIEW_older_projections.md)). The Joint Committee's surtax of 2021
   rests on CBO's projection of that July, and no amount of gains was found for it. There gains move with all
   incomes ([plan](lanes/REVIEW_gains_on_cbo_path.md), section 2).
-- **One rate of growth on the tax returns.** The scores of the pages on deductions, and the minimum tax inside
-  a change of the rates, rest on the IRS's returns of 2023. All income on them grows at one rate, gains
-  included. "Who pays" has a rate for each kind ([plan](lanes/REVIEW_incomes_by_kind.md)). On CBO's
-  projection of 2024 their growth is also counted from what that projection expected for 2023, and not from
-  what people had ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 1).
 - **The income above a surtax's threshold.** For the ordinary rates CBO's own table has 8% more in the top
   bracket than the IRS's returns in 2023 and 11% more in 2035. CBO prints no such table for total income, so
   the surtax pages have no such correction ([plan](lanes/REVIEW_income_above_threshold.md)). It does print the

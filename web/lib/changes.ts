@@ -535,6 +535,42 @@ CHANGE_REASONS["2026-12-29:across-the-board-rate-cut-5pp"] = {
 };
 
 /**
+ * The same day: the household file with the IRS's amount of each kind of income in every class. It moved some scores,
+ * and the totals with economic feedback of the taxes on high incomes. A page that had moved earlier that day keeps the
+ * reason and the link for that, with these sentences behind them.
+ */
+const MIX_DAY = "2026-12-29";
+const MIX =
+  "People report too little of their pensions, benefits, profits and capital gains to the survey behind this page, and the calculator made up for that with wages. In every income class its families now have as much of each kind of income as the IRS counts";
+const FEWER_WITHOUT_INCOME = `${MIX}. Fewer families with children are left with no income at all. They would gain the most from this credit, so it costs less`;
+const FEWER_WITH_TAX = `${MIX}. A few more of the people with pay under $100,000 owe no income tax, so the deduction saves them nothing and costs a little less`;
+const LESS_PAY_ON_TOP = `${MIX}. People with $1 million or more now have about half as much pay as before, so the view with economic feedback counts less lost work and the tax raises more there`;
+const MIX_REASONS: Record<string, string> = {
+  "eitc-childless-expansion": `${MIX}. That adds people with a small business of their own and little other income. They would get the larger credit too, so it costs more`,
+  "senior-deduction-permanent": `${MIX}. With all their pensions counted, more older people owe income tax, so keeping their deduction saves them more`,
+  "ctc-expansion-2021": FEWER_WITHOUT_INCOME,
+  "american-family-act-child-credit": FEWER_WITHOUT_INCOME,
+  "tips-deduction-permanent": FEWER_WITH_TAX,
+  "overtime-deduction-permanent": FEWER_WITH_TAX,
+  "car-loan-interest-deduction-permanent": FEWER_WITH_TAX,
+  "keep-your-pay-act": `${MIX}. The people who would pay this bill's higher rates now have less pay, so the view with economic feedback counts less lost work`,
+  "top-rate-39-6": LESS_PAY_ON_TOP,
+  "top-rate-45": LESS_PAY_ON_TOP,
+  "medicare-surcharge-2pp": LESS_PAY_ON_TOP,
+  "millionaire-surtax-5pp": LESS_PAY_ON_TOP,
+  "ultra-millionaire-surtax-3pp": LESS_PAY_ON_TOP,
+  "millionaires-surtax-act": LESS_PAY_ON_TOP,
+  "working-americans-surtax": LESS_PAY_ON_TOP,
+  "ss-cap-eliminate": LESS_PAY_ON_TOP,
+  "ss-donut-250k": LESS_PAY_ON_TOP,
+};
+for (const [id, text] of Object.entries(MIX_REASONS)) {
+  const key = `${MIX_DAY}:${id}`;
+  const earlier = CHANGE_REASONS[key];
+  CHANGE_REASONS[key] = earlier ? { ...earlier, text: `${earlier.text}. ${text}` } : { text, href: `${REPO}/485` };
+}
+
+/**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a
  * sentence behind them. For the others the reason is a rule and not a list of ids, and the rule asks

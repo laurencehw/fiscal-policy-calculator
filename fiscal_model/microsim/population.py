@@ -5,8 +5,10 @@ Every surface that runs the household calculator on the bundled file reads it th
 
 1. :func:`fiscal_model.data.cps_asec.load_tax_microdata` has every return that the people in the
    Census survey could file.
-2. :func:`fiscal_model.microsim.top_tail.augment_top_tail` adds the high incomes that the survey
-   misses, from the IRS's own classes.
+2. :func:`fiscal_model.microsim.top_tail.augment_top_tail` replaces the highest incomes, where the
+   survey has few returns, with records made from the IRS's own classes. In them each kind of
+   income has the share that :mod:`fiscal_model.microsim.income_mix` reads from the IRS, and
+   ``income_mix.with_gains_split`` says for every return which gains are taxed at the lower rates.
 3. :func:`fiscal_model.microsim.work_numbers.in_two_copies` splits the returns of people who may
    have no Social Security number into those who have one and those who do not.
 4. :func:`match_to_returns` sets the weights of those who file to the IRS's returns and income

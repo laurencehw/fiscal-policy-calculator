@@ -82,6 +82,22 @@ test("a page whose score had moved earlier on 29 December gives both reasons, an
     assert.match(reason(id), /^The view with economic feedback counts how much more or less people would work\. .* The score itself did not move$/);
 });
 
+test("the household file's new mix of incomes comes last where a page had moved earlier that day", () => {
+  const reason = (id: string) => changeReason(item("2026-12-29", id))!;
+  const mix = /(^|\. )People report too little of their pensions, benefits, profits and capital gains to the survey /;
+  for (const id of ["senior-deduction-permanent", "tips-deduction-permanent", "top-rate-39-6", "ss-donut-250k"]) {
+    assert.match(reason(id).text, /^People report too little /, id);
+    assert.match(reason(id).href, /pull\/485$/, id);
+  }
+  for (const [id, first] of [["millionaire-surtax-5pp", 482], ["american-family-act-child-credit", 475], ["keep-your-pay-act", 476]] as const) {
+    assert.match(reason(id).text, mix, id);
+    assert.doesNotMatch(reason(id).text, /^People report/, id);
+    assert.ok(reason(id).href.endsWith(`/pull/${first}`), id);
+  }
+  // Two pages moved by less than the half percent that lists a page, so this step is not among their reasons.
+  for (const id of ["salt-cap-40k-permanent", "salt-deduction-eliminate"]) assert.doesNotMatch(reason(id).text, mix, id);
+});
+
 test("on the day of the new view with economic feedback, a score that moved still needs its own reason", () => {
   const moved = (id: string, extra: Partial<ChangeItem> = {}) =>
     item("2026-12-28", id, { old: -100, new: -100, old_dynamic: -110, new_dynamic: -120, ...extra });

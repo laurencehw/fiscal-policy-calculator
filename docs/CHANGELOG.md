@@ -3,6 +3,46 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-29 — What the income in the household file consists of
+
+"Who pays", the second estimates, the change in work, Build's overlaps and some scores take their families from one file: the
+Census Bureau's survey of March 2024, weighted in each class of income to the returns and the total income that the IRS counts
+for 2023. What that income consists of was never matched. People report too little of their pensions, benefits, profits and
+gains to the survey, and the weights made up for it with wages. Now each class has the IRS's amount of each kind of income, and
+from $1 million up every record is made up from the IRS's tables. 18 scores and 24 comparisons moved, more than half of them by
+less than 0.2%, and "Who pays" or the total with economic feedback on 14 more pages. The plan with its ranges and the outcome
+is `planning/lanes/REVIEW_income_mix.md`, and the correction notice is ERR-2026-058.
+
+- **The file, for 2023.** Wages come to $10,175B ($11,814B before, and $10,211B at the IRS), business income to $1,599B ($845B,
+  $1,586B), pensions to $1,359B ($866B, $1,366B), net gains to $955B ($675B, $936B) and taxed Social Security to $525B ($374B,
+  $527B). The number of people of 65 and over on returns was not asked for. It rises from 39.8 to 46.2 million, and the IRS
+  has 44.3 million.
+- **The scores, over ten years.** The 2021 credit for workers without children costs $140.4B ($125.4B before). The file now has more
+  people whose only pay is a small business of their own, and about 60% of the added cost goes to them. Keeping the deduction for
+  older people costs $236.6B ($222.1B), because with their pensions in the file more of them owe income tax. The 2021 child credit
+  costs $606.2B ($616.3B) and the American Family Act's $1,471.6B ($1,485.4B): fewer families with children are left with no
+  income at all. The other fourteen move by 1.1% or less.
+- **Taxes on high incomes raise more with economic feedback.** People with $1 million or more have about half as much pay as the
+  file had given them, so the view counts less lost work: 5 points above $1 million raise $504.5B in it ($485.5B), a top rate of
+  45% $1,436.8B ($1,399.1B), and the end of the Social Security maximum $2,382.8B ($2,342.8B). For the 2025 law the view has 0.60%
+  more hours of work (0.61%), where CBO has 0.56%.
+- **"Who pays".** The lowest fifth gets 35.6% of the credit for workers without children (31.8%), and on the other pages no fifth
+  moves by more than 2.4 points. No label on Build changed. The average gap to a published table is smaller in four of the eight:
+  3.9 points for ending the SALT cap (4.3), 2.6 for the payments and credits of 2021 (2.8), 3.4 for a higher Social Security
+  maximum (3.5) and 0.4 for ending the mortgage deduction (0.5). It is larger for ending the SALT deduction, 0.8 (0.7).
+- **The comparisons.** The credit for workers without children is 5.9% under the Treasury's figure (15.8%) and 8.9% over Tax
+  Foundation's (2.8% under). The deduction for older people is 54.4% over CBO's (45.0%), the American Family Act 8.9% over the Tax
+  Policy Center's (9.9%). The 73 real-policy checks are 27.2% off on average, as before, and 33 of them are within 15% (32). No
+  option check and no blind test reads the household file.
+- **What the plan got wrong.** 17 of its 96 ranges were missed, and the outcome gives a reason for nearly every one. The
+  largest: I had put the credit for workers without children at $131.5B at most.
+- **What is still off.** The file has 12 million returns with a profit from the owner's own business, and the IRS 21 million. The
+  3.8% tax on investment income comes to $56.0B in it for 2023, against $39.3B at the IRS ($50.8B before), because the file taxes
+  all gains, interest and rents. A few returns stand for many: the largest weight is 19 times the survey's (13 times).
+- **Corrections on the way.** The gap note on the deduction for older people gave the file's missing pensions as its first reason.
+  With the pensions in, the gap grew, so they were no reason for it, and the note says so no more. `docs/METHODOLOGY.md` had an
+  out-of-date table of the 2017 law, and the README an out-of-date gap for ending the SALT cap (32%, where it said 40%).
+
 ## 2026-12-29 — The gains behind a change of the capital gains rates
 
 A change of the tax rates on capital gains starts from the gains and dividends that the IRS counted for 2023. They grew by
