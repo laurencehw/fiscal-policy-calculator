@@ -642,10 +642,14 @@ modules:
         Everyone who qualifies is assumed to claim the credit, and nobody works
         more or less because of it.
       - >-
-        People report too little of their pensions and business income to the
-        survey, so some families look poorer than they are. It says who studies
-        full time but not who studies half time, so half-time students count as
-        workers.
+        People tell the survey too little about their pensions, benefits, gains
+        and business income. I give the families who do report them more weight,
+        until each class of income has the IRS's amount of each kind. Fewer
+        families than in life then stand for that income, small businesses above
+        all.
+      - >-
+        The survey says who studies full time but not who studies half time, so
+        half-time students count as workers.
     drawn_from:
       - fiscal_model/credits_core.py
       - fiscal_model/credits_current_law.py

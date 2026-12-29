@@ -296,7 +296,7 @@ After the last one `marginal_values.csv` was made again. Every class met all it 
 | Pensions, $B | 866 | 1,359 | 1,366 |
 | Taxed benefits, $B | 374 | 525 | 527 |
 | Returns with wages, million | 133.5 | 129.6 | 128.6 |
-| with pensions or withdrawals | 25.7 | 30.0 | 29.5 |
+| with pensions or withdrawals | 25.7 | 30.0 | at least 29.5 |
 | with taxed benefits | 21.8 | 26.9 | 25.7 |
 | with dividends | 29.6 | 30.6 | 33.7 |
 | with a profit from a business | 12.2 | 12.4 | 21.4 |
@@ -377,3 +377,14 @@ the 45% rate −1,436.8 (−1,399.1), the end of the Social Security maximum −
 **An artifact of the dollar classes.** People round their incomes when the survey asks. In 2026, 2.4 million families have the wages of people who said $35,000 for 2023. They used to stand at $40,020 and now stand at $39,380, on the other side of a class limit. In the table on S. 4083's tax cut the class from $30,000 to $40,000 went from 8.8% to 12.3% for that reason and the next from 20.0% to 17.1%.
 
 No input was changed because of these results. The two changes of section 8 on children were made because the count of children was wrong.
+
+**Added at 19:41 UTC, while the texts were rewritten.**
+
+- **A cleaner check of the tax of 2023.** The IRS's Table 3.3 lists every credit, so the two taxes can be compared before any credit is taken off. In all the file has $2,269 billion and the IRS $2,261 billion. In every class from $50,000 to $10 million the two are within 0.5% (0.6% under to 2.4% over before),
+  and from $10 million up the file is 1.7% over (2.0% under before). Between $15,000 and $50,000 it is 1% to 5% over (1% under to 5% over before).
+- **More tables than section 4 lists.** Nine other pages have a table that rests on the file through their score or through `marginal_values.csv`: the American Family Act, the child credit of 2021, the credit for workers without children, S. 4042, the four deductions of the 2025 law and the 2017 law with no SALT cap.
+  Most shares move by less than half a point. The lowest fifth gets 35.6% of the credit for workers without children (31.8 before), and the top fifth 45.7% of the deduction for older people (48.0 before).
+- **Returns with pensions.** The IRS counts 29.5 million returns with a taxed pension and 16.7 million with a taxed withdrawal from an individual retirement account, and not how many have both. The file does not tell the two apart.
+- **One heavy family.** From $500,000 to $1 million the survey has 628 returns. After the match they count for as much as 237 equal ones, 439 before. One couple stands for 53,000 returns, where it stood for 7,000 before: it has $162,000 of interest beside $250,000 of gains, and the survey has too little of both in that class. It drew state and local taxes of 35% of its income. So the state and local taxes that this class itemizes come to $53.5 billion, 19% above the IRS's $45.1 billion, where they were within 10% before. The other classes are within 5%. No input was changed because of it. The added records share out their draws in even steps, and doing the same here is the first thing to try.
+- **Heads of household from $1 million up.** The file still has none. An added record without a spouse can have children, and it is taxed as a single person. At those incomes the two tables of rates differ by a few thousand dollars a return, and no credit for children is left.
+- **People of 65 and over.** The table above leaves out the returns that dependents file, and the IRS's count has them. With them the file has 46.6 million people of 65 and over on returns (40.2 million before), where the IRS has 44.3 million.

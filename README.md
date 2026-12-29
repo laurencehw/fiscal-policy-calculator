@@ -27,7 +27,7 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | Income Tax | The Millionaires Surtax Act (-\$828B), the two parts of the Working Americans' Tax Cut Act (a tax cut of +\$1.42T and a surtax of -\$816B), the Keep Your Pay Act (+\$5.81T), 5-point surtax above \$1M, 3-point surtax above \$2M, top rate to 45%, 2-point Medicare surcharge on high earners, 2-point rate cut above \$50K, 5-point cut in every rate | 10 |
 | Corporate | Rate raised to 28% (-\$900B), rate cut to 15% (+\$874B), end of the write-off of new equipment (-\$538B), 4% tax on stock buybacks (-\$145B) | 4 |
 | International Tax | Foreign profits at the full rate (-\$292B), FDII export deduction ended, Pillar Two and Biden package (both archived) | 4 |
-| Tax Credits | The American Family Act's monthly child credit (+\$1.49T), 2021 child credit restored (+\$616B), 2021 credit for workers without children (+\$125B) | 4 |
+| Tax Credits | The American Family Act's monthly child credit (+\$1.47T), 2021 child credit restored (+\$606B), 2021 credit for workers without children (+\$140B) | 4 |
 | Estate Tax | TCJA extension, \$3.5M exemption and 45% rate, full repeal | 3 |
 | Payroll / SS | Donut hole, eliminate cap, 13.4% rate, chained-CPI COLA, retirement age 68, state and local coverage, NIIT on active owners (-\$300B) | 8 |
 | AMT | Extend TCJA relief, repeal individual/corporate | 3 |
@@ -421,13 +421,13 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 ### When NOT to use this model
 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
-- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1.5 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
+- **Precise distributional analysis** — The "Who pays" tables for income taxes add up returns made from a Census survey and matched to IRS totals. The returns above \$1 million are built from IRS averages, and a few proposals are shared out by income class with no households behind them
 - **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
 - **Effects on the economy** — The view with economic feedback puts published responses one after another. It is no model of the whole economy, and it leaves out inflation, saving and most changes in productivity
 
 ### Known limitations
 
-1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. In each class of income they also match the number of returns with a child credit, and of workers without children who get the earned income credit. Families that file nothing stay in. A table for a later year raises each kind of income with CBO's projection and uses that year's tax law. What the income consists of is less good: the survey has about 60% of the pension income and a third of the business income that CBO counts, so too much of it is wages. It does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
+1. **The household file starts from a survey** — The "Who pays" tables for income taxes and the scores of household credits add up families from the Census Bureau's survey of March 2024. People are sorted into tax returns by CBO's published rules, and high incomes that the survey misses are added from IRS tables. The returns that are filed are matched to the IRS's for 2023, by class of income and filing status, and hold **98.6% of its returns and 100.9% of its income**. In each class of income they also match the number of returns with a child credit, and of workers without children who get the earned income credit. Families that file nothing stay in. A table for a later year raises each kind of income with CBO's projection and uses that year's tax law. They match the IRS's amount of each kind of income too, because people tell the survey too little about their pensions, benefits, gains and profits. How many people have each kind is less good: the file has 12 million returns with a profit from the owner's own business, and the IRS has 21 million. The survey does not ask who itemizes, so deductions are drawn from IRS figures for each class. `python scripts/run_validation_dashboard.py --calibrate-cells` prints the match
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
 3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
 4. **Economic feedback is a scenario** — The responses are CBO's, but beside CBO's own estimates for three laws the amounts are far off. On 38 of the 75 pages the calculator can't work out how much more or less people would work, and counts no change
@@ -601,8 +601,8 @@ Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup ins
 
 The weakest parts of the calculator are where help would matter most:
 
-- **The household file** — it has about 60% of the pension income and a third of the business income that CBO counts, and makes up for both with wages
-- **The state and local tax deduction** — on today's law, ending the cap comes out about 40% above Tax Foundation's estimate, and most of that gap is unexplained
+- **The household file** — it has the IRS's amount of business profits, but 12 million returns with a profit from the owner's own business where the IRS has 21 million, so too few small businesses
+- **The state and local tax deduction** — on today's law, ending the cap comes out about 32% above Tax Foundation's estimate, and most of that gap is unexplained
 - **Tariffs** — the ones on patented drugs and certain chips have no public list of goods to price, and no tariff has a "Who pays" table
 - **Published figures for tax cuts** — none of the option checks is a tax cut
 

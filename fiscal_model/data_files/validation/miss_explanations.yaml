@@ -173,6 +173,11 @@
 # threshold grows as CBO projects it. The amounts in three approved notes are corrected in
 # place, with the old ones in a comment (jct2021_bbba_high_income_surcharge,
 # tf2026_agi_surtax_5_10_12 and yale2025_agi_surtax_10pp). The reasons stay.
+# 2026-12-29, lane REVIEW-income-mix: the household file has the IRS's amount of each kind of
+# income in every class. The gap on biden_eitc_childless fell to 5.9 percent and the reason its
+# approved note gave is mostly gone, so the note came out. The approved note on
+# keep_senior_deduction named missing pensions first. The file has them now, and the gap grew, so
+# they were no reason for it. The note is corrected in place, with the old words kept in a comment.
 
 schema_version: 1
 entries:
@@ -230,18 +235,6 @@ entries:
           - known_limitations
       - code: baseline_vintage
         summary: "Treasury used the administration's forecast of 2021, which its book doesn't print. This calculator uses CBO's of February 2021, the last before the book. On CBO's next one, of July 2021, the gap would be 15.6% instead of 23.8%."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
-  biden_eitc_childless:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-29"
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "The White House counted 19 million workers and couples who would gain from this credit. My household file has 15 million, so the cost comes out lower too. The average gain is about the same."
         share_note: null
         drawn_from:
           - known_limitations
@@ -677,10 +670,13 @@ entries:
     # Approved on 2026-12-21 as "The survey behind my tax value leaves out pension income, and I
     # hold the average deduction at its 2025 level, which overstates the cost as incomes rise
     # into the phase-out."
+    # Until 2026-12-29 it read "The survey behind my tax value has about 60% of the pension income
+    # that CBO counts, and I hold the average deduction at its 2025 level, which overstates the
+    # cost as incomes rise into the phase-out."
     needs: null
     causes:
       - code: base_definition_gap
-        summary: "The survey behind my tax value has about 60% of the pension income that CBO counts, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out."
+        summary: "I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out. I have not measured how much of the gap that explains."
         share_note: null
         drawn_from:
           - known_limitations

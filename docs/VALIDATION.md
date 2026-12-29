@@ -479,17 +479,17 @@ matched by counting down from the highest incomes, because one dollar cutoff wou
 in the two. The two tables on payroll taxes name their groups by shares of all families and are matched
 that way.
 
-- **The SALT cap is the weakest.** The calculation puts 44% of the change below $500,000 of income, where
+- **The SALT cap is the weakest.** The calculation puts 43% of the change below $500,000 of income, where
   the committee's table has 29%, and too little above $1 million. No sure reason was found. Part may be the years: the table is for
   2019 and the file's deductions are for 2023, and in between
   [most states](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)
   began to let owners of a business pay their state tax through the business, where the cap does not
   apply. The two SALT pages on the site say so beside their tables.
-- **The two deductions of 2026 are close.** The 4.3 million returns with the highest incomes have
-  20% of what the deduction for state and local taxes is worth, here and in the committee's table. For
-  mortgage interest they have 29% here and 27% there. Both sides have the law and the incomes of 2026. A split says
-  nothing about the amount: what the two deductions cost in a year is a sixth to a fifth lower here than
-  in the committee's list ([plan](../planning/lanes/REVIEW_gift_rules.md)).
+- **The two deductions of 2026 are close.** The 4.3 million returns with the highest incomes have 19% of
+  what the deduction for state and local taxes is worth here, and 20% in the committee's table. For
+  mortgage interest they have 29% here and 27% there. Both sides have the law and the incomes of 2026. A
+  split says nothing about the amount: what the two deductions cost in a year is a sixth to a fifth
+  lower here than in the committee's list ([plan](../planning/lanes/REVIEW_gift_rules.md)).
 - **The higher Social Security maximum is the other weak one.** The calculation sees the tax higher up.
   Penn Wharton does not say what it counts as income or how it ranks people. The household file ranks
   families by adjusted gross income.
@@ -650,6 +650,7 @@ workers without children who get the earned income credit. What the IRS paid out
 the two can be compared. The amounts were known when the file was made, so this is no blind test. The
 credit of 2021 for workers without children comes out too high. One reason is that many more people had
 unemployment pay in 2021 than in 2023, the year of the file's incomes, and that pay lowers this credit.
+How much of the gap that explains is not known.
 
 <!-- credits paid to families: written by scripts/build_current_evidence.py, not by hand -->
 | Credit | IRS | Household file | Gap | Largest gap in a group |

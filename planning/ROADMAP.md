@@ -25,12 +25,6 @@ is committed before anything is computed. [CLAUDE.md](../CLAUDE.md) has the rule
    Over the ten years the two paths add up to nearly the same, so the first years are too low and the last
    ones too high ([plan](lanes/REVIEW_surtax_incomes_by_kind.md), section 7). Those pages would move, and so
    would the option checks on capital gains.
-4. **The mix of incomes in the household file.** In each class of income the file has the IRS's total for
-   2023, but 116% of the wages, 71% of the net gains and 63% of the pensions. Each kind now grows as CBO
-   projects it, and still the file has $1.6 trillion of gains and dividends in taxable income for 2026,
-   where CBO projects $1.8 trillion ([plan](lanes/REVIEW_incomes_by_kind.md), section 8). The IRS's table
-   1.4 has each kind by class of income. The "Who pays" tables, the second estimates, the change in work
-   and Build's overlaps would move.
 
 ## On a date
 
@@ -102,28 +96,44 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **What the 2025 law does to tax rates and work.** CBO prints both for the whole law
   ([working paper 2026-06](https://www.cbo.gov/publication/62267), pp. 6 and 7). `law_of_2017.py` has
   that law's amounts too, and nothing compares the two yet.
-- **Large families in the household file.** Those with three or more children get 16% more of the earned
-  income credit of 2023 than the IRS paid them, and those with one or two get 5% less. The rule on Social
-  Security numbers explains a fifth of the excess. Matching the IRS's returns by the number of children
-  moved the child credit of 2021 away from what the IRS paid. That was before the file knew who has a
-  number, so it can be tried again ([plan](lanes/REVIEW_workers_without_children.md)).
+- **How many people have a kind of income.** The household file has the IRS's amount of each kind in every
+  class of income. But 12 million of its returns have a profit from the owner's own business, where the IRS
+  counts 21 million, and 91 million have interest, where the IRS counts 55 million
+  ([plan](lanes/REVIEW_income_mix.md), section 9).
+- **Heavy families in the household file.** From $500,000 to $1 million the survey has 628 returns, and
+  after the match they count for as much as 237 equal ones. One couple stands for 53,000. It drew a high
+  state tax, so what that class itemizes for state and local taxes is 19% above the IRS's amount. The
+  added records above it share out their draws, and the same could be tried here
+  ([plan](lanes/REVIEW_income_mix.md), section 9).
+- **The number of families.** The file has 174 million of them, people who file nothing included. The
+  Treasury counts 189 million for 2025, and the Joint Committee 192 million for 2026.
+- **Large families in the household file.** Those with three or more children get 17% more of the earned
+  income credit of 2023 than the IRS paid them, those with two get 5% less and those with one 2% less. The
+  rule on Social Security numbers explains a small part of the excess. Matching the IRS's returns by the
+  number of children moved the child credit of 2021 away from what the IRS paid. That was before the file
+  knew who has a number, so it can be tried again ([plan](lanes/REVIEW_workers_without_children.md)).
 - **Who has a Social Security number.** The file works it out from other answers
   ([plan](lanes/REVIEW_who_can_claim.md)). The rule on the child's number saves $6 billion over nine tax
   years here, where the Joint Committee and CBO expected $12 billion over ten years, so too few children
   may be without one. Couples in which only one has a number are missing, and so is the rule on numbers for
   the deductions for tips, overtime and older people.
 - **Who claims a credit.** The pages take everybody who qualifies to claim it. Two credits of 2021 come
-  out 2% and 7% above what the IRS paid that way, and closer if only people who file a return claim.
+  out 2% and 18% above what the IRS paid that way, and closer if only people who file a return claim.
   The IRS and the Census Bureau print
   [who claimed one of them](https://irs.gov/pub/irs-soi/24rpeitcunderclaimsty2021census.pdf)
   ([plan](lanes/REVIEW_workers_without_children.md)).
-- **The 3.8% tax on investment income.** On the household file it comes to $51 billion for 2023, where CBO
-  has $36 billion ([plan](lanes/REVIEW_who_pays_year.md), section 7).
+- **The 3.8% tax on investment income.** On the household file it comes to $56 billion for 2023. The IRS
+  counted $39 billion, and CBO has $36 billion ([plan](lanes/REVIEW_income_mix.md), section 9). The tax
+  leaves out the gain from selling a business that the owner works in, and the file cannot tell which gains
+  those are.
+- **The work of owners.** The view with economic feedback counts wages as pay for work, and not the part of
+  a business profit that pays for the owner's own work. No source for that part is on file. CBO rests its
+  own responses on earnings and does not say whether they include such profits (working paper 2026-06).
 - **What the four temporary deductions save.** The scores of the pages on tips, overtime, car loans and
   older people take the tax saved by a deducted dollar from the calculator's own amounts for 2025 and the
   incomes of 2023 (`scripts/build_deduction_inputs.py`). "Who pays" has the law and the incomes of each
   year.
-- **Children of 17 in the household file.** It has 3.7 million, and CBO counts 4.4 million. The credit
+- **Children of 17 in the household file.** It has 3.8 million, and CBO counts 4.4 million. The credit
   pages give those families more weight and the file does not.
 - **The same number of children in every year.** Two pages keep it: the archived one on the 2017 law's
   child credit, and the one on the Working Americans' Tax Cut Act, for each return. CBO projects 8% fewer
@@ -177,8 +187,8 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
-- **The American Family Act's page.** It is 9.9% over the Tax Policy Center, which also pays families
-  without a Social Security number. The same steps come within 3% of what the IRS paid in 2021, so the
+- **The American Family Act's page.** It is 8.9% over the Tax Policy Center, which also pays families
+  without a Social Security number. The same steps come within 2% of what the IRS paid in 2021, so the
   families in the file don't explain it ([plan](lanes/REVIEW_children_on_returns.md)).
 - **What the two largest itemized deductions cost.** The calculator is 16% under the Joint Committee for
   state and local taxes and 19% under it for mortgage interest, both for fiscal 2026 to 2030, and 20%

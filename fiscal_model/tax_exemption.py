@@ -197,8 +197,8 @@ def _families_with_children(
         here = with_status[status] & (income >= floor) & (income < ceilings.get(floor, np.inf))
         total = weight[here].sum()
         if total <= 0.0:
-            # The survey has nobody in the highest classes. They are like the one below, which
-            # is a full set of filing statuses back.
+            # The file has no head of household in the highest classes. They are like the one
+            # below, which is a full set of filing statuses back.
             below = group - len(STATUSES)
             shares[group], children[group] = shares[below], children[below]
             continue
