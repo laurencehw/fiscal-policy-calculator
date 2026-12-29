@@ -8,8 +8,8 @@ returns above $1 million and hardly any above $1.5 million. There the IRS counts
 For each of the IRS's income classes from a floor up
 ----------------------------------------------------
 1. The records stand for the IRS's returns in equal parts.
-2. Their incomes are drawn within the class and scaled to the class's own average. The class
-   without a ceiling ends at 30 times its floor.
+2. Their incomes are spread evenly over the class on a logarithmic scale and scaled to the
+   class's own average. The class without a ceiling ends at 30 times its floor.
 3. The share of income taxed at the capital gains rates is the IRS's for the class (Table 3.5).
    It divides into gains and dividends 40 to 15, and the rest into wages and interest 35 to 10.
    Those proportions are the IRS's for incomes of $10 million and more (Table 1.4).
@@ -87,39 +87,18 @@ class AugmentationReport:
     synthetic_agi_billions: float
 
 
-def _bracket_pareto_sample(
-    bracket: TaxBracketData,
-    records: int,
-    rng: np.random.Generator,
-) -> np.ndarray:
-    """
-    Draw ``records`` AGI values from a bounded Pareto whose mean matches
-    the bracket's reported average.
+def _incomes_in_class(bracket: TaxBracketData, records: int) -> np.ndarray:
+    """``records`` incomes from the floor of a class to its ceiling, scaled to its average.
+
+    They lie evenly on a logarithmic scale. An income that the scaling takes past a limit of the
+    class stays at that limit. The class without a ceiling ends at 30 times its floor.
     """
     lower = float(bracket.agi_floor)
-    upper = (
-        float(bracket.agi_ceiling)
-        if bracket.agi_ceiling is not None
-        else lower * 30.0
-    )
+    upper = float(bracket.agi_ceiling) if bracket.agi_ceiling is not None else lower * 30.0
     mean = bracket.total_agi * 1e9 / max(bracket.num_returns, 1)
-    # Solve for Pareto shape so the expected value equals ``mean``.
-    # For bounded Pareto E[X] = alpha*lower*(1 - (lower/upper)^alpha) /
-    # ((alpha-1)*(1 - (lower/upper)^alpha)) — approximated below.
-    # Practical fallback: tune alpha so a uniform-in-log sample of the
-    # bracket hits the right mean. For distributional work at this
-    # resolution a reasonable-shape sample is sufficient.
-    #
-    # Use a simple log-uniform draw then rescale so the sample mean
-    # equals the SOI bracket mean. This is not formally a Pareto, but
-    # it preserves the bracket bounds and the target mean exactly,
-    # which is what the calibration harness actually checks.
-    raw = rng.uniform(low=np.log(lower), high=np.log(upper), size=records)
-    draws = np.exp(raw)
-    scale = mean / draws.mean()
-    draws *= scale
-    # Clamp to bracket bounds to avoid overshoot when scaling.
-    return np.clip(draws, lower, upper)
+    evenly = (np.arange(records) + 0.5) / records
+    incomes = lower * (upper / lower) ** evenly
+    return np.asarray(np.clip(incomes * (mean / incomes.mean()), lower, upper))
 
 
 def _row_from_agi(agi: float, weight: float, record_id: int) -> dict:
@@ -176,7 +155,6 @@ def _augment_by_status(
 ) -> tuple[pd.DataFrame, AugmentationReport]:
     """Status-aware augmentation: one synthetic block per (class, married or
     unmarried) cell of SOI Table 1.2, replacing the CPS rows in those classes."""
-    rng = np.random.default_rng(seed)
     if "source" in microdata.columns:
         base = microdata.loc[microdata["source"] != SYNTHETIC_SOURCE_LABEL].copy()
     else:
@@ -231,7 +209,7 @@ def _augment_by_status(
                 total_tax=0.0,
             )
             weight = n_returns / records_per_cell
-            for agi in _bracket_pareto_sample(cell_bracket, records_per_cell, rng):
+            for agi in _incomes_in_class(cell_bracket, records_per_cell):
                 row = _row_from_agi(float(agi), weight, next_id)
                 row.update(
                     {
@@ -252,8 +230,6 @@ def _augment_by_status(
                 next_id += 1
 
     synthetic = pd.DataFrame(rows)
-    # Draw states only after every AGI draw, from the same generator, so the
-    # AGI sample (and therefore every calibrated weight) is unchanged.
     reference_weight = (
         state_reference["weight"].to_numpy(dtype=float)
         if not state_reference.empty
@@ -265,7 +241,7 @@ def _augment_by_status(
             .groupby(level=0)
             .sum()
         )
-        synthetic["state_fips"] = rng.choice(
+        synthetic["state_fips"] = np.random.default_rng(seed).choice(
             by_state.index.to_numpy(),
             size=len(synthetic),
             p=(by_state / by_state.sum()).to_numpy(),
@@ -308,10 +284,10 @@ def augment_top_tail(
             means :data:`DEFAULT_AUGMENTATION_FLOOR` — or, with
             ``by_status=True``, a floor derived from the data (see
             :func:`derive_top_tail_floor`).
-        records_per_bracket: Synthetic records to draw per SOI bracket.
+        records_per_bracket: Synthetic records per SOI bracket.
         soi_loader: Injected for tests.
-        seed: RNG seed; fixed so augmentation is reproducible.
-        by_status: **Opt-in.** Draw one synthetic block per (AGI class,
+        seed: For the states of the ``by_status`` path, which are drawn. Nothing else is.
+        by_status: **Opt-in.** Add one synthetic block per (AGI class,
             married / unmarried) cell of SOI Table 1.2 instead of one per
             class, drop the CPS rows in the augmented classes (the cells
             replace them), and give every synthetic record its own
@@ -347,8 +323,6 @@ def augment_top_tail(
     if floor is None:
         floor = DEFAULT_AUGMENTATION_FLOOR
 
-    rng = np.random.default_rng(seed)
-
     # Strip any prior augmentation so calling this twice is idempotent.
     if "source" in microdata.columns:
         base = microdata.loc[microdata["source"] != SYNTHETIC_SOURCE_LABEL].copy()
@@ -371,7 +345,7 @@ def augment_top_tail(
     new_rows: list[dict] = []
     for bracket in target_brackets:
         weight_per_record = bracket.num_returns / max(records_per_bracket, 1)
-        agis = _bracket_pareto_sample(bracket, records_per_bracket, rng)
+        agis = _incomes_in_class(bracket, records_per_bracket)
         for agi in agis:
             row = _row_from_agi(float(agi), weight_per_record, next_id)
             row["source"] = SYNTHETIC_SOURCE_LABEL

@@ -10,6 +10,8 @@ under-represent it.
 
 from __future__ import annotations
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from fiscal_model.data.cps_asec import load_tax_microdata
@@ -105,15 +107,26 @@ class TestDeterminism:
         b_synth = b.loc[b["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].sort_values().values
         assert (a_synth == b_synth).all()
 
-    def test_different_seeds_produce_different_draws(self):
+    def test_the_seed_changes_the_states_and_nothing_else(self):
+        """So one more class with records of its own leaves the incomes of the others alone."""
         base, _ = load_tax_microdata()
-        a, _ = augment_top_tail(base, year=2023, seed=1)
-        b, _ = augment_top_tail(base, year=2023, seed=2)
+        a, _ = augment_top_tail(base, year=2023, by_status=True, seed=1)
+        b, _ = augment_top_tail(base, year=2023, by_status=True, seed=2)
+        assert not a["state_fips"].equals(b["state_fips"])
+        pd.testing.assert_frame_equal(a.drop(columns="state_fips"), b.drop(columns="state_fips"))
 
-        a_synth = sorted(a.loc[a["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].values)
-        b_synth = sorted(b.loc[b["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].values)
-        # With 600 records, the sorted sequences should differ somewhere.
-        assert a_synth != b_synth
+    def test_the_incomes_of_a_class_are_evenly_spread(self):
+        """On a logarithmic scale, except where the class ends."""
+        base, _ = load_tax_microdata()
+        out, _ = augment_top_tail(base, year=2023, by_status=True)
+        added = filter_source(out, sources=(SYNTHETIC_SOURCE_LABEL,))
+        for floor, ceiling in ((2_000_000, 5_000_000), (10_000_000, float("inf"))):
+            here = added["agi"][(added["agi"] >= floor) & (added["agi"] < ceiling)]
+            here = here[added["married"] == 1]
+            inside = here[here > floor]
+            steps = np.diff(np.log(inside.to_numpy()))
+            assert len(here) == 100 and len(steps) > 60
+            assert steps == pytest.approx(steps[0])
 
 
 class TestFilterSource:
