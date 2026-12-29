@@ -80,6 +80,17 @@ CSVs are the auditable artefacts and the build script re-downloads the source.
 - Read by: `IRSSOIData.get_workers_without_children`, for the match of the
   household file. `tests/test_household_checks.py` adds it up.
 
+### Tax Years 2021 to 2023 — what the income of each class consists of
+
+- Saved as: `income_by_kind.csv`
+- Written by: `python scripts/build_income_by_kind.py`, from a public copy of the
+  IRS's Table 1.4. The script says which copy, checks its SHA-256, and compares
+  the copy's Table 1.1 with the files here.
+- Contains: wages, business income, interest, qualified dividends, capital gains,
+  pensions and taxed Social Security in each class of income, after losses.
+- Read by: `fiscal_model/income_classes.py`, which lets each kind grow as CBO
+  projects it.
+
 ## Download Instructions
 
 ### Step 1: Navigate to IRS SOI Website
