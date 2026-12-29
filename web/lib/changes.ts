@@ -473,6 +473,31 @@ for (const [id, text] of Object.entries(GIFT_RULE_REASONS)) {
 }
 
 /**
+ * How much people would work, on the tax law and the incomes of a proposal's first year. It moved the second
+ * figure of these pages and no score. A page whose score had moved earlier that day keeps the reason and the
+ * link for that, with a sentence behind them.
+ */
+const WORK_DAY = "2026-12-29";
+const WORK =
+  "The view with economic feedback counts how much more or less people would work. It took that from the tax law of 2025 and incomes of 2023, and now it uses the law and the incomes of the proposal's first year. The score itself did not move";
+const WORK_AS_WELL =
+  "The total with economic feedback moved for a second reason. How much people would work now comes from the tax law and the incomes of the proposal's first year";
+for (const id of [
+  "mortgage-deduction-eliminate",
+  "salt-deduction-eliminate",
+  "working-americans-tax-cut",
+  "ctc-expansion-2021",
+  "eitc-childless-expansion",
+  "salt-cap-40k-permanent",
+]) {
+  const key = `${WORK_DAY}:${id}`;
+  const earlier = CHANGE_REASONS[key];
+  CHANGE_REASONS[key] = earlier
+    ? { ...earlier, text: `${earlier.text}. ${WORK_AS_WELL}` }
+    : { text: WORK, href: `${REPO}/479` };
+}
+
+/**
  * The view with economic feedback, worked out anew. It moved the second figure of all 73 pages and no
  * score. A page whose score had moved earlier that day keeps the reason and the link for that, with a
  * sentence behind them. For the others the reason is a rule and not a list of ids, and the rule asks

@@ -26,10 +26,10 @@ year's dollars. No score has moved, and none of the comparisons of a score. The 
   moves by up to $14B over ten years.
 - **The second estimate.** The one under "Other scoring models" is now the total of the page's own table, counted for every
   year. It had left out everybody's itemized deductions and used the incomes of 2023.
-- **Build.** Its overlaps add up ten years, each with its own law, and the one with the page that keeps the $40,000 cap is
-  measured now. The labels of the two pages that end a deduction go from strongly progressive to progressive. Their highest
-  fifth is 23.4 and 24.5 points above a proportional tax, and the label needs 25. So the Egalitarian starting package no
-  longer ends the deduction for state and local taxes.
+- **Build.** Its overlaps add up ten years, each with its own law, and move by less than 1% of a proposal's amount. The
+  labels of the two pages that end a deduction go from strongly progressive to progressive. Their highest fifth is 23.4 and
+  24.5 points above a proportional tax, and the label needs 25. So the Egalitarian starting package no longer ends the
+  deduction for state and local taxes. It still passes its target at list prices.
 
 ## 2026-12-29 — Pages for ending the deductions for mortgage interest and for state and local taxes
 

@@ -159,7 +159,7 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     });
     assert.ok(text.length > 30 && text.length < 480, `${info.id}: ${text}`);
     // A share in the lead always names its own year, a fiscal or a tax year, never the ten-year figure.
-    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In (FY|tax year )\d{4},( its first full year,)? (tax filers|families) with/, info.id);
+    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In (FY|tax year )\d{4},( its first full year,| when the phase-in has gone furthest,)? (tax filers|families) with/, info.id);
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
     const today = info.status?.pre_2025_law ? info.status.current_law : null;
     if (today?.kind === "not_computed" && today.already_ended_billions === null) {
