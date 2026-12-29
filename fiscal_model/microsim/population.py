@@ -34,7 +34,7 @@ import pandas as pd
 from .work_numbers import RETURNS_WITHOUT_NUMBER, in_two_copies, without_number
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from .soi_calibration import CellCalibrationDiagnostics, IncomeToMeet, ReturnsToCount
+    from .soi_calibration import AmountToMeet, CellCalibrationDiagnostics, ReturnsToCount
 
 #: The year of the IRS tables, which is the year of the survey's incomes.
 DEFAULT_CALIBRATION_YEAR = 2023
@@ -151,7 +151,7 @@ def returns_with_credits(
 
 def incomes_by_kind(
     units: pd.DataFrame, year: int = DEFAULT_CALIBRATION_YEAR
-) -> list[IncomeToMeet]:
+) -> list[AmountToMeet]:
     """The IRS's business income, interest, dividends, gains, pensions and taxed benefits.
 
     Wages are what these leave of a class's income, which is met already. The records added for
@@ -159,18 +159,27 @@ def incomes_by_kind(
     (``planning/lanes/REVIEW_income_mix.md``).
     """
     from .income_mix import counted_in, income_of_each_kind
-    from .soi_calibration import IncomeToMeet
-    from .top_tail import SYNTHETIC_SOURCE_LABEL
+    from .soi_calibration import AmountToMeet
 
     mix = counted_in(year)
-    income = units["agi"].to_numpy(dtype=float)
-    added = np.asarray(units["source"] == SYNTHETIC_SOURCE_LABEL)
-    from_the_survey = np.bincount(mix.class_of(income)[added], minlength=len(mix.floors)) == 0
+    income = np.where(_made_up_classes(units, mix.floors), 0.0, mix.income)
     return [
-        IncomeToMeet(kind, dollars, mix.share_of(kind) * mix.income * from_the_survey)
+        AmountToMeet(kind, dollars, mix.share_of(kind) * income)
         for kind, dollars in income_of_each_kind(units).items()
         if kind != "wages"
     ]
+
+
+def _made_up_classes(units: pd.DataFrame, floors: np.ndarray) -> np.ndarray:
+    """Which of the IRS's classes of income have records added for the highest incomes."""
+    from .top_tail import SYNTHETIC_SOURCE_LABEL
+
+    added = units.loc[units["source"] == SYNTHETIC_SOURCE_LABEL, "agi"].to_numpy(dtype=float)
+    return np.bincount(_class_of(added, floors), minlength=len(floors)) > 0
+
+
+def _class_of(income: np.ndarray, floors: np.ndarray) -> np.ndarray:
+    return np.maximum(np.searchsorted(floors, income, side="right") - 1, 0)
 
 
 def match_filers(
@@ -182,34 +191,43 @@ def match_filers(
     IRS's count and income in each class and status, and in each class its returns with the
     credits of :func:`returns_with_credits` and its :func:`incomes_by_kind`. The dependents'
     returns of each class stay as many as they are, and so do those of families without a Social
-    Security number.
+    Security number. The children on a class's returns stay as many as they are without the
+    amounts by kind, whose weights would move them to older people.
     """
-    from .soi_calibration import ReturnsToCount, calibrate_cells_to_soi, returns_by_cell
+    from fiscal_model.credits_current_law import CHILD_BANDS
+
+    from .soi_calibration import (
+        AmountToMeet,
+        ReturnsToCount,
+        calibrate_cells_to_soi,
+        returns_by_cell,
+    )
 
     filing = survey_weight_that_files(units, year)
+    files = filing > 0
+    returns = units[files].assign(weight=filing[files])
     floors, _ = returns_by_cell(year)
-    income_class = np.searchsorted(floors, units["agi"].to_numpy(dtype=float), side="right") - 1
+    income_class = _class_of(returns["agi"].to_numpy(dtype=float), floors)
+
+    def in_each_class(amounts: np.ndarray, weights: pd.Series) -> np.ndarray:
+        return np.bincount(income_class, weights=weights * amounts, minlength=len(floors))
 
     def as_they_are(name: str, rows: np.ndarray) -> ReturnsToCount:
-        in_class = np.bincount(
-            np.maximum(income_class, 0), weights=filing * rows, minlength=len(floors)
-        )
-        return ReturnsToCount(name, rows, in_class)
+        return ReturnsToCount(name, rows, in_each_class(rows, returns["weight"]))
 
-    files = filing > 0
     counts = [
-        count._replace(rows=count.rows[files])
-        for count in (
-            *returns_with_credits(units, year),
-            as_they_are("returns of dependents", returns_of_dependents(units)),
-            as_they_are("returns without a number", families_without_number(units)),
-        )
+        *returns_with_credits(returns, year),
+        as_they_are("returns of dependents", returns_of_dependents(returns)),
+        as_they_are("returns without a number", families_without_number(returns)),
     ]
-    incomes = [
-        kind._replace(dollars=kind.dollars[files]) for kind in incomes_by_kind(units, year)
-    ]
+    without_kinds, _ = calibrate_cells_to_soi(returns, year=year, counts=counts)
+    children = returns[CHILD_BANDS].sum(axis=1).to_numpy(dtype=float)
+    as_many = np.where(
+        _made_up_classes(returns, floors), 0.0, in_each_class(children, without_kinds["weight"])
+    )
+    amounts = [*incomes_by_kind(returns, year), AmountToMeet("children", children, as_many)]
     matched, diagnostics = calibrate_cells_to_soi(
-        units[files].assign(weight=filing[files]), year=year, counts=counts, incomes=incomes
+        returns, year=year, counts=counts, amounts=amounts
     )
     filing[files] = matched["weight"].to_numpy(dtype=float)
     return filing, diagnostics

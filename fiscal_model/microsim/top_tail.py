@@ -17,9 +17,11 @@ With ``by_status``, the way in use, couples and everybody else have records of t
 (Table 1.2). They replace what the survey has in those classes, and the floor is that of the
 lowest class from which every class has fewer than ``min_cps_rows`` of the survey's records.
 
-The records say little about their people. The filer is 55, nobody has children, and the state is
-drawn from those of the survey's incomes above $500,000. ``source`` marks them, and adding them a
-second time replaces the first ones.
+The records say little about their people. The filer is 55. The state is drawn from those of the
+survey's families with incomes from $500,000 up, and each record has the average number of children
+that these families have, couples and others apart. No tax at such incomes depends on the children,
+but they count among those on returns. ``source`` marks the records, and adding them a second time
+replaces the first ones.
 """
 
 from __future__ import annotations
@@ -59,6 +61,17 @@ SYNTHETIC_STATE_FIPS = 6
 # (planning/lanes/R6_microdata_cell_calibration.md section 6). Until R6b every
 # synthetic record was stamped California.
 SYNTHETIC_STATE_REFERENCE_AGI = 500_000
+# The columns that take the average of the same families
+# (planning/lanes/REVIEW_income_mix.md section 8).
+_CHILDREN = (
+    "children",
+    "dependent_count",
+    "dependents_under_6",
+    "dependents_6_to_16",
+    "dependents_age_17",
+    "dependents_age_18",
+    "dependents_19_and_over",
+)
 
 
 @dataclass(frozen=True)
@@ -85,6 +98,17 @@ def _incomes_in_class(bracket: TaxBracketData, records: int) -> np.ndarray:
     evenly = (np.arange(records) + 0.5) / records
     incomes = lower * (upper / lower) ** evenly
     return np.asarray(np.clip(incomes * (mean / incomes.mean()), lower, upper))
+
+
+def _children_of(families: pd.DataFrame, married: int) -> dict[str, float]:
+    """The average number of children that ``families`` of one status have, by age."""
+    like = families[families["married"] == married]
+    weight = float(like["weight"].sum())
+    return {
+        column: float((like[column] * like["weight"]).sum()) / weight if weight > 0 else 0.0
+        for column in _CHILDREN
+        if column in families.columns
+    }
 
 
 def _row_from_agi(agi: float, weight: float, record_id: int, mix: Mapping[str, float]) -> dict:
@@ -159,10 +183,10 @@ def _augment_by_status(
     base_cls = np.maximum(np.searchsorted(floors, base["agi"].to_numpy(dtype=float), side="right") - 1, 0)
     base = base.loc[base_cls < target_idx[0]].copy()
 
-    # Reference rows for synthetic state_fips: the CPS rows at or above the
+    # Reference rows for the states and the children: the CPS rows at or above the
     # reference AGI that the synthetic cells do NOT replace. Taking them after
     # the drop keeps augmentation idempotent (a second call sees the same rows).
-    state_reference = (
+    reference = (
         base.loc[base["agi"].to_numpy(dtype=float) >= SYNTHETIC_STATE_REFERENCE_AGI]
         if "state_fips" in base.columns and "weight" in base.columns
         else base.iloc[0:0]
@@ -171,6 +195,7 @@ def _augment_by_status(
     next_id = int(base["id"].max()) + 1 if not base.empty else 0
     rows: list[dict] = []
     mixes = columns_of_added_records(year)
+    children = {married: _children_of(reference, married) for married in (1, 0)}
     for i in target_idx:
         bracket = brackets[i]
         joint, sep = by_status["joint"][i], by_status["separate"][i]
@@ -193,18 +218,20 @@ def _augment_by_status(
                 total_tax=0.0,
             )
             weight = n_returns / records_per_cell
+            persons = 1 + married + children[married].get("dependent_count", 0.0)
             for agi in _incomes_in_class(cell_bracket, records_per_cell):
                 row = _row_from_agi(float(agi), weight, next_id, mixes[i])
                 row.update(
                     {
                         "household_id": SYNTHETIC_HOUSEHOLD_ID_BASE + next_id,
                         "household_weight": weight,
-                        "household_persons": 2 if married else 1,
-                        "member_count": 2 if married else 1,
+                        "household_persons": persons,
+                        "member_count": persons,
                         "investment_income": row["interest_income"]
                         + row["dividend_income"]
                         + row["capital_gains"],
                         "dependent_count": 0,
+                        **children[married],
                         "married": married,
                         "state_fips": SYNTHETIC_STATE_FIPS,
                         "source": SYNTHETIC_SOURCE_LABEL,
@@ -215,13 +242,13 @@ def _augment_by_status(
 
     synthetic = pd.DataFrame(rows)
     reference_weight = (
-        state_reference["weight"].to_numpy(dtype=float)
-        if not state_reference.empty
+        reference["weight"].to_numpy(dtype=float)
+        if not reference.empty
         else np.zeros(0)
     )
     if len(synthetic) and reference_weight.sum() > 0:
         by_state = (
-            pd.Series(reference_weight, index=state_reference["state_fips"].to_numpy())
+            pd.Series(reference_weight, index=reference["state_fips"].to_numpy())
             .groupby(level=0)
             .sum()
         )

@@ -24,9 +24,9 @@ Three flows are supported:
    within every (AGI class x filing status) cell of IRS SOI Table 1.2 so
    that *both* the cell's return count and its AGI are hit, by an
    entropy-minimising exponential tilt. A class can also be asked for other
-   numbers of returns, such as those with a child credit, and for amounts of
-   income, such as its pensions. The household file that every page reads is
-   matched this way (:func:`fiscal_model.microsim.population.match_to_returns`).
+   numbers of returns, such as those with a child credit, and for amounts, such
+   as its pensions. The household file that every page reads is matched this way
+   (:func:`fiscal_model.microsim.population.match_to_returns`).
    See ``planning/lanes/R6_microdata_cell_calibration.md``,
    ``planning/lanes/REVIEW_children_on_returns.md``,
    ``planning/lanes/REVIEW_workers_without_children.md`` and
@@ -386,12 +386,12 @@ class ReturnsToCount(NamedTuple):
     published: np.ndarray
 
 
-class IncomeToMeet(NamedTuple):
-    """An amount of one kind of income to meet in each income class."""
+class AmountToMeet(NamedTuple):
+    """An amount to meet in each income class: dollars of one kind of income, or children."""
 
     name: str
-    #: What each row of the file has of it, in dollars.
-    dollars: np.ndarray
+    #: What each row of the file has of it.
+    amounts: np.ndarray
     #: The amount to meet in each of the IRS's classes, or zero where nothing is asked for.
     published: np.ndarray
 
@@ -413,18 +413,18 @@ class CountResult:
 
 
 @dataclass(frozen=True)
-class IncomeResult:
-    """What became of one :class:`IncomeToMeet` in one income class."""
+class AmountResult:
+    """What became of one :class:`AmountToMeet` in one income class."""
 
     name: str
     agi_class: int
     agi_floor: float
     #: The rows that have any of it.
     rows: int
-    target_dollars: float
+    target: float
     #: By status and income alone.
-    dollars_before: float
-    dollars_after: float
+    before: float
+    after: float
     met: bool
 
 
@@ -441,7 +441,7 @@ class CellCalibrationDiagnostics:
     year: int
     cells: list[CellResult] = field(default_factory=list)
     counts: list[CountResult] = field(default_factory=list)
-    incomes: list[IncomeResult] = field(default_factory=list)
+    amounts: list[AmountResult] = field(default_factory=list)
     collapse_unmarried_from_class: int | None = None
     returns_coverage_before_pct: float = 0.0
     returns_coverage_after_pct: float = 0.0
@@ -482,9 +482,9 @@ class CellCalibrationDiagnostics:
         return [c for c in self.counts if not c.met]
 
     @property
-    def missed_incomes(self) -> list[IncomeResult]:
-        """Kinds of income that a class could not meet beside everything else."""
-        return [kind for kind in self.incomes if not kind.met]
+    def missed_amounts(self) -> list[AmountResult]:
+        """Amounts that a class could not meet beside everything else."""
+        return [amount for amount in self.amounts if not amount.met]
 
     @property
     def unrepresented_returns(self) -> float:
@@ -501,8 +501,8 @@ class CellCalibrationDiagnostics:
             "cells_no_target": self.cells_no_target,
             "counts_met": len(self.counts) - len(self.missed_counts),
             "counts_missed": len(self.missed_counts),
-            "incomes_met": len(self.incomes) - len(self.missed_incomes),
-            "incomes_missed": len(self.missed_incomes),
+            "amounts_met": len(self.amounts) - len(self.missed_amounts),
+            "amounts_missed": len(self.missed_amounts),
             "returns_coverage_before_pct": self.returns_coverage_before_pct,
             "returns_coverage_after_pct": self.returns_coverage_after_pct,
             "agi_coverage_before_pct": self.agi_coverage_before_pct,
@@ -522,7 +522,7 @@ class CellCalibrationDiagnostics:
             for c in self.cells
         ]
         out["count_detail"] = [asdict(c) for c in self.counts]
-        out["income_detail"] = [asdict(kind) for kind in self.incomes]
+        out["amount_detail"] = [asdict(amount) for amount in self.amounts]
         return out
 
 
@@ -701,11 +701,11 @@ def _meet_counts(
     floor: float,
     cells: Sequence[_Cell],
     counts: Sequence[ReturnsToCount],
-    incomes: Sequence[IncomeToMeet],
+    amounts: Sequence[AmountToMeet],
     agi: np.ndarray,
     weights: np.ndarray,
-) -> tuple[list[CountResult], list[IncomeResult]]:
-    """Set the ``weights`` of one income class to ``counts`` and ``incomes`` too, in place.
+) -> tuple[list[CountResult], list[AmountResult]]:
+    """Set the ``weights`` of one income class to ``counts`` and ``amounts`` too, in place.
 
     What each status of the class already meets is kept.
     """
@@ -719,12 +719,13 @@ def _meet_counts(
         for count in counts
         if count.published[agi_class] > 0 and count.rows[here].sum() >= _MIN_ROWS_FOR_COUNT
     ]
-    kinds = [
-        kind
-        for kind in incomes
-        if kind.published[agi_class] > 0 and (kind.dollars[here] > 0).sum() >= _MIN_ROWS_FOR_COUNT
+    sums = [
+        amount
+        for amount in amounts
+        if amount.published[agi_class] > 0
+        and (amount.amounts[here] > 0).sum() >= _MIN_ROWS_FOR_COUNT
     ]
-    if not asked and not kinds:
+    if not asked and not sums:
         return [], []
 
     columns, totals = [], []
@@ -740,11 +741,11 @@ def _meet_counts(
         columns.append(count.rows[here].astype(float))
         totals.append(float(count.published[agi_class]))
     returns = sum(cell.returns for cell in met)
-    for kind in kinds:
+    for amount in sums:
         # Counted in what a return has of it on average, so that this total is one of returns too.
-        average = max(float(kind.published[agi_class]) / returns, 1.0)
-        columns.append(kind.dollars[here] / average)
-        totals.append(float(kind.published[agi_class]) / average)
+        average = max(float(amount.published[agi_class]) / returns, 1.0)
+        columns.append(amount.amounts[here] / average)
+        totals.append(float(amount.published[agi_class]) / average)
 
     before = weights[here]
     after = meet_totals(before, np.column_stack(columns), np.array(totals))
@@ -764,17 +765,17 @@ def _meet_counts(
         for count in asked
     ]
     summed = [
-        IncomeResult(
-            name=kind.name,
+        AmountResult(
+            name=amount.name,
             agi_class=agi_class,
             agi_floor=floor,
-            rows=int((kind.dollars[here] > 0).sum()),
-            target_dollars=float(kind.published[agi_class]),
-            dollars_before=float(before @ kind.dollars[here]),
-            dollars_after=float(weights[here] @ kind.dollars[here]),
+            rows=int((amount.amounts[here] > 0).sum()),
+            target=float(amount.published[agi_class]),
+            before=float(before @ amount.amounts[here]),
+            after=float(weights[here] @ amount.amounts[here]),
             met=after is not None,
         )
-        for kind in kinds
+        for amount in sums
     ]
     return counted, summed
 
@@ -787,7 +788,7 @@ def calibrate_cells_to_soi(
     collapse_unmarried_from: float | None = None,
     use_agi: bool = True,
     counts: Sequence[ReturnsToCount] = (),
-    incomes: Sequence[IncomeToMeet] = (),
+    amounts: Sequence[AmountToMeet] = (),
 ) -> tuple[pd.DataFrame, CellCalibrationDiagnostics]:
     """Calibrate weights to IRS SOI Table 1.2 by AGI class x filing status.
 
@@ -803,10 +804,10 @@ def calibrate_cells_to_soi(
 
     ``counts`` asks each class for more numbers of returns, whatever their status.
     The class is then solved once more as a whole: the tilt gets one more term for
-    each number, and every status keeps the returns and the income it has. ``incomes``
-    asks for amounts of income in the same way. A number or an amount is asked for only
-    where at least 20 rows can meet it. A class without an answer stays as it was, and
-    the diagnostics say so.
+    each number, and every status keeps the returns and the income it has. ``amounts``
+    asks for dollars of one kind of income, or for children, in the same way. A number or
+    an amount is asked for only where at least 20 rows can meet it. A class without an
+    answer stays as it was, and the diagnostics say so.
 
     Pure and deterministic: no network, no randomness, input not mutated.
 
@@ -822,7 +823,7 @@ def calibrate_cells_to_soi(
             synthetic rows means no collapse.
         use_agi: ``False`` rescales to counts only (post-stratification).
         counts: numbers of returns to meet besides the ones by status.
-        incomes: kinds of income to meet besides all income.
+        amounts: amounts to meet besides all income.
 
     Returns:
         ``(calibrated_df, diagnostics)``. ``household_weight`` is untouched.
@@ -877,7 +878,7 @@ def calibrate_cells_to_soi(
 
     cells: list[CellResult] = []
     met_counts: list[CountResult] = []
-    met_incomes: list[IncomeResult] = []
+    met_amounts: list[AmountResult] = []
     for i in range(n_classes):
         solved: list[_Cell] = []
         for st, n_target, a_target in _cell_targets(i):
@@ -901,10 +902,10 @@ def calibrate_cells_to_soi(
                 w_after[mask] = tilted
             solved.append(_Cell(st, mask, float(n_target), float(a_target), mode))
         counted, summed = _meet_counts(
-            i, float(floors[i]), solved, counts, incomes, agi, w_after
+            i, float(floors[i]), solved, counts, amounts, agi, w_after
         )
         met_counts.extend(counted)
-        met_incomes.extend(summed)
+        met_amounts.extend(summed)
         cells.extend(
             _cell_result(i, float(floors[i]), cell, agi, w_before, w_after) for cell in solved
         )
@@ -919,7 +920,7 @@ def calibrate_cells_to_soi(
         year=year,
         cells=cells,
         counts=met_counts,
-        incomes=met_incomes,
+        amounts=met_amounts,
         collapse_unmarried_from_class=collapse_cls,
         returns_coverage_before_pct=100.0 * float(w_before.sum()) / soi_returns,
         returns_coverage_after_pct=100.0 * float(w_after.sum()) / soi_returns,
@@ -939,13 +940,13 @@ __all__ = [
     "CELL_MODE_HIT",
     "CELL_MODE_NO_TARGET",
     "DEFAULT_CALIBRATION_BRACKETS",
+    "AmountResult",
+    "AmountToMeet",
     "BracketComparison",
     "CalibrationReport",
     "CellCalibrationDiagnostics",
     "CellResult",
     "CountResult",
-    "IncomeResult",
-    "IncomeToMeet",
     "ReturnsToCount",
     "calibrate_cells_to_soi",
     "calibrate_to_soi",

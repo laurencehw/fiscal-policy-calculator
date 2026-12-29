@@ -198,7 +198,7 @@ def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
     children = families[CHILD_BANDS].to_numpy(dtype=float)
     weight = families["weight"].to_numpy(dtype=float)
     in_family = children.sum(axis=1)
-    share = children / np.maximum(in_family, 1.0)[:, None]
+    share = children / np.where(in_family > 0, in_family, 1.0)[:, None]
     by_band = np.linalg.solve((children * weight[:, None]).T @ share, wanted)
     return families.assign(weight=np.where(in_family > 0, weight * (share @ by_band), weight))
 
