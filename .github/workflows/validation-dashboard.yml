@@ -540,13 +540,22 @@ jobs:
       #   ordinary_rate_change  ceil(6.0 x 1.25)  = 8, lowered 10 -> 8.
       # Forced by the same two tests. Five of its eleven rows came closer and six moved
       # away, by 3.5 points at most.
+      #
+      # RAISED, 9 -> 20, by the owner's decision of 2026-12-29. Lane
+      # REVIEW_option_40_checks registered two versions of CBO's option of December 2026
+      # on itemized deductions before either was scored. Ending them all is 4.8% under
+      # CBO's figure, and limiting what they are worth to 22% is 44.2% under. The two
+      # older rows did not move, so the class went 7.1% -> 15.8% on 2 -> 4 rows:
+      #   tax_expenditure       ceil(15.8 x 1.25) = 20, raised 9 -> 20.
+      # Not raised further than the rule gives. Both new rows stay whatever they read, and
+      # no document was found that says why CBO's amount for the limit is so much higher.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
             agi_inclusive_surtax=15 ordinary_rate_change=8 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=6 discretionary_spending=6 \
-            payroll=7 tax_expenditure=9
+            payroll=7 tax_expenditure=20
 
       # Tier 2 (leave-one-out). Holds out one calibrated benchmark at a time and
       # asks whether the module's structural machinery — calibrated on the others

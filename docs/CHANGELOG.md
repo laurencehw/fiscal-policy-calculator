@@ -21,8 +21,8 @@ CBO's figures in the option checks, and no page's score moves. The plan with its
   −$196B around its −$168.8B, the page on mortgage interest −$265B to −$364B around −$314.2B, and the page on state and
   local taxes −$269B to −$370B around −$319.2B.
 - **The page on tax-free health insurance** still shows no range, and it now says which two checks use an older method.
-- **An accuracy limit.** The checks on GitHub allow this kind of policy an average gap of 9%, and it is now 15.8%. Only
-  the owner can raise the limit.
+- **An accuracy limit.** The checks on GitHub allowed this kind of policy an average gap of 9%, and it is now 15.8%. The
+  owner raised the limit to 20% on December 29, a quarter above the average and rounded up, as for the other kinds.
 
 ## 2026-12-29 — Pages for ending the deductions for mortgage interest and for state and local taxes
 

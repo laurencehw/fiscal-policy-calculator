@@ -100,3 +100,10 @@ release check, and the rehearsal for CBO's next projection, in which none of the
 
 **What is open.** The limit for changes to deductions and exclusions is still 9%. The two tests and the dashboard check on GitHub stay red until the owner answers. The note on the large gap is a
 draft, and merging the pull request approves it.
+
+## 7. The owner's answer on the limit
+
+Added on December 29, 2026, 20:37 UTC.
+
+The owner chose to raise the limit for changes to deductions and exclusions from 9% to 20% (the choices were 20%, 16% and 9%). That is a quarter above the average of 15.8%, rounded up, as for the other
+kinds of policy. The workflow, its test, the commands in `CLAUDE.md` and the changelog say so. No score and no comparison changes with it.

@@ -440,8 +440,23 @@ def test_the_tax_expenditure_ceiling_records_lane_r1s_tightening():
     -- so the ceiling re-derives to ``ceil(12.8 x 1.25) = 16``.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
+    assert "ceil(12.8 x 1.25) = 16, lowered 17 -> 16" in workflow
     # Lane R3 (PR #169) grew the class 1 -> 2 rows at 7.1%: ceil(7.1 x 1.25) = 9.
-    assert _per_class_ceilings(workflow)["tax_expenditure"] == 9
+    assert "tax_expenditure ceil(7.1 x 1.25) = 9" in workflow
+
+
+def test_the_tax_expenditure_ceiling_was_raised_by_the_owner():
+    """Raised 9 -> 20 on 2026-12-29, for one of two rows that joined on that day.
+
+    CBO's option of December 2026 on itemized deductions has two versions. Both were
+    registered before either was scored. One is 4.8% under CBO's figure and the other
+    44.2%, and the class went from 7.1% to 15.8% with them. The rule of the other limits
+    gives ``ceil(15.8 x 1.25) = 20``, and only the owner can loosen a limit.
+    """
+    workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
+    assert _per_class_ceilings(workflow)["tax_expenditure"] == 20
+    assert "RAISED, 9 -> 20, by the owner's decision of 2026-12-29" in workflow
+    assert "ceil(15.8 x 1.25) = 20, raised 9 -> 20" in workflow
 
 
 def test_the_pooled_gate_records_the_battery_that_shrank():

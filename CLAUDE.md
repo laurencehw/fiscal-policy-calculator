@@ -46,7 +46,7 @@ npm ci && npm test && npm run typecheck && npm run build
 python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42
 python scripts/cold_holdout.py --max-class-mean-error \
   agi_inclusive_surtax=15 ordinary_rate_change=8 capital_gains=18 corporate=11 \
-  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=9
+  enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=20
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 
 # Every comparison by kind, the "Who pays" checks, and the release check
