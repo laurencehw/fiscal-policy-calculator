@@ -195,8 +195,8 @@ income nor shares on file. It takes those of June 2024, moved by what it expecte
 its own capital gains. For the shares of a year before 2022 it takes those of 2022, because gains were at a
 record in 2021 and no older projection expected that.
 
-The [household file](#the-household-file) behind "Who pays" does not have these incomes yet. It takes each
-kind of income from 2023 at the growth since CBO's own estimate for that year.
+The [household file](#the-household-file) behind "Who pays" has the same amounts of each year, and CBO's
+number of children and older people besides ([the families of a year](#the-families-and-the-law-of-a-year)).
 
 The plan, with the ranges written down before the first score, is
 [`planning/lanes/REVIEW_incomes_of_each_year.md`](../planning/lanes/REVIEW_incomes_of_each_year.md).
@@ -349,8 +349,8 @@ increase. A large cut brings it back. Of the five-point cut of every rate it tak
 ten tax years, out of $7,656.9B, and $28.4B of the two-point cut above $50,000, out of $1,790.9B.
 
 The [household file](#the-household-file) starts from a Census survey and works the same thing out
-family by family. For 2026 it gives about the same: the AMT takes 14.6% of the five-point cut there
-and 14.5% here, and 2.7% and 2.1% of the two-point cut.
+family by family. For 2026 it gives about the same: the AMT takes 14.0% of the five-point cut there
+and 14.5% here, and 2.5% and 2.1% of the two-point cut.
 
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
 it takes 12.7% of one more point on every rate in 2026. The Joint Committee's worked example of the
@@ -362,7 +362,7 @@ p. 41).
 single people on the AMT are not in the tables. On the older law they give $48B to $51B of AMT in
 2026, where CBO has $76B to $83B, and on today's law none, where CBO has $7B. So the calculator
 takes back too little rather than too much. The score also leaves out that a lower tax leaves less for
-the credits that only lower it. In the household file the child credit loses $1.8B that way to the
+the credits that only lower it. In the household file the child credit loses $1.7B that way to the
 five-point cut in 2026, and nothing to the two-point cut.
 
 ### Data Source: IRS SOI
@@ -1032,9 +1032,9 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.8B**. The dynamic view gives **-\$639.3B**: lower output
-costs \$36.2B of revenue, lower interest rates save \$61.2B on the debt that is there anyway, and
-the smaller debt saves \$100.5B of interest.
+window. The conventional score is **-\$513.8B**. The dynamic view gives **-\$636.5B**: lower output
+costs \$39.9B of revenue, lower interest rates save \$62.5B on the debt that is there anyway, and
+the smaller debt saves \$100.0B of interest.
 
 In the Python library, score the policy and then call `run_dynamic_view(policy, result)`.
 `score_policy(dynamic=True)` stops with a message that names the view.
@@ -1424,7 +1424,7 @@ comes from:
 
 | Source of the first share | The fifth's share of after-tax income |
 |---|---|
-| The calculator's own "Who pays" table, which counts tax returns | 61% to 62%, from the same table |
+| The calculator's own "Who pays" table, which counts tax returns | 61% to 63%, from the same table |
 | A table or study of families or tax returns | 56% ([Treasury, January 2025](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf), Table 2) |
 | Figures on households from CBO or the Bureau of Labor Statistics | 48% ([CBO, 2019](https://www.cbo.gov/publication/58353), Exhibit 21) |
 
@@ -1685,43 +1685,65 @@ are in
 
 ### The Families and the Law of a Year
 
-`fiscal_model/microsim/year_law.py` gives the file and the calculator for one year. "Who pays",
-the change in work, the second estimate and Build's overlaps all use both. The plans and their
-outcomes are in [`planning/lanes/REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays_year.md),
-[`REVIEW_incomes_by_kind.md`](../planning/lanes/REVIEW_incomes_by_kind.md) and
-[`REVIEW_income_mix.md`](../planning/lanes/REVIEW_income_mix.md).
+`fiscal_model/microsim/families_by_year.py` gives the file for one year, and
+`fiscal_model/microsim/year_law.py` the calculator. "Who pays", the change in work, the second estimate
+and Build's overlaps use both. The plans and their outcomes are in
+[`planning/lanes/REVIEW_families_of_each_year.md`](../planning/lanes/REVIEW_families_of_each_year.md) and
+[`REVIEW_who_pays_year.md`](../planning/lanes/REVIEW_who_pays_year.md).
 
-**The incomes.** CBO projects each kind of income on tax returns
-([Revenue Projections by Category](https://www.cbo.gov/publication/51138), February 2026), and each
-kind grows here as CBO projects it. This is what $100 of 2023 becomes on the average return:
+**How many there are.** CBO projects the number of children and adults
+([Demographic Projections](https://www.cbo.gov/publication/57059), January 2026) and of tax returns:
 
-| | 2026 | 2030 | 2035 |
+| Millions | 2023 | 2026 | 2030 | 2035 |
+|---|--:|--:|--:|--:|
+| Children under 18 | 73.1 | 71.5 | 68.6 | 65.7 |
+| People of 18 to 64 | 201.9 | 205.0 | 205.5 | 208.3 |
+| People of 65 and over | 58.0 | 63.3 | 69.3 | 73.7 |
+| Tax returns in the file | 158.4 | 167.2 | 172.0 | 177.3 |
+
+- **Children.** A family with children gets a new weight, so that there are as many children under 6, from
+  6 to 16 and of 17 as CBO projects. The scores of child credits do the same.
+- **Adults.** Filers and spouses under 65, and those of 65 and over, grow in number as CBO's people of
+  that age do. Families without children get their weight for that, one factor where somebody is 65 or more
+  and another one where nobody is. A dependent's own return goes with the people under 65, which is an
+  assumption.
+- **Returns.** The people alone would file 2.4% fewer than CBO projects for 2026 and 3.5% fewer for 2035.
+  So more of the families without children file a return, all at one rate, and fewer of them file nothing.
+  CBO does not say who the new filers are, so that is an assumption too.
+
+**The incomes** come from the same amounts as [on the returns behind the scores](#the-incomes-of-a-year):
+CBO's of the year for each kind of income and for the top 1, 5, 10, 25 and 50% of returns. The table there
+has the growth of each kind. The file keeps the distance to the IRS that it has in 2023, when it has 1.4%
+fewer returns, 0.8% less in wages and 6.9% more business income. The last one is there because returns with a
+loss are left out.
+
+- **One factor for each of the six groups of returns** gives them CBO's shares. It comes on top of the growth
+  of the kinds of income that a family has:
+
+| Returns by income | 2026 | 2030 | 2035 |
 |---|--:|--:|--:|
-| Wages | $113 | $128 | $149 |
-| Business income, rents, estates and trusts | $110 | $128 | $152 |
-| Interest and other dividends | $121 | $152 | $168 |
-| Qualified dividends | $110 | $112 | $144 |
-| Capital gains | $169 | $149 | $167 |
-| Pensions and withdrawals | $140 | $145 | $162 |
-| Social Security benefits | $120 | $145 | $177 |
-| All income on the return | $119 | $133 | $154 |
+| Top 1% | 1.10 | 1.13 | 1.16 |
+| The next 4% | 0.99 | 1.00 | 0.98 |
+| The next 5% | 1.00 | 0.98 | 0.99 |
+| The next 15% | 0.97 | 0.97 | 0.96 |
+| The next 25% | 0.96 | 0.94 | 0.94 |
+| The other half | 0.94 | 0.92 | 0.92 |
 
-- **Social Security benefits** grow with what CBO expects them to cost. A calendar year has three
-  quarters of its fiscal year and one quarter of the next. The taxed part of a family's benefits is
-  worked out again from its new income, because the law's thresholds don't rise
-  ([26 U.S.C. 86](https://www.law.cornell.edu/uscode/text/26/86)).
-- **One more factor** is in the table for every kind but the benefits: 0.3% in 2026, 0.1% in 2030 and
-  -0.2% in 2035. It keeps the average income on a return on CBO's path. It is small because the file has
-  the IRS's amount of each kind of income in 2023.
-- **Unemployment benefits** grow with wages. That is an assumption, and they are a thousandth of
-  all income.
+- **It changes gradually from one return to the next.** The table's factors hold in the middle of a group.
+  Between two middles the factor moves with the logarithm of a return's rank. If the whole top 1% had one
+  factor, nobody would have an income just above the line where that group begins. How incomes grow inside
+  the top 1% is an assumption, because CBO projects the share of the whole group alone.
+- **Social Security benefits** together grow with what CBO expects them to cost, by 23% to 2026. With more
+  older people each of them gets 14% more. A calendar year has three quarters of its fiscal year and one
+  quarter of the next. The taxed part of a family's benefits is worked out again from its new income, because
+  the law's thresholds don't rise ([26 U.S.C. 86](https://www.law.cornell.edu/uscode/text/26/86)).
+- **Unemployment benefits** grow with wages. That is an assumption, and they are a thousandth of all income.
 
-**The deductions** are drawn at the incomes of 2023, the year of the IRS's tables, and grow with the
-average income on a return. In the [scores](#the-incomes-of-a-year) they follow the income of their
-class. The deduction for business income is the share of income that each class and filing status
-deducted in 2023. The ones for tips, overtime and car loans, which end after 2028, are what people
-claimed for 2025 in three bands of income. They are spread over the families with nobody of 65 or
-more, in proportion to income. Every family's weight grows with CBO's number of returns.
+**The deductions** are drawn at the incomes of 2023, the year of the IRS's tables, and grow with the income of
+the family's class, as in the [scores](#the-incomes-of-a-year). The deduction for business income is the share
+of income that each class and filing status deducted in 2023. It grows with the business income of the class.
+The ones for tips, overtime and car loans, which end after 2028, are what people claimed for 2025 in three
+bands of income. They are spread over the families with nobody of 65 or more, in proportion to income.
 
 **The law** is today's income tax of the year. CBO's February 2026 projection gives its amounts,
 and the IRS's brackets for gains of 2023 rise with prices:
@@ -1751,9 +1773,9 @@ and the IRS's brackets for gains of 2023 rise with prices:
 | Year | Tax before credits | CBO | Returns that itemize | CBO |
 |---|--:|--:|--:|--:|
 | 2023 | $2,269B | $2,275B | 14.9 million | 15.1 million |
-| 2026 | $2,739B | $2,754B | 21.6 million | 21.9 million |
-| 2030 | $3,266B | $3,299B | 12.0 million | 22.6 million |
-| 2035 | $3,999B | $4,034B | 13.0 million | 28.0 million |
+| 2026 | $2,780B | $2,754B | 20.1 million | 21.9 million |
+| 2030 | $3,337B | $3,299B | 11.6 million | 22.6 million |
+| 2035 | $4,120B | $4,034B | 12.4 million | 28.0 million |
 
 CBO expects [itemized deductions to grow faster than incomes](#salt-cap) after 2029, and here they
 grow with incomes. For 2023 the tax before credits is also set beside the IRS's, class by class (table
@@ -1765,12 +1787,14 @@ Taxable income is the other check:
 | Year | Gains and dividends in taxable income | CBO | Other taxable income | CBO |
 |---|--:|--:|--:|--:|
 | 2023 | $1,097B | $1,135B | $10,865B | $10,825B |
-| 2026 | $1,715B | $1,845B | $12,532B | $12,400B |
-| 2030 | $1,603B | $1,691B | $15,289B | $15,136B |
-| 2035 | $1,922B | $2,012B | $18,541B | $18,301B |
+| 2026 | $1,725B | $1,845B | $12,536B | $12,400B |
+| 2030 | $1,620B | $1,691B | $15,318B | $15,136B |
+| 2035 | $1,948B | $2,012B | $18,682B | $18,301B |
 
 **What is off.**
 
+- **The tax of later years** is 0.9% over CBO's in 2026 and 2.1% over it in 2035. The returns behind the
+  scores are over it too, by up to 1.1%. No reason was found.
 - **The 3.8% tax on investment income** comes to $56 billion for 2023, and the IRS counts $39 billion (table
   3.3). The calculator taxes all gains, interest, dividends and rents. The law leaves out gains from a
   business that its owner runs, and takes off the deductions that belong to the income
@@ -1778,8 +1802,8 @@ Taxable income is the other check:
 - **Gains after 2023.** The gains of a family that had some in 2023 grow by the whole amount. In fact more
   families may have some.
 - **Round incomes.** People round their pay when the survey asks. Where the limit of an income class falls on
-  such a round amount, a small change of the growth moves many families at once. In 2026 2.4 million families
-  are just under $40,000, because they said $35,000 for 2023.
+  such a round amount, a small change of the growth moves many families at once. In 2026 a million families
+  are just under $30,000, because they said $28,000 for 2023.
 
 ### 2025 Parameters Built In
 
@@ -2715,7 +2739,7 @@ of incomes. For [a limit of
 28%](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/)
 Tax Foundation's estimate is 13% below the calculator's.
 
-CBO projects that itemized deductions grow faster than incomes, and here they grow with them. With
+CBO projects that itemized deductions grow faster than incomes, and here they grow with those of each class. With
 CBO's amounts the first score would be −$1,759.6B and the second −$535.0B. The designs, the ranges
 written down first and what was looked at afterward are in
 [`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
