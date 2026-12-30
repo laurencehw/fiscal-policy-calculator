@@ -2716,7 +2716,7 @@ of incomes. For [a limit of
 Tax Foundation's estimate is 13% below the calculator's.
 
 CBO projects that itemized deductions grow faster than incomes, and here they grow with them. With
-CBO's amounts the first score would be −$1,759.7B and the second −$535.0B. The designs, the ranges
+CBO's amounts the first score would be −$1,759.6B and the second −$535.0B. The designs, the ranges
 written down first and what was looked at afterward are in
 [`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
 sections 9 to 11.

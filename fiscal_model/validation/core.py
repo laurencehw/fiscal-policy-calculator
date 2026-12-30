@@ -417,7 +417,7 @@ _THE_2017_LAW_ON_TAX_RETURNS = [
 ]
 _WHY_CBO_IS_HIGHER = (
     "No document found so far says why CBO's estimate is higher. The Budget Lab at Yale also works "
-    "from tax returns, and its yearly totals for the income-tax parts of the law are within 3% of "
+    "from tax returns, and its yearly totals for the income-tax parts of the law are within 4% of "
     "the calculator's from 2028 to 2032."
 )
 
@@ -801,10 +801,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo2027_opt40_end_itemized_deductions": [
         "Both scores of this option were committed before CBO's amounts were opened.",
-        "In fiscal 2027 the calculator has 17% less than CBO, because less of a year's tax "
-        "arrives in the year in which the change starts. In every other year it is within 7%.",
+        "In fiscal 2027 the calculator has 16% less than CBO, because less of a year's tax "
+        "arrives in the year in which the change starts. In every other year it is within 5%.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $1,711.4B, 38% "
+        "With CBO's amounts of itemized deductions the calculator would have $1,759.6B, 42% "
         "more than CBO's figure for this option.",
         "Homeowners are taken to sell other assets and pay down their loans, which takes 14.5% "
         "off the part on mortgage interest. No response is counted for state and local taxes "
@@ -812,18 +812,18 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo2027_opt40_itemized_worth_22pct": [
         "Both scores of this option were committed before CBO's amounts were opened. This one is "
-        "41% to 47% under CBO's in every year, and no document was found that explains it.",
+        "40% to 46% under CBO's in every year, and no document was found that explains it.",
         "The limit takes most from people with the highest incomes. What they deduct comes from "
-        "the IRS's table for 2023 here and grows with average income.",
+        "the IRS's table for 2023 here and keeps its share of their income.",
         "Other estimates of such limits on today's law are far apart. Penn Wharton has $110.4B "
         "for a limit of 32% and $475.3B for one of 24% over fiscal 2026 to 2035, where the "
-        "calculator has $67.5B and $297.6B. Tax Foundation has $169.0B for one of 28% over "
-        "calendar 2027 to 2036, where the calculator has $188.3B.",
-        "Beside Penn Wharton's table for the limit of 24% in 2027 the calculator takes 40% less from "
-        "the top tenth of a percent, 27% less from the rest of the top 5%, and as much or more from "
-        "everybody below.",
+        "calculator has $70.1B and $303.9B. Tax Foundation has $169.0B for one of 28% over "
+        "calendar 2027 to 2036, where the calculator has $193.3B.",
+        "In Penn Wharton's table for the limit of 24% in 2027 the top 5% of incomes pay 94% of the "
+        "money. They pay more than nine tenths of it in the calculator too, so the difference lies "
+        "in the amount and not in who pays.",
         "What people deduct grows with their incomes here. CBO projects that it grows faster. "
-        "With CBO's amounts of itemized deductions the calculator would have $516.0B.",
+        "With CBO's amounts of itemized deductions the calculator would have $535.0B.",
     ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing
@@ -1010,7 +1010,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "path shows no such drop, and its page says nothing about early sales. For "
         "the same option in 2018 CBO said that the estimate leaves no time for them. "
         "Without the extra response of the first year, which is an assumption, the "
-        "row would be at -$102.5B.",
+        "row would be at -$102.5B, 0.8% under.",
         "The later years are a check on the elasticity. Over FY2028-2034 CBO has "
         "$84.3B and the model $81.2B. CBO's sum implies a semi-log coefficient of "
         "3.20, against the 3.27 used here (an elasticity of 0.72 at a 22% tax rate, "

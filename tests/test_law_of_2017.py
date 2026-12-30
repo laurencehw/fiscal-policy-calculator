@@ -45,6 +45,7 @@ from fiscal_model.tcja import (
 )
 from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.bill_parts import LIST_PATH
+from fiscal_model.validation.core import _KNOWN_LIMITATIONS_BY_POLICY_ID
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import AMT_VALIDATION_SCENARIOS_COMPARE
 
@@ -509,8 +510,11 @@ def test_yales_budget_lab_gets_the_same_income_tax_from_its_own_returns():
         for i, year in enumerate(range(2028, 2033)):
             parts = policy.parts_over((year,))
             here = sum(cost for key, cost in parts.items() if key != ESTATE_PART)
-            # The pages say that every year is within 4%.
+            # The page and the record of the comparison say that every year is within 4%.
             assert here == pytest.approx(sum(row[i] for row in yale.values()), rel=0.04), year
+    record = " ".join(_KNOWN_LIMITATIONS_BY_POLICY_ID["tcja_full_extension"])
+    assert "are within 4% of the calculator's from 2028 to 2032" in record
+    assert any("within 4% of mine" in text for text in PUBLIC_LIMITATIONS["tcja-full-extension"])
 
 
 # ---------------------------------------------------------------------------
