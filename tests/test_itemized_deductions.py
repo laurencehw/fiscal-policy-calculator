@@ -1,7 +1,7 @@
 """Ending itemized deductions, and limiting what they are worth.
 
-Both are alternatives of option 40 in CBO's volume of December 2026. The designs and the two
-scores below were committed before CBO's amounts were opened
+Both are alternatives of option 40 in CBO's volume of December 2026. The designs and the first
+two scores were committed before CBO's amounts were opened
 (``planning/lanes/REVIEW_end_two_deductions.md``, sections 9 and 10).
 """
 
@@ -23,10 +23,9 @@ from fiscal_model.mortgage_interest import interest_deduction_in
 from fiscal_model.policies import PolicyType
 from fiscal_model.salt_itemizers import (
     RestOfLaw,
-    growth_since_2023,
     income_tax,
     law_in,
-    returns_of_2023,
+    returns_of,
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures_core import salt_cap_schedule
@@ -51,10 +50,9 @@ def _policy(worth_at_most: float | None) -> ItemizedDeductionsPolicy:
 @pytest.mark.parametrize("worth_at_most", [None, 0.22])
 def test_the_calculation_agrees_with_a_simulation(year, worth_at_most):
     """Draw taxes, other deductions and gifts for each return, and apply CBO's words to it."""
-    income_growth, return_growth = growth_since_2023(FEBRUARY_2026, year)
-    who = returns_of_2023()
+    who = returns_of(FEBRUARY_2026, year)
     law = law_in(year, FEBRUARY_2026, RestOfLaw.TODAY).of(who.status)
-    income = who.income * income_growth
+    income = who.income
     slices, draws = income.shape[1], 1_024
     ranks = qmc.Halton(4, scramble=False).random(1 + slices * draws)[1:]
     taxes_draw, others_draw, gifts_draw = ndtri(ranks[:, :3]).T.reshape(3, 1, slices, draws, 1)
@@ -83,7 +81,7 @@ def test_the_calculation_agrees_with_a_simulation(year, worth_at_most):
     if worth_at_most is not None:
         benefit = np.minimum(without_any - today, worth_at_most * (others + allowed))
         after = np.minimum(without_any - benefit, with_standard)
-    each = who.count * return_growth / slices / draws
+    each = who.count / slices / draws
     drawn = float((each * itemizes * (after - today)).sum()) / 1e9
     assert raised_in(year, worth_at_most=worth_at_most) == pytest.approx(drawn, rel=0.02)
 
@@ -120,9 +118,11 @@ def test_homeowners_win_back_a_part_of_what_the_change_takes_from_interest():
 
 @pytest.mark.parametrize(
     ("worth_at_most", "ten_years", "five_years"),
-    [(None, -1_183.1, -568.5), (0.22, -397.0, -187.1)],
+    [(None, -1_203.8, -575.0), (0.22, -408.4, -191.6)],
 )
-def test_the_scores_from_before_cbos_amounts_were_opened(worth_at_most, ten_years, five_years):
+def test_the_scores_of_the_two_alternatives(worth_at_most, ten_years, five_years):
+    """-1,183.1 and -397.0 before CBO's amounts were opened, and until the returns had CBO's
+    incomes of each year (``planning/lanes/REVIEW_incomes_of_each_year.md``)."""
     result = FiscalPolicyScorer(start_year=2027).score_policy(_policy(worth_at_most))
     assert next(iter(result.years)) == 2027
     assert result.final_deficit_effect.sum() == pytest.approx(ten_years, abs=0.05)

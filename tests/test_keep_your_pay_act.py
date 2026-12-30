@@ -147,20 +147,22 @@ def test_the_page_scores_what_the_plan_says(result):
     years, and a weaker response to the 41% rate, came with
     ``planning/lanes/REVIEW_income_tax_timing.md``. The higher rates raised 1,097.1 until
     they took CBO's income in the two brackets
-    (``planning/lanes/REVIEW_income_above_threshold.md``)."""
+    (``planning/lanes/REVIEW_income_above_threshold.md``). The score came to 5,802.4 until the
+    returns had CBO's incomes of each year
+    (``planning/lanes/REVIEW_incomes_of_each_year.md``)."""
     policy = create_policy_from_preset(PRESET_POLICIES[LABEL])
     assert type(policy) is KeepYourPayPolicy
     assert preset_id_for_label(LABEL) == PRESET_ID
     by_tax_year = [_over_tax_years(part) for part in TAX_CUTS]
-    assert sorted(by_tax_year) == pytest.approx([89.2, 1_382.7, 5_741.4], abs=0.1)
-    assert result.total_10_year_cost == pytest.approx(5_802.4, abs=0.1)
+    assert sorted(by_tax_year) == pytest.approx([89.2, 1_382.7, 5_705.3], abs=0.1)
+    assert result.total_10_year_cost == pytest.approx(5_770.9, abs=0.1)
     parts = policy.parts_over(YEARS)
     assert parts == pytest.approx(
         {
-            "standard_deduction": 5_538.3,
+            "standard_deduction": 5_502.9,
             "child_credit": 1_384.2,
             "childless_credit": 81.0,
-            "higher_rates": -1_201.1,
+            "higher_rates": -1_197.2,
         },
         abs=0.1,
     )
@@ -177,7 +179,7 @@ def test_only_the_higher_rates_have_a_response(result):
         assert parts.response == pytest.approx(-share * parts.rates), year
         # The larger deduction comes first and leaves about 4% less income in the two brackets.
         # The rest is mostly the other credits, which a higher tax leaves more room for.
-        assert 0.930 < -parts.rates / alone.static[index] < 0.940, year
+        assert 0.935 < -parts.rates / alone.static[index] < 0.945, year
     assert float(result.tax_years.response.sum()) == pytest.approx(_over_tax_years("response"))
     lost = float(np.sum(result.behavioral_offset))
     static = float(np.sum(result.static_deficit_effect))
@@ -191,7 +193,7 @@ def test_the_comparison_runs_the_page():
     assert entry.scored_window == "CY2026-2035"
     assert entry.model_10yr_billions == pytest.approx(_whole_bill_over_tax_years())
     assert entry.official_10yr_billions == 6712.5
-    assert entry.percent_difference == pytest.approx(-11.1, abs=0.1)
+    assert entry.percent_difference == pytest.approx(-11.6, abs=0.1)
     assert tier_of(entry) == "reconstruction"
 
 

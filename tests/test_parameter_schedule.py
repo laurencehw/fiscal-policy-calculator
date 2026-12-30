@@ -467,9 +467,10 @@ def _score(policy_id: str) -> float:
         # own ten years and on the law of their day, and -1021.18 until lane
         # REVIEW_older_projections gave it the incomes CBO projected at the time.
         # Re-pinned by lane REVIEW_income_above_threshold (CBO's income by bracket):
-        # -1054.86 -> -1103.24 and -999.49 -> -1042.94.
-        ("cbo_opt45_all_rates_1pp", -1103.24),
-        ("illustrative_1pp_all", -1042.94),
+        # -1054.86 -> -1103.24 and -999.49 -> -1042.94. Re-pinned by lane
+        # REVIEW_incomes_of_each_year: the minimum tax takes a little less back.
+        ("cbo_opt45_all_rates_1pp", -1109.48),
+        ("illustrative_1pp_all", -1047.21),
     ],
 )
 def test_bracket_one_scores_to_the_cent(policy_id, expected):
@@ -484,10 +485,11 @@ def test_the_top_four_brackets_row_landed_on_its_pre_registration():
     (planning/lanes/SSG_bracket_behavioural_offset.md section 3.1, w = 1.033),
     and to -565.6 when a class divided by its floor started giving the filers
     above it incomes above it (planning/lanes/REVIEW_income_class_split.md
-    section 5.3). It was -520.7 after planning/lanes/REVIEW_income_tax_timing.md and
-    is -544.2 since planning/lanes/REVIEW_income_above_threshold.md.
+    section 5.3). It was -520.7 after planning/lanes/REVIEW_income_tax_timing.md,
+    -544.2 after planning/lanes/REVIEW_income_above_threshold.md, and is -552.4 since
+    planning/lanes/REVIEW_incomes_of_each_year.md.
     """
-    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-544.25, abs=0.05)
+    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-552.43, abs=0.05)
 
 
 def test_the_unmoved_generic_rows_are_unmoved():
@@ -506,11 +508,12 @@ def test_the_unmoved_generic_rows_are_unmoved():
     again when people below the top bracket were given a weaker response
     (planning/lanes/REVIEW_income_tax_timing.md), when each kind of income
     began to grow as CBO projects it (planning/lanes/REVIEW_surtax_incomes_by_kind.md),
-    and by at most a tenth of a percent when all classes' gains together began to follow
-    CBO's (planning/lanes/REVIEW_gains_on_cbo_path.md).
+    by at most a tenth of a percent when all classes' gains together began to follow
+    CBO's (planning/lanes/REVIEW_gains_on_cbo_path.md), and when the classes got the incomes
+    of each year that CBO projects (planning/lanes/REVIEW_incomes_of_each_year.md).
     """
-    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1360.45, abs=0.01)
-    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-974.41, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_1pp_20k") == pytest.approx(-1345.44, abs=0.01)
+    assert _score("cbo_opt46_agi_surtax_2pp_100k") == pytest.approx(-993.95, abs=0.01)
 
 
 def test_a_uniform_schedule_threshold_equals_the_fixed_one():

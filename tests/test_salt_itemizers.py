@@ -37,11 +37,11 @@ from fiscal_model.salt_itemizers import (
     deduction_in,
     gift_floor_in,
     gifts_below,
-    growth_since_2023,
     income_slices,
     income_tax,
     law_in,
     price_deduction,
+    returns_of,
     returns_of_2023,
     who_itemizes,
 )
@@ -133,12 +133,13 @@ def _in_past_year(
 ) -> DeductionYear:
     """The deduction with a past year's own returns and income, which the IRS published."""
     returns_2023, income_2023 = _table_1_1(2023)
-    return price_deduction(
-        law,
-        cap,
-        income_growth=(income / returns) / (income_2023 / returns_2023),
-        return_growth=returns / returns_2023,
+    who = returns_of_2023()
+    then = replace(
+        who,
+        count=who.count * returns / returns_2023,
+        income=who.income * (income / returns) / (income_2023 / returns_2023),
     )
+    return price_deduction(law, then, cap)
 
 
 def _today(year: int) -> DeductionYear:
@@ -216,12 +217,8 @@ def test_the_search_does_not_depend_on_where_it_starts(classes, fits_on_file, mo
 
 def test_the_module_counts_2023_as_the_irs_did(classes):
     """The module cuts incomes and taxes more finely than the fit, and lands on the same totals."""
-    ours = price_deduction(
-        law_in(2023, FEBRUARY_2026, RestOfLaw.TODAY),
-        FLAT_10K,
-        income_growth=1.0,
-        return_growth=1.0,
-    )
+    law = law_in(2023, FEBRUARY_2026, RestOfLaw.TODAY)
+    ours = price_deduction(law, returns_of_2023(), FLAT_10K)
     itemizers = sum(c.table_1_2["all"]["itemizing"] for c in classes)
     itemized = sum(c.table_1_2["all"]["itemized"] for c in classes)
     assert ours.itemizers == pytest.approx(itemizers / 1e6, rel=0.002)
@@ -322,20 +319,21 @@ def _by_fiscal_year(cost: Callable[[int], float], first: int, last: int) -> list
 def test_the_cost_of_todays_deduction_is_under_the_joint_committees():
     """JCX-56-26, Table 1, p. 33: nonbusiness state and local taxes, fiscal years 2026-2030.
 
-    It was 3.4% under while the calculator left out the two rules on gifts. The record of the
-    comparison for ending the deduction quotes the list and the gap.
+    It was 3.4% under while the calculator left out the two rules on gifts, and 15.6% under until
+    the returns had CBO's incomes of each year. The record of the comparison for ending the
+    deduction quotes the list and the gap.
     """
     joint_committee = [59.1, 60.6, 62.5, 64.7, 33.9]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
-    assert sum(ours) == pytest.approx(237.1, abs=0.05)
+    assert sum(ours) == pytest.approx(222.6, abs=0.05)
     under = 1 - sum(ours) / sum(joint_committee)
-    assert under == pytest.approx(0.156, abs=0.0005)
+    assert under == pytest.approx(0.207, abs=0.0005)
     record = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE["salt_deduction_repeal_current_law"]
     told = " ".join(record["limitations"])
     assert f"${sum(joint_committee[1:]):.1f}B for fiscal 2027 to 2030 alone" in told
     assert f"{under:.0%} under that list for fiscal 2026 to 2030" in told
     gaps = [mine / theirs - 1 for mine, theirs in zip(ours, joint_committee, strict=True)]
-    assert gaps == pytest.approx([-0.13, -0.15, -0.16, -0.17, -0.19], abs=0.006)
+    assert gaps == pytest.approx([-0.19, -0.21, -0.21, -0.21, -0.23], abs=0.006)
 
 
 def test_the_cost_after_2030_is_under_treasurys_and_grows_more_slowly():
@@ -345,10 +343,10 @@ def test_the_cost_after_2030_is_under_treasurys_and_grows_more_slowly():
     """
     treasury = [21.39, 23.73, 24.84, 26.02, 27.13]
     ours = _by_fiscal_year(lambda year: _today(year).cost, 2031, 2035)
-    assert sum(ours) == pytest.approx(99.0, abs=0.05)
-    assert sum(ours) / sum(treasury) - 1 == pytest.approx(-0.196, abs=0.0005)
-    assert ours[0] / treasury[0] - 1 == pytest.approx(-0.125, abs=0.0005)
-    assert ours[-1] / treasury[-1] - 1 == pytest.approx(-0.227, abs=0.0005)
+    assert sum(ours) == pytest.approx(94.4, abs=0.05)
+    assert sum(ours) / sum(treasury) - 1 == pytest.approx(-0.233, abs=0.0005)
+    assert ours[0] / treasury[0] - 1 == pytest.approx(-0.162, abs=0.0005)
+    assert ours[-1] / treasury[-1] - 1 == pytest.approx(-0.266, abs=0.0005)
 
 
 def test_the_cost_if_the_2017_law_had_ended_is_under_the_joint_committees():
@@ -360,23 +358,23 @@ def test_the_cost_if_the_2017_law_had_ended_is_under_the_joint_committees():
     ours = _by_fiscal_year(
         lambda year: _if_the_2017_law_had_ended(year, JUNE_2024).cost, 2026, 2028
     )
-    assert sum(ours) == pytest.approx(463.0, abs=0.05)
-    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.159, abs=0.0005)
+    assert sum(ours) == pytest.approx(471.6, abs=0.05)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.143, abs=0.0005)
 
 
 def test_itemizers_on_todays_law_beside_cbos():
     """Close to CBO's count until 2029, and far below it once the cap is $10,000 again."""
     cbo = series(FEBRUARY_2026, "rev_iit_returns_itemized")
     ours = {year: _today(year).itemizers for year in (2026, 2028, 2030, 2035)}
-    assert ours == pytest.approx({2026: 22.4, 2028: 22.8, 2030: 12.8, 2035: 13.8}, abs=0.06)
+    assert ours == pytest.approx({2026: 21.0, 2028: 21.6, 2030: 12.3, 2035: 13.3}, abs=0.06)
     assert {year: cbo[year] for year in ours} == pytest.approx(
         {2026: 21.9, 2028: 26.0, 2030: 22.6, 2035: 28.0}, abs=0.06
     )
 
 
 def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
-    """The pages say it: about 5% for ending the cap, 19% for keeping the raised one and 18%
-    for ending the deduction.
+    """The pages say it: about 5% for ending the cap, and 19% for keeping the raised one and for
+    ending the deduction.
 
     CBO expects people to itemize more than this method does after 2029. Here everybody's
     other deductions are scaled, year by year, until all deductions grow as CBO projects.
@@ -385,11 +383,8 @@ def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
     cbo = series(FEBRUARY_2026, "rev_iit_itemized_deductions")
 
     def scaled(year: int, cap: SaltCapYear | None, scale: float) -> DeductionYear:
-        incomes, returns = growth_since_2023(FEBRUARY_2026, year)
         law = law_in(year, FEBRUARY_2026, RestOfLaw.TODAY)
-        return price_deduction(
-            law, cap, income_growth=incomes, return_growth=returns, others_factor=scale
-        )
+        return price_deduction(law, returns_of(FEBRUARY_2026, year), cap, others_factor=scale)
 
     def deducted(result: DeductionYear) -> float:
         return result.taxes_allowed + result.other_deductions
@@ -414,7 +409,7 @@ def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
 
     larger = {name: on_cbos_deductions[name] / page[name] - 1 for name in page}
     assert larger == pytest.approx(
-        {"ended": 0.051, "kept": 0.187, "no deduction": 0.179}, abs=0.001
+        {"ended": 0.047, "kept": 0.191, "no deduction": 0.191}, abs=0.001
     )
     for preset_id, name in (
         ("salt-cap-repeal", "ended"),
@@ -429,8 +424,8 @@ def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
     ("edition", "itemizers", "itemized", "amt"),
     [
         # Ours, then CBO's, for 2026.
-        (JUNE_2024, (58.4, 57.8), (1_999, 2_431), (49.5, 83.0)),
-        (JANUARY_2025, (61.8, 56.2), (2_141, 2_353), (53.9, 76.0)),
+        (JUNE_2024, (56.4, 57.8), (1_993, 2_431), (49.0, 83.0)),
+        (JANUARY_2025, (59.7, 56.2), (2_097, 2_353), (52.3, 76.0)),
     ],
 )
 def test_2026_if_the_2017_law_had_ended(edition, itemizers, itemized, amt):
@@ -553,10 +548,9 @@ def test_the_integration_agrees_with_a_simulation(edition, law):
     return draws gifts of its own.
     """
     cap = salt_cap_schedule(2026) if law is RestOfLaw.TODAY else None
-    income_growth, return_growth = growth_since_2023(edition, 2026)
-    who = returns_of_2023()
+    who = returns_of(edition, 2026)
     rules = law_in(2026, edition, law).of(who.status)
-    income = who.income * income_growth
+    income = who.income
     slices, draws = income.shape[1], 1_024
     ranks = qmc.Halton(4, scramble=False).random(1 + slices * draws)[1:]
     taxes_draw, others_draw, gifts_draw = ndtri(ranks[:, :3]).T.reshape(3, 1, slices, draws, 1)
@@ -576,7 +570,7 @@ def test_the_integration_agrees_with_a_simulation(edition, law):
     )
     standard = rules.standard_deduction + who.age_amount * rules.age_amount_growth + beside
     itemizes = others + allowed > standard
-    each = who.count * return_growth / slices / draws
+    each = who.count / slices / draws
 
     ours = deduction_in(2026, cap, edition, law)
     drawn = DeductionYear(
@@ -610,7 +604,7 @@ def test_the_gifts_of_2023_are_the_irs_total(classes):
     """Who gives and how much is filed by income class. The itemizers are the module's own."""
     who = returns_of_2023()
     law = law_in(2023, FEBRUARY_2026, RestOfLaw.TODAY).of(who.status)
-    laid_out = who_itemizes(law, who, who.income, FLAT_10K, return_growth=1.0)
+    laid_out = who_itemizes(law, who, who.income, FLAT_10K)
     itemizers = laid_out.returns * (1.0 - laid_out.take_standard)
     ours = {
         "givers": (itemizers * who.gift_chance).sum() / 1e6,
@@ -688,7 +682,7 @@ def test_what_the_two_rules_take_from_the_deduction():
     for year in (2026, 2029, 2030, 2036):
         cap = salt_cap_schedule(year)
         without = deduction_in(year, cap, law=RestOfLaw.TODAY_BEFORE_GIFT_RULES)
-        assert _today(year).cost / without.cost - 1 == pytest.approx(-0.132, abs=0.006)
+        assert _today(year).cost / without.cost - 1 == pytest.approx(-0.134, abs=0.006)
         assert _today(year).itemizers / without.itemizers - 1 == pytest.approx(-0.12, abs=0.02)
 
 
@@ -697,7 +691,7 @@ def test_the_floor_alone_raises_less_once_the_cap_falls():
         year: gift_floor_in(year, salt_cap_schedule(year), FEBRUARY_2026)
         for year in (2025, 2026, 2029, 2030)
     }
-    assert raised == pytest.approx({2025: 0.0, 2026: 7.6, 2029: 8.4, 2030: 6.4}, abs=0.05)
+    assert raised == pytest.approx({2025: 0.0, 2026: 7.75, 2029: 8.54, 2030: 6.64}, abs=0.005)
 
 
 # ---------------------------------------------------------------------------
@@ -748,7 +742,7 @@ def test_amt_amounts_match_the_revenue_procedures():
 
 def test_a_year_outside_cbos_tables_is_refused():
     with pytest.raises(ValueError, match="does not cover 2035"):
-        growth_since_2023(JUNE_2024, 2035)
+        returns_of(JUNE_2024, 2035)
     with pytest.raises(TaxParameterError):
         law_in(2037, FEBRUARY_2026, RestOfLaw.TODAY)
 

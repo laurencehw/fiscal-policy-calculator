@@ -87,8 +87,9 @@ def test_the_weight_rises_from_all_brackets_to_the_top():
     assert broad < middle < LEGACY_WEIGHT < top < million
     # While everybody responded like people at the top they were 0.345, 0.670, 0.962 and
     # 0.904 (planning/lanes/REVIEW_income_tax_timing.md). Read from the IRS's classes of
-    # income for 2023 they were 0.169, 0.270, 0.739 and 0.904.
-    assert (broad, middle, top, million) == pytest.approx((0.147, 0.247, 0.745, 0.919), abs=0.001)
+    # income for 2023 they were 0.169, 0.270, 0.739 and 0.904, and 0.147, 0.247, 0.745 and 0.919
+    # on returns whose incomes all grew at one rate.
+    assert (broad, middle, top, million) == pytest.approx((0.150, 0.251, 0.760, 0.943), abs=0.001)
 
 
 def test_people_below_the_top_bracket_count_at_their_own_elasticity():
@@ -127,7 +128,7 @@ def _tax(**kwargs) -> TaxPolicy:
 def test_a_plain_income_tax_rate_change_has_a_weight_of_its_own(february_2026):
     """Outside a run it is that of the IRS tables' year. A run has one for each year."""
     policy = _tax()
-    assert policy.behavioral_erosion_weight() == pytest.approx(0.714, abs=0.001)
+    assert policy.behavioral_erosion_weight() == pytest.approx(0.726, abs=0.001)
     scorer = FiscalPolicyScorer(start_year=2026)
     by_year = [scorer.base_of_rate_change(policy, year).weight for year in (2026, 2030, 2035)]
     assert by_year == sorted(by_year)
