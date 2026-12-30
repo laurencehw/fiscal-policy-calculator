@@ -48,7 +48,7 @@ from .estate import EstateTaxPolicy
 from .foreign_income import ForeignIncomePolicy
 from .international import InternationalTaxPolicy
 from .microsim.population import load_default_population
-from .microsim.year_law import FILE_YEAR, calculator_in, growth_by_kind, households_in
+from .microsim.year_law import FILE_YEAR, calculator_in, households_in
 from .payroll import PayrollTaxPolicy, average_wage_growth
 from .payroll_offset import income_tax_on_the_last_dollar, rate_of_each, the_earners
 from .pharma import DrugPricingPolicy
@@ -103,8 +103,14 @@ SHARES = {
 
 @cache
 def _file() -> pd.DataFrame:
-    """Every family, one row for each return."""
+    """Every family of 2023, one row for each return."""
     return load_default_population()
+
+
+@lru_cache(maxsize=8)
+def _weight(year: int, edition: str) -> np.ndarray:
+    """How many families each of these rows stands for in ``year``."""
+    return households_in(year)["weight"].to_numpy(dtype=float)
 
 
 @lru_cache(maxsize=8)
@@ -119,22 +125,41 @@ def _third(year: int, edition: str) -> np.ndarray:
     return returns["household_id"].map(third).to_numpy()
 
 
-@cache
-def _group() -> np.ndarray:
-    """0 to 9 for each earner: the tenth of main earners by own wages. 10 for second earners."""
+class _Workers(NamedTuple):
+    """Everybody with wages in one year, on the rows of :func:`payroll_offset.the_earners`."""
+
+    #: How many people each row stands for, and what each of them is paid.
+    people: np.ndarray
+    wages: np.ndarray
+    #: The row of the person's return in the file, and the wages on it.
+    unit: np.ndarray
+    wages_on_return: np.ndarray
+    #: 0 to 9 for the tenth of main earners by own wages. 10 for second earners.
+    group: np.ndarray
+
+    def by_group(self, values: np.ndarray) -> np.ndarray:
+        return np.bincount(self.group, weights=values, minlength=_GROUPS)
+
+
+@lru_cache(maxsize=8)
+def _workers(year: int, edition: str, pay_of: int) -> _Workers:
+    """The people with wages in ``year``, with their pay of the year ``pay_of``."""
     earners = the_earners()
+    now, then = _weight(year, edition), _file()["weight"].to_numpy(dtype=float)
+    more = np.divide(now, then, out=np.ones_like(then), where=then > 0)
+    people = earners.people * more[earners.unit]
+    # The pay of a couple grows alike for both.
+    together = households_in(pay_of)["wages"].to_numpy(dtype=float)[earners.unit]
+    wages = earners.wages * together / earners.wages_on_return
+
     second = earners.wages_on_return > 2.0 * earners.wages
     main = np.flatnonzero(~second)
-    in_order = main[np.argsort(earners.wages[main], kind="stable")]
-    people = earners.people[in_order]
-    below = (np.cumsum(people) - people / 2.0) / people.sum()
-    group = np.full(len(earners.wages), _GROUPS - 1)
+    in_order = main[np.argsort(wages[main], kind="stable")]
+    count = people[in_order]
+    below = (np.cumsum(count) - count / 2.0) / count.sum()
+    group = np.full(len(wages), _GROUPS - 1)
     group[in_order] = np.minimum((10.0 * below).astype(int), 9)
-    return group
-
-
-def _by_group(values: np.ndarray) -> np.ndarray:
-    return np.bincount(_group(), weights=values, minlength=_GROUPS)
+    return _Workers(people, wages, earners.unit, together, group)
 
 
 @cache
@@ -160,35 +185,41 @@ def change_in_hours(
     return float(np.average(each, weights=pay))
 
 
-def _hours(kept: np.ndarray, kept_after: np.ndarray, new_tax: np.ndarray, income: np.ndarray) -> float:
+def _hours(
+    workers: _Workers,
+    kept: np.ndarray,
+    kept_after: np.ndarray,
+    new_tax: np.ndarray,
+    income: np.ndarray,
+) -> float:
     """The change in hours from what each earner keeps.
 
     ``new_tax`` and ``income``, which is after tax, are those of the earner's return. A group
     keeps what its people keep on average, because one more dollar of pay can cost a single
     family several dollars of a credit.
     """
-    earners = the_earners()
-    pay = earners.people * earners.wages
+    pay = workers.people * workers.wages
+    of_group = workers.by_group(pay)
     return change_in_hours(
-        pay=_by_group(pay),
-        kept=_by_group(pay * kept) / _by_group(pay),
-        kept_after=_by_group(pay * kept_after) / _by_group(pay),
+        pay=of_group,
+        kept=workers.by_group(pay * kept) / of_group,
+        kept_after=workers.by_group(pay * kept_after) / of_group,
         income_change=-100.0
-        * _by_group(earners.people * new_tax)
-        / _by_group(earners.people * income),
+        * workers.by_group(workers.people * new_tax)
+        / workers.by_group(workers.people * income),
         responses=_responses(),
     )
 
 
-def _share_spent(change: np.ndarray, thirds: np.ndarray) -> float | None:
+def _share_spent(change: np.ndarray, year: int, edition: str) -> float | None:
     """The part of a change in tax that is spent, by the thirds of households it falls on.
 
-    ``change`` is each return's. ``None`` where cuts and rises nearly cancel.
+    ``change`` is each return's in ``year``. ``None`` where cuts and rises nearly cancel.
     """
-    dollars = _file()["weight"].to_numpy(dtype=float) * change
+    dollars = _weight(year, edition) * change
     if abs(dollars.sum()) <= _MOSTLY_CANCELS * np.abs(dollars).sum():
         return None
-    by_third = np.bincount(thirds, weights=dollars, minlength=3)
+    by_third = np.bincount(_third(year, edition), weights=dollars, minlength=3)
     shares = [published(f"spent_{third}_third") for third in ("lowest", "middle", "top")]
     return float(by_third @ shares / by_third.sum())
 
@@ -241,18 +272,17 @@ class _TwoLaws:
 def _under_two_laws(laws: _TwoLaws, edition: str) -> _Households:
     """What the households do when the first law gives way to the second."""
     year = max(laws.year, FILE_YEAR)
-    earners = the_earners()
-    wages = growth_by_kind(year)["wages"] * earners.wages_on_return
+    workers = _workers(year, edition, pay_of=year)
     taxes, kept = [], []
     for rules in (laws.law.baseline, laws.law.reform):
         tax = _tax(year, rules)
-        more = (_tax(year, rules, _MORE) - tax)[earners.unit]
+        more = (_tax(year, rules, _MORE) - tax)[workers.unit]
         taxes.append(tax)
-        kept.append(1.0 - more / (_MORE * wages))
+        kept.append(1.0 - more / (_MORE * workers.wages_on_return))
     now, then = taxes
-    income = (income_before_transfers_and_taxes(households_in(year)) - now)[earners.unit]
-    hours = _hours(kept[0], kept[1], (then - now)[earners.unit], income)
-    return _Households(_share_spent(then - now, _third(year, edition)), (hours,))
+    income = (income_before_transfers_and_taxes(households_in(year)) - now)[workers.unit]
+    hours = _hours(workers, kept[0], kept[1], (then - now)[workers.unit], income)
+    return _Households(_share_spent(then - now, year, edition), (hours,))
 
 
 #: Changes of the tax on wages by year: from, to and the change of the combined rate.
@@ -261,10 +291,15 @@ _Bands = tuple[tuple[int, tuple[tuple[float, float, float], ...]], ...]
 
 @lru_cache(maxsize=256)
 def _under_another_payroll_tax(changes: _Bands, employers: float, edition: str) -> _Households:
-    """A change of the tax on wages, person by person in every year."""
+    """A change of the tax on wages, person by person in every year.
+
+    Everybody's pay of 2023 grows with CBO's average wage, as in the score of a payroll tax.
+    """
     earners = the_earners()
-    # What people have after income tax is taken from the first year for all of them.
+    # How many people there are, and what they have after income tax, is taken from the first
+    # year for all of them.
     first = max(changes[0][0], FILE_YEAR)
+    workers = _workers(first, edition, pay_of=FILE_YEAR)
     after_tax = (
         income_before_transfers_and_taxes(households_in(first)) - _tax(first, {})
     )[earners.unit]
@@ -274,7 +309,7 @@ def _under_another_payroll_tax(changes: _Bands, employers: float, edition: str) 
         if not bands:
             hours.append(0.0)
             continue
-        wages = average_wage_growth(FILE_YEAR, year, edition) * earners.wages
+        wages = average_wage_growth(FILE_YEAR, year, edition) * workers.wages
         law_year = min(max(year, min(on_file)), max(on_file))
         income_rate = rate_of_each(earners, income_tax_on_the_last_dollar(edition, law_year))
         added, owed = np.zeros(len(wages)), np.zeros(len(wages))
@@ -284,9 +319,9 @@ def _under_another_payroll_tax(changes: _Bands, employers: float, edition: str) 
         kept = 1.0 - income_rate
         kept_after = (kept - (1.0 - employers) * added) / (1.0 + employers * added)
         income = average_wage_growth(first, year, edition) * after_tax
-        hours.append(_hours(kept, kept_after, _on_the_return(owed), income))
+        hours.append(_hours(workers, kept, kept_after, _on_the_return(owed), income))
         new_tax += np.bincount(earners.unit, weights=owed, minlength=len(new_tax))
-    share = _share_spent(new_tax, _third(first, edition)) if new_tax.any() else None
+    share = _share_spent(new_tax, first, edition) if new_tax.any() else None
     return _Households(share, tuple(hours))
 
 
@@ -315,19 +350,18 @@ class RatesOnPay(NamedTuple):
 def rates_on_pay(year: int) -> RatesOnPay:
     """What today's law takes from pay in ``year``, and CBO's response for all earners."""
     year = max(year, FILE_YEAR)
-    earners = the_earners()
-    pay = earners.people * earners.wages
+    workers = _workers(year, current_edition(), pay_of=year)
+    pay = workers.people * workers.wages
     tax = _tax(year, {})
-    more = (_tax(year, {}, _MORE) - tax)[earners.unit]
+    more = (_tax(year, {}, _MORE) - tax)[workers.unit]
     before = income_before_transfers_and_taxes(households_in(year))
-    wages = growth_by_kind(year)["wages"] * earners.wages_on_return
-    average = np.divide(tax, before, out=np.full(len(tax), np.inf), where=before > 0)[earners.unit]
+    average = np.divide(tax, before, out=np.full(len(tax), np.inf), where=before > 0)[workers.unit]
     # A few returns with next to no income get credits many times as large.
     counts = np.abs(average) < 1
     return RatesOnPay(
-        on_the_last_dollar=float(np.average(more / (_MORE * wages), weights=pay)),
+        on_the_last_dollar=float(np.average(more / (_MORE * workers.wages_on_return), weights=pay)),
         on_average=float(np.average(average[counts], weights=pay[counts])),
-        response=float(np.average(_responses(), weights=_by_group(pay))),
+        response=float(np.average(_responses(), weights=workers.by_group(pay))),
     )
 
 

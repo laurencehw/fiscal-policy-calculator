@@ -186,21 +186,35 @@ def families_in(year: int) -> pd.DataFrame:
     return families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
 
 
-def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
-    """``families`` reweighted so that each age band has as many children as CBO expects.
+def average_over_children(families: pd.DataFrame, by_band: np.ndarray) -> np.ndarray:
+    """What each family's weight is multiplied by, given one number for each age band.
 
-    There is one number for each band. A family's weight is multiplied by their average
-    over its children, so the size of the family makes no difference. Three totals to
-    meet settle the three numbers. Families without children keep their weight.
+    It is the average over the family's children, so the size of the family makes no
+    difference. A family without children keeps its weight.
+    """
+    children = families[CHILD_BANDS].to_numpy(dtype=float)
+    in_family = children.sum(axis=1)
+    share = children / np.maximum(in_family, 1.0)[:, None]
+    return np.where(in_family > 0, share @ by_band, 1.0)
+
+
+def numbers_by_age_of_child(families: pd.DataFrame, year: int) -> np.ndarray:
+    """One number for each age band, so that it has as many children as CBO expects.
+
+    Three totals to meet settle the three numbers.
     """
     projected = cbo_population.children(year)
     wanted = np.array([projected.under_6, projected.age_6_to_16, projected.age_17], dtype=float)
     children = families[CHILD_BANDS].to_numpy(dtype=float)
-    weight = families["weight"].to_numpy(dtype=float)
-    in_family = children.sum(axis=1)
-    share = children / np.maximum(in_family, 1.0)[:, None]
-    by_band = np.linalg.solve((children * weight[:, None]).T @ share, wanted)
-    return families.assign(weight=np.where(in_family > 0, weight * (share @ by_band), weight))
+    weighted = children * families["weight"].to_numpy(dtype=float)[:, None]
+    share = children / np.maximum(children.sum(axis=1), 1.0)[:, None]
+    return np.asarray(np.linalg.solve(weighted.T @ share, wanted))
+
+
+def with_projected_children(families: pd.DataFrame, year: int) -> pd.DataFrame:
+    """``families`` reweighted so that each age band has as many children as CBO expects."""
+    more = average_over_children(families, numbers_by_age_of_child(families, year))
+    return families.assign(weight=families["weight"].to_numpy(dtype=float) * more)
 
 
 def calculator_for(year: int) -> MicroTaxCalculator:

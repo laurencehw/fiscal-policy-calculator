@@ -189,6 +189,13 @@ def _self_employment_tax(earnings: np.ndarray, other_pay: np.ndarray) -> np.ndar
     return np.where(earnings >= SELF_EMPLOYMENT_FROM * SELF_EMPLOYMENT_SHARE, tax, 0.0)
 
 
+def _part_of(families: pd.DataFrame, share: np.ndarray) -> pd.DataFrame:
+    """The ``share`` of each row's families, and of the returns that they file."""
+    return families.assign(
+        weight=families["weight"] * share, filing_weight=families["filing_weight"] * share
+    )
+
+
 @lru_cache(maxsize=1)
 def _families_with_pay() -> pd.DataFrame:
     """The household file with each partner's pay in 2023, weighted to the IRS's counts.
@@ -257,15 +264,16 @@ def _families_with_pay() -> pd.DataFrame:
             weighted[rows] = matched
 
     families = families.assign(
-        weight=families["weight"] - returns + weighted, pay=pay[0], partner_pay=pay[1]
+        weight=families["weight"] - returns + weighted,
+        filing_weight=weighted,
+        pay=pay[0],
+        partner_pay=pay[1],
     )
     without = has_pay < 1.0
     return pd.concat(
         [
-            families.assign(weight=families["weight"] * has_pay),
-            families[without].assign(
-                weight=(families["weight"] * (1.0 - has_pay))[without], pay=0.0, partner_pay=0.0
-            ),
+            _part_of(families, has_pay),
+            _part_of(families, 1.0 - has_pay)[without].assign(pay=0.0, partner_pay=0.0),
         ],
         ignore_index=True,
     )
@@ -291,8 +299,10 @@ def _families_with_profits() -> pd.DataFrame:
     theirs = returns * owners[group]
     return pd.concat(
         [
-            families.assign(weight=theirs, profits=average[group]),
-            families.assign(weight=families["weight"] - theirs, profits=0.0),
+            families.assign(weight=theirs, filing_weight=theirs, profits=average[group]),
+            families.assign(
+                weight=families["weight"] - theirs, filing_weight=returns - theirs, profits=0.0
+            ),
         ],
         ignore_index=True,
     )

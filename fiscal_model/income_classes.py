@@ -254,7 +254,7 @@ def _parts_in_groups(tables: int) -> tuple[tuple[float, ...], ...]:
 
 
 @lru_cache(maxsize=8)
-def _groups_in_the_tables(tables: int) -> tuple[float, ...]:
+def groups_in_the_tables(tables: int) -> tuple[float, ...]:
     """The share of all income that each group of returns has in the IRS's tables."""
     from .data.irs_soi import IRSSOIData
 
@@ -286,7 +286,7 @@ def groups_in(edition: str, year: int, *, projected: bool = False) -> tuple[floa
         return ()
     first = min(on_file) + (1 if projected else 0)
     of_cbo = _cbos_groups(edition, min(max(int(year), first), max(on_file)))
-    counted = zip(_groups_in_the_tables(LINED_UP_ON[1]), _cbos_groups(*LINED_UP_ON), strict=True)
+    counted = zip(groups_in_the_tables(LINED_UP_ON[1]), _cbos_groups(*LINED_UP_ON), strict=True)
     of_irs = [
         share * by_irs / by_cbo for share, (by_irs, by_cbo) in zip(of_cbo, counted, strict=False)
     ]
