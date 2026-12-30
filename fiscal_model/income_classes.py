@@ -502,6 +502,12 @@ def growth_by_class(tables: int, growth: Growth) -> GrowthByClass:
     """
     from .data.irs_soi import IRSSOIData
 
+    if growth == Growth():
+        # Exact on every processor. A limit that is off by the last digit puts a family of the
+        # household file whose income is that round number into another class.
+        unchanged = (1.0,) * len(_limits(tables))
+        return GrowthByClass(1.0, unchanged, unchanged, unchanged, unchanged)
+
     kinds = np.array(income_by_kind(tables))
     incomes = np.array([cell.total_agi for cell in IRSSOIData().get_bracket_distribution(tables)])
     grown = kinds * np.array(growth.kinds)

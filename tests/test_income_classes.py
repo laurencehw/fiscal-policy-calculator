@@ -164,6 +164,18 @@ class TestWhatCboHasAsCounted:
 
 
 class TestTheClasses:
+    def test_the_counted_year_keeps_its_limits_to_the_last_digit(self):
+        """The household file is matched within them, and many incomes in it are round numbers.
+
+        Two sums that are added in another order can differ by the last digit. Which processors
+        do so varies (``OPENBLAS_CORETYPE=Haswell`` shows it on any).
+        """
+        still = growth_by_class(TABLES, Growth())
+        assert {*still.income, *still.business, *still.gains, *still.long_term} == {1.0}
+        for status, counted in SOI.get_bracket_distribution_by_status(TABLES).items():
+            cells = classes_in(TABLES, Growth()).by_status[status]
+            assert [one.agi_floor for one in cells] == [one.agi_floor for one in counted]
+
     def test_without_growth_they_are_the_irs_tables(self):
         same = classes_in(TABLES, Growth())
         for status, cells in SOI.get_bracket_distribution_by_status(TABLES).items():
