@@ -172,7 +172,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
         "limitations": [
             "Withdrawn on December 28, 2026, because the option check "
             "`cbo2019_opt2_ltcg_qdiv_2pp` is the same option. That row reads the "
-            "IRS's gains by tax rate on CBO's own ten years and gives $69.5B, where "
+            "IRS's gains by tax rate on CBO's own ten years and gives $68.1B, where "
             "CBO has $69.6B.",
             "This row takes one typed-in amount of gains, $955B a year, taxed at one "
             "rate of 15%, and runs on FY2025-2034. It is 16.9% over CBO's figure.",

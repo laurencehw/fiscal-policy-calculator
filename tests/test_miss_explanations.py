@@ -693,8 +693,10 @@ def test_a_comparison_withdrawn_as_a_repeat_names_the_one_that_stays() -> None:
     assert noted == set(repeats)
     summary = _cause("cbo_2pp_all_brackets", "repeats_another_row")["summary"]
     stays = _scorecard_row("cbo2019_opt2_ltcg_qdiv_2pp")
-    assert f"${-stays['model_10yr_billions']:.1f}B" in summary
-    assert f"${-stays['official_10yr_billions']:.1f}B" in summary
+    record = " ".join(_scorecard_row("cbo_2pp_all_brackets")["known_limitations"])
+    for amount in (stays["model_10yr_billions"], stays["official_10yr_billions"]):
+        assert f"${-amount:.1f}B" in summary
+        assert f"${-amount:.1f}B" in record
 
 
 def test_baseline_law_and_vintage_are_separate_kinds() -> None:
