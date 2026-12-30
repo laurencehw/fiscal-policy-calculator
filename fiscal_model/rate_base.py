@@ -11,11 +11,11 @@ taxes in each year. The returns that price the minimum tax
 above the last floor. Their income in a bracket is multiplied by one factor, so that it adds
 up to CBO's. A change that covers whole brackets then rests on CBO's figures alone.
 
-**The factors.** For 2023, the year of the IRS tables behind the returns, they lie between
-0.95 and 1.09, and nothing was fitted to get there. From 2025 to 2028 all brackets together
-need about 0.94 and the 22% bracket 0.88, in 2029 0.98 and 0.92. Most of that step is what
-the 2025 law lets older people and people with tips, overtime or a new car deduct until 2028.
-CBO counts $432 billion of it in 2026, and these returns leave it out.
+**The factors** lie between 0.93 and 1.03 in every year, and nothing was fitted to get there.
+The returns have the incomes that CBO projects for the year, and what is left of the factors is
+what people deduct. From 2025 to 2028 all brackets together need about 0.96, and 0.98 from 2029.
+That step is what the 2025 law lets older people and people with tips, overtime or a new car
+deduct until 2028. CBO counts $432 billion of it in 2026, and these returns leave it out.
 
 **The response** has two elasticities, one for people whose income ends in the top bracket
 and one for everybody else (:mod:`fiscal_model.behavioral_weight`). Who is in the top bracket

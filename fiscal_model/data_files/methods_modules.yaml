@@ -148,8 +148,9 @@ modules:
     summary: >-
       A surtax falls on wages, business income, gains and dividends alike, so I
       start from all the income above the threshold. It comes from the IRS's classes
-      of income, in which I let each kind of income grow as the Congressional Budget
-      Office projects it. Then I split the response in two.
+      of income. For each year they get the amount of every kind of income that the
+      Congressional Budget Office projects, and the highest incomes get the share of
+      it that the budget office expects. Then I split the response in two.
       Gains and dividends respond as they do to a change in the capital gains
       rates, because the surtax raises the tax on a sale. Other income responds
       with the elasticity of taxable income, and each dollar that is no longer
@@ -182,8 +183,8 @@ modules:
         only.
       - >-
         I assume that everybody in a class of income has the same growth. The budget
-        office expects the highest incomes to grow a little more than they do that
-        way, so the scores are probably somewhat low.
+        office says how much of all income the highest incomes have, but not which
+        kinds of income they have, so I raise every kind alike to reach its share.
       - >-
         The IRS tables on kinds of income do not separate couples from single people,
         so I share each income class's gains among them by their income.
@@ -196,6 +197,7 @@ modules:
       - fiscal_model/income_classes.py
       - planning/lanes/REVIEW_congress_surtax.md
       - planning/lanes/REVIEW_surtax_incomes_by_kind.md
+      - planning/lanes/REVIEW_incomes_of_each_year.md
 
   - id: receipts_timing
     title: When the money arrives
@@ -756,10 +758,10 @@ modules:
         source_symbol: income_tax
       - text: "revenue(year) = cost(cap_today, year) - cost(new_cap, year)"
         where: >-
-          Incomes grow with CBO's projection of income per return, and the number
-          of returns with its projection of returns. Taxes paid and other
-          deductions keep their share of income.
-        source_symbol: growth_since_2023
+          The returns of a year have the number, the incomes and the shares of the
+          highest incomes that CBO projects for it. Taxes paid and other
+          deductions keep their share of a return's income.
+        source_symbol: returns_of
     source_file: fiscal_model/salt_itemizers.py
     parameter_modules: []
     validation_classes: []

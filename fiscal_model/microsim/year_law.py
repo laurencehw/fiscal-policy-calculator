@@ -15,8 +15,9 @@ taxed part of the benefits is worked out again from the new incomes
 (``planning/lanes/REVIEW_incomes_by_kind.md``).
 
 Deductions are filled in at the incomes of 2023, where the IRS's tables are. They grow with
-CBO's income per return and every weight with its number of returns, as in the scores of the
-pages on deductions.
+CBO's income per return and every weight with its number of returns. That is simpler than in the
+scores of the pages on deductions, where they follow the income of each class
+(:func:`fiscal_model.salt_itemizers.returns_of`).
 
 Two deductions that the survey doesn't show are averages, as in those scores. The one for
 business income is a share of income by class and filing status (IRS, 2023). The ones for tips,

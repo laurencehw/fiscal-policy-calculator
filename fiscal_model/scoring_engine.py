@@ -538,9 +538,8 @@ class FiscalPolicyScorer:
     def floors_in_year(self, policy: TaxPolicy, year: int) -> dict[str, float]:
         """A rate change's floor for each filing status, in the dollars of ``year``.
 
-        One that rises with incomes goes from the IRS tables' year to ``year`` with adjusted
-        gross income per return, as the returns themselves do. So it keeps its place among
-        them.
+        One that rises with incomes goes from the IRS tables' year to ``year`` with CBO's
+        adjusted gross income per return, both in one projection.
         """
         if policy.reindexes_threshold():
             return policy.statutory_thresholds_for_year(year)

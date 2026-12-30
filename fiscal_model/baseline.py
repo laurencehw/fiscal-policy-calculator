@@ -596,8 +596,10 @@ class BaselineProjection:
         Lane B2a (``planning/lanes/B2a_cbo_income_path.md``). ``series`` is a
         :mod:`fiscal_model.cbo_income_detail` variable - ``rev_iit_taxable_income``
         or ``rev_iit_agi`` - read on the CBO edition this projection's vintage
-        maps to. Like :meth:`nominal_income_index` it is used only as a ratio
-        between two years, so its level cancels.
+        maps to. The IRS's classes of income take the amount itself
+        (:func:`fiscal_model.income_classes.growth_to`). Everyone else takes the
+        ratio between two years, as with :meth:`nominal_income_index`, so the level
+        cancels.
 
         The windows of CBO's 2018 and 2020 options open before the first year
         the edition publishes. Income in such a year follows CBO's history of

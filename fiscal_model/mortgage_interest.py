@@ -13,7 +13,7 @@ How it works
    cut off at the return's own other deductions. Its middle is set by
    ``scripts/fit_salt_itemizers.py`` so that each class deducts what the IRS says it did in
    2023. Its spread comes from a survey of homeowners.
-3. Interest keeps its share of income after 2023, as the other deductions do.
+3. Interest keeps its share of the income of its class after 2023, as the other deductions do.
 4. The cost of the deduction is the tax without the interest less the tax with it. A return
    falls back on the standard deduction where that is larger now.
 

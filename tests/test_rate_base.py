@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from fiscal_model import cbo_income_detail
+from fiscal_model import amt_on_rate_changes, cbo_income_detail
 from fiscal_model import cbo_tax_parameters as schedule
 from fiscal_model.amt_on_rate_changes import returns_in, years_with_returns
 from fiscal_model.baseline import BaselineVintage
@@ -28,7 +28,7 @@ from fiscal_model.rate_base import (
     cbo_income_by_bracket,
     nearest_year,
 )
-from fiscal_model.salt_itemizers import STATUSES
+from fiscal_model.salt_itemizers import STATUSES, returns_of_2023
 from fiscal_model.scoring_engine import FiscalPolicyScorer
 from fiscal_model.validation.core import build_scorer_for_vintage
 
@@ -145,21 +145,23 @@ def test_no_income_lies_above_an_amount_nobody_has():
     ("threshold", "billions"),
     [(50_000, 6_349), (400_000, 1_605), (1_000_000, 891), (5_000_000, 333)],
 )
-def test_the_returns_of_2023_above_a_threshold(threshold, billions):
-    """The first table of the plan, before any factor."""
-    returns = returns_in(LIVE, 2023)
+def test_the_returns_of_2023_above_a_threshold(threshold, billions, monkeypatch):
+    """The first table of the plan, before any factor. It is about the returns the IRS counted."""
+    monkeypatch.setattr(amt_on_rate_changes, "returns_of", lambda edition, year: returns_of_2023())
+    returns = returns_in.__wrapped__(LIVE, 2023)
     above = np.maximum(returns.ordinary.astype(float) - threshold, 0.0)
     assert float(returns.count @ above) / 1e9 == pytest.approx(billions, abs=0.6)
 
 
 def test_the_returns_come_close_to_cbo_without_a_factor():
-    """Within 5% in the six lower brackets and 8% under it in the top one."""
-    *lower, top = bracket_factors(LIVE, 2023)
-    assert all(0.95 < factor < 1.01 for factor in lower)
-    assert 1.0 / top == pytest.approx(0.92, abs=0.005)
+    """Within 7% in every bracket and year, and within 1% in the top one's first year."""
+    first, last = years_with_returns(LIVE)
+    for year in range(first + 1, last + 1):
+        assert all(0.93 < factor < 1.03 for factor in bracket_factors(LIVE, year)), year
+    assert bracket_factors(LIVE, 2023)[-1] == pytest.approx(0.992, abs=0.001)
 
 
-def test_most_of_the_step_in_2025_is_deductions_the_returns_leave_out():
+def test_the_step_in_2025_is_deductions_the_returns_leave_out():
     """CBO's line has what older people and people with tips, overtime or a new car deduct."""
     deducted = cbo_income_detail.series(LIVE, "rev_iit_additional_deductions")
     assert deducted[2024] == deducted[2029] == 0.0
@@ -170,7 +172,7 @@ def test_most_of_the_step_in_2025_is_deductions_the_returns_leave_out():
         return found - sum(cbo_income_by_bracket(LIVE, year))
 
     in_2026, in_2029 = too_much(2026), too_much(2029)
-    assert 0.6 < deducted[2026] / (in_2026 - in_2029) < 0.9
+    assert 0.0 < in_2026 - in_2029 < deducted[2026]
     text = " ".join(METHODOLOGY.read_text(encoding="utf-8").split())
     assert (
         f"In 2026 the returns have ${in_2026:.0f} billion more income than CBO and in 2029 "
