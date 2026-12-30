@@ -327,10 +327,12 @@ def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
     class would have been stopped again. The class went to 7.8% on 2026-12-28, when
     the rows of CBO's older volumes took the incomes CBO projected at the time, and
     to 6.0% when the income in each tax bracket came from CBO. The rule brought the
-    ceiling down to 10 and then to 8.
+    ceiling down to 10 and then to 8, and to 7 when the returns behind the minimum tax
+    took CBO's own incomes for each year.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 8
+    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 7
+    assert "ordinary_rate_change  ceil(5.6 x 1.25)  = 7, lowered 8 -> 7" in workflow
     assert "ordinary_rate_change  ceil(6.0 x 1.25)  = 8, lowered 10 -> 8" in workflow
     assert "ordinary_rate_change  ceil(7.8 x 1.25)  = 10, lowered 16 -> 10" in workflow
     assert "ordinary_rate_change  ceil(12.6 x 1.25) = 16, raised 12 -> 16" in workflow
@@ -451,10 +453,12 @@ def test_the_tax_expenditure_ceiling_was_raised_by_the_owner():
     CBO's option of December 2026 on itemized deductions has two versions. Both were
     registered before either was scored. One is 4.8% under CBO's figure and the other
     44.2%, and the class went from 7.1% to 15.8% with them. The rule of the other limits
-    gives ``ceil(15.8 x 1.25) = 20``, and only the owner can loosen a limit.
+    gives ``ceil(15.8 x 1.25) = 20``, and only the owner can loosen a limit. It came down
+    to 19 the next day, when the class went to 15.0% on the same four rows.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    assert _per_class_ceilings(workflow)["tax_expenditure"] == 20
+    assert _per_class_ceilings(workflow)["tax_expenditure"] == 19
+    assert "tax_expenditure       ceil(15.0 x 1.25) = 19, lowered 20 -> 19" in workflow
     assert "RAISED, 9 -> 20, by the owner's decision of 2026-12-29" in workflow
     assert "ceil(15.8 x 1.25) = 20, raised 9 -> 20" in workflow
 

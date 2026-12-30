@@ -80,7 +80,7 @@ DIRECTIONS: tuple[tuple[str, tuple[str, ...], str], ...] = (
             "tf2026_agi_surtax_5_10_12",
         ),
         "Capital gains respond more here than in the Budget Lab at Yale's model, which accounts "
-        "for nearly all of the gap to its figure.",
+        "for all of the gap to its figure and more.",
     ),
     (
         "Gains at death, without a new tax rate",

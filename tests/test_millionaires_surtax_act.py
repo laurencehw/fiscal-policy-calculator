@@ -35,6 +35,7 @@ from fiscal_model.validation.core import (
 )
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 from fiscal_model.validation.scenarios import SURTAX_VALIDATION_SCENARIOS_COMPARE
+from scripts.validation_tables import DIRECTIONS
 
 pytestmark = pytest.mark.usefixtures("february_2026")
 
@@ -181,6 +182,11 @@ def test_what_the_page_says_about_the_budget_labs_response(monkeypatch):
     assert "$1.59 trillion" in said
     row = SURTAX_VALIDATION_SCENARIOS_COMPARE["yale2025_agi_surtax_10pp"]
     assert any(f"-${raised:,.0f}B" in text for text in row["limitations"])
+
+    # Above the Budget Lab's own figure, so its response accounts for the whole gap.
+    assert raised > 1_500
+    words = next(text for _, ids, text in DIRECTIONS if "yale2025_agi_surtax_10pp" in ids)
+    assert "accounts for all of the gap to its figure and more" in words
 
 
 def test_the_methods_document_gives_todays_figures():

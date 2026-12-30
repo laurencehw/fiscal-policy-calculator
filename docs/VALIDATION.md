@@ -207,7 +207,7 @@ All 73 have the published sign, and 65 of the 73 are within a factor of two of t
 The calculator's figure is the smaller one for:
 
 - **The minimum tax**: 51% to 72% in 2 rows. One figure counts the relief inside a whole law, whose lower tax rates push more people into this tax. The other is Tax Foundation's, for ending a tax that CBO expects to raise far less.
-- **Surtaxes on the highest incomes**: 38% to 42% in 3 rows. Capital gains respond more here than in the Budget Lab at Yale's model, which accounts for nearly all of the gap to its figure.
+- **Surtaxes on the highest incomes**: 38% to 42% in 3 rows. Capital gains respond more here than in the Budget Lab at Yale's model, which accounts for all of the gap to its figure and more.
 - **Gains at death, without a new tax rate**: 44% to 55% in 2 rows. Estimates of how much gain there is to tax at death are far apart, and the calculator adds nothing for assets that people would sell earlier.
 - **The estate tax with another exemption**: 22% to 31% in 3 rows. The counts of estates by size probably have too little wealth between $7 million and $15 million, and the other rules of the 2021 bill are not scored.
 - **The 2017 tax law, worked out on tax returns**: 7% to 15% in 3 rows. The Budget Lab at Yale also works from tax returns and gets about the same total for the whole law. No document was found that says why CBO's estimate is higher.
@@ -824,6 +824,7 @@ For 32 of these 132 comparisons, the figure has been corrected since it was firs
 | Dec 29 | Two designs of option 40 in CBO's volume of December 2026 join, scored before its amounts were opened (#478) | 47 | 8.6% |
 | Dec 29 | Each kind of income above a surtax's threshold grows as CBO projects it (#482) | 47 | 8.5% |
 | Dec 29 | Changes to the tax rates on gains run on the gains that CBO projects, and two rows leave out early sales as their figures do (#483) | 47 | 8.9% |
+| Dec 30 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several
