@@ -15,7 +15,7 @@ another one where nobody is. A dependent's own return goes with the adults under
 
 **Returns** grow in number as CBO projects. The people alone would file 2% to 4% fewer. Nearly all
 families with children file already, so more of the others do, by one factor, and fewer of them
-file nothing.
+file nothing. That leaves the number of people of each age as it is.
 
 **Incomes.** All returns together have CBO's amount of each kind of income, and the top 1%, 5%,
 10%, 25% and 50% of them have its shares of all income. These are the amounts that the returns
@@ -119,7 +119,8 @@ class Numbers(NamedTuple):
     by_child: np.ndarray
     #: For each kind of family without children, and 1 for those with children.
     people: np.ndarray
-    #: One more factor for the ones that file a return, and one for those that don't.
+    #: One more factor for the ones that file a return, and one for those that don't. Together
+    #: they leave the number of people of each age as it is.
     filing: np.ndarray
     not_filing: np.ndarray
 
@@ -161,20 +162,23 @@ def _numbers(families: pd.DataFrame, year: int, more_returns: float) -> Numbers:
     growth = np.array(
         [now.age_18_to_64 / then.age_18_to_64, now.age_65_and_over / then.age_65_and_over]
     )
-    at_hand = np.stack([of_each_kind(weight * number) for number in adults])
-    missing = growth * (adults @ weight) - at_hand[:, WITH_CHILDREN]
-    people = np.array([1.0, 1.0, 1.0, growth[0]])
+    # The two ages of the people in each kind of family, on returns and in families without one.
+    on_returns = np.stack([of_each_kind(filed * number) for number in adults])
+    others = np.stack([of_each_kind((weight - filed) * number) for number in adults])
     without = [YOUNGER, OLDER]
-    people[without] = np.linalg.solve(at_hand[:, without], missing)
+    missing = growth * (adults @ weight) - (on_returns + others)[:, WITH_CHILDREN]
+    people = np.array([1.0, 1.0, 1.0, growth[0]])
+    people[without] = np.linalg.solve((on_returns + others)[:, without], missing)
 
     returns = of_each_kind(filed) * people
-    nothing_filed = of_each_kind(weight) * people - returns
-    more = (more_returns * filed.sum() - returns.sum()) / returns[without].sum()
-    room = 1.0 - more * returns[without] / nothing_filed[without]
-    if room.min() < 0.0:
-        raise ValueError(f"the file has too few families for CBO's number of returns in {year}")
     filing, not_filing = np.ones(4), np.ones(4)
-    filing[without], not_filing[without] = 1.0 + more, room
+    filing[without] += (more_returns * filed.sum() - returns.sum()) / returns[without].sum()
+    # Couples are a larger part of the families that file, so it takes more than one of the
+    # others to make room for a return.
+    left = missing - on_returns[:, without] @ (people * filing)[without]
+    not_filing[without] = np.linalg.solve(others[:, without], left) / people[without]
+    if not_filing.min() < 0.0:
+        raise ValueError(f"the file has too few families for CBO's number of returns in {year}")
     return Numbers(by_child, people, filing, not_filing)
 
 

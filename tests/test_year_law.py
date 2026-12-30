@@ -16,10 +16,12 @@ import pandas as pd
 import pytest
 
 from fiscal_model.additional_deductions import claimed_by_band
-from fiscal_model.cbo_income_detail import income_per_return_growth, series
+from fiscal_model.cbo_income_detail import series
 from fiscal_model.data import IRSSOIData
 from fiscal_model.microsim.engine import MicroTaxCalculator
-from fiscal_model.microsim.year_law import DEDUCTIONS, KINDS, calculator_in, households_in
+from fiscal_model.microsim.families_by_year import DEDUCTIONS, KINDS, growth_of_families
+from fiscal_model.microsim.income_mix import counted_in
+from fiscal_model.microsim.year_law import calculator_in, households_in
 from fiscal_model.tax_expenditures_core import SaltCapYear
 
 pytestmark = pytest.mark.usefixtures("february_2026")
@@ -36,6 +38,7 @@ MONEY = (
     "social_security",
     "agi",
     *DEDUCTIONS,
+    "deductions_beside",
 )
 
 #: What stays the same when every dollar is multiplied by one number.
@@ -180,7 +183,7 @@ class TestTheLawOfAYear:
 
 class TestBesideCboAndTheIrs:
     @pytest.mark.parametrize(
-        ("year", "here"), [(2023, 2_269.1), (2026, 2_738.6), (2035, 3_999.0)]
+        ("year", "here"), [(2023, 2_269.1), (2026, 2_779.8), (2035, 4_119.5)]
     )
     def test_the_income_tax_before_credits(self, year, here):
         """The plan allows a tenth. A reading, not a target: nothing is set to come closer."""
@@ -193,11 +196,11 @@ class TestBesideCboAndTheIrs:
         )
 
     @pytest.mark.parametrize(
-        ("year", "here", "cbo"), [(2023, 14.9, 15.1), (2026, 21.6, 21.9), (2030, 12.0, 22.6)]
+        ("year", "here", "cbo"), [(2023, 14.9, 15.1), (2026, 20.1, 21.9), (2030, 11.6, 22.6)]
     )
     def test_the_returns_that_itemize(self, year, here, cbo):
         """CBO expects many more after 2029, when the cap falls. The deductions grow with
-        average income here, and CBO's grow faster (``REVIEW_salt_method.md``)."""
+        the income of their class here, and CBO's grow faster (``REVIEW_salt_method.md``)."""
         tax = calculator_in(year).calculate(households_in(year))
         itemize = tax["itemized_after_salt_cap"] > tax["std_deduction"]
         assert float(tax["filing_weight"][itemize].sum()) / 1e6 == pytest.approx(here, abs=0.05)
@@ -423,18 +426,25 @@ class TestTheRulesByHand:
 
 
 class TestTheFamiliesOfAYear:
-    """How their incomes grow is in ``tests/test_incomes_by_kind.py``."""
+    """How many there are and what they earn is in ``tests/test_families_by_year.py``."""
 
     def test_tips_overtime_and_car_loans_add_up_to_what_people_claim(self):
         """Nobody of 65 or more has them here, and they are gone in 2029."""
-        families = households_in(2026)
-        in_2029 = households_in(2029)
-        growth = income_per_return_growth(EDITION, 2026, 2029)
-        for_pay_and_cars = families["deductions_beside"] - in_2029["deductions_beside"] / growth
+        file = households_in(2023)
+        in_class = counted_in(2023).class_of(file["agi"].to_numpy(dtype=float))
+
+        def beside_the_one_for_business(year: int) -> tuple[pd.DataFrame, pd.Series]:
+            families = households_in(year)
+            growth = np.array(growth_of_families(EDITION, year).classes.business)
+            return families, families["deductions_beside"] - file["deductions_beside"] * growth[in_class]
+
+        families, for_pay_and_cars = beside_the_one_for_business(2026)
         total = float((for_pay_and_cars * families["weight"]).sum())
         assert total == pytest.approx(sum(claimed_by_band(2026)), rel=1e-9)
         older = families[["age_head", "age_spouse"]].max(axis=1) >= 65
         assert float(for_pay_and_cars[older].abs().max()) == pytest.approx(0.0, abs=1e-6)
+        _, in_2029 = beside_the_one_for_business(2029)
+        assert float(in_2029.abs().max()) == pytest.approx(0.0, abs=1e-6)
 
     def test_a_caller_may_change_its_copy(self):
         families = households_in(2026)

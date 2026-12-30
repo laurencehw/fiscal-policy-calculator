@@ -273,12 +273,12 @@ def test_every_reader_sees_the_same_families(default_population):
 def test_distribution_engine_reads_the_default_population(monkeypatch, default_population):
     import fiscal_model.microsim.population as population_mod
     from fiscal_model.distribution_engine import DistributionalEngine
-    from fiscal_model.microsim import year_law
+    from fiscal_model.microsim import families_by_year
     from fiscal_model.policies import PolicyType, TaxPolicy
 
     # What an earlier test left in these would hide the reads.
-    year_law._households.cache_clear()
-    year_law._growth.cache_clear()
+    families_by_year._households.cache_clear()
+    families_by_year.growth_of_families.cache_clear()
     calls = []
 
     def spy(path=None):
