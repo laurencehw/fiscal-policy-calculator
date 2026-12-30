@@ -221,3 +221,26 @@ than a class of dollars.
 - How fast incomes grow inside the top 1% is an assumption. CBO projects the share of the group and nothing about
   how it is spread there.
 - Who among the families that file nothing begins to file is one, too.
+
+## 7. A correction before the first run (December 30, 2026, 03:18 UTC)
+
+The module is written, and no table, overlap or total has been computed with it. On the inputs it gives what I tried
+before, with one exception. My trials for 2026 left out the deductions for tips, overtime and car loans, which end with
+2028. The families of today have them, so the two sides of my comparison differed by about $140B of taxable income.
+
+In section 3 this touches the four new ways alike and so not the choice between them. For 2026 the gradual way gives a
+spread of 2.0% (not 1.7%) and a tax before credits 0.9% over CBO's (not 1.7%). In section 5 it touches the pages on
+ordinary rates and the tax cut for 2026, whose ranges become:
+
+| Page, 2026 | Figure | Now | Expected |
+|---|---|--:|---|
+| 5 points off every bracket | Total, $B | −532.0 | −528 to −540 |
+| | Highest fifth, % | 67.2 | 67.6 to 69.2 |
+| 2 points off above $50,000 | Total, $B | −140.9 | −138.5 to −145 |
+| | Highest fifth, % | 94.7 | 94.5 to 95.7 |
+| The 2017 law's rates | Total, $B | −320.0 | −315 to −327 |
+| | Highest fifth, % | 78.6 | 78.7 to 80.1 |
+| Working Americans' tax cut | Total, $B | −125.5 | −124 to −135 |
+
+The label of the five-point cut on Build now looks safer. The highest fifth's share of the cut should rise by about a
+point, and its share of all income by about half a point. Everything else stays as written.
