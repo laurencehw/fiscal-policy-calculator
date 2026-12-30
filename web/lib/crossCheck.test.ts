@@ -34,11 +34,12 @@ test("a cell names the calculator's figure on the model's years and the size of 
   assert.equal(ownFigure(byNumber.get(1)!, "tax_simulator"), "mine -$489.0B, 6.4% larger");
   assert.equal(ownFigure(byNumber.get(1)!, "tax_calculator"), "mine -$507.6B, 9.2% larger");
   // The money of the last of the four years arrives by fiscal 2030, so both kinds of year have all of it.
-  // It was -$158.6B until the calculator had the two rules on gifts to charity (REVIEW_gift_rules.md).
-  assert.equal(ownFigure(byNumber.get(6)!, "tax_simulator"), "mine -$138.9B, 10.6% smaller");
-  assert.equal(ownFigure(byNumber.get(6)!, "tax_calculator"), "mine -$138.9B, 15.3% smaller");
-  assert.equal(ownFigure(byNumber.get(2)!, "tax_calculator"), "mine +$3,005.1B, 2.7% larger");
-  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,002.5B after responses, 16.6% smaller");
+  // It was -$158.6B until the calculator had the two rules on gifts to charity (REVIEW_gift_rules.md), and
+  // -$138.9B until the returns had CBO's incomes of each year (REVIEW_incomes_of_each_year.md).
+  assert.equal(ownFigure(byNumber.get(6)!, "tax_simulator"), "mine -$129.5B, 16.7% smaller");
+  assert.equal(ownFigure(byNumber.get(6)!, "tax_calculator"), "mine -$129.5B, 21.0% smaller");
+  assert.equal(ownFigure(byNumber.get(2)!, "tax_calculator"), "mine +$3,008.2B, 2.8% larger");
+  assert.equal(ownFigure(byNumber.get(11)!, "tax_simulator"), "mine -$2,005.1B after responses, 16.5% smaller");
 });
 
 test("the sentences say what the table shows", () => {
@@ -48,9 +49,9 @@ test("the sentences say what the table shows", () => {
   );
   const gains = gainsNotes(data, scorecardEntries());
   assert.match(gains[0], /80% apart/);
-  assert.match(gains[1], /on calendar years 2026 to 2035, the calculator gives \+\$219\.9B before its response, between the two/);
+  assert.match(gains[1], /on calendar years 2026 to 2035, the calculator gives \+\$219\.3B before its response, between the two/);
   assert.match(gains[1], /The response then takes back 83% of the cost/);
-  assert.match(gains[1], /14\.5% from CBO's figure/);
+  assert.match(gains[1], /16\.0% from CBO's figure/);
   assert.doesNotMatch(gainsNotes(data, [])[1], /CBO/);
   assert.match(payrollNote(data), /the calculator has 19% to 21% more new payroll tax than the two models\./);
   for (const m of MODELS) {

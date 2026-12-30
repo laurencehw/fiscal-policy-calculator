@@ -18,12 +18,15 @@ import type { Credibility, PresetInfo } from "./types";
  * (planning/lanes/REVIEW_older_projections.md). The largest miss is a surtax now, so
  * the first is a spending law, and the three show three kinds of policy. The second
  * was picked once more that day, when the income of a rate change came from CBO's own
- * brackets (planning/lanes/REVIEW_income_above_threshold.md).
+ * brackets (planning/lanes/REVIEW_income_above_threshold.md). On 30 December 2026 each
+ * year got the incomes that CBO projects for it. Rate changes came closer to their
+ * figures and so did that surtax, so the second and the third were picked again. The
+ * largest miss is now a tax on gains at death (planning/lanes/REVIEW_incomes_of_each_year.md).
  */
 export const WORKED_POLICY_IDS = [
   "fra_2023_discretionary_caps",
-  "cbo2019_opt1_top4_brackets_1pp",
-  "jct2021_bbba_high_income_surcharge",
+  "cbo2023_opt13_top4_brackets_2pp",
+  "cbo_opt51_gains_at_death",
 ] as const;
 
 export type WorkedRow = {

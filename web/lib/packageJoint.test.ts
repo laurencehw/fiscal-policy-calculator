@@ -43,9 +43,10 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // $58.9B off the SALT score. The same day the rate came before the minimum tax. Without the
   // cap more people owe that tax, and the higher rate collects less from them: the overlap is
   // 14.1% of what the rate raises, on incomes that grow kind by kind. Since the household file has
-  // the IRS's amount of each kind of income, the same day again, it is 16.2%.
+  // the IRS's amount of each kind of income, the same day again, it is 16.2%. CBO's incomes of each
+  // year, 30 December 2026, took the SALT score to +$1,085.9B and the total from +$620.4B to +$655.3B.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 620.4);
+  assert.equal(Math.round(t.value * 10) / 10, 655.3);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
   assert.match(notes[0], /about 16% of the standalone effect of Top Rate/);
@@ -58,7 +59,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 760.8);
+  assert.equal(Math.round(t.value * 10) / 10, 795.7);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

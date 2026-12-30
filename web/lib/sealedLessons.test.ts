@@ -14,13 +14,13 @@ test("the lesson on the top-rate cut stands on the blind rows it names", () => {
   assert.match(title, /cut in the top rate comes out too small, and the rise too large/);
   assert.ok(cut.model_10yr_billions! < cut.published_10yr_billions);
   assert.ok(rise.model_10yr_billions! < rise.published_10yr_billions);
-  assert.ok(text.includes("50% under on the cut and 27% over on the rise"), text);
+  assert.ok(text.includes("50% under on the cut and 26% over on the rise"), text);
   // Two points for the cut and thirteen for the rise.
   assert.ok(text.includes("$312.7B a point for the cut to 35% and $123.4B a point for the rise to 50%"), text);
   // One amount for a point, up or down.
   const each = [cut.model_10yr_billions! / 2, -rise.model_10yr_billions! / 13];
   assert.ok(Math.abs(each[0] - each[1]) < 0.05, String(each));
-  assert.ok(text.includes("the calculator has $157.0B for each point of the top rate, up or down"), text);
+  assert.ok(text.includes("the calculator has $155.6B for each point of the top rate, up or down"), text);
   // "About two-thirds", and "the response is not the main reason".
   const base = (POINT_BEFORE_RESPONSES * 2) / cut.published_10yr_billions;
   assert.ok(base > 0.62 && base < 0.7, String(base));
