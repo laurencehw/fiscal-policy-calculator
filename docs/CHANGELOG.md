@@ -42,17 +42,22 @@ projects for it: the number of returns, the amount of each kind of income, and t
 - **Accuracy limits.** The one for income tax rates comes down from 8% to 7% and the one for deductions from 20% to 19%, a
   quarter above their averages and rounded up. The average for gains is over its limit of 18%, and only the owner can raise
   that one.
-- **A check that got worse.** On these returns today's income tax before credits is now 0.6% to 1.1% over CBO's projection in
+- **A check that got worse.** On these returns today's income tax before credits is now 0.4% to 1.1% over CBO's projection in
   every year from 2023 to 2036. Before, it was between 0.6% under and 0.8% over. The yearly costs of the deductions for state
   and local taxes and for mortgage interest are also further from the official lists, at 21% and 23% under the Joint
   Committee's (16% and 19% before).
+- **Beside two open-source models** (Congressional Research Service, R49052). Holding the SALT cap at $10,000 from 2026 to
+  2029 raises $129.5B here ($138.9B before), 17% and 21% less than in the two models (11% and 15% before). The other four
+  designs move by 0.3% at most before a response.
 - **The blind tests** that rest on these incomes moved, and nothing was set because of them. Tax Foundation's option of a 35%
   top rate reads +$311.2B (+$314.0B before), the one of 50% -$2,023.0B (-$2,040.9B), and the one of 30% on gains +$6.4B
   (+$4.5B).
 - **What the plan got wrong.** It missed 11 of its 55 ranges for single pages and comparisons, one of three for typed changes
-  of the gains rates, and 5 of 11 rate checks that were to move by 0.7% at most and moved by up to 1.5%. The largest miss is
-  the 5 points above $1 million, which I had put at $481B at most: I had moved the response as much as the tax. The plan also
-  gave no range for Build's overlaps, and three of them move by up to 0.7 points.
+  of the gains rates, and 5 of the 10 other rate checks, which were to move by 0.7% at most and moved by up to 1.5%. The
+  largest miss is the 5 points above $1 million, which I had put at $481B at most: I had moved the response as much as the
+  tax. The plan also said that "Who pays" keeps its shares, and on the page about S. 4042 the top fifth now has 27.5% of the
+  gain (28.4%), because that table adds up parts that each follow their own part of the score. It gave no range for Build's
+  overlaps, and three of them move by up to 0.7 points.
 - **Corrections on the way.** The records of both comparisons with CBO's option 40 still had figures of their first run, and
   tests hold them now. The record of the 2017 law said that its income-tax part is within 3% of the Budget Lab's in every
   year, where it is within 4%. A statement on how a 24% limit on deductions divides over Penn Wharton's income groups could

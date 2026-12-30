@@ -28,7 +28,7 @@ to households and to the economy, and shows how its estimates compare with publi
 ```bash
 pip install -r requirements.txt
 
-# Python tests, about 7,200. Leave ANTHROPIC_API_KEY unset, as CI does: some tests would call the API.
+# Python tests, about 8,400. Leave ANTHROPIC_API_KEY unset, as CI does: some tests would call the API.
 ANTHROPIC_API_KEY= python -m pytest tests/ -q -n 4
 ANTHROPIC_API_KEY= python -m pytest -m e2e tests/e2e -q      # the older app in a real browser
 

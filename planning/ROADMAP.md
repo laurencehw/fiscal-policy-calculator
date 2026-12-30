@@ -186,10 +186,10 @@ Each is described where it was found, in [`lanes/`](lanes/) or in a comment besi
 - **The income above a surtax's threshold.** CBO prints what the top 1% of returns have of all income, and
   the surtax pages start from that. It prints no table by level above it, so how the income of the top 1% is
   spread over $1 million, $2 million and $10 million comes from the IRS's classes of 2023
-  ([plan](lanes/REVIEW_incomes_of_each_year.md), section 2). - **Today's tax on the returns.** On the
-  returns behind the pages on deductions, today's income tax before credits is 0.6% to 1.1% over CBO's
-  projection in every year from 2023 to 2036. Why has not been worked out
-  ([plan](lanes/REVIEW_incomes_of_each_year.md), section 9).
+  ([plan](lanes/REVIEW_incomes_of_each_year.md), section 2).
+- **Today's tax on the returns.** On the returns behind the pages on deductions, today's income tax before
+  credits is 0.4% to 1.1% over CBO's projection in every year from 2023 to 2036. Why has not been worked
+  out ([plan](lanes/REVIEW_incomes_of_each_year.md), section 9).
 - **Estates and trusts.** Surtaxes reach them, and the calculator reads the returns of people only.
 - **Gifts on the SALT pages.** Their fitted deductions go past the law's limit of 60% of income on a few
   returns, above all at very high incomes. The household file stops there, and those pages do not yet.
