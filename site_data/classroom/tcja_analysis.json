@@ -50,13 +50,13 @@
         },
         {
           "level": 2,
-          "text": "The first point off every rate costs about $1,420 billion over 2026-2035. Divide the cost you are aiming for by that, then go a little further. Each further point costs less, because more people then owe the alternative minimum tax (AMT), which the cut leaves alone."
+          "text": "The first point off every rate costs about $1,421 billion over 2026-2035. Divide the cost you are aiming for by that, then go a little further. Each further point costs less, because more people then owe the alternative minimum tax (AMT), which the cut leaves alone."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "A cut of about 2.5 points in every income tax rate would cost as much as the extension. The extension itself is a mix of large costs and large savings. Over 2026-2035 lower rates cost about $2.3 trillion, relief from the alternative minimum tax about $1.6 trillion and the larger standard deduction about $1.1 trillion, while ending personal exemptions raises about $2.1 trillion and the limits on itemized deductions raise about $1.3 trillion."
+      "insight": "A cut of about 2.4 points in every income tax rate would cost as much as the extension. The extension itself is a mix of large costs and large savings. Over 2026-2035 lower rates cost about $2.3 trillion, relief from the alternative minimum tax about $1.6 trillion and the larger standard deduction about $1.1 trillion, while ending personal exemptions raises about $2.1 trillion and the limits on itemized deductions raise about $1.3 trillion."
     },
     {
       "id": "tcja_ug_ex2",
@@ -78,7 +78,7 @@
       "checked": true,
       "check": "range_check",
       "answer_unit": "$B",
-      "insight": "Ending the cap would add about $1.4 trillion to the cost of the extension. Most of the gain would go to high-income households. They pay the most state and local tax, they are more likely to itemize, and each dollar deducted saves them more because their tax rates are higher. The July 2025 law raised the cap to $40,000 for 2025, with small increases through 2029, and returns it to $10,000 in 2030."
+      "insight": "Ending the cap would add about $1.3 trillion to the cost of the extension. Most of the gain would go to high-income households. They pay the most state and local tax, they are more likely to itemize, and each dollar deducted saves them more because their tax rates are higher. The July 2025 law raised the cap to $40,000 for 2025, with small increases through 2029, and returns it to $10,000 in 2030."
     },
     {
       "id": "tcja_ug_ex3",
@@ -122,7 +122,7 @@
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "In the calculator, added growth pays back about 5% of the conventional cost, and the added interest is more than six times as large as the added revenue, so counting economic effects raises the total. The calculator returns 17 cents of each added dollar of GDP to the federal budget. At that rate, GDP growth would have to be about 0.85 percentage points higher in every one of the ten years for the extension to pay for itself. CBO found that letting the provisions expire would change GDP by about 0.1% on average."
+      "insight": "In the calculator, added growth pays back about 5% of the conventional cost, and the added interest is more than six times as large as the added revenue, so counting economic effects raises the total. The calculator returns 17 cents of each added dollar of GDP to the federal budget. At that rate, GDP growth would have to be about 0.8 percentage points higher in every one of the ten years for the extension to pay for itself. CBO found that letting the provisions expire would change GDP by about 0.1% on average."
     },
     {
       "id": "tcja_adv_ex1",

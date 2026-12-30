@@ -2,56 +2,6 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
-      "id": "ERR-2026-059",
-      "date_logged": "2026-12-30",
-      "severity": "substantive",
-      "affected_surfaces": [
-        "/explore",
-        "/compare",
-        "/tailor",
-        "/build",
-        "/audit",
-        "/methods",
-        "/data",
-        "/ask",
-        "/classroom"
-      ],
-      "affected_presets": [
-        "across-the-board-rate-cut-5pp",
-        "keep-your-pay-act",
-        "medicare-surcharge-2pp",
-        "middle-class-rate-cut-2pp",
-        "millionaire-surtax-5pp",
-        "millionaires-surtax-act",
-        "mortgage-deduction-eliminate",
-        "salt-cap-40k-permanent",
-        "salt-cap-repeal",
-        "salt-deduction-eliminate",
-        "ss-cap-90pct",
-        "ss-cap-eliminate",
-        "ss-cover-state-local",
-        "ss-donut-250k",
-        "ss-payroll-rate-13-4",
-        "tcja-extension-no-salt-cap",
-        "tcja-full-extension",
-        "tcja-rates-only",
-        "top-rate-39-6",
-        "top-rate-45",
-        "ultra-millionaire-surtax-3pp",
-        "working-americans-surtax",
-        "working-americans-tax-cut"
-      ],
-      "snapshot_before": null,
-      "snapshot_after": null,
-      "summary": "Surtaxes, changes of the tax rates on capital gains and changes to deductions start from the tax returns that the IRS counted for 2023. Growth from the Congressional Budget Office's projection carries them to later years, and that had two faults. The office's amounts for 2023 are an estimate, because the last year it had as counted is 2022, and the calculator put the growth since that estimate on the IRS's count. For interest and ordinary dividends the estimate was $287B, and the IRS counted $482B. On the returns behind the pages on deductions, all income also grew at one rate, capital gains as fast as pay. Every year now has the number of returns, the amount of each kind of income and the shares of the top groups that the office projects for it. People with the highest incomes have more business income and more pay that way, and the five surtaxes raise 14% to 22% more over ten years: 5 points above $1 million $504.6B (it was $414.3B), the Millionaires Surtax Act $935.6B ($818.1B), the surtax of the Working Americans' Tax Cut Act $922.0B ($802.5B), 2 points above $400,000 $411.2B ($353.9B) and 3 points above $2 million $278.0B ($243.2B). The tax cut of the Working Americans' Tax Cut Act costs $1,522.9B ($1,418.8B), ending the SALT cap $1,085.9B ($1,050.6B) and keeping the cap at $40,000 $217.7B ($233.0B). Ending the deduction for state and local taxes raises $301.2B ($319.2B), and ending the one for mortgage interest $301.3B ($314.2B). The other thirteen pages move by 1.6% or less. Two points more on all capital gains, typed on Tailor, raise $90.3B ($95.9B). Fifty comparisons with published figures move. The option checks are 8.9% off on average, as before, and those on capital gains 18.6% (16.6%).",
-      "reported_by": "self-audit",
-      "reference": "planning/lanes/REVIEW_incomes_of_each_year.md",
-      "support": {
-        "path": "planning/lanes/REVIEW_incomes_of_each_year.md",
-        "quote": "Growth is counted from an estimate."
-      }
-    },
-    {
       "id": "ERR-2026-058",
       "date_logged": "2026-12-29",
       "severity": "substantive",
