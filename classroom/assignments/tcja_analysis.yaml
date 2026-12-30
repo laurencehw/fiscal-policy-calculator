@@ -69,7 +69,7 @@ exercises:
           -0.020). The result is the 10-year cost.
       - level: 2
         text: >
-          The first point off every rate costs about $1,421 billion over 2026-2035.
+          The first point off every rate costs about $1,420 billion over 2026-2035.
           Divide the cost you are aiming for by that, then go a little further.
           Each further point costs less, because more people then owe the
           alternative minimum tax (AMT), which the cut leaves alone.
@@ -84,7 +84,7 @@ exercises:
       target_field: total_10_year_cost
       tolerance: 0.05
     expected_insight: >
-      A cut of about 2.4 points in every income tax rate would cost as much as the
+      A cut of about 2.5 points in every income tax rate would cost as much as the
       extension. The extension itself is a mix of large costs and large savings.
       Over 2026-2035 lower rates cost about $2.3 trillion, relief from the
       alternative minimum tax about $1.6 trillion and the larger standard
@@ -129,7 +129,7 @@ exercises:
       min_acceptable: 1150.0
       max_acceptable: 1500.0
     expected_insight: >
-      Ending the cap would add about $1.3 trillion to the cost of the extension.
+      Ending the cap would add about $1.4 trillion to the cost of the extension.
       Most of the gain would go to high-income households. They pay the most state
       and local tax, they are more likely to itemize, and each dollar deducted
       saves them more because their tax rates are higher. The July 2025 law raised
@@ -208,7 +208,7 @@ exercises:
       and the added interest is more than six times as large as the added revenue,
       so counting economic effects raises the total. The calculator returns 17 cents
       of each added dollar of GDP to the federal budget. At that rate, GDP growth
-      would have to be about 0.8 percentage points higher in every one of the ten years
+      would have to be about 0.85 percentage points higher in every one of the ten years
       for the extension to pay for itself. CBO found that letting the provisions
       expire would change GDP by about 0.1% on average.
 

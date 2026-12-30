@@ -118,23 +118,23 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 33 | 44 |
+| Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 16.8% | 33 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.3%.
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Capital gains changes | 7 | 16.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 15.8% | 44.2% |
-| Income surtaxes | 5 | 12.7% | 47.6% |
+| Capital gains changes | 7 | 18.6% | 43.9% |
+| Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
+| Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Income tax rate changes | 11 | 6.0% | 30.5% |
+| Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |

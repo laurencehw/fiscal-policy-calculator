@@ -131,8 +131,8 @@ _LIMITATIONS: dict[str, list[str]] = {
     ],
     "pl119_21_standard_deduction": [
         _ORDER,
-        "Returns with less than $15,000 of income are left out, and CBO counts more returns than "
-        "the IRS does. Both make the calculator's figure a few percent smaller.",
+        "Returns with less than $15,000 of income are left out, which makes the calculator's "
+        "figure a little smaller.",
     ],
     "pl119_21_personal_exemption_termination": [
         _ORDER,
@@ -161,16 +161,16 @@ _LIMITATIONS: dict[str, list[str]] = {
         "worth about three times what it would be on its own.",
         "Of what the AMT adds back to income, the calculator has the standard deduction, personal "
         "exemptions, state and local taxes and work costs, and nothing else. For 2026 it gets "
-        "$62B for the older AMT, where CBO projected $76B.",
+        "$59B for the older AMT, where CBO projected $76B.",
     ],
     "pl119_21_salt_cap_40k": [
         "The calculator works out who would itemize with and without the cap, from 2023 "
         "tax returns by income class and filing status, on the law's other changes. It adds "
         "no response by people or states, because CBO describes one and gives no size for it.",
         "In 2025 the law lowered taxes, because a $10,000 cap was still in force before it. "
-        "The calculator counts $20.9B of that loss in fiscal 2025. The Joint Committee "
+        "The calculator counts $19.1B of that loss in fiscal 2025. The Joint Committee "
         "has $5.1B in 2025 and most of the rest a year later. From 2027 to 2034 the "
-        "calculator's total is 3% under the Joint Committee's.",
+        "calculator's total is 2% under the Joint Committee's.",
     ],
     "pl119_21_full_expensing": [
         "What a dollar of deductions saves in tax comes from JCT's lists of tax expenditures. "

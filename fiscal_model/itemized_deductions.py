@@ -15,8 +15,8 @@ How it works
 3. **Homeowners respond** as when mortgage interest alone meets the same change
    (``tax_expenditures_core.OFFSET_MAGNITUDES``). No response is counted for state and local taxes
    or for gifts.
-4. Deductions grow with incomes. ``others_factor`` scales the ones other than state and local
-   taxes, to see how much their growth matters.
+4. Deductions keep their share of the income of their class. ``others_factor`` scales the ones
+   other than state and local taxes, to see how much their growth matters.
 
 Both designs were written down from CBO's page, and both scores were committed, before CBO's
 amounts were opened (``planning/lanes/REVIEW_end_two_deductions.md``, sections 9 and 10).

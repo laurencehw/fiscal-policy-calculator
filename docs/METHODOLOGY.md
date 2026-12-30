@@ -125,6 +125,82 @@ The score for fiscal 2026 to 2035 adds up the tax years, takes off the behaviora
 
 Only income *above* the threshold is subject to the rate change. A filer earning $500K with a $400K threshold has only $100K of marginal income affected.
 
+### The Incomes of a Year
+
+The IRS counts incomes about two years after they were earned, and a score is about years to come.
+`fiscal_model/income_classes.py` takes the IRS's 19 classes of income for 2023 to each year of a score.
+Surtaxes, changes of the tax rates on gains, the 2017 law and every deduction or minimum tax that is
+worked out on tax returns take their incomes from there, so all of them rest on the same ones.
+
+- **All returns together have CBO's own amounts for the year:** its number of returns, its adjusted gross
+  income (AGI) and its amount of each of seven kinds of income (*Revenue Projections, by Category*).
+- **CBO and the IRS define a few of them differently.** Their ratio in 2022, the last year that CBO's file
+  has as counted, holds in every year and for every projection. That is an assumption. The IRS has 1.003
+  times CBO's wages, 1.016 times its business income and 0.975 times its capital gains. For the other kinds
+  and for all income the ratio is between 0.998 and 1.001.
+- **A class keeps its place among all returns.** Its income per return grows with the class's own mix of
+  kinds (IRS table 1.4), each on CBO's path.
+- **The highest incomes have CBO's shares.** CBO projects which part of all income the top 1, 5, 10, 25 and
+  50% of returns have. One factor for each of the six groups between those lines moves the classes to within
+  half a point of them. It is the same for every kind of income, which is another assumption.
+- **What stays as in 2023** is how a class divides by filing status, how incomes are spread inside it and
+  at which rates its gains are taxed. That everybody in a class has the same growth is an assumption too.
+
+**CBO's amounts for 2023 are an estimate.** The IRS has since counted that year, and some came out
+differently:
+
+| Billions of dollars | The IRS, 2022 | CBO, 2022 | The IRS, 2023 | CBO, 2023 |
+|---|--:|--:|--:|--:|
+| Tax returns, in millions | 161.3 | 161.3 | 160.6 | 164.7 |
+| All income | 14,834 | 14,822 | 15,286 | 15,347 |
+| Wages | 9,769 | 9,739 | 10,235 | 10,260 |
+| Business income | 1,582 | 1,557 | 1,496 | 1,701 |
+| Interest and ordinary dividends | 233 | 233 | 482 | 287 |
+
+So the growth of a kind of income is counted from what the IRS counted for 2023 to what CBO projects for the
+year, and CBO's own 2023 plays no part in it. Interest is the widest gap. CBO's projection has less of it in
+every year until 2031 than people had in 2023, and the calculator follows CBO.
+
+| Kind of income | Part of all income in 2023 | Part of the income of returns with $1 million or more | Growth per return, 2023 to 2026 | 2023 to 2030 | 2023 to 2035 |
+|---|--:|--:|--:|--:|--:|
+| Wages | 67% | 30% | 10% | 26% | 46% |
+| Business income | 10% | 28% | 24% | 44% | 71% |
+| Interest | 3% | 8% | -30% | -12% | -2% |
+| Qualified dividends | 2% | 6% | 9% | 11% | 44% |
+| Capital gains | 6% | 25% | 66% | 46% | 64% |
+| Pensions | 9% | 1% | 37% | 43% | 60% |
+| Social Security | 3% | 0% | 28% | 58% | 100% |
+| All income | 100% | 100% | 17% | 30% | 51% |
+
+The income of the returns that had $1 million or more in 2023 grows by 32% to 2026, by 41% to 2030 and by
+65% to 2035. That is more than all income, because 2023 was a weak year at the top. By the IRS's tables the
+top 1% of returns had 22.7% of all income in 2022 and 20.8% in 2023, and CBO has them near 23% in every later
+year.
+
+**Two checks need no published score.**
+
+- *Years that are over.* The tables of 2021 and 2022 can be taken to a later year with the IRS's own totals
+  and shares, and set beside what the IRS counted there. The method misses the income above $1 million,
+  $2 million and $10 million by 1.4% on average. Without the shares of the highest incomes it would miss by
+  6.9%, and one rate of growth for all income misses by 38.4%.
+- *CBO's income by tax bracket.* The method doesn't use it. The returns need one factor in each bracket to
+  add up to it ([next section](#the-income-above-a-threshold)), and the closer these factors are to each
+  other, the better incomes are spread over the brackets. They differ from their average by 1.9% in 2026,
+  1.2% in 2030 and 2.1% in 2035. This check decided on the method. At one rate of growth for all income it
+  is 5.2% in 2026.
+
+A year after a projection's last one keeps its last shares, and its amounts grow with the projection's
+nominal income. An older projection (2018 to 2022), on which some comparisons run, has neither kinds of
+income nor shares on file. It takes those of June 2024, moved by what it expected itself for all income, and
+its own capital gains. For the shares of a year before 2022 it takes those of 2022, because gains were at a
+record in 2021 and no older projection expected that.
+
+The [household file](#the-household-file) behind "Who pays" does not have these incomes yet. It takes each
+kind of income from 2023 at the growth since CBO's own estimate for that year.
+
+The plan, with the ranges written down before the first score, is
+[`planning/lanes/REVIEW_incomes_of_each_year.md`](../planning/lanes/REVIEW_incomes_of_each_year.md).
+
 ### The Income Above a Threshold
 
 CBO publishes how much ordinary income each of the seven tax brackets holds in each year (*Revenue
@@ -134,8 +210,8 @@ therefore worth one percent of an amount that CBO prints. `fiscal_model/rate_bas
 amounts of the projection that a run is scored on.
 
 A threshold inside a bracket also needs to know how the income of that bracket is spread. That comes
-from the IRS's returns of 2023, sorted by taxable income and taken to each year with CBO's incomes and
-its number of returns. They are the returns behind the
+from the IRS's returns of 2023, sorted by taxable income, with the
+[incomes of the year](#the-incomes-of-a-year). They are the returns behind the
 [minimum tax](#what-the-alternative-minimum-tax-takes-back). The income they have in each bracket is
 multiplied by one factor, so that it adds up to CBO's:
 
@@ -148,19 +224,19 @@ income above L = Σ over the brackets k of  factor_k × Σ over the returns of
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
 | CBO's income in 2026, billions | 2,108 | 4,142 | 2,337 | 1,357 | 352 | 563 | 1,542 | 12,400 |
 | Its growth from 2023 to 2035 | 52% | 57% | 67% | 93% | 104% | 112% | 91% | 69% |
-| Factor for 2023 | 1.00 | 0.99 | 0.97 | 0.96 | 0.96 | 0.96 | 1.08 | 0.99 |
-| Factor for 2026 | 0.97 | 0.92 | 0.87 | 0.92 | 0.93 | 0.96 | 1.04 | 0.93 |
-| Factor for 2035 | 0.99 | 0.95 | 0.90 | 0.97 | 0.99 | 1.05 | 1.11 | 0.97 |
+| Factor for 2023 | 1.00 | 1.00 | 1.00 | 0.99 | 0.97 | 0.93 | 0.99 | 0.99 |
+| Factor for 2026 | 0.96 | 0.95 | 0.94 | 0.98 | 0.98 | 0.97 | 0.99 | 0.96 |
+| Factor for 2035 | 0.98 | 0.97 | 0.96 | 1.01 | 1.02 | 1.02 | 0.98 | 0.98 |
 
-The returns are of 2023, and for that year they come close to CBO without any factor. The factors of
-2025 to 2028 are lower mostly because these returns leave out what the 2025 law lets older people and
-people with tips, overtime or a new car deduct in those years. In 2026 the returns have $911 billion
-more income than CBO and in 2029 $333 billion more, and CBO counts $432 billion of these deductions in
-2026 and none in 2029.
+Nothing is fitted to bring the factors near 1. The returns have the incomes that CBO projects, and what is
+left is what people deduct. The factors of 2025 to 2028 are lower because these returns leave out
+what the 2025 law lets older people and people with tips, overtime or a new car deduct in those years.
+In 2026 the returns have $534 billion more income than CBO and in 2029 $255 billion more, and CBO counts
+$432 billion of these deductions in 2026 and none in 2029.
 
-**A typed threshold** is in 2023 dollars and rises with CBO's adjusted gross income per return, as the
-incomes of the returns do, so about the same people stay above it. $400,000 is $476,373 in 2026 and
-$616,725 in 2035. Held at $400,000, the 39.6% rate would raise about a quarter more over the ten years.
+**A typed threshold** is in 2023 dollars and rises with CBO's adjusted gross income per return since
+CBO's own 2023, so that nobody moves above it only because all incomes grow. $400,000 is $476,373 in 2026
+and $616,725 in 2035. Held at $400,000, the 39.6% rate would raise about a quarter more over the ten years.
 **A bracket of the law** starts where CBO's tax parameters (publication 53724) put it in each year. A
 year that CBO's table does not have takes the nearest one, moved by the growth of incomes.
 
@@ -170,42 +246,13 @@ The plan, with the ranges written down before the first run, is
 ### The Base of a Surtax
 
 A surtax falls on all income, gains and dividends included, and CBO's amounts by bracket leave those
-out. Its base comes from the IRS's classes of income for 2023, which `fiscal_model/income_classes.py`
-takes to each year of the score.
+out. Its base is what the IRS's classes of income have above the threshold in each year
+([The Incomes of a Year](#the-incomes-of-a-year)). Taxable income is what is left of a class's income after
+deductions. They grow per return by one factor in every class, the one that leaves CBO's amount of
+taxable income. Over fiscal 2026 to 2035, on the February 2026 projection, all AGI averages 1.445 times what
+the IRS counted for 2023 and all taxable income 1.434 times. A base that the caller supplies is used as given.
 
-- **Each kind of income has its own path.** The IRS's Table 1.4 says how much of seven kinds of income a
-  class has. Each kind grows per return as CBO projects it, so a class's income grows with the class's
-  own mix. One more factor, the same for every class and within 0.5% of 1, makes all income together grow
-  as CBO's total does.
-- **Taxable income** is what is left after deductions. They grow per return by one factor in every class,
-  the one that makes all taxable income grow as CBO's does.
-- **What stays as in 2023** is how a class divides by filing status, how incomes are spread inside it and
-  at which rates its gains are taxed. That everybody in a class has the same growth is an assumption.
-
-| Kind of income | Part of all income in 2023 | Part of the income of returns with $1 million or more | Growth per return, 2023 to 2026 | 2023 to 2030 | 2023 to 2035 |
-|---|--:|--:|--:|--:|--:|
-| Wages | 67% | 30% | 12% | 28% | 49% |
-| Business income | 10% | 28% | 10% | 28% | 52% |
-| Interest | 3% | 8% | 21% | 52% | 69% |
-| Qualified dividends | 2% | 6% | 10% | 12% | 44% |
-| Capital gains | 6% | 25% | 69% | 48% | 67% |
-| Pensions | 9% | 1% | 39% | 45% | 63% |
-| Social Security | 3% | 0% | 35% | 67% | 111% |
-| All income | 100% | 100% | 19% | 33% | 54% |
-
-The income of the returns that had $1 million or more in 2023 grows by 27% to 2026, by 35% to 2030 and by
-56% to 2035. It is ahead of all income in the first years, because 2023 was a weak year for capital gains.
-
-**Two checks need no published score.** The tables of 2021 and 2022 can be taken to a later year with the
-IRS's own totals and set beside what the IRS counted there. The method misses the income above $1 million,
-$2 million and $10 million by 6.9% on average, and one rate of growth for all income misses it by 38.4%.
-All its misses are too high, mostly because of pay. Returns with $1 million or more had 12% less in wages
-in 2022 than in 2021 while all wages rose by 6%, and the method lets a kind of income grow alike in every
-class. CBO also projects the share of all income that the top 1% of returns have. It rises by 1.4 points from
-2023 to 2026 and by 0.7 points to 2030. By this method it rises by 1.1 and 0.2 points, so the scores of
-surtaxes are probably somewhat low. No input is set because of that.
-
-The plan, with the ranges written down before the first score, is
+The first plan for the growth of a class, with its ranges, is
 [`planning/lanes/REVIEW_surtax_incomes_by_kind.md`](../planning/lanes/REVIEW_surtax_incomes_by_kind.md).
 The older app's payroll tax above a typed amount reads the same tables and lets all income grow at one
 rate.
@@ -240,15 +287,6 @@ constructor refuses `income_measure="agi"` together with `ordinary_income_base=T
 surtax in two ways, one for gains and one for other income
 ([Surtaxes on All Income](#surtaxes-on-all-income)).
 `python scripts/cold_holdout.py --ordinary-base` prices every income tax row both ways.
-
-**Which year.** The base of 2023 is carried to each scored year on the projection the run is scored on
-(`fiscal_model/cbo_income_detail.py`). Over fiscal 2026 to 2035, on the February 2026 projection, all
-taxable income averages 1.431 times its 2023 level and all AGI 1.438 times. A year that the projection
-does not print is linked to the nearest printed one with that projection's nominal GDP. The projection of
-2024, on which CBO's options are compared, was made before the returns of 2023 were counted, and it
-expected other incomes for that year. Growth from 2023 is therefore counted from the amounts that the
-projection of February 2026 has for 2023. The number of returns keeps the growth of the projection
-itself. A base that the caller supplies is used as given.
 
 **A threshold inside an income class.** The IRS prints one row for everyone with income between $200,000
 and $500,000: a count of returns and a total of income. To score a surtax above $400,000 the model has to
@@ -301,27 +339,27 @@ AMT pays nothing more until its regular tax has caught up. A surtax is added to 
 AMT takes nothing back from it.
 
 `fiscal_model/amt_on_rate_changes.py` works this out on the returns that price the deduction for
-state and local taxes ([SALT Cap](#salt-cap)): the IRS tables of 2023, taken to each year with
-CBO's incomes and number of returns. Each return gets the change on its own ordinary income above
+state and local taxes ([SALT Cap](#salt-cap)): the IRS tables of 2023 with
+the [incomes of the year](#the-incomes-of-a-year). Each return gets the change on its own ordinary income above
 the threshold, and the higher of the two taxes is taken again. The share of the change that is left
 multiplies the static effect of the year.
 
 The 2025 tax law leaves almost nobody on the AMT, so on today's law it takes nothing from a rate
-increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,091.0B over
-ten tax years, out of $7,656.9B, and $29.7B of the two-point cut above $50,000, out of $1,791.6B.
+increase. A large cut brings it back. Of the five-point cut of every rate it takes $1,056.5B over
+ten tax years, out of $7,656.9B, and $28.4B of the two-point cut above $50,000, out of $1,790.9B.
 
 The [household file](#the-household-file) starts from a Census survey and works the same thing out
 family by family. For 2026 it gives about the same: the AMT takes 14.6% of the five-point cut there
-and 14.7% here, and 2.7% and 2.1% of the two-point cut.
+and 14.5% here, and 2.7% and 2.1% of the two-point cut.
 
 CBO's older options were priced on the law before that, in which the AMT came back in 2026. There
-it takes 13.2% of one more point on every rate in 2026. The Joint Committee's worked example of the
+it takes 12.7% of one more point on every rate in 2026. The Joint Committee's worked example of the
 same change has 11% for tax year 2015: $7.3B of $65.6B
 ([JCX-75-15](https://jct.gov/getattachment/0308b4da-ff48-4e9e-92f6-3592eb6a45ac/x-75-15-4776.pdf),
 p. 41).
 
 **What is left out.** The returns stand for groups of taxpayers, and special deductions that put
-single people on the AMT are not in the tables. On the older law they give $50B to $54B of AMT in
+single people on the AMT are not in the tables. On the older law they give $48B to $51B of AMT in
 2026, where CBO has $76B to $83B, and on today's law none, where CBO has $7B. So the calculator
 takes back too little rather than too much. The score also leaves out that a lower tax leaves less for
 the credits that only lower it. In the household file the child credit loses $1.8B that way to the
@@ -406,10 +444,10 @@ are not in them.
 | One more point on income above (2023 dollars) | The response takes, tax years 2026 to 2035 |
 |---|--:|
 | $0 | 3.7% |
-| $50,000 | 6.2% |
-| $200,000 | 12.6% |
-| $400,000 | 18.6% |
-| $1,000,000 | 23.0% |
+| $50,000 | 6.3% |
+| $200,000 | 12.9% |
+| $400,000 | 19.0% |
+| $1,000,000 | 23.6% |
 
 Tax Foundation gives 0.25 to income in the top bracket and none to the rest
 ([methodology, July 2026](https://taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf), p. 4), and
@@ -418,8 +456,8 @@ the Tax Policy Center's elasticity rises with income to 0.25 for the top 0.1%
 
 **The top is the least certain part.** CBO has priced more points on the two highest brackets in three
 volumes. Its figure is 79% of what the calculator has before anyone responds in the volume of 2018, 78%
-in that of 2020 and 65% in that of December 2026. The calculator keeps 81%, 79% and 82%, so on the
-newest one it is 27% over CBO ($449.2B against $353.3B). CBO prints no size for the response, and its
+in that of 2020 and 65% in that of December 2026. The calculator keeps 80%, 78% and 82%, so on the
+newest one it is 26% over CBO ($446.6B against $353.3B). CBO prints no size for the response, and its
 page on the option ([62984](https://www.cbo.gov/budget-options/62984)) does not say what changed.
 
 A change in ordinary rates uses this formula for all of its income. A surtax uses it, with the same two groups and in the form for larger changes, for the income that is not gains or dividends ([Surtaxes on All Income](#surtaxes-on-all-income)). Capital gains, corporate, payroll, estate, credit, tax-expenditure and tariff policies each have a response rule of their own, described in their sections below, and never read `w`. A `TaxPolicy` that is not an income tax rate change keeps the flat 0.5, which has no source. None of the proposals on the website takes a response from it.
@@ -532,7 +570,7 @@ in [`REVIEW_gains_response_source.md`](../planning/lanes/REVIEW_gains_response_s
 The first-year response is people moving a sale from one year to another. It applies in the first year
 only, and only to gains whose timing a taxpayer can choose: net long-term gains, 87.7% of the base in 2023
 (IRS table 1.4A). Qualified dividends and the gains that funds pay out have no such choice. In a year when
-gains are high beside dividends the share is higher, 93.6% in 2026.
+gains are high beside dividends the share is higher, 97.4% in 2026.
 
 **The base is IRS table 3.5**, which prints for every income class how much income was taxed at each of
 the special rates, and the tax on it. A change applies to each bracket's own rate. For 2023, with the net
@@ -547,25 +585,27 @@ investment income tax (NIIT) added where the class lies above its threshold:
 | 20% + NIIT | $682.6B | 23.8% |
 | **Total** | **$1,107.7B** | |
 
-**Each year has the gains that CBO projects** (`gains_in` in `fiscal_model/income_classes.py`). Every
-income class has its own mix of gains and qualified dividends in IRS table 1.4, and each of the two grows
-as CBO projects it. One more factor, the same for every class, makes all classes together grow as CBO's
-line for income taxed at the special rates does. The path is not steady, because 2023 was a low year
-($1,286.0B of gains in 2022, $981.4B in 2023 and $1,290.9B in 2024) and CBO brings gains back toward their
-usual share of the economy:
+**Each year has the gains that CBO projects** (`gains_in` in `fiscal_model/income_classes.py`). A class's gains
+and qualified dividends each grow on CBO's path, with the factor of the class's [group of
+returns](#the-incomes-of-a-year). One more factor, the same for every class, gives all classes together the
+amount of CBO's line for income taxed at the special rates, in the IRS's definition. The path is not steady,
+because 2023 was a low year (gains of $1,286.0B in 2022, an estimated $981.4B in 2023 and $1,290.9B in 2024) and
+CBO brings gains back toward their usual share of the economy:
 
 | Year | 2023 | 2026 | 2027 | 2028 | 2029 | 2030 | 2032 | 2035 |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| Gains and qualified dividends at the special rates | $1,108B | $1,801B | $1,741B | $1,657B | $1,629B | $1,650B | $1,750B | $1,965B |
+| Gains and qualified dividends at the special rates | $1,074B | $1,747B | $1,688B | $1,608B | $1,580B | $1,601B | $1,698B | $1,906B |
 
-- The IRS's amount for 2023 is 2.4% below CBO's, and stays that much below it.
+- The first year in the table is CBO's estimate as well. The IRS counted $1,107.7B for 2023.
+- In 2022, the last year that CBO has as counted, the IRS's amount at the three rates is 5.3% below CBO's line,
+  and it stays that much below it. Gains taxed at 25% and 28% are 1.5 points of that. The rest is unexplained.
 - A class keeps the split by bracket that it had in 2023, and the people above a threshold are those above
   it in 2023.
 - CBO's detail of June 2024 has no line for the two together. There the total is what the two give.
 - A comparison with an older estimate takes the gains that CBO projected before that estimate was made
-  (`fiscal_model/projections_by_date.py`). CBO's report of September 2020 prints no amounts of gains by
-  year. News reports have its amount for 2021, and the report says that gains return to their usual share of
-  the economy by 2030. The straight line between the two is an assumption.
+  (`fiscal_model/projections_by_date.py`), in the IRS's definition too. CBO's report of September 2020 prints no
+  amounts of gains by year. News reports have its amount for 2021, and the report says that gains return to
+  their usual share of the economy by 2030. The straight line between the two is an assumption.
 - An amount that the caller supplies is used as given.
 
 What people hold and have not sold, the share of it that they sell in a year and the gains at death stay on
@@ -586,11 +626,11 @@ fiscal year and 55% in the next
 ([lane record](../planning/lanes/REVIEW_income_tax_timing.md), section 7). For a change
 that starts in January of the first scored year, only the 55% falls in the ten years.
 
-**Comparisons without early sales.** Two published figures leave no time to sell before the higher rate.
-CBO says so about its figure of 2018 ([page](https://www.cbo.gov/budget-options/54788)). The Treasury's
-proposal of 2021 was to start on the day of its announcement. Their comparisons leave out the first-year
-part and are 0.1% and 3.0% under their figures. With it they would be 14.9% and 26.6% under. Every other
-comparison and every page counts early sales (`EARLY_SALES_RULE` in
+**Comparisons without early sales.** Two published figures leave no time to sell before the higher rate. CBO
+says so about its figure of 2018 ([page](https://www.cbo.gov/budget-options/54788)). The Treasury's proposal of
+2021 was to start on the day of its announcement. Their comparisons leave out the first-year part. The first is
+2.1% under its figure and the second 3.3% over. With the first-year part they would be 17.2% and 21.2% under.
+Every other comparison and every page counts early sales (`EARLY_SALES_RULE` in
 `fiscal_model/validation/preregistered.py`).
 
 **What CBO's figures imply.** CBO has priced two more points on every gain in five volumes, and the Joint
@@ -599,19 +639,19 @@ On the gains that CBO projected each time, the five figures imply these lasting 
 
 | CBO's volume | If nobody sells early | With the first-year part |
 |---|--:|--:|
-| 2018 | 0.72 | 0.66 |
-| 2020 | 0.69 | 0.64 |
+| 2018 | 0.71 | 0.65 |
+| 2020 | 0.68 | 0.63 |
 | 2022 | 0.66 | 0.59 |
 | 2024 | 0.72 | 0.66 |
-| 2026 | 0.68 | 0.62 |
+| 2026 | 0.66 | 0.59 |
 
-So the one figure that says what it assumes fits the 0.72 in use. If nobody sells early, all five lie around the
-0.68 that the Congressional Research Service gives for the Joint Committee. The figure of 2026
-([page](https://www.cbo.gov/budget-options/62992)) was part of the blind test of that volume and is in no
-average. The calculator gives $98.4B where CBO has $129.0B, 23.7% under. The Treasury's figure of 2024 is for a rate
-of 39.6% above $1 million from the day the law is enacted, which leaves time to sell. There the calculator
-is 8.1% over, and would be 39% over without the first-year part. Neither value is set from these figures,
-which would then test nothing. `tests/test_receipts_timing.py` works them out again.
+So the one figure that says what it assumes comes to 0.71, close to the 0.72 in use. If nobody sells early, all
+five lie around the 0.68 that the Congressional Research Service gives for the Joint Committee. The figure of
+2026 ([page](https://www.cbo.gov/budget-options/62992)) was part of the blind test of that volume and is in no
+average. The calculator gives $92.7B where CBO has $129.0B, 28.1% under. The Treasury's figure of 2024 is for a
+rate of 39.6% above $1 million from the day the law is enacted, which leaves time to sell. There the calculator
+is 15.0% over, and would be 48% over without the first-year part. Neither value is set from these figures, which
+would then test nothing. `tests/test_receipts_timing.py` works them out again.
 
 ### Surtaxes on All Income
 
@@ -627,13 +667,13 @@ each year.
   respond are the same in each year as on the pages about capital gains. The IRS tables
   on gains have no filing status, so each income class's gains are shared by the AGI of each
   status in it. All the gains of the people above the threshold count, because each of their
-  sales is taxed at the higher rate. On the Millionaires Surtax Act this part takes $924.3B
-  of the $2,126.4B that the tax would raise on the incomes of 2027 to 2035 before anybody
+  sales is taxed at the higher rate. On the Millionaires Surtax Act this part takes $935.8B
+  of the $2,316.9B that the tax would raise on the incomes of 2027 to 2035 before anybody
   responds.
 - **Other income** responds with the elasticity of 0.25 where people are in the top bracket
   for ordinary income, and of 0.03 below it. Each dollar that is no longer reported loses
   today's rate `τ` plus the surtax `s`. For a small change this is the formula of
-  [ETI](#elasticity-of-taxable-income-eti). It takes another $422.0B:
+  [ETI](#elasticity-of-taxable-income-eti). It takes another $479.6B:
 
 ```
 lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0.25)
@@ -644,21 +684,21 @@ lost per dollar of income = (τ + s) × (1 − ((1 − τ − s) / (1 − τ))^0
 - **The first year.** `first_tax_year` is the first year of the tax where that comes after
   the first year of the ten that are scored. Sales that people make early to beat the tax
   are missing in that year and pay today's rate in the year before. On the Millionaires
-  Surtax Act, which starts in 2027, that brings $69.9B at today's rates in fiscal 2026 and
+  Surtax Act, which starts in 2027, that brings $71.5B at today's rates in fiscal 2026 and
   2027.
 - **When the money arrives.** The tax on gains and on other income arrives
   [as for other changes](#when-the-money-arrives), so the last year's tax falls partly
   outside the ten years.
 
-**How far from the published figures.** The five option checks on surtaxes are 12.7% off on
-average. Four are under their figures, by 2.0% to 47.6%, and one is 1.3% over. The largest gap
+**How far from the published figures.** The five option checks on surtaxes are 11.5% off on
+average. Three are under their figures, by 5.4% to 42.5%, and two are over, by 0.3% and 2.5%. The largest gap
 is the surcharge the House passed in 2021, of 5% above $10 million and 8% above $25 million,
 where the two responses take 76% of what the calculator says the tax would raise before them.
 The Joint Committee does not print its own response. The Budget Lab at Yale has $1.5 trillion
-for a surtax of 10 points above $1 million, and the calculator has $807.7B for the same design.
+for a surtax of 10 points above $1 million, and the calculator has $926.0B for the same design.
 With the response of gains in the Budget Lab's
 [public code](https://github.com/Budget-Lab-Yale/Tax-Simulator/blob/main/src/behavior/kg/62.R)
-in place of its own, and none of other income, the calculator gives $1,431B.
+in place of its own, and none of other income, the calculator gives $1,587B.
 
 **What is left out.** Estates and trusts, which these surtaxes also reach. The deduction for
 interest on money borrowed to invest.
@@ -674,9 +714,9 @@ bill pays for this with a surtax on high incomes, which has a page of its own an
 the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
 
 - **The returns** are those that price the [SALT cap](#salt-cap): the IRS's of 2023 in 15
-  income classes and four filing statuses, with who itemizes, carried to each year with
-  CBO's projections. Each group of returns owes today's tax or the limit, whichever is
-  smaller.
+  income classes and four filing statuses, with who itemizes and with the [incomes of the
+  year](#the-incomes-of-a-year). Each group of returns owes today's tax or the limit,
+  whichever is smaller.
 - **Today's tax** has CBO's brackets and standard deduction for the year, and the five
   deductions that the 2025 law put beside it (`fiscal_model/additional_deductions.py`). The
   one for people of 65 and over follows the law's own amounts. Those for tips, overtime and
@@ -687,10 +727,11 @@ the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
   only gifts above 0.5% of income, as in the scores of the [SALT cap](#salt-cap).
 - **Income** under the limit counts the Social Security benefits that are not taxed. The IRS
   tables say which returns belong to someone of 65 or over, and the Census Bureau's survey
-  says what they receive. The number of returns with benefits is set so that the taxed part
-  comes to CBO's projection of it.
-- **The child credit** comes after the limit. A family that owes less than its credit is paid
-  only a part of the rest, so a lower tax also takes some of the credit away. How many
+  says what they receive. What they receive grows with what CBO projects that Social
+  Security pays, and the number of returns with benefits is set so that the taxed part comes
+  to CBO's projection of it.
+- **The child credit** comes after the limit. A family that owes less than its credit is
+  paid only a part of the rest, so a lower tax also takes some of the credit away. How many
   children there are, by filing status and income class, comes from the survey, and so does
   the part of them who [bring the credit](#who-needs-a-social-security-number).
 - **Other credits** take the same share of the tax that is left as they do today. A part of
@@ -701,26 +742,26 @@ the limit costs ([lane record](../planning/lanes/REVIEW_congress_exemption.md)).
   ([JCX-2-17](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf),
   part IV).
 
-**Checks.** Today's tax before credits comes within 0.6% of CBO's projection in every year.
-The child credit of 2026 comes to $122.3B, of which $32.6B is paid as a refund. The Joint
-Committee has $127.6B and $46.6B for fiscal 2026
+**Checks.** Today's tax before credits comes within 1.1% of CBO's projection in every year
+and is over it in all of them. The child credit of 2026 comes to $124.5B, of which $36.0B is
+paid as a refund. The Joint Committee has $127.6B and $46.6B for fiscal 2026
 ([JCX-56-26](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf)).
-With 50% more children on the returns of single parents, the limit costs $0.5B a year less.
+With 50% more children on the returns of single parents, the limit costs $0.6B a year less.
 
-**The score.** The limit costs $1,418.8B over FY2026–2035. In 2026 it lowers the tax of 65.7
-million returns. Over calendar years 2026 to 2035 it costs $1,470.2B, and that is the figure
+**The score.** The limit costs $1,522.9B over FY2026–2035. In 2026 it lowers the tax of 69.4
+million returns. Over calendar years 2026 to 2035 it costs $1,578.5B, and that is the figure
 to set beside Tax Foundation's, which has whole calendar years. Tax Foundation has
 [$1,563.0B](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
 and Penn Wharton
 [$1,366.5B](https://budgetmodel.wharton.upenn.edu/p/2026-03-16-working-americans-tax-cut-act-revenue-and-distributional-effects/).
-The first score was $1,505.7B, written down before either figure was opened. It left out the
-credits that are paid out and four of the five deductions. The correction was planned in
-writing before it was made. It and the [new household file](#the-household-file) take the score
-further from Tax Foundation's, from 3.7% under it to 5.9%.
+The first score was $1,505.7B, 3.7% under Tax Foundation's figure, and was written down
+before either figure was opened. It left out the credits that are paid out and four of the
+five deductions. Every correction since then was planned in writing before it was made. The
+score is now 1.0% over Tax Foundation's.
 
-**The bill's surtax** raises $802.5B here, $1,476.7B by Tax Foundation's estimate and
+**The bill's surtax** raises $922.0B here, $1,476.7B by Tax Foundation's estimate and
 $1,630.4B by Penn Wharton's. Most of that gap is the response of gains and dividends, as in
-the section above. So the whole bill adds $616.3B to the deficit by these scores and $86.4B
+the section above. So the whole bill adds $600.9B to the deficit by these scores and $86.4B
 by Tax Foundation's, and it lowers the deficit by $263.9B by Penn Wharton's.
 
 **What is left out.** Returns with less than $15,000 of income in 2023, which owe almost
@@ -729,78 +770,84 @@ income stands in for its earnings in the refund of the child credit.
 
 ### A Larger Standard Deduction
 
-The Keep Your Pay Act (S. 4042) would raise the standard deduction to $37,500 for one person,
-$56,250 for a head of household and $75,000 for a couple. In 2026 it is $16,100, $24,150 and
-$32,200. The bill also has the monthly child credit of the
-[American Family Act](#the-american-family-acts-monthly-credit-against-todays), a larger
-earned income credit for workers without children, and rates of 41% and 43% in place of 35%
-and 37%. `fiscal_model/keep_your_pay.py` adds up the four parts, and
-`fiscal_model/standard_deduction.py` prices the deduction and the rates
-([lane record](../planning/lanes/REVIEW_congress_keep_your_pay.md)).
+The Keep Your Pay Act (S. 4042) would raise the standard deduction to $37,500 for one
+person, $56,250 for a head of household and $75,000 for a couple. In 2026 it is $16,100,
+$24,150 and $32,200. The bill also has the monthly child credit of the [American Family
+Act](#the-american-family-acts-monthly-credit-against-todays), a larger earned income credit
+for workers without children, and rates of 41% and 43% in place of 35% and 37%.
+`fiscal_model/keep_your_pay.py` adds up the four parts, and
+`fiscal_model/standard_deduction.py` prices the deduction and the rates ([lane
+record](../planning/lanes/REVIEW_congress_keep_your_pay.md)).
 
 - **The returns** and today's tax are those of the section above, with the same deductions
   beside the standard one. Each group of returns takes the standard deduction or itemizes,
   whichever leaves the lower tax, under today's law and under the bill. Of the returns with
-  at least $15,000 of income in 2023, 22.8 million itemize in 2026 under today's law and 4.1
+  at least $15,000 of income in 2023, 21.2 million itemize in 2026 under today's law and 3.8
   million under the bill. Those who stop may deduct up to $1,000 of their gifts beside the
   larger deduction, or $2,000 for a couple.
 - **The alternative minimum tax** allows no standard deduction, so it takes part of a larger
   one back from the people who owe it.
 - **The order.** Today's child credit ends first. The deduction is priced on the tax before
   that credit, and the higher rates on the income that is left after the deduction. Penn
-  Wharton starts with the deduction. In its order $123.1B moves from the deduction to the child
-  credit, and the total stays the same.
-- **Other credits** take the same share of the tax that is left as they do today, and part of
-  them is paid out, as in the section above. If nobody lost any of them, the deduction would
-  cost 4.0% more, and the limit in the section above 10.6% more.
+  Wharton starts with the deduction. In its order $126.5B moves from the deduction to the
+  child credit, and the total stays the same.
+- **Other credits** take the same share of the tax that is left as they do today, and part
+  of them is paid out, as in the section above. If nobody lost any of them, the deduction
+  would cost 3.9% more, and the limit in the section above 9.4% more.
 - **The two credits** are worked out for each family in the Census Bureau's survey, like
   [the credit of 2021](#the-2021-credit-for-workers-without-children-against-todays). The
   monthly child credit has the bill's later base years, so $300 is the amount for 2026. A
-  worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in 2026
-  against $664 today, from age 19 and with no upper age limit.
-- **The higher rates** start from CBO's income in the two brackets, as
-  [on the pages about tax rates](#the-income-above-a-threshold). They raise 6% to 7% less here than
-  they would alone, mostly because the larger deduction leaves less income in the two brackets.
+  worker without children would get 15.3% of up to $9,820 of earnings, at most $1,502 in
+  2026 against $664 today, from age 19 and with no upper age limit.
+- **The higher rates** start from CBO's income in the two brackets, as [on the pages about
+  tax rates](#the-income-above-a-threshold). They raise about 6% less here than they would
+  alone, mostly because the larger deduction leaves less income in the two brackets.
 - **The response.** People respond to the higher rates as on those pages, which in 2026
-  takes back 17.7% of what they raise. No response to the larger deduction is added. The Joint
-  Committee measured an elasticity of taxable income of 0.00 to 0.06 at incomes it reaches.
-- **When the money arrives.** Of a year's deduction 70% counts in the same fiscal year, of the
-  monthly child credit nine months, and of the credit for workers without children a tenth
-  ([shares](#when-the-money-arrives)).
+  takes back 18.1% of what they raise. No response to the larger deduction is added. The
+  Joint Committee measured an elasticity of taxable income of 0.00 to 0.06 at incomes it
+  reaches.
+- **When the money arrives.** Of a year's deduction 70% counts in the same fiscal year, of
+  the monthly child credit nine months, and of the credit for workers without children a
+  tenth ([shares](#when-the-money-arrives)).
 
-**Checks.** Today's tax before credits is within 0.6% of CBO's projection in every year. The
-same code gives $1,156.2B for the larger deduction in the 2025 law, over tax
-years 2025 to 2034, where the Joint Committee has $1,424.7B
-([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). That is 18.8% under, and the plan
-had allowed 15%. Two things explain it. The committee's amounts fit an order in which the
-relief from the alternative minimum tax comes before the deduction, which would give
-$1,327.7B. If nobody lost any other credit either, the result would be $1,434.1B.
+**Checks.** Today's tax before credits is up to 1.1% over CBO's projection, as in the
+section above. The same code gives $1,192.3B for the larger deduction in the 2025 law, over
+tax years 2025 to 2034, where the Joint Committee has $1,424.7B
+([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)). That is 16.3% under, and
+the plan had allowed 15%. Two things explain it. The committee's amounts fit an order in
+which the relief from the alternative minimum tax comes before the deduction, which would
+give $1,358.8B. If nobody lost any other credit either, the result would be $1,460.0B.
 
-**The score.** The bill costs $5,802.4B over FY2026–2035: $5,538.3B for the deduction, $1,384.2B
-for the child credit and $81.0B for workers without children, less $1,201.1B from the higher
-rates. [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
-has $6,712.5B, the [Budget Lab at Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act)
-about $5.4 trillion and [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
-$4,985.0B. The calculator's first score, $6,118.3B, was written down before any of the three was
-opened. It moved with the change in [when the money arrives](#when-the-money-arrives) and in how
-much people below the top bracket respond, with the [household file](#the-household-file) five times,
-with [the income above a threshold](#the-income-above-a-threshold) and with the floor under
-itemized gifts.
+**The score.** The bill costs $5,770.9B over FY2026–2035: $5,502.9B for the deduction,
+$1,384.2B for the child credit and $81.0B for workers without children, less $1,197.2B from
+the higher rates. [Tax
+Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/)
+has $6,712.5B, the [Budget Lab at
+Yale](https://budgetlab.yale.edu/research/senator-bookers-keep-your-pay-act) about $5.4
+trillion and [Penn
+Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-03-11-the-keep-your-pay-act-budgetary-and-distributional-effects/)
+$4,985.0B. The calculator's first score, $6,118.3B, was written down before any of the three
+was opened. It moved with the change in [when the money arrives](#when-the-money-arrives)
+and in how much people below the top bracket respond, with the [household
+file](#the-household-file) five times, with [the income above a
+threshold](#the-income-above-a-threshold), with the floor under itemized gifts and with [the
+incomes of each year](#the-incomes-of-a-year).
 
-Tax Foundation's estimate has whole calendar years. Over calendar years 2026 to 2035 it costs
-$5,966.3B here. That is 11.1% under Tax Foundation's, mostly because of the child credit, where Tax
-Foundation is 30% over the calculator and 42% over Penn Wharton. The deduction is 2.3% under Tax
-Foundation's, and the higher rates raise 16.5% more. More than half of the distance to Penn Wharton
-is timing. It counts most of a year's tax cut in the next fiscal year, when refunds are paid. On its
-timing the calculator's three tax cuts come to $6,494.5B, and Penn Wharton has $6,430.8B.
+Tax Foundation's estimate has whole calendar years. Over calendar years 2026 to 2035 it
+costs $5,934.2B here. That is 11.6% under Tax Foundation's, mostly because of the child
+credit, where Tax Foundation is 30% over the calculator and 42% over Penn Wharton. The
+deduction is 2.9% under Tax Foundation's, and the higher rates raise 16.1% more. More than
+half of the distance to Penn Wharton is timing. It counts most of a year's tax cut in the
+next fiscal year, when refunds are paid. On its timing the calculator's three tax cuts come
+to $6,460.2B, and Penn Wharton has $6,430.8B.
 
-**The table of who pays** adds up the families of the [household file](#the-household-file), before
-people respond. The survey does not say who itemizes, so what the deduction gives and the rates
-take is scaled to the amount from the returns, in each of the 15 income classes.
+**The table of who pays** adds up the families of the [household file](#the-household-file),
+before people respond. The survey does not say who itemizes, so what the deduction gives and
+the rates take is scaled to the amount from the returns, in each of the 15 income classes.
 
-**What is left out.** Returns with less than $15,000 of income in 2023, and estates and trusts,
-which also pay the two highest rates. The bill's payments to Puerto Rico and the other
-territories, and its choice of an earlier year's income for the two credits.
+**What is left out.** Returns with less than $15,000 of income in 2023, and estates and
+trusts, which also pay the two highest rates. The bill's payments to Puerto Rico and the
+other territories, and its choice of an earlier year's income for the two credits.
 
 ### Step-Up Basis at Death
 
@@ -959,8 +1006,8 @@ Wharton print fiscal years, and so does the Tax Policy Center for the American F
 Foundation prints calendar years, so its rows count whole tax years.
 
 **A check.** CBO's 2024 option to end the deduction for state and local taxes is given year by year.
-For fiscal 2025 and 2026 together CBO has $98B and the calculator $115B. After that every year is
-within 2%. So the shares hold once a change has settled in, and may bring the first money in too soon.
+For fiscal 2025 and 2026 together CBO has $98B and the calculator $116B. After that every year is
+within 4%. So the shares hold once a change has settled in, and may bring the first money in too soon.
 
 The plan and what it did to every page and comparison are in
 [`planning/lanes/REVIEW_income_tax_timing.md`](../planning/lanes/REVIEW_income_tax_timing.md).
@@ -985,9 +1032,9 @@ or a simple multiplier. The headline stays the conventional score. The total bes
 conventional score − revenue feedback + interest on the existing debt + interest on the added debt.
 
 **An example.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035
-window. The conventional score is **-\$513.4B**. The dynamic view gives **-\$638.8B**: lower output
+window. The conventional score is **-\$513.8B**. The dynamic view gives **-\$639.3B**: lower output
 costs \$36.2B of revenue, lower interest rates save \$61.2B on the debt that is there anyway, and
-the smaller debt saves \$100.4B of interest.
+the smaller debt saves \$100.5B of interest.
 
 In the Python library, score the policy and then call `run_dynamic_view(policy, result)`.
 `score_policy(dynamic=True)` stops with a message that names the view.
@@ -1670,11 +1717,11 @@ kind grows here as CBO projects it. This is what $100 of 2023 becomes on the ave
   all income.
 
 **The deductions** are drawn at the incomes of 2023, the year of the IRS's tables, and grow with the
-average income on a return, as in the scores. The deduction for business income is the share of
-income that each class and filing status deducted in 2023. The ones for tips, overtime and car
-loans, which end after 2028, are what people claimed for 2025 in three bands of income. They are
-spread over the families with nobody of 65 or more, in proportion to income. Every family's weight
-grows with CBO's number of returns.
+average income on a return. In the [scores](#the-incomes-of-a-year) they follow the income of their
+class. The deduction for business income is the share of income that each class and filing status
+deducted in 2023. The ones for tips, overtime and car loans, which end after 2028, are what people
+claimed for 2025 in three bands of income. They are spread over the families with nobody of 65 or
+more, in proportion to income. Every family's weight grows with CBO's number of returns.
 
 **The law** is today's income tax of the year. CBO's February 2026 projection gives its amounts,
 and the IRS's brackets for gains of 2023 rise with prices:
@@ -2119,21 +2166,21 @@ Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 
 | Proposal | Calculator | CBO | Gap |
 |---|--:|--:|--:|
-| Remove the maximum, FY2027–2036 | −\$2,089.7B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 10.4% over |
-| 90% maximum, FY2025–2034 | −\$953.8B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 31.1% over |
-| Tax above \$250,000, FY2025–2034 | −\$1,552.5B | −\$1,426.8B (Option 62) | 8.8% over |
+| Remove the maximum, FY2027–2036 | −\$2,091.9B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 10.5% over |
+| 90% maximum, FY2025–2034 | −\$955.8B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 31.4% over |
+| Tax above \$250,000, FY2025–2034 | −\$1,552.9B | −\$1,426.8B (Option 62) | 8.8% over |
 
-On the app's window, FY2026–2035, they score −\$2,002.5B, −\$1,022.1B and −\$1,744.0B.
+On the app's window, FY2026–2035, they score −\$2,005.1B, −\$1,024.0B and −\$1,745.8B.
 
-**CBO's first years are half as large.** For removing the maximum CBO has \$54.4B in the first year and the calculator \$103.9B, for the tax above \$250,000 \$35.7B and \$67.9B, and for the 90% maximum \$22.5B and \$47.4B. CBO gives no reason. Its tax of 1% on all wages, which has no maximum, starts more slowly than the calculator's too. A delay of a quarter would fit that tax, and it would bring the other three first years to \$48.5B, \$32.2B and \$20.5B, 9% to 11% below CBO's. No document was found that describes one, and CBO's estimates for one more point of the payroll taxes that exist already come close to nine months, so the calculator has none.
+**CBO's first years are half as large.** For removing the maximum CBO has \$54.4B in the first year and the calculator \$104.1B, for the tax above \$250,000 \$35.7B and \$68.0B, and for the 90% maximum \$22.5B and \$47.5B. CBO gives no reason. Its tax of 1% on all wages, which has no maximum, starts more slowly than the calculator's too. A delay of a quarter would fit that tax, and it would bring the other three first years to \$48.5B, \$32.2B and \$20.5B, 9% to 11% below CBO's. No document was found that describes one, and CBO's estimates for one more point of the payroll taxes that exist already come close to nine months, so the calculator has none.
 
-**After the first year the difference grows.** In the second year the calculator is 1% above CBO for removing the maximum, 2% below for the tax above \$250,000 and 17% above for the 90% maximum. In the tenth it is 14%, 13% and 41% above. CBO seems to take a growing part off the new tax. Set against the pay that the calculator takes from CBO's projection, this much of the new tax is left in CBO's amounts and in the calculator's:
+**After the first year the difference grows.** In the second year the calculator is 1% above CBO for removing the maximum, 1% below for the tax above \$250,000 and 18% above for the 90% maximum. In the tenth it is 14%, 13% and 41% above. CBO seems to take a growing part off the new tax. Set against the pay that the calculator takes from CBO's projection, this much of the new tax is left in CBO's amounts and in the calculator's:
 
 | Proposal | CBO, second year | CBO, tenth year | Calculator, second year | Calculator, tenth year |
 |---|--:|--:|--:|--:|
-| Remove the maximum | 59.5% | 52.4% | 60.2% | 59.7% |
-| Tax above \$250,000 | 58.6% | 50.6% | 57.6% | 57.3% |
-| 90% maximum | 62.6% | 51.1% | 73.5% | 72.0% |
+| Remove the maximum | 59.5% | 52.4% | 60.3% | 59.7% |
+| Tax above \$250,000 | 58.6% | 50.6% | 57.7% | 57.3% |
+| 90% maximum | 62.6% | 51.1% | 73.8% | 72.1% |
 
 CBO does not print these parts, and its pages do not say why they would fall. For the 90% maximum CBO also takes later benefits off, which were 2.5% of its estimate in 2018. Setting the calculator's offset to match would be tuning, so it stays as it is.
 
@@ -2181,11 +2228,11 @@ What this takes off, over FY2026–2035:
 
 | Proposal | Share of the new tax |
 |---|--:|
-| Tax above \$250,000 | 40.6% |
-| Remove the maximum | 40.0% |
-| 90% maximum | 25.7% |
-| Rate to 13.4% | 18.6% |
-| New state and local workers | 18.5% |
+| Tax above \$250,000 | 40.5% |
+| Remove the maximum | 39.9% |
+| 90% maximum | 25.6% |
+| Rate to 13.4% | 18.3% |
+| New state and local workers | 18.2% |
 | A 1% tax on all wages that employees owe | 12.1% |
 
 The 90% maximum loses less than the other two because fewer people respond. Without a maximum, and with the tax above \$250,000, everybody who pays owes the new tax on another dollar too. People above the 90% level do not. They owe 55% of that proposal's tax, a fixed amount each, and a dollar moved into benefits saves them none of it.
@@ -2259,7 +2306,7 @@ The archived page on extending the 2017 law's relief uses `derived` and gives **
 of CBO's figure, FY2025–2034, it gives +\$669.1B, 50.7% under CBO's \$1,357.1B. The page scores the relief
 alone. CBO counted it inside a full extension of the law, where lower regular rates push more filers into
 the AMT. The tax returns behind the pages on the whole law ([TCJA Extension](#tcja-extension)) show what
-that adds: over the same years the relief comes to \$455.8B alone and to \$1,326.0B once the lower rates
+that adds: over the same years the relief comes to \$414.6B alone and to \$1,219.0B once the lower rates
 are in place. The difference is larger than the page's whole gap, because the Tax Policy Center's
 projection has more of this tax than those returns have. The comparison stays on the relief alone, because
 it is the only test of the page.
@@ -2456,13 +2503,13 @@ counts both groups:
    lognormal, and independent of each other. They are the ones for which the right number of
    returns itemizes the right amounts: exactly from $30,000 to $1.5 million, within 8% below
    that and within 2% above it.
-2. Incomes, taxes paid and other deductions grow with CBO's projection of income per return,
-   and the number of returns with its projection of returns.
+2. Every return has the [incomes of the year](#the-incomes-of-a-year). Taxes paid and other
+   deductions keep their share of the income of their class.
 3. Since 2026 people who itemize deduct only gifts to charity above 0.5% of their income, and
    other people may deduct up to $1,000 of gifts, or $2,000 for a couple. Table 2.1 has the
    share of itemizers who give and what they give, by income class. How unequal the gifts are
    is an assumption: as unequal as the other deductions of the same returns. With gifts a
-   quarter less unequal or a third more, the two scores on today's law move by less than 1%.
+   quarter less unequal or a third more, the scores on today's law move by about 1% at most.
 4. In each year every return takes the larger deduction under that year's law. Its income tax
    is worked out with the deduction for state and local taxes and again without it. The tax
    includes the AMT, the lower rates on gains and dividends, and the limit on itemized
@@ -2470,8 +2517,8 @@ counts both groups:
 
 The difference between the two taxes, added up over returns, is what the deduction costs in
 that year. **A score is the difference between two such costs,** one for each cap. Today's
-deduction costs $50.6B in 2026, and $18.5B in 2030, when the cap is $10,000 again. With no cap
-it would cost $118.8B and $138.9B.
+deduction costs $46.9B in 2026, and $17.7B in 2030, when the cap is $10,000 again. With no cap
+it would cost $119.2B and $141.2B.
 
 **No input was set to reach a published score.** The method was checked against counts and
 costs that are not scores of a proposal. The calculator's costs in this table are for tax years:
@@ -2480,17 +2527,17 @@ costs that are not scores of a proposal. The calculator's costs in this table ar
 |---|---:|---:|
 | Returns that itemized in 2017, worked out from 2023 | 47.4 million | 47.1 million (IRS) |
 | Their state and local taxes | $617B | $624B (IRS) |
-| Returns that would itemize in 2026 if the 2017 law had ended | 58.4 million | 57.8 million (CBO, June 2024) |
-| Cost if the 2017 law had ended, fiscal 2026–2028 | $463B | $550B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
-| Returns that itemize in 2026 on today's law | 22.4 million | 21.9 million (CBO, February 2026) |
-| The same in 2030 | 12.8 million | 22.6 million (the same) |
+| Returns that would itemize in 2026 if the 2017 law had ended | 56.4 million | 57.8 million (CBO, June 2024) |
+| Cost if the 2017 law had ended, fiscal 2026–2028 | $472B | $550B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
+| Returns that itemize in 2026 on today's law | 21.0 million | 21.9 million (CBO, February 2026) |
+| The same in 2030 | 12.3 million | 22.6 million (the same) |
 | What the floor under gifts raises, fiscal 2025–2034 | $62B | $63B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), chapter 4) |
-| Cost of today's deduction, fiscal 2026–2030 | $237B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
-| The same, fiscal 2031–2035 | $99B | $123B ([Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)) |
+| Cost of today's deduction, fiscal 2026–2030 | $223B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| The same, fiscal 2031–2035 | $94B | $123B ([Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)) |
 
-Today's deduction costs 16% less here than on the Joint Committee's list and 20% less than on
+Today's deduction costs 21% less here than on the Joint Committee's list and 23% less than on
 the Treasury's. No document was found that says why. The floor under gifts comes out close
-because the calculator is 20% above the Joint Committee up to 2029 and 14% below it after that,
+because the calculator is 21% above the Joint Committee up to 2029 and 14% below it after that,
 when the calculator has fewer people itemizing. The checks and the full list of weak spots are in
 [`planning/lanes/REVIEW_salt_method.md`](../planning/lanes/REVIEW_salt_method.md) and
 [`planning/lanes/REVIEW_gift_rules.md`](../planning/lanes/REVIEW_gift_rules.md).
@@ -2500,29 +2547,29 @@ when the calculator has fewer people itemizing. The checks and the full list of 
 
 | Score | Years | Rest of the income tax | Calculator | Published |
 |---|---|---|---:|---:|
-| End the cap (a page) | FY2026–2035 | today's law | +$1,050.6B | |
-| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$233.0B | none found |
-| End the deduction (a page) | FY2026–2035 | today's law | −$319.2B | |
-| End the cap (`salt_cap_repeal_current_law`) | calendar 2027–2036 | today's law | +$1,207.6B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
-| End the deduction (`salt_deduction_repeal_current_law`) | calendar 2027–2036 | today's law | −$298.8B | −$207.2B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/)) |
-| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law without the two rules on gifts, which that table counts later | −$895.2B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
-| End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,147.9B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
-| End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,641.4B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
+| End the cap (a page) | FY2026–2035 | today's law | +$1,085.9B | |
+| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$217.7B | none found |
+| End the deduction (a page) | FY2026–2035 | today's law | −$301.2B | |
+| End the cap (`salt_cap_repeal_current_law`) | calendar 2027–2036 | today's law | +$1,243.1B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
+| End the deduction (`salt_deduction_repeal_current_law`) | calendar 2027–2036 | today's law | −$282.9B | −$207.2B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/)) |
+| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law without the two rules on gifts, which that table counts later | −$911.7B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
+| End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,198.7B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
+| End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,672.8B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
 
-The two on today's law are **31.8% and 44.2% over** Tax Foundation's. No document was found that
+The two on today's law are **35.7% and 36.6% over** Tax Foundation's. No document was found that
 explains either gap. For ending the deduction the calculator lies between two published
 figures: the Committee for a Responsible Federal Budget has $350B over ten years
 ([Budget Offsets Bank](https://www.crfb.org/Offsets), December 2026), taken from the Joint
-Committee's list of what the deduction costs. The other three are 5.4% under, 1.8% under and
-1.3% over.
+Committee's list of what the deduction costs. The other three are 3.7% under, 2.5% over and
+3.2% over.
 
 **What the scores leave out.**
 
 - *Responses.* States might raise taxes once people can deduct more of them, which would raise
   the cost. CBO describes this and gives no size, so none is counted.
 - *Itemizers after 2029.* CBO expects itemized deductions to grow faster than incomes once the
-  cap falls. On its amounts, ending the cap would cost about 5% more, keeping the raised one
-  about 19% more, and ending the deduction would raise about 18% more.
+  cap falls. On its amounts, ending the cap would cost about 5% more, and keeping the raised one
+  or ending the deduction would come to about 19% more.
 - *Taxes that businesses pay for their owners.* That is a way around the cap, and the 2023
   tables don't show it. For lifting the cap it is right to leave them out, because they are
   deducted already. The page on ending the deduction takes it that businesses could still
@@ -2537,11 +2584,11 @@ that year included. On the page about ending the deduction the second law allows
 The module scores four changes: ending the cap, keeping the $40,000 cap after 2029, the cap
 now in law against no cap, and ending the deduction. It has no other cap level.
 
-*The mortgage record's `annual_cost_no_limit` is read by no score, on purpose.* It is
-$100.3B a year, what Treasury expected the deduction to cost over FY2018–2027 on the law
-before the 2017 act ([FY2019 tables](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2019.pdf),
-Table 1). That whole law had a smaller standard deduction and no SALT cap, so many more
-people itemized. The limit on loan size alone is worth about $4B a year
+*The mortgage record's `annual_cost_no_limit` is read by no score, on purpose.* It is $100.3B a
+year, what Treasury expected the deduction to cost over FY2018–2027 on the law before the 2017 act
+([FY2019 tables](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2019.pdf), Table 1).
+That whole law had a smaller standard deduction and no SALT cap, so many more people itemized. The
+limit on loan size alone is worth about $4B a year
 ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/)).
 
 ### Employer-Sponsored Health Insurance Exclusion
@@ -2589,13 +2636,13 @@ state and local taxes, where mortgage interest is one of the other deductions:
 1. **Who has a mortgage.** The IRS says how many itemizers in each class of income deduct
    mortgage interest. In 2023 it was 82% between $100,000 and $200,000 and 46% above
    $10 million. Every group of itemizers in a class gets that chance.
-2. **How much interest they pay.** Each class has one lognormal curve, cut off at the
-   return's own other deductions. Its middle is the one that gives the interest the IRS
-   counted in the class, $169.5B in all classes together. Its spread is 0.75, from the
-   Census Bureau's [American Housing Survey for
+2. **How much interest they pay.** Each class has one lognormal curve, cut off at the return's own
+   other deductions. Its middle is the one that gives the interest the IRS counted in the class,
+   $169.5B in all classes together. Its spread is 0.75, from the Census Bureau's [American Housing
+   Survey for
    2023](https://www.census.gov/programs-surveys/ahs/data/2023/ahs-2023-public-use-file--puf-/ahs-2023-national-public-use-file--puf-.html)
    (`scripts/build_homeowner_interest.py`).
-3. **Later years.** Interest keeps its share of income. That is an assumption.
+3. **Later years.** Interest keeps its share of the income of its class. That is an assumption.
 4. **The change.** Each group pays the year's tax with its interest and without it. A return
    takes the standard deduction once that is the larger one. Gifts count as in the scores of the
    [SALT cap](#salt-cap).
@@ -2608,26 +2655,26 @@ before that response:
 
 | Check | Calculator | Published |
 |---|---:|---:|
-| Cost, fiscal 2026–2029, with the higher cap on state and local taxes | $170B | $215B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
-| Cost, fiscal 2030, when that cap is $10,000 again | $35.1B | $37.5B (the same) |
-| Returns that deduct mortgage interest in 2026 | 17.4 million | 17.8 million (the same) |
-| Cost if the 2017 law had ended, fiscal 2026–2028 | $232B | $332B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
-| What a limit of $10,000 of interest raises, as a share of ending the deduction | 63% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
+| Cost, fiscal 2026–2029, with the higher cap on state and local taxes | $161B | $215B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| Cost, fiscal 2030, when that cap is $10,000 again | $33.9B | $37.5B (the same) |
+| Returns that deduct mortgage interest in 2026 | 16.3 million | 17.8 million (the same) |
+| Cost if the 2017 law had ended, fiscal 2026–2028 | $226B | $332B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
+| What a limit of $10,000 of interest raises, as a share of ending the deduction | 64% | 74% ([CRS](https://www.everycrsreport.com/reports/IF13190.html)) |
 | The same for a limit of $20,000 | 35% | 48% (the same) |
 
-So the calculator is too low when many people itemize. In 2026 about as many people deduct
-mortgage interest as the Joint Committee counts, and each of them saves a fifth less. No
+So the calculator is too low when many people itemize. In 2026 8% fewer people deduct
+mortgage interest than the Joint Committee counts, and each of them saves a fifth less. No
 document was found that says why.
 
-**The page on ending the deduction has −$314.2B over FY2026–2035.** On the years of Tax
-Foundation's [estimate](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/),
-calendar 2027–2036, the calculator has −$329.0B, 10.6% under its −$367.9B. The Congressional
+**The page on ending the deduction has −$301.3B over FY2026–2035.** On the years of Tax Foundation's
+[estimate](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/),
+calendar 2027–2036, the calculator has −$316.2B, 14.0% under its −$367.9B. The Congressional
 Research Service has [−$495B](https://www.everycrsreport.com/reports/IF13190.html) for fiscal
-2026–2035. On the law before July 2025 the calculator is close: with the 2017 law extended it
-has −$326.5B for those years, and Yale's Budget Lab has
-[−$323B](https://budgetlab.yale.edu/research/mortgage-interest-deduction-options-reform). So what
-is not explained lies in the years when the cap on state and local taxes is higher. The
-calculator is about 20% under the Joint Committee's cost for 2027 to 2029 and close to it for
+2026–2035. On the law before July 2025 the calculator is close: with the 2017 law extended it has
+−$315.5B for those years, and Yale's Budget Lab has
+[−$323B](https://budgetlab.yale.edu/research/mortgage-interest-deduction-options-reform). So most of
+what is not explained lies in the years when the cap on state and local taxes is higher. The
+calculator is about a quarter under the Joint Committee's cost for 2026 to 2029 and 10% under it for
 2030.
 
 **Beside a change to the deduction for state and local taxes** this one is worth more or less,
@@ -2653,23 +2700,23 @@ the same tax returns. No page uses it. It is there for two option checks, both v
    still take the standard deduction, which has no such limit, if that is cheaper then.
 
 Homeowners respond as in the section above. Nothing is counted for state and local taxes or for
-gifts. Both scores were committed before CBO's amounts were opened:
+gifts. The first scores, −$1,183.1B and −$397.0B, were committed before CBO's amounts were opened.
+Since then only the incomes of each year have changed:
 
 | Fiscal 2027–2036 | Calculator | CBO | Gap |
 |---|---:|---:|---:|
-| End itemized deductions | −$1,183.1B | −$1,242.1B | 4.8% smaller |
-| Limit what they are worth to 22% | −$397.0B | −$711.2B | 44.2% smaller |
+| End itemized deductions | −$1,203.8B | −$1,242.1B | 3.1% smaller |
+| Limit what they are worth to 22% | −$408.4B | −$711.2B | 42.6% smaller |
 
 No document was found that explains the second gap. The limit takes most from people with the
-highest incomes, and what they deduct comes from the IRS's table for 2023 and grows with average
-income. Penn Wharton's estimates of [two such limits](https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/)
+highest incomes, and what they deduct comes from the IRS's table for 2023 and keeps its share of their income. Penn Wharton's estimates of [two such limits](https://budgetmodel.wharton.upenn.edu/blog/BE2025-1/)
 are also far above the calculator's, and its table for the one of 24% puts the difference in the top 5%
 of incomes. For [a limit of
 28%](https://taxfoundation.org/tax-reform-guide/option/tighten-the-limitation-on-itemized-deductions/)
-Tax Foundation's estimate is 10% below the calculator's.
+Tax Foundation's estimate is 13% below the calculator's.
 
 CBO projects that itemized deductions grow faster than incomes, and here they grow with them. With
-CBO's amounts the first score would be −$1,711.4B and the second −$516.0B. The designs, the ranges
+CBO's amounts the first score would be −$1,759.7B and the second −$535.0B. The designs, the ranges
 written down first and what was looked at afterward are in
 [`planning/lanes/REVIEW_end_two_deductions.md`](../planning/lanes/REVIEW_end_two_deductions.md),
 sections 9 to 11.
@@ -2775,9 +2822,8 @@ Plan, checks and results:
    classes and 4 filing statuses, spread by their state and local taxes and their other
    deductions. The household file adds the children and other dependents of each class.
    Returns with less than $15,000 of income are left out.
-2. **Later years** follow CBO's projection. Capital gains and dividends grow with its figures
-   for them, other income with the rest of its adjusted gross income, returns with its count and
-   children with its population.
+2. **Later years** have the [incomes of the year](#the-incomes-of-a-year). The number of children grows
+   with CBO's population.
 3. **The older law's amounts** come from CBO's table of tax parameters. The 2017 law's are those
    of 2025, which rise with the chained CPI unless the law fixes them in dollars.
 4. **Each return** takes the larger of the two deductions, pays the higher of the regular tax and
@@ -2797,15 +2843,15 @@ after that projection's last one, each part keeps its average growth over the la
 
 | Part | The calculator, FY2025-2034 | CRS, FY2025-2034 | The page, FY2026-2035 |
 |------|-----:|-----:|-----:|
-| Lower tax rates | $1,942B | $2,159B | $2,293B |
-| Larger child tax credit | $661B | $735B | $747B |
-| Higher AMT exemption | $1,326B | $1,357B | $1,633B |
-| Larger standard deduction | $1,006B | $1,251B | $1,106B |
-| Limits on itemized deductions, SALT cap included | -$1,023B | -$1,244B | -$1,273B |
-| No personal exemptions | -$1,860B | -$1,718B | -$2,146B |
-| Business income deduction | $700B | $684B | $834B |
+| Lower tax rates | $1,971B | $2,159B | $2,329B |
+| Larger child tax credit | $643B | $735B | $738B |
+| Higher AMT exemption | $1,219B | $1,357B | $1,569B |
+| Larger standard deduction | $1,046B | $1,251B | $1,140B |
+| Limits on itemized deductions, SALT cap included | -$1,005B | -$1,244B | -$1,265B |
+| No personal exemptions | -$1,832B | -$1,718B | -$2,134B |
+| Business income deduction | $730B | $684B | $851B |
 | Larger estate and gift exemption | $130B | $167B | $158B |
-| **Total** | **$2,882B** | **$3,391B** | **$3,353B** |
+| **Total** | **$2,903B** | **$3,391B** | **$3,386B** |
 
 The first column runs on CBO's projection of February 2024, which the published amounts used, and
 the last one on January 2025. The published amounts are from the Congressional Research Service
@@ -2817,14 +2863,14 @@ may not add to the totals because of rounding.
 point to the smaller figure. The Budget Lab at Yale also works from tax returns, and its income-tax
 parts for fiscal 2028 to 2032 add up to $1,585B
 ([April 2024](https://budgetlab.yale.edu/research/full-extension-conventional-revenue-score)), where
-this method has $1,615B. And CBO's tables of the two laws have the tax after credits rise from
+this method has $1,625B. And CBO's tables of the two laws have the tax after credits rise from
 $2,333B in 2025, under the 2017 law, to $2,717B in 2026, under the older one. Less a year of
-growth, that is $280B to $290B, where this method has $294B. No document found so far explains why
+growth, that is $280B to $290B, where this method has $299B. No document found so far explains why
 the official estimate is higher.
 
 **What is weak or left out.**
 
-- The older minimum tax comes to $62B for 2026 here and to $76B in CBO's projection of January
+- The older minimum tax comes to $59B for 2026 here and to $76B in CBO's projection of January
   2025. Of what this tax adds back to income, the method has the standard deduction, personal
   exemptions, state and local taxes and work costs, and nothing else.
 - The limit on the losses of business owners is left out, and so are the smaller changes to the
@@ -2837,7 +2883,7 @@ the official estimate is higher.
 ### SALT cap
 
 `keep_salt_cap=True` keeps the law's $10,000 limit. `keep_salt_cap=False` adds a last step that
-takes the limit off the extended law. It comes to $1,342B over FY2026-2035, for a total of $4,695B.
+takes the limit off the extended law. It comes to $1,351B over FY2026-2035, for a total of $4,737B.
 CRFB's published figure for the same package and years is $5.1 trillion.
 
 ### The 2025 law's own lines
@@ -2851,9 +2897,9 @@ right after the rates, as in the estimate of 2024, so the comparisons count it t
 settled after a first run in the order in which the table lists them, when the deduction came out
 37% too low and the exemptions 25%.
 
-The relief from the minimum tax comes to $1,447.6B in that order, 6.2% over the Committee's
-$1,362.8B. Alone it would come to $474.5B. Between CBO's projections of February 2024 and January 2025 the
-2017 law's relief grows by 7.2% on these returns. The two official estimates, one on each projection, are
+The relief from the minimum tax comes to $1,393.0B in that order, 2.2% over the Committee's $1,362.8B.
+Alone it would come to $449.2B. Between CBO's projections of February 2024 and January 2025 the 2017
+law's relief grows by 12.1% on these returns. The two official estimates, one on each projection, are
 0.4% apart, and the reason is not known.
 
 ---

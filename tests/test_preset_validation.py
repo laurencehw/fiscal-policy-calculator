@@ -232,7 +232,7 @@ def test_an_option_check_is_not_reported_as_fitted():
     assert badge["calibrated_to_target"] is True
     assert badge["tier"] == TIER_OUT_OF_SAMPLE
     assert badge["tier_label"] == "Option check"
-    assert "Option check, 30.5% from" in badge["caption"]
+    assert "Option check, 27.5% from" in badge["caption"]
     assert "recorded before the calculator was run on it" in badge["caption"]
 
 

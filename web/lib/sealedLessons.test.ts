@@ -35,7 +35,7 @@ test("the lesson on the gains rate gives Tax Foundation's own elasticity and cla
   assert.ok(text.includes("0.79 as the lasting elasticity"), text);
   // Until 27 December 2026 the page said that Tax Foundation uses a lower one.
   assert.doesNotMatch(text, /Agersnap|lower/);
-  assert.ok(text.endsWith("the calculator would give -$210.9B."), text);
+  assert.ok(text.endsWith("the calculator would give -$208.8B."), text);
 });
 
 test("a battery without the rows has no lesson about them", () => {

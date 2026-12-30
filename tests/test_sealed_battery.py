@@ -89,12 +89,12 @@ def test_the_gains_row_with_one_elasticity_at_every_rate() -> None:
         result = scorer.score_policy(policy)
         return float((result.static_deficit_effect + result.behavioral_offset).sum())
 
-    assert score() == pytest.approx(4.5, abs=0.05)
+    assert score() == pytest.approx(6.4, abs=0.05)
     old, new = 0.238, 0.338
-    assert score((new - old) / math.log(new / old)) == pytest.approx(-210.9, abs=0.05)
+    assert score((new - old) / math.log(new / old)) == pytest.approx(-208.8, abs=0.05)
     root = Path(__file__).resolve().parent.parent
-    assert "-210.9" in (root / "web/lib/sealedLessons.ts").read_text(encoding="utf-8")
-    assert any("-$210.9B" in text for text in case.limitations)
+    assert "-208.8" in (root / "web/lib/sealedLessons.ts").read_text(encoding="utf-8")
+    assert any("-$208.8B" in text for text in case.limitations)
 
 
 @pytest.mark.parametrize("case_id", ["tf3_opt1_top_rate_35", "tf3_opt4_top_rate_50"])
@@ -115,7 +115,7 @@ def test_one_point_of_the_top_rate_before_anybody_responds(case_id: str) -> None
     assert before == pytest.approx(sum(top_bracket[year] for year in range(2027, 2037)) / 100, rel=1e-4)
     # The same share comes off for the response, whatever the size of the change.
     taken = -float(result.behavioral_offset.sum()) / float(result.static_deficit_effect.sum())
-    assert taken == pytest.approx(0.233, abs=0.001)
+    assert taken == pytest.approx(0.239, abs=0.001)
     root = Path(__file__).resolve().parent.parent
     assert "POINT_BEFORE_RESPONSES = 204.6;" in (root / "web/lib/sealedLessons.ts").read_text(encoding="utf-8")
     cut = next(c for c in SEALED_CASES if c.case_id == "tf3_opt1_top_rate_35")

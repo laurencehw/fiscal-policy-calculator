@@ -16,17 +16,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 #: Today's gaps in percent. The registered ones stay in the script as the lane's record.
 GAPS_TODAY = {
-    "biden_high_income_tax": -30.5,
-    "cbo2019_opt1_all_rates_1pp": 1.0,
-    "cbo2019_opt1_top2_brackets_1pp": 1.6,
-    "cbo2019_opt1_top4_brackets_1pp": 5.9,
-    "cbo2021_opt1_all_rates_1pp": -0.3,
-    "cbo2021_opt1_top2_brackets_1pp": 1.4,
-    "cbo2021_opt1_top4_brackets_1pp": 5.7,
-    "cbo2023_opt13_top4_brackets_2pp": 4.9,
-    "cbo_opt45_all_rates_1pp": -6.9,
-    "cbo_opt45_top4_brackets_2pp": -4.4,
-    "illustrative_1pp_all": -3.5,
+    "biden_high_income_tax": -27.5,
+    "cbo2019_opt1_all_rates_1pp": 1.1,
+    "cbo2019_opt1_top2_brackets_1pp": 0.9,
+    "cbo2019_opt1_top4_brackets_1pp": 6.4,
+    "cbo2021_opt1_all_rates_1pp": -0.1,
+    "cbo2021_opt1_top2_brackets_1pp": 0.6,
+    "cbo2021_opt1_top4_brackets_1pp": 6.6,
+    "cbo2023_opt13_top4_brackets_2pp": 6.0,
+    "cbo_opt45_all_rates_1pp": -6.4,
+    "cbo_opt45_top4_brackets_2pp": -3.0,
+    "illustrative_1pp_all": -3.2,
 }
 
 
@@ -37,7 +37,7 @@ def rows() -> list[dict]:
 
 def test_every_row_reads_what_it_should(rows):
     assert {r["policy_id"]: r["today_gap_pct"] for r in rows} == GAPS_TODAY
-    assert bt5.class_mean(rows) == pytest.approx(6.0, abs=0.05)
+    assert bt5.class_mean(rows) == pytest.approx(5.6, abs=0.05)
 
 
 def test_the_script_and_the_scorecard_agree(rows):
@@ -55,9 +55,9 @@ def test_the_2027_readings_are_not_blind():
 
     got = {r["policy_id"]: r["today_gap_pct"] for r in bt5.not_blind_2027()}
     assert set(got) <= set(RETIRED_FROM_BLIND)
-    assert got["cbo2027_opt37_top2_brackets_2pp"] == pytest.approx(27.2, abs=0.1)
-    assert got["cbo2027_opt37_top4_brackets_2pp"] == pytest.approx(16.8, abs=0.1)
-    assert got["cbo2027_opt37_all_rates_2pp"] == pytest.approx(1.2, abs=0.1)
+    assert got["cbo2027_opt37_top2_brackets_2pp"] == pytest.approx(26.4, abs=0.1)
+    assert got["cbo2027_opt37_top4_brackets_2pp"] == pytest.approx(16.5, abs=0.1)
+    assert got["cbo2027_opt37_all_rates_2pp"] == pytest.approx(1.1, abs=0.1)
 
 
 def test_what_the_pages_and_the_methods_say_on_the_top_brackets():

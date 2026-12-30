@@ -341,11 +341,11 @@ def test_methodologys_section_on_surtaxes_matches_the_report(report, scorecard_r
     ]
     mean = report["out_of_sample_classes"]["agi_inclusive_surtax"]["mean_abs_error"]
     under = [row["error"] for row in rows if abs(row["model"]) < abs(row["published"])]
-    over = [row["error"] for row in rows if abs(row["model"]) > abs(row["published"])]
-    assert (len(under), len(over)) == (4, 1)
+    over = sorted(row["error"] for row in rows if abs(row["model"]) > abs(row["published"]))
+    assert (len(under), len(over)) == (3, 2)
     assert (
-        f"The five option checks on surtaxes are {mean}% off on average. Four are under their "
-        f"figures, by {min(under)}% to {max(under)}%, and one is {over[0]}% over."
+        f"The five option checks on surtaxes are {mean}% off on average. Three are under their "
+        f"figures, by {min(under)}% to {max(under)}%, and two are over, by {over[0]}% and {over[1]}%."
     ) in text
 
     budget_lab = scorecard_rows["yale2025_agi_surtax_10pp"]
@@ -366,20 +366,15 @@ def test_the_history_of_the_option_checks_average_ends_at_todays_figure(report) 
 
 
 def test_methodologys_income_base_quotes_todays_growth() -> None:
-    """How far each CBO edition carries the 2023 income base, as an average of ten years."""
-    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-    from fiscal_model.scoring import FiscalPolicyScorer
-    from fiscal_model.scoring_engine import income_base_ratio
+    """How far February 2026's projection carries the IRS's incomes of 2023, over ten years."""
+    from fiscal_model.income_classes import growth_on
 
-    def average(baseline, *measure) -> str:
-        years = [int(year) for year in baseline.years]
-        total = sum(income_base_ratio(baseline, 2023, year, *measure) for year in years)
-        return f"{total / len(years):.3f}"
-
-    app = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
+    grown = [growth_on("cbo_feb_2026", 2023, year) for year in range(2026, 2036)]
+    income = sum(growth.income for growth in grown) / len(grown)
+    taxable = sum(growth.taxable_income for growth in grown) / len(grown)
     assert (
-        f"all taxable income averages {average(app)} times its 2023 level and all AGI "
-        f"{average(app, 'agi')} times."
+        f"all AGI averages {income:.3f} times what the IRS counted for 2023 and all taxable "
+        f"income {taxable:.3f} times."
     ) in _plain("docs/METHODOLOGY.md")
 
 

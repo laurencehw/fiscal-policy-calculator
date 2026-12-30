@@ -170,15 +170,15 @@ def test_the_2021_surcharge_names_what_its_years_and_its_projection_show() -> No
     assert f"On 2024's incomes alone the row was {-_over(surcharge, incomes_vintage=None):.1%} under" in text
 
 
-def test_one_more_point_on_every_rate_falls_behind_after_six_years() -> None:
+def test_one_more_point_on_every_rate_falls_behind_after_seven_years() -> None:
     text = _text("illustrative_1pp_all")
     ours = -_option_run("illustrative_1pp_all").final_deficit_effect
     published = -np.array(_published_by_year("illustrative_1pp_all", "annual path "))
     assert ours.sum() == pytest.approx(-row_for("illustrative_1pp_all").model_10yr_billions)
     assert published.sum() == pytest.approx(1081.3, abs=0.1)
     gaps = np.abs(ours / published - 1)
-    assert "In the first six years the calculator is within 5% of CBO." in text
-    assert gaps[:6].max() < 0.05 < gaps[6:].min()
+    assert "In the first seven years the calculator is within 5% of CBO." in text
+    assert gaps[:7].max() < 0.05 < gaps[7:].min()
     assert (
         f"In 2032 the calculator has ${ours[-1]:.1f}B and CBO ${published[-1]:.1f}B." in text
     )

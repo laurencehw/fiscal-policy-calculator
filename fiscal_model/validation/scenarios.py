@@ -198,18 +198,18 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "a larger loss. Until September 2026 the row carried a 5.3x lock-in "
             "multiplier that had been chosen after seeing this target.",
             "Most of the gap is in the first two years, when people hold back sales "
-            "that they can time. In FY2022 and FY2023 the calculator loses $87.8B "
+            "that they can time. In FY2022 and FY2023 the calculator loses $91.6B "
             "and Penn Wharton $22B. In the eight years after that the calculator "
-            "loses $18.0B and Penn Wharton about $12B.",
+            "loses $19.2B and Penn Wharton about $12B.",
             "The published figure is a small difference between two large amounts. "
-            "Over the ten years the higher rate would bring in $1,305B on unchanged "
-            "sales, and people's response takes $1,411B away. So a gap of $72.7B is "
+            "Over the ten years the higher rate would bring in $1,394B on unchanged "
+            "sales, and people's response takes $1,505B away. So a gap of $77.8B is "
             "large in percent of Penn Wharton's $33B.",
             "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
             "$638.6B in 2023. They go to the other years as CBO projected them in "
             "February 2021, two months before Penn Wharton's page. In that projection "
-            "2022 has more gains than any later year of the ten but the last, and 2022 "
-            "is the year when people hold back most. The row was 167.5% over with "
+            "2022 has more gains than any of the nine years after it, and 2022 is the "
+            "year when people hold back most. The row was 167.5% over with "
             "gains that grew 5.8% a year, as until December 2026. Before that it had a "
             "typed-in $100B a year, ran on FY2025-2034 and was 43.4% under.",
         ],
@@ -240,9 +240,9 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "been chosen after seeing this target.",
             "PWBM's own estimate embeds threshold timing and business-form "
             "shifting that survive step-up elimination; neither is modeled.",
-            "From FY2024 on the calculator raises between $29.0B and $37.5B a year, "
+            "From FY2024 on the calculator raises between $30.9B and $40.2B a year, "
             "and Penn Wharton between $11B and $16B. In the first two years, when "
-            "people hold back sales, the calculator loses $32.7B, and Penn Wharton "
+            "people hold back sales, the calculator loses $33.8B, and Penn Wharton "
             "has a gain of $3B.",
             "Gains and dividends above $1 million in the 20% bracket are the IRS's, "
             "$638.6B in 2023. They go to the other years as CBO projected them in "
@@ -920,7 +920,7 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "(planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above the maximum are paid, with "
             "pay even over the year: 56% of a year's tax falls in its own fiscal "
-            "year. FY2025 is $47.4B against CBO's $22.5B. FY2026 is 17% above "
+            "year. FY2025 is $47.5B against CBO's $22.5B. FY2026 is 18% above "
             "CBO's amount and FY2034 is 41% above it.",
             "The calculator keeps 72% to 75% of the new tax after the offset. On the "
             "same pay CBO's amounts are 62.6% of it in FY2026 and 51.1% in FY2034. "
@@ -980,7 +980,7 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "what CBO takes off (planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above $250K are paid, with pay "
             "even over the year: 58% of a year's tax falls in its own fiscal "
-            "year. FY2025 is $67.9B against CBO's $35.7B. FY2026 is 2% below "
+            "year. FY2025 is $68.0B against CBO's $35.7B. FY2026 is 1% below "
             "CBO's amount and FY2034 is 13% above it.",
             "The calculator keeps 57% to 59% of the new tax after the offset. On the "
             "same pay CBO's amounts are 58.6% of it in FY2026 and 50.6% in FY2034. "
@@ -1024,7 +1024,7 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
             "(planning/lanes/REVIEW_pay_above_maximum.md).",
             "The tax is counted when the wages above the maximum are paid, with "
             "pay even over the year: 58% of a year's tax falls in its own fiscal "
-            "year. FY2027 is $103.9B against CBO's $54.4B. FY2028 is 1% above "
+            "year. FY2027 is $104.1B against CBO's $54.4B. FY2028 is 1% above "
             "CBO's amount and FY2036 is 14% above it.",
             "The calculator keeps 60% of the new tax after the offset. On the same "
             "pay CBO's amounts are 59.5% of it in FY2028 and 52.4% in FY2036. CBO "
@@ -1097,8 +1097,8 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
             "CBO scores the provision inside a full extension of the 2017 law, "
             "where lower regular tax rates push more filers into the AMT. The "
             "calculator scores the higher exemptions on their own. On one set of "
-            "tax returns, over the same years, the relief comes to $455.8B on its "
-            "own and to $1,326.0B inside the whole law. The difference is larger "
+            "tax returns, over the same years, the relief comes to $414.6B on its "
+            "own and to $1,219.0B inside the whole law. The difference is larger "
             "than this row's whole gap, because the Tax Policy Center's "
             "projection has more of this tax than those returns have.",
             "The row stays on the relief alone because it is the only test of the "
@@ -1415,9 +1415,10 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
 #: How every SALT comparison is worked out, in the words its row prints.
 SALT_METHOD_NOTE = (
     "The calculator works out who would itemize, before and after the change, from "
-    "2023 tax returns by income class and filing status. It raises incomes, taxes "
-    "and deductions with CBO's projection. It adds no response by people or states, "
-    "because CBO describes one and gives no size for it."
+    "2023 tax returns by income class and filing status. Their incomes follow CBO's "
+    "projection, and taxes and other deductions follow the income of each class. The "
+    "calculator adds no response by people or states, because CBO describes one and "
+    "gives no size for it."
 )
 
 
@@ -1481,9 +1482,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The calculator's yearly cost of the deduction is 19% to 23% under JCT's "
+            "The calculator's yearly cost of the deduction is 22% to 27% under JCT's "
             "(JCX-56-26) for fiscal 2026 to 2029, while the cap on state and local "
-            "taxes is above $40,000, and 6% under it for fiscal 2030, when the cap is "
+            "taxes is above $40,000, and 10% under it for fiscal 2030, when the cap is "
             "$10,000 again. Treasury's FY2027 edition has costs of half of JCT's and "
             "less on the same law.",
         ],
@@ -1514,9 +1515,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             SALT_METHOD_NOTE,
-            "For 2025 Penn Wharton has $49B and the calculator $59B, because Penn "
+            "For 2025 Penn Wharton has $49B and the calculator $62B, because Penn "
             "Wharton counts about half of a year's change in the next fiscal year "
-            "and the calculator 40%. From 2026 on the calculator is 2% to 4% under "
+            "and the calculator 40%. From 2026 on the calculator is 1% to 3% over "
             "Penn Wharton in every year.",
             "Both figures end a $10,000 cap that would otherwise be permanent. "
             "P.L. 119-21 has since set the cap at $40,000 for 2025, rising 1% a "
@@ -1547,8 +1548,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "2029 and $10,000 from 2030, so neither figure prices the change on "
             "today's law.",
             SALT_METHOD_NOTE,
-            "For 2025 and 2026 together CBO has $98B and the calculator $115B. "
-            "From 2027 on the two totals are within 1% of each other.",
+            "For 2025 and 2026 together CBO has $98B and the calculator $116B. "
+            "From 2027 on the calculator has 2% more than CBO in all, and no year is "
+            "more than 4% off.",
             "Under that older law the calculator's alternative minimum tax is a "
             "fifth to two fifths below the published amounts, which makes the "
             "deduction look worth more than it was. Deductions for work expenses, "
@@ -1685,7 +1687,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "How unequal itemizers' gifts to charity are is an assumption. It "
             "matters because they count only above 0.5% of income since 2026, and "
             "it moves the calculator's cost by less than 1%.",
-            "The calculator is within 6% of two other published estimates of "
+            "The calculator is within 4% of two other published estimates of "
             "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
             "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
             "and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row "
@@ -1718,7 +1720,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "The Joint Committee on Taxation's list of tax expenditures (JCX-56-26) "
             "puts the cost of this deduction at $221.7B for fiscal 2027 to 2030 alone, "
             "more than Tax Foundation has for ending it over calendar 2027 to 2036. The "
-            "calculator is 16% under that list for fiscal 2026 to 2030. The Committee "
+            "calculator is 21% under that list for fiscal 2026 to 2030. The Committee "
             "for a Responsible Federal Budget prints savings of $350B over ten years "
             "and links to the same list.",
             "In many states the owners of a partnership can have the business pay their "
@@ -2443,11 +2445,11 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "starts in 2027 and its thresholds stay the same."
         ),
         "limitations": [
-            "How much people respond accounts for the gap. The calculator lets capital gains "
-            "respond as on its pages about capital gains, and other income as on every page "
-            "that changes a rate. The Budget Lab names a weaker response of gains and none "
-            "of other income. With the response from its public code in place of the "
-            "calculator's, the score is -$1,431B.",
+            "How much people respond accounts for all of the gap and more. The calculator "
+            "lets capital gains respond as they do to a change of the tax rates on gains, and "
+            "other income as on every page that changes a rate. The Budget Lab names a weaker "
+            "response of gains and none of other income. With the response from its public "
+            "code in place of the calculator's, the score is -$1,587B.",
             "The Budget Lab prints one rounded figure. It gives no yearly amounts and does "
             "not say what the tax would raise before anybody responds.",
         ],
@@ -2469,9 +2471,9 @@ SURTAX_VALIDATION_SCENARIOS_COMPARE = {
             "rising with prices."
         ),
         "limitations": [
-            "The gap is how much people respond, as for the surtax of the Budget Lab at Yale. "
-            "With the response of gains that the Budget Lab publishes and none of other "
-            "income, the calculator gives -$1,526B.",
+            "How much people respond accounts for all of the gap and more, as for the surtax "
+            "of the Budget Lab at Yale. With the response of gains that the Budget Lab "
+            "publishes and none of other income, the calculator gives -$1,692B.",
             "Penn Wharton Budget Model has -$1,630.4B for the same years, with thresholds "
             "that do not rise with prices.",
         ],
@@ -2498,7 +2500,7 @@ TAX_LIMIT_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "Penn Wharton Budget Model has $1,366.5B for the ten fiscal years from 2026 "
-            "to 2035, where the calculator's page has $1,418.8B. The Budget Lab at Yale "
+            "to 2035, where the calculator's page has $1,522.9B. The Budget Lab at Yale "
             "has about $1.6T.",
         ],
     },
@@ -2527,7 +2529,7 @@ STANDARD_DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
             "calculator $1,383B and Penn Wharton Budget Model $1,262B.",
             "Penn Wharton has $4,985B for the whole bill. It counts most of a year's tax cut in "
             "the next fiscal year. On that timing the calculator's three tax cuts would come to "
-            "$6,494B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
+            "$6,460B, against its $6,431B. The Budget Lab at Yale has about $5.4T for the bill.",
         ],
     },
 }

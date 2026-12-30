@@ -127,12 +127,11 @@ def _over_tax_years(preset_id: str) -> float:
 
 
 def test_the_scores_are_those_of_the_plan():
-    """The surtax: ``planning/lanes/REVIEW_gains_on_cbo_path.md``, section 9. The tax cut:
-    ``planning/lanes/REVIEW_gift_rules.md``."""
-    assert _over_tax_years(TAX_CUT) == pytest.approx(1_470.2, abs=0.1)
-    assert _over_tax_years(SURTAX) == pytest.approx(-788.4, abs=0.05)
-    assert _ten_years(TAX_CUT) == pytest.approx(1_418.8, abs=0.05)
-    assert _ten_years(SURTAX) == pytest.approx(-802.5, abs=0.05)
+    """Both: ``planning/lanes/REVIEW_incomes_of_each_year.md``, section 9."""
+    assert _over_tax_years(TAX_CUT) == pytest.approx(1_578.5, abs=0.1)
+    assert _over_tax_years(SURTAX) == pytest.approx(-912.0, abs=0.05)
+    assert _ten_years(TAX_CUT) == pytest.approx(1_522.9, abs=0.05)
+    assert _ten_years(SURTAX) == pytest.approx(-922.0, abs=0.05)
 
 
 @pytest.mark.parametrize("preset_id", [TAX_CUT, SURTAX])
@@ -153,11 +152,11 @@ def test_what_the_two_parts_come_to_together():
     """Both pages give the bill's total, which no single page can show."""
     mine = _ten_years(TAX_CUT) + _ten_years(SURTAX)
     published = sum(CBO_SCORE_MAP[LABEL_BY_PRESET_ID[i]]["official_score"] for i in (TAX_CUT, SURTAX))
-    assert round(mine, -1) == 620
+    assert round(mine, -1) == 600
     for preset_id in (TAX_CUT, SURTAX):
         said = _text(preset_id)
         assert "This is one part of the bill." in said
-        assert "add about $620B to the deficit" in said
+        assert "add about $600B to the deficit" in said
         assert f"Tax Foundation has ${published:.0f}B" in said
 
 
@@ -235,7 +234,8 @@ def test_the_methods_document_gives_todays_figures():
 
     published = CBO_SCORE_MAP[LABEL_BY_PRESET_ID[TAX_CUT]]["official_score"]
     assert f"[${published:,.1f}B](https://taxfoundation.org/" in said
-    assert f"from 3.7% under it to {1 - whole_years / published:.1%}" in said
+    assert "The first score was $1,505.7B, 3.7% under Tax Foundation's figure" in said
+    assert f"The score is now {whole_years / published - 1:.1%} over Tax Foundation's." in said
 
 
 def test_what_the_surtax_raises_with_the_budget_labs_response(monkeypatch):

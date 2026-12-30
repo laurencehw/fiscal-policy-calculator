@@ -194,7 +194,7 @@ def render_methodology_tab(st_module: Any) -> None:
             "-b583-23217d5ac433/x-2-17-4967.pdf)). The "
             "weight *w* depends on the tax rate, on how far incomes reach past the "
             "threshold and on how many people are in the top bracket: about 0.15 for a "
-            "change at every income, and 0.74 above \\$400,000. Other kinds of proposal "
+            "change at every income, and 0.76 above \\$400,000. Other kinds of proposal "
             "have rules of their own."
         )
     with col3:
@@ -309,7 +309,7 @@ def render_methodology_tab(st_module: Any) -> None:
         )
         st_module.markdown(
             "People below the top bracket count at 12% in *w*, because their elasticity is "
-            "0.03. Above \\$400,000 the weight *w* is about 0.74. With an elasticity of 0.25, "
+            "0.03. Above \\$400,000 the weight *w* is about 0.76. With an elasticity of 0.25, "
             "the response takes back a little under a fifth of the direct effect."
         )
 

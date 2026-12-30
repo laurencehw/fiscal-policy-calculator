@@ -19,23 +19,23 @@ calculator has 84.3% of the published amount.
 <!-- accuracy figures: written by scripts/build_current_evidence.py, not by hand -->
 | Kind of check (its name in the code) | Comparisons | Average gap | Median gap | Within 15% | Within 25% |
 |---|--:|--:|--:|--:|--:|
-| Option checks (`out_of_sample`) | 47 | 8.9% | 5.5% | 41 | 42 |
-| Real-policy checks (`reconstruction`) | 73 | 27.2% | 17.9% | 33 | 44 |
+| Option checks (`out_of_sample`) | 47 | 8.9% | 5.6% | 40 | 42 |
+| Real-policy checks (`reconstruction`) | 73 | 27.2% | 16.8% | 33 | 44 |
 | Tuned to match (`fitted`) | 12 | 10.5% | 4.3% | 9 | 10 |
 
 - **Comparisons that left the real-policy checks.** With the 3 withdrawn ones put back at the gap they had, the average is 36.8% over 76. Another 6 stopped being tests, because their amount turned out to be a published one or one set from an existing figure. With those put back instead, it is 26.6% over 79.
-- **Gaps above 100%.** 2 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (220.5%), `jct2024_buyback_tax_4pct` (115.6%). Without them the average is 23.3%.
+- **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
-- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 40.3% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
+- **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
 - **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
-| Capital gains changes | 7 | 16.6% | 43.9% |
-| Changes to deductions and exclusions | 4 | 15.8% | 44.2% |
-| Income surtaxes | 5 | 12.7% | 47.6% |
+| Capital gains changes | 7 | 18.6% | 43.9% |
+| Changes to deductions and exclusions | 4 | 15.0% | 42.6% |
+| Income surtaxes | 5 | 11.5% | 42.5% |
 | Corporate rate changes | 4 | 8.7% | 13.4% |
-| Income tax rate changes | 11 | 6.0% | 30.5% |
+| Income tax rate changes | 11 | 5.6% | 27.5% |
 | Payroll tax changes | 8 | 5.0% | 6.6% |
 | Discretionary spending changes | 5 | 4.6% | 10.8% |
 | Spending laws | 3 | 4.2% | 9.8% |
@@ -77,10 +77,10 @@ They are 40 options from five editions of CBO's *Options for Reducing the Defici
 enacted laws. What to know before quoting their average:
 
 <!-- option checks, notes: written by scripts/build_current_evidence.py, not by hand -->
-- **The 47 checks are 25 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 11.1%.
+- **The 47 checks are 25 different designs,** because CBO prices the same option again in later volumes. Averaged by design, the gap is 10.9%.
 - **None of the 47 is a tax cut.**
-- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.6%, with 37 of 47 within 15% and 39 within 25%.
-- **The three largest gaps** are 47.6% (2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million), 44.2% (CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%), 43.9% (CBO Option 51: Tax Accrued Gains at Death). The next one is 30.5%.
+- **The corporate checks use a factor set from Tax Foundation's and Penn Wharton's estimates** ([Corporate Tax](METHODOLOGY.md#corporate-tax)). Without it the average is 11.6%, with 36 of 47 within 15% and 39 within 25%.
+- **The three largest gaps** are 43.9% (CBO Option 51: Tax Accrued Gains at Death), 42.6% (CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22%), 42.5% (2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million). The next one is 29.3%.
 - All 47 have the published sign, and all 47 are within a factor of two of the published figure.
 <!-- end of option checks, notes -->
 
@@ -91,11 +91,11 @@ enacted laws. What to know before quoting their average:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| CBO Option 46: 1pp AGI Surtax Above $20K | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,440.1 | -1,360.4 | 5.5% smaller |
-| CBO Option 46: 2pp AGI Surtax Above $100K | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,051.0 | -974.4 | 7.3% smaller |
-| CBO 2022 Option 13: 1pp AGI Surtax Above the Standard Deduction | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -1,329.1 | -1,346.4 | 1.3% larger |
-| CBO 2022 Option 13: 2pp AGI Surtax Above the Fourth Bracket | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -773.8 | -758.5 | 2.0% smaller |
-| 2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million | [Joint Committee on Taxation](https://www.jct.gov/publications/2021/jcx-46-21/) | FY2022-2031 (July 2021) | -227.8 | -119.3 | 47.6% smaller |
+| CBO Option 46: 1pp AGI Surtax Above $20K | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,440.1 | -1,345.4 | 6.6% smaller |
+| CBO Option 46: 2pp AGI Surtax Above $100K | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,051.0 | -994.0 | 5.4% smaller |
+| CBO 2022 Option 13: 1pp AGI Surtax Above the Standard Deduction | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -1,329.1 | -1,333.4 | 0.3% larger |
+| CBO 2022 Option 13: 2pp AGI Surtax Above the Fourth Bracket | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -773.8 | -793.2 | 2.5% larger |
+| 2021 House Bill: 5% Surtax Above $10 Million, 8% Above $25 Million | [Joint Committee on Taxation](https://www.jct.gov/publications/2021/jcx-46-21/) | FY2022-2031 (July 2021) | -227.8 | -131.0 | 42.5% smaller |
 
 Published for a slightly different policy:
 
@@ -105,29 +105,29 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Treasury: Top Rate to 39.6% (on 2024 Law) | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2024) | -245.9 | -171.0 | 30.5% smaller |
-| 1pp Rate Increase (All Brackets) | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -1,081.3 | -1,042.9 | 3.5% smaller |
-| CBO Option 45: All Ordinary Rates +1pp | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,185.3 | -1,103.2 | 6.9% smaller |
-| CBO Option 45: Top Four Brackets +2pp | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -569.5 | -544.2 | 4.4% smaller |
-| CBO 2018 Option 1: All Ordinary Rates +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -905.4 | -914.3 | 1.0% larger |
-| CBO 2018 Option 1: Top Four Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -222.9 | -236.1 | 5.9% larger |
-| CBO 2018 Option 1: Top Two Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -123.4 | -125.4 | 1.6% larger |
-| CBO 2020 Option 1: All Ordinary Rates +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -884.0 | -881.0 | 0.3% smaller |
-| CBO 2020 Option 1: Top Four Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -203.3 | -214.8 | 5.7% larger |
-| CBO 2020 Option 1: Top Two Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -113.8 | -115.4 | 1.4% larger |
-| CBO 2022 Option 13: Top Four Brackets +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -501.9 | -526.2 | 4.9% larger |
+| Treasury: Top Rate to 39.6% (on 2024 Law) | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2024) | -245.9 | -178.4 | 27.5% smaller |
+| 1pp Rate Increase (All Brackets) | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -1,081.3 | -1,047.2 | 3.2% smaller |
+| CBO Option 45: All Ordinary Rates +1pp | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,185.3 | -1,109.5 | 6.4% smaller |
+| CBO Option 45: Top Four Brackets +2pp | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -569.5 | -552.4 | 3.0% smaller |
+| CBO 2018 Option 1: All Ordinary Rates +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -905.4 | -915.4 | 1.1% larger |
+| CBO 2018 Option 1: Top Four Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -222.9 | -237.1 | 6.4% larger |
+| CBO 2018 Option 1: Top Two Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -123.4 | -124.5 | 0.9% larger |
+| CBO 2020 Option 1: All Ordinary Rates +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -884.0 | -883.3 | 0.1% smaller |
+| CBO 2020 Option 1: Top Four Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -203.3 | -216.8 | 6.6% larger |
+| CBO 2020 Option 1: Top Two Brackets +1pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -113.8 | -114.4 | 0.6% larger |
+| CBO 2022 Option 13: Top Four Brackets +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/58164) | FY2023-2032 (May 2022) | -501.9 | -532.0 | 6.0% larger |
 
 #### Capital gains changes
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Biden Capital Gains at Ordinary Rates (FY2025 Green Book) | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2024) | -288.6 | -312.0 | 8.1% larger |
-| Treasury: 39.6% + Eliminate Step-Up | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2022.pdf) | FY2022-2031 (February 2021) | -322.0 | -312.2 | 3.0% smaller |
-| CBO Option 47: LTCG and Qualified Dividends +2pp | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -103.3 | -88.3 | 14.5% smaller |
+| Biden Capital Gains at Ordinary Rates (FY2025 Green Book) | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf) | FY2025-2034 (February 2024) | -288.6 | -331.9 | 15.0% larger |
+| Treasury: 39.6% + Eliminate Step-Up | [U.S. Treasury](https://home.treasury.gov/system/files/131/General-Explanations-FY2022.pdf) | FY2022-2031 (February 2021) | -322.0 | -332.8 | 3.3% larger |
+| CBO Option 47: LTCG and Qualified Dividends +2pp | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -103.3 | -86.8 | 16.0% smaller |
 | CBO Option 51: Tax Accrued Gains at Death | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -536.1 | -301.0 | 43.9% smaller |
-| CBO 2018 Option 2: LTCG and Qualified Dividends +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -69.6 | -69.5 | 0.1% smaller |
-| CBO 2020 Option 2: LTCG and Qualified Dividends +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -75.2 | -61.0 | 18.8% smaller |
-| CBO 2022 Option 37: LTCG and Qualified Dividends +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/58163) | FY2023-2032 (May 2022) | -102.1 | -74.0 | 27.6% smaller |
+| CBO 2018 Option 2: LTCG and Qualified Dividends +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/54667) | FY2019-2028 (April 2018) | -69.6 | -68.1 | 2.1% smaller |
+| CBO 2020 Option 2: LTCG and Qualified Dividends +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/56783) | FY2021-2030 (September 2020) | -75.2 | -59.5 | 20.9% smaller |
+| CBO 2022 Option 37: LTCG and Qualified Dividends +2pp | [Joint Committee on Taxation](https://www.cbo.gov/publication/58163) | FY2023-2032 (May 2022) | -102.1 | -72.2 | 29.3% smaller |
 
 #### Corporate rate changes
 
@@ -175,8 +175,8 @@ Published for a slightly different policy:
 |---|---|---|--:|--:|--:|
 | CBO Option 56: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -697.0 | -608.1 | 12.8% smaller |
 | CBO 2022 Option 6: Limit the Income-Tax Exclusion for Employer Health Benefits | [Congressional Budget Office](https://www.cbo.gov/publication/58164) | FY2023-2032 (February 2024) | -651.4 | -659.9 | 1.3% larger |
-| CBO 2026 Option 40: End All Itemized Deductions | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -1,242.1 | -1,183.1 | 4.8% smaller |
-| CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22% | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -711.2 | -397.0 | 44.2% smaller |
+| CBO 2026 Option 40: End All Itemized Deductions | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -1,242.1 | -1,203.8 | 3.1% smaller |
+| CBO 2026 Option 40: Limit What Itemized Deductions Are Worth to 22% | [Joint Committee on Taxation](https://www.cbo.gov/budget-options/62987) | FY2027-2036 (February 2026) | -711.2 | -408.4 | 42.6% smaller |
 <!-- end of option checks -->
 
 ## Real-policy checks
@@ -184,21 +184,21 @@ Published for a slightly different policy:
 <!-- real-policy checks by area: written by scripts/build_current_evidence.py, not by hand -->
 | Area | Comparisons | Average gap | Largest gap | Calculator's figure larger | Smaller |
 |---|--:|--:|--:|--:|--:|
-| The 2017 and 2025 tax laws | 13 | 10.8% | 34.4% | 3 | 10 |
-| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 39.4% | 80.7% | 1 | 7 |
+| The 2017 and 2025 tax laws | 13 | 9.7% | 34.4% | 2 | 11 |
+| Surtaxes, larger deductions and a limit on the tax people owe | 8 | 36.8% | 80.7% | 2 | 6 |
 | Tax credits | 6 | 9.2% | 23.6% | 2 | 4 |
-| Tax breaks | 7 | 23.6% | 55.0% | 3 | 4 |
-| Capital gains | 2 | 160.1% | 220.5% | 2 | 0 |
+| Tax breaks | 7 | 23.9% | 55.0% | 4 | 3 |
+| Capital gains | 2 | 175.5% | 235.9% | 2 | 0 |
 | The minimum tax | 2 | 61.6% | 72.5% | 0 | 2 |
 | The estate tax | 3 | 15.5% | 22.9% | 0 | 3 |
-| Payroll taxes and Social Security | 5 | 14.3% | 31.1% | 4 | 1 |
+| Payroll taxes and Social Security | 5 | 14.3% | 31.4% | 4 | 1 |
 | Companies | 10 | 37.7% | 115.6% | 3 | 7 |
 | Tariffs | 10 | 17.8% | 67.4% | 8 | 2 |
 | Drug prices | 3 | 43.5% | 80.1% | 0 | 3 |
 | Money for the IRS | 3 | 13.5% | 30.1% | 2 | 1 |
 | Energy and climate | 1 | 25.3% | 25.3% | 1 | 0 |
 
-All 73 have the published sign, and 66 of the 73 are within a factor of two of the published figure.
+All 73 have the published sign, and 65 of the 73 are within a factor of two of the published figure.
 <!-- end of real-policy checks by area -->
 
 ### Which way the gaps go
@@ -207,10 +207,10 @@ All 73 have the published sign, and 66 of the 73 are within a factor of two of t
 The calculator's figure is the smaller one for:
 
 - **The minimum tax**: 51% to 72% in 2 rows. One figure counts the relief inside a whole law, whose lower tax rates push more people into this tax. The other is Tax Foundation's, for ending a tax that CBO expects to raise far less.
-- **Surtaxes on the highest incomes**: 46% to 48% in 3 rows. Capital gains respond more here than in the Budget Lab at Yale's model, which accounts for nearly all of the gap to its figure.
+- **Surtaxes on the highest incomes**: 38% to 42% in 3 rows. Capital gains respond more here than in the Budget Lab at Yale's model, which accounts for nearly all of the gap to its figure.
 - **Gains at death, without a new tax rate**: 44% to 55% in 2 rows. Estimates of how much gain there is to tax at death are far apart, and the calculator adds nothing for assets that people would sell earlier.
 - **The estate tax with another exemption**: 22% to 31% in 3 rows. The counts of estates by size probably have too little wealth between $7 million and $15 million, and the other rules of the 2021 bill are not scored.
-- **The 2017 tax law, worked out on tax returns**: 8% to 16% in 3 rows. The Budget Lab at Yale also works from tax returns and gets about the same total for the whole law. No document was found that says why CBO's estimate is higher.
+- **The 2017 tax law, worked out on tax returns**: 7% to 15% in 3 rows. The Budget Lab at Yale also works from tax returns and gets about the same total for the whole law. No document was found that says why CBO's estimate is higher.
 
 It is the larger one for:
 
@@ -225,19 +225,19 @@ It is the larger one for:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Full TCJA extension (individual and estate provisions) | [Congressional Budget Office](https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf) | FY2025-2034 (February 2024) | +3,423.0 | +2,881.8 | 15.8% smaller |
-| TCJA extension without SALT cap | [Committee for a Responsible Federal Budget](https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake) | FY2026-2035 (January 2025) | +5,100.0 | +4,694.6 | 7.9% smaller |
-| Extend rate cuts only (no other provisions) | [CBO](https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html) | FY2025-2034 (February 2024) | +2,158.7 | +1,942.1 | 10.0% smaller |
-| P.L. 119-21: Extension and limited enhancement of reduced rates | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +2,193.4 | +2,095.1 | 4.5% smaller |
-| P.L. 119-21: Extension and enhancement of increased standard deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,424.7 | +1,169.5 | 17.9% smaller |
-| P.L. 119-21: Termination of deduction for personal exemptions other than temporary senior deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -1,807.1 | -1,765.0 | 2.3% smaller |
-| P.L. 119-21: Extension and enhancement of increased child tax credit | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +816.8 | +826.0 | 1.1% larger |
-| P.L. 119-21: Extension and enhancement of deduction for qualified business income | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +736.5 | +715.5 | 2.9% smaller |
+| Full TCJA extension (individual and estate provisions) | [Congressional Budget Office](https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf) | FY2025-2034 (February 2024) | +3,423.0 | +2,903.1 | 15.2% smaller |
+| TCJA extension without SALT cap | [Committee for a Responsible Federal Budget](https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake) | FY2026-2035 (January 2025) | +5,100.0 | +4,736.9 | 7.1% smaller |
+| Extend rate cuts only (no other provisions) | [CBO](https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html) | FY2025-2034 (February 2024) | +2,158.7 | +1,971.0 | 8.7% smaller |
+| P.L. 119-21: Extension and limited enhancement of reduced rates | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +2,193.4 | +2,125.0 | 3.1% smaller |
+| P.L. 119-21: Extension and enhancement of increased standard deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,424.7 | +1,202.1 | 15.6% smaller |
+| P.L. 119-21: Termination of deduction for personal exemptions other than temporary senior deduction | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -1,807.1 | -1,752.7 | 3.0% smaller |
+| P.L. 119-21: Extension and enhancement of increased child tax credit | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +816.8 | +814.2 | 0.3% smaller |
+| P.L. 119-21: Extension and enhancement of deduction for qualified business income | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +736.5 | +733.8 | 0.4% smaller |
 | P.L. 119-21: Extension and enhancement of increased estate and gift tax exemption amounts | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +211.7 | +146.2 | 30.9% smaller |
-| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +1,447.6 | 6.2% larger |
-| P.L. 119-21: Limitation on individual deductions for certain State and local taxes | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -946.2 | -895.2 | 5.4% smaller |
+| P.L. 119-21: Extension of increased alternative minimum tax exemption amounts, modification of phaseout thresholds, and increased threshold phaseout rate | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +1,362.8 | +1,393.0 | 2.2% larger |
+| P.L. 119-21: Limitation on individual deductions for certain State and local taxes | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -946.2 | -911.7 | 3.7% smaller |
 | P.L. 119-21: Full expensing for certain business property | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | +362.6 | +487.3 | 34.4% larger |
-| P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -63.1 | -62.1 | 1.5% smaller |
+| P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals | [Joint Committee on Taxation](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf) | FY2025-2034 (January 2025) | -63.1 | -62.4 | 1.1% smaller |
 
 Published for a slightly different policy:
 
@@ -246,7 +246,7 @@ Published for a slightly different policy:
 
 Close because larger gaps cancel:
 
-- **P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals.** The small gap says less than it seems to. The calculator is 20% higher than the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, so errors of both signs cancel over the ten years.
+- **P.L. 119-21: 0.5 percent floor on deduction of contributions made by individuals.** The small gap says less than it seems to. The calculator is 21% higher than the Joint Committee for fiscal 2026 to 2029 and 14% lower for 2030 to 2034, so errors of both signs cancel over the ten years.
 
 #### Surtaxes, larger deductions and a limit on the tax people owe
 
@@ -256,10 +256,10 @@ Close because larger gaps cancel:
 | Keep the overtime deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +137.0 | +80.7 | 41.1% smaller |
 | Keep the senior deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +129.0 | +199.2 | 54.4% larger |
 | Keep the car-loan interest deduction after 2028 | [CBO/JCT (pub. 61466, cost of extension)](https://www.cbo.gov/publication/61466) | FY2025-2034 (February 2026) | +66.0 | +12.7 | 80.7% smaller |
-| 10% surtax on income above $1 million, as the Budget Lab priced it | [The Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf) | FY2026-2035 (February 2026) | -1,500.0 | -807.7 | 46.2% smaller |
-| Surtax of 5% to 12% on income above $1 million, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | -1,476.7 | -788.4 | 46.6% smaller |
-| No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,470.2 | 5.9% smaller |
-| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,966.3 | 11.1% smaller |
+| 10% surtax on income above $1 million, as the Budget Lab priced it | [The Budget Lab at Yale](https://budgetlab.yale.edu/sites/default/files/2025-04/TBL-WhyNot-AGISurtax-20250505.pdf) | FY2026-2035 (February 2026) | -1,500.0 | -926.0 | 38.3% smaller |
+| Surtax of 5% to 12% on income above $1 million, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | -1,476.7 | -912.0 | 38.2% smaller |
+| No income tax below $46,000 and a limit above it, S. 4083 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +1,563.0 | +1,578.5 | 1.0% larger |
+| $75,000 standard deduction, larger credits and higher top rates, S. 4042 | [Tax Foundation](https://taxfoundation.org/research/all/federal/van-hollen-cory-booker-tax-cut-plans/) | CY2026-2035 (February 2026) | +6,712.5 | +5,934.2 | 11.6% smaller |
 
 #### Tax credits
 
@@ -276,20 +276,20 @@ Close because larger gaps cancel:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -329.0 | 10.6% smaller, $38.9B outside the range |
-| Repeal SALT $10K cap | [Penn Wharton Budget Model, Table 3 (Feb 2024)](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect) | FY2025-2034 (February 2024) | +1,169.0 | +1,147.9 | 1.8% smaller |
-| Eliminate SALT deduction entirely | [CBO pub. 60557, Option 49 (report p. 59)](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,621.0 | -1,641.4 | 1.3% larger |
+| Eliminate mortgage interest deduction | [Tax Foundation, Options 3.0, Option 25 (range anchor)](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/) | CY2027-2036 (February 2026) | -367.9 (published from -495.0 to -367.9) | -316.2 | 14.0% smaller, $51.7B outside the range |
+| Repeal SALT $10K cap | [Penn Wharton Budget Model, Table 3 (Feb 2024)](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect) | FY2025-2034 (February 2024) | +1,169.0 | +1,198.7 | 2.5% larger |
+| Eliminate SALT deduction entirely | [CBO pub. 60557, Option 49 (report p. 59)](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,621.0 | -1,672.8 | 3.2% larger |
 | Limit the employer health exclusion to the median premium | [CBO, Options 2027-2036, Option 41, third alternative](https://www.cbo.gov/budget-options/62988) | FY2027-2036 (February 2026) | -825.7 | -656.0 | 20.6% smaller |
 | Tax gains at death with no exemption | [CBO, Options 2027-2036, Option 47, second alternative](https://www.cbo.gov/budget-options/62994) | FY2027-2036 (February 2026) | -757.5 | -340.6 | 55.0% smaller |
-| Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,207.6 | 31.8% larger |
-| End the SALT deduction on today's law | [Tax Foundation, Options 3.0, Option 27](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/) | CY2027-2036 (February 2026) | -207.2 | -298.8 | 44.2% larger |
+| Repeal the SALT cap in force today | [Tax Foundation, Options 3.0, Option 28](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) | CY2027-2036 (February 2026) | +916.3 | +1,243.1 | 35.7% larger |
+| End the SALT deduction on today's law | [Tax Foundation, Options 3.0, Option 27](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/) | CY2027-2036 (February 2026) | -207.2 | -282.9 | 36.6% larger |
 
 #### Capital gains
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| 39.6% capital gains rate with step-up at death (Penn Wharton) | [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase) | FY2022-2031 (February 2021) | +33.0 | +105.7 | 220.5% larger |
-| 39.6% capital gains rate without step-up (Penn Wharton) | [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase) | FY2022-2031 (February 2021) | -113.0 | -225.6 | 99.7% larger |
+| 39.6% capital gains rate with step-up at death (Penn Wharton) | [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase) | FY2022-2031 (February 2021) | +33.0 | +110.8 | 235.9% larger |
+| 39.6% capital gains rate without step-up (Penn Wharton) | [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase) | FY2022-2031 (February 2021) | -113.0 | -243.0 | 115.0% larger |
 
 #### The minimum tax
 
@@ -300,7 +300,7 @@ Close because larger gaps cancel:
 
 Published for a slightly different policy:
 
-- **Extend TCJA AMT relief.** The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone. On one set of tax returns, the relief comes to $456B alone and to $1,326B inside the law.
+- **Extend TCJA AMT relief.** The published figure is one part of a full extension of the 2017 law, with that law's lower tax rates in place, which push more people into the AMT. The calculator scores the AMT relief alone. On one set of tax returns, the relief comes to $415B alone and to $1,219B inside the law.
 
 #### The estate tax
 
@@ -318,11 +318,11 @@ Published for a slightly different policy:
 
 | Policy | Published by | Years, and CBO's projection | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| SS cap to cover 90% of wages | [CBO, Options 2025-2034, Option 62 alternative 1](https://www.cbo.gov/budget-options/60955) | FY2025-2034 (February 2024) | -727.6 | -953.8 | 31.1% larger |
-| SS tax on wages above $250K | [CBO, Options 2025-2034, Option 62 alternative 2](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,426.8 | -1,552.5 | 8.8% larger |
-| Eliminate SS wage cap | [CBO, Options 2027-2036, Option 49 (no additional benefits)](https://www.cbo.gov/budget-options/62996) | FY2027-2036 (February 2026) | -1,893.3 | -2,089.7 | 10.4% larger |
+| SS cap to cover 90% of wages | [CBO, Options 2025-2034, Option 62 alternative 1](https://www.cbo.gov/budget-options/60955) | FY2025-2034 (February 2024) | -727.6 | -955.8 | 31.4% larger |
+| SS tax on wages above $250K | [CBO, Options 2025-2034, Option 62 alternative 2](https://www.cbo.gov/publication/60557) | FY2025-2034 (February 2024) | -1,426.8 | -1,552.9 | 8.8% larger |
+| Eliminate SS wage cap | [CBO, Options 2027-2036, Option 49 (no additional benefits)](https://www.cbo.gov/budget-options/62996) | FY2027-2036 (February 2026) | -1,893.3 | -2,091.9 | 10.5% larger |
 | Social Security COLA on the chained CPI | [CBO (pub. 60557), Option 27, Social Security line](https://www.cbo.gov/budget-options/60919) | FY2025-2034 (February 2026) | -204.2 | -245.3 | 20.1% larger |
-| Cover newly hired state and local workers | [CBO/JCT (pub. 60557), Option 63](https://www.cbo.gov/budget-options/60952) | FY2025-2034 (February 2026) | -148.8 | -147.4 | 0.9% smaller |
+| Cover newly hired state and local workers | [CBO/JCT (pub. 60557), Option 63](https://www.cbo.gov/budget-options/60952) | FY2025-2034 (February 2026) | -148.8 | -148.0 | 0.6% smaller |
 
 #### Companies
 
@@ -434,16 +434,16 @@ the figure is the same as above, and only the ones with a star show what this te
 <!-- one amount left out: written by scripts/build_current_evidence.py, not by hand -->
 | Part of the calculator | Policies | Average gap | Each of them |
 |---|--:|--:|---|
-| Payroll taxes | 3 | 16.8% | SS cap to cover 90% of wages 31.1%; SS tax on wages above $250K 8.8%; Eliminate SS wage cap 10.4% |
+| Payroll taxes | 3 | 16.9% | SS cap to cover 90% of wages 31.4%; SS tax on wages above $250K 8.8%; Eliminate SS wage cap 10.5% |
 | Estate tax | 3 | 15.5% | Extend TCJA estate exemption (~$14M) 22.3%; 2021 estate tax bill ($3.5M exemption, rates of 45% to 65%) 22.9%; Eliminate the estate and gift taxes 1.1% |
 | Minimum tax | 2 | 71.1% | Extend TCJA AMT relief 50.7%; Repeal individual AMT (post-2025) 91.5%* |
 | Tax credits | 3 | 11.1% | Biden 2021 ARP-style CTC (permanent) 19.8%*; Extend current CTC beyond 2025 7.6%; Biden childless EITC expansion 5.9% |
-| Tax breaks | 5 | 26.7% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 10.6%; Repeal SALT $10K cap 1.8%; Eliminate SALT deduction entirely 1.3%; Cap charitable deduction at 28% 26.9%* |
-| Capital gains | 2 | 160.1% | 39.6% capital gains rate with step-up at death (Penn Wharton) 220.5%; 39.6% capital gains rate without step-up (Penn Wharton) 99.7% |
+| Tax breaks | 5 | 28.0% | Cap employer health exclusion at $50K 93.2%*; Eliminate mortgage interest deduction 14.0%; Repeal SALT $10K cap 2.5%; Eliminate SALT deduction entirely 3.2%; Cap charitable deduction at 28% 26.9%* |
+| Capital gains | 2 | 175.5% | 39.6% capital gains rate with step-up at death (Penn Wharton) 235.9%; 39.6% capital gains rate without step-up (Penn Wharton) 115.0% |
 
 \* These had a typed-in amount to take away.
 
-Over all 18 the average gap is 40.3% and the median 21.0%, and 8 are within 15%. Another 12 policies can't be worked out this way.
+Over all 18 the average gap is 42.4% and the median 21.0%, and 8 are within 15%. Another 12 policies can't be worked out this way.
 <!-- end of one amount left out -->
 
 ## "Who pays"
@@ -633,9 +633,9 @@ below are all from Tax Foundation's options for tax reform.
 <!-- blind tests: written by scripts/build_current_evidence.py, not by hand -->
 | Policy | Published by | Years | Published | Calculator | Gap |
 |---|---|---|--:|--:|--:|
-| Tax Foundation Option 1: Lower the Top Marginal Individual Income Tax Rate to 35 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/) | CY2027-2036 | +625.3 | +314.0 | 49.8% smaller |
-| Tax Foundation Option 4: Raise the Top Marginal Individual Income Tax Rate to 50 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/) | CY2027-2036 | -1,603.8 | -2,040.9 | 27.3% larger |
-| Tax Foundation Option 8: Raise the Top Tax Rate on Capital Gains and Dividends to 30 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-tax-rate-on-capital-gains-and-dividends-to-30/) | CY2027-2036 | -362.5 | +4.5 | 101.2%, other sign |
+| Tax Foundation Option 1: Lower the Top Marginal Individual Income Tax Rate to 35 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/) | CY2027-2036 | +625.3 | +311.2 | 50.2% smaller |
+| Tax Foundation Option 4: Raise the Top Marginal Individual Income Tax Rate to 50 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/) | CY2027-2036 | -1,603.8 | -2,023.0 | 26.1% larger |
+| Tax Foundation Option 8: Raise the Top Tax Rate on Capital Gains and Dividends to 30 Percent | [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/raise-the-top-tax-rate-on-capital-gains-and-dividends-to-30/) | CY2027-2036 | -362.5 | +6.4 | 101.8%, other sign |
 <!-- end of blind tests -->
 
 CBO's volume of December 2026 was a blind test of another kind. The rules were locked before CBO
@@ -714,10 +714,10 @@ employers pay more payroll tax. Tax-Simulator counts fiscal years and Tax-Calcul
 | Option | Tax-Simulator, fiscal years 2026 to 2035 | Calculator, same years | Gap | Tax-Calculator, calendar years 2026 to 2035 | Calculator, same years | Gap | The two models apart |
 |---|--:|--:|--:|--:|--:|--:|--:|
 | Raise the top rate from 37% to 39.6% | -459.4 | -489.0 (before) | +6.4% | -465.0 | -507.6 (before) | +9.2% | 1.2% |
-| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,897.2 (before) | +0.1% | +2,926.7 | +3,005.1 (before) | +2.7% | 1.1% |
-| Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +50.9 (after) | -76.9% | +122.3 | +219.9 (before) | +79.8% | 80.0% |
-| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -138.9 (before) | -10.6% | -163.9 | -138.9 (before) | -15.3% | 5.5% |
-| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,002.5 (after) | -16.6% | -2,862.0 | -3,514.9 (before) | +22.8% | 19.1% |
+| Lower all seven ordinary rates by 2 points | +2,893.7 | +2,900.2 (before) | +0.2% | +2,926.7 | +3,008.2 (before) | +2.8% | 1.1% |
+| Lower the top rate on long-term gains and qualified dividends from 20% to 18% | +220.2 | +50.4 (after) | -77.1% | +122.3 | +219.3 (before) | +79.4% | 80.0% |
+| Hold the SALT cap at $10,000 in 2026 to 2029 | -155.4 | -129.5 (before) | -16.7% | -163.9 | -129.5 (before) | -21.0% | 5.5% |
+| Subject all earnings to the 12.4% Social Security tax | -2,402.4 | -2,005.1 (after) | -16.5% | -2,862.0 | -3,514.9 (before) | +22.8% | 19.1% |
 
 Not scored:
 
@@ -856,7 +856,7 @@ result = quick_validate(
 )
 
 print(result.get_summary())
-# One point on every bracket: Official $-1,185B vs Model $-1,361B (-14.9%) [Acceptable] ✓
+# One point on every bracket: Official $-1,185B vs Model $-1,360B (-14.8%) [Acceptable] ✓
 ```
 
 `quick_validate` runs on CBO's newest projection. The option check on the same policy runs on the

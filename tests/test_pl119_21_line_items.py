@@ -249,7 +249,7 @@ def test_the_floor_under_gifts_is_close_because_two_gaps_cancel():
     scorer = FiscalPolicyScorer(start_year=2025, use_real_data=False)
     scored = scorer.score_policy(build_provision_policy(item.provision_id))
     ours = [-float(effect) for effect in scored.final_deficit_effect][1:]
-    assert sum(ours) == pytest.approx(62.1, abs=0.05)
+    assert sum(ours) == pytest.approx(62.4, abs=0.05)
     early = sum(ours[:4]) / sum(FLOOR_UNDER_GIFTS[:4]) - 1
     late = sum(ours[4:]) / sum(FLOOR_UNDER_GIFTS[4:]) - 1
     assert (

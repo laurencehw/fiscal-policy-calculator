@@ -237,7 +237,7 @@ SEALED_CASES: tuple[SealedCase, ...] = (
         limitations=(
             _CG_LIMITATION,
             "In the model the elasticity of realizations grows with the rate. With "
-            "the same elasticity at every rate it would give -$210.9B. Tax "
+            "the same elasticity at every rate it would give -$208.8B. Tax "
             "Foundation's description of its model has a lasting elasticity of 0.79, "
             "close to the model's 0.72, and does not say whether it grows.",
         ),

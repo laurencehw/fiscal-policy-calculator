@@ -89,7 +89,7 @@ _INVESTMENT = ("interest_income", "dividend_income", "capital_gains")
 #: What Social Security cost in the fiscal years before a projection begins, in billions of
 #: dollars (CBO, Historical Budget Data, February 2026).
 BENEFITS_PAID = {2023: 1_347.961, 2024: 1_454.382, 2025: 1_575.309}
-#: The deductions, which grow with income per return.
+#: The deductions, which grow with the average income on a return.
 DEDUCTIONS = (
     "state_and_local_taxes",
     "itemized_deductions",

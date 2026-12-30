@@ -265,14 +265,14 @@ def test_repealing_the_cap_costs_less_only_while_the_raised_cap_lasts():
             assert today[year] < 0.85 * always[year], year
         else:
             assert today[year] == pytest.approx(always[year]), year
-    assert sum(today.values()) == pytest.approx(1112.6, abs=0.1)
+    assert sum(today.values()) == pytest.approx(1149.0, abs=0.1)
 
 
 def test_the_cost_of_ending_the_cap_jumps_when_the_raised_cap_ends():
     """In 2030, and it follows CBO's incomes in the other years."""
     annual = _by_year(create_repeal_salt_cap())
     growth = {year: annual[year] / annual[year - 1] for year in annual if year > 2026}
-    assert growth.pop(2030) > 1.5
+    assert growth.pop(2030) > 1.45
     assert all(1.03 < rate < 1.07 for rate in growth.values()), growth
 
 
@@ -305,7 +305,7 @@ def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
     assert int(scored.years[0]) == 2025
     assert scored.final_deficit_effect[0] > 0.0
     assert all(effect < 0.0 for effect in scored.final_deficit_effect[1:])
-    assert scored.total_10_year_cost == pytest.approx(-895.2, abs=0.1)
+    assert scored.total_10_year_cost == pytest.approx(-911.7, abs=0.1)
 
 
 #: Published yearly amounts, 2025 to 2034, in billions of dollars. Penn Wharton,
@@ -336,23 +336,26 @@ def _beside_published(policy_id: str) -> tuple[list[float], tuple[float, ...], s
 def test_penn_whartons_row_quotes_its_first_year_and_the_nine_after():
     ours, theirs, text = _beside_published("repeal_salt_cap")
     assert f"Penn Wharton has ${theirs[0]}B and the calculator ${ours[0]:.0f}B" in text
-    assert "the calculator is 2% to 4% under Penn Wharton in every year" in text
-    under = [1 - a / b for a, b in zip(ours[1:], theirs[1:], strict=True)]
-    assert (round(min(under), 2), round(max(under), 2)) == (0.02, 0.04)
+    assert "the calculator is 1% to 3% over Penn Wharton in every year" in text
+    over = [a / b - 1 for a, b in zip(ours[1:], theirs[1:], strict=True)]
+    assert (round(min(over), 2), round(max(over), 2)) == (0.01, 0.03)
 
 
 def test_cbos_row_quotes_its_first_two_years_and_the_eight_after():
     ours, theirs, text = _beside_published("eliminate_salt")
     assert f"CBO has ${-sum(theirs[:2]):.0f}B and the calculator ${-sum(ours[:2]):.0f}B" in text
-    assert "From 2027 on the two totals are within 1% of each other" in text
-    assert abs(sum(ours[2:]) / sum(theirs[2:]) - 1) < 0.01
+    more = sum(ours[2:]) / sum(theirs[2:]) - 1
+    assert (
+        f"From 2027 on the calculator has {more:.0%} more than CBO in all, "
+        "and no year is more than 4% off."
+    ) in text
     # The methods document uses this row as its check on when the money arrives.
     methods = " ".join(METHODS_DOCUMENT.read_text(encoding="utf-8").split())
     assert (
         f"For fiscal 2025 and 2026 together CBO has ${-sum(theirs[:2]):.0f}B and the calculator "
-        f"${-sum(ours[:2]):.0f}B. After that every year is within 2%."
+        f"${-sum(ours[:2]):.0f}B. After that every year is within 4%."
     ) in methods
-    assert all(abs(a / b - 1) < 0.02 for a, b in zip(ours[2:], theirs[2:], strict=True))
+    assert all(abs(a / b - 1) < 0.04 for a, b in zip(ours[2:], theirs[2:], strict=True))
 
 
 def test_the_joint_committees_row_quotes_2025_and_the_eight_years_from_2027():
@@ -366,8 +369,8 @@ def test_the_joint_committees_row_quotes_2025_and_the_eight_years_from_2027():
 def test_todays_row_quotes_how_close_the_other_two_are():
     rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
     text = " ".join(rows["salt_cap_repeal_current_law"].known_limitations)
-    assert "within 6% of two other published estimates" in text
+    assert "within 4% of two other published estimates" in text
     for policy_id in ("pl119_21_salt_cap_40k", "repeal_salt_cap"):
-        assert abs(rows[policy_id].percent_difference) < 6.0
+        assert abs(rows[policy_id].percent_difference) < 4.0
     # Tax Foundation, 'One Big Beautiful Bill Act Tax Policies' (September 2025), Table 1.
     assert f"{1 - 816.5 / 946.209:.0%} below the Joint Committee's" in text

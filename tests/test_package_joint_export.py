@@ -130,7 +130,9 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
 #: planning/lanes/REVIEW_foreign_income.md fixed the next four, and
 #: planning/lanes/REVIEW_end_two_deductions.md gave the ranges of the rest, all in advance.
 #: planning/lanes/REVIEW_who_pays_year.md and REVIEW_income_mix.md beside it gave new ones for
-#: those of the household file.
+#: those of the household file. The three of the mortgage deduction with the deduction for state
+#: and local taxes moved again with planning/lanes/REVIEW_incomes_of_each_year.md, whose plan had
+#: no range for them.
 NEW_SHARES = {
     ("charitable-deduction-cap", "top-rate-39-6"): 0.0451,
     ("charitable-deduction-cap", "salt-cap-repeal"): -0.0123,
@@ -138,9 +140,9 @@ NEW_SHARES = {
     ("corporate-15pct", "fdii-repeal"): -0.245,
     ("corporate-28pct", "gilti-reform"): 0.394,
     ("corporate-15pct", "gilti-reform"): -0.722,
-    ("mortgage-deduction-eliminate", "salt-deduction-eliminate"): -0.4041,
-    ("mortgage-deduction-eliminate", "salt-cap-repeal"): 0.4032,
-    ("mortgage-deduction-eliminate", "salt-cap-40k-permanent"): 0.2570,
+    ("mortgage-deduction-eliminate", "salt-deduction-eliminate"): -0.3969,
+    ("mortgage-deduction-eliminate", "salt-cap-repeal"): 0.4026,
+    ("mortgage-deduction-eliminate", "salt-cap-40k-permanent"): 0.2519,
     ("mortgage-deduction-eliminate", "top-rate-39-6"): 0.0100,
     ("salt-deduction-eliminate", "top-rate-39-6"): 0.0043,
     ("charitable-deduction-cap", "mortgage-deduction-eliminate"): -0.0134,

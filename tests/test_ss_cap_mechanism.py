@@ -57,8 +57,8 @@ def _score(policy) -> float:
 @pytest.mark.parametrize(
     ("case", "official", "registered", "gap_pct"),
     [
-        ("ss_eliminate_cap", -1_893.3, -2_089.7, 10.4),
-        ("ss_cap_90_pct", -727.6, -953.8, 31.1),
+        ("ss_eliminate_cap", -1_893.3, -2_091.9, 10.5),
+        ("ss_cap_90_pct", -727.6, -955.8, 31.4),
     ],
 )
 def test_each_row_lands_on_its_registered_figure(case, official, registered, gap_pct):
@@ -66,7 +66,8 @@ def test_each_row_lands_on_its_registered_figure(case, official, registered, gap
 
     With SSA's wage table alone they were 6.1% under and 13.0% over. The first run gave
     -2,091.0 and -955.2. What these people pay in other taxes has come from the IRS's mix of
-    incomes since then (REVIEW_income_mix.md).
+    incomes since then (REVIEW_income_mix.md), with the incomes that CBO projects for each class
+    (REVIEW_incomes_of_each_year.md).
     """
     result = validate_payroll_policy(case, verbose=False)
     assert result.official_10yr == official
@@ -100,13 +101,13 @@ def test_each_row_is_scored_on_its_sources_own_decade(case, start_year, vintage)
     [
         (
             "ss-cap-eliminate",
-            -2_002.5,
-            [97.9, 175.9, 186.5, 195.6, 203.5, 211.4, 219.6, 228.0, 237.1, 246.9],
+            -2_005.1,
+            [98.1, 176.2, 186.8, 195.8, 203.6, 211.5, 219.9, 228.6, 237.7, 247.1],
         ),
         (
             "ss-cap-90pct",
-            -1_022.1,
-            [48.8, 90.0, 95.4, 100.1, 104.0, 108.1, 112.2, 116.4, 121.0, 126.0],
+            -1_024.0,
+            [49.0, 90.2, 95.6, 100.2, 104.1, 108.1, 112.4, 116.8, 121.4, 126.2],
         ),
     ],
 )
