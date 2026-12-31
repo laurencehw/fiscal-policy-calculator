@@ -365,3 +365,19 @@ is matched less well than before, the other two a little better.
 under $30,000, because they said $28,000 for 2023, and a limit between two fifths or two classes moves all of them at once. The payroll tables still take pay and profits of 2023, raised with the average wage. The scores of the credits still raise all incomes at one rate on the number of families of 2023, which is the next piece in the roadmap.
 
 No input was changed because of these results.
+
+## 9. Four faults that a second reader found (December 31, 2026, 22:52 UTC)
+
+Gemini 4 Neon High read the code of this change without knowing where it might be wrong. It showed four faults in it, each with a number. I checked them in the code. This section was written before the corrected code ran.
+
+1. **The change in work of a score on another projection** was worked out on the families of the projection in use, and the answer was kept under the other name. No page and no comparison does that, so nothing moves.
+2. **Tips, overtime and car loans, whose families.** The part of its income that a family takes off is worked out so that all families together take off what the Treasury counts. It was worked out again for each file with other
+   weights, although the text beside it says that every file takes the factors of the default file. The payroll tables use such a file. Now the default file sets the part once for each year. In the payroll tables these deductions
+   fall by $3.3 billion of $156 billion on Gemini's count, which can only touch today's income tax there.
+3. **Tips, overtime and car loans, on which families.** The Treasury counts them on tax returns. $0.7 billion of the $155.8 billion went to families that file nothing. Now all of it goes to returns, as on the returns behind the
+   scores. Today's income tax of 2026 falls by less than $0.1 billion.
+4. **Years before 2023.** The text says that they are worked out on 2023. The code did not do that by itself, but every caller did.
+
+I expect no table to move by more than 0.1 points in any share, no total with economic feedback by more than $0.2 billion, and no overlap by more than 0.05 points. No score can move.
+
+It also found two notes on pages that give the results of the checks with the Joint Committee as they were before this change, and I missed them. They are corrected with the texts.
