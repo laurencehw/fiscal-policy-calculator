@@ -3,7 +3,7 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
-## 2026-12-30 — The incomes of each year are CBO's own
+## 2026-12-31 — The incomes of each year are CBO's own
 
 Surtaxes, changes of the tax rates on capital gains and all pages on deductions start from the tax returns that the IRS
 counted for 2023. Growth from CBO's projection carries them to each later year, and that had two faults. CBO's amounts for
@@ -40,8 +40,8 @@ projects for it: the number of returns, the amount of each kind of income, and t
   is 35.7% over Tax Foundation's figure (31.8%). Penn Wharton's two figures for a gains rate of 39.6% are missed by 236% and
   115% (221% and 99.7%), so three rows of 73 now miss by more than their whole figure.
 - **Accuracy limits.** The one for income tax rates comes down from 8% to 7% and the one for deductions from 20% to 19%, a
-  quarter above their averages and rounded up. The average for gains is over its limit of 18%, and only the owner can raise
-  that one.
+  quarter above their averages and rounded up. The seven checks on gains are 18.6% off on average (16.6% before), which was
+  over their limit of 18%. The owner raised it to 24%, by the same rule.
 - **A check that got worse.** On these returns today's income tax before credits is now 0.4% to 1.1% over CBO's projection in
   every year from 2023 to 2036. Before, it was between 0.6% under and 0.8% over. The yearly costs of the deductions for state
   and local taxes and for mortgage interest are also further from the official lists, at 21% and 23% under the Joint

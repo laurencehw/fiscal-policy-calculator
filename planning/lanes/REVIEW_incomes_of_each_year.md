@@ -330,3 +330,10 @@ replaced it, which no test had held. Tests hold all of them now. A statement in 
 divides over Penn Wharton's income groups could not be worked out again. What can be shown is that the difference lies in the amount and not in who pays.
 
 No input was changed because of these results.
+
+## 10. The owner's answer on the limit for the gains checks
+
+Added on December 30, 2026, 22:45 UTC.
+
+The owner was asked whether the accuracy limit for the option checks on capital gains may go from 18% to 24%. The choices were 24%, 19%, and keeping 18% and holding this change. The answer is 24%, which is what
+the rule of the other limits gives for an average of 18.6%. Nothing else in this plan changes with it.

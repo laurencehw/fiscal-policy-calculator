@@ -44,7 +44,7 @@ npm ci && npm test && npm run typecheck && npm run build
 # The accuracy limits, as .github/workflows/validation-dashboard.yml runs them
 python scripts/cold_holdout.py --max-mean-error 10 --min-within-25pct 42
 python scripts/cold_holdout.py --max-class-mean-error \
-  agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=18 corporate=11 \
+  agi_inclusive_surtax=15 ordinary_rate_change=7 capital_gains=24 corporate=11 \
   enacted_law_spending=6 discretionary_spending=6 payroll=7 tax_expenditure=19
 python scripts/run_loo.py --donor-matrix --max-mean-error 75
 

@@ -824,7 +824,7 @@ For 32 of these 132 comparisons, the figure has been corrected since it was firs
 | Dec 29 | Two designs of option 40 in CBO's volume of December 2026 join, scored before its amounts were opened (#478) | 47 | 8.6% |
 | Dec 29 | Each kind of income above a surtax's threshold grows as CBO projects it (#482) | 47 | 8.5% |
 | Dec 29 | Changes to the tax rates on gains run on the gains that CBO projects, and two rows leave out early sales as their figures do (#483) | 47 | 8.9% |
-| Dec 30 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
+| Dec 31 | The tax returns behind surtaxes, gains and deductions have the incomes that CBO projects for each year (#486) | 47 | 8.9% |
 
 Part of this is which cases are counted. The step from 26 cases to 22 changed targets and not one
 score, and the steps to 44 and to 47 raised the average because the new cases were harder. Several
