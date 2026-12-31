@@ -100,7 +100,7 @@ test("the household file's new mix of incomes comes last where a page had moved 
 
 test("the day the returns got CBO's incomes of each year, each page says which way its score went", () => {
   const listed = collapseSameDay(changes().items)
-    .filter((i) => i.kind === "preset" && i.date === "2026-12-30")
+    .filter((i) => i.kind === "preset" && i.date === "2026-12-31")
     .filter((i) => /^The tax returns behind this score are the IRS's for 2023, /.test(changeReason(i)?.text ?? ""));
   assert.ok(listed.length >= 15, `${listed.length} pages`);
   for (const i of listed) {
