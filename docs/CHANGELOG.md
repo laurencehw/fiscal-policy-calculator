@@ -3,6 +3,44 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — The families behind "Who pays" have CBO's people and incomes of each year
+
+"Who pays", the totals with economic feedback, the second estimates and Build's overlaps take their families from one
+household file of 2023. Carrying it to later years had four faults: growth started from CBO's projected 2023 instead of the
+IRS's count, the highest incomes grew too little, the number of children grew with tax returns, and deductions grew with
+average income. `fiscal_model/microsim/families_by_year.py` now gives each later year CBO's projected numbers of children,
+adults under 65, adults of 65 and over and tax returns, CBO's amount of each kind of income, CBO's shares of all income for
+the top 1%, 5%, 10%, 25% and 50% of returns, and deductions grown with the income of each class. No score and no comparison
+of a score moved. "Who pays" tables, totals with economic feedback, second estimates and Build's overlaps moved. The plan
+with its ranges, the checks and the outcome is `planning/lanes/REVIEW_families_of_each_year.md`, and the correction notice
+is ERR-2026-060.
+
+- **People and returns.** The file now has 167.2 million returns in 2026, 172.0 million in 2030 and 177.3 million in 2035,
+  with 71.5 million children in 2026 and 65.7 million in 2035. With CBO's ages alone, 2.4% fewer returns would be filed in
+  2026 and 3.5% fewer in 2035, so more families without children file at one rate. The top 1% of returns hold 23.0% of all
+  income in 2026 (21.7% before) and 22.5% in 2035 (20.7%).
+- **"Who pays" tables and second estimates.** All 21 household-file tables moved, and the 11 second estimates moved with
+  them. The largest one-year shifts are a 45% top rate at $129.7B ($115.6B before), the Millionaires Surtax Act at $222.4B
+  ($205.1B), the surtax of S. 4083 at $232.4B ($216.7B), ending the SALT cap at -$75.2B (-$69.6B), and the archived child
+  credit extension at -$67.6B (-$73.5B). The share of returns with $1 million or more rises across rate cuts and surtaxes,
+  such as 20.0% for the 5-point rate cut (17.4% before) and 72.8% for ending the SALT cap (68.0%).
+- **Totals with economic feedback.** Five pages moved by more than 0.5%: a 45% top rate to -$1,419.3B (-$1,428.3B before),
+  5 points above $1 million to -$616.8B (-$620.9B), the Millionaires Surtax Act to -$1,141.8B (-$1,148.6B), the surtax of
+  S. 4083 to -$1,134.6B (-$1,141.1B), and the credit for workers without children by +1.4%. High earners keep a little less
+  of one more dollar and hold a larger share of all pay, so work falls a little more on the high-income taxes.
+- **Build's overlaps and labels.** All nine measured overlaps moved within 1.5 points, led by the 39.6% top rate with
+  ending the SALT cap at -14.8% (-16.2% before). No who-pays label on Build changed.
+- **What got worse.** Against the Joint Committee's published table for 2026, the average gap on ending the deduction for
+  mortgage interest rose from 0.44 to 0.74 share points. The other two checked tables came closer: ending the SALT deduction
+  fell from 0.75 to 0.68 points, and today's payroll taxes for 2025 fell from 0.82 to 0.71 points. Today's income tax before
+  credits on the household file is now 0.9% over CBO's in 2026 and 2.1% over CBO's in 2035, where it was under CBO's before.
+- **What the plan got wrong.** Of 81 ranges, 70 held and 11 were missed: the third and fourth fifths of S. 4083's tax cut,
+  the highest fifth of the $40,000 SALT cap (86.71% against 86.7%), the total and top share of the widened investment tax,
+  the second fifth of the higher payroll rate, the totals of the 90% and eliminated Social Security maximums, and the totals
+  with economic feedback of the two bill surtaxes and the childless EITC. A second correction adjusted non-filing weights so
+  adults under 65 and of 65 and over match CBO's counts. Round survey incomes near $30,000, payroll tables on 2023 pay grown
+  by average wages, and the credit scores' own growth stay open.
+
 ## 2026-12-31 — The incomes of each year are CBO's own
 
 Surtaxes, changes of the tax rates on capital gains and all pages on deductions start from the tax returns that the IRS

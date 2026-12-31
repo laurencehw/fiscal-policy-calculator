@@ -32,8 +32,11 @@ from fiscal_model.microsim.families_by_year import (
 )
 from fiscal_model.microsim.income_mix import COLUMNS
 from fiscal_model.microsim.population import load_default_population
+from fiscal_model.microsim.year_law import calculator_in
 
 pytestmark = pytest.mark.usefixtures("february_2026")
+
+METHODS = Path(__file__).resolve().parent.parent / "docs" / "METHODOLOGY.md"
 
 EDITION = "cbo_feb_2026"
 EDITIONS = ("cbo_jan_2025", EDITION)
@@ -349,3 +352,132 @@ class TestCbosPeople:
         assert cbo_population.adults(2026) == cbo_population.Adults(204_980_021, 63_287_113)
         with pytest.raises(ValueError, match="does not cover 2150"):
             cbo_population.adults(2150)
+
+
+def test_the_methods_document_has_the_tables_of_the_families_and_law_of_a_year():
+    """Every table of numbers in "The Families and the Law of a Year" matches the code."""
+    doc = METHODS.read_text(encoding="utf-8")
+    section = doc.split("### The Families and the Law of a Year\n", 1)[1].split("\n### ", 1)[0]
+    tables = [
+        [line for line in block.splitlines() if line.startswith("|")]
+        for block in section.split("\n\n")
+        if block.startswith("|")
+    ]
+    assert len(tables) == 5
+
+    years = (2023, 2026, 2030, 2035)
+    families = {year: households_in(year) for year in years}
+    calculators = {year: calculator_in(year) for year in years}
+    taxes = {year: calculators[year].calculate(families[year]) for year in years}
+
+    # 1. People and returns (millions).
+    children = [cbo_population.children(y) for y in years]
+    adults = [cbo_population.adults(y) for y in years]
+    expected_people = [
+        "| Millions | 2023 | 2026 | 2030 | 2035 |",
+        "|---|--:|--:|--:|--:|",
+        "| Children under 18 | "
+        + " | ".join(f"{(c.under_6 + c.age_6_to_16 + c.age_17) / 1e6:.1f}" for c in children)
+        + " |",
+        "| People of 18 to 64 | "
+        + " | ".join(f"{a.age_18_to_64 / 1e6:.1f}" for a in adults)
+        + " |",
+        "| People of 65 and over | "
+        + " | ".join(f"{a.age_65_and_over / 1e6:.1f}" for a in adults)
+        + " |",
+        "| Tax returns in the file | "
+        + " | ".join(f"{float(families[y]['filing_weight'].sum()) / 1e6:.1f}" for y in years)
+        + " |",
+    ]
+    assert tables[0] == expected_people
+
+    # 2. Group factors for 2026, 2030, 2035.
+    group_years = (2026, 2030, 2035)
+    groups = {y: growth_of_families(EDITION, y).incomes.groups for y in group_years}
+    labels = (
+        "Top 1%",
+        "The next 4%",
+        "The next 5%",
+        "The next 15%",
+        "The next 25%",
+        "The other half",
+    )
+    expected_groups = [
+        "| Returns by income | 2026 | 2030 | 2035 |",
+        "|---|--:|--:|--:|",
+        *(
+            f"| {label} | " + " | ".join(f"{groups[y][i]:.2f}" for y in group_years) + " |"
+            for i, label in enumerate(labels)
+        ),
+    ]
+    assert tables[1] == expected_groups
+
+    # 3. Law parameters for 2023, 2026, 2030.
+    law_years = (2023, 2026, 2030)
+    law_calcs = [calculators[y] for y in law_years]
+
+    def _cap_cell(calc) -> str:
+        cap = calc.salt_cap
+        suffix = ", less at high incomes" if cap.threshold_amount is not None else ""
+        return f"${cap.limitation_amount:,.0f}{suffix}"
+
+    expected_law = [
+        "| | 2023 | 2026 | 2030 |",
+        "|---|--:|--:|--:|",
+        "| Standard deduction, single and joint | "
+        + " | ".join(f"${c.std_deduction_single:,.0f} and ${c.std_deduction_married:,.0f}" for c in law_calcs)
+        + " |",
+        "| Cap on state and local taxes | " + " | ".join(_cap_cell(c) for c in law_calcs) + " |",
+        "| Child credit | " + " | ".join(f"${c.ctc_amount:,.0f}" for c in law_calcs) + " |",
+        "| Exemption from the minimum tax, single and joint | "
+        + " | ".join(f"${c.amt_exemption_single:,.0f} and ${c.amt_exemption_married:,.0f}" for c in law_calcs)
+        + " |",
+        "| It shrinks above | "
+        + " | ".join(
+            f"${c.amt_phaseout_threshold_single:,.0f} and ${c.amt_phaseout_threshold_married:,.0f}"
+            for c in law_calcs
+        )
+        + " |",
+        "| By | " + " | ".join(f"{100 * c.amt_phaseout_rate:.0f} cents a dollar" for c in law_calcs) + " |",
+    ]
+    assert tables[2] == expected_law
+
+    # 4. Tax before credits and itemizers beside CBO.
+    cbo_tax = series(EDITION, "rev_iit_tax_before_credits")
+    cbo_itemizers = series(EDITION, "rev_iit_returns_itemized")
+    expected_beside = [
+        "| Year | Tax before credits | CBO | Returns that itemize | CBO |",
+        "|---|--:|--:|--:|--:|",
+    ]
+    for year in years:
+        tax = taxes[year]
+        before = np.maximum(tax["income_tax_before_credits"], tax["amt_tax"])
+        tbc = float((before * tax["filing_weight"]).sum()) / 1e9
+        itemize = tax["itemized_after_salt_cap"] > tax["std_deduction"]
+        item_returns = float(tax["filing_weight"][itemize].sum()) / 1e6
+        expected_beside.append(
+            f"| {year} | ${tbc:,.0f}B | ${cbo_tax[year]:,.0f}B "
+            f"| {item_returns:.1f} million | {cbo_itemizers[year]:.1f} million |"
+        )
+    assert tables[3] == expected_beside
+
+    # 5. Taxable income beside CBO.
+    cbo_gains = series(EDITION, "rev_iit_taxable_capgains_divs")
+    cbo_ordinary = series(EDITION, "rev_iit_taxable_ordinary")
+    expected_taxable = [
+        "| Year | Gains and dividends in taxable income | CBO | Other taxable income | CBO |",
+        "|---|--:|--:|--:|--:|",
+    ]
+    for year in years:
+        tax = taxes[year]
+        people = tax["filing_weight"] / 1e9
+        taxable = np.maximum(tax["taxable_income"], 0.0)
+        gains = np.minimum(calculators[year].preferential_income(tax), taxable)
+        amounts = (
+            float((gains * people).sum()),
+            cbo_gains[year],
+            float(((taxable - gains) * people).sum()),
+            cbo_ordinary[year],
+        )
+        expected_taxable.append(f"| {year} | " + " | ".join(f"${amount:,.0f}B" for amount in amounts) + " |")
+    assert tables[4] == expected_taxable

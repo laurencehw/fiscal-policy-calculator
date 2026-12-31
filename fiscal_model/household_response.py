@@ -17,12 +17,13 @@ calculation does not know.
 
 State taxes and benefits that shrink with income are left out of what a worker keeps.
 
-Incomes and the income tax are those of the proposal's first year
+Families and incomes are those of the proposal's first year
+(:mod:`fiscal_model.microsim.families_by_year`), the income tax is that year's
 (:mod:`fiscal_model.microsim.year_law`), and households are sorted into thirds by the incomes of
 that year.
 
 Plans: ``planning/lanes/REVIEW_economic_feedback.md``, sections 2, 3 and 14,
-``planning/lanes/REVIEW_who_pays_year.md`` and ``planning/lanes/REVIEW_incomes_by_kind.md``.
+``planning/lanes/REVIEW_who_pays_year.md`` and ``planning/lanes/REVIEW_families_of_each_year.md``.
 """
 
 from __future__ import annotations

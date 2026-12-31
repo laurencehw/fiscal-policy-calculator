@@ -248,10 +248,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A split has a published table with its address in `data_files/distribution/`, or comes from the
   household calculation. One without a source is not shown. The table adds up to the page's score in
   one year (`REVIEW_distribution_sources.md`, `REVIEW_who_pays_tables.md`).
-- The household tables, the change in work, the second estimate and Build's overlaps take the families
-  and the law of one year from `microsim/year_law.py`, and nothing else sets either. Each kind of income
-  grows as CBO projects it. A table older than 2023 is compared on the incomes of 2023. No input is set
-  to come closer to a published table (`REVIEW_who_pays_year.md`, `REVIEW_incomes_by_kind.md`).
+- Household tables, work, second estimates and Build's overlaps take families from
+  `microsim/families_by_year.py`, law from `microsim/year_law.py`; nothing else sets either. The file has
+  CBO's children, adults, returns and the incomes of the returns behind the scores. Earlier tables use
+  2023; no input is set to match (`REVIEW_who_pays_year.md`, `REVIEW_families_of_each_year.md`).
 - A payroll tax table goes by each person's pay (`pay_by_income.py`). For these tables alone the household
   file is weighted to the IRS's wages, self-employment tax and extra Medicare tax by class of income. The
   tables of Penn Wharton and the Treasury are checks and set nothing (`REVIEW_who_pays_payroll.md`).
@@ -317,7 +317,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
-| Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
+| Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py`, `microsim/families_by_year.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
 | Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py`, `household_checks.py` there |
 | Packages | `composer/`, `package_interactions.py` |

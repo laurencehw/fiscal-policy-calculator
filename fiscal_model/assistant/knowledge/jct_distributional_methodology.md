@@ -60,8 +60,9 @@ less a corporate tax increase looks like a tax on high incomes.
 ## How this calculator's tables work
 
 - The "Who pays" tables rank tax returns by adjusted gross income and show fifths,
-  tenths or income ranges. Most are computed from a household file, with the
-  incomes and the tax law of the year that the table shows.
+  tenths or income ranges. Most are computed from a household file, with CBO's
+  numbers of people and returns, CBO's amounts of each kind of income and shares
+  of the highest incomes, and the tax law of the year that the table shows.
 - A corporate rate change uses the shares JCT published in August 2021 for a 28
   percent rate, for 2031, when part of the tax falls on workers. Returns above \$1
   million bear 23.1% of it. For 2022 JCT puts all of it on owners of capital, and

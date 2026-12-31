@@ -474,8 +474,9 @@ Gaps are the calculated share less the published one, in percentage points of th
 average gap falls as a table is cut into more groups. The last column does not: it is the part of the
 change that would have to move to another group for the two splits to match.
 
-The household file has the incomes of 2023. For a table of a later year each kind of income is raised to
-that year with CBO's projection, and the law is that of the year. A table of an earlier year is set
+The household file has the incomes of 2023. For a table of a later year it takes CBO's numbers of
+children, adults and tax returns, CBO's amount of each kind of income and shares of the highest incomes,
+and the law of the year. A table of an earlier year is set
 beside 2023. Groups are
 matched by counting down from the highest incomes, because one dollar cutoff would hold different people
 in the two. The two tables on payroll taxes name their groups by shares of all families and are matched
