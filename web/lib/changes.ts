@@ -571,7 +571,7 @@ for (const [id, text] of Object.entries(MIX_REASONS)) {
 }
 
 /** The tax returns behind surtaxes, changes of the gains rates and all pages on deductions, on CBO's incomes of each year. */
-const YEAR_DAY = "2026-12-30";
+const YEAR_DAY = "2026-12-31";
 const YEAR =
   "The tax returns behind this score are the IRS's for 2023, carried forward. Each later year now has what CBO projects for it: the number of returns, the amount of each kind of income and how much of it people with the highest incomes have. Before, the calculator took only growth from CBO, and counted it from an estimate for 2023 that was not what the IRS then counted";
 const SURTAX_RAISES_MORE = `${YEAR}. People with the highest incomes have more this way, mostly business income and pay, so the surtax raises more`;

@@ -3,7 +3,7 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
-## 2026-12-30 — The incomes of each year are CBO's own
+## 2026-12-31 — The incomes of each year are CBO's own
 
 Surtaxes, changes of the tax rates on capital gains and all pages on deductions start from the tax returns that the IRS
 counted for 2023. Growth from CBO's projection carries them to each later year, and that had two faults. CBO's amounts for
