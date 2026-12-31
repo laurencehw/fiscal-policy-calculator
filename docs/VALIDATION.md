@@ -27,7 +27,7 @@ calculator has 84.3% of the published amount.
 - **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -465,17 +465,18 @@ joined the list once the gaps were known
 | The 2017 law's child tax credit | Joint Committee on Taxation, [Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8), 2019 | 1.4 | -6.3, $200,000 to $500,000 | 7.6% |
 | The American Rescue Plan's payments and credits | Urban-Brookings Tax Policy Center, [Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | 2.6 | -5.6, Highest fifth | 6.6% |
 | Raise the Social Security maximum to $300,000 | Penn Wharton Budget Model, [Policy Options: Raising the Social Security Taxable Maximum, Table 3](https://budgetmodel.wharton.upenn.edu/estimates/2019-11-18-increase-payroll-taxes/charts.html), 2021 | 3.4 | +7.3, 95th to 99th percentile | 12.0% |
-| Today's payroll taxes | U.S. Treasury, Office of Tax Analysis, [Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | 0.8 | -1.5, Second tenth | 4.1% |
-| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.8 | -3.2, $500,000 to $1,000,000 | 4.5% |
-| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.4 | -2.3, $200,000 to $500,000 | 2.6% |
+| Today's payroll taxes | U.S. Treasury, Office of Tax Analysis, [Distribution of Families, Cash Income, and Federal Taxes under 2025 Current Law, payroll taxes](https://home.treasury.gov/system/files/131/Distribution-of-Tax-Burden-Current-Law-2025.pdf), 2025 | 0.7 | -1.2, Second tenth | 3.5% |
+| End the deduction for state and local taxes | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.7 | +2.8, $1,000,000 and over | 4.1% |
+| End the deduction for mortgage interest | Joint Committee on Taxation, [Estimates of Federal Tax Expenditures for Fiscal Years 2026-2030 (JCX-56-26), Tables 2 and 3](https://www.jct.gov/getattachment/ad090bc6-988c-4aaa-ad6f-f067db5a6104/x-56-26.pdf), 2026 | 0.7 | -3.4, $200,000 to $500,000 | 4.5% |
 <!-- end of who pays -->
 
 Gaps are the calculated share less the published one, in percentage points of the whole change. An
 average gap falls as a table is cut into more groups. The last column does not: it is the part of the
 change that would have to move to another group for the two splits to match.
 
-The household file has the incomes of 2023. For a table of a later year each kind of income is raised to
-that year with CBO's projection, and the law is that of the year. A table of an earlier year is set
+The household file has the incomes of 2023. For a table of a later year it takes CBO's numbers of
+children, adults and tax returns, CBO's amount of each kind of income and shares of the highest incomes,
+and the law of the year. A table of an earlier year is set
 beside 2023. Groups are
 matched by counting down from the highest incomes, because one dollar cutoff would hold different people
 in the two. The two tables on payroll taxes name their groups by shares of all families and are matched
@@ -576,15 +577,15 @@ that way.
 | Group | Published | Calculator |
 |---|--:|--:|
 | Lowest tenth | 0.4% | 0.0% |
-| Second tenth | 2.3% | 0.8% |
-| Third tenth | 3.9% | 2.6% |
-| Fourth tenth | 4.7% | 4.5% |
+| Second tenth | 2.3% | 1.1% |
+| Third tenth | 3.9% | 2.9% |
+| Fourth tenth | 4.7% | 4.7% |
 | Fifth tenth | 5.7% | 6.5% |
-| Sixth tenth | 7.1% | 8.4% |
+| Sixth tenth | 7.1% | 8.3% |
 | Seventh tenth | 9.7% | 10.5% |
-| Eighth tenth | 13.2% | 14.0% |
-| Ninth tenth | 19.0% | 19.4% |
-| Highest tenth | 34.0% | 33.2% |
+| Eighth tenth | 13.2% | 13.9% |
+| Ninth tenth | 19.0% | 19.2% |
+| Highest tenth | 34.0% | 33.0% |
 
 #### End the deduction for state and local taxes
 
@@ -594,14 +595,14 @@ that way.
 | $15,000 to $30,000 | 0.0% | 0.0% |
 | $30,000 to $40,000 | 0.1% | 0.0% |
 | $40,000 to $50,000 | 0.1% | 0.1% |
-| $50,000 to $60,000 | 0.2% | 0.3% |
-| $60,000 to $80,000 | 0.7% | 1.5% |
-| $80,000 to $100,000 | 1.5% | 1.7% |
-| $100,000 to $150,000 | 7.9% | 9.2% |
-| $150,000 to $200,000 | 9.7% | 9.2% |
-| $200,000 to $500,000 | 60.1% | 59.3% |
-| $500,000 to $1,000,000 | 17.3% | 14.2% |
-| $1,000,000 and over | 2.3% | 4.5% |
+| $50,000 to $60,000 | 0.2% | 0.4% |
+| $60,000 to $80,000 | 0.7% | 1.3% |
+| $80,000 to $100,000 | 1.5% | 1.5% |
+| $100,000 to $150,000 | 7.9% | 8.5% |
+| $150,000 to $200,000 | 9.7% | 8.8% |
+| $200,000 to $500,000 | 60.1% | 59.1% |
+| $500,000 to $1,000,000 | 17.3% | 15.2% |
+| $1,000,000 and over | 2.3% | 5.1% |
 
 #### End the deduction for mortgage interest
 
@@ -612,13 +613,13 @@ that way.
 | $30,000 to $40,000 | 0.1% | 0.0% |
 | $40,000 to $50,000 | 0.1% | 0.0% |
 | $50,000 to $60,000 | 0.2% | 0.2% |
-| $60,000 to $80,000 | 0.7% | 1.1% |
-| $80,000 to $100,000 | 1.6% | 1.8% |
-| $100,000 to $150,000 | 8.1% | 8.3% |
-| $150,000 to $200,000 | 9.6% | 9.7% |
-| $200,000 to $500,000 | 52.4% | 50.1% |
-| $500,000 to $1,000,000 | 17.8% | 17.9% |
-| $1,000,000 and over | 9.3% | 10.9% |
+| $60,000 to $80,000 | 0.7% | 1.0% |
+| $80,000 to $100,000 | 1.6% | 1.5% |
+| $100,000 to $150,000 | 8.1% | 8.0% |
+| $150,000 to $200,000 | 9.6% | 8.9% |
+| $200,000 to $500,000 | 52.4% | 49.0% |
+| $500,000 to $1,000,000 | 17.8% | 18.6% |
+| $1,000,000 and over | 9.3% | 12.7% |
 <!-- end of who pays, group by group -->
 
 ## Checks that no average counts

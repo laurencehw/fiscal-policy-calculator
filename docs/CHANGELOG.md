@@ -3,6 +3,50 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2027-01-01 — The families behind "Who pays" have CBO's people and incomes of each year
+
+"Who pays", the totals with economic feedback, the second estimates and Build's overlaps take their families from one
+household file of 2023. Carrying it to later years had four faults: growth started from CBO's projected 2023 instead of the
+IRS's count, the highest incomes grew too little, the number of children grew with tax returns, and deductions grew with
+average income. `fiscal_model/microsim/families_by_year.py` now gives each later year CBO's projected numbers of children,
+adults under 65, adults of 65 and over and tax returns, CBO's amount of each kind of income, CBO's shares of all income for
+the top 1%, 5%, 10%, 25% and 50% of returns, and deductions grown with the income of each class. No score and no comparison
+of a score moved. "Who pays" tables, totals with economic feedback, second estimates and Build's overlaps moved. The plan
+with its ranges, the checks and the outcome is `planning/lanes/REVIEW_families_of_each_year.md`, and the correction notice
+is ERR-2026-060.
+
+- **People and returns.** The file now has 167.2 million returns in 2026, 172.0 million in 2030 and 177.3 million in 2035,
+  with 71.5 million children in 2026 and 65.7 million in 2035. The people alone would file 2.4% fewer returns in 2026 and 3.5%
+  fewer in 2035, so more of the families without children file, all at one rate. That is an assumption. The top 1% of returns
+  hold 23.0% of all income in 2026 (21.7% before) and 22.5% in 2035 (20.7%).
+- **"Who pays".** What the families themselves come to for one year moves most for a top rate of 45%, $129.7B of tax ($115.6B
+  before), the Millionaires Surtax Act, $222.4B ($205.1B), and the surtax of S. 4083, $232.4B ($216.7B). Ending the SALT cap
+  cuts their taxes by $75.2B ($69.6B), and the archived extension of the child credit by $67.6B ($73.5B). People with $1
+  million and more have a larger part of nearly every change: 20.0% of the cut of every rate by 5 points (17.4% before) and
+  72.8% of ending the SALT cap (68.0%).
+- **Totals with economic feedback.** Five pages moved by more than 0.5%: a 45% top rate to -$1,419.3B (-$1,428.3B before),
+  5 points above $1 million to -$616.8B (-$620.9B), the Millionaires Surtax Act to -$1,141.8B (-$1,148.6B), the surtax of
+  S. 4083 to -$1,134.6B (-$1,141.1B), and the credit for workers without children to $198.1B ($195.4B). The highest earners
+  keep a little less of one more dollar and have more of all pay, so a tax on them lowers work a little more.
+- **Build.** The nine overlaps that rest on the file stay within 1.5 points of their old values. The one of a top rate of
+  39.6% with ending the SALT cap moves most, to -14.8% (-16.2% before). No label of a proposal changed.
+- **What got worse.** Against the Joint Committee's published table for 2026, the average gap on ending the deduction for
+  mortgage interest rose from 0.44 to 0.74 share points. The other two checked tables came closer: ending the SALT deduction
+  fell from 0.75 to 0.68 points, and today's payroll taxes for 2025 fell from 0.82 to 0.71 points. Today's income tax before
+  credits on the household file is now 0.9% over CBO's in 2026 and 2.1% over CBO's in 2035, where it was under CBO's before.
+- **What the plan got wrong.** Of 81 ranges, 70 held and 11 were missed: the third and fourth fifths of S. 4083's tax cut,
+  the highest fifth of the $40,000 SALT cap (86.71% against 86.7%), the total and top share of the widened investment tax,
+  the second fifth of the higher payroll rate, the totals of the Social Security maximum at 90% and of its end, and the
+  totals with economic feedback of the surtaxes of two bills and of the credit for workers without children. The plan has a
+  measured reason for each.
+- **Still open.** Many people told the survey round incomes, so a limit between two fifths can move a million families at
+  once. The payroll tables take the pay of 2023, raised with the average wage. The scores of the credits still raise all
+  incomes at one rate.
+- **Found in a review of the code by Gemini 4 Neon High, and corrected before any of this was live.** A score on another
+  projection than the one in use got its change in work from the families of the one in use. No page does that. The part of
+  its income that a family takes off for tips, overtime and car loans depended on which file it was in, and $0.7 billion of
+  $155.8 billion went to families that file no return. No share moved by more than 0.01 points because of these.
+
 ## 2026-12-31 — The incomes of each year are CBO's own
 
 Surtaxes, changes of the tax rates on capital gains and all pages on deductions start from the tax returns that the IRS

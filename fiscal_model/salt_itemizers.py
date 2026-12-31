@@ -338,8 +338,7 @@ def growth_since_2023(edition: str, year: int) -> tuple[float, float]:
     """``(income per return, returns)`` of all returns over 2023's, both in one CBO projection.
 
     CBO's 2023 is a projection and not the IRS's count, so this is no growth of the returns
-    above. It carries a threshold in dollars, and the household file until that has the same
-    incomes as they (:mod:`fiscal_model.microsim.year_law`).
+    above. It carries only thresholds in dollars.
     """
     income = series(edition, "rev_iit_agi")
     returns = series(edition, "rev_iit_returns_total")

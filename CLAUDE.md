@@ -125,7 +125,7 @@ where it also writes every comparison (`scripts/validation_tables.py`).
 - **Gaps above 100%.** 3 of the 73 real-policy checks miss by more than their whole figure: `pwbm_39_with_stepup` (235.9%), `jct2024_buyback_tax_4pct` (115.6%), `pwbm_39_no_stepup` (115.0%). Without them the average is 21.7%.
 - **Published figures.** Of the 132 comparisons that count, 126 use a figure that a document prints for the policy. Over those alone, the real-policy checks average 27.3% (71 of them) and the tuned ones 13.3% (8).
 - **One amount left out at a time.** Worked out again without their own figure, 18 policies come out 42.4% off on average. Only 4 of them had a typed-in amount to take away, and those average 57.8%.
-- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.8 for ending the SALT deduction, 0.4 for ending the one for mortgage interest, 0.8 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
+- **"Who pays".** Against eight published tables, the average gap is 0.5 share points for the 2017 law's rates, 1.4 for its child credit, 2.6 for the 2021 payments and credits, 3.9 for ending the SALT cap, 0.7 for ending the SALT deduction, 0.7 for ending the one for mortgage interest, 0.7 for today's payroll taxes, and 3.4 for a higher Social Security maximum.
 
 | Option checks, by kind of policy | Comparisons | Average gap | Largest gap |
 |---|--:|--:|--:|
@@ -248,10 +248,10 @@ Each has its reasons in the plan named after it, in `planning/lanes/`.
 - A split has a published table with its address in `data_files/distribution/`, or comes from the
   household calculation. One without a source is not shown. The table adds up to the page's score in
   one year (`REVIEW_distribution_sources.md`, `REVIEW_who_pays_tables.md`).
-- The household tables, the change in work, the second estimate and Build's overlaps take the families
-  and the law of one year from `microsim/year_law.py`, and nothing else sets either. Each kind of income
-  grows as CBO projects it. A table older than 2023 is compared on the incomes of 2023. No input is set
-  to come closer to a published table (`REVIEW_who_pays_year.md`, `REVIEW_incomes_by_kind.md`).
+- The household tables, the change in work, the second estimate and Build's overlaps take a year's
+  families from `microsim/families_by_year.py` and its law from `microsim/year_law.py`. The families have
+  CBO's numbers and the incomes of the returns behind the scores. A table older than 2023 is compared on
+  2023. No input is set to come closer to a published table (`REVIEW_families_of_each_year.md`).
 - A payroll tax table goes by each person's pay (`pay_by_income.py`). For these tables alone the household
   file is weighted to the IRS's wages, self-employment tax and extra Medicare tax by class of income. The
   tables of Penn Wharton and the Treasury are checks and set nothing (`REVIEW_who_pays_payroll.md`).
@@ -317,7 +317,7 @@ Paths are under `fiscal_model/` unless they start with another folder.
 | Companies and trade | `corporate.py`, `bonus_depreciation.py`, `buyback_tax.py`, `foreign_income.py` (`international.py` has the rules before 2026), `trade.py`, `tariff_model.py`, `climate.py` |
 | Payroll, estates, the IRS | `payroll.py`, `payroll_offset.py`, `social_security/`, `estate.py`, `estate_receipts.py`, `enforcement.py` |
 | Spending | `spending_options.py`, `spending_outlays.py` |
-| Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
+| Households | `microsim/` (above all `microsim/population.py`, `microsim/income_mix.py`, `microsim/families_by_year.py` and `microsim/year_law.py`), `data/cps_asec.py`, `pay_by_income.py`, `distribution.py`, `distribution_laws.py`, `distribution_table.py`, `published_distributions.py` |
 | Economy | `dynamic_view.py`, `economic_feedback.py`, `household_response.py`, `supply_channel.py`, `models/macro_adapter.py`, `models/olg/` |
 | Comparisons | `validation/scorecard.py`, `cbo_scores.py`, `cbo_options.py`, `preregistered.py`, `scenarios.py`, `benchmark_sources.py`, `credibility.py`, `public_limitations.py`, `loo.py`, `sealed.py`, `law_of_2025_lines.py`, `household_checks.py` there |
 | Packages | `composer/`, `package_interactions.py` |

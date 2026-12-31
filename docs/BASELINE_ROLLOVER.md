@@ -43,11 +43,11 @@ day, and update one only from its own new edition.
 | The share of earnings below the Social Security cap | `SHARE_BELOW_MAXIMUM` in `scripts/build_projections_by_date.py` | CBO's long-term economic projections, in the same repository (`long_term_economic/rates_<month>.csv`). They came out in March in 2024 and 2025, after the projection, and with it in 2026. Until the new file is there, name the last one, and change it when the new one comes out |
 | How the economy responds, for the view with economic feedback | `data_files/economic_feedback/published_responses.csv`, by hand, with the page of each number | CBO's working papers on its methods, and its rules of thumb, which came out in April in 2026. The interest rate on added debt comes from its budget file, by `scripts/build_feedback_inputs.py` |
 | Wages by size, for the Social Security cap | `data_files/payroll/ssa_net_compensation.csv` | The Social Security Administration, each autumn |
-| What Social Security paid in the years before the projection's table begins | `BENEFITS_PAID` in `microsim/year_law.py`, by hand. It ends with 2025, so it serves a table that begins with 2026. A test in `tests/test_incomes_by_kind.py` fails when a year is missing | CBO's Historical Budget Data, with each projection |
+| What Social Security paid in the years before the projection's table begins | `BENEFITS_PAID` in `microsim/families_by_year.py`, by hand. It ends with 2025, so it serves a table that begins with 2026. A test in `tests/test_incomes_by_kind.py` fails when a year is missing | CBO's Historical Budget Data, with each projection |
 | Federal debt at the start | `initial_debt_gdp` in `models/olg/parameters.py` | With the projection, by hand: run the calibration again and reread `/generations` |
 | The budget page | `scripts/build_budget_anatomy.py` | With the projection, through its own pinned files |
 | Imports, their growth and the size of buyers' response | `scripts/build_tariff_tables.py`, from a pinned commit | CBO's tariff model on GitHub. Imports grow as CBO projected in January 2025 |
-| The number of children, for the child credits | `scripts/fetch_cbo_population.py`, from a pinned commit | CBO's population projection, each January |
+| The number of children and of adults, for the child credits and the household file | `scripts/fetch_cbo_population.py`, from a pinned commit | CBO's population projection, each January |
 | The tariffs in force | `data_files/trade/tariffs_in_force.csv` | By hand, from each proclamation. A change moves the five live tariff pages |
 
 Three constants are typed to an old edition on purpose: `CALIBRATION_RECEIPTS_VINTAGE`

@@ -12,7 +12,7 @@ Near-term reality:
 
 - One scoring engine powers the public site, the API and the older Streamlit app
 - Three pilot models (a CBO-style one, a household microsimulation and a generational one) can be shown beside it. They are experiments and carry no accuracy claim
-- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and raised to the incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
+- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for each kind of income in 2023 and given CBO's people, returns and incomes of the year a table shows. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
 
 Target architecture:
 
@@ -152,7 +152,7 @@ fiscal_model/
 ├── buyback_tax.py         # The tax on stock buybacks, from CBO's projection of its receipts
 ├── credits_current_law.py  # Credits for families against today's, family by family
 ├── monthly_child_credit.py  # A child credit paid by the month, in place of today's
-├── cbo_population.py     # CBO's number of children by age and year
+├── cbo_population.py     # CBO's number of children and adults by age and year
 ├── scoring.py            # Public scoring facade
 ├── scoring_engine.py     # Main scoring engine implementation
 ├── scoring_result.py     # Result containers and helpers
@@ -708,7 +708,7 @@ class ModelComparison:
 | American Housing Survey 2023 (pinned by SHA-256) | `mortgage_interest.py` | How unequal homeowners' mortgage interest is |
 | CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py`, `projections_by_date.py` | Deficits, debt and GDP, the growth of incomes and receipts, tax brackets and the income in each of them |
 | Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()`, `households_in()` | "Who pays" tables, the change in work, the second estimate, Build's overlaps, and the child credit and childless-worker credit pages |
-| CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages |
+| CBO's population projection (January 2026, pinned the same way) | `cbo_population.py` | The number of children in the two child credit pages, and of children and adults in the household file of a later year |
 | Published inputs by policy area (`fiscal_model/data_files/`) | The policy modules | For example Social Security wages, the Joint Committee on Taxation's tax expenditures and Census trade data |
 | FRED | `FREDData` | Budget's table of who holds the debt, and Ask's `query_fred` tool. No score uses it |
 
@@ -759,8 +759,9 @@ rules for who files with whom. From there:
    tables. `validation/household_checks.py` sets the credits of the file beside what the IRS paid.
 3. `impute_salt_and_itemized()` in `fiscal_model/microsim/salt_imputation.py` draws state and local
    taxes and other deductions, which the survey does not ask about.
-4. `households_in(year)` in `fiscal_model/microsim/year_law.py` raises the file to the incomes and
-   the number of families of a year with CBO's projection.
+4. `households_in(year)` in `fiscal_model/microsim/families_by_year.py` makes the families of a
+   later year, with CBO's numbers of children, adults and returns and the incomes of the returns
+   behind the scores. `fiscal_model/microsim/year_law.py` makes the law of the year.
 5. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
    laws. The difference is the change that a table shows. `calculator_in(year)` in `year_law.py`
    gives it today's law of the year, and `distribution_laws.py` says what a proposal changes.
@@ -830,17 +831,17 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -513.8,
-    "revenue_feedback": -36.2,
-    "interest_on_existing_debt": -61.2,
-    "debt_service": -100.5,
-    "dynamic_adjusted_impact": -639.3,
+    "revenue_feedback": -39.9,
+    "interest_on_existing_debt": -62.5,
+    "debt_service": -100.0,
+    "dynamic_adjusted_impact": -636.5,
     "dynamic_model": "CBO's published responses",
     "dynamic_assumptions": {"whose_money": "households", "share_spent": 0.29,
-                            "work_from": "households", "hours_pct": -0.11},
-    "gdp_effect": -0.55,
+                            "work_from": "households", "hours_pct": -0.12},
+    "gdp_effect": -0.60,
     "year_by_year": [{"year": 2026, "final_effect": -29.9, "dynamic_feedback": -2.6,
                       "interest_on_existing_debt": -0.8, "debt_service": -0.4,
-                      "dynamic_effect": -28.6}, ...]
+                      "dynamic_effect": -28.5}, ...]
 }
 ```
 

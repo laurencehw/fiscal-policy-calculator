@@ -5,7 +5,8 @@ A surtax falls on all income above a threshold (:mod:`fiscal_model.surtax`), a c
 rates on capital gains on the gains there, and what a deduction is worth depends on the incomes of
 who takes it (:mod:`fiscal_model.salt_itemizers`). The IRS says how many returns and how much income
 there were in each class of income in 2023, and a score needs that for each of its own years. This
-module carries the classes there.
+module carries the classes there. The household file behind "Who pays" uses its amounts and shares
+too (:mod:`fiscal_model.microsim.families_by_year`).
 
 **The incomes of a year are CBO's own** (:func:`growth_to`): its number of returns, its total
 income, its amount of each of seven kinds of income (:data:`KINDS`) and its shares of the highest
@@ -659,6 +660,7 @@ __all__ = [
     "classes_in",
     "gains_in",
     "groups_in",
+    "groups_in_the_tables",
     "growth_by_class",
     "growth_on",
     "growth_to",
