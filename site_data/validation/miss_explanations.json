@@ -155,21 +155,21 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "In FY2027-2034 I have $111.1B where Treasury has $139.3B. The alternative minimum tax takes back $30.0B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.",
+          "summary": "In FY2027-2034 I have $117.3B where Treasury has $139.3B. The alternative minimum tax takes back $30.5B in my estimate, which works it out for groups of returns and not for each one. Treasury prints no figure for it.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $60.0B in those two years.",
+          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $61.1B in those two years.",
           "share_note": null
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "People's response to the higher rates takes another $3.3B off in those years. Treasury does not print its own.",
+          "summary": "People's response to the higher rates takes another $2.9B off in those years. Treasury does not print its own.",
           "share_note": null
         }
       ],
@@ -211,8 +211,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "I expect many people to sell a year early, before the higher rate. That loses $0.9B in the first two years, where CBO gains $7.8B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2020 does not say it.",
-          "share_note": "Without early sales my score would be 7.0% under CBO's."
+          "summary": "I expect many people to sell a year early, before the higher rate. That loses $1.3B in the first two years, where CBO gains $7.8B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2020 does not say it.",
+          "share_note": "Without early sales my score would be 8.9% under CBO's."
         }
       ],
       "gap_kinds": [
@@ -227,8 +227,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "I expect many people to sell a year early, before the higher rate. That loses $3.0B in the first two years, where CBO gains $14.4B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2022 does not say it.",
-          "share_note": "Without early sales my score would be 13.1% under CBO's."
+          "summary": "I expect many people to sell a year early, before the higher rate. That loses $3.4B in the first two years, where CBO gains $14.4B. For the same option in 2018 CBO said that its estimate leaves no time to sell early. The volume of 2022 does not say it.",
+          "share_note": "Without early sales my score would be 14.6% under CBO's."
         }
       ],
       "gap_kinds": [
@@ -243,7 +243,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and grows with average income. Penn Wharton's estimates of two such limits are also far above this calculator's, and its table for the one of 24% puts the difference in the top 5% of incomes.",
+          "summary": "The limit takes most from people with the highest incomes. What they deduct comes from the IRS's table for 2023 here and keeps its share of their income. Penn Wharton's estimates of two such limits are also far above this calculator's, and its table for the one of 24% puts the difference in the top 5% of incomes.",
           "share_note": "I found no document that says why the Joint Committee on Taxation's amount is so much higher."
         }
       ],
@@ -259,7 +259,7 @@
           "code": "repeats_another_row",
           "label": "Same check as another comparison",
           "gap_kind": "withdrawn",
-          "summary": "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $69.5B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it.",
+          "summary": "This row and an option check compared the calculator with the same CBO option of 2018. The option check reads the IRS's gains by tax rate on CBO's own ten years and gives $68.1B, where CBO has $69.6B. This row had a typed-in amount of gains, so I withdrew it.",
           "share_note": "It was 16.9% over CBO's figure."
         }
       ],
@@ -553,7 +553,7 @@
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.3B more and $7.4B less.",
+          "summary": "People would have sold gains in 2021, before the surcharge began. The published figure expects far more of that. It has $40.0B more in fiscal 2022 and $18.7B less in 2023, and the calculator has $8.9B more and $7.8B less.",
           "share_note": null
         },
         {
@@ -705,7 +705,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "This calculator leaves out tax returns with less than $15,000 of income, and it has as many returns as the IRS counts, which is fewer than CBO counts. Both make a larger deduction a few percent cheaper than in JCT's table.",
+          "summary": "This calculator leaves out tax returns with less than $15,000 of income. That makes a larger deduction a little cheaper than in JCT's table.",
           "share_note": null
         },
         {
@@ -729,7 +729,7 @@
           "label": "Different behavioral response",
           "gap_kind": "economics",
           "summary": "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge.",
-          "share_note": "From fiscal 2024 on this calculator raises between $29.0B and $37.5B a year, and Penn Wharton between $11B and $16B."
+          "share_note": "From fiscal 2024 on this calculator raises between $30.9B and $40.2B a year, and Penn Wharton between $11B and $16B."
         }
       ],
       "gap_kinds": [
@@ -744,8 +744,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $87.8B, and Penn Wharton $22B. In the eight years after that it loses $18.0B, and Penn Wharton about $12B.",
-          "share_note": "The published $33B is a small difference between two large amounts, so the gap is large in percent and $72.7B in dollars."
+          "summary": "When the rate rises, people first hold back the sales that they can time, and this calculator expects more of that than Penn Wharton. In fiscal 2022 and 2023 it loses $91.6B, and Penn Wharton $22B. In the eight years after that it loses $19.2B, and Penn Wharton about $12B.",
+          "share_note": "The published $33B is a small difference between two large amounts, so the gap is large in percent and $77.8B in dollars."
         }
       ],
       "gap_kinds": [
@@ -824,7 +824,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "Tax Foundation finds less money under this cap than others do. For what the cap in the July 2025 law raises, its figure is 14% below the Joint Committee on Taxation's, and this calculator is within 6% of the Joint Committee.",
+          "summary": "Tax Foundation finds less money under this cap than others do. For what the cap in the July 2025 law raises, its figure is 14% below the Joint Committee on Taxation's, and this calculator is within 4% of the Joint Committee.",
           "share_note": "That is part of the gap, and I found no reason for the rest."
         }
       ],
@@ -840,7 +840,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 16% under that list.",
+          "summary": "Tax Foundation finds less money in this deduction than the Joint Committee on Taxation does. What the deduction costs in fiscal 2027 to 2030 alone is $221.7B on the Joint Committee's list, more than Tax Foundation has for all ten years. This calculator is 21% under that list.",
           "share_note": "I found no document that says why Tax Foundation is so much lower."
         }
       ],
@@ -863,7 +863,7 @@
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
           "gap_kind": "scoring_rules",
-          "summary": "Pay passes the maximum late in the year, so I count 56% of a year's tax in its own fiscal year. That makes $47.4B in the first one, where CBO has $22.5B and gives no reason.",
+          "summary": "Pay passes the maximum late in the year, so I count 56% of a year's tax in its own fiscal year. That makes $47.5B in the first one, where CBO has $22.5B and gives no reason.",
           "share_note": "That is about a tenth of the gap."
         },
         {
@@ -959,8 +959,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,526 billion, close to Tax Foundation's figure.",
-          "share_note": "This accounts for the whole gap."
+          "summary": "The calculator expects people to respond more to the surtax. With the response of capital gains in the public code of the Budget Lab at Yale in place of its own, and none of other income, it gives $1,692 billion, more than Tax Foundation's figure.",
+          "share_note": "This accounts for all of the gap and more."
         }
       ],
       "gap_kinds": [
@@ -1014,7 +1014,7 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in nothing. With the same elasticity at every rate it would bring in $210.9B.",
+          "summary": "Most of the gap is the response to a large rise. In this calculator the elasticity grows with the rate, and people then sell so much less that the rise brings in nothing. With the same elasticity at every rate it would bring in $208.8B.",
           "share_note": null
         }
       ],
@@ -1071,8 +1071,8 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,431 billion.",
-          "share_note": "This accounts for nearly all of the gap."
+          "summary": "The calculator expects people to respond more. The Budget Lab names a weaker response of capital gains and none of other income. With the response from its public code in place of its own, the calculator gives $1,587 billion.",
+          "share_note": "This accounts for all of the gap and more."
         }
       ],
       "gap_kinds": [

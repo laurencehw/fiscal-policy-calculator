@@ -21,8 +21,8 @@
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
         "Before anyone responds, the model has $204.6B for each point of the top rate over the ten years, from the income CBO projects for that bracket. Tax Foundation has $312.7B for each point of this cut, after people respond."
       ],
-      "model_10yr_billions": 314.0,
-      "abs_percent_error": 49.8,
+      "model_10yr_billions": 311.2,
+      "abs_percent_error": 50.2,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/"
     },
@@ -41,8 +41,8 @@
         "Tax Foundation measures the response of people in the top bracket against federal and state tax rates together, which takes more off a rise. The model uses the federal rate alone (taxfoundation.org/wp-content/uploads/2026/07/ModelMeth26.pdf).",
         "The model takes the same share off any rise in the rate, however large. Tax Foundation's page gives no amount before people respond, so the part of the gap that comes from the base is not known."
       ],
-      "model_10yr_billions": -2040.9,
-      "abs_percent_error": 27.3,
+      "model_10yr_billions": -2023.0,
+      "abs_percent_error": 26.1,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/"
     },
@@ -59,10 +59,10 @@
         "Tax Foundation counts calendar years 2027 to 2036, and the model counts the tax years of the same numbers.",
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
         "The capital-gains module reads its threshold on its SOI income grid, not on taxable income, so the 20% bracket's $613,700 (joint, 2026) is an approximation of where the top rate starts.",
-        "In the model the elasticity of realizations grows with the rate. With the same elasticity at every rate it would give -$210.9B. Tax Foundation's description of its model has a lasting elasticity of 0.79, close to the model's 0.72, and does not say whether it grows."
+        "In the model the elasticity of realizations grows with the rate. With the same elasticity at every rate it would give -$208.8B. Tax Foundation's description of its model has a lasting elasticity of 0.79, close to the model's 0.72, and does not say whether it grows."
       ],
-      "model_10yr_billions": 4.5,
-      "abs_percent_error": 101.2,
+      "model_10yr_billions": 6.4,
+      "abs_percent_error": 101.8,
       "direction_match": false,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-tax-rate-on-capital-gains-and-dividends-to-30/"
     }
@@ -72,8 +72,8 @@
       "case_id": "tf3_opt7_cg_top_rate_15",
       "published_10yr_billions": 170.7,
       "reason": "Retired under rule 3 when planning/lanes/REVIEW_cg_top_bracket_scope.md opened to scope thresholded capital-gains rate changes to statutory brackets at or above the threshold.",
-      "model_10yr_billions": 133.6,
-      "abs_percent_error": 21.7,
+      "model_10yr_billions": 131.2,
+      "abs_percent_error": 23.1,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-top-tax-rate-on-capital-gains-and-dividends-to-15/",
       "name": "Tax Foundation Option 7: Lower the Top Tax Rate on Capital Gains and Dividends to 15 Percent"
     }

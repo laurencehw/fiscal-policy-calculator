@@ -596,7 +596,7 @@
       "a": "mortgage-deduction-eliminate",
       "b": "salt-cap-40k-permanent",
       "kind": "interacting",
-      "share": 0.2569720489,
+      "share": 0.2518500848,
       "reference": "mortgage-deduction-eliminate",
       "method": "calculator"
     },
@@ -604,7 +604,7 @@
       "a": "mortgage-deduction-eliminate",
       "b": "salt-cap-repeal",
       "kind": "interacting",
-      "share": 0.403193686,
+      "share": 0.4025887012,
       "reference": "mortgage-deduction-eliminate",
       "method": "calculator"
     },
@@ -612,7 +612,7 @@
       "a": "mortgage-deduction-eliminate",
       "b": "salt-deduction-eliminate",
       "kind": "interacting",
-      "share": -0.4041492893,
+      "share": -0.3968690487,
       "reference": "mortgage-deduction-eliminate",
       "method": "calculator"
     },
