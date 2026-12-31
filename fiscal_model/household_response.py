@@ -42,7 +42,7 @@ from .corporate import CorporateTaxPolicy
 from .distribution_households import aggregate_to_households, income_before_transfers_and_taxes
 from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
 from .economic_feedback import published
-from .edition import EDITIONS, current_edition
+from .edition import EDITIONS, current_edition, on_edition
 from .enforcement import IRSEnforcementPolicy
 from .estate import EstateTaxPolicy
 from .foreign_income import ForeignIncomePolicy
@@ -425,7 +425,9 @@ def respond(
     edition = projection if projection in EDITIONS else current_edition()
     kind, in_force = kind_of_money(policy), _in_force(policy, years)
     share = published(SHARES[kind])
-    found = _by_household(policy, years, edition)
+    # The families, their pay and their law are those of the score's own projection.
+    with on_edition(edition):
+        found = _by_household(policy, years, edition)
     if found is not None:
         hours = np.array(found.hours) * in_force
         work = "households" if np.any(hours) else "same_pay"

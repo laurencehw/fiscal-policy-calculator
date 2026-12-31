@@ -17,7 +17,7 @@ from fiscal_model import household_response as response
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
 from fiscal_model.economic_feedback import published
-from fiscal_model.edition import current_edition
+from fiscal_model.edition import current_edition, on_edition
 from fiscal_model.payroll import PayrollTaxPolicy
 from fiscal_model.policies_core import PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
@@ -222,6 +222,26 @@ def test_the_same_tax_from_everybody_lowers_work_less_than_from_the_top():
     everybody, top = _respond(_rate(0.01)), _respond(_rate(0.01, 400_000))
     assert everybody.hours[-1] < top.hours[-1] < 0
     assert everybody.share_spent > top.share_spent == pytest.approx(published("spent_top_third"))
+
+
+def test_a_score_on_another_projection_gets_the_families_of_that_projection():
+    """The projection is the score's own, whichever one the caller runs on.
+
+    The answers are kept under its name. They were once worked out on the caller's
+    families, so the first call decided what every later one got.
+    """
+    other, net = "cbo_jan_2025", np.full(10, 100.0)
+    assert other != current_edition()
+    arguments = (_rate(-0.05), net, np.zeros(10), YEARS, other)
+    first = response.respond(*arguments)
+    for kept in (response._weight, response._third, response._workers, response._under_two_laws):
+        kept.cache_clear()
+    with on_edition(other):
+        inside = response.respond(*arguments)
+    assert first.share_spent == inside.share_spent
+    np.testing.assert_array_equal(first.hours, inside.hours)
+    here = response.respond(*arguments[:-1], current_edition())
+    assert abs(first.share_spent - here.share_spent) > 1e-6
 
 
 def test_a_law_that_starts_late_or_ends_counts_only_while_it_is_in_force():
