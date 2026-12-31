@@ -244,3 +244,124 @@ ordinary rates and the tax cut for 2026, whose ranges become:
 
 The label of the five-point cut on Build now looks safer. The highest fifth's share of the cut should rise by about a
 point, and its share of all income by about half a point. Everything else stays as written.
+
+## 8. Outcome, December 31, 2026, 22:12 UTC
+
+**No score moved and no comparison of a score, as section 4 said: the 135 comparisons and the 76 pages are the same to the last digit. Of the 81 ranges 70 held and 11 were missed.** The table shows the run
+after the correction of section 7 and after one more, which is told below. In bold: outside its range.
+
+| Page | What | Before | Range | Result |
+|---|---|--:|--:|--:|
+| `across-the-board-rate-cut-5pp` | total, $B | -532.0 | -540 to -528 | -535.8 |
+| `across-the-board-rate-cut-5pp` | highest fifth, % | 67.2 | 67.6 to 69.2 | 68.5 |
+| `across-the-board-rate-cut-5pp` | $1 million and more, % | 17.4 | 18.5 to 20.4 | 20.0 |
+| `middle-class-rate-cut-2pp` | total, $B | -140.9 | -145 to -138.5 | -142.6 |
+| `middle-class-rate-cut-2pp` | highest fifth, % | 94.7 | 94.5 to 95.7 | 95.5 |
+| `middle-class-rate-cut-2pp` | $1 million and more, % | 28.7 | 30.5 to 33.5 | 32.2 |
+| `tcja-rates-only` | total, $B | -320.0 | -327 to -315 | -319.0 |
+| `tcja-rates-only` | highest fifth, % | 78.6 | 78.7 to 80.1 | 79.6 |
+| `tcja-rates-only` | $1 million and more, % | 18.1 | 19.3 to 21.3 | 20.6 |
+| `top-rate-39-6` | total, $B | 49.7 | 53 to 56.5 | 54.9 |
+| `top-rate-39-6` | $1 million and more, % | 86.1 | 87 to 89.3 | 88.0 |
+| `top-rate-45` | total, $B | 115.6 | 126 to 135 | 129.7 |
+| `top-rate-45` | $1 million and more, % | 97.5 | 97.3 to 98.5 | 97.7 |
+| `millionaire-surtax-5pp` | total, $B | 103.9 | 110 to 119 | 111.5 |
+| `ultra-millionaire-surtax-3pp` | total, $B | 53.3 | 56.5 to 61 | 57.0 |
+| `medicare-surcharge-2pp` | total, $B | 63.2 | 65.5 to 69.5 | 67.3 |
+| `medicare-surcharge-2pp` | $1 million and more, % | 87.9 | 88.7 to 90.5 | 89.4 |
+| `millionaires-surtax-act` | total, $B | 205.1 | 221 to 237 | 222.4 |
+| `working-americans-surtax` | total, $B | 216.7 | 231 to 246 | 232.4 |
+| `working-americans-tax-cut` | total, $B | -125.5 | -135 to -124 | -129.4 |
+| `working-americans-tax-cut` | second fifth, % | 13.1 | 12.7 to 15 | 14.5 |
+| `working-americans-tax-cut` | third fifth, % | 47.7 | 46 to 49 | **44.8** |
+| `working-americans-tax-cut` | fourth fifth, % | 38.9 | 36.5 to 39.5 | **40.1** |
+| `ctc-extension` | total, $B | -73.5 | -71.5 to -66.5 | -67.6 |
+| `ctc-extension` | highest fifth, % | 44.0 | 43 to 45.5 | 44.5 |
+| `salt-cap-repeal` | total, $B | -69.6 | -77.5 to -71.5 | -75.2 |
+| `salt-cap-repeal` | $1 million and more, % | 68.0 | 70.3 to 73.5 | 72.8 |
+| `salt-cap-40k-permanent` | total, $B | -36.8 | -36.4 to -33.2 | -33.7 |
+| `salt-cap-40k-permanent` | highest fifth, % | 85.7 | 84.9 to 86.7 | **86.7** |
+| `salt-deduction-eliminate` | total, $B | 48.1 | 44.3 to 47.3 | 44.6 |
+| `salt-deduction-eliminate` | highest fifth, % | 84.9 | 84.3 to 86 | 85.8 |
+| `mortgage-deduction-eliminate` | total, $B | 40.1 | 37.2 to 39.7 | 37.9 |
+| `mortgage-deduction-eliminate` | highest fifth, % | 86.2 | 85.5 to 87.2 | 86.8 |
+| `niit-expand` | total, $B | 30.4 | 34 to 38.5 | **30.2** |
+| `niit-expand` | $1 million and more, % | 74.0 | 75 to 78 | **74.8** |
+| `ss-payroll-rate-13-4` | total, $B | 124.9 | 116.5 to 123 | 122.8 |
+| `ss-payroll-rate-13-4` | lowest fifth, % | 0.9 | 0.8 to 1.2 | 1.2 |
+| `ss-payroll-rate-13-4` | second fifth, % | 7.2 | 6.6 to 7.3 | **8.0** |
+| `ss-payroll-rate-13-4` | highest fifth, % | 50.7 | 50.3 to 52.5 | 50.6 |
+| `ss-cap-90pct` | total, $B | 105.2 | 100 to 105.5 | **105.7** |
+| `ss-cap-90pct` | $1 million and more, % | 13.2 | 13.9 to 15.5 | 15.2 |
+| `ss-cap-eliminate` | total, $B | 267.3 | 257 to 268 | **268.0** |
+| `ss-cap-eliminate` | $1 million and more, % | 48.6 | 49.3 to 52 | 51.4 |
+| `ss-donut-250k` | total, $B | 205.4 | 197 to 206 | 205.8 |
+| `ss-donut-250k` | $1 million and more, % | 60.2 | 60.8 to 63.7 | 63.5 |
+
+Totals over ten years with economic feedback, $B:
+
+| Page | Before | Range | Result |
+|---|--:|--:|--:|
+| `american-family-act-child-credit` | 2,035.0 | 2,030 to 2,035 | 2,033.1 |
+| `ctc-expansion-2021` | 867.1 | 863 to 867 | 865.6 |
+| `salt-cap-repeal` | 1,353.3 | 1,348 to 1,354 | 1,353.7 |
+| `top-rate-39-6` | -639.3 | -638 to -633 | -636.5 |
+| `top-rate-45` | -1,428.3 | -1,423 to -1,414 | -1,419.3 |
+| `medicare-surcharge-2pp` | -506.8 | -506 to -503 | -504.8 |
+| `millionaire-surtax-5pp` | -620.9 | -620 to -616 | -616.8 |
+| `millionaires-surtax-act` | -1,148.6 | -1,147 to -1,142 | **-1,141.8** |
+| `ultra-millionaire-surtax-3pp` | -348.9 | -349 to -347 | -347.2 |
+| `working-americans-tax-cut` | 2,029.5 | 2,030 to 2,037 | 2,032.7 |
+| `working-americans-surtax` | -1,141.1 | -1,139.5 to -1,135 | **-1,134.6** |
+
+Pages whose total with economic feedback was to move by less than 0.5%: `ctc-extension` 0.0%, `eitc-childless-expansion` **+1.4%**, `salt-cap-40k-permanent` +0.2%, `salt-deduction-eliminate` +0.3%, `mortgage-deduction-eliminate` +0.1%, `tcja-rates-only` +0.1%, `middle-class-rate-cut-2pp` 0.0%, `across-the-board-rate-cut-5pp` 0.0%, `keep-your-pay-act` 0.0%, `ss-cap-90pct` 0.0%, `ss-cap-eliminate` 0.0%, `ss-donut-250k` 0.0%, `ss-payroll-rate-13-4` 0.0%.
+
+Overlaps on Build, each expected within 1.5 points of its old value:
+
+| Pair | Before | Range | Result |
+|---|--:|--:|--:|
+| `mortgage-deduction-eliminate` with `charitable-deduction-cap` | -1.3 | -2.8 to 0.2 | -1.5 |
+| `salt-cap-40k-permanent` with `charitable-deduction-cap` | 0.0 | -1.5 to 1.5 | 0.1 |
+| `salt-cap-repeal` with `charitable-deduction-cap` | -1.2 | -2.7 to 0.3 | -1.0 |
+| `salt-deduction-eliminate` with `charitable-deduction-cap` | -0.6 | -2.1 to 0.9 | -0.6 |
+| `top-rate-39-6` with `charitable-deduction-cap` | 4.5 | 3.0 to 6.0 | 4.1 |
+| `top-rate-39-6` with `mortgage-deduction-eliminate` | 1.0 | -0.5 to 2.5 | 1.0 |
+| `top-rate-39-6` with `salt-cap-40k-permanent` | 0.0 | -1.5 to 1.5 | 0.0 |
+| `top-rate-39-6` with `salt-cap-repeal` | -16.2 | -17.7 to -14.7 | -14.8 |
+| `top-rate-39-6` with `salt-deduction-eliminate` | 0.4 | -1.1 to 1.9 | 0.4 |
+
+Average gap to a published table, share points:
+
+| Table | Before | Range | Result |
+|---|--:|--:|--:|
+| `jct_salt_deduction_2026` | 0.75 | 0.6 to 1.1 | 0.68 |
+| `jct_mortgage_interest_2026` | 0.44 | 0.3 to 0.8 | 0.74 |
+| `treasury_payroll_taxes_2025` | 0.82 | 0.6 to 1.1 | 0.71 |
+
+**Why these missed.** Each reason is measured with both versions of the code.
+
+- *The tax cut of S. 4083, third and fourth fifth.* Before, the line between the second and the third fifth lay at $39,400 on 1.9 million families with one and the same income, people who told the survey $35,000,
+  and all of them counted in the third. Now it lies beside them. There are also fewer families with children in the third fifth. The fourth fifth now runs from $69,400 to $128,200 (before: $70,900 to
+  $132,000). With the old limits its share would be 39.0%, inside the range.
+- *The SALT cap at $40,000.* The highest fifth has 86.71%, and the range ended at 86.7%.
+- *The 3.8% tax on more business income.* My range let profits grow with CBO's business income. The page takes the profits of 2023 and raises them with the average wage, which this change leaves alone.
+- *The payroll tax rate, second fifth.* The same families with one income as in the first item.
+- *The Social Security maximum at 90% and its end.* 9.48 million families pay in place of 9.42 million, because more people without children file. The two totals are $0.2B and less than $0.1B over their ranges.
+- *The credit for workers without children, with economic feedback.* Among the main earners in the third tenth of pay, what is kept of one more dollar falls by 5.5% in place of 4.1%.
+- *The two surtaxes of bills, with economic feedback.* The highest tenth of earners keep 2.70% and 2.73% less of one more dollar in place of 2.37% and 2.45%, and have 36% of all pay in place of 34.4%. Both
+  totals lie outside by $0.4B at most.
+
+**A second correction, found by a test after the first run.** The number of people who file nothing was solved so that the number of families stayed. It has to be solved so that the filers and their husbands
+and wives of under 65 and of 65 and over keep CBO's numbers. Adults had been 0.2% to 0.35% too many. The correction moved a fifth's share by 0.2 points at most.
+
+**What the file has now.** 158.4 million returns in 2023, 167.2 in 2026, 172.0 in 2030 and 177.3 in 2035, and 186.4, 192.0, 196.6 and 202.0 million families. From 2023 to 2026 wages per return grow by 13.4%
+(16.1% before), business income by 19.0% (30.4%) and Social Security benefits by 14.5% (23.1%), and all income by 16.7%. With CBO's number of people of each age alone, 2.4% fewer returns than CBO's would be
+filed in 2026 and 3.5% fewer in 2035. So more of the families without children file a return, all at one rate. That is an assumption, because CBO does not say who the new filers are.
+
+**Checks.** No label of a proposal on Build changed. A page is worked out as fast as before (0.52 to 0.59 seconds for all its views). Of the published tables, the one on ending the deduction for mortgage interest
+is matched less well than before, the other two a little better.
+
+**Still open.** Today's income tax before credits on the household file is 0.9% over CBO's in 2026 and 2.1% in 2035, and I found no reason. In 2026 a million families of the file lie just
+under $30,000, because they said $28,000 for 2023, and a limit between two fifths or two classes moves all of them at once. The payroll tables still take pay and profits of 2023, raised with the average wage. The scores of the credits still raise all incomes at one rate on the number of families of 2023, which is the next piece in the roadmap.
+
+No input was changed because of these results.
