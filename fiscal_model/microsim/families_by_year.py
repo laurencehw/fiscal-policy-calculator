@@ -308,7 +308,8 @@ def _incomes(
         return found
 
     adjustments = income - with_taxed_benefits(dollars.sum(axis=1), 1.0)
-    groups, slope = np.zeros(len(counted)), None
+    groups: np.ndarray = np.zeros(len(counted))
+    slope: np.ndarray | None = None
     for _ in range(_MOST_ROUNDS):
         by_rank = np.exp(parts @ groups)
         kinds = wanted_dollars / ((returns * by_rank) @ dollars)
@@ -378,25 +379,39 @@ def _business_deductions(families: pd.DataFrame) -> np.ndarray:
     return deduction
 
 
-def _on_pay_and_cars(families: pd.DataFrame, raised: pd.DataFrame, year: int) -> np.ndarray:
-    """Tips, overtime and car loan interest in ``year``.
+def _band_and_income(families: pd.DataFrame, edition: str, year: int) -> tuple[np.ndarray, np.ndarray]:
+    """The band of each family's claims, and its income in ``year`` or 0 if somebody is 65."""
+    then = growth_of_families(edition, CLAIMS_TAX_YEAR).incomes.grown(families)["agi"]
+    band = claims_band(np.maximum(then, 0.0), families["married"].to_numpy() == 1)
+    older = families[["age_head", "age_spouse"]].to_numpy(dtype=float).max(axis=1) >= 65
+    income = np.maximum(growth_of_families(edition, year).incomes.grown(families)["agi"], 0.0)
+    return band, np.where(older, 0.0, income)
 
-    ``families`` have the incomes of 2023 and ``raised`` those of ``year``.
-    """
+
+@lru_cache(maxsize=16)
+def _pay_and_car_shares(edition: str, year: int) -> tuple[float, ...]:
+    """The part of its income that a family of each band takes off, so that the returns of the
+    default file together take off what the Treasury counts."""
+    from .population import load_default_population
+
+    families = load_default_population()
+    band, income = _band_and_income(families, edition, year)
+    returns = growth_of_families(edition, year).numbers.weights(families)["filing_weight"]
+    dollars = np.asarray(returns, dtype=float) * income
+    return tuple(
+        float(claimed / dollars[band == number].sum())
+        for number, claimed in enumerate(claimed_by_band(year))
+    )
+
+
+def _on_pay_and_cars(families: pd.DataFrame, year: int) -> np.ndarray:
+    """Tips, overtime and car loan interest in ``year``, for ``families`` with incomes of 2023."""
     if year not in TEMPORARY_YEARS:
         return np.zeros(len(families))
-    income = np.maximum(raised["agi"].to_numpy(dtype=float), 0.0)
-    when_claimed = growth_of_families(current_edition(), CLAIMS_TAX_YEAR).incomes.grown(families)
-    of_the_claims = np.maximum(when_claimed["agi"], 0.0)
-    band = claims_band(of_the_claims, families["married"].to_numpy() == 1)
-    older = families[["age_head", "age_spouse"]].to_numpy(dtype=float).max(axis=1) >= 65
-    dollars = np.where(older, 0.0, raised["weight"].to_numpy(dtype=float) * income)
-    shares = [
-        claimed / dollars[band == number].sum()
-        for number, claimed in enumerate(claimed_by_band(year))
-    ]
+    edition = current_edition()
+    band, income = _band_and_income(families, edition, year)
     # The last share, for the band -1, is that of the incomes too high for these deductions.
-    return np.asarray(np.where(older, 0.0, np.array([*shares, 0.0])[band] * income))
+    return np.asarray(np.array([*_pay_and_car_shares(edition, year), 0.0])[band] * income)
 
 
 def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
@@ -407,19 +422,18 @@ def raised_to(families: pd.DataFrame, year: int) -> pd.DataFrame:
     """
     families = impute_salt_and_itemized(families)
     families = families.assign(deductions_beside=_business_deductions(families))
-    if year == FILE_YEAR:
+    if year <= FILE_YEAR:
         return families
     growth = growth_of_families(current_edition(), year)
     of_class = counted_in(FILE_YEAR).class_of(families["agi"].to_numpy(dtype=float))
     more_income = np.array(growth.classes.income)[of_class]
-    raised = families.assign(
+    more_business = np.array(growth.classes.business)[of_class]
+    return families.assign(
         **growth.numbers.weights(families),
         **growth.incomes.grown(families),
         **{name: families[name] * more_income for name in DEDUCTIONS if name in families},
-        deductions_beside=families["deductions_beside"] * np.array(growth.classes.business)[of_class],
-    )
-    return raised.assign(
-        deductions_beside=raised["deductions_beside"] + _on_pay_and_cars(families, raised, year)
+        deductions_beside=families["deductions_beside"] * more_business
+        + _on_pay_and_cars(families, year),
     )
 
 

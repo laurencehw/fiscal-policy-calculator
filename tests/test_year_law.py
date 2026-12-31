@@ -439,7 +439,7 @@ class TestTheFamiliesOfAYear:
             return families, families["deductions_beside"] - file["deductions_beside"] * growth[in_class]
 
         families, for_pay_and_cars = beside_the_one_for_business(2026)
-        total = float((for_pay_and_cars * families["weight"]).sum())
+        total = float((for_pay_and_cars * families["filing_weight"]).sum())
         assert total == pytest.approx(sum(claimed_by_band(2026)), rel=1e-9)
         older = families[["age_head", "age_spouse"]].max(axis=1) >= 65
         assert float(for_pay_and_cars[older].abs().max()) == pytest.approx(0.0, abs=1e-6)

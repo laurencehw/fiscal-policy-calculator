@@ -70,9 +70,9 @@ class TestReadings:
                 12.0,
                 "good",
             ),
-            ("treasury_payroll_taxes_2025", 0.82, -1.5, "Second tenth", 4.1, "excellent"),
-            ("jct_salt_deduction_2026", 0.75, -3.2, "$500,000 to $1,000,000", 4.5, "excellent"),
-            ("jct_mortgage_interest_2026", 0.44, -2.3, "$200,000 to $500,000", 2.6, "excellent"),
+            ("treasury_payroll_taxes_2025", 0.71, -1.2, "Second tenth", 3.5, "excellent"),
+            ("jct_salt_deduction_2026", 0.68, 2.8, "$1,000,000 and over", 4.1, "excellent"),
+            ("jct_mortgage_interest_2026", 0.74, -3.4, "$200,000 to $500,000", 4.5, "excellent"),
         ],
     )
     def test_the_gap_to_each_published_table(
@@ -109,8 +109,8 @@ class TestReadings:
     @pytest.mark.parametrize(
         ("policy_id", "note", "points"),
         [
-            ("jct_salt_deduction_2026", SALT_DEDUCTION_TEST_NOTE, 4),
-            ("jct_mortgage_interest_2026", MORTGAGE_TEST_NOTE, 3),
+            ("jct_salt_deduction_2026", SALT_DEDUCTION_TEST_NOTE, 3),
+            ("jct_mortgage_interest_2026", MORTGAGE_TEST_NOTE, 4),
         ],
     )
     def test_the_pages_that_end_a_deduction_quote_their_tests_as_they_stand(

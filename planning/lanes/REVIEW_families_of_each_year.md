@@ -381,3 +381,8 @@ Gemini 4 Neon High read the code of this change without knowing where it might b
 I expect no table to move by more than 0.1 points in any share, no total with economic feedback by more than $0.2 billion, and no overlap by more than 0.05 points. No score can move.
 
 It also found two notes on pages that give the results of the checks with the Joint Committee as they were before this change, and I missed them. They are corrected with the texts.
+
+**The result (December 31, 2026, 23:05 UTC).** Everything stayed inside what I expected. No score and no comparison of a score moved. No share of a table moved by more than 0.01 points, no table's own total by more than $0.06 billion, no
+total with economic feedback by more than $0.04 billion, and no overlap at all. Today's income tax of 2026 fell by $0.08 billion. None of the 81 ranges of section 5 changes side, and the table of section 8 reads the same but for the last digit of
+a few lines. On point 2 I had the direction wrong: in the payroll tables these deductions rise by $3.3 billion, to $159.2 billion on returns, because the default file's part is the larger one. The two notes now read 20% for the SALT deduction, with
+every class of income within 3 points of the Joint Committee, and 31% for mortgage interest, within 4 points.
